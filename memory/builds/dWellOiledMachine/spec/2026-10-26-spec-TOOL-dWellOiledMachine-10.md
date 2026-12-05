@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed
 
-**Status:** DEFERRED · rev-8 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 11 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0288@c845fe18 whole
 **Carries:** node:point.hook-packs
@@ -25,6 +25,9 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-10-one-settings-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-10-one-settings-brief.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-10-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-10-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dWellOiledMachine-10-built-base-brief.md](../prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-10-built-base-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -38,44 +41,57 @@ lands an ungated push while the lander is unversioned (gap-deploy-07). This unit
 fragments packs behind one dispatcher entry per event, makes the dispatcher's PermissionRequest entry
 the only allow path for gated tools, judges an attended session's gated call as
 `runtime.attended-judge` says, fails every entry closed or open as `runtime.hook-failure` says, and
-hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2, RT-4).
+hardens the git hooks and the lander (layer-runtime `[enforce]`; RT-2, RT-4).
 
 ## 2. Scope (IN)
 
 - **S1** — The pack contract (I9). A `*.fragment.json` keeps its five required keys and two optional
-  ones (`tools/settings-merge.py:242-282`), keeps the optional `purpose` TOOL-dWellOiledMachine-22
+  ones (`tools/settings-merge.py#load_fragment`), keeps the optional `purpose` TOOL-dWellOiledMachine-22
   admits, and gains six: `owner` (the chain build or kit that owns
   it), `class` (`refuse`, `warn` or `record`), `failure` (`closed` or `open`, the pack's own default
   when `runtime.hook-failure` is unset), `budget-ms` (a positive integer), `key` (the policy key it
   reads, or `none`) and `witness`, an object `{record, reader}` or absent. `load_fragment`
-  (`tools/settings-merge.py:252`) and `read_fragment_keys` (`tools/check-wiring.sh:159`) change
+  (`tools/settings-merge.py#load_fragment`) and `read_fragment_keys` (`tools/check-wiring.sh#read_fragment_keys`) change
   together: check-wiring reads the pack fields by calling `settings-merge.py --resolve-pack <file>`,
   which prints them one `key=value` per line, as it already calls `--resolve-hook`, so one parser
   grades a pack. A pack missing a field, or carrying a value outside its set, is refused naming the
-  file and the field. The twelve tracked fragments and the built-in `AGENT_CAP` (`:231-241`) gain the
-  fields. Observed by AC1.
+  file and the field. Every tracked `*.fragment.json` gains the fields, the roles kit's
+  `tools/roles/spawn-guard.fragment.json` among them, which `tools/settings-merge.py#resolve_default_fragment`
+  reads where a built-in `AGENT_CAP` once stood. A hook entry wired from no fragment is not a pack:
+  S3 keeps it and S4 grades it against the target's declared foreign rows (§8 F8). Observed by AC1.
 - **S2** — The dispatcher (I10), `tools/runtime/dispatch.js <Event>`, in the runtime kit (I1). It
   reads the pack table (S3) for its event, filters packs by matcher against the payload's `tool_name`
-  or `source`, and runs each pack's rendered command (`render_command`, `:282`) in registration order
+  or `source`, and runs each pack's rendered command (`tools/settings-merge.py#render_command`) in registration order
   with the payload on stdin, each bounded by its `budget-ms`. It reads a pack's verdict as the harness
   reads it today: exit 2 with a stderr reason, or stdout JSON carrying `decision`, `reason`,
   `hookSpecificOutput` or `additionalContext`. The first `refuse` verdict ends the run and is the
   dispatcher's output, in the event's shape; `warn` and `record` packs never block; context outputs
-  are joined in order. Observed by AC2.
+  are joined in order. It never runs a foreign entry (S3), which the harness runs beside it. Observed by AC2.
 - **S3** — Rendering. `settings-merge.py`, called once by govkit's `run_fragment_merges`
-  (`tools/govkit/govkit.py:6109`) with every fragment, writes one entry per event whose matcher is the
+  (`tools/govkit/govkit.py#run_fragment_merges`) with every fragment, writes one entry per event whose matcher is the
   union of its packs' matchers and whose command is
   `node "${CLAUDE_PROJECT_DIR}/<prefix>/runtime/dispatch.js" <Event>`, and writes the pack table
   `.claude/hook-packs.json`: per event, each pack's name, matcher, command and S1 fields in
   registration order, which is the order `run_fragment_merges` passes the fragments. `--check`
-  compares both files. `remove_wired_fragments` (`:6180`) unwires a pack by removing its row and
-  re-rendering. Observed by AC3.
+  compares both files. `remove_wired_fragments` (`tools/govkit/govkit.py#remove_wired_fragments`) unwires a pack by removing its row and
+  re-rendering. A command no fragment claims by `tools/settings-merge.py#check_ours` is foreign: the
+  render keeps its group byte-unchanged beside the dispatcher entries, as `tools/settings-merge.py#merge`
+  keeps a foreign command today (§8 F8). `settings-merge.py --resolve-foreign` prints the target's
+  `[[foreign-hook]]` rows of `.governance/deploy.toml`, each `event`, `script`, `owner` and `why`, one
+  `<event> <script> <owner>` line per row, and refuses a row missing a field, naming the row and the
+  field. `<event> <script>` is the key `tools/codebase-map/map_extractors.py#_derive_harness_hooks`
+  derives. Observed by AC3.
 - **S4** — The owner-pack table, both ways: check-wiring's new arm `check_packs` reds a settings hook
-  entry that is not a dispatcher entry, a dispatcher entry for an event with no pack in the table, and
-  a table row whose fragment is not installed. It prints its population, `<n> pack(s) over <m>
-  event(s)`, and a population of zero is `unarmed`, never green. Observed by AC4.
+  entry that is neither a dispatcher entry nor declared by a `[[foreign-hook]]` row, read through
+  `--resolve-foreign` (S3), a row that names no wired entry, a row on `PermissionRequest` (S9), a
+  dispatcher entry for an event with no pack in the table, and a table row whose fragment is not
+  installed. Deny by default: an undeclared foreign entry reds. This tree's `.governance/deploy.toml`
+  gains the one row its settings need, `PostToolUse` `memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js`,
+  owner `TOOL-dTrackedAtlas-4`, whose S4 wires it, and that unit's wiring stays byte-unchanged. `check_packs`
+  prints its population, `<n> pack(s) over <m> event(s) · <k> foreign entr(ies) declared`, and a pack
+  population of zero is `unarmed`, never green. Observed by AC4.
 - **S5** — `onFailure` on every entry. Under `runtime.hook-failure` `closed`, the default
-  (`tools/policy/catalogue.toml:472-475`), settings-merge writes `"onFailure": "block"` on every
+  (the catalogue key `runtime.hook-failure`), settings-merge writes `"onFailure": "block"` on every
   dispatcher entry; under `open` it writes none, and check-wiring's session arm prints
   `hook-failure — open · <n> entr(ies) fail open` (§8 F2). The value is read at render by running
   `python <prefix>/policy/policy.py get runtime.hook-failure` as a subprocess. Observed by AC5.
@@ -124,32 +140,32 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
   `event`, `record`, `reader`, and `armed-by`, the unit id that ships the reader where it is not yet
   built. `check_packs` reds an event of that set with no row, and a pack on such an event whose
   `witness` names a record no row declares. The `pre-push` row names the allow record and push-main,
-  built today (`.githooks/pre-push:69,490`). Observed by AC10.
+  built today (`.githooks/pre-push@1a2ae2e8:508`, read by `tools/push-main.sh#check_push_allow`). Observed by AC10.
 - **S11** — The commit witness. `.githooks/pre-commit` and `.githooks/commit-msg` each append, at
   their one success exit and nowhere else, one line `<utc> <hook> <tree8> <message8>` to
   `<git-common-dir>/gov/commit-witness.log`, `<tree8>` from `git write-tree` and `<message8>` the
   message file's SHA-1 prefix (commit-msg only, `-` in pre-commit). Observed by AC11.
 - **S12** — Signal traps on every git hook. `.githooks/pre-commit`, `.githooks/commit-msg` and
-  `.githooks/pre-rebase` trap `HUP`, `INT`, `QUIT`, `PIPE` and `TERM`, as `.githooks/pre-push:72-85`
-  does, each exiting 128 plus the signal number with one stderr line naming the signal, and writing no
+  `.githooks/pre-rebase` trap `HUP`, `INT`, `QUIT`, `PIPE` and `TERM`, as `.githooks/pre-push#write_signal_refusal`
+  and its five traps do, each exiting 128 plus the signal number with one stderr line naming the signal, and writing no
   witness. Each hook carries its traps inline, as every copy-installed hook does. Observed by AC12.
 - **S13** — The trusted hooks copy. check-wiring's session arm copies every hook tracked under
   `.githooks/` from the default branch's tree, `git show <remote>/<default>:.githooks/<file>`, into
   `<git-common-dir>/gov/hooks/` and sets `core.hooksPath` to it; a branch's own `.githooks/` is never
-  copied. Check H (`tools/check-wiring.sh:746-775`) reds a `core.hooksPath` that resolves into a
-  checkout, and the pre-push rollout and fallback (`.githooks/pre-push:243,876`) and govkit's matrix
-  (`tools/govkit/matrix.py:144`) follow the copy. Observed by AC13.
+  copied. Check H (`tools/check-wiring.sh#check_hooks`) reds a `core.hooksPath` that resolves into a
+  checkout, and the pre-push rollout and fallback (`.githooks/pre-push@1a2ae2e8:261`, `.githooks/pre-push@1a2ae2e8:1114`) and govkit's matrix
+  (`tools/govkit/matrix.py#shape`) follow the copy. Observed by AC13.
 - **S14** — Lander hardening. `tools/push-main.sh` gains the constant `PUSH_MAIN_VERSION`, read by its
-  descriptor's `version_from` (`tools/govkit/entries/push-main.kit.toml:7`, today `none`), and the
-  descriptor declares `requires = ["run-gates"]`, the bar's kit (`:8`, today empty). The lander
+  descriptor's `version_from` (`tools/govkit/entries/push-main.kit.toml`, today `{ none = … }`), and the
+  descriptor declares `requires = ["run-gates"]`, the bar's kit (its `requires`, today empty). The lander
   refuses a landing, exit 2, when `core.hooksPath` is not the trusted copy S13 sets, naming both paths.
-  Its existing `landed UNGATED` refusal of a push with no allow record (`.githooks/pre-push:66-70`)
+  Its existing `landed UNGATED` refusal of a push with no allow record (`tools/push-main.sh#check_push_allow`)
   stands. Observed by AC14.
 - **S15** — The `[[point]]` row `point.hook-packs` in `points.toml` (I4), `purpose` "a fragment with its
   owner, class, failure mode, budget and key", `contract` this spec's S1, and each pack's tag
   `hook.<fragment name>` in the `hook` namespace (`tag-namespace.hook`). Observed by AC15.
 - **S16** — The page `help/runtime.md` gains a section on the packs, the two keys of the attended
-  judge, `runtime.hook-failure`, the trusted copy and what fails closed where. Observed by AC16.
+  judge, `runtime.hook-failure`, the trusted copy, the `[[foreign-hook]]` row and what fails closed where. Observed by AC16.
 
 ## 3. Non-goals (OUT)
 
@@ -164,16 +180,16 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
 - Moving the unattended kit's hooks into the runtime kit: TOOL-dWellOiledMachine-28.
 - The lander's core re-check of a commit with no witness (K1): dShippedRelease's.
 - A latency budget for the dispatcher itself: each pack keeps its `budget-ms`; the `latency` fixture
-  (layer-runtime :1286) is the conformance fixture's.
+  (layer-runtime `[tests]`) is the conformance fixture's.
 - The supervisor counting a commit item done only with its witness: TOOL-dWellOiledMachine-6 reads S11.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, the point registry S15 adds the `point.hook-packs` row to, and the `hook` tag namespace its packs are tagged in
-- **consumes-from** `TOOL-dWellOiledMachine-14` — `[[capability]]`, the harness adapter's row `on-failure` per binary, which S5's session line reads to say whether `onFailure` takes effect on the running binary
-- **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, whose one `--settings` mapping S7 extends with the baseline's `ask` list, and `GOV_SESSION_KIND`; that unit's selftest cases for its AC5 and AC6 move to the merged mapping here, and a `spike.py --live` run after this unit launches under the baseline
-- **consumes-from** `TOOL-dWellOiledMachine-22` — `purpose`, the optional fragment field the pack contract keeps beside its six
-- **consumes-from** `TOOL-dWellOiledMachine-16` — `write_journal_line`, through which S6 journals a pack that failed open as class `hook-failure`
+- **consumes-from** `TOOL-dWellOiledMachine-20` — built: `tools/runtime/points.toml`, the point registry S15 adds the `point.hook-packs` row to, graded by `tools/runtime/points.py#check_points` under the `runtime points registry` leg, and the `hook` tag namespace its packs are tagged in, minted per fragment `name` by `tools/playbook/tag_index.py#extract_hook`
+- **consumes-from** `TOOL-dWellOiledMachine-14` — built: `[[capability]]`, the harness adapter's row `on-failure` per binary in `tools/runtime/harnesses/claude-code.toml`, read through `tools/runtime/harness.py#read_capability`, which S5's session line reads to say whether `onFailure` takes effect on the running binary
+- **consumes-from** `TOOL-dWellOiledMachine-1` — built: `tools/runtime/launch.py#launch_act`, whose one `settings` mapping, handed to `tools/runtime/launch.py#build_headless_argv` as one `--settings`, S7 extends with the baseline's `ask` list, and into whose returned environment S7 sets `GOV_SESSION_KIND`, which that unit does not set; that unit's selftest cases for its AC5 and AC6 move to the merged mapping here, and a `spike.py --live` run after this unit launches under the baseline
+- **consumes-from** `TOOL-dWellOiledMachine-22` — built: `purpose`, the optional fragment field the pack contract keeps beside its six, checked inside `tools/settings-merge.py#load_fragment` by `tools/settings-merge.py#check_purpose_shape`
+- **consumes-from** `TOOL-dWellOiledMachine-16` — built: `tools/runtime/journal.py#write_journal_line`, through which S6 journals a pack that failed open as class `hook-failure`, already a member of `tools/runtime/journal.py#JOURNAL_CLASSES`
 - **hands-off** `TOOL-dWellOiledMachine-31` — `dispatch.js`, whose refusal output that unit makes name the pack's declared rule, remedy and actor
 - **hands-off** `TOOL-dWellOiledMachine-4` — `dispatch.js`, on which the prompt-submit pack registers
 - **hands-off** `TOOL-dWellOiledMachine-43` — `dispatch.js`, on which the in-flight ledger pack registers at SubagentStart and SubagentStop
@@ -196,23 +212,30 @@ hardens the git hooks and the lander (layer-runtime `[enforce]`, :592-717; RT-2,
 
 ### Evidence
 
-- Twelve fragments and the built-in `AGENT_CAP` render 13 commands across 7 events in
-  `.claude/settings.json:3-121`; `grep -c onFailure .claude/settings.json` is 0 at this base.
-- No `PermissionRequest`, `SubagentStop`, `PreCompact`, `PostCompact` or `SessionEnd` entry exists.
-- Today's packs answer in two shapes: exit 2 with a stderr reason (`tools/hooks/scratch-guard.js:1559`,
-  `tools/unattended/gate-guard.js:777`, `tools/hooks/agent-cap.js:1850`) and stdout JSON
-  `{decision, reason}` (`tools/unattended/stop-guard.js:193`, `tools/hooks/format-guard.js:547`).
+- Seventeen tracked fragments render 17 commands across 8 events in `.claude/settings.json`'s `hooks`,
+  and one more command, `memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js`
+  on `PostToolUse`, is wired there from no fragment; `grep -c onFailure .claude/settings.json` is 0.
+  At base 0689e7fa it was twelve fragments and a built-in `AGENT_CAP` rendering 13 commands across 7
+  events; that default is now `tools/roles/spawn-guard.fragment.json`
+  (`tools/settings-merge.py#resolve_default_fragment`).
+- No `PermissionRequest`, `PreCompact`, `PostCompact` or `SessionEnd` entry exists. `SubagentStop`
+  now carries `tools/roles/return-check.fragment.json`, and `UserPromptSubmit`
+  `tools/hooks/scratch-guard-prompt.fragment.json`.
+- Today's packs answer in two shapes: exit 2 with a stderr reason (`tools/hooks/scratch-guard.js#main`,
+  `tools/unattended/gate-guard.js#main`, `tools/roles/spawn-guard.js#main`, which replaced
+  `agent-cap.js`) and stdout JSON `{decision, reason}` (`tools/unattended/stop-guard.js#main`,
+  `tools/hooks/format-guard.js#main`).
 - Only `block` is a documented `onFailure` value, from 2.1.295
-  (`memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-research-runtime-floor.md:15`;
-  `…-research-runtime-hooks.md:74`); 2.1.292 ignores the key.
-- pre-push alone traps signals (`.githooks/pre-push:72-85`); `grep -c trap` over `pre-commit`,
-  `commit-msg` and `pre-rebase` is 0 each.
+  (`memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-research-runtime-floor.md@1340e1e7:15`;
+  `memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-research-runtime-hooks.md@b0dc01b0:74`); 2.1.292 ignores the key.
+- pre-push alone traps signals (`.githooks/pre-push#write_signal_refusal`); `grep -c trap` over
+  `pre-commit`, `commit-msg` and `pre-rebase` is 0 each.
 - `core.hooksPath` in this clone is the absolute path of the primary tree's `.githooks`, the
   `hookspath-resolves-into-another-checkout` class.
 - push-main's descriptor declares no version and no dependency
-  (`tools/govkit/entries/push-main.kit.toml:7-8`).
-- The three keys' catalogue rows exist (`tools/policy/catalogue.toml:472`, `:492`, `:498`); nothing
-  reads them.
+  (`tools/govkit/entries/push-main.kit.toml`'s `version_from` and `requires`).
+- The three keys' catalogue rows exist (`runtime.hook-failure`, `runtime.attended-judge`,
+  `runtime.attended-allowance`); the policy presets set them, and no code reads them.
 
 ### The pack table
 
@@ -300,24 +323,30 @@ judging is unchanged until the owner sets another value.
 - `skills/session-kickoff/orientation-card.fragment.json`
 - `skills/session-kickoff/orientation-replay.fragment.json`
 - `tools/check-wiring.fragment.json`
+- `tools/hooks/scratch-guard-prompt.fragment.json`
 - `tools/hooks/format-guard.fragment.json`
 - `tools/hooks/scratch-guard-subagent.fragment.json`
 - `tools/hooks/scratch-guard.fragment.json`
 - `tools/memory-recall/recall-opened.fragment.json`
 - `tools/process-monitor/procmon-hook.fragment.json`
 - `tools/process-monitor/procmon-session.fragment.json`
+- `tools/roles/return-check.fragment.json`
+- `tools/roles/spawn-guard.fragment.json`
 - `tools/unattended/gate-guard.fragment.json`
+- `tools/unattended/mail-notice.fragment.json`
 - `tools/unattended/stall-recorder.fragment.json`
 - `tools/unattended/stop-guard.fragment.json`
+- `tools/workflows/spec-audit-optin.fragment.json`
 - `help/runtime.md`
+- `.governance/deploy.toml` — the `[[foreign-hook]]` row S4 names
 
 `.claude/settings.json` and `.claude/hook-packs.json` are renders of the fragments by settings-merge,
 never edited by hand.
 
 ### Alternatives rejected
 
-- **An in-process dispatcher requiring each pack as a module.** Two of today's packs are bash
-  (`manifest-check.sh`, `check-wiring.sh`), and every node pack is a standalone script; running the
+- **An in-process dispatcher requiring each pack as a module.** Three of today's packs are bash
+  (`manifest-check.sh`, `check-wiring.sh`, `return-check.sh`), and every node pack is a standalone script; running the
   rendered command keeps each pack byte-unchanged.
 - **The dispatcher globbing fragments at call time.** It would run packs a target never installed and
   pay a directory walk per call; the rendered table is the installed set.
@@ -338,7 +367,7 @@ never edited by hand.
 - observability — each failed pack is a `BLOCKED by dispatch` line or a `hook-failure` journal line;
   the session arm names the policy in force.
 - risks — under `closed`, a broken pack denies every call it matches until repaired from the owner's
-  terminal; the repair path is the exception register (layer-runtime :705-709).
+  terminal; the repair path is the exception register (layer-runtime `[enforce]`).
 - testing — the fixture cases under AC1 to AC16 and the arms in §7.
 - migration — one re-render per adopter on `update`; §4 Migration.
 - user docs — `help/runtime.md`, S16.
@@ -357,14 +386,19 @@ feeds payloads on stdin to `node dispatch.js <Event>`.
   second, it exits 2 with that pack's reason and the third pack never runs; with a `warn` pack
   answering exit 2, the call is admitted.
   Red when: a later pack runs after a refusal, or a `warn` pack blocks.
-- **AC3** — When `settings-merge.py` renders the twelve fragments into a scratch settings file, it
-  holds exactly one entry per event, each command naming `dispatch.js`, and `hook-packs.json` lists 13
-  packs; `--check` on the result exits 0, and after one fragment's `budget-ms` changes it exits 1.
+- **AC3** — When `settings-merge.py` renders every tracked fragment into a scratch settings file, it
+  holds exactly one entry per event, each command naming `dispatch.js`, and `hook-packs.json` lists one
+  pack per fragment; `--check` on the result exits 0, and after one fragment's `budget-ms` changes it exits 1.
   Red when: two entries share an event, or a changed pack field passes `--check`.
 - **AC4** — When `check-wiring.sh` runs over a planted settings file holding one non-dispatcher hook
-  entry, `check_packs` reds naming it; over a table row whose fragment is absent it reds; over an
-  empty table it prints `unarmed`.
-  Red when: a stray entry or an orphan row reads green, or zero packs read green.
+  entry no `[[foreign-hook]]` row declares, `check_packs` reds naming it; over a table row whose
+  fragment is absent it reds; over a `[[foreign-hook]]` row naming no wired entry it reds; over an
+  empty table it prints `unarmed`. And when `bash tools/check-wiring.sh` runs in this tree after the
+  render, `check_packs` reads green and prints `1 foreign entr(ies) declared`, its key
+  `PostToolUse memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js`; with that row removed from a
+  scratch copy of `.governance/deploy.toml`, it reds naming that key.
+  Red when: a stray entry, an undeclared foreign entry or an orphan row reads green, zero packs read
+  green, or this tree's settings red `check_packs`.
 - **AC5** — When the planted policy sets `runtime.hook-failure = "closed"`, every rendered entry
   carries `"onFailure": "block"`; with `open`, none does and `check-wiring.sh --session` prints
   `hook-failure — open`.
@@ -421,24 +455,24 @@ feeds payloads on stdin to `node dispatch.js <Event>`.
 
 ## 7. Gates
 
-`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `run-gates gov canary` · `leak shapes (every leftover ends within its bound)` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
+`settings-merge selftest` · `check-wiring self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `push-main self-test` · `pre-push self-test` · `measure-legs selftest` · `transition-audit arms` · `straggler-guard arms` · `recall floor arms` · `manifest-check self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `run-gates gov canary` · `leak shapes (every leftover ends within its bound)` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `tier2-review self-test` · `unattended-build self-test`
 
 New arm: tools/runtime/dispatch.test.sh · covers AC2 AC6 AC8 · a refusing, a warning and a failing pack under each `runtime.hook-failure` value and each judge, staged against a dispatcher stub that admits · none
-New arm: tools/check-wiring.test.sh · covers AC4 AC5 AC9 AC10 AC13 · a stray entry, an orphan row, an empty table, an allow rule, a second PermissionRequest hook, a missing witness row and a hooks path into a checkout · none
+New arm: tools/check-wiring.test.sh · covers AC4 AC5 AC9 AC10 AC13 · a stray entry, an undeclared foreign entry, an orphan foreign row, an orphan row, an empty table, an allow rule, a second PermissionRequest hook, a missing witness row and a hooks path into a checkout · none
 New arm: .githooks/pre-commit.test.sh · covers AC11 AC12 · a signalled hook and a refused commit, staged on today's untrapped pre-commit · none
 New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, staged on today's lander, which lands it · none
 
 ## 8. Open questions
 
 - **F1 — How does the dispatcher run a pack?** (a) Spawn each pack's rendered command and read its
-  verdict as the harness does; (b) require each pack as an in-process module. (b) cannot run the two
+  verdict as the harness does; (b) require each pack as an in-process module. (b) cannot run the
   bash packs and rewrites every node pack's entry point. Rung 3, the most capable option that keeps
   every pack's bytes. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 - **FACT-QUESTION · F2 — What does `runtime.hook-failure` `open` write as `onFailure`?** Probe:
   `grep -n onFailure` over the two research records §4 Evidence cites. Observation: the only value the
   harness documents is `block`, so `open` can only be written as the key's absence, the harness
   default; liveness: a second documented value would appear in the same changelog line. The layer
-  record agrees: under `closed`, settings-merge writes `"block"` on every entry (layer-runtime :668). RESOLVED
+  record agrees: under `closed`, settings-merge writes `"block"` on every entry (layer-runtime `[enforce]`). RESOLVED
   (agent, 2026-10-26, delegated): `closed` writes `"onFailure": "block"` on every entry, `open` writes
   none and the session arm names the policy in force. widens: none · relaxes: none
 - **F3 — Where does the lander register as a command adapter?** (a) Hand the `[[adapter]]` row to
@@ -452,7 +486,7 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F5 — Is the attended allowance a new write surface?** (a) The dispatcher approves only calls the
   owner listed under `allowance`; (b) it approves once the guard packs pass. (b) was the first text's
-  H1: nothing judged the call (layer-runtime :519-520). Rung 1, layer-runtime `[act]` :507-520.
+  H1: nothing judged the call (layer-runtime `[act]`, "What the first text did"). Rung 1, layer-runtime `[act]`.
   RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 
 - **F6 — Does the dispatcher read policy in process, as the hooks now do?** S5 and S6 spawn
@@ -487,6 +521,37 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   questions. widens: none · relaxes: none
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
+- **F8 — What does `check_packs` do with a hook entry no fragment renders?** This tree's
+  `.claude/settings.json` runs `memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js` from a
+  `PostToolUse` group of its own, wired on purpose by TOOL-dTrackedAtlas-4 (CLOSED, its S4 "The
+  wiring"), a live feature behind a default-on switch, and no fragment names it. As rev-8 stood, S4
+  reds every non-dispatcher entry, so this tree's own settings red once built and the close bar
+  cannot go green. The code decides the class: `run_fragment_merges` wires only the fragments the
+  target's receipt rows carry (`tools/govkit/govkit.py#run_fragment_merges`), and `merge` keeps a
+  foreign command beside a fragment's entry (`tools/settings-merge.py#merge`,
+  `tools/settings-merge.py#check_ours`), so today a non-fragment entry survives every render, and an
+  adopter's own hooks are the same class. Options: (a) the hook becomes a pack through a fragment
+  beside it, owner `dTrackedAtlas`, rendered behind the dispatcher; (b) S3 keeps a foreign group
+  byte-unchanged and `check_packs` grades it against `[[foreign-hook]]` rows the target declares in
+  `.governance/deploy.toml`, each naming its event, script, owner unit and why, deny by default, as
+  the same file's `[[own]]` rows declare adopter-owned bytes (`tools/govkit/govkit.py#resolve_owned_rows`);
+  (c) `check_packs` reads the codebase map's `harness-hooks` claims as the allowance; (d) S3's render
+  drops every entry no fragment claims. (a) is discarded: a fragment under `memory/` is in no kit's
+  receipt, so `run_fragment_merges` never renders it without a second discovery route, which §4's
+  rejected glob is; it rewrites a CLOSED unit's wiring in place, against principle.p19, whose AC8
+  reads that group in `.claude/settings.json`; and it leaves an adopter's own hook red. (c) is
+  discarded: the map's coverage requires a claim for every wired key, so it would admit every entry,
+  and deny by default is lost. (d) is discarded: it deletes a live feature's wiring and an adopter's
+  bytes. Recommendation: (b), which keeps TOOL-dTrackedAtlas-4 byte-unchanged, grades the whole
+  class for adopters, reuses the target descriptor's declared-row seam and the map's
+  `<event> <script>` key, and lets AC4 observe this tree green. A foreign entry stays outside the
+  dispatcher and its `onFailure`, as every entry is today, and a row on `PermissionRequest` reds
+  (S9), so no second allow path is admitted. RESOLVED (agent, 2026-12-06, delegated): (b), rung 3,
+  the one option surviving the vetoes and principle.p19, by the brief
+  2026-12-05-prompt-TOOL-dWellOiledMachine-10-built-base-brief and the driver's lift of its non-goals
+  for this fork. widens: none · relaxes: S4's red on a non-dispatcher entry, for a declared row only
+  options: (b) · pick: (b) · admitted-by: principle.p18
+
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft.
@@ -509,23 +574,36 @@ New arm: tools/push-main.test.sh · covers AC14 · a drifted `core.hooksPath`, s
   §10 · the baseline merged into TOOL-dWellOiledMachine-1's one `--settings` mapping, never a second
   flag, F7 resolved (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-10-one-settings-brief.
 - rev-8 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-9 · 2026-12-06 · §1 · §2 S1, S2, S3, S4, S5, S10, S12, S13, S14, S16 · §3 Non-goals, Edges · §4 Evidence,
+  Alternatives rejected, Files touched · §5 · §6 AC3, AC4 · §7 · §8 F1, F2, F5, F8 · §10 · the five consumes-from edges read built,
+  each naming its symbol; every bare line citation re-cited by symbol, key, heading or blob pin; §4 Evidence
+  corrected where the tree moved: seventeen fragments over 8 events plus one hand-wired command, the built-in
+  `AGENT_CAP` now `spawn-guard.fragment.json`, `agent-cap.js` now `spawn-guard.js`, a `SubagentStop` entry, a
+  third bash pack, and the `landed UNGATED` refusal push-main's own; S1, AC3 and Files touched follow the
+  seventeen; the `runtime points registry` leg named, and `tier2-review self-test` and
+  `unattended-build self-test`, which `tools/workflows/spec-audit-optin.fragment.json` trips, by the brief
+  2026-12-05-prompt-TOOL-dWellOiledMachine-10-built-base-brief; F8 opened and resolved (b) under the driver's
+  lift of that brief's non-goals: a hook entry no fragment renders, TOOL-dTrackedAtlas-4's `regen.js`
+  first, is kept by S3 and graded by S4 against declared `[[foreign-hook]]` rows, deny by default, with
+  `.governance/deploy.toml` touched and AC4 observing this tree green.
 
 ## 10. Reuse audit
 
-The seams extended are settings-merge's fragment loader and renderer (`load_fragment`, `render_command`,
-`merge`, `tools/settings-merge.py:252,282,428`), check-wiring's one fragment reader and its Check H
-(`tools/check-wiring.sh:159,746`), govkit's fragment wiring (`run_fragment_merges`,
-`remove_wired_fragments`, `tools/govkit/govkit.py:6109,6180`), pre-push's signal traps
-(`.githooks/pre-push:72-85`), the policy kit's readers, `policy.py get` run as a subprocess by
-settings-merge (S5) and `readPolicy` (`tools/policy/policy-mirror.js@a338c19c:211`) required in process by the
+The seams extended are settings-merge's fragment loader and renderer (`tools/settings-merge.py#load_fragment`,
+`tools/settings-merge.py#render_command`, `tools/settings-merge.py#merge`), check-wiring's one fragment
+reader and its Check H (`tools/check-wiring.sh#read_fragment_keys`, `tools/check-wiring.sh#check_hooks`),
+govkit's fragment wiring (`tools/govkit/govkit.py#run_fragment_merges`,
+`tools/govkit/govkit.py#remove_wired_fragments`), pre-push's signal traps
+(`.githooks/pre-push#write_signal_refusal`), the policy kit's readers, `policy.py get` run as a subprocess by
+settings-merge (S5) and `readPolicy` (`tools/policy/policy-mirror.js#readPolicy`) required in process by the
 dispatcher, the seam KICK-dKeptSession-8's hooks read through (§8 F6), and
 `launch_act` (I2) with the one `settings` mapping it hands `build_headless_argv`, which S7's baseline
 joins (TOOL-dWellOiledMachine-1 S2, §8 F7). The probe
 `python tools/codebase-map/reuse_lookup.py "run every registered hook for one event in order and fail
 closed when one crashes"` ranked `run`, `fail` and `run_git` by name stem, none a dispatcher; no
-existing seam fits the dispatcher itself, so it is new, over the fragments as they stand. Scout B's
-line cites `:252`, `:282`, `:428`, `:159`, `:445`, `:6109` and `:6180` hold at this base; its
-"`onFailure: "block"` for `failure = closed`" leaves `open` unstated, which §8 F2 settles.
+existing seam fits the dispatcher itself, so it is new, over the fragments as they stand. Scout B
+cites these seams by bare line numbers, which have moved since; the symbols above are where each sits
+at rev-9. Its "`onFailure: "block"` for `failure = closed`" leaves `open` unstated, which §8 F2 settles.
 
 Recall terms used: `python tools/memory-recall/query.py "how do hook fragments fail closed through
 one dispatcher entry per event" --terms "hook fragment dispatcher onFailure fail-closed
