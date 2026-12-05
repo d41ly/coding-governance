@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # adopt-unattended.sh — install the unattended-run kit's project-facing surface.
 #
-#   <prefix>/unattended/adopt-unattended.sh            # render $GOV_SKILL_HOME/unattended/SKILL.md (default .claude/skills)
+#   <prefix>/unattended/adopt-unattended.sh            # render {skill_home}/unattended/SKILL.md ($GOV_SKILL_HOME, default .claude/skills)
 #   <prefix>/unattended/adopt-unattended.sh --check    # verify the rendered Skill still matches the kit + conf
 #
 # Exit 0 = rendered / in sync · 1 = drift or a missing prerequisite · 2 = misconfigured.

@@ -2,7 +2,7 @@
 # adopt-runlog.sh — render the runlog Skill, and check that the rendered copy has not drifted.
 # gov:kit runlog@1.20
 #
-#   bash <this kit>/adopt-runlog.sh --scaffold    # render $GOV_SKILL_HOME/runlog/SKILL.md (default .claude/skills)
+#   bash <this kit>/adopt-runlog.sh --scaffold    # render {skill_home}/runlog/SKILL.md ($GOV_SKILL_HOME, default .claude/skills)
 #   bash <this kit>/adopt-runlog.sh --check       # the gate leg: is the rendered Skill a fresh render?
 #
 # The Skill answers an owner's questions about one unattended run, and it names two values that
