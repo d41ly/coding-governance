@@ -1295,20 +1295,26 @@ def check_pruned_head(journal_root, start) -> str | None:
     removed the lines a commitment hashed (TOOL-dWellOiledMachine-72 S1). An absent or empty producer
     file imposes no condition, since retention empties a producer idle past its window, and the why
     names each one; every file holding a line must still pass the head test, so an emptied file never
-    masks an edit in another (TOOL-dWellOiledMachine-86 S1, S2). None otherwise: a first line that does
-    not parse, or is not later than `start`, reads as no prune."""
+    masks an edit in another (TOOL-dWellOiledMachine-86 S1, S2). The population is `mdl.JOURNALS`, the
+    producers `measure_commitment` hashes from, and a file's head is its first line `rl.parse_line`
+    accepts: lines before it that do not decode or parse are skipped as `measure_commitment` skips them,
+    since retention keeps them, and a file with no parseable line reads as empty (TOOL-dWellOiledMachine-88
+    S1, S2). None otherwise: a head not later than `start` reads as no prune."""
     heads, empty = [], []
     for producer in mdl.JOURNALS:
         path = pathlib.Path(journal_root) / rl.PRODUCER_FILES[producer]
-        if not path.is_file() or path.stat().st_size == 0:
+        t = None
+        if path.is_file():
+            with path.open("rb") as fh:
+                for n, line in enumerate(fh, 1):
+                    try:
+                        t = float(rl.parse_line(line.rstrip(b"\n").decode("utf-8"), n).fields["t"])
+                        break
+                    except (UnicodeDecodeError, ValueError, KeyError):
+                        continue
+        if t is None:
             empty.append(producer)
             continue
-        with path.open("rb") as fh:
-            first = fh.readline().rstrip(b"\n")
-        try:
-            t = float(rl.parse_line(first.decode("utf-8"), 1).fields["t"])
-        except (UnicodeDecodeError, ValueError, KeyError):
-            return None
         if t <= float(start):
             return None
         heads.append(t)

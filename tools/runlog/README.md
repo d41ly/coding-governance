@@ -595,8 +595,10 @@ producer file to its window, so a run's hashed lines go. When the recomputed com
 every producer file holding a line begins with a line later than the run's start, `verify` prints
 `pruned` naming both instants, since that is what the prune leaves. An empty or absent producer file is
 what the prune leaves of a producer idle past the window, so it imposes no condition and the line ends
-`; <producer> empty` for each one; a journal whose every file is empty reads `pruned` too. A first line
-that does not parse has no head and stays `mismatch`. THE LIMIT: `verify` cannot tell retention from a deletion
+`; <producer> empty` for each one; a journal whose every file is empty reads `pruned` too. Only the
+`driver`, `gates` and `pushes` files are read, the producers a commitment hashes, so `runtime.log`
+decides nothing. A file's head is its first line that parses: the prune keeps a line that does not, so
+lines before the head are skipped, and a file with no parseable line reads as empty. THE LIMIT: `verify` cannot tell retention from a deletion
 of a journal file's head; it can tell either from an edit, insertion or deletion among the lines that
 remain, which still reads as a mismatch.
 

@@ -107,3 +107,16 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-05T06:41:56Z draw · re-dispatch · TOOL-dWellOiledMachine-86 · 10/258 · 20261205T064156Z-106bec
 
 2026-12-05T06:41:57Z dispatch · item a3de1d57 TOOL-dWellOiledMachine-86 · reason tools/runlog/record.py tools/runlog/selftest.py memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-86-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-86.md tools/runlog/README.md
+
+2026-12-05T07:30:43Z dispatch · item 479d859b TOOL-dWellOiledMachine-88 · reason tools/runlog/record.py tools/runlog/selftest.py
+
+2026-12-05T07:33:14Z brief · item TOOL-dWellOiledMachine-88 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-05T07:41:35Z draw · re-dispatch · TOOL-dWellOiledMachine-88 · 11/258 · 20261205T074135Z-25e6b3
+
+2026-12-05T07:41:35Z dispatch · item 479d859b TOOL-dWellOiledMachine-88 · reason tools/runlog/README.md
+2026-12-05T07:52:25Z draw · re-dispatch · TOOL-dWellOiledMachine-88 · 12/258 · 20261205T075225Z-f0b509
+
+2026-12-05T07:52:25Z dispatch · item 479d859b TOOL-dWellOiledMachine-88 · reason memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-acceptance-ledger.md memory/map/generated/symbols.json
+2026-12-05T08:02:37Z draw · re-dispatch · TOOL-dWellOiledMachine-88 · 13/258 · 20261205T080237Z-cf90cb
+
+2026-12-05T08:02:37Z dispatch · item 479d859b TOOL-dWellOiledMachine-88 · reason memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-88.md

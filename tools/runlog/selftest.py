@@ -6262,6 +6262,49 @@ def test_record_pruned_idle_producer():
           (r.returncode, "pruned — every producer file is empty" in r.stdout), (0, True))
 
 
+def test_record_pruned_head():
+    """TOOL-dWellOiledMachine-88 AC1, AC2: with `driver.log` pruned to lines newer than the run's start,
+    the `foreign-producer` case adds a `runtime.log` holding only older lines, which no commitment
+    hashes, and verifies `pruned`, exit 0; the `unparseable-head` case puts a line with no `t` at the
+    head of `driver.log` and verifies `pruned` naming the first parseable line's instant, exit 0."""
+    spec = importlib.util.spec_from_file_location(
+        "runlog_selftest_journal", rl.resolve_kit_dir("runtime", "journal.py", HERE) / "journal.py")
+    journal = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(journal)
+    fx = build_record_rotation()
+    repo, j = fx["repo"], fx["journals"]
+    p2 = rl_record.write_record(repo, build_model(repo, journals=j, run=2), journal_root=j, date=RECORD_DATE)
+    env = build_arm_env(repo.parent)
+    log = j / rl.PRODUCER_FILES["driver"]
+    late = render_driver_lines(40, "--status", phase_from="BUILDING", phase_to="BUILDING")
+    MODEL_LINES.extend(late)
+    log.write_bytes(render_journal_bytes(log.read_bytes(), late))
+    journal.write_retained_lines(log, MODEL_T0 + 35 * 60)
+    pruned = log.read_bytes()
+    head = rl_model.derive_iso(float(late[0]["t"]))
+    # foreign-producer: runtime.log is outside mdl.JOURNALS, so its older head decides nothing.
+    old = [dict(f, p="runtime") for f in render_driver_lines(1, "--status")]
+    runtime = j / rl.PRODUCER_FILES["runtime"]
+    runtime.write_bytes("".join(rl.render_line(f) + "\n" for f in old).encode("utf-8"))
+    check_true("foreign-producer liveness: runtime.log's head is older than run two's preflight",
+               float(rl.parse_line(runtime.read_bytes().split(b"\n")[0].decode("utf-8")).fields["t"])
+               < MODEL_T0 + 20 * 60)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("foreign-producer AC1: a producer outside mdl.JOURNALS decides nothing, pruned, exit 0",
+          (r.returncode, f"pruned — the journal's oldest line ({head})" in r.stdout), (0, True))
+    runtime.unlink()
+    # unparseable-head: retention keeps a line that does not parse, so it can sit at the head.
+    log.write_bytes(b"v=1\tp=driver\tev=start\n" + pruned)
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("unparseable-head AC2: the head is the first parseable line, pruned naming its instant, exit 0",
+          (r.returncode, f"pruned — the journal's oldest line ({head})" in r.stdout), (0, True))
+    # A file holding no parseable line reads as empty (S2), beside the unparseable head above.
+    log.write_bytes(b"v=1\tp=driver\tev=start\n")
+    r = run_runlog(["verify", str(p2), "--journals", str(j)], repo, env)
+    check("unparseable-head: a journal with no parseable line reads the all-empty pruned, exit 0",
+          (r.returncode, "pruned — every producer file is empty" in r.stdout), (0, True))
+
+
 def test_record_ac7_cli():
     """AC7: `record --write` writes the record and prints, on stdout, the index re-render command and a
     commit subject naming the slug and no unit id; without `--write` it prints the record and writes
