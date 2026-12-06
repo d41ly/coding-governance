@@ -9,6 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-06-build-TOOL-dWellOiledMachine-966-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-966-acceptance-ledger.md) | journal | — |
+| [2026-12-07-build-TOOL-dWellOiledMachine-966-red-fix-30.md](../build/2026-12-07-build-TOOL-dWellOiledMachine-966-red-fix-30.md) | red-fix | — |
 
 <!-- /gen:spec-records -->
 
