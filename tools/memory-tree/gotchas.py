@@ -1147,10 +1147,31 @@ def derive_observe_verdict(clean, planted, ceiling) -> tuple:
     return "unobservable", f"planted exit {planted}"
 
 
+def resolve_observed_argv(argv: list) -> list:
+    """A copy of `argv` whose leading `bash` is the kit's `corpus_ids.resolve_bash()` and whose leading
+    `python` or `python3` is `sys.executable`, every other element unchanged (TOOL-dLinkedLibrary-67 S1):
+    no observed run starts from a name `PATH` resolves, since on a Windows node with WSL a bare `bash` is
+    the System32 launcher and runs the leg under another filesystem. `regen.py#run_command` is the
+    precedent. A resolver failure is raised as this module's `Problem`, its text kept."""
+    if not argv:
+        return []
+    head = argv[0]
+    if head == "bash":
+        mod = _load_corpus_ids()
+        try:
+            head = mod.resolve_bash()
+        except mod.Problem as exc:  # the sibling's own Problem, a different class
+            raise Problem(str(exc)) from None
+    elif head in ("python", "python3"):
+        head = sys.executable
+    return [head, *argv[1:]]
+
+
 def cmd_observe(root: str, conf: dict, target: str) -> int:
     """`--observe <class>|--all` (TOOL-dLinkedLibrary-24 S3): for each class carrying `gate:` and
     `planted:`, clone HEAD into a scratch directory under the temp root, run the leg's argv from the
-    manifest there clean, then with the plant's index blob applied by `git apply`, and write the verdict
+    manifest there, its first word resolved by `resolve_observed_argv` (a resolver failure read
+    `unobservable` with its text, nothing run), clean, then with the plant's index blob applied by `git apply`, and write the verdict
     into the record's `observed:` line. Each run is bounded by the leg row's `ceiling`, else
     `OBSERVE_CEILING`, and read by `derive_observe_verdict` (TOOL-dLinkedLibrary-49): `refused` only on a
     planted exit of 1 after a clean exit 0, `passed` on 0, and every other outcome, a plant that does
@@ -1183,25 +1204,33 @@ def cmd_observe(root: str, conf: dict, target: str) -> int:
         argv = [resolve_prefix_token(a, troot) for a in row.get("argv") or []]
         if not argv:
             raise Problem(f"gotchas: leg `{r['gate']}` carries no argv in LEG_MANIFEST")
-        if argv[0] in ("python", "python3"):
-            argv[0] = sys.executable   # ponytail: the runner's own first-word rule, `measure_legs.derive_leg_argv`
+        try:
+            argv, unstartable = resolve_observed_argv(argv), ""   # resolved once, both runs reuse it
+        except Problem as exc:
+            unstartable = str(exc)
         plant = subprocess.run(["git", "cat-file", "blob", blobs[r["planted"]]], cwd=root,
                                capture_output=True, check=True).stdout
         ceiling = row.get("ceiling") or OBSERVE_CEILING
         try:
-            # The kit's read-only-safe scratch: a clone's objects are read-only on Windows.
-            with build_scratch_dir(prefix="gotchas-observe-") as scratch:
-                clone = os.path.join(scratch, "c")
-                run("git", "clone", "-q", "--no-checkout", root, clone)
-                run("git", "-c", "advice.detachedHead=false", "checkout", "-q", head, cwd=clone)
-                clean = run_bounded(argv, clone, ceiling)
-                ap = subprocess.run(["git", "apply"], cwd=clone, input=plant, capture_output=True) if clean == 0 else None
-                if ap is not None and ap.returncode:
-                    verdict = "unobservable"
-                    why = "git apply: " + ap.stderr.decode("utf-8", "replace").strip().replace("\n", " ")
-                else:
-                    planted = run_bounded(argv, clone, ceiling) if ap is not None else None
-                    verdict, why = derive_observe_verdict(clean, planted, ceiling)
+            if unstartable:
+                # A run that cannot start reads `unobservable`, as 49's table reads every non-verdict outcome.
+                verdict, why = "unobservable", unstartable
+            else:
+                # The kit's read-only-safe scratch: a clone's objects are read-only on Windows.
+                with build_scratch_dir(prefix="gotchas-observe-") as scratch:
+                    clone = os.path.join(scratch, "c")
+                    run("git", "clone", "-q", "--no-checkout", root, clone)
+                    run("git", "-c", "advice.detachedHead=false", "checkout", "-q", head, cwd=clone)
+                    clean = run_bounded(argv, clone, ceiling)
+                    ap = subprocess.run(["git", "apply"], cwd=clone, input=plant, capture_output=True) if clean == 0 else None
+                    if ap is not None and ap.returncode:
+                        verdict = "unobservable"
+                        why = "git apply: " + ap.stderr.decode("utf-8", "replace").strip().replace("\n", " ")
+                    else:
+                        planted = run_bounded(argv, clone, ceiling) if ap is not None else None
+                        verdict, why = derive_observe_verdict(clean, planted, ceiling)
+                if why.startswith("past "):
+                    why += f"\n    resolved: {argv[0]}"   # the head that ran past its bound
         except subprocess.CalledProcessError as exc:
             raise Problem(f"gotchas: --observe could not clone HEAD for {r['name']} — "
                           f"{(exc.stderr or '').strip() or f'git exited {exc.returncode}'}") from None
@@ -1960,10 +1989,14 @@ def cmd_selftest() -> int:
         # ---- TOOL-dLinkedLibrary-61 AC1 observe-tree-hang: the planted run's grandchild holds the output
         # ---- and sleeps 10 s under a ceiling of 2, so only a tree kill with file-routed output returns
         # ---- within 5 s and leaves it dead. RED with HEAD's `subprocess.run(capture_output=True)` body.
+        # ---- TOOL-dLinkedLibrary-67 S3: the leading `bash` is `resolve_observed_argv`'s to resolve, and
+        # ---- the grandchild names its interpreter by path, so nothing in the plant resolves through PATH.
         import json
+        import shlex
         import time
         pidfile = os.path.join(base, "tree-hang.pid").replace("\\", "/")
-        script = ("grep -q BROKEN target.txt || exit 0; python -c \"import os, sys, time; "
+        py = shlex.quote(sys.executable.replace("\\", "/"))
+        script = (f"grep -q BROKEN target.txt || exit 0; {py} -c \"import os, sys, time; "
                   "f = open(sys.argv[1], 'w', encoding='utf-8'); f.write(str(os.getpid())); f.close(); "
                   f"time.sleep(10)\" '{pidfile}'; true")
         tree_leg = {"name": "tree hang leg", "argv": ["bash", "-c", script], "ceiling": 2}
@@ -1982,10 +2015,30 @@ def cmd_selftest() -> int:
             out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True,
                                  encoding="utf-8", errors="replace").stdout
             return str(pid) in out.split()
-        t0 = time.monotonic()
-        ttext = run_capture(lambda: cmd_observe(tt, ct, "c-tree"))
-        took = time.monotonic() - t0
+        heads, real_run = [], run_bounded
+
+        def spy_run(argv, cwd, ceiling):
+            heads.append(argv[0])   # the head each observed run hands `Popen`
+            return real_run(argv, cwd, ceiling)
+        globals()["run_bounded"] = spy_run
+        try:
+            t0 = time.monotonic()
+            ttext = run_capture(lambda: cmd_observe(tt, ct, "c-tree"))
+            took = time.monotonic() - t0
+        finally:
+            globals()["run_bounded"] = real_run
         time.sleep(1)
+        # ---- TOOL-dLinkedLibrary-67 AC1 AC2 observe-resolves: both runs of the bash-led leg reach `Popen`
+        # ---- headed by the kit's resolved bash, never a bare `bash` or one under System32; a leading
+        # ---- python3 is the running interpreter and any other head is untouched. RED with the
+        # ---- `resolve_observed_argv` call dropped from `cmd_observe`, which hands `Popen` a bare `bash`.
+        want_bash = _load_corpus_ids().resolve_bash()
+        arm("TOOL-dLinkedLibrary-67 observe-resolves: --observe hands Popen the kit's resolved bash, not one "
+            "under System32, and a leading python3 the running interpreter", "[rc=0]",
+            lambda: (print(heads, want_bash), 0 if heads == [want_bash, want_bash]
+                     and "system32" not in want_bash.lower().replace("\\", "/").split("/")
+                     and resolve_observed_argv(["python3", "x.py"]) == [sys.executable, "x.py"]
+                     and resolve_observed_argv(["git", "status"]) == ["git", "status"] else 1)[1])
         arm("TOOL-dLinkedLibrary-61 observe-tree-hang: a planted run whose grandchild sleeps past the 2 s "
             "ceiling returns within 5 s, reads `unobservable` past 2s, and leaves the grandchild dead", "[rc=0]",
             lambda: (print(ttext + f"took {took:.1f}s"), 0 if took < 5

@@ -39213,6 +39213,11 @@
       "file": "tools/run-gates/run-selftests.sh"
     },
     {
+      "id": "resolve_observed_argv",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "resolve_own_claim",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
