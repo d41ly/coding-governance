@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap
 
-**Status:** DEFERRED · rev-8 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-9 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0301@29109ea6 whole
 **Carries:** node:policy-key.memory.default-load
@@ -20,6 +20,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-23-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-23-1-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-23-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-23-2-spec-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -37,9 +40,12 @@ letting the harness cut it silently (night pass, point 5).
 ## 2. Scope (IN)
 
 - **S1** — The key's reader. `manifest-check.sh` reads `memory.default-load` once per hook run through
-  `policy-shim.sh get memory.default-load` (I31; `tools/policy/catalogue.toml:1392`, values `card`,
-  `card-and-live`, `card-and-map`, default `card-and-map`). A refused read loads `card` and prints
-  `load — card only: memory.default-load refused`. Observed by AC1.
+  its one policy reader, `read_card_policy` (`skills/session-kickoff/manifest-check.sh#read_card_policy`),
+  which this unit extends with the key's default and closed set: the `[[key]]` row `memory.default-load`
+  of `tools/policy/catalogue.toml`, values `card`, `card-and-live`, `card-and-map`, default
+  `card-and-map` (I31). A refused read, `read_card_policy`'s exit 1, loads `card` and prints
+  `load — card only: memory.default-load refused`; no policy kit beside the engine reads the default, as
+  every key of that reader does. Observed by AC1.
 - **S2** — The set. `card` is the card the hook already prints. `card-and-map` adds the level-0 map,
   `python tools/memory-tree/gov_map.py`'s output from its cache `<git-common-dir>/gov/map/<tree>.map`
   (TOOL-dTotalRecall-14 S2, S7); `card-and-live` adds the generated `memory/LIVE.md`. The extra is
@@ -48,42 +54,77 @@ letting the harness cut it silently (night pass, point 5).
   its cache and any reader of `memory.map-budget` are not in the tree. While `gov_map.py` is not in
   the tree, `card-and-map` loads `card` and prints `load — card only: no map renderer`, the form S1's
   refused read prints, judged before S7's cap (§8 F5); the map half arms when a renderer lands, on that
-  ask's outcome. Observed by AC1 and AC9.
+  ask's outcome. The level-0 map is not the instruction map `derive_map_block`
+  (`skills/session-kickoff/manifest-check.sh#derive_map_block`) already prints first in a replay, whose
+  `map —` line this unit leaves as it is. Observed by AC1 and AC9.
 - **S3** — Who loads it. Only a session whose binding (I17, TOOL-dWellOiledMachine-12) reads
   `owner: yes`; an act session loads its work order and gets no extra. Observed by AC2.
-- **S4** — When. The same load runs inside `--card --write` at `startup` and `clear`, and inside
-  `--card --replay` at `resume`, `compact` and `fork`, so the three moments the clause names, startup,
-  resume and compaction, print one shape. Observed by AC1 and AC3.
+- **S4** — When. The same load runs inside `--card --write` at `startup` and `clear`, the
+  `orientation-card` pack's run of `write_card`
+  (`skills/session-kickoff/manifest-check.sh#write_card`), and inside `--card --replay` at `resume`,
+  `compact` and `fork`, the `orientation-replay` pack's run of `print_replay`
+  (`skills/session-kickoff/manifest-check.sh#print_replay`), whose matcher TOOL-dWellOiledMachine-12
+  S3 widens to `fork`. So the three moments the clause names, startup, resume and compaction, print one
+  shape. Observed by AC1 and AC3.
 - **S5** — The last line. Every run of S4 ends with the one `next —` line (I13) that
-  TOOL-dWellOiledMachine-2's `next` verb prints for the binding's build at that moment, after the
-  `now —` line; with no build named, or a verb that does not answer inside 10 s, it prints I13's
-  terminal `next — none · <reason>`. Nothing is printed after it. Observed by AC3.
-- **S6** — The cap, measured. `python tools/runtime/measure_hook_cap.py --live` starts one headless
-  session through `launch_act` (I2, TOOL-dWellOiledMachine-1) in a scratch repository whose SessionStart
-  hook prints a 32768-byte numbered map, reads the session's transcript for that hook's delivered
-  output, and writes the `[[capability]]` row `session-start-output-cap` to the harness's table
-  `tools/runtime/harnesses/claude-code.toml` (I7, TOOL-dWellOiledMachine-14): `value` the delivered
-  byte count, `measured-on` the date, `binary-version` the harness's `--version`, and `cut` = `yes` when
-  the delivered count fell short of 32768. `--transcript <file>` runs the same reading over a recorded
-  transcript offline. Observed by AC4 and AC5.
-- **S7** — Armed only once measured. While the session harness's table holds no
-  `session-start-output-cap` row, `card-and-map` and `card-and-live` load `card` only and print
-  `load — card only: the hook output cap is unmeasured for <harness>`. Observed by AC6.
-- **S8** — The size check. Before printing, the hook sums the bytes of everything this run prints, the
-  card, the extra, the `now —` and `next —` lines and the lines TOOL-dPlacedRequest-2 S7 and
-  PLAY-dOrderedCharter-4 add to the replay. Over the measured cap it withholds the extra and prints
+  TOOL-dWellOiledMachine-2's `next` verb prints for the binding's build at that moment, printed after
+  `print_card_said` (`skills/session-kickoff/manifest-check.sh#print_card_said`) in both the `write`
+  and the `replay` branch of the card verbs, so at a replay it follows the `now —` line `print_replay`
+  ends with, and the replay order its comment states (I10) gains `next —` as its last line. With no
+  build named, or a verb that does not answer inside 10 s, it prints I13's terminal
+  `next — none · <reason>`. Nothing is printed after it. Observed by AC3.
+- **S6** — The cap, measured, by the harness conformance fixture TOOL-dWellOiledMachine-36 built (§8
+  F6). `run_live_record` (`tools/runtime/conformance.py#run_live_record`) gains one probe case,
+  `session-start-cap`, launched as every case is through `run_probe`
+  (`tools/runtime/conformance.py#run_probe`) and so through `launch_act`
+  (`tools/runtime/launch.py#launch_act`, I2, TOOL-dWellOiledMachine-1). Its probe settings, written
+  beside `render_probe_settings`' (`tools/runtime/conformance.py#render_probe_settings`), carry a
+  SessionStart hook printing a 32768-byte numbered map in the shape the dispatcher delivers a pack's
+  text, `hookSpecificOutput.additionalContext` (`tools/runtime/dispatch.js#renderOutput`); the case
+  directory keeps the session's transcript, found by its session id under the harness's transcript
+  home (`tools/runtime/conformance.py#TRANSCRIPT_DIRS`). `derive_conformance_rows`
+  (`tools/runtime/conformance.py#derive_conformance_rows`) derives the row `session-start-output-cap`
+  from the SessionStart hook attachment that transcript records: `value` the delivered byte count, and
+  the extra `cut` = `"yes"` when it fell short of 32768, else `"no"`. A record with no such case, or a
+  transcript with no such attachment, reads `unmeasured`, never a value of 0. `conformance.py run --live
+  --write` writes the row through `write_capability_rows`
+  (`tools/runtime/harness.py#write_capability_rows`) to `tools/runtime/harnesses/claude-code.toml`
+  (I7, TOOL-dWellOiledMachine-14), dated and versioned as every row it writes, and `run --replay <dir>`
+  derives it from recorded records offline (`tools/runtime/conformance.py#run_conformance`). This unit
+  adds `session-start-output-cap` to `tools/runtime/harness.py#CAPABILITY_NAMES`, since
+  `check_capability_rows` (`tools/runtime/harness.py#check_capability_rows`) refuses a row of any other
+  name. Observed by AC4 and AC5.
+- **S7** — Armed only once measured. The hook reads the cap by
+  `harness.py capability claude-code session-start-output-cap` (exit 0 measured, 1 `unmeasured`), the
+  runtime kit found by `resolve_kit_file`
+  (`skills/session-kickoff/manifest-check.sh#resolve_kit_file`), as unit 12 S10 reads its row. While it
+  answers `unmeasured`, or no runtime kit resolves, `card-and-map` and `card-and-live` load `card` only
+  and print `load — card only: the hook output cap is unmeasured for <harness>`. Observed by AC6.
+- **S8** — The size check. Before printing, the hook sums the bytes of everything this run prints: the
+  card, the extra, the `next —` line and, at a replay, every line `print_replay` prints in its I10
+  order, the instruction map, the card's `card —` line from `resolve_build_card`
+  (`skills/session-kickoff/manifest-check.sh#resolve_build_card`), the `route —`, `resume —` and
+  `partial —` lines, the `position —`, `lead —` and `context —` lines and the `now —` line, and the
+  door lines `print_card_said` prints. Over the measured cap it withholds the extra and prints
   `load — over cap · <n> bytes · cap <c> · withheld <map|live>`; when the card and the closing lines
   alone are over, it prints only that line, the `now —` line and the `next —` line. The run exits 0
-  either way, since a SessionStart hook's output reaches the session only then, and never prints more
-  than the cap. Observed by AC7.
+  either way, since the dispatcher reads a pack's text into the session only from an exit-0 run, a
+  `record` pack's exit 2 said on stderr alone (`tools/runtime/dispatch.js#runPacks`), and never prints more than the cap.
+  What S8 does not sum: the text the event's later packs, `check-wiring` and `procmon-session`, add to
+  the one joined context after this pack's (§8 F7). Observed by AC7.
 - **S9** — The fixture arms live in `skills/session-kickoff/manifest-check.test.sh` with a planted
-  policy file, a planted capability table and a stub `next` verb, and `measure_hook_cap.py --fixture`
-  reads three recorded transcripts. The leg `runtime hook-cap fixtures` runs it: one `[[gate_leg]]`
-  row of `tools/runtime/kit.toml` holding every manifest key, `enforces = ["principle.p27"]` (§8 F4), made by `python
-  tools/run-gates/leg_factory.py new`, whose `--write` renders it into `tools/gate-legs.json`
-  (TOOL-dWitnessedBar-11 S1 to S3; TOOL-dOrderedCharter-7 S3 reds a leg with no `enforces`).
-  `leg_factory.py` is not in the tree at this base, so until that unit lands the pass hand-edits the
-  manifest row to equal the declaration and records that it did. Observed by AC1 to AC8.
+  policy file, a planted capability table under `GOV_HARNESS_TABLES` and a stub `next` verb; three
+  synthetic conformance records under the new `tools/runtime/fixtures/hook-cap/`, each holding a
+  `session-start-cap` case and a `[claims]` row for `session-start-output-cap`, are read by
+  `conformance.py run --replay`, which exits 1 on a row that differs from its claim. The leg
+  `runtime hook-cap fixtures` runs that replay: one `[[gate_leg]]` row of `tools/runtime/kit.toml`,
+  `enforces = ["principle.p27"]` (§8 F4), made by
+  `python tools/run-gates/leg_factory.py new "runtime hook-cap fixtures" --kit runtime --argv
+  '["python", "{kit}/conformance.py", "run", "--replay", "{kit}/fixtures/hook-cap"]' --subject kit …`,
+  whose `--write` renders it into `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1 to S3;
+  PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`). The kit descriptor's `project-owned` list
+  names each new fixture file, which the runtime self-test's fixture-list arm requires. Observed by AC1
+  to AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -91,28 +132,40 @@ letting the harness cut it silently (night pass, point 5).
 - The level-0 map's renderer, budget and cache: TOOL-dTotalRecall-14.
 - The binding and the card's re-attachment cap: TOOL-dWellOiledMachine-12. The card's home:
   TOOL-dWellOiledMachine-38.
-- The instruction map in the replay: PLAY-dOrderedCharter-4. Its bytes count toward S8's sum.
+- The instruction map in the replay: PLAY-dOrderedCharter-4, `derive_map_block`. Its bytes count toward
+  S8's sum.
 - A second harness's cap: each adapter's row is measured on that harness when its adapter lands.
+- A cap over the event's whole joined context in the dispatcher (§8 F7).
 
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-12` — `session-bindings`: the binding's `owner` and `build` decide who loads the set and which build `next` answers for
-- **consumes-from** `TOOL-dWellOiledMachine-14` — the `[[capability]]` table S6 writes `session-start-output-cap` to and S7 and S8 read
+- **consumes-from** `TOOL-dWellOiledMachine-14` — `tools/runtime/harness.py#CAPABILITY_NAMES`, which S6 adds `session-start-output-cap` to, `tools/runtime/harness.py#write_capability_rows`, through which the row is written, and `tools/runtime/harness.py#read_capability`, which `harness.py capability` answers S7 and S8 from
 - **consumes-from** `TOOL-dWellOiledMachine-2` — the `next —` line the load ends with, and its terminal form
-- **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, the one launcher the live measurement starts its headless session through
+- **consumes-from** `TOOL-dWellOiledMachine-1` — `tools/runtime/launch.py#launch_act`, the one launcher the live measurement's probe session starts through, by `run_probe`
 - **consumes-from** external — `gov_map.py` and its cache (TOOL-dTotalRecall-14 S2, S7)
-- **hands-off** `TOOL-dWellOiledMachine-79` — the session-start fallback and `measure_hook_cap.py` (findings 23, 41, 57), which the spec audit's minors batch repairs
+- **hands-off** `TOOL-dWellOiledMachine-79` — the session-start fallback and the hook-cap measurement (findings 23, 41, 57), which the spec audit's minors batch repairs
 - **hands-off** `TOOL-dWellOiledMachine-90` — the map extra keyed on `owner`, which treats `machine` as `yes` (finding 38)
 
 ## 4. Design
 
 ### Evidence
 
-At this base the startup hook writes the card and the replay prints the stored card and one `now —`
-line (`skills/session-kickoff/manifest-check.sh:706-725`); neither prints a map, a `next —` line or
-checks a size against any harness figure. The one documented hook channel figure in the tree is
-`ROUTE_CONTEXT_CAP=10000` (`tools/hooks/scratch-guard.js:1456`), the harness's documented cap for a
-SubagentStart context, not a measured SessionStart one. The map's default budget is `32k`
+SessionStart runs as one settings entry, `node tools/runtime/dispatch.js SessionStart`, over the packs
+`.claude/hook-packs.json` orders: `orientation-card` (`startup|clear`) runs `manifest-check.sh --card
+--write` and `orientation-replay` (`resume|compact`) runs `--card --replay`, each a `record` pack with a
+`budget-ms` of 60000 (`skills/session-kickoff/orientation-card.fragment.json`,
+`skills/session-kickoff/orientation-replay.fragment.json`), then `check-wiring` and `procmon-session`.
+`runPacks` joins every pack's text into one `additionalContext` (`tools/runtime/dispatch.js#runPacks`).
+At this base the write prints the card and the door lines, and the replay prints the instruction map,
+the stored card, the build's `card —` line, the resume, position, lead and context lines and one `now —`
+line (`skills/session-kickoff/manifest-check.sh#print_replay`); neither prints a level-0 map or a
+`next —` line, or checks a size against any harness figure. The card's own cap is `CARD_CAP_BYTES`
+(`skills/session-kickoff/manifest-check.sh#CARD_CAP_BYTES`), a byte figure of the card alone. The one
+documented hook channel figure in the tree is `ROUTE_CONTEXT_CAP`, 10000
+(`tools/hooks/scratch-guard.js#ROUTE_CONTEXT_CAP`), the harness's documented cap for a SubagentStart
+context, not a measured SessionStart one. No `[[capability]]` row of the claude-code table names a
+SessionStart output cap, and `CAPABILITY_NAMES` admits none. The map's default budget is `32k`
 (TOOL-dTotalRecall-14 S6), which is why the measurement uses a 32 KiB map: the default load is sized to
 come back whole only if that much survives the channel.
 
@@ -129,29 +182,39 @@ next — item.build.unit · actor builder · key item.build.unit@1·2#9b1c
 
 ### The measurement
 
-The live arm's hook prints lines `map-line-<n>` padded to 64 bytes, 512 lines, so the delivered count
-and the last line seen both say where a cut fell. The reading takes the SessionStart hook's attachment
-from the transcript the launch names; a transcript with no such attachment is a refusal, exit 2, never
-a row of 0. The row is PINNED to its `binary-version`, and a later harness version re-runs `--live`.
+The probe case's hook prints lines `map-line-<n>` padded to 64 bytes, 512 lines, as one
+`additionalContext`, so the delivered count and the last line seen both say where a cut fell. The
+derivation takes the SessionStart hook's attachment from the transcript the case keeps; a transcript
+with no such attachment reads `unmeasured`, as a launch a record lacks reads in every conformance row,
+never a row of 0. The row is PINNED to its `binary-version`, and a later harness version re-runs
+`conformance.py run --live --write`.
 
 ### Inventory
 
 | Identifier | Kind | Where |
 |---|---|---|
-| `session-start-output-cap` | capability row | `tools/runtime/harnesses/claude-code.toml` |
-| `measure_hook_cap.py` `--live`, `--transcript`, `--fixture` | CLI | `tools/runtime/measure_hook_cap.py` |
-| `load —` | output line | `manifest-check.sh` |
+| `session-start-output-cap` | capability name and row | `tools/runtime/harness.py#CAPABILITY_NAMES`, `tools/runtime/harnesses/claude-code.toml` |
+| `session-start-cap` | conformance probe case | `tools/runtime/conformance.py` |
+| `memory.default-load` | a key `read_card_policy` reads | `skills/session-kickoff/manifest-check.sh` |
+| `load —` | output line | `skills/session-kickoff/manifest-check.sh` |
 | `runtime hook-cap fixtures` | gate leg | `[[gate_leg]]` row of `tools/runtime/kit.toml` |
 
 ### Files touched (estimate)
 
-- `skills/session-kickoff/manifest-check.sh`
-- `skills/session-kickoff/manifest-check.test.sh`
-- `tools/runtime/measure_hook_cap.py` (new)
-- `tools/runtime/harnesses/claude-code.toml`
-- `tools/runtime/kit.toml`
-
-`tools/gate-legs.json` is the factory's render of the leg's declaration (S9).
+- `skills/session-kickoff/manifest-check.sh`: S1 to S8
+- `skills/session-kickoff/manifest-check.test.sh`: the arm in §7
+- `skills/session-kickoff/SKILL.md`: the session-start paragraph
+- `tools/runtime/conformance.py`: the `session-start-cap` case and its row
+- `tools/runtime/harness.py`: `session-start-output-cap` in `CAPABILITY_NAMES`
+- `tools/runtime/fixtures/hook-cap/` (new): the three synthetic records
+- `tools/runtime/kit.toml`: the leg's declaration and the fixture files in its `project-owned` list
+- `tools/runtime/harnesses/claude-code.toml`: the row AC5's live run writes
+- `help/orientation-card.md`: the default load and its `load —` line
+- `tools/gate-legs.json` (rendered by `leg_factory.py --write`, never edited)
+- `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md` and
+  `memory/map/generated/symbols.json` (re-rendered at the close for the new functions)
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
+  closing this spec
 
 ### Alternatives rejected
 
@@ -159,29 +222,34 @@ a row of 0. The row is PINNED to its `binary-version`, and a later harness versi
   clause asks for a measured SessionStart cap before the default is armed.
 - **Truncate the set to the cap.** A cut map reads as a whole one; withholding it and saying so is the
   clause's "rather than letting the harness cut it silently".
-- **A separate SessionStart entry for the load.** Hooks of one event run in parallel, so its output
-  could not be ordered before the `next —` line or summed with the card's.
+- **A separate SessionStart pack for the load.** The dispatcher runs one event's packs in table order
+  and joins their text, so a second pack's bytes would not be summed with the card's, and its output
+  would follow the card pack's `next —` line.
+- **A measuring script of its own beside the conformance fixture.** §8 F6.
 
 ## 5. Production-readiness checklist
 
 - security — reads only the tree's own generated map, `memory/LIVE.md` and the policy key; the live
-  measurement runs in a scratch repository through the one launcher.
-- perf / scale — the map comes from its cache; one `next` call bounded at 10 s; the sum is over bytes
-  already rendered.
+  measurement runs in the conformance fixture's scratch repository through the one launcher.
+- perf / scale — the map comes from its cache; one `next` call bounded at 10 s, inside the pack's
+  60000 ms budget; the sum is over bytes already rendered.
 - error / empty / loading states — a refused key, an unmeasured cap, a missing map and a silent `next`
   verb each print a `load —` or `next — none` line and the card still arrives.
 - observability — the `load —` line names the value, the bytes and any withholding.
 - risks — a cap measured on one binary version may shrink on another; the row's `binary-version` says
-  which, and S7 holds the default off where no row exists.
-- testing — the arms in §7 and AC1 to AC7.
+  which, and S7 holds the default off where no measured row exists. The later packs' text is not summed
+  (§8 F7).
+- testing — the arms in §7 and AC1 to AC9.
 - migration — none; the default is held off until the row exists.
-- user docs — `skills/session-kickoff/SKILL.md`'s session-start paragraph names the load and its line.
+- user docs — `help/orientation-card.md` and `skills/session-kickoff/SKILL.md`'s session-start
+  paragraph name the load and its line.
 
 ## 6. Acceptance criteria
 
 The fixture is a scratch repository with the kickoff kit, unit 12's binding with `owner: yes` and
-`build: fx`, a planted `.governance/policy.toml`, a planted capability table, a stub `gov_map.py` with
-its map cache and a stub `next` verb printing `next — item.build.unit · actor builder · key k1`.
+`build: fx`, a planted `.governance/policy.toml`, a planted capability table under
+`GOV_HARNESS_TABLES`, a stub `gov_map.py` with its map cache and a stub `next` verb printing
+`next — item.build.unit · actor builder · key k1`.
 
 - **AC1** — When `bash manifest-check.sh --card --write --session t1` runs under each planted value of
   `memory.default-load`, `card` prints no `load —` extra, `card-and-map` prints the stub map after a
@@ -194,26 +262,30 @@ its map cache and a stub `next` verb printing `next — item.build.unit · actor
   last line of its output is `next — item.build.unit · actor builder · key k1`, after the `now —` line;
   with the stub verb sleeping 15 s it is `next — none · next verb did not answer`.
   Red when: any line follows the `next —` line, or the replay ends without one.
-- **AC4** — When `python measure_hook_cap.py --fixture` reads its three recorded transcripts, one whole,
-  one cut at 10000 bytes and one with no hook attachment, it writes `value` 32768 with `cut = "no"`,
-  `value` 10000 with `cut = "yes"`, and refuses the third with exit 2.
-  Red when: a cut transcript reads as whole, or the missing attachment writes a row.
-- **AC5** — When `python measure_hook_cap.py --live` runs on a node with the pinned harness binary, the
-  table gains a `session-start-output-cap` row naming that `binary-version` and the delivered bytes.
+- **AC4** — When `python tools/runtime/conformance.py run --replay tools/runtime/fixtures/hook-cap`
+  reads its three records, one whose transcript holds the whole attachment, one cut at 10000 bytes and
+  one with no hook attachment, it prints `session-start-output-cap · 32768`, `· 10000` and
+  `· unmeasured` for them, each its record's claim, and exits 0; the cut record's row carries
+  `cut = "yes"`.
+  Red when: a cut transcript reads as whole, or the missing attachment reads as a value.
+- **AC5** — When `python tools/runtime/conformance.py run --live --write` runs on a node with the pinned
+  harness binary, the table gains a `session-start-output-cap` row naming that `binary-version` and
+  the delivered bytes, and `python tools/runtime/harness.py --check` exits 0.
   Red when: the row's value is not what the transcript shows delivered.
-  cost: one headless session, about a minute.
+  cost: one headless session per probe case, a few minutes for the whole fixture.
   permission: a live harness launch, which a spec pass may not run; the build run's main loop runs it.
-  fixture: the pinned binary is the one TOOL-dWellOiledMachine-1's spike records; the tree holds no row.
-- **AC6** — When the table holds no `session-start-output-cap` row and the value is `card-and-map`, the
-  write prints `load — card only: the hook output cap is unmeasured for claude-code` and no map.
+  fixture: the pinned binary is the one the conformance fixture discovers; the tree holds no row.
+- **AC6** — When the planted table holds no measured `session-start-output-cap` row and the value is
+  `card-and-map`, the write prints `load — card only: the hook output cap is unmeasured for
+  claude-code` and no map.
   Red when: the map is loaded with the cap unmeasured.
 - **AC7** — When the planted row says 6000 and the stub map is 8000 bytes, the replay prints
   `load — over cap`, withholds the map, ends with the `next —` line, prints at most 6000 bytes and
   exits 0; with the row at 400 it prints only the over-cap, `now —` and `next —` lines.
   Red when: output over the cap is printed, or the run exits non-zero.
 - **AC8** — When `grep -n -A16 "runtime hook-cap fixtures"` runs over the runtime kit's `kit.toml`, it
-  prints a `[[gate_leg]]` row whose `enforces` holds `principle.p27`; and `python leg_factory.py --check`
-  exits 0 with that row declared.
+  prints a `[[gate_leg]]` row whose `enforces` holds `principle.p27`; and
+  `python tools/run-gates/leg_factory.py --check` exits 0 with that row declared.
   Red when: the leg is in the manifest with no declaration, or its declaration carries no `enforces`.
 - **AC9** — When the scratch tree holds no `gov_map.py` and the value is `card-and-map`, `bash
   manifest-check.sh --card --write --session t1` prints `load — card only: no map renderer` and no map,
@@ -222,10 +294,10 @@ its map cache and a stub `next` verb printing `next — item.build.unit · actor
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest`
+`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `check-wiring self-test` · `install-prefix self-test` · `push-main self-test` · `settings-merge selftest` · `spec-tokens self-test` · `chain-packet self-test` · `dead-path carriers self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `kit-placeholders self-test` · `foreign-prefix parity (every self-test at three prefixes)` · `leak shapes (every leftover ends within its bound)` · `run-gates evidence` · `recall floor` · `recall floor arms`
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC6 AC7 AC9 · each value, an act binding, a silent `next` verb, an unmeasured cap, an over-cap map and an absent renderer, staged by the base script, which loads the card alone and prints no `next —` line · none
-New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachment-less transcripts, staged by a reader that takes the transcript's length as delivered · none
+New arm: tools/runtime/conformance.py · covers AC4 · the cut and attachment-less records, staged against a derivation that takes the transcript's length as delivered · none
 
 ## 8. Open questions
 
@@ -238,6 +310,9 @@ New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachme
 - **F3 — Where does the load run?** (a) Inside the card's own hook command, so its bytes are summed and
   ordered with the card's; (b) a second SessionStart entry. (b) runs in parallel with the card hook, so
   no order or sum holds. Rung 3. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+  Amended 2026-12-06: at this base the dispatcher runs one event's packs in table order rather than in
+  parallel (`tools/runtime/dispatch.js#runPacks`); (b) still sums no bytes with the card's and would
+  print after the card pack's `next —` line, so (a) stands.
 - **F4 — Which principle does `runtime hook-cap fixtures` enforce?** No v2 `[enforcement]` row names
   `cl-dClosedLoop-0301`, so the tag cannot be read off the clause. Options: (a) `principle.p27`, every
   load point loading its reader's units within a declared budget, which the measured cap and the size
@@ -258,6 +333,27 @@ New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachme
   unobserved (veto 1). (c) changes the policy catalogue's default, a governance carrier no `may:` grant
   names (veto 2). (a) builds every half that does not need the map, says what it withheld, and arms the
   map when a renderer lands. widens: none · relaxes: none
+- **F6 — What measures `session-start-output-cap`?** The spec named a new `measure_hook_cap.py`
+  with `--live`, `--transcript` and `--fixture`. At this base TOOL-dWellOiledMachine-36 built the
+  harness conformance fixture, which launches probe sessions through `launch_act`, derives each
+  capability row from a kept record, replays recorded records offline, and writes through the table's
+  one writer (`tools/runtime/conformance.py#run_conformance`). Options: (a) one probe case and one row
+  in that fixture, as S6 states; (b) the separate script as rev-8 had it. (b) is a second live
+  launcher, record reader and table writer for one row, which the charter's reuse rule refuses.
+  RESOLVED (agent, 2026-12-06, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief; a record lacking the attachment reads
+  `unmeasured`, the fixture's rule for a launch a record lacks, where rev-8 refused with exit 2.
+  options: (a) · pick: (a) · admitted-by: principle.p18
+- **F7 — Whose bytes does S8 sum?** The dispatcher joins every SessionStart pack's text into one
+  `additionalContext` (`tools/runtime/dispatch.js#runPacks`), and `check-wiring` and `procmon-session`
+  run after the card's pack. Options: (a) the card pack sums what it prints and names the later packs'
+  text as unchecked; (b) the dispatcher caps the joined context. (b) puts the check where no extra can
+  be withheld, so it could only cut a pack's text, the silent cut F1 discards. RESOLVED (agent,
+  2026-12-06, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+  options: (a) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -278,19 +374,33 @@ New arm: tools/runtime/measure_hook_cap.py · covers AC4 · the cut and attachme
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 29.
 - rev-7 · 2026-12-04 · §2 S2 · §6 fixture, AC9 · §7 · §8 F5 · F5 resolved (agent, delegated) to (a): with no `gov_map.py` in the tree, `card-and-map` loads the card and names what it withheld, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-8 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-9 · 2026-12-06 · §2 S1, S4 to S9 · §3 · §4 · §5 · §6 AC4 to AC6, AC8 · §7 · §8 F3, F6, F7 ·
+  §10 · aligned with the base units 1, 10, 14 and 36 built: S1 reads the key through the engine's one
+  policy reader `read_card_policy`; the measurement is a probe case and a row of unit 36's conformance
+  fixture, not a script of its own (F6), its missing attachment reading `unmeasured`; the row's name
+  joins `CAPABILITY_NAMES` and is read by `harness.py capability`; S5 and S8 name the built write and
+  replay lines and the dispatcher that joins the event's packs (F7, F3 amended), units 10's and 36's
+  symbols cited in S6 and S8 where those closed specs carry no edge back; S9 uses
+  `leg_factory.py`, now in the tree, over three replay records; Files
+  touched names the help page, fixtures, renders and index files; §7 is re-derived by `--legs-for`;
+  every bare line citation is re-cited by symbol; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
 
 ## 10. Reuse audit
 
-The seam extended is the kickoff kit's SessionStart pair, `write_card` and `print_replay`
-(`skills/session-kickoff/manifest-check.sh:706`, `:721`), which already run at every source this unit
-names; the map is TOOL-dTotalRecall-14's renderer and cache, the `next —` line unit 2's verb, the
-launch unit 1's `launch_act`, and the row unit 14's table. No existing seam fits the cap measurement:
+The seams extended are the kickoff kit's SessionStart pair, `write_card` and `print_replay`
+(`skills/session-kickoff/manifest-check.sh#write_card`,
+`skills/session-kickoff/manifest-check.sh#print_replay`), which the dispatcher already runs at every
+source this unit names; the engine's one policy reader `read_card_policy` and kit finder
+`resolve_kit_file`; and unit 36's conformance fixture for the measurement (§8 F6), whose probe runs
+through unit 1's `launch_act` and whose row lands in unit 14's table through `write_capability_rows`.
+The map is TOOL-dTotalRecall-14's renderer and cache, and the `next —` line unit 2's verb.
 `python tools/codebase-map/reuse_lookup.py "print the default memory load at session start under a size
 cap"` ranked `load`, `load_conf`, `resolve_caps` and `load_map_tree` by name stem; `resolve_caps`
-(`tools/policy/budgets.py`) resolves budget keys and measures no harness channel. Scout B's row holds at
-this base: the hooks at `settings.json:32-50`, the key at `catalogue.toml:1392`, and
-`ROUTE_CONTEXT_CAP=10000` at `scratch-guard.js:1456`, which it rightly calls a documented SubagentStart
-value.
+(`tools/policy/budgets.py#resolve_caps`) resolves budget keys and measures no harness channel. Scout B's
+row, re-read at this base: the SessionStart hooks are now dispatcher packs, the key's catalogue row
+holds, and `ROUTE_CONTEXT_CAP` (`tools/hooks/scratch-guard.js#ROUTE_CONTEXT_CAP`) is, as it says, a
+documented SubagentStart value.
 
 Recall terms used: `python tools/memory-recall/query.py "what loads at session start by default and how
 big may it be" --terms "memory.default-load card map level-0 replay SessionStart hook output cap 32 KiB

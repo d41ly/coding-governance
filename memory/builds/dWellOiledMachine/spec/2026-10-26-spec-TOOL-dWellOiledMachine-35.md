@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-35 — the session node derived from bindings: `runs-in` and `after`, acts and sessions as native-id classes, the live inbox and the card's session list
 
-**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0313@ab83255b whole
 
@@ -17,6 +17,8 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-35-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-35-1-spec-reviewer.md) | journal | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md) | journal | TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-962 |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-35-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-35-1-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-35-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-35-2-spec-writer.md) | log | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -37,11 +39,12 @@ adapter (P33, P36; memory-plan `[sessions]`).
   `resolver = "record_causes:--print-act-ids"`, and `class = "session"` with
   `pattern = "record_causes:SESSION_ID_RE"` and `resolver = "record_causes:--print-session-ids"`, each
   `owner = "dWellOiledMachine"`. All four live in `tools/memory-tree/record_causes.py`, beside its
-  `STAND_IN_RE` and its `--print-stand-ins` and `--print-record-keys` resolvers, because
+  `tools/memory-tree/record_causes.py#STAND_IN_RE` and its `--print-stand-ins` and
+  `--print-record-keys` resolvers, because
   `tools/playbook/edge_grammar.py#read_native_classes` imports a pattern's module with only the
   memory-tree kit on `sys.path`, and `#read_native_members` runs a `--<flag>` resolver as that kit's
   script (§8 F3). `ACT_RE` compiles I15's act id `act-<12 hex>` and is its one compiled form:
-  TOOL-dWellOiledMachine-32's `mint_act` mints no pattern, and TOOL-dWellOiledMachine-962 grades the
+  TOOL-dWellOiledMachine-32's `derive_act_id` (its S1) mints no pattern, and TOOL-dWellOiledMachine-962 grades the
   act form's `Act` by it. `SESSION_ID_RE` carries the roles kit's lowercase-UUID pattern
   (`tools/roles/handoff.py#SESSION_ID_RE`) into the memory-tree kit, which imports no sibling kit.
   `--print-session-ids` prints the stem of each `<git-common-dir>/gov/session-bindings/*.md` that
@@ -56,14 +59,20 @@ adapter (P33, P36; memory-plan `[sessions]`).
   names the session, as `runs-in` edges from act to session; its predecessor through a resume or a
   fork, the binding's `after` field, as an `after` edge from session to session; and the commits
   whose `Gov-Session` trailer (TOOL-dWellOiledMachine-33) names it, or under `salted` its digest,
-  read through `read_commits`, as `runs-in` edges from commit to session. Observed by AC2.
+  read through `read_commits`, as `runs-in` edges from commit to session. `read_commits` is the
+  `commit_trailers_py` block `tools/runtime/bindings.py` carries (TOOL-dWellOiledMachine-39 S9), its
+  canonical copy `tools/lib/commit_trailers.py#read_commits`, imported from that module as the kit's
+  modules import each other, so the kit holds one copy. The two edge types are the
+  `tools/playbook/edges.toml` rows `runs-in` (from act, claim or commit, to session) and `after`
+  (between builds or sessions). Observed by AC2.
 - **S3** — The resolvers: `resolve_session(repo, token)` answers the node of S2, and
   `resolve_act(repo, token)` the act's minimal binding through `read_binding(repo, act)` (I16,
   TOOL-dWellOiledMachine-39 S6) with the session it runs in. An act whose binding reads
   `bound local` or `bound ref` and whose session binding this node lacks answers
   `not-local: node <x>`, the node the I16 binding's `node:` names; an act `read_binding` answers
   `not-local` for answers `not-local: node unknown`; an id no binding names answers `unresolved`.
-  Neither resolver writes a row into the index PLAY-dOrderedCharter-19's `build_index` writes.
+  Neither resolver writes a row into the index PLAY-dOrderedCharter-19's
+  `tools/playbook/tag_index.py#build_index` writes.
   Observed by AC1, AC3, AC4.
 - **S4** — The CLI: `python <prefix>/runtime/session_node.py show <session|act>`, which hands a token
   opening `act-` to `resolve_act` and any other to `resolve_session`, prints one
@@ -71,25 +80,43 @@ adapter (P33, P36; memory-plan `[sessions]`).
   per act, one `after — <session|none>` line and one `commit — <sha8>` line per commit, or the
   single line `not-local: node <x>`; exit 0 resolved, 1 `unresolved`, 2 refused. Observed by AC2,
   AC4.
-- **S5** — The live inbox. KICK-dKeptSession-6's `run_mail_ring <ref> <id>` in
-  `tools/unattended/unattended.sh` gains its first live channel: it runs
-  `session_node.py ring <ref> <id>`, which reads the message's `to` from `read_mailbox`'s row for
-  `<id>` (KICK-dKeptSession-5 S6), selects the live sessions bound to that recipient, and for each
-  one whose harness adapter's I7 row `live-inbox`, read through
-  `read_capability(adapter, "live-inbox")` (TOOL-dWellOiledMachine-14 S3, measured by
-  TOOL-dWellOiledMachine-36), reads `script`, posts the one line `mail — <id> · <ref>` through that
-  adapter's `[inbox] argv`, passing no other fact. A row reading `model` or `none`, or `unmeasured`
-  and so absent, posts nothing and prints `ring — none · <adapter> live-inbox reads <value>`. A ring
-  never fails the post. Observed by AC5.
-- **S6** — The card's session list. KICK-dKeptSession-13's `render_pointers` gains the line
-  `sessions — <session8> <status> · …`, its word `sessions` appended to `POINTER_LINES`, filled by
-  `session_node.py sessions <slug>`: every session binding whose `build` is the slug, each with the
-  status its harness adapter's `[sessions] argv` reports (`claude agents --json` for `claude-code`,
-  an id-to-status map), `unlisted` where the adapter has no such table; `sessions — none` with no
-  binding and `sessions — skipped: <why>` on a failure. Observed by AC6.
+- **S5** — The live inbox. KICK-dKeptSession-6's ring point
+  `tools/unattended/unattended.sh#run_mail_ring` gains its first live channel. Under
+  `deps.messaging` `mailbox-only` it still prints `ring — off (deps.messaging: mailbox-only)`; under
+  every other value it runs `session_node.py ring <ref> <id>` through
+  `tools/unattended/unattended.sh#run_runtime_tool` and prints that verb's one line. Where the tool
+  prints nothing, because no python or no runtime kit resolves, the ring keeps its present line
+  `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`. The verb reads the
+  message's `to` from the record the ref holds: the commit on `<ref>`'s first-parent chain whose
+  subject is `gov-mail <slug>/<id>`, its `to:` line (§8 F5). It selects the live sessions bound to
+  that recipient, in the forms `tools/unattended/unattended.sh#check_mail_recipient` admits: a
+  `build:<slug>` or `unit:<id>` recipient by its slug against the binding's `build`, a `node:<tag>`
+  one by the binding's `node`, and `project` every one. For each, it asks the session's harness
+  adapter (§8 F6) for its I7 row `live-inbox` through
+  `tools/runtime/harness.py#read_capability` (TOOL-dWellOiledMachine-14). A row reading `yes`, the
+  value TOOL-dWellOiledMachine-36's `tools/runtime/conformance.py#derive_conformance_rows` writes
+  when a message sent while the session runs is answered, posts the one line
+  `mail — <id> · <ref>` through that adapter's `[inbox] argv`, read by
+  `tools/runtime/harness.py#read_adapter_table`, passing no other fact. A row reading `no`, or no
+  row, since `read_capability` returns None for an `unmeasured` one, posts nothing and prints
+  `ring — none · <adapter> live-inbox reads <no|unmeasured>`. No live session bound to the
+  recipient prints `ring — none · no live session bound to <to>`. A ring never fails the post.
+  Observed by AC5.
+- **S6** — The card's session list. KICK-dKeptSession-13's
+  `skills/session-kickoff/manifest-check.sh#render_pointers` gains the line
+  `sessions — <session8> <status> · …`, its word `sessions` appended to
+  `skills/session-kickoff/manifest-check.sh#POINTER_LINES`, filled by
+  `session_node.py sessions <slug>`, which the section finds through `resolve_kit_file runtime`
+  as it finds the memory-tree kit for its `records —` line. The verb lists every session binding
+  whose `build` is the slug, each with the status its harness adapter (§8 F6) `[sessions] argv` reports
+  (`claude agents --json` for `claude-code`, an id-to-status map), `unlisted` where the adapter has
+  no such table; `sessions — none` with no binding and `sessions — skipped: <why>` on a failure.
+  Observed by AC6.
 - **S7** — The page `help/runtime.md` gains a section on the session node: its sources, the two
-  edges, the two classes, `not-local`, the live inbox's three row values and the card's
-  `sessions —` line. Observed by AC7.
+  edges, the two classes, `not-local`, the live inbox's readings `yes`, `no` and `unmeasured`, and the
+  card's `sessions —` line. The ring's paragraph in `help/loop.md` and the `--mail post` entry of
+  `tools/unattended/VERBS.template.md` replace their stand-in sentence with the live channel.
+  Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -104,11 +131,11 @@ adapter (P33, P36; memory-plan `[sessions]`).
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-32` — `act`, the act record whose `harness-session` joins an act to its session
-- **consumes-from** `TOOL-dWellOiledMachine-39` — `refs/gov/bindings` and `read_binding`, which `resolve_act` and the `not-local` answer read
+- **consumes-from** `TOOL-dWellOiledMachine-39` — `refs/gov/bindings` and `read_binding`, which `resolve_act` and the `not-local` answer read, and the `read_commits` copy `bindings.py` carries, which S2 imports
 - **consumes-from** `TOOL-dWellOiledMachine-12` — `session-bindings`, the I17 records every session node is derived from
 - **consumes-from** `TOOL-dWellOiledMachine-33` — `Gov-Act:` and `Gov-Session`, the trailers that join a commit to its session
-- **consumes-from** `TOOL-dWellOiledMachine-14` — `[[capability]]`, the `live-inbox` row that admits a live post
-- **consumes-from** external — PLAY-dOrderedCharter-28's `[[native]]` table, `runs-in` and `after` rows; PLAY-dOrderedCharter-19's resolver and `build_index`; TOOL-dDeclaredLoop-23's `read_commits`; KICK-dKeptSession-5's `read_mailbox`, -6's `run_mail_ring` and -13's `render_pointers`; TOOL-dTotalRecall-19's `record_causes.py`, whose `--print-*` resolvers S1 extends
+- **consumes-from** `TOOL-dWellOiledMachine-14` — built: `tools/runtime/harness.py#read_capability`, which reads the `live-inbox` row that admits a live post, `tools/runtime/harness.py#read_adapter_table`, which reads the `[inbox]` and `[sessions]` tables, and `tools/runtime/harness.py#resolve_table_path`, under which `GOV_HARNESS_TABLES` redirects a registered adapter's table
+- **consumes-from** external — built: PLAY-dOrderedCharter-28's `[[native]]` table in `tools/playbook/namespaces.toml`, read by `tools/playbook/edge_grammar.py#read_native_classes` and `tools/playbook/edge_grammar.py#read_native_members`, and its `runs-in` and `after` rows in `tools/playbook/edges.toml`; PLAY-dOrderedCharter-19's `tools/playbook/tag_index.py#build_index`; TOOL-dDeclaredLoop-23's `tools/lib/commit_trailers.py#read_commits`; KICK-dKeptSession-6's `tools/unattended/unattended.sh#run_mail_ring` with `tools/unattended/unattended.sh#run_runtime_tool`, KICK-dKeptSession-5's mail record and `tools/unattended/unattended.sh#check_mail_recipient`, and -13's `skills/session-kickoff/manifest-check.sh#render_pointers`; TOOL-dTotalRecall-19's `tools/memory-tree/record_causes.py`, whose `--print-*` resolvers S1 extends
 
 - **hands-off** `TOOL-dWellOiledMachine-27` — `[[native]]`, the `act` and `session` classes a drained root's `Caused-by` may name
 - **hands-off** `TOOL-dWellOiledMachine-962` — `ACT_RE`, the act id's one compiled form, by which the act form grades `Act`
@@ -118,15 +145,32 @@ adapter (P33, P36; memory-plan `[sessions]`).
 
 ### Evidence
 
-- `git grep -n -E "Gov-Session|session-bindings|\[\[native\]\]"` over `tools`, `skills` and
-  `.githooks` finds nothing at this base: no session node, binding or native class exists.
+- Probed at `d576303df`. `git grep -n session-bindings -- tools skills .githooks` prints nothing;
+  `Gov-Session` appears only as the `[[trailer]]` row of `tools/playbook/edges.toml`, whose `runs-in`
+  and `after` rows already join act, claim and commit to session and session to session; and
+  `tools/playbook/namespaces.toml` holds six `[[native]]` rows, none for `act` or `session`. So no
+  session node, binding or session class exists.
 - A session id keys the per-session card `<git-common-dir>/orientation/<sid>.md`, read by
   `tools/hooks/scratch-guard.js`, and run claims; nothing else joins on it (gap-orient-19).
 - The research measured that a script can resume, fork, read transcripts and list sessions with
   `claude agents --json`, and that only a model was observed sending into another session's inbox; a
   script posting into another session's inbox was not tested
-  (`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-harness-cli.md:98-102`).
+  (`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-harness-cli.md@5d74c8b1:102`).
   So the post is gated on the measured row and never assumed.
+- The measured row is built. TOOL-dWellOiledMachine-36's probe, `tools/runtime/conformance.py#run_probe`
+  given `inbox`, writes a second message into the stream-json input of a session the script itself
+  launched, and `tools/runtime/conformance.py#derive_conformance_rows` writes `live-inbox` as `yes`
+  where the session answers it, `no` where it does not, and `unmeasured` where the launch is absent.
+  `tools/runtime/harnesses/claude-code.toml` reads `unmeasured` at this base, so claude-code posts
+  nothing until a live run measures it.
+- `tools/unattended/unattended.sh#run_mail_ring` reads `deps.messaging`, prints `ring — off` under
+  `mailbox-only` and otherwise the stand-in line, and returns 0 on every path; the
+  `KDS6` arms of `tools/unattended/unattended.test.sh` hold that stand-in line as `mr_none`.
+  `tools/unattended/unattended.sh#run_runtime_tool` already runs a runtime-kit script from the driver.
+- An adapter is an `[[adapter]]` row at `point.harness-adapters` in `tools/runtime/points.toml`;
+  `tools/runtime/harness.py#resolve_table_path` refuses any other name and, where
+  `GOV_HARNESS_TABLES` is set, reads the table of that file name from that directory, the seam
+  `tools/runtime/selftest.py` uses for its fixture tables.
 - PLAY-dOrderedCharter-28 S2 says each later native class "is registered, and its resolution armed,
   by the build that brings it", and S1 widens `after` to session to session.
 - `tools/playbook/edge_grammar.py#read_native_classes` puts only the memory-tree kit on `sys.path`
@@ -155,21 +199,26 @@ commit — 1a2b3c4d
 
 ```toml
 # tools/runtime/harnesses/<adapter>.toml, beside TOOL-dWellOiledMachine-14's [[capability]] rows
-[inbox]                       # read only where the live-inbox row reads "script"
+[inbox]                       # read only where the live-inbox row reads "yes"
 argv = ["<binary>", "...", "{session}", "{line}"]
 
 [sessions]
 argv = ["claude", "agents", "--json"]
 ```
 
-The `live-inbox` row's three values, `script`, `model` and `none`, are the reading this unit gives
-TOOL-dWellOiledMachine-14's `value` field for that one name; its return proposes them to that unit.
+The `live-inbox` row reads `yes` or `no`, as TOOL-dWellOiledMachine-36 built it, and an
+`unmeasured` row reads as absent; this unit adds no value. Only `claude-code.toml` gains a
+`[sessions]` table here; no shipped table gains `[inbox]`, since no shipped `live-inbox` row reads
+`yes`. Both tables are read through `tools/runtime/harness.py#read_adapter_table`, beside the
+`[binary]` and `[detect]` tables TOOL-dWellOiledMachine-36 added, and
+`tools/runtime/harness.py#check_capability_rows` grades `[[capability]]` rows alone.
 
 ### Inventory
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `tools/runtime/session_node.py` | module, CLI verbs `show`, `ring`, `sessions`, `--selftest` | none |
+| `tools/runtime/session_node.py` | module, CLI verbs `show`, `ring`, `sessions` | none |
+| `test_session_node` | the arm in `tools/runtime/selftest.py`, which the `runtime selftest` leg runs | none |
 | `ACT_RE`, `SESSION_ID_RE` | compiled patterns in `tools/memory-tree/record_causes.py` | none |
 | `--print-act-ids`, `--print-session-ids` | `record_causes.py` verbs | none |
 | `read_session_node`, `read_live_sessions` | Python functions | `read`, OK |
@@ -188,14 +237,20 @@ None: the classes, the module and the card line are additive, and no record is r
 
 ### Files touched (estimate)
 
-- `tools/runtime/session_node.py`
+- `tools/runtime/session_node.py` (new)
+- `tools/runtime/selftest.py`: the arm `test_session_node`
+- `tools/runtime/README.md`: the module and its three verbs
 - `tools/memory-tree/record_causes.py`
-- `tools/runtime/harnesses/claude-code.toml`
+- `tools/runtime/harnesses/claude-code.toml`: the `[sessions]` table
 - `tools/playbook/namespaces.toml`
 - `tools/unattended/unattended.sh`
+- `tools/unattended/unattended.test.sh`: the `KDS6` ring arms' `mr_none` line, now S5's no-session line
+- `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
 - `skills/session-kickoff/manifest-check.sh`
 - `skills/session-kickoff/manifest-check.test.sh`
 - `help/runtime.md`
+- `help/loop.md`: the ring's paragraph
+- `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
 
 ### Alternatives rejected
 
@@ -230,8 +285,10 @@ The fixture is a bare remote and a clone under `%TEMP%` with short names, holdin
 for two UUID session ids, written `<s1>` and `<s2>` below, `<s1>` holding act `act-0a1b2c3d4e5f`,
 build `fx` and `after: none`, and `<s2>` holding build `fx` and `after: <s1>`; one commit carrying
 `Gov-Session: <s2>`; a binding for `act-ffffffffffff` written by `write_binding` with `node: b` and no
-local session binding; and a stub adapter `stub.toml` whose `[inbox]` and `[sessions]` argv write and read a
-file under the fixture.
+local session binding; and, since an adapter must be a registered `[[adapter]]` row, a fixture
+tables directory named by `GOV_HARNESS_TABLES` holding a `claude-code.toml` whose `[inbox]` and
+`[sessions]` argv write and read a file under the fixture, and `AI_AGENT` set to a value opening
+`claude-code_`, so the default `runtime.owner-harness` value `auto` answers `claude-code` (§8 F6).
 
 - **AC1** — When `grep -n -A3 '^\[\[native\]\]' namespaces.toml` runs, the `act` and `session` rows
   name `record_causes:ACT_RE` and `record_causes:SESSION_ID_RE`; and `python session_node.py show act-000000000000`
@@ -245,18 +302,21 @@ file under the fixture.
   Red when: the index holds a session or act row.
 - **AC4** — When `python session_node.py show act-ffffffffffff` runs, it prints `not-local: node b`.
   Red when: it prints an empty node or `unresolved`.
-- **AC5** — When `--mail post` sends a message to `build:fx` with `stub.toml`'s `live-inbox` row
-  reading `script`, the stub inbox file holds `mail — <id> · <ref>` once per live session of `fx`;
-  with the row reading `model`, the post prints `ring — none · stub live-inbox reads model`, the
-  file stays empty and the post exits 0.
-  Red when: a `model` row posts, or a `script` row posts nothing.
-- **AC6** — When `manifest-check.sh --card --pointers --build fx` runs with the stub listing, the
+- **AC5** — When `--mail post` sends a message to `build:fx` with the fixture `claude-code.toml`'s
+  `live-inbox` row reading `yes`, the fixture inbox file holds `mail — <id> · <ref>` once per live
+  session of `fx`; with the row reading `no`, the post prints
+  `ring — none · claude-code live-inbox reads no`, the file stays empty and the post exits 0; and a
+  post to `build:fy`, which no binding names, prints `ring — none · no live session bound to
+  build:fy`.
+  Red when: a `no` row posts, or a `yes` row posts nothing.
+- **AC6** — When `manifest-check.sh --card --pointers --build fx` runs with the fixture listing, the
   card's `## pointers` carries `sessions —` with `<s1>` and `<s2>`, each with its status; with no
   binding for `fx` it carries `sessions — none`, and a card missing the line fails `--card --check`
   naming `sessions`.
   Red when: the line is absent, or lists a session of another build.
 - **AC7** — When `grep -n "runs-in"` runs over the runtime kit's page `runtime.md`, the section
-  names the two edges, the two classes, `not-local` and the three `live-inbox` values.
+  names the two edges, the two classes, `not-local` and the `live-inbox` readings `yes`, `no` and
+  `unmeasured`.
   Red when: any of them is missing.
 - **AC8** — When `python -c "import sys, pathlib; sys.path.insert(0, 'tools/playbook'); import
   edge_grammar as e; c = e.read_native_classes(pathlib.Path('tools/playbook/namespaces.toml'),
@@ -272,16 +332,17 @@ file under the fixture.
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `unattended kit gate` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest`
+`govkit acceptance matrix` · `playbook render selftest` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `unattended kit gate` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `runtime points registry` · `leak shapes (every leftover ends within its bound)` · `recall floor` · `recall floor arms`
 
-New arm: tools/runtime/session_node.py · covers AC1 AC2 AC3 AC4 AC5 AC8 · the `--selftest` fixture's bindings and stub adapter, staged against a resolver that reads no binding and against a native row naming `act:ACT_RE` · none
+New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC8 · `test_session_node`'s fixture bindings and fixture tables, staged against a resolver that reads no binding and against a native row naming `act:ACT_RE` · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `sessions —` line open and none, staged by a planted pointers writer omitting it · none
 
 ## 8. Open questions
 
 - **F1 — Where do the two classes' compiled patterns live?** (a) The session's at the existing
-  `SESSION_ID_RE` (`tools/roles/handoff.py:119`), and the act's as `ACT_RE` beside `mint_act` in
-  `tools/runtime/act.py`, the module that mints the id; (b) both in this unit's module. (b) is a
+  `SESSION_ID_RE` (`tools/roles/handoff.py#SESSION_ID_RE`), and the act's as `ACT_RE` beside
+  `derive_act_id` in TOOL-dWellOiledMachine-32's `tools/runtime/act.py`, the module that mints the
+  id; (b) both in this unit's module. (b) is a
   second regex for a session id the tree already compiles, which PLAY-dOrderedCharter-28 S2's
   `pattern` field forbids. Rung 1, PLAY-dOrderedCharter-28 S2: "the module and name that compile it,
   never a second regex". RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
@@ -316,6 +377,30 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `ses
   (agent, 2026-12-04, delegated): (a), rung 3, the one survivor; it reads the same rows the verb
   prints, through the same function, and AC8 states it.
   options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F5 — Where does `ring` read the message's `to`?** Rev-6 read it from `read_mailbox`'s row, but
+  KICK-dKeptSession-5 built `tools/unattended/unattended.sh#read_mailbox` as a function of the
+  unattended driver, which a runtime-kit module cannot call, and one that fetches every build's mail
+  refs. Options: (a) `ring` reads the record on `<ref>` itself, the first-parent commit whose subject
+  is `gov-mail <slug>/<id>`, and its `to:` line, a read of this clone's own just-written ref;
+  (b) `run_mail_ring` passes `to` as a third argument; (c) `ring` runs `unattended.sh --mail read`.
+  (b) breaks KICK-dKeptSession-6's contract that the ring carries only the ref and the id, which the
+  `KDS6 AC2` arm of `tools/unattended/unattended.test.sh` holds (veto 1); (c) makes the runtime kit
+  run a sibling kit's driver and pay a fetch on every post (veto 2). RESOLVED (agent, 2026-12-06,
+  delegated): (a), rung 3, the one survivor, decided by the built base, by the build method's fork
+  rule (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+  options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F6 — Which harness adapter is a session's?** The I17 binding names no harness (TOOL-dWellOiledMachine-12
+  S1), and TOOL-dWellOiledMachine-36 built the two answers: `tools/runtime/conformance.py#resolve_owner_harness`
+  for an owner's session and the `runtime.act-harness` value, read through
+  `tools/runtime/conformance.py#read_policy_value`, for an act's. Options: (a) a binding whose `owner`
+  reads `yes` takes `resolve_owner_harness()`, and one naming an act takes `runtime.act-harness`, a
+  refusal printing `ring — none · <its line>` or `sessions — skipped: <its line>`; (b) every session
+  takes `claude-code`. (b) is a literal that the two keys exist to replace (veto 1). RESOLVED (agent,
+  2026-12-06, delegated): (a), rung 3, the one survivor, decided by the built base, by the build
+  method's fork rule (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`)
+  and the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+  options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -333,19 +418,36 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `ses
   the reader printing both rows; `ACT_RE` handed to TOOL-dWellOiledMachine-962; F3 and F4 resolved
   (agent, delegated) to (a), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-7 · 2026-12-06 · §2 S1 to S3, S5 to S7 · §3 Edges · §4 Evidence, adapter tables, Inventory,
+  Files touched · §6 fixture, AC5 to AC7 · §7 · §8 F1, F5 and F6 (added) · §10 · aligned with the
+  built base: TOOL-dWellOiledMachine-36 built the `live-inbox` row as `yes` or `no`, an `unmeasured`
+  row reading absent, so the post is gated on `yes` and the values `script`, `model` and `none` go;
+  an adapter must be a registered row, so the fixture's table is a `claude-code.toml` under
+  `GOV_HARNESS_TABLES` in place of `stub.toml`; `run_mail_ring` keeps its `mailbox-only` line and
+  reaches the verb through `run_runtime_tool`; the arm moves to `tools/runtime/selftest.py`, the file
+  the `runtime selftest` leg runs; `read_commits` is imported from `bindings.py`'s carried copy;
+  TOOL-dWellOiledMachine-32's minter is `derive_act_id`, not `mint_act`; F5 and F6 settled by the
+  built base; Files touched gains the arm, the README, the driver's suite, the verbs guide, the
+  loop page and the close, and §7 is re-derived; every bare line citation re-cited; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
 
 ## 10. Reuse audit
 
-The seams extended are PLAY-dOrderedCharter-28's `[[native]]` table and its `runs-in` and `after`
-rows, KICK-dKeptSession-6's ring point `run_mail_ring`, KICK-dKeptSession-13's `render_pointers` and
-`POINTER_LINES`, TOOL-dDeclaredLoop-23's `read_commits`, TOOL-dTotalRecall-19's `record_causes.py`
-with its `--print-*` resolvers, and the session id's existing compiled form
-`tools/roles/handoff.py#SESSION_ID_RE`, carried into that module (§8 F3). No existing seam fits the derivation
-itself: the grep in §4 Evidence finds no session node, binding or native class at this base. The
-probe `python tools/codebase-map/reuse_lookup.py "derive a session node from binding records and join
-it to its act and predecessor"` ranked `records`, `extract_session` and `read_records`
-(`tools/runlog/extract.py`) by name stem; `extract_session` reads a transcript's events and joins no
-binding. Scout C's row names KICK-dKeptSession-13 for the card's session list, and that spec holds no
+The seams extended are PLAY-dOrderedCharter-28's `[[native]]` table in
+`tools/playbook/namespaces.toml` and its `runs-in` and `after` rows in `tools/playbook/edges.toml`,
+KICK-dKeptSession-6's ring point `tools/unattended/unattended.sh#run_mail_ring` reached through
+`tools/unattended/unattended.sh#run_runtime_tool`, KICK-dKeptSession-13's
+`skills/session-kickoff/manifest-check.sh#render_pointers` and `POINTER_LINES`,
+TOOL-dDeclaredLoop-23's `tools/lib/commit_trailers.py#read_commits` through the copy `bindings.py`
+carries, TOOL-dWellOiledMachine-14's `tools/runtime/harness.py#read_capability` and
+`tools/runtime/harness.py#read_adapter_table`, TOOL-dTotalRecall-19's `record_causes.py` with its
+`--print-*` resolvers, and the session id's existing compiled form
+`tools/roles/handoff.py#SESSION_ID_RE`, carried into that module (§8 F3). No existing seam fits the
+derivation itself: the greps in §4 Evidence find no session node, binding or session class at this
+base. The probe `python tools/codebase-map/reuse_lookup.py "derive a session node from binding
+records and join it to its act and predecessor"` ranked `tools/runlog/extract.py#extract_session` and
+`tools/runlog/extract.py#read_records` among its first three by name stem;
+`extract_session` reads a transcript's events and joins no binding. Scout C's row names KICK-dKeptSession-13 for the card's session list, and that spec holds no
 such line; the line this unit adds is the first, as S6 states.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a session node derived from session

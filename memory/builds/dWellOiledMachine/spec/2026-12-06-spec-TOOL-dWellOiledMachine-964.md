@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-2-spec-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.md) | journal | TOOL-dWellOiledMachine-21 |
 
 <!-- /gen:spec-records -->
 

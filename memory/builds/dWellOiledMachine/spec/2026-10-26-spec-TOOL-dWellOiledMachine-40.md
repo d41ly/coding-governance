@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-40 — the commit queue pushes the build's branch as `build.push` says, taking no lander lock and running no bar but a declared branch bar
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 23 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 23 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0318@800a78ec whole
 **Carries:** node:policy-key.build.push
@@ -46,20 +46,24 @@ from the pushed branch (the night pass two, point 4; the owner's NT-19).
   caller at each witness is the supervisor's act loop. Observed by AC2.
 - **S3** — The push, `run_build_push(repo, branch)` in `commit_queue.py`: one
   `git push <remote> HEAD:refs/heads/<branch>` from the workspace the queue commits in, the remote
-  resolved by the remote ladder `resolve_remote` (`tools/lib/resolve_remote.py:17`), printing
-  `build push — <branch> <sha8> · <event>` or `build push — not pushed: <why>`. It reads and writes
-  no file of the lander's: neither the marker `push-main-active` (`tools/push-main.sh:190`) nor any
-  lock, and it waits on none. Its bar is the pre-push hook's non-default path: the branch bar
-  `GOV_BRANCH_GATE_CMD` where `.githooks/gate-env.sh` declares one (`.githooks/pre-push:1145`), else
-  the hook's `decision=skip-nondefault` exit (`:1166`); never `decision=full`. A failed push leaves
-  the commit in place and is retried at the next due event. Observed by AC1, AC3.
-- **S4** — The lander's verdict files on a non-default push: TOOL-dPlacedRequest-11 S4 moves the
-  hook's clear of `pre-push-refusal`, `pre-push-bar` and `pre-push-allow` behind the default-branch
-  test, cited here and not re-specced; this unit observes that a build-branch push made from the
-  lander's own git dir during a landing leaves them intact. Observed by AC4.
+  resolved by the remote ladder `tools/lib/resolve_remote.py#resolve_remote`, which `commit_queue.py`
+  imports from `tools/runtime/facts.py`, its carrier in this kit under the `remote_ladder_py` parity
+  row, printing `build push — <branch> <sha8> · <event>` or `build push — not pushed: <why>`. It
+  reads and writes no file of the lander's: neither the marker `push-main-active` that
+  `tools/push-main.sh#cmd_land` touches in its git dir nor any lock, and it waits on none. Its bar is
+  the pre-push hook's non-default path: the branch bar `GOV_BRANCH_GATE_CMD` where
+  `.githooks/gate-env.sh` declares one, run under the hook's THE BRANCH BAR section with the run-log
+  decision `branch-gated`, else the hook's `decision=skip-nondefault` exit
+  (`.githooks/pre-push@641ef2ea:1454`); never `decision=full`. A failed push leaves the commit in
+  place and is retried at the next due event. Observed by AC1, AC3.
+- **S4** — The lander's verdict files on a non-default push: TOOL-dPlacedRequest-11 S4 moved the
+  hook's clear of `pre-push-refusal`, `pre-push-bar` and `pre-push-allow` below the ref loop and
+  behind the default-branch test (`.githooks/pre-push@641ef2ea:663`), cited here and not re-specced;
+  this unit observes that a build-branch push made from the lander's own git dir during a landing
+  leaves them intact. Observed by AC4.
 - **S5** — The take-over reads the pushed branch: a successor on another node fetches
   `refs/heads/<branch>`, and the runtime kit's `next` (`next.py`, TOOL-dWellOiledMachine-2) and the
-  card's `## pointers` (KICK-dKeptSession-13's `render_pointers`) are derived from that branch's
+  card's `## pointers` (KICK-dKeptSession-13's `skills/session-kickoff/manifest-check.sh#render_pointers`) are derived from that branch's
   commits, so the successor's `next —` line names the first unit with no witness on it and the
   closing review over `<base>..<branch>` receives every pushed return's rows. Observed by AC2.
 - **S6** — The page `help/runtime.md` gains a section on the build push: the four values, when each
@@ -69,7 +73,7 @@ from the pushed branch (the night pass two, point 4; the owner's NT-19).
 
 - The commit queue, its serial order, the workspace and the sweep: TOOL-dWellOiledMachine-11.
 - The verdict-file move in `.githooks/pre-push` and the claim-push lock's retirement:
-  TOOL-dPlacedRequest-11 S4 and S6.
+  TOOL-dPlacedRequest-11 S4 and S6, both built.
 - The fence on the branch push: TOOL-dWellOiledMachine-60 routes this push through
   TOOL-dPlacedRequest-15's fenced push.
 - A unit held off the build's node and its own branch: TOOL-dWellOiledMachine-41.
@@ -82,26 +86,29 @@ from the pushed branch (the night pass two, point 4; the owner's NT-19).
 - **consumes-from** `TOOL-dWellOiledMachine-2` — `next —`, the line each `write_return_commit` ends with and a successor's `next` prints from the pushed branch
 - **hands-off** `TOOL-dWellOiledMachine-60` — `build.push`, the branch push that unit carries through the fence
 - **hands-off** `TOOL-dWellOiledMachine-41` — `build.push`, the rule a unit holder's own branch is pushed by
-- **consumes-from** external — TOOL-dPlacedRequest-11 S4's verdict-file clear behind the default-branch test; KICK-dKeptSession-13's `render_pointers`
+- **consumes-from** external — built: TOOL-dPlacedRequest-11 S4's verdict-file clear behind the default-branch test in `.githooks/pre-push`, beside `PUSH_REFUSAL`, `PUSH_BAR` and `PUSH_ALLOW`; the hook's run-log end line, `.githooks/pre-push#write_push_end`; `tools/lib/resolve_remote.py#resolve_remote`, carried by `tools/runtime/facts.py`; and KICK-dKeptSession-13's `skills/session-kickoff/manifest-check.sh#render_pointers`
 - **hands-off** `TOOL-dWellOiledMachine-79` — the commit queue's push fixture (finding 22), which the spec audit's minors batch repairs
 
 ## 4. Design
 
 ### Evidence
 
-- The driver pushes no build branch: TOOL-dPlacedRequest-15 §3 records that
+- Probed at `d576303df`. The driver pushes no build branch: TOOL-dPlacedRequest-15 §3 records that
   `git grep -n "GIT push" tools/unattended/unattended.sh` finds nothing, and its claim writes push
   through `observe_remote`.
 - The pre-push hook gates the default branch's line with the full bar and every other push only by a
-  declared branch bar (`.githooks/pre-push:1-4`, `:1139-1166`); its run-log `ev end` line carries
-  `decision <x>` (`:452`) in `pushes.log` under `<git-common-dir>/runlog/`
-  (`tools/runlog/runlog_lib.py:39-40`).
-- At this base the hook clears all three verdict files on every run, before the ref loop
-  (`.githooks/pre-push:494`); TOOL-dPlacedRequest-11 S4 moves that clear.
-- The lander's lock files live in its own git dir: `push-main-active` (`tools/push-main.sh:190`) and
-  `claim-push.lock` (`:294-315`), the latter retired by TOOL-dPlacedRequest-11 S6.
+  declared branch bar (`.githooks/pre-push@641ef2ea:1`, its header, and its THE BRANCH BAR section,
+  where a declared bar's run reads `RUNLOG_DECISION=branch-gated` and an undeclared one exits
+  `skip-nondefault`). Its run-log end line, written by `.githooks/pre-push#write_push_end`, carries
+  `decision=<x>` in `pushes.log` under `<git-common-dir>/runlog/`
+  (`tools/runlog/runlog_lib.py#PRODUCER_FILES`).
+- TOOL-dPlacedRequest-11 S4 is built: the hook clears the three verdict files below the ref loop and
+  only on a push carrying the default branch (`.githooks/pre-push@641ef2ea:663`).
+- The lander's marker `push-main-active` lives in its own git dir, touched and removed by
+  `tools/push-main.sh#cmd_land`; TOOL-dPlacedRequest-11 S6 retired `claim-push.lock`, which
+  `git grep -n claim-push.lock -- tools/push-main.sh` no longer finds.
 - The night pass two measured 110 build-branch pushes at a median of 0.44 s with no bar
-  (`memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-night-pass-two.md:320-326`).
+  (`memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-night-pass-two.md@e3bafb8b:324`).
 
 ### When each value pushes
 
@@ -124,18 +131,23 @@ the remote before the landing reads it.
 | `run_build_push` | Python function in `commit_queue.py` | `run`, OK |
 | `item-witness`, `pass-commit`, `transition`, `landing` | queue events | none |
 | `build push —` | output line | none |
+| `test_build_push` | the arm in `tools/runtime/selftest.py`, which the `runtime selftest` leg runs | none |
 
 Each function name was checked with `python tools/lexicon/lexicon.py --suggest <name> --as
 py.function`; each printed OK.
 
 ### Migration
 
-None: the branch push is new, and the catalogue row exists (`tools/policy/catalogue.toml:998`).
+None: the branch push is new, and the catalogue row exists
+(`tools/policy/catalogue.toml@ce118b2d:1156`, `build.push`, default `every-pass`).
 
 ### Files touched (estimate)
 
 - `tools/runtime/commit_queue.py`
+- `tools/runtime/selftest.py`: the arm `test_build_push`
+- `tools/runtime/README.md`: the build push and its line
 - `help/runtime.md`
+- `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
 
 ### Alternatives rejected
 
@@ -173,9 +185,9 @@ a planted build `fx` of five units on branch `build/fx`.
   `git diff --name-only <base>..origin/build/fx` lists the three returns' files.
   Red when: `nb` names unit 1, or a return is missing from the range.
 - **AC3** — When `na` holds `push-main-active` and a landing whose hook runs a 60-second stub bar, a
-  pass push from `nb` completes in under 10 seconds, and the last `ev end` line of `pushes.log` in
-  `nb`'s runlog carries `decision skip-nondefault`; with `GOV_BRANCH_GATE_CMD` declared it carries
-  that bar's decision.
+  pass push from `nb` completes in under 10 seconds, and the last `ev=end` line of `pushes.log` in
+  `nb`'s runlog carries `decision=skip-nondefault`; with `GOV_BRANCH_GATE_CMD` declared it carries
+  `decision=branch-gated`.
   Red when: the push waits on the landing, or the line carries `decision=full`.
 - **AC4** — When a build-branch push runs from the lander's git dir while the planted
   `pre-push-refusal`, `pre-push-bar` and `pre-push-allow` files are present, `cmp` finds each
@@ -187,16 +199,17 @@ a planted build `fx` of five units on branch `build/fx`.
 
 ## 7. Gates
 
-`pre-push self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
+`pre-push self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `recall floor` · `recall floor arms`
 
-New arm: tools/runtime/commit_queue.py · covers AC1 AC2 AC3 AC4 · the `--selftest` fixture's two clones and planted lander files, staged against a queue that never pushes · none
+New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · `test_build_push`'s two clones and planted lander files, staged against a queue that never pushes · none
 
 ## 8. Open questions
 
 - **F1 — Does `every-item` push at a pass commit?** (a) Yes, a pass commit is an item's witness; (b)
   only at a witness the queue records apart from a pass. (b) leaves the default's push uncovered by
   the finer value, so `every-item` would push less than `every-pass` on a build whose items are
-  passes. Rung 1, v2:1300's order of the values from finest to coarsest. RESOLVED (agent,
+  passes. Rung 1, the order of the values from finest to coarsest in
+  `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1300`. RESOLVED (agent,
   2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F2 — Does every value push at the landing?** (a) Yes; (b) only `at-landing`. (b) lets a landing
   read a branch the remote lacks its last commits of, which no successor can read. Rung 1, the
@@ -209,17 +222,26 @@ New arm: tools/runtime/commit_queue.py · covers AC1 AC2 AC3 AC4 · the `--selft
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit round 1's
   promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-79.
 - rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-4 · 2026-12-06 · §2 S3 to S5 · §3 Non-goals, Edges · §4 Evidence, Inventory, Migration, Files
+  touched · §6 AC3 · §7 · §8 F1 · §10 · aligned with the built base: TOOL-dPlacedRequest-11 S4 and S6
+  are built, so the verdict clear sits behind the default-branch test and `claim-push.lock` is gone;
+  the run-log line reads `decision=<x>`, and a declared branch bar's decision is `branch-gated`;
+  `resolve_remote` is imported from `tools/runtime/facts.py`; the arm moves to
+  `tools/runtime/selftest.py`, the file the `runtime selftest` leg runs; Files touched gains the arm,
+  the kit's README and the close, and §7 is re-derived; every bare line citation re-cited by symbol,
+  section or blob-pinned line; by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
 
 ## 10. Reuse audit
 
 The seams extended are the commit queue `commit_queue.py` (I19, TOOL-dWellOiledMachine-11), the
-remote ladder `resolve_remote` (`tools/lib/resolve_remote.py:17`), and the pre-push hook's
-non-default path with its branch bar (`.githooks/pre-push:1139-1166`), which already decides what a
-build-branch push runs. The probe `python tools/codebase-map/reuse_lookup.py "commit each role return
+remote ladder `tools/lib/resolve_remote.py#resolve_remote` as `tools/runtime/facts.py` carries it,
+and the pre-push hook's non-default path with its branch bar, the THE BRANCH BAR section of
+`.githooks/pre-push`, which already decides what a build-branch push runs. The probe `python tools/codebase-map/reuse_lookup.py "commit each role return
 and push the build branch without the lander lock or the bar"` ranked `build_commit`
 (`tools/unattended/lib-unattended.sh`) and `build_fixture` by name stem; `build_commit` builds a
-records commit over a range and pushes nothing. Scout C's lines cite `pre-push:494`, `push-main.sh:190`
-and `:294-315`, which hold at this base; its product path `unattended-build.template.js` is the commit
+records commit over a range and pushes nothing. Scout C's lines cite the hook's verdict clear, the lander's
+marker and `claim-push.lock` by line, which no longer hold by number: the clear has moved and the lock
+is retired, as §4 Evidence cites by symbol and pinned line; its product path `unattended-build.template.js` is the commit
 queue's seam, TOOL-dWellOiledMachine-11's, and is not touched here.
 
 Recall terms used: `python tools/memory-recall/query.py "when does the commit queue push a build

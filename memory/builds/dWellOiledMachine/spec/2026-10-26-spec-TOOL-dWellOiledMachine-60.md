@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-60 — the landing, its lease beat and its `landed` notice in one atomic push, and the commit queue's push through the same fence
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 25 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 25 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0337@91e18a60 whole
 
@@ -31,42 +31,51 @@ and routes the commit queue's branch push through the same fence (P40; the owner
 
 - **S1** — The chain builder, `build_mail_chain <tip read> <message> [<message> ...]` in
   `tools/unattended/unattended.sh`: the commit-building half of KICK-dKeptSession-63 S12's
-  `write_mail_ref` (`tools/unattended/unattended.sh#write_mail_ref`), extracted so that function calls
-  it and then lands its last commit with `write_gov_ref <ref> <tip> <last> <lower commits...>`, its
+  `write_mail_ref` (`tools/unattended/unattended.sh#write_mail_ref`), the loop that builds one commit
+  per message through `tools/unattended/unattended.sh#build_gov_commit`, extracted so that function
+  calls it and then lands its last commit with
+  `tools/unattended/unattended.sh#write_gov_ref <ref> <tip> <last> <lower commits...>`, its
   bytes and exit codes unchanged; it prints every commit of the chain in order, oldest first, one per
   line, and writes no ref, since `write_gov_ref` takes the lower commits as arguments and appends one
   feed line per landed commit, oldest first (KICK-dKeptSession-63 S12, S16). Observed by AC5.
 - **S2** — The notice, `unattended.sh --mail landing <slug> <landed sha>`: builds, never pushes, the
   `landed` messages KICK-dKeptSession-7 S5 posts (`tools/unattended/unattended.sh#write_landed_notices`),
-  one per dependent `loop_transition.py dependents --build=<slug>` lists, each to `build:<dependent>`,
+  one per dependent `loop_transition.py dependents --build=<slug>` lists, read through
+  `tools/unattended/unattended.sh#run_loop_verb` as `write_landed_notices` reads them, each to `build:<dependent>`,
   kind `landed`, subject `landing <slug>`, body the landed sha and `pass` the sha's first eight hex
-  digits, so each message carries the same eight id fields `derive_message_id` reads as that post's,
-  each through KICK-dKeptSession-5's `build_gov_message`, chained by
+  digits, so each message carries the same eight id fields
+  `tools/unattended/unattended.sh#derive_message_id` reads as that post's, each through
+  KICK-dKeptSession-5's `tools/unattended/unattended.sh#build_gov_message`, chained by
   `build_mail_chain` on this session's mail ref tip read with one bounded fetch, and prints one
   line: `notice — <mail ref> <tip read or 0> <chain tip>`, the chain tip the last commit
   `build_mail_chain` prints, or `notice — none · <why>` with
   `RUN_CLAIMS` off, no session id or no dependent, exit 0 both ways and 2 when a message is refused.
   Observed by AC1, AC5.
-- **S3** — The landing push: in `tools/push-main.sh`, after TOOL-dPlacedRequest-15 S3's fence line
-  and before the verdict files are cleared, the lander runs S2 for the sha it will push and, on a
-  `notice —` line, pushes
+- **S3** — The landing push: in `tools/push-main.sh`, after TOOL-dPlacedRequest-15 S3's fence read,
+  `tools/push-main.sh#read_fence_line`, and before the verdict files are cleared, in
+  `tools/push-main.sh#cmd_land` and in the attended landing given `--slug`, the lander runs S2 once
+  per attempt for the sha it will push, so a `refenced` retry reads the mail tip afresh. On a
+  `notice —` line, `tools/push-main.sh#write_effect_push`, the landing's one push, sends
   `git push --atomic "--force-with-lease=<lease>:<tip>" "--force-with-lease=<mail ref>:<mail tip>" <remote> <branch refspec> <beat>:<lease> <chain tip>:<mail ref>`,
-  under `--land --slug` and under the attended landing given `--slug`, a mail ref the remote lacks
-  expected absent. On `notice — none` it pushes TOOL-dPlacedRequest-15's two refspecs; on
-  `fence — none` it pushes as that unit says. Observed by AC1, AC2.
-- **S4** — The push releases nothing: `check_fence_beat <tip> <beat>` (TOOL-dPlacedRequest-15) also
+  a mail ref the remote lacks expected absent, and once it lands each chain commit joins this node's
+  change feed oldest first through `tools/push-main.sh#write_feed_success`, as the beat already does.
+  On `notice — none` it pushes TOOL-dPlacedRequest-15's two refspecs; on `fence — none` it pushes the
+  single refspec as that unit says. Observed by AC1, AC2.
+- **S4** — The push releases nothing: `tools/push-main.sh#check_fence_beat` `<tip> <beat>`
+  (TOOL-dPlacedRequest-15), which `read_fence_line` calls on every fence line, also
   refuses a beat whose record's `status` differs from the tip's or whose `renews` is not `no`,
   before anything is sent, printing `push-main: the landing beat must release nothing (<field>)`. So
   the lease lives on after the landing, and a build that dies between its landing and its close
   keeps a lease that expires or hands over by TOOL-dPlacedRequest-16 and -17's rules. Observed by
   AC3.
-- **S5** — A failed landing push lands nothing of the three: TOOL-dPlacedRequest-15 S4's classes
-  hold, and the `unfenced` line names the three refspecs it sent, so a notice the remote refused
-  reads as a landing that did not happen. Observed by AC2.
+- **S5** — A failed landing push lands nothing of the three: the classes
+  `tools/push-main.sh#derive_push_failure` prints hold (TOOL-dPlacedRequest-15 S4 and -29 S2), and
+  its `unfenced` line names the three refspecs it sent, so a notice the remote refused reads as a
+  landing that did not happen. Observed by AC2.
 - **S6** — A re-run landing finds its sha already held: before S2 runs, a lander whose pushed sha
-  equals the remote tip it read (`check_push_allow`'s "already held" branch,
-  `tools/push-main.sh:342`) builds no beat and no notice and pushes nothing, so the first landing's
-  notice is the only one. Observed by AC4.
+  equals the remote tip it read, the case `tools/push-main.sh#check_push_allow` reports as
+  `already held` after a push, builds no beat and no notice and pushes nothing, so the first
+  landing's notice is the only one. Observed by AC4.
 - **S7** — The commit queue's push through the fence: TOOL-dWellOiledMachine-40's `run_build_push`
   in `commit_queue.py` runs `--lease fence build <slug>` once per push and, on a fence line, pushes
   `git push --atomic "--force-with-lease=<lease>:<tip>" <remote> HEAD:refs/heads/<branch> <beat>:<lease>`
@@ -97,17 +106,25 @@ and routes the commit queue's branch push through the same fence (P40; the owner
 - **consumes-from** `TOOL-dWellOiledMachine-40` — `build.push` and `run_build_push`, the branch push S7 fences
 - **consumes-from** `TOOL-dWellOiledMachine-55` — `point.lease-stores`, the store whose `git-refs` adapter names the lease ref and whose atomic-landing probe this push meets
 - **hands-off** `TOOL-dWellOiledMachine-58` — `check_writer_binding`, which the landing's notice chain and lease beat pass before the push, since neither is written through `write_gov_ref`
-- **consumes-from** external — TOOL-dPlacedRequest-15's `--lease fence`, fenced push, `check_fence_beat` and failure classes; -11's `build_gov_commit` and `write_gov_ref`; -16's hand-over and tombstone; KICK-dKeptSession-5's mail ref and `build_gov_message`, -7's `landed` notice, -22's `check_mail_duplicate` and -63's chained `write_mail_ref`
+- **consumes-from** external — built: TOOL-dPlacedRequest-15's `--lease fence` (`tools/unattended/unattended.sh#write_fence_beat`), fenced push (`tools/push-main.sh#read_fence_line`, `tools/push-main.sh#write_effect_push`), `tools/push-main.sh#check_fence_beat` and failure classes (`tools/push-main.sh#derive_push_failure`); -11's `tools/unattended/unattended.sh#build_gov_commit` and `tools/unattended/unattended.sh#write_gov_ref`; -16's hand-over and tombstone; KICK-dKeptSession-5's mail ref and `tools/unattended/unattended.sh#build_gov_message`, -7's `landed` notice (`tools/unattended/unattended.sh#write_landed_notices`), -22's `tools/unattended/unattended.sh#check_mail_duplicate` and -63's chained `tools/unattended/unattended.sh#write_mail_ref`
 - **hands-off** `TOOL-dWellOiledMachine-79` — `run_build_push`'s fence (finding 16), which the spec audit's minors batch repairs
 
 ## 4. Design
 
 ### Evidence
 
-- The lander pushes one ref: `git push "$remote" "HEAD:refs/heads/$def"` under `--land`
-  (`tools/push-main.sh:978`) and `git push "$remote" "$def"` on the attended path (`:1128`); a
-  failed push is classified by `derive_push_failure` (`:262-292`).
-- `check_push_allow` already reports a push whose sha the remote held before it (`:342-347`).
+- Probed at `d576303df`. TOOL-dPlacedRequest-15 is built: the landing's one push is
+  `tools/push-main.sh#write_effect_push`, a single-ref `git push` with no fence and, with one, the
+  refspec and the beat in one `--atomic` push under `--force-with-lease=<lease ref>:<tip>`, the beat
+  then joining the feed through `tools/push-main.sh#write_feed_success`. `tools/push-main.sh#cmd_land`
+  passes `HEAD:refs/heads/$def`, and the attended landing `refs/heads/$def:refs/heads/$def` with a
+  fence and `$def` without. Each path reads the fence once per attempt through
+  `tools/push-main.sh#read_fence_line` before it clears the verdict files, and a failed push is
+  classified by `tools/push-main.sh#derive_push_failure` as `refused`, `unreachable`, `unchanged`,
+  `refenced`, `fenced`, `unfenced` or `race`.
+- `tools/push-main.sh#check_push_allow` already reports a push whose sha the remote held before it.
+- The fence beat already carries `renews: no` and the tip's `witness`
+  (`tools/unattended/unattended.sh#write_fence_beat`), and `check_fence_beat` checks only its parent.
 - TOOL-dPlacedRequest-15 §3 names the release with `landed` and the commit queue as later joiners
   of its fence, through the `fence` act.
 - `verb_landed` (`tools/unattended/unattended.sh#verb_landed`) is where KICK-dKeptSession-7 S5 posts
@@ -115,7 +132,7 @@ and routes the commit queue's branch push through the same fence (P40; the owner
   `--to build:<dep> --kind landed --subject "landing <slug>" --pass <first 8 of sha>`, and KICK-dKeptSession-22's `check_mail_duplicate` refuses a
   message whose id is already held.
 - P5 measured one atomic push of main, lease and `landed` mail writing all three or none
-  (`memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-research-cloud-headless.md:40-41`);
+  (`memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-research-cloud-headless.md@8b16e422:41`);
   the owner's FK-2-1 kept the release out of the landing push, so the lease lives on.
 
 ### The landing, in order
@@ -152,9 +169,12 @@ before this unit, whose notice was posted after its push, is never re-notified.
 - `tools/push-main.sh`
 - `tools/push-main.test.sh`
 - `tools/unattended/unattended.sh`
+- `tools/unattended/unattended.test.sh`: AC5's arm
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
 - `tools/runtime/commit_queue.py`
+- `tools/runtime/selftest.py`: AC6's queue arm
 - `help/runtime.md`
+- `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
 
 ### Alternatives rejected
 
@@ -214,11 +234,11 @@ The fixture is a bare remote and two clones, `na` and `nb`, under `%TEMP%` with 
 
 ## 7. Gates
 
-`push-main self-test` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
+`push-main self-test` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/push-main.test.sh · covers AC1 AC2 AC3 AC4 AC6 · the three-refspec landing, a dropped notice, a released beat, a re-run and a take-over, staged against TOOL-dPlacedRequest-15's two-refspec lander · none
 New arm: tools/unattended/unattended.test.sh · covers AC5 · the notice verb and the extracted builder, staged against a `write_mail_ref` that builds its own chain · none
-New arm: tools/runtime/commit_queue.py · covers AC6 · the queue's fenced push after a take-over, staged against `run_build_push`'s unfenced push · none
+New arm: tools/runtime/selftest.py · covers AC6 · the queue's fenced push after a take-over, staged against `run_build_push`'s unfenced push · none
 
 ## 8. Open questions
 
@@ -245,17 +265,28 @@ New arm: tools/runtime/commit_queue.py · covers AC6 · the queue's fenced push 
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 67, 68.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-5 · 2026-12-06 · §2 S1 to S6 · §3 Edges · §4 Evidence, Files touched · §7 · §10 · aligned with
+  the built base: TOOL-dPlacedRequest-15's fenced push is `write_effect_push`, so S3 extends that
+  one push with the notice's refspec and lease, runs S2 once per attempt beside
+  `read_fence_line` for a `refenced` retry, and feeds the chain's commits as the beat is fed;
+  `derive_push_failure`'s classes include `refenced`; the external parents are cited by symbol; the
+  queue's arm moves to `tools/runtime/selftest.py`, the file the `runtime selftest` leg runs; Files
+  touched gains the driver's suite, the arm and the close, and §7 is re-derived; every bare line
+  citation re-cited by symbol or blob-pinned line; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
 
 ## 10. Reuse audit
 
-The seams extended are TOOL-dPlacedRequest-15's fenced push and `check_fence_beat` in
-`tools/push-main.sh` (`:978`, `:1128`, `:262-292`), `check_push_allow`'s held branch (`:342-347`), and
-KICK-dKeptSession-63's `write_mail_ref`, whose builder this unit extracts at its second caller rather
-than copying it. The probe `python tools/codebase-map/reuse_lookup.py "push the landing, the lease
+The seams extended are TOOL-dPlacedRequest-15's fenced push, `tools/push-main.sh#write_effect_push`
+with `tools/push-main.sh#read_fence_line`, `tools/push-main.sh#check_fence_beat` and
+`tools/push-main.sh#derive_push_failure`, `tools/push-main.sh#check_push_allow`'s held branch, and
+KICK-dKeptSession-63's `tools/unattended/unattended.sh#write_mail_ref`, whose builder this unit
+extracts at its second caller rather than copying it. The probe `python tools/codebase-map/reuse_lookup.py "push the landing, the lease
 beat and a landed notice in one atomic push"` ranked `resolveLease` (`tools/unattended/run-lease.js`),
 `check_landed_facts_due` and `read_landing_commit` (`tools/unattended/lib-unattended.sh`) by name
-stem; none pushes a ref. Scout C's cites `push-main.sh:978`, `:1128`, `:262` and `:342-345` hold at
-this base.
+stem; none pushes a ref. Scout C's cites of the lander's two push lines, its failure classifier and its held branch by line
+no longer hold by number: both push lines now go through `write_effect_push`, as §4 Evidence cites by
+symbol.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the lander push the landing with the
 lease beat and landed notice atomically" --terms "fenced push atomic force-with-lease lease beat landed

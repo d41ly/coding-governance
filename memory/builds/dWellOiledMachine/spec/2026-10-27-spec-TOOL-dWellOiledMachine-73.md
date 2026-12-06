@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-73 — the orientation card stored through the runtime kit where it resolves, and at its legacy home where it does not
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -22,23 +22,29 @@ finding 50, item H10, at HIGH. TOOL-dWellOiledMachine-38 S2 stores the card thro
 `session_binding.py put-card`, while `tools/govkit/entries/kickoff-manifest.kit.toml` keeps
 `requires = []` and no resolver or absent-kit behaviour is specified. An adopter without the optional
 runtime kit then writes no card, and 38 S4's route gate refuses every routed write for every session.
-This unit names the resolver and the behaviour without the kit: the legacy card home, which 38 S4's
-gate already reads.
+TOOL-dWellOiledMachine-10 S3 has since put `runtime` in the registry's default kit set, since
+settings-merge requires it (`tools/govkit/registry.toml`), so a default install carries it; an install
+that selects the kickoff engine without settings-merge still has none. This unit names the resolver and
+the behaviour without the kit: the legacy card home, which 38 S4's gate already reads.
 
 ## 2. Scope (IN)
 
-- **S1** — The resolver. `manifest-check.sh` finds the runtime kit through its inline
-  `resolve_kit_dir` (`skills/session-kickoff/manifest-check.sh:791`), home `runtime`, anchor
-  `session_binding.py`, once per run, as it already finds sibling kits. Observed by AC1.
+- **S1** — The resolver. `manifest-check.sh` finds the runtime kit through `resolve_kit_file runtime
+  session_binding.py` (`skills/session-kickoff/manifest-check.sh#resolve_kit_file`), which runs the
+  inline `resolve_kit_dir` (`skills/session-kickoff/manifest-check.sh#resolve_kit_dir`), home `runtime`,
+  anchor `session_binding.py`, once per run, as it already finds every sibling kit. Observed by AC1.
 - **S2** — The fallback. When the runtime kit does not resolve, `--card --write`, `--card --append`,
   `--card --replay`, `--card --check` and `--card --path` act on the legacy card file
   `<git-common-dir>/orientation/<sid>.md` byte for byte as before TOOL-dWellOiledMachine-38, and the
-  first such write in a run prints one line `card — legacy home · runtime kit not installed`. Where the
-  kit resolves, 38 S2's route through `put-card` and `read --card` stands. Observed by AC1, AC2.
+  first such write in a run prints one line `card — legacy home · runtime kit not installed`. The
+  choice sits in the card door `write_session_card`
+  (`skills/session-kickoff/manifest-check.sh#write_session_card`), the one writer 38 S2 re-points, and
+  in the read that fills `CARD_FILE`. Where the kit resolves, 38 S2's route through `put-card` and
+  `read --card` stands. Observed by AC1, AC2.
 - **S3** — The retirement narrowed. 38 S1 retires `<git-common-dir>/orientation/<sid>.md` as a write
   home; after this unit it is retired only where the runtime kit is installed, and spec 38 takes a
   rev bump at this unit's pass saying so, its §9 line naming this unit and finding 50. Observed by AC3.
-  **Readers:** by name: `skills/session-kickoff/manifest-check.sh`, the card's writer, and READER NOT IN TREE for spec 38's runtime-kit reader, unbuilt. by value: `tools/hooks/scratch-guard.js` (`readCard`), which reads the card where it stays.
+  **Readers:** by name: `skills/session-kickoff/manifest-check.sh`, the card's writer, and READER NOT IN TREE for spec 38's runtime-kit reader, unbuilt. by value: `tools/hooks/scratch-guard.js` (`tools/hooks/scratch-guard.js#readCard`), which reads the card where it stays.
 - **S4** — The descriptor states it. `tools/govkit/entries/kickoff-manifest.kit.toml` keeps
   `requires = []` and its comment names the optional reach: the runtime kit, resolved at run time,
   with S2's fallback. Observed by AC3.
@@ -59,12 +65,17 @@ gate already reads.
 
 ### Evidence
 
-- `tools/govkit/entries/kickoff-manifest.kit.toml:12` reads `requires = []`.
-- `manifest-check.sh` carries the resolver inline (`:785-836`) and already asks it for sibling kits
-  (`:859`).
-- TOOL-dWellOiledMachine-1 S1 ships the runtime kit with `requires = ["policy"]`, an optional kit.
-- The policy fixtures plant `--card --write` in a scratch repository with no runtime kit
-  (`tools/policy/check_policy.py:3438-3441`).
+- `tools/govkit/entries/kickoff-manifest.kit.toml` reads `requires = []`, and its `optional` rows name
+  only the recall and runlog reaches.
+- `manifest-check.sh` carries the resolver inline (`skills/session-kickoff/manifest-check.sh#resolve_kit_dir`)
+  and asks it for every sibling kit through `resolve_kit_file`: the policy kit in `read_card_policy`,
+  the loop kit in `print_rekeyed_card`, the playbook kit in `derive_map_block`.
+- TOOL-dWellOiledMachine-1 S1 shipped the runtime kit with `requires = ["policy"]` (`tools/runtime/kit.toml`),
+  and TOOL-dWellOiledMachine-10 S3 put it in the default set; a selection without settings-merge still
+  installs the engine without it.
+- The policy fixtures plant `--card --write` in a scratch repository whose only copied kit is the
+  policy kit (`tools/policy/check_policy.py#derive_outside_probe_plant`,
+  `tools/policy/check_policy.py#derive_manifest_plant`).
 
 ### Files touched (estimate)
 
@@ -72,6 +83,9 @@ gate already reads.
 - `skills/session-kickoff/manifest-check.test.sh`: the no-kit case
 - `tools/govkit/entries/kickoff-manifest.kit.toml`: S4's comment
 - `memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-38.md` (S3's rev bump)
+- `help/orientation-card.md`: the legacy home where the runtime kit is absent
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
+  closing this spec
 
 ### Alternatives rejected
 
@@ -90,8 +104,8 @@ gate already reads.
   38's migration moves nothing back.
 - testing — AC1 to AC3 and the arm in §7.
 - migration — none: an adopter without the kit keeps today's home.
-- user docs — `manifest-check.sh`'s `--card` usage text names the fallback;
-  `skills/session-kickoff/SKILL.md` is not touched.
+- user docs — `manifest-check.sh`'s `--card` usage text and `help/orientation-card.md` name the
+  fallback; `skills/session-kickoff/SKILL.md` is not touched.
 
 ## 6. Acceptance criteria
 
@@ -109,7 +123,7 @@ gate already reads.
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `memory hygiene` · `recall floor`
+`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `memory hygiene` · `recall floor` · `check-wiring self-test` · `install-prefix self-test` · `push-main self-test` · `settings-merge selftest` · `spec-tokens self-test` · `chain-packet self-test` · `dead-path carriers self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `kit-placeholders self-test` · `foreign-prefix parity (every self-test at three prefixes)` · `leak shapes (every leftover ends within its bound)` · `run-gates canary` · `run-gates evidence` · `run-gates gov canary`
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the no-kit card write staged against a store that calls `put-card` unconditionally · none
 
@@ -127,11 +141,17 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit round 1, finding 50 (H10).
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-1
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
+- rev-3 · 2026-12-06 · §1 · §2 S1, S2, S3 · §4 Evidence and Files touched · §5 · §7 · §10 · aligned
+  with the base units 1 and 10 built: the runtime kit's `requires` and its place in the default set
+  (unit 10) are stated; S1 resolves through `resolve_kit_file`, the engine's sibling-kit reach, and
+  S2 puts the choice in the card door `write_session_card` 38 S2 re-points; Files touched names the
+  help page and the index files; §7 is re-derived by `--legs-for`; every bare line citation is
+  re-cited by symbol; by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
 
 ## 10. Reuse audit
 
-The seam reused is `manifest-check.sh`'s inline `resolve_kit_dir` (`:791`), the engine's one
-sibling-kit reach, and the card writer it already holds for the legacy home. The probe
+The seam reused is `manifest-check.sh`'s `resolve_kit_file` over its inline `resolve_kit_dir`
+(`skills/session-kickoff/manifest-check.sh#resolve_kit_file`), the engine's one sibling-kit reach, and the card writer it already holds for the legacy home. The probe
 `python tools/codebase-map/reuse_lookup.py "store the orientation card when the runtime kit is absent"`
 ranked `resolve_kit_dir`, `kit_rel`, `kit_dir` and `resolve_kit_file`, the first being the resolver
 S1 uses; no other seam fits.

@@ -19,7 +19,7 @@ refuses, so its half of AC4 is owed too.
   planted dangling `scope` is owed to the close's tag check.
 - AC3 — `enforced-by` — a python probe running `check_unit_row` and `check_statement`, the rules
   `python instruction_units.py schema` and its grammar verb apply, over `tools/unattended/instructions.toml`
-  read 6 rows, no schema red, no grammar red and no one-fact red; a copy of a row with 601 bytes of text
+  read 6 rows (PINNED 2026-12-06), no schema red, no grammar red and no one-fact red; a copy of a row with 601 bytes (PINNED 2026-12-06) of text
   red `over its budget's 600 bytes` under `block`, and a `constraint` with no `enforced-by` red `names no
   enforcer`.
 - AC4 — `--check-render --scope messages` — `python render_playbook.py --render-scope messages` wrote
