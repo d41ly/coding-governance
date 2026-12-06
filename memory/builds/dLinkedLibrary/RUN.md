@@ -9,7 +9,6 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: 9c3170923822bbd666909be5aa9bc816c1038330 · park · 4 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 phase: RUNNING
@@ -194,5 +193,3 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T04:03:02Z draw · fix-pass · TOOL-dLinkedLibrary-1 · 29/186 · 20261206T040302Z-936ddf
 
 2026-12-06T04:03:02Z dispatch · item 639ac9fe TOOL-dLinkedLibrary-1 · reason tools/memory-tree/decision_rubric.py tools/memory-tree/check-arms.py
-
-2026-12-06T04:18:14Z decision · item TOOL-dLinkedLibrary-1 routing: 17 decision-log rows the two raters split on stay in the log as awaiting the owner — rule each major or its other class (rulings file for decision_rubric.py route --rulings): PLAY-aMendedFleet-6 PLAY-dClosedLoop-3 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-39 TOOL-aPromptedMandate-2 TOOL-aUnmannedHelm-5b TOOL-aStandingWrit-1 TOOL-dClosedLexicon-11 TOOL-aProbedUnit-11 TOOL-dDerivedDocket-34 TOOL-aCollapsedScan-4 TOOL-aReapedSpinner-8 TOOL-aReapedSpinner-9 TOOL-cMendedVintage-14  · reason options: rule each row major (stays) or minor/waiver (moves to the archive at its home); refused to decide unattended because a split class is the owner's call under spec §4 Migration, and route.ratification answers owner
