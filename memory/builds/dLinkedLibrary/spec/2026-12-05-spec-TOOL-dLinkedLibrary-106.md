@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-106 — the bug-class catalogue backfilled: each leg-named class planted and observed, a class whose script one leg runs marked partly-gated, and each class's shape
 
-**Status:** INPROGRESS · rev-2 · 2026-12-06 · node d · Tier-1 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-2 · 2026-12-06 · node d · Tier-1 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0261@6566da73 part 3/3
 
