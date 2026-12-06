@@ -22607,7 +22607,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md	tools
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md	unattended.sh:10557-10558	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md	unattended.sh:12042-12096	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-37.md	tools/memory-tree/tree_lib.py:302	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-38.md	tools/memory-tree/check-memory-hygiene.sh:577	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-4.md	drift_report.py:1620-1650	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-4.md	drift_report.py:1627	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-4.md	drift_report.py:2204-2282	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

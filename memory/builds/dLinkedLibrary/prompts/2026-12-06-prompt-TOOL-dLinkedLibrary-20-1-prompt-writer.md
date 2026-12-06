@@ -547,7 +547,7 @@ S6) and the bundle (PLAY-dOrderedCharter-25 S1); the fixture extended is PLAY-dO
 `resolve_landing_tag`, `check_selected`, `selectable` in `tools/memory-tree/gotchas.py`); none
 registers a namespace or reads a selector role, since the registry is unbuilt at base, so no existing
 seam at base fits and the specced registry is the seam. Scout C's row named a feature binding join
-beside `check_role_bindings` in `gov_tag.py`; §3 records why it is not built. Scout C's line for the
+beside `check_role_bindings` in `gov_tag.py`; §3 (OUT) records why it is not built. Scout C's line for the
 dead-selector join was verified against PLAY-dOrderedCharter-10 S4 (line 56 of its spec, "the two
 selector namespaces `reader` and `practice`"), and its "third selector" count disagrees with the
 five later selector rows found in TOOL-dBoundRoles-14, TOOL-dDeclaredLoop-18 and TOOL-dWitnessedBar-12.

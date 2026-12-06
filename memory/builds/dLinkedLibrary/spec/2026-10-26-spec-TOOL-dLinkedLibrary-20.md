@@ -299,7 +299,7 @@ joins it as data; the main loop runs it at the close, as the builder's role may 
   (§4 Evidence). Options: (a) the landed join as it stands: `unarmed` while no unit selects a feature,
   then every declared feature owes a selector; (b) a `feature` exemption in `check_namespace_joins`, by
   a literal or a new `[[namespace]]` field, so an unselected feature is printed even once armed.
-  (b) edits a join §3 calls and never re-specs, reverses the risk PLAY-dOrderedCharter-75 recorded for
+  (b) edits a join §3 (OUT) calls and never re-specs, reverses the risk PLAY-dOrderedCharter-75 recorded for
   this very row, and changes PLAY-dOrderedCharter-19 S2's row shape if by a field: veto 1. (a) meets
   every criterion and leaves one follow-up, carried by the hands-off edge to PLAY-dConvergedCharter-13.
   RESOLVED (agent, 2026-12-06, delegated): (a), the only option past veto 1.

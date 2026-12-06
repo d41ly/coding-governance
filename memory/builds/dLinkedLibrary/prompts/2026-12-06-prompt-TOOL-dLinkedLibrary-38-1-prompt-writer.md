@@ -324,7 +324,7 @@ the feature by the file name's stem before its first dot, and `--feature` stays 
   the part. Convention parts are unchanged. Observed by AC1 and AC2.
 - **S2** — The proposal record. `reuse_entries.py propose --name <feature>.<n> --feature …` writes
   `<date>-build-<unit id>-reuse-proposal-<feature>-<n>.md`, the dot spelled as a hyphen because the
-  record-name tail admits none (`REC_TAIL`, `tools/memory-tree/check-memory-hygiene.sh:577`), and refuses
+  record-name tail admits none (`REC_TAIL`, `tools/memory-tree/check-memory-hygiene.sh@c80bc1db:577`), and refuses
   exit 2 when that record already exists, naming it. Observed by AC3.
 - **S3** — The caller. `dossier_move.py apply` (`TOOL-dLinkedLibrary-19` S3) calls `python
   reuse_entries.py propose --feature --name <feature>.<ordinal>` for each `seam:` line, `--feature` the
@@ -380,7 +380,7 @@ memory/map/features/roles.2.reuse.toml     unit.reuse.roles.2   reuse.tag = "fea
 ### Alternatives rejected
 
 - **One part per feature holding every seam.** A part's `text` is one `MUST` line on a `line` budget; 82
-  seams in 32 lines lose each seam's own `needs` and `anchors`, which the reuse view and the anchor join
+  seams in 32 lines (PINNED, the framing's own figure) lose each seam's own `needs` and `anchors`, which the reuse view and the anchor join
   read per entry.
 - **A valued `--feature <feature>` beside a free `--name`.** It spells the feature twice in one call,
   and a call where the two disagree needs its own refusal.

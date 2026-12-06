@@ -253,7 +253,7 @@ the feature by the file name's stem before its first dot, and `--feature` stays 
   the part. Convention parts are unchanged. Observed by AC1 and AC2.
 - **S2** — The proposal record. `reuse_entries.py propose --name <feature>.<n> --feature …` writes
   `<date>-build-<unit id>-reuse-proposal-<feature>-<n>.md`, the dot spelled as a hyphen because the
-  record-name tail admits none (`REC_TAIL`, `tools/memory-tree/check-memory-hygiene.sh:577`), and refuses
+  record-name tail admits none (`REC_TAIL`, `tools/memory-tree/check-memory-hygiene.sh@c80bc1db:577`), and refuses
   exit 2 when that record already exists, naming it. Observed by AC3.
 - **S3** — The caller. `dossier_move.py apply` (`TOOL-dLinkedLibrary-19` S3) calls `python
   reuse_entries.py propose --feature --name <feature>.<ordinal>` for each `seam:` line, `--feature` the
