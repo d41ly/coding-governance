@@ -7,6 +7,7 @@ cause: paths
 language: any
 platform: any
 from: none — filed from an incident, not a review finding
+shape: syntactic
 ---
 
 # The hook that gates your push comes from somebody else's branch

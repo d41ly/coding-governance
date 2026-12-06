@@ -7,6 +7,7 @@ cause: method
 language: none
 platform: any
 from: none — filed from a measurement, not a review finding
+gate: corpus-ids selftest
 ---
 
 # Every pin is a measurement of a specific corpus

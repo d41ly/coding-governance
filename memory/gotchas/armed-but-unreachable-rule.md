@@ -7,6 +7,7 @@ cause: method
 language: none
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: lexicon naming predicates
 ---
 
 # armed-but-unreachable-rule

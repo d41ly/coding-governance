@@ -6,6 +6,7 @@ cause: logic
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: push-main self-test
 ---
 
 # A decision re-derived by a second process from a different input

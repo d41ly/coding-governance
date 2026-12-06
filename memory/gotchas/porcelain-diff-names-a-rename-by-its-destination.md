@@ -7,6 +7,7 @@ cause: logic
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+shape: syntactic
 ---
 
 # A porcelain `diff --name-only` names a rename by its destination alone

@@ -7,6 +7,8 @@ cause: logic
 language: javascript
 platform: any
 from: 2026-10-23-review-TOOL-dGroundRules-1-52-closing-diff-round1#H3
+gate: policy fixtures
+planted: memory/gotchas/check-grades-one-layer-of-a-layered-config.patch
 ---
 
 # A check that grades one layer of a layered configuration

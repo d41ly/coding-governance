@@ -7,6 +7,7 @@ cause: method
 language: none
 platform: any
 from: none — filed from an incident, not a review finding
+shape: syntactic
 ---
 
 # A backticked token wrapped at the house width joins nothing

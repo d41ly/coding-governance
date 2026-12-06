@@ -7,6 +7,8 @@ cause: logic
 language: javascript
 platform: any
 from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#H1
+gate: scratch-guard self-test
+planted: memory/gotchas/carried-forward-row-read-as-current.patch
 ---
 
 # A carried-forward row read as current state

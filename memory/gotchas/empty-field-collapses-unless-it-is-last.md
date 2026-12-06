@@ -7,6 +7,7 @@ cause: shell
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+shape: syntactic
 ---
 
 # An empty field is not a field, unless it is the last one

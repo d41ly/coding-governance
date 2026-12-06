@@ -7,6 +7,7 @@ cause: logic
 language: python
 platform: any
 from: 2026-11-26-review-TOOL-dTotalRecall-122-closing-diff-review-round3#M3
+gate: codebase-map kit selftest
 ---
 
 # A refinement replaces the rule it refines

@@ -7,6 +7,7 @@ cause: logic
 language: javascript
 platform: any
 from: 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#9
+gate: unattended-build self-test
 ---
 
 # A forwarded argument opens a return shape nobody handled

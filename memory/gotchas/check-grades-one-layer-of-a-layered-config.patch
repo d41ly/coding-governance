@@ -1,0 +1,12 @@
+diff --git a/tools/roles/spawn-guard.js b/tools/roles/spawn-guard.js
+--- a/tools/roles/spawn-guard.js
++++ b/tools/roles/spawn-guard.js
+@@ -1085,7 +1085,7 @@
+     try { st = fs.statSync(p) } catch { st = null }
+     if (!st || !st.isFile()) throw new Error(`GOV_SETTINGS_JSON names ${declared}, which is not a file`)
+     const real = fs.realpathSync(p)
+-    if (!names.some((n) => { try { return fs.realpathSync(path.resolve(root, n)) === real } catch { return false } })) names.push(declared)
++    if (!names.some((n) => { try { return fs.realpathSync(path.resolve(root, n)) === real } catch { return false } })) names[1] = declared
+   }
+   return names.map((name) => {
+     checkSettingsInForce.step = `reading ${name}`

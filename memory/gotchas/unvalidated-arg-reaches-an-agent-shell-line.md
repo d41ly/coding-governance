@@ -7,6 +7,7 @@ cause: quoting
 language: javascript
 platform: any
 from: 2026-11-04-review-TOOL-dFairHearing-1-40-diff-review#1
+gate: tier2-review self-test
 ---
 
 # A caller's argument pasted into an agent's shell line

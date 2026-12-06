@@ -6,6 +6,8 @@ cause: logic
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: push-main self-test
+planted: memory/gotchas/failed-stage-reads-as-nothing-staged.patch
 ---
 
 # A failed stage reads as nothing staged

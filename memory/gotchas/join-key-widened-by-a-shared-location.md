@@ -7,6 +7,7 @@ cause: logic
 language: python
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: runlog selftest
 ---
 
 # A join key widened by a location every subject shares

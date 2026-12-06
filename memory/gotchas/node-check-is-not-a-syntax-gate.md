@@ -6,6 +6,9 @@ cause: logic
 language: javascript
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: workflow script syntax
+planted: memory/gotchas/node-check-is-not-a-syntax-gate.patch
+shape: syntactic
 ---
 
 # `node --check` is not a syntax gate on node v24

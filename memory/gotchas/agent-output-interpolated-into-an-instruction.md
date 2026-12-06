@@ -7,6 +7,7 @@ cause: quoting
 language: javascript
 platform: any
 from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#M1
+gate: unattended-build self-test
 ---
 
 # An agent's output interpolated into an instruction

@@ -7,6 +7,7 @@ cause: logic
 language: any
 platform: any
 from: none — filed from an incident, not a review finding
+shape: syntactic
 ---
 
 # The backticks did not hide the pipe

@@ -7,6 +7,8 @@ cause: paths
 language: python
 platform: any
 from: 2026-11-19-review-TOOL-dLandedOwners-1-3-closing-diff-round1#M1
+gate: policy fixtures
+planted: memory/gotchas/kit-argument-dropped-at-an-inner-call.patch
 ---
 
 # A root honoured at the outer call and replaced at the inner one

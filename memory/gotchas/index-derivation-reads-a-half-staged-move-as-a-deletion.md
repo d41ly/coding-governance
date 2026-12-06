@@ -7,6 +7,7 @@ cause: logic
 language: python
 platform: any
 from: none — filed from an incident, not a review finding
+gate: memory-hygiene self-test
 ---
 
 # A derivation over git's index reads a half-staged move as a deletion

@@ -6,6 +6,7 @@ cause: logic
 language: any
 platform: any
 from: none — filed from a measurement, not a review finding
+shape: syntactic
 ---
 
 # A registry keyed by line number reds on a file that GREW

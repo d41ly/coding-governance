@@ -6,6 +6,7 @@ cause: logic
 language: python
 platform: any
 from: none — filed from an incident, not a review finding
+gate: govkit selftest
 ---
 
 # A new local collides with one a distant block already binds

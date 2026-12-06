@@ -7,6 +7,7 @@ cause: method
 language: none
 platform: any
 from: 2026-11-16-review-TOOL-aPiecewiseGrade-1-diff-review-round1#2
+gate: kit/dogfood doc parity
 ---
 
 # One fact, one home

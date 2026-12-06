@@ -7,6 +7,7 @@ cause: logic
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: unattended kit gate
 ---
 
 # Two copies of one computation agree; that is not verification

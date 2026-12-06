@@ -7,6 +7,7 @@ cause: logic
 language: python
 platform: any
 from: 2026-11-25-review-TOOL-dTotalRecall-1-closing-diff-review-round1#H3
+gate: memory-hygiene self-test
 ---
 
 # The key leaves out an input, so a different record reads as the same write

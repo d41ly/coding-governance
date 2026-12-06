@@ -7,6 +7,7 @@ cause: paths
 language: bash
 platform: any
 from: none — filed from an incident, not a review finding
+gate: memory-hygiene self-test
 ---
 
 # A name search where the location is declared resolves a namesake
@@ -44,8 +45,8 @@ not" a named finding. The declared home here is `DECISIONS.md` at the memory roo
 for every declared stem (`TOOL-dHomedResolver-1`). "Several" stops being a case at all.
 
 This instance is gated by the `homed` fixture in `tools/memory-tree/check-memory-hygiene.test.sh`
-and the cross-reader and namesake arms of `row_grammar.py --selftest`. The CLASS has no machine
-gate: whether a new lookup searches where a location is declared is a reviewer's question.
+and the cross-reader and namesake arms of `row_grammar.py --selftest`. The CLASS has no
+machine gate: whether a new lookup searches where a location is declared is a reviewer's question.
 
 ## What this does NOT say
 

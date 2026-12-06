@@ -7,6 +7,8 @@ cause: method
 language: none
 platform: any
 from: 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#3, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#7, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#12, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#16
+gate: python reads (a name never bound, an import outside its guard)
+planted: memory/gotchas/held-suite-guard-misses-a-sibling-kit.patch
 ---
 
 # A held suite whose guard misses a sibling kit it reads

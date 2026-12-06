@@ -7,6 +7,7 @@ cause: logic
 language: bash
 platform: any
 from: none — filed from an incident, not a review finding
+gate: unattended kit gate
 ---
 
 # If the checker builds both sides, the check cannot fail

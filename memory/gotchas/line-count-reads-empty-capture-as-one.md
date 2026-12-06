@@ -7,6 +7,8 @@ cause: shell
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: unattended kit gate
+shape: syntactic
 ---
 
 # The line count that reads nothing as one line

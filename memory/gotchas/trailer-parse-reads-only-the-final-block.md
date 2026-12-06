@@ -7,6 +7,7 @@ cause: logic
 language: python
 platform: any
 from: 2026-11-21-review-TOOL-dWitnessedBar-106-closing-diff-review-round2#H1
+shape: syntactic
 ---
 
 # A trailer parse reads only the final block

@@ -7,6 +7,7 @@ cause: shell
 language: bash
 platform: any
 from: none — filed from an incident, not a review finding
+gate: run-gates run-log line
 ---
 
 # An async job cannot trap INT

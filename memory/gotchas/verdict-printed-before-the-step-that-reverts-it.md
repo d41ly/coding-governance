@@ -6,6 +6,7 @@ cause: logic
 language: python
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: govkit selftest
 ---
 
 # A verdict printed before the step that can revert its bytes
