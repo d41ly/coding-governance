@@ -207,3 +207,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T06:17:57Z dispatch · item b0627f85 TOOL-dLinkedLibrary-5 · reason tools/memory-tree/library_views.py .memory-tree.conf tools/memory-tree/README.md memory/guides/SESSION-KICKOFF.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-5-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/map/generated/symbols.json
 
 2026-12-06T07:11:08Z brief · item TOOL-dLinkedLibrary-5 · reason d4a7665f602f memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-build-brief.md
+2026-12-06T07:30:40Z draw · re-dispatch · TOOL-dLinkedLibrary-5 · 30/186 · 20261206T073040Z-51b9da
+
+2026-12-06T07:30:40Z dispatch · item e1d8fe2c TOOL-dLinkedLibrary-5 · reason memory/views/holds-now.md memory/views/reuse.md
+2026-12-06T07:46:05Z draw · re-dispatch · TOOL-dLinkedLibrary-5 · 31/186 · 20261206T074605Z-0cb509
+
+2026-12-06T07:46:06Z dispatch · item e1d8fe2c TOOL-dLinkedLibrary-5 · reason memory/views/holds-now.md memory/views/reuse.md .memory-tree.conf memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-5-acceptance-ledger.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md memory/guides/SESSION-KICKOFF.md tools/memory-tree/README.md tools/memory-tree/library_views.py

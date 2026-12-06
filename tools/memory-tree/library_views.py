@@ -17,8 +17,20 @@ a view whose entry says so, and a tracked file under `<MEMORY_ROOT>/views/` no a
 THE RESEARCH VIEW, `render_research`: every research return `research_returns.read_research_returns` selects,
 one `## <build>` table per build, each row its date, its question (`|` escaped) and a link to the record.
 
+THE HOLDS-NOW VIEW, `render_holds_now` (TOOL-dLinkedLibrary-5): the live decision log's rows, `id_grammar`'s
+`extract_records`, after `derive_supersession_map` over the edges `extract_supersessions` reads in the log, its
+rotated archives and every spec the build index lists; one table per `## ` heading of the log, each holding row
+with a link to its build's README where git tracks one, else the bare slug, its `decides` targets as `row_grammar.derive_decision_rows` returns them and the ids
+narrowing it, then `## Superseded`. Empty is red. THE REUSE VIEW, `render_reuse`: the entries
+`reuse_entries.read_reuse_entries` returns, accepted features and conventions by tag and the proposals awaiting
+the owner; a rejected entry is not rendered, and empty prints `No reuse entry yet.` with no finding.
+
+Every `VIEWS` row's file sits under `<MEMORY_ROOT>/views/`: `render_library_views` refuses one that does not,
+naming it, before anything renders, so no library view writes a build README.
+
 WHAT IT DOES NOT CHECK: a view's render under a `--check --staged` the generator skips; whether a record's H1
-states a question at all; a file under `views/` that is untracked.
+states a question at all; a file under `views/` that is untracked; a supersession written in prose the three
+patterns do not match, which leaves its row holding.
 Exit: 0 green, 1 a fixture case that failed, 2 a refused plant or a fixture tree that could not be built.
 """
 from __future__ import annotations
@@ -35,7 +47,10 @@ KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 import research_returns  # noqa: E402  the research view's selector and the fixture's tree
+import reuse_entries  # noqa: E402  the reuse view's entries (TOOL-dLinkedLibrary-1)
+import row_grammar  # noqa: E402  the log's archives and each row's decides targets (TOOL-dLinkedLibrary-22)
 import tree_lib  # noqa: E402  the kit's derived path
+from id_grammar import derive_supersession_map, extract_records, extract_supersessions, parse_id_parts, ConfError  # noqa: E402,E501  the one supersession map (shared interface I7)
 
 SAY = "library-views"
 KEY = "LIBRARY_VIEWS"
@@ -61,9 +76,121 @@ def render_research(root, conf) -> tuple:
     return "\n".join(lines) + "\n", len(rows)
 
 
+def render_cell(value) -> str:
+    """One table cell: a list joined with `; `, `|` escaped, `—` when empty."""
+    text = "; ".join(value) if isinstance(value, list) else str(value or "")
+    return text.replace("|", "\\|") or "—"
+
+
+def read_supersession_map(root, conf, tracked) -> dict:
+    """S2: `derive_supersession_map` over the edges of the decision log, its rotated archives and every spec the
+    build index lists, `defined` the ids their records anchor; `tracked` is `research_returns.read_tracked`'s."""
+    m = conf["MEMORY_ROOT"]
+    logs = [p for p in row_grammar.row_docs(str(root), m, conf) if posixpath.basename(p).split(".")[0] == "DECISIONS"]
+    specs = [p for p in tracked if tree_lib.build_spec_path_re(m).match(p)]
+    texts = {rel: pathlib.Path(root, rel).read_text(encoding="utf-8", errors="replace") for rel in logs + specs}
+    edges, defined, rest = [], set(), []
+    # Every pattern spells `supersed`, so a file without it yields no edge, and its records matter only where
+    # they define an edge's end: read those alone, the map unchanged, at a fraction of reading all.
+    for rel, text in texts.items():
+        if "supersed" not in text.lower():
+            rest.append(rel)
+            continue
+        records = extract_records(rel, text)
+        defined |= {r["id"] for r in records}
+        edges += extract_supersessions(rel, text, records)
+    ends = {i for e in edges for i in e[:2]} - defined
+    for rel in rest:
+        if any(i in texts[rel] for i in ends):
+            defined |= {r["id"] for r in extract_records(rel, texts[rel])}
+    return derive_supersession_map(edges, defined)[0]
+
+
+def render_holds_now(root, conf) -> tuple:
+    """S3: `(text, rows)`, the live log's rows after supersession, `rows` the holding count. ValueError where the
+    log, its history or the edge grammar cannot be read."""
+    m = conf["MEMORY_ROOT"]
+    log = f"{m}/DECISIONS.md"
+    try:
+        path = pathlib.Path(root, log)
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        records = extract_records(log, text)
+        tracked = set(research_returns.read_tracked(root))
+        smap = read_supersession_map(root, conf, tracked)
+        decides = {}
+        for r in row_grammar.derive_decision_rows(str(root), conf):
+            if r["source"] == "log":
+                decides.setdefault(r["id"], r)   # the live log is listed before its archives
+    except (row_grammar.Problem, LookupError, ConfError, OSError) as exc:
+        raise ValueError(f"the holds-now view could not read the decision log: {exc}") from None
+    whole = {old for old, es in smap.items() if any(k == "whole" for _n, k in es)}
+    holding = [r for r in records if r["id"] not in whole]
+    narrowed = [r for r in holding if r["id"] in smap]
+    lines = [f"<!-- generated by {tree_lib.kit_rel()}/gen_build_index.py --write from {log}; do not hand-edit -->",
+             "# Holds now — the decision log after supersession", "",
+             f"{len(holding)} rows hold now · {len(records) - len(holding)} superseded · {len(narrowed)} narrowed"]
+    heads = [(n, line[3:].strip()) for n, line in enumerate(text.split("\n"), 1) if line.startswith("## ")]
+    for k, (at, head) in enumerate(heads):
+        end = heads[k + 1][0] if k + 1 < len(heads) else float("inf")
+        rows = [r for r in holding if at < r["line"] < end]
+        lines += ["", f"## {head}"]
+        if rows:
+            lines += ["", "| Id | Build | Decides | Decision | Narrowed by |", "|---|---|---|---|---|"]
+        for r in rows:
+            try:
+                slug = parse_id_parts(r["id"], root)[1]
+            except (ValueError, ConfError):
+                slug = ""
+            readme = f"{m}/builds/{slug}/README.md"
+            # rev-5 (id 23): link a README only where git tracks it, else the bare slug
+            build = (f"[{slug}]({posixpath.relpath(readme, f'{m}/views')})" if slug and readme in tracked
+                     else slug or "—")
+            row = decides.get(r["id"], {})
+            said = re.sub(r"^[*`\s]*[·—:-]?\s*", "", row.get("text") or r["text"].split("\n", 1)[0]).strip()
+            lines.append(f"| {r['id']} | {build} | {render_cell(row.get('decides', []))} | {render_cell(said)} | "
+                         f"{render_cell([n for n, _k in smap.get(r['id'], [])])} |")
+    lines += ["", "## Superseded", ""]
+    lines += [f"- {r['id']} → {', '.join(n for n, k in smap[r['id']] if k == 'whole')}"
+              for r in records if r["id"] in whole]
+    return "\n".join(lines).rstrip("\n") + "\n", len(holding)
+
+
+def render_reuse(root, conf) -> tuple:
+    """S4: `(text, rows)`, the accepted entries by area and the proposals awaiting the owner, `rows` both counted;
+    empty, the line `No reuse entry yet.`."""
+    m = conf["MEMORY_ROOT"]
+    try:
+        entries = reuse_entries.read_reuse_entries(root, conf)
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(f"the reuse view could not read the reuse entries: {exc}") from None
+    accepted = sorted((e for e in entries if e["state"] == "accepted"), key=lambda e: e["reuse"].get("tag", ""))
+    proposed = [e for e in entries if e["state"] == "proposed"]
+    lines = [f"<!-- generated by {tree_lib.kit_rel()}/gen_build_index.py --write from the reuse entries; "
+             "do not hand-edit -->", "# Reuse — features and conventions, with their directives", ""]
+    if not accepted and not proposed:
+        return "\n".join(lines + ["No reuse entry yet."]) + "\n", 0
+    lines.append(f"{len(accepted)} accepted · {len(proposed)} proposed")
+    for kind, head in (("feature", "Features"), ("convention", "Conventions")):
+        rows = [e for e in accepted if e["kind"] == kind]
+        lines += ["", f"## {head}"]
+        if rows:
+            lines += ["", f"| {kind.capitalize()} | Directive | Needs | Anchors | Build |", "|---|---|---|---|---|"]
+        lines += [f"| {render_cell(e['reuse'].get('tag'))} | {render_cell(e['unit'].get('text'))} | "
+                  f"{render_cell(e['reuse'].get('needs', []))} | {render_cell(e['reuse'].get('anchors', []))} | "
+                  f"{render_cell(e['reuse'].get('build'))} |" for e in rows]
+    lines += ["", "## Proposed, awaiting the owner"]
+    if proposed:
+        lines += ["", "| Entry | Directive | Proposal |", "|---|---|---|"]
+    lines += [f"| {render_cell(e['reuse'].get('tag') or e['name'])} | {render_cell(e['unit'].get('text'))} | "
+              f"[{posixpath.basename(e['path'])}]({posixpath.relpath(e['path'], f'{m}/views')}) |" for e in proposed]
+    return "\n".join(lines) + "\n", len(accepted) + len(proposed)
+
+
 #: name -> (file under the memory root, renderer, "red" where an empty render is a finding)
 VIEWS = {
     "research": ("views/research.md", render_research, "red"),
+    "holds-now": ("views/holds-now.md", render_holds_now, "red"),
+    "reuse": ("views/reuse.md", render_reuse, ""),
 }
 
 
@@ -97,9 +224,20 @@ def check_view(name, rows) -> list:
     return [f"{file} renders no row"] if rows == 0 and empty == "red" else []
 
 
+def check_views_home(conf) -> None:
+    """S5: ValueError naming each `VIEWS` row whose file is not under `<MEMORY_ROOT>/views/`."""
+    m = conf["MEMORY_ROOT"]
+    out = [f"{n} ({VIEWS[n][0]})" for n in VIEWS
+           if not posixpath.normpath(f"{m}/{VIEWS[n][0]}").startswith(f"{m}/views/")]
+    if out:
+        raise ValueError(f"the library view {', '.join(out)} writes outside {m}/views/; nothing was rendered")
+
+
 def render_library_views(root, conf) -> dict:
     """`{"state": "off", "line"}`, or `{"state": "armed", "views": {rel: text}, "findings": [...]}`, its
-    findings each armed view's and the orphan scan's. ValueError from the switch or a selector."""
+    findings each armed view's and the orphan scan's. ValueError from the switch, a selector, or a `VIEWS` row
+    whose file leaves `<MEMORY_ROOT>/views/` (S5), raised before any render."""
+    check_views_home(conf)
     names = read_armed_views(conf)
     if not names:
         return {"state": "off", "line": OFF_LINE}
@@ -114,14 +252,58 @@ def render_library_views(root, conf) -> dict:
 
 
 # ------------------------------------------------------------------------------------------ the fixture
-PLANTS = ("research", "research-empty", "hand-edit", "orphan-view", "views-off", "views-unknown")
+PLANTS = ("research", "research-empty", "hand-edit", "orphan-view", "views-off", "views-unknown",
+          "holds-now", "holds-now-decides", "holds-now-no-readme", "holds-now-empty", "reuse", "reuse-empty",
+          "outside-views")
 SECOND_UNIT = "TOOL-fLib-1"
 SECOND = "memory/builds/fLib"
 PIPED = f"{SECOND}/build/2026-08-01-build-{SECOND_UNIT}-research-pipes.md"
 UNMARKED = f"{SECOND}/build/2026-08-02-build-{SECOND_UNIT}-research-unmarked.md"
 VIEW = "memory/views/research.md"
 STRAY = "memory/views/stray.md"
-FIXTURE_ARMS = {"views-off": "", "views-unknown": "nosuch"}
+FIXTURE_ARMS = {"views-off": "", "views-unknown": "nosuch", "holds-now": "holds-now", "holds-now-decides": "holds-now",
+                "holds-now-no-readme": "holds-now", "holds-now-empty": "holds-now", "reuse": "reuse", "reuse-empty": "reuse",
+                "outside-views": "research holds-now reuse"}
+#: the holds-now plants' five rows, A to E: B supersedes A, the spec NARROWER narrows C, D and E stand
+HOLD = dict(zip("ABCDE", ("TOOL-fLib-2", "TOOL-fLib-3", "TOOL-fLib-4", "PLAY-fLib-5", "PLAY-fLib-6")))
+NARROWER = "TOOL-fLib-7"
+BARE_ID = "TOOL-fBare-1"   # the holds-now-no-readme plant's row of a build the fixture gives no README
+HOLDS_VIEW = "memory/views/holds-now.md"
+REUSE_VIEW = "memory/views/reuse.md"
+PROPOSALS = {"cropper": "proposed", "scanner": "rejected 2026-10-27 — the owner declined it"}
+
+
+def render_fixture_log(plant) -> str:
+    """The holds-now plants' decision log: two family sections and A to E, none under `holds-now-empty`, A and
+    `BARE_ID` alone under `holds-now-no-readme`; D carries a `decides=feature.x` segment under `holds-now-decides`."""
+    head = "# decisions\n\n## TOOL — tooling\n\n"
+    if plant == "holds-now-empty":
+        return head + "\n## PLAY — playbook\n"
+    if plant == "holds-now-no-readme":
+        return head + f"- {HOLD['A']} · a rule of a build with a README\n- {BARE_ID} · a rule of a build with none\n"
+    d =" · decides=feature.x" if plant == "holds-now-decides" else ""
+    return (head + f"- {HOLD['A']} · the first rule\n- {HOLD['B']} · the rule after it; supersedes {HOLD['A']}\n"
+            f"- {HOLD['C']} · a rule a spec narrows\n\n## PLAY — playbook\n\n- {HOLD['D']} · a playbook rule{d}\n"
+            f"- {HOLD['E']} · another playbook rule\n")
+
+
+def render_reuse_files() -> dict:
+    """The reuse plant's entries: two accepted features (their dossiers beside), one accepted convention, a
+    proposal and a rejected proposal, each part's decision `none — <why>`."""
+    def render_part(name, folder="features"):
+        return reuse_entries.render_fixture_part(name, folder, decision="none — the fixture's").replace(
+            f'"{reuse_entries.FX_BUILD}"', '"fLib"')
+    files = {}
+    for name in ("uploader", "media-picker"):
+        files[f"memory/map/features/{name}.md"] = f"# {name}\n"
+        files[f"memory/map/features/{name}{reuse_entries.SUFFIX}"] = render_part(name)
+    files[f"memory/map/conventions/one-reader{reuse_entries.SUFFIX}"] = render_part("one-reader", "conventions")
+    for name, state in PROPOSALS.items():
+        rel = f"{SECOND}/build/2026-10-26-build-{SECOND_UNIT}-reuse-proposal-{name}.md"
+        text = reuse_entries.render_proposal_record(SECOND_UNIT, name, f"memory/map/features/{name}.reuse.toml",
+                                                    render_part(name), "python x/instructions_edit.py add")
+        files[rel] = text + ("" if state == "proposed" else f"{reuse_entries.DISPOSITION}{state}\n")
+    return files
 
 
 def render_expected_view() -> str:
@@ -163,6 +345,17 @@ def write_view_fixture(top, plant) -> pathlib.Path:
     }
     if plant == "orphan-view":
         files[STRAY] = "# a stray view\n"
+    if (plant or "").startswith("holds-now") or plant == "outside-views":
+        files[".memory-tree.conf"] = files[".memory-tree.conf"].replace(
+            'DISCIPLINES="tooling"', 'DISCIPLINES="tooling playbook"').replace(
+            'FAMILIES="tooling:TOOL"', 'FAMILIES="tooling:TOOL playbook:PLAY"')
+        files["memory/DECISIONS.md"] = render_fixture_log(plant)
+        # the status line under the H1, so the H1's record holds it and P1 reads C's narrowing there
+        files[f"{SECOND}/spec/2026-05-02-spec-{NARROWER}.md"] = (
+            f"# {NARROWER} — the narrowing unit\n**Status:** OPEN · rev-1 · 2026-05-02 · node a · Tier-1 · "
+            f"base 00000000 · supersedes {HOLD['C']}'s premise\n")
+    if plant == "reuse":
+        files.update(render_reuse_files())
     research_returns.write_files(root, files)
     research_returns.write_commit(root, "the library-views fixture")
     return root
@@ -241,6 +434,99 @@ def check_fixture_plant(root, plant) -> tuple:
                    and (root / VIEW).is_file())
 
 
+def read_view_sections(text) -> dict:
+    """`{heading: [lines]}` of a rendered view: each `## ` section's table rows split into cells, its other
+    non-blank lines as they stand; the H1 and count line under ""."""
+    out, head = {"": []}, ""
+    for line in text.split("\n"):
+        if line.startswith("## "):
+            head = line[3:]
+            out[head] = []
+        elif line.startswith(("| Id ", "|---")) or " | Directive | " in line:
+            continue   # a table's header and rule
+        elif line.startswith("| "):
+            out[head].append([c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]])
+        elif line.strip():
+            out[head].append(line)
+    return out
+
+
+def check_holds_now_plant(root, plant) -> tuple:
+    """AC1, AC2, AC8 and AC4's holds-now half: the generator's `--write` and `--check` in the tree, then the view it
+    wrote read section by section. -> `(lines, ok)`."""
+    rc_w, write = run_gen(root, "--write")
+    research_returns.write_commit(root, "rendered")
+    rc_c, check = run_gen(root, "--check")
+    lines = [f"{SAY}: fixture {plant} · --write · exit {rc_w}", *write.strip().split("\n"),
+             f"{SAY}: fixture {plant} · --check · exit {rc_c}", *check.strip().split("\n")]
+    if plant == "holds-now-empty":
+        return lines, rc_c == 1 and VERDICT in check and "holds-now.md renders no row" in check
+    text = (root / HOLDS_VIEW).read_text(encoding="utf-8")
+    lines += text.rstrip("\n").split("\n")
+    s = read_view_sections(text)
+    rows = {r[0]: r for head in ("TOOL — tooling", "PLAY — playbook") for r in s.get(head, []) if isinstance(r, list)}
+    if plant == "holds-now-no-readme":
+        tracked = set(research_returns.read_tracked(root))
+        links = [posixpath.normpath(posixpath.join("memory/views", t)) for t in re.findall(r"\]\(([^)]+)\)", text)]
+        lines += [f"{SAY}: fixture {plant} · link {p} · {'tracked' if p in tracked else 'UNTRACKED'}" for p in links]
+        return lines, (rc_w == 0 and rc_c == 0 and rows[HOLD["A"]][1] == "[fLib](../builds/fLib/README.md)"
+                       and rows[BARE_ID][1] == "fBare" and links == [f"{SECOND}/README.md"]
+                       and all(p in tracked for p in links))
+    ok = (rc_w == 0 and rc_c == 0 and "4 rows hold now · 1 superseded · 1 narrowed" in s[""]
+          and [r[0] for r in s["TOOL — tooling"]] == [HOLD["B"], HOLD["C"]]
+          and [r[0] for r in s["PLAY — playbook"]] == [HOLD["D"], HOLD["E"]]
+          and rows[HOLD["C"]][4] == NARROWER and rows[HOLD["B"]][4] == "—"
+          and s["Superseded"] == [f"- {HOLD['A']} → {HOLD['B']}"])
+    if plant == "holds-now-decides":
+        sha = research_returns.run_git(root, "log", "--reverse", "--format=%H", "--",
+                                       "memory/DECISIONS.md").stdout.split()[0][:12]
+        lines.append(f"{SAY}: fixture {plant} · the commit that added the log · {sha}")
+        ok = ok and rows[HOLD["D"]][2] == f"feature.x; {sha}" and rows[HOLD["E"]][2] == sha
+    return lines, ok
+
+
+def check_reuse_plant(root, plant) -> tuple:
+    """AC3 and AC4's reuse half: the view `--write` renders, read by area, and `--check` printing no library-view
+    verdict. -> `(lines, ok)`."""
+    rc_w, write = run_gen(root, "--write")
+    research_returns.write_commit(root, "rendered")
+    rc_c, check = run_gen(root, "--check")
+    text = (root / REUSE_VIEW).read_text(encoding="utf-8")
+    lines = [f"{SAY}: fixture {plant} · --write · exit {rc_w}", *write.strip().split("\n"),
+             f"{SAY}: fixture {plant} · --check · exit {rc_c}", *check.strip().split("\n"), *text.rstrip().split("\n")]
+    ok = rc_w == 0 and rc_c == 0 and VERDICT not in check
+    s = read_view_sections(text)
+    if plant == "reuse-empty":
+        return lines, ok and s[""][-1] == "No reuse entry yet." and len(s) == 1
+    proposed = s["Proposed, awaiting the owner"]
+    return lines, (ok and "3 accepted · 1 proposed" in s[""]
+                   and [r[0] for r in s["Features"]] == ["feature.media-picker", "feature.uploader"]
+                   and [r[0] for r in s["Conventions"]] == ["convention.one-reader"]
+                   and len(proposed) == 1 and "reuse-proposal-cropper.md" in proposed[0][2]
+                   and "scanner" not in text)
+
+
+def check_outside_views_plant(root) -> tuple:
+    """AC5: a `VIEWS` row whose file is a build's README refused by name before anything renders, the tree
+    unmoved; then with the three views armed every path returned under `memory/views/`. -> `(lines, ok)`."""
+    conf = research_returns.read_conf(root)
+    readme = (root / SECOND / "README.md").read_bytes()
+    VIEWS["outside"] = ("builds/fLib/README.md", render_research, "red")
+    try:
+        render_library_views(root, {**conf, KEY: f"{conf[KEY]} outside"})
+        refusal = ""
+    except ValueError as exc:
+        refusal = str(exc)
+    finally:
+        del VIEWS["outside"]
+    views = render_library_views(root, conf)["views"]
+    lines = [f"{SAY}: fixture outside-views · refused · {refusal or 'NOT REFUSED'}",
+             *(f"{SAY}: fixture outside-views · armed path {p}" for p in views)]
+    return lines, ("outside (builds/fLib/README.md)" in refusal and read_porcelain(root) == ""
+                   and (root / SECOND / "README.md").read_bytes() == readme and len(views) == 3
+                   and all(p.startswith("memory/views/") for p in views))
+
+
 def run_fixture(plant) -> tuple:
     """`--fixture [--plant <case>]`: the case's repository under the system temp directory, its case run, then
     one `PASS` or `FAIL` line. -> `(lines, exit)`."""
@@ -252,7 +538,16 @@ def run_fixture(plant) -> tuple:
     try:
         with set_fixture_env():
             root = write_view_fixture(top, plant)
-            lines, ok = check_research_plant(root) if plant == "research" else check_fixture_plant(root, plant)
+            if plant == "research":
+                lines, ok = check_research_plant(root)
+            elif plant == "outside-views":
+                lines, ok = check_outside_views_plant(root)
+            elif (plant or "").startswith("holds-now"):
+                lines, ok = check_holds_now_plant(root, plant)
+            elif (plant or "").startswith("reuse"):
+                lines, ok = check_reuse_plant(root, plant)
+            else:
+                lines, ok = check_fixture_plant(root, plant)
     except (ValueError, OSError) as exc:
         return [f"{SAY}: fixture {label} could not be built: {exc}"], 2
     finally:

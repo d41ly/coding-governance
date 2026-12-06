@@ -8408,6 +8408,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_holds_now_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
       "id": "check_home",
       "kind": "function",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -9456,6 +9461,11 @@
       "id": "check_outcome_states",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
+    },
+    {
+      "id": "check_outside_views_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "check_overlap_pair",
@@ -10581,6 +10591,11 @@
       "id": "check_reuse_entries",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "check_reuse_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "check_rev",
@@ -12226,6 +12241,11 @@
       "id": "check_view_merge",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
+    },
+    {
+      "id": "check_views_home",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "check_wait",
@@ -32690,6 +32710,11 @@
     {
       "id": "read_supersession_map",
       "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
+      "id": "read_supersession_map",
+      "kind": "function",
       "file": "tools/memory-tree/record_find.py"
     },
     {
@@ -33611,6 +33636,11 @@
       "id": "read_view_joins",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_view_sections",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "read_view_state",
@@ -35840,6 +35870,11 @@
     {
       "id": "render_cell",
       "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
+      "id": "render_cell",
+      "kind": "function",
       "file": "tools/roles/check_roles.py"
     },
     {
@@ -36168,6 +36203,11 @@
       "file": "tools/memory-tree/decision_rubric.py"
     },
     {
+      "id": "render_fixture_log",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
       "id": "render_fixture_mail",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -36306,6 +36346,11 @@
       "id": "render_holder_failure",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "render_holds_now",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "render_hole_verdict",
@@ -36991,6 +37036,16 @@
       "id": "render_return_contract",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "render_reuse",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
+      "id": "render_reuse_files",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
     },
     {
       "id": "render_reuse_part",
