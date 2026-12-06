@@ -22,7 +22,7 @@ its three neighbours but one shape (TOOL-dGroundRules-6), and later units re-poi
 | `catalogue.toml` | the schema: one `[[key]]` row per key, then one `[[namespace]]` row, `name` and `purpose`, per policy namespace that declares its purpose (KICK-dKeptSession-16) |
 | `unsummarised-keys.txt` | GENERATED, shrink-only: the rows with no `summary` or no `usage` |
 | `unscanned-readers.txt` | AUTHORED: one row `<key> <path> <reason>` per catalogue key whose consumer sits outside the code reader coverage scans, printed on every run and never counted as read (TOOL-dLandedOwners-3); gov's own, withheld from installs by a `project-owned` rule in `kit.toml` |
-| `policy.py` | the module: `load_catalogue`, `read_catalogue_row`, `check_value`, `check_shape`, `derive_bounds`, `check_direction`, `derive_unsummarised`, the namespaces' `load_namespaces`, `derive_policy_namespaces`, `check_namespaces`, `derive_unpurposed` and `check_unpurposed_list`, the reader join's `load_design`, `derive_unnamed_keys` and `check_unnamed_list`, the inlined `resolve_compare_base`, `resolve_kit_dir` and `GIT_ENV_LEAKS`, the one blob reader `read_blob_at`, the reader `resolve` over `read_revision` and `resolve_read`, the file's one judge `validate`, the mirror's `render_mirror`, the legacy homes' `derive_legacy_homes`, `check_legacy_homes` and `write_legacy_homes`, the ledger factory's loader `load_ledger` and the lists' registration reader `read_legacy_registration`, the plain-name populations' grade `check_shrink_list` and drain `write_shrink_list` (KICK-dKeptSession-69), the census tree's `derive_census_tree` over the registry search `derive_registry_tree`, and the ledger lists' one grading rule `check_legacy_graded`, and the `lists` (`cmd_lists`, and `cmd_derive_list` for `--derive` and `--marks`), `scaffold`, `get`, `check`, `mirror` and `settings` verbs |
+| `policy.py` | the module: `load_catalogue`, `read_catalogue_row`, `check_value`, `check_shape`, `derive_bounds`, `check_direction`, `derive_unsummarised`, the namespaces' `load_namespaces`, `derive_policy_namespaces`, `check_namespaces`, `derive_unpurposed` and `check_unpurposed_list`, the reader join's `load_design`, `derive_unnamed_keys` and `check_unnamed_list`, the inlined `resolve_compare_base`, `resolve_kit_dir` and `GIT_ENV_LEAKS`, the one blob reader `read_blob_at`, the reader `resolve` over `read_revision` and `resolve_read`, the file's one judge `validate`, the mirror's `render_mirror`, the legacy homes' `derive_legacy_homes`, `check_legacy_homes` and `write_legacy_homes`, the ledger factory's loader `load_ledger` and the lists' registration reader `read_legacy_registration`, the plain-name populations' grade `check_shrink_list` and drain `write_shrink_list` (KICK-dKeptSession-69) over their one guarded registration read `read_shrink_registration` and the finding text `SHRINK_WHY` (TOOL-dWellOiledMachine-974), the census tree's `derive_census_tree` over the registry search `derive_registry_tree`, and the ledger lists' one grading rule `check_legacy_graded`, and the `lists` (`cmd_lists`, `cmd_derive_list` for `--derive` and `--marks`, and `cmd_shrink_list` for `--derived`), `scaffold`, `get`, `check`, `mirror` and `settings` verbs |
 | `policy-mirror.js` | the mirror's one reader, for hooks: `readPolicy` and its `get` CLI, and `readLandedRevision(top)`, the landed revision's full sha as the shim's `landed` prints it |
 | `policy-shim.sh` | the helper's shell half: the landed revision, and the reader under a resolved launcher |
 | `guard.py` | the minimal guard: `guard.py --staged`, the verdict over an agent's staged change to a guarded path |
@@ -173,6 +173,17 @@ owner-silence rule that declines a raise is a later build's reader.
   other list name exits 2. For `unnamed-keys` and `unpurposed-namespaces` it prints one `<name> TAB
   1` line per derived name, the seed argv of each population's registration; a design that does not
   read exits 2 with its reason, so a seed over it is left unarmed. `--marks` names `legacy-homes` alone.
+- `python <prefix>/policy/policy.py lists --check|--write <population> --derived <file>` — the
+  shrink-only list of any plain-name population a `[[ledger]]` registration names, run in the
+  repository to grade (TOOL-dWellOiledMachine-974): `cmd_shrink_list` reads `<file>`, one `<name> TAB 1`
+  row per derived name, through the factory's `read_rows`, then `--check` grades through
+  `check_shrink_list`, printing `policy lists: <population> · <note>`, each finding and
+  `policy lists: RED|green · <n> finding(s)`, exit 1 or 0, and `--write` drains through
+  `write_shrink_list`, printing `policy lists: wrote <home> · drained <n>: <names|none>`, exit 0.
+  `read_shrink_registration`, the registration read both functions share, refuses a population no
+  registration names, one keyed by more than one field and one whose direction is not
+  `shrink-only`; that, no repository, and a derived file that does not read or holds a malformed row
+  exit 2 writing nothing. It checks no census rule and does not check the file is a true derivation.
 
 ## The legacy policy homes
 

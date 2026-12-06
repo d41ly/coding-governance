@@ -19,6 +19,7 @@ namespaces no `[[namespace]]` row of the catalogue gives a purpose (KICK-dKeptSe
     python <this kit>/policy.py lists --write   # drain the four lists; none ever gains a row
     python <this kit>/policy.py lists --derive <population>   # a ledger list's seed: its key fields TAB 1
     python <this kit>/policy.py lists --marks legacy-homes    # each derived key's mark: <conf> TAB <key> TAB <mark>
+    python <this kit>/policy.py lists --check|--write <population> --derived <file>   # any plain-name shrink list
     python <this kit>/policy.py scaffold --preset <name>   # print the starter .governance/policy.toml
     python <this kit>/policy.py scaffold --preset <name> --kept <file>   # one line where <file>'s preset differs
     python <this kit>/policy.py get <key> [--rev <rev>] [--build <slug>] [--explain] [--json]   # one key's value
@@ -1492,6 +1493,26 @@ def read_shrink_base(repo, ll, reg):
         raise Refusal(reg.home, 0, f"the base compare did not run: {exc}") from None
 
 
+def read_shrink_registration(repo, kit, population):
+    """-> (the factory, the registration) of the plain-name ledger `population` at `repo`, through
+    `read_legacy_registration`: the one registration read `check_shrink_list`, `write_shrink_list`
+    and `cmd_shrink_list` share (TOOL-dWellOiledMachine-974 S3). A Refusal naming the population where
+    no `[[ledger]]` registration names it, where its `fields` hold more than one field, since the
+    plain-name drain keys a row by its first field alone and would drop the rest, or where its
+    `direction` is not `shrink-only`."""
+    found = read_legacy_registration(repo, kit, population)
+    if found is None:
+        raise Refusal(population, 0, f"no [[ledger]] registration names {population}, so the list has no home")
+    ll, reg = found
+    if len(reg.fields) != 1:
+        raise Refusal(population, 0, f"its registration keys {len(reg.fields)} fields ({', '.join(reg.fields)}), "
+                                     f"and a plain-name list keys one, so nothing is graded or written")
+    if reg.direction != "shrink-only":
+        raise Refusal(population, 0, f"its registration's direction is {reg.direction}, not shrink-only, "
+                                     f"so nothing is graded or written")
+    return ll, reg
+
+
 def check_shrink_list(repo, kit, population, derived, unlisted):
     """-> ((name, why) findings, note) for the plain-name ledger `population` at `repo` against the
     `derived` names, through the baseline ledger factory's calls for its registration
@@ -1502,10 +1523,7 @@ def check_shrink_list(repo, kit, population, derived, unlisted):
     registration's direction through `compare_to_base`, a listed name the list at the base lacks with
     no `widened` disposition as added above the base. `note` carries the `compare_to_base` reason,
     and where it answers no findings it says only the derivation is compared."""
-    found = read_legacy_registration(repo, kit, population)
-    if found is None:
-        raise Refusal(population, 0, f"no [[ledger]] registration names {population}, so the list has no home")
-    ll, reg = found
+    ll, reg = read_shrink_registration(repo, kit, population)
     try:
         first = Path(repo, reg.home).read_bytes().decode("utf-8").split("\n", 1)[0].rstrip("\r")
         declared, malformed = ll.read_ledger(repo, reg)
@@ -1544,10 +1562,7 @@ def write_shrink_list(repo, kit, population, derived):
     the rest leave, so the list shrinks by this verb and grows by none (KICK-dKeptSession-69 S6). It
     creates no home, only the factory's seed does, and a home holding a malformed row is a Refusal,
     since a rewrite would drop that row. -> the names drained, sorted."""
-    found = read_legacy_registration(repo, kit, population)
-    if found is None:
-        raise Refusal(population, 0, f"no [[ledger]] registration names {population}, so the list has no home")
-    ll, reg = found
+    ll, reg = read_shrink_registration(repo, kit, population)
     try:
         declared, malformed = ll.read_ledger(repo, reg)
     except (OSError, UnicodeDecodeError) as exc:
@@ -1976,6 +1991,7 @@ def cmd_scaffold(argv):
 
 
 USAGE = ("usage: python policy.py lists --check | lists --write | lists --derive <population> | lists --marks legacy-homes"
+         " | lists --check|--write <population> --derived <file>"
          " | scaffold --preset <name> [--kept <file>] | get <key> [--rev <rev>] [--build <slug>] [--explain] [--json]"
          " | check [--rev <rev>] | mirror --write | mirror --check | mirror --print"
          " | settings [--write|--check] [<settings-file>] | preset --diff [--section | --line] [--rev <rev>]")
@@ -2194,6 +2210,50 @@ def cmd_lists(argv):
     return 0
 
 
+SHRINK_WHY = "derived, and the list lacks it: a shrink-only list gains no name"
+
+
+def cmd_shrink_list(flag, population, derived_path):
+    """`lists --check|--write <population> --derived <file>`, run in the repository to grade
+    (TOOL-dWellOiledMachine-974): the plain-name population `read_shrink_registration` admits, graded
+    by `check_shrink_list` or drained by `write_shrink_list` onto the names `<file>` holds, one `<name>
+    TAB 1` row each, read by the factory's `read_rows`. `--check` exits 1 on any finding, 0 on none;
+    `--write` exits 0. No repository, a refused population, a file that does not read or holds a
+    malformed row, and the row writer's refusal each exit 2 on stderr, nothing graded or written."""
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", newline="\n")
+    top = (run_git(".", "rev-parse", "--show-toplevel") or "").strip()
+    try:
+        if not top:
+            raise Refusal(population, 0, "the working directory is in no git repository")
+        ll, reg = read_shrink_registration(top, KIT, population)
+        try:
+            rows, bad = ll.read_rows(derived_path, 1, tail=(), verbatim=(0,) if reg.fields[0] in reg.verbatim else ())
+        except (OSError, UnicodeDecodeError) as exc:
+            raise Refusal(derived_path, 0, f"the derived file does not read: {exc}") from None
+        if bad:
+            raise Refusal(derived_path, bad[0][0], f"the derived file holds {ll.render_malformed(bad[0])}")
+        names = [k[0] for k in rows]
+        if flag == "--check":
+            findings, note = check_shrink_list(top, KIT, population, names, SHRINK_WHY)
+        else:
+            removed = write_shrink_list(top, KIT, population, names)
+    except Refusal as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    except ValueError as exc:  # the factory's row writer refusing its home
+        print(f"policy: refused · {population} · {exc}", file=sys.stderr)
+        return 2
+    if flag == "--write":
+        print(f"policy lists: wrote {reg.home} · drained {len(removed)}: {', '.join(removed) or 'none'}")
+        return 0
+    print(f"policy lists: {population} · {note}")
+    for n, why in findings:
+        print(f"  {n}: {why}")
+    print(f"policy lists: {'RED' if findings else 'green'} · {len(findings)} finding(s)")
+    return 1 if findings else 0
+
+
 def main(argv):
     if argv[:1] == ["get"]:
         return cmd_get(argv[1:])
@@ -2211,6 +2271,8 @@ def main(argv):
         return cmd_lists(argv[1:])
     if argv[:1] == ["lists"] and len(argv) == 3 and argv[1] in ("--derive", "--marks"):
         return cmd_derive_list(argv[1], argv[2])
+    if argv[:1] == ["lists"] and len(argv) == 5 and argv[1] in ("--check", "--write") and argv[3] == "--derived":
+        return cmd_shrink_list(argv[1], argv[2], argv[4])
     print(USAGE, file=sys.stderr)
     return 2
 

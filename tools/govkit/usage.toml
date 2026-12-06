@@ -280,7 +280,7 @@ id = "script:{prefix}/policy/policy.py#lists"
 shape = "verb"
 entry = "{prefix}/policy/policy.py"
 verb = "lists"
-flags = ["--write", "--check"]
+flags = ["--write", "--check", "--derived="]
 
 [[usage]]
 id = "script:{prefix}/policy/policy.py#mirror"

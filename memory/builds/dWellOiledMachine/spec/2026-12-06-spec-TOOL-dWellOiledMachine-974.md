@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-974 — `policy.py lists --check|--write <population> --derived <file>`, the shrink list's verb over any registered plain-name population
 
-**Status:** INPROGRESS · rev-1 · 2026-12-06 · node a · Tier-2 · base 5b27e607 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62 · closes KICK-dKeptSession-90
+**Status:** CLOSED · rev-1 · 2026-12-06 · node a · Tier-2 · base 5b27e607 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62 · closes KICK-dKeptSession-90
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md) | journal | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-974-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-974-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-974-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-974-2-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-974-adopt-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-974-adopt-brief.md) | journal | TOOL-dWellOiledMachine-2 |

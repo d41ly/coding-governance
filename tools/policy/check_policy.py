@@ -7683,6 +7683,71 @@ def run_purposes_case(name):
     return print_checks(name, checks)
 
 
+def run_lists_population(name):
+    """The `lists-population` case (TOOL-dWellOiledMachine-974 §7): the kit copy's `lists --check|--write
+    <population> --derived <file>` over `build_legacy_repo`'s copy, run from the case repository, with
+    the `unpurposed-namespaces` population seeded and pushed as its base and `<file>` the copy's own
+    `lists --derive` of it. Its own derivation grades green and drains nothing; a row planted above
+    the base reds `added to a shrink-only list above the base`; a derived name the list lacks reds
+    `SHRINK_WHY`; the drain over the planted home removes that row alone, leaving the home as seeded;
+    an unregistered population, the two-field `legacy-homes`, the append-only `landed-steps` and a
+    derived row with no count each exit 2 naming what they refuse, writing nothing."""
+    checks, t = [], Path(tempfile.mkdtemp(prefix="pol-"))
+    pop = policy.UNPURPOSED_POPULATION
+    try:
+        kit = build_legacy_repo(t, LEGACY_GATE, True, also=(pop,))
+        repo = t / "r"
+        _ll, reg = policy.read_legacy_registration(repo, kit, pop)
+        home = Path(repo, reg.home)
+        seeded = home.read_bytes()
+
+        def run_lists(flag, population, derived):
+            return run_case_argv(repo, [sys.executable, str(kit / "policy.py"), "lists", flag, population,
+                                        "--derived", str(derived)])
+        out = subprocess.run([sys.executable, str(kit / "policy.py"), "lists", "--derive", pop], cwd=repo, check=True,
+                             capture_output=True, text=True, encoding="utf-8").stdout  # its rows alone, notes on stderr
+        derived, planted = t / "derived.txt", t / "planted.txt"
+        derived.write_text(out, encoding="utf-8", newline="\n")
+        planted.write_text(out + "zz-planted\t1\n", encoding="utf-8", newline="\n")
+        rc, out = run_lists("--check", pop, derived)
+        checks.append(("its own derivation", "lists --check green", rc == 0 and seeded.count(b"\n") > 1
+                       and out.rstrip().endswith("policy lists: green · 0 finding(s)"), f"exit {rc} · {render_said(out, 'policy lists: ')}"))
+        rc, out = run_lists("--write", pop, derived)
+        checks.append(("its own derivation", "lists --write drains none, the home unchanged",
+                       rc == 0 and "drained 0: none" in out and home.read_bytes() == seeded, f"exit {rc} · {render_said(out, 'drained')}"))
+        sha = run_fixture_git(repo, "rev-parse", "HEAD")
+        home.write_bytes(seeded + f"zz-planted\t1\t{sha}\tseeded\n".encode("utf-8"))
+        rc, out = run_lists("--check", pop, planted)
+        checks.append(("a row planted above the base", "lists --check names it added",
+                       rc == 1 and "  zz-planted: added to a shrink-only list above the base" in out.split("\n"),
+                       f"exit {rc} · {render_said(out, 'zz-planted')}"))
+        rc, out = run_lists("--write", pop, derived)
+        checks.append(("a row planted above the base", "lists --write drains it alone, the home as seeded",
+                       rc == 0 and "drained 1: zz-planted" in out and home.read_bytes() == seeded,
+                       f"exit {rc} · {render_said(out, 'drained')}"))
+        rc, out = run_lists("--check", pop, planted)
+        checks.append(("a derived name the list lacks", "lists --check names it with SHRINK_WHY",
+                       rc == 1 and f"  zz-planted: {policy.SHRINK_WHY}" in out.split("\n"), f"exit {rc} · {render_said(out, 'zz-planted')}"))
+        before = run_fixture_git(repo, "status", "--porcelain")
+        for population, flag, needle in (("no-such-population", "--check", "no [[ledger]] registration names no-such-population"),
+                                         (policy.LEGACY_POPULATION, "--write", f"{policy.LEGACY_POPULATION}:0 · its registration keys 2"),
+                                         ("landed-steps", "--write", "landed-steps:0 · its registration's direction is append-only")):
+            rc, out = run_lists(flag, population, derived)
+            checks.append((f"the population {population}", f"lists {flag} refused, nothing written",
+                           rc == 2 and needle in out and run_fixture_git(repo, "status", "--porcelain") == before,
+                           f"exit {rc} · {render_said(out, 'refused')}"))
+        malformed = t / "malformed.txt"
+        malformed.write_text("zz-planted\tx\n", encoding="utf-8", newline="\n")
+        rc, out = run_lists("--check", pop, malformed)
+        checks.append(("a derived row with no count", "lists --check refused naming the count", rc == 2
+                       and "the count is not a positive integer" in out, f"exit {rc} · {render_said(out, 'refused')}"))
+    except (subprocess.CalledProcessError, RuntimeError) as exc:
+        checks.append((name, "the fixture", False, f"{type(exc).__name__}: {exc}"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
 CASES = [
     ("shape-no-empty", ARM["arm_shape"], seed_no_empty),
     ("shape-unknown-field", ARM["arm_shape"], seed_unknown_field),
@@ -7767,6 +7832,7 @@ CASES = [
     ("purposes-drain", None, run_purposes_case),  # a purposed one drained, the row shape,
     ("purposes-shape", None, run_purposes_case),
     ("purposes-map-purpose", None, run_purposes_case),  # and memory.map-purpose's other values
+    ("lists-population", None, run_lists_population),  # lists --derived over a registered population (TOOL-dWellOiledMachine-974)
 ]
 
 

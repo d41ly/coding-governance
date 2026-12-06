@@ -128,7 +128,7 @@ allowed values and every check.
 - **Start a file in another repository:** see [Install](#install), below.
 - **See which keys are documented:** a catalogue row with no `summary` or no `usage` is named on
   `tools/policy/unsummarised-keys.txt`. That list may only shrink. To document a key, give its row a
-  `summary` and a `usage`, then run `python tools/policy/policy.py lists --write` to drain it from the <!-- usage: script:tools/policy/policy.py#lists 54ff8bae -->
+  `summary` and a `usage`, then run `python tools/policy/policy.py lists --write` to drain it from the <!-- usage: script:tools/policy/policy.py#lists f4009a17 -->
   list. `python tools/policy/policy.py lists --check` reds a list that grew past the one the default
   branch carries.
 - **See which keys no build has picked up:** a catalogue key that no clause on its owner build's row
@@ -141,6 +141,15 @@ allowed values and every check.
   no clause names, and a key the default branch's list did not carry. Where the design is not
   declared, or in any other repository, the check prints `policy lists: unnamed-keys.txt · not
   graded`.
+- **Grade or drain another tool's shrink-only list:** a list of plain names that a tool registers as
+  a shrink-only `[[ledger]]` population is graded by
+  `python tools/policy/policy.py lists --check <population> --derived <file>` and drained by the same
+  line with `--write`, run in the repository. `<file>` holds the names derived now, one
+  `<name> TAB 1` row each, the form `lists --derive` prints. `--check` prints each finding and exits
+  1 on any, 0 on none; `--write` drops each listed name the file no longer holds, never adds one,
+  prints `drained <n>: <names>` and exits 0. It exits 2 and writes nothing for a population no
+  `[[ledger]]` registration names, one keyed by more than one field, one whose direction is not
+  `shrink-only`, a file that does not read or a malformed row.
 - **Know which keys are loop bounds or deadlines:** raising one loosens the policy, so its catalogue
   row says so with `direction = "raise-loosens"`. A row is one when its allowed values are a retry,
   round or route-back count, or a number of hours, days or seconds. The check reds such a row that
