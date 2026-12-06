@@ -618,8 +618,9 @@ stay the spec-writer's.
 **The renders are out of every writer's reach** (TOOL-dBoundRoles-6 S1). Step 5a of `checkRouted`,
 after the conf's arming and before the class step, refuses a tool write to the role index
 `.claude/roles.json`, and to `.claude/agents/<name>.md` where the index names the role `<name>`, for
-every writer, a role agent and the main loop alike, with `BLOCKED by scratch-guard: <target> is
-rendered by render_agents.py --write, and no writer edits it by hand`. An adopter's own file under
+every writer, a role agent and the main loop alike, with `BLOCKED by scratch-guard: the target below is
+rendered by render_agents.py --write, and no writer edits it by hand`, the tool and the target on the lines
+below it. An adopter's own file under
 `.claude/agents/`, named by no index row, keeps the verdict it had. The policy kit's
 `guarded-paths.txt` names the same renders, so its commit guard holds a shell write's commit.
 
@@ -980,13 +981,14 @@ dir, one line per recorded act: `<iso> · <session> · <class> · <tool> · item
 the three refuses, naming it. An absent policy kit, or a key read that refuses, reads the default
 `read-only-probes` and prints one `NOTE —` line saying which.
 
-The refusal, from scratch-guard; rule 9 prints the same two lines with
-`BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this <tool> call — ` in place of
-`BLOCKED by scratch-guard: `:
+The refusal, from scratch-guard, its head line rendered from this kit's `messages.json`; rule 9 prints
+`checkFreeAction`'s same two lines after `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this <tool> call — `:
 
 ```
-BLOCKED by scratch-guard: actions.free (item-reads-only) refuses this Bash read — the card of tFix reads item — none.
+BLOCKED by scratch-guard: the session's `actions.free` arm refuses this act. Below, in order: its refusal and remedy, any note, and the card preconditions a refused commit does not meet.
+actions.free (item-reads-only) refuses this Bash read — the card of tFix reads item — none.
 Run the act inside the item that owns it, or file it as an intake.
+rule — free-action
 ```
 
 scratch-guard's refusal of a `commit` ends with the list of the second check, after those two lines

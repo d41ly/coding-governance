@@ -82,7 +82,7 @@ KEY=item.build.base@TOOL-tFix-1#aaaa0001
   && git -C "$R" add src/a.js \
   && ! git -C "$R" diff --cached --quiet \
   && git -C "$R" -c user.name=f -c user.email=f@f -c commit.gpgsign=false commit -q -m seed \
-  && cp "$HERE/scratch-guard.js" "$HOOKS/" \
+  && cp "$HERE/scratch-guard.js" "$HERE/render-message.js" "$HERE/messages.json" "$HOOKS/" \
   && { [ -z "$SPAWN" ] || { mkdir -p "$R/${PARENT}$SPAWN_KIT" && cp "$SPAWN" "$R/${PARENT}$SPAWN_KIT/"; }; }; } >/dev/null 2>&1 \
   || { echo "actions-free.fixture: the scratch repository under $TMP could not be built"; exit 2; }
 AT=$(git -C "$R" rev-parse --short=8 HEAD | tr -d '\r')

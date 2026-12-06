@@ -98,7 +98,7 @@ const path = require('path')
 const { spawnSync } = require('child_process')
 // The session layout, RUN_ID_RE, WORKFLOW_RUNS_DIR and resolveSessionDir, has one home, scratch-guard.js's
 // exports (TOOL-dBoundRoles-43 S57), so it is typed once.
-const { readCard, extractRouteUnits, readConfKey, resolveToplevel, resolveCommonDir, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, readUnfencedLines } = require('./scratch-guard.js')
+const { readCard, extractRouteUnits, readConfKey, resolveToplevel, resolveCommonDir, RUN_ID_RE, WORKFLOW_RUNS_DIR, resolveSessionDir, readUnfencedLines, loadMessages } = require('./scratch-guard.js')
 
 const CHARTER_FILE = 'AGENTS.md'
 const CONF_FILE = '.memory-tree.conf'
@@ -605,20 +605,17 @@ function deriveOwedLines({ agents, commits, branch, shapes, top, sid, transcript
  * committed lines first, is printed after the definitions, one line each, ready to paste.
  */
 function renderBlockReason(slug, defects, shapes, withAgents, owed = []) {
+  const { renderRefusal, renderMessage } = loadMessages()
   const derived = owed.filter((l) => AGENT_HEADS.some((h) => l.startsWith(`- ${h} — `))).length
-  return [
-    `format-guard: this session routes build ${slug}, which LIVE.md lists as not yet terminal, and this final message breaks the charter's micro-format rules:`,
-    ...defects.map((d) => `- ${d}`),
-    '',
-    `The definitions, from the ${FENCE_OPEN} fence of ${CHARTER_FILE}:`,
-    ...['BUILD', 'SPEC', 'committed'].concat(withAgents ? AGENT_HEADS : []).map((h) => `- \`${shapes[h].def}\``),
-    ...(owed.length ? ['', 'The lines this message owes, derived for it — paste each unchanged as a bare `- ` list item at column 0:', ...owed] : []),
-    '',
-    'Re-send the final message so it ends with its state block: one bare `- committed — …` or `- merged — …` line per new commit, then the BUILD line with the SPEC line directly under it, each a bare `- ` list item at column 0, outside any fence.' +
-      (withAgents > derived ? ' For each agent, paste unchanged the lines `handoff.py agents --handoff <path>` or `handoff.py agents --run <run-id>` prints.' : '') +
-      ' This hook refuses once per turn end.',
-    'rule — micro-format',
-  ].join('\n')
+  return renderRefusal('hooks.format-guard.micro-format.block', {
+    build: slug,
+    defects: defects.map((d) => `- ${d}`).join('\n'),
+    charter: CHARTER_FILE,
+    fence: FENCE_OPEN,
+    definitions: ['BUILD', 'SPEC', 'committed'].concat(withAgents ? AGENT_HEADS : []).map((h) => `- \`${shapes[h].def}\``).join('\n'),
+    owed: owed.length ? renderMessage('hooks.format-guard.micro-format.owed', { lines: owed.join('\n') }, __dirname) : '',
+    agents: withAgents > derived ? renderMessage('hooks.format-guard.micro-format.agents', {}, __dirname) : '',
+  }, __dirname)
 }
 
 /** `{ block, witness }` for one Stop payload; both empty means allow silently. */

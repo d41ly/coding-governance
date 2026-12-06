@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-964 — the hooks kit's hook texts onto renderRefusal and renderMessage
 
-**Status:** INPROGRESS · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-964-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-964-acceptance-ledger.md) | journal | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-2-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-3-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-3-prompt-writer.md) | log | — |

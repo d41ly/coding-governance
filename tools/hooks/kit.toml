@@ -69,6 +69,21 @@ include = ["render-message.js"]
 role = "engine"
 to = "{prefix}/hooks/render-message.js"
 
+# This kit's own message table, which scratch-guard.js, leak-rows.js and format-guard.js render their texts from
+# (TOOL-dWellOiledMachine-964 S6); absent, each refusal still refuses, naming the table. A render of the
+# `messages` scope, never edited by hand.
+[[files]]
+include = ["messages.json"]
+role = "engine"
+to = "{prefix}/hooks/messages.json"
+
+# The instruction units messages.json is rendered from, in the grammar the playbook kit's instruction_units.py
+# reads; shipped so an adopter's re-render reads the same units.
+[[files]]
+include = ["instructions.toml"]
+role = "engine"
+to = "{prefix}/hooks/instructions.toml"
+
 # WITHHELD, TOOL-aQuenchedHarness-3: this suite stages a break into a copy of the hook
 # beside it, so its subject is the hook and it has a job only when that source changes.
 # `project-owned` rather than a second carve-out rule, because this home enumerates its

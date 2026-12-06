@@ -1,0 +1,916 @@
+# instructions.toml: the hooks kit's instruction units, one [[unit]] row each, in the grammar
+# <prefix>/playbook/instruction_units.py reads. These are the fixed text of scratch-guard.js's, leak-rows.js's and
+# format-guard.js's messages (TOOL-dWellOiledMachine-964): each is scoped to the `message.<key>` section of the
+# playbook kit's hook-message template that selects it, and `render_playbook.py --render-scope messages` renders
+# them into messages.json beside this file. A row scoped to several sections closes each of them, so it sits after
+# every section's own rows. Edit a unit here, then re-render; never edit messages.json.
+
+# ---- scratch-root -------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.scratch-root.deny.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.scratch-root.deny"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this command writes outside every sanctioned scratch root. Below, in order: what it does, one paragraph per kind of target it hit; each target it writes, as `<why>: <value>`; and the writable roots resolved on this machine."
+enforced-by = ["scratch-guard.js refuses a command whose write target lies outside every sanctioned scratch root"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.scratch-root.deny.roots"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.scratch-root.deny"]
+budget = "block"
+text = "Scratch belongs in the session scratchpad or the temp root, one of the roots listed last; durable gate evidence already goes to `<git-dir>/gate-logs/`, and a log that must outlive a backgrounded call goes under one of those roots too."
+enforced-by = ["scratch-guard.js refuses a command whose write target lies outside every sanctioned scratch root"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.scratch-root.home.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.scratch-root.home"]
+text = "It writes into the home directory (`home`)."
+enforced-by = ["scratch-guard.js refuses a command whose write target lies in the home directory outside its scratch roots"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.scratch-root.drive-root.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.scratch-root.drive-root"]
+budget = "block"
+text = "It creates a NEW TOP-LEVEL entry at a drive root (`drive-root`). A throwaway repo or fixture goes in the scratchpad, never at `C:/<name>`: that litter survives the session, is invisible to every gate, and nobody cleans it up. If the name you used is a real conventional root on this machine, add it to `DRIVE_ROOT_CONVENTIONAL`."
+enforced-by = ["scratch-guard.js refuses a command creating a new top-level entry at a drive root"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.scratch-root.empty-var.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.scratch-root.empty-var"]
+budget = "block"
+text = "It writes through a temp variable that is EMPTY in this session (`empty-var`), so the write lands at the filesystem root; the variables are named below. Spell the target under the session scratchpad, absolute, never through a temp variable you have not checked."
+enforced-by = ["scratch-guard.js refuses a command writing through a temp variable that is empty in the session"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.scratch-root.tmp.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.scratch-root.tmp"]
+budget = "block"
+text = "It writes under /tmp (`tmp`), and /tmp is not a sanctioned destination on this machine: the session scratchpad and the temp root are the two that are. Spell the target under the scratchpad."
+enforced-by = ["scratch-guard.js refuses a command writing under /tmp"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.scratch-root.posix-root.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.scratch-root.posix-root"]
+budget = "block"
+text = "It creates a NEW TOP-LEVEL entry at the POSIX root (`posix-root`), beside /usr and /etc: litter that survives the session. If the name you used is a real conventional root on this machine, add it to `POSIX_ROOT_CONVENTIONAL`."
+enforced-by = ["scratch-guard.js refuses a command creating a new top-level entry at the POSIX root"]
+owner = "dWellOiledMachine"
+
+# ---- orientation-card ---------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.orientation-card.sentinel.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.orientation-card.sentinel"]
+budget = "block"
+text = "BLOCKED by scratch-guard: orientation card not ready: the card below holds the writer's sentinel and no real READY line, so this session has not kicked off. Below, in order: the card, the sentinel, the kickoff command to run, and the `authorized-by:` modes."
+enforced-by = ["scratch-guard.js refuses the main loop's commit while its orientation card is not ready"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.orientation-card.tree.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.orientation-card.tree"]
+budget = "block"
+text = "BLOCKED by scratch-guard: orientation card from another tree: the card below names a tree other than the one this commit targets, so the card was written in another tree. Below, in order: the card, the tree it names, the tree this commit targets, the kickoff command to run, and the `authorized-by:` modes."
+enforced-by = ["scratch-guard.js refuses the main loop's commit while its orientation card names another tree"]
+owner = "dWellOiledMachine"
+
+# ---- routed-path --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.no-session.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.routed-path.no-session"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and the payload carries no session_id, so no orientation card can be read. Below, in order: the tool, its target, the entry, the conf that sets it, and the command that creates the card."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.no-card.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.routed-path.no-card"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and this session has no orientation card. Below, in order: the tool, its target, the entry, the conf that sets it, the card path looked for, the session, and the command that creates the card."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.no-route.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.routed-path.no-route"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and the session's orientation card carries no `## route`. Below, in order: the tool, its target, the entry, the conf that sets it, the card, and the command that appends the route."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.no-unit.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.routed-path.no-unit"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and the `## route` of the session's orientation card carries no `- unit:` line. Below, in order: the tool, its target, the entry, the conf that sets it, the card, and the command that appends the route."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.unbuildable.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.routed-path.unbuildable"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and no unit the session's orientation card routes is buildable. Below, in order: the tool, its target, the entry, the conf that sets it, the card, and why each unit is not buildable."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.unbuildable.fix"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.routed-path.unbuildable"]
+budget = "block"
+text = "Before writing there again, make one routed unit buildable, its spec at the status that admits writes, or route the unit that owns this write with `manifest-check.sh --card --append` through /session-kickoff."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.dispatched.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.routed-path.dispatched"]
+budget = "block"
+text = "A dispatch is recorded by the run-state file below for the count of units after it, of the build after that, and none is buildable (`readDispatchedUnits`)."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+# ---- role-writer --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.rendered.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.rendered"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the target below is rendered by `render_agents.py --write`, and no writer edits it by hand, so this write is refused for a role agent and the main loop alike. Below, in order: the tool and its target."
+enforced-by = ["scratch-guard.js refuses a tool write to the role index or an agent file the index names"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.rendered.fix"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.role-writer.rendered"]
+budget = "block"
+text = "If it must change, change the role's definition in the roles kit, then run `render_agents.py --write`, which renders the role index and every agent file it names (TOOL-dBoundRoles-6)."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.writer.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.writer"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets a path of a class its writer may not write. Below, in order: the tool, its target, the class, who its writer is, the role index, each role the index lets write that class (`writes`), and no other writer, with the command that renders its handoff, and the status flip admitted."
+enforced-by = ["scratch-guard.js refuses a spec or product write from a writer outside its class"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.writer.fix"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.role-writer.writer"]
+budget = "block"
+text = "For each role listed, run `handoff.py render --role <role> --build <slug> --part task` as its line spells it and pass the output as the prompt of an Agent call whose subagent_type is that role, or name the role in its harness's roles argument."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.main-loop.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.main-loop"]
+text = "Its writer is the main loop, whose payload carries no `agent_type`."
+enforced-by = ["scratch-guard.js refuses a spec or product write from a writer outside its class"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.unnamed.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.unnamed"]
+text = "Its writer is the agent type below, which the role index does not name (`agent_type`)."
+enforced-by = ["scratch-guard.js refuses a spec or product write from a writer outside its class"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.not-agent.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.not-agent"]
+text = "Its writer is the role below, which the role index declares `agent: false`."
+enforced-by = ["scratch-guard.js refuses a spec or product write from a writer outside its class"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.role.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.role"]
+text = "Its writer is the role below, whose `writes` is the class after it."
+enforced-by = ["scratch-guard.js refuses a spec or product write from a writer outside its class"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.spec-flip.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.spec-flip"]
+budget = "block"
+text = "An edit moving only the status and date cells of the spec's `**Status:**` line is admitted from the main loop, and from the routed unit's builder on a spec its card routes."
+enforced-by = ["scratch-guard.js admits a spec's status-only edit from the main loop and the routed unit's builder"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.class.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.class"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets a path its writer's role may not write, in the review class's folder or in none of the spec, product and review classes (`other`). Below, in order: the tool, its target, its class, what the writer's role may write, the roles whose class covers it, and the caller's remedy where there is one."
+enforced-by = ["scratch-guard.js refuses a role agent's write outside what its writes class admits"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.class.fix"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.role-writer.class"]
+budget = "block"
+text = "For the driver's remedy, route this write to a role whose class covers it, one of those listed below, with `handoff.py render --role <role> --build <slug> --part task`, or leave it to the main loop."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.writes-none.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.writes-none"]
+budget = "block"
+text = "Its writer is the role below, whose writes is none, and a role declaring `writes = none` writes nothing in this repository."
+enforced-by = ["scratch-guard.js refuses every write of a role agent whose writes is none"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.writes-review.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.writes-review"]
+budget = "block"
+text = "Its writer is the role below, whose writes is review, and a role declaring `writes = review` writes only under the review class's folder, after it, as the role index after that spells it."
+enforced-by = ["scratch-guard.js refuses a review role's write outside the review class's folder"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.review-dir.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.review-dir"]
+budget = "block"
+text = "The caller's remedy: a report the review harness writes under its default `reviewDir` lands outside the review class's folder, so pass reviewDir under the folder above in the harness's args."
+enforced-by = ["scratch-guard.js refuses a review role's write outside the review class's folder"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.index-absent.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.index-absent"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the role index below is absent while this tree carries rendered role agents, so this write is refused: every spec and product write, and every role agent's write outside them, refuses in this repository until the index is back. Below, in order: the tool, its target, its class (`other` for none of the three), and the index."
+enforced-by = ["scratch-guard.js refuses role-governed writes while a governed tree's role index is absent"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.index-broken.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.index-broken"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the role index below does not read, for the reason after it, so this write is refused: every spec and product write, and every role agent's write outside them, refuses in this repository until the index is sound. Below, in order: the tool, its target, its class (`other` for none of the three), the index, and why."
+enforced-by = ["scratch-guard.js refuses role-governed writes while the role index is broken"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.review-unplaced.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.review-unplaced"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write's writer is a role whose writes is review, and the role index below carries no classes map spelling the review class's folder, so the write cannot be placed and refuses. Below, in order: the tool, its target, its class (`other` for none of the three), the role, and the index."
+enforced-by = ["scratch-guard.js refuses a review role's write the role index cannot place"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.review-unplaced.fix"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.role-writer.review-unplaced"]
+budget = "block"
+text = "If the classes map is missing, re-render the index with `render_agents.py --write`, which `adopt-roles.sh --scaffold` runs in an adopting tree (TOOL-dBoundRoles-9)."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.unarmed.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-writer.unarmed"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the role arm is UNARMED for this write's class: the role index below names no role with `agent: true` and writes set to that class, so every write of the class refuses until one is declared. Below, in order: the tool, its target, the class, and the index."
+enforced-by = ["scratch-guard.js refuses a spec or product write while no role may write its class"]
+owner = "dWellOiledMachine"
+
+# ---- policy-file --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.policy-file.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.policy-file"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this write targets the policy file, which no tool write changes (`POLICY_REL`). Below, in order: the tool and the policy file."
+enforced-by = ["scratch-guard.js refuses a tool write to the policy file"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.policy-file.fix"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.policy-file"]
+budget = "block"
+text = "If the policy must change, use its one door, the loop kit's policy_edit.py: `policy_edit.py set <key> <value>` at the owner's terminal, or, on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, `raise <cap> <new>` for one measured-file cap; `propose <key> <value>` prints the change. Each writes the change record and stages it beside the file (TOOL-dDeclaredLoop-2)."
+owner = "dWellOiledMachine"
+
+# ---- payload-target -----------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.payload-target.no-target.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.payload-target.no-target"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this payload carries neither `tool_input.file_path` nor `tool_input.notebook_path` as a non-empty string, so the write gate cannot place its target and refuses. Below: the tool."
+enforced-by = ["scratch-guard.js refuses a write payload whose target it cannot place"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.payload-target.relative.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.payload-target.relative"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this payload names a relative target in `tool_input.file_path` or `tool_input.notebook_path` and carries no cwd to resolve it against, so the write gate refuses. Below, in order: the tool and the target."
+enforced-by = ["scratch-guard.js refuses a write payload whose target it cannot place"]
+owner = "dWellOiledMachine"
+
+# ---- write-gate-conf ----------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.write-gate-conf.unreadable.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.write-gate-conf.unreadable"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the conf below exists and cannot be read, so the write gate cannot decide this write and refuses (`.memory-tree.conf`). Below, in order: the conf, why it does not read, and the tool."
+enforced-by = ["scratch-guard.js refuses every write while the memory-tree conf exists and does not read"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.write-gate-conf.unarmed.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.write-gate-conf.unarmed"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the write gate is UNARMED in this repository: it reads `MEMORY_ROOT` and `ROUTED_PATHS` from the conf below, and every write here refuses until both are sound; the one write admitted is to that conf itself. Below, in order: the conf and what leaves it unarmed."
+enforced-by = ["scratch-guard.js refuses every write but the conf's own while the write gate is unarmed"]
+owner = "dWellOiledMachine"
+
+# ---- shell-write --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.shell-write.write-gate.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.shell-write.write-gate"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the write gate refuses that Write. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and the write gate's refusal."
+enforced-by = ["scratch-guard.js refuses a role agent's shell write the write gate or the work order's allowance refuses"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.shell-write.allowance-unread.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.shell-write.allowance-unread"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the work order's allowance is not read. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and why the allowance is not read."
+enforced-by = ["scratch-guard.js refuses a role agent's shell write the write gate or the work order's allowance refuses"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.shell-write.outside-allowance.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.shell-write.outside-allowance"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this command writes a target through a shell shape, and its path lies outside the allowance of the work order the role was spawned with. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), its repository path, the role, the work order's first record, the marker it opens with, and the allowance."
+enforced-by = ["scratch-guard.js refuses a role agent's shell write the write gate or the work order's allowance refuses"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.shell-write.empty-allowance.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.shell-write.empty-allowance"]
+text = "The allowance lists none, which admits no repository write (`none`)."
+enforced-by = ["scratch-guard.js refuses a role agent's shell write the write gate or the work order's allowance refuses"]
+owner = "dWellOiledMachine"
+
+# ---- role-poll ----------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-poll.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-poll"]
+budget = "block"
+text = "BLOCKED by scratch-guard: a role agent does not poll. A command started with `run_in_background` notifies this agent when it exits, so that notification is the wait; a pause under the floor below, in seconds, outside a while or until loop is admitted, and a PowerShell for or foreach loop counts too. Below, in order: the agent type, the command it ran, the polling row it is, and the floor."
+enforced-by = ["scratch-guard.js refuses a role agent's polling wait"]
+owner = "dWellOiledMachine"
+
+# ---- role-gate ----------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-gate.no-root.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-gate.no-root"]
+budget = "block"
+text = "BLOCKED by scratch-guard: a role agent runs no gate, and no checkout root was found from the payload cwd, `CLAUDE_PROJECT_DIR` or the script's directory, so no role index was read and the agent type's allowlist is empty. Below, in order: the agent type, the command it ran, and the gate row it is."
+enforced-by = ["scratch-guard.js refuses a role agent's gate run outside its allowlist"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-gate.allowlist.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-gate.allowlist"]
+budget = "block"
+text = "BLOCKED by scratch-guard: a role agent runs no gate beyond the allowlist its role index gives it (`gates`). Below, in order: the agent type, the command it ran, the gate row it is, the leg it matched, the role index, and the allowlist the index gives that type."
+enforced-by = ["scratch-guard.js refuses a role agent's gate run outside its allowlist"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-gate.index-absent.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-gate.index-absent"]
+budget = "block"
+text = "BLOCKED by scratch-guard: a role agent runs no gate, and the role index below is absent while this tree carries rendered role agents, so the agent type's allowlist cannot be read (`gates`). Below, in order: the agent type and the role index."
+enforced-by = ["scratch-guard.js refuses a role agent's gate run outside its allowlist"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-gate.index-broken.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.role-gate.index-broken"]
+budget = "block"
+text = "BLOCKED by scratch-guard: a role agent runs no gate, and the role index below does not read, for the reason after it, so the agent type's allowlist cannot be read (`gates`). Below, in order: the agent type, the role index, and why it does not read."
+enforced-by = ["scratch-guard.js refuses a role agent's gate run outside its allowlist"]
+owner = "dWellOiledMachine"
+
+# ---- driver-read --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.driver-read.state-reads-only.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.driver-read.state-reads-only"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is state-reads-only, under which the main loop reads cheap state only, a Read of one named file, `next`, a short git state command; every other tool is a search, and anything exploratory is a scout's task. Below: the tool."
+enforced-by = ["scratch-guard.js refuses the main loop's reads driver.reads does not admit"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.driver-read.none-scout-only.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.driver-read.none-scout-only"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is none-scout-only, under which every read the main loop would make is a scout's task. Below: the tool."
+enforced-by = ["scratch-guard.js refuses the main loop's reads driver.reads does not admit"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.driver-read.malformed.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.driver-read.malformed"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads holds a value none of `none-scout-only`, `state-reads-only` and `read-only-probes`, so no read is admitted under it. Below, in order: the tool and the value."
+enforced-by = ["scratch-guard.js refuses the main loop's reads driver.reads does not admit"]
+owner = "dWellOiledMachine"
+
+# ---- free-action --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.free-action.deny.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.free-action.deny"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the session's `actions.free` arm refuses this act. Below, in order: its refusal and remedy, any note, and the card preconditions a refused commit does not meet."
+enforced-by = ["scratch-guard.js refuses an act its session's actions.free value does not admit"]
+owner = "dWellOiledMachine"
+
+# ---- suite-grant --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.suite-grant.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.suite-grant"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the file below is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see `help/slow-suites.md`."
+enforced-by = ["scratch-guard.js refuses every tool write to a slow-suite grant file"]
+owner = "dWellOiledMachine"
+
+# ---- guard-threw --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.guard-threw.free-arm.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.guard-threw.free-arm"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the actions.free arm threw and fails closed (KICK-dKeptSession-8). Below, in order: the error and the tool."
+enforced-by = ["scratch-guard.js fails closed when an arm that refuses throws"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.guard-threw.read-arm.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.guard-threw.read-arm"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the main-loop read arm threw and fails closed (TOOL-dBoundRoles-10). Below, in order: the error and the tool."
+enforced-by = ["scratch-guard.js fails closed when an arm that refuses throws"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.guard-threw.write-gate.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.guard-threw.write-gate"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the write gate threw and fails closed (TOOL-aRoutedQuill-2). Below, in order: the error and the tool."
+enforced-by = ["scratch-guard.js fails closed when an arm that refuses throws"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.guard-threw.role-gate.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.guard-threw.role-gate"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the role-gate arm threw and refuses a role agent's call, failing closed (TOOL-aOrientedCast-11). Below, in order: the error and the tool."
+enforced-by = ["scratch-guard.js fails closed when an arm that refuses throws"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.guard-threw.shell-arm.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.guard-threw.shell-arm"]
+budget = "block"
+text = "BLOCKED by scratch-guard: the shell-write arm threw and refuses a role agent's call, failing closed (TOOL-dBoundRoles-7). Below, in order: the error and the tool."
+enforced-by = ["scratch-guard.js fails closed when an arm that refuses throws"]
+owner = "dWellOiledMachine"
+
+# ---- process-leak (leak-rows.js) ----------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.process-leak.r1.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.process-leak.r1"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this command leaves a process behind it. Row R1: the process substitution below never ends by itself, so one stays alive per use. Below, in order: its text and how to wait instead."
+enforced-by = ["scratch-guard.js refuses a command leaving a process behind it, by leak-rows.js's rows"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.process-leak.r2.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.process-leak.r2"]
+budget = "block"
+text = "BLOCKED by scratch-guard: this command leaves a process behind it. Row R2: the command below is a following `tail`, which outlives its reader. Below, in order: its text and how to wait instead."
+enforced-by = ["scratch-guard.js refuses a command leaving a process behind it, by leak-rows.js's rows"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.process-leak.wait.said"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.process-leak.wait"]
+budget = "block"
+text = "When you need to wait, use one of the `wait.py --bound` lines below, which start nothing that outlives them."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.process-leak.tails.said"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.process-leak.tails"]
+budget = "block"
+text = "If a bounded tail serves, `timeout <seconds> tail -f <file>` or `tail --pid=<pid> -f <file>` is admitted as well."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.process-leak.no-wait.said"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.process-leak.no-wait"]
+budget = "block"
+text = "When you need to wait, bound the tail, `timeout <seconds> tail -f <file>` or `tail --pid=<pid> -f <file>`, or wait with wait.py of the process-monitor kit, which no install beside this hook resolves."
+owner = "dWellOiledMachine"
+
+# ---- micro-format (format-guard.js) -------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.format-guard.micro-format.block.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.format-guard.micro-format.block"]
+budget = "block"
+text = "BLOCKED by format-guard: this session routes a build LIVE.md lists as not yet terminal, and this final message breaks the charter's micro-format rules. Below, in order: the build, each defect, the charter file and the fence the definitions are read from, each definition (`<shape>`), and the lines this message owes."
+enforced-by = ["format-guard.js blocks a final message of a session routing a live build that breaks the micro-format rules"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.format-guard.micro-format.block.fix"
+level = 3
+type = "pointer"
+scope = ["message.hooks.format-guard.micro-format.block"]
+budget = "block"
+text = "Before you stop again, re-send the final message so it ends with its state block: one bare `- committed — …` or `- merged — …` line per new commit, then the BUILD line with the SPEC line directly under it, each a bare `- ` list item at column 0, outside any fence. This hook refuses once per turn end."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.format-guard.micro-format.owed.said"
+level = 3
+type = "pointer"
+scope = ["message.hooks.format-guard.micro-format.owed"]
+budget = "block"
+text = "When re-sending, paste each line below unchanged as a bare `- ` list item at column 0: they are the lines this message owes, derived for it."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.format-guard.micro-format.agents.said"
+level = 3
+type = "pointer"
+scope = ["message.hooks.format-guard.micro-format.agents"]
+budget = "block"
+text = "For each agent, paste unchanged the lines `handoff.py agents --handoff <path>` or `handoff.py agents --run <run-id>` prints."
+owner = "dWellOiledMachine"
+
+# ---- scratch-guard-subagent: the SubagentStart context ------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.conf-unreadable.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.conf-unreadable"]
+budget = "block"
+text = "The memory-tree conf below could not be read, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call in this repository. Below, in order: the conf and why it does not read."
+enforced-by = ["scratch-guard.js refuses every write while the memory-tree conf exists and does not read"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.unarmed.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.unarmed"]
+budget = "block"
+text = "The memory-tree conf below leaves the write gate UNARMED, for the reason after it, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call in this repository except to that file."
+enforced-by = ["scratch-guard.js refuses every write but the conf's own while the write gate is unarmed"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.no-session.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.no-session"]
+budget = "block"
+text = "No unit is routed in this session: the payload carries no session_id, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value below."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.no-card.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.no-card"]
+budget = "block"
+text = "No unit is routed in this session: its orientation card, below, is absent, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value after it."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.no-route.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.no-route"]
+budget = "block"
+text = "No unit is routed in this session: its orientation card, below, holds no route, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value after it."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.no-unit.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.no-unit"]
+budget = "block"
+text = "No unit is routed in this session: the route in its orientation card, below, names no unit, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value after it."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.route-head.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.route-head"]
+budget = "block"
+text = "The parent session's orientation card, below, holds the route after it, its `## route` lines byte for byte."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.route-tail.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.route-tail"]
+budget = "block"
+text = "The `ROUTED_PATHS` value of the conf below is the value after it, and scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under those paths unless a routed unit is buildable."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.buildable.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.buildable"]
+budget = "block"
+text = "A routed unit is buildable, its spec at a status `checkBuildable` admits: below, the unit, its tier and its status."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.unbuildable.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.unbuildable"]
+budget = "block"
+text = "A routed unit is not buildable, so `checkBuildable` admits no write for it: below, the unit and why."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.dispatched.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.dispatched"]
+budget = "block"
+text = "A dispatched unit is buildable through its dispatch row in the run-state file, which scratch-guard counts as routed, as `checkRouted` does: below, the unit, the file, its tier and its status."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard-subagent.closing.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard-subagent.closing"]
+budget = "block"
+text = "Route lines of the card are left out of this context, which is capped in characters (`ROUTE_CONTEXT_CAP`): below, how many, the card, and the cap."
+enforced-by = ["scratch-guard.js caps the SubagentStart context at the harness's limit"]
+owner = "dWellOiledMachine"
+
+# ---- the rows several sections share: each closes every section it is scoped to -----------------------------------
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.orientation-card.kickoff"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.orientation-card.sentinel", "message.hooks.scratch-guard.orientation-card.tree"]
+budget = "block"
+text = "Before this session's first commit, run the kickoff command below: its `--card --append` writes the READY line and rewrites the card's tree cell to the tree it runs in. A subagent, a session with no card, and a commit that CREATES a build README declaring one of the `authorized-by:` modes below are not gated."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.card-write"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.routed-path.no-session", "message.hooks.scratch-guard.routed-path.no-card"]
+budget = "block"
+text = "Before writing there again, run the kickoff kit's `manifest-check.sh --card --write` as the command line below spells it, then /session-kickoff, which specs the unit, writes its brief and appends a `## route` naming it."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.card-append"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.routed-path.no-route", "message.hooks.scratch-guard.routed-path.no-unit"]
+budget = "block"
+text = "Before writing there again, give the unit its spec, then append a route naming it with `manifest-check.sh --card --append`, as the command line below spells it; /session-kickoff does both."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.routed-path.ungated"
+level = 3
+type = "constraint"
+scope = ["message.hooks.scratch-guard.routed-path.no-session", "message.hooks.scratch-guard.routed-path.no-card", "message.hooks.scratch-guard.routed-path.no-route", "message.hooks.scratch-guard.routed-path.no-unit", "message.hooks.scratch-guard.routed-path.unbuildable"]
+budget = "block"
+text = "A write outside `ROUTED_PATHS`, the unit's spec and the orientation card included, is not gated."
+enforced-by = ["scratch-guard.js refuses a write under ROUTED_PATHS unless a routed unit is buildable"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.index-render"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.role-writer.index-absent", "message.hooks.scratch-guard.role-gate.index-absent"]
+budget = "block"
+text = "If the index is gone, re-render it with `render_agents.py --write`: it is generated (TOOL-dBoundRoles-6)."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-writer.index-repair"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.role-writer.index-broken", "message.hooks.scratch-guard.role-gate.index-broken"]
+budget = "block"
+text = "If the index is broken, repair it or re-render it with `render_agents.py --write` rather than hand-edit it: it is generated."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.shell-write.driver"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.shell-write.write-gate", "message.hooks.scratch-guard.shell-write.allowance-unread", "message.hooks.scratch-guard.shell-write.outside-allowance"]
+budget = "block"
+text = "If the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7)."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.role-gate.threshold"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.role-gate.no-root", "message.hooks.scratch-guard.role-gate.allowlist", "message.hooks.scratch-guard.role-gate.index-absent", "message.hooks.scratch-guard.role-gate.index-broken"]
+budget = "block"
+text = "If you need a gate's verdict, return the need in your result: gates run in the main session at the merge or push threshold, so verify your change with a fixture or a probe of your own code, such as `node -e` or `python -c`."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.scratch-guard.driver-read.scout"
+level = 3
+type = "pointer"
+scope = ["message.hooks.scratch-guard.driver-read.state-reads-only", "message.hooks.scratch-guard.driver-read.none-scout-only", "message.hooks.scratch-guard.driver-read.malformed"]
+budget = "block"
+text = "For the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py."
+owner = "dWellOiledMachine"

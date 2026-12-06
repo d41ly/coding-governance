@@ -165,7 +165,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-71 — a one-fragment settings-merge upserts its packs into the pack table and re-renders every entry from the whole table](spec/2026-10-27-spec-TOOL-dWellOiledMachine-71.md) | 12 | 2 | CLOSED | rev-3 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-21 — the hook-message and harness-prompt templates: hook text and Workflow prompts as slot-line templates over registered units](spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md) | 13 | 2 | CLOSED | rev-6 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-82 — govkit's stale probe asks the pack table whether a fragment was wired, so a pre-existing guard is never recorded as added](spec/2026-10-27-spec-TOOL-dWellOiledMachine-82.md) | 13 | 2 | CLOSED | rev-3 | 2026-12-06 |
-| [TOOL-dWellOiledMachine-964 — the hooks kit's hook texts onto renderRefusal and renderMessage](spec/2026-12-06-spec-TOOL-dWellOiledMachine-964.md) | 14 | 2 | INPROGRESS | rev-2 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-964 — the hooks kit's hook texts onto renderRefusal and renderMessage](spec/2026-12-06-spec-TOOL-dWellOiledMachine-964.md) | 14 | 2 | CLOSED | rev-2 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-965 — the roles kit's hook texts onto renderRefusal and render_refusal](spec/2026-12-06-spec-TOOL-dWellOiledMachine-965.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-966 — the unattended kit's hook texts past the lease exemplar onto renderRefusal and renderMessage](spec/2026-12-06-spec-TOOL-dWellOiledMachine-966.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-967 — the workflows kit's spec-audit opt-in refusals onto renderRefusal](spec/2026-12-06-spec-TOOL-dWellOiledMachine-967.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 464 bound to this build, across 4 record folder(s).
+Records: 465 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -456,7 +456,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-06-build-TOOL-dWellOiledMachine-1-widen-23.md`, `2026-12-06-build-TOOL-dWellOiledMachine-1-widen-22.md` and 21 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-82-acceptance-ledger.md`, `2026-12-05-build-TOOL-dWellOiledMachine-88-acceptance-ledger.md` and 24 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-964-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-82-acceptance-ledger.md` and 25 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

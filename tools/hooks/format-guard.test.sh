@@ -270,7 +270,8 @@ RUNLOG_DIR=$(resolve_kit_dir "$TESTPY" runlog prose.py "$HERE") || exit 2
 HOOKS_HOME=$(resolve_kit_dir "$TESTPY" hooks format-guard.js "$HERE") || exit 2
 ROLES_HOME=$(resolve_kit_dir "$TESTPY" roles handoff.py "$HERE") || exit 2
 mkdir -p "$TMP/kit/$HOOKS_HOME" "$TMP/kit/$ROLES_HOME"
-cp "$HERE/format-guard.js" "$HERE/scratch-guard.js" "$TMP/kit/$HOOKS_HOME/"
+# TOOL-dWellOiledMachine-964: the block's text is the kit's messages.json, rendered through render-message.js.
+cp "$HERE/format-guard.js" "$HERE/scratch-guard.js" "$HERE/render-message.js" "$HERE/messages.json" "$TMP/kit/$HOOKS_HOME/"
 HOOK="$TMP/kit/$HOOKS_HOME/format-guard.js"
 # The hook's card reader asks the kickoff checker where a session's card lives, resolved from the hook's
 # OWN install (TOOL-dPlacedRequest-2 S10), so the copy carries a stub checker where that probe looks: it
@@ -371,6 +372,19 @@ check_contains "AC1 the reason quotes the charter's BUILD definition" "$TMP/out"
 run_stop "AC1 stop_hook_active true allows" allow "$TMP/none.md" '{"stop_hook_active":true}'
 # FOREIGN_PREFIX_PROBE (TOOL-aRepatriatedFork-52 S1): the arm above ran the subject, and a probe stops here.
 if [ "${FOREIGN_PREFIX_PROBE:-0}" = 1 ]; then echo "foreign-prefix-probe: stopped after 1 arm"; [ "${fail:-0}" = 0 ] && echo "PASS (${pass:-1} assertions)" || echo "FAIL (${pass:-1} assertions)"; [ "${fail:-0}" = 0 ] && exit 0; exit 1; fi
+
+# TOOL-dWellOiledMachine-964 — the block is the table's text: its reason opens with the first line the kit's
+# messages.json holds for hooks.format-guard.micro-format.block and ends with the rule line, so a hook composing the
+# block in code reds it. WHAT THIS DOES NOT CHECK: the wording, which is the units'; or the fallback of a missing
+# table, which scratch-guard.test.sh's DW964 arm holds for the module both hooks load.
+run_stop "DW964 a message with no pair blocks" block "$TMP/none.md"
+dw964=$(node -e '
+  const fs = require("fs")
+  const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")).reason.replace(/\n$/, "").split("\n")
+  const head = JSON.parse(fs.readFileSync(process.argv[2], "utf8")).messages["hooks.format-guard.micro-format.block"].text.split("\n")[0]
+  console.log(r[0] === head && r[r.length - 1] === "rule — micro-format" ? "table" : "not the table: " + r[0])' "$TMP/out" "$HERE/messages.json" 2>&1)
+if [ "$dw964" = table ]; then echo "ok   DW964 the micro-format block opens with the table's text and ends with its rule line"; pass=$((pass+1))
+else echo "FAIL DW964 the micro-format block is not the table's text: $dw964"; fail=$((fail+1)); fi
 
 # AC2 — rule r1: five non-bare spellings.
 for f in tick indent bold head fenced; do
@@ -735,9 +749,10 @@ n=$((pass+fail))
 # 73 + TOOL-aOrientedCast-21's 28 agent-line assertions; 129 = 101 + TOOL-aOrientedCast-24's 28: 4 quoted,
 # 1 headless, 9 in the three-record loop, 2 tick, 6 in the two-route loop, 3 foreground-run, 3 torn;
 # 149 = 129 + TOOL-dPavedRoad-2's 20 PR2 assertions: 8 marked agent, 2 allow, 3 run, 3 failing stub,
-# 4 commit; 151 = 149 + TOOL-dBoundRoles-50's 2 BR50-AC9 long-fence assertions.
+# 4 commit; 151 = 149 + TOOL-dBoundRoles-50's 2 BR50-AC9 long-fence assertions; 153 = 151 +
+# TOOL-dWellOiledMachine-964's 2 DW964 assertions: the block run and the table-text check.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=151
+FLOOR_ASSERTIONS=153
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

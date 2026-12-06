@@ -266,22 +266,21 @@ function resolveWaitCommand(sg) {
   }
 }
 
-/** The refusal's text. */
+/**
+ * The refusal, its rule line in it: rendered from the hooks kit's `messages.json` through the `loadMessages` <sg>
+ * carries, scratch-guard.js's (TOOL-dWellOiledMachine-964 S5), the row its key and the wait its value.
+ */
 function renderLeakDeny(hit, sg) {
+  const { renderRefusal, renderMessage } = sg.loadMessages()
   const shown = hit.text.length > SHOWN_TEXT_CAP ? `${hit.text.slice(0, SHOWN_TEXT_CAP)}...` : hit.text
   const wait = resolveWaitCommand(sg)
-  const tails = ['timeout <seconds> tail -f <file>', 'tail --pid=<pid> -f <file>']
-  return (
-    'BLOCKED by scratch-guard: this command leaves a process behind it.\n' +
-    (hit.row === 'R1'
-      ? `Row R1: \`${shown}\` in a process substitution never ends by itself, so one stays alive per use.\n`
-      : `Row R2: \`${shown}\` is a following \`tail\`, which outlives its reader.\n`) +
-    (wait
-      ? 'Wait instead with one of these, which start nothing that outlives them:\n' +
-        `  ${wait} --exists <file>\n  ${wait} --matches <file> <regex>\n  ${wait} -- <command that exits 0 when it is time>\n` +
-        (hit.row === 'R2' ? `Admitted as well: ${tails.join(' or ')}\n` : '')
-      : `Wait instead with wait.py of the process-monitor kit, or bound the tail:\n  ${tails.join('\n  ')}\n`)
-  )
+  const instead = !wait ? renderMessage('hooks.scratch-guard.process-leak.no-wait', {}, __dirname)
+    : renderMessage('hooks.scratch-guard.process-leak.wait', {
+      waits: [`${wait} --exists <file>`, `${wait} --matches <file> <regex>`, `${wait} -- <command that exits 0 when it is time>`].map((w) => `  ${w}`).join('\n'),
+    }, __dirname) + (hit.row === 'R2' ? '\n' + renderMessage('hooks.scratch-guard.process-leak.tails', {}, __dirname) : '')
+  const slots = { text: `\`${shown}\``, instead }
+  return hit.row === 'R1' ? renderRefusal('hooks.scratch-guard.process-leak.r1', slots, __dirname)
+    : renderRefusal('hooks.scratch-guard.process-leak.r2', slots, __dirname)
 }
 
 /** Null, or the first hit of <cmd> as `{ row, text, instead }`, R1 before R2 whatever their order in the text. */

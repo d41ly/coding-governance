@@ -1,0 +1,550 @@
+{
+  "schema": 1,
+  "messages": {
+    "hooks.format-guard.micro-format.agents": {
+      "text": "For each agent, paste unchanged the lines `handoff.py agents --handoff <path>` or `handoff.py agents --run <run-id>` prints.",
+      "slots": []
+    },
+    "hooks.format-guard.micro-format.block": {
+      "text": "BLOCKED by format-guard: this session routes a build LIVE.md lists as not yet terminal, and this final message breaks the charter's micro-format rules. Below, in order: the build, each defect, the charter file and the fence the definitions are read from, each definition (`<shape>`), and the lines this message owes.\nBefore you stop again, re-send the final message so it ends with its state block: one bare `- committed — …` or `- merged — …` line per new commit, then the BUILD line with the SPEC line directly under it, each a bare `- ` list item at column 0, outside any fence. This hook refuses once per turn end.\n{build}\n{defects}\n{charter}\n{fence}\n{definitions}\n{owed}\n{agents}",
+      "slots": [
+        "build",
+        "defects",
+        "charter",
+        "fence",
+        "definitions",
+        "owed",
+        "agents"
+      ]
+    },
+    "hooks.format-guard.micro-format.owed": {
+      "text": "When re-sending, paste each line below unchanged as a bare `- ` list item at column 0: they are the lines this message owes, derived for it.\n{lines}",
+      "slots": [
+        "lines"
+      ]
+    },
+    "hooks.scratch-guard-subagent.buildable": {
+      "text": "A routed unit is buildable, its spec at a status `checkBuildable` admits: below, the unit, its tier and its status.\n{unit}\n{tier}\n{status}",
+      "slots": [
+        "unit",
+        "tier",
+        "status"
+      ]
+    },
+    "hooks.scratch-guard-subagent.closing": {
+      "text": "Route lines of the card are left out of this context, which is capped in characters (`ROUTE_CONTEXT_CAP`): below, how many, the card, and the cap.\n{count}\n{card}\n{cap}",
+      "slots": [
+        "count",
+        "card",
+        "cap"
+      ]
+    },
+    "hooks.scratch-guard-subagent.conf-unreadable": {
+      "text": "The memory-tree conf below could not be read, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call in this repository. Below, in order: the conf and why it does not read.\n{conf}\n{why}",
+      "slots": [
+        "conf",
+        "why"
+      ]
+    },
+    "hooks.scratch-guard-subagent.dispatched": {
+      "text": "A dispatched unit is buildable through its dispatch row in the run-state file, which scratch-guard counts as routed, as `checkRouted` does: below, the unit, the file, its tier and its status.\n{unit}\n{file}\n{tier}\n{status}",
+      "slots": [
+        "unit",
+        "file",
+        "tier",
+        "status"
+      ]
+    },
+    "hooks.scratch-guard-subagent.no-card": {
+      "text": "No unit is routed in this session: its orientation card, below, is absent, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value after it.\n{card}\n{routed}",
+      "slots": [
+        "card",
+        "routed"
+      ]
+    },
+    "hooks.scratch-guard-subagent.no-route": {
+      "text": "No unit is routed in this session: its orientation card, below, holds no route, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value after it.\n{card}\n{routed}",
+      "slots": [
+        "card",
+        "routed"
+      ]
+    },
+    "hooks.scratch-guard-subagent.no-session": {
+      "text": "No unit is routed in this session: the payload carries no session_id, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value below.\n{routed}",
+      "slots": [
+        "routed"
+      ]
+    },
+    "hooks.scratch-guard-subagent.no-unit": {
+      "text": "No unit is routed in this session: the route in its orientation card, below, names no unit, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under the `ROUTED_PATHS` value after it.\n{card}\n{routed}",
+      "slots": [
+        "card",
+        "routed"
+      ]
+    },
+    "hooks.scratch-guard-subagent.route-head": {
+      "text": "The parent session's orientation card, below, holds the route after it, its `## route` lines byte for byte.\n{card}",
+      "slots": [
+        "card"
+      ]
+    },
+    "hooks.scratch-guard-subagent.route-tail": {
+      "text": "The `ROUTED_PATHS` value of the conf below is the value after it, and scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call under those paths unless a routed unit is buildable.\n{conf}\n{routed}",
+      "slots": [
+        "conf",
+        "routed"
+      ]
+    },
+    "hooks.scratch-guard-subagent.unarmed": {
+      "text": "The memory-tree conf below leaves the write gate UNARMED, for the reason after it, so scratch-guard refuses every `Edit`, `Write`, `MultiEdit` or `NotebookEdit` call in this repository except to that file.\n{conf}\n{why}",
+      "slots": [
+        "conf",
+        "why"
+      ]
+    },
+    "hooks.scratch-guard-subagent.unbuildable": {
+      "text": "A routed unit is not buildable, so `checkBuildable` admits no write for it: below, the unit and why.\n{unit}\n{why}",
+      "slots": [
+        "unit",
+        "why"
+      ]
+    },
+    "hooks.scratch-guard.driver-read.malformed": {
+      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads holds a value none of `none-scout-only`, `state-reads-only` and `read-only-probes`, so no read is admitted under it. Below, in order: the tool and the value.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}\n{value}",
+      "slots": [
+        "tool",
+        "value"
+      ]
+    },
+    "hooks.scratch-guard.driver-read.none-scout-only": {
+      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is none-scout-only, under which every read the main loop would make is a scout's task. Below: the tool.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}",
+      "slots": [
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.driver-read.state-reads-only": {
+      "text": "BLOCKED by scratch-guard: the main loop's read below is refused (TOOL-dBoundRoles-10): driver.reads is state-reads-only, under which the main loop reads cheap state only, a Read of one named file, `next`, a short git state command; every other tool is a search, and anything exploratory is a scout's task. Below: the tool.\nFor the driver's remedy, dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call's prompt, and read what it returns. The owner's: set another value of driver.reads, read-only-probes to admit the main loop's searches, through the policy file's one door, the loop kit's policy_edit.py.\n{tool}",
+      "slots": [
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.free-action.deny": {
+      "text": "BLOCKED by scratch-guard: the session's `actions.free` arm refuses this act. Below, in order: its refusal and remedy, any note, and the card preconditions a refused commit does not meet.\n{deny}\n{note}\n{list}",
+      "slots": [
+        "deny",
+        "note",
+        "list"
+      ]
+    },
+    "hooks.scratch-guard.guard-threw.free-arm": {
+      "text": "BLOCKED by scratch-guard: the actions.free arm threw and fails closed (KICK-dKeptSession-8). Below, in order: the error and the tool.\n{error}\n{tool}",
+      "slots": [
+        "error",
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.guard-threw.read-arm": {
+      "text": "BLOCKED by scratch-guard: the main-loop read arm threw and fails closed (TOOL-dBoundRoles-10). Below, in order: the error and the tool.\n{error}\n{tool}",
+      "slots": [
+        "error",
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.guard-threw.role-gate": {
+      "text": "BLOCKED by scratch-guard: the role-gate arm threw and refuses a role agent's call, failing closed (TOOL-aOrientedCast-11). Below, in order: the error and the tool.\n{error}\n{tool}",
+      "slots": [
+        "error",
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.guard-threw.shell-arm": {
+      "text": "BLOCKED by scratch-guard: the shell-write arm threw and refuses a role agent's call, failing closed (TOOL-dBoundRoles-7). Below, in order: the error and the tool.\n{error}\n{tool}",
+      "slots": [
+        "error",
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.guard-threw.write-gate": {
+      "text": "BLOCKED by scratch-guard: the write gate threw and fails closed (TOOL-aRoutedQuill-2). Below, in order: the error and the tool.\n{error}\n{tool}",
+      "slots": [
+        "error",
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.orientation-card.sentinel": {
+      "text": "BLOCKED by scratch-guard: orientation card not ready: the card below holds the writer's sentinel and no real READY line, so this session has not kicked off. Below, in order: the card, the sentinel, the kickoff command to run, and the `authorized-by:` modes.\nBefore this session's first commit, run the kickoff command below: its `--card --append` writes the READY line and rewrites the card's tree cell to the tree it runs in. A subagent, a session with no card, and a commit that CREATES a build README declaring one of the `authorized-by:` modes below are not gated.\n{card}\n{sentinel}\n{command}\n{modes}",
+      "slots": [
+        "card",
+        "sentinel",
+        "command",
+        "modes"
+      ]
+    },
+    "hooks.scratch-guard.orientation-card.tree": {
+      "text": "BLOCKED by scratch-guard: orientation card from another tree: the card below names a tree other than the one this commit targets, so the card was written in another tree. Below, in order: the card, the tree it names, the tree this commit targets, the kickoff command to run, and the `authorized-by:` modes.\nBefore this session's first commit, run the kickoff command below: its `--card --append` writes the READY line and rewrites the card's tree cell to the tree it runs in. A subagent, a session with no card, and a commit that CREATES a build README declaring one of the `authorized-by:` modes below are not gated.\n{card}\n{tree}\n{here}\n{command}\n{modes}",
+      "slots": [
+        "card",
+        "tree",
+        "here",
+        "command",
+        "modes"
+      ]
+    },
+    "hooks.scratch-guard.payload-target.no-target": {
+      "text": "BLOCKED by scratch-guard: this payload carries neither `tool_input.file_path` nor `tool_input.notebook_path` as a non-empty string, so the write gate cannot place its target and refuses. Below: the tool.\n{tool}",
+      "slots": [
+        "tool"
+      ]
+    },
+    "hooks.scratch-guard.payload-target.relative": {
+      "text": "BLOCKED by scratch-guard: this payload names a relative target in `tool_input.file_path` or `tool_input.notebook_path` and carries no cwd to resolve it against, so the write gate refuses. Below, in order: the tool and the target.\n{tool}\n{target}",
+      "slots": [
+        "tool",
+        "target"
+      ]
+    },
+    "hooks.scratch-guard.policy-file": {
+      "text": "BLOCKED by scratch-guard: this write targets the policy file, which no tool write changes (`POLICY_REL`). Below, in order: the tool and the policy file.\nIf the policy must change, use its one door, the loop kit's policy_edit.py: `policy_edit.py set <key> <value>` at the owner's terminal, or, on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, `raise <cap> <new>` for one measured-file cap; `propose <key> <value>` prints the change. Each writes the change record and stages it beside the file (TOOL-dDeclaredLoop-2).\n{tool}\n{file}",
+      "slots": [
+        "tool",
+        "file"
+      ]
+    },
+    "hooks.scratch-guard.process-leak.no-wait": {
+      "text": "When you need to wait, bound the tail, `timeout <seconds> tail -f <file>` or `tail --pid=<pid> -f <file>`, or wait with wait.py of the process-monitor kit, which no install beside this hook resolves.",
+      "slots": []
+    },
+    "hooks.scratch-guard.process-leak.r1": {
+      "text": "BLOCKED by scratch-guard: this command leaves a process behind it. Row R1: the process substitution below never ends by itself, so one stays alive per use. Below, in order: its text and how to wait instead.\n{text}\n{instead}",
+      "slots": [
+        "text",
+        "instead"
+      ]
+    },
+    "hooks.scratch-guard.process-leak.r2": {
+      "text": "BLOCKED by scratch-guard: this command leaves a process behind it. Row R2: the command below is a following `tail`, which outlives its reader. Below, in order: its text and how to wait instead.\n{text}\n{instead}",
+      "slots": [
+        "text",
+        "instead"
+      ]
+    },
+    "hooks.scratch-guard.process-leak.tails": {
+      "text": "If a bounded tail serves, `timeout <seconds> tail -f <file>` or `tail --pid=<pid> -f <file>` is admitted as well.",
+      "slots": []
+    },
+    "hooks.scratch-guard.process-leak.wait": {
+      "text": "When you need to wait, use one of the `wait.py --bound` lines below, which start nothing that outlives them.\n{waits}",
+      "slots": [
+        "waits"
+      ]
+    },
+    "hooks.scratch-guard.role-gate.allowlist": {
+      "text": "BLOCKED by scratch-guard: a role agent runs no gate beyond the allowlist its role index gives it (`gates`). Below, in order: the agent type, the command it ran, the gate row it is, the leg it matched, the role index, and the allowlist the index gives that type.\nIf you need a gate's verdict, return the need in your result: gates run in the main session at the merge or push threshold, so verify your change with a fixture or a probe of your own code, such as `node -e` or `python -c`.\n{type}\n{command}\n{row}\n{leg}\n{index}\n{allow}",
+      "slots": [
+        "type",
+        "command",
+        "row",
+        "leg",
+        "index",
+        "allow"
+      ]
+    },
+    "hooks.scratch-guard.role-gate.index-absent": {
+      "text": "BLOCKED by scratch-guard: a role agent runs no gate, and the role index below is absent while this tree carries rendered role agents, so the agent type's allowlist cannot be read (`gates`). Below, in order: the agent type and the role index.\nIf the index is gone, re-render it with `render_agents.py --write`: it is generated (TOOL-dBoundRoles-6).\nIf you need a gate's verdict, return the need in your result: gates run in the main session at the merge or push threshold, so verify your change with a fixture or a probe of your own code, such as `node -e` or `python -c`.\n{type}\n{index}",
+      "slots": [
+        "type",
+        "index"
+      ]
+    },
+    "hooks.scratch-guard.role-gate.index-broken": {
+      "text": "BLOCKED by scratch-guard: a role agent runs no gate, and the role index below does not read, for the reason after it, so the agent type's allowlist cannot be read (`gates`). Below, in order: the agent type, the role index, and why it does not read.\nIf the index is broken, repair it or re-render it with `render_agents.py --write` rather than hand-edit it: it is generated.\nIf you need a gate's verdict, return the need in your result: gates run in the main session at the merge or push threshold, so verify your change with a fixture or a probe of your own code, such as `node -e` or `python -c`.\n{type}\n{index}\n{why}",
+      "slots": [
+        "type",
+        "index",
+        "why"
+      ]
+    },
+    "hooks.scratch-guard.role-gate.no-root": {
+      "text": "BLOCKED by scratch-guard: a role agent runs no gate, and no checkout root was found from the payload cwd, `CLAUDE_PROJECT_DIR` or the script's directory, so no role index was read and the agent type's allowlist is empty. Below, in order: the agent type, the command it ran, and the gate row it is.\nIf you need a gate's verdict, return the need in your result: gates run in the main session at the merge or push threshold, so verify your change with a fixture or a probe of your own code, such as `node -e` or `python -c`.\n{type}\n{command}\n{row}",
+      "slots": [
+        "type",
+        "command",
+        "row"
+      ]
+    },
+    "hooks.scratch-guard.role-poll": {
+      "text": "BLOCKED by scratch-guard: a role agent does not poll. A command started with `run_in_background` notifies this agent when it exits, so that notification is the wait; a pause under the floor below, in seconds, outside a while or until loop is admitted, and a PowerShell for or foreach loop counts too. Below, in order: the agent type, the command it ran, the polling row it is, and the floor.\n{type}\n{command}\n{row}\n{floor}",
+      "slots": [
+        "type",
+        "command",
+        "row",
+        "floor"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.class": {
+      "text": "BLOCKED by scratch-guard: this write targets a path its writer's role may not write, in the review class's folder or in none of the spec, product and review classes (`other`). Below, in order: the tool, its target, its class, what the writer's role may write, the roles whose class covers it, and the caller's remedy where there is one.\nFor the driver's remedy, route this write to a role whose class covers it, one of those listed below, with `handoff.py render --role <role> --build <slug> --part task`, or leave it to the main loop.\n{tool}\n{target}\n{class}\n{rule}\n{covers}\n{caller}",
+      "slots": [
+        "tool",
+        "target",
+        "class",
+        "rule",
+        "covers",
+        "caller"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.index-absent": {
+      "text": "BLOCKED by scratch-guard: the role index below is absent while this tree carries rendered role agents, so this write is refused: every spec and product write, and every role agent's write outside them, refuses in this repository until the index is back. Below, in order: the tool, its target, its class (`other` for none of the three), and the index.\nIf the index is gone, re-render it with `render_agents.py --write`: it is generated (TOOL-dBoundRoles-6).\n{tool}\n{target}\n{class}\n{index}",
+      "slots": [
+        "tool",
+        "target",
+        "class",
+        "index"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.index-broken": {
+      "text": "BLOCKED by scratch-guard: the role index below does not read, for the reason after it, so this write is refused: every spec and product write, and every role agent's write outside them, refuses in this repository until the index is sound. Below, in order: the tool, its target, its class (`other` for none of the three), the index, and why.\nIf the index is broken, repair it or re-render it with `render_agents.py --write` rather than hand-edit it: it is generated.\n{tool}\n{target}\n{class}\n{index}\n{why}",
+      "slots": [
+        "tool",
+        "target",
+        "class",
+        "index",
+        "why"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.main-loop": {
+      "text": "Its writer is the main loop, whose payload carries no `agent_type`.",
+      "slots": []
+    },
+    "hooks.scratch-guard.role-writer.not-agent": {
+      "text": "Its writer is the role below, which the role index declares `agent: false`.\n{role}",
+      "slots": [
+        "role"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.rendered": {
+      "text": "BLOCKED by scratch-guard: the target below is rendered by `render_agents.py --write`, and no writer edits it by hand, so this write is refused for a role agent and the main loop alike. Below, in order: the tool and its target.\nIf it must change, change the role's definition in the roles kit, then run `render_agents.py --write`, which renders the role index and every agent file it names (TOOL-dBoundRoles-6).\n{tool}\n{target}",
+      "slots": [
+        "tool",
+        "target"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.review-dir": {
+      "text": "The caller's remedy: a report the review harness writes under its default `reviewDir` lands outside the review class's folder, so pass reviewDir under the folder above in the harness's args.",
+      "slots": []
+    },
+    "hooks.scratch-guard.role-writer.review-unplaced": {
+      "text": "BLOCKED by scratch-guard: this write's writer is a role whose writes is review, and the role index below carries no classes map spelling the review class's folder, so the write cannot be placed and refuses. Below, in order: the tool, its target, its class (`other` for none of the three), the role, and the index.\nIf the classes map is missing, re-render the index with `render_agents.py --write`, which `adopt-roles.sh --scaffold` runs in an adopting tree (TOOL-dBoundRoles-9).\n{tool}\n{target}\n{class}\n{role}\n{index}",
+      "slots": [
+        "tool",
+        "target",
+        "class",
+        "role",
+        "index"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.role": {
+      "text": "Its writer is the role below, whose `writes` is the class after it.\n{role}\n{writes}",
+      "slots": [
+        "role",
+        "writes"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.spec-flip": {
+      "text": "An edit moving only the status and date cells of the spec's `**Status:**` line is admitted from the main loop, and from the routed unit's builder on a spec its card routes.",
+      "slots": []
+    },
+    "hooks.scratch-guard.role-writer.unarmed": {
+      "text": "BLOCKED by scratch-guard: the role arm is UNARMED for this write's class: the role index below names no role with `agent: true` and writes set to that class, so every write of the class refuses until one is declared. Below, in order: the tool, its target, the class, and the index.\n{tool}\n{target}\n{class}\n{index}",
+      "slots": [
+        "tool",
+        "target",
+        "class",
+        "index"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.unnamed": {
+      "text": "Its writer is the agent type below, which the role index does not name (`agent_type`).\n{type}",
+      "slots": [
+        "type"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.writer": {
+      "text": "BLOCKED by scratch-guard: this write targets a path of a class its writer may not write. Below, in order: the tool, its target, the class, who its writer is, the role index, each role the index lets write that class (`writes`), and no other writer, with the command that renders its handoff, and the status flip admitted.\nFor each role listed, run `handoff.py render --role <role> --build <slug> --part task` as its line spells it and pass the output as the prompt of an Agent call whose subagent_type is that role, or name the role in its harness's roles argument.\n{tool}\n{target}\n{class}\n{writer}\n{index}\n{routes}\n{flip}",
+      "slots": [
+        "tool",
+        "target",
+        "class",
+        "writer",
+        "index",
+        "routes",
+        "flip"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.writes-none": {
+      "text": "Its writer is the role below, whose writes is none, and a role declaring `writes = none` writes nothing in this repository.\n{role}",
+      "slots": [
+        "role"
+      ]
+    },
+    "hooks.scratch-guard.role-writer.writes-review": {
+      "text": "Its writer is the role below, whose writes is review, and a role declaring `writes = review` writes only under the review class's folder, after it, as the role index after that spells it.\n{role}\n{folder}\n{index}",
+      "slots": [
+        "role",
+        "folder",
+        "index"
+      ]
+    },
+    "hooks.scratch-guard.routed-path.dispatched": {
+      "text": "A dispatch is recorded by the run-state file below for the count of units after it, of the build after that, and none is buildable (`readDispatchedUnits`).\n{file}\n{count}\n{build}",
+      "slots": [
+        "file",
+        "count",
+        "build"
+      ]
+    },
+    "hooks.scratch-guard.routed-path.no-card": {
+      "text": "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and this session has no orientation card. Below, in order: the tool, its target, the entry, the conf that sets it, the card path looked for, the session, and the command that creates the card.\nBefore writing there again, run the kickoff kit's `manifest-check.sh --card --write` as the command line below spells it, then /session-kickoff, which specs the unit, writes its brief and appends a `## route` naming it.\nA write outside `ROUTED_PATHS`, the unit's spec and the orientation card included, is not gated.\n{tool}\n{target}\n{entry}\n{conf}\n{card}\n{session}\n{command}",
+      "slots": [
+        "tool",
+        "target",
+        "entry",
+        "conf",
+        "card",
+        "session",
+        "command"
+      ]
+    },
+    "hooks.scratch-guard.routed-path.no-route": {
+      "text": "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and the session's orientation card carries no `## route`. Below, in order: the tool, its target, the entry, the conf that sets it, the card, and the command that appends the route.\nBefore writing there again, give the unit its spec, then append a route naming it with `manifest-check.sh --card --append`, as the command line below spells it; /session-kickoff does both.\nA write outside `ROUTED_PATHS`, the unit's spec and the orientation card included, is not gated.\n{tool}\n{target}\n{entry}\n{conf}\n{card}\n{command}",
+      "slots": [
+        "tool",
+        "target",
+        "entry",
+        "conf",
+        "card",
+        "command"
+      ]
+    },
+    "hooks.scratch-guard.routed-path.no-session": {
+      "text": "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and the payload carries no session_id, so no orientation card can be read. Below, in order: the tool, its target, the entry, the conf that sets it, and the command that creates the card.\nBefore writing there again, run the kickoff kit's `manifest-check.sh --card --write` as the command line below spells it, then /session-kickoff, which specs the unit, writes its brief and appends a `## route` naming it.\nA write outside `ROUTED_PATHS`, the unit's spec and the orientation card included, is not gated.\n{tool}\n{target}\n{entry}\n{conf}\n{command}",
+      "slots": [
+        "tool",
+        "target",
+        "entry",
+        "conf",
+        "command"
+      ]
+    },
+    "hooks.scratch-guard.routed-path.no-unit": {
+      "text": "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and the `## route` of the session's orientation card carries no `- unit:` line. Below, in order: the tool, its target, the entry, the conf that sets it, the card, and the command that appends the route.\nBefore writing there again, give the unit its spec, then append a route naming it with `manifest-check.sh --card --append`, as the command line below spells it; /session-kickoff does both.\nA write outside `ROUTED_PATHS`, the unit's spec and the orientation card included, is not gated.\n{tool}\n{target}\n{entry}\n{conf}\n{card}\n{command}",
+      "slots": [
+        "tool",
+        "target",
+        "entry",
+        "conf",
+        "card",
+        "command"
+      ]
+    },
+    "hooks.scratch-guard.routed-path.unbuildable": {
+      "text": "BLOCKED by scratch-guard: this write targets a product path under a `ROUTED_PATHS` entry, and no unit the session's orientation card routes is buildable. Below, in order: the tool, its target, the entry, the conf that sets it, the card, and why each unit is not buildable.\nBefore writing there again, make one routed unit buildable, its spec at the status that admits writes, or route the unit that owns this write with `manifest-check.sh --card --append` through /session-kickoff.\nA write outside `ROUTED_PATHS`, the unit's spec and the orientation card included, is not gated.\n{tool}\n{target}\n{entry}\n{conf}\n{card}\n{reasons}",
+      "slots": [
+        "tool",
+        "target",
+        "entry",
+        "conf",
+        "card",
+        "reasons"
+      ]
+    },
+    "hooks.scratch-guard.scratch-root.deny": {
+      "text": "BLOCKED by scratch-guard: this command writes outside every sanctioned scratch root. Below, in order: what it does, one paragraph per kind of target it hit; each target it writes, as `<why>: <value>`; and the writable roots resolved on this machine.\nScratch belongs in the session scratchpad or the temp root, one of the roots listed last; durable gate evidence already goes to `<git-dir>/gate-logs/`, and a log that must outlive a backgrounded call goes under one of those roots too.\n{kinds}\n{targets}\n{roots}",
+      "slots": [
+        "kinds",
+        "targets",
+        "roots"
+      ]
+    },
+    "hooks.scratch-guard.scratch-root.drive-root": {
+      "text": "It creates a NEW TOP-LEVEL entry at a drive root (`drive-root`). A throwaway repo or fixture goes in the scratchpad, never at `C:/<name>`: that litter survives the session, is invisible to every gate, and nobody cleans it up. If the name you used is a real conventional root on this machine, add it to `DRIVE_ROOT_CONVENTIONAL`.",
+      "slots": []
+    },
+    "hooks.scratch-guard.scratch-root.empty-var": {
+      "text": "It writes through a temp variable that is EMPTY in this session (`empty-var`), so the write lands at the filesystem root; the variables are named below. Spell the target under the session scratchpad, absolute, never through a temp variable you have not checked.\n{names}",
+      "slots": [
+        "names"
+      ]
+    },
+    "hooks.scratch-guard.scratch-root.home": {
+      "text": "It writes into the home directory (`home`).",
+      "slots": []
+    },
+    "hooks.scratch-guard.scratch-root.posix-root": {
+      "text": "It creates a NEW TOP-LEVEL entry at the POSIX root (`posix-root`), beside /usr and /etc: litter that survives the session. If the name you used is a real conventional root on this machine, add it to `POSIX_ROOT_CONVENTIONAL`.",
+      "slots": []
+    },
+    "hooks.scratch-guard.scratch-root.tmp": {
+      "text": "It writes under /tmp (`tmp`), and /tmp is not a sanctioned destination on this machine: the session scratchpad and the temp root are the two that are. Spell the target under the scratchpad.",
+      "slots": []
+    },
+    "hooks.scratch-guard.shell-write.allowance-unread": {
+      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the work order's allowance is not read. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and why the allowance is not read.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{reason}",
+      "slots": [
+        "tool",
+        "target",
+        "shape",
+        "value",
+        "reason"
+      ]
+    },
+    "hooks.scratch-guard.shell-write.empty-allowance": {
+      "text": "The allowance lists none, which admits no repository write (`none`).",
+      "slots": []
+    },
+    "hooks.scratch-guard.shell-write.outside-allowance": {
+      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and its path lies outside the allowance of the work order the role was spawned with. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), its repository path, the role, the work order's first record, the marker it opens with, and the allowance.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{path}\n{role}\n{record}\n{marker}\n{allowance}",
+      "slots": [
+        "tool",
+        "target",
+        "shape",
+        "value",
+        "path",
+        "role",
+        "record",
+        "marker",
+        "allowance"
+      ]
+    },
+    "hooks.scratch-guard.shell-write.write-gate": {
+      "text": "BLOCKED by scratch-guard: this command writes a target through a shell shape, and a role agent's shell write is held to what an Edit or Write of the same target meets: the write gate refuses that Write. Below, in order: the tool, the target, the shape, the text that wrote it (`<value>`), and the write gate's refusal.\nIf the write is needed, the remedy is the driver's: re-scope the work order, or route the write to a role whose class and allowance cover it with `handoff.py render --role <role> --build <slug> --part task` (TOOL-dBoundRoles-7).\n{tool}\n{target}\n{shape}\n{value}\n{refusal}",
+      "slots": [
+        "tool",
+        "target",
+        "shape",
+        "value",
+        "refusal"
+      ]
+    },
+    "hooks.scratch-guard.suite-grant": {
+      "text": "BLOCKED by scratch-guard: the file below is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see `help/slow-suites.md`.\n{file}",
+      "slots": [
+        "file"
+      ]
+    },
+    "hooks.scratch-guard.write-gate-conf.unarmed": {
+      "text": "BLOCKED by scratch-guard: the write gate is UNARMED in this repository: it reads `MEMORY_ROOT` and `ROUTED_PATHS` from the conf below, and every write here refuses until both are sound; the one write admitted is to that conf itself. Below, in order: the conf and what leaves it unarmed.\n{conf}\n{why}",
+      "slots": [
+        "conf",
+        "why"
+      ]
+    },
+    "hooks.scratch-guard.write-gate-conf.unreadable": {
+      "text": "BLOCKED by scratch-guard: the conf below exists and cannot be read, so the write gate cannot decide this write and refuses (`.memory-tree.conf`). Below, in order: the conf, why it does not read, and the tool.\n{conf}\n{why}\n{tool}",
+      "slots": [
+        "conf",
+        "why",
+        "tool"
+      ]
+    }
+  }
+}

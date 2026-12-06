@@ -874,7 +874,7 @@ run_card "AC9 git -C <an existing dir under no repository> commit -> allow, the 
 run_card "F3 cd <wt> && git commit from the primary, cell = wt -> allow, stderr EMPTY" 0 empty "cd $SG_TOP_WT && git commit -m y" session_id=sgtest-e1 "cwd=$SG_CWD_FIX"
 run_card "F3 cd sgwt && git commit from the fixtures' parent (relative), cell = wt -> allow, stderr EMPTY" 0 empty 'cd sgwt && git commit -m y' session_id=sgtest-e1 "cwd=$SG_CWD_OUT"
 write_card sgtest-f3 "$SG_TOP_FIX" write "$SG_READY"
-run_card "F3 cd <wt> && git commit, cell = primary -> deny naming <wt> as the target and cd <wt> && /session-kickoff" 2 "any;;$SG_TOP_FIX;;this commit targets $(build_comparable "$SG_CWD_WT");;cd $(build_comparable "$SG_CWD_WT") && /session-kickoff" "cd $SG_TOP_WT && git commit -m y" session_id=sgtest-f3 "cwd=$SG_CWD_FIX"
+run_card "F3 cd <wt> && git commit, cell = primary -> deny naming <wt> as the target and cd <wt> && /session-kickoff" 2 "any;;$SG_TOP_FIX;;the tree this commit targets;;$(build_comparable "$SG_CWD_WT");;cd $(build_comparable "$SG_CWD_WT") && /session-kickoff" "cd $SG_TOP_WT && git commit -m y" session_id=sgtest-f3 "cwd=$SG_CWD_FIX"
 run_card "F3 the last cd wins: cd <primary>; cd <wt> && git commit, cell = wt -> allow, stderr EMPTY" 0 empty "cd $SG_TOP_FIX; cd $SG_TOP_WT && git commit -m y" session_id=sgtest-e1 "cwd=$SG_CWD_OUT"
 # F4 — a `-C` target that does not exist used to walk UP into the primary's `.git` and deny with a
 # remedy that re-homed the card to the wrong tree; an unexpandable one (`$X`, `~/x`) resolved
@@ -1248,7 +1248,7 @@ run_edit "R-AC4 an index holding { : the main loop writes a spec -> deny naming 
 run_edit "R-AC4 an index holding { : the main loop's product write -> deny naming the index" 2 "any;;$SG_ROLES_SHOWN;;is not JSON" Write "$SG_T" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
 run_edit "R-AC4 an index holding { : a Write to the build's README.md -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/README.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
 write_roles nospec
-run_edit "R-AC4 an index naming no spec role: gov-spec-writer writes a spec -> deny naming UNARMED and the class" 2 "any;;UNARMED;;spec class;;$SG_ROLES_SHOWN" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
+run_edit "R-AC4 an index naming no spec role: gov-spec-writer writes a spec -> deny naming UNARMED and the class" 2 "any;;UNARMED for this write's class;;$SG_ROLES_SHOWN" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
 run_edit "R-AC4 an index naming no spec role: gov-builder's product write -> allow, stderr EMPTY" 0 empty Write "$SG_T" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
 write_roles absent
 
@@ -1269,11 +1269,11 @@ write_class_roles with
 run_edit "BR9-AC1 none-other: gov-researcher writes under a build's build/ -> deny naming the none class" 2 "any;;gov-researcher;;whose writes is none;;writes nothing in this repository" Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-researcher
 run_edit "BR9-AC1 the main loop writes the same file -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT"
 run_edit "BR9-AC2 review-in: gov-synthesizer writes under a build's reviews/ -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
-run_edit "BR9-AC2 review-out: gov-synthesizer writes under a build's build/ -> deny naming the review folder" 2 "any;;gov-synthesizer;;whose writes is review;;mem/builds/<slug>/reviews/;;The driver's remedy" Write "$SG_CWD_WT/mem/builds/bxFix/build/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
+run_edit "BR9-AC2 review-out: gov-synthesizer writes under a build's build/ -> deny naming the review folder" 2 "any;;gov-synthesizer;;whose writes is review;;mem/builds/<slug>/reviews/;;the driver's remedy" Write "$SG_CWD_WT/mem/builds/bxFix/build/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
 run_edit "BR9-AC2 review-default-dir: gov-synthesizer writes under the root's reviews/ -> deny naming reviewDir" 2 "any;;whose writes is review;;reviewDir;;The caller's remedy" Write "$SG_CWD_WT/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
 run_edit "BR9-AC3 review-mem-root: gov-synthesizer writes under memory/builds/xFix/reviews/ with MEMORY_ROOT=mem -> deny" 2 "any;;whose writes is review;;mem/builds/<slug>/reviews/" Write "$SG_CWD_WT/memory/builds/xFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
 run_edit "BR9-AC4 spec-role-other: gov-spec-writer writes under a build's build/ -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-spec-writer
-run_edit "BR9-AC4 gov-researcher writes a spec -> the spec arm's deny naming gov-spec-writer" 2 "any;;a spec path;;gov-spec-writer;;handoff.py render" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-researcher
+run_edit "BR9-AC4 gov-researcher writes a spec -> the spec arm's deny naming gov-spec-writer" 2 "any;;a path of a class its writer may not write;;gov-spec-writer;;handoff.py render" Write "$SG_OS" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-researcher
 run_edit "BR9-AC4 workflow-subagent, named by no index row, writes under build/ -> allow, stderr EMPTY" 0 empty Write "$SG_CWD_WT/mem/builds/bxFix/build/a.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=workflow-subagent
 write_class_roles without
 run_edit "BR9-AC7 review-no-classes: gov-synthesizer writes under reviews/ -> deny naming the re-render" 2 "any;;carries no classes map;;render_agents.py --write" Write "$SG_CWD_WT/mem/builds/bxFix/reviews/r.md" - session_id=sgtest-o1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-synthesizer
@@ -1314,7 +1314,10 @@ write_run_state
 run_write "D-AC2 the same card, a run-state file with no dispatch row -> deny naming the CLOSED unit" 2 "any;;TOOL-xFix-30;;Tier-2 at CLOSED" Write "$SG_T" session_id=sgtest-q1 "cwd=$SG_CWD_WT"
 check_no_runstate "D-AC2 a row-less run-state file: the refusal carries no run-state file line"
 write_run_state TOOL-xFix-2 TOOL-xFix-6
-run_write "D-AC3 dispatch rows for a SPECCED Tier-2 unit and one whose spec is another build's -> deny naming the file and the count" 2 "any;;TOOL-xFix-30;;the run-state file;;2 unit(s)" Write "$SG_T" session_id=sgtest-q1 "cwd=$SG_CWD_WT"
+run_write "D-AC3 dispatch rows for a SPECCED Tier-2 unit and one whose spec is another build's -> deny naming the file and the count" 2 "any;;TOOL-xFix-30;;A dispatch is recorded by the run-state file" Write "$SG_T" session_id=sgtest-q1 "cwd=$SG_CWD_WT"
+# TOOL-dWellOiledMachine-964: the count is a value line of its own in the rendered refusal.
+if grep -qx '2' "$TMP/err"; then echo "ok   D-AC3 ...and the dispatch count, 2, is a line of its own"; pass=$((pass+1))
+else echo "FAIL D-AC3 the refusal carries no line reading 2, the dispatch count"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 write_run_state TOOL-xFix-1
 write_roles ok
 run_edit "D-AC4 gov-builder under the dispatch fallback -> allow, stderr EMPTY" 0 empty Write "$SG_T" - session_id=sgtest-q1 "cwd=$SG_CWD_WT" agent_id=sub-1 agent_type=gov-builder
@@ -1392,7 +1395,7 @@ run_write "L-AC2 the key on, a red open, the main loop, an unrouted card -> allo
 # WHAT THIS DOES NOT CHECK: the unknown-value arm, `bar.inline-red-fixes reads <value>, neither on
 # nor off`, which is unreachable defence: the policy reader refuses a value outside the key's two
 # before the hook sees one, so no fixture reaches it through a policy file.
-mkdir -p "$TMP/nopol/hk"; cp "$HERE"/*.js "$TMP/nopol/hk/"
+mkdir -p "$TMP/nopol/hk"; cp "$HERE"/*.js "$HERE/messages.json" "$TMP/nopol/hk/"
 sg_hook=$HOOK; HOOK="$TMP/nopol/hk/scratch-guard.js"
 run_write "L15 no policy kit beside the hook, a red open, the main loop -> allow, the witness carrying the NOTE" 0 "one;;red-fix lane;;leg one, leg three;;NOTE — no policy kit resolves beside this hook, so bar.inline-red-fixes reads on" Write "$SG_T" session_id=sgtest-r6 "cwd=$SG_CWD_WT"
 # TOOL-dDeclaredLoop-2 S10 (AC14): the policy file's arm. Through this copy, with no policy kit beside
@@ -1415,7 +1418,7 @@ cp "$SG_CONF" "$TMP/lane-conf.named"; cp "$TMP/lane-conf.bak" "$SG_CONF"
 # The two kit directories are named from variables, never typed: this kit's own directory name and
 # the run-gates kit's, as the resolver printed it above (the install-prefix ban's rule 3).
 sg_kh="$SGWT/sgk/${HERE##*/}"; sg_kr="$SGWT/sgk/$RUN_GATES"
-mkdir -p "$sg_kh" "$sg_kr"; cp "$HERE"/*.js "$sg_kh/"
+mkdir -p "$sg_kh" "$sg_kr"; cp "$HERE"/*.js "$HERE/messages.json" "$sg_kh/"
 : > "$sg_kr/run-gates.sh"; cp "$SGWT/sg-legs.json" "$SGWT/sgk/gate-legs.json"
 HOOK="$sg_kh/scratch-guard.js"
 run_write "L15 a blank LEG_MANIFEST, the run-gates kit's manifest present, a red at HEAD -> allow, the witness naming the legs" 0 "one;;red-fix lane;;leg one, leg three" Write "$SG_T" session_id=sgtest-r6 "cwd=$SG_CWD_WT"
@@ -1656,7 +1659,7 @@ run_role_bash "BR93-AC8 PowerShell: sleep 30 after the same word -> deny naming 
 run_role_bash "O-AC3 cwd under no checkout, CLAUDE_PROJECT_DIR the fixture -> deny naming G2" 2 "any;;G2 runner" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO" "$SG_CWD_WT"
 # TOOL-dBoundRoles-8 S1 turned the next row from an admit into G2's refusal, the runner's own
 # directory sitting in no checkout either, and the witness row onto a script no row names.
-run_role_bash "O-AC3 cwd and the runner under no checkout, no CLAUDE_PROJECT_DIR -> deny naming G2 and no checkout root" 2 "any;;G2 runner;;No checkout root was found" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO"
+run_role_bash "O-AC3 cwd and the runner under no checkout, no CLAUDE_PROJECT_DIR -> deny naming G2 and no checkout root" 2 "any;;G2 runner;;no checkout root was found" gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh" "$SG_NOREPO"
 run_role_bash "O-AC3 cwd, CLAUDE_PROJECT_DIR and the script under no checkout -> allow, one witness" 0 "one;;role-gate rows G1 leg and P1 to P3 unarmed;;G2 runner and G3 suite still bind" gov-builder Bash "python kit/$SG_K_ROLES/check_roles.py" "$SG_NOREPO" "$SG_NOREPO/$SGP"
 # ---- TOOL-dBoundRoles-8: a gate run by absolute path from outside every checkout. The index is read --
 # ---- at the checkout holding the script; with none, G2 and G3 bind with an empty allowlist. Against --
@@ -1666,7 +1669,7 @@ run_role_bash "O-AC3 cwd, CLAUDE_PROJECT_DIR and the script under no checkout ->
 # ---- prints the witness for it, and the broken-index row's refusal would name no index ------------
 SG_NOREPO_FWD=${SG_NOREPO//\\//}
 SG_CWD_WT_FWD=${SG_CWD_WT//\\//}
-run_role_bash "BR8-AC1 the bar runner by absolute path in no checkout, cwd in none, no CLAUDE_PROJECT_DIR -> deny naming G2" 2 "any;;G2 runner;;No checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/run-gates.sh" "$SG_NOREPO"
+run_role_bash "BR8-AC1 the bar runner by absolute path in no checkout, cwd in none, no CLAUDE_PROJECT_DIR -> deny naming G2" 2 "any;;G2 runner;;no checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/run-gates.sh" "$SG_NOREPO"
 run_role_bash "BR8-AC2 a suite by absolute path in no checkout -> deny naming G3" 2 "any;;G3 suite;;No checkout root was found" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/x.test.sh" "$SG_NOREPO"
 run_role_bash "BR8-AC2 the same suite carrying --help -> allow, one witness naming the unarmed rows" 0 "one;;G1 leg and P1 to P3 unarmed" gov-builder Bash "bash $SG_NOREPO_FWD/$SGP/x.test.sh --help" "$SG_NOREPO"
 run_role_bash "BR8-AC3 an allowlisted leg by absolute path in the fixture checkout, cwd in none -> allow, stderr EMPTY" 0 empty gov-builder Bash "python $SG_CWD_WT_FWD/kit/$SG_K_LEXICON/lexicon.py" "$SG_NOREPO"
@@ -1837,7 +1840,7 @@ d.update(kv.split("=",1) for kv in sys.argv[4:]); print(json.dumps(d))' "$type" 
   check_stderr "$name" "$want" "$got" "$expect"
 }
 write_class_roles with
-run_shell_write "BR7-AC4 none-role-shell: gov-researcher's sed -i at the fixture root -> deny naming the target, sed -i and the driver" 2 "any;;/a.py;;sed -i;;whose writes is none;;The remedy is the driver's" gov-researcher "sed -i 's/a/b/' a.py" session_id=sgtest-o1 agent_id=a7
+run_shell_write "BR7-AC4 none-role-shell: gov-researcher's sed -i at the fixture root -> deny naming the target, sed -i and the driver" 2 "any;;/a.py;;sed -i;;whose writes is none;;the remedy is the driver's" gov-researcher "sed -i 's/a/b/' a.py" session_id=sgtest-o1 agent_id=a7
 run_shell_write "BR7-AC4 gov-researcher's sed with no -i -> allow, stderr EMPTY" 0 empty gov-researcher "sed 's/a/b/' a.py" session_id=sgtest-o1 agent_id=a7
 run_shell_write "BR7-AC7 the main loop's sed -i at the fixture root -> allow, stderr EMPTY" 0 empty - "sed -i 's/a/b/' a.py" session_id=sgtest-o1
 write_sw7_transcript '- mem/builds/bxFix/spec/'
@@ -2154,9 +2157,11 @@ SG_RP_SHOWN="$SGP/ app.md"   # the conf's ROUTED_PATHS value as write_conf wrote
 # ---- AC1: a routed card's lines byte-identical, each unit's verdict, and ROUTED_PATHS ------------
 run_sub "S-AC1 a route to a Tier-2 unit at INPROGRESS -> the SubagentStart JSON" json session_id=sgtest-r1 "cwd=$SG_CWD_WT"
 check_ctx "S-AC1 every ## route line of the card, byte-identical" lines '## route' '- build: bxFix' "- unit: TOOL-xFix-1 · spec $SG_SPECS/2026-10-09-spec-TOOL-xFix-1.md" '- brief: mem/builds/bxFix/prompts/b.md'
-check_ctx "S-AC1 the card path, the unit named buildable and the ROUTED_PATHS value" has "$SG_CARD_FIX/sgtest-r1.md" 'TOOL-xFix-1 is buildable' "$SG_RP_SHOWN"
+check_ctx "S-AC1 the card path, the unit named buildable and the ROUTED_PATHS value" has "$SG_CARD_FIX/sgtest-r1.md" 'A routed unit is buildable' "$SG_RP_SHOWN"
+check_ctx "S-AC1 ...its verdict names the unit on a line of its own" lines 'TOOL-xFix-1'
 run_sub "S-AC1 a route to a Tier-2 unit at SPECCED -> the SubagentStart JSON" json session_id=sgtest-r3 "cwd=$SG_CWD_WT"
-check_ctx "S-AC1 the Tier-2 SPECCED unit is named not buildable, with INPROGRESS" has 'TOOL-xFix-2 is not buildable' 'INPROGRESS'
+check_ctx "S-AC1 the Tier-2 SPECCED unit is named not buildable, with INPROGRESS" has 'A routed unit is not buildable' 'INPROGRESS'
+check_ctx "S-AC1 ...its verdict names the unit on a line of its own" lines 'TOOL-xFix-2'
 # The verdict must agree with the gate on the SAME fixture: the write the gate admits is the unit the
 # context calls buildable, and the one it refuses is the one called not buildable.
 run_write "S-AC1 agreement: the gate admits a Write under sgtest-r1's route" 0 empty Write "$SG_T" session_id=sgtest-r1 "cwd=$SG_CWD_WT"
@@ -2164,17 +2169,18 @@ run_write "S-AC1 agreement: the gate refuses a Write under sgtest-r3's route" 2 
 # TOOL-aSmoothedDispatch-6 AC5: the dispatched unit the gate admits is named buildable, through its row.
 write_run_state TOOL-xFix-1
 run_sub "D-AC5 a CLOSED card unit and a dispatch row for TOOL-xFix-1 -> the SubagentStart JSON" json session_id=sgtest-q1 "cwd=$SG_CWD_WT"
-check_ctx "D-AC5 the dispatched unit is named buildable through its dispatch row" has 'TOOL-xFix-1 is buildable' 'dispatch row'
+check_ctx "D-AC5 the dispatched unit is named buildable through its dispatch row" has 'A dispatched unit is buildable through its dispatch row'
+check_ctx "D-AC5 ...the verdict names TOOL-xFix-1 on a line of its own" lines 'TOOL-xFix-1'
 rm -f "$SG_RUNMD"
 run_sub "D-AC5 the same card, no run-state file -> the SubagentStart JSON" json session_id=sgtest-q1 "cwd=$SG_CWD_WT"
-if grep -Fq 'TOOL-xFix-1 is buildable' "$TMP/ctx" || grep -Fq 'dispatch row' "$TMP/ctx"; then
+if grep -Fxq 'TOOL-xFix-1' "$TMP/ctx" || grep -Fq 'unit is buildable' "$TMP/ctx" || grep -Fq 'dispatch row' "$TMP/ctx"; then
   echo "FAIL D-AC5 no run-state file: the context still names TOOL-xFix-1 buildable or a dispatch row"; sed 's/^/     /' "$TMP/ctx" | head -8; fail=$((fail+1))
 else echo "ok   D-AC5 no run-state file: the context names neither TOOL-xFix-1 buildable nor a dispatch row"; pass=$((pass+1)); fi
 # TOOL-aSmoothedDispatch-8 AC6: a buildable card unit admits at step 9a, so the context reads no dispatch
 # row, even one naming the buildable Tier-1 TOOL-xFix-13.
 write_run_state TOOL-xFix-13
 run_sub "SD8 AC6 a buildable card unit and a dispatch row for TOOL-xFix-13 -> the SubagentStart JSON" json session_id=sgtest-r1 "cwd=$SG_CWD_WT"
-check_ctx "SD8 AC6 the card unit is named buildable" has 'TOOL-xFix-1 is buildable'
+check_ctx "SD8 AC6 the card unit is named buildable" has 'A routed unit is buildable'
 if grep -Fq 'dispatch row' "$TMP/ctx"; then
   echo "FAIL SD8 AC6 a buildable card unit: the context still names a dispatch row"; sed 's/^/     /' "$TMP/ctx" | head -8; fail=$((fail+1))
 else echo "ok   SD8 AC6 a buildable card unit: the context names no dispatch row"; pass=$((pass+1)); fi
@@ -2182,17 +2188,17 @@ rm -f "$SG_RUNMD"
 
 # ---- AC2: no card, or a card with no ## route, is ONE line naming the card and ROUTED_PATHS ------
 run_sub "S-AC2 no card for the session -> the SubagentStart JSON" json session_id=sgtest-s0 "cwd=$SG_CWD_WT"
-check_ctx "S-AC2 no card: one line naming the card path and the ROUTED_PATHS value" one "$SG_CARD_FIX/sgtest-s0.md" "$SG_RP_SHOWN"
+check_ctx "S-AC2 no card: the text naming the card path and the ROUTED_PATHS value" has "$SG_CARD_FIX/sgtest-s0.md" "$SG_RP_SHOWN"
 run_sub "S-AC2 a card with no ## route -> the SubagentStart JSON" json session_id=sgtest-r6 "cwd=$SG_CWD_WT"
-check_ctx "S-AC2 no route: one line naming the card path and the ROUTED_PATHS value" one "$SG_CARD_FIX/sgtest-r6.md" "$SG_RP_SHOWN"
+check_ctx "S-AC2 no route: the text naming the card path and the ROUTED_PATHS value" has "$SG_CARD_FIX/sgtest-r6.md" "$SG_RP_SHOWN"
 
 # ---- AC3: UNARMED is one line naming the rule broken; no conf and no repository are silent -------
 write_conf ""
 run_sub "S-AC3 ROUTED_PATHS blank -> the SubagentStart JSON" json session_id=sgtest-r1 "cwd=$SG_CWD_WT"
-check_ctx "S-AC3 blank: one line naming ROUTED_PATHS, the conf and the blank value" one ROUTED_PATHS "$SG_CONF_SHOWN" blank
+check_ctx "S-AC3 blank: the text naming ROUTED_PATHS, the conf and the blank value" has ROUTED_PATHS "$SG_CONF_SHOWN" blank
 write_conf "$SGP/ ../up/"
 run_sub "S-AC3 an entry climbing through .. -> the SubagentStart JSON" json session_id=sgtest-r1 "cwd=$SG_CWD_WT"
-check_ctx "S-AC3 ..: one line naming ROUTED_PATHS, the conf, the entry and the .. rule" one ROUTED_PATHS "$SG_CONF_SHOWN" '../up/' 'climbs through ..'
+check_ctx "S-AC3 ..: the text naming ROUTED_PATHS, the conf, the entry and the .. rule" has ROUTED_PATHS "$SG_CONF_SHOWN" '../up/' 'climbs through ..'
 rm -f "$SG_CONF"
 run_sub "S-AC3 no conf at the session toplevel -> exit 0, stdout and stderr EMPTY" empty session_id=sgtest-r1 "cwd=$SG_CWD_WT"
 write_conf "$SGP/ app.md"
@@ -2240,12 +2246,13 @@ else
   echo "FAIL S-AC5 a kept route line is not a whole card line, or none was kept ($sg_kept)"; fail=$((fail+1))
 fi
 sg_left=$(( $(grep -c '' "$TMP/route-s5") - sg_kept ))
-sg_last=$(tail -n 1 "$TMP/ctx")
+# TOOL-dWellOiledMachine-964: the closing text's values are its last three lines: the count, the card, the cap.
+sg_last=$(tail -n 3 "$TMP/ctx" | tr '\n' '|')
 case "$sg_last" in
-  "$sg_left more route lines of $SG_CARD_FIX/sgtest-s5.md "*)
-    if [ "$sg_left" -gt 0 ]; then echo "ok   S-AC5 the last line names the card and the $sg_left route lines left out"; pass=$((pass+1))
+  "$sg_left|$SG_CARD_FIX/sgtest-s5.md|$SG_CAP"*)
+    if [ "$sg_left" -gt 0 ]; then echo "ok   S-AC5 the last lines name the $sg_left route lines left out, the card and the cap"; pass=$((pass+1))
     else echo "FAIL S-AC5 no route line was left out, so the cut was never exercised"; fail=$((fail+1)); fi ;;
-  *) echo "FAIL S-AC5 the last line does not name the card and the $sg_left route lines left out: $sg_last"; fail=$((fail+1)) ;;
+  *) echo "FAIL S-AC5 the last lines do not name the $sg_left route lines left out, the card and the cap: $sg_last"; fail=$((fail+1)) ;;
 esac
 
 # ---- S-AC8: the card file's envelope wraps the context (PLAY-dOrderedCharter-8 S6) ---------------
@@ -3134,6 +3141,38 @@ run_grant_tool "a Write under the fixture's suite-grants -> deny naming suite-gr
   "$("$TESTPY" -c 'import json,sys; print(json.dumps({"file_path":sys.argv[1]+"/.git/suite-grants/s","content":"x"}))' "$SGG")"
 run_grant_tool "  near-miss: cat of a grant file is a read -> allow" 0 Bash '{"command":"cat .git/suite-grants/s"}'
 
+# ---- TOOL-dWellOiledMachine-964: every text is the table's, and a missing table or module still refuses ----------
+# A copy of the kit, its table beside it: the /tmp refusal and the no-session SubagentStart context each open with the
+# first line the kit's messages.json holds for their key, so a hook composing its text in code reds both rows. With
+# the copy's messages.json absent, then its render-message.js, the refusal still exits 2, naming the key or the
+# module, and ends with its rule line. WHAT THIS DOES NOT CHECK: every key's text, which the literal-to-key join of
+# the spec's AC2 and the messages render check hold; or a text's wording, which is the units'.
+sgm="$TMP/sgm/${HERE##*/}"; mkdir -p "$sgm"; cp "$HERE"/*.js "$HERE/messages.json" "$sgm/"
+read_table_head() { node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).messages[process.argv[2]].text.split("\n")[0])' "$HERE/messages.json" "$1"; }
+run_table_bash() { printf '%s' '{"tool_name":"Bash","tool_input":{"command":"echo x > /tmp/sgm964"}}' | HOME="$FIX_HOME" USERPROFILE="$FIX_PROFILE" TEMP="$FIX_TEMP" TMP="$FIX_TEMP" node "$sgm/scratch-guard.js" 2>&1 >/dev/null; }
+sgm_err=$(run_table_bash); sgm_rc=$?
+if [ "$sgm_rc" = 2 ] && [ "$(printf '%s\n' "$sgm_err" | head -n 1)" = "$(read_table_head hooks.scratch-guard.scratch-root.deny)" ] \
+   && [ "$(printf '%s\n' "$sgm_err" | tail -n 1)" = 'rule — scratch-root' ] && [ "${sgm_err#*/tmp/sgm964}" != "$sgm_err" ]; then
+  echo "ok   DW964 AC4 the /tmp refusal is the table's text, carrying the target and ending with its rule line"; pass=$((pass+1))
+else echo "FAIL DW964 AC4 the /tmp refusal is not the table's text (exit $sgm_rc)"; printf '%s\n' "$sgm_err" | sed 's/^/     /'; fail=$((fail+1)); fi
+sgm_fx="$TMP/sgm-fx"; mkdir -p "$sgm_fx" && git init -q "$sgm_fx" && printf 'MEMORY_ROOT="memory"\nROUTED_PATHS="src/"\n' > "$sgm_fx/.memory-tree.conf"
+sgm_ctx=$(node -e 'console.log(JSON.stringify({ hook_event_name: "SubagentStart", agent_id: "a", agent_type: "x", cwd: process.argv[1] }))' "$(cd "$sgm_fx" && node -p 'process.cwd()')" \
+  | env -u CLAUDE_PROJECT_DIR node "$sgm/scratch-guard.js" | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).hookSpecificOutput.additionalContext)' 2>&1)
+if [ "$(printf '%s\n' "$sgm_ctx" | head -n 1)" = "$(read_table_head hooks.scratch-guard-subagent.no-session)" ] \
+   && [ "${sgm_ctx#*rule — }" = "$sgm_ctx" ] && printf '%s\n' "$sgm_ctx" | grep -qx 'src/'; then
+  echo "ok   DW964 AC4 the no-session context is the table's text, naming ROUTED_PATHS and holding no rule line"; pass=$((pass+1))
+else echo "FAIL DW964 AC4 the no-session context is not the table's text, or carries a rule line"; printf '%s\n' "$sgm_ctx" | sed 's/^/     /'; fail=$((fail+1)); fi
+rm -f "$sgm/messages.json"; sgm_err=$(run_table_bash); sgm_rc=$?
+if [ "$sgm_rc" = 2 ] && [ "${sgm_err#*message hooks.scratch-guard.scratch-root.deny unavailable}" != "$sgm_err" ] \
+   && [ "$(printf '%s\n' "$sgm_err" | tail -n 1)" = 'rule — scratch-root' ]; then
+  echo "ok   DW964 AC5 with no messages.json the refusal still refuses, naming the key and its rule"; pass=$((pass+1))
+else echo "FAIL DW964 AC5 with no messages.json the call was not refused naming the key (exit $sgm_rc)"; printf '%s\n' "$sgm_err" | sed 's/^/     /'; fail=$((fail+1)); fi
+cp "$HERE/messages.json" "$sgm/"; rm -f "$sgm/render-message.js"; sgm_err=$(run_table_bash); sgm_rc=$?
+if [ "$sgm_rc" = 2 ] && [ "${sgm_err#*render-message.js not loaded}" != "$sgm_err" ] \
+   && [ "$(printf '%s\n' "$sgm_err" | tail -n 1)" = 'rule — scratch-root' ]; then
+  echo "ok   DW964 AC5 with no render-message.js the refusal still refuses, naming the module and its rule"; pass=$((pass+1))
+else echo "FAIL DW964 AC5 with no render-message.js the call was not refused naming the module (exit $sgm_rc)"; printf '%s\n' "$sgm_err" | sed 's/^/     /'; fail=$((fail+1)); fi
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. An arm stranded
 # past an early exit is invisible to grep and to a reader; only the total moves. Lower it in a
@@ -3218,8 +3257,11 @@ n=$((pass+fail))
 # and 3 for AC9), counted by hand under the same rule, at aWarnedSuite's reconcile of origin/main.
 # 889 = 884 + 5: RAISED by KICK-aKeptRoute-2 S6, the 5 check_free_line rows over the four commit- cases (2 for
 # commit-item, 1 each for commit-tree, commit-unoriented and commit-unreadable), counted by hand under the same rule.
+# 897 = 889 + 8: TOOL-dWellOiledMachine-964's rows, the 4 of its DW964 arm (2 for AC4, 2 for AC5) and the 4 its
+# re-pointed matches split off (the D-AC3 count line, the two S-AC1 unit lines and the D-AC5 unit line), counted by
+# hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=889
+FLOOR_ASSERTIONS=897
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

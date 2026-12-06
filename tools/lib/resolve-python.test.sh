@@ -1361,6 +1361,18 @@ read_kit_block() { sed -n '/^\/\/ >>> resolveKitDir$/,/^\/\/ <<< resolveKitDir$/
   || bad "FH43 AC5 the three marked resolveKitDir blocks differ, or the hooks kit carries none"; ok
 [ "$(read_kit_block "$UNATTENDED_DIR/run-lease.js")" = "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" ] \
   || bad "DW21 AC5 run-lease.js's marked resolveKitDir block differs from the hooks kit's"; ok
+# TOOL-dWellOiledMachine-964 S5, AC6: every tracked `function loadMessages(` is a byte copy of run-lease.js's, the
+# function a kit's hooks load render-message.js through, its stand-in included. A copy differing by one byte reds,
+# and so does a population of fewer than two copies, so the arm never passes over nothing. WHAT THIS DOES NOT
+# CHECK: a copy spelled other than at column 0, or one in a file git does not track.
+read_load_block() { sed -n '/^function loadMessages(/,/^}/p' "$ROOT/$1"; }
+lm_want=$(read_load_block "$UNATTENDED_DIR/run-lease.js"); lm_n=0; lm_bad=""
+for lm_f in $(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" grep -l '^function loadMessages(' -- '*.js'); do
+  lm_n=$((lm_n+1))
+  [ "$(read_load_block "$lm_f")" = "$lm_want" ] || lm_bad="$lm_bad $lm_f"
+done
+[ "$lm_n" -ge 2 ] && [ -n "$lm_want" ] && [ -z "$lm_bad" ] \
+  || bad "DW964 AC6 a tracked loadMessages differs from run-lease.js's, or fewer than two copies were found ($lm_n):$lm_bad"; ok
 # TOOL-dFairHearing-48 S1 - THE STATED LIMIT, PINNED. Row 10 holds the rung order; this holds the two real
 # load sites and the sentences. A forged receipt row beside a real sibling chooses what `readWriterBound`
 # and the pack load, 99 and the FORGED line being the fixture's own plants, and each kit home says so. It is
