@@ -69,11 +69,13 @@ RUBRIC = (
     "Does it set one or more keys of `tools/policy/catalogue.toml`? Then `owner-ruling`, home `policy:<key>`.",
     "Does it raise, lower or exempt a gate's row, such as a size limit, a ceiling or a pin? Then `waiver`, "
     "home the registry recording that change under the row's id.",
-    "Does a method or protocol text, a guide under `memory/guides/`, `memory/HYGIENE.md` or a kit README, "
-    "state its rule today? Then `process-rule`, home that text's path.",
-    "Does it name a feature or convention a later build must reuse? Then `reuse`, home its part's path.",
-    "Does it settle a product direction a later build must honour, beyond the build that made it, that no "
-    "home above holds? Then `major`, home `the log`.",
+    "Search the rule's distinctive terms in `memory/guides/`, `memory/HYGIENE.md`, `memory/TEMPLATE-SPEC.md` "
+    "and every `tools/*/README.md`. Does one of them state its rule today? Then `process-rule`, home that path.",
+    "Does a reuse entry, a `*.reuse.toml` file, already name the feature or convention it settles? Then "
+    "`reuse`, home that entry's path; a convention no entry names goes on to the next question.",
+    "Is its subject its own build: one of that build's units, a defect it fixed, a measurement, a finding, "
+    "a lesson, or that build's own scope or sequencing? Then `minor`, home the build record holding it.",
+    "Does it state a principle, convention or refusal later builds must honour? Then `major`, home `the log`.",
     "Otherwise `minor`, home the build record holding it.",
     "Name a home only where it already holds the row's fact; else leave the home `-`.",
 )
