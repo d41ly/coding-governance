@@ -1105,7 +1105,7 @@ for ev, groups in hooks.items():
         for h in (g.get("hooks") if isinstance(g, dict) else None) or []:
             cmd = str(h.get("command", "")) if isinstance(h, dict) else ""
             perm += ev == "PermissionRequest"
-            if 'runtime/dispatch.js"' in cmd:
+            if '/dispatch.js"' in cmd:
                 disp.add(ev)
                 n_open += h.get("onFailure") != "block"
                 continue

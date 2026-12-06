@@ -9,7 +9,7 @@
 [[witness]]
 event = "SessionStart"
 record = "<git-common-dir>/orientation/<session>.md, the orientation card"
-reader = "tools/hooks/scratch-guard.js, which reads the card's route on every gated call"
+reader = "<prefix>/hooks/scratch-guard.js, which reads the card's route on every gated call"
 
 [[witness]]
 event = "SubagentStart"
@@ -26,12 +26,12 @@ armed-by = "TOOL-dWellOiledMachine-8"
 [[witness]]
 event = "Stop"
 record = "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session"
-reader = "tools/unattended/unattended.sh, which reads the stop log of the run it drives"
+reader = "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"
 
 [[witness]]
 event = "StopFailure"
 record = "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line"
-reader = "tools/unattended/unattended.sh, which reads the stall log of the run it drives"
+reader = "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"
 
 [[witness]]
 event = "PreCompact"
@@ -66,4 +66,4 @@ armed-by = "TOOL-dWellOiledMachine-6"
 [[witness]]
 event = "pre-push"
 record = "<git-dir>/pre-push-allow"
-reader = "tools/push-main.sh#check_push_allow"
+reader = "<prefix>/push-main.sh#check_push_allow"

@@ -164,7 +164,7 @@ def _derive_harness_hooks(doc: object) -> object:
     The script is the repo-relative path the command runs under ${CLAUDE_PROJECT_DIR}/; several
     matchers wiring one script on one event are one key. Fail-closed: a non-command hook, a command
     naming no project script or more than one, and a script not in the tree each raise naming the
-    event and the command. A dispatcher entry (`runtime/dispatch.js`) is keyed by its event's packs
+    event and the command. A dispatcher entry (`<prefix>/runtime/dispatch.js`) is keyed by its event's packs
     in the table beside the settings file, never as itself (TOOL-dWellOiledMachine-10 S17): with no
     table, or no pack row for its event, it raises naming the event. PermissionRequest is the one
     event whose dispatcher entry carries no pack by design, its decision the dispatcher's own (S8),
@@ -183,7 +183,7 @@ def _derive_harness_hooks(doc: object) -> object:
                 if not isinstance(hook, dict) or hook.get("type") != "command":
                     raise m.MapError(f"harness-hooks: {event}: not a command hook: {hook!r}")
                 script = _resolve_hook_script(event, hook.get("command"))
-                if not script.endswith("runtime/dispatch.js"):
+                if not script.endswith("/dispatch.js"):
                     keys.add(f"{event} {script}")
                     continue
                 if packs is None:
