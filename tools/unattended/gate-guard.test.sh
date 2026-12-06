@@ -730,9 +730,9 @@ else echo "FAIL PHASES_ALLOW [$got] != the driver's tail [$want] — a restateme
 # keep their exits; both parity arms keep reading the hook in place.
 # TOOL-dWellOiledMachine-21 S5: the kit's messages.json beside them, and the hooks kit's render-message.js at
 # the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the deny's text is rendered from.
-KIT="$TMP/kit"; mkdir -p "$KIT/hooks"
+KIT="$TMP/kit"; RM_HOME="$KIT/hooks"; mkdir -p "$RM_HOME"
 cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$HERE/messages.json" "$KIT/"
-cp "$RENDER_MESSAGE" "$KIT/hooks/"
+cp "$RENDER_MESSAGE" "$RM_HOME"
 ASK_HOOK="$KIT/gate-guard.js"
 printf '%s\n' '#!/usr/bin/env bash' '[ "${1:-}" = --liveness ] && [ -n "${GG_LIVENESS:-}" ] && cat "$GG_LIVENESS"' 'exit "${GG_LIVENESS_RC:-0}"' > "$KIT/unattended.sh"
 export GG_LIVENESS="$TMP/liveness.txt"
@@ -828,10 +828,10 @@ check_lease_deny "DW21 AC5 ...rendered from hooks.gate-guard.run-lease.landed wi
 mv "$KIT/messages.json" "$KIT/messages.json.off"
 run_ask "DW21 AC5 the same lease with no messages.json -> still deny" 2 "$F" tSess-1
 check_lease_deny "DW21 AC5 ...naming the key unavailable" 'message hooks.gate-guard.run-lease.landed unavailable (no messages.json)'
-mv "$KIT/messages.json.off" "$KIT/messages.json"; mv "$KIT/hooks/render-message.js" "$KIT/hooks/render-message.js.off"
+mv "$KIT/messages.json.off" "$KIT/messages.json"; mv "$RM_HOME/render-message.js" "$RM_HOME/render-message.js.off"
 run_ask "DW21 AC5 the same lease with no render-message.js -> still deny" 2 "$F" tSess-1
 check_lease_deny "DW21 AC5 ...naming the module not loaded" 'message hooks.gate-guard.run-lease.landed unavailable (render-message.js not loaded)'
-mv "$KIT/hooks/render-message.js.off" "$KIT/hooks/render-message.js"; printf 'phase: BUILDING\nverdict: LIVE\n' > "$GG_LIVENESS"
+mv "$RM_HOME/render-message.js.off" "$RM_HOME/render-message.js"; printf 'phase: BUILDING\nverdict: LIVE\n' > "$GG_LIVENESS"
 
 # ---- TOOL-aClearedLedger-3: a manifest suite in flag form (row D6) ---------------------------------
 # The hook reads the manifest in the directory above its own, so these arms run the kit copy above
