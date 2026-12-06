@@ -40,6 +40,16 @@ Build `TOOL-dLinkedLibrary-17` from its spec `memory/builds/dLinkedLibrary/spec/
   `check_feature_anchors`, `scan_comment_lines` and plant table of `tools/memory-tree/annotations.py` are the tree's,
   and the spec's preconditions name them by symbol.
 - Leave every `KIT_*_VERSION` constant and `gov:kit` marker alone: the lander mints at landing.
+- A first attempt of this pass, at `59d405b56`, wrote and probed S1 to S7 and committed nothing: the pre-commit hook
+  found `memory/map/generated/symbols.json` stale, and the builder read it as outside the write set. It is not:
+  `--dispatch` names it an effective generated output, which every pass may rewrite and `--check-commit` admits
+  undeclared, and declaring it beside `tools/codebase-map/gen_map.py` is the pairing `--dispatch` refuses. Start
+  from that attempt's staged diff, `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-17-pass.patch`
+  (`git apply --check` it first, and re-verify each claim it makes against the spec), run
+  `python tools/codebase-map/gen_map.py --write`, and stage every generated file it rewrites with the pass.
+- That attempt found the live `memory/DECISIONS.md` row TOOL-dLinkedLibrary-1 carrying `decides=record-kind.decision`,
+  a namespace no registry holds, which the decision site now reads: leave `memory/DECISIONS.md` alone, since it is
+  a shared record outside the write set, and name the row in your return; the main loop owns its fix.
 - Each `New arm:` line of section 7 is observed RED by staging the failing case it names, then green; record both
   in the ledger. Fixture repositories go under `%TEMP%/<short-name>`.
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
