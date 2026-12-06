@@ -25958,6 +25958,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.sh"
     },
     {
+      "id": "read_alias_targets",
+      "kind": "function",
+      "file": "tools/memory-tree/library_views.py"
+    },
+    {
       "id": "read_aliases",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
