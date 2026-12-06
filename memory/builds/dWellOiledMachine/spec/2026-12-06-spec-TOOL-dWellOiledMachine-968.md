@@ -1,0 +1,315 @@
+# TOOL-dWellOiledMachine-968 — tier2-review's agent() prompts move into its rendered PROMPTS region, and the harness migration rule
+
+**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 81 · advances TOOL-dWellOiledMachine-62
+
+**Derived:** PLAY-dClosedLoop-2
+
+<!-- gen:spec-records -->
+
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-968-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-968-2-spec-writer.md) | log | — |
+
+<!-- /gen:spec-records -->
+
+## 1. Goal
+
+Every prompt the review harness hands an agent is composed in code, outside the unit registry, its
+grammar and its budgets (gap-rt-20). TOOL-dWellOiledMachine-21 builds the harness side of the
+message templates and hands each script's prompts to its own unit (its §8 F10). This unit moves
+tier2-review's five prompt texts into its rendered `PROMPTS` region, and states once the migration
+rule TOOL-dWellOiledMachine-969 to TOOL-dWellOiledMachine-973 apply to the other five scripts.
+
+## 2. Scope (IN)
+
+- **S1** — The migration rule, §4 "The migration rule", R1 to R8: how a harness text becomes
+  sections, slots and units on spec 21's interface without changing what the prompt says. This unit
+  applies it to tier2-review, and the five sibling units apply it to their scripts. Observed by AC1,
+  AC2, AC5.
+- **S2** — tier2-review's sections and units. One `## harness.tier2-review.<key>` section per text
+  and per fragment of §4 "This script's texts", in the harness-prompt template spec 21 S1 creates,
+  and the fixed text of each as rows of `tools/workflows/instructions.toml` by R4. Observed by AC2,
+  AC4.
+- **S3** — The call sites. The checklist, resume-probe and synthesis texts reach
+  `tools/workflows/tier2-review.template.js#runWithRetries` as `renderHarnessPrompt(...)` results
+  their callers render (spec 21 S6, F7). `tools/workflows/tier2-review.template.js#buildLensCall`
+  sets `prompt` from one, and the verify fan's `agent(` call
+  (`tools/workflows/tier2-review.template.js@41a7425d:2181`) takes one. Each composing helper of §4
+  holds no prompt prose: it chooses sections and fills slots. Observed by AC1, AC2.
+- **S4** — The region. `render_playbook.py --render-scope messages` writes the script's
+  `gov:harness-prompts` region into `tools/workflows/tier2-review.template.js` (spec 21 S4), and the
+  workflows kit's render carries it into `tools/workflows/tier2-review.js`. Observed by AC3, AC7.
+- **S5** — The two rule arrays leave the code. `#PROBE_RULES` and `#WALK_RULES` are deleted, each
+  rule a unit of its section. `tools/workflows/tier2-review.template.js#inputPrint` hashes those
+  sections' rendered text, read from `PROMPTS`, so a reworded rule still moves the review key, as the
+  arrays do at this base. The kit's README and the lens catalogue's comment name the sections in
+  their place. Observed by AC6.
+  **Readers:** by name: `tools/workflows/README.md`, `tools/workflows/lenses.toml`,
+  `tools/workflows/tier2-review.test.sh`. by value: `tools/workflows/tier2-review.template.js#inputPrint`,
+  `tools/workflows/tier2-review.template.js#probeBlock`, `tools/workflows/tier2-review.template.js#renderWalkBrief`.
+- **S6** — The suite re-pointed. Each arm of `tools/workflows/tier2-review.test.sh` that reads a
+  moved literal from the source reads it from the region instead, the probe-rule arm first (§7).
+  Observed by AC6.
+- **S7** — The meaning kept. tier2-review may drive this build's own reviews, so the pass changes no
+  prompt's meaning: each recorded prompt equals today's but for the lines and marks R3 and R4 force.
+  Observed by AC5.
+
+## 3. Non-goals (OUT)
+
+- Spec 21's interface: the templates, the slot-line grammar, the `messages` scope, the region's
+  `PROMPTS`, `fillSlots` and `renderHarnessPrompt`, and its §8 F10 to F13. This unit cites them and
+  changes none.
+- The lens briefs. Each is a row of `tools/workflows/lenses.toml`, rendered into the marked lens
+  literals by `tools/workflows/render_lenses.py`; a brief stays there and enters its find prompt as
+  a slot value.
+- Text that is not a prompt: `log` lines, thrown errors, agent labels, schemas, and the return's
+  fields and notes, such as `tools/workflows/tier2-review.template.js#renderRerunTail`.
+- Rewording a prompt, or merging two prompts into one.
+- The other five scripts' prompts, which TOOL-dWellOiledMachine-969 to TOOL-dWellOiledMachine-973
+  move.
+
+### Edges
+
+- **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first, and nothing here renders without it
+- **hands-off** `TOOL-dWellOiledMachine-969` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to unattended-build's prompts
+- **hands-off** `TOOL-dWellOiledMachine-970` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to drift-audit-code's prompts
+- **hands-off** `TOOL-dWellOiledMachine-971` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to drift-audit-state's prompts
+- **hands-off** `TOOL-dWellOiledMachine-972` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to unattended-unit's prompt
+- **hands-off** `TOOL-dWellOiledMachine-973` — §4 "The migration rule" and §8 F1 to F4, which that unit applies to orient-counterfactual's prompt
+
+## 4. Design
+
+### Evidence
+
+Read at base `2513c881`.
+
+- Spec 21 §4 "The population at this base" counts tier2-review at 4 `agent(` sites and 5 texts,
+  PINNED 2026-12-06. Re-checked: the sites are `#runWithRetries`'s call, the two finder fans' calls
+  over `#buildLensCall`, and the verify fan's call. `#runWithRetries` serves three callers, the
+  checklist agent, the resume probe and the synthesis, so the texts are checklist, probe, find,
+  verify and synthesis.
+- The find and verify texts open with `tools/workflows/tier2-review.template.js#renderBrief`, which
+  composes `#renderIntent` and branches on the review kind, the role, the round and the prior
+  findings. The find text adds `#probeBlock` over `#PROBE_RULES`, `#renderWalkBrief` over
+  `#WALK_RULES`, `#checklistBlock` and `#SEVERITY_RUBRIC`, and `#keyDirHow` sits in its durability
+  line. The synthesis text carries `#SEVERITY_RUBRIC` and one line per finding.
+- `#inputPrint` hashes `PROBE_RULES` on the spec kind and `WALK_RULES` on a whole-design run, so a
+  reworded rule moves the review key. The suite's arm replacing the rule
+  `'Time a stated wall-clock goal once, when one run of it is bounded.'` asserts that
+  (`tools/workflows/tier2-review.test.sh@411f3c3a:926`).
+- `tools/workflows/tier2-review.test.sh` evaluates the whole script as an `AsyncFunction` with stub
+  agents that record each label and prompt, and asserts on the recorded prompts, for example that the
+  `PROBE POLICY` slice is byte-identical across finders and skeptics. Outside the script, only that
+  suite spells these prompts' phrases (`git grep -F` over `tools/`, 2026-12-06).
+- A slot name is `[a-z-]+` (`tools/roles/roles_lib.py#WORK_ORDER_SLOT_RE`). The checklist text
+  carries the brace span `{checklist}`, which a slot named `checklist` would fill (spec 21 F13).
+- A unit's `type` is graded by `tools/playbook/instruction_units.py#check_statement`: a constraint
+  needs a value by `#VALUE_RE`, a digit or a code span, and an `enforced-by`; a definition opens as
+  `#DEFINITION_RE` reads it; a directive opens with a modal; a pointer opens with a trigger word.
+  `#BUDGET_BYTES` caps a `block` unit at 600 bytes (PINNED 2026-12-06) and a `line` unit at 200 bytes (PINNED 2026-12-06), and
+  `tools/playbook/tag_index.py#TAG_MAX_BYTES` caps a tag at 64 bytes (PINNED 2026-12-06).
+- `tools/workflows/check-workflow-syntax.js` parses each script and, in a second pass, reds a code
+  line carrying `git commit` and no ` -- `. The region's lines are code lines to it.
+
+### The migration rule
+
+These rules apply spec 21 S1, S4, S6 and F13 to a harness text. They decide nothing spec 21
+decides, and §8 F1 to F4 record the choices they make.
+
+- **R1 — Keys.** One section per prompt text, `harness.<script>.<stage>`, and one per fragment a text
+  composes: a helper's output, a prose constant, a run-time variant or a per-item line. Each
+  fragment's key is `harness.<script>.<name>`, `<name>` one segment naming the helper or constant
+  it replaces. A unit's tag is `unit.harness.<script>.<stage-or-name>.<part>`, within the 64-byte cap.
+- **R2 — Variants (F2).** Prose a caller chooses at run time, a ternary's branch or a `||` fallback,
+  is one section per branch. The caller renders the branch it takes and passes the text as a slot
+  of the section around it. A branch that is the empty string stays an empty slot value, with no
+  section.
+- **R3 — Values (F1).** A value today's prompt carries inside a line is `{name}` at its place in the
+  unit text. A value or rendered fragment that today's prompt carries as whole lines is its slot
+  line alone, at its place. A section holds one units line, so fixed text after such a slot line is
+  the next fragment's section, passed in as a later slot. The slot line declaring an in-line value
+  stands last in its section, and renders that value once more on its own line (spec 21 S4): the
+  grammar's one forced addition, one line per in-line value. A section whose fixed text opens a
+  code fence closes it in the same units, so its value lines land after the fence and never inside a
+  block an agent runs.
+- **R4 — Units (F3).** Each unit holds whole lines of one fixed run, at most 600 bytes (PINNED 2026-12-06), at level 6,
+  with `budget` `line` where its text fits 200 bytes (PINNED 2026-12-06) and `block` otherwise. Its `type` is
+  `constraint` where its text holds a value, with `enforced-by` the string
+  `none — a prompt line the agent reads; the return schema holds what it returns`. Otherwise it is
+  `definition` where its text opens in the definition shape. A unit with neither takes one code span
+  around one word already in its text, adding no word, and the pass names each such word in its
+  acceptance ledger.
+- **R5 — Slot names.** A slot name is `[a-z-]+` and never a single-word brace span its section's
+  fixed text carries, so `{checklist}` stays prose. A value from an agent's return keeps the
+  sanitizer the caller applies today, such as `#renderPromptLine`, and is never read again by the
+  fill (spec 21 F13).
+- **R6 — No prose in code.** Every `agent(` call, and every shared helper's call, takes a
+  `renderHarnessPrompt('<key>', {...})` result whose key is a single-quoted literal at the call site
+  that picks the text. Outside the region, the script holds no string literal of prompt text.
+- **R7 — Meaning kept.** For fixed arguments, each prompt the script hands an agent equals the one it
+  handed at the base, but for R3's value lines and R4's code spans. The probe of AC5 observes it.
+- **R8 — Generated copies.** A script whose `.template.js` renders to its `.js` carries the region in
+  the template, and the workflows kit's render copies it. Placeholders such as `{{TOOL_ROOT}}` pass
+  the fill verbatim (spec 21 F13), so that render still fills them.
+
+### This script's texts
+
+| Text | Site | Composed from | Variants (R2) |
+|---|---|---|---|
+| checklist | `#runWithRetries`, stage `resume:checklist` | the step list, `{{TOOL_ROOT}}` kept | none |
+| probe | `#runWithRetries`, stage `resume:probe` | the step list, the subject list | spec against diff kind, step 2 and the key line |
+| find | `#buildLensCall`, both finder fans | `#renderBrief`, `#renderIntent`, the identity line, the lens brief, `#probeBlock`, `#renderWalkBrief`, the lens note, `#checklistBlock`, `#SEVERITY_RUBRIC`, the durability line, the return line | kind, role, durability, walk, lens note, checklist share |
+| verify | the verify fan's `agent(` | `#renderBrief`, the skeptic's rules, `#SEVERITY_RUBRIC`, the batch's findings | kind, role, durability, walk |
+| synthesis | `#runWithRetries`, stage `synth` | the report brief, the walk gaps, one line per finding by verdict, `#SEVERITY_RUBRIC` | walk, twinned runs, refuted and same-address blocks |
+
+The builder derives the full section list from these helpers under R1 and R2. AC2 holds the list
+and the calls equal both ways, so no count is pinned here.
+
+### Inventory
+
+| Identifier | Kind | Where |
+|---|---|---|
+| `harness.tier2-review.<stage>`, `harness.tier2-review.<name>` | section keys, `message.` members | the harness-prompt template |
+| `unit.harness.tier2-review.<stage-or-name>.<part>` | unit tags | `tools/workflows/instructions.toml` |
+
+No code identifier is minted: `PROMPTS`, `fillSlots` and `renderHarnessPrompt` are spec 21's,
+rendered into the region. `#PROBE_RULES` and `#WALK_RULES` are deleted, so the naming cells grade
+nothing new.
+
+### Migration
+
+A review's resume files are keyed by `#inputPrint`. Hashing the rules' rendered text in place of the
+two arrays moves every key once, so a review resumed across the upgrade dispatches its finders again.
+An adopter receives the region with the workflows kit.
+
+### Files touched (estimate)
+
+- `tools/workflows/tier2-review.template.js` — S3, S4, S5
+- `tools/workflows/tier2-review.js` — the workflows kit's render of the template
+- `tools/workflows/instructions.toml` — S2's units
+- `tools/workflows/messages.json` — where the `messages` scope writes this kit's keys (spec 21 S4)
+- `tools/playbook/templates/harness-prompt.template.md` — S2's sections
+- `tools/workflows/tier2-review.test.sh` — S6, and each arm whose prompt needle spans a value line
+  R3 adds
+- `tools/workflows/README.md` and `tools/workflows/lenses.toml` — S5, the two lines naming `WALK_RULES`
+- `memory/map/generated/symbols.json` — the region's functions and the deleted constants
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md` — the
+  index renders the close moves
+
+### Alternatives rejected
+
+- **One section per combination of variants.** `#renderBrief` alone branches five ways, so the find
+  text would need dozens of near-identical sections (§8 F2).
+
+## 5. Production-readiness checklist
+
+- security — a slot value from an agent's return, such as a finding's claim, is filled once and never
+  read again (spec 21 F13), so a returned `{repo}` is not expanded; the caller's sanitizer stays (R5).
+- perf / scale — one fill per prompt; each prompt grows by one line per in-line value (R3).
+- error / empty / loading states — a missing declared slot throws naming the key and the slot (spec 21
+  S6), before any agent spawns for that prompt.
+- observability — `--check-render --scope messages` names a drifted region by path.
+- risks — this script runs every Tier-2 review, this build's included, so a broken render stops
+  reviews; AC5's probe and AC7's parse run before the pass commits.
+- testing — AC1 to AC7, and §7's arm.
+- migration — §4 "Migration": review keys move once.
+- user docs — N/A — no page under `help/` quotes these prompts; `help/runtime.md` documents how a
+  harness adds a message (spec 21 S9).
+
+## 6. Acceptance criteria
+
+- **AC1** — When `sed '/\/\* gov:harness-prompts \*\//,/\/\* \/gov:harness-prompts \*\//d' tools/workflows/tier2-review.template.js | grep -cF -e 'You are the CHECKLIST AGENT' -e 'You are the RESUME PROBE' -e 'Emit CONCRETE findings only' -e 'SEVERITY RUBRIC - grade' -e 'PROBE POLICY —' -e 'WALK RULES:' -e 'You are an adversarial skeptic' -e 'SIBLING CONTEXT —' -e 'INTENT — what this change' -e 'CONFIRMED findings (survived' -e 'Time a stated wall-clock goal' -e 'Write the Tier-2 review report for'`
+  runs, it prints `0`.
+  Red when: a prompt text is still composed in code outside the region.
+  figure: PINNED, the same command prints `15` at base `2513c881`, measured 2026-12-06.
+- **AC2** — When the sorted, de-duplicated key literals of the `renderHarnessPrompt('harness.tier2-review.`
+  calls outside the region of `tools/workflows/tier2-review.template.js` are compared by `comm -3`
+  with the template's `## harness.tier2-review.` headings, it prints nothing, and
+  `grep -cP "agent\(\s*[\x22\x27\x60]" tools/workflows/tier2-review.template.js` prints `0`.
+  Red when: a section no call renders, a call naming no section, or an `agent(` call handed a literal.
+- **AC3** — When `python tools/playbook/render_playbook.py --check-render --scope messages` runs after
+  the pass, it exits 0; after one `unit.harness.tier2-review.` row's text changes, it exits 1 naming
+  `tools/workflows/tier2-review.template.js`.
+  Red when: a stale region passes.
+- **AC4** — When `python tools/playbook/instruction_units.py schema` and
+  `python tools/playbook/instruction_units.py grammar` run, neither prints a red naming a
+  `unit.harness.tier2-review.` tag.
+  Red when: a unit is over its budget, untyped, or typed against its text.
+- **AC5** — When a scratchpad probe, `node prompt-trace.js`, evaluates the
+  base's render, read by `git show` at `2513c881`, and the pass's `tools/workflows/tier2-review.js`
+  the way the review harness's suite evaluates the script, with that suite's recording stubs and its
+  diff-kind, spec-kind and whole-design arguments, and `diff` compares the two printed
+  prompt traces, every changed line is a value line R3 adds or a line differing only by R4's code
+  spans.
+  Red when: a prompt loses, reorders or rewords a line, or a fill expands `{checklist}`.
+  cost: one node run per argument set, seconds; the builder writes the probe from the suite's stubs.
+- **AC6** — When the AC5 probe runs over a copy of the pass's script whose region rewords the rule
+  `Time a stated wall-clock goal once, when one run of it is bounded.`, the spec-kind run returns a
+  `key` other than the unreworded run's.
+  Red when: `#inputPrint` still hashes a removed `PROBE_RULES` array, so the key stands still.
+- **AC7** — When `node tools/workflows/check-workflow-syntax.js tools/workflows/tier2-review.js`
+  runs, it exits 0.
+  Red when: the region does not parse, or a region line carries `git commit` with no ` -- `.
+
+## 7. Gates
+
+`tier2-review self-test` · `verifier fan-out self-test` · `review-join self-test` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `recall floor` · `recall floor arms` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `instruction units (schema, one fact)` · `instruction grammar (statement types, provenance lock)` · `instruction render (one renderer of record)` · `memory hygiene` · `lexicon naming predicates`
+
+The legs the Files touched guards trip are derived by
+`python tools/check-spec-tokens.py --legs-for <path>...` over §4's paths; the parity, syntax and
+instruction legs carry no guard and are named for the region and the units they read.
+
+New arm: tools/workflows/tier2-review.test.sh · covers AC6 · the probe-rule arm re-pointed to the region's text, staged against an input print that still hashes the removed `PROBE_RULES` literal · none
+New arm: tools/workflows/tier2-review.test.sh · covers AC5 · each arm whose prompt needle spans a value line R3 adds, re-pointed to the rendered prompt, staged against a prompt that loses the needle's line · none
+
+## 8. Open questions
+
+- **F1 — Where does a value a prompt carries inside a line go?** Options: (a) `{name}` at its place in
+  the unit text, its declaring slot line last in the section, so every sentence keeps its text and
+  the prompt gains one value line per in-line value, which spec 21 S4's slot line forces; (b) each
+  such sentence reworded to name the value, the value on its slot line alone; (c) a slot declared
+  without a rendered line, a change to spec 21's interface that the brief's non-goals exclude. Option
+  (b) rewords sentences the brief asks this pass to keep, and (c) fails the first veto. RESOLVED
+  (agent, 2026-12-06, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — How does a prompt with run-time variants map to sections?** Options: (a) each variant and
+  each composed fragment its own section, the caller passing its render as a slot of the section
+  around it; (b) one section per combination of variants, shared text in units scoped to several
+  sections; (c) one section per combination, shared text copied. Option (b) multiplies sections by
+  every independent choice, and (c) types one fact in many rows. RESOLVED (agent, 2026-12-06,
+  delegated): (a), by the same rule and brief as F1.
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
+- **F3 — How is a unit typed whose text holds no value and no definition shape?** Options: (a) one
+  code span around one word already in it, adding no word; (b) a modal prepended to make it a
+  directive, adding a word. Option (b) changes the sentence. RESOLVED (agent, 2026-12-06, delegated):
+  (a), by the same rule and brief as F1.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F4 — Where does the migration rule live?** Options: (a) here, in §4, which the five sibling units
+  consume by their edges; (b) restated in each of the six specs. Option (b) is one fact in six places.
+  RESOLVED (agent, 2026-12-06, delegated): (a), by the same rule and brief as F1.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+
+## 9. Revision log
+
+- rev-1 · 2026-12-06 · initial draft, by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+
+## 10. Reuse audit
+
+The seams extended are spec 21's: the harness-prompt template, the `message` namespace, the unit
+manifest of the owning kit, the `messages` render scope and `renderHarnessPrompt` (S1, S3, S4, S6).
+The workflows kit's template render carries the region to the `.js`, and the suite's `AsyncFunction`
+evaluation is the model for AC5's probe. The probe
+`python tools/codebase-map/reuse_lookup.py "move a workflow harness agent prompt into a rendered prompt table with slots"`,
+run 2026-12-06, ranked `load_workflows`, `derive_repository_slot` and `extract_prompt_marker`
+(`tools/roles/roles_lib.py`), and `derive_slot_units` (`tools/playbook/overlay.py`). Each reads
+roles, work orders or overlay units, and none renders a harness prompt, so no existing code seam fits
+beyond spec 21's. `tools/workflows/render_lenses.py` is the precedent for rendered prose in a harness
+template, and its lens briefs stay its own (§3).
+
+Recall terms used: `python tools/memory-recall/query.py "how does a workflow harness agent prompt
+move into a rendered prompts region" --terms "harness prompt PROMPTS region renderHarnessPrompt slot
+section units workflows template agent tier2-review migration"`

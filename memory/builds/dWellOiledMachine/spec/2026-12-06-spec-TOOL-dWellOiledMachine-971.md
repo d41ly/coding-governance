@@ -1,0 +1,196 @@
+# TOOL-dWellOiledMachine-971 — drift-audit-state's agent() prompts move into its rendered PROMPTS region
+
+**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 84 · advances TOOL-dWellOiledMachine-62
+
+**Derived:** PLAY-dClosedLoop-2
+
+<!-- gen:spec-records -->
+
+*No record names this unit.*
+
+<!-- /gen:spec-records -->
+
+## 1. Goal
+
+The records-drift audit harness composes every prompt it hands an agent in code, outside the unit
+registry, its grammar and its budgets (gap-rt-20). TOOL-dWellOiledMachine-21 hands each harness
+script's prompts to its own unit (its §8 F10). This unit moves drift-audit-state's three prompt texts
+into its rendered `PROMPTS` region, by the migration rule TOOL-dWellOiledMachine-968 §4 states.
+
+## 2. Scope (IN)
+
+- **S1** — drift-audit-state's sections and units. One `## harness.drift-audit-state.<key>` section per
+  text and per fragment of §4 "This script's texts", in the harness-prompt template spec 21 S1
+  creates, under unit 968's R1 to R3, and the fixed text of each as rows of
+  `tools/workflows/instructions.toml` under its R4. Observed by AC2, AC4.
+- **S2** — The call sites. The find fan's, the verify fan's and the synthesis's `agent(` calls each
+  take a `renderHarnessPrompt(...)` result (spec 21 S6, F7). `#COMMON` and each `#ALL_LENSES` row's
+  `brief` hold no prompt prose: the shared head is its own section, each lens's brief another, and
+  each `||` fallback a variant section under unit 968's R2. An `#ALL_LENSES` row keeps its `slug`
+  and `label`, and `#LENSES` still selects rows by the caller's `lenses`. Observed by AC1, AC2.
+- **S3** — The region. `render_playbook.py --render-scope messages` writes the script's
+  `gov:harness-prompts` region into `tools/workflows/drift-audit-state.template.js` (spec 21 S4), and
+  the workflows kit's render carries it into `tools/workflows/drift-audit-state.js`. Observed by AC3,
+  AC6.
+- **S4** — The meaning kept. A drift audit of this repository may run during this build, so the pass
+  changes no prompt's meaning: each recorded prompt equals today's but for the lines and marks unit
+  968's R3 and R4 force. Observed by AC5.
+
+## 3. Non-goals (OUT)
+
+- Spec 21's interface and unit 968's migration rule, cited and never changed here.
+- Text that is not a prompt: `log` lines, labels, schemas, and the return's `note`, which
+  `#renderLivenessNote` writes and `tools/drift-audit/selftest.py` extracts with `#deriveLiveness`;
+  both functions stay byte-identical.
+- drift-audit-code's prompts, which TOOL-dWellOiledMachine-970 moves.
+- Rewording a prompt.
+
+### Edges
+
+- **consumes-from** `TOOL-dWellOiledMachine-21` — the harness-prompt template, the `message` namespace, the unit form, the `messages` render scope that writes the region, and `renderHarnessPrompt` with its one-pass fill; unbuilt and ordered first
+- **consumes-from** `TOOL-dWellOiledMachine-968` — §4 "The migration rule", R1 to R8, and its §8 F1 to F4, which this unit applies
+
+## 4. Design
+
+### Evidence
+
+Read at base `2513c881`.
+
+- Spec 21 §4 "The population at this base" counts drift-audit-state at 3 `agent(` sites, PINNED
+  2026-12-06. Re-checked: the find fan
+  (`tools/workflows/drift-audit-state.template.js@7a71f732:294`), the verify fan (`@7a71f732:365`)
+  and the synthesis (`@7a71f732:471`), one text each.
+- The find text is `#COMMON`, a blank line, and the lens's `brief`. `#COMMON` interpolates the
+  repository, the base, the memory root and the charter path, and three optional arguments, each
+  with a `||` fallback. `#ALL_LENSES` holds five rows, each a `slug`, a `label` and a multi-line
+  `brief`, and `#LENSES` keeps the rows the caller's `lenses` names.
+- The verify text interpolates the repository, the base, the caller's `heuristics` and `byDesign`
+  with their fallbacks, the batch number and the batch as `JSON.stringify` output. The synthesis
+  text interpolates the repository, the base, the output directory, the counts, and the lens and
+  finding data as JSON.
+- The synthesis text carries the brace span `{path, summary}`, which the fill passes verbatim (spec
+  21 F13).
+- No suite spells these prompts' phrases (`git grep -F` over `tools/` outside the scripts,
+  2026-12-06). `tools/drift-audit/selftest.py` reads the script only to extract `#deriveLiveness` and
+  `#renderLivenessNote`.
+
+### This script's texts
+
+| Text | Site | Composed from | Variants (R2) |
+|---|---|---|---|
+| find | the find fan's `agent(` | `#COMMON`, the lens's `brief` | one per selected lens; each argument supplied or its fallback |
+| verify | the verify fan's `agent(` | the skeptic's rules, the batch | `heuristics` and `byDesign` supplied or their fallbacks |
+| synthesis | the synthesis's `agent(` | the report brief, the counts, the run integrity lines, the data | none |
+
+The builder derives the full section list under R1 and R2, and AC2 holds the list and the calls
+equal both ways, so no count is pinned here.
+
+### Inventory
+
+| Identifier | Kind | Where |
+|---|---|---|
+| `harness.drift-audit-state.<stage>`, `harness.drift-audit-state.<name>` | section keys, `message.` members | the harness-prompt template |
+| `unit.harness.drift-audit-state.<stage-or-name>.<part>` | unit tags, 31 bytes (PINNED 2026-12-06) before the stage | `tools/workflows/instructions.toml` |
+
+No code identifier is minted.
+
+### Migration
+
+None beyond the kit update: an adopter receives the region with the workflows kit.
+
+### Files touched (estimate)
+
+- `tools/workflows/drift-audit-state.template.js` — S2, S3
+- `tools/workflows/drift-audit-state.js` — the workflows kit's render of the template
+- `tools/workflows/instructions.toml` — S1's units
+- `tools/workflows/messages.json` — where the `messages` scope writes this kit's keys (spec 21 S4)
+- `tools/playbook/templates/harness-prompt.template.md` — S1's sections
+- `memory/map/generated/symbols.json` — the region's functions
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md` — the
+  index renders the close moves
+
+### Alternatives rejected
+
+- **Keeping the lens briefs as data rows, as tier2-review's are.** tier2-review's briefs are rows of
+  `tools/workflows/lenses.toml`, a registered source; these are literals in the script, which is
+  the prose in code this unit removes.
+
+## 5. Production-readiness checklist
+
+- security — the batch and data JSON from agents' returns are filled once and never read again (spec
+  21 F13).
+- perf / scale — one fill per prompt; each prompt grows by one line per in-line value (unit 968 R3).
+- error / empty / loading states — a missing declared slot throws naming the key and the slot (spec
+  21 S6) before the stage spawns.
+- observability — `--check-render --scope messages` names a drifted region by path.
+- risks — a broken render stops the audit before its first lens; AC5's probe and AC6's parse run
+  before the pass commits.
+- testing — AC1 to AC6.
+- migration — none, §4 "Migration".
+- user docs — N/A — no page under `help/` quotes these prompts; `help/runtime.md` documents how a
+  harness adds a message (spec 21 S9).
+
+## 6. Acceptance criteria
+
+- **AC1** — When `sed '/\/\* gov:harness-prompts \*\//,/\/\* \/gov:harness-prompts \*\//d' tools/workflows/drift-audit-state.template.js | grep -cF -e 'You are auditing the RECORDS of the repo at' -e 'LENS — IS THE MACHINE-VERIFIED LAYER STILL TRUE' -e 'LENS — CAN THE RECORD-POLICING GATES ACTUALLY FAIL' -e 'DEFAULT-REFUTE skeptic' -e 'Synthesize a records/state drift audit' -e 'HEURISTIC LEADS handed over' -e 'none supplied — establish your own'`
+  runs, it prints `0`.
+  Red when: a prompt text is still composed in code outside the region.
+  figure: PINNED, the same command prints `7` at base `2513c881`, measured 2026-12-06.
+- **AC2** — When the sorted, de-duplicated key literals of the `renderHarnessPrompt('harness.drift-audit-state.`
+  calls outside the region of `tools/workflows/drift-audit-state.template.js` are compared by `comm -3`
+  with the template's `## harness.drift-audit-state.` headings, it prints nothing, and
+  `grep -cP "agent\(\s*[\x22\x27\x60]" tools/workflows/drift-audit-state.template.js` prints `0`.
+  Red when: a section no call renders, a call naming no section, or an `agent(` call handed a literal.
+- **AC3** — When `python tools/playbook/render_playbook.py --check-render --scope messages` runs after
+  the pass, it exits 0; after one `unit.harness.drift-audit-state.` row's text changes, it exits 1
+  naming `tools/workflows/drift-audit-state.template.js`.
+  Red when: a stale region passes.
+- **AC4** — When `python tools/playbook/instruction_units.py schema` and
+  `python tools/playbook/instruction_units.py grammar` run, neither prints a red naming a
+  `unit.harness.drift-audit-state.` tag.
+  Red when: a unit is over its budget, untyped, or typed against its text.
+- **AC5** — When unit 968's scratchpad probe, `node prompt-trace.js`, evaluates the base's render,
+  read by `git show` at `2513c881`, and the pass's `tools/workflows/drift-audit-state.js` with
+  recording stub agents returning one finding per lens and a verdict per id, once with every
+  optional argument supplied and two lenses selected, and once with none, and `diff` compares the two printed prompt traces,
+  every changed line is a value line unit 968's R3 adds or a line differing only by its R4's code
+  spans.
+  Red when: a prompt loses, reorders or rewords a line, or a fallback sentence is lost.
+  cost: two node runs, seconds; the tree holds no stub fixture for this script, so the probe writes
+  its own.
+- **AC6** — When `node tools/workflows/check-workflow-syntax.js tools/workflows/drift-audit-state.js`
+  runs, it exits 0, and the `sed -n '/^function deriveLiveness/,/^}/p'` and
+  `sed -n '/^function renderLivenessNote/,/^}/p'` blocks of the pass's `tools/workflows/drift-audit-state.js`
+  each equal the base's.
+  Red when: the region does not parse, or the liveness functions moved.
+
+## 7. Gates
+
+`policy fixtures` · `review-join self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `recall floor` · `recall floor arms` · `review-protocol parity (kit vs dogfood)` · `workflow script syntax` · `drift-audit selftest` · `instruction units (schema, one fact)` · `instruction grammar (statement types, provenance lock)` · `instruction render (one renderer of record)` · `memory hygiene` · `lexicon naming predicates`
+
+The legs the Files touched guards trip are derived by
+`python tools/check-spec-tokens.py --legs-for <path>...` over §4's paths; the parity, syntax,
+drift-audit and instruction legs carry no guard on these paths and are named for what they read.
+
+## 8. Open questions
+
+none
+
+## 9. Revision log
+
+- rev-1 · 2026-12-06 · initial draft, by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+
+## 10. Reuse audit
+
+The seams extended are spec 21's harness-prompt template, `message` namespace, unit manifest,
+`messages` render scope and `renderHarnessPrompt`, applied by unit 968's migration rule; the
+workflows kit's template render carries the region to the `.js`. The probe
+`python tools/codebase-map/reuse_lookup.py "move a workflow harness agent prompt into a rendered prompt table with slots"`,
+run 2026-12-06, ranked `load_workflows`, `derive_repository_slot` and `extract_prompt_marker`
+(`tools/roles/roles_lib.py`), and `derive_slot_units` (`tools/playbook/overlay.py`); none renders a
+harness prompt, so no existing code seam fits beyond spec 21's.
+
+Recall terms used: `python tools/memory-recall/query.py "how does a workflow harness agent prompt
+move into a rendered prompts region" --terms "harness prompt PROMPTS region renderHarnessPrompt slot
+section units workflows template agent tier2-review migration"`
