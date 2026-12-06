@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-21 — the hook-message and harness-prompt templates: hook text and Workflow prompts as slot-line templates over registered units
 
-**Status:** INPROGRESS · rev-4 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-5 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0299@1be73e25 whole
 
@@ -16,7 +16,10 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-21-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-21-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-21-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-21-2-spec-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-21-3-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-21-3-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-21-4-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-21-4-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-21-built-base-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-21-built-base-brief.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-21-divergence-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-21-divergence-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -39,25 +42,35 @@ each hook and harness fill only the run-time values.
   `tools/playbook/templates/harness-prompt.template.md`. Each holds one `## <key>` section per message
   and nothing but slot lines in it, in PLAY-dOrderedCharter-20 S7's grammar: `<!-- units: <selector> -->`
   for fixed text and `<!-- slot: <name> -->` for a value filled at run time, `<name>` in the shape
-  `tools/roles/roles_lib.py#WORK_ORDER_SLOT_RE` reads. A refusal's key is `hook.<pack>.<rule>`, the pack
+  `tools/roles/roles_lib.py#WORK_ORDER_SLOT_RE` reads. A refusal's key is `hooks.<pack>.<rule>`, the pack
   and the rule of a row of the `refusal` list its fragment declares (TOOL-dWellOiledMachine-31 S1,
   checked by `tools/settings-merge.py#check_refusal_fields`). Where the sites of one rule carry different
-  texts, each site's key is `hook.<pack>.<rule>.<site>`, `<site>` one lowercase segment naming it, so
-  the rule is always the key's third segment. A context text's key is `hook.<pack>.<name>`, `<pack>` a
-  pack of class `record` or `warn`. A harness prompt's key is `harness.<script>.<label>`, `<label>` the
-  `agent()` call's label. Observed by AC1.
+  texts, each site's key is `hooks.<pack>.<rule>.<site>`, `<site>` one lowercase segment naming it, so
+  the rule is always the key's third segment. A context text's key is `hooks.<pack>.<name>`, `<pack>` a
+  pack of class `record` or `warn`. A harness prompt's key is `harness.<script>.<stage>`, `<stage>` a
+  call-site literal in the tag grammar, never the run-time agent label, one key per prompt text (F7).
+  The 18 keys, from §4's sites:
+  `harness.tier2-review.{checklist,probe,find,verify,synth}`,
+  `harness.unattended-build.{spec-write,commit,subjects,record,dispose}`,
+  `harness.unattended-unit.build`, `harness.drift-audit-code.{find,verify,synth}`,
+  `harness.drift-audit-state.{find,verify,synth}` and `harness.orient-counterfactual.run`.
+  Observed by AC1.
 - **S2** — The `message` tag namespace, one `[[namespace]]` row in `tools/playbook/namespaces.toml`
   (PLAY-dOrderedCharter-19 S2): `ns = "message"`, `role = "selects"`, `source` the two templates,
   `extractor = "tag_index:extract_message"`, one member `message.<key>` per `## <key>` section, and
   `owner`, `layer` and `join-armed-by` as the registry's `hook` row spells them, with `purpose-source`
-  the hook-message template's path. A section's units line selects `message.<key>`, so each message
-  selects exactly its own units. Observed by AC2.
+  the hook-message template's path. A section's units line selects `message.<key>`, and S4's expander
+  adds no `reader.every` or overlay unit, so each message selects only its own units. Observed by AC2.
 - **S3** — The fixed text as instruction units, rows of the owning kit's manifest
   (PLAY-dOrderedCharter-9 S1): the new `tools/hooks/instructions.toml`,
   `tools/unattended/instructions.toml` and `tools/workflows/instructions.toml`, and new rows of the
-  existing `tools/roles/instructions.toml`. Each unit's `scope` is the `message.<key>` it serves, its
-  `budget` `line` or `block`, and its `type` one of
-  `tools/playbook/instruction_units.py#STATEMENT_TYPES`. A refusal's statement is a `constraint` whose
+  existing `tools/roles/instructions.toml`. Each unit's `tag` is `unit.<key>.<part>`, `<part>` one
+  segment naming its statement, as `unit.hooks.gate-guard.run-lease.rule` and `.remedy`; its `scope`
+  the `message.<key>` it serves; its `budget` `line` or `block`; its `type` one of
+  `tools/playbook/instruction_units.py#STATEMENT_TYPES`; and its `level`, which
+  `tools/playbook/instruction_units.py#UNIT_REQUIRED` requires: `3` for a `hooks.` key, a rendered view,
+  and `6` for a `harness.` key, the spawned agent's task (`tools/playbook/instruction_units.py#LEVELS`).
+  A refusal's statement is a `constraint` whose
   `enforced-by` opens with the pack's hook file name, `return-check.sh` for `return-check`, and its
   remedy a `pointer`. The schema and grammar checks (PLAY-dOrderedCharter-20 S1, PLAY-dOrderedCharter-12
   S2) grade them as every unit. Observed by AC3.
@@ -65,27 +78,35 @@ each hook and harness fill only the run-time values.
   (`render_playbook.py --render-scope messages`, PLAY-dOrderedCharter-20 S5), one more member of
   `tools/playbook/render_playbook.py#RENDER_SCOPES`. Each kit holding a pack of S7's population gets one
   generated table `<kit>/messages.json`, `{"schema": 1, "messages": {"<key>": "<text>"}}`: the hooks,
-  roles, unattended and workflows kits. A units line is expanded by
-  `tools/playbook/render_playbook.py#render_unit_slots`, the expander the charter scope runs, and a slot
-  line is rendered as `{<name>}`. Each harness script gets the region between
-  `/* gov:harness-prompts */` and `/* /gov:harness-prompts */` rewritten as one `PROMPTS` object of the
-  same shape, in its `.template.js` where one exists and in the script itself otherwise.
-  `--check-render --scope messages` compares every table and region; `tools/playbook/renderers.toml`
-  gains the `[[target]]` row claiming them. The hooks kit ships each file by its own `[[files]]` row,
+  roles, unattended and workflows kits. Not `tools/playbook/render_playbook.py#render_unit_slots`,
+  which composes the overlay and selects through
+  `tools/playbook/instruction_units.py#derive_unit_selection`, adding every `reader.every` unit (F5),
+  but `render_message_section`, new in `render_playbook.py`, turns each `UNIT_SLOT_RE` line into
+  `tools/playbook/instruction_units.py#render_units` over the `read_units` units whose `scope` holds
+  its selector, in `derive_unit_selection`'s order. It refuses as `render_unit_slots` does, and refuses
+  a section selecting no unit or units of two kits; the kit holding a `hooks.` section's units owns
+  it. A slot line renders as `{<name>}`. Each harness script's region between
+  `/* gov:harness-prompts */` and `/* /gov:harness-prompts */` becomes one `PROMPTS` object of that
+  shape, in its `.template.js` where one exists, else in the script. No `[[target]]` row is added:
+  `tools/playbook/instruction_units.py#check_renderers` reds a path outside `INSTRUCTION_PATHSPECS` or
+  a renderer outside `RENDERERS` (F6). A stale render is red by `--check-render --scope messages` and
+  by the no-scope render gate, `tools/playbook/render_playbook.py#run_check_render`, which runs it.
+  The hooks kit ships each file by its own `[[files]]` row,
   so `tools/hooks/kit.toml` gains one for `render-message.js`, `messages.json` and `instructions.toml`;
   the other three kits ship `**`. Observed by AC4.
-- **S5** — The hook side. The hooks kit and the unattended kit each carry one module,
-  `tools/hooks/render-message.js` and `tools/unattended/render-message.js`, exporting
-  `renderMessage(key, slots, dir)`. It reads `messages.json` in `dir`, the calling source's own kit
+- **S5** — The hook side. One module, `tools/hooks/render-message.js`, is the only copy, exporting
+  `renderMessage(key, slots, dir)` (F4, F8). It reads `messages.json` in `dir`, the calling source's own kit
   directory, once per run, and fills each `{name}` from `slots`. For a refusal key it ends the text with
   the line `rule — <rule>`, `<rule>` the key's third segment. That is the last line
   TOOL-dWellOiledMachine-31 S3 built every refusing source to write:
   `tools/runtime/dispatch.js#resolveRefusal` reads it by `tools/runtime/dispatch.js#RULE_LINE_RE` and
   swaps it for the line `tools/runtime/dispatch.js#renderRefusalLine` renders from the pack's declared
-  row, so the dispatcher is unchanged. The roles kit's `spawn-guard` and the workflows kit's
-  `spec-audit-optin` load the hooks kit's module through `resolveKitDir('hooks', 'render-message.js',
-  __dirname)` and pass their own directory, as `tools/roles/spawn-guard.js#loadScratchGuard` and
-  `tools/workflows/spec-audit-optin.js#loadReaders` already load `scratch-guard.js` (F4). The
+  row, so the dispatcher is unchanged. Hooks-kit sources require it locally;
+  `spawn-guard`, `spec-audit-optin`, `gate-guard`, `stop-guard` and `mail-notice` load it through
+  `resolveKitDir('hooks', 'render-message.js', __dirname)` and pass their own directory, as
+  `tools/roles/spawn-guard.js#loadScratchGuard` loads `scratch-guard.js` (F4). The unattended kit's
+  three already require `tools/unattended/run-lease.js`, so it carries the kit's one marked
+  `resolveKitDir` port and exports it, held by `tools/lib/resolve-python.test.sh`'s parity arm. The
   `return-check` site, `tools/roles/handoff.py#run_return_check`, is Python, so `handoff.py` carries
   `render_message(key, slots)`, the same fill, rule line and fallback over the roles kit's `messages.json`.
   A missing table, key or slot, or a module that does not load, still refuses where the call refuses,
@@ -94,7 +115,9 @@ each hook and harness fill only the run-time values.
   block and context text of S7's population is produced through it. Observed by AC5.
 - **S6** — The harness side. Each harness script carries inline `renderHarnessPrompt(key, slots)` over its
   `PROMPTS` region, and every `agent()` prompt of S7's population is produced through it; the run-time
-  values a prompt carries today (a diff, a path, a unit id, the args) are its slots. Observed by AC6.
+  values a prompt carries today (a diff, a path, a unit id, the args, a lens brief) are its slots. Each
+  key is a single-quoted literal where its text is composed; a shared helper, `runWithRetries`, takes
+  the key from its caller, so each text has one key (F7). Observed by AC6.
 - **S7** — The population, derived at the pass and listed in §4: the 46 refusal sites of
   TOOL-dWellOiledMachine-31's built inventory over seven packs, stop-guard's and format-guard's block
   reasons among them; the two context texts, `tools/hooks/scratch-guard.js#renderRouteContext` and
@@ -106,8 +129,8 @@ each hook and harness fill only the run-time values.
   `tools/check-wiring.sh#check_packs`: per directory of a refusing row's script, the tracked files
   directly in it, `*.test.*` excluded, are read for `rule — <rule>` literals by its `RULE_LIT` pattern.
   Once `renderMessage` appends that line, no source spells it, so the same read gains a second pattern
-  beside `RULE_LIT`: the key literal of a `renderMessage("hook.<pack>.<rule>` or
-  `render_message("hook.<pack>.<rule>` call, any `.<site>` after it ignored. A call whose `<pack>` is a
+  beside `RULE_LIT`: the key literal of a `renderMessage("hooks.<pack>.<rule>` or
+  `render_message("hooks.<pack>.<rule>` call, any `.<site>` after it ignored. A call whose `<pack>` is a
   refusing row whose script sits in that directory spells `<rule>` there, as a `RULE_LIT` literal does;
   a call naming a `record` or `warn` pack is a context text and joins nothing. A declared rule no
   literal or call spells, and a call naming an undeclared rule, stay `UNWIRED  packs` lines. Observed
@@ -136,7 +159,7 @@ each hook and harness fill only the run-time values.
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-31` — `refusal`, the declared rows whose pack and rule key each refusal message, and the `rule — <rule>` last line `renderMessage` appends for the dispatcher to swap; built and CLOSED at `bc2c0da11` and its red-fixes, `tools/settings-merge.py#check_refusal_fields`, `tools/runtime/dispatch.js#resolveRefusal`, `tools/runtime/dispatch.js#renderRefusalLine` and `tools/check-wiring.sh#check_packs`
-- **hands-off** `TOOL-dWellOiledMachine-64` — `render-message.js`, `messages.json`, the hook-message units and the `messages` `[[target]]` row of the unattended kit, which that unit moves into the runtime kit (finding 2)
+- **hands-off** `TOOL-dWellOiledMachine-64` — `messages.json`, the hook-message units and the `run-lease.js` `resolveKitDir` port of the unattended kit, which that unit moves into the runtime kit (finding 2)
 
 ## 4. Design
 
@@ -156,15 +179,19 @@ each hook and harness fill only the run-time values.
   Each source ends a refusal's reason with its own `rule — <rule>` literal, which
   `tools/runtime/dispatch.js#resolveRefusal` swaps for the `refusal —` line. `tools/check-wiring.sh#check_packs`
   joins the declared rules with those literals per directory, both ways.
-- The agent-cap hook rev-3 named is gone from the tree. Its rules sit in `tools/roles/spawn-guard.js` and
-  `tools/workflows/spec-audit-optin.js`, which reach the hooks kit by `resolveKitDir`, through
-  `tools/roles/spawn-guard.js#loadScratchGuard` and `tools/workflows/spec-audit-optin.js#loadReaders`.
+- `spawn-guard.js` and `spec-audit-optin.js` reach the hooks kit by their own `resolveKitDir` ports,
+  `tools/roles/spawn-guard.js#loadScratchGuard` and `tools/workflows/spec-audit-optin.js#loadReaders`;
+  `gate-guard.js`, `stop-guard.js` and `mail-notice.js` carry none, and each requires `run-lease.js`
+  (`tools/unattended/stop-guard.js@1ff50a39:96`, `tools/unattended/mail-notice.js@ac10d410:52`,
+  `tools/unattended/gate-guard.js#checkAsk`). `resolve-python.test.sh`'s arm 2k holds the three equal.
 - Workflow scripts cannot import (`tools/workflows/tier2-review.template.js@41a7425d:16`), so a harness
   reads its prompts only from text inside its own file.
 - The six harness sources hold 18 `agent()` prompt sites, PINNED 2026-12-06 by
   `git grep -nE "(await |return |: |^\s*)agent\("` over them less comment lines: tier2-review 4,
   unattended-build 5, unattended-unit 1, drift-audit-code 3, drift-audit-state 3,
-  orient-counterfactual 2.
+  orient-counterfactual 2. They compose 18 texts, S1's keys, each `<stage>` its site's label literal;
+  `tools/workflows/tier2-review.template.js#runWithRetries` serves three, the checklist, probe and
+  synth, and `tools/workflows/orient-counterfactual.js#renderPrompt` one text for two sites.
 - The workflows kit renders each `.template.js` to its `.js` by placeholder fill, one `[[files]]` row
   of role `rendered` each (`tools/workflows/kit.toml@dbc2d391:72` and the three such rows after it), so
   a region written into a template reaches its render.
@@ -179,17 +206,17 @@ each hook and harness fill only the run-time values.
 
 ### A section, by example
 
-The section for gate-guard's lease refusal is its heading `## hook.gate-guard.run-lease` followed by
+The section for gate-guard's lease refusal is its heading `## hooks.gate-guard.run-lease` followed by
 three slot lines, in order:
 
 ```text
-<!-- units: message.hook.gate-guard.run-lease -->
+<!-- units: message.hooks.gate-guard.run-lease -->
 <!-- slot: slug -->
 <!-- slot: phase -->
 ```
 
-`messages.json` then holds `"hook.gate-guard.run-lease": "<unit lines>\n{slug}\n{phase}"`, and
-gate-guard calls `renderMessage("hook.gate-guard.run-lease", {slug, phase}, __dirname)`.
+`messages.json` then holds `"hooks.gate-guard.run-lease": "<unit lines>\n{slug}\n{phase}"`, and
+gate-guard calls `renderMessage("hooks.gate-guard.run-lease", {slug, phase}, __dirname)`.
 
 ### The population at this base
 
@@ -249,7 +276,9 @@ names, comment lines excluded, each hit read to its site.
 | `messages` | render scope | `tools/playbook/render_playbook.py` |
 | `messages.json` | generated table | `tools/hooks/`, `tools/roles/`, `tools/unattended/`, `tools/workflows/` |
 | `gov:harness-prompts` region, `PROMPTS` | generated region | six harness sources |
-| `render-message.js`, `renderMessage` | kit module, function | `tools/hooks/`, `tools/unattended/` |
+| `render_message_section` | expander | `tools/playbook/render_playbook.py` |
+| `render-message.js`, `renderMessage` | kit module, function | `tools/hooks/` |
+| `resolveKitDir` port | function | `tools/unattended/run-lease.js` |
 | `render_message` | function | `tools/roles/handoff.py` |
 | `renderHarnessPrompt` | inline function | each harness source |
 | the message-call pattern of `check_packs` | arm | `tools/check-wiring.sh` |
@@ -270,7 +299,6 @@ generated tables and regions with the kits; a kit without its table refuses with
 - `tools/playbook/namespaces.toml`
 - `tools/playbook/tag_index.py`
 - `tools/playbook/render_playbook.py`
-- `tools/playbook/renderers.toml`
 - `tools/hooks/kit.toml`
 - `tools/hooks/instructions.toml`
 - `tools/hooks/messages.json` — rendered by the `messages` scope
@@ -288,7 +316,7 @@ generated tables and regions with the kits; a kit without its table refuses with
 - `tools/roles/adopt-roles.test.sh`
 - `tools/unattended/instructions.toml`
 - `tools/unattended/messages.json` — rendered by the `messages` scope
-- `tools/unattended/render-message.js`
+- `tools/unattended/run-lease.js`
 - `tools/unattended/gate-guard.js`
 - `tools/unattended/stop-guard.js`
 - `tools/unattended/mail-notice.js`
@@ -311,6 +339,7 @@ generated tables and regions with the kits; a kit without its table refuses with
 - `tools/workflows/orient-counterfactual.js` — its `PROMPTS` region rendered in place
 - `tools/check-wiring.sh`
 - `tools/check-wiring.test.sh`
+- `tools/lib/resolve-python.test.sh`
 - `help/runtime.md`
 - `memory/map/generated/symbols.json` — the new symbols
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md` — the
@@ -325,14 +354,15 @@ usage row.
 - **Hooks rendering units at call time through Python.** A refusal would then depend on an
   interpreter in the hook's hot path; the rendered table needs none.
 - **Selecting a message's units by the `hook` namespace.** Its members are packs, so one selector
-  would load every message of the pack (§8 F1).
+  would load every message of the pack (§8 F1). The overlay-composing expander and a `[[target]]`
+  row: §8 F5 and F6.
 
 ## 5. Production-readiness checklist
 
 - security — a missing table, key, slot or module never turns a refusal into an admit (S5); the
   tables are generated and checked, never hand-edited.
-- perf / scale — one JSON read per hook run that composes a message, and for the roles and workflows
-  packs one module load through `resolveKitDir`; harness prompts are inline constants.
+- perf / scale — one JSON read per hook run that composes a message, and for each pack outside the
+  hooks kit one module load through `resolveKitDir`; harness prompts are inline constants.
 - error / empty / loading states — S5's fallback line names the key and the cause.
 - observability — `--check-render --scope messages` names a drifted table or region by path.
 - risks — re-expressed text can lose a fact a reader relied on; each suite re-pointed in the same pass
@@ -354,21 +384,27 @@ usage row.
   Red when: an over-budget or unenforced unit passes.
 - **AC4** — When `python render_playbook.py --render-scope messages` runs twice, the second run writes
   nothing, and `--check-render --scope messages` exits 0; after one unit's text changes it exits 1
-  naming the table or region.
-  Red when: a stale table or region passes the check.
+  naming the table or region, as does `--check-render` with no scope. A fixture overlay unit and a
+  fixture `reader.every` unit appear in no table or region.
+  Red when: a stale render passes, or a table carries either fixture unit.
 - **AC5** — When gate-guard's fixture refuses a call under a planted run lease, the reason opens
   `BLOCKED by gate-guard:`, carries the slug and phase filled, and ends `rule — run-lease`; with its
   `messages.json` removed, the call is still refused and the reason names `message
-  hook.gate-guard.run-lease unavailable`. With the hooks kit's `render-message.js` removed, a
-  spawn-guard fixture call is still refused, naming `unavailable`. With the roles kit's `messages.json`
+  hooks.gate-guard.run-lease unavailable`. With the hooks kit's `render-message.js` removed, a
+  spawn-guard fixture call and the gate-guard lease call are each still refused, naming
+  `unavailable`. `diff` of the `sed -n '/^\/\/ >>> resolveKitDir$/,/^\/\/ <<< resolveKitDir$/p'`
+  blocks of `run-lease.js` and `scratch-guard.js` prints nothing. With the roles kit's `messages.json`
   removed, `handoff.py`'s return check over a planted failing return still prints a block whose reason
-  names `message hook.return-check.return-shape unavailable` and ends `rule — return-shape`.
-  Red when: a missing table or module admits the call.
-- **AC6** — When `node check-workflow-syntax.js` reads each harness source after the render, it parses,
-  and `grep -c "renderHarnessPrompt(" ` over each source equals its `agent()` site count.
-  Red when: an `agent()` prompt is composed outside `renderHarnessPrompt`.
+  names `message hooks.return-check.return-shape unavailable` and ends `rule — return-shape`.
+  Red when: a missing table or module admits the call, or the port drifts.
+- **AC6** — When `node check-workflow-syntax.js` reads each harness source after the render, it parses;
+  with its region cut by `sed '/\/\* gov:harness-prompts \*\//,/\/\* \/gov:harness-prompts \*\//d'`,
+  `grep -oE "'harness\.[a-z0-9-]+\.[a-z0-9-]+'" | sort -u` prints exactly S1's keys of that script,
+  one per prompt text: 5, 5, 3, 3, 1 and 1 in S7's order. The definition `renderHarnessPrompt(key,
+  slots)` holds no such literal.
+  Red when: a prompt text has no key, two texts share one, or a key S1 lists is absent.
 - **AC7** — When `git grep -n "BLOCKED by"` runs over the eight sources of §4's population table and
-  the two `render-message.js` modules, comment lines excluded, every hit is S5's fallback line, naming
+  the hooks kit's `render-message.js`, comment lines excluded, every hit is S5's fallback line, naming
   `message` and `unavailable`; every other refusal text lives in a template section.
   Red when: a deny sentence is still composed in code.
 - **AC8** — When `check-wiring.sh` runs over a planted pack declaring a rule no `renderMessage` call
@@ -381,13 +417,14 @@ usage row.
 
 ## 7. Gates
 
-`playbook render wiring` · `playbook render selftest` · `govkit acceptance matrix` · `roles render wiring` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `policy fixtures` · `tier2-review self-test` · `unattended-build self-test` · `unattended kit gate` · `check-wiring self-test` · `transition-audit arms` · `straggler-guard arms` · `lexicon naming predicates` · `memory hygiene` · `govkit selftest` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
+`playbook render wiring` · `playbook render selftest` · `govkit acceptance matrix` · `roles render wiring` · `python resolver (behaviour + inline parity + idiom ban)` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `policy fixtures` · `tier2-review self-test` · `unattended-build self-test` · `unattended kit gate` · `check-wiring self-test` · `transition-audit arms` · `straggler-guard arms` · `lexicon naming predicates` · `memory hygiene` · `govkit selftest` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 
 The instruction legs of PLAY-dOrderedCharter-20 and -12 join the manifest with their units; the close
 runs them where they exist.
 
 New arm: tools/unattended/gate-guard.test.sh · covers AC5 · a refusal with its table and without, staged against a hook composing its text in code · none
 New arm: tools/check-wiring.test.sh · covers AC8 · a declared rule no call names and a call naming an undeclared rule · none
+New arm: tools/lib/resolve-python.test.sh · covers AC5 · a `run-lease.js` port whose marked block differs from the hooks kit's · none
 
 ## 8. Open questions
 
@@ -419,6 +456,35 @@ New arm: tools/check-wiring.test.sh · covers AC8 · a declared rule no call nam
   (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-21-built-base-brief.
   options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
+- **F5 — Which units does a `messages` units line expand to?** Options: (a) only the owning kit's
+  units scoped `message.<key>`, no overlay and no `reader.every` unit; (b) `render_unit_slots`'
+  selection, the overlay composed. Option (b) bakes one repository's rules into the tables a kit
+  ships, and pushes the route context toward its cap. RESOLVED (agent, 2026-12-06, delegated): (a), by
+  the build method's fork rule (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`)
+  and the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-21-divergence-brief.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F6 — Does a `[[target]]` row claim the tables and regions?** Options: (a) no, they stay outside
+  `INSTRUCTION_PATHSPECS`, and the `messages` compare reds a stale one; (b) widen
+  `INSTRUCTION_PATHSPECS` and `RENDERERS` to admit the row. Option (b) changes what every caller of
+  the instruction-file list reads. RESOLVED (agent, 2026-12-06, delegated): (a), by the same rule and
+  brief as F5.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F7 — How is a harness prompt keyed?** Options: (a) `harness.<script>.<stage>`, `<stage>` a
+  call-site literal in the tag grammar, a shared helper taking the key from its caller; (b)
+  `harness.<script>.<label>`. Option (b) reads run-time labels outside the grammar, and gives a
+  shared helper one key for several texts. RESOLVED (agent, 2026-12-06, delegated): (a), by the
+  same rule and brief as F5.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F8 — Does the unattended kit carry its own `render-message.js`?** Options: (a) no, gate-guard,
+  stop-guard and mail-notice load the hooks kit's through `resolveKitDir`, its port in `run-lease.js`;
+  (b) rev-4's second module. Option (b) is F4's option (c), a copy nothing holds. RESOLVED (agent,
+  2026-12-06, delegated): (a), by the same rule and brief as F5.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F9 — Which lead word does a hook key take?** `hook` is a namespace word, which
+  `tools/playbook/tag_index.py#derive_tag_fault` refuses after `message.` or `unit.`. Options: (a)
+  `hooks`, the kit's name; (b) members dropping the lead, a second mapping. RESOLVED (agent,
+  2026-12-06, delegated): (a), by F5's rule, found at this revision.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -440,17 +506,21 @@ New arm: tools/check-wiring.test.sh · covers AC8 · a declared rule no call nam
   close's index renders; §7 names the `govkit selftest`, `recall floor`, `recall floor arms` and
   driver populations legs those paths trip; every bare line citation is re-cited by symbol, heading or blob-pinned line;
   by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-21-built-base-brief.
+- rev-5 · 2026-12-06 · §2 S1 to S6, S8 · §3 Edges · §4 · §5 · AC4 to AC7 · §7 · §8 F5 to F9 · §10 ·
+  the four points run `wf_827b6697-008`'s builder could not build past, decided as F5 to F8; hook keys
+  lead `hooks.` (F9); S3's units carry `level` and a tag form; Files touched and §7 re-derived; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-21-divergence-brief.
 
 ## 10. Reuse audit
 
 The seams extended are PLAY-dOrderedCharter-20's slot-line templates and renderer of record (S5, S7),
-its expander `tools/playbook/render_playbook.py#render_unit_slots` and its scopes
-`tools/playbook/render_playbook.py#RENDER_SCOPES`; PLAY-dOrderedCharter-9's unit manifests and
-`render_units`; PLAY-dOrderedCharter-19's namespace registry; TOOL-dWellOiledMachine-31's refusal rows,
+its scopes and render gate (S4); PLAY-dOrderedCharter-9's unit manifests and `render_units`, the
+smallest seam rendering S4's selection (F5); PLAY-dOrderedCharter-19's namespace registry; TOOL-dWellOiledMachine-31's refusal rows,
 graded by `tools/settings-merge.py#check_refusal_fields`, its rule line as
 `tools/runtime/dispatch.js#resolveRefusal` reads it, and its join in
 `tools/check-wiring.sh#check_packs`; and the cross-kit load of `tools/roles/spawn-guard.js#loadScratchGuard`
-and `tools/workflows/spec-audit-optin.js#loadReaders` (F4). The probe
+and `tools/workflows/spec-audit-optin.js#loadReaders` (F4), the unattended kit's in `run-lease.js`
+(F8). The probe
 `python tools/codebase-map/reuse_lookup.py "render a hook deny message from a template with slots"`,
 re-run 2026-12-06, ranked `render`, `render_malformed`, `render_line` (`tools/runlog/runlog_lib.py`)
 and `render_static_block` (`tools/roles/roles_lib.py`) by name stem; each renders its own fixed shape
