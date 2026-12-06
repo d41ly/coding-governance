@@ -69,8 +69,9 @@ RUBRIC = (
     "Does it set one or more keys of `tools/policy/catalogue.toml`? Then `owner-ruling`, home `policy:<key>`.",
     "Does it raise, lower or exempt a gate's row, such as a size limit, a ceiling or a pin? Then `waiver`, "
     "home the registry recording that change under the row's id.",
-    "Search the rule's distinctive terms in `memory/guides/`, `memory/HYGIENE.md`, `memory/TEMPLATE-SPEC.md` "
-    "and every `tools/*/README.md`. Does one of them state its rule today? Then `process-rule`, home that path.",
+    "Run `git grep -lw <id>` over `memory/guides/`, `memory/HYGIENE.md`, `memory/TEMPLATE-SPEC.md` and every "
+    "`tools/*/README.md`. Does a file it lists state the row's rule where it cites the id? Then `process-rule`, "
+    "home that path; a rule no such file cites by id goes on to the next question.",
     "Does a reuse entry, a `*.reuse.toml` file, already name the feature or convention it settles? Then "
     "`reuse`, home that entry's path; a convention no entry names goes on to the next question.",
     "Is its subject its own build: one of that build's units, a defect it fixed, a measurement, a finding, "
