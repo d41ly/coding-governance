@@ -10933,6 +10933,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_seam_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "check_sections",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -16571,6 +16576,11 @@
       "id": "derive_part_claims",
       "kind": "function",
       "file": "tools/loop/stage_coverage.py"
+    },
+    {
+      "id": "derive_part_name",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "derive_pass_legs",

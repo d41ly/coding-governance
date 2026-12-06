@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 93 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 93 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -123,7 +123,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-67 — `--observe` resolves a leading bash and python before it runs an observed argv](spec/2026-10-27-spec-TOOL-dLinkedLibrary-67.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-105 — a bug class's anchors marked as where it bit: a record-path anchor ranked last, each item's bit at, and a class that can never fire red](spec/2026-12-05-spec-TOOL-dLinkedLibrary-105.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-5 — the generated views: the decision log's holds-now view and the reuse view](spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md) | 9 | 2 | CLOSED | rev-5 | 2026-12-06 |
-| [TOOL-dLinkedLibrary-60 — `propose` reads the call unit 19 spells, filing each seam as the part `<feature>.<n>` before that unit's pass](spec/2026-10-27-spec-TOOL-dLinkedLibrary-60.md) | 9 | 2 | INPROGRESS | rev-2 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-60 — `propose` reads the call unit 19 spells, filing each seam as the part `<feature>.<n>` before that unit's pass](spec/2026-10-27-spec-TOOL-dLinkedLibrary-60.md) | 9 | 2 | CLOSED | rev-2 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-106 — the bug-class catalogue backfilled: each leg-named class planted and observed, a class whose script one leg runs marked partly-gated, and each class's shape](spec/2026-12-05-spec-TOOL-dLinkedLibrary-106.md) | 10 | 1 | DEFERRED | rev-1 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-19 — the dossier's header becomes the feature node, and its prose moves into units and records](spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md) | 10 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dLinkedLibrary-20 — the `feature` namespace armed as an instruction selector](spec/2026-10-26-spec-TOOL-dLinkedLibrary-20.md) | 11 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 337 bound to this build, across 4 record folder(s).
+Records: 338 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dLinkedLibrary-106.
 
@@ -308,7 +308,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-10.md` and 11 more under build/ |
 | widen | `2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3.md`, `2026-12-05-build-TOOL-dLinkedLibrary-49-widen-6.md` and 4 more under build/ |
 | research | `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md`, `2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md` and 14 more under build/ |
-| logs | `2026-12-06-build-TOOL-dLinkedLibrary-67-acceptance-ledger.md`, `2026-12-06-build-TOOL-dLinkedLibrary-5-acceptance-ledger.md` and 28 more under build/ |
+| logs | `2026-12-06-build-TOOL-dLinkedLibrary-67-acceptance-ledger.md`, `2026-12-06-build-TOOL-dLinkedLibrary-60-acceptance-ledger.md` and 29 more under build/ |
 | open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

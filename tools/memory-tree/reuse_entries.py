@@ -2,8 +2,9 @@
 """reuse_entries.py — reuse entries: level-3 instruction units beside their dossiers (TOOL-dLinkedLibrary-1).
 
     python <prefix>/memory-tree/reuse_entries.py check
-    python <prefix>/memory-tree/reuse_entries.py propose --name <n> (--feature | --convention) --text "<MUST ...>"
-                     --need <phrase>... --anchor <site>... --build <slug> --unit <id> [--decision <id>]
+    python <prefix>/memory-tree/reuse_entries.py propose --name <n> (--feature [<feature>] | --convention)
+                     --text "<MUST ...>" --need <phrase>... --anchor <site>... --build <slug> --unit <id>
+                     [--decision <id>]
     python <prefix>/memory-tree/reuse_entries.py accept <proposal>
     python <prefix>/memory-tree/reuse_entries.py reject <proposal> --why "<reason>"
     python <prefix>/memory-tree/reuse_entries.py owed <slug>
@@ -24,10 +25,12 @@ THE WRITES. `propose` composes the part, runs the playbook kit's `instructions_e
 and writes the proposal record under the build, the part in a `toml` fence and the apply command; it writes
 nothing under the map. `accept` runs that apply command through the same tool, whose write
 `instructions.edit` admits only with the owner's proof, and marks the record accepted only on its success;
-`reject` marks it rejected and writes no part. While the instruction layer lists no reuse part (§8 F1's ask
-to dOrderedCharter open), `instructions_edit.py` refuses the part's path as naming no kit, so `propose` and
-`accept` print one line naming that ask, write nothing and exit 2 (§8 F8). `owed` prints the units of a build owing a reuse line under
-`reuse.propose`.
+`reject` marks it rejected and writes no part. A valued `--feature <feature>` (TOOL-dLinkedLibrary-60) reads
+the `--name` `<feature>`, `<feature>.<n>` or `<feature>-<n>` as the part `<feature>.<n>`, its record tail
+`-reuse-proposal-<feature>-<n>`, and refuses any other name. While the instruction layer lists no reuse
+part (§8 F1's ask to dOrderedCharter open), `instructions_edit.py` refuses the part's path as naming no
+kit, so `propose` and `accept` print one line naming that ask, write nothing and exit 2 (§8 F8). `owed`
+prints the units of a build owing a reuse line under `reuse.propose`.
 
 WHAT IT DOES NOT CHECK: a proposal record's part, which `accept`'s apply command grades; an anchor's site,
 which TOOL-dLinkedLibrary-4 joins; `needs`, `scope`, `trigger` and `budget`.
@@ -68,6 +71,7 @@ ASK_F1 = ("the instruction layer lists no reuse part yet: TOOL-dLinkedLibrary-1'
           "`instructions_edit.py add --manifest <part>`, has not landed")
 PROPOSAL_RE = re.compile(r"\d{4}-\d{2}-\d{2}-build-.+-reuse-proposal-.+\.md$")
 FENCE_RE = re.compile(r"^```toml\n(.*?)^```", re.M | re.S)
+FEATURE_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
 
 
 def read_map_root(root, conf) -> pathlib.Path:
@@ -275,13 +279,32 @@ def read_ask_refusal(said) -> bool:
     return any("refused · --manifest" in ln and "names no kit" in ln for ln in said)
 
 
-def render_reuse_part(args, today) -> str:
-    """The part `propose` composes: one `[[unit]]` row and its `[unit.reuse]` table."""
+def derive_part_name(args) -> tuple:
+    """S1: `(part, record tail)` of a `propose` call. Bare `--feature` or `--convention`: the `--name`, both.
+    Valued `--feature <feature>`: the name `<feature>`, `<feature>.<n>` or `<feature>-<n>`, `<n>` a positive
+    integer with no leading zero, read as the part `<feature>.<n>`, its tail `<feature>-<n>` since `REC_TAIL`
+    (`tools/memory-tree/check-memory-hygiene.sh#REC_TAIL`) admits no dot. ValueError naming the name and the
+    feature for any other name, or a feature outside `REC_TAIL`'s characters."""
+    feature = args.feature
+    if not isinstance(feature, str):
+        return args.name, args.name
+    mo = re.fullmatch(re.escape(feature) + r"(?:[.-]([1-9][0-9]*))?", args.name)
+    if not FEATURE_RE.fullmatch(feature) or not mo:
+        raise ValueError(f"--name {args.name} names no part of --feature {feature}: it is {feature}, "
+                         f"{feature}.<n> or {feature}-<n>, <n> a positive integer, the feature [a-z0-9][a-z0-9-]*")
+    n = mo.group(1)
+    return (f"{feature}.{n}", f"{feature}-{n}") if n else (feature, feature)
+
+
+def render_reuse_part(args, today, part) -> str:
+    """The part `propose` composes for the part name `part`: one `[[unit]]` row and its `[unit.reuse]` table,
+    its `reuse.tag` the valued `--feature`'s feature where one is given."""
     s = json.dumps
-    facts = {"tag": f"feature.{args.name}" if args.feature else f"convention.{args.name}", "needs": args.need,
+    feature = args.feature if isinstance(args.feature, str) else args.name
+    facts = {"tag": f"feature.{feature}" if args.feature else f"convention.{args.name}", "needs": args.need,
              "anchors": args.anchor, "date": today, "build": args.build,
              "decision": args.decision or "none — no decision row made it"}
-    unit = {"tag": f"unit.reuse.{args.name}", "level": 3, "type": "directive", "scope": ["reader.every"],
+    unit = {"tag": f"unit.reuse.{part}", "level": 3, "type": "directive", "scope": ["reader.every"],
             "trigger": "always", "budget": "line", "text": args.text, "owner": args.build}
     return ("[[unit]]\n" + "".join(f"{k} = {s(v, ensure_ascii=False)}\n" for k, v in unit.items())
             + "\n[unit.reuse]\n" + "".join(f"{k} = {s(v, ensure_ascii=False)}\n" for k, v in facts.items()))
@@ -299,6 +322,10 @@ def render_proposal_record(unit, name, rel, part, command) -> str:
 
 def run_propose(root, args, tool=None) -> tuple:
     """S3 `propose`: `(lines, exit)`, the proposal record written and nothing under the map."""
+    try:
+        name, tail = derive_part_name(args)
+    except ValueError as exc:
+        return [f"{SAY}: refused · {exc} · nothing written"], 2
     conf = research_returns.read_conf(root)
     top = read_map_root(root, conf)
     if not top.is_dir():
@@ -309,9 +336,9 @@ def run_propose(root, args, tool=None) -> tuple:
     if not build.is_dir():
         return [f"{SAY}: refused · --build {args.build} names no build folder"], 2
     today = datetime.date.today().isoformat()
-    part = render_reuse_part(args, today)
-    rel = (top / ("features" if args.feature else "conventions") / f"{args.name}{SUFFIX}").relative_to(root).as_posix()
-    record = build / "build" / f"{today}-build-{args.unit}-reuse-proposal-{args.name}.md"
+    part = render_reuse_part(args, today, name)
+    rel = (top / ("features" if args.feature else "conventions") / f"{name}{SUFFIX}").relative_to(root).as_posix()
+    record = build / "build" / f"{today}-build-{args.unit}-reuse-proposal-{tail}.md"
     if record.exists():
         return [f"{SAY}: refused · {record.relative_to(root).as_posix()} exists"], 2
     unit = tomllib.loads(part)["unit"][0]
@@ -328,8 +355,8 @@ def run_propose(root, args, tool=None) -> tuple:
     if rc or not command:
         return said + [f"{SAY}: refused · instructions_edit.py propose exited {rc} · nothing written"], rc or 1
     record.parent.mkdir(parents=True, exist_ok=True)
-    record.write_bytes(render_proposal_record(args.unit, args.name, rel, part, command).encode("utf-8"))
-    return said + [f"{SAY}: wrote {record.relative_to(root).as_posix()}"], 0
+    record.write_bytes(render_proposal_record(args.unit, name, rel, part, command).encode("utf-8"))
+    return said + [f"{SAY}: wrote {record.relative_to(root).as_posix()} · part {name}"], 0
 
 
 def read_proposal(root, rel) -> tuple:
@@ -387,7 +414,7 @@ FX_UNIT = f"TOOL-{FX_BUILD}-1"
 FX_FEATURE = "memory/map/features/media-picker"
 FX_CONVENTION = "memory/map/conventions/one-reader.reuse.toml"
 PLANTS = ("entry", "bad-tag", "no-dossier", "bad-decision", "propose", "accept-unproven", "reject",
-          "owed-new-seam", "owed-every-unit", "owed-owner-asks")
+          "owed-new-seam", "owed-every-unit", "owed-owner-asks", "seam-call")
 OWED = {"owed-new-seam": "new-seam", "owed-every-unit": "every-unit", "owed-owner-asks": "owner-asks"}
 STUB = '''import shlex, sys
 argv = sys.argv[1:]
@@ -441,6 +468,7 @@ def write_reuse_fixture(top, plant) -> pathlib.Path:
                     render_fixture_part("two-readers", "conventions", tag="unit.reuse.one-reader")},
         "no-dossier": {f"memory/map/features/uploader{SUFFIX}": render_fixture_part("uploader")},
         "bad-decision": {FX_CONVENTION: render_fixture_part("one-reader", "conventions", decision="TOOL-tFix-9")},
+        "seam-call": {"memory/map/features/alpha.md": "# alpha\n"},
     }
     if plant in OWED:
         files[".governance/policy.toml"] = f'[reuse]\npropose = "{OWED[plant]}"\n'
@@ -482,6 +510,41 @@ def check_write_plant(root, plant) -> tuple:
     return lines + more, ok
 
 
+def check_seam_plant(root) -> tuple:
+    """TOOL-dLinkedLibrary-60 AC1 to AC3: unit 19's call as spelled, parsed by `build_parser`, files the part
+    `alpha.1` under the record tail `alpha-1`; `--name beta-1` is refused naming both; the call again, then
+    `--name alpha.1`, each refused naming the one record; nothing is written under the map."""
+    stub, before = pathlib.Path(root, "stub/instructions_edit.py"), read_map_files(root)
+    call = ["propose", "--feature", "alpha", "--name", "alpha-1", "--text", "MUST reuse x", "--need", "y",
+            "--anchor", "gov:feature alpha", "--build", FX_BUILD, "--unit", FX_UNIT]
+
+    def run_call(name) -> tuple:
+        argv = call[:4] + [name] + call[5:]
+        try:
+            args = build_parser().parse_args(argv)
+        except SystemExit:
+            return [f"{SAY}: fixture seam-call · {shlex.join(argv)} does not parse"], 2
+        return run_propose(root, args, stub)
+
+    lines, rc = run_call("alpha-1")
+    records = read_proposal_records(root, research_returns.read_conf(root))
+    if rc or len(records) != 1:
+        return lines, False
+    rel, text = records[0].relative_to(root).as_posix(), records[0].read_text(encoding="utf-8")
+    unit = (parse_proposal_text(text) or {"unit": [{}]})["unit"][0]
+    ok = (rel.endswith(f"-build-{FX_UNIT}-reuse-proposal-alpha-1.md")
+          and "memory/map/features/alpha.1.reuse.toml" in text and unit.get("tag") == "unit.reuse.alpha.1"
+          and unit.get("reuse", {}).get("tag") == "feature.alpha")
+    held = records[0].read_bytes()
+    for name, want in (("beta-1", ("beta-1", "alpha")), ("alpha-1", (rel,)), ("alpha.1", (rel,))):
+        said, rc = run_call(name)
+        lines += said
+        ok &= rc == 2 and all(w in said[-1] for w in want)
+    ok &= read_proposal_records(root, research_returns.read_conf(root)) == records
+    ok &= records[0].read_bytes() == held and read_map_files(root) == before
+    return lines, ok
+
+
 def check_owed_plant(root, plant) -> tuple:
     """AC4: `owed tFix` under the plant's committed value prints one unit, all three, or the owner-asks line;
     under `owed-new-seam` the key unset first, which reads `new-seam`."""
@@ -521,6 +584,8 @@ def run_fixture(plant) -> tuple:
                 lines, ok = check_owed_plant(root, plant)
             elif plant in ("propose", "accept-unproven", "reject"):
                 lines, ok = check_write_plant(root, plant)
+            elif plant == "seam-call":
+                lines, ok = check_seam_plant(root)
             elif plant == "entry":
                 entries = read_reuse_entries(root)
                 lines = [f"{SAY}: fixture entry · {e['path']} · {e['state']} · {sorted(e['reuse'])}" for e in entries]
@@ -545,7 +610,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("propose", allow_abbrev=False)
     p.add_argument("--name", required=True)
     where = p.add_mutually_exclusive_group(required=True)
-    where.add_argument("--feature", action="store_true")
+    where.add_argument("--feature", nargs="?", const=True, default=False)
     where.add_argument("--convention", action="store_true")
     p.add_argument("--text", required=True)
     p.add_argument("--need", action="append", required=True)
