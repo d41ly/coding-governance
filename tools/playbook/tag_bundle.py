@@ -231,7 +231,7 @@ def run_edge_arm(root, con, ns_path, arm, base) -> int:
 TAG = "practice.land"
 EDGE = "**Edges:** {}={}\n"
 LAND = ("# Land\n\n## Members\n\n" + EDGE.format("part-of", TAG) + "\n## Cites\n\nsee `" + TAG + "` here\n")
-NOTE = "# gov:note fixture refs=" + TAG + "\n"
+NOTE = "# gov:note " + TAG + " — a planted note → " + TAG + " refs=" + TAG + "\n"
 #: AC1's sources: a part-of in a guide section and one in a whole record, a unit selecting the tag, a cite
 MANIFEST = {"memory/guides/LAND.md": LAND, "memory/notes/whole.md": EDGE.format("part-of", TAG),
             "tools/corekit/instructions.toml": f'[[unit]]\ntag = "unit.alpha"\nscope = ["{TAG}"]\n'}

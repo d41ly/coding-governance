@@ -915,51 +915,6 @@ def _resolve_ident(root, families) -> str:
 
 
 
-def _build_local_anchors(ident: str):
-    """The LOCAL COPY of the four anchor shapes, for a tree with no id grammar module.
-
-    UNGUARDED, and said so rather than claimed otherwise. The sibling `_build_local_ident` IS
-    byte-compared against the extractor by this kit's self-test; these anchor patterns are NOT.
-    MEASURED, because this docstring has now been wrong twice: the flags are EQUAL on all four
-    (`_resolve_anchors` re-compiles the extractor's with the same multiline flag), and two of the
-    four `.pattern` strings are byte-identical. What differs on the other two is escape SPELLING of
-    the same character classes. So a byte-compare would red today on a difference that is
-    cosmetic, and an equivalence compare is a second grammar deciding what "equivalent" means. The
-    first revision asserted a comparison nobody wrote; the second blamed a flag that matches. Both
-    are the "assertion with no observation behind it" this build's own annotation guide bans, which
-    is why this one carries the measurement instead of a reason. An anchor is a line that DEFINES a record, as
-    opposed to one that merely cites it, and the distinction is the whole of the signal below — a
-    head-anchored id is DEFINED, so a record complaining about a missing unit would silently create
-    it. That class is `memory/gotchas/record-citing-a-foreign-id-defines-or-orphans-it.md`.
-    """
-    return (
-        re.compile(r"^#{2,6}\s+[`*]*(" + ident + r")\b", re.M),
-        re.compile(r"^\s*[-*]\s+[`*]*(" + ident + r")\b[`*]*\s*[-\u2014:\u00b7]", re.M),
-        re.compile(r"^\|\s*[`*]*(" + ident + r")\b[^|]*\|", re.M),
-        re.compile(r"^\s*[-*]\s+[`*]*(" + ident + r")\b[`*]*\s*[\u00b7|]", re.M),
-    )
-
-
-def _resolve_anchors(root, families):
-    """The anchor patterns for THIS tree, from the memory-tree kit's id grammar where it imports."""
-    try:
-        kit = resolve_kit_dir("memory-tree", "id_grammar.py", pathlib.Path(__file__).resolve().parent)
-    except LookupError:
-        return _build_local_anchors(_build_local_ident(families))
-    added = str(kit)
-    sys.path.insert(0, added)
-    try:
-        import id_grammar  # type: ignore
-        return tuple(re.compile(a.pattern, a.flags | re.M) for a in id_grammar.grammar_for(root).anchors)
-    except Exception:
-        return _build_local_anchors(_build_local_ident(families))
-    finally:
-        try:
-            sys.path.remove(added)
-        except ValueError:
-            pass
-
-
 def _build_own_id_re(root, families):
     return re.compile(r"^#\s+(" + _resolve_ident(root, families) + r")\b", re.M)
 
@@ -1010,6 +965,9 @@ def _parse_slug(uid: str, root=None):
     middle = uid.partition("-")[2].rpartition("-")[0]
     return middle or None
 NON_TERMINAL = frozenset({"OPEN", "SPECCED", "BLOCKED", "INPROGRESS"})
+#: a `gov` note head line: at a line's start behind an optional comment marker, or behind a trailing
+#: `#` or `//` comment marker. A prose mention of the word mid-sentence is no head line.
+_NOTE_HEAD = re.compile(r"^[ \t]*(?:(?:#+|//+|/?\*+|--|;|<!--)[ \t]*)?gov:note[ \t]|[ \t](?:#+|//+)[ \t]*gov:note[ \t]")
 
 
 def signal_spec_status(ctx) -> dict:
@@ -1040,14 +998,22 @@ def signal_spec_status(ctx) -> dict:
         # THE LAYER IS NOT EVIDENCE (TOOL-aMendedFleet-56 S10), nor are drift's two population homes
         # (TOOL-dWitnessedBar-16 S8): a baselines row spelling this id would otherwise cite it, and a
         # listed id could then never drain.
-        hit = ctx.git.run("grep", "-l", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
+        # A NOTE IS A POINTER, NEVER EVIDENCE (TOOL-dLinkedLibrary-4 S1): `-n`, so each hit is a line,
+        # and a file counts only where some hit line carries no `gov` note head line, so a note's
+        # `refs=` naming this id never reads as "this unit shipped".
+        hit = ctx.git.run("grep", "-n", "-z", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
                           *[f":(exclude){p}" for p in ctx.not_evidence])
-        if hit.returncode == 0 and hit.stdout.strip():
+        cited_in = []
+        for row in hit.stdout.splitlines() if hit.returncode == 0 else []:
+            path, _n, text = row.split("\0", 2) if row.count("\0") >= 2 else (row, "", row)
+            if not _NOTE_HEAD.search(text) and path not in cited_in:
+                cited_in.append(path)
+        if cited_in:
             suspect.append({
                 "file": str(p.relative_to(ctx.root)).replace("\\", "/"),
                 "id": own.group(1),
                 "status": m.group(1).upper(),
-                "cited_in": hit.stdout.strip().splitlines()[:3],
+                "cited_in": cited_in[:3],
             })
     # THE SECOND LIVENESS HALF, and the first one cannot substitute for it. `checked` counts
     # non-terminal keyed specs and is computed above before any glob is read, so an EVIDENCE_GLOBS
@@ -2497,9 +2463,36 @@ def build_cutoff_keys_armed(ctx) -> dict:
 # --------------------------------------------------------------------------------------------
 
 
+def _resolve_annotations():
+    """The memory-tree kit's annotations CLI, through `resolve_kit_dir` like every sibling lookup."""
+    try:
+        kit = resolve_kit_dir("memory-tree", "annotations.py", pathlib.Path(__file__).resolve().parent)
+    except LookupError:
+        return None
+    return kit / "annotations.py"
+
+
+def read_defined_ids(ctx) -> tuple:
+    """`(doc, note)`: `{"ids", "slugs"}` from `annotations.py defined-ids --json` at the tree's root, or None
+    and why, where the kit does not resolve or the verb prints no such object (TOOL-dLinkedLibrary-4 S7)."""
+    cli = _resolve_annotations()
+    if cli is None:
+        return None, "the memory-tree kit is not installed beside this one"
+    try:
+        out = subprocess.run([sys.executable, str(cli), "defined-ids", "--json"], cwd=str(ctx.root),
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        doc = json.loads(out.stdout) if out.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        return None, f"the defined ids could not be read: {exc}"
+    if not isinstance(doc, dict) or not isinstance(doc.get("ids"), list) or not isinstance(doc.get("slugs"), list):
+        said = ((out.stderr or "").strip().splitlines() or [f"exit {out.returncode}"])[-1]
+        return None, f"annotations.py defined-ids printed no id object: {said[:240]}"
+    return doc, ""
+
+
 def build_source_cited_ids_with_no_record(ctx) -> dict:
     name = "source_cited_ids_resolving_to_no_record"
-    grammar_re, anchors = ctx.id_re, ctx.anchors
+    grammar_re = ctx.id_re
     mem = ctx.memory_root + "/"
 
     tracked = ctx.git.run("ls-files")
@@ -2513,21 +2506,13 @@ def build_source_cited_ids_with_no_record(ctx) -> dict:
     # at two hashes, so a spec titling itself with its own id is NOT anchored by it. Without the
     # H1 pattern the memory-tree corpus checker also carries, every spec id in the tree reads as
     # undefined and this signal reports a hundred-odd phantom findings. Measured that way first.
-    defined, slugs = set(), set()
-    for rel in paths:
-        if not rel.startswith(mem):
-            continue
-        try:
-            text = (ctx.root / rel).read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        for anchor in anchors + (ctx.own_id_re,):
-            for m in anchor.finditer(text):
-                uid = m.group(1)
-                defined.add(uid)
-                s = _parse_slug(uid, ctx.root)
-                if s:
-                    slugs.add(s)
+    # ONE ANSWER TO "IS THIS ID DEFINED" (TOOL-dLinkedLibrary-4 S7): the memory-tree kit's
+    # `annotations.py defined-ids --json` derives it, run as a process as the ask projection runs
+    # the index generator, and a tree where that kit does not resolve leaves this signal unread.
+    defined_doc, why = read_defined_ids(ctx)
+    if defined_doc is None:
+        return _build_not_asked(name, why)
+    defined, slugs = set(defined_doc["ids"]), set(defined_doc["slugs"])
 
     # CITATIONS: any id anywhere in tracked source OUTSIDE the memory root. Deliberately the whole
     # tracked non-memory population rather than the product globs: the question here is citation
@@ -4163,7 +4148,6 @@ class Ctx:
         # ONE accessor for both projections, so the citation scan and the definition scan
         # cannot drift apart into two spellings of the same grammar.
         self.id_re = re.compile(_resolve_ident(root, fams))
-        self.anchors = _resolve_anchors(root, fams)
         # TOOL-dWitnessedBar-16 S8: the shrink-only lists, the pins and the baselines are populations.
         self.ledger, self.registrations, self.pins, self.baselines = read_drift_populations(root)
         self.shrink_only = {r.home: r.population for r in self.registrations if r.direction == "shrink-only"}

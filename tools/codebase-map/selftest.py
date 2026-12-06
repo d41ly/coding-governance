@@ -548,6 +548,22 @@ def test_remedy_paths_are_real(tmp: Path):
     inv = (repo / "memory" / "map" / "generated" / "inventories.json").read_text(encoding="utf-8")
     assert f"{PFX}{KIT_NAME}/gen_map.py" in inv, inv[:400]
 
+    # TOOL-dLinkedLibrary-4 S5/AC5: the annotation index is an artifact, the memory-tree kit's `index`
+    # stdout. One note planted in a tracked module and not re-rendered reads STALE naming annotations.json
+    # alone, and --write renders its row. The note is composed here, so this file carries none.
+    idx = repo / "memory" / "map" / "generated" / "annotations.json"
+    assert idx.read_text(encoding="utf-8") == "[]\n", "a tree holding no note rendered an index other than []"
+    mod = repo / "src" / "mod.py"
+    mod.write_text(mod.read_text(encoding="utf-8") + "# " + "gov" + ":note layer.memory — a planted note → layer.memory\n",
+                   encoding="utf-8")
+    got = run(f"{PFX}{KIT_NAME}/gen_map.py", "--check")
+    stale = [ln for ln in got.stdout.splitlines() if ln.startswith("STALE:")]
+    assert got.returncode == 1 and len(stale) == 1 and "annotations.json" in stale[0], (
+        f"--check did not read the un-rendered annotation index as stale, alone: rc={got.returncode} {got.stdout}")
+    fixed = run(f"{PFX}{KIT_NAME}/gen_map.py", "--write")
+    assert fixed.returncode == 0, fixed.stdout + fixed.stderr
+    assert '"path": "src/mod.py", "line": 3' in idx.read_text(encoding="utf-8"), idx.read_text(encoding="utf-8")
+
 
 def test_gen_map_declared_python(tmp: Path):
     """TOOL-dHomeGraded-3 AC1: `GEN_MAP_PYTHON` hands the run to the command it names, with the run's

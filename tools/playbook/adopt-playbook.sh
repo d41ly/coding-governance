@@ -558,7 +558,7 @@ resolve-family|0|edges: resolved · site.md:1 · serves=PLAY-dOrderedCharter-28 
 resolve-clause|0|edges: resolved · site.md:1 · carries-clause=cl-dAlpha-0001 · clause-id cl-dAlpha-0001
 bad-section|1|site.md:5: `**Edges:** implements=doc.build-method#` holds the target 'doc.build-method#', a malformed section target
 bad-block|1|site.md:5: `**Edges:** tests=kit.y implements=kit.z` carries a second `type=` pair
-bad-note-refs|1|site.py:1: `# gov:note layer.memory — x → y refs=a b` refs segment holds the target 'a b'
+bad-note-refs|1|site.py:1: refs= holds the ref 'a b', and a ref holds no space, comma or bracket
 leg-unregistered|0|edges: leg rows · 1 tests target(s) unarmed until their namespace is registered|is not registered
 leg-unregistered|0|edges: green · 1 edge(s)
 leg-unarmed|0|edges: green · 1 edge(s)|resolves to no row

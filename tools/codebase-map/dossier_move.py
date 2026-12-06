@@ -180,7 +180,7 @@ def run_propose_call(root: Path, tool: Path, feature: str, name: str, directive:
                      unit: str) -> tuple[int, str]:
     """`(exit, the last line printed)` of one `reuse_entries.py propose` call at `root`."""
     p = subprocess.run([sys.executable, str(tool), "propose", "--feature", feature, "--name", name,
-                        "--text", directive, "--need", need, "--anchor", f"gov:feature {feature}",
+                        "--text", directive, "--need", need, "--anchor", f"gov:feature feature.{feature}",
                         "--build", build, "--unit", unit], cwd=str(root), capture_output=True, text=True,
                        encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
     said = [ln for ln in (p.stdout + p.stderr).splitlines() if ln.strip()]

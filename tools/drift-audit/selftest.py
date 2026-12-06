@@ -81,15 +81,6 @@ REPORT_REL = f"{ROOT_PFX}{KIT_NAME}/drift_report.py"
 FAILS: list[str] = []
 
 
-def resolve_grammar_name() -> str:
-    """The id grammar kit's directory NAME in this install, or "" where none is installed: a
-    fixture built from this install cannot carry a kit this install does not have."""
-    try:
-        return resolve_kit_dir("memory-tree", "id_grammar.py", KIT).name
-    except LookupError:
-        return ""
-
-
 SKIPS: list[str] = []
 EXECUTED: list[str] = []
 # TOOL-dLoggedFlight-13. The suite printed "all checks passed" with no count behind it, so an arm
@@ -97,7 +88,9 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 494
+CHECK_FLOOR = 496
+# 494 -> 496, TOOL-dLinkedLibrary-4 S1: the two checks of `test_note_refs_not_evidence`, COUNTED off the
+# arm rather than measured, because the unit pass runs no suite.
 # 486 -> 494, TOOL-dWitnessedBar-1: the eight checks of `test_gate_health`, two per `--fixture` case,
 # COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 482 + 482 -> 486, TOOL-aSparedSpawn-34, the merge of local main into aSparedSpawn: base 478, plus 4
@@ -2813,6 +2806,33 @@ def test_evidence_oracle(tmp: pathlib.Path) -> None:
           f"detail: {[row['id'] for row in read_signal()['detail']]}")
 
 
+def test_note_refs_not_evidence(tmp: pathlib.Path) -> None:
+    """The `note-refs-not-evidence` plant (TOOL-dLinkedLibrary-4 S1, AC2): an OPEN spec whose id the
+    product source cites only on a `gov` note head line's `refs=` reads 0 on Signal 2, and the same id
+    on a plain comment line reads 1. Both halves, since only the pair discriminates a filter from a
+    signal that counts nothing. The note is composed here, so this file carries no head line."""
+    r = make_repo(tmp, name="noterefs")
+    unit, mark = "TOOL-aNoted-1", "gov" + ":note"
+    spec = pathlib.Path(SPEC_DIR_FOR_FIXTURE) / "2026-01-04-spec-aNoted-1.md"
+    (r / spec).write_text(f"# {unit} — a noted thing\n\n"
+                          "**Status:** OPEN · rev-1 · 2026-01-04 · node a · Tier-2 · base 0000000\n",
+                          encoding="utf-8", newline="\n")
+    (r / "src" / "noted.py").write_text(f"# {mark} layer.memory — a pointer → layer.memory refs={unit}\n",
+                                        encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite an open spec on a note line only", "--no-verify"], r)
+    sig = read_one_signal(r, "non_terminal_specs_cited_by_product_source")
+    check("note refs: an id cited only on a note line is not evidence its unit shipped",
+          all(row["id"] != unit for row in sig["detail"]), f"detail: {sig['detail']}")
+    (r / "src" / "plain.py").write_text(f"# cites {unit} on a plain comment line\n", encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite it on a plain comment line", "--no-verify"], r)
+    sig = read_one_signal(r, "non_terminal_specs_cited_by_product_source")
+    check("note refs: the same id on a plain comment line IS evidence, the filter hides no plain citation",
+          [row["cited_in"] for row in sig["detail"] if row["id"] == unit] == [["src/plain.py"]],
+          f"detail: {sig['detail']}")
+
+
 def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
     """The local fallback is not a second grammar, and this is what keeps it honest.
 
@@ -2866,9 +2886,22 @@ def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
 # ---------------------------------------------------------------------------------------------
 
 
+def seed_definitions_kit(r: pathlib.Path) -> None:
+    """The whole memory-tree kit of this install laid into the fixture `r` under its own name, FAMILIES
+    declared, and committed. The source-citation signal's definitions half is that kit's `annotations.py
+    defined-ids --json` (TOOL-dLinkedLibrary-4 S7), which runs the kit's id grammar, and that grammar
+    refuses a tree declaring no family."""
+    kit = resolve_kit_dir(LEDGER_KIT_HOME, "annotations.py", KIT)
+    shutil.copytree(kit, r / kit.name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    (r / ".memory-tree.conf").write_text('MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: the definitions kit beside drift-audit", "--no-verify"], r)
+
+
 def test_source_cited_ids(tmp: pathlib.Path) -> None:
     NL = chr(10)
     r = make_repo(tmp, name="citations")
+    seed_definitions_kit(r)
     conf = r / ".memory-tree.conf"
     proj = r / KIT_NAME / "drift_signals.py"
 
@@ -2951,12 +2984,13 @@ def test_source_cited_ids(tmp: pathlib.Path) -> None:
           read_signal()["value"] == narrow + 1,
           f"value {narrow} -> {read_signal()['value']}, wanted +1 once the family was declared")
 
-    # ---- THE WHOLE REPORT SURVIVES A TREE WITH NO ID GRAMMAR KIT. This fixture has never had one, so
-    # the assertion is that the run RETURNS at all rather than raising and taking the other signals
-    # with it -- the failure mode is a dead leg for that adopter, not a missing signal.
-    check("citations: the report returns in a tree with drift-audit and no id grammar kit",
-          not (resolve_grammar_name() and (r / resolve_grammar_name() / "id_grammar.py").exists()) and read_signal()["signal"],
-          "the fixture unexpectedly has an id grammar kit beside it")
+    # ---- THE WHOLE REPORT SURVIVES A TREE WITH NO DEFINITIONS KIT. A fresh fixture carries the ledger
+    # factory's files and no `annotations.py`, so the signal reads NOT ASKED with its note rather than
+    # raising and taking the other signals with it -- the failure mode is a dead leg for that adopter,
+    # not a missing signal (TOOL-dLinkedLibrary-4 S7).
+    bare = read_one_signal(make_repo(tmp, name="citations-nokit"), "source_cited_ids_resolving_to_no_record")
+    check("citations: the report returns in a tree with drift-audit and no definitions kit, the signal unread",
+          bare.get("not_asked") is True and "memory-tree" in str(bare["detail"]), f"signal: {bare}")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -2973,6 +3007,7 @@ def test_report_only_signal_is_judged_against_its_pin(tmp: pathlib.Path) -> None
     status line cannot afford that: it trains a reader to ignore the column.
     """
     r = make_repo(tmp, name="pinned")
+    seed_definitions_kit(r)
     proj = r / KIT_NAME / "drift_signals.py"
     NL = chr(10)
 
@@ -4705,6 +4740,7 @@ def main() -> int:
         test_ratchet_message_states_its_window(tmp)
         test_lang_mode_ratchet(tmp)
         test_evidence_oracle(tmp)
+        test_note_refs_not_evidence(tmp)
         test_local_grammar_matches_the_extractor(tmp)
         test_source_cited_ids(tmp)
         test_report_only_signal_is_judged_against_its_pin(tmp)

@@ -122,8 +122,8 @@ owner = "TOOL-dLinkedLibrary-12"
 
 [[marker]]
 word = "note"
-reader = "{prefix}/playbook/edge_grammar.py"
-reads = "NOTE_RE: a note's refs= segment"
+reader = "{prefix}/memory-tree/annotations.py"
+reads = "parse_note_line: a note's tags, definition, target and refs=, which the grammar arm grades"
 kind = "marker"
 owner = "TOOL-dLinkedLibrary-12"
 
@@ -206,8 +206,8 @@ owner = "TOOL-dLinkedLibrary-12"
 
 [[marker]]
 word = "feature"
-reader = "{prefix}/playbook/record_extract.py"
-reads = "FEATURE_RE: a feature-tag anchor"
+reader = "{prefix}/memory-tree/annotations.py"
+reads = "parse_note_line: a feature-tag anchor, which the feature arm joins with the reuse entries; record_extract.py's FEATURE_RE spells it again"
 kind = "marker"
 owner = "TOOL-dLinkedLibrary-12"
 
@@ -252,3 +252,10 @@ reader = "{prefix}/unattended/check-unattended.sh"
 reads = "the stem its comment names the argv pair by"
 kind = "pair"
 owner = "TOOL-dLinkedLibrary-12"
+
+[[marker]]
+word = "end"
+reader = "{prefix}/memory-tree/annotations.py"
+reads = "parse_note_line: an end line's tag, which the span arm pairs with the note it closes"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-4"

@@ -163,7 +163,28 @@ def _artifacts() -> dict[Path, str]:
     symbols = getattr(ext, "all_symbols", list)()
     if symbols:
         arts[gen_dir / "symbols.json"] = m.render_symbols_json(symbols)
+    arts[gen_dir / "annotations.json"] = _render_annotation_index()
     return arts
+
+
+def _render_annotation_index() -> str:
+    """TOOL-dLinkedLibrary-4 S5: `generated/annotations.json`, the stdout of the memory-tree kit's
+    `annotations.py index`, run as a process from the repo root and never imported, so this kit holds no
+    second parser of a note; `[]` where the tree holds none. The kit is found through `map_lib`'s inline
+    resolver, which an adopter's own `map_extractors.py` may not carry; MapError naming memory-tree where
+    it does not resolve or the verb fails."""
+    import subprocess
+    try:
+        kit = m.resolve_kit_dir("memory-tree", "annotations.py", Path(os.path.abspath(__file__)).parent)
+    except LookupError as exc:
+        raise m.MapError(f"the annotation index needs the memory-tree kit's annotations.py: {exc}") from None
+    p = subprocess.run([sys.executable, str(kit / "annotations.py"), "index"], cwd=str(m.repo_root()),
+                       capture_output=True, stdin=subprocess.DEVNULL)
+    if p.returncode != 0:
+        said = p.stderr.decode("utf-8", "replace").strip().splitlines()
+        raise m.MapError(f"the memory-tree kit's annotations.py index exited {p.returncode}: "
+                         f"{said[-1] if said else 'no message'}")
+    return p.stdout.decode("utf-8").replace("\r\n", "\n")
 
 
 def _write(path: Path, content: str) -> None:
