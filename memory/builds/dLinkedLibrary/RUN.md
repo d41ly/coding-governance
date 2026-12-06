@@ -213,3 +213,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T07:46:05Z draw · re-dispatch · TOOL-dLinkedLibrary-5 · 31/186 · 20261206T074605Z-0cb509
 
 2026-12-06T07:46:06Z dispatch · item e1d8fe2c TOOL-dLinkedLibrary-5 · reason memory/views/holds-now.md memory/views/reuse.md .memory-tree.conf memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-5-acceptance-ledger.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md memory/guides/SESSION-KICKOFF.md tools/memory-tree/README.md tools/memory-tree/library_views.py
+
+2026-12-06T08:22:48Z brief · item TOOL-dLinkedLibrary-60 · reason e43931afaf39 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-60-build-brief.md
