@@ -260,9 +260,11 @@ _DEFAULT_INTERPRETER = "node"
 _SAFE_ARG = re.compile(r"^[A-Za-z0-9_.=/:@+-]+$")
 
 
-def load_fragment(path: Path) -> dict:
+def load_fragment(path: Path, pack: bool = True) -> dict:
     """Read + validate a fragment file. Every required key must be a non-empty string; the two
-    optional ones are defaulted when absent and refused when malformed.
+    optional ones are defaulted when absent and refused when malformed. With `pack`, the default, the
+    six pack fields are graded too (TOOL-dWellOiledMachine-10 S1); `--resolve-fragment`, which prints a
+    hook path and renders nothing, reads without them.
 
     A fragment missing `marker` would leave the dedup test and check-wiring's arm nothing to join
     on, so this refuses rather than defaulting: a silently marker-less fragment re-appends its hook
@@ -291,7 +293,56 @@ def load_fragment(path: Path) -> dict:
     if "purpose" in frag and not check_purpose_shape(frag["purpose"]):
         raise ValueError(f"fragment {path} purpose must be a string of one line and at most "
                          f"{_PURPOSE_MAX_BYTES} bytes, or {{\"pending\": \"<ask id>\"}}")
+    if pack:
+        out.update(check_pack_fields(frag, path))
     return out
+
+
+# THE PACK CONTRACT (TOOL-dWellOiledMachine-10 S1): six fields every fragment carries beside its five, read
+# into the pack table and by the dispatcher. `witness` is the one that may be absent.
+_PACK_FIELDS = ("owner", "class", "failure", "budget-ms", "key")
+_PACK_CLASSES = ("refuse", "warn", "record")
+_PACK_FAILURES = ("closed", "open")
+_POLICY_KEY = re.compile(r"\A(?:none|[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)\Z")
+
+
+def check_pack_fields(frag: dict, path) -> dict:
+    """The six pack fields -> {field: value}; ValueError naming the file and the field outside its set."""
+    def refuse(field: str, why: str):
+        raise ValueError(f"fragment {path} field {field}: {why}")
+    out = {}
+    for k in ("owner", "key"):
+        v = frag.get(k)
+        if not isinstance(v, str) or not v.strip() or any(c.isspace() for c in v):
+            refuse(k, "missing, empty or holding whitespace")
+        out[k] = v
+    if not _POLICY_KEY.match(out["key"]):
+        refuse("key", f"{out['key']!r} is neither none nor a policy key")
+    for k, allowed in (("class", _PACK_CLASSES), ("failure", _PACK_FAILURES)):
+        if frag.get(k) not in allowed:
+            refuse(k, f"{frag.get(k)!r} is outside {', '.join(allowed)}")
+        out[k] = frag[k]
+    b = frag.get("budget-ms")
+    if not isinstance(b, int) or isinstance(b, bool) or b <= 0:
+        refuse("budget-ms", f"{b!r} is not a positive integer")
+    out["budget-ms"] = b
+    w = frag.get("witness")
+    if w is not None:
+        if not (isinstance(w, dict) and sorted(w) == ["reader", "record"]
+                and all(isinstance(v, str) and v.strip() and "\n" not in v for v in w.values())):
+            refuse("witness", "must be {record, reader}, each a one-line string, or absent")
+        out["witness"] = w
+    return out
+
+
+def render_pack_fields(frag: dict) -> str:
+    """`--resolve-pack`: a loaded fragment, one `key=value` per line, the one view check-wiring reads."""
+    lines = [f"{k}={frag[k]}" for k in ("name", "event", "matcher", "marker", "hook_path", "interpreter")]
+    lines.append("args=" + " ".join(frag["args"]))
+    lines += [f"{k}={frag[k]}" for k in _PACK_FIELDS]
+    if frag.get("witness"):
+        lines += [f"witness.record={frag['witness']['record']}", f"witness.reader={frag['witness']['reader']}"]
+    return "\n".join(lines)
 
 
 _PURPOSE_MAX_BYTES = 120
@@ -427,97 +478,6 @@ def check_ours(command, marker: str, hook_path: str) -> bool:
     return marker in text and PurePosixPath(hook_path).name in text
 
 
-def set_group(pre: list, matcher: str, marker: str, hook_path: str) -> None:
-    """Move the entry carrying `marker` (and the hook's basename — `check_ours`) OUT of every group
-    under this event whose matcher is not `matcher`, dropping any group that emptied. The caller
-    then lands the fragment's entry in the group holding its matcher, so the hook fires on exactly
-    the events the fragment declares.
-
-    The re-match is scoped to marker AND event — `pre` is one event's group list — so a basename
-    marker shared across events (`procmon-hook.js` on PostToolUse and on SessionStart) never moves
-    the other event's entry. A matcher-less group counts as "differs": that is the shape the two
-    SessionStart entries had before TOOL-aReplayedCard-2, and it is the migration this exists for.
-    A foreign command in the same group stays where it is, and a group that was empty before this
-    ran is left alone — only a group THIS move emptied is dropped.
-    """
-    kept: list = []
-    for g in pre:
-        if isinstance(g, dict) and g.get("matcher") != matcher and isinstance(g.get("hooks"), list):
-            before = g["hooks"]
-            g["hooks"] = [h for h in before
-                          if not (isinstance(h, dict) and check_ours(h.get("command", ""), marker, hook_path))]
-            if before and not g["hooks"]:
-                continue
-        kept.append(g)
-    pre[:] = kept
-
-
-def merge(obj: dict, hook_path: str, frag: dict, frag_file: str | None = None) -> dict:
-    """Ensure the fragment's hook is present in obj (mutates + returns obj)."""
-    hook_path = resolve_hook_path(hook_path, frag_file)
-    event, matcher, marker = frag["event"], frag["matcher"], frag["marker"]
-    hooks = obj.setdefault("hooks", {})
-    if not isinstance(hooks, dict):
-        raise ValueError("settings 'hooks' is not an object")
-    pre = hooks.setdefault(event, [])
-    if not isinstance(pre, list):
-        raise ValueError(f"settings 'hooks.{event}' is not an array")
-    entry = {"type": "command",
-             "command": render_command(hook_path, frag.get("interpreter", _DEFAULT_INTERPRETER),
-                                       frag.get("args", ()))}
-    set_group(pre, matcher, marker, hook_path)
-    group = next((g for g in pre if isinstance(g, dict) and g.get("matcher") == matcher), None)
-    if group is None:
-        pre.append({"matcher": matcher, "hooks": [entry]})
-        return obj
-    inner = group.setdefault("hooks", [])
-    if not isinstance(inner, list):
-        raise ValueError(f"settings {matcher} group 'hooks' is not an array")
-    # THE MARKER SAYS "this is our hook"; THE COMMAND SAYS "and it is the right one". Those are
-    # two questions and this used to ask only the first, so an already-wired tree was a no-op even
-    # when its command named a path the kit no longer ships. That is not a cosmetic gap: it is how a
-    # tree keeps a command pointing at a withdrawn file and loses the hook silently.
-    #
-    # The compare is FRAGMENT-LEVEL, per TOOL-dRetiredFork-14 F0: the fragment supplies hook_path, so
-    # a fragment gov owns repaths on the same run as the default one, and an adopter who cannot
-    # edit that fragment without forking gets the fix for free. The rejected alternative was a
-    # `--rewrite-stale-path` flag, which puts the decision on whoever remembers to pass it.
-    # It compares the WHOLE rendered command, not the path inside it: a changed argument list is
-    # the same drift as a moved file — the hook runs, and does the wrong verb.
-    want = entry["command"]
-    for h in inner:
-        if not isinstance(h, dict) or not check_ours(h.get("command", ""), marker, hook_path):
-            continue
-        if str(h.get("command", "")) != want:
-            h["command"] = want   # REWRITE in place: same hook, right command
-        return obj                # found either way -- never append a second entry
-    inner.append(entry)
-    return obj
-
-
-def remove_entry(obj: dict, hook_path: str, frag: dict, frag_file: str | None = None) -> dict:
-    """`--unwire` (TOOL-aRepatriatedFork-11 S4): the inverse of `merge` for ONE fragment. From the
-    group under the fragment's event AND matcher, drop the entry `check_ours` calls this hook, and
-    the group too if that emptied it. A foreign command beside it is kept, and nothing under any
-    other matcher is read. Absent is not an error: govkit calls this on a rollback, where the entry
-    may never have been written."""
-    hook_path = resolve_hook_path(hook_path, frag_file)
-    pre = obj.get("hooks", {}).get(frag["event"]) if isinstance(obj.get("hooks"), dict) else None
-    if not isinstance(pre, list):
-        return obj
-    kept: list = []
-    for g in pre:
-        if isinstance(g, dict) and g.get("matcher") == frag["matcher"] and isinstance(g.get("hooks"), list):
-            before = g["hooks"]
-            g["hooks"] = [h for h in before
-                          if not (isinstance(h, dict) and check_ours(h.get("command", ""), frag["marker"], hook_path))]
-            if before and not g["hooks"]:
-                continue
-        kept.append(g)
-    pre[:] = kept
-    return obj
-
-
 def _load(path: Path) -> dict:
     if not path.exists():
         return {}
@@ -534,45 +494,249 @@ def _dump(obj: dict) -> str:
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
-def run(settings_file: str, hook_path: str, check: bool, frag: dict,
-        frag_file: str | None = None, unwire: bool = False) -> int:
-    path = Path(settings_file)
-    existed = path.exists()
-    what = f"{frag['name']} {frag['matcher']} hook"
+def remove_legacy_entries(hooks: dict, frag: dict, hook_path: str) -> None:
+    """Take a fragment's OWN entry out of every group under its event, the shape every tree had before
+    the dispatcher (TOOL-dWellOiledMachine-10 S3): `check_ours` names it, a group that this emptied is
+    dropped, and a foreign command beside it stays where it was."""
+    pre = hooks.get(frag["event"])
+    if not isinstance(pre, list):
+        return
+    kept: list = []
+    for g in pre:
+        if isinstance(g, dict) and isinstance(g.get("hooks"), list):
+            before = g["hooks"]
+            g["hooks"] = [h for h in before
+                          if not (isinstance(h, dict) and check_ours(h.get("command", ""), frag["marker"], hook_path))]
+            if before and not g["hooks"]:
+                continue
+        kept.append(g)
+    pre[:] = kept
+
+
+# THE DISPATCHER (TOOL-dWellOiledMachine-10 S2, S3). One settings entry per event runs it; the packs it
+# runs are the table beside the settings file, never the settings file itself.
+DISPATCHER = "dispatch.js"
+PACK_TABLE = "hook-packs.json"
+BASELINE = "baseline.settings.json"
+_PACK_ORDER = ("name", "matcher", "command", "owner", "class", "failure", "budget-ms", "key", "witness")
+
+
+def resolve_dispatcher() -> Path:
+    """The runtime kit's directory in THIS install, found through the sibling-kit resolver. ValueError
+    where no runtime kit resolves: a dispatcher entry naming a missing script would block every call
+    it matches under `onFailure: "block"`, so the render refuses rather than guessing a prefix."""
     try:
-        before = _dump(_load(path))
-        after = _dump((remove_entry if unwire else merge)(json.loads(before), hook_path, frag, frag_file))
+        return Path(resolve_kit_dir("runtime", DISPATCHER, Path(__file__).resolve().parent))
+    except LookupError as e:
+        raise ValueError(f"no runtime kit holding {DISPATCHER} in this install ({e}); every pack runs "
+                         f"behind its dispatcher, so nothing is wired without it") from None
+
+
+def build_pack_row(frag: dict, hook_path: str) -> dict:
+    """One pack-table row: the fragment's name, matcher, rendered command and its S1 fields."""
+    row = {"name": frag["name"], "matcher": frag["matcher"],
+           "command": render_command(hook_path, frag.get("interpreter", _DEFAULT_INTERPRETER), frag.get("args", ())),
+           **{k: frag[k] for k in _PACK_FIELDS}}
+    if frag.get("witness"):
+        row["witness"] = frag["witness"]
+    return {k: row[k] for k in _PACK_ORDER if k in row}
+
+
+def read_pack_table(path: Path) -> dict:
+    """The pack table at `path`, `{"schema": 1, "events": {}}` where it does not exist."""
+    if not path.exists():
+        return {"schema": 1, "events": {}}
+    data = _load(path)
+    if not isinstance(data.get("events"), dict):
+        raise ValueError(f"{path} holds no events map")
+    return data
+
+
+def set_pack_rows(table: dict, rows: list, unwire: bool = False) -> None:
+    """Each (event, row) replaces the row of its name in place, or is appended to its event in the order
+    given, which is registration order; a row of that name under another event is dropped. With
+    `unwire`, the rows of those names are removed instead. An event left with no pack is dropped."""
+    events = table["events"]
+    for event, row in rows:
+        for ev in list(events):
+            if ev != event or unwire:
+                events[ev] = [r for r in events[ev] if not (isinstance(r, dict) and r.get("name") == row["name"])]
+        if not unwire:
+            pre = events.setdefault(event, [])
+            at = next((i for i, r in enumerate(pre) if isinstance(r, dict) and r.get("name") == row["name"]), None)
+            if at is None:
+                pre.append(row)
+            else:
+                pre[at] = row
+    for ev in [e for e, rs in events.items() if not rs]:
+        del events[ev]
+
+
+def render_union(matchers) -> str:
+    """The union of the packs' matchers: `*` when any pack takes every subject, else each alternative
+    once, in registration order."""
+    parts: list = []
+    for m in matchers:
+        if m in ("", "*"):
+            return "*"
+        parts += [p for p in m.split("|") if p not in parts]
+    return "|".join(parts)
+
+
+def read_policy_value(key: str, default: str) -> str:
+    """`key` as the policy kit's `policy.py get` prints it in the target (cwd), run as a subprocess (S5).
+    No policy kit, a refusal or an overrun reads as `default`, the catalogue's value."""
+    try:
+        kit = resolve_kit_dir("policy", "policy.py", Path(__file__).resolve().parent)
+        p = subprocess.run([sys.executable, str(Path(kit) / "policy.py"), "get", key], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=60)
+    except (LookupError, OSError, subprocess.SubprocessError):
+        return default
+    got = p.stdout.strip() if p.returncode == 0 else ""
+    return got or default
+
+
+def render_dispatch_entries(obj: dict, table: dict, dispatcher_rel: str, on_failure: bool,
+                            permission_matcher: str) -> dict:
+    """Every event's dispatcher entry, rendered from the table: one group per event, its matcher the union
+    of its packs', its command the dispatcher with the event, `onFailure: "block"` when `on_failure`. A
+    PermissionRequest entry is rendered whenever `permission_matcher` is given. Every other group of the
+    event, a foreign command's, is kept byte-unchanged after it (S3)."""
+    hooks = obj.setdefault("hooks", {})
+    if not isinstance(hooks, dict):
+        raise ValueError("settings 'hooks' is not an object")
+    mine = f'runtime/{DISPATCHER}"'
+    for ev, pre in list(hooks.items()):
+        if not isinstance(pre, list):
+            raise ValueError(f"settings 'hooks.{ev}' is not an array")
+        kept: list = []
+        for g in pre:
+            if isinstance(g, dict) and isinstance(g.get("hooks"), list):
+                before = g["hooks"]
+                g["hooks"] = [h for h in before if not (isinstance(h, dict) and mine in str(h.get("command", "")))]
+                if before and not g["hooks"]:
+                    continue
+            kept.append(g)
+        pre[:] = kept
+    wanted = {ev: render_union(r.get("matcher", "") for r in rows) for ev, rows in table["events"].items() if rows}
+    if permission_matcher:
+        wanted.setdefault("PermissionRequest", permission_matcher)
+    for ev, matcher in wanted.items():
+        entry = {"type": "command", "command": f'node "${{CLAUDE_PROJECT_DIR}}/{dispatcher_rel}" {ev}'}
+        if on_failure:
+            entry["onFailure"] = "block"
+        hooks.setdefault(ev, []).insert(0, {"matcher": matcher, "hooks": [entry]})
+    for ev in [e for e, pre in hooks.items() if pre == []]:
+        del hooks[ev]
+    return obj
+
+
+def render_ask_rules(obj: dict, baseline_ask: list, judge: str) -> dict:
+    """S7: tracked settings carry the baseline's ask rules under `runtime.attended-judge` `allowance` or
+    `person`, and none of them under `classifier-or-person`."""
+    perms = obj.get("permissions")
+    if judge in ("allowance", "person"):
+        perms = obj.setdefault("permissions", {})
+        ask = perms.setdefault("ask", [])
+        ask += [r for r in baseline_ask if r not in ask]
+    elif isinstance(perms, dict) and isinstance(perms.get("ask"), list):
+        perms["ask"] = [r for r in perms["ask"] if r not in baseline_ask]
+        if not perms["ask"]:
+            del perms["ask"]
+        if not perms:
+            del obj["permissions"]
+    return obj
+
+
+def read_baseline_ask(kit: Path) -> list:
+    """The gated tools, `permissions.ask` of the runtime kit's baseline; [] where it does not exist."""
+    f = kit / BASELINE
+    if not f.exists():
+        return []
+    ask = (_load(f).get("permissions") or {}).get("ask")
+    if not isinstance(ask, list) or not all(isinstance(r, str) and r for r in ask):
+        raise ValueError(f"{f} permissions.ask is not a list of tool names")
+    return ask
+
+
+def write_pack_table(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def run(settings_file: str, frags: list, check: bool, unwire: bool = False) -> int:
+    """Wire (or with `unwire`, take out) each (fragment, fragment file, resolved hook path) as a pack:
+    its row set in the pack table beside the settings file, its own pre-dispatcher entry taken out, and
+    every event's dispatcher entry re-rendered from the whole table. `check` writes nothing and exits 1
+    when either file would change."""
+    path = Path(settings_file)
+    tpath = path.parent / PACK_TABLE
+    what = ", ".join(f"{f['name']} {f['event']}" for f, _ff, _hp in frags)
+    try:
+        before, tbefore = _dump(_load(path)), _dump(read_pack_table(tpath))
+        kit = resolve_dispatcher()
+        try:
+            rel = (kit / DISPATCHER).resolve().relative_to(Path.cwd().resolve()).as_posix()
+        except ValueError:
+            raise ValueError(f"{kit / DISPATCHER} is not under {Path.cwd()}, the target root every "
+                             f"command here is relative to") from None
+        table, obj = json.loads(tbefore), json.loads(before)
+        set_pack_rows(table, [(f["event"], build_pack_row(f, hp)) for f, _ff, hp in frags], unwire)
+        hooks = obj.setdefault("hooks", {})
+        if not isinstance(hooks, dict):
+            raise ValueError("settings 'hooks' is not an object")
+        for f, _ff, hp in frags:
+            remove_legacy_entries(hooks, f, hp)
+        baseline = read_baseline_ask(kit)
+        closed = read_policy_value("runtime.hook-failure", "closed") != "open"
+        render_dispatch_entries(obj, table, rel, closed, "|".join(baseline))
+        render_ask_rules(obj, baseline, read_policy_value("runtime.attended-judge", "classifier-or-person"))
+        after, tafter = _dump(obj), _dump(table)
     except ValueError as e:
         print(f"settings-merge: {e}", file=sys.stderr)
         return 2
-    if before == after:
+    if before == after and tbefore == tafter and (unwire or (path.exists() and tpath.exists())):
         print(f"settings-merge: {what} " + ("not wired" if unwire else "already wired") + f" in {settings_file}")
         return 0
-    if unwire:
-        try:
-            path.write_text(after, encoding="utf-8", newline="\n")
-        except OSError as e:
-            print(f"settings-merge: write failed: {e}", file=sys.stderr)
-            return 2
-        print(f"settings-merge: unwired {what} from {settings_file}")
-        return 0
     if check:
-        print(f"settings-merge: DRIFT — {settings_file} is missing the {what}", file=sys.stderr)
+        print(f"settings-merge: DRIFT — {settings_file} or {tpath.as_posix()} differs from the render "
+              f"of {what}", file=sys.stderr)
         return 1
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        if existed:
+        if path.exists() and before != after:
             Path(str(path) + ".bak").write_bytes(path.read_bytes())  # byte-faithful, not the normalized parse
         path.write_text(after, encoding="utf-8", newline="\n")
+        write_pack_table(tpath, tafter)
     except OSError as e:
         print(f"settings-merge: write failed: {e}", file=sys.stderr)
         return 2
-    print(f"settings-merge: wired {what} into {settings_file}"
-          + (f" (backed up to {settings_file}.bak)" if existed else " (created)"))
+    print(f"settings-merge: {'unwired' if unwire else 'wired'} {what} in {settings_file} and {tpath.as_posix()}")
     return 0
 
 
+def read_foreign_rows(root: Path) -> list:
+    """S3: the target's `[[foreign-hook]]` rows of `.governance/deploy.toml`, each `event`, `script`,
+    `owner` and `why`; [] with no file. ValueError naming the row and the field a row lacks."""
+    import tomllib
+    f = root / ".governance" / "deploy.toml"
+    if not f.exists():
+        return []
+    try:
+        rows = tomllib.loads(f.read_text(encoding="utf-8")).get("foreign-hook") or []
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise ValueError(f"cannot read {f}: {e}") from e
+    for i, r in enumerate(rows, 1):
+        for k in ("event", "script", "owner", "why"):
+            v = r.get(k) if isinstance(r, dict) else None
+            if not isinstance(v, str) or not v.strip() or (k != "why" and any(c.isspace() for c in v)):
+                raise ValueError(f"{f} [[foreign-hook]] row {i} field {k}: missing, empty or holding whitespace")
+    return rows
+
+
 def _selftest() -> int:
+    import os
+    import subprocess
     here = Path(__file__).resolve().parent
 
     def resolve_sibling(home: str, name: str) -> Path | None:
@@ -582,465 +746,537 @@ def _selftest() -> int:
         except LookupError:
             return None
 
+    def resolve_shipped(*cands: Path) -> Path | None:
+        return next((c for c in cands if c.is_file()), None)
+
     hp = ".claude/hooks/spawn-guard.js"
     cmd = render_command(hp)
-    # The default fragment's SCHEMA, pinned as a literal: these arms judge the merge, never the file, which
+    # The default fragment's SCHEMA, pinned as a literal: these arms judge the render, never the file, which
     # arm 12 reads. PINNED, never read back from the file, so a shipped fragment that drifts reds there.
     cap = {"name": "spawn-guard", "event": "PreToolUse", "matcher": "Workflow|Agent",
            "marker": "spawn-guard.js", "hook_path": hp}
-    with tempfile.TemporaryDirectory() as d:
-        root = Path(d)
+    # The pack fields every fixture fragment carries (TOOL-dWellOiledMachine-10 S1).
+    pack = {"owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none"}
+    capf = dict(cap, interpreter="node", args=[], **pack)
+    recall = {"name": "recall-opened", "event": "PostToolUse", "matcher": "Read",
+              "marker": "recall-opened.js", "hook_path": "{kit}/memory-recall/recall-opened.js"}
 
-        # 1) absent file -> creates the Workflow|Agent group + spawn-guard command, exit 0
-        sf = root / ".claude" / "settings.json"
-        assert run(str(sf), hp, check=False, frag=cap) == 0
-        wf = [g for g in json.loads(sf.read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
-              if g.get("matcher") == cap["matcher"]]
-        assert len(wf) == 1 and any(h["command"] == cmd for h in wf[0]["hooks"])
-        assert "\r" not in sf.read_text(encoding="utf-8")  # LF-only on every OS
+    # THE POLICY, faked for every render arm: `run` reads `runtime.hook-failure` and `runtime.attended-judge`
+    # through `read_policy_value`, a policy-kit subprocess per read, so the arms set the answers here and one
+    # arm (17d) asks the real reader. Restored before return.
+    policy: dict = {}
+    real_policy = globals()["read_policy_value"]
+    globals()["read_policy_value"] = lambda key, default: policy.get(key, default)
 
-        # 2) re-run -> byte-identical (no change); --check on a wired file -> 0
-        first = sf.read_text(encoding="utf-8")
-        assert run(str(sf), hp, check=False, frag=cap) == 0 and sf.read_text(encoding="utf-8") == first
-        assert run(str(sf), hp, check=True, frag=cap) == 0
+    def render_fixture(sf: Path, *frags: dict, check: bool = False, unwire: bool = False) -> int:
+        """`run` over fixture fragments, each already holding its resolved hook path."""
+        return run(str(sf), [(f, None, f["hook_path"]) for f in frags], check, unwire)
 
-        # 3) pre-existing unrelated key is preserved through the merge
-        sf2 = root / "s2.json"
-        sf2.write_text('{"model": "x"}\n', encoding="utf-8")
-        assert run(str(sf2), hp, check=False, frag=cap) == 0
-        o2 = json.loads(sf2.read_text(encoding="utf-8"))
-        assert o2["model"] == "x" and o2["hooks"]["PreToolUse"][0]["matcher"] == "Workflow|Agent"
+    def read_settings(sf: Path) -> dict:
+        return json.loads(sf.read_text(encoding="utf-8"))
 
-        # 4) pre-existing group w/ a FOREIGN command -> spawn-guard appended, foreign kept, ONE group
-        sf3 = root / "s3.json"
-        sf3.write_text(json.dumps({"hooks": {"PreToolUse": [
-            {"matcher": cap["matcher"],
-             "hooks": [{"type": "command", "command": "node other.js"}]}]}}) + "\n", encoding="utf-8")
-        assert run(str(sf3), hp, check=False, frag=cap) == 0
-        wf3 = [g for g in json.loads(sf3.read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
-               if g.get("matcher") == cap["matcher"]]
-        cmds = [h["command"] for h in wf3[0]["hooks"]]
-        assert len(wf3) == 1 and "node other.js" in cmds and cmd in cmds
+    def read_table(sf: Path) -> dict:
+        return json.loads((sf.parent / PACK_TABLE).read_text(encoding="utf-8"))
 
-        # 5) malformed JSON -> exit 2
-        sf4 = root / "s4.json"
-        sf4.write_text("{ not json", encoding="utf-8")
-        assert run(str(sf4), hp, check=False, frag=cap) == 2
-
-        # 6) --check on an absent file -> drift (1), and nothing written
-        sf5 = root / "sub" / "s5.json"
-        assert run(str(sf5), hp, check=True, frag=cap) == 1 and not sf5.exists()
-
-        # 6b) --unwire (TOOL-aRepatriatedFork-11 S4): wired by merge beside a FOREIGN command, then
-        # removed -> the foreign command stays, the entry is gone, --check reports drift again; a
-        # second --unwire is a no-op exit 0; unwiring the only entry drops the group it emptied.
-        sfu = root / "su.json"
-        sfu.write_text(sf3.read_text(encoding="utf-8"), encoding="utf-8")
-        assert run(str(sfu), hp, check=False, frag=cap, unwire=True) == 0
-        gu = json.loads(sfu.read_text(encoding="utf-8"))["hooks"]["PreToolUse"]
-        assert [h["command"] for h in gu[0]["hooks"]] == ["node other.js"], gu
-        assert run(str(sfu), hp, check=True, frag=cap) == 1
-        assert run(str(sfu), hp, check=False, frag=cap, unwire=True) == 0
-        sfu2 = root / "su2.json"
-        assert run(str(sfu2), hp, check=False, frag=cap) == 0 and run(str(sfu2), hp, check=False, frag=cap, unwire=True) == 0
-        assert json.loads(sfu2.read_text(encoding="utf-8"))["hooks"]["PreToolUse"] == []
-
-        # --- --fragment: a SECOND hook, on a different event and matcher -----------------------
-        recall = {"name": "recall-opened", "event": "PostToolUse", "matcher": "Read",
-                  "marker": "recall-opened.js",
-                  "hook_path": "{kit}/memory-recall/recall-opened.js"}
-        # The PIN is the shipped text, tokens and all -- that is what drift would change. The path
-        # used below is the RESOLVED one, because a fixture needs a real directory.
-        rhp = resolve_hook_path(recall["hook_path"])
-
-        # 7) a fragment adds ITS block and leaves the spawn-guard one alone; re-run is byte-identical
-        sf6 = root / "s6.json"
-        assert run(str(sf6), hp, check=False, frag=cap) == 0                 # spawn-guard first
-        cap_only = sf6.read_text(encoding="utf-8")
-        assert run(str(sf6), rhp, check=False, frag=recall) == 0
-        both = json.loads(sf6.read_text(encoding="utf-8"))["hooks"]
-        # PINNED AS A LITERAL, never as cap["matcher"]. This is the arm that has to fail when
-        # the shipped matcher narrows back to `Workflow`; asserting it against the constant it is
-        # checking would make it agree with any value the constant happens to hold.
-        assert [g["matcher"] for g in both["PreToolUse"]] == ["Workflow|Agent"]
-        assert [g["matcher"] for g in both["PostToolUse"]] == ["Read"]
-        assert recall["marker"] in both["PostToolUse"][0]["hooks"][0]["command"]
-        assert cap_only != sf6.read_text(encoding="utf-8")          # it really did change something
-        wired = sf6.read_text(encoding="utf-8")
-        assert run(str(sf6), rhp, check=False, frag=recall) == 0
-        assert sf6.read_text(encoding="utf-8") == wired             # AC10: re-run changes nothing
-        assert run(str(sf6), rhp, check=True, frag=recall) == 0
-        assert run(str(sf6), hp, check=True, frag=cap) == 0                   # ...and spawn-guard still reads wired
-
-        # 8) the fragment's OWN drift is detected independently of spawn-guard's
-        sf7 = root / "s7.json"
-        assert run(str(sf7), hp, check=False, frag=cap) == 0
-        assert run(str(sf7), rhp, check=True, frag=recall) == 1
-
-        # 9) a fragment with no marker is REFUSED, not defaulted — a marker-less fragment
-        #    re-appends its hook every run and reports UNWIRED forever.
-        #    The two OPTIONAL keys are refused when malformed, never defaulted over: an interpreter
-        #    outside the pair is a program name in a command Claude Code runs, and an arg outside
-        #    the closed class would render unquoted into that same command.
-        whole = {"name": "x", "event": "E", "matcher": "M", "marker": "m", "hook_path": "h"}
-        for broken in ({"name": "x", "event": "E", "matcher": "M", "hook_path": "h"},
-                       {"name": "x", "event": "E", "matcher": "M", "marker": " ", "hook_path": "h"},
-                       dict(whole, interpreter="perl"), dict(whole, interpreter=""),
-                       dict(whole, args="--x"), dict(whole, args=["a b"]), dict(whole, args=["x;id"]),
-                       dict(whole, args=['--x"']), dict(whole, args=[1]),
-                       ["not", "an", "object"]):
-            bf = root / "frag.json"
-            bf.write_text(json.dumps(broken), encoding="utf-8")
-            try:
-                load_fragment(bf)
-                raise AssertionError(f"accepted a bad fragment: {broken}")
-            except ValueError:
-                pass
-        assert main([str(root / "s8.json"), "--fragment", str(root / "nope.json")]) == 2
-
-        # 11) the MERGE is refused when the hook script it would dispatch does not exist. The
-        #     wired-but-script-missing state is reachable from two separate WIRE commands run out of
-        #     order, and it makes Claude Code run `node` against nothing on every matching call.
-        sf9, gone, there = root / "s9.json", root / "gone.js", root / "here.js"
-        cfrag = root / "cap.fragment.json"
-        cfrag.write_text(json.dumps(cap) + "\n", encoding="utf-8")
-        assert main([str(sf9), "--fragment", str(cfrag), "--hook-path", str(gone)]) == 2 and not sf9.exists()
-        assert main([str(sf9), "--fragment", str(cfrag), "--hook-path", str(gone), "--check"]) == 1, "--check is a report, not a merge"
-        there.write_text("// stub\n", encoding="utf-8")
-        assert main([str(sf9), "--fragment", str(cfrag), "--hook-path", str(there)]) == 0 and sf9.exists()
-
-        # 12) TOOL-dBoundRoles-25 S6: with no --fragment the merge wires the roles kit's spawn-guard.fragment.json,
-        #     read from its file. Beside a roles kit the default resolves and declares the pinned schema; in a
-        #     settings-merge-only install (arm 18's copy) no roles kit resolves, so a no-fragment run exits 2 and
-        #     writes nothing: there is no built-in fragment left to wire a deleted hook.
-        sf12 = root / "s12.json"
-        try:
-            shipped12 = resolve_default_fragment()
-        except ValueError:
-            shipped12 = None
-        if shipped12 is not None:
-            got12 = load_fragment(shipped12)
-            assert {k: got12[k] for k in _FRAGMENT_KEYS} == dict(cap, hook_path="{here}/spawn-guard.js"), got12
-            assert (got12["interpreter"], got12["args"]) == ("node", [])
-        else:
-            assert main([str(sf12)]) == 2 and not sf12.exists(), "a no-fragment run with no roles kit wired something"
-            assert main([str(sf12), "--check"]) == 2 and not sf12.exists()
-
-        # 10) the SHIPPED fragment beside this script parses and declares the schema check-wiring
-        #     joins on. Skipped, not failed, in a project that did not adopt memory-recall.
-        shipped = resolve_sibling("memory-recall", "recall-opened.fragment.json")
-        if shipped is not None and shipped.is_file():
-            got = load_fragment(shipped)
-            # The shipped hook_path is `{here}`-relative (TOOL-aRepatriatedFork-2 S4), so a renamed
-            # kit dir resolves; the fixture above keeps `{kit}` because it has no fragment file.
-            pinned = dict(recall, hook_path="{here}/recall-opened.js")
-            assert {k: got[k] for k in _FRAGMENT_KEYS} == pinned, \
-                f"shipped fragment drifted from the pinned schema: {got}"
-            # A fragment carrying neither optional key is DEFAULTED, and the defaults are the
-            # pre-1.4 render: this is what keeps the three older fragments byte-identical.
-            assert (got["interpreter"], got["args"]) == ("node", [])
-
-        # --- TOOL-aReplayedCard-2: interpreter + args, {here}, the whole-command rewrite, the
-        #     re-match. The four fragments are located the way the arms locate them — beside this
-        #     script in an adopter, at the kit's home in gov — and an arm whose subject is absent
-        #     SAYS so rather than passing over nothing.
-        def resolve_shipped(*cands: Path) -> Path | None:
-            return next((c for c in cands if c.is_file()), None)
-
-        card = resolve_shipped(here / "orientation-card.fragment.json",
-                          here.parent / "skills" / "session-kickoff" / "orientation-card.fragment.json")
-        replay = resolve_shipped(here / "orientation-replay.fragment.json",
-                            here.parent / "skills" / "session-kickoff" / "orientation-replay.fragment.json")
-        cw = resolve_shipped(here / "check-wiring.fragment.json")
-        pm = resolve_sibling("process-monitor", "procmon-session.fragment.json")
-
-        # 13) the render: a bash fragment with arguments lands as UNQUOTED tokens after the quoted
-        #     path, `{here}` resolves to the fragment's own directory, and the token never survives.
-        assert render_command("k/x.sh", "bash", ["--card", "--write"]) == \
-            'bash "${CLAUDE_PROJECT_DIR}/k/x.sh" --card --write'
-        assert render_command("k/x.js") == 'node "${CLAUDE_PROJECT_DIR}/k/x.js"'
-        try:
-            resolve_hook_path("{here}/x.sh")
-            raise AssertionError("{here} resolved with no fragment file to resolve it against")
-        except ValueError:
-            pass
-        # 13b) TOOL-aRepatriatedFork-36: an `adopter-owned` receipt row carrying the source of gov's
-        #      engine row at the resolved path moves the hook to the target's own copy; the owned
-        #      row alone, with no engine row at that path, joins to nothing.
-        _cwd13 = Path.cwd()
-        try:
-            __import__("os").chdir(root)
-            (root / ".governance").mkdir()
-            (root / "k").mkdir()
-            frag13 = root / "k" / "f.fragment.json"
-            frag13.write_text("{}\n", encoding="utf-8")
-            rows13 = [{"path": "k/h.js", "role": "engine", "source": "g/k/h.js"},
-                      {"path": ".claude/hooks/h.js", "role": "adopter-owned", "source": "g/k/h.js"}]
-            rcpt13 = root / ".governance" / "install.json"
-            rcpt13.write_text(json.dumps({"files": rows13}) + "\n", encoding="utf-8")
-            got13 = resolve_hook_path("{here}/h.js", str(frag13))
-            assert got13 == ".claude/hooks/h.js", got13
-            rcpt13.write_text(json.dumps({"files": rows13[1:]}) + "\n", encoding="utf-8")
-            got13 = resolve_hook_path("{here}/h.js", str(frag13))
-            assert got13 == "k/h.js", got13
-            # 13c) the round-1 fold: every receipt spelling the retired awk reader split from this
-            #      one, as RAW TEXT so the escapes reach the parser undecoded. A decoded path that
-            #      passes govkit's [[own]] grade resolves; every other owned row REFUSES, and so does
-            #      an ambiguous join or an owned file named differently from the hook (S4).
-            eng = '{"path": "k/h.js", "role": "engine", "source": "g/k/h.js"}'
-            def build_owned_row(p: str, role: str = "adopter-owned") -> str:
-                return '{"path": "%s", "role": "%s", "source": "g/k/h.js"}' % (p, role)
-            accepted = {
-                "compact one-line JSON": '{"files":[%s,%s]}' % (eng, build_owned_row(".claude/hooks/h.js")),
-                "a \\u escape in the role": '{"files": [%s, %s]}' % (eng, build_owned_row(".claude/hooks/h.js", "\\u0061dopter-owned")),
-                "a duplicated identical owned row": '{"files": [%s, %s, %s]}' % (eng, build_owned_row(".claude/hooks/h.js"), build_owned_row(".claude/hooks/h.js")),
-            }
-            refused = {
-                "backslashes": build_owned_row("..\\\\..\\\\other\\\\h.js"),
-                "a \\u escape to a non-ASCII name": build_owned_row(".claude/caf\\u00e9/h.js"),
-                "an embedded quote": build_owned_row('.claude/h\\"x/h.js'),
-                "a climbing path": build_owned_row("../other/h.js"),
-                "a non-canonical path": build_owned_row(".claude/../hooks/h.js"),
-                "an absolute path": build_owned_row("/abs/h.js"),
-                "a drive letter": build_owned_row("C:/abs/h.js"),
-                "a command substitution": build_owned_row("h/$(touch PWNED)/h.js"),
-                "an owned file named differently from the hook": build_owned_row(".claude/hooks/my-h.js"),
-            }
-            for why, text in accepted.items():
-                rcpt13.write_text(text + "\n", encoding="utf-8")
-                assert resolve_hook_path("{here}/h.js", str(frag13)) == ".claude/hooks/h.js", why
-            for why, row in refused.items():
-                rcpt13.write_text('{"files": [%s, %s]}\n' % (eng, row), encoding="utf-8")
-                try:
-                    got13 = resolve_hook_path("{here}/h.js", str(frag13))
-                    raise AssertionError(f"{why}: resolved to {got13!r} instead of refusing")
-                except ValueError:
-                    pass
-            rcpt13.write_text('{"files": [%s, %s, %s]}\n' % (eng, build_owned_row(".claude/hooks/h.js"),
-                                                              build_owned_row("x/h.js")), encoding="utf-8")
-            try:
-                resolve_hook_path("{here}/h.js", str(frag13))
-                raise AssertionError("two owned paths for one source resolved instead of refusing")
-            except ValueError:
-                pass
-            # ...and the refusal reaches the MERGE: S4's owned row used to append one duplicate
-            # entry per run; now the run exits 2 and writes nothing.
-            # Both files EXIST, so the refusal is the only reason the merge can exit 2 here.
-            (root / "mine").mkdir()
-            (root / "mine" / "my-h.js").write_text("//\n", encoding="utf-8")
-            (root / "k" / "h.js").write_text("//\n", encoding="utf-8")
-            frag13.write_text(json.dumps({"name": "h", "event": "PostToolUse", "matcher": "Read",
-                                          "marker": "h.js", "hook_path": "{here}/h.js"}) + "\n",
-                              encoding="utf-8")
-            rcpt13.write_text('{"files": [%s, %s]}\n' % (eng, build_owned_row("mine/my-h.js")), encoding="utf-8")
-            sf13c = root / "s13c.json"
-            assert main([str(sf13c), "--fragment", str(frag13)]) == 2 and not sf13c.exists()
-            assert main(["--resolve-hook", "k/h.js"]) == 2
-        finally:
-            __import__("os").chdir(_cwd13)
-        if card and replay:
-            sf13 = root / "s13.json"
-            for fr in (card, replay):
-                assert main([str(sf13), "--fragment", str(fr)]) == 0, fr
-            text13 = sf13.read_text(encoding="utf-8")
-            assert "{here}" not in text13
-            eng = resolve_hook_path("{here}/manifest-check.sh", str(card))
-            ss = {g["matcher"]: [h["command"] for h in g["hooks"]]
-                  for g in json.loads(text13)["hooks"]["SessionStart"]}
-            # PINNED AS LITERALS, never read back from the fragments: these are the arms that must
-            # fail when a shipped matcher narrows or an argument is dropped or quoted.
-            assert ss == {"startup|clear": [f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --write'],
-                          "resume|compact": [f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --replay']}, ss
-            # 14) a stale entry — wrong path AND a different argument list, same marker — is
-            #     rewritten whole in one run; the old spelling survives nowhere.
-            sf14 = root / "s14.json"
-            stale = f'bash "${{CLAUDE_PROJECT_DIR}}/old/manifest-check.sh" --write --card --stale'
-            sf14.write_text(json.dumps({"hooks": {"SessionStart": [
-                {"matcher": "startup|clear", "hooks": [{"type": "command", "command": stale}]}]}}) + "\n",
-                encoding="utf-8")
-            assert main([str(sf14), "--fragment", str(card)]) == 0
-            ss14 = json.loads(sf14.read_text(encoding="utf-8"))["hooks"]["SessionStart"]
-            assert [h["command"] for g in ss14 for h in g["hooks"]] == \
-                [f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --write'], ss14
-            # 14c) F5 — a FOREIGN SessionStart hook whose command carries the bare marker as a
-            #      substring (`--write-log`) but not the writer's basename survives the card merge
-            #      byte-identical and in its own group; the card lands beside it under its matcher.
-            sf14c = root / "s14c.json"
-            foreign = 'node "${CLAUDE_PROJECT_DIR}/vendor/mine.js" --write-log'
-            sf14c.write_text(json.dumps({"hooks": {"SessionStart": [
-                {"matcher": "startup", "hooks": [{"type": "command", "command": foreign}]}]}}) + "\n",
-                encoding="utf-8")
-            assert main([str(sf14c), "--fragment", str(card)]) == 0
-            ss14c = json.loads(sf14c.read_text(encoding="utf-8"))["hooks"]["SessionStart"]
-            assert [(g["matcher"], [h["command"] for h in g["hooks"]]) for g in ss14c] == \
-                [("startup", [foreign]),
-                 ("startup|clear", [f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --write'])], ss14c
-        else:
-            print("settings-merge selftest: SKIP arms 13-14 (card fragments) — the kickoff kit is not installed beside this script")
-
-        # 14b) the three fragments shipped BEFORE the optional keys render byte-identically to the
-        #      pre-1.4 shape: the command is the interpreter default, the path, and nothing after.
-        for older in (resolve_sibling("hooks", "scratch-guard.fragment.json"),
-                      resolve_sibling("process-monitor", "procmon-hook.fragment.json"), shipped):
-            if older is not None and older.is_file():
-                fr = load_fragment(older)
-                rp = resolve_hook_path(fr["hook_path"], str(older))
-                assert render_command(rp, fr["interpreter"], fr["args"]) == f'node "${{CLAUDE_PROJECT_DIR}}/{rp}"', older
-
-        # 15) the RE-MATCH over the four fragments, in file order, in reverse, in file order again:
-        #     three SessionStart groups every time, the shared matcher holding the two re-matched
-        #     entries, the entry SET of each group equal across the orders, no group empty.
-        four = [card, replay, cw, pm]
-        if all(four):
-            def run_order(order: list, tag: str) -> dict:
-                sf = root / f"s15-{tag}.json"
-                for fr in order:
-                    assert main([str(sf), "--fragment", str(fr)]) == 0, fr
-                ss = json.loads(sf.read_text(encoding="utf-8"))["hooks"]["SessionStart"]
-                assert all(g.get("hooks") for g in ss), f"an empty group survived: {ss}"
-                assert len(ss) == 3, ss
-                return {g["matcher"]: frozenset(h["command"] for h in g["hooks"]) for g in ss}
-            o1, o2, o3 = run_order(four, "a"), run_order(four[::-1], "b"), run_order(four, "c")
-            assert o1 == o2 == o3, (o1, o2, o3)
-            assert set(o1) == {"startup|clear", "resume|compact", "startup|resume|clear"}, set(o1)
-            assert len(o1["startup|resume|clear"]) == 2 and len(o1["startup|clear"]) == 1 \
-                and len(o1["resume|compact"]) == 1, o1
-            # 16) a MATCHER-LESS group holding the check-wiring entry — the shape every tree had
-            #     before this — is emptied by the re-match, dropped, and the entry sits under the
-            #     fragment's matcher with nothing appended beside it.
-            sf16 = root / "s16.json"
-            cwp = resolve_hook_path("{here}/check-wiring.sh", str(cw))
-            sf16.write_text(json.dumps({"hooks": {"SessionStart": [
-                {"hooks": [{"type": "command", "command": render_command(cwp, "bash", ["--session"])}]}]}}) + "\n",
-                encoding="utf-8")
-            assert main([str(sf16), "--fragment", str(cw)]) == 0
-            ss16 = json.loads(sf16.read_text(encoding="utf-8"))["hooks"]["SessionStart"]
-            assert [g.get("matcher") for g in ss16] == ["startup|resume|clear"], ss16
-            assert [h["command"] for h in ss16[0]["hooks"]] == [render_command(cwp, "bash", ["--session"])], ss16
-            # ...and a group the move did NOT empty keeps its foreign command where it was.
-            sf16b = root / "s16b.json"
-            sf16b.write_text(json.dumps({"hooks": {"SessionStart": [
-                {"matcher": "startup", "hooks": [{"type": "command", "command": "node other.js"},
-                                                 {"type": "command", "command": render_command(cwp, "bash", ["--session"])}]}]}}) + "\n",
-                encoding="utf-8")
-            assert main([str(sf16b), "--fragment", str(cw)]) == 0
-            ss16b = json.loads(sf16b.read_text(encoding="utf-8"))["hooks"]["SessionStart"]
-            assert [(g["matcher"], [h["command"] for h in g["hooks"]]) for g in ss16b] == \
-                [("startup", ["node other.js"]),
-                 ("startup|resume|clear", [render_command(cwp, "bash", ["--session"])])], ss16b
-        else:
-            print("settings-merge selftest: SKIP arms 15-16 (the four SessionStart fragments) — "
-                  + ", ".join(n for n, f in zip(("card", "replay", "check-wiring", "procmon-session"), four) if not f)
-                  + " not installed beside this script")
-
-        # 17) EVERY tracked fragment, applied and read back through check-wiring's OWN `matchers_of`
-        #     — the function's real bytes, lifted from the checker beside this script and run under
-        #     bash with its settings resolver stubbed to the scratch file — must return the
-        #     fragment's matcher. This is the arm that reds when a marker is dash-leading and the
-        #     checker's grep reads it as an option, or when a marker is not a substring under the
-        #     checker's whitespace-stripped view.
-        import os
-        import subprocess
-
-        def resolve_bash() -> str | None:
-            """The bash that shares THIS filesystem, never the bare NAME: on Windows the loader
-            resolves `bash` to System32's WSL launcher first, which sees /mnt/c and its own
-            interpreters (`memory/gotchas/subprocess-resolves-a-different-shell.md`). The one
-            `resolve_bash_py` block, inlined at module level because this file ships alone."""
-            return scan_bash()[0] or None
-
-        bash = resolve_bash()
-        cwsh = here / "check-wiring.sh"
-        try:
-            # `encoding="utf-8"` EXPLICITLY, never bare `text=True`: the machine locale is cp125x
-            # on the Windows nodes and UTF-8 in CI, so an unencoded decode fails on one and not the
-            # other. An adopter's encoding-posture gate is what caught both of these.
-            frags = subprocess.run(["git", "ls-files", "*.fragment.json"], capture_output=True,
-                                   text=True, encoding="utf-8", check=True).stdout.split()
-        except (OSError, subprocess.CalledProcessError):
-            frags = None
-        if frags is not None and cwsh.is_file() and bash:
-            # A ZERO-FRAGMENT LISTING beside a shipped fragment is a broken selector, not a tidy
-            # tree — the same refusal check-hook-destinations.sh makes over its own population.
-            assert frags or not cw, "git lists no *.fragment.json while one ships beside this script"
-            m = re.search(r"^matchers_of\(\) \{.*?^\}", cwsh.read_text(encoding="utf-8"), re.S | re.M)
-            assert m, "check-wiring.sh no longer defines matchers_of() in the shape this arm lifts"
-            # A FILE, not `bash -c`: on Windows the argv string is re-parsed by the MSYS layer and a
-            # multi-line script arrives as one line, so the function body never parses.
-            lifted = root / "matchers_of.sh"
-            lifted.write_text('settings_json() { printf "%s\\n" "$SJ"; }\n' + m.group(0)
-                              + '\nmatchers_of "$1"\n', encoding="utf-8", newline="\n")
-            for f in frags:
-                fr = load_fragment(Path(f))
-                sf = root / "s17.json"
-                if sf.exists():
-                    sf.unlink()
-                assert run(str(sf), resolve_hook_path(fr["hook_path"], f), False, fr, f) == 0, f
-                # Forward-slashed, both: a backslashed Windows path handed to MSYS bash loses its
-                # separators (`C:UsersDAILY-~1...`), and the arm then reports a missing script.
-                got = subprocess.run([bash, lifted.as_posix(), fr["marker"]], capture_output=True,
-                                     text=True, encoding="utf-8",
-                                     env=dict(os.environ, SJ=sf.as_posix()))
-                assert got.returncode == 0, f"{f}: matchers_of exited {got.returncode}: {got.stderr}"
-                assert fr["matcher"] in got.stdout.split("\n"), \
-                    f"{f}: matchers_of({fr['marker']!r}) returned {got.stdout!r}, not {fr['matcher']!r}"
-        else:
-            print("settings-merge selftest: SKIP arm 17 (matchers_of over every tracked fragment) — "
-                  + ("git is not available" if frags is None
-                     else "no check-wiring.sh beside this script" if not cwsh.is_file()
-                     else "no bash on PATH shares this filesystem"))
-
-        # 17b) A FRAGMENT'S `purpose` (TOOL-dWellOiledMachine-22 AC4): a 121-byte string, an empty pending
-        #      id and a number each refuse naming the file; a 120-byte string and a pending object load,
-        #      and neither reaches the rendered entry. Red when a malformed purpose loads.
-        for i, (purpose, ok) in enumerate((("x" * 121, False), ({"pending": ""}, False), (7, False),
-                                           ("x" * 120, True), ({"pending": "TOOL-x-1"}, True))):
-            pf = root / f"purpose-{i}.fragment.json"
-            pf.write_text(json.dumps(dict(cap, purpose=purpose)), encoding="utf-8")
-            try:
-                got = load_fragment(pf)
-            except ValueError as e:
-                assert not ok and str(pf) in str(e), f"purpose {purpose!r}: {e}"
+    try:
+        kit = resolve_dispatcher()
+    except ValueError:
+        kit = None
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            if kit is not None:
+                rel = (kit / DISPATCHER).resolve().relative_to(Path.cwd().resolve()).as_posix()
+                check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fixture, read_settings,
+                                  read_table, resolve_sibling, resolve_shipped, here)
             else:
-                assert ok and "purpose" not in got, f"purpose {purpose!r} loaded as {got!r}"
+                # 18b) NO RUNTIME KIT: every entry the render writes runs the runtime kit's dispatcher, so
+                #      a render with none refuses, exit 2, and writes neither file (security, deny by default).
+                cf = root / "cap.fragment.json"
+                cf.write_text(json.dumps(capf) + "\n", encoding="utf-8")
+                (root / "here.js").write_text("//\n", encoding="utf-8")
+                sf0 = root / "c" / "settings.json"
+                assert main([str(sf0), "--fragment", str(cf), "--hook-path", str(root / "here.js")]) == 2
+                assert not sf0.exists() and not (sf0.parent / PACK_TABLE).exists()
+                print("settings-merge selftest: SKIP the render arms (1-8, 11, 13-17) — no runtime kit beside "
+                      "this script, so every render refuses, which arm 18b just observed")
+            check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shipped, here)
 
-        # 18) THIS FILE ALONE (closing review round 1 M4). The entry declares `requires = []`, so a
-        #     target may install settings-merge with no roles kit beside it, which arm 12 reads as no
-        #     default fragment. The whole selftest re-runs from a copy in a scratch root holding nothing
-        #     else; the copy's own run does not recurse.
+        # 17d) the REAL policy reader answers a catalogue value of each key the render reads.
+        globals()["read_policy_value"] = real_policy
+        assert read_policy_value("runtime.hook-failure", "closed") in ("closed", "open")
+        assert read_policy_value("runtime.attended-judge", "classifier-or-person") in (
+            "classifier-or-person", "allowance", "person")
+
+        # 18) THIS FILE ALONE (closing review round 1 M4). The entry declares `requires = ["runtime"]` alone, so a target may
+        #     install settings-merge with no roles or runtime kit beside it. The whole selftest re-runs from a
+        #     copy in a scratch root holding nothing else; the copy's own run does not recurse.
         if not os.environ.get("SETTINGS_MERGE_SELFTEST_ALONE"):
-            alone = root / "alone"
-            (alone / ".git").mkdir(parents=True)
-            copy = alone / "scripts" / Path(__file__).name
-            copy.parent.mkdir()
-            copy.write_bytes(Path(__file__).read_bytes())
-            got = subprocess.run([sys.executable, str(copy), "--selftest"], capture_output=True,
-                                 text=True, encoding="utf-8", cwd=alone,
-                                 env=dict(os.environ, SETTINGS_MERGE_SELFTEST_ALONE="1"))
-            assert got.returncode == 0 and "selftest: PASS" in got.stdout, \
-                f"a settings-merge-only install failed its own selftest: {(got.stdout + got.stderr)[-600:]}"
+            with tempfile.TemporaryDirectory() as d:
+                alone = Path(d) / "alone"
+                (alone / ".git").mkdir(parents=True)
+                copy = alone / "scripts" / Path(__file__).name
+                copy.parent.mkdir()
+                copy.write_bytes(Path(__file__).read_bytes())
+                got = subprocess.run([sys.executable, str(copy), "--selftest"], capture_output=True,
+                                     text=True, encoding="utf-8", cwd=alone,
+                                     env=dict(os.environ, SETTINGS_MERGE_SELFTEST_ALONE="1"))
+                assert got.returncode == 0 and "selftest: PASS" in got.stdout, \
+                    f"a settings-merge-only install failed its own selftest: {(got.stdout + got.stderr)[-600:]}"
+    finally:
+        globals()["read_policy_value"] = real_policy
 
     print("settings-merge selftest: PASS")
     return 0
 
 
+def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fixture, read_settings, read_table,
+                      resolve_sibling, resolve_shipped, here) -> None:
+    """The selftest's render arms (TOOL-dWellOiledMachine-10 AC1, AC3): each fragment a row of the pack table
+    beside the settings file, behind one dispatcher entry per event."""
+    import os
+    import subprocess
+    disp = lambda ev: f'node "${{CLAUDE_PROJECT_DIR}}/{rel}" {ev}'  # noqa: E731
+    baseline = read_baseline_ask(kit)
+    perm = "|".join(baseline)
+
+    def read_entries(sf: Path, ev: str) -> list:
+        return [(g.get("matcher"), [h["command"] for h in g["hooks"]]) for g in read_settings(sf)["hooks"][ev]]
+
+    # 1) absent files -> the PreToolUse dispatcher entry, onFailure block under `closed`, the pack's row in
+    #    the table beside the settings file, the PermissionRequest entry on the baseline's tools, LF only.
+    sf = root / "a" / "settings.json"
+    assert render_fixture(sf, capf) == 0
+    s1 = read_settings(sf)
+    assert s1["hooks"]["PreToolUse"] == [{"matcher": "Workflow|Agent", "hooks": [
+        {"type": "command", "command": disp("PreToolUse"), "onFailure": "block"}]}], s1
+    if perm:
+        assert read_entries(sf, "PermissionRequest") == [(perm, [disp("PermissionRequest")])], s1
+    t1 = read_table(sf)
+    assert t1 == {"schema": 1, "events": {"PreToolUse": [
+        {"name": "spawn-guard", "matcher": "Workflow|Agent", "command": cmd, **{k: capf[k] for k in _PACK_FIELDS}}]}}, t1
+    assert "\r" not in sf.read_text(encoding="utf-8") and "\r" not in (sf.parent / PACK_TABLE).read_text(encoding="utf-8")
+
+    # 2) re-run -> byte-identical; --check on a wired pair -> 0
+    first, tfirst = sf.read_text(encoding="utf-8"), (sf.parent / PACK_TABLE).read_text(encoding="utf-8")
+    assert render_fixture(sf, capf) == 0 and sf.read_text(encoding="utf-8") == first
+    assert (sf.parent / PACK_TABLE).read_text(encoding="utf-8") == tfirst
+    assert render_fixture(sf, capf, check=True) == 0
+
+    # 3) a pre-existing unrelated key is preserved through the render
+    sf2 = root / "b" / "settings.json"
+    sf2.parent.mkdir()
+    sf2.write_text('{"model": "x"}\n', encoding="utf-8")
+    assert render_fixture(sf2, capf) == 0 and read_settings(sf2)["model"] == "x"
+
+    # 4) S3: a FOREIGN group is kept byte-unchanged after the dispatcher's, and the fragment's own
+    #    pre-dispatcher entry beside a foreign command is taken out of that group.
+    sf3 = root / "c" / "settings.json"
+    sf3.parent.mkdir()
+    sf3.write_text(json.dumps({"hooks": {"PreToolUse": [
+        {"matcher": "Workflow|Agent", "hooks": [{"type": "command", "command": "node other.js"},
+                                                {"type": "command", "command": cmd}]}]}}) + "\n", encoding="utf-8")
+    assert render_fixture(sf3, capf) == 0
+    assert read_entries(sf3, "PreToolUse") == [("Workflow|Agent", [disp("PreToolUse")]),
+                                               ("Workflow|Agent", ["node other.js"])], read_settings(sf3)
+
+    # 5) malformed settings, or a malformed table -> exit 2
+    sf4 = root / "d" / "settings.json"
+    sf4.parent.mkdir()
+    sf4.write_text("{ not json", encoding="utf-8")
+    assert render_fixture(sf4, capf) == 2
+    sf4.write_text("{}\n", encoding="utf-8")
+    (sf4.parent / PACK_TABLE).write_text('{"schema": 1}\n', encoding="utf-8")
+    assert render_fixture(sf4, capf) == 2
+
+    # 6) --check on absent files -> drift (1), and nothing written
+    sf5 = root / "e" / "settings.json"
+    assert render_fixture(sf5, capf, check=True) == 1 and not sf5.exists() and not (sf5.parent / PACK_TABLE).exists()
+
+    # 6b) --unwire: the row goes, an event left with no pack loses its dispatcher entry, a foreign group
+    #     stays, --check then reports drift, and a second --unwire is a no-op exit 0.
+    assert render_fixture(sf3, capf, unwire=True) == 0
+    assert read_entries(sf3, "PreToolUse") == [("Workflow|Agent", ["node other.js"])], read_settings(sf3)
+    assert read_table(sf3)["events"] == {}
+    assert render_fixture(sf3, capf, check=True) == 1 and render_fixture(sf3, capf, unwire=True) == 0
+
+    # 7) a SECOND pack on another event: one dispatcher entry per event, each pack its own row, the first
+    #    pack's untouched; a re-run is byte-identical and both read wired.
+    rf = dict(recall, hook_path=resolve_hook_path(recall["hook_path"]), interpreter="node", args=[],
+              **dict({k: capf[k] for k in _PACK_FIELDS}, **{"class": "record", "failure": "open"}))
+    sf6 = root / "f" / "settings.json"
+    assert render_fixture(sf6, capf) == 0 and render_fixture(sf6, rf) == 0
+    h6 = read_settings(sf6)["hooks"]
+    # PINNED AS LITERALS, never as cap["matcher"]: the arm that has to fail when a shipped matcher narrows.
+    assert [g["matcher"] for g in h6["PreToolUse"]] == ["Workflow|Agent"]
+    assert [g["matcher"] for g in h6["PostToolUse"]] == ["Read"]
+    assert sorted(read_table(sf6)["events"]) == ["PostToolUse", "PreToolUse"]
+    wired = sf6.read_text(encoding="utf-8")
+    assert render_fixture(sf6, rf) == 0 and sf6.read_text(encoding="utf-8") == wired
+    assert render_fixture(sf6, rf, check=True) == 0 and render_fixture(sf6, capf, check=True) == 0
+
+    # 7b) AC1: two packs on one event render ONE entry whose matcher is their union, rows in registration
+    #     order; a changed budget replaces the row in place, and --check against the old one reads drift.
+    bash_frag = dict(capf, name="bash-pack", matcher="Bash", marker="bash-pack.js", hook_path="k/bash-pack.js")
+    assert render_fixture(sf6, bash_frag) == 0
+    assert read_entries(sf6, "PreToolUse") == [("Workflow|Agent|Bash", [disp("PreToolUse")])]
+    assert [r["name"] for r in read_table(sf6)["events"]["PreToolUse"]] == ["spawn-guard", "bash-pack"]
+    assert render_fixture(sf6, dict(capf, **{"budget-ms": 45000})) == 0
+    rows = read_table(sf6)["events"]["PreToolUse"]
+    assert [(r["name"], r["budget-ms"]) for r in rows] == [("spawn-guard", 45000), ("bash-pack", 30000)], rows
+    assert render_fixture(sf6, capf, check=True) == 1
+
+    # 8) a pack's OWN drift is read independently of another's
+    sf7 = root / "g" / "settings.json"
+    assert render_fixture(sf7, capf) == 0 and render_fixture(sf7, rf, check=True) == 1
+
+    # 8b) S5, S7: `runtime.hook-failure = open` drops onFailure; `runtime.attended-judge` allowance or person
+    #     writes the baseline's ask rules into the tracked settings, and classifier-or-person takes them out
+    #     again while an ask rule of the target's own stays.
+    sf8 = root / "h" / "settings.json"
+    sf8.parent.mkdir()
+    sf8.write_text(json.dumps({"permissions": {"ask": ["Read(secret/**)"]}}) + "\n", encoding="utf-8")
+    policy.update({"runtime.hook-failure": "open", "runtime.attended-judge": "allowance"})
+    try:
+        assert render_fixture(sf8, capf) == 0
+        s8 = read_settings(sf8)
+        assert "onFailure" not in s8["hooks"]["PreToolUse"][0]["hooks"][0], s8
+        assert s8["permissions"]["ask"] == ["Read(secret/**)"] + baseline, s8
+        policy["runtime.attended-judge"] = "classifier-or-person"
+        assert render_fixture(sf8, capf, check=True) == 1 and render_fixture(sf8, capf) == 0
+        assert read_settings(sf8)["permissions"] == {"ask": ["Read(secret/**)"]}, read_settings(sf8)
+    finally:
+        policy.clear()
+
+    # 11) the MERGE is refused when the hook script it would dispatch does not exist: the dispatcher would
+    #     run `node` against nothing on every matching call, a failed pack.
+    sf9, gone, there = root / "i" / "settings.json", root / "gone.js", root / "here.js"
+    cfrag = root / "cap.fragment.json"
+    cfrag.write_text(json.dumps(capf) + "\n", encoding="utf-8")
+    assert main([str(sf9), "--fragment", str(cfrag), "--hook-path", str(gone)]) == 2 and not sf9.exists()
+    assert main([str(sf9), "--fragment", str(cfrag), "--hook-path", str(gone), "--check"]) == 1, "--check is a report, not a merge"
+    there.write_text("// stub\n", encoding="utf-8")
+    assert main([str(sf9), "--fragment", str(cfrag), "--hook-path", str(there)]) == 0 and sf9.exists()
+    assert main([str(sf9), "--fragment", str(cfrag), "--fragment", str(cfrag), "--hook-path", str(there)]) == 2
+
+    card = resolve_shipped(here / "orientation-card.fragment.json",
+                           here.parent / "skills" / "session-kickoff" / "orientation-card.fragment.json")
+    replay = resolve_shipped(here / "orientation-replay.fragment.json",
+                             here.parent / "skills" / "session-kickoff" / "orientation-replay.fragment.json")
+    cw = resolve_shipped(here / "check-wiring.fragment.json")
+    pm = resolve_sibling("process-monitor", "procmon-session.fragment.json")
+    if card and replay:
+        # 13) the card's two packs: bash with UNQUOTED argument tokens after the quoted path, `{here}`
+        #     resolved and never surviving, one SessionStart entry whose matcher is the union.
+        sf13 = root / "j" / "settings.json"
+        assert main([str(sf13), "--fragment", str(card), "--fragment", str(replay)]) == 0
+        eng = resolve_hook_path("{here}/manifest-check.sh", str(card))
+        t13 = read_table(sf13)
+        assert "{here}" not in json.dumps(t13)
+        # PINNED AS LITERALS: the arms that must fail when a shipped matcher narrows or an argument is dropped.
+        assert {r["name"]: (r["matcher"], r["command"]) for r in t13["events"]["SessionStart"]} == {
+            "orientation-card": ("startup|clear", f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --write'),
+            "orientation-replay": ("resume|compact", f'bash "${{CLAUDE_PROJECT_DIR}}/{eng}" --card --replay')}, t13
+        assert read_entries(sf13, "SessionStart") == [("startup|clear|resume|compact", [disp("SessionStart")])]
+        # 14) a stale pre-dispatcher entry, wrong path AND another argument list, same marker and basename, is
+        #     taken out in one run; its spelling survives nowhere.
+        sf14 = root / "k" / "settings.json"
+        sf14.parent.mkdir()
+        stale = 'bash "${CLAUDE_PROJECT_DIR}/old/manifest-check.sh" --write --card --stale'
+        sf14.write_text(json.dumps({"hooks": {"SessionStart": [
+            {"matcher": "startup|clear", "hooks": [{"type": "command", "command": stale}]}]}}) + "\n", encoding="utf-8")
+        assert main([str(sf14), "--fragment", str(card)]) == 0
+        assert "--stale" not in sf14.read_text(encoding="utf-8")
+        assert read_entries(sf14, "SessionStart") == [("startup|clear", [disp("SessionStart")])]
+        # 14c) F5: a FOREIGN SessionStart hook carrying the bare marker as a substring (`--write-log`) but not
+        #      the writer's basename survives byte-identical in its own group, after the dispatcher's.
+        sf14c = root / "l" / "settings.json"
+        sf14c.parent.mkdir()
+        foreign = 'node "${CLAUDE_PROJECT_DIR}/vendor/mine.js" --write-log'
+        sf14c.write_text(json.dumps({"hooks": {"SessionStart": [
+            {"matcher": "startup", "hooks": [{"type": "command", "command": foreign}]}]}}) + "\n", encoding="utf-8")
+        assert main([str(sf14c), "--fragment", str(card)]) == 0
+        assert read_entries(sf14c, "SessionStart") == [("startup|clear", [disp("SessionStart")]),
+                                                       ("startup", [foreign])], read_settings(sf14c)
+    else:
+        print("settings-merge selftest: SKIP arms 13-14 (card fragments) — the kickoff kit is not installed beside this script")
+
+    four = [card, replay, cw, pm]
+    if all(four):
+        # 15) the four SessionStart packs in file order, in reverse and in file order again: the same rows
+        #     each time, one SessionStart entry, its matcher's alternatives the same set.
+        def run_order(order: list, tag: str):
+            sf = root / f"m-{tag}" / "settings.json"
+            for fr in order:
+                assert main([str(sf), "--fragment", str(fr)]) == 0, fr
+            ss = read_entries(sf, "SessionStart")
+            assert len(ss) == 1 and ss[0][1] == [disp("SessionStart")], ss
+            rows = {r["name"]: json.dumps(r, sort_keys=True) for r in read_table(sf)["events"]["SessionStart"]}
+            return rows, frozenset(ss[0][0].split("|"))
+        o1, o2, o3 = run_order(four, "a"), run_order(four[::-1], "b"), run_order(four, "c")
+        assert o1 == o2 == o3, (o1, o2, o3)
+        assert o1[1] == {"startup", "clear", "resume", "compact"} and len(o1[0]) == 4, o1
+        # 16) a MATCHER-LESS group holding the check-wiring entry, the shape every tree had before the
+        #     dispatcher, is emptied and dropped; a group it did NOT empty keeps its foreign command.
+        cwp = resolve_hook_path("{here}/check-wiring.sh", str(cw))
+        legacy = render_command(cwp, "bash", ["--session"])
+        sf16 = root / "n" / "settings.json"
+        sf16.parent.mkdir()
+        sf16.write_text(json.dumps({"hooks": {"SessionStart": [
+            {"hooks": [{"type": "command", "command": legacy}]}]}}) + "\n", encoding="utf-8")
+        assert main([str(sf16), "--fragment", str(cw)]) == 0
+        assert read_entries(sf16, "SessionStart") == [("startup|resume|clear", [disp("SessionStart")])]
+        sf16b = root / "o" / "settings.json"
+        sf16b.parent.mkdir()
+        sf16b.write_text(json.dumps({"hooks": {"SessionStart": [
+            {"matcher": "startup", "hooks": [{"type": "command", "command": "node other.js"},
+                                             {"type": "command", "command": legacy}]}]}}) + "\n", encoding="utf-8")
+        assert main([str(sf16b), "--fragment", str(cw)]) == 0
+        assert read_entries(sf16b, "SessionStart") == [("startup|resume|clear", [disp("SessionStart")]),
+                                                       ("startup", ["node other.js"])], read_settings(sf16b)
+    else:
+        print("settings-merge selftest: SKIP arms 15-16 (the four SessionStart fragments) — "
+              + ", ".join(n for n, f in zip(("card", "replay", "check-wiring", "procmon-session"), four) if not f)
+              + " not installed beside this script")
+
+    # 17) EVERY tracked fragment, rendered together and read back through check-wiring's OWN `matchers_of`
+    #     (the function's real bytes, lifted from the checker beside this script and run under bash with its
+    #     settings resolver stubbed to the scratch file, the pack table beside it), must return the
+    #     fragment's matcher. This reds when a marker is dash-leading and the checker's grep reads it as an
+    #     option, or when a marker is not a substring under the checker's whitespace-stripped view.
+    bash = scan_bash()[0] or None  # the bash sharing THIS filesystem, never the bare name (WSL's launcher)
+    cwsh = here / "check-wiring.sh"
+    try:
+        # `encoding="utf-8"` EXPLICITLY: the machine locale is cp125x on the Windows nodes, UTF-8 in CI.
+        frags = subprocess.run(["git", "ls-files", "*.fragment.json"], capture_output=True,
+                               text=True, encoding="utf-8", check=True).stdout.split()
+    except (OSError, subprocess.CalledProcessError):
+        frags = None
+    if frags is not None and cwsh.is_file() and bash:
+        # A ZERO-FRAGMENT LISTING beside a shipped fragment is a broken selector, not a tidy tree.
+        assert frags or not cw, "git lists no *.fragment.json while one ships beside this script"
+        m = re.search(r"^matchers_of\(\) \{.*?^\}", cwsh.read_text(encoding="utf-8"), re.S | re.M)
+        assert m, "check-wiring.sh no longer defines matchers_of() in the shape this arm lifts"
+        # A FILE, not `bash -c`: on Windows the MSYS layer re-parses a multi-line argv into one line.
+        lifted = root / "matchers_of.sh"
+        lifted.write_text('settings_json() { printf "%s\\n" "$SJ"; }\n' + m.group(0)
+                          + '\nmatchers_of "$1"\n', encoding="utf-8", newline="\n")
+        loaded = [(load_fragment(Path(f)), f) for f in frags]
+        sf = root / "p" / "settings.json"
+        assert run(str(sf), [(fr, f, resolve_hook_path(fr["hook_path"], f)) for fr, f in loaded], False) == 0
+        t17 = read_table(sf)
+        assert sorted(r["name"] for rs in t17["events"].values() for r in rs) == sorted(fr["name"] for fr, _f in loaded), t17
+        for ev in t17["events"]:
+            assert [h["command"] for g in read_settings(sf)["hooks"][ev] for h in g["hooks"]] == [disp(ev)], ev
+        for fr, f in loaded:
+            # Forward-slashed: a backslashed Windows path handed to MSYS bash loses its separators.
+            got = subprocess.run([bash, lifted.as_posix(), fr["marker"]], capture_output=True,
+                                 text=True, encoding="utf-8", env=dict(os.environ, SJ=sf.as_posix()))
+            assert got.returncode == 0, f"{f}: matchers_of exited {got.returncode}: {got.stderr}"
+            assert fr["matcher"] in got.stdout.split("\n"), \
+                f"{f}: matchers_of({fr['marker']!r}) returned {got.stdout!r}, not {fr['matcher']!r}"
+    else:
+        print("settings-merge selftest: SKIP arm 17 (matchers_of over every tracked fragment) — "
+              + ("git is not available" if frags is None
+                 else "no check-wiring.sh beside this script" if not cwsh.is_file()
+                 else "no bash on PATH shares this filesystem"))
+
+
+def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shipped, here) -> None:
+    """The selftest's fragment arms, which render nothing and so run in every install."""
+    # 9) a fragment with no marker is REFUSED, not defaulted; the two OPTIONAL keys are refused when
+    #    malformed (an interpreter outside the pair is a program name in a command Claude Code runs, an arg
+    #    outside the closed class renders unquoted); and each pack field outside its set refuses (S1).
+    whole = dict({"name": "x", "event": "E", "matcher": "M", "marker": "m", "hook_path": "h"},
+                 **{k: capf[k] for k in _PACK_FIELDS})
+    for broken in ({"name": "x", "event": "E", "matcher": "M", "hook_path": "h"},
+                   dict(whole, marker=" "),
+                   dict(whole, interpreter="perl"), dict(whole, interpreter=""),
+                   dict(whole, args="--x"), dict(whole, args=["a b"]), dict(whole, args=["x;id"]),
+                   dict(whole, args=['--x"']), dict(whole, args=[1]),
+                   {k: v for k, v in whole.items() if k != "owner"}, dict(whole, owner="two words"),
+                   dict(whole, **{"class": "maybe"}), dict(whole, failure="sometimes"),
+                   dict(whole, **{"budget-ms": 0}), dict(whole, **{"budget-ms": True}),
+                   dict(whole, **{"budget-ms": "30000"}), dict(whole, key="Not A Key"), dict(whole, key="runtime"),
+                   dict(whole, witness={"record": "r"}), dict(whole, witness={"record": "r", "reader": "a\nb"}),
+                   ["not", "an", "object"]):
+        bf = root / "frag.json"
+        bf.write_text(json.dumps(broken), encoding="utf-8")
+        try:
+            load_fragment(bf)
+            raise AssertionError(f"accepted a bad fragment: {broken}")
+        except ValueError:
+            pass
+    bf.write_text(json.dumps(dict(whole, witness={"record": "r", "reader": "x.py"})), encoding="utf-8")
+    assert load_fragment(bf)["witness"] == {"record": "r", "reader": "x.py"}
+    bf.write_text(json.dumps({k: v for k, v in whole.items() if k not in _PACK_FIELDS}), encoding="utf-8")
+    assert load_fragment(bf, pack=False)["marker"] == "m", "--resolve-fragment reads without the pack fields"
+    assert main([str(root / "s8.json"), "--fragment", str(root / "nope.json")]) == 2
+
+    # 12) TOOL-dBoundRoles-25 S6: with no --fragment the render wires the roles kit's spawn-guard.fragment.json,
+    #     read from its file. Beside a roles kit the default resolves and declares the pinned schema; in a
+    #     settings-merge-only install no roles kit resolves, so a no-fragment run exits 2 and writes nothing.
+    sf12 = root / "s12.json"
+    try:
+        shipped12 = resolve_default_fragment()
+    except ValueError:
+        shipped12 = None
+    if shipped12 is not None:
+        got12 = load_fragment(shipped12)
+        assert {k: got12[k] for k in _FRAGMENT_KEYS} == dict(cap, hook_path="{here}/spawn-guard.js"), got12
+        assert (got12["interpreter"], got12["args"]) == ("node", [])
+    else:
+        assert main([str(sf12)]) == 2 and not sf12.exists(), "a no-fragment run with no roles kit wired something"
+        assert main([str(sf12), "--check"]) == 2 and not sf12.exists()
+
+    # 10) the SHIPPED recall fragment parses and declares the schema check-wiring joins on. Skipped, not
+    #     failed, in a project that did not adopt memory-recall.
+    shipped = resolve_sibling("memory-recall", "recall-opened.fragment.json")
+    if shipped is not None and shipped.is_file():
+        got = load_fragment(shipped)
+        assert {k: got[k] for k in _FRAGMENT_KEYS} == dict(recall, hook_path="{here}/recall-opened.js"), \
+            f"shipped fragment drifted from the pinned schema: {got}"
+        assert (got["interpreter"], got["args"]) == ("node", [])
+
+    # 13) the command render: a bash fragment's arguments land as UNQUOTED tokens after the quoted path, and
+    #     `{here}` never resolves with no fragment file to resolve it against.
+    assert render_command("k/x.sh", "bash", ["--card", "--write"]) == 'bash "${CLAUDE_PROJECT_DIR}/k/x.sh" --card --write'
+    assert render_command("k/x.js") == 'node "${CLAUDE_PROJECT_DIR}/k/x.js"'
+    try:
+        resolve_hook_path("{here}/x.sh")
+        raise AssertionError("{here} resolved with no fragment file to resolve it against")
+    except ValueError:
+        pass
+    # 13b) TOOL-aRepatriatedFork-36: an `adopter-owned` receipt row carrying the source of gov's engine row at
+    #      the resolved path moves the hook to the target's own copy; the owned row alone joins to nothing.
+    _cwd13 = Path.cwd()
+    try:
+        __import__("os").chdir(root)
+        (root / ".governance").mkdir()
+        (root / "k").mkdir()
+        frag13 = root / "k" / "f.fragment.json"
+        frag13.write_text("{}\n", encoding="utf-8")
+        rows13 = [{"path": "k/h.js", "role": "engine", "source": "g/k/h.js"},
+                  {"path": ".claude/hooks/h.js", "role": "adopter-owned", "source": "g/k/h.js"}]
+        rcpt13 = root / ".governance" / "install.json"
+        rcpt13.write_text(json.dumps({"files": rows13}) + "\n", encoding="utf-8")
+        assert resolve_hook_path("{here}/h.js", str(frag13)) == ".claude/hooks/h.js"
+        rcpt13.write_text(json.dumps({"files": rows13[1:]}) + "\n", encoding="utf-8")
+        assert resolve_hook_path("{here}/h.js", str(frag13)) == "k/h.js"
+        # 13c) every receipt spelling the retired awk reader split from this one, as RAW TEXT so the escapes
+        #      reach the parser undecoded. A decoded path passing govkit's [[own]] grade resolves; every other
+        #      owned row REFUSES, and so does an ambiguous join or an owned file named unlike the hook (S4).
+        eng = '{"path": "k/h.js", "role": "engine", "source": "g/k/h.js"}'
+
+        def build_owned_row(p: str, role: str = "adopter-owned") -> str:
+            return '{"path": "%s", "role": "%s", "source": "g/k/h.js"}' % (p, role)
+        accepted = {
+            "compact one-line JSON": '{"files":[%s,%s]}' % (eng, build_owned_row(".claude/hooks/h.js")),
+            "a \\u escape in the role": '{"files": [%s, %s]}' % (eng, build_owned_row(".claude/hooks/h.js", "\\u0061dopter-owned")),
+            "a duplicated identical owned row": '{"files": [%s, %s, %s]}' % (eng, build_owned_row(".claude/hooks/h.js"), build_owned_row(".claude/hooks/h.js")),
+        }
+        refused = {
+            "backslashes": build_owned_row("..\\\\..\\\\other\\\\h.js"),
+            "a \\u escape to a non-ASCII name": build_owned_row(".claude/caf\\u00e9/h.js"),
+            "an embedded quote": build_owned_row('.claude/h\\"x/h.js'),
+            "a climbing path": build_owned_row("../other/h.js"),
+            "a non-canonical path": build_owned_row(".claude/../hooks/h.js"),
+            "an absolute path": build_owned_row("/abs/h.js"),
+            "a drive letter": build_owned_row("C:/abs/h.js"),
+            "a command substitution": build_owned_row("h/$(touch PWNED)/h.js"),
+            "an owned file named differently from the hook": build_owned_row(".claude/hooks/my-h.js"),
+        }
+        for why, text in accepted.items():
+            rcpt13.write_text(text + "\n", encoding="utf-8")
+            assert resolve_hook_path("{here}/h.js", str(frag13)) == ".claude/hooks/h.js", why
+        for why, row in refused.items():
+            rcpt13.write_text('{"files": [%s, %s]}\n' % (eng, row), encoding="utf-8")
+            try:
+                got13 = resolve_hook_path("{here}/h.js", str(frag13))
+                raise AssertionError(f"{why}: resolved to {got13!r} instead of refusing")
+            except ValueError:
+                pass
+        rcpt13.write_text('{"files": [%s, %s, %s]}\n' % (eng, build_owned_row(".claude/hooks/h.js"),
+                                                          build_owned_row("x/h.js")), encoding="utf-8")
+        try:
+            resolve_hook_path("{here}/h.js", str(frag13))
+            raise AssertionError("two owned paths for one source resolved instead of refusing")
+        except ValueError:
+            pass
+        # ...and the refusal reaches the render: the run exits 2 and writes nothing. Both files EXIST, so the
+        # refusal is the only reason the run can exit 2 here.
+        (root / "mine").mkdir()
+        (root / "mine" / "my-h.js").write_text("//\n", encoding="utf-8")
+        (root / "k" / "h.js").write_text("//\n", encoding="utf-8")
+        frag13.write_text(json.dumps(dict({"name": "h", "event": "PostToolUse", "matcher": "Read",
+                                           "marker": "h.js", "hook_path": "{here}/h.js"},
+                                          **{k: capf[k] for k in _PACK_FIELDS})) + "\n", encoding="utf-8")
+        rcpt13.write_text('{"files": [%s, %s]}\n' % (eng, build_owned_row("mine/my-h.js")), encoding="utf-8")
+        sf13c = root / "s13c.json"
+        assert main([str(sf13c), "--fragment", str(frag13)]) == 2 and not sf13c.exists()
+        assert main(["--resolve-hook", "k/h.js"]) == 2
+        # 17c) S3: the `[[foreign-hook]]` rows, each event, script, owner and why; a row lacking one refuses.
+        (root / ".governance" / "deploy.toml").write_text(
+            '[[foreign-hook]]\nevent = "PostToolUse"\nscript = "k/regen.js"\nowner = "TOOL-x-1"\nwhy = "a reason"\n',
+            encoding="utf-8")
+        assert [(r["event"], r["script"], r["owner"]) for r in read_foreign_rows(root)] == [("PostToolUse", "k/regen.js", "TOOL-x-1")]
+        (root / ".governance" / "deploy.toml").write_text(
+            '[[foreign-hook]]\nevent = "PostToolUse"\nscript = "k/regen.js"\nwhy = "no owner"\n', encoding="utf-8")
+        try:
+            read_foreign_rows(root)
+            raise AssertionError("a [[foreign-hook]] row with no owner was read")
+        except ValueError:
+            pass
+    finally:
+        __import__("os").chdir(_cwd13)
+
+    # 14b) the fragments shipped BEFORE the optional keys render the pre-1.4 shape: the interpreter default,
+    #      the path, and nothing after.
+    for older in (resolve_sibling("hooks", "scratch-guard.fragment.json"),
+                  resolve_sibling("process-monitor", "procmon-hook.fragment.json"), shipped):
+        if older is not None and older.is_file():
+            fr = load_fragment(older)
+            rp = resolve_hook_path(fr["hook_path"], str(older))
+            assert render_command(rp, fr["interpreter"], fr["args"]) == f'node "${{CLAUDE_PROJECT_DIR}}/{rp}"', older
+
+    # 17b) A FRAGMENT'S `purpose` (TOOL-dWellOiledMachine-22 AC4): a 121-byte string, an empty pending id and a
+    #      number each refuse naming the file; a 120-byte string and a pending object load, and neither
+    #      reaches the loaded fragment.
+    for i, (purpose, ok) in enumerate((("x" * 121, False), ({"pending": ""}, False), (7, False),
+                                       ("x" * 120, True), ({"pending": "TOOL-x-1"}, True))):
+        pf = root / f"purpose-{i}.fragment.json"
+        pf.write_text(json.dumps(dict(capf, purpose=purpose)), encoding="utf-8")
+        try:
+            got = load_fragment(pf)
+        except ValueError as e:
+            assert not ok and str(pf) in str(e), f"purpose {purpose!r}: {e}"
+        else:
+            assert ok and "purpose" not in got, f"purpose {purpose!r} loaded as {got!r}"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
-        description="Idempotently wire a hook fragment into .claude/settings.json")
+        description="Idempotently wire hook fragments as packs behind the dispatcher in .claude/settings.json")
     p.add_argument("settings_file", nargs="?", default=".claude/settings.json")
-    p.add_argument("--fragment", default=None)
+    p.add_argument("--fragment", action="append", default=None)
     p.add_argument("--hook-path", default=None)
     p.add_argument("--check", action="store_true")
     p.add_argument("--unwire", action="store_true")
     p.add_argument("--resolve-fragment", default=None, metavar="F")
+    p.add_argument("--resolve-pack", default=None, metavar="F")
+    p.add_argument("--resolve-foreign", action="store_true")
     p.add_argument("--resolve-hook", default=None, metavar="P")
     p.add_argument("--selftest", action="store_true")
     a = p.parse_args(argv)
     if a.selftest:
         return _selftest()
     if a.unwire and (a.check or not a.fragment):
-        print("settings-merge: --unwire takes --fragment and not --check; it removes one fragment's "
-              "entry, and the default fragment is never removed by name", file=sys.stderr)
+        print("settings-merge: --unwire takes --fragment and not --check; it removes those fragments' "
+              "packs, and the default fragment is never removed by name", file=sys.stderr)
+        return 2
+    if a.hook_path and a.fragment and len(a.fragment) > 1:
+        print("settings-merge: --hook-path overrides ONE fragment's hook_path; it was given with "
+              f"{len(a.fragment)} fragments", file=sys.stderr)
         return 2
     try:
         if a.resolve_hook:
@@ -1048,35 +1284,43 @@ def main(argv: list[str] | None = None) -> int:
             print(resolve_owned_hook(a.resolve_hook))
             return 0
         if a.resolve_fragment:
-            # A PRINT VERB, nothing else: the value `merge` would write, so a checker can read the
+            # A PRINT VERB, nothing else: the value the render would write, so a checker can read the
             # decision instead of re-deriving it beside this file. Twinned on check-wiring.sh.
-            frag = load_fragment(Path(a.resolve_fragment))
+            frag = load_fragment(Path(a.resolve_fragment), pack=False)
             print(resolve_hook_path(frag["hook_path"], a.resolve_fragment))
+            return 0
+        if a.resolve_pack:
+            # TOOL-dWellOiledMachine-10 S1: the one parser that grades a pack, printed for check-wiring.sh.
+            print(render_pack_fields(load_fragment(Path(a.resolve_pack))))
+            return 0
+        if a.resolve_foreign:
+            # TOOL-dWellOiledMachine-10 S3: `<event> <script> <owner>` per declared foreign hook.
+            for r in read_foreign_rows(Path.cwd()):
+                print(f"{r['event']} {r['script']} {r['owner']}")
             return 0
         if not a.fragment:
             # TOOL-dBoundRoles-25 S6: no --fragment wires the roles kit's spawn guard, read from its file.
-            a.fragment = str(resolve_default_fragment())
-        frag = load_fragment(Path(a.fragment))
-        # RESOLVED ONCE, HERE, before anything reads it. The existence refusal below and the merge
-        # itself must agree on which file they are talking about, and a `{kit}` token reaching the
-        # refusal makes it reject a path nobody ever meant to write.
-        hook_path = resolve_hook_path(a.hook_path or frag["hook_path"], a.fragment)
+            a.fragment = [str(resolve_default_fragment())]
+        frags = []
+        for ff in a.fragment:
+            frag = load_fragment(Path(ff))
+            # RESOLVED ONCE, HERE, before anything reads it: the existence refusal below and the render
+            # must agree on which file they are talking about.
+            frags.append((frag, ff, resolve_hook_path(a.hook_path or frag["hook_path"], ff)))
     except ValueError as e:
         print(f"settings-merge: {e}", file=sys.stderr)
         return 2
-    # Refuse to wire a script that is not there: settings would dispatch `<interpreter> <missing>`
-    # on every matching tool call, and check-wiring can only NAME that state, not prevent it.
-    # Resolved from the cwd, which the runbook fixes at the target repo root. --check is exempt —
-    # it writes nothing, it reports drift, and the hook file is not what it is reporting on.
-    # --unwire is exempt too: a rollback removes the hook file before it unwires the entry.
-    if not a.check and not a.unwire and not Path(hook_path).exists():
-        interp = frag.get("interpreter", _DEFAULT_INTERPRETER)
-        print(f"settings-merge: refusing to wire {frag['name']} — {hook_path} does not exist "
-              f"(from {Path.cwd()}). Copy the hook there first (or pass --hook-path); wiring a "
-              f"missing script makes every matching tool call run `{interp}` against nothing.",
-              file=sys.stderr)
-        return 2
-    return run(a.settings_file, hook_path, a.check, frag, a.fragment, a.unwire)
+    # Refuse to wire a script that is not there: the dispatcher would run `<interpreter> <missing>` on
+    # every matching call, a failed pack. Resolved from the cwd, which the runbook fixes at the target
+    # repo root. --check is exempt — it writes nothing — and so is --unwire: a rollback removes the
+    # hook file before it unwires the pack.
+    for frag, _ff, hook_path in frags:
+        if not a.check and not a.unwire and not Path(hook_path).exists():
+            print(f"settings-merge: refusing to wire {frag['name']} — {hook_path} does not exist "
+                  f"(from {Path.cwd()}). Copy the hook there first (or pass --hook-path); wiring a "
+                  f"missing script fails every matching call's pack.", file=sys.stderr)
+            return 2
+    return run(a.settings_file, frags, a.check, a.unwire)
 
 
 if __name__ == "__main__":

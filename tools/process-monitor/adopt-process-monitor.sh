@@ -359,9 +359,13 @@ _roots_n=0; for _r in $PROCMON_ROOTS; do _roots_n=$((_roots_n + 1)); done
 # had not applied. Read without a JSON parser (this runs where no python may be): flattened, every
 # `"<Key>":[` opens an event or a group's `hooks` array, so each line below is one array and the
 # event it belongs to is the last non-`hooks` key seen.
-measure_hook_entries() { # event -> how many procmon-hook commands sit under that event
-  [ -f "$ROOT/.claude/settings.json" ] || { echo 0; return; }
-  tr -d ' \t\r\n' < "$ROOT/.claude/settings.json" \
+# THE PACK TABLE beside the settings file is read too (TOOL-dWellOiledMachine-10 S18, §8 F10): settings-merge
+# renders each fragment as a row under its event in `hook-packs.json`, behind one dispatcher entry, and
+# that table flattens the same way, each `"<Event>":[` opening the event's rows.
+measure_hook_entries() { # event -> how many procmon-hook commands sit under that event, settings and pack table
+  [ -f "$ROOT/.claude/settings.json" ] || [ -f "$ROOT/.claude/hook-packs.json" ] || { echo 0; return; }
+  { [ ! -f "$ROOT/.claude/settings.json" ] || tr -d ' \t\r\n' < "$ROOT/.claude/settings.json"; echo
+    [ ! -f "$ROOT/.claude/hook-packs.json" ] || tr -d ' \t\r\n' < "$ROOT/.claude/hook-packs.json"; } \
     | sed 's/"\([A-Za-z]*\)":\[/\n\1 /g' \
     | awk -v ev="$1" '$1 != "hooks" { cur = $1 } cur == ev { n += gsub(/procmon-hook/, "") } END { print n + 0 }'
 }

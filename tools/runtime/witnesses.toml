@@ -1,0 +1,69 @@
+# witnesses.toml — one [[witness]] row per event that cannot fail closed (TOOL-dWellOiledMachine-10 S10).
+#
+# `onFailure` blocks nothing on these events, so a dropped run leaves only the record it did not write.
+# Each row names that record and the reader that notices it missing. `armed-by` names the unit that
+# ships the reader where it is not yet built; a row with no `armed-by` names a reader built today.
+# check-wiring's `check_packs` reds an event of this set with no row, and a pack on such an event whose
+# `witness.record` names a record no row declares.
+
+[[witness]]
+event = "SessionStart"
+record = "<git-common-dir>/orientation/<session>.md, the orientation card"
+reader = "tools/hooks/scratch-guard.js, which reads the card's route on every gated call"
+
+[[witness]]
+event = "SubagentStart"
+record = "the in-flight ledger's start line"
+reader = "the in-flight ledger"
+armed-by = "TOOL-dWellOiledMachine-43"
+
+[[witness]]
+event = "SubagentStop"
+record = "returns"
+reader = "supervise.py"
+armed-by = "TOOL-dWellOiledMachine-8"
+
+[[witness]]
+event = "Stop"
+record = "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session"
+reader = "tools/unattended/unattended.sh, which reads the stop log of the run it drives"
+
+[[witness]]
+event = "StopFailure"
+record = "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line"
+reader = "tools/unattended/unattended.sh, which reads the stall log of the run it drives"
+
+[[witness]]
+event = "PreCompact"
+record = "the session binding's compaction line"
+reader = "the session binding"
+armed-by = "TOOL-dWellOiledMachine-12"
+
+[[witness]]
+event = "PostCompact"
+record = "the session binding's compaction line"
+reader = "the session binding"
+armed-by = "TOOL-dWellOiledMachine-12"
+
+[[witness]]
+event = "SessionEnd"
+record = "the session binding's end line"
+reader = "the session binding"
+armed-by = "TOOL-dWellOiledMachine-12"
+
+[[witness]]
+event = "pre-commit"
+record = "<git-common-dir>/gov/commit-witness.log"
+reader = "the supervisor, which counts a commit item done only with its witness"
+armed-by = "TOOL-dWellOiledMachine-6"
+
+[[witness]]
+event = "commit-msg"
+record = "<git-common-dir>/gov/commit-witness.log"
+reader = "the supervisor, which counts a commit item done only with its witness"
+armed-by = "TOOL-dWellOiledMachine-6"
+
+[[witness]]
+event = "pre-push"
+record = "<git-dir>/pre-push-allow"
+reader = "tools/push-main.sh#check_push_allow"

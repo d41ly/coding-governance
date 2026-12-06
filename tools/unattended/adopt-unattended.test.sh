@@ -287,6 +287,8 @@ MT_KIT_DIR=$(resolve_kit_dir "$TESTPY" memory-tree gotchas.py "$HERE") || exit 2
 MT_KIT="${MT_KIT_DIR##*/}"
 RUN_GATES_DIR=$(resolve_kit_dir "$TESTPY" run-gates run-gates.sh "$HERE") || exit 2
 RUN_GATES="${RUN_GATES_DIR##*/}"
+# The runtime kit's dispatcher, which every entry settings-merge renders runs (TOOL-dWellOiledMachine-10 S3).
+RUNTIME_DIR=$(resolve_kit_dir "$TESTPY" runtime dispatch.js "$HERE") || exit 2
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 st=0; n=0
@@ -477,15 +479,21 @@ hit "$out" "hooks: $(ls "$HERE"/*.fragment.json | grep -c '') fragment(s) wired"
 # A FIXTURE FRAGMENT naming a fixture hook: UNWIRED by name, wired by the merger, then refused when
 # its hook is deleted — the fragment-to-hook join, observed on a fragment the kit does not ship.
 # one key per line, the shape every shipped fragment has and the only one the adopter's sed reads
-printf '{\n  "name": "fx",\n  "event": "PreToolUse",\n  "matcher": "Read",\n  "marker": "fx.js",\n  "hook_path": "{kit}/unattended/fx.js"\n}\n' > "$A/$KIT_REL/fx.fragment.json"
+printf '{\n  "name": "fx",\n  "event": "PreToolUse",\n  "matcher": "Read",\n  "marker": "fx.js",\n  "hook_path": "{kit}/unattended/fx.js",\n  "owner": "fixture",\n  "class": "refuse",\n  "failure": "closed",\n  "budget-ms": 30000,\n  "key": "none"\n}\n' > "$A/$KIT_REL/fx.fragment.json"
 printf 'process.exit(0)\n' > "$A/$KIT_REL/fx.js"
 out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
 same "arm 1a a fixture fragment is UNWIRED" "$rc" "1"
 hit "$out" "the fx hook is UNWIRED"
 hit "$out" "--fragment $KIT_REL/fx.fragment.json"
 # The merger is the kit's SIBLING in the gov tree, run with cwd at the fixture root, which its own
-# docstring fixes as the target: `{kit}` resolves against the fragment's location, not the cwd.
-( cd "$A" && "$TESTPY" "$HERE/../settings-merge.py" --fragment "$KIT_REL/fx.fragment.json" >/dev/null 2>&1 )
+# docstring fixes as the target: `{kit}` resolves against the fragment's location, not the cwd. Every
+# entry it renders runs the runtime kit's dispatcher and it refuses with none in the target
+# (TOOL-dWellOiledMachine-10 S3), so a copy of it runs from the fixture's tool root, the dispatcher
+# beside it, and the fragment lands as a row of the pack table beside the settings file (§8 F10).
+mkdir -p "$A/${TR_T}runtime"
+cp "$HERE/../settings-merge.py" "$A/${TR_T}settings-merge.py"
+cp "${HERE%/"$KIT_REL"}/$RUNTIME_DIR/dispatch.js" "$A/${TR_T}runtime/dispatch.js"
+( cd "$A" && "$TESTPY" "${TR_T}settings-merge.py" --fragment "$KIT_REL/fx.fragment.json" >/dev/null 2>&1 )
 same "arm 1a the merger accepted the fixture fragment" "$?" "0"
 out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
 same "arm 1a the merger wires the fixture fragment" "$rc" "0"
@@ -494,7 +502,7 @@ rm "$A/$KIT_REL/fx.js"
 out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
 same "arm 1a a fragment naming a hook the kit does not carry is refused" "$rc" "1"
 hit "$out" "names the hook fx.js, which is not a file in $KIT_REL"
-rm "$A/$KIT_REL/fx.fragment.json"
+rm "$A/$KIT_REL/fx.fragment.json" "$A/.claude/hook-packs.json"
 "$TESTPY" -c 'import json,sys
 p=sys.argv[1]; d=json.load(open(p))
 for ev in list(d["hooks"]):
@@ -517,6 +525,32 @@ hit "$out" "no StopFailure entry under matcher * naming stall-recorder.js"
 out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
 same "arm 1a the fixture's own settings file is wired again" "$rc" "0"
 hit "$out" "hooks: $(ls "$HERE"/*.fragment.json | grep -c '') fragment(s) wired"
+
+# ---- ARM 1c: THE PACK TABLE (TOOL-dWellOiledMachine-10 AC18, §8 F10). The merger renders every kit
+# ---- fragment into a settings file holding only dispatcher entries, each fragment a row of the
+# ---- `hook-packs.json` beside it. RED against the adopter that read the settings file alone, which
+# ---- reported a fragment wired only through the table UNWIRED.
+mkdir -p "$TMP/packs"
+_pk_args=(); for _fr in "$A/$KIT_REL"/*.fragment.json; do _pk_args+=(--fragment "$KIT_REL/${_fr##*/}"); done
+( cd "$A" && "$TESTPY" "${TR_T}settings-merge.py" "$TMP/packs/settings.json" "${_pk_args[@]}" >/dev/null 2>&1 )
+same "arm 1c the merger rendered every kit fragment as a pack" "$?" "0"
+same "arm 1c the settings file holds no marker, only dispatcher entries" \
+  "$(grep -c 'gate-guard\.js' "$TMP/packs/settings.json" || true)" "0"
+out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/packs/settings.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
+same "arm 1c every fragment wired only through the pack table is wired" "$rc" "0"
+hit "$out" "hooks: $(ls "$HERE"/*.fragment.json | grep -c '') fragment(s) wired"
+cp "$TMP/packs/hook-packs.json" "$TMP/packs.json.full"
+"$TESTPY" -c 'import json,sys
+p=sys.argv[1]; d=json.load(open(p,encoding="utf-8"))
+d["events"]={e:[r for r in rows if r["name"]!="gate-guard"] for e,rows in d["events"].items()}
+json.dump(d,open(p,"w",encoding="utf-8"),indent=2)' "$TMP/packs/hook-packs.json"
+out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/packs/settings.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
+same "arm 1c the gate-guard row removed from the table is UNWIRED" "$rc" "1"
+hit "$out" "the gate-guard hook is UNWIRED"
+rm "$TMP/packs/hook-packs.json"
+out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/packs/settings.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
+same "arm 1c with no table the settings file alone is read, and a dispatcher entry wires no fragment" "$rc" "1"
+hit "$out" "the gate-guard hook is UNWIRED"
 
 # ---- ARM 1b: HOSTILE CONF VALUES, round-tripped.
 # ---- Conf values are free prose. The previous `sed` render interpolated them unescaped into

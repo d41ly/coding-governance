@@ -6,7 +6,8 @@ kind = "flat"
 home = "."
 layer = "layer.runtime"
 version_from = { file = "settings-merge.py", pattern = "^KIT_SETTINGS_MERGE_VERSION = " }
-requires = []
+# Every entry the render writes runs the runtime kit's dispatch.js (TOOL-dWellOiledMachine-10 S3).
+requires = ["runtime"]
 # PLAY-dOrderedCharter-17: the selftest's edge to the recall kit is a declared slot with its fallback.
 optional = [
   { part = "{prefix}/settings-merge.py", point = "point.runtime.install-target", fallback = "arm 10 skips where recall is not adopted" },
@@ -38,7 +39,7 @@ why_no_regenerate = "the adopter merges hook fragments into .claude/settings.jso
 # AN ACCEPTED STOP, not a failure (TOOL-dRedressedBar-9). The bare argv above has one job, wiring
 # the default `Workflow|Agent` entry, the roles kit's spawn guard read from its `spawn-guard.fragment.json`
 # since TOOL-dBoundRoles-25 (its §8 F4), and it exits 2 when that kit is not installed. This entry
-# requires nothing and may stand alone, so a target with no roles kit reaches that exit on every
+# requires no roles kit (the runtime kit alone), so a target with no roles kit reaches that exit on every
 # correct install, and on every `update` that gains this entry while leaving the roles kit out. The adopter refused before writing, so nothing naming a missing file is
 # wired. The PRESENCE, `must_exist`, pins `{prefix}` to the adopter's own directory. The ABSENCE
 # is one term, `must_not_resolve`, which asks the adopter's own resolver: the receipt,

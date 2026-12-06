@@ -34,8 +34,40 @@
 # run is bound to this worktree's branch. Its refusal is the only thing here that blocks an ordinary
 # commit; an absent kit or conf skips it, and check 23 still grades the pass at the close.
 set -u
+# SIGNALS END THIS HOOK REFUSED (TOOL-dWellOiledMachine-10 S12), as .githooks/pre-push's five traps do: a
+# signalled hook exits 128 plus the signal's number with one line naming it, and writes no witness. git
+# reads a hook that died by a signal as success on Git for Windows, which is what these traps close.
+# Inline, as every copy-installed hook carries its own. WHAT THEY CANNOT CATCH: KILL and a
+# TerminateProcess, which run no handler; bash runs a trap only once its foreground child returns.
+write_signal_refusal() { # signal name · exit status -> the refusal line, then exit
+  trap '' HUP INT QUIT PIPE TERM
+  echo "commit-msg: REFUSING — this hook was sent SIG$1, so no verdict exists. Run it again." >&2
+  exit "$2"
+}
+trap 'write_signal_refusal HUP 129' HUP
+trap 'write_signal_refusal INT 130' INT
+trap 'write_signal_refusal QUIT 131' QUIT
+trap 'write_signal_refusal PIPE 141' PIPE
+trap 'write_signal_refusal TERM 143' TERM
+# THE COMMIT WITNESS (TOOL-dWellOiledMachine-10 S11): one line `<utc> <hook> <tree8> <message8>` appended to
+# `<git-common-dir>/gov/commit-witness.log` at this hook's one success exit and nowhere else, `<tree8>` the
+# index's `git write-tree` and `<message8>` the message file's SHA-1 prefix, `-` where there is none. The
+# supervisor counts a commit item done only with it (TOOL-dWellOiledMachine-6). A write that fails is
+# silent: the witness is evidence, never a gate on the commit.
+write_commit_witness() { # hook name · message file or "" -> the one witness line
+  local c t m="-"
+  c=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 0
+  t=$(git write-tree 2>/dev/null) || t="-"
+  if [ -n "$2" ] && [ -f "$2" ]; then
+    m=$( { sha1sum "$2" 2>/dev/null || shasum "$2" 2>/dev/null; } | cut -c1-8)
+  fi
+  mkdir -p "$c/gov" 2>/dev/null && printf '%s %s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "${t:0:8}" "${m:--}" >> "$c/gov/commit-witness.log" 2>/dev/null
+  return 0
+}
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+# The ONE success exit: every path below that admits the commit leaves through it.
+finish_ok() { write_commit_witness commit-msg "$1"; exit 0; }
 # The kits and the tool root, as VALUES. Assembled rather than spelled, for the reason the header
 # gives; the probe answers "where is it actually installed", which is the only correct answer at
 # both the `tools/` prefix this repo uses and the bare prefix a copy-install produces.
@@ -67,8 +99,8 @@ if [ -z "$un_ran" ] && [ -f "$top/.unattended.conf" ]; then
   echo "commit-msg: .unattended.conf is here but the unattended kit is not, so the commit-time check did NOT run; check 23 still grades this commit at the close."
 fi
 
-git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
-[ -f "$git_dir/MERGE_HEAD" ] || exit 0
+git_dir=$(git rev-parse --git-dir 2>/dev/null) || finish_ok "$1"
+[ -f "$git_dir/MERGE_HEAD" ] || finish_ok "$1"
 
 kit_name=memory-tree
 module=""
@@ -78,7 +110,7 @@ done
 if [ -z "$module" ]; then
   echo "commit-msg: the memory-tree kit is not installed under '$top', so the transition audit did"
   echo "commit-msg: NOT run over this merge. Check 26 still binds at the push boundary."
-  exit 0
+  finish_ok "$1"
 fi
 
 # The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
@@ -91,7 +123,7 @@ done
 if [ -z "$resolver" ]; then
   echo "commit-msg: the python-launcher resolver is not beside this tree, so the transition audit"
   echo "commit-msg: did NOT run over this merge. Check 26 still binds at the push boundary."
-  exit 0
+  finish_ok "$1"
 fi
 # shellcheck source=/dev/null
 . "$resolver"
@@ -100,7 +132,8 @@ refuse_wrong_shell || exit 2
 if ! py=$(resolve_python); then
   echo "commit-msg: no usable python launcher, so the transition audit did NOT run over this merge."
   echo "commit-msg: Check 26 still binds at the push boundary."
-  exit 0
+  finish_ok "$1"
 fi
 
-"$py" "$module" --staged
+"$py" "$module" --staged || exit $?
+finish_ok "$1"

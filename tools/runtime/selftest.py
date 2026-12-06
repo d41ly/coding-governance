@@ -138,6 +138,7 @@ def test_launch():
         (repo / KIT_REL).mkdir(parents=True)
         (repo / ".governance").mkdir()
         shutil.copy(HERE / "launch.py", repo / KIT_REL / "launch.py")
+        shutil.copy(HERE / "baseline.settings.json", repo / KIT_REL / "baseline.settings.json")
         shutil.copytree(POLICY, repo / POLICY_REL, ignore=shutil.ignore_patterns("__pycache__"))
 
         def run_git(*a):
@@ -165,12 +166,17 @@ def test_launch():
         bare = {k: v for k, v in order.items() if k != "permissions"}
         h = run_probe("headless", order)
         hargv = h[0] if isinstance(h, list) else []
-        check("AC5 headless: -p, json, --json-schema, --agent spike-role, one --settings holding the grant",
+        # TOOL-dWellOiledMachine-10 S7: the grant merged with the permission baseline, the gated Workflow allow
+        # left out for the PermissionRequest decision, and one --settings on every act launch.
+        baseline = json.loads((HERE / "baseline.settings.json").read_text(encoding="utf-8"))["permissions"]["ask"]
+        check("AC5 headless: -p, json, --json-schema, --agent spike-role, one --settings holding the merged grant",
               check_shape(hargv) and h[2] == "headless" and hargv[hargv.index("--agent") + 1] == "spike-role"
               and hargv.count("--settings") == 1
-              and json.loads(hargv[hargv.index("--settings") + 1]) == {"permissions": grant}, h)
+              and json.loads(hargv[hargv.index("--settings") + 1]) == {"permissions": {"allow": [], "ask": baseline}}, h)
         h2 = run_probe(None, bare)
-        check("AC5 without permissions the argv carries no --settings", check_shape(h2[0]) and "--settings" not in h2[0], h2)
+        check("AC5 without permissions the one --settings holds the baseline's ask list alone",
+              check_shape(h2[0]) and h2[0].count("--settings") == 1
+              and json.loads(h2[0][h2[0].index("--settings") + 1]) == {"permissions": {"ask": baseline}}, h2)
         i = run_probe("in-session", order)
         check("AC6 in-session: no --agent, one --settings, an argv other than headless's",
               check_shape(i[0]) and i[2] == "in-session" and "--agent" not in i[0] and i[0].count("--settings") == 1

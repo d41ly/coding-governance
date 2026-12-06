@@ -330,5 +330,50 @@ case "$out" in *"A RAN"*) r=1 ;; *"derived pre-commit leg SKIPPED — no kit roo
 ck "S4 a runner no rung resolves is an announced skip, and the commit proceeds" "$r" 0
 cd "$tmp" || exit 2
 
+# ---- TOOL-dWellOiledMachine-10 AC11, AC12: the commit witness and the signal traps ------------------------
+# A fresh clone wired to copies of this repo's pre-commit and commit-msg. AC11: a commit that succeeds
+# adds one `pre-commit` and one `commit-msg` line naming the commit's tree; a refused commit adds none.
+# AC12: each of pre-commit, commit-msg and pre-rebase, run by hand with a stand-in `git` first on PATH
+# that stalls in `rev-parse --show-toplevel`, is sent TERM and then, in a second run, INT; each run exits
+# 143 or 130 with one line naming the signal, and the witness log is unchanged. `set -m` puts each
+# background hook in its own process group, so INT reaches it: a non-interactive shell's background job
+# otherwise starts with INT ignored, and an ignored signal cannot be trapped.
+w=$tmp/witness; mkdir -p "$w" && cd "$w" || exit 2
+git init -q --template= -b main
+mkdir hk; for h in pre-commit commit-msg pre-rebase; do cp "$(dirname "$HOOK")/$h" hk/$h; chmod +x hk/$h; done
+git config core.hooksPath hk
+log=$(git rev-parse --path-format=absolute --git-common-dir)/gov/commit-witness.log
+echo a > a; git add a; git commit -q -m first; ck "AC11 a commit on the default branch succeeds" $? 0
+tree=$(git rev-parse HEAD^{tree}); tree8=${tree:0:8}
+[ "$(grep -c " pre-commit $tree8 - *\$" "$log" 2>/dev/null)" = 1 ] && [ "$(grep -c " commit-msg $tree8 " "$log" 2>/dev/null)" = 1 ]
+ck "AC11 ...and the log gains one pre-commit and one commit-msg line naming its tree" $? 0
+before=$(wc -l < "$log")
+git checkout -q -b feature/w; echo b > b; git add b
+git commit -q -m refused 2>/dev/null; ck "AC11 a commit pre-commit refuses (off the default branch) is refused" $? 1
+[ "$(wc -l < "$log")" = "$before" ]; ck "AC11 ...and leaves no witness" $? 0
+git checkout -q main
+realgit=$(command -v git)
+mkdir -p stall
+printf '#!/usr/bin/env bash\nif [ "$1 $2" = "rev-parse --show-toplevel" ]; then echo $$ > "%s/stall.pid"; exec sleep 30; fi\nexec "%s" "$@"\n' "$w" "$realgit" > stall/git
+chmod +x stall/git
+echo m > "$w/msg"
+for h in pre-commit commit-msg pre-rebase; do
+  for sig in TERM INT; do
+    rm -f "$w/stall.pid"; before=$(wc -l < "$log")
+    set -m
+    PATH="$w/stall:$PATH" bash "hk/$h" "$w/msg" 2> "$w/err" &
+    hpid=$!
+    set +m
+    for _ in $(seq 1 100); do [ -s "$w/stall.pid" ] && break; sleep 0.1; done
+    kill -s "$sig" "$hpid" 2>/dev/null
+    kill -s TERM "$(cat "$w/stall.pid" 2>/dev/null)" 2>/dev/null
+    wait "$hpid"; rc=$?
+    want=143; [ "$sig" = INT ] && want=130
+    [ "$rc" = "$want" ] && [ "$(grep -c "SIG$sig" "$w/err")" = 1 ] && [ "$(wc -l < "$log")" = "$before" ]
+    ck "AC12 $h sent $sig mid-run exits $want with one line naming it and no witness (got $rc)" $? 0
+  done
+done
+cd "$tmp" || exit 2
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]

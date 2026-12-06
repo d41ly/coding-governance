@@ -5,5 +5,10 @@
   "matcher": "*",
   "marker": "return-check.sh",
   "hook_path": "{kit}/roles/return-check.sh",
-  "interpreter": "bash"
+  "interpreter": "bash",
+  "owner": "roles",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 30000,
+  "key": "none"
 }

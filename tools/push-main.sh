@@ -88,6 +88,8 @@
 # help, because the push already happened; the landing needs a bar and a decision.
 # The no-argument invocation keeps BASE's codes, its own exit 2 included.
 set -u
+# The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
+PUSH_MAIN_VERSION=1.0   # gov:kit push-main@1.0 — the deployer's read
 
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
@@ -213,6 +215,25 @@ if [ -z "$def" ]; then
 fi
 max=${GOV_PUSH_MAIN_MAX_RETRIES:-3}
 gd=$(git rev-parse --git-dir)
+# THE TRUSTED HOOKS (TOOL-dWellOiledMachine-10 S14). A landing runs the hooks core.hooksPath names, and only
+# the copy check-wiring's session arm takes from the default branch, `<git-common-dir>/gov/hooks`, is one a
+# branch cannot have weakened; a landing under any other value is refused, exit 2, naming both paths. The
+# two read-only flags land nothing and are not refused. WHAT THIS DOES NOT CHECK: the copy's freshness, and
+# a `-c core.hooksPath=` given to a git this script does not start.
+case "$MODE" in
+  carry|prepared) ;;
+  *) _hp_trusted=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/gov/hooks
+     _hp_cur=$(git config core.hooksPath 2>/dev/null || true)
+     _hp_a=$(cd "$_hp_trusted" 2>/dev/null && pwd -P) || _hp_a=""
+     _hp_b=""; [ -z "$_hp_cur" ] || _hp_b=$(cd "$_hp_cur" 2>/dev/null && pwd -P) || _hp_b=""
+     # A clone not yet moved (§4 Rollout, §8 F11): with no trusted copy, one line, and the landing goes on.
+     if [ -z "$_hp_a" ]; then
+       echo "hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree" >&2
+     elif [ "$_hp_a" != "$_hp_b" ]; then
+       echo "push-main: REFUSING — core.hooksPath is '${_hp_cur:-unset}', not the trusted copy $_hp_trusted, so the hooks that would grade this landing are not the default branch's. Run: bash ${self_dir:-<prefix>}/check-wiring.sh --fix" >&2
+       exit 2
+     fi ;;
+esac
 marker="$gd/push-main-active"
 # THE HOOK'S VERDICT (S2): `<token><TAB><message>`, written by .githooks/pre-push on every refusal and
 # on a red bar, cleared by it on every run and by this script before every push.

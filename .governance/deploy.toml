@@ -57,3 +57,13 @@ user_skills = "~/.claude/skills"
 # SECTION 2 of the charter, one rule per line (PLAY-aDistilledCharter-4). Each is what the authored
 # wrapper around the rendered region carried until v4.0 and no practice, guide or answer states.
 [charter]
+
+# THE FOREIGN HOOKS (TOOL-dWellOiledMachine-10 S3, S4, §8 F8): a settings hook entry no fragment renders is
+# kept byte-unchanged beside the dispatcher entries, and check-wiring's `check_packs` reds every one not
+# declared here, deny by default. Each row is `<event> <script>`, the key the codebase map derives, its
+# owner and why; `settings-merge.py --resolve-foreign` is the one reader. A row on PermissionRequest reds.
+[[foreign-hook]]
+event = "PostToolUse"
+script = "memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js"
+owner = "TOOL-dTrackedAtlas-4"
+why = "regenerates the codebase map after a Bash or PowerShell call, wired by that unit's S4 behind its default-on switch"

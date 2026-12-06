@@ -16,6 +16,21 @@
 # nothing about whether a row is accounted: that is hygiene check 26's judgement at the merge bar,
 # which is what GUARANTEES while these layers instruct.
 set -u
+# SIGNALS END THIS HOOK REFUSED (TOOL-dWellOiledMachine-10 S12), as .githooks/pre-push's five traps do: a
+# signalled hook exits 128 plus the signal's number with one line naming it, and writes no witness. git
+# reads a hook that died by a signal as success on Git for Windows, which is what these traps close.
+# Inline, as every copy-installed hook carries its own. WHAT THEY CANNOT CATCH: KILL and a
+# TerminateProcess, which run no handler; bash runs a trap only once its foreground child returns.
+write_signal_refusal() { # signal name · exit status -> the refusal line, then exit
+  trap '' HUP INT QUIT PIPE TERM
+  echo "pre-rebase: REFUSING — this hook was sent SIG$1, so no verdict exists. Run it again." >&2
+  exit "$2"
+}
+trap 'write_signal_refusal HUP 129' HUP
+trap 'write_signal_refusal INT 130' INT
+trap 'write_signal_refusal QUIT 131' QUIT
+trap 'write_signal_refusal PIPE 141' PIPE
+trap 'write_signal_refusal TERM 143' TERM
 
 if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
   echo "pre-rebase: cannot resolve this repository's work tree, so the straggler question was NOT" >&2

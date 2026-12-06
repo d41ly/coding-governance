@@ -4,5 +4,10 @@
   "event": "PostToolUse",
   "matcher": "Bash|PowerShell",
   "marker": "procmon-hook.js",
-  "hook_path": "{kit}/process-monitor/procmon-hook.js"
+  "hook_path": "{kit}/process-monitor/procmon-hook.js",
+  "owner": "process-monitor",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 10000,
+  "key": "none"
 }

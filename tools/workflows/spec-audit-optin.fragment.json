@@ -4,5 +4,10 @@
   "event": "PreToolUse",
   "matcher": "Workflow",
   "marker": "spec-audit-optin.js",
-  "hook_path": "{here}/spec-audit-optin.js"
+  "hook_path": "{here}/spec-audit-optin.js",
+  "owner": "review-harness",
+  "class": "refuse",
+  "failure": "closed",
+  "budget-ms": 30000,
+  "key": "none"
 }

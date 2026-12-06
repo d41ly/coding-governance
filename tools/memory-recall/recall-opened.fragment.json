@@ -4,5 +4,10 @@
   "event": "PostToolUse",
   "matcher": "Read",
   "marker": "recall-opened.js",
-  "hook_path": "{here}/recall-opened.js"
+  "hook_path": "{here}/recall-opened.js",
+  "owner": "memory-recall",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 10000,
+  "key": "none"
 }

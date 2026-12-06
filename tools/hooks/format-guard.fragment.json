@@ -4,5 +4,10 @@
   "event": "Stop",
   "matcher": "*",
   "marker": "format-guard.js",
-  "hook_path": "{kit}/hooks/format-guard.js"
+  "hook_path": "{kit}/hooks/format-guard.js",
+  "owner": "agent-cap",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none"
 }

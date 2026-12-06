@@ -117,16 +117,46 @@ def render_session_text(item, work_order):
                 json.dumps(work_order.get("script")), json.dumps(args, separators=(",", ":"))))
 
 
+BASELINE = pathlib.Path(__file__).resolve().parent / "baseline.settings.json"
+
+
+def read_baseline_ask():
+    """-> the gated tools, `permissions.ask` of `baseline.settings.json` beside this file (S7). A baseline
+    this cannot read refuses the launch naming that path: an act without it would run ungated."""
+    try:
+        ask = json.loads(BASELINE.read_text(encoding="utf-8"))["permissions"]["ask"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise LaunchRefused(f"launch — refused · {BASELINE.as_posix()} is unreadable: {exc}") from None
+    if not isinstance(ask, list) or not all(isinstance(r, str) and r for r in ask):
+        raise LaunchRefused(f"launch — refused · {BASELINE.as_posix()} permissions.ask is not a list of tool names")
+    return ask
+
+
+def build_grant(grant, baseline):
+    """-> the one `permissions` mapping an act launches with (TOOL-dWellOiledMachine-10 S7, its F7): the act's
+    own `ask`, then each baseline rule it does not hold, in the baseline's order; an act `allow` rule on a
+    gated tool, the bare name or `<tool>(...)`, left out, since the PermissionRequest decision is that tool's
+    only allow path; every other rule of the grant unchanged."""
+    out = dict(grant or {})
+    gated = set(baseline)
+    if "allow" in out:
+        out["allow"] = [r for r in out["allow"] if str(r).split("(", 1)[0] not in gated]
+    ask = list(out.get("ask") or [])
+    out["ask"] = ask + [r for r in baseline if r not in ask]
+    return out
+
+
 def launch_act(item, work_order, harness, env):
     """One act's work order -> (argv, a copy of env, backend). `item` is the loop item's tag; the work
     order carries `role`, `fan` (default 1), `schema`, `text`, `script` for a Workflow act, and
-    `permissions`, the grant in the settings file's shape, absent by default. Starts nothing."""
+    `permissions`, the grant in the settings file's shape, absent by default, merged with the permission
+    baseline into the one `--settings` every act launch carries; the env copy sets GOV_SESSION_KIND=act.
+    Starts nothing."""
     if harness not in HARNESSES:
         raise LaunchRefused(f"launch — refused · harness {harness} has no launcher")
     fan = work_order.get("fan", 1)
     backend = "in-session" if fan > 1 else read_spawn_backend()
-    grant = work_order.get("permissions")
-    settings = {"permissions": grant} if grant is not None else None
+    settings = {"permissions": build_grant(work_order.get("permissions"), read_baseline_ask())}
     if backend == "in-session":
         argv = build_headless_argv(render_session_text(item, work_order), "json", work_order.get("schema"),
                                    settings=settings)
@@ -135,7 +165,7 @@ def launch_act(item, work_order, harness, env):
                                    agent=work_order["role"], settings=settings)
     else:  # deny by default: a value the catalogue admitted and no branch here builds
         raise LaunchRefused(f"launch — refused · runtime.spawn-backend {json.dumps(backend)} · no launcher builds it")
-    return argv, dict(env), backend
+    return argv, dict(env, GOV_SESSION_KIND="act"), backend
 
 
 def main(argv):

@@ -2,91 +2,36 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Workflow|Agent",
+        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Workflow|Agent|AskUserQuestion",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/roles/spawn-guard.js\""
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell|AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/gate-guard.js\""
-          }
-        ]
-      },
-      {
-        "matcher": "Workflow",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/workflows/spec-audit-optin.js\""
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PreToolUse",
+            "onFailure": "block"
           }
         ]
       }
     ],
     "SessionStart": [
       {
-        "matcher": "startup|clear",
+        "matcher": "startup|clear|resume|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --write"
-          }
-        ]
-      },
-      {
-        "matcher": "resume|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --replay"
-          }
-        ]
-      },
-      {
-        "matcher": "startup|resume|clear",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/check-wiring.sh\" --session"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" SessionStart",
+            "onFailure": "block"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Read",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/memory-recall/recall-opened.js\""
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PostToolUse",
+            "onFailure": "block"
           }
         ]
       },
@@ -99,15 +44,6 @@
             "timeout": 10
           }
         ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/mail-notice.js\""
-          }
-        ]
       }
     ],
     "Stop": [
@@ -116,11 +52,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stop-guard.js\""
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/format-guard.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" Stop",
+            "onFailure": "block"
           }
         ]
       }
@@ -131,7 +64,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stall-recorder.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" StopFailure",
+            "onFailure": "block"
           }
         ]
       }
@@ -142,7 +76,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" SubagentStart",
+            "onFailure": "block"
           }
         ]
       }
@@ -153,7 +88,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" UserPromptSubmit",
+            "onFailure": "block"
           }
         ]
       }
@@ -164,7 +100,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/roles/return-check.sh\""
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" SubagentStop",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Agent|Workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PermissionRequest",
+            "onFailure": "block"
           }
         ]
       }

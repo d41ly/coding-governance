@@ -154,7 +154,13 @@ def shape(tmp: pathlib.Path, name: str, *, lang: str = "none", hook: str | None 
         hd.mkdir(exist_ok=True)
         (hd / "pre-commit").write_text(hook, encoding="utf-8", newline=NL)
         (hd / "pre-commit").chmod(0o755)
-        git(g, "config", "core.hooksPath", ".githooks")
+        # The trusted copy (TOOL-dWellOiledMachine-10 S13): the hook runs from <git-common-dir>/gov/hooks, a copy
+        # of the tracked one, and never from the checkout, as check-wiring's session arm wires a real clone.
+        td = g / ".git" / "gov" / "hooks"
+        td.mkdir(parents=True, exist_ok=True)
+        (td / "pre-commit").write_bytes((hd / "pre-commit").read_bytes())
+        (td / "pre-commit").chmod(0o755)
+        git(g, "config", "core.hooksPath", td.as_posix())
     git(g, "add", "-A")
     git(g, "commit", "-qm", "base")
     return g

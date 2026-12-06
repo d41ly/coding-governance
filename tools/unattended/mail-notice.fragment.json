@@ -4,5 +4,10 @@
   "event": "PostToolUse",
   "matcher": "*",
   "marker": "mail-notice.js",
-  "hook_path": "{kit}/unattended/mail-notice.js"
+  "hook_path": "{kit}/unattended/mail-notice.js",
+  "owner": "unattended",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 10000,
+  "key": "none"
 }

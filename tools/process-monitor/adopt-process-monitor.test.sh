@@ -308,6 +308,8 @@ run_against() {
   # state the adopter must refuse.
   mkdir -p "$repo/.claude"
   printf '%s\n' "${SETTINGS_BODY:-$SETTINGS_BOTH}" > "$repo/.claude/settings.json"
+  # The pack table beside it, only where an arm asks for one (TOOL-dWellOiledMachine-10 S18).
+  [ -z "${PACKS_BODY:-}" ] || printf '%s\n' "$PACKS_BODY" > "$repo/.claude/hook-packs.json"
   ( cd "$repo" && bash "$KIT_REL/adopt-process-monitor.sh" --check ) >"$WORK/out" 2>&1
   echo $?
 }
@@ -331,6 +333,23 @@ grep -q "SessionStart (--fragment $KIT_REL/procmon-session.fragment.json)" "$WOR
   || add_fail "test_post_only_wiring_names_the_missing_event_and_fragment ($(grep -m1 'NOT WIRED' "$WORK/out"))"
 grep -q "hook entries PostToolUse 1, SessionStart 1" "$WORK/out" \
   && add_fail "test_post_only_wiring_does_not_print_ok" || add_pass "test_post_only_wiring_does_not_print_ok"
+
+# --- TOOL-dWellOiledMachine-10 AC19: a settings file holding only dispatcher entries, the hook wired as
+# the procmon-report and procmon-session packs of the table beside it, counts each event once. RED
+# against the adopter that read the settings file alone, which counted 0 for both.
+SETTINGS_DISPATCH='{"hooks":{"PostToolUse":[{"matcher":"*","hooks":[{"type":"command","command":"node dispatch.js PostToolUse","onFailure":"block"}]}],"SessionStart":[{"matcher":"startup|resume|clear","hooks":[{"type":"command","command":"node dispatch.js SessionStart","onFailure":"block"}]}]}}'
+PACK_SESSION='{"name":"procmon-session","matcher":"startup|resume|clear","command":"node procmon-hook.js","owner":"process-monitor","class":"record","failure":"open","budget-ms":30000,"key":"none"}'
+PACK_REPORT='{"name":"procmon-report","matcher":"Bash|PowerShell","command":"node procmon-hook.js","owner":"process-monitor","class":"record","failure":"open","budget-ms":10000,"key":"none"}'
+check_equal "test_pack_wired_hook_is_counted" \
+    "$(SETTINGS_BODY="$SETTINGS_DISPATCH" PACKS_BODY="{\"schema\":1,\"events\":{\"SessionStart\":[$PACK_SESSION],\"PostToolUse\":[$PACK_REPORT]}}" run_against "$(build_base_conf)")" 0
+grep -q "hook entries PostToolUse 1, SessionStart 1" "$WORK/out" \
+  && add_pass "test_pack_wired_hook_counts_one_per_event" \
+  || add_fail "test_pack_wired_hook_counts_one_per_event ($(grep -m1 'hook entries\|NOT WIRED' "$WORK/out"))"
+check_equal "test_pack_row_removed_refuses" \
+    "$(SETTINGS_BODY="$SETTINGS_DISPATCH" PACKS_BODY="{\"schema\":1,\"events\":{\"SessionStart\":[$PACK_SESSION]}}" run_against "$(build_base_conf)")" 1
+grep -q "PostToolUse (--fragment $KIT_REL/procmon-hook.fragment.json)" "$WORK/out" \
+  && add_pass "test_pack_row_removed_names_PostToolUse" \
+  || add_fail "test_pack_row_removed_names_PostToolUse ($(grep -m1 'NOT WIRED' "$WORK/out"))"
 
 # --- AC2: a blank roots list is a refusal, not an empty set
 check_equal "test_blank_roots_refuses" \

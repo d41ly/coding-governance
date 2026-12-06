@@ -113,6 +113,13 @@ retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
+# The hook packs (TOOL-dWellOiledMachine-10 S15): every `*.fragment.json` is a pack behind the dispatcher, tagged
+# `hook.<fragment name>` in the `hook` namespace; settings-merge's load_fragment grades the contract.
+[[point]]
+name = "point.hook-packs"
+purpose = "a fragment with its owner, class, failure mode, budget and key"
+contract = "a fragment carries name, event, matcher, marker and hook_path, and owner, class (refuse, warn or record), failure (closed or open), budget-ms, key and an optional witness {record, reader}, graded by settings-merge.py load_fragment (TOOL-dWellOiledMachine-10 S1)"
+
 # The host adapters (TOOL-dWellOiledMachine-13 S1, S2): both are the node tick. `tick` names the task the
 # tick is registered under and `remote-time` the reader of the remote host's clock, one of hosts.py's
 # REMOTE_TIME_READERS. `python hosts.py --check` grades each row; `python hosts.py ready <name>` asks the tick.

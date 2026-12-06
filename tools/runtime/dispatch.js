@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+// dispatch.js <Event> — the one enforcement entry per event (TOOL-dWellOiledMachine-10 S2, S6, S8).
+//
+// settings-merge renders ONE settings entry per event, `node "<prefix>/runtime/dispatch.js" <Event>`, and
+// the pack table `.claude/hook-packs.json` beside it. This reads that table and the policy, and nothing
+// else: it never globs for fragments, and it never runs a foreign entry, which the harness runs beside it.
+//
+// For each pack of the event whose matcher takes the payload's `tool_name` (or `source`, or `trigger`), in
+// registration order, it runs the pack's rendered command with the payload on stdin, bounded by its
+// `budget-ms`, and reads the verdict as the harness reads it: exit 2 with a stderr reason, or stdout JSON
+// carrying `decision`, `hookSpecificOutput` or `additionalContext`. The first refusal of a `refuse` pack
+// ends the run and is this process's output, unchanged; `warn` and `record` packs never block; contexts
+// are joined in order.
+//
+// A FAILED PACK (S6) is one that cannot start, exits other than 0 or 2, overruns `budget-ms`, or prints
+// output that opens with `{` and does not parse. `runtime.hook-failure` decides: `closed` refuses the call,
+// `open` journals a `hook-failure` line and continues. Read in process through the policy kit's
+// `readPolicy`, found beside this kit by a path join, and read only when a pack failed, so a clean call
+// pays no policy read. Unset in every source, the pack's own `failure` field decides; no helper, or a
+// read that throws, is `closed`, the catalogue default, journalled naming why.
+//
+// PermissionRequest (S8) is the gated tools' only allow path: a pack's `allow` or `deny` is the answer;
+// with none, an act session (GOV_SESSION_KIND=act) is denied, and any other session is judged by
+// `runtime.attended-judge`: `allowance` allows a call inside `runtime.attended-allowance`, and nothing else
+// is decided here.
+//
+// WHAT THIS DOES NOT CHECK: a pack's own correctness, only its verdict's shape; a foreign entry; whether
+// `onFailure` takes effect on the running binary, which the harness adapter's capability row says.
+"use strict";
+const { spawnSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+
+const TABLE_REL = path.join(".claude", "hook-packs.json");
+const CONTEXT_EVENTS = new Set(["SessionStart", "UserPromptSubmit"]);
+// The shape render_command writes, and the only one a pack's command may take: no shell runs it.
+const COMMAND_RE = /^(node|bash) "\$\{CLAUDE_PROJECT_DIR\}\/([^"]+)"((?: [A-Za-z0-9_.=\/:@+-]+)*)$/;
+// A shell operator in a command: such a call is never allowed by the allowance, whatever its prefix.
+const COMPOUND_RE = /[;&|`<>\n\r]|\$\(/;
+
+function readStdin() {
+  try { return fs.readFileSync(0, "utf8"); } catch { return ""; }
+}
+
+/** The pack table at `<root>/.claude/hook-packs.json` -> its `events` map; throws naming why it cannot. */
+function readPackTable(root) {
+  const doc = JSON.parse(fs.readFileSync(path.join(root, TABLE_REL), "utf8"));
+  if (!doc || typeof doc.events !== "object" || doc.events === null) throw new Error("it holds no events map");
+  return doc.events;
+}
+
+/** True when a pack's matcher takes `subject`: `*` or empty takes all, else the anchored alternation. */
+function checkMatcher(matcher, subject) {
+  if (!matcher || matcher === "*") return true;
+  try { return new RegExp(`^(?:${matcher})$`).test(subject || ""); } catch { return false; }
+}
+
+let bashMemo = null;
+/** Git's own bash on Windows, never the WSL launcher a bare `bash` can name; `bash` elsewhere. */
+function resolveBash() {
+  if (bashMemo) return bashMemo;
+  bashMemo = process.env.GOV_BASH || "bash";
+  if (!process.env.GOV_BASH && process.platform === "win32") {
+    const r = spawnSync("git", ["--exec-path"], { encoding: "utf8" });
+    const ex = (r.stdout || "").trim().replace(/\\/g, "/");
+    const cand = ex ? ex.split("/").slice(0, -3).join("/") + "/bin/bash.exe" : "";
+    if (cand && fs.existsSync(cand)) bashMemo = cand;
+  }
+  return bashMemo;
+}
+
+/** A rendered command -> [program, argv]; null when it is not the shape render_command writes. */
+function parsePackCommand(command, root) {
+  const m = COMMAND_RE.exec(command || "");
+  if (!m) return null;
+  const args = m[3] ? m[3].trim().split(" ") : [];
+  return [m[1] === "bash" ? resolveBash() : process.execPath, [path.join(root, m[2]), ...args]];
+}
+
+/** One pack run -> { kind: "refuse"|"ok"|"failed", why, stdout, stderr, json }. */
+function readVerdict(pack, payloadText, root, event) {
+  const cmd = parsePackCommand(pack.command, root);
+  if (!cmd) return { kind: "failed", why: "its command is not one render_command writes" };
+  const budget = Number(pack["budget-ms"]) > 0 ? Number(pack["budget-ms"]) : 10000;
+  const r = spawnSync(cmd[0], cmd[1], { input: payloadText, cwd: root, encoding: "utf8", timeout: budget,
+    env: process.env, maxBuffer: 16 * 1024 * 1024, windowsHide: true });
+  if (r.error && r.error.code === "ETIMEDOUT") return { kind: "failed", why: `overran its budget of ${budget} ms` };
+  if (r.error) return { kind: "failed", why: `could not start: ${r.error.code || r.error.message}` };
+  if (r.status === null) return { kind: "failed", why: `was killed by ${r.signal}` };
+  const stdout = r.stdout || "", stderr = r.stderr || "";
+  if (r.status === 2) return { kind: "refuse", stderr };
+  if (r.status !== 0) return { kind: "failed", why: `exited ${r.status}` };
+  const text = stdout.trim();
+  if (!text.startsWith("{")) return { kind: "ok", stdout: text };
+  let json;
+  try { json = JSON.parse(text); } catch { return { kind: "failed", why: "printed output it cannot parse" }; }
+  const hso = json.hookSpecificOutput || {};
+  const refused = json.decision === "block" || json.continue === false || hso.permissionDecision === "deny"
+    || (event === "PermissionRequest" && hso.decision && hso.decision.behavior === "deny");
+  return { kind: refused ? "refuse" : "ok", json, text };
+}
+
+/** The python a journal line is written with, found by RUNNING each candidate (the Store stub exits 9009). */
+function writeHookFailure(root, fields) {
+  const journal = path.join(__dirname, "journal.py");
+  const pairs = Object.entries(fields).map(([k, v]) => `${k}=${String(v).replace(/[\r\n]+/g, " ")}`);
+  for (const py of [process.env.GOV_PYTHON, "python3", "python", "py"].filter(Boolean)) {
+    const r = spawnSync(py, [journal, "write", "hook-failure", ...pairs], { cwd: root, encoding: "utf8", timeout: 20000, windowsHide: true });
+    if (!r.error && (r.status === 0 || r.status === 2)) return r.status === 0;
+  }
+  process.stderr.write(`dispatch: the hook-failure journal line was not written (no python ran ${journal})\n`);
+  return false;
+}
+
+/** policy-mirror.js's readPolicy, found beside this kit by a path join; null with no helper. */
+function readPolicyKey(key, root) {
+  const helper = path.join(__dirname, "..", "policy", "policy-mirror.js");
+  if (!fs.existsSync(helper)) throw new Error(`no policy helper at ${helper}`);
+  return require(helper).readPolicy(key, { repo: root });
+}
+
+let modeMemo = null;
+/** `closed` or `open` for a failed pack: the key where any source sets it, else the pack's own field. */
+function resolveFailureMode(pack, root, session) {
+  if (modeMemo === null) {
+    try {
+      const hit = readPolicyKey("runtime.hook-failure", root);
+      modeMemo = { value: hit.value, unset: hit.source === "default" };
+    } catch (e) {
+      modeMemo = { value: "closed", unset: false };
+      writeHookFailure(root, { session, event: "policy", why: `runtime.hook-failure unread, read as closed: ${String((e && e.message) || e).split(/\r?\n/)[0]}` });
+    }
+  }
+  if (modeMemo.unset && (pack.failure === "open" || pack.failure === "closed")) return pack.failure;
+  return modeMemo.value === "open" ? "open" : "closed";
+}
+
+/** -> { stdout, stderr, code } for one event's run over `packs`. */
+function runPacks(event, packs, payload, payloadText, root) {
+  const session = payload.session_id || "unknown";
+  const subject = payload.tool_name || payload.source || payload.trigger || "";
+  const contexts = [];
+  let ask = null, permission = null;
+  for (const pack of packs) {
+    if (!pack || !checkMatcher(pack.matcher, subject)) continue;
+    const v = readVerdict(pack, payloadText, root, event);
+    if (v.kind === "failed") {
+      if (resolveFailureMode(pack, root, session) === "closed") {
+        return { stdout: "", code: 2,
+          stderr: `BLOCKED by dispatch: pack ${pack.name} failed (${v.why}) · hook-failure closed\n` };
+      }
+      writeHookFailure(root, { session, event, pack: pack.name, why: v.why });
+      continue;
+    }
+    if (v.kind === "refuse") {
+      if (pack.class === "refuse") {
+        return v.json ? { stdout: v.text + "\n", stderr: "", code: 0 } : { stdout: "", stderr: v.stderr, code: 2 };
+      }
+      if (v.stderr) process.stderr.write(v.stderr);  // a warn or record pack's refusal is said, never obeyed
+      continue;
+    }
+    if (v.json) {
+      const hso = v.json.hookSpecificOutput || {};
+      const ctx = hso.additionalContext || v.json.additionalContext;
+      if (ctx) contexts.push(String(ctx));
+      if (hso.permissionDecision === "ask" && !ask) ask = hso;
+      if (event === "PermissionRequest" && hso.decision && hso.decision.behavior === "allow" && !permission) permission = hso.decision;
+    } else if (v.stdout && CONTEXT_EVENTS.has(event)) {
+      contexts.push(v.stdout);
+    }
+  }
+  return renderOutput(event, contexts, ask, permission, payload, root);
+}
+
+/** One rule of `runtime.attended-allowance`, `Tool` or `Tool(pattern)`, against a call. */
+function checkAllowance(rule, payload) {
+  const m = /^([A-Za-z]+)(?:\((.*)\))?$/.exec(String(rule));
+  if (!m || m[1] !== payload.tool_name) return false;
+  if (m[2] === undefined) return true;
+  const input = payload.tool_input || {};
+  const subject = String(input.command || input.file_path || input.notebook_path || "");
+  // ponytail: a compound or redirected command is never allowed by a prefix rule; the harness splits it, this refuses it.
+  if (COMPOUND_RE.test(subject)) return false;
+  const pat = m[2].endsWith(":*") ? m[2].slice(0, -2) + "*" : m[2];
+  const re = new RegExp("^" + pat.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
+  return re.test(subject);
+}
+
+/** S8: the PermissionRequest decision when no pack answered -> "allow", "deny" or null (no decision). */
+function resolvePermission(payload, root) {
+  if (process.env.GOV_SESSION_KIND === "act") return "deny";
+  // A refused read is the default judge and an empty allowance: no decision, so the person judges.
+  let allowance = [];
+  try {
+    if (readPolicyKey("runtime.attended-judge", root).value !== "allowance") return null;
+    allowance = readPolicyKey("runtime.attended-allowance", root).value;
+  } catch {
+    return null;
+  }
+  return (Array.isArray(allowance) ? allowance : []).some((r) => checkAllowance(r, payload)) ? "allow" : null;
+}
+
+function renderOutput(event, contexts, ask, permission, payload, root) {
+  if (event === "PermissionRequest") {
+    const behavior = permission ? permission.behavior : resolvePermission(payload, root);
+    if (!behavior) return { stdout: "", stderr: "", code: 0 };
+    const decision = behavior === "deny" && !permission
+      ? { behavior, message: "BLOCKED by dispatch: no pack approves this gated call in an act session" }
+      : (permission || { behavior });
+    return { stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: event, decision } }) + "\n", stderr: "", code: 0 };
+  }
+  const hso = ask ? { ...ask, hookEventName: event } : (contexts.length ? { hookEventName: event } : null);
+  if (!hso) return { stdout: "", stderr: "", code: 0 };
+  if (contexts.length) hso.additionalContext = contexts.join("\n");
+  return { stdout: JSON.stringify({ hookSpecificOutput: hso }) + "\n", stderr: "", code: 0 };
+}
+
+function main(argv) {
+  const event = argv[0];
+  if (!event) {
+    process.stderr.write("usage: node dispatch.js <Event>\n");
+    return 2;
+  }
+  const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  const payloadText = readStdin();
+  let payload = {};
+  try { payload = JSON.parse(payloadText) || {}; } catch { payload = {}; }
+  let packs;
+  try {
+    packs = readPackTable(root)[event] || [];
+  } catch (e) {
+    const why = `the pack table ${TABLE_REL} is unreadable: ${String((e && e.message) || e).split(/\r?\n/)[0]}`;
+    if (resolveFailureMode({}, root, payload.session_id || "unknown") === "closed") {
+      process.stderr.write(`BLOCKED by dispatch: pack (table) failed (${why}) · hook-failure closed\n`);
+      return 2;
+    }
+    writeHookFailure(root, { session: payload.session_id || "unknown", event, pack: "(table)", why });
+    packs = [];
+  }
+  const out = runPacks(event, packs, payload, payloadText, root);
+  if (out.stdout) process.stdout.write(out.stdout);
+  if (out.stderr) process.stderr.write(out.stderr);
+  return out.code;
+}
+
+module.exports = { readPackTable, runPacks, resolvePermission, checkMatcher, checkAllowance, parsePackCommand };
+
+if (require.main === module) process.exitCode = main(process.argv.slice(2));

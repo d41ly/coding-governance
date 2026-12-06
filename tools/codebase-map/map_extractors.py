@@ -20,6 +20,7 @@ Rules honoured (each was a shipped bug once, per the derivation checklist):
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
@@ -138,37 +139,66 @@ def _git_hooks() -> list[str]:
 _PROJECT_SCRIPT = re.compile(r"\$\{CLAUDE_PROJECT_DIR\}/([^\"'\s]+)")
 
 
+#: The pack table settings-merge renders beside the settings file (TOOL-dWellOiledMachine-10 S3).
+HOOK_PACKS = ROOT / ".claude" / "hook-packs.json"
+
+
+def _resolve_hook_script(event: str, cmd: object) -> str:
+    """The one repo-relative script a command runs under ${CLAUDE_PROJECT_DIR}/, fail-closed."""
+    if not isinstance(cmd, str):
+        raise m.MapError(f"harness-hooks: {event}: not a command hook: {cmd!r}")
+    scripts = _PROJECT_SCRIPT.findall(cmd)
+    if len(scripts) != 1:
+        raise m.MapError(
+            f"harness-hooks: {event}: command names {len(scripts)} "
+            f"${{CLAUDE_PROJECT_DIR}}/ scripts, expected one: {cmd}"
+        )
+    if not (ROOT / scripts[0]).is_file():
+        raise m.MapError(f"harness-hooks: {event}: {scripts[0]} is not a file in the tree: {cmd}")
+    return scripts[0]
+
+
 def _derive_harness_hooks(doc: object) -> object:
     """`<event> <script>` for every command hook .claude/settings.json wires.
 
     The script is the repo-relative path the command runs under ${CLAUDE_PROJECT_DIR}/; several
     matchers wiring one script on one event are one key. Fail-closed: a non-command hook, a command
     naming no project script or more than one, and a script not in the tree each raise naming the
-    event and the command.
+    event and the command. A dispatcher entry (`runtime/dispatch.js`) is keyed by its event's packs
+    in the table beside the settings file, never as itself (TOOL-dWellOiledMachine-10 S17): with no
+    table, or no pack row for its event, it raises naming the event. PermissionRequest is the one
+    event whose dispatcher entry carries no pack by design, its decision the dispatcher's own (S8),
+    so it adds no key.
     """
     events = doc["hooks"] if isinstance(doc, dict) else None
     if not isinstance(events, dict):
         raise m.MapError("harness-hooks: expected a `hooks` table of events")
+    packs = None
     keys = set()
     for event, groups in events.items():
         if not isinstance(groups, list):
             raise m.MapError(f"harness-hooks: {event}: expected a list of matcher groups")
         for group in groups:
             for hook in (group.get("hooks") if isinstance(group, dict) else None) or [None]:
-                cmd = hook.get("command") if isinstance(hook, dict) else None
-                if not isinstance(hook, dict) or hook.get("type") != "command" or not isinstance(cmd, str):
+                if not isinstance(hook, dict) or hook.get("type") != "command":
                     raise m.MapError(f"harness-hooks: {event}: not a command hook: {hook!r}")
-                scripts = _PROJECT_SCRIPT.findall(cmd)
-                if len(scripts) != 1:
-                    raise m.MapError(
-                        f"harness-hooks: {event}: command names {len(scripts)} "
-                        f"${{CLAUDE_PROJECT_DIR}}/ scripts, expected one: {cmd}"
-                    )
-                if not (ROOT / scripts[0]).is_file():
-                    raise m.MapError(
-                        f"harness-hooks: {event}: {scripts[0]} is not a file in the tree: {cmd}"
-                    )
-                keys.add(f"{event} {scripts[0]}")
+                script = _resolve_hook_script(event, hook.get("command"))
+                if not script.endswith("runtime/dispatch.js"):
+                    keys.add(f"{event} {script}")
+                    continue
+                if packs is None:
+                    if not HOOK_PACKS.is_file():
+                        raise m.MapError(f"harness-hooks: {event}: a dispatcher entry with no pack table {HOOK_PACKS}")
+                    packs = json.loads(HOOK_PACKS.read_text(encoding="utf-8")).get("events")
+                    if not isinstance(packs, dict):
+                        raise m.MapError(f"harness-hooks: malformed {HOOK_PACKS}: expected an `events` table")
+                rows = packs.get(event)
+                if event == "PermissionRequest" and not rows:
+                    continue
+                if not isinstance(rows, list) or not rows:
+                    raise m.MapError(f"harness-hooks: {event}: a dispatcher entry with no pack row in {HOOK_PACKS}")
+                for row in rows:
+                    keys.add(f"{event} {_resolve_hook_script(event, row.get('command') if isinstance(row, dict) else None)}")
     return keys
 
 

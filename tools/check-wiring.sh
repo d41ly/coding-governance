@@ -149,17 +149,15 @@ check_settings_scope() {
 
 
 # ---- the fragment reader, ONE for every arm ------------------------------------------------------
-# TOOL-aBriskPreflight-2 S1. It was a `sed | head` per key per fragment, each inside a `$(…)`. Now a
-# fragment is read ONCE per run, by bash's own `read` and `[[ =~ ]]`, starting no process, and its
-# four keys are kept per path, so the subshell `$(resolve_fragment_hook …)` answers from the arm's
-# read. Each value is the one that `sed` yielded: the LAST `"key": "value"` on the FIRST line carrying
-# one (the leading `.*` is leftmost-longest in both engines), a final line with no newline included,
-# and a CR absorbed by the trailing `.*`. A path that is not a file yields four empties and is not kept.
+# TOOL-dWellOiledMachine-10 S1: settings-merge.py's `load_fragment` is the one parser that grades a pack,
+# and this reads its `--resolve-pack` view, one `key=value` per line, once per fragment per run; its four
+# keys are kept per path, so the subshell `$(resolve_fragment_hook …)` answers from the arm's read. It
+# was a bash regex over the file's lines, a second parser that admitted a fragment the merger refuses.
+# A fragment the merger refuses, or a run with no merger or no python, yields four empties, which every
+# arm reports as a fragment declaring nothing, naming that settings-merge.py refuses it too.
 _FRAG_PATHS=(); _FRAG_MARKERS=(); _FRAG_MATCHERS=(); _FRAG_EVENTS=(); _FRAG_HOOKS=()
 read_fragment_keys() { # fragment path -> FRAG_MARKER FRAG_MATCHER FRAG_EVENT FRAG_HOOK_PATH, the file read once per run
-  local _i=0 _l _hm="" _hc="" _he="" _hh="" _v='[[:space:]]*:[[:space:]]*"([^"]*)".*'
-  local _rm='.*"marker"' _rc='.*"matcher"' _re='.*"event"' _rh='.*"hook_path"'
-  _rm=$_rm$_v; _rc=$_rc$_v; _re=$_re$_v; _rh=$_rh$_v
+  local _i=0 _l _out=""
   while [ "$_i" -lt "${#_FRAG_PATHS[@]}" ]; do
     if [ "${_FRAG_PATHS[$_i]}" = "$1" ]; then
       FRAG_MARKER=${_FRAG_MARKERS[$_i]}; FRAG_MATCHER=${_FRAG_MATCHERS[$_i]}
@@ -170,13 +168,16 @@ read_fragment_keys() { # fragment path -> FRAG_MARKER FRAG_MATCHER FRAG_EVENT FR
   done
   FRAG_MARKER=""; FRAG_MATCHER=""; FRAG_EVENT=""; FRAG_HOOK_PATH=""
   [ -f "$1" ] || return 0
-  # A key FOUND empty stays found: `head -1` took the first matching line even when its value was "".
-  while IFS= read -r _l || [ -n "$_l" ]; do
-    if [ -z "$_hm" ] && [[ $_l =~ $_rm ]]; then FRAG_MARKER=${BASH_REMATCH[1]}; _hm=1; fi
-    if [ -z "$_hc" ] && [[ $_l =~ $_rc ]]; then FRAG_MATCHER=${BASH_REMATCH[1]}; _hc=1; fi
-    if [ -z "$_he" ] && [[ $_l =~ $_re ]]; then FRAG_EVENT=${BASH_REMATCH[1]}; _he=1; fi
-    if [ -z "$_hh" ] && [[ $_l =~ $_rh ]]; then FRAG_HOOK_PATH=${BASH_REMATCH[1]}; _hh=1; fi
-  done < "$1"
+  [ -n "${PY_OK:-}" ] && [ -f "${SMERGE:-}" ] && _out=$("$PY" "$SMERGE" --resolve-pack "$1" 2>/dev/null)
+  while IFS= read -r _l; do
+    _l=${_l%$'\r'}
+    case "$_l" in
+      marker=*)    FRAG_MARKER=${_l#marker=} ;;
+      matcher=*)   FRAG_MATCHER=${_l#matcher=} ;;
+      event=*)     FRAG_EVENT=${_l#event=} ;;
+      hook_path=*) FRAG_HOOK_PATH=${_l#hook_path=} ;;
+    esac
+  done <<< "$_out"
   _FRAG_PATHS[$_i]=$1; _FRAG_MARKERS[$_i]=$FRAG_MARKER; _FRAG_MATCHERS[$_i]=$FRAG_MATCHER
   _FRAG_EVENTS[$_i]=$FRAG_EVENT; _FRAG_HOOKS[$_i]=$FRAG_HOOK_PATH
 }
@@ -394,7 +395,12 @@ matchers_of() { # marker [hook-basename] [event] -> the matcher of each group ca
   if [ -z "${_SJ_RC:-}" ]; then
     local _sj
     if _sj=$(settings_json 2>/dev/null); then
-      _SJ_VIEW=$(tr -d ' \t\r\n' < "$_sj" | sed 's/"\([A-Z][A-Za-z]*\)":\[/\n@\1@/g'); _SJ_RC=0
+      # THE PACK TABLE IS PART OF THE VIEW (TOOL-dWellOiledMachine-10 S3): settings-merge renders each
+      # fragment as a row of `hook-packs.json` beside the settings file, behind one dispatcher entry per
+      # event, so a pack's marker, matcher and command live in the table. A row opens with its `name`,
+      # dropped here so it reads as `{"matcher":…` exactly as a settings group does.
+      _SJ_VIEW=$( { tr -d ' \t\r\n' < "$_sj"; [ ! -f "$(dirname -- "$_sj")/hook-packs.json" ] || tr -d ' \t\r\n' < "$(dirname -- "$_sj")/hook-packs.json"; } \
+        | sed -e 's/{"name":"[^"]*",/{/g' -e 's/"\([A-Z][A-Za-z]*\)":\[/\n@\1@/g'); _SJ_RC=0
     else
       _SJ_VIEW=""; _SJ_RC=2
     fi
@@ -731,7 +737,7 @@ resolve_kit_file() { # <kit-home> <file> -> <repo-relative kit dir>/<file>, or n
 }
 # EVERY `<home> <file>` PAIR AN ARM PASSES `resolve_kit_file`, declared, one line: the self-test
 # compares it with the literal pairs this file's call sites spell, so it cannot drift without a red.
-KIT_FILE_PAIRS=(roles spawn-guard.fragment.json hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml)
+KIT_FILE_PAIRS=(runtime witnesses.toml runtime baseline.settings.json roles spawn-guard.fragment.json hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml)
 _KF_KEYS=(); _KF_DIRS=()
 # ONE python start for every declared pair, run once after the print verb's exit. Its answers reach
 # the arrays by parameter expansion, one line per pair: no loop fed by a substitution, and no IFS
@@ -820,6 +826,10 @@ check_hook_blobs() { # $1 = resolved hooks dir, $2 = the configured value as wri
       continue
     fi
     [ "$tracked" = "$resolved" ] && continue
+    if [ -n "${_CW_TRUSTED:-}" ] && [ "$dir" = "$_CW_TRUSTED" ]; then
+      echo "note     hooks     — $hook DIFFERS from this branch's: the trusted copy of the default branch's runs ($resolved), this tree tracks $tracked"
+      continue
+    fi
     otherbranch=$(git -C "$(dirname "$dir")" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
     echo "note     hooks     — $hook DIVERGES: the hook that will run is $resolved from $shown"
     echo "note     hooks       (checkout on '${otherbranch:-unknown}'), this tree tracks $tracked."
@@ -908,42 +918,275 @@ EOF
 }
 
 # --- Check H: git hooks (core.hooksPath) ---------------------------------------------------------
+# THE TRUSTED COPY (TOOL-dWellOiledMachine-10 S13). The hooks that run are copied from the DEFAULT
+# branch's tree into `<git-common-dir>/gov/hooks/`, and core.hooksPath names that copy, so a branch's own
+# `.githooks/` never runs: a branch could otherwise weaken the very hooks that grade it. `--fix` and
+# `--session` refresh the copy from the default branch on every run and move a core.hooksPath that is
+# unset or resolves into a checkout; one naming a deliberate directory outside every checkout is
+# reported and never overwritten, as before. `--check` reds a value that resolves into a checkout.
+# WHAT THIS DOES NOT CHECK: whether the default branch's hooks are themselves sound, and a hook a
+# process runs with `--no-verify` or a `-c core.hooksPath=` of its own.
+resolve_trusted_hooks() { # -> the trusted copy's directory, <git-common-dir>/gov/hooks, absolute
+  local c
+  c=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
+  [ -n "$c" ] || return 1
+  printf '%s/gov/hooks\n' "${c%$'\r'}"
+}
+resolve_default_ref() { # -> the default branch's ref the copy is taken from; rc 1 + a reason on stdout
+  local remotes n remote="${GOV_REMOTE:-}" branch="${GOV_DEFAULT_BRANCH:-}" head
+  remotes=$(git remote 2>/dev/null) || remotes=""
+  n=$(printf '%s' "$remotes" | grep -c . || true)
+  [ -n "$remote" ] || [ "$n" != 1 ] || remote=$remotes
+  if [ -z "$remote" ] && [ "$n" -gt 1 ]; then
+    echo "this clone has $n remotes and GOV_REMOTE names none of them"; return 1
+  fi
+  if [ -n "$remote" ] && [ -z "$branch" ]; then
+    head=$(git symbolic-ref -q "refs/remotes/$remote/HEAD" 2>/dev/null) || head=""
+    branch=${head#"refs/remotes/$remote/"}
+  fi
+  branch=${branch:-main}
+  if [ -n "$remote" ] && git rev-parse -q --verify "refs/remotes/$remote/$branch^{commit}" >/dev/null 2>&1; then
+    printf '%s\n' "refs/remotes/$remote/$branch"; return 0
+  fi
+  if git rev-parse -q --verify "refs/heads/$branch^{commit}" >/dev/null 2>&1; then
+    printf '%s\n' "refs/heads/$branch"; return 0
+  fi
+  echo "no default branch resolves (${remote:+$remote/}$branch); set GOV_DEFAULT_BRANCH"; return 1
+}
+write_trusted_hooks() { # $1 = the trusted directory -> every hook tracked under .githooks/ at the default ref; rc 1 + a reason
+  local ref mode type oid path n=0
+  ref=$(resolve_default_ref) || { printf '%s\n' "$ref"; return 1; }
+  mkdir -p "$1" 2>/dev/null || { echo "cannot create $1"; return 1; }
+  # `ls-tree` and `cat-file` by blob id, never `<rev>:.dotpath`, which a POSIX-emulation shell can mangle.
+  while read -r mode type oid path; do
+    [ "$type" = blob ] || continue
+    git cat-file blob "$oid" > "$1/${path#.githooks/}" 2>/dev/null || { echo "cannot write $1/${path#.githooks/}"; return 1; }
+    chmod +x "$1/${path#.githooks/}" 2>/dev/null
+    n=$((n+1))
+  done < <(git ls-tree "$ref" -- .githooks/ 2>/dev/null)
+  [ "$n" -gt 0 ] || { echo "$ref tracks no file under .githooks/"; return 1; }
+  printf '%s\n' "$ref"
+}
+check_into_checkout() { # $1 = a directory -> the work tree it sits inside (outside any .git), rc 1 when none
+  # git's own answer, so any checkout counts, this clone's worktrees or another clone's, and a path spelled
+  # two ways (an MSYS /tmp and its drive form) reads the same: inside a .git directory there is no top.
+  local t
+  t=$(unset GIT_DIR GIT_WORK_TREE; git -C "$1" rev-parse --show-toplevel 2>/dev/null) || return 1
+  t=${t%$'\r'}
+  [ -n "$t" ] || return 1
+  printf '%s\n' "$t"
+}
 check_hooks() {
   if ! { [ -f .githooks/pre-commit ] && check_listed .githooks/pre-commit; }; then
     echo "skip     hooks     — no tracked .githooks/pre-commit"
     return
   fi
-  local cur curdir
+  local cur curdir trusted tdir into ref
+  trusted=$(resolve_trusted_hooks) || trusted=""
   cur=$(git config core.hooksPath 2>/dev/null || true)
-  if [ -n "$cur" ]; then
-    curdir=$(abspath "$cur")
-    if [ -n "$curdir" ] && [ -f "$curdir/pre-commit" ]; then
-      echo "ok       hooks     — core.hooksPath -> $cur"
-      check_hook_blobs "$curdir" "$cur"
-      check_hook_modes "$curdir" "$cur"
+  curdir=""; [ -z "$cur" ] || curdir=$(abspath "$cur")
+  into=""; [ -z "$curdir" ] || into=$(check_into_checkout "$curdir") || into=""
+  # ONLY THE PRIMARY TREE WRITES (S13, §4 Rollout): core.hooksPath is one key every worktree of the clone
+  # shares, so a linked worktree, its git dir not the common dir, moves neither it nor the copy, and
+  # reports the state below.
+  local gdir cdir
+  gdir=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null) || gdir=""
+  cdir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || cdir=""
+  if [ "$DO_FIX" = 1 ] && [ -n "$trusted" ] && [ "${gdir%$'\r'}" != "${cdir%$'\r'}" ]; then
+    echo "note     hooks     — a linked worktree: the trusted copy and core.hooksPath are written only in the primary tree, so neither moved here"
+  elif [ "$DO_FIX" = 1 ] && [ -n "$trusted" ]; then
+    # THE REFRESH, every run, so the copy follows the default branch as it moves.
+    if ref=$(write_trusted_hooks "$trusted"); then
+      tdir=$(abspath "$trusted")
+      if [ -z "$cur" ] || [ -n "$into" ]; then
+        if git config core.hooksPath "$trusted"; then
+          echo "FIXED    hooks     — core.hooksPath -> $trusted, the hooks of $ref${cur:+ (was '$cur', inside the checkout $into)}"
+          CW_HEALTH_LOG=${CW_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
+          add_health_event "$CW_HEALTH_LOG" check-wiring hookspath-set "core.hooksPath -> $trusted · mode $MODE"
+          cur=$trusted; curdir=$tdir; into=""
+        else
+          echo "UNWIRED  hooks     — could not set core.hooksPath (local). Fix: git config core.hooksPath '$trusted'"
+          unwired=$((unwired+1))
+          return
+        fi
+      fi
     else
-      echo "UNWIRED  hooks     — core.hooksPath='$cur' resolves to no pre-commit; NOT overwriting (deliberate?). Fix: git config core.hooksPath .githooks"
-      unwired=$((unwired+1))
+      echo "note     hooks     — the trusted copy was NOT refreshed: $ref"
     fi
+  fi
+  tdir=""; [ -z "$trusted" ] || tdir=$(abspath "$trusted")
+  if [ -z "$cur" ]; then
+    echo "UNWIRED  hooks     — core.hooksPath unset; .githooks gates (incl. branch guard) dormant. Fix: bash ${KIT_REL:+$KIT_REL/}$(basename "$0") --fix, which copies the default branch's hooks to ${trusted:-<git-common-dir>/gov/hooks}"
+    unwired=$((unwired+1))
+    check_hook_modes "$ROOT/.githooks" .githooks
     return
   fi
-  # unset — the fresh-clone case. The self-heal is logged (I3, TOOL-aGraftedHelix-8) only on the
-  # branch that ran `git config`, so a wired tree's next SessionStart writes nothing.
-  if [ "$DO_FIX" = 1 ]; then
-    if git config core.hooksPath .githooks; then
-      echo "FIXED    hooks     — set core.hooksPath -> .githooks"
-      CW_HEALTH_LOG=${CW_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
-      add_health_event "$CW_HEALTH_LOG" check-wiring hookspath-set "core.hooksPath -> .githooks · mode $MODE"
-    else
-      # A write that did not take is not a fix: no FIXED, no event, and the run counts it.
-      echo "UNWIRED  hooks     — could not set core.hooksPath (local). Fix: git config core.hooksPath '.githooks'"
-      unwired=$((unwired+1))
-    fi
+  if [ -n "$tdir" ] && [ "$curdir" = "$tdir" ] && [ -f "$curdir/pre-commit" ]; then
+    echo "ok       hooks     — core.hooksPath -> $cur, the trusted copy of the default branch's hooks"
+    _CW_TRUSTED=$curdir check_hook_blobs "$curdir" "$cur"
+    check_hook_modes "$ROOT/.githooks" .githooks
+    return
+  fi
+  if [ -n "$into" ]; then
+    echo "UNWIRED  hooks     — core.hooksPath='$cur' resolves into the checkout $into, so a branch's own hooks run. Fix: bash ${KIT_REL:+$KIT_REL/}$(basename "$0") --fix, which copies the default branch's hooks to ${trusted:-<git-common-dir>/gov/hooks} and points core.hooksPath there"
+    unwired=$((unwired+1))
+    return
+  fi
+  if [ -n "$curdir" ] && [ -f "$curdir/pre-commit" ]; then
+    echo "ok       hooks     — core.hooksPath -> $cur, a directory outside every checkout"
+    check_hook_blobs "$curdir" "$cur"
+    check_hook_modes "$curdir" "$cur"
   else
-    echo "UNWIRED  hooks     — core.hooksPath unset; .githooks gates (incl. branch guard) dormant. Fix: git config core.hooksPath .githooks"
+    echo "UNWIRED  hooks     — core.hooksPath='$cur' resolves to no pre-commit; NOT overwriting (deliberate?). Fix: bash ${KIT_REL:+$KIT_REL/}$(basename "$0") --fix with core.hooksPath unset"
     unwired=$((unwired+1))
   fi
-  check_hook_modes "$ROOT/.githooks" .githooks
+}
+
+# --- Check K: the packs behind the dispatcher (TOOL-dWellOiledMachine-10 S4, S5, S9, S10) ----------------
+# The owner-pack table both ways. Red: a settings hook entry that is neither a dispatcher entry nor
+# declared by a `[[foreign-hook]]` row (read through `settings-merge.py --resolve-foreign`), deny by
+# default; a row naming no wired entry; a row on PermissionRequest; a dispatcher entry for an event with
+# no pack in the table, PermissionRequest excepted, since its decision is the dispatcher's own (S8); a
+# table row whose fragment is not installed; an allow rule on a gated tool in tracked settings, a second
+# PermissionRequest hook, or a gated tool with no PermissionRequest dispatcher entry (S9); an event that
+# cannot fail closed with no `witnesses.toml` row, and a pack on one whose witness names a record no row
+# declares (S10). It prints its population, and zero packs is `unarmed`, never `ok`. Each line names the
+# policy in force: an entry with no `onFailure` fails open (S5).
+# WHAT THIS DOES NOT CHECK: user, plugin or frontmatter settings (TOOL-dWellOiledMachine-37's), whether a
+# pack's verdict is right, and whether `onFailure` takes effect on the running binary.
+check_packs() {
+  local sj table wit base frags out rc foreign
+  if ! sj=$(settings_json 2>/dev/null); then
+    echo "skip     packs     — no settings file resolved, so no pack can be graded"
+    return
+  fi
+  table="$(dirname -- "$sj")/hook-packs.json"
+  if [ ! -f "$table" ] && ! grep -q 'runtime/dispatch\.js' "$sj" 2>/dev/null; then
+    echo "skip     packs     — no pack table beside $(render_settings_path) and no dispatcher entry in it: nothing is wired as a pack here"
+    return
+  fi
+  if [ -z "${PY_OK:-}" ] || [ ! -f "$SMERGE" ]; then
+    echo "UNWIRED  packs     — no python or no settings-merge.py, so the pack table was NOT graded; this is not an all-clear"
+    unwired=$((unwired+1))
+    return
+  fi
+  if ! foreign=$("$PY" "$SMERGE" --resolve-foreign 2>&1); then
+    echo "UNWIRED  packs     — ${foreign##*settings-merge: }"
+    unwired=$((unwired+1))
+    return
+  fi
+  resolve_kit_file runtime witnesses.toml >/dev/null; wit=$_kit_file
+  resolve_kit_file runtime baseline.settings.json >/dev/null; base=$_kit_file
+  # Installed is present in the tree, tracked or not, ignored files excepted: a copy-install lands its
+  # fragments before the adopter commits them.
+  frags=$(git ls-files -co --exclude-standard -- '*.fragment.json' 2>/dev/null)
+  out=$("$PY" - "$sj" "$table" "$foreign" "${wit:-}" "${base:-}" "$frags" <<'PYEOF'
+import json, os, re, sys, tomllib
+sj, table_p, foreign_txt, wit_p, base_p, frag_txt = sys.argv[1:7]
+CANNOT = ("SessionStart", "SubagentStart", "SubagentStop", "Stop", "StopFailure", "PreCompact", "PostCompact",
+          "SessionEnd", "pre-commit", "commit-msg", "pre-push")
+SCRIPT = re.compile(r"\$\{CLAUDE_PROJECT_DIR\}/([^\"'\s]+)")
+reds = []
+def load(p, what):
+    try:
+        with open(p, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError) as e:
+        reds.append(f"{p} ({what}) is unreadable: {e}")
+        return {}
+settings = load(sj, "settings")
+events = (load(table_p, "pack table") if os.path.exists(table_p) else {}).get("events") or {}
+foreign = [ln.split(" ", 2) for ln in foreign_txt.splitlines() if ln.strip()]
+fkeys = {(r[0], r[1]) for r in foreign}
+wired, disp, perm, n_open = set(), set(), 0, 0
+hooks = settings.get("hooks") if isinstance(settings.get("hooks"), dict) else {}
+for ev, groups in hooks.items():
+    for g in groups if isinstance(groups, list) else []:
+        for h in (g.get("hooks") if isinstance(g, dict) else None) or []:
+            cmd = str(h.get("command", "")) if isinstance(h, dict) else ""
+            perm += ev == "PermissionRequest"
+            if 'runtime/dispatch.js"' in cmd:
+                disp.add(ev)
+                n_open += h.get("onFailure") != "block"
+                continue
+            found = SCRIPT.findall(cmd)
+            key = (ev, found[0] if len(found) == 1 else cmd)
+            wired.add(key)
+            if key not in fkeys:
+                reds.append(f"{key[0]} {key[1]} is a hook entry in {sj} that is neither a dispatcher entry nor "
+                            f"declared by a [[foreign-hook]] row of .governance/deploy.toml; declare it there, or wire it as a pack")
+for r in foreign:
+    if r[0] == "PermissionRequest":
+        reds.append(f"[[foreign-hook]] {r[0]} {r[1]} sits on PermissionRequest, a second allow path beside the dispatcher's")
+    elif (r[0], r[1]) not in wired:
+        reds.append(f"[[foreign-hook]] {r[0]} {r[1]} ({r[2] if len(r) > 2 else '?'}) names no wired entry; remove the row or wire its hook")
+for ev in sorted(disp):
+    if ev != "PermissionRequest" and not events.get(ev):
+        reds.append(f"the {ev} dispatcher entry in {sj} has no pack in {table_p}")
+installed = set()
+for f in frag_txt.splitlines():
+    try:
+        with open(f, encoding="utf-8") as fh:
+            installed.add(json.load(fh).get("name"))
+    except (OSError, ValueError, AttributeError):
+        pass
+for ev, rows in events.items():
+    for r in rows if isinstance(rows, list) else []:
+        if isinstance(r, dict) and r.get("name") not in installed:
+            reds.append(f"the {ev} pack {r.get('name')} in {table_p} names no installed fragment")
+gated = []
+if base_p and os.path.exists(base_p):
+    gated = ((load(base_p, "permission baseline").get("permissions") or {}).get("ask")) or []
+for rule in ((settings.get("permissions") or {}).get("allow") or []):
+    if str(rule).split("(", 1)[0] in gated:
+        reds.append(f"{sj} permissions.allow holds {rule}, an allow rule on a gated tool; the PermissionRequest decision is its only allow path")
+if perm > 1:
+    reds.append(f"{sj} carries {perm} PermissionRequest hooks; the dispatcher's is the only allow path")
+if gated and "PermissionRequest" not in disp:
+    reds.append(f"{base_p} gates {', '.join(gated)}, and {sj} carries no PermissionRequest dispatcher entry")
+notes = []
+if wit_p and os.path.exists(wit_p):
+    try:
+        with open(wit_p, "rb") as fh:
+            wrows = [r for r in tomllib.load(fh).get("witness") or [] if isinstance(r, dict)]
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        wrows = []
+        reds.append(f"{wit_p} is unreadable: {e}")
+    wev, wrec = {r.get("event") for r in wrows}, {r.get("record") for r in wrows}
+    reds += [f"{wit_p} has no [[witness]] row for {e}, an event that cannot fail closed" for e in CANNOT if e not in wev]
+    for ev, rows in events.items():
+        for r in rows if ev in CANNOT and isinstance(rows, list) else []:
+            w = r.get("witness") if isinstance(r, dict) else None
+            if isinstance(w, dict) and w.get("record") not in wrec:
+                reds.append(f"the {ev} pack {r.get('name')} names the witness record {w.get('record')}, which no row of {wit_p} declares")
+    notes += [f"witness {r.get('event')} — {r.get('record')} · read by {r.get('reader')}"
+              + (f" · armed-by {r['armed-by']}" if r.get("armed-by") else "") for r in wrows]
+else:
+    notes.append("witness — no witnesses.toml in the runtime kit here, so no witness row was graded")
+for m in reds:
+    print("UNWIRED  packs     — " + m)
+n = sum(len(v) for v in events.values() if isinstance(v, list))
+pop = f"{n} pack(s) over {len(events)} event(s) · {len(foreign)} foreign entr(ies) declared"
+if n == 0:
+    print(f"UNWIRED  packs     — unarmed · {pop}: a pack population of zero is never green")
+elif not reds:
+    print(f"ok       packs     — {pop}")
+else:
+    print(f"note     packs     — {pop}")
+if disp:
+    print(f"note     packs     — hook-failure — open · {n_open} entr(ies) fail open" if n_open
+          else f"ok       packs     — hook-failure — closed · {len(disp)} entr(ies) fail closed")
+for m in notes:
+    print("note     packs     — " + m)
+PYEOF
+)
+  rc=$?
+  printf '%s\n' "$out"
+  if [ "$rc" != 0 ]; then
+    echo "UNWIRED  packs     — the pack grade exited $rc, so this is not an all-clear"
+    unwired=$((unwired+1))
+  fi
+  unwired=$((unwired + $(printf '%s\n' "$out" | grep -c '^UNWIRED' || true)))
 }
 
 # S2 runs ONCE, before any arm, so the resolved path and its scope are on the record BEFORE any
@@ -1058,7 +1301,7 @@ check_spawn_guard() {
   # TOOL-dTieredTribunal-14 S7, carried with the rules: a WIRED command may never carry --only, which the
   # pack refuses on every call, so a wired flag blocks every Workflow and Agent call. Read by line, which
   # no quoting defeats, since matchers_of() discards the command text.
-  if grep 'spawn-guard\.js' "$(settings_json)" 2>/dev/null | grep -q -- '--only'; then
+  if cat "$(settings_json)" "$(dirname -- "$(settings_json)")/hook-packs.json" 2>/dev/null | grep 'spawn-guard\.js' | grep -q -- '--only'; then
     echo "UNWIRED  spawn     — the wired command carries --only, which the spawn guard refuses on every call, so every Workflow and Agent call is blocked. Remove the flag from $(render_settings_path)."
     unwired=$((unwired+1))
     return
@@ -2188,6 +2431,7 @@ check_backlog_stragglers() {
 }
 
 check_hooks
+check_packs
 check_spawn_guard
 check_scratch_guard
 check_spec_audit_optin

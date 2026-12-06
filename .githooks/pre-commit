@@ -20,6 +20,36 @@ refuse_wrong_shell() {
 }
 # <<< refuse_wrong_shell
 refuse_wrong_shell || exit 2
+# SIGNALS END THIS HOOK REFUSED (TOOL-dWellOiledMachine-10 S12), as .githooks/pre-push's five traps do: a
+# signalled hook exits 128 plus the signal's number with one line naming it, and writes no witness. git
+# reads a hook that died by a signal as success on Git for Windows, which is what these traps close.
+# Inline, as every copy-installed hook carries its own. WHAT THEY CANNOT CATCH: KILL and a
+# TerminateProcess, which run no handler; bash runs a trap only once its foreground child returns.
+write_signal_refusal() { # signal name · exit status -> the refusal line, then exit
+  trap '' HUP INT QUIT PIPE TERM
+  echo "pre-commit: REFUSING — this hook was sent SIG$1, so no verdict exists. Run it again." >&2
+  exit "$2"
+}
+trap 'write_signal_refusal HUP 129' HUP
+trap 'write_signal_refusal INT 130' INT
+trap 'write_signal_refusal QUIT 131' QUIT
+trap 'write_signal_refusal PIPE 141' PIPE
+trap 'write_signal_refusal TERM 143' TERM
+# THE COMMIT WITNESS (TOOL-dWellOiledMachine-10 S11): one line `<utc> <hook> <tree8> <message8>` appended to
+# `<git-common-dir>/gov/commit-witness.log` at this hook's one success exit and nowhere else, `<tree8>` the
+# index's `git write-tree` and `<message8>` the message file's SHA-1 prefix, `-` where there is none. The
+# supervisor counts a commit item done only with it (TOOL-dWellOiledMachine-6). A write that fails is
+# silent: the witness is evidence, never a gate on the commit.
+write_commit_witness() { # hook name · message file or "" -> the one witness line
+  local c t m="-"
+  c=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 0
+  t=$(with_hook_index git write-tree 2>/dev/null) || t="-"
+  if [ -n "$2" ] && [ -f "$2" ]; then
+    m=$( { sha1sum "$2" 2>/dev/null || shasum "$2" 2>/dev/null; } | cut -c1-8)
+  fi
+  mkdir -p "$c/gov" 2>/dev/null && printf '%s %s %s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "${t:0:8}" "${m:--}" >> "$c/gov/commit-witness.log" 2>/dev/null
+  return 0
+}
 # Above: the wrong-shell refusal, inline and ahead of every leg (TOOL-dWitnessedBar-50 S3). The
 # hook's one source of resolve-python.sh sits in resolve_hook_python, which a commit needing no
 # python never reaches, so the refusal cannot wait for it. Git starts a hook at the work tree's top.
@@ -337,4 +367,5 @@ else
 fi
 
 [ "$rc" = 0 ] || echo "pre-commit: a gate failed — fix or 'git commit --no-verify' to override deliberately."
+[ "$rc" != 0 ] || write_commit_witness pre-commit ""
 exit "$rc"

@@ -6,5 +6,10 @@
   "marker": "--replay",
   "hook_path": "{here}/manifest-check.sh",
   "interpreter": "bash",
-  "args": ["--card", "--replay"]
+  "args": ["--card", "--replay"],
+  "owner": "kickoff-manifest",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none"
 }

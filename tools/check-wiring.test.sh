@@ -98,14 +98,17 @@ NEWREPO_SEED=$(mktemp -d) || exit 2
 trap 'rm -rf "$NEWREPO_SEED"' EXIT
 ( cd "$NEWREPO_SEED" && git init -q --template= -b main && mkdir .githooks \
   && printf '#!/bin/sh\nexit 0\n' > .githooks/pre-commit && chmod +x .githooks/pre-commit \
-  && git add --chmod=+x .githooks/pre-commit && git commit -q -m init ) || exit 2
+  && git add --chmod=+x .githooks/pre-commit && git commit -q -m init \
+  && mkdir -p .git/gov/hooks && cp .githooks/pre-commit .git/gov/hooks/ ) || exit 2
 # The WIRED config is captured once per run, here, as the bytes git itself writes, and the seed is
 # written back byte for byte (TOOL-dQuietDisk-10 S1, S4), so `newrepo wired` wires a copy with a
 # builtin and spawns no git. `read -d ''` stops at NUL, which a config never holds, so it takes the
 # whole file; its end-of-file status is absorbed, and the last guard refuses a capture that took
 # nothing or changed nothing.
 IFS= read -r -d '' _nr_plain < "$NEWREPO_SEED/.git/config" || :
-git -C "$NEWREPO_SEED" config core.hooksPath .githooks || exit 2
+# WIRED is the trusted copy (TOOL-dWellOiledMachine-10 S13): `.git/gov/hooks`, the default branch's hooks
+# under the common dir, which the seed carries; a relative value resolves from the work tree's top.
+git -C "$NEWREPO_SEED" config core.hooksPath .git/gov/hooks || exit 2
 IFS= read -r -d '' NEWREPO_WIRED_CONFIG < "$NEWREPO_SEED/.git/config" || :
 printf '%s' "$_nr_plain" > "$NEWREPO_SEED/.git/config" || exit 2
 [ -n "$NEWREPO_WIRED_CONFIG" ] && [ "$NEWREPO_WIRED_CONFIG" != "$_nr_plain" ] || exit 2
@@ -375,6 +378,12 @@ HOOKS="${HOOKS_DIR##*/}"
 ROLES_DIR=$(resolve_kit_dir "$_rkd_py" roles spawn-guard.fragment.json "$HERE") || exit 2
 ROLES="${ROLES_DIR##*/}"
 SPAWN_FRAG="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$ROLES_DIR/spawn-guard.fragment.json"
+# TOOL-dWellOiledMachine-10 S3: settings-merge.py renders every pack behind the runtime kit's dispatcher and
+# refuses with no runtime kit, so each fixture copying it seeds the dispatcher beside it, and nothing else.
+RUNTIME_DIR=$(resolve_kit_dir "$_rkd_py" runtime dispatch.js "$HERE") || exit 2
+seed_runtime_kit() { # $1 = the directory holding the fixture's settings-merge.py -> its runtime/dispatch.js
+  mkdir -p "$1/runtime" && cp "$REPO/$RUNTIME_DIR/dispatch.js" "$1/runtime/"
+}
 seed_spawn_guard() { # <kit dir> -> the roles kit's shipped fragment there, beside a stub pack
   mkdir -p "$1" && cp "$SPAWN_FRAG" "$1/" && printf '// stub\n' > "$1/spawn-guard.js"
 }
@@ -450,7 +459,7 @@ out=$(chk --check); rc=$?
 if [ "${FOREIGN_PREFIX_PROBE:-0}" = 1 ]; then echo "foreign-prefix-probe: stopped after 1 arm"; [ "${fail:-0}" = 0 ] && echo "PASS (${pass:-1} assertions)" || echo "FAIL (${pass:-1} assertions)"; [ "${fail:-0}" = 0 ] && exit 0; exit 1; fi
 # AC2 — --fix sets it, re-check exits 0
 chk --fix >/dev/null; got=$(git config core.hooksPath); chk --check >/dev/null; rc=$?
-{ [ "$got" = ".githooks" ] && [ "$rc" = 0 ]; } && ck "AC2 --fix wires, re-check exit 0" 1 || ck "AC2 --fix wires, re-check exit 0" 0
+{ [ "$got" = "$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks" ] && [ "$rc" = 0 ]; } && ck "AC2 --fix wires, re-check exit 0" 1 || ck "AC2 --fix wires, re-check exit 0" 0
 cleanup
 
 # AC3 — valid out-of-tree hooksPath -> WIRED, --fix never clobbers
@@ -465,10 +474,15 @@ before=$(git config core.hooksPath); chk --fix >/dev/null; after=$(git config co
 { [ "$after" = "$before" ] && [ "$after" != ".githooks" ]; } && ck "AC3 --fix never clobbers a set value" 1 || ck "AC3 --fix never clobbers a set value" 0
 cleanup
 
-# AC4 — non-literal ./.githooks -> WIRED
+# AC4 — TOOL-dWellOiledMachine-10 AC13: ./.githooks resolves into the checkout, so a branch's own hooks
+# would run: UNWIRED naming the checkout, exit 1, and --fix moves it to the trusted copy.
 newrepo; git config core.hooksPath ./.githooks
 out=$(chk --check); rc=$?
-{ [ "$rc" = 0 ] && [[ $out == *'ok       hooks'* ]]; } && ck "AC4 ./.githooks -> WIRED" 1 || ck "AC4 ./.githooks -> WIRED" 0
+{ [ "$rc" = 1 ] && printf '%s\n' "$out" | grep '^UNWIRED  hooks' | grep -qF "resolves into the checkout $(git rev-parse --show-toplevel)"; } \
+  && ck "AC4 ./.githooks -> UNWIRED, into the checkout" 1 || ck "AC4 ./.githooks -> UNWIRED, into the checkout" 0
+chk --fix >/dev/null; got=$(git config core.hooksPath)
+ck "AC4 ...and --fix moves it to the trusted copy" \
+   "$([ "$got" = "$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks" ] && echo 1 || echo 0)"
 cleanup
 
 # AC5a — all wired -> exit 0
@@ -495,7 +509,7 @@ cleanup
 # AC6 — --session auto-wires unset AND exits 0
 newrepo
 chk --session >/dev/null; rc=$?; got=$(git config core.hooksPath)
-{ [ "$rc" = 0 ] && [ "$got" = ".githooks" ]; } && ck "AC6 --session wires + exit 0" 1 || ck "AC6 --session wires + exit 0" 0
+{ [ "$rc" = 0 ] && [ "$got" = "$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks" ]; } && ck "AC6 --session wires + exit 0" 1 || ck "AC6 --session wires + exit 0" 0
 # TOOL-aGraftedHelix-8 AC4 — the auto-wire is a self-heal, so it appends ONE I3 line to the health log
 # under the common dir, and only on the branch that ran `git config`: a second SessionStart over the
 # wired tree prints `ok` and appends nothing, or the card would count a heal on every session start.
@@ -511,10 +525,10 @@ cleanup
 # AC7 — the spawn guard adopted but unwired -> --check UNWIRED (exit 1); --session still exits 0
 # (TOOL-dBoundRoles-25 AC10: the pack's fragment is graded, and an unwired pack is UNWIRED naming it).
 if [ -f "$SMERGE" ]; then
-  newrepo; mkdir -p .claude/hooks; cp "$SMERGE" ${KP}settings-merge.py
+  newrepo; mkdir -p .claude/hooks; cp "$SMERGE" ${KP}settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
   # The stub goes where the FRAGMENT declares the hook, beside it in the roles kit.
   seed_spawn_guard "${KP}${ROLES}"
-  git config core.hooksPath .githooks     # isolate: hooks wired, so only the pack can be unwired
+  git config core.hooksPath .git/gov/hooks     # isolate: hooks wired, so only the pack can be unwired
   out=$(chk --check); rc=$?
   { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  spawn'* ]] && [[ $out == *'spawn-guard.js'* ]]; } && ck "AC7 the spawn guard unwired -> UNWIRED naming the pack, exit 1" 1 || ck "AC7 the spawn guard unwired -> UNWIRED naming the pack, exit 1" 0
   chk --session >/dev/null; [ "$?" = 0 ] && ck "AC6 --session exit 0 despite the spawn guard unwired" 1 || ck "AC6 --session exit 0 despite the spawn guard unwired" 0
@@ -607,9 +621,9 @@ fi
 SGFRAG="$ROOT_ABS/$HOOKS_DIR/scratch-guard.fragment.json"
 if [ -f "$SGFRAG" ] && [ -f "$SMERGE" ]; then
   newrepo; mkdir -p $KIT_REL/${HOOKS} $KIT_REL/${MEMORY_RECALL} .claude/hooks
-  cp "$SMERGE" ${KP}settings-merge.py
+  cp "$SMERGE" ${KP}settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
   cp "$SGFRAG" $KIT_REL/${HOOKS}/scratch-guard.fragment.json
-  git config core.hooksPath .githooks    # isolate: hooks wired, so only scratch-guard can move the exit
+  git config core.hooksPath .git/gov/hooks    # isolate: hooks wired, so only scratch-guard can move the exit
 
   # 13a — fragment shipped, hook not installed, nothing in settings: NOT adopted, must not gate.
   out=$(chk --check); rc=$?
@@ -810,12 +824,12 @@ done
 [ -n "$MEMORY_RECALL_DIR" ] || echo "skip slot point.runtime.install-target · not-installed: the recall arms skip, no memory-recall kit resolving beside this one"
 if [ -f "$SMERGE" ] && [ -n "$FRAG" ]; then
   newrepo
-  git config core.hooksPath .githooks        # isolate: hooks wired, so only the recall arm can be unwired
+  git config core.hooksPath .git/gov/hooks        # isolate: hooks wired, so only the recall arm can be unwired
   # THE CHECKER'S OWN PREFIX, not the root: the arm probes the receipt and ${KP}${MEMORY_RECALL}/, and the
   # bare root rung that used to follow them is gone (TOOL-aRepatriatedFork-24 S8), so a fixture laid
   # at the root under a checker at another prefix is the mixed layout that now SKIPS by name.
   rk=${KP}${MEMORY_RECALL}
-  mkdir -p ${KIT_REL:-.} "$rk" .claude/hooks; cp "$SMERGE" ${KP}settings-merge.py
+  mkdir -p ${KIT_REL:-.} "$rk" .claude/hooks; cp "$SMERGE" ${KP}settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
 
   # state 1 — kit not adopted (no fragment anywhere) -> skip, exit 0
   out=$(chk --check); rc=$?
@@ -846,7 +860,7 @@ if [ -f "$SMERGE" ] && [ -n "$FRAG" ]; then
   out=$(chk --check); rc=$?
   { [ "$rc" = 1 ] && [[ $out == *'UNWIRED  recall'* ]]; } \
     && ck "AC8 recall unmerged, no settings-merge.py -> UNWIRED, exit 1" 1 || ck "AC8 recall unmerged, no settings-merge.py -> UNWIRED, exit 1" 0
-  cp "$SMERGE" ${KP}settings-merge.py
+  cp "$SMERGE" ${KP}settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
 
   # state 4 — merged into settings.json -> ok, exit 0
   "$py" ${KP}settings-merge.py --fragment "$rk/recall-opened.fragment.json" >/dev/null 2>&1
@@ -946,8 +960,8 @@ for c in "$HERE/orientation-card.fragment.json" "$REPO/skills/session-kickoff/or
 done
 if [ -f "$SMERGE" ] && [ -n "$CARDFRAG" ] && [ -f "$REPLAYFRAG" ]; then
   newrepo
-  git config core.hooksPath .githooks        # isolate: hooks wired, so only the card arm can move the exit
-  mkdir -p $KIT_REL .claude; cp "$SMERGE" $KIT_REL/settings-merge.py
+  git config core.hooksPath .git/gov/hooks        # isolate: hooks wired, so only the card arm can move the exit
+  mkdir -p $KIT_REL .claude; cp "$SMERGE" $KIT_REL/settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
 
   # state 1 — no fragment anywhere -> skip, exit 0
   out=$(chk --check); rc=$?
@@ -1052,7 +1066,7 @@ printf 'a\nb\n' > memory/NOTES.md                        # outside .claude/ enti
 printf '{\n  "hooks": {}\n}\n' > .claude/settings.json    # under .claude/, pinned, NOT a Skill
 printf 'PNG\r\n\032\r\nIDAT\n' > .claude/skills/x/logo.png   # binary bytes a `tr -d` would eat
 git add -A; git commit -q -m eolbase
-git config core.hooksPath .githooks                      # isolate: only the eol arm can be unwired
+git config core.hooksPath .git/gov/hooks                      # isolate: only the eol arm can be unwired
 out=$(chk --check); rc=$?
 { [ "$rc" = 0 ] && printf '%s' "$out" | grep -q 'ok       eol'; } \
   && ck "AC9 clean LF tree -> ok" 1 || ck "AC9 clean LF tree -> ok" 0
@@ -1096,7 +1110,7 @@ out=$(chk --check); rc=$?
 { [ "$rc" = 1 ] && printf '%s' "$out" | grep -q 'UNWIRED  hooks' && printf '%s' "$out" | grep -q 'note     eol'; } \
   && ck "AC9 a dormant item in the same run still gates, alongside the note" 1 \
   || ck "AC9 a dormant item in the same run still gates, alongside the note" 0
-git config core.hooksPath .githooks
+git config core.hooksPath .git/gov/hooks
 # --session REPORTS; only --fix rewrites. A SessionStart hook editing file bytes unattended is a far
 # bigger act than setting an unset git config, which is all --session was ever allowed to do.
 chk --session >/dev/null
@@ -1134,7 +1148,7 @@ cleanup
 # AC9b — no pinned .claude/ path at all: the arm SKIPS rather than reporting a clean bill over an
 # empty population, which is the distinction the empty-population guard exists to make.
 newrepo
-git config core.hooksPath .githooks
+git config core.hooksPath .git/gov/hooks
 out=$(chk --check)
 printf '%s' "$out" | grep -q 'skip     eol' \
   && ck "AC9b no eol=lf pin under .claude/ -> skip, not a silent ok" 1 \
@@ -1152,7 +1166,7 @@ cleanup
 # command before it says `ok`. A fixture that could not start the driver would turn every green
 # below into a green for the fixture's reasons instead of the tool's.
 newrepo
-git config core.hooksPath .githooks        # isolate: hooks wired, so only the merge arm can be unwired
+git config core.hooksPath .git/gov/hooks        # isolate: hooks wired, so only the merge arm can be unwired
 mkdir -p ${KP}${MT_KIT} ${KP}${LIB} memory/backlog
 WANT="bash $KIT_REL/${MT_KIT}/merge-rows.sh %O %A %B %P"
 
@@ -1935,7 +1949,7 @@ if [ -f "$SMERGE" ] && [ -f "$SGFRAG" ] && [ -n "$FRAG" ]; then
   printf 'memory/backlog/*.md merge=rows\n' > .gitattributes
   cp "$SGFRAG" .claude/hooks/scratch-guard.fragment.json; printf '// stub\n' > .claude/hooks/scratch-guard.js
   cp "$FRAG" scripts/recall/recall-opened.fragment.json; printf '// stub\n' > scripts/recall/recall-opened.js
-  cp "$SMERGE" ${KP}settings-merge.py
+  cp "$SMERGE" ${KP}settings-merge.py; seed_runtime_kit "./${KIT_REL:-.}"
   _rows="scripts/merge-rows.py=${ROOTPFX}${MT_KIT}/merge-rows.py scripts/merge-rows.sh=${ROOTPFX}${MT_KIT}/merge-rows.sh"  # receipt source suffixes, the join key, not install paths
   _rows="$_rows .claude/hooks/scratch-guard.fragment.json=${ROOTPFX}${HOOKS}/scratch-guard.fragment.json"  # receipt source suffix, the join key, not an install path
   _rows="$_rows scripts/recall/recall-opened.fragment.json=${ROOTPFX}${MEMORY_RECALL}/recall-opened.fragment.json"  # receipt source suffix, the join key, not an install path
@@ -2074,9 +2088,9 @@ for t in hooks ours rows; do
   export GIT_CONFIG_GLOBAL="$D/.git/fixture-global" GIT_CONFIG_NOSYSTEM=1; : > "$GIT_CONFIG_GLOBAL"
   case $t in
     hooks) key=core.hooksPath; lbl='hooks    ' ;;
-    ours)  key=merge.ours.driver; lbl='merge    '; git config core.hooksPath .githooks
+    ours)  key=merge.ours.driver; lbl='merge    '; git config core.hooksPath .git/gov/hooks
            printf 'x\n' > ours.txt; printf 'ours.txt merge=ours\n' > .gitattributes; git add -A; git commit -q -m ours ;;
-    rows)  key=merge.rows.driver; lbl='merge    '; git config core.hooksPath .githooks; install_driver "${KP}" ;;
+    rows)  key=merge.rows.driver; lbl='merge    '; git config core.hooksPath .git/gov/hooks; install_driver "${KP}" ;;
   esac
   hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
   : > .git/config.lock
@@ -2348,14 +2362,14 @@ ck "LC3 AC4 --session reports both, exits 0, stages no mode and logs no event" \
       && git ls-files -s .githooks/pre-commit | grep -q '^100644 ' && [ "${n1:-0}" = 0 ] && echo 1 || echo 0)"
 cleanup
 
-# AC5: a linked worktree whose core.hooksPath names the PRIMARY's directory grades the primary's
-# index and only notes it, as check_hook_blobs does for a sibling checkout.
+# AC5: a linked worktree whose core.hooksPath names the PRIMARY's directory runs another checkout's
+# hooks, which TOOL-dWellOiledMachine-10 S13 reds: UNWIRED naming that checkout, never a mode line.
 seed_mode_fixture
 OOT=$(mktemp -d); git worktree add -q -b wt "$OOT/wt" 2>/dev/null
 git config core.hooksPath "$D/.githooks"; top=$(git rev-parse --show-toplevel)
 out=$(cd "$OOT/wt" && chk --check)
-ck "LC3 AC5 another checkout's 100644 hook is a note naming that checkout, never UNWIRED" \
-   "$(printf '%s\n' "$out" | grep '^note     hooks' | grep -F "$top" | grep -q 'pre-commit is tracked 100644' \
+ck "LC3 AC5 another checkout's hooks dir is UNWIRED naming that checkout, and no mode line" \
+   "$(printf '%s\n' "$out" | grep '^UNWIRED  hooks' | grep -qF "resolves into the checkout $top" \
       && [ -z "$(read_mode_lines "$out")" ] && echo 1 || echo 0)"
 cleanup
 
@@ -2469,6 +2483,90 @@ if [ -n "$ROLES_DIR" ]; then
   cleanup
 else
   echo "skip OC8 AC6 roles cases — no roles kit resolves beside this suite; no pass counted"
+fi
+
+# ---- TOOL-dWellOiledMachine-10 AC4 AC5 AC9 AC10 AC13: the packs behind the dispatcher, and the trusted copy
+# ---- One rendered install, a scratch-guard pack behind the runtime kit's dispatcher, then one planted defect
+# ---- per case, each restored before the next: a stray entry, an undeclared foreign entry and its row, an
+# ---- orphan foreign row, an orphan pack row, an empty table, an allow rule, a second PermissionRequest hook
+# ---- and a missing witness row. Each reds a `packs` line; the clean render reads ok. The checker and the
+# ---- kits are COPIED into the fixture, so the probe rung resolves the fixture's own, never this tree's.
+SGFRAG_K="$REPO/$HOOKS_DIR/scratch-guard.fragment.json"
+if [ -f "$SGFRAG_K" ] && [ -f "$SMERGE" ] && [ -f "$REPO/$RUNTIME_DIR/witnesses.toml" ]; then
+  newrepo wired
+  mkdir -p "./${KP}runtime" "./${KP}$HOOKS" .claude .governance
+  cp "$SCRIPT" "$SMERGE" "./${KP}"
+  cp "$REPO/$RUNTIME_DIR/dispatch.js" "$REPO/$RUNTIME_DIR/witnesses.toml" "$REPO/$RUNTIME_DIR/baseline.settings.json" "./${KP}runtime/"
+  cp "$SGFRAG_K" "./${KP}$HOOKS/"; printf '//\n' > "./${KP}$HOOKS/scratch-guard.js"
+  "$py" "./${KP}settings-merge.py" --fragment "./${KP}$HOOKS/scratch-guard.fragment.json" >/dev/null 2>&1
+  git add -A; git commit -q -m "one pack, rendered"
+  read_pack_lines() { bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '  packs  '; }
+  write_json_edit() { # file, python statements over `d` -> the file rewritten
+    "$py" -c 'import json,sys
+p=sys.argv[1]; d=json.load(open(p,encoding="utf-8")); exec(sys.argv[2]); json.dump(d,open(p,"w",encoding="utf-8"),indent=2)' "$1" "$2"
+  }
+  out=$(read_pack_lines)
+  ck "DW10 AC4 a clean render reads ok packs, one pack over one event, and fails closed" \
+     "$(printf '%s\n' "$out" | grep -q '^ok       packs     — 1 pack(s) over 1 event(s) · 0 foreign' \
+        && printf '%s\n' "$out" | grep -q '^ok       packs     — hook-failure — closed' \
+        && ! printf '%s\n' "$out" | grep -q '^UNWIRED' && echo 1 || echo 0)"
+  write_json_edit .claude/settings.json 'd["hooks"].setdefault("PostToolUse",[]).append({"matcher":"Bash","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/k/stray.js\""}]})'
+  ck "DW10 AC4 a stray settings entry is UNWIRED: neither a dispatcher entry nor declared" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'PostToolUse k/stray.js is a hook entry .* neither a dispatcher entry nor declared' && echo 1 || echo 0)"
+  printf '[[foreign-hook]]\nevent = "PostToolUse"\nscript = "k/stray.js"\nowner = "TOOL-x-1"\nwhy = "a fixture"\n' > .governance/deploy.toml
+  ck "DW10 AC4 ...and declared by a [[foreign-hook]] row it is kept and counted" \
+     "$(out=$(read_pack_lines); ! printf '%s\n' "$out" | grep -q '^UNWIRED' && printf '%s\n' "$out" | grep -q '1 foreign entr(ies) declared' && echo 1 || echo 0)"
+  printf '[[foreign-hook]]\nevent = "Stop"\nscript = "k/gone.js"\nowner = "TOOL-x-2"\nwhy = "an orphan"\n' >> .governance/deploy.toml
+  ck "DW10 AC4 an orphan [[foreign-hook]] row is UNWIRED: it names no wired entry" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'Stop k/gone.js (TOOL-x-2) names no wired entry' && echo 1 || echo 0)"
+  rm -f .governance/deploy.toml; git checkout -q -- .claude/settings.json
+  write_json_edit .claude/hook-packs.json 'd["events"]["PreToolUse"].append(dict(d["events"]["PreToolUse"][0], name="ghost"))'
+  ck "DW10 AC4 a pack row whose fragment is not installed is UNWIRED" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'pack ghost in .* names no installed fragment' && echo 1 || echo 0)"
+  printf '{"schema": 1, "events": {}}\n' > .claude/hook-packs.json
+  ck "DW10 AC4 an empty table is unarmed, never ok" \
+     "$(out=$(read_pack_lines); printf '%s\n' "$out" | grep -q '^UNWIRED  packs     — unarmed' && ! printf '%s\n' "$out" | grep -q '^ok       packs     — 0 pack' && echo 1 || echo 0)"
+  git checkout -q -- .claude/hook-packs.json
+  write_json_edit .claude/settings.json 'd["permissions"]={"allow":["Bash(*)"]}'
+  ck "DW10 AC9 an allow rule on a gated tool in tracked settings is UNWIRED" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'permissions.allow holds Bash(\*), an allow rule on a gated tool' && echo 1 || echo 0)"
+  git checkout -q -- .claude/settings.json
+  write_json_edit .claude/settings.json 'd["hooks"]["PermissionRequest"].append({"matcher":"Bash","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/k/other.js\""}]})'
+  ck "DW10 AC9 a second PermissionRequest hook is UNWIRED" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'carries 2 PermissionRequest hooks' && echo 1 || echo 0)"
+  git checkout -q -- .claude/settings.json
+  "$py" -c 'import re,sys
+p=sys.argv[1]; s=open(p,encoding="utf-8").read(); i=s.index("event = \"Stop\""); a=s.rindex("[[witness]]",0,i); b=s.index("[[witness]]",i)
+open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}runtime/witnesses.toml"
+  ck "DW10 AC10 an event that cannot fail closed with no witness row is UNWIRED" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'has no \[\[witness\]\] row for Stop, an event that cannot fail closed' && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}runtime/witnesses.toml"
+  # AC5: an entry with no onFailure fails open, and the session arm names the policy in force.
+  write_json_edit .claude/settings.json 'd["hooks"]["PreToolUse"][0]["hooks"][0].pop("onFailure",None)'
+  ck "DW10 AC5 --session over an entry with no onFailure prints hook-failure — open" \
+     "$(bash "./${KP}check-wiring.sh" --session 2>/dev/null | grep -q 'hook-failure — open · 1 entr(ies) fail open' && echo 1 || echo 0)"
+  git checkout -q -- .claude/settings.json
+  # AC13: --fix in the PRIMARY tree, while a linked worktree's branch edits the hook, copies the DEFAULT
+  # branch's bytes and points core.hooksPath at the copy; --session in that linked worktree moves neither.
+  OOT=$(mktemp -d); git worktree add -q -b feat13 "$OOT/wt" 2>/dev/null; git config --unset core.hooksPath
+  ( cd "$OOT/wt" && printf '#!/bin/sh\necho BRANCH\nexit 0\n' > .githooks/pre-commit && git commit -qam "the branch's hook" )
+  bash "./${KP}check-wiring.sh" --fix >/dev/null 2>&1
+  hp=$(git config core.hooksPath)
+  ck "DW10 AC13 --fix in the primary tree copies the default branch's hook, never the branch's, and points core.hooksPath at it" \
+     "$([ "$hp" = "$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks" ] \
+        && cmp -s "$hp/pre-commit" .githooks/pre-commit && ! grep -q BRANCH "$hp/pre-commit" && echo 1 || echo 0)"
+  git config --unset core.hooksPath; printf '# planted\n' >> "$hp/pre-commit"
+  ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
+  ck "DW10 AC13 --session in a linked worktree writes neither core.hooksPath nor the copy" \
+     "$([ -z "$(git config core.hooksPath)" ] && grep -q '^# planted' "$hp/pre-commit" && echo 1 || echo 0)"
+  git config core.hooksPath "$hp"
+  git config core.hooksPath "$OOT/wt/.githooks"
+  ck "DW10 AC13 a core.hooksPath planted at another checkout is UNWIRED" \
+     "$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  hooks' | grep -q 'resolves into the checkout' && echo 1 || echo 0)"
+  git worktree remove --force "$OOT/wt" 2>/dev/null
+  cleanup
+else
+  echo "skip DW10 pack and trusted-copy cases — the scratch-guard fragment, settings-merge.py or the runtime kit's witnesses.toml is not beside this suite; no pass counted"
 fi
 
 echo "---- $pass passed, $fail failed ----"

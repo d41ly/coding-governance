@@ -4,5 +4,10 @@
   "event": "SubagentStart",
   "matcher": "*",
   "marker": "scratch-guard.js",
-  "hook_path": "{kit}/hooks/scratch-guard.js"
+  "hook_path": "{kit}/hooks/scratch-guard.js",
+  "owner": "agent-cap",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 30000,
+  "key": "none"
 }

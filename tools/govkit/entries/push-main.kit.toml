@@ -5,8 +5,9 @@ scope = "repo"
 kind = "flat"
 home = "."
 layer = "layer.flow"
-version_from = { none = "no version constant exists; measured 2026-08-11. Prescribed for copy by the runbook and detectable only by its sentinel path." }
-requires = []
+version_from = { file = "push-main.sh", pattern = "^PUSH_MAIN_VERSION=" }
+# The lander runs the bar's kit at the push boundary (TOOL-dWellOiledMachine-10 S14).
+requires = ["run-gates"]
 sentinel = "push-main.sh"
 # PLAY-dOrderedCharter-17: each edge to a non-core kit is a declared slot with its fallback.
 optional = [

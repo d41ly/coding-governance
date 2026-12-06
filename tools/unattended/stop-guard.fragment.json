@@ -4,5 +4,11 @@
   "event": "Stop",
   "matcher": "*",
   "marker": "stop-guard.js",
-  "hook_path": "{kit}/unattended/stop-guard.js"
+  "hook_path": "{kit}/unattended/stop-guard.js",
+  "owner": "unattended",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 60000,
+  "key": "none",
+  "witness": {"record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session", "reader": "tools/unattended/unattended.sh, which reads the stop log of the run it drives"}
 }

@@ -4,5 +4,10 @@
   "event": "PreToolUse",
   "matcher": "Bash|PowerShell|AskUserQuestion",
   "marker": "gate-guard.js",
-  "hook_path": "{kit}/unattended/gate-guard.js"
+  "hook_path": "{kit}/unattended/gate-guard.js",
+  "owner": "unattended",
+  "class": "refuse",
+  "failure": "closed",
+  "budget-ms": 30000,
+  "key": "none"
 }

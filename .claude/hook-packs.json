@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "events": {
+    "SessionStart": [
+      {
+        "name": "orientation-card",
+        "matcher": "startup|clear",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --write",
+        "owner": "kickoff-manifest",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none"
+      },
+      {
+        "name": "orientation-replay",
+        "matcher": "resume|compact",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --replay",
+        "owner": "kickoff-manifest",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none"
+      },
+      {
+        "name": "check-wiring",
+        "matcher": "startup|resume|clear",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/check-wiring.sh\" --session",
+        "owner": "check-wiring",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none"
+      },
+      {
+        "name": "procmon-session",
+        "matcher": "startup|resume|clear",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\"",
+        "owner": "process-monitor",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none"
+      }
+    ],
+    "Stop": [
+      {
+        "name": "format-guard",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/format-guard.js\"",
+        "owner": "agent-cap",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none"
+      },
+      {
+        "name": "stop-guard",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stop-guard.js\"",
+        "owner": "unattended",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "witness": {
+          "record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session",
+          "reader": "tools/unattended/unattended.sh, which reads the stop log of the run it drives"
+        }
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "name": "scratch-guard-prompt",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none"
+      }
+    ],
+    "SubagentStart": [
+      {
+        "name": "scratch-guard-subagent",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "name": "scratch-guard",
+        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none"
+      },
+      {
+        "name": "spawn-guard",
+        "matcher": "Workflow|Agent",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/roles/spawn-guard.js\"",
+        "owner": "roles",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "runtime.agents-in-flight"
+      },
+      {
+        "name": "gate-guard",
+        "matcher": "Bash|PowerShell|AskUserQuestion",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/gate-guard.js\"",
+        "owner": "unattended",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none"
+      },
+      {
+        "name": "spec-audit-optin",
+        "matcher": "Workflow",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/workflows/spec-audit-optin.js\"",
+        "owner": "review-harness",
+        "class": "refuse",
+        "failure": "closed",
+        "budget-ms": 30000,
+        "key": "none"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "name": "recall-opened",
+        "matcher": "Read",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/memory-recall/recall-opened.js\"",
+        "owner": "memory-recall",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none"
+      },
+      {
+        "name": "procmon-report",
+        "matcher": "Bash|PowerShell",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\"",
+        "owner": "process-monitor",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none"
+      },
+      {
+        "name": "mail-notice",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/mail-notice.js\"",
+        "owner": "unattended",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none"
+      }
+    ],
+    "SubagentStop": [
+      {
+        "name": "return-check",
+        "matcher": "*",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/roles/return-check.sh\"",
+        "owner": "roles",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none"
+      }
+    ],
+    "StopFailure": [
+      {
+        "name": "stall-recorder",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stall-recorder.js\"",
+        "owner": "unattended",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "witness": {
+          "record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line",
+          "reader": "tools/unattended/unattended.sh, which reads the stall log of the run it drives"
+        }
+      }
+    ]
+  }
+}

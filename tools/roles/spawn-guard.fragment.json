@@ -4,5 +4,10 @@
   "event": "PreToolUse",
   "matcher": "Workflow|Agent",
   "marker": "spawn-guard.js",
-  "hook_path": "{here}/spawn-guard.js"
+  "hook_path": "{here}/spawn-guard.js",
+  "owner": "roles",
+  "class": "refuse",
+  "failure": "closed",
+  "budget-ms": 30000,
+  "key": "runtime.agents-in-flight"
 }

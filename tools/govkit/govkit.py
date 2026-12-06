@@ -6340,41 +6340,59 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
         for p, _k in frags:
             print(f"govkit {verb} — hooks: {p} landed UNWIRED — {why}")
         return {}
-    added: dict[str, list[str]] = {}
+    # TOOL-aRoutedQuill-5 S3. A fragment whose HOOK FILE this target does not hold — an opt-in hook
+    # the target declined, as memory-recall's `recall-opened.js` — is a declined choice, not a
+    # refusal: settings-merge would refuse it, and a REFUSED line on every default install is a
+    # false alarm. The path is settings-merge's own resolution, so the two cannot disagree.
+    live: list[tuple[str, str]] = []
     for p, kit in frags:
-        if subprocess.run([sys.executable, sm, settings, "--fragment", p, "--check"],
-                          cwd=str(target), capture_output=True,
-                          text=True, encoding="utf-8").returncode == 0:
-            print(f"govkit {verb} — hooks: {p} already wired")
-            continue
-        # TOOL-aRoutedQuill-5 S3. A fragment whose HOOK FILE this target does not hold — an opt-in hook
-        # the target declined, as memory-recall's `recall-opened.js` — is a declined choice, not a
-        # refusal: settings-merge would refuse it, and a REFUSED line on every default install is a
-        # false alarm. The path is settings-merge's own resolution, so the two cannot disagree.
         hook = subprocess.run([sys.executable, sm, "--resolve-fragment", p], cwd=str(target),
                               capture_output=True, text=True, encoding="utf-8").stdout.strip()
         if hook and not (target / hook).exists():
             print(f"govkit {verb} — hooks: {p} not wired — {hook} is not installed here")
             continue
-        # ABSENT OR STALE, asked of settings-merge itself on a scratch copy: `--check` reds on both,
-        # and only an entry this run ADDED is one a rollback may remove.
-        stale = False
-        if (target / settings).is_file():
-            with tempfile.TemporaryDirectory() as td:
-                probe = pathlib.Path(td) / "settings.json"
-                probe.write_bytes((target / settings).read_bytes())
-                subprocess.run([sys.executable, sm, str(probe), "--unwire", "--fragment", p],
-                               cwd=str(target), capture_output=True, text=True, encoding="utf-8")
-                stale = probe.read_bytes() != (target / settings).read_bytes()
-        out = subprocess.run([sys.executable, sm, settings, "--fragment", p],
-                             cwd=str(target), capture_output=True, text=True, encoding="utf-8")
-        if out.returncode != 0:
-            print(f"govkit {verb} — hooks: {p} REFUSED by settings-merge (exit {out.returncode}): "
-                  + ((out.stderr or out.stdout).strip().splitlines() or ["no output"])[-1])
-            continue
-        print(f"govkit {verb} — hooks: {p} wired" + (" (a stale command rewritten)" if stale else ""))
-        if not stale:
+        live.append((p, kit))
+    if not live:
+        return {}
+    # TOOL-dWellOiledMachine-10 S3: ONE settings-merge call with every fragment, which sets each one's
+    # pack row in the table beside the settings file and renders one dispatcher entry per event. The
+    # table read before and after says which packs this run ADDED — not one it found wired, and not a
+    # stale one it rewrote — which is exactly what a rollback of that kit may take back out.
+    table = target / pathlib.Path(settings).parent / "hook-packs.json"
+
+    def read_pack_rows() -> dict:
+        try:
+            events = json.loads(table.read_text(encoding="utf-8")).get("events") or {}
+        except (OSError, ValueError, AttributeError):
+            return {}
+        return {r.get("name"): r for rows in events.values() if isinstance(rows, list)
+                for r in rows if isinstance(r, dict)}
+
+    def read_frag_name(p: str) -> str:
+        try:
+            return str(json.loads((target / p).read_text(encoding="utf-8")).get("name"))
+        except (OSError, ValueError, AttributeError):
+            return ""
+
+    before = read_pack_rows()
+    out = subprocess.run([sys.executable, sm, settings] + [a for p, _k in live for a in ("--fragment", p)],
+                         cwd=str(target), capture_output=True, text=True, encoding="utf-8")
+    if out.returncode != 0:
+        why = ((out.stderr or out.stdout).strip().splitlines() or ["no output"])[-1]
+        for p, _k in live:
+            print(f"govkit {verb} — hooks: {p} REFUSED by settings-merge (exit {out.returncode}): {why}")
+        return {}
+    after = read_pack_rows()
+    added: dict[str, list[str]] = {}
+    for p, kit in live:
+        name = read_frag_name(p)
+        if name not in before:
+            print(f"govkit {verb} — hooks: {p} wired")
             added.setdefault(kit, []).append(p)
+        elif before[name] != after.get(name):
+            print(f"govkit {verb} — hooks: {p} wired (a stale pack rewritten)")
+        else:
+            print(f"govkit {verb} — hooks: {p} already wired")
     return added
 
 

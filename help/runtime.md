@@ -29,10 +29,13 @@ act's answer: the `single-agent-backend` row below.
 
 ## What a launch is granted
 
-A launch carries its grant as one `--settings` holding the work order's `permissions`, and nothing
-else: a scratch or untrusted workspace ignores the permission rules in its own `.claude/` settings,
-and of two `--settings` the binary keeps the last. A work order with no `permissions` is granted
-nothing. A launch never carries `--dangerously-skip-permissions` or `--permission-mode`.
+A launch carries one `--settings` holding the work order's `permissions` merged with the kit's
+baseline, `baseline.settings.json`, whose `ask` rules name the gated tools (Bash, PowerShell, Write,
+Edit, MultiEdit, NotebookEdit, Agent, Workflow). It is one mapping because of two `--settings` the
+binary keeps the last, and a scratch or untrusted workspace ignores the permission rules in its own
+`.claude/` settings. A work order with no `permissions` gets the baseline alone. The launch also sets
+`GOV_SESSION_KIND=act`, so the dispatcher below denies any gated call no pack approves. A launch never
+carries `--dangerously-skip-permissions` or `--permission-mode`.
 
 ## What the spike recorded
 
@@ -368,3 +371,88 @@ check could not measure the push (a "dead probe"). For a value: take it out of e
 it, rewriting those commits, and rotate the credential, since a value that reached a commit counts as
 leaked. For a dead probe: make the secret findable where `runtime.secret-home` says, then push again.
 `git push --no-verify` skips this check along with every other.
+
+## Hook packs: one dispatcher entry per event, `runtime.hook-failure` and `runtime.attended-judge`
+
+Every kit's `*.fragment.json` is a pack. Besides its name, event, matcher, marker and hook path, a pack
+names its `owner`, its `class` (`refuse`: its refusal blocks the call; `warn` and `record`: never
+block), its `failure` mode (`closed` or `open`), its `budget-ms` and the policy `key` it reads, or
+`none`. A Stop-time pack may name a `witness`, the record it leaves and the tool that reads it.
+
+`settings-merge.py` renders them: the packs go into `.claude/hook-packs.json`, beside the settings
+file, and `.claude/settings.json` holds ONE hook entry per event, which runs
+`node <prefix>/runtime/dispatch.js <Event>`. Never edit either file by hand: re-run the kit adopters,
+or `python <prefix>/settings-merge.py --fragment <file> ...` over every fragment, and run
+`bash <prefix>/check-wiring.sh --check`, whose `packs` lines grade the result. The render refuses
+when the runtime kit is not installed, since every entry it writes runs that kit's dispatcher.
+
+The dispatcher runs the packs whose matcher takes the call, in order. The first refusal from a
+`refuse` pack ends the run and is the answer; the contexts the packs add are joined.
+
+**What fails closed where.** A pack fails when it cannot start, exits with a code other than 0 or 2,
+runs past its budget, or prints output that starts with `{` and is not JSON. Then:
+
+- `runtime.hook-failure = "closed"`, the default: the call is refused, naming the pack and why.
+- `runtime.hook-failure = "open"`: the call goes ahead and one `hook-failure` line is journaled.
+- Where the policy names no value of its own, each pack's own `failure` field decides. The packs on
+  `Stop` and `SubagentStop` say `open`, because a closed failure there would stop the session from
+  ever stopping.
+- A pack table that cannot be read fails closed. So does the dispatcher entry itself: it carries
+  `onFailure: "block"` unless the policy says `open`.
+
+```toml
+[runtime]
+hook-failure = "open"
+```
+
+**Who answers a permission prompt: `runtime.attended-judge`.** The dispatcher is the one hook on
+`PermissionRequest`. A pack that allows or denies decides. With none:
+
+- In an act session (`GOV_SESSION_KIND=act`, set by the launcher) the call is denied.
+- `classifier-or-person`, the default: the dispatcher gives no answer, so the harness asks as usual.
+- `allowance`: a call matching one rule of `runtime.attended-allowance`, written `Tool(pattern)` with
+  `*` matching anything, is allowed. A compound command, one with `;`, `&`, `|`, a backtick, `<`, `>`,
+  `$(` or a line break, is never allowed this way; it falls through to the person.
+- `person`: the dispatcher never allows; every gated call is asked.
+
+Under `allowance` or `person` the render also writes the baseline's `ask` rules into the tracked
+settings, so a gated tool is asked even where another setting would admit it.
+
+```toml
+[runtime]
+attended-judge = "allowance"
+attended-allowance = ["Bash(git status*)", "Bash(git log*)"]
+```
+
+`check-wiring.sh --check` reds an `allow` rule in the tracked settings, a second `PermissionRequest`
+hook, an entry on an event with no pack, and a pack whose dispatcher entry is missing.
+
+**A hook no fragment renders: `[[foreign-hook]]`.** An entry in `.claude/settings.json` that no
+fragment wrote is kept as it is, and `check-wiring.sh --check` reds it unless
+`.governance/deploy.toml` declares it:
+
+```toml
+[[foreign-hook]]
+event = "PostToolUse"
+script = "path/to/the-script.js"
+owner = "the unit that wired it"
+why = "what it does and why it is not a pack"
+```
+
+A row whose entry is gone also reds. A foreign hook on `PermissionRequest` is never allowed.
+
+**The git hooks run from a trusted copy.** `core.hooksPath` names `<git-common-dir>/gov/hooks`, a copy
+of every hook tracked under `.githooks/` as the DEFAULT branch has it. `check-wiring.sh --session`
+(run at session start) and `--fix` write it, in the primary tree only: `core.hooksPath` is one value
+every worktree of the clone shares, so in a linked worktree they move neither it nor the copy and
+only report. A branch's own `.githooks/` is never copied, so a branch cannot weaken the hooks that
+grade it. `check-wiring.sh --check` reds a `core.hooksPath` that points into a checkout, and
+`push-main.sh` refuses to land, exit 2, naming both paths, when a trusted copy exists and
+`core.hooksPath` names something else. A clone with no trusted copy yet lands with one line,
+`hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree`: run that once
+the change carrying the copy is on the default branch. A change to a hook takes effect once it has
+landed and the next session in the primary tree has refreshed the copy.
+
+The pre-commit, commit-msg and pre-rebase hooks refuse when they are killed by a signal (exit 128
+plus its number), and pre-commit and commit-msg append one line to
+`<git-common-dir>/gov/commit-witness.log` when they let a commit through. A KILL cannot be caught.

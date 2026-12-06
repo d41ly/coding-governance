@@ -2853,6 +2853,10 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     t = tmp / "frag"
     (t / PFX / KIT_NAMES["unattended"]).mkdir(parents=True)
     shutil.copy(HERE.parent / "settings-merge.py", t / PFX / "settings-merge.py")
+    # The render names the runtime kit's dispatcher in every entry and refuses without one
+    # (TOOL-dWellOiledMachine-10 S3), so the scratch target holds it beside settings-merge.py.
+    (t / PFX / KIT_NAMES["runtime"]).mkdir(parents=True)
+    shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", t / PFX / KIT_NAMES["runtime"] / "dispatch.js")
     names = ["gate-guard", "stall-recorder", "stop-guard"]
     for n in names:
         for ext in (".js", ".fragment.json"):
@@ -2862,9 +2866,15 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     landed = {r["path"] for r in rows}
 
     def test_wired(n: str) -> bool:
-        return subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--check", "--fragment",
-                               f"{PFX}{KIT_NAMES['unattended']}/{n}.fragment.json"], cwd=t,
-                              capture_output=True, text=True, encoding="utf-8").returncode == 0
+        """A pack row named `n` in the table the render writes beside the settings file, and the render current."""
+        try:
+            events = json.loads((t / ".claude" / "hook-packs.json").read_text(encoding="utf-8")).get("events") or {}
+        except (OSError, ValueError):
+            return False
+        return any(r.get("name") == n for rows in events.values() for r in rows) and subprocess.run(
+            [sys.executable, f"{PFX}settings-merge.py", "--check", "--fragment",
+             f"{PFX}{KIT_NAMES['unattended']}/{n}.fragment.json"], cwd=t,
+            capture_output=True, text=True, encoding="utf-8").returncode == 0
     subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment",
                     f"{PFX}{KIT_NAMES['unattended']}/gate-guard.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
     check("fragment wiring: the fixture starts with gate-guard alone wired",

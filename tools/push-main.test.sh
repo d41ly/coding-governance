@@ -305,13 +305,22 @@ export GOV_GATE_CMD_TEST=1
 # and lander's fail-CLOSED resolution doesn't refuse every case (that path is tested by cases 7-8).
 export GOV_DEFAULT_BRANCH=main
 
+# THE TRUSTED HOOKS (TOOL-dWellOiledMachine-10 S14): the lander refuses a landing unless core.hooksPath names
+# `<git-common-dir>/gov/hooks`, the copy check-wiring's session arm writes. Each fixture wires its hooks
+# the same way: the directory given is copied there, and core.hooksPath set to the copy.
+set_trusted_hooks() { # a hooks directory -> copied into this repository's trusted copy, core.hooksPath naming it
+  local c
+  c=$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks || return 1
+  rm -rf "$c" && mkdir -p "$c" && cp -R "$1"/. "$c"/ && git config core.hooksPath "$c"
+}
+
 setup_repo() {  # $1 = repo dir · $2 = remote name (origin) · $3 = remote path ($tmp/remote.git)
   local r=$1 name=${2:-origin} url=${3:-$tmp/remote.git}
   git init -q --template= "$r"; cd "$r" || exit 2
   mkdir -p "./$KIT_REL" .githooks
   cp "$HERE/push-main.sh" "$lander"
   cp "$SRC/.githooks/pre-push"  .githooks/pre-push
-  git config core.hooksPath .githooks
+  set_trusted_hooks .githooks
   git add -A && git commit -q -m init && git branch -M main
   git remote add "$name" "$url"
 }
@@ -432,10 +441,10 @@ printf '#!/usr/bin/env bash\nprintf "default\\tstub-bar.sh\\t0\\n" > "$(git rev-
 chmod +x "$tmp/killed-hook/pre-push"
 git commit -q --allow-empty -m sg-ac3
 rm -f "$gcd/unattended-landed"
-git config core.hooksPath "$tmp/killed-hook"
+set_trusted_hooks "$tmp/killed-hook"
 _bl0=$(grep -c 'decision=bypass' "$gcd/runlog/pushes.log" 2>/dev/null); _bl0=${_bl0:-0}
 outsg=$( ( unset GOV_GATE_CMD_TEST; bash "$lander" 2>&1 ) ); rcsg=$?
-git config core.hooksPath .githooks
+set_trusted_hooks .githooks
 case "$rcsg|$([ -f "$gcd/unattended-landed" ] && echo marker || echo none)|$(git -C "$tmp/remote.git" rev-parse main)" in
   "4|none|$(git rev-parse HEAD)")
     case "$outsg" in
@@ -881,9 +890,9 @@ echo u3 > "$tmp/wt/src-u3.txt"; git -C "$tmp/wt" add src-u3.txt
 git -C "$tmp/wt" commit -q -m "TOOL-tFix-4: unit four"
 run_wt --prepare --slug tFix >/dev/null 2>&1
 t3b=$(git -C "$tmp/wt" rev-parse HEAD)
-git -C "$tmp/wt" config core.hooksPath "$tmp/killed-hook"
+(cd "$tmp/wt" && set_trusted_hooks "$tmp/killed-hook")
 out3b=$( ( unset GOV_GATE_CMD_TEST; run_wt --land --slug tFix 2>&1 ) ); rc3b=$?
-git -C "$tmp/wt" config core.hooksPath .githooks
+(cd "$tmp/wt" && set_trusted_hooks .githooks)
 case "$rc3b|$(git ls-remote "$tmp/remote2.git" refs/heads/main | awk '{print $1}')|$out3b" in
   "4|$t3b|"*"landed UNGATED"*) ok "SG AC3b --land through a hook that left no allow record reports landed UNGATED and exits 4" ;;
   0*) bad "SG AC3b --land called a push with no hook verdict landed (rc 0): $out3b" ;;
@@ -1068,7 +1077,7 @@ mkdir -p "$tmp/allow-hook"
 printf '#!/usr/bin/env bash\nwhile read -r _ sha _ _; do printf "%%s\\tstub\\n" "$sha" > "$(git rev-parse --git-dir)/pre-push-allow"; done\nexit 0\n' \
   > "$tmp/allow-hook/pre-push"
 chmod +x "$tmp/allow-hook/pre-push"
-git config core.hooksPath "$tmp/allow-hook"
+set_trusted_hooks "$tmp/allow-hook"
 pmk="./${KIT_REL}run-gates"   # the stub kit dir beside the fixture lander; spelled bare for the install-prefix ban
 mkdir -p "$pmk"
 printf '#!/usr/bin/env bash\nsleep 8\necho "$*" > "$MARK"\n' > "$pmk/post-merge.sh"
@@ -1174,7 +1183,7 @@ if [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ] && [ -n "$_mt_rc" ]; then
   git clone -q "$tmp/remote26.git" "$tmp/work26"
   out26=$(
     cd "$tmp/work26" || exit 1
-    git config core.hooksPath "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
+    set_trusted_hooks "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
     git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
     git push -q -f --no-verify origin main
     git -C "$tmp/remote26.git" symbolic-ref HEAD refs/heads/main
@@ -1237,7 +1246,7 @@ build_regen_fixture() { # remote dir · work dir -> a clone at SRC's HEAD on mai
   git clone -q "$1" "$2"
   cd "$2" || return 1
   git config user.email t@e; git config user.name t; git config core.autocrlf false
-  git config core.hooksPath "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
+  set_trusted_hooks "$tmp/allow-hook"   # a clone wires no hook; the lander wants its allow record
   git checkout -q -B main "$(git -C "$SRC" rev-parse HEAD)"; remove_clone_conf
   git push -q -f --no-verify origin main
   git -C "$1" symbolic-ref HEAD refs/heads/main
@@ -1960,10 +1969,10 @@ write_fence_fixture() { # -> FX/o.git, FX/a holding the lease fxFix, FX/b; rc 1 
       'GATE_CMD="true"' 'GATE_WALL="21600"' 'RESUME_SCHEDULE="off"' 'RESUME_SCHEDULE_DELAY=1800' 'RESUME_SCHEDULE_LIMIT=6' \
       'GATE_BOUND=3600' 'UNIT_STALL_BOUND=1800' 'RESUME_STALE_BOUND=5400' > .unattended.conf
     echo x > memory/builds/fxFix/README.md
-    git config core.hooksPath .githooks
+    set_trusted_hooks .githooks
     git add -A && git commit -q -m base && git remote add origin "$FX/o.git" \
       && git push -q --no-verify origin main && git remote set-head origin -a >/dev/null ) || return 1
-  git clone -q "$FX/o.git" "$FX/b" && git -C "$FX/b" config core.hooksPath .githooks || return 1
+  git clone -q "$FX/o.git" "$FX/b" && (cd "$FX/b" && set_trusted_hooks .githooks) || return 1
   fx_line=$(cd "$FX/a" && bash "${KIT_REL}$_fn_k/unattended.sh" --lease acquire build fxFix 2>&1)
   [[ $'\n'$fx_line == *$'\n''lease — fxFix/build · create'* ]]
 }
@@ -2321,7 +2330,7 @@ done
 printf '%s %s\n' "${PROCMON_OWNERS-unset}" "$live" > "$LO_ENV"
 while read -r _ sha _ _; do printf '%s\tstub\n' "$sha" > "$(git rev-parse --git-dir)/pre-push-allow"; done
 LOHOOK
-  chmod +x "$tmp/lo-hook/pre-push"; git config core.hooksPath "$tmp/lo-hook"
+  chmod +x "$tmp/lo-hook/pre-push"; set_trusted_hooks "$tmp/lo-hook"
   printf '#!/usr/bin/env bash\nprintf "%%s|%%s\\n" "$*" "${PROCMON_OWNERS-}" > "$LO_PM.x" && mv "$LO_PM.x" "$LO_PM"\n' > "$lo_pm/post-merge.sh"
   : > .process-monitor.conf; printf 'GATE_POST_MERGE=local\n' > .githooks/gate-env.sh
   git add -A; git commit -q --no-verify -m "a kit, a conf and a declared bar"
@@ -2385,6 +2394,29 @@ LOHOOK
 else
   skipped=1; echo "  skip — 57 no usable python, so the lander's registration arms did not run"
 fi
+
+# AC14 (TOOL-dWellOiledMachine-10 S14) — a landing under a core.hooksPath that is not the trusted copy is
+#      refused, exit 2, naming both paths, and the branch is unmoved; the lander before S14 prepared it.
+git init -q --template= --bare "$tmp/remote14.git"
+setup_repo "$tmp/work14" origin "$tmp/remote14.git"
+git push -q --no-verify origin main
+git checkout -q -b feat14 && echo u14 > u14.txt && git add u14.txt && git commit -q -m "TOOL-tFix-14: unit fourteen"
+h14=$(git rev-parse HEAD)
+git config core.hooksPath .githooks
+out14=$(bash "$lander" --prepare --slug tFix 2>&1); rc14=$?
+case "$rc14|$(git rev-parse HEAD)|$out14" in
+  "2|$h14|"*"'.githooks'"*"/gov/hooks"*) ok "AC14 --prepare under the tracked .githooks exits 2 naming both paths, the branch unmoved" ;;
+  *) bad "AC14 expected exit 2 naming .githooks and the trusted copy with HEAD at ${h14:0:8}, got rc $rc14: $out14" ;;
+esac
+# ...and a clone not yet moved, with no trusted copy at all (§8 F11), is told so in one line and goes on.
+rm -rf "$(git rev-parse --path-format=absolute --git-common-dir)/gov/hooks"
+out14b=$(bash "$lander" --prepare --slug tFix 2>&1); rc14b=$?
+case "$rc14b|$out14b" in
+  *"REFUSING — core.hooksPath"*) bad "AC14 a clone with no trusted copy was refused, rc $rc14b: $out14b" ;;
+  *"hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree"*) ok "AC14 with no trusted copy the lander prints no trusted copy yet and goes on (rc $rc14b)" ;;
+  *) bad "AC14 expected the no trusted copy yet line, got rc $rc14b: $out14b" ;;
+esac
+cd "$SRC" || exit 2
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose
 # install lacks a sibling kit runs fewer rows on a healthy lander, and takes its verdict from `fail`.

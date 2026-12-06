@@ -1026,8 +1026,13 @@ if [ "$MODE" = "--check" ]; then
     echo "unattended: REFUSED — GOV_SETTINGS_JSON names $GOV_SETTINGS_JSON, which is not a file, so the gate-guard wiring cannot be read from the file the operator declared"
     exit 1
   fi
-  # The settings file is FLATTENED ONCE and each fragment's group reader runs over that.
-  SJ_FLAT=""; [ -f "$SJ" ] && SJ_FLAT=$(tr -d ' \t\r\n' < "$SJ" | sed 's/{"matcher":/\n{"matcher":/g')
+  # The settings file is FLATTENED ONCE and each fragment's group reader runs over that. THE PACK TABLE
+  # beside it joins the view (TOOL-dWellOiledMachine-10 S18, §8 F10): settings-merge renders a fragment as
+  # a row of `hook-packs.json` under its event, behind one dispatcher entry, so a row's `{"name":…,` is
+  # dropped and it reads as a settings group does; a hook wired in the settings file alone still counts.
+  SJ_PACKS="$(dirname -- "$SJ")/hook-packs.json"
+  SJ_FLAT=$( { [ ! -f "$SJ" ] || tr -d ' \t\r\n' < "$SJ"; echo; [ ! -f "$SJ_PACKS" ] || tr -d ' \t\r\n' < "$SJ_PACKS"; } \
+    | sed -e 's/{"name":"[^"]*",/{/g' -e 's/{"matcher":/\n{"matcher":/g')
   N_FRAG=0
   for GG_FRAG in "$KIT_DIR"/*.fragment.json; do
     [ -f "$GG_FRAG" ] || continue

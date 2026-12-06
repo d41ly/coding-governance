@@ -4,5 +4,10 @@
   "event": "UserPromptSubmit",
   "matcher": "*",
   "marker": "scratch-guard.js",
-  "hook_path": "{kit}/hooks/scratch-guard.js"
+  "hook_path": "{kit}/hooks/scratch-guard.js",
+  "owner": "agent-cap",
+  "class": "refuse",
+  "failure": "closed",
+  "budget-ms": 30000,
+  "key": "none"
 }
