@@ -2001,6 +2001,8 @@ def cmd_selftest() -> int:
             write(gated_rel, gated_text)
         arm("TOOL-dLinkedLibrary-105 AC2: a gated class whose every anchor is dead passes check 19", "[rc=0]",
             lambda: (print(dtext), 0 if "[rc=0]" in dtext and "c-gated.md has no anchor" not in dtext
+                     # the advisory proves the moved anchor IS dead, so the arm cannot pass by finding nothing
+                     and "1 class record(s) select no tracked path" in dtext
                      and read_status(ta, ca, "c-gated")[0] == "gated" else 1)[1])
         write(os.path.join(ta, plant_rel), plant.replace("BROKEN", "BROKEn"))
         run("git", "add", "--", plant_rel, cwd=ta)
