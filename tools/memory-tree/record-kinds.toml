@@ -955,3 +955,17 @@ readers-none = "no work-order read key hands the log; recall and TOOL-dLinkedLib
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "the log of major product decisions; every other decision row lives in its own home", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:663" }
+
+[[record-kind]]
+name = "annotation-index"
+tag = "record.annotation-index"
+layer = "layer.memory"
+home = "memory/map/generated/annotations.json"
+id-rule = ""
+schema = { form = "generated", fields = [] }
+writer = "generator:{prefix}/codebase-map/gen_map.py"
+readers = []
+readers-none = "queried by tag through the annotation lookup the annotations.lookup key governs, never filled into a work order"
+lifecycle = "generated"
+check = "codebase-map coverage + freshness"
+purpose = { text = "gov:note and gov:feature rows of tracked code, queried by tag and never loaded whole", source = "owner" }

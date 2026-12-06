@@ -89,6 +89,14 @@ Which units of a build owe a reuse entry when they close: each unit whose reuse 
 reuse.propose = "every-unit"
 ```
 
+## `annotations.grammar`
+<!-- usage: policy:annotations.grammar 587e8842 -->
+Whether a code comment must carry a gov:note head line: only blocks that carry one are graded, or every comment block a change touches must open with one; pushed-at-read grades as voluntary.
+
+```text
+annotations.grammar = "required"
+```
+
 ## `asks.acceptance`
 <!-- usage: policy:asks.acceptance 4225e190 -->
 Whether the record door files an ask whose clauses state no acceptance, neither an accept clause nor a seen clause with a run command: refuse it unwritten, or file it and report it not ready, the memory hygiene check grading it after.
@@ -378,6 +386,14 @@ How many rows `gov tag bundle` prints before it folds rows by their kit director
 tags.bundle-rows = 80
 ```
 
+## `annotations.resolve-scope`
+<!-- usage: policy:annotations.resolve-scope 86677287 -->
+Which citations in code comments must resolve to a defined record id or a tracked path: only the refs= of gov:note lines, or every id and memory path any comment line cites.
+
+```text
+annotations.resolve-scope = "notes"
+```
+
 ## `instructions.legacy`
 <!-- usage: policy:instructions.legacy 9488cebe -->
 What the render gate does with the list of instruction files not yet rendered from units: hold it to shrinking, a listed file rendered from units reading as stale, or refuse every listed file.
@@ -486,7 +502,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (199)
+## Not yet summarised (197)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -527,7 +543,6 @@ tests.fixture-templates = "per-case"
 - `roles.harness.<role>`
 - `roles.auth.<role>`
 - `reuse.delivery`
-- `annotations.grammar`
 - `builds.agent-root`
 - `lexicon.pin`
 - `lexicon.forced`
@@ -647,7 +662,6 @@ tests.fixture-templates = "per-case"
 - `review.loop.catch-source`
 - `budgets.*`
 - `annotations.lookup`
-- `annotations.resolve-scope`
 - `annotations.delivery`
 - `instructions.slices`
 - `instructions.task-charter`

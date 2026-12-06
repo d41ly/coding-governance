@@ -503,6 +503,7 @@ gov_feed_sh|$ROOT/$KIT_REL/gov-feed.sh|$KIT_REL/gov-feed
 launcher_owner_sh|$ROOT/$KIT_REL/launcher-owner.sh|$KIT_REL/launcher-owner
 home_graded_py|$ROOT/$KIT_REL/home_graded.py|$KIT_REL/home_graded
 extract_code|$ROOT/$KIT_REL/extract_code.py|$KIT_REL/extract_code
+tag_re|$ROOT/$KIT_REL/tag_re.py|$KIT_REL/tag_re
 invocation_segments|$ROOT/$KIT_REL/invocation_segments.py|$KIT_REL/invocation_segments
 slug_legacy_py|$ROOT/$MEMTREE_DIR/id_grammar.py|$MEMTREE_DIR/id_grammar
 slug_legacy_sh|$ROOT/$MEMTREE_DIR/check-memory-hygiene.sh|$MEMTREE_DIR/check-memory-hygiene
@@ -610,8 +611,12 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # launcher_owner_sh (TOOL-aTetheredBrood-5 S1) is a launcher's registration as an owner: the lander, the pre-push hook and post-merge each carry it inline.
 # extract_code (TOOL-dTotalRecall-13 S3) is the shared extraction primitive: the definition extractors,
 # their tokenizers, the state reader, the map's identifier lexer and the range extractor
-# (TOOL-dTotalRecall-8). The lexicon kit's, the codebase-map kit's and the playbook kit's extract_code.py
-# are each that block whole, beside a comment header of their own. invocation_segments
+# (TOOL-dTotalRecall-8). The lexicon kit's, the codebase-map kit's, the playbook kit's and the
+# memory-tree kit's extract_code.py are each that block whole, beside a comment header of their own; the
+# memory-tree copy (TOOL-dLinkedLibrary-4 S3) is the lexer `annotations.py` scans comments through, and
+# part 2t below holds the canonical's comment half to its behaviour. tag_re (S2) is the tag grammar's
+# three lines, the playbook kit's tag_index.py and the memory-tree kit's annotations.py each carrying them
+# inline, since neither kit imports the other. invocation_segments
 # (TOOL-dTotalRecall-8 S5) is a shell command split into segments and the word each one runs: runlog's
 # extract.py, its first reader, and the playbook kit's code_record.py each carry it inline.
 # slug_legacy_py and slug_legacy_sh (TOOL-dTotalRecall-5 S8) are the slug grammar's legacy shape, one
@@ -2399,6 +2404,24 @@ cp "$ROOT/$SG_HOOKS_DIR/format-guard.js" "$RC_D/fg.js"
 sed -i 's/precedes its open/precedes its opeN/' "$RC_D/fg.js"
 [ "$(blk region_js "$RC_D/fg.js")" != "$(blk region_js "$HERE/region.js")" ] \
   || bad "DL18 a one-byte edit inside the region_js block of a copy was not seen by the comparison"; ok
+
+# ---- 2t. THE LEXER'S COMMENT HALF, BEHAVIOUR (TOOL-dLinkedLibrary-4 S3) ------------------------------
+# extract_comment_spans and resolve_lex_profile, run from the extract_code canonical beside this file: a
+# Python comment line and both lines of a docstring yield, their marker stripped, and a string literal
+# holding a comment marker yields nothing; a shell line's trailing comment yields and its quoted `#` does
+# not; an extensionless file is read by its shebang, and one with none is unprofiled. WHAT THIS DOES NOT
+# CHECK: each kit copy's behaviour, which the extract_code parity row holds to this canonical.
+out=$(cd "$HERE" && "$REALPY" -c '
+import extract_code as e
+print(e.extract_comment_spans("x = \"# no\"\n# real\ndef f():\n    \"\"\"doc line\n    second\"\"\"\n", ".py"))
+print(e.extract_comment_spans("echo \"# no\" # yes\n", ".sh"))
+print(e.resolve_lex_profile("bin/tool", "#!/usr/bin/env bash\n"), e.resolve_lex_profile("README", "plain"))
+' 2>&1); rc=$?
+want="[(2, 'real'), (4, 'doc line'), (5, 'second')]
+[(1, 'yes')]
+.sh None"
+{ [ "$rc" = 0 ] && [ "$(printf '%s' "$out" | tr -d '\r')" = "$want" ]; } \
+  || bad "DL4 the lexer's comment half read a string literal as a comment, or missed a comment, a docstring or a shebang: rc=$rc $out"; ok
 
 # ---- 3. THE BAN ---------------------------------------------------------------------------------
 # The retired idiom, in any tracked `*.sh`. Comments are stripped first: this file and the resolver

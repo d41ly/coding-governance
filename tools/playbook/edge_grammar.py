@@ -30,7 +30,9 @@ reader, `tree_lib.read_header_edges`: `**Serves:**` through `tree_lib.read_bindi
 `Made-by`, an untyped record's column-0 `**Caused-by:**` line, a typed record's `- **Caused-by:**` field,
 a key given twice refused), a record's section (`**Edges:**`), an instruction unit's row (`edges`,
 `scope`, `required-by`, `enforced-by`, read through the registry's `parse_unit_rows`), a leg row of the leg manifest
-(`gate-legs.json`: its `tests` and `enforces` lists, sourced at its `tag`, TOOL-dWitnessedBar-22), code (a `gov:note` line's `refs=` segment), a commit's trailers
+(`gate-legs.json`: its `tests` and `enforces` lists, sourced at its `tag`, TOOL-dWitnessedBar-22), code (a note's `refs=`, from the
+`refs` field of the rows the memory-tree kit's `annotations.py index` prints, run as a process, its one parser of a note line,
+TOOL-dLinkedLibrary-4 S10), a commit's trailers
 (the `[[trailer]]` table; a `serves` value is edges only when every target passes the grammar, and a
 prose or `none` value is counted unread, never an edge and never a refusal), a work order's `gov:handoff` marker (`unit=` and `build=`) and a spec's
 `**Carries:**` line (through `design_lib.parse_binding_lines`, its one parser).
@@ -62,6 +64,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import json
 import os
 import pathlib
 import re
@@ -130,7 +133,6 @@ FORMS = (
 )
 #: the pin word each pinned form needs on its row
 PIN_OF = {"pinned-tag": "tag", "pinned-id": "clause"}
-NOTE_RE = re.compile(r"^[ \t]*(?:#+|//|--|;|/?\*+|<!--)[ \t]*gov:note[ \t].*?[ \t]refs=(.*?)[ \t]*(?:-->|\*/)?[ \t]*$")
 UNIT_FIELDS = (("scope", "instructs", False), ("required-by", "instructs", True), ("enforced-by", "enforces", True))
 #: the leg manifest's file name, and the row keys its site reads as edges of the type each names
 LEG_MANIFEST = "gate-legs.json"
@@ -464,23 +466,63 @@ def read_change_edges(text, path) -> list[dict]:
                                 "targets": [fields["Promoted-from"]], "source": fields.get("Unit", "")}], path)
 
 
-def read_note_refs(text, path) -> list[dict]:
-    """Each code note's `refs=` segment, its targets in the edge-target form, as the derived `cites`
-    edges a note's references are. A malformed segment is an EdgeRefusal naming its line."""
+def read_index_rows(root) -> list[dict]:
+    """The rows the memory-tree kit's `annotations.py index` prints over the repository at `root`, run as a
+    process found through the inline resolver and never imported, so its `parse_note_line` stays the one
+    parser of a note line (TOOL-dLinkedLibrary-4 S10). EdgeError naming the kit where it does not resolve
+    or the verb prints no row list."""
+    from policy_value import resolve_kit_dir
+    try:
+        kit = resolve_kit_dir("memory-tree", "annotations.py", KIT_DIR)
+    except LookupError as exc:
+        raise EdgeError(f"a code note's refs= are read through the memory-tree kit's annotations.py: {exc}") from None
+    p = subprocess.run([sys.executable, str(kit / "annotations.py"), "index"], cwd=str(root), capture_output=True,
+                       stdin=subprocess.DEVNULL)
+    try:
+        rows = json.loads(p.stdout.decode("utf-8")) if p.returncode == 0 else None
+    except ValueError:
+        rows = None
+    if not isinstance(rows, list):
+        said = p.stderr.decode("utf-8", "replace").strip().splitlines()
+        raise EdgeError(f"the memory-tree kit's annotations.py index exited {p.returncode}: "
+                        f"{said[-1] if said else 'no row list printed'}")
+    return rows
+
+
+def read_note_refs(rows, path) -> list[dict]:
+    """Each note's `refs=` at `path`, from the `refs` field of the index `rows`, its targets in the
+    edge-target form graded by `derive_target_fault`, as the derived `cites` edges a note's references
+    are. A row carrying a `rule` or a malformed target is an EdgeRefusal naming its line."""
     edges, bad = [], []
-    for n, line in enumerate(text.splitlines(), 1):
-        m = NOTE_RE.match(line)
-        if not m:
+    for r in rows:
+        if r["path"] != path or r["word"] != "note":
             continue
-        targets = m.group(1).split(",")
-        why = next(filter(None, map(derive_target_fault, targets)), None)
+        if r["rule"]:
+            bad.append(f"{path}:{r['line']}: {r['rule']}")
+            continue
+        why = next(filter(None, map(derive_target_fault, r["refs"])), None)
         if why:
-            bad.append(f"{path}:{n}: `{line.strip()}` refs segment {why}")
-        else:
-            edges.append({"path": path, "line": n, "type": "cites", "targets": targets, "site": "note"})
+            bad.append(f"{path}:{r['line']}: refs segment {why}")
+        elif r["refs"]:
+            edges.append({"path": path, "line": r["line"], "type": "cites", "targets": r["refs"], "site": "note"})
     if bad:
-        raise EdgeRefusal(f"edges: {path}: {len(bad)} note refs segment(s) refused:\n" + "\n".join(f"  {b}" for b in bad))
+        raise EdgeRefusal(f"edges: {path}: {len(bad)} note line(s) refused:\n" + "\n".join(f"  {b}" for b in bad))
     return edges
+
+
+def resolve_site_root(path, root=None) -> tuple:
+    """`(repository top, path relative to it)` of a code site: `root` and `path` as given where a root is
+    given, else the repository holding the file. EdgeError where none holds it, since a note is read from
+    the index of tracked files."""
+    if root is not None:
+        return pathlib.Path(root), pathlib.PurePath(path).as_posix()
+    p = pathlib.Path(path).absolute()
+    out = subprocess.run(["git", "-C", str(p.parent), "rev-parse", "--show-toplevel"], capture_output=True,
+                         text=True, encoding="utf-8", errors="replace")
+    if out.returncode != 0:
+        raise EdgeError(f"{path} sits in no repository, and a code note is read from the index of tracked files")
+    top = pathlib.Path(out.stdout.strip())
+    return top, pathlib.PurePath(os.path.relpath(p, top)).as_posix()
 
 
 def read_handoff_edges(text, path) -> list[dict]:
@@ -736,9 +778,8 @@ def read_tree_edges(root, base) -> tuple[list, list]:
     tracked = ti.read_git(root, "ls-files", "-z").split("\0")
     bindings = tree_lib.read_bindings(str(root), tracked, conf)
     spec_re = design_lib.build_spec_file_re(m)
-    grep = subprocess.run(["git", "-C", str(root), "grep", "-l", "-I", "-F", "gov:note", "--", ".", ":!*.md"],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace")
-    notes = set(grep.stdout.splitlines()) if grep.returncode == 0 else set()
+    index = read_index_rows(root)
+    notes = {r["path"] for r in index if r["word"] == "note"}
     prefix, legs = derive_kit_prefix(), derive_tool_rel(LEG_MANIFEST)
     edges, bad = [], []
     for rel in tracked:
@@ -766,7 +807,7 @@ def read_tree_edges(root, base) -> tuple[list, list]:
             elif rel == legs:
                 edges += read_leg_edges(text, rel)
             else:
-                edges += read_note_refs(text, rel)
+                edges += read_note_refs(index, rel)
         except (EdgeRefusal, design_lib.DesignRefusal) as exc:
             bad += [ln.strip() for ln in str(exc).splitlines()[1:]]
     if base:
@@ -978,23 +1019,25 @@ def derive_inverse_edges(edges, types=None) -> list[tuple]:
             for e in edges if e["type"] in types for t in e["targets"]]
 
 
-def read_site_edges(path, text) -> list[dict]:
-    """One file's edges by its kind: a leg manifest's rows, a code file's note refs, a Markdown file's
-    header, sections and carries lines."""
+def read_site_edges(path, text, root=None) -> list[dict]:
+    """One file's edges by its kind: a leg manifest's rows, a code file's note refs from the index of the
+    repository holding it (`root`, where given, with `path` relative to it), a Markdown file's header,
+    sections and carries lines."""
     if pathlib.PurePath(str(path)).name == LEG_MANIFEST:
         return read_leg_edges(text, path)
     if not str(path).endswith(".md"):
-        return read_note_refs(text, path)
+        top, rel = resolve_site_root(path, root)
+        return read_note_refs(read_index_rows(top), rel)
     return check_header_edges(text, path) + read_section_edges(text, path) + read_carries_edges(text, path)
 
 
-def run_parse(path, text, ns_path=None, rc=None) -> int:
+def run_parse(path, text, ns_path=None, rc=None, root=None) -> int:
     """Parse, print each edge, then grade, and with `rc` resolve; 0 green, 1 red or refused."""
     ti.load_memory_tree()
     import design_lib
     ns_path = ns_path or KIT_DIR / "namespaces.toml"
     try:
-        edges = read_site_edges(path, text)
+        edges = read_site_edges(path, text, root)
     except (EdgeRefusal, design_lib.DesignRefusal) as exc:
         print(exc if isinstance(exc, EdgeRefusal) else f"edges: {exc}")
         return 1
@@ -1045,7 +1088,7 @@ PLANTS = {
     "pin-other-type": ("**Edges:** part-of=kit.x@1a2b3c4d\n", None),
     "bad-section": ("# Fixture\n\n## [x] A section\n\n**Edges:** implements=doc.build-method#\n", None),
     "bad-block": ("# Fixture\n\n## [x] A section\n\n**Edges:** tests=kit.y implements=kit.z\n", None),
-    "bad-note-refs": ("# gov:note layer.memory — x → y refs=a b\n", None),
+    "bad-note-refs": ("# gov:note layer.memory — x → layer.memory refs=a b\n", None),
     # TOOL-dWitnessedBar-22 AC4: a leg row's `tests` target in a namespace the shipped registry does not hold
     "leg-unregistered": ('[{"name": "x y", "tag": "leg.x.y", "argv": ["true"], "tests": ["nowhere.x"]}]\n', None),
 }
@@ -1084,12 +1127,20 @@ FIXTURE_UNIT = '[[unit]]\ntag = "unit.x"\nhelp = "{help}"\n'
 def build_edges_fixture(top, plant) -> tuple[pathlib.Path, pathlib.Path]:
     """`(site, registry)` under `top`: the plant's site text, and the shipped namespace registry with a
     `feature` row added where the plant names its role. The edge registry is the shipped file, unread
-    and unwritten here."""
+    and unwritten here. A code site is put under git, a repository initialised at `top` and the site
+    added, since a note is read from the index of tracked files (TOOL-dLinkedLibrary-4 S10)."""
     from gov_tag import derive_fixture_row
     text, role = PLANTS[plant]
     top = pathlib.Path(top)
     site, reg = top / PLANT_SITES.get(plant, "site.md"), top / "namespaces.toml"
     site.write_text(text, encoding="utf-8", newline="")
+    if site.suffix != ".md" and site.name != LEG_MANIFEST:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        for argv in (("init", "-q"), ("add", site.name)):
+            made = subprocess.run(["git", "-C", str(top), *argv], capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", env=env)
+            if made.returncode != 0:
+                raise EdgeError(f"the code site's repository could not be made: git {' '.join(argv)}: {made.stderr.strip()}")
     extra = derive_fixture_row("feature", "fixture_tags:extract_declared", role) if role else ""
     reg.write_text((KIT_DIR / "namespaces.toml").read_text(encoding="utf-8") + extra, encoding="utf-8", newline="")
     return site, reg
@@ -1269,7 +1320,7 @@ def run_fixture(plant) -> int:
                         rc["con"].close()
         else:
             site, reg = build_edges_fixture(top, plant)
-            rc_ = run_parse(site.name, site.read_text(encoding="utf-8"), reg)
+            rc_ = run_parse(site.name, site.read_text(encoding="utf-8"), reg, root=top)
     finally:
         remove_tree(top)
     same = (KIT_DIR / "edges.toml").read_bytes() == shipped

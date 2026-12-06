@@ -100,9 +100,11 @@ def resolve_prefix_token(spelled, troot):
 # <<< resolve_prefix_token
 
 
+# >>> tag_re -- canonical copy: tag_re.py in the gov lib dir (byte-identical; gated)
 TAG_MAX_BYTES = 64
 SEG = r"[a-z0-9][a-z0-9-]*"
 TAG_RE = re.compile(rf"{SEG}(?:\.{SEG})+")
+# <<< tag_re
 SEG_RE = re.compile(SEG)
 #: a span that may be a citation (`<tag>` or `<tag>#<seg>`) or a bare reference (`<seg>(.<seg>)*`)
 SPAN_RE = re.compile(rf"{SEG}(?:\.{SEG})*(?:#{SEG})?")

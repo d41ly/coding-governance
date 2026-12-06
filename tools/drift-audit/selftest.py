@@ -81,15 +81,6 @@ REPORT_REL = f"{ROOT_PFX}{KIT_NAME}/drift_report.py"
 FAILS: list[str] = []
 
 
-def resolve_grammar_name() -> str:
-    """The id grammar kit's directory NAME in this install, or "" where none is installed: a
-    fixture built from this install cannot carry a kit this install does not have."""
-    try:
-        return resolve_kit_dir("memory-tree", "id_grammar.py", KIT).name
-    except LookupError:
-        return ""
-
-
 SKIPS: list[str] = []
 EXECUTED: list[str] = []
 # TOOL-dLoggedFlight-13. The suite printed "all checks passed" with no count behind it, so an arm
@@ -2895,9 +2886,22 @@ def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
 # ---------------------------------------------------------------------------------------------
 
 
+def seed_definitions_kit(r: pathlib.Path) -> None:
+    """The whole memory-tree kit of this install laid into the fixture `r` under its own name, FAMILIES
+    declared, and committed. The source-citation signal's definitions half is that kit's `annotations.py
+    defined-ids --json` (TOOL-dLinkedLibrary-4 S7), which runs the kit's id grammar, and that grammar
+    refuses a tree declaring no family."""
+    kit = resolve_kit_dir(LEDGER_KIT_HOME, "annotations.py", KIT)
+    shutil.copytree(kit, r / kit.name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    (r / ".memory-tree.conf").write_text('MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: the definitions kit beside drift-audit", "--no-verify"], r)
+
+
 def test_source_cited_ids(tmp: pathlib.Path) -> None:
     NL = chr(10)
     r = make_repo(tmp, name="citations")
+    seed_definitions_kit(r)
     conf = r / ".memory-tree.conf"
     proj = r / KIT_NAME / "drift_signals.py"
 
@@ -2980,12 +2984,13 @@ def test_source_cited_ids(tmp: pathlib.Path) -> None:
           read_signal()["value"] == narrow + 1,
           f"value {narrow} -> {read_signal()['value']}, wanted +1 once the family was declared")
 
-    # ---- THE WHOLE REPORT SURVIVES A TREE WITH NO ID GRAMMAR KIT. This fixture has never had one, so
-    # the assertion is that the run RETURNS at all rather than raising and taking the other signals
-    # with it -- the failure mode is a dead leg for that adopter, not a missing signal.
-    check("citations: the report returns in a tree with drift-audit and no id grammar kit",
-          not (resolve_grammar_name() and (r / resolve_grammar_name() / "id_grammar.py").exists()) and read_signal()["signal"],
-          "the fixture unexpectedly has an id grammar kit beside it")
+    # ---- THE WHOLE REPORT SURVIVES A TREE WITH NO DEFINITIONS KIT. A fresh fixture carries the ledger
+    # factory's files and no `annotations.py`, so the signal reads NOT ASKED with its note rather than
+    # raising and taking the other signals with it -- the failure mode is a dead leg for that adopter,
+    # not a missing signal (TOOL-dLinkedLibrary-4 S7).
+    bare = read_one_signal(make_repo(tmp, name="citations-nokit"), "source_cited_ids_resolving_to_no_record")
+    check("citations: the report returns in a tree with drift-audit and no definitions kit, the signal unread",
+          bare.get("not_asked") is True and "memory-tree" in str(bare["detail"]), f"signal: {bare}")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -3002,6 +3007,7 @@ def test_report_only_signal_is_judged_against_its_pin(tmp: pathlib.Path) -> None
     status line cannot afford that: it trains a reader to ignore the column.
     """
     r = make_repo(tmp, name="pinned")
+    seed_definitions_kit(r)
     proj = r / KIT_NAME / "drift_signals.py"
     NL = chr(10)
 

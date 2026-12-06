@@ -1931,9 +1931,25 @@ def _identifier_tokens(source: str, suffix: str = "") -> set[str]:
     prof = _LEX_PROFILES.get(suffix)
     if prof is None:
         return set(_IDENT_TOKEN_RE.findall(source))
+    return set(_IDENT_TOKEN_RE.findall(_scan_lex(source, prof)))
+
+
+def _scan_lex(source: str, prof, spans=None) -> str:
+    """The CODE of ``source`` under the lexical profile ``prof``: comments and string content blanked
+    by the ONE left-to-right pass `_identifier_tokens` reads, an interpolation body kept as code.
+
+    Where ``spans`` is a list, each comment is appended to it as ``(start, end, kind)``, the offsets
+    of its body past its opener and before its closer, ``kind`` the line marker that opened it or
+    ``"block"``; and so is each Python docstring, ``kind`` ``"doc"``: a triple-quoted string with no
+    ``f`` or ``b`` prefix that opens its line's code where the code before it ends ``:`` or is empty
+    (TOOL-dLinkedLibrary-4 S4). An abandoned, unterminated construct is no span. Ceiling: a
+    triple-quoted string opening a line after a dict key's ``:`` reads as a docstring, and one on its
+    ``def`` line does not.
+    """
     markers, word_start, block, quotes, triple, backtick, interp = prof
     out: list[str] = []
     i, n = 0, len(source)
+    last = ""  # the last non-space code character, which the docstring test reads
 
     def _string(start: int, delim: str, multiline: bool, interpolate: bool) -> int:
         """Consume a string opened at ``start`` by ``delim``. Text is blanked; an interpolation body
@@ -1998,12 +2014,16 @@ def _identifier_tokens(source: str, suffix: str = "") -> set[str]:
         ch = source[i]
         if block and source.startswith(block[0], i):
             j = source.find(block[1], i + len(block[0]))
+            if spans is not None and j >= 0:
+                spans.append((i + len(block[0]), j, "block"))
             i = i + len(block[0]) if j < 0 else j + len(block[1])
             out.append(" ")
             continue
         hit = next((m for m in markers if source.startswith(m, i)), None)
         if hit and (not word_start or i == 0 or source[i - 1].isspace()):
             j = source.find("\n", i)
+            if spans is not None:
+                spans.append((i + len(hit), n if j < 0 else j, hit))
             i = n if j < 0 else j
             out.append(" ")
             continue
@@ -2022,16 +2042,72 @@ def _identifier_tokens(source: str, suffix: str = "") -> set[str]:
                 fstring = "f" in pre.lower()
             if triple and any(source.startswith(d, i) for d in _TRIPLE_QUOTES):
                 d = source[i : i + 3]
+                doc = (spans is not None and last in ("", ":") and not set(pre.lower()) & {"f", "b"}
+                       and not source[source.rfind("\n", 0, k + 1) + 1 : k + 1].strip())
+                start = i
                 i = _string(i, d, True, bool(interp) and fstring)
+                if doc and i != start + 3:  # an unterminated literal is abandoned, no span
+                    spans.append((start + 3, i - 3, "doc"))
             elif ch == "`":
                 i = _string(i, "`", True, bool(interp))
             else:
                 i = _string(i, ch, False, bool(interp) and fstring)
             out.append(" ")
+            last = ch
             continue
         out.append(ch)
+        if not ch.isspace():
+            last = ch
         i += 1
-    return set(_IDENT_TOKEN_RE.findall("".join(out)))
+    return "".join(out)
+
+
+def extract_comment_spans(src: str, ext: str) -> list[tuple[int, str]]:
+    """``(line, text)`` for each comment line of ``src`` under the lexical profile ``ext`` names (a
+    `_LEX_PROFILES` key, ``.py`` say), in line order (TOOL-dLinkedLibrary-4 S4): a line comment's text
+    past its marker and any repeat of the marker's last character; each line of a block comment, its
+    opener and closer and a continuation line's leading ``*`` dropped; each line of a Python
+    docstring; every text stripped. Strings are excluded by the one pass `_identifier_tokens` reads,
+    so a marker inside a literal yields nothing. An extension with no profile yields nothing."""
+    prof = _LEX_PROFILES.get(ext)
+    if prof is None:
+        return []
+    spans: list = []
+    _scan_lex(src, prof, spans)
+    out, line, at = [], 1, 0
+    for start, end, kind in spans:
+        line += src.count("\n", at, start)
+        at = start
+        for k, text in enumerate(src[start:end].split("\n")):
+            if kind == "block":
+                text = text.strip().lstrip("*")
+            elif kind != "doc":
+                text = text.lstrip(kind[-1])
+            out.append((line + k, text.strip()))
+    return out
+
+
+#: a first line's shebang: the interpreter, and the word after it where the interpreter is `env`
+_SHEBANG_RE = re.compile(r"#![ \t]*(\S+)(?:[ \t]+(?:-\S+[ \t]+)*(\S+))?")
+#: the interpreters a shebang may name, each the `_LEX_PROFILES` key its file reads under
+_SHEBANG_PROFILES = ((re.compile(r"(?:ba)?sh"), ".sh"), (re.compile(r"python[0-9.]*"), ".py"),
+                     (re.compile(r"node"), ".js"))
+
+
+def resolve_lex_profile(path: str, src: str) -> str | None:
+    """The `_LEX_PROFILES` key ``path`` reads under: its extension where that has a profile, else the
+    interpreter a first-line shebang of ``src`` names, through ``env`` where it runs one: ``sh`` or
+    ``bash`` as ``.sh``, ``python`` with any version as ``.py``, ``node`` as ``.js``. None where neither
+    answers (TOOL-dLinkedLibrary-4 S4)."""
+    ext = os.path.splitext(str(path))[1]
+    if ext in _LEX_PROFILES:
+        return ext
+    m = _SHEBANG_RE.match(src.split("\n", 1)[0])
+    if not m:
+        return None
+    name = os.path.basename(m.group(1))
+    name = os.path.basename(m.group(2) or "") if name == "env" else name
+    return next((key for rx, key in _SHEBANG_PROFILES if rx.fullmatch(name)), None)
 
 
 #: The armed set `read_defs_at` reads when its caller names none: the shipped extractors, keyed by

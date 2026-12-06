@@ -380,6 +380,8 @@ owner = "dLinkedLibrary"
 name = "annotations.grammar"
 allowed = ["voluntary", "required", "pushed-at-read"]
 default = "voluntary"
+summary = "Whether a code comment must carry a gov:note head line: only blocks that carry one are graded, or every comment block a change touches must open with one; pushed-at-read grades as voluntary."
+usage = 'annotations.grammar = "required"'
 owner = "dLinkedLibrary"
 
 [[key]]
@@ -1518,6 +1520,8 @@ owner = "dLinkedLibrary"
 name = "annotations.resolve-scope"
 allowed = ["notes", "every-comment-ref"]
 default = "every-comment-ref"
+summary = "Which citations in code comments must resolve to a defined record id or a tracked path: only the refs= of gov:note lines, or every id and memory path any comment line cites."
+usage = 'annotations.resolve-scope = "notes"'
 owner = "dLinkedLibrary"
 
 [[key]]

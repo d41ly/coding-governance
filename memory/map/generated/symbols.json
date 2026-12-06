@@ -383,6 +383,16 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "Note",
+      "kind": "class",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "NoteRefused",
+      "kind": "class",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "Offender",
       "kind": "class",
       "file": "tools/lexicon/lexicon.py"
@@ -7853,6 +7863,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_feature_anchors",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "check_feature_red",
       "kind": "function",
       "file": "tools/lib/python_floor.py"
@@ -8221,6 +8236,11 @@
       "id": "check_graders",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_grammar",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "check_grandchild_plant",
@@ -10558,6 +10578,11 @@
       "file": "tools/unattended/pass-tree.sh"
     },
     {
+      "id": "check_resolve",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "check_resolves",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -11955,6 +11980,11 @@
     {
       "id": "check_ts_arrow",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "check_ts_arrow",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -11975,6 +12005,11 @@
     {
       "id": "check_ts_body",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "check_ts_body",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -11995,6 +12030,11 @@
     {
       "id": "check_ts_generic",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "check_ts_generic",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -12011,6 +12051,11 @@
       "id": "check_ts_generic_close",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "check_ts_generic_close",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "check_ts_generic_close",
@@ -12031,6 +12076,11 @@
       "id": "check_ts_generic_fn_type",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "check_ts_generic_fn_type",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "check_ts_generic_fn_type",
@@ -12051,6 +12101,11 @@
       "id": "check_ts_member_annotation",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "check_ts_member_annotation",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "check_ts_member_annotation",
@@ -12080,6 +12135,11 @@
     {
       "id": "check_ts_returned",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "check_ts_returned",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -12100,6 +12160,11 @@
     {
       "id": "check_ts_tag_start",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "check_ts_tag_start",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -12116,6 +12181,11 @@
       "id": "check_ts_type_position",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "check_ts_type_position",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "check_ts_type_position",
@@ -12306,6 +12376,11 @@
       "id": "check_walk_exit",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_wants",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "check_watch_held",
@@ -14730,6 +14805,11 @@
     {
       "id": "derive_defined_ids",
       "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "derive_defined_ids",
+      "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
@@ -15606,6 +15686,11 @@
       "id": "derive_id_params",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
+      "id": "derive_id_slug",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_id_slug",
@@ -16758,6 +16843,11 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "derive_plants",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "derive_pockets_block",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -16931,6 +17021,11 @@
       "id": "derive_range_hash",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "derive_range_hash",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "derive_range_hash",
@@ -18260,6 +18355,11 @@
     {
       "id": "derive_tag_fault",
       "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "derive_tag_fault",
+      "kind": "function",
       "file": "tools/playbook/tag_index.py"
     },
     {
@@ -18451,6 +18551,11 @@
       "id": "derive_total",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "derive_touched_blocks",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_trace_rows",
@@ -19035,6 +19140,11 @@
     {
       "id": "ext_of",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "ext_of",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -19256,6 +19366,31 @@
       "id": "extract_command",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "extract_comment_spans",
+      "kind": "function",
+      "file": "tools/codebase-map/extract_code.py"
+    },
+    {
+      "id": "extract_comment_spans",
+      "kind": "function",
+      "file": "tools/lexicon/extract_code.py"
+    },
+    {
+      "id": "extract_comment_spans",
+      "kind": "function",
+      "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "extract_comment_spans",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "extract_comment_spans",
+      "kind": "function",
+      "file": "tools/playbook/extract_code.py"
     },
     {
       "id": "extract_conf_keys",
@@ -19540,6 +19675,11 @@
     {
       "id": "extract_ranges",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "extract_ranges",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -19691,6 +19831,11 @@
       "id": "extract_text",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "extract_text",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "extract_text",
@@ -24188,6 +24333,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "parse_note_line",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "parse_observed",
       "kind": "function",
       "file": "tools/run-gates/derive-ceilings.py"
@@ -24380,6 +24530,11 @@
     {
       "id": "parse_shell_defs",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "parse_shell_defs",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -24465,6 +24620,11 @@
     {
       "id": "parse_ts_defs",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "parse_ts_defs",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -24485,6 +24645,11 @@
     {
       "id": "parse_ts_source",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "parse_ts_source",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -24501,6 +24666,11 @@
       "id": "parse_tsx_defs",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "parse_tsx_defs",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "parse_tsx_defs",
@@ -26113,6 +26283,11 @@
       "file": "tools/memory-tree/check-arms.py"
     },
     {
+      "id": "read_arm_policy",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "read_arm_rows",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -26406,6 +26581,11 @@
       "id": "read_blob_batch",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_blob_batch",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_blob_batch",
@@ -27165,6 +27345,11 @@
     {
       "id": "read_conf",
       "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "read_conf",
+      "kind": "function",
       "file": "tools/memory-tree/backlog.py"
     },
     {
@@ -27415,6 +27600,11 @@
     {
       "id": "read_defined_ids",
       "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_defined_ids",
+      "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
     },
     {
@@ -27436,6 +27626,11 @@
       "id": "read_defs_at",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_defs_at",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_defs_at",
@@ -28393,6 +28588,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "read_git_text",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "read_gloss",
       "kind": "function",
       "file": "tools/lexicon/canon.py"
@@ -28826,6 +29026,11 @@
       "id": "read_index_roles",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "read_index_rows",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
     },
     {
       "id": "read_index_rows",
@@ -32003,6 +32208,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "read_scan",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "read_scan_overlaps",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -32271,6 +32481,11 @@
       "id": "read_shell_sites",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_shell_sites",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_shell_sites",
@@ -32706,6 +32921,11 @@
       "id": "read_state_listing",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_state_listing",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_state_listing",
@@ -33345,6 +33565,11 @@
     {
       "id": "read_ts_angle_end",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "read_ts_angle_end",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -33365,6 +33590,11 @@
     {
       "id": "read_ts_arrow_body",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "read_ts_arrow_body",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -33385,6 +33615,11 @@
     {
       "id": "read_ts_block_kind",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "read_ts_block_kind",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -33401,6 +33636,11 @@
       "id": "read_ts_body_start",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_ts_body_start",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_ts_body_start",
@@ -33421,6 +33661,11 @@
       "id": "read_ts_brace_end",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_ts_brace_end",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_ts_brace_end",
@@ -33441,6 +33686,11 @@
       "id": "read_ts_expr_end",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_ts_expr_end",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_ts_expr_end",
@@ -33470,6 +33720,11 @@
     {
       "id": "read_ts_jsx_defs",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "read_ts_jsx_defs",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -33495,6 +33750,11 @@
     {
       "id": "read_ts_paren_end",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "read_ts_paren_end",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -33516,6 +33776,11 @@
       "id": "read_ts_type_end",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_ts_type_end",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_ts_type_end",
@@ -33911,6 +34176,11 @@
       "id": "read_worktree_blobs",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "read_worktree_blobs",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "read_worktree_blobs",
@@ -35856,6 +36126,11 @@
       "id": "render_amend",
       "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
+    },
+    {
+      "id": "render_annotation_index",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "render_argv",
@@ -38430,6 +38705,11 @@
     {
       "id": "resolve_extractor",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "resolve_extractor",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -38506,11 +38786,6 @@
       "id": "resolve_govkit",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
-    },
-    {
-      "id": "resolve_grammar_name",
-      "kind": "function",
-      "file": "tools/drift-audit/selftest.py"
     },
     {
       "id": "resolve_guarded_path",
@@ -39286,6 +39561,31 @@
       "id": "resolve_leg_python",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "resolve_lex_profile",
+      "kind": "function",
+      "file": "tools/codebase-map/extract_code.py"
+    },
+    {
+      "id": "resolve_lex_profile",
+      "kind": "function",
+      "file": "tools/lexicon/extract_code.py"
+    },
+    {
+      "id": "resolve_lex_profile",
+      "kind": "function",
+      "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "resolve_lex_profile",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "resolve_lex_profile",
+      "kind": "function",
+      "file": "tools/playbook/extract_code.py"
     },
     {
       "id": "resolve_live_index_home",
@@ -40536,6 +40836,11 @@
       "id": "resolve_signal_binaries",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
+    },
+    {
+      "id": "resolve_site_root",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
     },
     {
       "id": "resolve_slot_data_dir",
@@ -42210,6 +42515,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
     },
     {
@@ -43856,6 +44166,11 @@
       "id": "run_plant",
       "kind": "function",
       "file": "tools/loop/review_bounds.py"
+    },
+    {
+      "id": "run_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "run_plant",
@@ -45993,6 +46308,11 @@
       "file": "tools/memory-tree/row_grammar.py"
     },
     {
+      "id": "scan_annotations",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "scan_anomalies",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -47060,6 +47380,11 @@
     {
       "id": "scan_shell_tokens",
       "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
+    },
+    {
+      "id": "scan_shell_tokens",
+      "kind": "function",
       "file": "tools/playbook/extract_code.py"
     },
     {
@@ -47241,6 +47566,11 @@
       "id": "scan_ts_tokens",
       "kind": "function",
       "file": "tools/lib/extract_code.py"
+    },
+    {
+      "id": "scan_ts_tokens",
+      "kind": "function",
+      "file": "tools/memory-tree/extract_code.py"
     },
     {
       "id": "scan_ts_tokens",
@@ -47456,6 +47786,11 @@
       "id": "seed_corpus",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "seed_definitions_kit",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
     },
     {
       "id": "seed_direction_missing",
@@ -54058,6 +54393,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "write_scratch_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "write_scratch_unit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -54286,6 +54626,11 @@
       "id": "write_stale_journal",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "write_stdout_bytes",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "write_step_record",
