@@ -2413,8 +2413,8 @@ function readWorkOrderAllowance(data) {
  *     a. in no repository, or one whose common dir is not the session's (`CLAUDE_PROJECT_DIR`, else
  *        `cwd`) → skipped: checkCommand's rules own it
  *     b. checkRouted on a synthetic `Write` payload carrying the target as `tool_input.file_path` and
- *        the payload's `cwd`, `session_id` and `agent_type`: a deny → deny, renderShellDeny around
- *        it; a witness is kept
+ *        the payload's `cwd`, `session_id` and `agent_type`: a deny → deny, the
+ *        `shell-write.write-gate` refusal around it; a witness is kept
  *     c. readWorkOrderAllowance(data), read once per call: its `deny` (a first record past the bound or
  *        not parsing, two allowance headings outside every fence) → deny naming it (TOOL-dBoundRoles-43
  *        S35, S39); found, and checkRoutedEntry places the target's repo-relative path under none of
