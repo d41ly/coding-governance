@@ -25,7 +25,7 @@ section 7 lists, are owed to the main loop at the close.
   each" block, and the help page's "Hook packs" paragraph; the usage anchors on the edited help line are
   byte-unchanged.
 - AC5 — this tree's table re-rendered by one `settings-merge.py` call with a `--fragment` per tracked
-  `*.fragment.json` (17 rows, each event's row order unchanged, every row gaining `fragment`, the events map
+  `*.fragment.json` (17 rows DERIVED from `git ls-files '*.fragment.json'`, each event's row order unchanged, every row gaining `fragment`, the events map
   by name; `.claude/settings.json` byte-unchanged); `measure_hook_entries`, lifted from the adopter and run
   with `ROOT` at the tree, reads PostToolUse 1, SessionStart 1, and over a fixture row carrying its
   `fragment` path reads 1 where the base function reads 2. Owed: `bash tools/process-monitor/adopt-process-monitor.sh
