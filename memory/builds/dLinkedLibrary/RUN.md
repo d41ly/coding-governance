@@ -272,3 +272,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T21:37:05Z draw · fix-pass · TOOL-dLinkedLibrary-4 · 38/186 · 20261206T213705Z-a11d23
 
 2026-12-06T21:37:06Z dispatch · item c7572934 TOOL-dLinkedLibrary-4 · reason .lexicon.conf help/annotations.md tools/memory-tree/annotations.py memory/map/generated/symbols.json memory/map/generated/annotations.json
+
+2026-12-06T22:08:04Z brief · item TOOL-dLinkedLibrary-17 · reason 2d2c119b447e memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-17-build-brief.md
+
+2026-12-06T22:23:47Z dispatch · item df0d1d1a TOOL-dLinkedLibrary-17 · reason tools/playbook/edge_grammar.py tools/playbook/edges.toml help/tags.md tools/playbook/gov_tag.py tools/playbook/adopt-playbook.sh tools/memory-tree/annotations.py tools/memory-tree/kit.toml tools/memory-tree/gotchas.py tools/codebase-map/gen_map.py tools/memory-tree/row_grammar.py help/annotations.md .lexicon.conf memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-17-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md
