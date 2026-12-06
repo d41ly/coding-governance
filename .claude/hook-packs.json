@@ -65,7 +65,7 @@
         "key": "none",
         "witness": {
           "record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session",
-          "reader": "tools/unattended/unattended.sh, which reads the stop log of the run it drives"
+          "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"
         }
       }
     ],
@@ -191,7 +191,7 @@
         "key": "none",
         "witness": {
           "record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line",
-          "reader": "tools/unattended/unattended.sh, which reads the stall log of the run it drives"
+          "reader": "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"
         }
       }
     ]
