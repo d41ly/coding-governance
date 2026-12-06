@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** DEFERRED · rev-10 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-11 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -36,7 +36,7 @@ Nothing keys a role act today: a session id keys only a per-session card and a r
 per-agent ledger lines carry no cause, and the run log's schema refuses session ids outright
 (gap-rt-25, gap-rt-27). P35 says every record names its cause and an act carries its own cost and
 duration; P36 says no harness is the runtime
-(`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md:1049-1056`).
+(`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c91:1049`).
 This unit mints the act at launch with the harness session id, preset where the harness adapter's
 row says so and else taken from its returned start event, holds `session: pending` and lets nothing
 commit for the act until that id arrives, fails a launch whose start event never arrives, records the
@@ -46,8 +46,10 @@ say, and makes the run log's closed-schema leg read the same key.
 ## 2. Scope (IN)
 
 - **S1** — The act id (I15), `derive_act_id(node, instance_key, launch_utc)` in `tools/runtime/act.py`:
-  `act-` and the first 12 hex digits of the SHA-256 of the three values joined by NUL, the instance
-  key TOOL-dDeclaredLoop-7 S3's (I14). Deterministic for one input, distinct when any input differs.
+  `act-` and the first 12 hex digits of the SHA-256 of the three values joined by NUL, `node` the
+  fleet tag `tools/runtime/profile.py#resolve_repo_fleet_tag` answers and the instance key the work
+  order's `key`, as `tools/loop/position.py#derive_instance_key` derives it (I14). Deterministic for
+  one input, distinct when any input differs.
   Observed by AC1.
 - **S2** — The pending record, `<git-common-dir>/gov/acts/<act>.md`, node-local and never committed,
   one `key: value` line per field: `act`, `item`, `work-order` (the work order's key and `task-sha`),
@@ -55,24 +57,33 @@ say, and makes the run log's closed-schema leg read the same key.
   `none`), `transcript=` (S6) and `state` (`launching`, `running`, `failed` or `ended`). Written by
   `write_act_pending` before the harness starts, with `session: pending` unless S3 presets it, and
   read by `read_act <act>`. Observed by AC2, AC3.
-- **S3** — The session id at launch. `launch_act` (I2) mints the act and reads the harness adapter's
-  `[[capability]]` row `preset-session-id` (I7): `true` makes it generate a version-4 UUID, pass it as
-  `--session-id <uuid>` and write it into `session` before the spawn; `false` makes it read the
-  harness's output stream line by line for the adapter's `start-event` row, a JSON object type and the
-  field carrying the id, and write that id into `session` when it arrives. Observed by AC2, AC3.
+- **S3** — The session id at launch. `start_act(item, work_order, harness, env)` in
+  `tools/runtime/act.py` builds the launch through `tools/runtime/launch.py#launch_act` (I2), which
+  builds an argv and starts nothing, mints the act, writes its pending record and returns `(argv, env,
+  backend, act)`, the env copy carrying `GOV_ACT=<act>`. It reads the adapter's `preset-session-id` row
+  (I7) through `tools/runtime/harness.py#read_capability`: `true` makes it generate a version-4 UUID,
+  append `--session-id <uuid>` to the argv and write it into `session`; `false` leaves `session:
+  pending`, and `run_act` (S5) reads the harness's output stream line by line for the adapter's
+  `start-event` row, `<JSON object type>:<field carrying the id>`, writing that id into `session` when
+  it arrives. `start-event` joins `tools/runtime/harness.py#CAPABILITY_NAMES`. A harness whose
+  `preset-session-id` reads unmeasured, or `false` with no measured `start-event`, is refused before any
+  spawn, `launch — refused · <harness> · no session id it can key` (§8 F10). The conformance fixture's
+  probes keep calling `launch_act` itself (§8 F9). Observed by AC2, AC3.
 - **S4** — No commit while pending. `check_act_ready <act>` exits 0 once `session` holds an id and 1
   while it reads `pending`, and it is the one predicate a committer asks before writing anything bound
   to the act: the commit queue and the binding writer read it (§3 Edges). Observed by AC3.
-- **S5** — A start event that never arrives fails the launch. With `preset-session-id` `false`,
-  `launch_act` waits at most `ACT_START_SECONDS` (60, read from `GOV_ACT_START_SECONDS` where set) for
-  the start event; past it, it kills the process tree it launched, writes `state: failed`, prints
+- **S5** — A start event that never arrives fails the launch. `run_act(argv, env)` in
+  `tools/runtime/act.py` spawns what `start_act` built and returns its exit and its JSON result. With
+  `session: pending` it waits at most `ACT_START_SECONDS` (60, read from `GOV_ACT_START_SECONDS` where
+  set) for the start event; past it, it kills the process tree through
+  `tools/runtime/spike.py#run_tree_kill`, writes `state: failed`, prints
   `act — launch failed · <act> · no start event in <n>s` and returns exit 3. No committed record names
   the act. Seen on a Codex-shaped conformance row: an adapter table whose `preset-session-id` is
   `false`, planted over a stub binary that never prints its start event. Observed by AC4.
 - **S6** — The transcript pointer, `transcript=<harness>:<session>`, which the binding (I16) carries
   and the act record copies; it resolves on the node holding the transcript through the inline block
-  `session_glob_py` (TOOL-dWellOiledMachine-34 S2, §8 F4), the glob of `resolve_session_tree`
-  (`tools/runlog/extract.py:266`) carried under a parity row, never runlog imported
+  `session_glob_py` (TOOL-dWellOiledMachine-34 S2, §8 F4), the glob of
+  `tools/runlog/extract.py#resolve_session_tree` carried under a parity row, never runlog imported
   (TOOL-dGroundRules-1 §4), and reads `not-local` on any other (P35).
   Observed by AC6.
 - **S7** — The act record, kind `act`, a typed build-folder kind (PLAY-dOrderedCharter-42 S1 to S5),
@@ -106,31 +117,31 @@ say, and makes the run log's closed-schema leg read the same key.
 - **S8** — Cost and duration from the session's JSON result, never from a journal time of day (the
   owner's AP-21): `Tokens-In` and `Tokens-Out` from its `usage`, `Wall` from its `duration_ms`
   rendered by `render_wall` in `tools/runtime/act.py`. That function is a small pure helper carried in
-  the runtime kit, in the three forms of the roles kit's (`tools/roles/handoff.py:737`: `45s`, `7m47s`,
-  `1h02m`), since a kit imports no sibling kit (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7
-  :202-205). `trace.cost`
-  (`tools/policy/catalogue.toml:1572`) selects them: `tokens+wall` writes all three, `tokens` writes
+  the runtime kit, in the three forms of the roles kit's (`tools/roles/handoff.py#render_wall`: `45s`,
+  `7m47s`, `1h02m`), since a kit imports no sibling kit (TOOL-dGroundRules-1 §4;
+  `memory/builds/dOrderedCharter/spec/2026-10-23-spec-PLAY-dOrderedCharter-7.md@7c3523651:223`). `trace.cost`, its `[[key]]` row in `tools/policy/catalogue.toml`, selects them: `tokens+wall` writes all three, `tokens` writes
   `Wall: withheld`, `none` writes all three `withheld`. Observed by AC5.
-- **S9** — The identity committed records may carry, `trace.identity`
-  (`tools/policy/catalogue.toml:1566`): under `trace.identity: session`, the default, the act record's
+- **S9** — The identity committed records may carry, `trace.identity`, its `[[key]]` row in
+  `tools/policy/catalogue.toml`: under `trace.identity: session`, the default, the act record's
   `Session` and `Transcript` name the harness session id beside the act; under `act-only` both read
   `withheld`; under `salted` both read `withheld` until TOOL-dWellOiledMachine-33 supplies the keyed
   digest that value writes. Both keys are read by running `python <prefix>/policy/policy.py get <key>`
-  as a bounded subprocess, the policy kit found through the inline `resolve_kit_dir` block
-  (PLAY-dOrderedCharter-7 :202-205, :379-380). Observed by AC6.
+  as a bounded subprocess, the policy kit found through the inline `resolve_kit_dir` block, as
+  `tools/runtime/launch.py#read_spawn_backend` runs it. Observed by AC6.
 - **S10** — The run log's closed-schema leg reads the same key. `RECORD_SCHEMA`
   (`tools/runlog/record.py`) gains the value classes `act-id` (`act-[0-9a-f]{12}`) and
-  `harness-session` (the UUID shape of `SESSION_ID_RE`, `tools/roles/handoff.py:119`), and the record
+  `harness-session` (the UUID shape of `tools/roles/handoff.py#SESSION_ID_RE`), and the record
   gains an `Acts` table, one row per act record of the run: `act`, `session`, `tokens` and `wall`. The
   rows are found with `python gov_record.py find --kind act --build <slug>` (TOOL-dTotalRecall-9 S3),
   run as a subprocess found through the inline `resolve_kit_dir` block, which prints keys only, at most
-  40, and has no run filter. Each key's `Act`, `Session`, `Tokens-Out` and `Wall` are read through
+  40 (`tools/memory-tree/record_find.py#FIND_CAP`), and has no run filter. Each key's `Act`, `Session`, `Tokens-Out` and `Wall` are read through
   `gov_record.py show <key>` (its S5). The rows kept are those whose record was added by a commit inside
-  the run's own `window` (`tools/runlog/record.py:227`).
+  the run's own `window`, the `window` field of `tools/runlog/record.py#RECORD_SCHEMA`.
   A `find` whose last line is the `<total> rows match` line is never read as a whole population: the
-  table is not rendered, and the record says why, naming the total, until the uncapped `find --all` §8 F6 asks of dTotalRecall lands (§8 F8). `check_records` (`:1749`) reads
-  `trace.identity` and refuses a `harness-session` value unless it is `session`, so the leg that
-  refused every session id (`:8`) now refuses exactly what the key forbids. Observed by AC7.
+  table is not rendered, and the record says why, naming the total, until the uncapped `find --all` §8 F6 asks of dTotalRecall lands (§8 F8). `tools/runlog/record.py#check_records`
+  reads `trace.identity` and refuses a `harness-session` value unless it is `session`, so the leg that
+  refused every session id (the module docstring of `tools/runlog/record.py`) now refuses exactly what
+  the key forbids. Observed by AC7.
 - **S11** — The page `help/runtime.md` gains the act id, `session: pending`, the start-event bound, the
   act record's fields and the two keys' values. Observed by AC8.
 - **S12** — The record door's node-writer arm (§8 F7). As built, `read_mint_authority`
@@ -150,8 +161,8 @@ say, and makes the run log's closed-schema leg read the same key.
 
 ## 3. Non-goals (OUT)
 
-- The launcher, its argv and environment: `launch_act`, TOOL-dWellOiledMachine-1's; this unit adds the
-  act and its session id to it.
+- The launcher, its argv and environment: `launch_act`, TOOL-dWellOiledMachine-1's, which this unit
+  wraps in `start_act` and leaves as built.
 - The binding record `refs/gov/bindings/<act>`: TOOL-dWellOiledMachine-39, which carries S6's pointer.
 - The `Gov-Act:` and `Gov-Session:` trailers and `salted`'s per-node salt: TOOL-dWellOiledMachine-33.
 - The supervisor launching acts and relaunching them: TOOL-dWellOiledMachine-6.
@@ -162,8 +173,8 @@ say, and makes the run log's closed-schema leg read the same key.
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, which S3 and S5 extend with the act's mint and its session id
-- **consumes-from** `TOOL-dWellOiledMachine-14` — `[[capability]]`, the adapter's `preset-session-id` and `start-event` rows S3 reads
+- **consumes-from** `TOOL-dWellOiledMachine-1` — built: `tools/runtime/launch.py#launch_act`, which builds an argv, an env copy and a backend and starts nothing, so S3's `start_act` wraps it and S5's `run_act` spawns what it builds; `tools/runtime/spike.py#run_tree_kill`, S5's kill
+- **consumes-from** `TOOL-dWellOiledMachine-14` — built: `tools/runtime/harness.py#read_capability` over the adapter tables, `GOV_HARNESS_TABLES` naming where planted tables are read, and `preset-session-id` in `tools/runtime/harness.py#CAPABILITY_NAMES`, unmeasured in both shipped tables; `start-event` is not in that list, and S3 adds it
 - **hands-off** `TOOL-dWellOiledMachine-39` — `act`, the act id the minimal binding names, and the readiness predicate it waits on while the session id is pending
 - **hands-off** `TOOL-dWellOiledMachine-33` — `act`, the act record and its session field, from which the act and session trailers are written, and the salted digest S9 leaves withheld
 - **hands-off** `TOOL-dWellOiledMachine-6` — `act`, minted at each launch the supervisor makes, and the act record writer it calls at the act's exit
@@ -171,7 +182,7 @@ say, and makes the run log's closed-schema leg read the same key.
 - **hands-off** `TOOL-dWellOiledMachine-35` — `act`, the act record whose session field joins an act to its session
 - **hands-off** `TOOL-dWellOiledMachine-63` — `read_run_session`, S12's read of the hosted run's session, which the refs door's node writer reads through
 - **hands-off** `TOOL-dWellOiledMachine-53` — `act`, the act whose launch admission charges
-- **consumes-from** external — TOOL-dTotalRecall-2's `gov_record.py new` and `record-kinds.toml`, TOOL-dTotalRecall-9's `record find`, TOOL-dDeclaredLoop-7's instance key and TOOL-dDeclaredLoop-3's anchor rule, specced and unbuilt at base `0689e7fa`
+- **consumes-from** external — built: TOOL-dTotalRecall-2's door `gov_record.py new`, `tools/memory-tree/build_records.py#write_new_record` and `tools/memory-tree/record-kinds.toml`, TOOL-dTotalRecall-9's `gov_record.py find` capped at `tools/memory-tree/record_find.py#FIND_CAP`, TOOL-dDeclaredLoop-7's `tools/loop/position.py#derive_instance_key` and TOOL-dDeclaredLoop-3's anchor rule; unbuilt: the uncapped `find --all` §8 F6 asks
 
 - **hands-off** `TOOL-dWellOiledMachine-34` — `act`, the act records whose `node`, `cause` and `transcript=` the trace and the why chain read
 - **hands-off** `TOOL-dWellOiledMachine-67` — `launch_act`'s session-id branch and `act.py`'s fixture, which that unit re-spells in the measured values (finding 6)
@@ -181,17 +192,24 @@ say, and makes the run log's closed-schema leg read the same key.
 
 ### Evidence
 
-- A session id is matched by `SESSION_ID_RE` (`tools/roles/handoff.py:119`); a session's files are
-  found by `resolve_session_tree` (`tools/runlog/extract.py:266`).
+Probed at `5da4b384c`.
+
+- `tools/runtime/launch.py#launch_act` returns `(argv, env, backend)` and starts nothing, refusing any
+  harness outside `HARNESSES`, which holds `claude-code` alone; `tools/runtime/conformance.py#run_probe`
+  calls it to measure the very rows S3 reads.
+- `tools/runtime/harness.py#read_capability` reads an `unmeasured` row as absent; both shipped tables
+  read `preset-session-id` `unmeasured`, and no table holds `start-event`.
+- A session id is matched by `tools/roles/handoff.py#SESSION_ID_RE`; a session's files are found by
+  `tools/runlog/extract.py#resolve_session_tree`.
 - A headless session's JSON result carries `session_id`, `duration_ms`, `total_cost_usd` and `usage`
-  (`memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-research-runtime-floor-probes.md:313`).
-- The run log's record is closed-schema and admits no session id by construction
-  (`tools/runlog/record.py:5-9`); its schema leg is `check_records` (`:1749`).
-- `trace.identity` and `trace.cost` have catalogue rows (`:1566`, `:1572`) and no reader at this base.
-- The only per-agent cost today is `write_agent_ledger`'s line (`tools/roles/handoff.py:755`), keyed by
+  (`memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-research-runtime-floor-probes.md@2a047cb37:313`).
+- The run log's record is closed-schema and admits no session id by construction (the module
+  docstring of `tools/runlog/record.py`); its schema leg is `tools/runlog/record.py#check_records`.
+- `trace.identity` and `trace.cost` have `[[key]]` rows in `tools/policy/catalogue.toml` and no reader.
+- The only per-agent cost today is `tools/roles/handoff.py#write_agent_ledger`'s line, keyed by
   nothing an act can join.
 - v2's `trace.identity` row: "dLoggedFlight's run log keeps the closed schema whose leg refuses session
-  ids … until dWellOiledMachine's act-key unit makes that leg read this key" (v2:1393).
+  ids … until dWellOiledMachine's act-key unit makes that leg read this key" (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c91:1393`).
 
 ### The pending record
 
@@ -212,13 +230,14 @@ state: launching
 
 | Identifier | Kind | Where |
 |---|---|---|
-| `derive_act_id`, `write_act_pending`, `read_act`, `check_act_ready`, `write_act_record`, `render_wall` | functions | `tools/runtime/act.py` |
-| `ACT_START_SECONDS`, `GOV_ACT_START_SECONDS` | constant, override | `tools/runtime/act.py` |
+| `derive_act_id`, `write_act_pending`, `read_act`, `check_act_ready`, `start_act`, `run_act`, `write_act_record`, `render_wall` | functions | `tools/runtime/act.py` |
+| `ACT_START_SECONDS`, `GOV_ACT_START_SECONDS`, `GOV_ACT` | constant, override, env | `tools/runtime/act.py` |
+| `start-event` | capability name | `CAPABILITY_NAMES`, `tools/runtime/harness.py` |
 | `<git-common-dir>/gov/acts/` | node-local home | the pending records |
 | `act` | record kind row | `tools/memory-tree/record-kinds.toml` |
 | `act-id`, `harness-session` | value classes | `RECORD_SCHEMA`, `tools/runlog/record.py` |
 | `Acts` | record table | `tools/runlog/record.py` |
-| `act — launch failed` | output line | `tools/runtime/launch.py` |
+| `act — launch failed` | output line | `tools/runtime/act.py` |
 | `read_run_session` | function | `tools/memory-tree/build_records.py` |
 | `session` | `read_lease_class` parameter | `tools/loop/placement.py` |
 | `node-writer` | `build_records.py --fixture --plant` case | `tools/memory-tree/build_records.py` |
@@ -235,11 +254,13 @@ id to session ids under `act-only` and `salted`, so no landed record turns red.
 ### Files touched (estimate)
 
 - `tools/runtime/act.py`
-- `tools/runtime/launch.py`
+- `tools/runtime/harness.py`: `start-event` in `CAPABILITY_NAMES`
+- `tools/runtime/selftest.py`: the arm running `act.py --fixture`
 - `tools/memory-tree/record-kinds.toml`
 - `tools/memory-tree/tree_lib.py`, `tools/memory-tree/build_records.py` and
   `tools/memory-tree/HYGIENE.template.md`: `act` joins `TYPED_RECORD_KINDS`, the factory's table and the
   closed kind list, rendered into `memory/HYGIENE.md`
+- `memory/HYGIENE.md`: that render
 - `tools/memory-tree/build_records.py`: `read_run_session`, the node-writer arm of
   `read_mint_authority` and the `node-writer` plant (S12)
 - `tools/loop/placement.py`: `read_lease_class`'s `session` (S12)
@@ -248,6 +269,7 @@ id to session ids under `act-only` and `salted`, so no landed record turns red.
 - `tools/runlog/record.py`
 - `tools/runlog/selftest.py`
 - `help/runtime.md`
+- `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
 
 ### Alternatives rejected
 
@@ -276,22 +298,24 @@ id to session ids under `act-only` and `salted`, so no landed record turns red.
 ## 6. Acceptance criteria
 
 `python act.py --fixture` builds a scratch repository under `%TEMP%` with a short name, two planted
-adapter tables (`claude-shaped`, `preset-session-id = true`; `codex-shaped`, `preset-session-id =
-false` with a `start-event` row) and three stub binaries: one printing its start event after one
-second, one never printing it, one printing a JSON result.
+`claude-code.toml` adapter tables under `GOV_HARNESS_TABLES`, since `launch_act` launches `claude-code`
+alone (`claude-shaped`, `preset-session-id = true`; `codex-shaped`, `preset-session-id = false` with a
+`start-event` row), and three stub `claude` binaries on a planted `PATH`: one printing its start event
+after one second, one never printing it, one printing a JSON result.
 
 - **AC1** — When `derive_act_id` is called twice with one input and once with another launch time, the first
   two return the same `act-` id of 12 hex digits and the third a different one.
   Red when: one input yields two ids, or two inputs one.
-- **AC2** — When `launch_act` launches through the `claude-shaped` table, its argv carries
-  `--session-id <uuid>` and the pending record reads that UUID in `session` before the stub starts.
+- **AC2** — When `start_act` builds through the `claude-shaped` table, its argv carries
+  `--session-id <uuid>` and the pending record reads that UUID in `session` before `run_act` starts the
+  stub; with no planted table, the shipped `unmeasured` row, it is refused naming the harness.
   Red when: a preset adapter launches without `--session-id`, or its record reads `pending`.
-- **AC3** — When `launch_act` launches the delayed stub through the `codex-shaped` table, the pending
+- **AC3** — When `run_act` runs the delayed stub through the `codex-shaped` table, the pending
   record reads `session: pending` and `check_act_ready` exits 1 within the first second, and after the
   start event the record holds its id and `check_act_ready` exits 0.
   Red when: a committer is told ready while `session: pending` holds.
 - **AC4** — When the silent stub launches through the `codex-shaped` table with
-  `GOV_ACT_START_SECONDS=2`, `launch_act` prints `act — launch failed · <act> · no start event in 2s`,
+  `GOV_ACT_START_SECONDS=2`, `run_act` prints `act — launch failed · <act> · no start event in 2s`,
   exits 3, leaves no stub process alive and writes no committed record; `read_act` reads `state:
   failed`.
   Red when: the launch hangs, succeeds, or leaves the stub running.
@@ -329,12 +353,12 @@ second, one never printing it, one printing a JSON result.
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `memory-hygiene self-test` · `loop placement fixtures` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `runtime selftest`
+`runlog selftest` · `runlog record schema` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `memory-hygiene self-test` · `loop placement fixtures` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `runtime selftest` · `runtime points registry`
 
 The record-kind registry's leg (TOOL-dTotalRecall-1) joins the manifest with dTotalRecall; the close
 runs it where it exists.
 
-New arm: tools/runtime/act.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · the two adapter tables and three stubs, staged against a launcher that mints no act · none
+New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `act.py --fixture`'s two adapter tables and three stubs, staged against a launcher that mints no act · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC10 · the `node-writer` plant run beside the record door's lease arms, staged against the base `read_mint_authority`, which refuses every sessionless mint under a live lease · none
 New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row under each `trace.identity` value, staged against the base schema, which refuses every session id · none
 
@@ -350,7 +374,7 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   while the id is pending. widens: none · relaxes: none
 - **F3 — What does `salted` write before its salt exists?** (a) `withheld`, until TOOL-dWellOiledMachine-33
   lands the per-node salt and the digest; (b) an unsalted hash. (b) is a guessable digest of a
-  128-bit id with no key, which the row's "keyed hash" rules out (v2:1393). Rung 1. RESOLVED (agent,
+  128-bit id with no key, which the row's "keyed hash" rules out (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c91:1393`). Rung 1. RESOLVED (agent,
   2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F4 — Where does the act id go in the record's name?** (a) Nowhere: the name is
   `<date>-build-<unit id>-act-<n>.md` and the id is the `Act` field; (b) an ask to dTotalRecall for a
@@ -417,6 +441,23 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   survivor, and F6's own words: "the build run files it in the owning build's `BACKLOG.md`". widens:
   none · relaxes: none
   options: (a) · pick: (a) · admitted-by: principle.p18
+- **F9 — Where does the act's mint sit, given `launch_act` starts nothing?** Options: (a) `start_act` in
+  `tools/runtime/act.py` wraps `launch_act` and `run_act` spawns, `launch_act` as built; (b) `launch_act`
+  itself mints and spawns. `tools/runtime/conformance.py#run_probe` calls `launch_act` to measure the
+  rows S3 reads, so (b) would refuse the launches that measure them, and changes unit 1's built
+  contract. RESOLVED (agent, 2026-12-06, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F10 — What does an unmeasured `preset-session-id` mean?** Both shipped tables read it
+  `unmeasured`, which `read_capability` reads as absent. Options: (a) refuse before any spawn, naming the
+  harness, until a measured row says how the id arrives; (b) read it `true` for claude-code from its
+  documented flag; (c) read it `false` and fail at the start-event bound. (b) writes a row from
+  documentation, which unit 14 S2 forbids, and (c) spends a session to learn what the table already
+  says. RESOLVED (agent, 2026-12-06, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief; unit 67 re-spells the measured values.
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -432,22 +473,31 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
 - rev-8 · 2026-12-04 · S7, S12 (added), §4 Inventory and Files touched, §5, AC10 (added), §7, §8 F7, §10 · F7 resolved (c) under rung 5: the supervisor writes the act record at the act's exit, admitted by a node-writer arm on the record door, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.
 - rev-9 · 2026-12-04 · §3 Edges · the `hands-off` to TOOL-dWellOiledMachine-63 for `read_run_session`, and the edge to TOOL-dWellOiledMachine-35 no longer names the act module, since the act id's pattern moves to the memory-tree kit, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
 - rev-10 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-11 · 2026-12-06 · §1 · §2 S1, S3, S5 to S10 · §3 Edges · §4 Evidence, Inventory, Files touched ·
+  AC2 to AC4 · §7 · §8 F3, F9, F10 · §10 · aligned with TOOL-dWellOiledMachine-1 and -14 built:
+  `launch_act` starts nothing and conformance measures through it, so `start_act` wraps it and
+  `run_act` spawns (F9); `start-event` is not a capability name, so S3 adds it, and an unmeasured row
+  refuses (F10); the fixture plants `claude-code` tables; dTotalRecall's door and `find` are built;
+  `tools/runtime/launch.py` leaves Files touched; every bare line citation re-cited; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
 
 ## 10. Reuse audit
 
 The seams extended are `launch_act` (I2), the harness adapter's capability rows (I7), TOOL-dTotalRecall-2's
-record door and kind registry, the run log's closed schema and its leg (`tools/runlog/record.py:1749`),
-`SESSION_ID_RE` (`tools/roles/handoff.py:119`), `resolve_session_tree`'s glob (`tools/runlog/extract.py:266`), reached through TOOL-dWellOiledMachine-34's inline `session_glob_py` block,
-PLAY-dOrderedCharter-42's typed-kind lists, which `act` joins, and the wall forms of `render_wall`
-(`tools/roles/handoff.py:737`), carried in the runtime kit rather than imported. S12 extends the record
+record door and kind registry, the run log's closed schema and its leg (`tools/runlog/record.py#check_records`),
+`tools/roles/handoff.py#SESSION_ID_RE`, `tools/runlog/extract.py#resolve_session_tree`'s glob, reached through TOOL-dWellOiledMachine-34's inline `session_glob_py` block,
+PLAY-dOrderedCharter-42's typed-kind lists, which `act` joins, and the wall forms of
+`tools/roles/handoff.py#render_wall`, carried in the runtime kit rather than imported. `start_act` wraps
+`tools/runtime/launch.py#launch_act` rather than changing it, and `run_act` kills through
+`tools/runtime/spike.py#run_tree_kill`, the kit's one tree kill. S12 extends the record
 door's `read_mint_authority` (`tools/memory-tree/build_records.py@588abac6:1090`) and the loop kit's one lease
 comparison, `read_lease_class` (`tools/loop/placement.py@a7447bbf:768`), by a parameter rather than a second
 comparison, after TOOL-dWellOiledMachine-63's node writer on the refs door. The probe
 `python tools/codebase-map/reuse_lookup.py "mint an id for a launched headless session and record its
 cost and duration"` ranked `records`, `extract_session` and `render_record` by name stem: the last is
 the run log's renderer this unit extends, and none mints an act, so no existing seam fits the mint.
-Scout A's line cites `record.py:8`, `:1749`, `handoff.py:737`, `:748` and `:755` hold at this base; its
-`check_policy.py` launcher is unit 1's to extract.
+Scout A's line citations into `record.py` and `handoff.py` no longer hold by number, and §4 cites their
+symbols; its `check_policy.py` launcher is unit 1's, extracted as `tools/runtime/launch.py`.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a headless act session keyed and its
 cost recorded" --terms "act id session pending start event harness session trace identity trace cost

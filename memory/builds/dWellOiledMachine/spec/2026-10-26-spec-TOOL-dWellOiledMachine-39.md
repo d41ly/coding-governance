@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find
 
-**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0317@9d62f0b1 whole
 
@@ -37,7 +37,8 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
 
 - **S1** — The record and its ref (I16). `write_binding <act> <epoch> <node> <task-sha> [<digest>]` in
   the new `tools/runtime/bindings.sh` builds the commit through `build_gov_commit "" <message>` and
-  writes it through `write_gov_ref refs/gov/bindings/<act> "" <commit>` (TOOL-dPlacedRequest-11 S1, S2),
+  writes it through `write_gov_ref refs/gov/bindings/<act> "" <commit>`, the `gov_ref_sh` block of
+  `tools/lib/gov-ref.sh` (`tools/lib/gov-ref.sh#build_gov_commit`, `tools/lib/gov-ref.sh#write_gov_ref`),
   so each binding is one parentless commit over the empty tree under the fixed `gov-claim` identity.
   The message is `gov-binding <act>`, a blank line, then `act:`, `epoch:`, `node:`, `task-sha:` and,
   only under `salted`, `digest:`, one `key: value` line each. rc 0 written, 1 lost, 2 not completed with
@@ -46,8 +47,8 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   Observed by AC1 and AC2.
 - **S2** — Validation at the write boundary. `act` matches I15's `act-<12 hex>` (TOOL-dWellOiledMachine-32),
   `epoch` is a positive integer, `node` a fleet tag (`[a-z0-9][a-z0-9-]*`), `task-sha` 12 to 64 lowercase
-  hex. `digest` is 64 lowercase hex, required when `trace.identity` resolves `salted` through
-  `policy-shim.sh get trace.identity` (I31) and refused under any other value. A refused field exits 2
+  hex. `digest` is 64 lowercase hex, required when `trace.identity` resolves `salted` through the
+  policy kit's `tools/policy/policy-shim.sh get trace.identity` (I31) and refused under any other value. A refused field exits 2
   before any commit is built, naming the field. Observed by AC2.
 - **S3** — The act's committer identity. `derive_act_identity <act>` in the same file prints the two
   lines `GIT_COMMITTER_NAME=gov-act` and `GIT_COMMITTER_EMAIL=<act>@gov-act.invalid`, the identity an act
@@ -55,14 +56,15 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   Observed by AC3.
 - **S4** — The range. `derive_act_range(repo, default_tip=None)` in the new `tools/runtime/bindings.py`
   returns `<tip>..HEAD`, `<tip>` the commit `refs/remotes/<remote>/<branch>` names as this clone holds it,
-  the remote and branch from the inline `remote_ladder_py` block (`tools/lib/resolve_remote.py:17`).
+  the remote and branch from `tools/lib/resolve_remote.py#resolve_remote`, the `remote_ladder_py`
+  block, which `bindings.py` imports from `tools/runtime/facts.py`, its carrier in this kit (S9).
   A caller that has just read the remote's tip passes it as `default_tip`; nothing reads a base from a
   record, a conf or an environment value, so no frozen base exists to pass. No tracking ref and no
   `default_tip` is a refusal naming the ref, exit 2. Every read over the range carries `--no-merges`.
   Observed by AC4 and AC5.
 - **S5** — The act-made commits. `read_act_commits(repo, rng)` reads the `Gov-Act` trailer of every
   commit in the range through `read_commits(repo, ["--no-merges", rng], ("Gov-Act",))`
-  (TOOL-dDeclaredLoop-23 S3), and each commit's committer email by one `git log --no-merges --format`
+  (`tools/lib/commit_trailers.py#read_commits`), and each commit's committer email by one `git log --no-merges --format`
   read over the same range. A commit is act-made when either mark is present; the two marks must name
   the same act, else the commit is `unmarked`. Observed by AC6.
 - **S6** — The reader. `read_binding(repo, act)` returns the binding's fields and where they came from:
@@ -78,23 +80,23 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   act-id shaped. Exit 0 only when `j` and `r` are both 0, exit 1 otherwise, exit 2 on a refusal.
   `--read <act>` prints S6's answer for one act. Observed by AC4 to AC8.
 - **S8** — The landing's `carries`. `tools/push-main.sh` gains `check_carry_bindings <R>`, called right
-  after each of the two `check_carry_set "$R"` calls (`cmd_land` :962, `cmd_carry` :1022), which runs
-  S7's check with `--default-tip "$R"`, the tip `resolve_tip` has just read, through the inline python
+  after each of the two `check_carry_set "$R"` calls (`tools/push-main.sh#cmd_land`,
+  `tools/push-main.sh#cmd_carry`), which runs S7's check with `--default-tip "$R"`, the tip
+  `tools/push-main.sh#resolve_tip` has just read, through the inline python
   resolver, and refuses the landing (`exit 1`) on any exit but 0, printing the check's lines.
   Observed by AC8.
 - **S9** — The kit carries what it reads inline. `bindings.sh` carries the `gov_ref_sh` block and
-  `bindings.py` carries the `remote_ladder_py` and `commit_trailers_py` blocks, each byte-identical, each
-  a row of `PARITY_ROWS` in `tools/lib/resolve-python.test.sh`; `tools/runtime/kit.toml` (I1) lists both
-  files. Observed by AC9.
+  `bindings.py` the `commit_trailers_py` block, each byte-identical, each a row of `PARITY_ROWS` in
+  `tools/lib/resolve-python.test.sh`. `bindings.py` imports `resolve_remote` from `tools/runtime/facts.py`,
+  which already carries the `remote_ladder_py` block under its parity row, as the kit's modules import
+  each other, so the kit holds one copy. `tools/runtime/kit.toml` (I1) lists both files. Observed by AC9.
 - **S10** — The fixture and its leg. `python tools/runtime/bindings.py --fixture --plant <case>` builds
   a bare remote and its clones under `%TEMP%` with short names and prints the case's observation, exit 0
   when it holds. The leg `runtime bindings fixtures` runs every case. It is declared once, as a
   `[[gate_leg]]` row of `tools/runtime/kit.toml` holding every manifest key, `enforces = ["principle.p35"]` among them (§8
   F6), made with `python tools/run-gates/leg_factory.py new`, and rendered into `tools/gate-legs.json`
   by `leg_factory.py --write`, whose `--check` reds a manifest that differs (TOOL-dWitnessedBar-11 S1
-  to S3). PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`. `tools/run-gates/leg_factory.py` is
-  not in the tree at this base, so until TOOL-dWitnessedBar-11 lands the pass records that a hand edit
-  of the manifest, equal to the declaration, stands in for `--write`. Observed by AC1 to AC8 and AC10.
+  to S3). PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`. Observed by AC1 to AC8 and AC10.
 - **S11** — The causes check's ask, restated (§8 F4, F7). The pass that lands S7 rewords, in place, the
   accept line of ask TOOL-dTotalRecall-106 in dTotalRecall's `BACKLOG.md` to F4's record-population
   form: `check_causes`, over its own population, reds a tracked record whose `Made-by` names an act id
@@ -126,7 +128,7 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
 - **hands-off** `TOOL-dWellOiledMachine-35` — the session node joins acts read from `refs/gov/bindings`
 - **hands-off** `TOOL-dWellOiledMachine-11` — `derive_act_identity`, the committer identity the commit queue commits every act-made commit under
 - **hands-off** `TOOL-dWellOiledMachine-6` — the supervisor calls `write_binding` at each act's launch and launches the act session with `derive_act_identity`'s committer identity
-- **consumes-from** external — `write_gov_ref` and `build_gov_commit` (TOOL-dPlacedRequest-11 S1, S2) and `read_commits` (TOOL-dDeclaredLoop-23 S3), parent mechanisms built before this build's build run
+- **consumes-from** external — built: `tools/lib/gov-ref.sh#write_gov_ref` and `tools/lib/gov-ref.sh#build_gov_commit` (TOOL-dPlacedRequest-11 S1, S2), `tools/lib/commit_trailers.py#read_commits` (TOOL-dDeclaredLoop-23 S3), `tools/lib/resolve_remote.py#resolve_remote` carried by `tools/runtime/facts.py`, and `tools/run-gates/leg_factory.py` (TOOL-dWitnessedBar-11)
 - **hands-off** external — Maintain's commit reading, dTendedCadence's, reads act-made commits through `bindings.py --check`
 - **hands-off** `TOOL-dWellOiledMachine-79` — `derive_act_identity` and its leg (findings 20, 55), which the spec audit's minors batch repairs
 
@@ -134,16 +136,19 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
 
 ### Evidence
 
-The one gov-ref writer at this base is `write_claim` (`tools/unattended/unattended.sh:2396`): a
-parentless commit over the empty tree under the `gov-claim` identity, pushed with
-`--force-with-lease=<ref>:<expected>`. TOOL-dPlacedRequest-11 S1 and S2 extract it as `write_gov_ref`
-and `build_gov_commit`; this unit is their third caller and adds no copy. No reader of a binding,
-of `Gov-Act:` or of a committer identity exists at this base (`git grep -n "refs/gov/bindings\|Gov-Act" --
-tools .githooks skills` prints nothing). The `Gov-Act` trailer key is already a row of
-PLAY-dOrderedCharter-28's `[[trailer]]` table, which TOOL-dDeclaredLoop-23 S2 asserts, so `read_commits`
-reads it unregistered by this unit. The landing's range is already a current one: `cmd_land` and
-`cmd_carry` resolve `R` with `resolve_tip` on every call (`tools/push-main.sh:955`, `:1013`) and grade
-`R..HEAD` through `check_carry_set` (`:603`).
+Probed at `5da4b384c`. The gov-ref writer is `tools/lib/gov-ref.sh#write_gov_ref`, the `gov_ref_sh`
+block TOOL-dPlacedRequest-11 extracted from `tools/unattended/unattended.sh#write_claim`: a parentless
+commit over the empty tree under the `gov-claim` identity, pushed with
+`--force-with-lease=<ref>:<expected>`. `tools/unattended/unattended.sh`, `tools/memory-tree/gov-claim.sh`
+and `tools/run-gates/post-merge.sh` carry it inline under the `gov_ref_sh` parity row; this unit is one
+more carrier and adds no copy. No reader of a binding, of `Gov-Act:` or of a committer identity exists
+at this base: `git grep -n "refs/gov/bindings\|Gov-Act" -- tools .githooks skills` prints only the
+`[[trailer]]` rows of `tools/playbook/edges.toml`. Its `Gov-Act` row, `type = "made-by"`, is
+PLAY-dOrderedCharter-28's table, which TOOL-dDeclaredLoop-23 S2 asserts, so `read_commits` reads it
+unregistered by this unit. `tools/runtime/facts.py` already carries the `remote_ladder_py` block. The
+landing's range is already a current one: `tools/push-main.sh#cmd_land` and `tools/push-main.sh#cmd_carry`
+resolve `R` with `tools/push-main.sh#resolve_tip` on every call and grade `R..HEAD` through
+`tools/push-main.sh#check_carry_set`.
 
 ### The record
 
@@ -198,11 +203,13 @@ under the current range.
 - `tools/runtime/bindings.sh` (new)
 - `tools/runtime/bindings.py` (new)
 - `tools/runtime/kit.toml` (the two files listed, and the leg's `[[gate_leg]]` row)
+- `tools/runtime/README.md`: the binding and the check (§5 user docs)
 - `tools/push-main.sh`
 - `tools/push-main.test.sh`
 - `tools/lib/resolve-python.test.sh`
-- `tools/gate-legs.json`: rendered by `leg_factory.py --write`, never hand-edited once that factory lands
+- `tools/gate-legs.json`: rendered by `leg_factory.py --write`, never hand-edited
 - `memory/builds/dTotalRecall/BACKLOG.md`: TOOL-dTotalRecall-106's accept line, reworded in place (S11)
+- `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
 
 ### Alternatives rejected
 
@@ -264,11 +271,12 @@ case, `write_gov_ref` and `read_commits` installed from their parents.
   after the carry lines and exits 1, and in AC4's clone C it exits 0.
   Red when: the landing passes over a `not-local` or `no act` commit.
 - **AC9** — When `grep -n -A60 PARITY_ROWS` reads the resolver suite §4 names, its parity table holds rows for `bindings.sh`'s
-  `gov_ref_sh` block and `bindings.py`'s `remote_ladder_py` and `commit_trailers_py` blocks.
+  `gov_ref_sh` block and `bindings.py`'s `commit_trailers_py` block, and `grep -c ">>> remote_ladder_py"
+  bindings.py` prints 0.
   Red when: a block in either file drifts from its canonical copy and no row names it.
 - **AC10** — When `grep -n -A16 'runtime bindings fixtures' kit.toml` runs over the runtime kit's
   descriptor, it prints the leg's `[[gate_leg]]` row with `enforces = ["principle.p35"]`, and `python
-  leg_factory.py --check` exits 0 once that factory is in the tree.
+  leg_factory.py --check` exits 0.
   Red when: the leg is declared only in the manifest, or with an `enforces` other than `["principle.p35"]`.
 - **AC11** — When `grep -n "TOOL-dTotalRecall-106 ·" memory/builds/dTotalRecall/BACKLOG.md` runs, it
   prints the ask's one row, whose accept line names `Made-by` and `bindings.py --read` and no longer
@@ -277,11 +285,11 @@ case, `write_gov_ref` and `read_commits` installed from their parents.
 
 ## 7. Gates
 
-`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `recall floor` · `recall floor arms` · `runtime selftest`
+`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `recall floor` · `recall floor arms` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/bindings.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each plant staged against a reader with S4's range replaced by the branch's fork point and S6's fetch removed · none
 New arm: tools/push-main.test.sh · covers AC8 · `--carry` over a planted `no act` commit, staged by a `check_carry_bindings` that returns 0 · none
-New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `bindings.py`'s `remote_ladder_py` block · none
+New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `bindings.py`'s `commit_trailers_py` block · none
 
 ## 8. Open questions
 
@@ -347,17 +355,26 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
 - rev-5 · 2026-12-03 · §8 F4, F7 · F4 names the stand-ins `owner` and `lease-<slug>`, not a lease ref, and records that TOOL-dTotalRecall-106 still carries the superseded commit-range accept line while the restated ask is unfiled; F7 opens where that ask lives, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 43, 44.
 - rev-6 · 2026-12-04 · §2 S11 · §3 · §4 Files touched · §6 AC11 · §7 · §8 F7 · F7 resolved (agent, delegated) to (a), TOOL-dTotalRecall-106's accept line reworded in place by S11, the recall legs its BACKLOG path trips joining §7, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-8 · 2026-12-06 · §2 S1, S2, S4, S5, S8 to S10 · §3 Edges · §4 Evidence, Files touched · AC9,
+  AC10 · §7 · §10 · aligned with the external parents built: `write_gov_ref` and `build_gov_commit` are
+  `tools/lib/gov-ref.sh`'s block, `read_commits` is `tools/lib/commit_trailers.py`'s, and
+  `leg_factory.py` is in the tree, so S10's hand-edit stand-in goes; `tools/runtime/facts.py` already
+  carries the `remote_ladder_py` block, so `bindings.py` imports it and carries only
+  `commit_trailers_py`; the policy shim is `tools/policy/policy-shim.sh`; Files touched gains the kit's
+  README and the close, and §7 is re-derived; every bare line citation re-cited by symbol; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
 
 ## 10. Reuse audit
 
 The seams extended are TOOL-dPlacedRequest-11's `write_gov_ref` and `build_gov_commit`, extracted from
-`write_claim` (`tools/unattended/unattended.sh:2396`, namespace constant `:2087`); the remote ladder
-`resolve_remote` (`tools/lib/resolve_remote.py:17`) for the current default; TOOL-dDeclaredLoop-23's
-`read_commits` for the trailer; and push-main's carry grading (`tools/push-main.sh:603`, `:962`,
-`:1022`) for the landing. `python tools/codebase-map/reuse_lookup.py "publish a per-act binding record
+`tools/unattended/unattended.sh#write_claim` (namespace constant `tools/unattended/unattended.sh#CLAIM_NS`);
+the remote ladder `tools/lib/resolve_remote.py#resolve_remote`, imported from `tools/runtime/facts.py`, for
+the current default; `tools/lib/commit_trailers.py#read_commits` for the trailer; and push-main's carry
+grading (`tools/push-main.sh#check_carry_set`, `tools/push-main.sh#cmd_land`, `tools/push-main.sh#cmd_carry`) for the landing. `python tools/codebase-map/reuse_lookup.py "publish a per-act binding record
 to a governance ref and read it back on another node"` ranked `read`, `read_text`, `records` and
 `read_journal` by name stem only: none publishes or reads a ref, so it found no seam beyond those read
-by hand. Scout A's row cites `UA:2396` and `:2077-2087`, which hold at this base; its range note cites
+by hand. Scout A's row cites `write_claim` and the namespace constants by line, which no longer hold by
+number and §4 cites by symbol; its range note cites
 dPlacedRequest-51 for `--no-merges`, a spec this unit does not need, since the clause states the flag.
 
 Recall terms used: `python tools/memory-recall/query.py "how do checks on another node read an act's

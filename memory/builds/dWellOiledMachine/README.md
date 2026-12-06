@@ -164,18 +164,18 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-69 — the trusted hooks copy written at the config scope that wins in each worktree](spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md) | 12 | 2 | CLOSED | rev-2 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-71 — a one-fragment settings-merge upserts its packs into the pack table and re-renders every entry from the whole table](spec/2026-10-27-spec-TOOL-dWellOiledMachine-71.md) | 12 | 2 | CLOSED | rev-3 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-21 — the hook-message and harness-prompt templates: hook text and Workflow prompts as slot-line templates over registered units](spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md) | 13 | 2 | INPROGRESS | rev-6 | 2026-12-06 |
-| [TOOL-dWellOiledMachine-82 — govkit's stale probe asks the pack table whether a fragment was wired, so a pre-existing guard is never recorded as added](spec/2026-10-27-spec-TOOL-dWellOiledMachine-82.md) | 13 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one](spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md) | 14 | 2 | DEFERRED | rev-7 | 2026-10-29 |
+| [TOOL-dWellOiledMachine-82 — govkit's stale probe asks the pack table whether a fragment was wired, so a pre-existing guard is never recorded as added](spec/2026-10-27-spec-TOOL-dWellOiledMachine-82.md) | 13 | 2 | DEFERRED | rev-3 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one](spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md) | 14 | 2 | DEFERRED | rev-8 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-964 — the hooks kit's hook texts onto renderRefusal and renderMessage](spec/2026-12-06-spec-TOOL-dWellOiledMachine-964.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-965 — the roles kit's hook texts onto renderRefusal and render_refusal](spec/2026-12-06-spec-TOOL-dWellOiledMachine-965.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-966 — the unattended kit's hook texts past the lease exemplar onto renderRefusal and renderMessage](spec/2026-12-06-spec-TOOL-dWellOiledMachine-966.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-967 — the workflows kit's spec-audit opt-in refusals onto renderRefusal](spec/2026-12-06-spec-TOOL-dWellOiledMachine-967.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
-| [TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry](spec/2026-10-26-spec-TOOL-dWellOiledMachine-32.md) | 15 | 2 | DEFERRED | rev-10 | 2026-10-29 |
-| [TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find](spec/2026-10-26-spec-TOOL-dWellOiledMachine-39.md) | 16 | 2 | DEFERRED | rev-7 | 2026-10-29 |
-| [TOOL-dWellOiledMachine-67 — launch_act branches on the measured values of `preset-session-id`, and `start-event` becomes a measured row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md) | 16 | 2 | DEFERRED | rev-3 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented](spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md) | 17 | 2 | DEFERRED | rev-6 | 2026-10-29 |
-| [TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-38.md) | 18 | 2 | DEFERRED | rev-5 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-77 — a session is bound as the owner only when no machine launcher started it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md) | 18 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry](spec/2026-10-26-spec-TOOL-dWellOiledMachine-32.md) | 15 | 2 | DEFERRED | rev-11 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find](spec/2026-10-26-spec-TOOL-dWellOiledMachine-39.md) | 16 | 2 | DEFERRED | rev-8 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-67 — launch_act branches on the measured values of `preset-session-id`, and `start-event` becomes a measured row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md) | 16 | 2 | DEFERRED | rev-4 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented](spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md) | 17 | 2 | DEFERRED | rev-7 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-38.md) | 18 | 2 | DEFERRED | rev-6 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-77 — a session is bound as the owner only when no machine launcher started it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md) | 18 | 2 | DEFERRED | rev-4 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap](spec/2026-10-26-spec-TOOL-dWellOiledMachine-23.md) | 19 | 2 | DEFERRED | rev-8 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-73 — the orientation card stored through the runtime kit where it resolves, and at its legacy home where it does not](spec/2026-10-27-spec-TOOL-dWellOiledMachine-73.md) | 19 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-11 — workspaces by `build.worktree`: the allocator, the commit queue, integration before release, and a sweep that reaps only what it allocated](spec/2026-10-26-spec-TOOL-dWellOiledMachine-11.md) | 20 | 2 | DEFERRED | rev-6 | 2026-10-29 |
@@ -284,7 +284,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 442 bound to this build, across 4 record folder(s).
+Records: 447 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -359,10 +359,10 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 137 spec
 | 10 | `TOOL-dWellOiledMachine-36` | no |
 | 11 | `TOOL-dWellOiledMachine-10` | no |
 | 12 | `TOOL-dWellOiledMachine-31`, `TOOL-dWellOiledMachine-69`, `TOOL-dWellOiledMachine-71` | no |
-| 13 | `TOOL-dWellOiledMachine-21`, `TOOL-dWellOiledMachine-82` | yes |
+| 13 | `TOOL-dWellOiledMachine-21`, `TOOL-dWellOiledMachine-82` | no |
 | 14 | `TOOL-dWellOiledMachine-2`, `TOOL-dWellOiledMachine-964`, `TOOL-dWellOiledMachine-965`, `TOOL-dWellOiledMachine-966`, `TOOL-dWellOiledMachine-967` | no |
 | 15 | `TOOL-dWellOiledMachine-32` | no |
-| 16 | `TOOL-dWellOiledMachine-39`, `TOOL-dWellOiledMachine-67` | yes |
+| 16 | `TOOL-dWellOiledMachine-39`, `TOOL-dWellOiledMachine-67` | no |
 | 17 | `TOOL-dWellOiledMachine-12` | no |
 | 18 | `TOOL-dWellOiledMachine-38`, `TOOL-dWellOiledMachine-77` | no |
 | 19 | `TOOL-dWellOiledMachine-23`, `TOOL-dWellOiledMachine-73` | no |
@@ -447,7 +447,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-06-prompt-TOOL-dWellOiledMachine-968-2-spec-writer.md`, `2026-12-06-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md` and 153 more under prompts/ |
+| briefs | `2026-12-06-prompt-TOOL-dWellOiledMachine-968-2-spec-writer.md`, `2026-12-06-prompt-TOOL-dWellOiledMachine-968-1-prompt-writer.md` and 158 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-06-build-TOOL-dWellOiledMachine-71-red-fix-27.md`, `2026-12-06-build-TOOL-dWellOiledMachine-71-red-fix-26.md` and 25 more under build/ |

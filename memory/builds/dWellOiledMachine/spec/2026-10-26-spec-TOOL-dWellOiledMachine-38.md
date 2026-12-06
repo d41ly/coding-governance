@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0316@8f48a4b0 whole
 
@@ -26,9 +26,10 @@ A session today has two per-session records, the orientation card under `<git-co
 and, from TOOL-dWellOiledMachine-12, its binding. The memory plan's `[pockets]` retires the card into
 the binding: the card's bytes move into the binding record, and every reader moves with them in this
 unit, the write gate's `readCard`, `extractRouteUnits` and the route notice, and
-`manifest-check.sh --card --write` with its siblings, with `check-wiring.test.sh`,
-`format-guard.test.sh`, `scratch-guard.test.sh` and `manifest-check.test.sh` re-pointed beside them.
-The old path is still read for `install.deprecation-window` releases as an upgrade step.
+`manifest-check.sh --card --write` with its siblings, with `manifest-check.test.sh`,
+`card-store.fixture.sh`, `scratch-guard.test.sh`, `format-guard.test.sh` and `actions-free.fixture.sh`
+re-pointed beside them. The old path is still read for `install.deprecation-window` releases as an
+upgrade step.
 
 ## 2. Scope (IN)
 
@@ -39,51 +40,69 @@ The old path is still read for `install.deprecation-window` releases as an upgra
   printing the card view, and `put-card <sid>`, replacing it from stdin under the record's lock and
   keeping every byte above the marker; `put-section` inserts above the marker. The per-session file
   `<git-common-dir>/orientation/<sid>.md` is retired as a write home: nothing writes it after this unit.
-  **Readers:** by name: `skills/session-kickoff/manifest-check.sh` (:32, `CARD_DIR` :312-316),
-  `skills/session-kickoff/manifest-check.test.sh` (:861-1077, fourteen lines),
-  `tools/hooks/scratch-guard.js` (:52, `readCard` :671), `tools/hooks/scratch-guard.test.sh` (:540,
-  :542, :740), `tools/hooks/format-guard.test.sh` (:255, :258, :287), `tools/hooks/README.md` (:285,
-  :429) and `memory/map/features/agent-cap.md` (:109), each re-pointed in this unit · by value:
-  `tools/hooks/format-guard.js` (:91, :479), which reads the card through `readCard`;
-  `tools/roles/handoff.py` `resolve_card_path` (:255), which reads the path `--card --path` prints and
-  parses its `## task` section; and `tools/check-wiring.test.sh`, whose fixtures plant the card and
-  assert the two orientation fragments. Observed by AC1, AC2 and AC7.
-- **S2** — The writer re-pointed. `manifest-check.sh`'s card home resolves to the binding
-  (`CARD_DIR` :312-316 and `CARD_FILE` :316): `--card --write` (:1220) and `--card --replay` store the
-  card view through `put-card`, `--card --append` (:1143) reads it with `read <sid> --card` and stores
-  the appended view through `put-card`, `--card --check` (:1198) grades the card view, and
-  `--card --path` prints the binding's path. Every derivation, cell and cap of the card stays byte
-  for byte. Observed by AC1 and AC2.
-- **S3** — The gate's reads re-pointed. `readCard(commonDir, sessionId)` in `tools/hooks/scratch-guard.js`
-  reads the binding and returns the card view as `text`, the binding's path as `path` and `shown`, and
-  `owner` from the header; `extractRouteUnits` (:839) is called on that text unchanged; the route notice
-  in `renderRouteContext` (:1494-1500) names the binding's path. `tools/hooks/format-guard.js` keeps its
-  import (:91) and reads the binding through it. Observed by AC3, AC4, AC5 and AC6.
-- **S4** — A binding is a card's presence. In the orientation check (`scratch-guard.js:767-788`), a
-  session whose binding exists is never witnessed as `orientation card absent`: an `owner: yes` binding
-  with no card view denies the commit as a card that carries no `## task`, and an act binding (`owner`
-  an act id) is witnessed `orientation exempt — act session <act>`, since an act's work order carries
-  its facts (layer-runtime `[sessions]`). In the route gate (:1180-1190), a routed write is allowed when
-  the binding's `## route` names a buildable unit, and refused, naming the binding, when the session
-  has neither a binding nor a legacy card. Observed by AC3, AC4 and AC5.
+  The folder itself stays, holding the build card's local clone `<slug>.md`, the card door's lock
+  `<sid>.lock`, each `<sid>.boundary` and `card-fixture.verdict`, so the record kind's home
+  `<git-common-dir>/orientation/*` (`tools/memory-tree/record-kinds.toml`, rendered into the hygiene
+  guides) stays true. The rendered card file `.claude/orientation-card.md`, which `write_card_file`
+  (`skills/session-kickoff/manifest-check.sh#write_card_file`) renders from the stored card, stays as
+  it is, and so do its readers.
+  **Readers:** by name: `skills/session-kickoff/manifest-check.sh`, `manifest-check.test.sh`,
+  `card-store.fixture.sh`, `tools/hooks/scratch-guard.js`, `scratch-guard.test.sh`,
+  `format-guard.test.sh`, `actions-free.fixture.sh`, `tools/hooks/README.md`,
+  `help/orientation-card.md`, `memory/map/features/agent-cap.md` and `tools/runtime/witnesses.toml`,
+  each re-pointed in this unit (§4, The readers at this base) · by value: `tools/hooks/format-guard.js`,
+  which reads the card through `readCard`, and `tools/roles/handoff.py#resolve_card_path`, which reads
+  the path `--card --path` prints and parses its `## task` section. Observed by AC1, AC2 and AC7.
+- **S2** — The writer re-pointed. `manifest-check.sh`'s card door `write_session_card`
+  (`skills/session-kickoff/manifest-check.sh#write_session_card`) is the one writer of the stored card:
+  it reads the card view with `read <sid> --card` under its lock and stores its result through
+  `put-card` where it renamed a temp into place. `CARD_FILE`, set once in the `--card` preamble
+  (`skills/session-kickoff/manifest-check.sh@2f7a616a:1057`) and read at 60 lines (PINNED 2026-12-06) across 17 functions
+  (DERIVED: `grep -c CARD_FILE skills/session-kickoff/manifest-check.sh`), names a per-run copy of the
+  card view in a scratch directory the preamble creates, written by `read <sid> --card` and rewritten
+  by the door after each store, so those reads are unchanged. `--card --path` prints the binding's
+  path. Every derivation, cell and cap of the card stays byte for byte. Observed by AC1 and AC2.
+- **S3** — The gate's reads re-pointed. `readCard(commonDir, sessionId, checker)`
+  (`tools/hooks/scratch-guard.js#readCard`) takes the card's path from the checker's `--card --path`,
+  which S2 makes the binding's; when the file it names opens with a binding header it returns the card
+  view as `text`, the binding's path as `path` and `shown`, and `owner` from the header.
+  `extractRouteUnits` (`tools/hooks/scratch-guard.js#extractRouteUnits`) is called on that text
+  unchanged; the route notice `renderRouteText` (`tools/hooks/scratch-guard.js#renderRouteText`) names
+  the binding's path. `tools/hooks/format-guard.js` keeps its import of `readCard`
+  (`tools/hooks/format-guard.js@2a2589d4:101`) and reads the binding through it. Observed by AC3, AC4,
+  AC5 and AC6.
+- **S4** — A binding is a card's presence. In the orientation check
+  (`tools/hooks/scratch-guard.js#checkOriented`), a session whose binding exists is never witnessed as
+  `orientation card absent`: an `owner: yes` binding with no card view denies the commit as a card that
+  carries no `## task`, and an act binding (`owner` an act id) is witnessed
+  `orientation exempt — act session <act>`, since an act's work order carries its facts (layer-runtime
+  `[sessions]`). In the route gate (`tools/hooks/scratch-guard.js#checkRouted`), a routed write is
+  allowed when the binding's `## route` names a buildable unit, and refused, naming the binding, when
+  the session has neither a binding nor a legacy card. Observed by AC3, AC4 and AC5.
 - **S5** — The old path, read as an upgrade step. When the binding holds no card view and
   `<git-common-dir>/orientation/<sid>.md` exists, `readCard` and `read <sid> --card` read the legacy
-  file and name it `(legacy card)` on `shown`; nothing writes it. An `[[upgrade]]` row in
-  `tools/govkit/entries/kickoff-manifest.kit.toml` (TOOL-dSafePassage-1 S1) declares the move, from
-  `<git-common-dir>/orientation/<sid>.md` to the binding, and the legacy read stays until that row
+  file and name it `(legacy card)` on `shown`; nothing writes it. An `[[upgrade]]` row
+  `kickoff-manifest/card-into-binding` in `tools/govkit/entries/kickoff-manifest.kit.toml`, in the
+  grammar `tools/govkit/upgrade_steps.py` reads (TOOL-dSafePassage-1 S1), declares the move: its `up`,
+  `down` and `witness` run the new step program `tools/govkit/steps/kickoff_card_into_binding.py`, its
+  `surfaces` is `["file:<git-common-dir>/orientation/<sid>.md"]`, and `needs-target` is false. The up
+  and the down write nothing, since a step's before-image may list no path inside the target's git
+  directory, where both homes lie; the witness exits 0 when the target's installed `manifest-check.sh`
+  stores the card through `put-card`, else 1 (§8 F4). The legacy read stays until that row's window
   closes under `install.deprecation-window` by TOOL-dSafePassage-6 S5's release count; the unit that
-  closes the row takes the read out. Observed by AC6 and AC8.
-- **S6** — The four suites re-pointed in this unit: `manifest-check.test.sh` reads cards at the binding
-  through `read <sid> --card`, `scratch-guard.test.sh` and `format-guard.test.sh` plant bindings
-  carrying the card view where they planted card files, and `check-wiring.test.sh` plants the binding
-  where its card fixtures planted the card. Each keeps one legacy arm for S5. Observed by AC7.
+  closes it takes the read out. Observed by AC6 and AC8.
+- **S6** — The suites and fixtures re-pointed in this unit: `manifest-check.test.sh` and
+  `card-store.fixture.sh` read session cards at the binding through `read <sid> --card`, and
+  `scratch-guard.test.sh`, `format-guard.test.sh` and `actions-free.fixture.sh` plant bindings carrying
+  the card view where they planted card files. Each suite keeps one legacy arm for S5. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
 - The binding record, its writer and its lock: TOOL-dWellOiledMachine-12. This unit adds the card view
   and two verbs to that writer.
-- The build card's stores and lookup (TOOL-dPlacedRequest-2): its `<sid>.md` re-key writes through
-  `put-card` once this unit lands; this unit does not change that spec.
+- The build card's stores and lookup (TOOL-dPlacedRequest-2): its local clone keeps its home under
+  `<git-common-dir>/orientation/`, and a session card it writes goes through the door.
+- The rendered card file `.claude/orientation-card.md` and its import (PLAY-dOrderedCharter-8, -43).
 - Closing the upgrade row and deleting the legacy read: the unit that cuts the release which closes it
   under TOOL-dSafePassage-6 S5.
 - The two orientation fragments' names and matchers: kept as they are; TOOL-dWellOiledMachine-28
@@ -93,7 +112,7 @@ The old path is still read for `install.deprecation-window` releases as an upgra
 ### Edges
 
 - **consumes-from** `TOOL-dWellOiledMachine-12` — `session-bindings`: the record, its home `<git-common-dir>/gov/session-bindings/<sid>.md`, its `owner` field and its writer `session_binding.py`; without it the card has no home to move into
-- **consumes-from** external — the `[[upgrade]]` row grammar (TOOL-dSafePassage-1 S1) and the window rule over `install.deprecation-window` (TOOL-dSafePassage-6 S5)
+- **consumes-from** external — the `[[upgrade]]` row grammar `tools/govkit/upgrade_steps.py` reads (TOOL-dSafePassage-1 S1) and the window rule over `install.deprecation-window` (TOOL-dSafePassage-6 S5)
 - **hands-off** `TOOL-dWellOiledMachine-73` — S2's card store through `put-card`, to which that unit adds the legacy home where the runtime kit is absent (finding 50)
 - **hands-off** `TOOL-dWellOiledMachine-90` — the orientation exemption keyed on `owner`, which does not exempt `machine` (finding 38)
 
@@ -101,14 +120,38 @@ The old path is still read for `install.deprecation-window` releases as an upgra
 
 ### Evidence
 
-The card lives at `<git-common-dir>/orientation/<sid>.md` (`manifest-check.sh:312-316`), written by
-`--card --write` at SessionStart and read by `readCard` (`scratch-guard.js:667`), called at :774, :1176,
-:1180 and :1495, and by `format-guard.js:479` through the import at :91. The route is read by
-`extractRouteUnits` (:839) from the card's `## route`. The orientation check witnesses an absent card
-and allows (:775), which is the "witnessed" the clause forbids once a binding exists. `handoff.py`
-locates the card only through `--card --path` (:255-270), so it moves with S2 and needs no edit.
-`git grep -c "orientation/" -- . ':!memory/builds' ':!memory/ledger'` lists the seven by-name readers
-of S1; the four suites carry 6 to 23 `orientation` references each.
+The session card lives at `<git-common-dir>/orientation/<sid>.md`, its folder resolved and `CARD_FILE`
+set in the `--card` preamble (`skills/session-kickoff/manifest-check.sh@2f7a616a:1057`), and written
+only by the card door, which renames a temp into place under the lock `<sid>.lock` beside it.
+`readCard` no longer joins the path itself: it runs the checker's `--card --path` and reads what that
+prints, so S2's path change reaches it. Its callers are `readCardPreconditions`, `checkOriented`,
+`checkRouted` and `renderRouteText` in `tools/hooks/scratch-guard.js`, and `checkStop` in
+`tools/hooks/format-guard.js`. The route is read by `extractRouteUnits` from the card's `## route`. The
+orientation check witnesses an absent card and allows, which is the "witnessed" the clause forbids once
+a binding exists. `handoff.py` locates the card only through `--card --path`
+(`tools/roles/handoff.py#resolve_card_path`), so it moves with S2 and needs no edit.
+`tools/check-wiring.test.sh` asserts the two orientation fragments and plants no card at this base, so
+it is not re-pointed.
+
+### The readers at this base
+
+DERIVED by `git grep -c "orientation/" -- . ':!memory/builds' ':!memory/ledger'`, each hit read for
+whether it names the session card or a path that stays in the folder:
+
+| File | Hits | What moves |
+|---|---|---|
+| `skills/session-kickoff/manifest-check.sh` | 3 | the usage header's card home; `CARD_FILE` (S2) |
+| `skills/session-kickoff/manifest-check.test.sh` | 25 | its session-card reads (S6) |
+| `skills/session-kickoff/card-store.fixture.sh` | 27 | its `t1.md` and `t2.md` session-card reads; the clone and verdict stay |
+| `tools/hooks/scratch-guard.js` | 2 | the header's card home; the `.boundary` line stays |
+| `tools/hooks/scratch-guard.test.sh` | 8 | its card plants; the three `.boundary` lines stay |
+| `tools/hooks/format-guard.test.sh` | 5 | its card plants and its stub checker's printed path |
+| `tools/hooks/actions-free.fixture.sh` | 3 | its card plants and its stub checker's printed path |
+| `tools/hooks/README.md` | 2 | both card-home sentences |
+| `help/orientation-card.md` | 2 | the card-home sentence; the local-clone row stays |
+| `memory/map/features/agent-cap.md` | 1 | the card-home sentence |
+| `tools/runtime/witnesses.toml` | 1 | the orientation card's `record` string |
+| `tools/memory-tree/record-kinds.toml`, `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md` | 1 each | nothing: the folder's home glob stays true |
 
 ### The record after this unit
 
@@ -152,20 +195,25 @@ A binding with no marker has no card view.
 | `read <sid> --card`, `put-card <sid>` | CLI verbs | `tools/runtime/session_binding.py` |
 | `(legacy card)` | `shown` suffix | `readCard` |
 | `orientation exempt — act session` | witness line | the orientation check |
-| `[[upgrade]]` row `kickoff-card-into-binding` | upgrade step | `tools/govkit/entries/kickoff-manifest.kit.toml` |
+| `kickoff-manifest/card-into-binding` | upgrade step row | `tools/govkit/entries/kickoff-manifest.kit.toml` |
+| `kickoff_card_into_binding.py` | step program | `tools/govkit/steps/kickoff_card_into_binding.py` |
 
 ### Files touched (estimate)
 
-- `tools/runtime/session_binding.py`
-- `skills/session-kickoff/manifest-check.sh`
-- `skills/session-kickoff/manifest-check.test.sh`
-- `tools/hooks/scratch-guard.js`
-- `tools/hooks/scratch-guard.test.sh`
-- `tools/hooks/format-guard.test.sh`
-- `tools/check-wiring.test.sh`
-- `tools/hooks/README.md`
-- `memory/map/features/agent-cap.md`
-- `tools/govkit/entries/kickoff-manifest.kit.toml`
+- `tools/runtime/session_binding.py`: S1's verbs
+- `skills/session-kickoff/manifest-check.sh`: S2
+- `skills/session-kickoff/manifest-check.test.sh`, `skills/session-kickoff/card-store.fixture.sh`: S6
+- `tools/hooks/scratch-guard.js`: S3, S4, S5
+- `tools/hooks/scratch-guard.test.sh`, `tools/hooks/format-guard.test.sh`,
+  `tools/hooks/actions-free.fixture.sh`: S6
+- `tools/hooks/README.md`, `help/orientation-card.md`, `memory/map/features/agent-cap.md`: the card's
+  home named
+- `tools/runtime/witnesses.toml`: the card's `record` string
+- `tools/govkit/entries/kickoff-manifest.kit.toml`: S5's row
+- `tools/govkit/steps/kickoff_card_into_binding.py` (new): S5's step program
+- `memory/map/generated/symbols.json`: re-rendered at the close for the new functions
+- `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
+  closing this spec
 
 ### Alternatives rejected
 
@@ -180,16 +228,18 @@ A binding with no marker has no card view.
 
 - security — the write gate's deny is unchanged in strength and gains one case (S4); the record home
   is node-local and the session id is validated by unit 12's rule before any join.
-- perf / scale — one file read per gate call, as today.
+- perf / scale — one file read per gate call, as today; the script reads the card view once per run.
 - error / empty / loading states — no binding and no legacy card keeps today's behaviour; a binding
   with no card view denies an owner's commit and names the binding; an unreadable binding reads as
   absent and says so on `shown`.
 - observability — `shown` names the binding or `(legacy card)`, so every deny says which was read.
 - risks — a session started before the upgrade reads its legacy card until it restarts; the legacy
   read outlives its need until a release closes the row.
-- testing — the four suites' arms in §7 and AC1 to AC8.
-- migration — the `[[upgrade]]` row of S5; no card is copied, since a card lives one session.
-- user docs — `tools/hooks/README.md` (:285, :429) names the binding as the card's home.
+- testing — the arms in §7 and AC1 to AC8.
+- migration — the `[[upgrade]]` row of S5; no card is copied, since a card lives one session and a
+  step may write nothing in the git directory.
+- user docs — `help/orientation-card.md` and `tools/hooks/README.md` name the binding as the card's
+  home.
 
 ## 6. Acceptance criteria
 
@@ -197,7 +247,7 @@ The fixture is a scratch repository with the kickoff kit, the hooks and unit 12'
 
 - **AC1** — When `bash manifest-check.sh --card --write --session t1` runs in the fixture, the binding
   for `t1` carries the `<!-- card -->` line and a card view byte-equal to the card the base script
-  writes for the same inputs, and no file appears under the common dir's `orientation/`.
+  writes for the same inputs, and no `t1.md` appears under the common dir's `orientation/`.
   Red when: the card is written to the legacy path, or its bytes change.
 - **AC2** — When `bash manifest-check.sh --card --path --session t1` runs, it prints the binding's path,
   and `--card --append --session t1` of a body with a `## route` leaves both the header and the
@@ -219,22 +269,22 @@ The fixture is a scratch repository with the kickoff kit, the hooks and unit 12'
   exists, the binding is read and the legacy file is not.
   Red when: the legacy card is ignored while the binding has no card view, or read when it has one.
 - **AC7** — When `git grep -n "orientation/" -- skills tools` runs after the unit, every hit is a
-  legacy-read arm or the upgrade row's `from` value, and each of the four suites carries a binding arm
-  and one legacy arm.
+  legacy-read arm, the upgrade row's surface, or a path §4's readers table keeps in the folder, and
+  each suite S6 names carries a binding arm and one legacy arm.
   Red when: a suite still plants only the legacy card.
-- **AC8** — When `python upgrade_steps.py list` runs over the tree, it prints the
-  `kickoff-card-into-binding` row with its `from` and `to`.
+- **AC8** — When `python tools/govkit/upgrade_steps.py list` runs over the tree, it prints the
+  `kickoff-manifest/card-into-binding` row, and `python tools/govkit/upgrade_steps.py list --window`
+  prints the legacy home as a window member.
   Red when: the move has no upgrade row.
-  fixture: `upgrade_steps.py` is TOOL-dSafePassage-1 S3's; the tree holds none today.
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `format-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `memory hygiene` · `runtime selftest`
+`manifest-check self-test` · `scratch-guard self-test` · `format-guard self-test` · `spawn-guard self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `lexicon naming predicates` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `install-prefix self-test` · `push-main self-test` · `settings-merge selftest` · `spec-tokens self-test` · `chain-packet self-test` · `dead-path carriers self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `kit-placeholders self-test` · `foreign-prefix parity (every self-test at three prefixes)` · `leak shapes (every leftover ends within its bound)` · `run-gates canary` · `run-gates gov canary` · `run-gates evidence`
 
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the card read at the binding, staged by the base script, which writes the legacy path · none
 New arm: tools/hooks/scratch-guard.test.sh · covers AC3 AC4 AC5 AC6 · the four binding cases and the legacy arm, staged by the base `readCard` · none
 New arm: tools/hooks/format-guard.test.sh · covers AC6 · the Stop check reading a route from a binding, staged by the base `readCard` · none
-New arm: tools/check-wiring.test.sh · covers AC7 · its card fixtures planted at the binding, staged by the base card home · none
+New arm: tools/govkit/steps/kickoff_card_into_binding.py · covers AC8 · the witness over a target whose installed checker stores no card through `put-card`, staged as exit 1 · none
 
 ## 8. Open questions
 
@@ -248,6 +298,16 @@ New arm: tools/check-wiring.test.sh · covers AC7 · its card fixtures planted a
 - **F3 — How long is the legacy path read?** (a) Until the `[[upgrade]]` row closes under
   TOOL-dSafePassage-6 S5's window; (b) a fixed count of days. (b) is no `install.deprecation-window`
   value. Rung 1, the clause's "for `install.deprecation-window` releases". RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+- **F4 — What does the upgrade row declare, in the grammar the base built?** The built row carries
+  `up`, `down` and `witness` argvs and `surfaces`, no `from` and `to`, and a step's before-image may
+  list no path in the target's git directory. Options: (a) a row whose step writes nothing, its
+  `surfaces` naming the legacy home so `list --window` counts it, and whose witness reads whether the
+  installed checker stores through `put-card`; (b) no row, the legacy read left with no window to end
+  it. Recommendation: (a); it keeps F3's window and AC8, where (b) leaves the read's end a follow-up.
+  RESOLVED (agent, 2026-12-06, delegated): (a), by the build method's fork rule
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -258,19 +318,34 @@ New arm: tools/check-wiring.test.sh · covers AC7 · its card fixtures planted a
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-4 · 2026-12-03 · §7 · `agent-cap self-test`, a leg no longer in `tools/gate-legs.json`, becomes `spawn-guard self-test`, which carries the spawn guard's cases since TOOL-dBoundRoles-25, and the line gains `unattended-build self-test`, both guarding `tools/hooks/scratch-guard.js`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
 - rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-6 · 2026-12-06 · §1 · §2 S1 to S6 · §3 · §3 Edges · §4 Evidence, The readers at this base,
+  Inventory, Files touched · §5 · AC1, AC7, AC8 · §7 · §8 F4 · §10 · aligned with the base, its one
+  edge on an unbuilt unit kept: the card is written only by the door `write_session_card` and read
+  through `CARD_FILE` at 60 lines (PINNED 2026-12-06), so S2 re-points the door and a per-run copy of the card view;
+  `readCard` takes its path from `--card --path`, and the gate's reads are cited by `checkOriented`,
+  `checkRouted` and `renderRouteText`; the readers are re-derived, `card-store.fixture.sh`,
+  `actions-free.fixture.sh`, `help/orientation-card.md` and `tools/runtime/witnesses.toml` added and
+  `check-wiring.test.sh`, which plants no card, dropped; the folder keeps the build card's clone and
+  the door's lock; the `[[upgrade]]` row is spelled in the built grammar with a step program (F4) and
+  AC8 reads `upgrade_steps.py`, now in the tree; Files touched names the renders and the close's index
+  files; §7 is re-derived by `--legs-for` over those paths; every bare line citation is re-cited by
+  symbol or blob-pinned line; by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
 
 ## 10. Reuse audit
 
-The seams extended are the kickoff kit's card verbs (`skills/session-kickoff/manifest-check.sh`
-`write_card` :706, `print_replay` :721, `add_card_body` :1141, `check_card` :1198, the home at
-:312-316), the write gate's one card reader `readCard` (`tools/hooks/scratch-guard.js:667`) and its
-route parser `extractRouteUnits` (:839), and unit 12's binding writer. No new reader is added:
-`format-guard.js` and `handoff.py` already reach the card only through those two. `python
+The seams extended are the kickoff kit's card door and verbs
+(`skills/session-kickoff/manifest-check.sh#write_session_card`,
+`skills/session-kickoff/manifest-check.sh#write_card`, `skills/session-kickoff/manifest-check.sh#print_replay`,
+`skills/session-kickoff/manifest-check.sh#add_card_body` and
+`skills/session-kickoff/manifest-check.sh#check_card`), the write gate's one card reader
+`tools/hooks/scratch-guard.js#readCard` and its route parser
+`tools/hooks/scratch-guard.js#extractRouteUnits`, unit 12's binding writer, and the step kind of
+`tools/govkit/upgrade_steps.py` with `tools/govkit/steps/kickoff_facts_to_overlay.py`, the kickoff
+kit's existing step, as the program's pattern. No new reader is added: `format-guard.js` and
+`handoff.py` already reach the card only through those two. `python
 tools/codebase-map/reuse_lookup.py "read the orientation card and its route section for the write
 gate"` ranked `read`, `read_text`, `read_conf` and `read_journal` by name stem and did not surface
-`readCard`, which scout B found by hand; scout B's lines for `readCard` :667, its call sites :774,
-:1176, :1180, :1495, `extractRouteUnits` :839 and `format-guard.js:91` hold at this base, and its
-`manifest-check.sh --card --write` :1220 is the verb's dispatch line.
+`readCard`, which scout B found by hand.
 
 Recall terms used: `python tools/memory-recall/query.py "which readers of the orientation card move with
 it" --terms "orientation card readCard extractRouteUnits route notice scratch-guard format-guard card
