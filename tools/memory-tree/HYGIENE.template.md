@@ -463,6 +463,9 @@ NAMED, not a traceback.
     reachable on paper, dead in practice. The `universal` set is budgeted (`UNIVERSAL_BUDGET`)
     because every universal record is emitted on EVERY reviewer's checklist. An invariant is graded
     the same way with no universal escape: unanchored or marked `universal` is a finding.
+    A class that is not `universal`, whose every anchor selects no tracked path, and whose derived
+    gate status is not `gated` can never be selected, so it is red, named; a `gated` class is exempt,
+    since it leaves every checklist anyway.
     A class anchor that selects no tracked path is reported by one NON-GATING
     `HYGIENE advisory check 19:` line naming the counts, never the exit status; `gotchas.py --report`
     lists each one.
@@ -1053,7 +1056,11 @@ One authored record per class under `gotchas/`, front matter `name` + `descripti
 so it is a named error here. ANCHORS ARE DERIVED, not declared: a record's anchors are the
 backtick-quoted path-like tokens in its body, because an authored list is a second copy of what the
 body already says. Derivation over-selects rather than under-selects, and a record naming no path is
-REPORTED as unanchored rather than silently never firing.
+REPORTED as unanchored rather than silently never firing. A class's anchors record where it bit and
+order a review's list, never what triggers it: the INDEX heads their count `Bit at`, and each
+checklist item ends `· bit at <anchor>`, the anchor that ranked it. An anchor under the memory root
+ranks last, in the `record` tier, behind `path`, `directory` and `basename`, so a build's later review
+of its own records never meets the classes it filed ahead of the product's.
 
 A class carries four more front-matter keys (TOOL-dLinkedLibrary-22). `cause:` is one of
 `line-endings`, `quoting`, `shell`, `process-cost`, `interpreter-discovery`, `paths`, `encoding`,

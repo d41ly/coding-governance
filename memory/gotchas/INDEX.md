@@ -13,7 +13,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 
 <!-- BEGIN GENERATED -->
 
-| Class | Kind | Anchors | Universal | Description |
+| Class | Kind | Bit at | Universal | Description |
 |---|---|---:|---|---|
 | [a-cmd-percent-var-in-a-bash-criterion-stays-literal](a-cmd-percent-var-in-a-bash-criterion-stays-literal.md) | class | 2 |  | a spec criterion spells a cmd.exe `%VAR%` inside a bash command, bash leaves it literal, and the probe reads a path or value nobody meant |
 | [a-folded-field-leaves-its-row-shape-docs-behind](a-folded-field-leaves-its-row-shape-docs-behind.md) | class | 4 |  | a review fold adds a key to a declared row shape in the code and its gate, and the spec body and the README that describe that shape keep the old key set |

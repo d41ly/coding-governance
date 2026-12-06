@@ -108,8 +108,9 @@ OBSERVE_CEILING = 300
 # The checklist's ORDER and CUT (TOOL-aMendedFleet-16). A selected class is ranked by how specifically
 # its best anchor matched a changed path; whole tiers print in full while they fit the budget, and from
 # the first tier that does not, every class prints as one line. No class ever leaves the checklist.
-# An invariant is never ranked: it is not an item, it rides the by-design block.
-TIER_NAMES = ("path", "directory", "basename")
+# An invariant is never ranked: it is not an item, it rides the by-design block. An anchor under the
+# memory root ranks last, in `record` (TOOL-dLinkedLibrary-105 S1): it records where a class bit.
+TIER_NAMES = ("path", "directory", "basename", "record")
 CHECKLIST_FULL_BUDGET = 12
 # TOOL-aGraftedHelix-3 — an INVARIANT is a ruling a reviewer keeps mistaking for a bug: intended
 # behaviour, cited by its decision id, selected by the same anchors a class is. Its five body sections
@@ -407,15 +408,20 @@ def selectable(anchor: str, paths, m: str) -> set:
     return out
 
 
-def derive_anchor_tier(anchor: str, path: str) -> int:
+def derive_anchor_tier(anchor: str, path: str, m: str) -> int:
     """How specifically an anchor names a path `selectable` ALREADY admitted: an index into TIER_NAMES.
 
+    3 `record` — the anchor is under the memory root `m`: a record names where a class bit, so a
+      build's later review of its own records never meets the classes it filed at `path` tier
+      (TOOL-dLinkedLibrary-105 S1). Tested first, so it outranks every arm below.
     0 `path` — the anchor is the file, whole or as a trailing suffix of two or more segments.
     1 `directory` — the anchor is a LEADING directory of the path, ending at a segment boundary.
     2 `basename` — every other admitted pair: the basename arm, or a floating segment such as
       `/spec/`, which names a directory nowhere in particular.
     It only ORDERS; membership stays `selectable`'s, so the one selection predicate stays one.
     """
+    if anchor.startswith(m + "/"):
+        return 3
     if anchor == path or ("/" in anchor and not anchor.endswith("/") and path.endswith("/" + anchor)):
         return 0
     d = anchor.rstrip("/")
@@ -633,7 +639,8 @@ def render(recs: list, m: str) -> str:
         "",
         BEGIN,
         "",
-        "| Class | Kind | Anchors | Universal | Description |",
+        # TOOL-dLinkedLibrary-105 S3: a class's anchors record where it bit, never what triggers it.
+        "| Class | Kind | Bit at | Universal | Description |",
         "|---|---|---:|---|---|",
     ]
     for r in recs:
@@ -711,6 +718,12 @@ def cmd_check(root: str, conf: dict) -> int:
         legs = load_leg_names(root, conf) if invs or gated else None
         blobs = read_plant_blobs(root, recs)
         partly = 0
+        # TOOL-dLinkedLibrary-105 S4 — read once, before the arms: a class whose every anchor is dead
+        # can never be selected, and the advisory below counts the same pairs.
+        dead = scan_dead_anchors(recs, paths, m)
+        dead_per = {}
+        for p, _ in dead:
+            dead_per[p] = dead_per.get(p, 0) + 1
         if invs:
             defined, why_undefined = load_defined_ids(root)
             tracked = set(paths)
@@ -761,6 +774,11 @@ def cmd_check(root: str, conf: dict) -> int:
             elif r["anchors"] and inert_only(r, paths, m, ao):
                 bad.append(f"check 19: {r['path']} has INERT anchors — every path they reach is "
                            f"append-only, so the record is reachable on paper and dead in practice")
+            # A gated class is exempt: it leaves every checklist anyway (TOOL-dLinkedLibrary-105 S4).
+            elif (r["anchors"] and dead_per.get(r["path"]) == len(r["anchors"])
+                  and derive_gate_status(r, legs, blobs)[0] != "gated"):
+                bad.append(f"check 19: {r['path']} has no anchor that selects a tracked path and is not "
+                           f"gated — it can never appear on a checklist")
         if graded_platform:
             notes.append(PLATFORM_UNCHECKED)
         if partly:
@@ -778,7 +796,6 @@ def cmd_check(root: str, conf: dict) -> int:
                 bad.append(f"check 19: {n} universal record(s) against a budget of {budget} — every one "
                            f"is emitted on EVERY checklist, so raise the budget in a commit that says why ({rule})")
         # 19 — the DEAD-ANCHOR advisory. One line, never the exit status (TOOL-aMendedFleet-23).
-        dead = scan_dead_anchors(recs, paths, m)
         if dead:
             graded = sum(len(r["anchors"]) for r in recs if r["kind"] == "class" and not r["universal"])
             advisory = (f"HYGIENE advisory check 19: {len(dead)} of {graded} anchor(s) in "
@@ -954,18 +971,19 @@ def cmd_for_paths(root: str, conf: dict, paths, label: str = None, noun: str = "
             if any(selectable(a, paths, m) for a in r["anchors"]):
                 inv.append(r)
             continue
-        best, reach = None, set()
+        # `bit` is the anchor that ranked the class, the first in anchor order to reach its best tier.
+        best, reach, bit = None, set(), None
         for a in r["anchors"]:
             for p in selectable(a, paths, m):
-                t = derive_anchor_tier(a, p)
+                t = derive_anchor_tier(a, p, m)
                 if best is None or t < best:
-                    best, reach = t, {p}
+                    best, reach, bit = t, {p}, a
                 elif t == best:
                     reach.add(p)
         if best is not None and cut:
             left_off.append(r)
         elif best is not None:
-            hit.append((best, -len(reach), r["name"], r))
+            hit.append((best, -len(reach), r["name"], r, bit))
     # Tier, then the paths the class reaches at that tier (most first), then name.
     hit.sort(key=lambda h: h[:3])
     counts = [sum(1 for h in hit if h[0] == t) for t in range(len(TIER_NAMES))]
@@ -1001,11 +1019,12 @@ def cmd_for_paths(root: str, conf: dict, paths, label: str = None, noun: str = "
         print(line)
     for r in uni:
         print(f"\n- [ ] {r['name']} (universal)\n      {r['description']}\n      {r['path']}")
-    for t, _, _, r in hit:
+    # Each item's first line ends with where the class bit (TOOL-dLinkedLibrary-105 S2), in both forms.
+    for t, _, _, r, bit in hit:
         if t in full:
-            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]})\n      {r['description']}\n      {r['path']}")
+            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]}) · bit at {bit}\n      {r['description']}\n      {r['path']}")
         else:
-            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]}) · {r['path']}")
+            print(f"\n- [ ] {r['name']} ({TIER_NAMES[t]}) · {r['path']} · bit at {bit}")
     # Moved invariants are never ranked or cut: an item that widens a review is never compacted away.
     for r in moved:
         print(f"\n{MOVED_INVARIANT_ITEM.format(name=r['name'])}\n      {r['description']}\n      {r['path']}")
@@ -1369,6 +1388,14 @@ def cmd_selftest() -> int:
         arm("--report lists the dead anchor under its record",
             "dead anchors     : 1 of 2 in 1 class record(s)\n    memory/gotchas/d.md\n        no/such/thing.sh\n",
             lambda: cmd_report(td, cd))
+        # TOOL-dLinkedLibrary-105 AC2: every anchor dead and not gated — the class can never fire, so red.
+        # RED with S4's arm dropped from `cmd_check`, which leaves only the advisory at exit 0.
+        tnf = os.path.join(base, "never-fires"); os.makedirs(tnf)
+        cnf = _scratch(tnf, {"nf.md": _rec("nf", "d", "Fires on `no/such/thing.sh`. Gated by the hygiene gate.\n")})
+        cmd_write(tnf, cnf); run("git", "add", "-A", cwd=tnf); run("git", "commit", "-q", "-m", "i", "--no-verify", cwd=tnf)
+        arm("TOOL-dLinkedLibrary-105 AC2: check 19 reds a class whose every anchor selects no tracked path",
+            "HYGIENE check 19: memory/gotchas/nf.md has no anchor that selects a tracked path and is not gated",
+            lambda: cmd_check(tnf, cnf))
 
         # the universal BUDGET.
         t6 = os.path.join(base, "budget"); os.makedirs(t6)
@@ -1492,9 +1519,10 @@ def cmd_selftest() -> int:
                  "u.md": _rec("u", "d", "Everywhere. No machine gate.\n", universal=True)}
         cut = {f"p{i}.md": _rec(f"p{i}", "d", f"Fires on `{tgt}`. {G}") for i in (1, 2)}
         cut.update({f"d{i:02}.md": _rec(f"d{i:02}", "d", f"Fires on `{PFX}sub/`. {G}") for i in range(1, 12)})
-        want3 = ["- [ ] u (universal)", "- [ ] c-path (path)", "- [ ] b-dir (directory)", "- [ ] a-base (basename)"]
-        wantc = (["- [ ] p1 (path)", "- [ ] p2 (path)"]
-                 + [f"- [ ] d{i:02} (directory) · memory/gotchas/d{i:02}.md" for i in range(1, 12)])
+        want3 = ["- [ ] u (universal)", f"- [ ] c-path (path) · bit at {tgt}", f"- [ ] b-dir (directory) · bit at {PFX}sub/",
+                 "- [ ] a-base (basename) · bit at elsewhere/target.sh"]
+        wantc = ([f"- [ ] p1 (path) · bit at {tgt}", f"- [ ] p2 (path) · bit at {tgt}"]
+                 + [f"- [ ] d{i:02} (directory) · memory/gotchas/d{i:02}.md · bit at {PFX}sub/" for i in range(1, 12)])
         for tag, recs_, want in (("three tiers", three, want3), ("2 path + 11 directory", cut, wantc)):
             tt = os.path.join(base, tag.replace(" ", "-").replace("+", "")); os.makedirs(tt)
             ct = _scratch(tt, recs_, {tgt: "#!/usr/bin/env bash\n"})
@@ -1511,7 +1539,25 @@ def cmd_selftest() -> int:
                 arm(f"{verb} ranks by specificity and cuts whole tiers: {tag}", "[rc=0]",
                     lambda got=got, want=want: 0 if got == want else 1)
         arm("the third header line counts each tier", "# by anchor specificity: 2 path · 11 directory · "
-            "0 basename; a cut tier prints one line per class", lambda: cmd_for_paths(tt, ct, [tgt]))
+            "0 basename · 0 record; a cut tier prints one line per class", lambda: cmd_for_paths(tt, ct, [tgt]))
+
+        # ---- TOOL-dLinkedLibrary-105 AC1: a class anchored only on a build record under the memory root
+        # ---- ranks last, at tier `record`, behind a tool-path class, and each item ends with the anchor
+        # ---- that ranked it. RED with `derive_anchor_tier`'s record arm dropped (the record reads `path`)
+        # ---- or with the `bit at` suffix dropped.
+        rec_p = "memory/builds/bOne/reviews/r.md"
+        trec = os.path.join(base, "record-tier"); os.makedirs(trec)
+        crec = _scratch(trec, {"a-rec.md": _rec("a-rec", "d", f"Bit on `{rec_p}`. {G}"),
+                               "b-tool.md": _rec("b-tool", "d", f"Fires on `{tgt}`. {G}")}, {rec_p: "r\n", tgt: "x\n"})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            cmd_for_paths(trec, crec, [rec_p, tgt])
+        rtext = out.getvalue()
+        arm("TOOL-dLinkedLibrary-105 AC1: a record-path anchor ranks last at `record`, each item `bit at` its anchor",
+            "[rc=0]", lambda: (print(rtext), 0 if [ln for ln in rtext.split("\n") if ln.startswith("- [ ] ")]
+                               == [f"- [ ] b-tool (path) · bit at {tgt}", f"- [ ] a-rec (record) · bit at {rec_p}"]
+                               and "\n# by anchor specificity: 1 path · 0 directory · 0 basename · 1 record;" in rtext
+                               else 1)[1])
 
         # ---- TOOL-aGraftedHelix-3: the invariant kind (I5), its check 18/19 arms, and the by-design
         # ---- block (I4). The decision `ARCH-tOne-1` is DEFINED by the fixture's decision-log row, so
@@ -1848,10 +1894,10 @@ def cmd_selftest() -> int:
         ktext = run_capture(lambda: cmd_for_diff(tk, ck, "HEAD~1..HEAD"))
         kitems = [ln for ln in ktext.split("\n") if ln.startswith("- ")]
         arm("one checklist: universal, ranked class, moved invariant, then the by-design block last", "[rc=0]",
-            lambda: 0 if kitems == ["- [ ] u (universal)", "- [ ] c-path (path)",
+            lambda: 0 if kitems == ["- [ ] u (universal)", f"- [ ] c-path (path) · bit at {gate}",
                                     MOVED_INVARIANT_ITEM.format(name="inv-new"), want_line]
             and extract_block(ktext) == [head1, want_line]
-            and "\n# by anchor specificity: 1 path · 0 directory · 0 basename;" in ktext else 1)
+            and "\n# by anchor specificity: 1 path · 0 directory · 0 basename · 0 record;" in ktext else 1)
 
         # ---- TOOL-dLinkedLibrary-22 AC1-AC3: a class's four fields, each value graded against its set,
         # ---- a `from` resolved against the tracked review records, and GOTCHA_FIELDS as the switch.
@@ -1944,6 +1990,18 @@ def cmd_selftest() -> int:
             lambda: (print(ctext), 0 if "- [ ] c-ungated" in ctext and "- [ ] c-gated" not in ctext
                      and "\n# 1 class(es) selected by an anchor + 0 universal\n# 1 gated class(es) left off: c-gated\n"
                      in ctext and ctext.index("# 1 gated") < ctext.index("\n- ") else 1)[1])
+        # TOOL-dLinkedLibrary-105 AC2: the same never-fires shape on the GATED class passes — its anchor
+        # moved to a dead path, its observation untouched. RED with the `gated` exemption dropped.
+        gated_rel = os.path.join(ta, cat, "c-gated.md")
+        gated_text = read(gated_rel)
+        write(gated_rel, gated_text.replace(f"`{gate}`", "`no/such/thing.sh`"))
+        try:
+            dtext = run_capture_rc(ta, ca)
+        finally:
+            write(gated_rel, gated_text)
+        arm("TOOL-dLinkedLibrary-105 AC2: a gated class whose every anchor is dead passes check 19", "[rc=0]",
+            lambda: (print(dtext), 0 if "[rc=0]" in dtext and "c-gated.md has no anchor" not in dtext
+                     and read_status(ta, ca, "c-gated")[0] == "gated" else 1)[1])
         write(os.path.join(ta, plant_rel), plant.replace("BROKEN", "BROKEn"))
         run("git", "add", "--", plant_rel, cwd=ta)
         arm("AC4 one byte of the plant edited and staged makes the observation stale", f"('partly-gated', {REASON_STALE!r})",
