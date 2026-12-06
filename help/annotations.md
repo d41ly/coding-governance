@@ -39,18 +39,18 @@ to that record.
 ## The two keys
 
 Set them in `.governance/policy.toml`; `python tools/policy/policy.py get <key>` reads the value in
-force.
+force; each key's summary and usage are documented in [Policy keys](reference/policy.md).
 
 | Key | Values | Default | What it does |
 |---|---|---|---|
-| `annotations.grammar` | `voluntary`, `required`, `pushed-at-read` | `voluntary` | Under `voluntary` only a comment block that carries a `gov:note` head line is graded. Under `required` every comment block a change touches since the compare base must open with one. `pushed-at-read` grades as `voluntary`. <!-- usage: policy:annotations.grammar 587e8842 --> |
-| `annotations.resolve-scope` | `every-comment-ref`, `notes` | `every-comment-ref` | Under `notes` every `refs=` id must be defined by a record and every `refs=` path tracked. Under `every-comment-ref` so must every id any comment line cites whose slug some record anchors, and every memory path such a line cites. <!-- usage: policy:annotations.resolve-scope 86677287 --> |
+| `annotations.grammar` | `voluntary`, `required`, `pushed-at-read` | `voluntary` | Under `voluntary` only a comment block that carries a `gov:note` head line is graded. Under `required` every comment block a change touches since the compare base must open with one. `pushed-at-read` grades as `voluntary`. |
+| `annotations.resolve-scope` | `every-comment-ref`, `notes` | `every-comment-ref` | Under `notes` every `refs=` id must be defined by a record and every `refs=` path tracked. Under `every-comment-ref` so must every id any comment line cites whose slug some record anchors, and every memory path such a line cites. |
 
 ## What the checks refuse
 
 `python tools/memory-tree/annotations.py check [--only <arm>] [--base <rev>]` prints one line per
 finding, `annotations: <arm>: <path>:<line> · <rule>`, then a summary per arm, and exits 1 on any
-finding. An arm with nothing to grade prints `unarmed` and exits 0. <!-- usage: script:tools/memory-tree/annotations.py#check 1cb96e96 -->
+finding. An arm with nothing to grade prints `unarmed` and exits 0. The `check` verb is documented beside the marker namespace in [tags](tags.md).
 
 - **`grammar`** — a head line the parser refuses (a bad tag, no `→`, a definition over 80
   characters, a bare `gov:feature` segment, a malformed `refs=`), a `MUST` or `NEVER` block with no
