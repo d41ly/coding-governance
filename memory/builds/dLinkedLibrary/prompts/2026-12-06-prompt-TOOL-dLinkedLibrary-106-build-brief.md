@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-106` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-05-spec-TOOL-dLinkedLibrary-106.md` and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-106` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-05-spec-TOOL-dLinkedLibrary-106.md` (rev-2) and commit it as one pass, so its section 5 criteria hold at the pass tip.
 
 ### Items
 
@@ -40,6 +40,12 @@ Build `TOOL-dLinkedLibrary-106` from its spec `memory/builds/dLinkedLibrary/spec
   stop and return committed:false naming the refused command: never route around it.
 - §3 forbids any change to `tools/memory-tree/gotchas.py`. Where a criterion cannot hold without one, return
   committed:false naming it.
+- A first pass of this unit diverged and committed nothing: its plants sat in `memory/gotchas/planted/`, which
+  the map's flat `gotcha-classes` inventory refuses. Rev-2 (§7 F1) moves every plant flat beside its record as
+  `memory/gotchas/<class>.patch`, and adds the not-records entry in `tools/memory-tree/record-kinds.toml` and the
+  `patch` extension in `.lexicon.conf`. That pass's whole staged diff is kept at
+  `C:/Temp/claude/s/585128233364/scratchpad/TOOL-106-staged-work.patch`: apply what still holds under rev-2,
+  re-pointing each `planted:` line and plant path, rather than re-deriving the classes' fields.
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it.
 
@@ -48,9 +54,9 @@ Build `TOOL-dLinkedLibrary-106` from its spec `memory/builds/dLinkedLibrary/spec
 - One pass commit, its subject naming `TOOL-dLinkedLibrary-106`, its FINAL trailer block carrying
   `Pass: TOOL-dLinkedLibrary-106` beside `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`, and nothing
   after it. Stage explicit paths only, never `git add -A`.
-- The spec's status is already `INPROGRESS`; move it to `CLOSED` only in the pass commit, after every edit has
-  landed. Run `python tools/memory-tree/gen_build_index.py --write` after staging and commit every declared file
-  it rewrites.
+- Leave the spec's status at `INPROGRESS`: the card routes another unit, so scratch-guard refuses a builder's
+  flip here, and the main loop moves it to `CLOSED` when it merges your branch. Run
+  `python tools/memory-tree/gen_build_index.py --write` after staging and commit every declared file it rewrites.
 - Write the acceptance ledger `memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-106-acceptance-ledger.md`
   in the pass commit: one line per section 5 criterion, each leading with a backticked token that criterion
   itself spells; a criterion whose observation is a gate leg is owed to the close.
