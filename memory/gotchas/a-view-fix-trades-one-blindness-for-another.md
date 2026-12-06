@@ -7,6 +7,7 @@ cause: logic
 language: javascript
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: spawn-guard self-test
 ---
 
 # A view fix trades one blindness for another

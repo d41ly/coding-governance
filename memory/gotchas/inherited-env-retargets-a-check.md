@@ -7,6 +7,7 @@ cause: logic
 language: python
 platform: any
 from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#M6
+gate: run-gates canary
 ---
 
 # An inherited environment variable retargets a check

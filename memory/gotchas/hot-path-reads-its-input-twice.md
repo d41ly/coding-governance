@@ -7,6 +7,7 @@ cause: process-cost
 language: python
 platform: any
 from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M7
+gate: spec-tokens self-test
 ---
 
 # A hot path reads its input twice

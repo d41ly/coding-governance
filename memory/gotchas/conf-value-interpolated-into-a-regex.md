@@ -6,6 +6,7 @@ cause: quoting
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: agent-cap restatement self-test
 ---
 
 # A conf value interpolated into a REGEX is validated, not escaped

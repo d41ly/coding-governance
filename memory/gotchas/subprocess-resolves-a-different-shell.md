@@ -7,6 +7,7 @@ cause: interpreter-discovery
 language: python
 platform: windows-gitbash
 from: none — the record names no source finding
+shape: syntactic
 ---
 
 # The name of a shell is not a program

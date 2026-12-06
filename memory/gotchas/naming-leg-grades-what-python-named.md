@@ -6,6 +6,9 @@ cause: logic
 language: python
 platform: any
 from: none — filed from a measurement, not a review finding
+gate: lexicon naming predicates
+planted: memory/gotchas/naming-leg-grades-what-python-named.patch
+observed: refused 559725ef 71cbe067 2026-12-06
 ---
 
 # The naming leg grades more surface than it looks like it does

@@ -6,6 +6,7 @@ cause: method
 language: none
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+shape: syntactic
 ---
 
 # A new build record owes a `Serves:` line, and its filename may not mint an id

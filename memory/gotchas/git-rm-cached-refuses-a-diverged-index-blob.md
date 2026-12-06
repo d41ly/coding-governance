@@ -7,6 +7,8 @@ cause: logic
 language: python
 platform: any
 from: none — filed from a measurement, not a review finding
+gate: scratch-guard self-test
+shape: syntactic
 ---
 
 # `git rm --cached` refuses the one state a fixture cleanup meets

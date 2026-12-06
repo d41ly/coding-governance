@@ -7,6 +7,7 @@ cause: logic
 language: javascript
 platform: any
 from: 2026-11-12-review-TOOL-aNimbleMend-1-closing-diff-review-round1#M13
+gate: unattended-build self-test
 ---
 
 # A fixed base that assumes one commit per pass

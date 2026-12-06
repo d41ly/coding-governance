@@ -6,6 +6,8 @@ cause: paths
 language: javascript
 platform: windows-gitbash
 from: none — filed from a measurement, not a review finding
+gate: scratch-guard self-test
+planted: memory/gotchas/allowlist-narrower-than-the-root-it-guards.patch
 ---
 
 # An allowlist narrower than the root it guards

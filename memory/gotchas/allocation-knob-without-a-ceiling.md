@@ -7,6 +7,7 @@ cause: logic
 language: any
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: run-gates canary
 ---
 
 # One more digit was a hang

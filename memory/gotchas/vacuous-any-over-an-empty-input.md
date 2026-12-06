@@ -8,6 +8,7 @@ cause: logic
 language: python
 platform: any
 from: 2026-11-27-review-TOOL-aTetheredBrood-23-closing-diff-round1#1
+gate: leak shapes (every leftover ends within its bound)
 ---
 
 # A quantifier guard over an empty input says nothing about the input

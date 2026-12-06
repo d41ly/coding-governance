@@ -7,6 +7,7 @@ cause: shell
 language: bash
 platform: windows-gitbash
 from: none — filed from an incident, not a review finding
+gate: settings-merge selftest
 ---
 
 # `bash -c` with a multi-line body, launched from Windows python

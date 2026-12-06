@@ -7,6 +7,9 @@ cause: paths
 language: any
 platform: any
 from: none — filed from a measurement, not a review finding
+gate: shell hygiene (a location probe asked from a moved directory)
+planted: memory/gotchas/inherited-git-dir-pins-the-work-tree-to-the-cwd.patch
+shape: syntactic
 ---
 
 # An inherited GIT_DIR makes `git -C <dir>` answer about `<dir>` as if it were the root

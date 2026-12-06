@@ -6,6 +6,7 @@ cause: logic
 language: python
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: memory-recall kit selftest
 ---
 
 # The anchor resolves above the thing it was meant to find

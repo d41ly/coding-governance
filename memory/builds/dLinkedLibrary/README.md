@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 350 bound to this build, across 4 record folder(s).
+Records: 351 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -308,7 +308,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-10.md` and 12 more under build/ |
 | widen | `2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3.md`, `2026-12-05-build-TOOL-dLinkedLibrary-49-widen-6.md` and 4 more under build/ |
 | research | `2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck.md`, `2026-11-05-build-TOOL-dLinkedLibrary-1-reground-returns.md` and 14 more under build/ |
-| logs | `2026-12-06-build-TOOL-dLinkedLibrary-67-acceptance-ledger.md`, `2026-12-06-build-TOOL-dLinkedLibrary-60-acceptance-ledger.md` and 29 more under build/ |
+| logs | `2026-12-06-build-TOOL-dLinkedLibrary-67-acceptance-ledger.md`, `2026-12-06-build-TOOL-dLinkedLibrary-60-acceptance-ledger.md` and 30 more under build/ |
 | open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

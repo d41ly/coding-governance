@@ -6,6 +6,7 @@ cause: logic
 language: bash
 platform: any
 from: none — filed from a measurement, not a review finding
+gate: memory-hygiene self-test
 ---
 
 # Checks 13-15 alone are pin-gated; a fixture without a pin arms nothing there

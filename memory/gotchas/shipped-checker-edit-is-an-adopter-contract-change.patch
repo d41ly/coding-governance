@@ -1,0 +1,12 @@
+diff --git a/skills/session-kickoff/manifest-check.sh b/skills/session-kickoff/manifest-check.sh
+--- a/skills/session-kickoff/manifest-check.sh
++++ b/skills/session-kickoff/manifest-check.sh
+@@ -3760,7 +3760,7 @@
+ if [ "$MAX_MANIFEST_BYTES" -gt 0 ] && [ "$c7bytes" -gt "$MAX_MANIFEST_BYTES" ] && ! check_budget_breach manifest-bytes "$c7bytes" bytes "$MAX_MANIFEST_BYTES" "$MF"; then
+   c7over=$((c7bytes - MAX_MANIFEST_BYTES))
+   _r=$(read_budget_rule manifest-bytes)
+-  fail 7 "the manifest is over its size limit and must be trimmed, not have the limit raised: $c7bytes bytes, $c7over over the $MAX_MANIFEST_BYTES-byte limit in $MF${_r:+ ($_r)}"
++  fail 7 "the manifest is over its size limit, so trim it or raise the limit: $c7bytes bytes, $c7over over the $MAX_MANIFEST_BYTES-byte limit in $MF${_r:+ ($_r)}"
+ fi
+ 
+ # C8 — LINE LENGTH, in BYTES. awk's length() counts bytes on this platform, and portable character

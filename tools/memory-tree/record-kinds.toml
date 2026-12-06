@@ -37,6 +37,7 @@
 
 not-records = [
   { glob = "memory/gotchas/INDEX.md", why = "the bug-class catalogue's index, rendered by gotchas.py --write from the gotcha records" },
+  { glob = "memory/gotchas/*.patch", why = "a bug class's planted case, the diff gotchas.py --observe applies for the class whose planted: names it" },
   { glob = "memory/guides/**", why = "a rendered or authored guide the charter points at, no record" },
   { glob = "memory/map/**", why = "the codebase map's dossiers and generated indexes, no record" },
   { glob = "memory/README.md", why = "the memory tree's own front page" },

@@ -7,6 +7,7 @@ cause: logic
 language: any
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: unattended kit gate
 ---
 
 # `-1` is a prefix of `-10`, and the join is always wrong in the same direction

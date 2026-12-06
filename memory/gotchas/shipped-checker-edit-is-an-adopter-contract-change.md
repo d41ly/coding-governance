@@ -6,6 +6,8 @@ cause: method
 language: none
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: manifest-check self-test
+planted: memory/gotchas/shipped-checker-edit-is-an-adopter-contract-change.patch
 ---
 
 # Editing the shipped `manifest-check.sh` is an adopter contract change

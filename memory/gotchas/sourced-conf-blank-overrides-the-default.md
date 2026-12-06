@@ -6,6 +6,7 @@ cause: shell
 language: bash
 platform: any
 from: none — filed from an incident, not a review finding
+gate: memory-hygiene self-test
 ---
 
 # A sourced conf overrides a preset with BLANK, and blank means skip

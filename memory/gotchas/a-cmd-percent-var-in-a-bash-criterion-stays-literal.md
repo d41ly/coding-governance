@@ -7,6 +7,7 @@ cause: shell
 language: bash
 platform: windows-gitbash
 from: 2026-10-26-review-TOOL-dTotalRecall-37-spec-audit-round1#21
+shape: syntactic
 ---
 
 # A cmd.exe variable in a bash criterion stays literal

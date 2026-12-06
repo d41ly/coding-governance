@@ -7,6 +7,7 @@ cause: line-endings
 language: bash
 platform: windows-gitbash
 from: none — filed from an incident, not a review finding
+shape: syntactic
 ---
 
 # An MSYS `grep` sees a CR on every line of a file that has none

@@ -7,6 +7,7 @@ cause: shell
 language: bash
 platform: any
 from: none — names its review by build and round, not by a review record and finding
+gate: run-gates run-log line
 ---
 
 # A signal trap that exits runs the exit handler twice

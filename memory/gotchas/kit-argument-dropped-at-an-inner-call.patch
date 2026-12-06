@@ -1,0 +1,12 @@
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -916,7 +916,7 @@
+         runs = [p for p in listed.decode("utf-8", "replace").split("\n") if RUN_RECORD.match(p.rsplit("/", 1)[-1])]
+         if not runs:
+             return landed
+-        gbi, backlog, row_grammar = load_run_readers(kit)
++        gbi, backlog, row_grammar = load_run_readers()
+         try:
+             families = row_grammar.derive_families(conf)
+         except row_grammar.Problem as exc:
