@@ -982,7 +982,9 @@ the three refuses, naming it. An absent policy kit, or a key read that refuses, 
 `read-only-probes` and prints one `NOTE —` line saying which.
 
 The refusal, from scratch-guard, its head line rendered from this kit's `messages.json`; rule 9 prints
-`checkFreeAction`'s same two lines after `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this <tool> call — `:
+`checkFreeAction`'s same two lines under the roles kit's own head line, `hooks.spawn-guard.free-action.deny` in that
+kit's `messages.json`, `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this call: …`, and the tool's
+name:
 
 ```
 BLOCKED by scratch-guard: the session's `actions.free` arm refuses this act. Below, in order: its refusal and remedy, any note, and the card preconditions a refused commit does not meet.

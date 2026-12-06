@@ -111,8 +111,8 @@
  * `## pointers`, a `card-owner —` line naming the payload's session and a route naming a build: an
  * `item —` instance key admits; at `item — none` the policy key `actions.free` decides, and only
  * `recorded-anything` admits a spawn, appending one line to `gov-free-actions.log` under the git common
- * dir. A refusal prints the check's two lines after `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8)
- * refused this <tool> call — `; a card with pointers that does not arm, or an armed one whose `item —`
+ * dir. A refusal renders the key `hooks.spawn-guard.free-action.deny`, the check's two lines and any note its
+ * slots; a card with pointers that does not arm, or an armed one whose `item —`
  * line reads `skipped: <why>`, prints one `spawn-guard: rule 9 unarmed — <why>` line, the skipped one's
  * `<why>` reading `item pointer skipped: <why>` (KICK-dKeptSession-43); a value read as the default,
  * its key absent or refused, prints one NOTE; a throw refuses, a malformed `item —` line's naming it. No card file, or one with no `## pointers`, adds no rule and prints nothing.
@@ -138,6 +138,12 @@
  * and the object, refuses rather than hides. A nested file edited after admission and before its call loads is not
  * compared again.
  *
+ * THE TEXTS (TOOL-dWellOiledMachine-965). Every refusal renders from this kit's `messages.json` through the hooks
+ * kit's `render-message.js`, loaded by `loadMessages`: each site calls `renderRefusal` with its own quoted key
+ * `hooks.spawn-guard.<rule>[.<site>]` and its values as slots, and a part picked by a condition is a section
+ * `renderMessage` renders into one slot. The texts are the roles kit's units in `instructions.toml`, rendered by
+ * `render_playbook.py --render-scope messages`; a missing table, key or module still refuses, naming the key.
+ *
  * Wiring (per project): run `python <prefix>/settings-merge.py` (idempotent), whose default fragment is this
  * kit's `spawn-guard.fragment.json`; or merge it by hand:
  *   "hooks": { "PreToolUse": [ { "matcher": "Workflow|Agent",
@@ -147,6 +153,29 @@
  * main() exits 0 on any other tool_name. Blocks via exit 2 + stderr (version-robust; no JSON-schema dependency).
  */
 'use strict'
+
+// The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
+const path = require('path')
+
+/**
+ * The hooks kit's `render-message.js`, loaded once through `resolveKitDir`, for this kit's texts to render from
+ * `messages.json` beside this file; where the load throws, a stand-in whose refusal still refuses, naming the key
+ * and `render-message.js not loaded` (TOOL-dWellOiledMachine-21 S5). A byte copy of `run-lease.js`'s.
+ */
+function loadMessages() {
+  if (!loadMessages.at) {
+    try {
+      loadMessages.at = require(path.join(resolveKitDir('hooks', 'render-message.js', __dirname), 'render-message.js'))
+    } catch {
+      const why = 'render-message.js not loaded'
+      loadMessages.at = {
+        renderRefusal: (key) => `BLOCKED by ${String(key).split('.')[1]}: message ${key} unavailable (${why})\nrule — ${String(key).split('.')[2]}\n`,
+        renderMessage: (key) => `message ${key} unavailable (${why})`,
+      }
+    }
+  }
+  return loadMessages.at
+}
 
 // The hooks kit's `scratch-guard.js`, loaded once through `resolveKitDir`; a throw where it does not resolve,
 // which `main()` turns into a refusal of the call (§4 "Disposition": a guard that cannot read does not admit).
@@ -243,24 +272,24 @@ function readTaskBlocks(section) {
 // line, a `HANDOFF_MARK_RE` line or a `Framed by:` line refuses, and so does a block whose own walk by the sibling's
 // `readUnfencedLines` ends on its open-fence yield. That walk stops at the block's first `### ` line, which only a
 // fence the block opened can hold: the renderer refuses one in a typed value, fenced or not, so it is the next
-// block's heading swallowed. `lead` is the count of `where`'s lines before the section, so each refusal names the
-// line there. null to admit, else the refusal naming the block and the line.
-function checkTypedBlocks(section, lead, where) {
+// block's heading swallowed. `lead` is the count of the text's lines before the section, so each refusal names the
+// line there; the caller's key names the text. null to admit, else the rendered reason naming the block and the line.
+function checkTypedBlocks(section, lead) {
   const sg = loadScratchGuard()
+  const { renderMessage } = loadMessages()
   const lines = String(section).replace(/\r/g, '').split('\n')
-  const remedy = 'a typed input\'s block is authored text, so it may hold no fact, marker or `Framed by:` line and must close every fence it opens; correct the value and re-render with handoff.py render.'
   for (const b of readTaskBlocks(section)) {
     if (!TYPED_INPUTS.includes(b.input)) continue
     for (let n = (b.fact || b.first) + 1; n <= b.last; n++) {
       const line = lines[n - 1]
       if (FACT_RE.test(line) || sg.HANDOFF_MARK_RE.test(line) || /^Framed by:/.test(line)) {
-        return `input:${b.input}: line ${lead + n} of ${where} reads ${JSON.stringify(line.slice(0, 120))}, an executor line inside a typed block; ${remedy}`
+        return renderMessage('hooks.spawn-guard.role-handoff.typed-line', { block: `input:${b.input}`, line: lead + n, read: JSON.stringify(line.slice(0, 120)) }, __dirname)
       }
     }
     const body = lines.slice(b.first, b.last)
     const held = body.findIndex((l) => /^### /.test(l))
     for (const [n, line] of sg.readUnfencedLines(body.slice(0, held < 0 ? body.length : held).join('\n'))) {
-      if (line === null) return `input:${b.input}: the block leaves a fence opened at line ${lead + b.first + n} of ${where} unclosed; ${remedy}`
+      if (line === null) return renderMessage('hooks.spawn-guard.role-handoff.typed-open', { block: `input:${b.input}`, line: lead + b.first + n }, __dirname)
     }
   }
   return null
@@ -280,18 +309,18 @@ function readSectionLead(text, section) {
 // between that closer and the next unfenced heading. After the last handed block the one other line admitted is
 // the task envelope's closer `[/<path>]`, `path` the marker's own, as the section's last non-blank line (§8 F4).
 // `lead` is the count of the file's lines before the section, so each refusal names the line of the file. null to
-// admit, else the refusal naming the block and the line.
+// admit, else the rendered reason naming the block and the line.
 function checkBlockFences(section, lead, docPath) {
   const sg = loadScratchGuard()
+  const { renderMessage } = loadMessages()
   const lines = String(section).split('\n').map((l) => l.replace(/\r/g, ''))
   const read = new Map()
   for (const [n, line] of sg.readUnfencedLines(lines.join('\n'))) if (line !== null) read.set(n, line)
-  const remedy = 'every block of the task section opens outside a fence and a handed block\'s content lies inside its own; correct the value that moved the fence and re-render with handoff.py render.'
   const blocks = readTaskBlocks(section)
   for (const [n, line] of read) {
     if (!FACT_RE.test(line) || blocks.some((b) => b.fact === n)) continue
     const at = blocks.filter((b) => b.first < n).pop()
-    return `${at ? at.heading : 'opening'}: line ${lead + n} of the file reads a fact line no unfenced \`### \` heading stands two lines above, so it would stand as an executor fact; ${remedy}`
+    return renderMessage('hooks.spawn-guard.role-handoff.fence-fact', { block: at ? at.heading : 'opening', line: lead + n }, __dirname)
   }
   const pairs = blocks.filter((b) => b.fact !== null)
   const last = pairs[pairs.length - 1]
@@ -301,15 +330,15 @@ function checkBlockFences(section, lead, docPath) {
     let k = b.fact + 1
     while (k <= lines.length && lines[k - 1].trim() === '') k++
     const open = k <= lines.length ? /^ {0,3}(`{3,}|~{3,})/.exec(lines[k - 1]) : null
-    if (!open) return `${name}: line ${lead + k} of the file is not the opening line of the handed block's fence; ${remedy}`
+    if (!open) return renderMessage('hooks.spawn-guard.role-handoff.fence-open', { block: name, line: lead + k }, __dirname)
     let c = k + 1
     for (; c <= lines.length; c++) {
       const m = /^ {0,3}(`{3,}|~{3,})([\s\S]*)$/.exec(lines[c - 1])
       if (m && m[1][0] === open[1][0] && m[1].length >= open[1].length && /^[ \t]*$/.test(m[2])) break
     }
-    if (c > lines.length) return `${name}: the handed block's fence opened at line ${lead + k} of the file never closes; ${remedy}`
+    if (c > lines.length) return renderMessage('hooks.spawn-guard.role-handoff.fence-unclosed', { block: name, line: lead + k }, __dirname)
     for (let j = k + 1; j < c; j++) {
-      if (read.has(j)) return `${name}: line ${lead + j} of the file, inside the handed block's fence, is read outside a fence, so the handed content would stand as executor lines; ${remedy}`
+      if (read.has(j)) return renderMessage('hooks.spawn-guard.role-handoff.fence-leak', { block: name, line: lead + j }, __dirname)
     }
     let j = c + 1
     const extra = []
@@ -318,7 +347,7 @@ function checkBlockFences(section, lead, docPath) {
       j++
     }
     const closer = b === last && j > lines.length && extra.length === 1 && lines[extra[0] - 1].trimEnd() === `[/${docPath}]`
-    if (extra.length && !closer) return `${name}: line ${lead + extra[0]} of the file sits between the handed block's fence and the next block, where only blank lines may; ${remedy}`
+    if (extra.length && !closer) return renderMessage('hooks.spawn-guard.role-handoff.fence-extra', { block: name, line: lead + extra[0] }, __dirname)
   }
   return null
 }
@@ -337,7 +366,7 @@ function deriveBlobId(buf) {
 // `readUnfencedLines` yields are read, so a fact line quoted inside handed content is content (TOOL-dBoundRoles-38 S4).
 function checkFactKeys(section, root) {
   const fs = require('fs')
-  const path = require('path')
+  const { renderMessage } = loadMessages()
   for (const [, line] of loadScratchGuard().readUnfencedLines(section)) {
     const f = line === null ? null : FACT_RE.exec(line)
     const m = f ? FACT_SOURCE_RE.exec(f.groups.key) : null
@@ -348,14 +377,14 @@ function checkFactKeys(section, root) {
     if (card !== null) {
       const sg = loadScratchGuard()
       const top = sg.resolveToplevel(root)
-      const read = top ? sg.readCard(sg.resolveCommonDir(top), card) : { text: null, shown: '(no card: no checkout)' }
-      now = read.text === null ? `nothing, ${read.shown}` : deriveBlobId(Buffer.from(read.text, 'utf8'))
+      const read = top ? sg.readCard(sg.resolveCommonDir(top), card) : { text: null, shown: renderMessage('hooks.spawn-guard.role-handoff.card-no-checkout', {}, __dirname) }
+      now = read.text === null ? renderMessage('hooks.spawn-guard.role-handoff.fact-no-card', { card: read.shown }, __dirname) : deriveBlobId(Buffer.from(read.text, 'utf8'))
     } else if (path.isAbsolute(g.ref) || /^[A-Za-z]:/.test(g.ref) || g.ref.split(/[\\/]/).includes('..')) {
-      now = 'nothing: the key names no path inside the checkout'
+      now = renderMessage('hooks.spawn-guard.role-handoff.fact-no-path', {}, __dirname)
     } else {
-      try { now = deriveBlobId(fs.readFileSync(path.join(root, ...g.ref.split('/')))) } catch { now = 'nothing: no file is there' }
+      try { now = deriveBlobId(fs.readFileSync(path.join(root, ...g.ref.split('/')))) } catch { now = renderMessage('hooks.spawn-guard.role-handoff.fact-no-file', {}, __dirname) }
     }
-    if (now !== g.sha) return `fact: ${f.groups.key} was cut at ${g.sha}, and its source now reads ${now}: re-render the handoff, which cuts it fresh, with handoff.py render.`
+    if (now !== g.sha) return renderMessage('hooks.spawn-guard.role-handoff.fact-cut', { key: f.groups.key, sha: g.sha, now }, __dirname)
   }
   return null
 }
@@ -369,30 +398,29 @@ function checkFactKeys(section, root) {
 // sessions routing one unit, or a card edited by hand, which the write gate's card rules govern.
 function checkItemBinding(m, sessionId, root) {
   if (m.item === null || m.item === '-') return null
-  const path = require('path')
   const sg = loadScratchGuard()
+  const { renderMessage } = loadMessages()
   const top = sg.resolveToplevel(root)
   const common = top ? sg.resolveCommonDir(top) : null
   const card = typeof sessionId !== 'string' || sessionId === ''
-    ? { text: null, shown: '(no card: the call carries no session_id)' }
-    : common ? sg.readCard(common, sessionId) : { text: null, shown: '(no card: no git directory above the checkout)' }
-  const remedy = `an item's work order spawns only in a session whose card routes its unit; spawn it from the session oriented for ${m.unit}, or re-render it with handoff.py render for a unit this session's card routes.`
-  if (card.text === null) return `item ${m.item}: the work order is cut for unit ${m.unit}, and this session's card does not read, ${card.shown}: ${remedy}`
+    ? { text: null, shown: renderMessage('hooks.spawn-guard.role-handoff.card-no-session', {}, __dirname) }
+    : common ? sg.readCard(common, sessionId) : { text: null, shown: renderMessage('hooks.spawn-guard.role-handoff.card-no-git', {}, __dirname) }
+  if (card.text === null) return renderMessage('hooks.spawn-guard.role-handoff.item-unread', { item: m.item, unit: m.unit, card: card.shown }, __dirname)
   const units = sg.extractRouteUnits(card.text).units.map((u) => u.unit)
   if (units.includes(m.unit)) return null
-  return `item ${m.item}: the work order is cut for unit ${m.unit}, and the card ${card.shown} routes ${units.length ? units.join(', ') : 'no unit'}: ${remedy}`
+  return renderMessage('hooks.spawn-guard.role-handoff.item-unrouted', { item: m.item, unit: m.unit, card: card.shown, units: units.join(', ') || '(none)' }, __dirname)
 }
 
-// The refusal: the rule, the tool, the reason, and the route that passes.
-function renderHandoffDeny(tool, why, index) {
+// The slot values every rule-6 refusal ends with: `route`, the route that passes for the tool, and `author`, the
+// line naming `prompts.author` on an `Agent` call whose checkout resolved (S6), empty otherwise. Each refusal site
+// calls `renderRefusal` with its own key and these values beside its own.
+function deriveHandoffSlots(tool, index, root) {
+  const { renderMessage } = loadMessages()
   const roles = index && index.roles ? Object.keys(index.roles).filter((n) => index.roles[n].agent === true).sort() : []
   const route = tool === 'Agent'
-    ? `The agent-true roles are: ${roles.join(', ') || '(none)'}. Render the handoff with ` +
-      `\`handoff.py render --role <name> --build <slug> --part task\`, then pass its output unchanged as ` +
-      `\`prompt\` with \`subagent_type\` that role and \`description\` the name it prints on stderr.`
-    : `The declared harnesses are: ${(index && index.harnesses ? index.harnesses : []).join(', ') || '(none)'}. ` +
-      `Run one by \`scriptPath\` and pass, in \`args\`, the \`roles\` object \`handoff.py harness-args <harness>\` prints.`
-  return `BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this ${tool} call — ${why}\n${route}\n`
+    ? renderMessage('hooks.spawn-guard.role-handoff.route-agent', { roles: roles.join(', ') || '(none)' }, __dirname)
+    : renderMessage('hooks.spawn-guard.role-handoff.route-harness', { harnesses: (index && index.harnesses ? index.harnesses : []).join(', ') || '(none)' }, __dirname)
+  return { route, author: tool === 'Agent' && root ? renderAuthorNote(root) : '' }
 }
 
 // TOOL-dBoundRoles-10 S3 - the policy key `prompts.author`, who writes a worker's task: `prompt-writer`, its
@@ -415,126 +443,125 @@ function resolvePromptsAuthor(root) {
 // rule 6 judges the call as the rendered-handoff check alone; rule 7 refuses a refused policy read.
 function renderAuthorNote(root) {
   if (renderAuthorNote.at && renderAuthorNote.at.root === root) return renderAuthorNote.at.line
-  const remedy = 'The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file\'s one door, the loop kit\'s policy_edit.py.'
+  const { renderMessage } = loadMessages()
   let line
   let value
   try {
     const v = resolvePromptsAuthor(root)
     value = v
     line = v === null
-      ? `${PROMPTS_AUTHOR_KEY} unarmed — no policy kit resolves beside this hook, so rule 6 is the rendered-handoff check alone (TOOL-dBoundRoles-10).`
+      ? renderMessage('hooks.spawn-guard.role-handoff.author-unarmed', {}, __dirname)
       : v === 'requesting-worker-rendered'
-        ? `${PROMPTS_AUTHOR_KEY} is requesting-worker-rendered (TOOL-dBoundRoles-10): every task is a handoff the requesting session rendered with handoff.py render, which rule 6 checks. ${remedy}`
-        : `${PROMPTS_AUTHOR_KEY} is ${v} (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff rendered with handoff.py render --framed-by, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). ${remedy}`
+        ? renderMessage('hooks.spawn-guard.role-handoff.author-requesting', {}, __dirname)
+        : renderMessage('hooks.spawn-guard.role-handoff.author-framed', { value: v }, __dirname)
   } catch (e) {
-    line = `${PROMPTS_AUTHOR_KEY} could not be read (${String((e && e.message) || e).split(/\r?\n/)[0]}), so rule 6 judged this call as the rendered-handoff check alone (TOOL-dBoundRoles-10).`
+    line = renderMessage('hooks.spawn-guard.role-handoff.author-unread', { error: String((e && e.message) || e).split(/\r?\n/)[0] }, __dirname)
   }
   renderAuthorNote.at = { root, line, value }
   return line
 }
 
-// Rule 6 on an `Agent` call (§4 "The evaluation order", step 2): null to admit, else a deny string.
+// Rule 6 on an `Agent` call (§4 "The evaluation order", step 2): null to admit, else the rendered refusal.
 function checkHandoffSpawn(data, index, root) {
   const fs = require('fs')
-  const path = require('path')
-  // TOOL-dBoundRoles-10 S3 - prompts.author, read once per Agent call here, at the rule's start; main ends
-  // every rule-6 refusal of the call with the line this read composed.
+  const { renderRefusal } = loadMessages()
+  // TOOL-dBoundRoles-10 S3 - prompts.author, read once per Agent call here, at the rule's start; every rule-6
+  // refusal of the call carries the line this read composed as its `author` slot.
   renderAuthorNote(root)
+  const deriveSlots = () => deriveHandoffSlots('Agent', index, root)
   const ti = data.tool_input || {}
   const roles = Object.keys(index.roles).filter((n) => index.roles[n].agent === true)
-  if (!roles.length) return renderHandoffDeny('Agent', `UNARMED: ${index.shown} declares no agent-true role, so no spawn can be admitted.`, index)
+  if (!roles.length) return renderRefusal('hooks.spawn-guard.role-handoff.unarmed-agent', { index: index.shown, ...deriveSlots() }, __dirname)
   const type = ti.subagent_type
   if (typeof type !== 'string' || !Object.prototype.hasOwnProperty.call(index.roles, type) || index.roles[type].agent !== true) {
     const research = roles.filter((n) => index.roles[n].workflow === 'research').sort()
-    return renderHandoffDeny('Agent', `subagent_type ${JSON.stringify(type === undefined ? null : type)} is not an agent-true role of ${index.shown}; ` +
-      `a built-in agent type is never admitted${research.length ? `, and research or mapping runs as the ${research.join(' or ')} role` : ''}.`, index)
+    return renderRefusal('hooks.spawn-guard.role-handoff.subagent-type', {
+      type: JSON.stringify(type === undefined ? null : type), index: index.shown,
+      research: research.length ? loadMessages().renderMessage('hooks.spawn-guard.role-handoff.research', { roles: research.join(', ') }, __dirname) : '',
+      ...deriveSlots(),
+    }, __dirname)
   }
-  if (typeof ti.prompt !== 'string') return renderHandoffDeny('Agent', 'the call carries no `prompt` string.', index)
+  if (typeof ti.prompt !== 'string') return renderRefusal('hooks.spawn-guard.role-handoff.no-prompt', deriveSlots(), __dirname)
   // TOOL-dBoundRoles-58 S25 - the typed blocks first, before any marker is counted, so a marker forged in a typed
   // value is denied naming its block and its line, and not by the count alone; the file's own section below.
   const sent = extractTaskSection(ti.prompt)
-  const forged = sent === null ? null : checkTypedBlocks(sent, readSectionLead(ti.prompt, sent), 'the prompt')
-  if (forged) return renderHandoffDeny('Agent', forged, index)
+  const forged = sent === null ? null : checkTypedBlocks(sent, readSectionLead(ti.prompt, sent))
+  if (forged) return renderRefusal('hooks.spawn-guard.role-handoff.typed-prompt', { why: forged, ...deriveSlots() }, __dirname)
   const marks = loadScratchGuard().extractHandoffMarker(ti.prompt)
-  if (marks.length !== 1) return renderHandoffDeny('Agent', `the prompt carries ${marks.length} ${HANDOFF_MARK} marker lines; exactly one is required.`, index)
+  if (marks.length !== 1) return renderRefusal('hooks.spawn-guard.role-handoff.marker-count', { count: marks.length, ...deriveSlots() }, __dirname)
   const m = marks[0]
-  if (m.role !== type) return renderHandoffDeny('Agent', `the marker's role ${m.role} is not the subagent_type ${type}.`, index)
+  if (m.role !== type) return renderRefusal('hooks.spawn-guard.role-handoff.marker-role', { role: m.role, type, ...deriveSlots() }, __dirname)
   const parts = checkPromptPath(m.path, m.build)
-  if (!parts) {
-    return renderHandoffDeny('Agent', `the marker's path ${m.path} is not a repo-relative file under builds/${m.build}/prompts/ with no \`..\` segment.`, index)
-  }
+  if (!parts) return renderRefusal('hooks.spawn-guard.role-handoff.marker-path', { path: m.path, build: m.build, ...deriveSlots() }, __dirname)
   const file = path.join(root, ...parts)
   let st = null
   try { st = fs.statSync(file) } catch { st = null }
-  if (!st || !st.isFile()) return renderHandoffDeny('Agent', `the marker's path ${m.path} names no file under ${root.split(path.sep).join('/')}.`, index)
+  if (!st || !st.isFile()) return renderRefusal('hooks.spawn-guard.role-handoff.no-file', { path: m.path, root: root.split(path.sep).join('/'), ...deriveSlots() }, __dirname)
   const text = fs.readFileSync(file, 'utf8')
   // TOOL-dBoundRoles-46 S2 - each typed input's block held to the authored-line rule, before the file's markers are
   // counted, the role text and the fact re-cut, so a forged line is named here first.
   const section = extractTaskSection(text)
   const lead = section === null ? 0 : readSectionLead(text, section)
-  const typed = section === null ? null : checkTypedBlocks(section, lead, 'the file')
-  if (typed) return renderHandoffDeny('Agent', `${m.path}'s ${typed}`, index)
+  const typed = section === null ? null : checkTypedBlocks(section, lead)
+  if (typed) return renderRefusal('hooks.spawn-guard.role-handoff.typed-file', { path: m.path, why: typed, ...deriveSlots() }, __dirname)
   const fileMarks = loadScratchGuard().extractHandoffMarker(text)
   if (fileMarks.length !== 1 || fileMarks[0].line !== m.line) {
-    return renderHandoffDeny('Agent', `${m.path} does not hold exactly one marker line byte-equal to the prompt's (it holds ${fileMarks.length}).`, index)
+    return renderRefusal('hooks.spawn-guard.role-handoff.file-marker', { path: m.path, count: fileMarks.length, ...deriveSlots() }, __dirname)
   }
-  if (section === null) return renderHandoffDeny('Agent', `${m.path} holds no \`## Task\` line.`, index)
+  if (section === null) return renderRefusal('hooks.spawn-guard.role-handoff.no-task', { path: m.path, ...deriveSlots() }, __dirname)
   // F4 (a): the whole prompt is the marker, blank lines and the section — line endings folded, the two
   // ends trimmed, and each line's trailing whitespace aside. Anything else is a freeform prompt.
   const got = ti.prompt.replace(/\r\n/g, '\n').trim().split('\n').map((l) => l.trimEnd())
   const want = section.replace(/\s+$/, '').split('\n').map((l) => l.trimEnd())
   let k = 1
   while (k < got.length && got[k] === '') k++
-  if (got[0] !== m.line) return renderHandoffDeny('Agent', `prompt line 1 is not the marker line; it reads ${JSON.stringify(got[0].slice(0, 120))}.`, index)
+  if (got[0] !== m.line) return renderRefusal('hooks.spawn-guard.role-handoff.first-line', { read: JSON.stringify(got[0].slice(0, 120)), ...deriveSlots() }, __dirname)
   for (let j = 0; j <= want.length; j++) {
     const g = got[k + j]
     if (j === want.length ? g === undefined : g === want[j]) continue
-    return renderHandoffDeny('Agent', `prompt line ${k + j + 1} differs from ${m.path}'s \`## Task\` section: the prompt reads ` +
-      `${JSON.stringify(g === undefined ? '(end)' : g.slice(0, 120))}, the file ${JSON.stringify(j === want.length ? '(end)' : want[j].slice(0, 120))}. Resend the file's bytes.`, index)
+    return renderRefusal('hooks.spawn-guard.role-handoff.prompt-line', {
+      line: k + j + 1, path: m.path, prompt: JSON.stringify(g === undefined ? '(end)' : g.slice(0, 120)),
+      file: JSON.stringify(j === want.length ? '(end)' : want[j].slice(0, 120)), ...deriveSlots(),
+    }, __dirname)
   }
   const digest = buildTaskDigest(section)
-  if (digest !== m.taskSha) return renderHandoffDeny('Agent', `${m.path}'s \`## Task\` section hashes to ${digest}, and its marker says task-sha=${m.taskSha}: the file was edited after rendering.`, index)
+  if (digest !== m.taskSha) return renderRefusal('hooks.spawn-guard.role-handoff.task-sha', { path: m.path, digest, sha: m.taskSha, ...deriveSlots() }, __dirname)
   // TOOL-dBoundRoles-38 S5 - a section whose walk ends inside a fence would hide every later fact line from
   // the re-cut below, so it is denied, naming the line of the file the fence opened at.
   let open = null
   for (const [n, line] of loadScratchGuard().readUnfencedLines(section)) if (line === null) open = n
-  if (open !== null) {
-    return renderHandoffDeny('Agent', `${m.path}'s \`## Task\` section ends inside a fence opened at line ${lead + open} of the file, so every fact line after it would be read as content; close it in the value that opened it and re-render with handoff.py render.`, index)
-  }
+  if (open !== null) return renderRefusal('hooks.spawn-guard.role-handoff.open-fence', { path: m.path, line: lead + open, ...deriveSlots() }, __dirname)
   // TOOL-dBoundRoles-48 S3 - the fence state at every block: after the typed blocks, before the role text and the
   // fact re-cut, so a fact line a flipped fence surfaced from handed content is denied before it is read as one.
   const flipped = checkBlockFences(section, lead, m.path)
-  if (flipped) return renderHandoffDeny('Agent', `${m.path}'s ${flipped}`, index)
+  if (flipped) return renderRefusal('hooks.spawn-guard.role-handoff.block-fence', { path: m.path, why: flipped, ...deriveSlots() }, __dirname)
   // TOOL-dBoundRoles-6 S6 - the role text: the marker's role-sha against the one the index carries for
   // the type, the hash of the `## Role` section the renderer composes, so a handoff rendered from role
   // text the agent type was not rendered from is refused. After the digest, before the description.
   const indexed = index.roles[type]['role-sha']
-  if (indexed === undefined) {
-    return renderHandoffDeny('Agent', `role-sha: ${index.shown} holds no role-sha for ${type}; re-render the index with render_agents.py --write.`, index)
-  }
-  if (indexed !== m.roleSha) {
-    return renderHandoffDeny('Agent', `role-sha: the handoff was rendered from role text ${m.roleSha}, and ${type} was rendered from ${indexed}; re-render the handoff with handoff.py render, or the index with render_agents.py --write where the role's text moved after it.`, index)
-  }
+  if (indexed === undefined) return renderRefusal('hooks.spawn-guard.role-handoff.no-role-sha', { index: index.shown, type, ...deriveSlots() }, __dirname)
+  if (indexed !== m.roleSha) return renderRefusal('hooks.spawn-guard.role-handoff.role-sha', { sha: m.roleSha, type, indexed, ...deriveSlots() }, __dirname)
   // TOOL-dBoundRoles-13 S4 - the handed facts: each key re-derived from its source at the spawn, after the
   // role text and before the description. A handoff rendered before the fact line carries none: admitted.
   const moved = checkFactKeys(section, root)
-  if (moved) return renderHandoffDeny('Agent', moved, index)
+  if (moved) return renderRefusal('hooks.spawn-guard.role-handoff.fact-moved', { why: moved, ...deriveSlots() }, __dirname)
   // TOOL-dBoundRoles-3 S5 - an item's work order bound to its act: after the facts, before the description.
   const unbound = checkItemBinding(m, data.session_id, root)
-  if (unbound) return renderHandoffDeny('Agent', unbound, index)
+  if (unbound) return renderRefusal('hooks.spawn-guard.role-handoff.item-binding', { why: unbound, ...deriveSlots() }, __dirname)
   // TOOL-aOrientedCast-27 step 2.10 - after the digest and the role text, so the one remedy left is the description.
   const workflow = index.roles[type].workflow
   if (typeof workflow !== 'string' || workflow === '') {
-    return renderHandoffDeny('Agent', `${index.shown} declares no workflow for ${type}, so this spawn's name cannot be derived; re-render the role index.`, index)
+    return renderRefusal('hooks.spawn-guard.role-handoff.no-workflow', { index: index.shown, type, ...deriveSlots() }, __dirname)
   }
   const spawnName = renderSpawnName(m, workflow)
   if (typeof ti.description !== 'string' || ti.description.trim() !== spawnName) {
-    return renderHandoffDeny('Agent', `the call's description ${JSON.stringify(ti.description === undefined ? null : ti.description)} is not this handoff's name ` +
-      `${JSON.stringify(spawnName)}: the marker's build and unit and the ${type} role's workflow. Pass description exactly as handoff.py render prints it.`, index)
+    return renderRefusal('hooks.spawn-guard.role-handoff.description', {
+      description: JSON.stringify(ti.description === undefined ? null : ti.description), name: JSON.stringify(spawnName), type, ...deriveSlots(),
+    }, __dirname)
   }
   // TOOL-dBoundRoles-4 S4 - the prompt writer's framing, last, once every check above admits the handoff.
   const unframed = checkFraming(type, m, section, root)
-  if (unframed) return renderHandoffDeny('Agent', unframed, index)
+  if (unframed) return renderRefusal('hooks.spawn-guard.role-handoff.framing', { why: unframed, ...deriveSlots() }, __dirname)
   return null
 }
 
@@ -563,29 +590,33 @@ const PROMPT_WRITER = 'gov-prompt-writer'
 const FRAMED_BY_RE = /^Framed by: (?<path>\S+) task-sha=(?<taskSha>[0-9a-f]{12})$/
 function checkFraming(type, m, section, root) {
   const fs = require('fs')
-  const path = require('path')
+  const { renderMessage } = loadMessages()
   const author = renderAuthorNote.at && renderAuthorNote.at.root === root ? renderAuthorNote.at.value : undefined
   if (author !== 'prompt-writer' || type === PROMPT_WRITER) return null
-  const route = `${PROMPTS_AUTHOR_KEY} is prompt-writer, so a ${type} task carries the prompt writer's framing: render the prompt writer with \`handoff.py render --role ${PROMPT_WRITER} --for ${type} --build ${m.build}${m.unit === '-' ? '' : ` --unit ${m.unit}`} --input question=<your details> ...\`, spawn it, then render this task with \`handoff.py render --role ${type} ... --framed-by <the prompt writer's agent id>\` and spawn that.`
+  const route = renderMessage('hooks.spawn-guard.role-handoff.framing-route', {
+    type,
+    writer: `handoff.py render --role ${PROMPT_WRITER} --for ${type} --build ${m.build}${m.unit === '-' ? '' : ` --unit ${m.unit}`} --input question=<your details> ...`,
+    task: `handoff.py render --role ${type} ... --framed-by <the prompt writer's agent id>`,
+  }, __dirname)
   const lines = []
   for (const [n, raw] of loadScratchGuard().readUnfencedLines(section)) if (raw !== null) lines.push([n, raw.replace(/\r/g, '')])
   const heads = readTaskBlocks(section).filter((b) => b.heading === 'framing:job')
-  if (heads.length !== 1) return `the task carries ${heads.length} \`### framing:job\` blocks; exactly one is required. ${route}`
+  if (heads.length !== 1) return renderMessage('hooks.spawn-guard.role-handoff.framing-heads', { count: heads.length, route }, __dirname)
   const framed = lines.filter(([, l]) => l.startsWith('Framed by:'))
-  if (framed.length !== 1) return `the task carries ${framed.length} \`Framed by:\` lines; exactly one is required, inside its \`### framing:job\` block. ${route}`
+  if (framed.length !== 1) return renderMessage('hooks.spawn-guard.role-handoff.framing-lines', { count: framed.length, route }, __dirname)
   const next = lines.find(([n, l]) => n > heads[0].first && /^## /.test(l))
-  if (framed[0][0] < heads[0].first || framed[0][0] > heads[0].last || (next && framed[0][0] > next[0])) return `the task's \`Framed by:\` line sits outside its \`### framing:job\` block. ${route}`
+  if (framed[0][0] < heads[0].first || framed[0][0] > heads[0].last || (next && framed[0][0] > next[0])) return renderMessage('hooks.spawn-guard.role-handoff.framing-outside', { route }, __dirname)
   const f = FRAMED_BY_RE.exec(framed[0][1].trimEnd())
-  if (!f) return `the task's line ${JSON.stringify(framed[0][1].slice(0, 120))} is not \`Framed by: <path> task-sha=<12 hex>\`. ${route}`
+  if (!f) return renderMessage('hooks.spawn-guard.role-handoff.framing-shape', { read: JSON.stringify(framed[0][1].slice(0, 120)), route }, __dirname)
   const parts = checkPromptPath(f.groups.path, m.build)
-  if (!parts) return `the \`Framed by:\` path ${f.groups.path} is not a repo-relative file under builds/${m.build}/prompts/ with no \`..\` segment. ${route}`
+  if (!parts) return renderMessage('hooks.spawn-guard.role-handoff.framing-path', { path: f.groups.path, build: m.build, route }, __dirname)
   let text = null
   try { text = fs.readFileSync(path.join(root, ...parts), 'utf8') } catch { text = null }
-  if (text === null) return `the \`Framed by:\` path ${f.groups.path} names no file under ${root.split(path.sep).join('/')}. ${route}`
+  if (text === null) return renderMessage('hooks.spawn-guard.role-handoff.framing-no-file', { path: f.groups.path, root: root.split(path.sep).join('/'), route }, __dirname)
   const marks = loadScratchGuard().extractHandoffMarker(text)
-  if (marks.length !== 1) return `${f.groups.path} holds ${marks.length} ${HANDOFF_MARK} marker lines; the prompt writer's work order holds exactly one. ${route}`
-  if (marks[0].role !== PROMPT_WRITER) return `${f.groups.path}'s marker names role=${marks[0].role}, not ${PROMPT_WRITER}: only the prompt writer's work order frames a task. ${route}`
-  if (marks[0].taskSha !== f.groups.taskSha) return `${f.groups.path}'s marker says task-sha=${marks[0].taskSha}, and the \`Framed by:\` line names ${f.groups.taskSha}: the framing was cut from another render of it. ${route}`
+  if (marks.length !== 1) return renderMessage('hooks.spawn-guard.role-handoff.framing-marks', { path: f.groups.path, count: marks.length, route }, __dirname)
+  if (marks[0].role !== PROMPT_WRITER) return renderMessage('hooks.spawn-guard.role-handoff.framing-role', { path: f.groups.path, role: marks[0].role, route }, __dirname)
+  if (marks[0].taskSha !== f.groups.taskSha) return renderMessage('hooks.spawn-guard.role-handoff.framing-sha', { path: f.groups.path, sha: marks[0].taskSha, named: f.groups.taskSha, route }, __dirname)
   return null
 }
 
@@ -595,31 +626,31 @@ function renderSpawnName(marker, workflow) {
   return [marker.build, marker.unit === '-' ? '' : marker.unit, workflow].filter(Boolean).join(' · ')
 }
 
-// Rule 6 on a `Workflow` call (§4 "The evaluation order", step 3): null to admit, else a deny string.
+// Rule 6 on a `Workflow` call (§4 "The evaluation order", step 3): null to admit, else the rendered refusal.
 function checkHarnessCall(data, index, root) {
+  const { renderRefusal } = loadMessages()
+  const deriveSlots = () => deriveHandoffSlots('Workflow', index, root)
   const ti = data.tool_input || {}
-  if (!index.harnesses.length) return renderHandoffDeny('Workflow', `UNARMED: ${index.shown} declares no harness, so no Workflow call can be admitted.`, index)
-  if (ti.script) return renderHandoffDeny('Workflow', 'an inline `script` is never a declared harness.', index)
+  if (!index.harnesses.length) return renderRefusal('hooks.spawn-guard.role-handoff.unarmed-harness', { index: index.shown, ...deriveSlots() }, __dirname)
+  if (ti.script) return renderRefusal('hooks.spawn-guard.role-handoff.inline-script', deriveSlots(), __dirname)
   const sp = ti.scriptPath
-  if (typeof sp !== 'string' || sp === '') return renderHandoffDeny('Workflow', 'the call names no `scriptPath` (a `name:` run is not a declared harness).', index)
+  if (typeof sp !== 'string' || sp === '') return renderRefusal('hooks.spawn-guard.role-handoff.no-script-path', deriveSlots(), __dirname)
   const entry = resolveHarnessEntry(data, index, root)
-  if (entry === null) {
-    return renderHandoffDeny('Workflow', `scriptPath ${sp} (${resolveHarnessEntry.rel} from the checkout root) is not a declared harness.`, index)
-  }
+  if (entry === null) return renderRefusal('hooks.spawn-guard.role-handoff.undeclared', { path: sp, rel: resolveHarnessEntry.rel, ...deriveSlots() }, __dirname)
   // TOOL-dBoundRoles-25 S3 - the declared harness runs only at its landed bytes: after the path match, so a call
   // refused for its path pays no git call, and before the args, so an edited harness is named first.
   // TOOL-dBoundRoles-88 - and so does every declared harness its text nests.
   const unlanded = checkHarnessClosure(entry, root, index)
-  if (unlanded) return renderHandoffDeny('Workflow', unlanded, index)
+  if (unlanded) return renderRefusal('hooks.spawn-guard.role-handoff.unlanded', { why: unlanded, ...deriveSlots() }, __dirname)
   const a = loadScratchGuard().extractWorkflowArgs(data)
-  if (!a) return renderHandoffDeny('Workflow', '`args` is not a plain object, or a JSON string of one.', index)
+  if (!a) return renderRefusal('hooks.spawn-guard.role-handoff.args-shape', deriveSlots(), __dirname)
   const r = a.roles
   if (!r || typeof r !== 'object' || Array.isArray(r) || !Object.keys(r).length) {
-    return renderHandoffDeny('Workflow', '`args.roles` is absent, not a plain object, or empty; take it from `handoff.py harness-args <harness>`.', index)
+    return renderRefusal('hooks.spawn-guard.role-handoff.no-roles', deriveSlots(), __dirname)
   }
   for (const [key, v] of Object.entries(r)) {
     if (typeof v !== 'string' || !Object.prototype.hasOwnProperty.call(index.roles, v) || index.roles[v].agent !== true) {
-      return renderHandoffDeny('Workflow', `\`args.roles.${key}\` is ${JSON.stringify(v)}, not an agent-true role of ${index.shown}.`, index)
+      return renderRefusal('hooks.spawn-guard.role-handoff.args-role', { key: `args.roles.${key}`, value: JSON.stringify(v), index: index.shown, ...deriveSlots() }, __dirname)
     }
   }
   return null
@@ -659,15 +690,14 @@ function buildHarnessKey(p) {
 function readHarnessBlobs(rel, root) {
   const fs = require('fs')
   const { spawnSync } = require('child_process')
+  const { renderMessage } = loadMessages()
   const helper = loadScratchGuard().resolvePolicyHelper()
-  if (!helper || !fs.existsSync(helper)) {
-    return { why: `no policy kit resolves beside the hooks kit, so the landed revision ${rel} is held to cannot be read, and a rule that cannot read does not admit; the owner installs the policy kit (govkit apply --kits policy)` }
-  }
+  if (!helper || !fs.existsSync(helper)) return { why: renderMessage('hooks.spawn-guard.role-handoff.harness-no-policy', { harness: rel }, __dirname) }
   let L
   try { L = String(require(helper).readLandedRevision(root)).trim() } catch (e) {
-    return { why: `the landed revision ${rel} is held to cannot be read (${String((e && e.message) || e).split(/\r?\n/)[0]}), and a rule that cannot read does not admit; the owner clears the policy reader's refusal it names` }
+    return { why: renderMessage('hooks.spawn-guard.role-handoff.harness-unread', { harness: rel, error: String((e && e.message) || e).split(/\r?\n/)[0] }, __dirname) }
   }
-  if (!/^[0-9a-f]{40,64}$/.test(L)) return { why: `the landed revision reads ${JSON.stringify(L.slice(0, 80))}, which is no commit, so ${rel} cannot be held to it; the owner names the default branch the policy reader's ladder resolves` }
+  if (!/^[0-9a-f]{40,64}$/.test(L)) return { why: renderMessage('hooks.spawn-guard.role-handoff.harness-no-commit', { revision: JSON.stringify(L.slice(0, 80)), harness: rel }, __dirname) }
   const env = Object.assign({}, process.env)
   for (const k of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_COMMON_DIR']) delete env[k]
   const runGit = (args) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', env, timeout: 20000, windowsHide: true })
@@ -675,7 +705,9 @@ function readHarnessBlobs(rel, root) {
   const landed = at.status === 0 ? String(at.stdout || '').trim() : ''
   const now = runGit(['hash-object', '--', rel])
   const worktree = now.status === 0 ? String(now.stdout || '').trim() : ''
-  if (!worktree) return { why: `git could not hash the working-tree file ${rel} (${String(now.stderr || (now.error && now.error.message) || 'no answer').trim().split(/\r?\n/)[0]}), and a rule that cannot read does not admit; the driver restores the file` }
+  if (!worktree) {
+    return { why: renderMessage('hooks.spawn-guard.role-handoff.harness-unhashed', { harness: rel, error: String(now.stderr || (now.error && now.error.message) || '').trim().split(/\r?\n/)[0] }, __dirname) }
+  }
   return { L, landed, worktree }
 }
 
@@ -687,9 +719,10 @@ function readHarnessBlobs(rel, root) {
 function checkHarnessLanded(rel, root) {
   const b = readHarnessBlobs(rel, root)
   if (b.why) return b.why
+  const { renderMessage } = loadMessages()
   const L8 = b.L.slice(0, 8)
-  if (!b.landed) return `harness ${rel} is not landed at ${L8}; land it before running it (the driver lands it, or runs a harness that is).`
-  if (b.landed !== b.worktree) return `harness ${rel} differs from its blob at the landed revision ${L8}; an edited harness runs only after it lands, so the bar has read it (the driver lands the edit, or restores the landed bytes with git show ${L8}:${rel} for the call).`
+  if (!b.landed) return renderMessage('hooks.spawn-guard.role-handoff.harness-not-landed', { harness: rel, revision: L8 }, __dirname)
+  if (b.landed !== b.worktree) return renderMessage('hooks.spawn-guard.role-handoff.harness-edited', { harness: rel, revision: L8, show: `git show ${L8}:${rel}` }, __dirname)
   return null
 }
 
@@ -706,9 +739,9 @@ function extractNestedHarnesses(text, index) {
     const line = code.slice(0, m.index).split('\n').length
     const rest = code.slice(m.index + m[0].length)
     const lit = /^\s*\{\s*scriptPath\s*:\s*(['"])([^'"\\\n]+)\1\s*[,}]/.exec(rest)
-    if (!lit) return { why: `line ${line} nests workflow(${rest.trim().split('\n')[0].trim().slice(0, 80)}, whose argument does not open with a quoted { scriptPath: '<path>' }` }
+    if (!lit) return { why: loadMessages().renderMessage('hooks.spawn-guard.role-handoff.nest-shape', { line, call: `workflow(${rest.trim().split('\n')[0].trim().slice(0, 80)}` }, __dirname) }
     const hit = index.harnesses.find((h) => buildHarnessKey(h) === buildHarnessKey(lit[2]))
-    if (hit === undefined) return { why: `line ${line} nests ${lit[2]}, which is not a declared harness` }
+    if (hit === undefined) return { why: loadMessages().renderMessage('hooks.spawn-guard.role-handoff.nest-undeclared', { line, path: lit[2] }, __dirname) }
     callees.push(hit)
   }
   return { callees }
@@ -719,17 +752,17 @@ function extractNestedHarnesses(text, index) {
 // is held once, so the index's list bounds the walk and a cycle ends it. null to admit, else the reason; the entry's
 // own is `checkHarnessLanded`'s, unchanged.
 function checkHarnessClosure(entry, root, index) {
-  const path = require('path')
+  const { renderMessage } = loadMessages()
   const caller = new Map([[entry, null]])
   for (const [rel, by] of caller) { // a Map's walk reaches the entries added during it
     const unlanded = checkHarnessLanded(rel, root)
-    if (unlanded) return by === null ? unlanded : `${unlanded} Harness ${by} runs it through a nested workflow() call, so the driver keeps both files at their landed bytes for the whole call.`
+    if (unlanded) return by === null ? unlanded : renderMessage('hooks.spawn-guard.role-handoff.nested', { why: unlanded, caller: by }, __dirname)
     let text
     try { text = require('fs').readFileSync(path.join(root, rel), 'utf8') } catch (e) {
-      return `harness ${rel} could not be read for its nested calls (${(e && e.code) || e}), and a rule that cannot read does not admit; the driver restores the file.`
+      return renderMessage('hooks.spawn-guard.role-handoff.nest-unread', { harness: rel, error: (e && e.code) || e }, __dirname)
     }
     const nested = extractNestedHarnesses(text, index)
-    if (nested.why) return `harness ${rel} ${nested.why}, so what it runs cannot be held to its landed blob; the driver lands it naming a declared harness by a quoted path.`
+    if (nested.why) return renderMessage('hooks.spawn-guard.role-handoff.nest-call', { harness: rel, why: nested.why }, __dirname)
     for (const n of nested.callees) if (!caller.has(n)) caller.set(n, rel)
   }
   return null
@@ -767,13 +800,8 @@ function resolveModelProfile(profiles, model) {
   return Object.keys(profiles).filter((n) => profiles[n] && Array.isArray(profiles[n].match) && profiles[n].match.some((w) => words.includes(w)))
 }
 
-// The refusal: the rule, the tool, the reason, and the call that prints the right value.
-function renderEffortDeny(tool, why, remedy) {
-  return `BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this ${tool} call — ${why}\n${remedy}\nrule — effort-level\n`
-}
-
 // Rule 8 on a call rule 6 admitted: null when it was graded and admitted, or when the index carries
-// no `effort`; `{ deny }` with the refusal text; `{ note }` with the one line saying the level was not
+// no `effort`; `{ deny }` with the rendered refusal, its remedy the call that prints the right value; `{ note }` with the one line saying the level was not
 // checked and why. A role or harness the index's tables do not hold, and a stage key they disagree
 // on, throws, and `main()` refuses. A harness none of whose workflows has a stage key is a note.
 function checkEffortLevel(data, index, root) {
@@ -791,19 +819,19 @@ function checkEffortLevel(data, index, root) {
     return renderNote("CLAUDE_CODE_EFFORT_LEVEL is set, so this session's Agent tool carries no effort")
   }
   let model = tool === 'Agent' ? ti.model : undefined
-  let source = 'the call'
+  let source = 'call'
   if (typeof model !== 'string' || model === '') {
     const read = readSessionModel(data.transcript_path)
     if (read.why) return renderNote(read.why)
     model = read.model
-    source = 'the transcript'
+    source = 'transcript'
   }
   const names = resolveModelProfile(e.profiles, model)
   // F1: the resolver refuses an id two profiles match, so no expected level exists to name.
   if (names.length > 1) return renderNote(`the model ${renderShown(model)} matches the profiles ${names.join(' and ')}, so no one profile's levels are its own`)
   const table = names.length ? e.profiles[names[0]] : e.default
-  const giver = names.length ? `the ${names[0]} profile gives it` : 'the default tables give it'
-  const where = `on the model ${renderShown(model)} (read from ${source})`
+  const profile = names.length ? names[0] : 'default'
+  const { renderRefusal } = loadMessages()
   if (tool === 'Agent') {
     const type = ti.subagent_type
     if (!checkOwn(e.default.roles, type) || !checkOwn(table.roles, type)) throw new Error(`the effort tables of ${index.shown} hold no level for the role ${type}`)
@@ -811,9 +839,10 @@ function checkEffortLevel(data, index, root) {
     const seen = own ? ti.effort : e.default.roles[type]
     const expected = table.roles[type]
     if (seen === expected) return null
-    return { deny: renderEffortDeny('Agent',
-      `${type} would run at ${renderLevel(seen)} (${own ? "the call's own `effort`" : "its agent type's level; the call carries no `effort`"}), and ${giver} ${expected} ${where}.`,
-      `Pass \`effort\` as \`handoff.py role-efforts --model ${renderShown(model)}\` prints it for ${type}.`) }
+    return { deny: renderRefusal('hooks.spawn-guard.effort-level.agent-level', {
+      role: type, level: renderLevel(seen), read: own ? 'effort' : 'agent-type', expected, profile, model: renderShown(model), source,
+      command: `handoff.py role-efforts --model ${renderShown(model)}`,
+    }, __dirname) }
   }
   const entry = resolveHarnessEntry(data, index, root)
   const workflows = entry === null ? null : e.harnesses[entry]
@@ -821,8 +850,9 @@ function checkEffortLevel(data, index, root) {
   const a = loadScratchGuard().extractWorkflowArgs(data) || {}
   const efforts = a.efforts === undefined ? {} : a.efforts
   if (!efforts || typeof efforts !== 'object' || Array.isArray(efforts)) {
-    return { deny: renderEffortDeny('Workflow', '`args.efforts` is present and not a plain object, so no stage level can be read from it.',
-      workflows.map((w) => `Pass \`efforts\` as \`handoff.py stage-efforts ${w} --model ${renderShown(model)}\` prints it.`).join('\n')) }
+    return { deny: renderRefusal('hooks.spawn-guard.effort-level.efforts-shape', {
+      commands: workflows.map((w) => `handoff.py stage-efforts ${w} --model ${renderShown(model)}`).join('\n'),
+    }, __dirname) }
   }
   // A harness serving two workflows: the hook cannot tell which one a call runs, so the call is
   // admitted when the levels of at least ONE whole workflow are its own, and never key by key.
@@ -848,26 +878,27 @@ function checkEffortLevel(data, index, root) {
       let how
       if (checkOwn(efforts, key)) {
         seen = efforts[key]
-        how = `the call's own \`efforts.${key}\``
+        how = 'efforts'
       } else if (checkOwn(a.roles, key)) {
         const role = a.roles[key]
         if (!checkOwn(e.default.roles, role)) throw new Error(`the effort tables of ${index.shown} hold no level for the role ${renderLevel(role)}`)
         seen = e.default.roles[role]
-        how = `${role}, its agent type's level; the call's \`efforts\` names no ${key}`
+        how = `role ${role}`
       } else {
-        differing.push(`stage ${key} would run untyped at the session's level (the call's \`roles\` and \`efforts\` name no ${key}), expected ${stages[key]}`)
+        differing.push([w, key, 'session', 'untyped', stages[key]].join(' · '))
         continue
       }
       if (seen === stages[key]) continue
-      differing.push(`stage ${key} would run at ${renderLevel(seen)} (${how}), expected ${stages[key]}`)
+      differing.push([w, key, renderLevel(seen), how, stages[key]].join(' · '))
     }
     if (!differing.length) return null
-    lines.push(`${w}: ${differing.join('; ')}`)
+    lines.push(...differing)
   }
   if (!keyed.length) return renderNote(`the effort tables of ${index.shown} hold no stage key for ${workflows.join(' and ')}, which the harness ${entry} runs`)
-  return { deny: renderEffortDeny('Workflow',
-    `the harness ${entry} would run a stage at another level than ${giver} ${where}.\n${lines.join('\n')}`,
-    `Pass \`efforts\` as ${keyed.map((w) => `\`handoff.py stage-efforts ${w} --model ${renderShown(model)}\``).join(' or ')} prints it, for the workflow this call runs.`) }
+  return { deny: renderRefusal('hooks.spawn-guard.effort-level.stage-levels', {
+    harness: entry, profile, model: renderShown(model), stages: lines.join('\n'),
+    commands: keyed.map((w) => `handoff.py stage-efforts ${w} --model ${renderShown(model)}`).join('\n'),
+  }, __dirname) }
 }
 
 // RULE 7 (TOOL-dGroundRules-10) — the settings in force. The agent limit is the harness's to enforce,
@@ -886,32 +917,27 @@ const SETTINGS_VARS = ['CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS', 'CLAUDE_CODE_WORK
 
 function checkSettingsInForce(data) {
   const fs = require('fs')
-  const path = require('path')
+  const { renderRefusal } = loadMessages()
+  const tool = data.tool_name
   const helper = loadScratchGuard().resolvePolicyHelper()
   if (!fs.existsSync(helper)) return null
   const root = resolveCheckoutRoot(data.cwd || process.cwd())
-  if (!root) return `BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this ${data.tool_name} call — the payload cwd ${String(data.cwd || process.cwd()).split(path.sep).join('/')} is in no git checkout, so the settings in force and the landed agent limit cannot be read, and a rule that cannot read does not admit.\n`
+  if (!root) return renderRefusal('hooks.spawn-guard.settings-in-force.no-checkout', { tool, cwd: String(data.cwd || process.cwd()).split(path.sep).join('/') }, __dirname)
   const rel = path.relative(root, path.dirname(helper)).split(path.sep).join('/')  // the render's kit path: a hook names no prefix
-  const remedy = `python ${rel ? rel + '/' : ''}policy.py settings --write`
-  const renderSettingsDeny = (why) =>
-    `BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this ${data.tool_name} call — the ` +
-    `settings this checkout's harness starts from do not hold the landed agent limit.\n${why}\n` +
-    `Render them from the policy: ${remedy}, run at ${root.split(path.sep).join('/')}. A session started ` +
-    `before the render keeps the settings it started with until it restarts (UNVERIFIED).\n`
-  const renderReadDeny = (why) =>
-    `BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this ${data.tool_name} call — the ` +
-    `landed agent limit cannot be read, so the settings in force were not compared, and a rule that ` +
-    `cannot read does not admit. Clear the policy reader's refusal, which names its cause:\n${why}\n`
-  checkSettingsInForce.step = `reading the landed limit through ${helper.split(path.sep).join('/')}` // main names the step a throw left
+  const command = `python ${rel ? rel + '/' : ''}policy.py settings --write`
+  const shownRoot = root.split(path.sep).join('/')
+  checkSettingsInForce.step = helper.split(path.sep).join('/') // main names the file a throw left it reading
   const { readPolicy, PolicyRefusal } = require(helper)
   let limit
   try {
     limit = readPolicy('runtime.agents-in-flight', { repo: root }).value
   } catch (e) {
-    if (PolicyRefusal && e instanceof PolicyRefusal) return renderReadDeny(`  ${e.message}`)
+    if (PolicyRefusal && e instanceof PolicyRefusal) return renderRefusal('hooks.spawn-guard.settings-in-force.unread', { tool, refusal: e.message }, __dirname)
     throw e
   }
-  if (!Number.isInteger(limit) || limit < 1) return renderSettingsDeny(`  runtime.agents-in-flight reads ${JSON.stringify(limit)}, not a positive integer.`)
+  const renderSettingsDeny = (layers, rows) =>
+    renderRefusal('hooks.spawn-guard.settings-in-force.settings', { tool, limit: JSON.stringify(limit), layers, rows, command, root: shownRoot }, __dirname)
+  if (!Number.isInteger(limit) || limit < 1) return renderSettingsDeny('', '')
   // TOOL-dGroundRules-61 S2: the value the harness applies is one of the values its layers set, and the
   // declared file's place in its precedence is declared nowhere, so EVERY read layer that sets a
   // variable is bounded (§8 F1 (b)): a declared file never hides the project's, nor the project the
@@ -922,19 +948,17 @@ function checkSettingsInForce(data) {
   for (const v of SETTINGS_VARS) {
     const set = layers.filter((l) => Object.prototype.hasOwnProperty.call(l.env, v))
     if (!set.length) {
-      bad.push(`  .claude/settings.json: env.${v} is absent, and runtime.agents-in-flight is ${limit} (layers read: ${layers.map((l) => l.name).join(', ')}).`)
+      bad.push(`.claude/settings.json: env.${v} = absent`)
       continue
     }
     for (const { name, env } of set) { // highest precedence first: the first violating layer is named
       const got = env[v]
       const s = typeof got === 'number' ? String(got) : got
-      const why = typeof s !== 'string' || !/^[1-9][0-9]*$/.test(s)
-        ? `is ${JSON.stringify(got)}, not a positive integer; runtime.agents-in-flight is ${limit}.`
-        : Number(s) > limit ? `is ${s}, above runtime.agents-in-flight ${limit}.` : ''
-      if (why) { bad.push(`  ${name}: env.${v} ${why}`); break }
+      const whole = typeof s === 'string' && /^[1-9][0-9]*$/.test(s)
+      if (!whole || Number(s) > limit) { bad.push(`${name}: env.${v} = ${whole ? s : JSON.stringify(got)}`); break }
     }
   }
-  return bad.length ? renderSettingsDeny(bad.join('\n')) : null
+  return bad.length ? renderSettingsDeny(layers.map((l) => l.name).join(', '), bad.join('\n')) : null
 }
 
 function main() {
@@ -967,7 +991,7 @@ function main() {
   // TOOL-dBoundRoles-25 - the hooks kit's readers, before any rule reads them: a pack that cannot load
   // scratch-guard.js cannot read the index, and refuses the call rather than admit it unread.
   try { loadScratchGuard() } catch (e) {
-    process.stderr.write(`BLOCKED by spawn-guard: the hooks kit's scratch-guard.js could not be loaded (${String((e && e.message) || e).split(/\r?\n/)[0]}), so no rule of this guard can read the call, and a guard that cannot read does not admit. The owner installs the hooks kit beside the roles kit: govkit apply --kits agent-cap.\nrule — guard-load\n`)
+    process.stderr.write(loadMessages().renderRefusal('hooks.spawn-guard.guard-load', { error: String((e && e.message) || e).split(/\r?\n/)[0] }, __dirname))
     process.exit(2)
   }
 
@@ -978,6 +1002,8 @@ function main() {
   let index = null
   let root = null
   {
+    const { renderRefusal } = loadMessages()
+    const tool = data.tool_name
     let deny = null
     try {
       // TOOL-aOrientedCast-14: the root of the payload cwd, else of CLAUDE_PROJECT_DIR. No candidates
@@ -988,19 +1014,21 @@ function main() {
       if (root) {
         index = loadRoleIndex(root)
         if (index.state === 'absent' && checkRoleGoverned(root)) {
-          deny = renderHandoffDeny(data.tool_name, `the role index ${index.shown} is absent while this tree carries rendered role agents; re-render it with render_agents.py --write.`, null)
-        } else if (index.state === 'broken') deny = renderHandoffDeny(data.tool_name, `the role index ${index.shown} ${index.why}; fix or regenerate it.`, null)
+          deny = renderRefusal('hooks.spawn-guard.role-handoff.index-absent', { tool, index: index.shown, ...deriveHandoffSlots(tool, null, root) }, __dirname)
+        } else if (index.state === 'broken') {
+          deny = renderRefusal('hooks.spawn-guard.role-handoff.index-broken', { tool, index: index.shown, why: index.why, ...deriveHandoffSlots(tool, null, root) }, __dirname)
+        }
         else if (index.state === 'ok') deny = data.tool_name === 'Agent' ? checkHandoffSpawn(data, index, root) : checkHarnessCall(data, index, root)
       } else if (process.env.CLAUDE_PROJECT_DIR) {
         process.stderr.write(`spawn-guard: rule 6 unarmed — neither the payload cwd ${cwd} nor CLAUDE_PROJECT_DIR ${process.env.CLAUDE_PROJECT_DIR} lies in a checkout, so no role index was read\n`)
       }
     } catch (e) {
-      deny = renderHandoffDeny(data.tool_name, `the rule threw (${(e && e.message) || e}), and a rule that cannot finish does not admit.`, index)
+      deny = renderRefusal('hooks.spawn-guard.role-handoff.threw', { tool, error: (e && e.message) || e, ...deriveHandoffSlots(tool, index, root) }, __dirname)
     }
-    // TOOL-dBoundRoles-10 S3 - every rule-6 refusal of an Agent call names prompts.author and the value in force.
-    if (deny && data.tool_name === 'Agent' && root) deny += renderAuthorNote(root) + '\n'
+    // TOOL-dBoundRoles-10 S3 - every rule-6 refusal of an Agent call names prompts.author and the value in force,
+    // its `author` slot; the text is written as it rendered.
     if (deny) {
-      process.stderr.write(deny + 'rule — role-handoff\n')
+      process.stderr.write(deny)
       process.exit(2)
     }
   }
@@ -1013,8 +1041,7 @@ function main() {
     try {
       verdict = checkEffortLevel(data, index, root)
     } catch (e) {
-      verdict = { deny: renderEffortDeny(data.tool_name, `the rule threw (${(e && e.message) || e}), and a rule that cannot finish does not admit.`,
-        `Re-render the role index ${index.shown} with \`render_agents.py --write\`.`) }
+      verdict = { deny: loadMessages().renderRefusal('hooks.spawn-guard.effort-level.threw', { tool: data.tool_name, error: (e && e.message) || e, index: index.shown }, __dirname) }
     }
     if (verdict && verdict.deny) {
       process.stderr.write(verdict.deny)
@@ -1030,10 +1057,10 @@ function main() {
     try {
       deny = checkSettingsInForce(data)
     } catch (e) {
-      deny = `BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) threw (while ${checkSettingsInForce.step || 'resolving the payload cwd'}: ${(e && e.message) || e}), and a rule that cannot finish does not admit.\n`
+      deny = loadMessages().renderRefusal('hooks.spawn-guard.settings-in-force.threw', { tool: data.tool_name, step: checkSettingsInForce.step || '', error: (e && e.message) || e }, __dirname)
     }
     if (deny) {
-      process.stderr.write(deny + 'rule — settings-in-force\n')
+      process.stderr.write(deny)
       process.exit(2)
     }
   }
@@ -1045,20 +1072,22 @@ function main() {
     let deny = null
     try {
       const free = loadScratchGuard().checkFreeAction(data, process.env)
-      if (free && free.deny) deny = `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this ${data.tool_name} call — ${free.deny}${free.note ? `${free.note}\n` : ''}`
+      if (free && free.deny) {
+        deny = loadMessages().renderRefusal('hooks.spawn-guard.free-action.deny', { tool: data.tool_name, deny: free.deny.replace(/\n$/, ''), note: free.note || '' }, __dirname)
+      }
       else if (free && free.unarmed) process.stderr.write(`spawn-guard: rule 9 unarmed — ${free.unarmed}\n`)
       if (!deny && free && free.note) process.stderr.write(`spawn-guard: rule 9 ${free.note}\n`)
     } catch (e) {
-      deny = `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) threw (${(e && e.message) || e}), and a rule that cannot finish does not admit.\n`
+      deny = loadMessages().renderRefusal('hooks.spawn-guard.free-action.threw', { tool: data.tool_name, error: (e && e.message) || e }, __dirname)
     }
     if (deny) {
-      process.stderr.write(deny + 'rule — free-action\n')
+      process.stderr.write(deny)
       process.exit(2)
     }
   }
 
   // Last, the spec-audit opt-in pack's presence (TOOL-dFairHearing-22), defined below main(); the opt-in itself is the pack's.
-  { const deny = checkOptinPackPresent(data); if (deny) { process.stderr.write(deny + 'rule — spec-audit-pack\n'); process.exit(2) } }
+  { const deny = checkOptinPackPresent(data); if (deny) { process.stderr.write(deny); process.exit(2) } }
   process.exit(0)
 }
 // TOOL-dBoundRoles-25 S4 - THE PACK'S EXPORTS, each read by the roles kit alone: rule 8's resolver and check, for
@@ -1079,7 +1108,7 @@ function readSettingsLayers(root) {
   const names = ['.claude/settings.local.json', '.claude/settings.json']
   const declared = process.env.GOV_SETTINGS_JSON
   if (declared) {
-    checkSettingsInForce.step = `resolving GOV_SETTINGS_JSON ${declared}`
+    checkSettingsInForce.step = `GOV_SETTINGS_JSON=${declared}`
     const p = path.resolve(root, declared)
     let st = null
     try { st = fs.statSync(p) } catch { st = null }
@@ -1088,7 +1117,7 @@ function readSettingsLayers(root) {
     if (!names.some((n) => { try { return fs.realpathSync(path.resolve(root, n)) === real } catch { return false } })) names.push(declared)
   }
   return names.map((name) => {
-    checkSettingsInForce.step = `reading ${name}`
+    checkSettingsInForce.step = name
     let text
     try { text = fs.readFileSync(path.resolve(root, name), 'utf8') } catch (e) {
       if (e && e.code === 'ENOENT') return { name, env: {} }
@@ -1114,7 +1143,6 @@ function readSettingsLayers(root) {
 // check-wiring.sh reports, or that it judges correctly, which its own suite does. A throw refuses.
 // null = allow · string = deny.
 function checkOptinPackPresent(data) {
-  const path = require('path')
   const fs = require('fs')
   try {
     const a = data.tool_name === 'Workflow' ? loadScratchGuard().extractWorkflowArgs(data) : null
@@ -1126,13 +1154,13 @@ function checkOptinPackPresent(data) {
     const claimed = !!receipt && Array.isArray(receipt.kits) && receipt.kits.includes('review-harness')
     const kits = path.dirname(__dirname)
     const renderRel = (f) => path.relative(process.env.CLAUDE_PROJECT_DIR || process.cwd(), f).split(path.sep).join('/')
-    return `BLOCKED by spawn-guard: this Workflow call is a spec audit, and the spec-audit opt-in pack was not found: ` +
-      `${refusal.message}. The opt-in moved to the review kit (TOOL-dFairHearing-16), ` +
-      `and a hook landed without its pack does not admit an audit nobody judged.\n` +
-      `Install the pack: govkit ${claimed ? 'update' : 'apply'} --kits review-harness, or wire a hand copy with ` +
-      `python ${renderRel(path.join(kits, 'settings-merge.py'))} --fragment ${renderRel(path.join(kits, 'workflows', 'spec-audit-optin.fragment.json'))}.\n`
+    return loadMessages().renderRefusal('hooks.spawn-guard.spec-audit-pack.absent', {
+      refusal: refusal.message,
+      govkit: `govkit ${claimed ? 'update' : 'apply'} --kits review-harness`,
+      wire: `python ${renderRel(path.join(kits, 'settings-merge.py'))} --fragment ${renderRel(path.join(kits, 'workflows', 'spec-audit-optin.fragment.json'))}`,
+    }, __dirname)
   } catch (e) {
-    return `BLOCKED by spawn-guard: the spec-audit pack check (TOOL-dFairHearing-22) threw (${(e && e.message) || e}), and a rule that cannot finish does not admit.\n`
+    return loadMessages().renderRefusal('hooks.spawn-guard.spec-audit-pack.threw', { error: (e && e.message) || e }, __dirname)
   }
 }
 

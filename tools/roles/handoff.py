@@ -2051,11 +2051,11 @@ def run_return_check(stdin_text):
     write_return_record(path, attempts, defects)
     template = roles[slot]["keys"].get("return", "")
     if block:
-        reason = ("The return check refused this reply: it does not match the `return` template of %s, `%s`. "
-                  "%d defect(s): %s. Return ONE corrected ```json block holding every required field of that "
-                  "template, each value of its type, a closed set's value as the template spells it, and no "
-                  "field it does not name. This is send-back %d of %d (%s).\nrule — return-shape"
-                  % (slot, template, len(defects), "; ".join(defects), attempts, retries, RETRIES_KEY))
+        # TOOL-dWellOiledMachine-965 S3: the text is the roles kit's message table's, its trailing newline stripped so
+        # the reason ends with its rule line.
+        reason = render_refusal("hooks.return-check.return-shape", {
+            "role": slot, "template": template, "count": len(defects), "defects": "; ".join(defects),
+            "attempt": attempts, "retries": retries, "key": RETRIES_KEY}, KIT_DIR).rstrip("\n")
         sys.stdout.buffer.write((json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False)
                                  + "\n").encode("utf-8"))
     elif defects:

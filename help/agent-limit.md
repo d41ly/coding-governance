@@ -61,9 +61,19 @@ path and `not a file`. A call whose working directory lies in no git checkout is
 fails, naming the step: a rule that cannot finish does not admit. A refusal over the limit reads:
 
 ```
-BLOCKED by agent-cap: rule 7 (TOOL-dGroundRules-10) refused this Workflow call — the settings this checkout's harness starts from do not hold the landed agent limit.
-  .claude/settings.json: env.CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS is 8, above runtime.agents-in-flight 6.
+BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this call: the settings this checkout's harness starts from do not hold the landed agent limit. Below, in order: the tool; `runtime.agents-in-flight`, the landed limit, a positive integer; the settings layers read; one line per variable a layer holds above the limit or not as a positive integer, `<layer>: env.<variable> = <value>`, `absent` where no layer sets it; the command; and the checkout root.
+Render the settings from the policy with the `policy.py settings --write` command below, run at the checkout root below. A session started before the render keeps the settings it started with until it restarts (UNVERIFIED).
+Workflow
+6
+.claude/settings.local.json, .claude/settings.json
+.claude/settings.json: env.CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS = 8
+python tools/policy/policy.py settings --write
+C:/projects/app
+rule — settings-in-force
 ```
+
+The text is the roles kit's message table's, `hooks.spawn-guard.settings-in-force.settings`: its fixed lines
+first, then each value on a line of its own.
 
 To clear it, run `python tools/policy/policy.py settings --write` in that checkout; it writes one <!-- usage: script:tools/policy/policy.py#settings 25ed90f9 -->
 file, so a refusal naming another layer is cleared by naming that file after `--write`, or by
@@ -82,8 +92,10 @@ rule 7 prints the reader's refusal under its own header, and `policy.py settings
 clear it. In a repository whose default branch is not `main` and that names it nowhere, it reads:
 
 ```
-BLOCKED by agent-cap: rule 7 (TOOL-dGroundRules-10) refused this Agent call — the landed agent limit cannot be read, so the settings in force were not compared, and a rule that cannot read does not admit. Clear the policy reader's refusal, which names its cause:
-  policy: refused · .governance/policy.toml:0 · refs/remotes/origin/main names no commit in this repository, and main is only the fallback: refs/remotes/origin/HEAD names no branch and GOV_DEFAULT_BRANCH is unset. Name the default branch: git remote set-head origin -a, or export GOV_DEFAULT_BRANCH=<branch>.
+BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this call: the landed agent limit cannot be read, so the settings in force were not compared, and a rule that cannot read does not admit. Clear the policy reader's refusal, which names its cause; `policy.py settings --write` does not clear it. Below, in order: the tool and the refusal.
+Agent
+policy: refused · .governance/policy.toml:0 · refs/remotes/origin/main names no commit in this repository, and main is only the fallback: refs/remotes/origin/HEAD names no branch and GOV_DEFAULT_BRANCH is unset. Name the default branch: git remote set-head origin -a, or export GOV_DEFAULT_BRANCH=<branch>.
+rule — settings-in-force
 ```
 
 To clear it, run `git remote set-head <remote> -a` so the remote's HEAD names its default branch, or

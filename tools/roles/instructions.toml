@@ -55,3 +55,941 @@ budget = "line"
 text = "MUST act on the handed task alone, re-verify what it is handed against the tree, and return to the sender only what its return names."
 owner = "dBoundRoles"
 help = "A role that acts past the task it was handed, takes a handed fact without the tree, or returns more than its return names changes the work it only serves."
+
+# THE HOOK MESSAGES (TOOL-dWellOiledMachine-965): the fixed text of spawn-guard.js's refusals and of the return
+# check's send-back in handoff.py, each scoped to the `message.<key>` section of the playbook kit's hook-message
+# template that selects it; `render_playbook.py --render-scope messages` renders them into messages.json beside this
+# file. Edit a unit here, then re-render; never edit messages.json.
+
+# ---- role-handoff --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.unarmed-agent.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.unarmed-agent"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: UNARMED: the role index below declares no agent-true role, so no spawn can be admitted. Below, in order: the index, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.subagent-type.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.subagent-type"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: its `subagent_type` is not an agent-true role of the role index, and a built-in agent type is never admitted. Below, in order: the subagent_type, the index, the role research or mapping runs as where the index has one, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.no-prompt.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.no-prompt"]
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the call carries no `prompt` string. Below, in order: the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.typed-prompt.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.typed-prompt"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: a typed input's block in the prompt holds an executor line or leaves a fence open, so no marker of the prompt is counted. Below, in order: what the block holds, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.marker-count.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.marker-count"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the prompt must carry exactly 1 `gov:handoff` marker line. Below, in order: the number it carries, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.marker-role.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.marker-role"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the marker's role is not the call's `subagent_type`. Below, in order: the marker's role, the subagent_type, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.marker-path.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.marker-path"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the marker's path is not a repo-relative file under `builds/<build>/prompts/` with no `..` segment. Below, in order: the path, the build, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.no-file.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.no-file"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the marker's path names no file under the checkout root. Below, in order: the path, the root, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.typed-file.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.typed-file"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: a typed input's block in the marker's file holds an executor line or leaves a fence open. Below, in order: the file, what the block holds, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.file-marker.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.file-marker"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the marker's file does not hold exactly 1 marker line byte-equal to the prompt's. Below, in order: the file, the number of marker lines it holds, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.no-task.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.no-task"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the marker's file holds no `## Task` line. Below, in order: the file, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.first-line.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.first-line"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: prompt line 1 is not the marker line. Below, in order: what it reads, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.prompt-line.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.prompt-line"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: a prompt line differs from the `## Task` section of the marker's file; resend the file's bytes. Below, in order: the line number, the file, what the prompt reads, what the file reads, `(end)` past the last line, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.task-sha.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.task-sha"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the `## Task` section of the marker's file does not hash to the marker's `task-sha`, so the file was edited after rendering. Below, in order: the file, the hash of its section, the marker's task-sha, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.open-fence.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.open-fence"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the `## Task` section of the marker's file ends inside a fence, so every fact line after it would be read as content; close it in the value that opened it and re-render with `handoff.py render`. Below, in order: the file, the line of the file the fence opened at, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.block-fence.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.block-fence"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: a block of the `## Task` section of the marker's file is not fenced as its kind requires. Below, in order: the file, what the block holds, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.no-role-sha.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.no-role-sha"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the role index holds no `role-sha` for the subagent_type; re-render the index with `render_agents.py --write`. Below, in order: the index, the subagent_type, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.role-sha.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.role-sha"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the handoff was rendered from other role text than its agent type was; re-render the handoff with `handoff.py render`, or the index with `render_agents.py --write` where the role's text moved after it. Below, in order: the marker's role-sha, the subagent_type, the role-sha the index holds for it, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fact-moved.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fact-moved"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: a fact the handoff hands no longer reads as it was cut (TOOL-dBoundRoles-13). Below, in order: the fact, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.item-binding.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.item-binding"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: an item's work order spawns only in a session whose card routes its unit (TOOL-dBoundRoles-3). Below, in order: why this session does not, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.no-workflow.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.no-workflow"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: the role index declares no workflow for the subagent_type, so this spawn's name cannot be derived; re-render the role index with `render_agents.py --write`. Below, in order: the index, the subagent_type, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.description.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.description"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: its `description` is not this handoff's name, the marker's build and unit and the role's workflow; pass description exactly as `handoff.py render` prints it. Below, in order: the description, the name, the role, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Agent call: this task does not carry the prompt writer's framing that `prompts.author` requires (TOOL-dBoundRoles-4). Below, in order: what the framing lacks, the route that passes, and the `prompts.author` line."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.unarmed-harness.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.unarmed-harness"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: UNARMED: the role index below declares no harness, so no Workflow call can be admitted. Below, in order: the index, and the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.inline-script.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.inline-script"]
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: an inline `script` is never a declared harness. Below, the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.no-script-path.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.no-script-path"]
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: the call names no `scriptPath`, and a `name:` run is not a declared harness. Below, the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.undeclared.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.undeclared"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: its `scriptPath` is not a declared harness. Below, in order: the scriptPath, the path compared from the checkout root, and the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.unlanded.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.unlanded"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: the harness, or one it nests, does not run at its landed blob (TOOL-dBoundRoles-25). Below, in order: why, and the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.args-shape.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.args-shape"]
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: `args` is not a plain object, or a JSON string of one. Below, the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.no-roles.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.no-roles"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: `args.roles` is absent, not a plain object, or empty; take it from `handoff.py harness-args <harness>`. Below, the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.args-role.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.args-role"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this Workflow call: a role its `args.roles` names is not an agent-true role of the role index. Below, in order: the key, its value, the index, and the route that passes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.index-absent.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.index-absent"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this call: the role index is absent while this tree carries rendered role agents; re-render it with `render_agents.py --write`. Below, in order: the tool, the index, the route that passes, and the `prompts.author` line of an Agent call."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.index-broken.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.index-broken"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this call: the role index is broken; fix it, or regenerate it with `render_agents.py --write`. Below, in order: the tool, the index, what is wrong with it, the route that passes, and the `prompts.author` line of an Agent call."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.threw.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.threw"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 6 (TOOL-aOrientedCast-7) refused this call: the rule threw, and a rule that cannot finish does not admit. Below, in order: the tool, the error, the route that passes, and the `prompts.author` line of an Agent call."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.route-agent.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.route-agent"]
+budget = "block"
+text = "The agent-true roles are listed below (rule 6). Render the handoff with `handoff.py render --role <name> --build <slug> --part task`, then pass its output unchanged as `prompt`, with `subagent_type` that role and `description` the name it prints on stderr."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.route-harness.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.route-harness"]
+text = "The declared harnesses are listed below (rule 6). Run one by `scriptPath`, and pass in `args` the `roles` object `handoff.py harness-args <harness>` prints."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.research.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.research"]
+text = "Research or mapping runs as the role below, never as a built-in agent type (rule 6)."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.author-unarmed.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.author-unarmed"]
+text = "prompts.author unarmed — no policy kit resolves beside this hook, so rule 6 is the rendered-handoff check alone (TOOL-dBoundRoles-10)."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.author-requesting.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.author-requesting"]
+budget = "block"
+text = "prompts.author is requesting-worker-rendered (TOOL-dBoundRoles-10): every task is a handoff the requesting session rendered with `handoff.py render`, which rule 6 checks. The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.author-framed.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.author-framed"]
+budget = "block"
+text = "prompts.author is the value below (TOOL-dBoundRoles-10): every worker's task is framed by the prompt writer, a handoff rendered with `handoff.py render --framed-by`, whose framing rule 6 checks on every spawn but the prompt writer's own (TOOL-dBoundRoles-4). The driver renders the handoff the value requires; the owner may set another value of prompts.author through the policy file's one door, the loop kit's `policy_edit.py`."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.author-unread.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.author-unread"]
+text = "prompts.author could not be read, so rule 6 judged this call as the rendered-handoff check alone (TOOL-dBoundRoles-10). Below, the reader's error."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.typed-line.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.typed-line"]
+budget = "block"
+text = "A typed input's block is authored text, so it may hold no fact, marker or `Framed by:` line; correct the value and re-render with `handoff.py render`. Below, in order: the block, the line number, and what that line reads."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.typed-open.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.typed-open"]
+text = "A typed input's block must close every fence it opens; correct the value and re-render with `handoff.py render`. Below, in order: the block, and the line number of the fence it leaves open."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fence-fact.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fence-fact"]
+budget = "block"
+text = "Every block of the task section opens outside a fence and a handed block's content lies inside its own; correct the value that moved the fence and re-render with `handoff.py render`. Below, in order: the block (`opening` before the first heading), and the line of the file, which reads a fact line no unfenced `### ` heading stands two lines above, so it would stand as an executor fact."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fence-open.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fence-open"]
+budget = "block"
+text = "Every block of the task section opens outside a fence and a handed block's content lies inside its own; correct the value that moved the fence and re-render with `handoff.py render`. Below, in order: the block (`opening` before the first heading), and the line of the file, which is not the opening line of the handed block's fence."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fence-unclosed.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fence-unclosed"]
+budget = "block"
+text = "Every block of the task section opens outside a fence and a handed block's content lies inside its own; correct the value that moved the fence and re-render with `handoff.py render`. Below, in order: the block (`opening` before the first heading), and the line of the file, which opens the handed block's fence, which never closes."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fence-leak.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fence-leak"]
+budget = "block"
+text = "Every block of the task section opens outside a fence and a handed block's content lies inside its own; correct the value that moved the fence and re-render with `handoff.py render`. Below, in order: the block (`opening` before the first heading), and the line of the file, which lies inside the handed block's fence and is read outside a fence, so the handed content would stand as executor lines."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fence-extra.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fence-extra"]
+budget = "block"
+text = "Every block of the task section opens outside a fence and a handed block's content lies inside its own; correct the value that moved the fence and re-render with `handoff.py render`. Below, in order: the block (`opening` before the first heading), and the line of the file, which sits between the handed block's fence and the next block, where only blank lines may."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fact-cut.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fact-cut"]
+budget = "block"
+text = "A handed fact's source no longer reads the blob it was cut at; re-render the handoff, which cuts it fresh, with `handoff.py render`. Below, in order: the fact's `blob:` or `record:` key, the blob it was cut at, and what its source reads now."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fact-no-path.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fact-no-path"]
+text = "Nothing: the `blob:` or `record:` key names no path inside the checkout."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fact-no-file.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fact-no-file"]
+text = "Nothing: no file is at the path the `blob:` or `record:` key names."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.fact-no-card.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.fact-no-card"]
+text = "Nothing: the session card a `card/` key names does not read, as below."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.card-no-checkout.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.card-no-checkout"]
+text = "No card: no checkout holds a git directory to read a `card/` key from."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.card-no-session.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.card-no-session"]
+text = "No card: the call carries no `session_id`."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.card-no-git.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.card-no-git"]
+text = "No card: no git directory sits above the checkout (`.git`)."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.item-unread.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.item-unread"]
+budget = "block"
+text = "This session's card does not read, so it routes no unit; spawn the work order from the session oriented for its unit, or re-render it with `handoff.py render` for a unit this session's card routes. Below, in order: the item, the unit it is cut for, and why the card does not read."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.item-unrouted.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.item-unrouted"]
+budget = "block"
+text = "This session's card does not route the work order's unit; spawn it from the session oriented for that unit, or re-render it with `handoff.py render` for a unit this card routes. Below, in order: the item, the unit it is cut for, the card, and the units it routes, `(none)` for none."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-route.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-route"]
+budget = "block"
+text = "`prompts.author` is prompt-writer, so a task of the role below carries the prompt writer's framing: render the prompt writer with the first command below, spawn it, then render this task with the second, its `--framed-by` the prompt writer's agent id, and spawn that."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-heads.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-heads"]
+text = "The task must carry exactly 1 `### framing:job` block. Below, in order: the number it carries, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-lines.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-lines"]
+text = "The task must carry exactly 1 `Framed by:` line, inside its `### framing:job` block. Below, in order: the number it carries, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-outside.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-outside"]
+text = "The task's `Framed by:` line sits outside its `### framing:job` block. Below, the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-shape.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-shape"]
+text = "The task's `Framed by:` line is not `Framed by: <path> task-sha=<12 hex>`. Below, in order: what it reads, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-path.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-path"]
+text = "The `Framed by:` path is not a repo-relative file under `builds/<build>/prompts/` with no `..` segment. Below, in order: the path, the build, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-no-file.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-no-file"]
+text = "The `Framed by:` path names no file under the checkout root. Below, in order: the path, the root, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-marks.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-marks"]
+text = "The prompt writer's work order holds exactly 1 `gov:handoff` marker line, and the file the `Framed by:` line names does not. Below, in order: the file, the number it holds, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-role.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-role"]
+text = "Only the prompt writer's work order frames a task, and the marker of the file the `Framed by:` line names is not `gov-prompt-writer`. Below, in order: the file, its marker's role, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.framing-sha.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.framing-sha"]
+budget = "block"
+text = "The framing was cut from another render of the prompt writer's work order: its marker's `task-sha` is not the one the `Framed by:` line names. Below, in order: the file, its marker's task-sha, the task-sha the line names, and the route."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.harness-no-policy.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.harness-no-policy"]
+budget = "block"
+text = "No policy kit resolves beside the hooks kit, so the landed revision the harness below is held to cannot be read, and a rule that cannot read does not admit; the owner installs the policy kit with `govkit apply --kits policy`."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.harness-unread.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.harness-unread"]
+budget = "block"
+text = "The landed revision the harness below is held to cannot be read, and a rule that cannot read does not admit; the owner clears the policy reader's refusal (`readLandedRevision`). Below, in order: the harness and the refusal."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.harness-no-commit.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.harness-no-commit"]
+budget = "block"
+text = "The landed revision reads the value below, which is no commit, so the harness below it cannot be held to it; the owner names the default branch the policy reader's ladder resolves (`GOV_DEFAULT_BRANCH`)."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.harness-unhashed.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.harness-unhashed"]
+budget = "block"
+text = "Git could not hash the working-tree file of the harness below (`git hash-object`), and a rule that cannot read does not admit; the driver restores the file. Below, in order: the harness and git's answer."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.harness-not-landed.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.harness-not-landed"]
+text = "The harness below is not landed at the landed revision below; land it before running it: the driver lands it, or runs a harness that is (TOOL-dBoundRoles-25)."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.harness-edited.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.harness-edited"]
+budget = "block"
+text = "The harness below differs from its blob at the landed revision below; an edited harness runs only after it lands, so the bar has read it: the driver lands the edit, or restores the landed bytes for the call with the `git show` command below."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.nested.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.nested"]
+budget = "block"
+text = "A harness this call nests does not run at its landed blob; the driver keeps both files at their landed bytes for the whole call. Below, in order: why, and the harness that runs it through a nested `workflow()` call."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.nest-unread.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.nest-unread"]
+text = "The harness below could not be read for its nested `workflow()` calls, and a rule that cannot read does not admit; the driver restores the file. Below, in order: the harness and the error."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.nest-call.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.nest-call"]
+text = "The harness below nests a `workflow()` call that cannot be held to its landed blob; the driver lands it naming a declared harness by a quoted path. Below, in order: the harness, and the call."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.nest-shape.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.nest-shape"]
+text = "A nested call's argument does not open with a quoted `{ scriptPath: '<path>' }`. Below, in order: its line, and the call."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.role-handoff.nest-undeclared.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.role-handoff.nest-undeclared"]
+text = "A nested `workflow()` call names a path that is not a declared harness. Below, in order: its line, and the path."
+enforced-by = ["spawn-guard.js refuses an Agent or Workflow call that is no rendered handoff or declared harness at its landed blob (rule 6)"]
+owner = "dWellOiledMachine"
+
+# ---- effort-level --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.effort-level.agent-level.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.effort-level.agent-level"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this Agent call: the role below would run at another level than the effort policy gives it on its model. Below, in order: the role; the level it would run at; where that level was read, `effort` for the call's own and `agent-type` for its agent type's; the level the policy gives; the profile that gives it, `default` for the default tables; the model; where the model was read, `call` or `transcript`; and the command."
+enforced-by = ["spawn-guard.js refuses a call whose effort level is not the one the effort policy gives its model (rule 8)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.effort-level.agent-level.fix"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.effort-level.agent-level"]
+text = "Pass `effort` as the `handoff.py role-efforts` command below prints it for the role."
+enforced-by = ["spawn-guard.js refuses a call whose effort level is not the one the effort policy gives its model (rule 8)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.effort-level.efforts-shape.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.effort-level.efforts-shape"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this Workflow call: `args.efforts` is present and not a plain object, so no stage level can be read from it. Pass `efforts` as one of the `handoff.py stage-efforts` commands below prints it."
+enforced-by = ["spawn-guard.js refuses a call whose effort level is not the one the effort policy gives its model (rule 8)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.effort-level.stage-levels.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.effort-level.stage-levels"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this Workflow call: the harness below would run a stage at another level than the effort policy gives it on its model, read from the transcript. Below, in order: the harness; the profile, `default` for the default tables; the model; one line per differing stage, `<workflow> · <stage> · <level> · <read> · <expected>`; and the commands."
+enforced-by = ["spawn-guard.js refuses a call whose effort level is not the one the effort policy gives its model (rule 8)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.effort-level.stage-levels.fix"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.effort-level.stage-levels"]
+budget = "block"
+text = "A stage's level is read from `efforts`, the call's own, or from `role <name>`, that role's agent type's level, or it is `untyped` at the `session` level where neither names it. Pass `efforts` as one of the `handoff.py stage-efforts` commands below prints it, for the workflow this call runs."
+enforced-by = ["spawn-guard.js refuses a call whose effort level is not the one the effort policy gives its model (rule 8)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.effort-level.threw.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.effort-level.threw"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) threw, and a rule that cannot finish does not admit; re-render the role index with `render_agents.py --write`. Below, in order: the tool, the error, and the index."
+enforced-by = ["spawn-guard.js refuses a call whose effort level is not the one the effort policy gives its model (rule 8)"]
+owner = "dWellOiledMachine"
+
+# ---- settings-in-force ---------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.settings-in-force.no-checkout.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.settings-in-force.no-checkout"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this call: the payload cwd is in no git checkout, so the settings in force and the landed agent limit cannot be read, and a rule that cannot read does not admit. Below, in order: the tool and the cwd."
+enforced-by = ["spawn-guard.js refuses a call while the settings in force do not hold the landed agent limit (rule 7)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.settings-in-force.settings.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.settings-in-force.settings"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this call: the settings this checkout's harness starts from do not hold the landed agent limit. Below, in order: the tool; `runtime.agents-in-flight`, the landed limit, a positive integer; the settings layers read; one line per variable a layer holds above the limit or not as a positive integer, `<layer>: env.<variable> = <value>`, `absent` where no layer sets it; the command; and the checkout root."
+enforced-by = ["spawn-guard.js refuses a call while the settings in force do not hold the landed agent limit (rule 7)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.settings-in-force.settings.fix"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.settings-in-force.settings"]
+budget = "block"
+text = "Render the settings from the policy with the `policy.py settings --write` command below, run at the checkout root below. A session started before the render keeps the settings it started with until it restarts (UNVERIFIED)."
+enforced-by = ["spawn-guard.js refuses a call while the settings in force do not hold the landed agent limit (rule 7)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.settings-in-force.unread.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.settings-in-force.unread"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) refused this call: the landed agent limit cannot be read, so the settings in force were not compared, and a rule that cannot read does not admit. Clear the policy reader's refusal, which names its cause; `policy.py settings --write` does not clear it. Below, in order: the tool and the refusal."
+enforced-by = ["spawn-guard.js refuses a call while the settings in force do not hold the landed agent limit (rule 7)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.settings-in-force.threw.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.settings-in-force.threw"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) threw, and a rule that cannot finish does not admit. Below, in order: the tool; the file it was reading, or the `GOV_SETTINGS_JSON` it was resolving, empty while it resolved the payload cwd; and the error."
+enforced-by = ["spawn-guard.js refuses a call while the settings in force do not hold the landed agent limit (rule 7)"]
+owner = "dWellOiledMachine"
+
+# ---- free-action ---------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.free-action.deny.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.free-action.deny"]
+budget = "block"
+text = "BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this call: the hooks kit's `actions.free` check refuses this spawn. Below, in order: the tool, the check's refusal and remedy, and its note, if any."
+enforced-by = ["spawn-guard.js refuses a spawn the hooks kit's actions.free check refuses (rule 9)"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.free-action.threw.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.free-action.threw"]
+text = "BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) threw, and a rule that cannot finish does not admit. Below, in order: the tool and the error."
+enforced-by = ["spawn-guard.js refuses a spawn the hooks kit's actions.free check refuses (rule 9)"]
+owner = "dWellOiledMachine"
+
+# ---- guard-load ----------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.guard-load.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.guard-load"]
+budget = "block"
+text = "BLOCKED by spawn-guard: the hooks kit's `scratch-guard.js` could not be loaded, so no rule of this guard can read the call, and a guard that cannot read does not admit. The owner installs the hooks kit beside the roles kit with `govkit apply --kits agent-cap`. Below, the load error."
+enforced-by = ["spawn-guard.js refuses every Agent and Workflow call while the hooks kit's scratch-guard.js does not load"]
+owner = "dWellOiledMachine"
+
+# ---- spec-audit-pack -----------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.spec-audit-pack.absent.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.spec-audit-pack.absent"]
+budget = "block"
+text = "BLOCKED by spawn-guard: this `Workflow` call is a spec audit, and the spec-audit opt-in pack was not found. The opt-in moved to the review kit (TOOL-dFairHearing-16), and a hook landed without its pack does not admit an audit nobody judged. Below, in order: where the resolver looked, and two commands, either of which installs the pack: govkit's, or `settings-merge.py`'s wiring of a hand copy."
+enforced-by = ["spawn-guard.js refuses a spec-audit Workflow call while the spec-audit opt-in pack is absent"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spawn-guard.spec-audit-pack.threw.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spawn-guard.spec-audit-pack.threw"]
+text = "BLOCKED by spawn-guard: the spec-audit pack check (TOOL-dFairHearing-22) threw, and a rule that cannot finish does not admit. Below, the error."
+enforced-by = ["spawn-guard.js refuses a spec-audit Workflow call while the spec-audit opt-in pack is absent"]
+owner = "dWellOiledMachine"
+
+# ---- return-shape --------------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.return-check.return-shape.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.return-check.return-shape"]
+budget = "block"
+text = "The return check refused this reply: it does not match the `return` template of its role. Return ONE corrected ```json block holding every required field of that template, each value of its type, a closed set's value as the template spells it, and no field it does not name. Below, in order: the role, its template, the number of defects, the defects, this send-back's number, the send-backs allowed, and the policy key that sets them."
+enforced-by = ["return-check.sh sends back a direct spawn's reply that does not match its role's return template"]
+owner = "dWellOiledMachine"

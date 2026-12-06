@@ -8,7 +8,7 @@
 # at .claude/orientation-card.md whose card-owner line names the payload's session, whose route names
 # tFix and whose ## pointers the case writes; a copy of scratch-guard.js at the path this file's own
 # directory has under its checkout, and, where --spawn-guard names the guard of another kit, a copy of it
-# in a directory of its own kit's name beside that one; and two stubs where their resolveKitDir
+# and of the messages.json beside it, its refusals' table, in a directory of its own kit's name beside that one; and two stubs where their resolveKitDir
 # probes beside that directory, their directories derived from it, never spelled: the policy kit's
 # reader, answering actions.free with the planted value (or, for `refusal`, throwing a PolicyRefusal),
 # runtime.agents-in-flight with 2 and refusing any other key; and the kickoff checker, answering
@@ -83,7 +83,7 @@ KEY=item.build.base@TOOL-tFix-1#aaaa0001
   && ! git -C "$R" diff --cached --quiet \
   && git -C "$R" -c user.name=f -c user.email=f@f -c commit.gpgsign=false commit -q -m seed \
   && cp "$HERE/scratch-guard.js" "$HERE/render-message.js" "$HERE/messages.json" "$HOOKS/" \
-  && { [ -z "$SPAWN" ] || { mkdir -p "$R/${PARENT}$SPAWN_KIT" && cp "$SPAWN" "$R/${PARENT}$SPAWN_KIT/"; }; }; } >/dev/null 2>&1 \
+  && { [ -z "$SPAWN" ] || { mkdir -p "$R/${PARENT}$SPAWN_KIT" && cp "$SPAWN" "${SPAWN%/*}/messages.json" "$R/${PARENT}$SPAWN_KIT/"; }; }; } >/dev/null 2>&1 \
   || { echo "actions-free.fixture: the scratch repository under $TMP could not be built"; exit 2; }
 AT=$(git -C "$R" rev-parse --short=8 HEAD | tr -d '\r')
 TOP=$(cd "$R" && { pwd -W 2>/dev/null || pwd; })

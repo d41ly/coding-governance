@@ -354,8 +354,11 @@ sys.stdout.buffer.write(json.dumps(name, ensure_ascii=False).encode("utf-8"))' \
   # TOOL-dGroundRules-10: the pack's rule 7 refuses a spawn in a checkout whose settings do not hold
   # the landed agent limit, and this fixture carries no policy. The agreement this arm holds is rule
   # 6's, so it runs a copy of the pack beside scratch-guard.js and no policy kit, where rule 7 adds no rule.
-  RKN=${HERE##*/}; HKC="$TMP_ROOT/hooks-copy/hooks"; mkdir -p "$HKC" "$TMP_ROOT/hooks-copy/$RKN" && cp "$HK/scratch-guard.js" "$HKC/" \
-    && cp "$HERE/spawn-guard.js" "$TMP_ROOT/hooks-copy/$RKN/"
+  # TOOL-dWellOiledMachine-965: each kit's messages.json and the hooks kit's render-message.js ride beside the copies,
+  # since the pack renders every refusal from them.
+  RKN=${HERE##*/}; HKC="$TMP_ROOT/hooks-copy/hooks"; mkdir -p "$HKC" "$TMP_ROOT/hooks-copy/$RKN" \
+    && cp "$HK/scratch-guard.js" "$HK/render-message.js" "$HK/messages.json" "$HKC/" \
+    && cp "$HERE/spawn-guard.js" "$HERE/messages.json" "$TMP_ROOT/hooks-copy/$RKN/"
   HK=$HKC; PK="$TMP_ROOT/hooks-copy/$RKN/spawn-guard.js"
   # TOOL-aGuardedEffort-1: the payload names no transcript, so rule 8 reads no model and the admitted
   # spawn's stderr is exactly its not-checked line. Against a main() with rule 8 cut out, it is empty.
@@ -375,8 +378,10 @@ d["transcript_path"] = sys.argv[2]
 with open(sys.argv[3], "w", encoding="utf-8") as fh:
     json.dump(d, fh)' "$TMP_ROOT/a6.json" "$TRN/a6.tfam.jsonl" "$TMP_ROOT/a6e.json"
   (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_CODE_EFFORT_LEVEL node "$PK" < "$TMP_ROOT/a6e.json" >/dev/null 2>"$TMP_ROOT/a6e.hook"); hrc=$?
+  # The refusal renders its text and then one value per line: the role, its level, where it was read, the level
+  # the profile gives, the profile, the model and where that was read, read here joined by ` ¶ `.
   _a6e=0; [ "$hrc" = 2 ] && grep -qF 'BLOCKED by spawn-guard: rule 8' "$TMP_ROOT/a6e.hook" \
-     && grep -qF 'the tfam profile gives it max on the model "vendor-tfam-9"' "$TMP_ROOT/a6e.hook" && _a6e=1
+     && awk '{ gsub(/\r/, "") } { printf "%s%s", (NR > 1 ? " ¶ " : ""), $0 }' "$TMP_ROOT/a6e.hook" | grep -qF '¶ max ¶ tfam ¶ "vendor-tfam-9" ¶' && _a6e=1
   check_arm "arm 6 ...and on a profiled model's transcript with no effort it is refused over the rendered index, naming the profile's level" "$_a6e"
   [ "$_a6e" = 1 ] || sed 's/^/    /' "$TMP_ROOT/a6e.hook"
   (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR node "$PK" < "$TMP_ROOT/a6s.json" >/dev/null 2>"$TMP_ROOT/a6s.hook"); hrc=$?
@@ -405,7 +410,7 @@ for name, tp, efforts in (("w1", tfam, verb("stage-efforts", "build", "--model",
     with open("%s.%s.json" % (out, name), "w", encoding="utf-8") as fh:
         json.dump({"tool_name": "Workflow", "cwd": fx.as_posix(), "transcript_path": tp,
                    "tool_input": {"scriptPath": (fx / harness).as_posix(), "args": args}}, fh)
-sys.stdout.buffer.write(("build: stage %s would run at " % sorted(roles)[0]).encode("utf-8"))
+sys.stdout.buffer.write(("build · %s · " % sorted(roles)[0]).encode("utf-8"))
 (pathlib.Path(out).parent / "a6.harness").write_text(harness, encoding="utf-8")' \
     "$FXN" "$KREL" "$TMP_ROOT/a6" "$TRN/a6.tfam.jsonl" "$TRN/a6.other.jsonl" > "$TMP_ROOT/a6.stage" 2>"$TMP_ROOT/a6w.err"; _a6w=$?
   # TOOL-dBoundRoles-20: the index lists only a harness the tree holds, so it is rendered again now it does.
@@ -415,7 +420,8 @@ sys.stdout.buffer.write(("build: stage %s would run at " % sorted(roles)[0]).enc
   # fixture's harness is committed on its branch, which GOV_DEFAULT_BRANCH names as landed since it has no
   # remote, and its local settings hold the agent limit at one, so rule 7 admits.
   PKL="$TMP_ROOT/pack-landed/$RKN/spawn-guard.js"; mkdir -p "$TMP_ROOT/pack-landed/$RKN" "$TMP_ROOT/pack-landed/hooks" "$TMP_ROOT/pack-landed/policy"
-  cp "$HERE/spawn-guard.js" "$TMP_ROOT/pack-landed/$RKN/"; cp "$HKC/scratch-guard.js" "$TMP_ROOT/pack-landed/hooks/"
+  cp "$HERE/spawn-guard.js" "$HERE/messages.json" "$TMP_ROOT/pack-landed/$RKN/"
+  cp "$HKC/scratch-guard.js" "$HKC/render-message.js" "$HKC/messages.json" "$TMP_ROOT/pack-landed/hooks/"
   A6PK=$("$PY" -B -c 'import sys
 sys.path.insert(0, sys.argv[1])
 import roles_lib

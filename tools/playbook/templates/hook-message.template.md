@@ -509,3 +509,613 @@
 <!-- slot: count -->
 <!-- slot: card -->
 <!-- slot: cap -->
+
+## hooks.spawn-guard.role-handoff.unarmed-agent
+
+<!-- units: message.hooks.spawn-guard.role-handoff.unarmed-agent -->
+<!-- slot: index -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.subagent-type
+
+<!-- units: message.hooks.spawn-guard.role-handoff.subagent-type -->
+<!-- slot: type -->
+<!-- slot: index -->
+<!-- slot: research -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.no-prompt
+
+<!-- units: message.hooks.spawn-guard.role-handoff.no-prompt -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.typed-prompt
+
+<!-- units: message.hooks.spawn-guard.role-handoff.typed-prompt -->
+<!-- slot: why -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.marker-count
+
+<!-- units: message.hooks.spawn-guard.role-handoff.marker-count -->
+<!-- slot: count -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.marker-role
+
+<!-- units: message.hooks.spawn-guard.role-handoff.marker-role -->
+<!-- slot: role -->
+<!-- slot: type -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.marker-path
+
+<!-- units: message.hooks.spawn-guard.role-handoff.marker-path -->
+<!-- slot: path -->
+<!-- slot: build -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.no-file
+
+<!-- units: message.hooks.spawn-guard.role-handoff.no-file -->
+<!-- slot: path -->
+<!-- slot: root -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.typed-file
+
+<!-- units: message.hooks.spawn-guard.role-handoff.typed-file -->
+<!-- slot: path -->
+<!-- slot: why -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.file-marker
+
+<!-- units: message.hooks.spawn-guard.role-handoff.file-marker -->
+<!-- slot: path -->
+<!-- slot: count -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.no-task
+
+<!-- units: message.hooks.spawn-guard.role-handoff.no-task -->
+<!-- slot: path -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.first-line
+
+<!-- units: message.hooks.spawn-guard.role-handoff.first-line -->
+<!-- slot: read -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.prompt-line
+
+<!-- units: message.hooks.spawn-guard.role-handoff.prompt-line -->
+<!-- slot: line -->
+<!-- slot: path -->
+<!-- slot: prompt -->
+<!-- slot: file -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.task-sha
+
+<!-- units: message.hooks.spawn-guard.role-handoff.task-sha -->
+<!-- slot: path -->
+<!-- slot: digest -->
+<!-- slot: sha -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.open-fence
+
+<!-- units: message.hooks.spawn-guard.role-handoff.open-fence -->
+<!-- slot: path -->
+<!-- slot: line -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.block-fence
+
+<!-- units: message.hooks.spawn-guard.role-handoff.block-fence -->
+<!-- slot: path -->
+<!-- slot: why -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.no-role-sha
+
+<!-- units: message.hooks.spawn-guard.role-handoff.no-role-sha -->
+<!-- slot: index -->
+<!-- slot: type -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.role-sha
+
+<!-- units: message.hooks.spawn-guard.role-handoff.role-sha -->
+<!-- slot: sha -->
+<!-- slot: type -->
+<!-- slot: indexed -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.fact-moved
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fact-moved -->
+<!-- slot: why -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.item-binding
+
+<!-- units: message.hooks.spawn-guard.role-handoff.item-binding -->
+<!-- slot: why -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.no-workflow
+
+<!-- units: message.hooks.spawn-guard.role-handoff.no-workflow -->
+<!-- slot: index -->
+<!-- slot: type -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.description
+
+<!-- units: message.hooks.spawn-guard.role-handoff.description -->
+<!-- slot: description -->
+<!-- slot: name -->
+<!-- slot: type -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.framing
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing -->
+<!-- slot: why -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.unarmed-harness
+
+<!-- units: message.hooks.spawn-guard.role-handoff.unarmed-harness -->
+<!-- slot: index -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.inline-script
+
+<!-- units: message.hooks.spawn-guard.role-handoff.inline-script -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.no-script-path
+
+<!-- units: message.hooks.spawn-guard.role-handoff.no-script-path -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.undeclared
+
+<!-- units: message.hooks.spawn-guard.role-handoff.undeclared -->
+<!-- slot: path -->
+<!-- slot: rel -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.unlanded
+
+<!-- units: message.hooks.spawn-guard.role-handoff.unlanded -->
+<!-- slot: why -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.args-shape
+
+<!-- units: message.hooks.spawn-guard.role-handoff.args-shape -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.no-roles
+
+<!-- units: message.hooks.spawn-guard.role-handoff.no-roles -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.args-role
+
+<!-- units: message.hooks.spawn-guard.role-handoff.args-role -->
+<!-- slot: key -->
+<!-- slot: value -->
+<!-- slot: index -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.index-absent
+
+<!-- units: message.hooks.spawn-guard.role-handoff.index-absent -->
+<!-- slot: tool -->
+<!-- slot: index -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.index-broken
+
+<!-- units: message.hooks.spawn-guard.role-handoff.index-broken -->
+<!-- slot: tool -->
+<!-- slot: index -->
+<!-- slot: why -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.threw
+
+<!-- units: message.hooks.spawn-guard.role-handoff.threw -->
+<!-- slot: tool -->
+<!-- slot: error -->
+<!-- slot: route -->
+<!-- slot: author -->
+
+## hooks.spawn-guard.role-handoff.route-agent
+
+<!-- units: message.hooks.spawn-guard.role-handoff.route-agent -->
+<!-- slot: roles -->
+
+## hooks.spawn-guard.role-handoff.route-harness
+
+<!-- units: message.hooks.spawn-guard.role-handoff.route-harness -->
+<!-- slot: harnesses -->
+
+## hooks.spawn-guard.role-handoff.research
+
+<!-- units: message.hooks.spawn-guard.role-handoff.research -->
+<!-- slot: roles -->
+
+## hooks.spawn-guard.role-handoff.author-unarmed
+
+<!-- units: message.hooks.spawn-guard.role-handoff.author-unarmed -->
+
+## hooks.spawn-guard.role-handoff.author-requesting
+
+<!-- units: message.hooks.spawn-guard.role-handoff.author-requesting -->
+
+## hooks.spawn-guard.role-handoff.author-framed
+
+<!-- units: message.hooks.spawn-guard.role-handoff.author-framed -->
+<!-- slot: value -->
+
+## hooks.spawn-guard.role-handoff.author-unread
+
+<!-- units: message.hooks.spawn-guard.role-handoff.author-unread -->
+<!-- slot: error -->
+
+## hooks.spawn-guard.role-handoff.typed-line
+
+<!-- units: message.hooks.spawn-guard.role-handoff.typed-line -->
+<!-- slot: block -->
+<!-- slot: line -->
+<!-- slot: read -->
+
+## hooks.spawn-guard.role-handoff.typed-open
+
+<!-- units: message.hooks.spawn-guard.role-handoff.typed-open -->
+<!-- slot: block -->
+<!-- slot: line -->
+
+## hooks.spawn-guard.role-handoff.fence-fact
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fence-fact -->
+<!-- slot: block -->
+<!-- slot: line -->
+
+## hooks.spawn-guard.role-handoff.fence-open
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fence-open -->
+<!-- slot: block -->
+<!-- slot: line -->
+
+## hooks.spawn-guard.role-handoff.fence-unclosed
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fence-unclosed -->
+<!-- slot: block -->
+<!-- slot: line -->
+
+## hooks.spawn-guard.role-handoff.fence-leak
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fence-leak -->
+<!-- slot: block -->
+<!-- slot: line -->
+
+## hooks.spawn-guard.role-handoff.fence-extra
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fence-extra -->
+<!-- slot: block -->
+<!-- slot: line -->
+
+## hooks.spawn-guard.role-handoff.fact-cut
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fact-cut -->
+<!-- slot: key -->
+<!-- slot: sha -->
+<!-- slot: now -->
+
+## hooks.spawn-guard.role-handoff.fact-no-path
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fact-no-path -->
+
+## hooks.spawn-guard.role-handoff.fact-no-file
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fact-no-file -->
+
+## hooks.spawn-guard.role-handoff.fact-no-card
+
+<!-- units: message.hooks.spawn-guard.role-handoff.fact-no-card -->
+<!-- slot: card -->
+
+## hooks.spawn-guard.role-handoff.card-no-checkout
+
+<!-- units: message.hooks.spawn-guard.role-handoff.card-no-checkout -->
+
+## hooks.spawn-guard.role-handoff.card-no-session
+
+<!-- units: message.hooks.spawn-guard.role-handoff.card-no-session -->
+
+## hooks.spawn-guard.role-handoff.card-no-git
+
+<!-- units: message.hooks.spawn-guard.role-handoff.card-no-git -->
+
+## hooks.spawn-guard.role-handoff.item-unread
+
+<!-- units: message.hooks.spawn-guard.role-handoff.item-unread -->
+<!-- slot: item -->
+<!-- slot: unit -->
+<!-- slot: card -->
+
+## hooks.spawn-guard.role-handoff.item-unrouted
+
+<!-- units: message.hooks.spawn-guard.role-handoff.item-unrouted -->
+<!-- slot: item -->
+<!-- slot: unit -->
+<!-- slot: card -->
+<!-- slot: units -->
+
+## hooks.spawn-guard.role-handoff.framing-route
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-route -->
+<!-- slot: type -->
+<!-- slot: writer -->
+<!-- slot: task -->
+
+## hooks.spawn-guard.role-handoff.framing-heads
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-heads -->
+<!-- slot: count -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-lines
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-lines -->
+<!-- slot: count -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-outside
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-outside -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-shape
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-shape -->
+<!-- slot: read -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-path
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-path -->
+<!-- slot: path -->
+<!-- slot: build -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-no-file
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-no-file -->
+<!-- slot: path -->
+<!-- slot: root -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-marks
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-marks -->
+<!-- slot: path -->
+<!-- slot: count -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-role
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-role -->
+<!-- slot: path -->
+<!-- slot: role -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.framing-sha
+
+<!-- units: message.hooks.spawn-guard.role-handoff.framing-sha -->
+<!-- slot: path -->
+<!-- slot: sha -->
+<!-- slot: named -->
+<!-- slot: route -->
+
+## hooks.spawn-guard.role-handoff.harness-no-policy
+
+<!-- units: message.hooks.spawn-guard.role-handoff.harness-no-policy -->
+<!-- slot: harness -->
+
+## hooks.spawn-guard.role-handoff.harness-unread
+
+<!-- units: message.hooks.spawn-guard.role-handoff.harness-unread -->
+<!-- slot: harness -->
+<!-- slot: error -->
+
+## hooks.spawn-guard.role-handoff.harness-no-commit
+
+<!-- units: message.hooks.spawn-guard.role-handoff.harness-no-commit -->
+<!-- slot: revision -->
+<!-- slot: harness -->
+
+## hooks.spawn-guard.role-handoff.harness-unhashed
+
+<!-- units: message.hooks.spawn-guard.role-handoff.harness-unhashed -->
+<!-- slot: harness -->
+<!-- slot: error -->
+
+## hooks.spawn-guard.role-handoff.harness-not-landed
+
+<!-- units: message.hooks.spawn-guard.role-handoff.harness-not-landed -->
+<!-- slot: harness -->
+<!-- slot: revision -->
+
+## hooks.spawn-guard.role-handoff.harness-edited
+
+<!-- units: message.hooks.spawn-guard.role-handoff.harness-edited -->
+<!-- slot: harness -->
+<!-- slot: revision -->
+<!-- slot: show -->
+
+## hooks.spawn-guard.role-handoff.nested
+
+<!-- units: message.hooks.spawn-guard.role-handoff.nested -->
+<!-- slot: why -->
+<!-- slot: caller -->
+
+## hooks.spawn-guard.role-handoff.nest-unread
+
+<!-- units: message.hooks.spawn-guard.role-handoff.nest-unread -->
+<!-- slot: harness -->
+<!-- slot: error -->
+
+## hooks.spawn-guard.role-handoff.nest-call
+
+<!-- units: message.hooks.spawn-guard.role-handoff.nest-call -->
+<!-- slot: harness -->
+<!-- slot: why -->
+
+## hooks.spawn-guard.role-handoff.nest-shape
+
+<!-- units: message.hooks.spawn-guard.role-handoff.nest-shape -->
+<!-- slot: line -->
+<!-- slot: call -->
+
+## hooks.spawn-guard.role-handoff.nest-undeclared
+
+<!-- units: message.hooks.spawn-guard.role-handoff.nest-undeclared -->
+<!-- slot: line -->
+<!-- slot: path -->
+
+## hooks.spawn-guard.effort-level.agent-level
+
+<!-- units: message.hooks.spawn-guard.effort-level.agent-level -->
+<!-- slot: role -->
+<!-- slot: level -->
+<!-- slot: read -->
+<!-- slot: expected -->
+<!-- slot: profile -->
+<!-- slot: model -->
+<!-- slot: source -->
+<!-- slot: command -->
+
+## hooks.spawn-guard.effort-level.efforts-shape
+
+<!-- units: message.hooks.spawn-guard.effort-level.efforts-shape -->
+<!-- slot: commands -->
+
+## hooks.spawn-guard.effort-level.stage-levels
+
+<!-- units: message.hooks.spawn-guard.effort-level.stage-levels -->
+<!-- slot: harness -->
+<!-- slot: profile -->
+<!-- slot: model -->
+<!-- slot: stages -->
+<!-- slot: commands -->
+
+## hooks.spawn-guard.effort-level.threw
+
+<!-- units: message.hooks.spawn-guard.effort-level.threw -->
+<!-- slot: tool -->
+<!-- slot: error -->
+<!-- slot: index -->
+
+## hooks.spawn-guard.settings-in-force.no-checkout
+
+<!-- units: message.hooks.spawn-guard.settings-in-force.no-checkout -->
+<!-- slot: tool -->
+<!-- slot: cwd -->
+
+## hooks.spawn-guard.settings-in-force.settings
+
+<!-- units: message.hooks.spawn-guard.settings-in-force.settings -->
+<!-- slot: tool -->
+<!-- slot: limit -->
+<!-- slot: layers -->
+<!-- slot: rows -->
+<!-- slot: command -->
+<!-- slot: root -->
+
+## hooks.spawn-guard.settings-in-force.unread
+
+<!-- units: message.hooks.spawn-guard.settings-in-force.unread -->
+<!-- slot: tool -->
+<!-- slot: refusal -->
+
+## hooks.spawn-guard.settings-in-force.threw
+
+<!-- units: message.hooks.spawn-guard.settings-in-force.threw -->
+<!-- slot: tool -->
+<!-- slot: step -->
+<!-- slot: error -->
+
+## hooks.spawn-guard.free-action.deny
+
+<!-- units: message.hooks.spawn-guard.free-action.deny -->
+<!-- slot: tool -->
+<!-- slot: deny -->
+<!-- slot: note -->
+
+## hooks.spawn-guard.free-action.threw
+
+<!-- units: message.hooks.spawn-guard.free-action.threw -->
+<!-- slot: tool -->
+<!-- slot: error -->
+
+## hooks.spawn-guard.guard-load
+
+<!-- units: message.hooks.spawn-guard.guard-load -->
+<!-- slot: error -->
+
+## hooks.spawn-guard.spec-audit-pack.absent
+
+<!-- units: message.hooks.spawn-guard.spec-audit-pack.absent -->
+<!-- slot: refusal -->
+<!-- slot: govkit -->
+<!-- slot: wire -->
+
+## hooks.spawn-guard.spec-audit-pack.threw
+
+<!-- units: message.hooks.spawn-guard.spec-audit-pack.threw -->
+<!-- slot: error -->
+
+## hooks.return-check.return-shape
+
+<!-- units: message.hooks.return-check.return-shape -->
+<!-- slot: role -->
+<!-- slot: template -->
+<!-- slot: count -->
+<!-- slot: defects -->
+<!-- slot: attempt -->
+<!-- slot: retries -->
+<!-- slot: key -->

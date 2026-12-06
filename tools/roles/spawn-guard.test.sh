@@ -340,8 +340,14 @@ SG_SRC="$ROOTDIR/$SG_DIR/scratch-guard.js"
 # Kit directory names, read from where each kit sits and never typed (the install-prefix ban).
 RKN=${KIT_REL##*/}; HKN=${SG_DIR##*/}; WKN=workflows; LBW="${PFX}$WKN"
 build_pack() { # <kits dir> -> prints the pack copied into <kits dir>, beside a copy of the hooks kit's scratch-guard.js
-  mkdir -p "$1/$RKN" "$1/$HKN" && cp "$KIT_HOOK" "$1/$RKN/" && cp "$SG_SRC" "$1/$HKN/" && printf '%s\n' "$1/$RKN/spawn-guard.js"
+  # TOOL-dWellOiledMachine-965: and beside each kit's messages.json and the hooks kit's render-message.js, which
+  # the pack renders every refusal through.
+  mkdir -p "$1/$RKN" "$1/$HKN" && cp "$KIT_HOOK" "$HERE/messages.json" "$1/$RKN/" \
+    && cp "$SG_SRC" "${SG_SRC%/*}/render-message.js" "${SG_SRC%/*}/messages.json" "$1/$HKN/" && printf '%s\n' "$1/$RKN/spawn-guard.js"
 }
+# The stderr of the last call, its lines joined by ` ¶ `: a refusal renders its fixed text first and each value on a
+# line of its own below it (TOOL-dWellOiledMachine-965), so a needle names a text line and the value lines under it.
+read_folded_err() { awk '{ gsub(/\r/, "") } { printf "%s%s", (NR > 1 ? " ¶ " : ""), $0 }' "$TMP/err"; }
 # THE ARMS RUN A COPY (TOOL-dGroundRules-21 S38): rule 7 refuses a payload cwd that lies in no checkout
 # wherever a policy kit sits beside the pack, and every arm below runs from "$TMP", which no checkout
 # holds. The copy sits beside scratch-guard.js and no policy kit, where rule 7 adds no rule, so each arm
@@ -398,7 +404,7 @@ PACK_HOOK=$(build_pack "$TMP/pack-kits"); mkdir -p "$TMP/pack-kits/workflows"
 run_pack() { # name expected_exit hook payload-json [text stderr must carry ...]
   local name=$1 want=$2 hk=$3 body=$4 got miss=""; shift 4
   printf '%s' "$body" | (cd "$TMP" && node "$hk") >/dev/null 2>"$TMP/err"; got=$?
-  for n in "$@"; do grep -qF -- "$n" "$TMP/err" || miss="$miss '$n'"; done
+  for n in "$@"; do read_folded_err | grep -qF -- "$n" || miss="$miss '$n'"; done
   if [ "$got" = "$want" ] && [ -z "$miss" ]; then echo "ok   $name (exit $got)"; pass=$((pass+1))
   else echo "FAIL $name (exit $got, want $want${miss:+, stderr missing$miss})"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 }
@@ -432,10 +438,10 @@ mkdir -p "$RCP/.claude/workflows"; : > "$RCP/.claude/workflows/spec-audit-optin.
 run_pack "FH32 AC15: a stale receipt row with the pack beside the hook is admitted" 0 "$RCP_HOOK" "$SA_DATED"
 rm -f "$RCP/.claude/workflows/spec-audit-optin.js"
 run_pack "FH32 AC15: ...and with the pack removed too, refused naming the receipt and both probes" 2 "$RCP_HOOK" "$SA_DATED" \
-  'rcpt/p/.governance/install.json' 'rcpt/p/.claude/roles/workflows and ' 'rcpt/p/.claude/workflows. '
+  'rcpt/p/.governance/install.json' 'rcpt/p/.claude/roles/workflows and ' 'rcpt/p/.claude/workflows ¶ govkit '
 printf '{"kits":["agent-cap","review-harness"],"files":[%s]}' "${RCP_ROW//\"path\":\"tools\/$RWK/\"path\":\"tools/x/../$RWK}" > "$RCP/.governance/install.json"
 run_pack "FH32 AC15: a receipt row whose path holds .. is skipped though it names the pack, refused the same way" 2 "$RCP_HOOK" "$SA_DATED" \
-  'rcpt/p/.governance/install.json' 'rcpt/p/.claude/roles/workflows and ' 'rcpt/p/.claude/workflows. '
+  'rcpt/p/.governance/install.json' 'rcpt/p/.claude/roles/workflows and ' 'rcpt/p/.claude/workflows ¶ govkit '
 printf '{"kits":["agent-cap","review-harness"],"files":[]}' > "$RCP/.governance/install.json"
 run_pack "FH27 AC15: with the row left out, the probe beside the hook misses and the call is refused" 2 "$RCP_HOOK" "$SA_DATED" 'spec-audit-optin.js'
 if [ -z "$PKWF" ]; then
@@ -482,7 +488,7 @@ LIMJ="$NODEDIR/limitrepo/sub"
 run_limit_call() { # name expected_exit payload-json [hook] [text stderr must carry]
   local got
   printf '%s' "$3" | (cd "$TMP" && node "${4:-$LIMHOOK}") >/dev/null 2>"$TMP/err"; got=$?
-  if [ "$got" = "$2" ] && { [ -z "${5:-}" ] || grep -qF -- "$5" "$TMP/err"; }; then
+  if [ "$got" = "$2" ] && { [ -z "${5:-}" ] || read_folded_err | grep -qF -- "$5"; }; then
     echo "ok   $1 (exit $got)"; pass=$((pass+1))
   else
     echo "FAIL $1 (exit $got, want $2${5:+, stderr carrying '$5'})"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1))
@@ -524,7 +530,7 @@ else
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"3","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"3"}}\n' > "$R7/.claude/settings.json"
   run_limit_call "rule7: settings at 3 over a landed limit of 2 -> deny, naming the variable" 2 "$R7_WF" "$R7_HOOK" 'CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS'
   # TOOL-dBoundRoles-25 AC7: the moved rule names the file and both numbers.
-  run_limit_call "rule7 BR25 AC7: ...naming the file, the value and the landed limit" 2 "$R7_WF" "$R7_HOOK" '.claude/settings.json: env.CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS is 3, above runtime.agents-in-flight 2'
+  run_limit_call "rule7 BR25 AC7: ...naming the file, the value and the landed limit" 2 "$R7_WF" "$R7_HOOK" '.claude/settings.json: env.CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS = 3 ¶'
   run_limit_call "rule7 BR25 AC7: ...and its stderr opens with the pack's prefix" 2 "$R7_WF" "$R7_HOOK" 'BLOCKED by spawn-guard: rule 7'
   run_limit_call "rule7: ...and naming the render" 2 "$R7_WF" "$R7_HOOK" 'policy.py settings --write'
   printf '{"env":{"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS":"2","CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS":"2"}}\n' > "$R7/.claude/settings.json"
@@ -936,7 +942,7 @@ if d!="-": ti["description"]=d
 print(json.dumps({"tool_name":"Agent","cwd":cwd,"session_id":s,"prompt_id":p,"tool_use_id":u,"tool_input":ti}))' \
     "${HO_CWD:-$HOJ/sub}" "$3" "$TMP/ho.$4" "${6:-ho-s}" "${7:-ho-p-$RANDOM$RANDOM}" "${8:-ho-u-$RANDOM}" "$desc")
   printf '%s' "$payload" | (cd "$TMP" && { [ -z "$HO_PROJECT" ] || export CLAUDE_PROJECT_DIR="$HO_PROJECT"; } && node "$HOOK") >/dev/null 2>"$TMP/err"; got=$?
-  if [ "$got" = "$2" ] && { if [ -z "$5" ]; then [ ! -s "$TMP/err" ]; else grep -qF -- "$5" "$TMP/err"; fi; }; then
+  if [ "$got" = "$2" ] && { if [ -z "$5" ]; then [ ! -s "$TMP/err" ]; else read_folded_err | grep -qF -- "$5"; fi; }; then
     echo "ok   $1 (exit $got)"; pass=$((pass+1))
   else
     echo "FAIL $1 (exit $got, want $2${5:+, stderr carrying '$5'})"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1))
@@ -947,7 +953,7 @@ run_harness() { # name expected_exit tool_input-json needle(empty for an allow)
   payload=$("$TESTPY" -c 'import json,sys
 print(json.dumps({"tool_name":"Workflow","cwd":sys.argv[1],"tool_input":json.loads(sys.argv[2])}))' "$HOJ/sub" "$3")
   printf '%s' "$payload" | (cd "$TMP" && node "$HOOKL") >/dev/null 2>"$TMP/err"; got=$?
-  if [ "$got" = "$2" ] && { if [ -z "$4" ]; then [ ! -s "$TMP/err" ]; else grep -qF -- "$4" "$TMP/err"; fi; }; then
+  if [ "$got" = "$2" ] && { if [ -z "$4" ]; then [ ! -s "$TMP/err" ]; else read_folded_err | grep -qF -- "$4"; fi; }; then
     echo "ok   $1 (exit $got)"; pass=$((pass+1))
   else
     echo "FAIL $1 (exit $got, want $2${4:+, stderr carrying '$4'})"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1))
@@ -966,24 +972,24 @@ run_spawn "rule6 TOOL-dBoundRoles-17 AC2: a marker carrying item= is admitted" 0
 # TOOL-dBoundRoles-3 AC5 — an item's work order bound to its act: it spawns only in a session whose card, named
 # by the stub kickoff checker, routes the marker's unit; a handoff whose `item=` is `-` keeps today's exit
 # either way. Against checkHandoffSpawn with its binding step cut out, the three refusals are admitted.
-run_spawn "rule6 BR3 AC5: an item work order in a session whose card routes T-2 only refused, naming T-1" 2 gov-researcher item "cut for unit T-1" ho-c2
-run_spawn "rule6 BR3 AC5: ...and naming the card and the unit it routes" 2 gov-researcher item "cards/ho-c2.md routes T-2" ho-c2
-run_spawn "rule6 BR3 AC5: ...and a session with no card refused, naming where readCard looked" 2 gov-researcher item "card does not read" ho-c9
+run_spawn "rule6 BR3 AC5: an item work order in a session whose card routes T-2 only refused, naming T-1" 2 gov-researcher item "for none. ¶ item.build.unit ¶ T-1 ¶" ho-c2
+run_spawn "rule6 BR3 AC5: ...and naming the card and the unit it routes" 2 gov-researcher item "cards/ho-c2.md ¶ T-2" ho-c2
+run_spawn "rule6 BR3 AC5: ...and a session with no card refused, naming where readCard looked" 2 gov-researcher item "This session's card does not read" ho-c9
 run_spawn "rule6 BR3 AC5: the same work order in a session whose card routes T-1 admitted" 0 gov-researcher item "" ho-c1
 run_spawn "rule6 BR3 AC5: an item=- handoff keeps today's exit in the session routing T-2 only" 0 gov-researcher dash "" ho-c2
 run_spawn "rule6 BR3 AC5: ...and in the session routing T-1" 0 gov-researcher dash "" ho-c1
 # AC2 — every type that is not an agent-true role, and every malformed prompt, is refused by name.
-run_spawn "rule6 AC2: general-purpose refused" 2 general-purpose ok '"general-purpose" is not an agent-true role'
-run_spawn "rule6 AC2: Explore refused, naming the researcher" 2 Explore ok 'as the gov-researcher role'
-run_spawn "rule6 AC2: no subagent_type refused" 2 - ok 'subagent_type null is not an agent-true role'
-run_spawn "rule6 AC2: the agent-false gov-session refused" 2 gov-session ok '"gov-session" is not an agent-true role'
+run_spawn "rule6 AC2: general-purpose refused" 2 general-purpose ok 'the `prompts.author` line. ¶ "general-purpose" ¶'
+run_spawn "rule6 AC2: Explore refused, naming the researcher" 2 Explore ok 'never as a built-in agent type (rule 6). ¶ gov-researcher'
+run_spawn "rule6 AC2: no subagent_type refused" 2 - ok 'the `prompts.author` line. ¶ null ¶'
+run_spawn "rule6 AC2: the agent-false gov-session refused" 2 gov-session ok 'the `prompts.author` line. ¶ "gov-session" ¶'
 run_spawn "rule6 AC2: a type refusal lists gov-researcher" 2 general-purpose ok 'gov-builder, gov-researcher'
 run_spawn "rule6 AC2: a type refusal names the render route" 2 Explore ok 'handoff.py render --role <name> --build <slug> --part task'
-run_spawn "rule6 AC2: no marker refused" 2 gov-researcher none 'carries 0 gov:handoff marker lines'
-run_spawn "rule6 AC2: two markers refused" 2 gov-researcher two 'carries 2 gov:handoff marker lines'
-run_spawn "rule6 AC2: a marker role unlike the type refused" 2 gov-researcher role 'is not the subagent_type'
-run_spawn "rule6 AC2: a path holding .. refused" 2 gov-researcher dotdot 'is not a repo-relative file under builds/bxFix/prompts/'
-run_spawn "rule6 AC2: a path outside prompts/ refused" 2 gov-researcher spec 'is not a repo-relative file under builds/bxFix/prompts/'
+run_spawn "rule6 AC2: no marker refused" 2 gov-researcher none 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 0 ¶'
+run_spawn "rule6 AC2: two markers refused" 2 gov-researcher two 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 2 ¶'
+run_spawn "rule6 AC2: a marker role unlike the type refused" 2 gov-researcher role "the marker's role is not the call's \`subagent_type\`"
+run_spawn "rule6 AC2: a path holding .. refused" 2 gov-researcher dotdot 'is not a repo-relative file under `builds/<build>/prompts/` with no `..` segment'
+run_spawn "rule6 AC2: a path outside prompts/ refused" 2 gov-researcher spec 'is not a repo-relative file under `builds/<build>/prompts/` with no `..` segment'
 run_spawn "rule6 AC2: a path naming no file refused" 2 gov-researcher nofile 'names no file'
 run_spawn "rule6 AC2: a section one character off refused" 2 gov-researcher off "differs from"
 run_spawn "rule6 AC2: a freeform line before the marker refused" 2 gov-researcher pre 'prompt line 1 is not the marker line'
@@ -1001,16 +1007,16 @@ run_harness "rule6 AC4: a scriptPath not in harnesses refused" 2 "{\"scriptPath\
 run_harness "rule6 AC4: args that do not parse refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":\"{nope\"}" '`args` is not a plain object'
 run_harness "rule6 AC4: the harness with no roles refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"repo\":\".\"}}" 'handoff.py harness-args'
 run_harness "rule6 AC4: the harness with roles {} refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{}}}" 'handoff.py harness-args'
-run_harness "rule6 AC4: an unknown role refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-nobody\"}}}" '"gov-nobody", not an agent-true role'
-run_harness "rule6 AC4: an agent-false role refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-session\"}}}" '"gov-session", not an agent-true role'
+run_harness "rule6 AC4: an unknown role refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-nobody\"}}}" '¶ args.roles.builder ¶ "gov-nobody" ¶'
+run_harness "rule6 AC4: an agent-false role refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-session\"}}}" '¶ args.roles.builder ¶ "gov-session" ¶'
 # AC5 — absent adds no rule; broken refuses both tools; unarmed refuses that tool; a selector skips it.
 HO_INLINE='{"script":"const s = await agent(\"one\")\n"}'
 write_roles none
 run_spawn "rule6 AC5: no index, a general-purpose spawn admitted as at base" 0 general-purpose none "" ho-s5 ho-p5 ho-ac5-u
 run_harness "rule6 AC5: no index, an inline script admitted as at base" 0 "$HO_INLINE" ""
 write_roles '{'
-run_spawn "rule6 AC5: a broken index refuses the spawn" 2 general-purpose none 'roles.json is not JSON'
-run_harness "rule6 AC5: a broken index refuses the harness call" 2 "$HO_INLINE" 'roles.json is not JSON'
+run_spawn "rule6 AC5: a broken index refuses the spawn" 2 general-purpose none 'roles.json ¶ is not JSON'
+run_harness "rule6 AC5: a broken index refuses the harness call" 2 "$HO_INLINE" 'roles.json ¶ is not JSON'
 # The four arms that ran rule 6 under a selector left with it (TOOL-dFairHearing-16): every `--only=`
 # refuses now, before any rule, and the refusal arm near the top of this file replaces them.
 write_roles '{"roles":{"gov-session":{"agent":false,"workflow":"handoff","writes":"none"}},"harnesses":["tools/'"$HO_WF"'/h.js"]}'
@@ -1023,20 +1029,20 @@ run_harness "rule6 AC5: no harness refuses the harness call as UNARMED" 2 "{\"sc
 write_roles "$HO_ROLES"
 run_spawn "rule6 OC27: the unit-less handoff with its unit-less name is admitted" 0 gov-researcher nounit ""
 HO_DESC=- run_spawn "rule6 OC27: no description refused, naming the expected name" 2 gov-researcher ok '"bxFix · T-1 · research"'
-HO_DESC=- run_spawn "rule6 OC27: ...and naming the missing one as null" 2 gov-researcher ok 'description null is not'
+HO_DESC=- run_spawn "rule6 OC27: ...and naming the missing one as null" 2 gov-researcher ok '¶ null ¶ "bxFix · T-1 · research" ¶'
 HO_DESC='Fold two specs, spec three units' run_spawn "rule6 OC27: a freeform description refused" 2 gov-researcher ok '"bxFix · T-1 · research"'
 HO_DESC='bxFix · T-1 · build' run_spawn "rule6 OC27: a wrong-action description refused" 2 gov-researcher ok '"bxFix · T-1 · research"'
 HO_DESC='bxFix · T-2 · research' run_spawn "rule6 OC27: a wrong-unit description refused" 2 gov-researcher ok '"bxFix · T-1 · research"'
 HO_DESC='bxFix · - · research' run_spawn "rule6 OC27: a dash unit part on the unit-less handoff refused" 2 gov-researcher nounit '"bxFix · research"'
 write_roles "$("$TESTPY" -c 'import json,sys; d=json.loads(sys.argv[1]); del d["roles"]["gov-researcher"]["workflow"]; print(json.dumps(d))' "$HO_ROLES")"
-run_spawn "rule6 OC27: an index role with no workflow refused, naming the key" 2 gov-researcher ok 'declares no workflow for gov-researcher'
+run_spawn "rule6 OC27: an index role with no workflow refused, naming the key" 2 gov-researcher ok 'declares no workflow for the subagent_type, so this spawn'"'"'s name cannot be derived'
 # TOOL-dBoundRoles-13 AC3 — a handed fact re-cut at the spawn. The `fact` handoff hands the spec fact.md
 # under its record: key; the spec then gains one line, so the key the handoff carries moved, and
 # write_handoff cuts it fresh. Against checkHandoffSpawn with its fact step cut out, both refusals admit.
 write_roles "$HO_ROLES"
 run_spawn "rule6 BR13 AC3: a handoff whose handed spec is unchanged is admitted" 0 gov-researcher fact ""
 printf 'One more line.\n' >> "$HOREPO/memory/builds/bxFix/spec/fact.md"
-run_spawn "rule6 BR13 AC3: the spec moved after rendering refused, naming its record: key" 2 gov-researcher fact "fact: record:memory/builds/bxFix/spec/fact.md@"
+run_spawn "rule6 BR13 AC3: the spec moved after rendering refused, naming its record: key" 2 gov-researcher fact "what its source reads now. ¶ record:memory/builds/bxFix/spec/fact.md@"
 run_spawn "rule6 BR13 AC3: ...and naming the re-render that cuts it fresh" 2 gov-researcher fact "re-render the handoff, which cuts it fresh"
 write_handoff
 run_spawn "rule6 BR13 AC3: ...and the handoff re-rendered after the move admitted" 0 gov-researcher fact ""
@@ -1046,14 +1052,14 @@ run_spawn "rule6 BR13 AC3: ...and the handoff re-rendered after the move admitte
 # it, cut, a row reads another text; with a missing source read as held, the last is admitted.
 run_spawn "rule6 BR92 AC15: a card fact whose card is unchanged is admitted" 0 gov-researcher kcard ""
 printf -- '- unit: T-1 · spec memory/builds/bxFix/spec/x.md\n' >> "$HOREPO/cards/ho-c4.md"
-run_spawn "rule6 BR92 AC15: ...and refused once the card moved, naming its key" 2 gov-researcher kcard "fact: record:card/ho-c4@"
-run_spawn "rule6 BR92 AC15: a card fact whose session has no card refused, naming what the source reads" 2 gov-researcher kcardless "and its source now reads nothing, "
-run_spawn "rule6 BR92 AC15: a key holding .. under a slash refused" 2 gov-researcher kslash "reads nothing: the key names no path inside the checkout"
-run_spawn "rule6 BR92 AC15: ...and under a backslash" 2 gov-researcher kback "reads nothing: the key names no path inside the checkout"
-run_spawn "rule6 BR92 AC15: a leading-slash key refused" 2 gov-researcher kroot "reads nothing: the key names no path inside the checkout"
-run_spawn "rule6 BR92 AC15: a drive-letter key refused" 2 gov-researcher kdrive "reads nothing: the key names no path inside the checkout"
+run_spawn "rule6 BR92 AC15: ...and refused once the card moved, naming its key" 2 gov-researcher kcard "what its source reads now. ¶ record:card/ho-c4@"
+run_spawn "rule6 BR92 AC15: a card fact whose session has no card refused, naming what the source reads" 2 gov-researcher kcardless "Nothing: the session card a \`card/\` key names does not read, as below."
+run_spawn "rule6 BR92 AC15: a key holding .. under a slash refused" 2 gov-researcher kslash "Nothing: the \`blob:\` or \`record:\` key names no path inside the checkout."
+run_spawn "rule6 BR92 AC15: ...and under a backslash" 2 gov-researcher kback "Nothing: the \`blob:\` or \`record:\` key names no path inside the checkout."
+run_spawn "rule6 BR92 AC15: a leading-slash key refused" 2 gov-researcher kroot "Nothing: the \`blob:\` or \`record:\` key names no path inside the checkout."
+run_spawn "rule6 BR92 AC15: a drive-letter key refused" 2 gov-researcher kdrive "Nothing: the \`blob:\` or \`record:\` key names no path inside the checkout."
 rm -f "$HOREPO/memory/builds/bxFix/spec/gone.md"
-run_spawn "rule6 BR92 AC15: a source removed after the render refused" 2 gov-researcher kgone "reads nothing: no file is there"
+run_spawn "rule6 BR92 AC15: a source removed after the render refused" 2 gov-researcher kgone "Nothing: no file is at the path the \`blob:\` or \`record:\` key names."
 write_handoff
 # TOOL-dBoundRoles-38 AC3 AC4 - handed content fenced. The `fenced` handoff's spec quotes a fact line keyed to no
 # file and a whole marker line, both inside the four-backtick fence, and is admitted: neither is counted nor
@@ -1062,8 +1068,8 @@ write_handoff
 # extractHandoffMarker that walks every line, the first row is refused naming 2 marker lines; against a
 # checkHandoffSpawn with its open-fence step cut out, the last row is admitted or refused for another reason.
 run_spawn "rule6 BR38 AC3: a handoff whose fenced content quotes a marker and a fact line is admitted" 0 gov-researcher fenced ""
-run_spawn "rule6 BR38 AC3: the quoted marker hand-moved outside the fence refused, naming 2 marker lines" 2 gov-researcher moved "carries 2 gov:handoff marker lines"
-run_spawn "rule6 BR38 AC4: a task section ending inside a fence refused, naming the line it opened at" 2 gov-researcher open "ends inside a fence opened at line 23 of the file"
+run_spawn "rule6 BR38 AC3: the quoted marker hand-moved outside the fence refused, naming 2 marker lines" 2 gov-researcher moved "the number it carries, the route that passes, and the \`prompts.author\` line. ¶ 2 ¶"
+run_spawn "rule6 BR38 AC4: a task section ending inside a fence refused, naming the line it opened at" 2 gov-researcher open "¶ 23 ¶ The agent-true roles are listed below"
 # ---- TOOL-dBoundRoles-50 AC16 (S16): spec 13 handed whole, through the length rule -------------------------
 # The `s13` handoff hands this tree's spec 13, which quotes a three-backtick fence holding a fact line, inside
 # the four-backtick fence the render writes for it, and is admitted: no line inside is read. Against a
@@ -1082,10 +1088,10 @@ fi
 # with its typed-block step cut out, the four refusals are admitted. WHAT THESE DO NOT CHECK: a typed value under
 # the `### field.input.<name>` heading of an item work order, which S2 does not name.
 run_spawn "rule6 BR46 AC1: a typed question block holding a plain value is admitted" 0 gov-researcher tplain ""
-run_spawn "rule6 BR46 AC1: a forged fact line in the typed block refused, naming the block and the line" 2 gov-researcher tfact "input:question: line 13 of the prompt reads \"<!-- gov:fact"
-run_spawn "rule6 BR46 AC1: a whole marker line in the typed block refused, naming the block and the line" 2 gov-researcher tmark "input:question: line 12 of the prompt reads \"<!-- gov:handoff"
-run_spawn "rule6 BR46 AC1: a Framed by: line in the typed block refused, naming the block and the line" 2 gov-researcher tframed "input:question: line 12 of the prompt reads \"Framed by: the owner\""
-run_spawn "rule6 BR46 AC2: a fence the typed block leaves open, closed in the next block, refused naming the block" 2 gov-researcher topen "input:question: the block leaves a fence opened at line 11 of the prompt unclosed"
+run_spawn "rule6 BR46 AC1: a forged fact line in the typed block refused, naming the block and the line" 2 gov-researcher tfact "¶ input:question ¶ 13 ¶ \"<!-- gov:fact"
+run_spawn "rule6 BR46 AC1: a whole marker line in the typed block refused, naming the block and the line" 2 gov-researcher tmark "¶ input:question ¶ 12 ¶ \"<!-- gov:handoff"
+run_spawn "rule6 BR46 AC1: a Framed by: line in the typed block refused, naming the block and the line" 2 gov-researcher tframed "¶ input:question ¶ 12 ¶ \"Framed by: the owner\""
+run_spawn "rule6 BR46 AC2: a fence the typed block leaves open, closed in the next block, refused naming the block" 2 gov-researcher topen "the line number of the fence it leaves open. ¶ input:question ¶ 11 ¶"
 # ---- TOOL-dBoundRoles-58: the entry guard, the check order, the one block reader and the derived exemption --------
 # AC10 - the file run as a program decides as before: a rendered handoff is admitted and one whose prompt carries two
 # markers refused; the suite's first arm requires it as a module. AC25 - a whole marker line in the typed question is
@@ -1096,10 +1102,10 @@ run_spawn "rule6 BR46 AC2: a fence the typed block leaves open, closed in the ne
 # exemption spelling its own names, the last row is refused as the first is. WHAT THESE DO NOT CHECK: a typed block
 # holding a level-one or level-two heading, which the render refuses and no step here reads.
 run_spawn "rule6 BR58 AC10: the guard run as a program admits a rendered handoff" 0 gov-researcher ok ""
-run_spawn "rule6 BR58 AC10: ...and refuses a prompt carrying two markers" 2 gov-researcher two 'carries 2 gov:handoff marker lines'
-run_spawn "rule6 BR58 AC25: a marker forged in the typed question refused naming the block and the line, not the count" 2 gov-researcher tforge "input:question: line 11 of the prompt reads \"<!-- gov:handoff"
+run_spawn "rule6 BR58 AC10: ...and refuses a prompt carrying two markers" 2 gov-researcher two 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 2 ¶'
+run_spawn "rule6 BR58 AC25: a marker forged in the typed question refused naming the block and the line, not the count" 2 gov-researcher tforge "¶ input:question ¶ 11 ¶ \"<!-- gov:handoff"
 run_spawn "rule6 BR58 AC16: a fenced input:question heading in a handed block opens no typed block, admitted" 0 gov-researcher tquoted ""
-run_spawn "rule6 BR58 AC12: an input:extra block holding an unfenced line refused as a handed block" 2 gov-researcher textra "input:extra: line 23 of the file is not the opening line of the handed block's fence"
+run_spawn "rule6 BR58 AC12: an input:extra block holding an unfenced line refused as a handed block" 2 gov-researcher textra "is not the opening line of the handed block's fence. ¶ input:extra ¶ 23 ¶"
 HOOKX=$(build_pack "$TMP/rule6-typed")
 sed "s/^const TYPED_INPUTS = \[/&'extra', /" "$KIT_HOOK" > "$HOOKX"
 HOOK="$HOOKX" run_spawn "rule6 BR58 AC12: ...and admitted where a scratch copy's TYPED_INPUTS names extra" 0 gov-researcher textra ""
@@ -1110,9 +1116,9 @@ HOOK="$HOOKX" run_spawn "rule6 BR58 AC12: ...and admitted where a scratch copy's
 # checkHandoffSpawn without its block-fence step, the first row is refused by the fact re-cut instead, its needle
 # unmet, and the last row admitted. WHAT THESE DO NOT CHECK: a flipped section whose surfaced content carries no
 # fact line, which S3's rules do not name.
-run_spawn "rule6 BR48 AC3: a section flipped around its handed block refused, naming the surfaced fact line" 2 gov-researcher fflip "opening: line 26 of the file reads a fact line no unfenced"
+run_spawn "rule6 BR48 AC3: a section flipped around its handed block refused, naming the surfaced fact line" 2 gov-researcher fflip "reads a fact line no unfenced \`### \` heading stands two lines above, so it would stand as an executor fact. ¶ opening ¶ 26 ¶"
 run_spawn "rule6 BR48 AC3: the handoff wrapped in the task envelope, closed naming its own path, admitted" 0 gov-researcher fwrap ""
-run_spawn "rule6 BR48 AC3: ...and closed naming another path refused, naming that line" 2 gov-researcher fwrapx "input:spec: line 28 of the file sits between the handed block's fence and the next block"
+run_spawn "rule6 BR48 AC3: ...and closed naming another path refused, naming that line" 2 gov-researcher fwrapx "sits between the handed block's fence and the next block, where only blank lines may. ¶ input:spec ¶ 28 ¶"
 # AC3 - the pack's TYPED_INPUTS equals handoff.py's INPUT_NAMES less its PATH_INPUTS, both read at run time from
 # the roles kit beside this one. Against a TYPED_INPUTS missing a name, or a typed input added to handoff.py
 # alone, the row reds; with no roles kit beside this one, it reds, as nothing could be compared.
@@ -1126,13 +1132,13 @@ else echo "FAIL rule6 BR46 AC3: TYPED_INPUTS [$HO_JS] against the typed names of
 # body gained one line, so it carries HO_RSHA2; the `ok` handoff was rendered before it and carries
 # HO_RSHA. Against checkHandoffSpawn with its role-sha step cut out, the first row is admitted.
 write_roles "$("$TESTPY" -c 'import json,sys; d=json.loads(sys.argv[1]); d["roles"]["gov-researcher"]["role-sha"]=sys.argv[2]; print(json.dumps(d))' "$HO_ROLES" "$HO_RSHA2")"
-run_spawn "rule6 BR6 AC4: a handoff rendered before the role body changed refused, naming role-sha" 2 gov-researcher ok "role-sha: the handoff was rendered from role text $HO_RSHA, and gov-researcher was rendered from $HO_RSHA2; re-render the handoff"
+run_spawn "rule6 BR6 AC4: a handoff rendered before the role body changed refused, naming role-sha" 2 gov-researcher ok "¶ $HO_RSHA ¶ gov-researcher ¶ $HO_RSHA2 ¶"
 run_spawn "rule6 BR6 AC4: ...and the handoff re-rendered from the new text admitted" 0 gov-researcher rerendered ""
 # AC5 — an index row without `role-sha` refuses naming the index's re-render; a malformed one is a
 # broken index. Against a guard admitting on a missing key, the first row is admitted; against a
 # loadRoleIndex passing the key unread, the second is refused by the comparison, not as broken.
 write_roles "$("$TESTPY" -c 'import json,sys; d=json.loads(sys.argv[1]); del d["roles"]["gov-researcher"]["role-sha"]; print(json.dumps(d))' "$HO_ROLES")"
-run_spawn "rule6 BR6 AC5: an index holding no role-sha for the type refused, naming the index's re-render" 2 gov-researcher ok 'holds no role-sha for gov-researcher; re-render the index'
+run_spawn "rule6 BR6 AC5: an index holding no role-sha for the type refused, naming the index's re-render" 2 gov-researcher ok 'holds no `role-sha` for the subagent_type; re-render the index'
 write_roles "$("$TESTPY" -c 'import json,sys; d=json.loads(sys.argv[1]); d["roles"]["gov-researcher"]["role-sha"]="XYZ"; print(json.dumps(d))' "$HO_ROLES")"
 run_spawn "rule6 BR6 AC5: a role-sha of XYZ is a broken index, refusing the spawn" 2 gov-researcher ok "role gov-researcher's role-sha is not 12 lowercase hex digits"
 # AC3 — an absent index in a governed tree, one whose .claude/agents/ keeps a rendered role agent,
@@ -1141,7 +1147,7 @@ run_spawn "rule6 BR6 AC5: a role-sha of XYZ is a broken index, refusing the spaw
 write_roles none
 mkdir -p "$HOREPO/.claude/agents"
 printf -- '---\nname: gov-researcher\ndescription: d\nworkflow: research\nwrites: none\n---\nbody\n' > "$HOREPO/.claude/agents/gov-researcher.md"
-run_spawn "rule6 BR6 AC3: no index beside a rendered agent file refuses the spawn, naming the re-render" 2 general-purpose none 'is absent while this tree carries rendered role agents; re-render it with render_agents.py --write'
+run_spawn "rule6 BR6 AC3: no index beside a rendered agent file refuses the spawn, naming the re-render" 2 general-purpose none 'is absent while this tree carries rendered role agents; re-render it with `render_agents.py --write`'
 run_harness "rule6 BR6 AC3: ...and the harness call" 2 "$HO_INLINE" 'is absent while this tree carries rendered role agents'
 printf -- '---\nname: adopter-own\ndescription: d\n---\nbody\n' > "$HOREPO/.claude/agents/gov-researcher.md"
 run_spawn "rule6 BR6 AC3: an agents folder holding only an adopter's own file is no governed tree, admitted" 0 general-purpose none ""
@@ -1153,7 +1159,7 @@ write_roles "$HO_ROLES"
 write_roles "$HO_ROLES"
 mkdir -p "$TMP/horepo2/.git" "$TMP/noco"
 HO_CWD="$NODEDIR" HO_PROJECT="$HOJ"
-run_spawn "rule6 OC14 AC4: cwd under no checkout, CLAUDE_PROJECT_DIR armed -> Explore refused" 2 Explore ok 'as the gov-researcher role'
+run_spawn "rule6 OC14 AC4: cwd under no checkout, CLAUDE_PROJECT_DIR armed -> Explore refused" 2 Explore ok 'never as a built-in agent type (rule 6). ¶ gov-researcher'
 HO_CWD="$NODEDIR/horepo2"
 run_spawn "rule6 OC14 AC4: cwd in an index-less checkout keeps it over CLAUDE_PROJECT_DIR -> admitted" 0 Explore ok ""
 HO_CWD="$NODEDIR" HO_PROJECT="$NODEDIR/noco"
@@ -1227,7 +1233,7 @@ print(json.dumps(d))' "${E8_CWD:-$HOJ/sub}" "$3" "$4" "$5" "$TMP/ho.ok" "${E8_H:
   printf '%s' "$payload" | (cd "$TMP" && unset CLAUDE_CODE_EFFORT_LEVEL && { [ -z "$E8_LEVEL" ] || export CLAUDE_CODE_EFFORT_LEVEL="$E8_LEVEL"; } && node "${E8_HOOK:-$hk}") >/dev/null 2>"$TMP/err"; got=$?
   shift 5
   if [ -z "$1" ]; then [ ! -s "$TMP/err" ] || miss=" an empty stderr"
-  else for n in "$@"; do grep -qF -- "$n" "$TMP/err" || miss="$miss '$n'"; done; fi
+  else for n in "$@"; do read_folded_err | grep -qF -- "$n" || miss="$miss '$n'"; done; fi
   [ -z "$E8_NOT" ] || ! grep -qF -- "$E8_NOT" "$TMP/err" || miss="$miss no '$E8_NOT'"
   if [ "$got" = "$want" ] && [ -z "$miss" ]; then
     echo "ok   $name (exit $got)"; pass=$((pass+1))
@@ -1237,22 +1243,22 @@ print(json.dumps(d))' "${E8_CWD:-$HOJ/sub}" "$3" "$4" "$5" "$TMP/ho.ok" "${E8_H:
 }
 E8_T="$NODEDIR/e8.tfam.jsonl"; E8_O="$NODEDIR/e8.other.jsonl"
 # AC1 — a matched model: no `effort` and the default level are refused, the profile's level admitted.
-run_effort "rule8 AC1: no effort on a profiled model refused, naming the profile's level" 2 Agent "$E8_T" '{}' 'and the tfam profile gives it medium on the model "maker-tfam-9" (read from the transcript)'
-run_effort "rule8 AC1: ...opening as rule 8 and naming the agent type's level" 2 Agent "$E8_T" '{}' "BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this Agent call — gov-researcher would run at high (its agent type's level"
+run_effort "rule8 AC1: no effort on a profiled model refused, naming the profile's level" 2 Agent "$E8_T" '{}' '¶ medium ¶ tfam ¶ "maker-tfam-9" ¶ transcript ¶'
+run_effort "rule8 AC1: ...opening as rule 8 and naming the agent type's level" 2 Agent "$E8_T" '{}' "BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this Agent call: the role below would run at another level" "¶ gov-researcher ¶ high ¶ agent-type ¶"
 run_effort "rule8 AC1: ...and the verb that prints the right value" 2 Agent "$E8_T" '{}' 'handoff.py role-efforts --model "maker-tfam-9"'
-run_effort "rule8 AC1: the default level passed as effort refused" 2 Agent "$E8_T" '{"effort":"high"}' "would run at high (the call's own"
+run_effort "rule8 AC1: the default level passed as effort refused" 2 Agent "$E8_T" '{"effort":"high"}' '¶ high ¶ effort ¶'
 run_effort "rule8 AC1: the profile's level passed as effort admitted" 0 Agent "$E8_T" '{"effort":"medium"}' ""
 # AC2 — an unmatched model is graded against the default tables.
 run_effort "rule8 AC2: no effort on an unmatched model admitted" 0 Agent "$E8_O" '{}' ""
-run_effort "rule8 AC2: another level on an unmatched model refused, naming the default" 2 Agent "$E8_O" '{"effort":"medium"}' 'the default tables give it high'
+run_effort "rule8 AC2: another level on an unmatched model refused, naming the default" 2 Agent "$E8_O" '{"effort":"medium"}' '¶ high ¶ default ¶'
 # AC3 — a harness call: a stage with no value runs at its agent type's level.
-run_effort "rule8 AC3: no efforts on a profiled model refused, naming the stage" 2 Workflow "$E8_T" null 'build: stage builder would run at high'
+run_effort "rule8 AC3: no efforts on a profiled model refused, naming the stage" 2 Workflow "$E8_T" null 'build · builder · high'
 run_effort "rule8 AC3: ...and the verb that prints the right value" 2 Workflow "$E8_T" null 'handoff.py stage-efforts build --model "maker-tfam-9"'
-run_effort "rule8 AC3: the default level passed in efforts refused" 2 Workflow "$E8_T" '{"builder":"high"}' 'expected medium'
+run_effort "rule8 AC3: the default level passed in efforts refused" 2 Workflow "$E8_T" '{"builder":"high"}' 'build · builder · high · efforts · medium'
 run_effort "rule8 AC3: the profile's level passed in efforts admitted" 0 Workflow "$E8_T" '{"builder":"medium"}' ""
 run_effort "rule8 AC3: efforts that is a list refused, saying so" 2 Workflow "$E8_T" '["medium"]' 'is present and not a plain object'
 # AC4 — the call's own model wins over the transcript's.
-run_effort "rule8 AC4: model tfam on another model's transcript graded as tfam" 2 Agent "$E8_O" '{"model":"tfam"}' 'on the model "tfam" (read from the call)'
+run_effort "rule8 AC4: model tfam on another model's transcript graded as tfam" 2 Agent "$E8_O" '{"model":"tfam"}' '¶ "tfam" ¶ call ¶'
 run_effort "rule8 AC4: ...and admitted at the profile's level" 0 Agent "$E8_O" '{"model":"tfam","effort":"medium"}' ""
 run_effort "rule8 AC4: an unmatched model on a tfam transcript admitted with no effort" 0 Agent "$E8_T" '{"model":"other"}' ""
 # AC5 — no model read admits with its own line; an index with no `effort` key is not graded.
@@ -1272,31 +1278,31 @@ E8_LEVEL=""
 # `medium` for `finder`, not `high`.
 E8_H2="$HOJ/tools/$HO_WF/h2.js"; E8_H3="$HOJ/tools/$HO_WF/h3.js"; E8_H4="$HOJ/tools/$HO_WF/h4.js"
 E8_R='{"builder":"gov-skeptic"}'
-run_effort "rule8 GE2 item 1: a role swapped for one at another level, no efforts, refused naming the role and its level" 2 Workflow "$E8_O" null "build: stage builder would run at medium (gov-skeptic, its agent type's level; the call's \`efforts\` names no builder), expected high"
+run_effort "rule8 GE2 item 1: a role swapped for one at another level, no efforts, refused naming the role and its level" 2 Workflow "$E8_O" null 'build · builder · medium · role gov-skeptic · high'
 run_effort "rule8 GE2 item 1: a role swapped for one at the profile's level, no efforts, admitted" 0 Workflow "$E8_T" null ""
 E8_H=$E8_H2 E8_R='{"finder":"gov-builder","synthesis":"gov-builder"}'
-run_effort "rule8 GE2 item 1: ...and a swapped role on the two-workflow harness refused, naming it in both workflows" 2 Workflow "$E8_O" null 'closing: stage finder would run at high (gov-builder,' 'spec: stage finder would run at high (gov-builder,'
+run_effort "rule8 GE2 item 1: ...and a swapped role on the two-workflow harness refused, naming it in both workflows" 2 Workflow "$E8_O" null 'closing · finder · high · role gov-builder' 'spec · finder · high · role gov-builder'
 E8_H="" E8_R='{"other":"gov-builder"}'
-run_effort "rule8 GE2 item 1: roles under a key no stage has, no efforts, refused as untyped" 2 Workflow "$E8_O" null "stage builder would run untyped at the session's level (the call's \`roles\` and \`efforts\` name no builder), expected high"
+run_effort "rule8 GE2 item 1: roles under a key no stage has, no efforts, refused as untyped" 2 Workflow "$E8_O" null '· builder · session · untyped · high'
 run_effort "rule8 GE2 item 1: ...and admitted with the key's level in efforts" 0 Workflow "$E8_O" '{"builder":"high"}' ""
 E8_H=$E8_H2
-run_effort "rule8 GE2 item 1: the same omission on the two-workflow harness refused, a line per workflow" 2 Workflow "$E8_O" null 'closing: stage finder would run untyped' 'name no synthesis), expected medium'
+run_effort "rule8 GE2 item 1: the same omission on the two-workflow harness refused, a line per workflow" 2 Workflow "$E8_O" null 'closing · finder · session · untyped' '· synthesis · session · untyped · medium'
 run_effort "rule8 GE2 item 1: ...and admitted with one workflow's levels in efforts" 0 Workflow "$E8_O" '{"finder":"medium","synthesis":"medium"}' ""
 # Item 2 — the policy's own roles: `spec.synthesis` runs at its role's `high`, and the default stage
 # table gives it `medium`. Against a loop reading the default stage table, the refusal is admitted.
 E8_R='{"finder":"gov-skeptic","synthesis":"gov-builder"}'
-run_effort "rule8 GE2 item 2: the policy's roles, no efforts, a stage whose role level is not its stage level refused" 2 Workflow "$E8_O" null "spec: stage synthesis would run at high (gov-builder, its agent type's level; the call's \`efforts\` names no synthesis), expected medium"
+run_effort "rule8 GE2 item 2: the policy's roles, no efforts, a stage whose role level is not its stage level refused" 2 Workflow "$E8_O" null 'spec · synthesis · high · role gov-builder · medium'
 run_effort "rule8 GE2 item 2: ...and admitted with that stage's level in efforts" 0 Workflow "$E8_O" '{"synthesis":"medium"}' ""
 # Item 4 — the any-of rule over two workflows, whole workflow by whole workflow. Against a loop
 # returning its first workflow's verdict, the first row is refused.
 run_effort "rule8 GE2 item 4: efforts right for the second workflow only admitted" 0 Workflow "$E8_O" '{"finder":"medium","synthesis":"medium"}' ""
-run_effort "rule8 GE2 item 4: efforts right for neither refused, a line per workflow and both verbs" 2 Workflow "$E8_O" '{"finder":"high","synthesis":"low"}' 'closing: stage finder would run at high' 'spec: stage finder would run at high' '`handoff.py stage-efforts closing --model "maker-other-9"` or `handoff.py stage-efforts spec --model "maker-other-9"`'
-run_effort "rule8 GE2 item 4: efforts taking one key's level from each workflow refused" 2 Workflow "$E8_O" '{"finder":"low","synthesis":"medium"}' 'closing: stage synthesis would run at medium' 'spec: stage finder would run at low'
+run_effort "rule8 GE2 item 4: efforts right for neither refused, a line per workflow and both verbs" 2 Workflow "$E8_O" '{"finder":"high","synthesis":"low"}' 'closing · finder · high' 'spec · finder · high' 'handoff.py stage-efforts closing --model "maker-other-9" ¶ handoff.py stage-efforts spec --model "maker-other-9"'
+run_effort "rule8 GE2 item 4: efforts taking one key's level from each workflow refused" 2 Workflow "$E8_O" '{"finder":"low","synthesis":"medium"}' 'closing · synthesis · medium' 'spec · finder · low'
 # Item 3 — a workflow with no stage key never admits beside a keyed one, and alone it is the
 # not-checked line. Against the empty-object default with the loop over the table's keys, the
 # first row is admitted and the second says nothing.
 E8_H=$E8_H3 E8_R=""
-run_effort "rule8 GE2 item 3: a keyed and an unkeyed workflow, levels wrong for the keyed one, refused naming it alone" 2 Workflow "$E8_O" '{"builder":"low"}' 'build: stage builder would run at low' 'Pass `efforts` as `handoff.py stage-efforts build --model "maker-other-9"` prints it'
+run_effort "rule8 GE2 item 3: a keyed and an unkeyed workflow, levels wrong for the keyed one, refused naming it alone" 2 Workflow "$E8_O" '{"builder":"low"}' 'build · builder · low' 'for the workflow this call runs. ¶ build ¶'
 E8_H=$E8_H4
 run_effort "rule8 GE2 item 3: a harness whose only workflow is unkeyed admitted, saying so" 0 Workflow "$E8_O" null "rule 8 did not check this Workflow call's effort level — the effort tables of" 'hold no stage key for bare, which the harness'
 E8_H=""
@@ -1381,21 +1387,21 @@ else
   run_landed() { # name expected_exit harness-file [text stderr must carry ...]
     local name=$1 want=$2 h=$3 got miss="" n; shift 3
     run_landed_call "$LBW/$h"; got=$?
-    for n in "$@"; do grep -qF -- "$n" "$TMP/err" || miss="$miss '$n'"; done
+    for n in "$@"; do read_folded_err | grep -qF -- "$n" || miss="$miss '$n'"; done
     if [ "$got" = "$want" ] && [ -z "$miss" ]; then echo "ok   $name (exit $got)"; pass=$((pass+1))
     else echo "FAIL $name (exit $got, want $want${miss:+, stderr missing$miss})"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
   }
   run_landed "BR25 AC4 LIVENESS the landed harness is admitted" 0 h.js
   printf 'const s = await agent("two")\n' > "$LB/$LBW/h.js"
   run_landed "BR25 AC4 the harness edited in the working tree is refused, naming the path and the landed sha" 2 h.js \
-    'BLOCKED by spawn-guard: rule 6' "harness $LBW/h.js differs from its blob at the landed revision $LB_L8"
+    'BLOCKED by spawn-guard: rule 6' "with the \`git show\` command below. ¶ $LBW/h.js ¶ $LB_L8 ¶"
   ( cd "$LB" && git commit -qam edit --no-verify )
-  run_landed "BR25 AC4 ...and the edit committed and not pushed is refused all the same" 2 h.js "differs from its blob at the landed revision $LB_L8"
+  run_landed "BR25 AC4 ...and the edit committed and not pushed is refused all the same" 2 h.js "differs from its blob at the landed revision below" "¶ $LB_L8 ¶ git show $LB_L8:"
   ( cd "$LB" && git reset -q --hard origin/main )
   run_landed "BR25 AC4 ...and the landed bytes restored are admitted" 0 h.js
   printf 'const s = await agent("five")\n' > "$LB/$LBW/h5.js"
   run_landed "BR25 AC5 a declared harness in the working tree and absent at the landed revision is refused as not landed" 2 h5.js \
-    "harness $LBW/h5.js is not landed at $LB_L8"
+    "is not landed at the landed revision below" "¶ $LBW/h5.js ¶ $LB_L8 ¶"
 
   # ---- TOOL-dBoundRoles-88: every declared harness a landed harness nests is held to its landed blob too ----
   # One landing holds every fixture: h.js, h5.js and h6.js nest one another in a cycle; h7.js nests by a
@@ -1424,15 +1430,15 @@ json.dump(i, open(p, "w", encoding="utf-8"))' "$LB/.claude/roles.json" "$LBW" "$
   run_landed "BR88 LIVENESS three landed harnesses that nest one another in a cycle are admitted, and the walk ends" 0 h.js
   printf '// edited\n' >> "$LB/$LBW/h5.js"
   run_landed "BR88 a landed harness whose callee is edited is refused, naming the callee, the landed sha and the caller" 2 h.js \
-    "harness $LBW/h5.js differs from its blob at the landed revision $LB_L8" "Harness $LBW/h.js runs it"
+    "with the \`git show\` command below. ¶ $LBW/h5.js ¶ $LB_L8 ¶ git show $LB_L8:$LBW/h5.js ¶ $LBW/h.js"
   ( cd "$LB" && git reset -q --hard origin/main )
   printf '// edited\n' >> "$LB/$LBW/h6.js"
   run_landed "BR88 ...and one whose callee's callee is edited, naming that callee and its own caller" 2 h.js \
-    "harness $LBW/h6.js differs from its blob at the landed revision $LB_L8" "Harness $LBW/h5.js runs it"
+    "with the \`git show\` command below. ¶ $LBW/h6.js ¶ $LB_L8 ¶ git show $LB_L8:$LBW/h6.js ¶ $LBW/h5.js"
   ( cd "$LB" && git reset -q --hard origin/main )
-  run_landed "BR88 a nested call whose path is no literal is refused, naming the line" 2 h7.js "harness $LBW/h7.js line 3 nests workflow("
+  run_landed "BR88 a nested call whose path is no literal is refused, naming the line" 2 h7.js "¶ $LBW/h7.js ¶ A nested call's argument does not open with a quoted \`{ scriptPath: '<path>' }\`. Below, in order: its line, and the call. ¶ 3 ¶ workflow("
   run_landed "BR88 a nested call naming no declared harness is refused, naming the path" 2 h8.js \
-    "harness $LBW/h8.js line 1 nests $LBW/elsewhere.js, which is not a declared harness"
+    "¶ $LBW/h8.js ¶ A nested \`workflow()\` call names a path that is not a declared harness. Below, in order: its line, and the path. ¶ 1 ¶ $LBW/elsewhere.js"
   run_landed "BR88 a comment line spelling the nested call is no nested call" 0 h9.js
   br88_bad=""
   for h in $BR88_REAL; do run_landed_call "$h" || br88_bad="$br88_bad $h($(head -1 "$TMP/err" | cut -c1-200))"; done
@@ -1448,7 +1454,7 @@ json.dump(i, open(p, "w", encoding="utf-8"))' "$LB/.claude/roles.json" "$LBW" "$
       br88_pairs=$((br88_pairs+1))
       printf '// edited\n' >> "$LB/$callee"
       run_landed_call "$h"; got=$?
-      if [ "$got" != 2 ] || ! grep -qF -- "harness $callee differs from its blob at the landed revision $LB_L8" "$TMP/err"; then br88_bad="$br88_bad $h->$callee(exit $got)"; fi
+      if [ "$got" != 2 ] || ! read_folded_err | grep -qF -- "with the \`git show\` command below. ¶ $callee ¶ $LB_L8 ¶"; then br88_bad="$br88_bad $h->$callee(exit $got)"; fi
       ( cd "$LB" && git reset -q --hard origin/main )
     done
   done
@@ -1495,7 +1501,7 @@ for ac9_p in spawn-none spawn-item item-skipped; do
   ac9_line=$(bash "$ROOTDIR/$SG_DIR/actions-free.fixture.sh" --plant "$ac9_p" --spawn-guard "$KIT_HOOK" 2>&1 | grep -F -- "$ac9_p · read-only-probes · Agent · " | head -n 1)
   case $ac9_p in
     spawn-none) case $ac9_line in
-        *' · exit 2 · BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this Agent call — actions.free (read-only-probes) refuses this Agent spawn'*'item — none'*)
+        *' · exit 2 · BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) refused this call: '*' ¶ Agent ¶ actions.free (read-only-probes) refuses this Agent spawn'*'item — none'*)
           echo "ok   rule9 AC5: a spawn at item none under read-only-probes is refused, naming actions.free and the class spawn"; pass=$((pass+1)) ;;
         *) echo "FAIL rule9 AC5: a spawn at item none under read-only-probes is refused: ${ac9_line:-no line}"; fail=$((fail+1)) ;;
       esac ;;

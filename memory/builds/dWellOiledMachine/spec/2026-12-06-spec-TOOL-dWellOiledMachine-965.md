@@ -1,12 +1,15 @@
 # TOOL-dWellOiledMachine-965 — the roles kit's hook texts onto renderRefusal and render_refusal
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
-*No record names this unit.*
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-965-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-965-acceptance-ledger.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
 
@@ -32,8 +35,9 @@ the twin `render_refusal`.
   Observed by AC3.
 - **S3** — The calls. Each spawn-guard site renders with `renderRefusal`, passing every value as a
   slot (spec 21 F11, F13) and the roles directory; `run_return_check` calls
-  `render_refusal("hooks.return-check.return-shape", {...}, KIT_DIR)` and prints its text as the
-  block's `reason`. Each call spells its key as one quoted literal, which spec 21 S8's join reads, so
+  `render_refusal("hooks.return-check.return-shape", {...}, KIT_DIR)` and writes its text, with its
+  trailing newline stripped, as the block's `reason`, so the reason ends `rule — return-shape` as
+  today's does. Each call spells its key as one quoted literal, which spec 21 S8's join reads, so
   `#renderHandoffDeny` and `#renderEffortDeny`, whose callers choose the text, leave the call to those
   callers and derive only slot values. `#main` writes each rendered text as it is, with no
   `rule — <rule>` appended. Observed by AC1, AC4.
@@ -71,8 +75,9 @@ the twin `render_refusal`.
 ### Evidence
 
 - Each row composes its text in code at this base: `git grep -nE "BLOCKED by|rule — [a-z]|refused this
-  reply"` over `tools/roles/spawn-guard.js` and `tools/roles/handoff.py` prints 17 lines (PINNED 2026-12-06) outside
-  comments.
+  reply"` over `tools/roles/spawn-guard.js` and `tools/roles/handoff.py` prints 19 lines outside
+  comments (PINNED 2026-12-06 at `84a37bf07`): the rows' 17, and two in spec 21's twin
+  `tools/roles/handoff.py#render_refusal`, its docstring and its fallback, which AC1 drops.
 - `tools/roles/spawn-guard.js#renderHandoffDeny` is called at 34 sites, each passing its own reason,
   several of them a checker's return such as `#checkFraming`'s or `#checkHarnessLanded`'s (PINNED
   2026-12-06 by `grep -c "renderHandoffDeny(" tools/roles/spawn-guard.js`, less its definition).
@@ -155,9 +160,19 @@ kit installed without its table refuses with spec 21 S5's fallback line.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `git grep -nE "BLOCKED by|rule — [a-z]|refused this reply" -- tools/roles/spawn-guard.js
-  tools/roles/handoff.py | grep -vE "^[^:]+:[0-9]+:\s*(//|\*|#)"` runs, it prints nothing.
-  Red when: a row's text, or its rule line, is still a literal in a source.
+- **AC1** — When `{ sed '/^function loadMessages(/,/^}/d' tools/roles/spawn-guard.js; sed
+  '/^def render_refusal(/,/^$/d' tools/roles/handoff.py; } |
+  grep -nE "BLOCKED by|rule — [a-z]|refused this reply" | grep -vE "^[0-9]+:\s*(//|\*|#)"` runs, it prints nothing. The first `sed` drops only
+  `spawn-guard.js`'s `function loadMessages(` block, S5's byte copy, and the second only
+  `handoff.py`'s `def render_refusal(` block up to its first blank line, spec 21's twin, which §3
+  leaves unchanged; every other line of both sources is read. Read whole, the copy's block matches
+  one line, its fallback's `BLOCKED by`, and the twin's matches two, its docstring and its fallback.
+  figure: the counts one and two are PINNED 2026-12-06 at `84a37bf07`, the copy's read on
+  `tools/unattended/run-lease.js`'s `loadMessages`, which AC6 holds it equal to.
+  Red when: a row's text, or its rule line, is still a literal in a source outside those two blocks.
+  Does not check: a literal inside either dropped block — AC6 holds the copy byte-equal to
+  `run-lease.js`'s function, and the twin is spec 21's, so a row text written into either passes
+  unseen; nor a message text none of the three patterns matches.
 - **AC2** — When `node -e` reads every `renderRefusal('` and `renderMessage('` key literal of
   `tools/roles/spawn-guard.js`, and the `render_refusal("` literal of `tools/roles/handoff.py`, against
   the keys of the roles kit's `messages.json`, each literal is a key of the table, and each of the
@@ -228,6 +243,11 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 · rule 8's refusal match
 ## 9. Revision log
 
 - rev-1 · 2026-12-06 · initial draft, by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-06 · §2 S3 · §4 Evidence · §6 AC1 · S3 writes the rendered text with its trailing
+  newline stripped as the return check's `reason`; §4's grep re-pinned at `84a37bf07`, 19 lines, two
+  of them spec 21's twin; AC1's grep drops S5's `loadMessages` byte copy and spec 21's
+  `render_refusal` twin, whose lines it matched against S5, AC6 and §3; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.
 
 ## 10. Reuse audit
 

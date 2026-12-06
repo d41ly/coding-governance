@@ -13793,6 +13793,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "deriveHandoffSlots",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.js"
+    },
+    {
       "id": "deriveLensYield",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -13911,6 +13916,11 @@
       "id": "deriveSlotLens",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "deriveSlots",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.js"
     },
     {
       "id": "deriveStatedItems",
@@ -20701,6 +20711,11 @@
       "id": "loadMessages",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "loadMessages",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.js"
     },
     {
       "id": "loadMessages",
@@ -28248,6 +28263,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_folded_err",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
       "id": "read_foreign_field",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
@@ -35523,11 +35543,6 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
-      "id": "renderEffortDeny",
-      "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
-    },
-    {
       "id": "renderFanoutDeny",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
@@ -35551,11 +35566,6 @@
       "id": "renderGateDeny",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
-    },
-    {
-      "id": "renderHandoffDeny",
-      "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
     },
     {
       "id": "renderHeartbeat",
@@ -35721,11 +35731,6 @@
       "id": "renderPromptLine",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
-    },
-    {
-      "id": "renderReadDeny",
-      "kind": "function",
-      "file": "tools/roles/spawn-guard.js"
     },
     {
       "id": "renderReadRev",
