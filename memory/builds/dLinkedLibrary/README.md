@@ -128,7 +128,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-19 — the dossier's header becomes the feature node, and its prose moves into units and records](spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md) | 10 | 2 | CLOSED | rev-8 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-20 — the `feature` namespace armed as an instruction selector](spec/2026-10-26-spec-TOOL-dLinkedLibrary-20.md) | 11 | 2 | DEFERRED | rev-4 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-38 — several reuse parts per feature, so each dossier seam becomes its own entry](spec/2026-10-26-spec-TOOL-dLinkedLibrary-38.md) | 11 | 2 | INPROGRESS | rev-3 | 2026-12-06 |
-| [TOOL-dLinkedLibrary-50 — `dossier_move.py apply` takes the caller's build and unit, so an adopter's update can run it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-50.md) | 11 | 2 | INPROGRESS | rev-3 | 2026-12-06 |
+| [TOOL-dLinkedLibrary-50 — `dossier_move.py apply` takes the caller's build and unit, so an adopter's update can run it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-50.md) | 11 | 2 | CLOSED | rev-3 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-4 — the `gov:note` grammar, the generated annotation index, its resolve check and `gov:feature` anchors joined both ways with reuse entries](spec/2026-10-26-spec-TOOL-dLinkedLibrary-4.md) | 12 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dLinkedLibrary-17 — typed edges from annotations, front matter, dossiers and decision rows, and the span rule with `gov:end <tag>`](spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md) | 13 | 2 | DEFERRED | rev-5 | 2026-11-05 |
 | [TOOL-dLinkedLibrary-39 — the anchor arm reds an accepted entry with no anchor line and lists a proposed one without red](spec/2026-10-26-spec-TOOL-dLinkedLibrary-39.md) | 13 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 397 bound to this build, across 4 record folder(s).
+Records: 398 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -308,7 +308,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-10.md` and 12 more under build/ |
 | widen | `2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3.md`, `2026-12-05-build-TOOL-dLinkedLibrary-49-widen-6.md` and 4 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
-| logs | `2026-12-06-build-TOOL-dLinkedLibrary-67-acceptance-ledger.md`, `2026-12-06-build-TOOL-dLinkedLibrary-60-acceptance-ledger.md` and 31 more under build/ |
+| logs | `2026-12-06-build-TOOL-dLinkedLibrary-67-acceptance-ledger.md`, `2026-12-06-build-TOOL-dLinkedLibrary-60-acceptance-ledger.md` and 32 more under build/ |
 | open asks | `BACKLOG.md`, 3 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

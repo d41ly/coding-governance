@@ -95,17 +95,20 @@ project specifics live in exactly two files the adopting repo owns.
   tracked files carrying a `# >>> <name>` canonical-copy marker, the source the marker names left
   out. A symbol is a SEAM when fan-in plus installs reaches `SEAM_FANIN_THRESHOLD`, here and in
   `gen_map.py --seed-affordances` alike; installs never move the ranking order.
-- `dossier_move.py` — where a dossier's prose goes (TOOL-dLinkedLibrary-19). `plan` prints each part
-  still to move and each seam with no proposal record as `to propose`, and writes nothing. `apply`
-  moves the prose before the first section, every `## ` section and each prose paragraph under
-  `## Reuse affordance`, byte for byte and in order, into one record per feature under the build's
-  `build/` folder, and leaves the dossier its H1, fence, `Prose:` line and the affordance block's
+- `dossier_move.py` — where a dossier's prose goes (TOOL-dLinkedLibrary-19, TOOL-dLinkedLibrary-50).
+  `plan --build <slug> --unit <id>` prints each part still to move and each seam with no proposal
+  record of that unit as `to propose`, and writes nothing. `apply --build <slug> --unit <id>` moves
+  the prose before the first section, every `## ` section and each prose paragraph under
+  `## Reuse affordance`, byte for byte and in order, into one record per feature,
+  `<MEMORY_ROOT>/builds/<slug>/build/<date>-build-<id>-dossier-<feature>.md`, and leaves the dossier its H1, fence, `Prose:` line and the affordance block's
   `seam` and `none` paragraphs (`read_affordance_paragraphs`). Each seam paragraph is then proposed
   as a reuse entry through the memory-tree kit's `reuse_entries.py propose`, or listed `not
   proposed` with its length (over the `block` budget) or `propose`'s refusal; it stays in the block,
-  so a re-run of `apply` files exactly the seams still unproposed. **Upgrading past codebase-map 1.43,
-  an adopter runs `apply` once**: the gate's `test_dossier_holds_no_prose` reds every dossier still
-  holding prose. `--fixture [--plant <case>]` runs its cases over a throwaway map.
+  so a re-run of `apply` files exactly the seams still unproposed. Both flags are required, and
+  either verb refuses, exit 2 and before any write, where `<MEMORY_ROOT>/builds/<slug>/` is no
+  folder. **Upgrading past codebase-map 1.43, an adopter runs `python <kit>/dossier_move.py apply --build <your build> --unit <your unit>` once**,
+  naming one of its own builds and units: the gate's `test_dossier_holds_no_prose` reds every
+  dossier still holding prose. `--fixture [--plant <case>]` runs its cases over a throwaway map.
 - `adopt-codebase-map.sh --scaffold` — the one-shot adopter.
 - `.codebase-map.conf.example` — per-repo conf (MAP_ROOT · GATE_FILE · MAP_DIFF_CMD · GEN_MAP_PYTHON, the interpreter command `gen_map.py` hands itself to when the extractors need the application's own environment).
 - `selftest.py` — the kit's own contract check (`python <kit>/selftest.py`).
