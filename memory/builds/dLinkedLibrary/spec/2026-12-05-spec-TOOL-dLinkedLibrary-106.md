@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-106 — the bug-class catalogue backfilled: each leg-named class planted and observed, a class whose script one leg runs marked partly-gated, and each class's shape
 
-**Status:** INPROGRESS · rev-1 · 2026-12-05 · node d · Tier-1 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-2 · 2026-12-06 · node d · Tier-1 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0261@6566da73 part 3/3
 
@@ -8,6 +8,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-106-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-106-1-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-106-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-106-2-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-106-build-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-106-build-brief.md) | journal | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-106-revision-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-106-revision-brief.md) | journal | — |
 
@@ -28,9 +30,10 @@ TOOL-dLinkedLibrary-61 bound and run it (orders 6 and 7).
 
 - **S1** — The leg-named classes. Each class of the table in Design, the 10 records (PINNED at
   `165108ea`) whose gated sentence backticks a leg of `tools/gate-legs.json`, gains `gate:` naming that
-  leg, a `planted:` diff at `memory/gotchas/planted/<class>.patch` staging the class's mistake against the
-  tree, and the `observed:` line `python tools/memory-tree/gotchas.py --observe <class>` writes. Observed
-  by AC1.
+  leg, a `planted:` diff at `memory/gotchas/<class>.patch`, flat beside its record (§7 F1), staging the
+  class's mistake against the tree, and the `observed:` line
+  `python tools/memory-tree/gotchas.py --observe <class>` writes. The record-kind registry's `not-records`
+  list gains the one glob that declares those plants no record. Observed by AC1.
 - **S2** — The script-named classes. A class whose gated sentence backticks a tracked script that exactly
   one leg's argv runs gains `gate:` naming that leg and reads `partly-gated` until a plant is written:
   39 records (PINNED at `165108ea`). The 9 whose script several legs run (PINNED at `165108ea`) gain
@@ -75,21 +78,55 @@ A plant is a unified diff `git apply` takes at the clone's root. Under unit 49's
 on the clean tree and 1 with the plant applied. A plant that cannot be made to fail its leg leaves its
 class `partly-gated` with the observation's reason, and the pass record says so.
 
-The structure lint reads only the memory root's own entries
-(`tools/memory-tree/check-memory-hygiene.sh@239eb8158b23:1071`), and `records`
-(`tools/memory-tree/gotchas.py#records`) lists only `*.md` files of `gotchas/`, so `planted/` is read as a
-record by neither.
+### Where a plant lives, and who reads it
+
+A plant is `memory/gotchas/<class>.patch`, flat beside the record it gates, and no subdirectory of
+`memory/gotchas/` is made (§7 F1). Every reader of `memory/gotchas/`, found by
+`git grep -n "gotchas" -- tools/` at `3b3f99229`, and what each makes of a flat `.patch`:
+
+| Reader | What it reads under `memory/gotchas/` | A flat plant |
+|---|---|---|
+| `tools/memory-tree/gotchas.py#records`, `tools/memory-tree/gotchas.py#load_records_at` | the `*.md` files directly under it, `INDEX.md` excepted | skipped |
+| `tools/memory-tree/gotchas.py#read_plant_blobs`, `tools/memory-tree/gotchas.py#cmd_observe` | the tracked path a class's `planted:` names, at its index blob | read: the plant's one intended reader |
+| `tools/memory-tree/gotchas.py#selectable` | nothing: the catalogue excludes itself from every checklist | skipped |
+| `tools/codebase-map/map_extractors.py@0794bb524eb2:220`, the `gotcha-classes` inventory, through `tools/codebase-map/map_lib.py#glob_inventory` and `tools/codebase-map/map_lib.py#no_subdirs` | `*.md` directly under it, and it refuses any subdirectory | skipped; a `planted/` directory is the refusal R1 met |
+| `tools/memory-tree/row_grammar.py#scan_records`, `tools/memory-tree/row_grammar.py#scan_added_records`, `tools/memory-tree/row_grammar.py#cmd_measure_relations` | the `.md` files directly under it | skipped |
+| `tools/playbook/record_extract.py#extract_class`, and the `class` source of `tools/playbook/namespaces.toml` | `<memory root>/gotchas/<name>.md` | skipped |
+| `tools/memory-tree/check-memory-hygiene.sh@c80bc1dbc332:1071`, the structure lint | the memory root's own entries only | unaffected |
+| `tools/check-agent-cap-restatement.sh@d7aa4595e388:87` | nothing: the prefix is frozen, and it lists `*.md` only (`tools/check-agent-cap-restatement.sh@d7aa4595e388:122`) | skipped |
+| `tools/check-dead-paths.sh@c532a99a2bc5:199` | every tracked file under it, at any depth, as dead-path haystack | read: its text is graded for a dead path, as every gotcha page's is |
+| `tools/memory-tree/record_kinds.py#check_homeless_records`, over the gotcha row's home `memory/gotchas/*.md` (`tools/memory-tree/record-kinds.toml@1882a2d9400e:920`) and the `not-records` list (`tools/memory-tree/record-kinds.toml@1882a2d9400e:39`) | every tracked file under the memory root outside `builds/` | red as homeless, flat or nested, until a `not-records` glob admits it |
+
+The last row binds under either placement, so S1 adds one `not-records` entry,
+`{ glob = "memory/gotchas/*.patch", why = ... }`, its `why` naming the plant `--observe` applies for its
+class. That list is the seam the homeless arm's own refusal names. Its `*` never crosses a `/`
+(`tools/memory-tree/record_kinds.py#check_glob_path`), so the glob admits only flat plants.
+
+One reader takes the plant by its extension, not its directory: the naming lexicon, `tools/lexicon/lexicon.py`,
+refuses any tracked file whose extension `LANGS` in `.lexicon.conf` does not declare, and no tracked file
+at `3b3f99229` ends `.patch`. S1 therefore declares `patch::dark` in `LANGS` and re-stamps `ratified=`
+in the same commit, with a `RE-STAMPED` comment of the narrow kind the earlier `dark` declarations
+carry, because `tools/drift-audit/drift_report.py#signal_lexicon_ratified_stale` reds a `LANGS` edit the
+stamp did not follow. A `dark` extension is never extracted, so the population the verb table grades
+does not move.
 
 ### Files touched (estimate)
 
-- `memory/gotchas/`: S1's and S2's `gate:`, `planted:` and `observed:` lines, S3's `shape:` lines
-- `memory/gotchas/planted/`: S1's planted diffs
+- `memory/gotchas/`: S1's and S2's `gate:`, `planted:` and `observed:` lines, S3's `shape:` lines, and
+  S1's plants as `<class>.patch`
+- `tools/memory-tree/record-kinds.toml`: S1's one `not-records` entry for `memory/gotchas/*.patch`
+- `.lexicon.conf`: S1's `patch::dark` in `LANGS`, its `ratified=` re-stamp and that stamp's comment
 
 ## 5. Acceptance criteria
 
 - **AC1** — When `python tools/memory-tree/gotchas.py --check` runs at the pass tip, it exits 0, and
   `git grep -l "^observed: refused" -- memory/gotchas/` lists the 10 classes of the population table.
-  Red when: one of them is not observed refusing, or any class reads `passed`.
+  `git ls-files -- 'memory/gotchas/*.patch'` lists one `<class>.patch` per class of that table and
+  `git ls-files -- 'memory/gotchas/*/*'` lists nothing, and `python tools/memory-tree/record_kinds.py --check`
+  prints its `homeless records` line ending `· 0 homeless` (DERIVED by that arm at the pass tip).
+  Red when: one of them is not observed refusing, any class reads `passed`, a plant sits in a
+  subdirectory, or a plant is counted homeless. `python tools/lexicon/lexicon.py` prints no
+  `UNDECLARED EXTENSIONS` line.
   cost: `--observe --all` runs each of the 10 legs (PINNED) twice, each bounded by its manifest ceiling.
   figure: PINNED, 10 at `165108ea`.
 - **AC2** — When `python tools/memory-tree/gotchas.py --report` runs at the pass tip, its `gate status`
@@ -105,24 +142,47 @@ record by neither.
 
 ## 6. Gates
 
-`memory hygiene` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)`
+`memory hygiene` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `record-kinds` · `codebase-map coverage + freshness` · `lexicon naming predicates` · `drift-audit records` · `straggler-guard arms` · `govkit acceptance matrix`
 
 ## 7. Open questions
 
-none — the backfill's extent is TOOL-dLinkedLibrary-24 §8 F4, resolved (a), and this unit builds that
-pick.
+The backfill's extent is TOOL-dLinkedLibrary-24 §8 F4, resolved (a), and this unit builds that pick.
+
+- **F1 — Where does a plant live, so that no flat inventory of `memory/gotchas/` refuses it?** Rev-1
+  put plants in `memory/gotchas/planted/`, and the pass's commit was refused by the `gotcha-classes`
+  inventory, whose `tools/codebase-map/map_lib.py#no_subdirs` refuses any subdirectory. Options: (a) keep
+  `memory/gotchas/planted/<class>.patch` and widen the extractor to admit `planted/`, a product change to
+  `tools/codebase-map/map_extractors.py` and its arm, which then needs §3 and Files touched to allow it;
+  (b) keep every plant flat as `memory/gotchas/<class>.patch` beside its record, which every `*.md`
+  reader of §4's table skips and which needs no code. A new directory at the memory root is refused by
+  the structure lint, and a build folder, which the homeless arm skips, does not outlive its build as the
+  catalogue does, so neither is an option. Both options need the same `not-records` entry, since
+  `tools/memory-tree/record_kinds.py#check_homeless_records` reds a plant either way, so that entry does
+  not rank them. Both meet AC1 to AC3. (a) loosens a fail-closed guard to admit one directory and leaves
+  an extractor change to review; (b) leaves no follow-up and reuses the `*.md` filters as they stand.
+  Recommendation: (b). RESOLVED (agent, 2026-12-06, delegated): (b), plants flat as
+  `memory/gotchas/<class>.patch`, with one `not-records` glob.
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18
 
 ## 8. Revision log
 
 - rev-1 · 2026-12-05 · initial draft, split from TOOL-dLinkedLibrary-24 rev-3's S8 and AC10 by that
   spec's rev-4 §8 F8, under the brief 2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief item R5,
   the population re-measured at `165108ea`.
+- rev-2 · 2026-12-06 · under the brief 2026-12-06-prompt-TOOL-dLinkedLibrary-106-revision-brief, item
+  R1: plants move flat to `memory/gotchas/<class>.patch` by §7 F1, resolved (b), after the
+  `gotcha-classes` inventory refused `planted/`; §4 names every reader of `memory/gotchas/` found at
+  `3b3f99229`, among them the homeless arm, which S1 now answers with one `not-records` glob, and the
+  naming lexicon, which reads the plant by its extension and S1 answers with `patch::dark`; Files
+  touched, AC1 and §6 follow. Item R2: the population pins stand unchanged.
 
 ## 9. Reuse audit
 
 The seam extended is TOOL-dLinkedLibrary-24's `--observe`, run once per S1 class; this unit writes data
 and no code. `python tools/codebase-map/reuse_lookup.py "derive whether a bug class is gated by running
 its leg on a planted case"`, re-run at `165108ea` for the parent unit, found no other writer of a class's
-gate fields, so no existing seam fits beyond the verb.
+gate fields, so no existing seam fits beyond the verb. A plant's standing as no record extends the
+registry's `not-records` list, read by `tools/memory-tree/record_kinds.py#read_not_record_globs`, the
+seam whose homeless refusal names it.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a bug class's gate status derived and when does it leave the review checklist" --terms "gotcha gate status gated ungated planted case leg manifest left-shift second occurrence checklist check_ungated derive_gate_status"`
