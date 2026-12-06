@@ -325,7 +325,7 @@ feature, and gates the dossier so prose does not grow back.
   I16), `title` (the node's declared purpose, the field TOOL-dTotalRecall-16 names), `status`,
   `streams`, `decisions`, `globs`, the `symbols` TOOL-dTotalRecall-8 S12 admits where present, and
   `path`. The header's grammar, `tools/codebase-map/map_lib.py#parse_dossier`, is unchanged. `python
-  tools/codebase-map/gen_map.py --feature-nodes`, a new mode of its mode group (`gen_map.py:213`),
+  tools/codebase-map/gen_map.py --feature-nodes`, a new mode of its mode group (`tools/codebase-map/gen_map.py@e895e47f:213`),
   prints them, one JSON object per node, the rows S2 reads. Observed by AC1 and AC2.
 - **S2** — The node in the namespace. `extract_feature` (TOOL-dTotalRecall-9 S1), landed in the
   playbook-render kit as `tools/playbook/record_extract.py#extract_feature(_ctx, path, text=None)`,
@@ -359,13 +359,13 @@ feature, and gates the dossier so prose does not grow back.
   its fence, its `Prose:` line and that block; `test_dossier_holds_no_prose` in
   `tools/codebase-map/test_codebase_map.py` and its template `test_codebase_map.template.py` asserts
   the list is empty, in place of `test_dossier_prose_headings_pinned` (:180). The tuple of three
-  pinned prose headings, `REQUIRED_HEADINGS` (`map_lib.py:59`), is deleted with its one test.
-  **Readers:** by name: `tools/codebase-map/map_lib.py:59` and :61,
-  `tools/codebase-map/test_codebase_map.py:185`, `tools/codebase-map/test_codebase_map.template.py:185`
-  · by value: the dossier-shape sentence of `gen_map._README` (`tools/codebase-map/gen_map.py:103-104`)
+  pinned prose headings, `REQUIRED_HEADINGS` (`tools/codebase-map/map_lib.py@b732f517:59`), is deleted with its one test.
+  **Readers:** by name: `tools/codebase-map/map_lib.py@b732f517:59` and :61,
+  `tools/codebase-map/test_codebase_map.py@025867f9:185`, `tools/codebase-map/test_codebase_map.template.py@025867f9:185`
+  · by value: the dossier-shape sentence of `gen_map._README` (`tools/codebase-map/gen_map.py@e895e47f:103-104`)
   with its render `memory/map/README.md`, and the kit README's three pinned sections
   (`tools/codebase-map/README.md:114-115`), each rewritten to the header, the `Prose:` line and the
-  affordance block; and `tools/codebase-map/replay-phrases.py:31`, which names the `## Constraints &
+  affordance block; and `tools/codebase-map/replay-phrases.py@43f135f3:31`, which names the `## Constraints &
   why` prose as a phrase source, re-pointed to the moved record. Observed by AC6 and AC8.
 - **S5** — The fixture, `python dossier_move.py --fixture [--plant <case>]`: a throwaway map with
   a foundation, two dossiers and a stub `reuse_entries.py`, its cases `move`, `seam-long`,
@@ -374,7 +374,7 @@ feature, and gates the dossier so prose does not grow back.
   inline dossiers. Observed by AC1, AC4 to AC6.
 - **S6** — The migration at this unit's pass: `apply` over the 32 dossiers at `82a392696`, the
   regenerated map artifacts (`python tools/codebase-map/gen_map.py`), and `KIT_CODEBASE_MAP_VERSION`
-  (`map_lib.py:49`) moved. Observed by AC7.
+  (`tools/codebase-map/map_lib.py@b732f517:49`) moved. Observed by AC7.
 - **S7** — The docs: the codebase-map README section on dossiers states the header as the node, the
   `Prose:` line and where prose now goes. NOT OBSERVED by a criterion: prose, graded by the
   `codebase-map kit selftest` doc arms and `memory hygiene` at the close.
@@ -414,7 +414,7 @@ feature, and gates the dossier so prose does not grow back.
   & why`, `## Shared seams`, `## Gaps` and `## Reuse affordance`, 370,182 bytes in all; 82 `seam:`
   lines and one `none` block; no relative link in any dossier, so the moved prose needs no re-basing
   (each PINNED, measured at writing with `grep` over the folder).
-- `load_map_tree` reads `features/*.md` (`map_lib.py:1143`); `render_cards_md` (:1729) renders from
+- `load_map_tree` reads `features/*.md` (`tools/codebase-map/map_lib.py@b732f517:1143`); `render_cards_md` (:1729) renders from
   the fence alone, so the move leaves `CARDS.md` byte-identical; `measure_typed_counts` (:1217) reads
   whatever prose a dossier keeps.
 - `parse_affordance` (:1290) reads the block's leading `seam:` lines or its `none` line; the affordance
