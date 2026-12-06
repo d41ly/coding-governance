@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-38 — several reuse parts per feature, so each dossier seam becomes its own entry
 
-**Status:** DEFERRED · rev-3 · 2026-12-06 · node d · Tier-2 · base 5fede642 · streams tooling · order 11 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-3 · 2026-12-06 · node d · Tier-2 · base 5fede642 · streams tooling · order 11 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,7 @@
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-38-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-38-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-38-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-38-2-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-38-alignment-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-38-alignment-brief.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-38-build-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-38-build-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 |
 
 <!-- /gen:spec-records -->
