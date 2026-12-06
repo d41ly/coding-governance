@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one
 
-**Status:** INPROGRESS · rev-8 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0280@62ada92d whole
 
@@ -18,6 +18,7 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-974-adopt-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-974-adopt-brief.md) | journal | TOOL-dWellOiledMachine-974 |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -89,13 +90,15 @@ the readers of `--plan` and `--status` that ask what comes next.
   "{prefix}/runtime/next.py", "--check-commands", "--derive"]`, `key = "key"`, `fields = ["name"]`,
   `drain = "key"`, `direction = "shrink-only"` and `home = "tools/runtime/next-laggards.txt"`. Its home
   opens with the header the factory renders from that row and holds one TAB row per name. §8 F4 picked a verb over a named kit's list asked of dKeptSession,
-  run as a subprocess; no such verb is built: `policy.py lists --check|--write` grades the policy
-  kit's own populations and `lists --derive <population>` prints a seed (`tools/policy/policy.py#main`).
-  The route is §8 F5's: `next.py` runs `policy.py lists --check|--write <population> --derived
-  <file>`, the arm asked of dKeptSession and filed as KICK-dKeptSession-90, unbuilt at this base, as a
-  subprocess, and the runtime kit loads no policy module in process. A derived laggard the list lacks, a listed
-  name that is no longer a laggard, and a name the compare base's list lacks are each red. Observed by
-  AC5.
+  run as a subprocess; at this base `policy.py lists --check|--write` grades the policy kit's own
+  populations alone and `lists --derive <population>` prints a seed (`tools/policy/policy.py#main`).
+  The route is §8 F5's: `next.py` writes its `--derive` rows to a temporary file and runs `policy.py
+  lists --check|--write next-laggards --derived <file>` as a subprocess, the arm
+  TOOL-dWellOiledMachine-974 builds before this unit, closing KICK-dKeptSession-90
+  (`memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md`, its S1 to
+  S3), and the runtime kit loads no policy module in process. A derived laggard the list lacks, a
+  listed name that is no longer a laggard, and a name the compare base's list lacks are each red, the
+  arm exiting 1. Observed by AC5.
 - **S7** — The drain (M3). The build pass seeds the list over the rows at the pass, through
   `python tools/lib/legacy_ledger.py seed --population next-laggards`, since `write_shrink_list` creates
   no home, the commands of builds already closed, then re-points each listed command in this unit's own
@@ -103,7 +106,9 @@ the readers of `--plan` and `--status` that ask what comes next.
   act is a hand-back with no next step (a lander's exit, a hook, a check whose exit its caller reads).
   At this base the list seeds one name, `command.memory-tree.seen-red` (PINNED at `5da4b384c`, re-derived
   by `next.py --check-commands --derive`): `tools/memory-tree/seen_red.py --build` is a check whose exit
-  the main loop reads, so its row in `tools/memory-tree/kit.toml` gains `terminal = true`. The unit
+  the main loop reads, so its row in `tools/memory-tree/kit.toml` gains `terminal = true`. Each drain
+  is `next.py --check-commands --write`, which writes through TOOL-dWellOiledMachine-974's `lists
+  --write next-laggards --derived <file>` (its spec's S1). The unit
   closes only with the list holding no name, which keeps it as the shrink-only list no later laggard
   may join. Observed by AC5.
 - **S8** — The leg `runtime next tails`, declared once as a `[[gate_leg]]` row of
@@ -151,7 +156,8 @@ the readers of `--plan` and `--status` that ask what comes next.
 - **hands-off** `TOOL-dWellOiledMachine-40` — `next —`, the line each committed role return's queue step ends with
 - **hands-off** `TOOL-dWellOiledMachine-26` — `next —`, the answer the `step —` line is rendered from
 - **hands-off** `TOOL-dWellOiledMachine-25` — `next —`, the answer the supervisor acts on as the only driver
-- **consumes-from** external — built: TOOL-dDeclaredLoop-7's verb `tools/loop/position.py#main`, its line output `tools/loop/position.py#render_position_lines` and `tools/loop/position.py#PLANTS`; -18's `command` tag form `tools/playbook/tag_index.py#extract_command`; -6's command factory and gate, `python tools/loop/factories.py command` and `tools/loop/factories.py#check_commands`; KICK-dKeptSession-19's `tools/policy/policy.py#check_shrink_list` and `tools/policy/policy.py#write_shrink_list`, callers of the baseline ledger factory. Unbuilt: the `lists` arm over any population §8 F5 settles, filed as KICK-dKeptSession-90
+- **consumes-from** external — built: TOOL-dDeclaredLoop-7's verb `tools/loop/position.py#main`, its line output `tools/loop/position.py#render_position_lines` and `tools/loop/position.py#PLANTS`; -18's `command` tag form `tools/playbook/tag_index.py#extract_command`; -6's command factory and gate, `python tools/loop/factories.py command` and `tools/loop/factories.py#check_commands`; KICK-dKeptSession-19's `tools/policy/policy.py#check_shrink_list` and `tools/policy/policy.py#write_shrink_list`, callers of the baseline ledger factory
+- **consumes-from** `TOOL-dWellOiledMachine-974` — the arm `policy.py lists --check|--write <population> --derived <file>` over a registered plain-name population, built before this unit at order 14, through which S6 grades and S7 drains the laggard list; without it S6, S7 and AC5 have no route
 - **hands-off** `TOOL-dWellOiledMachine-79` — the unattended Skill's `next.py` read and its leg (findings 55, 58), which the spec audit's minors batch repairs
 
 ## 4. Design
@@ -286,7 +292,9 @@ which builds its scratch repository under the system temp directory.
   a tree with no `[[command]]` row it prints `unarmed`.
   Red when: the bare row passes, or an empty population reads green.
 - **AC5** — When the fixture's list names `command.fx.bare` and the row then calls the tail, the check
-  reds the stale name; when a new bare row appears that the list lacks, it reds; and over this tree at
+  reds the stale name; when a new bare row appears that the list lacks, it reds, each red the exit 1
+  of TOOL-dWellOiledMachine-974's `policy.py lists --check next-laggards --derived <file>` (its
+  spec's S1) relayed by `next.py --check-commands`; and over this tree at
   the unit's close, `grep -vc "^#"` over `next-laggards.txt` is 0.
   Red when: a stale or new laggard passes, or the list closes non-empty.
   figure: the closing count 0 is PINNED by the clause (M3).
@@ -364,6 +372,9 @@ New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` d
   The ask (a) names is filed by the main loop in `memory/builds/dKeptSession/BACKLOG.md`. widens:
   none · relaxes: none
   options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+  Built by TOOL-dWellOiledMachine-974, which this build adopted to close that ask, KICK-dKeptSession-90
+  (`memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md`); this unit
+  consumes it (§3 Edges).
 
 ## 9. Revision log
 
@@ -396,6 +407,11 @@ New arm: tools/check-microformats.test.sh · covers AC3 · a second `next —` d
   stated, the fixtures moved to `runtime selftest`; `tools/unattended/instructions.toml` dropped as
   gone; Files touched and §7 re-derived; every bare line citation re-cited; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
+- rev-9 · 2026-12-06 · §2 S6, S7 · §3 Edges · AC5 · §8 F5 · §10 · the `lists` arm is
+  TOOL-dWellOiledMachine-974's, adopted by this build to close KICK-dKeptSession-90: the edge on it
+  is a consumes-from of unit 974, and the header's order moves from 14 to 15 so unit 974 at order 14
+  is built first; S6, S7, AC5 and F5 cite the arm by unit 974's spec rather than as unbuilt, by the
+  brief 2026-12-06-prompt-TOOL-dWellOiledMachine-974-adopt-brief.
 
 ## 10. Reuse audit
 
@@ -405,7 +421,8 @@ template's micro-format fence and its checker (`coding-governance-agents.templat
 `<!-- microformats -->` region, `tools/check-microformats.sh`), TOOL-dDeclaredLoop-18's `[[command]]`
 rows and tag form, the population `tools/loop/factories.py#check_commands` reads, and
 KICK-dKeptSession-19's shrink-only list factory, now the baseline ledger factory's two callers in
-`tools/policy/policy.py`, reached through the `lists` verb's population arm §8 F5 asks for, the brief's proposed
+`tools/policy/policy.py`, reached through the `lists` verb's population arm §8 F5 asks for and
+TOOL-dWellOiledMachine-974 builds, the brief's proposed
 dead-path-waiver shape refined to it because the factory is that list's one implementation. The probe
 `python tools/codebase-map/reuse_lookup.py "print the next step a caller should run after a command"`
 ranked `run`, `step` (`tools/govkit/govkit.py`) and `run_git` by name stem; none prints a next step, so

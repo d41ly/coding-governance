@@ -28,10 +28,10 @@ mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-04T18:29:50Z
+lease-utc: 2026-12-06T17:24:59Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 16844
+pid: 13148
 session: e60f74ec-91c8-4520-be9d-4395b8b3fc51
 keepalive: ab128690
 anchor-url: https://github.com/d41ly/coding-governance.git
@@ -265,3 +265,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T14:39:15Z dispatch · item 129fd688 TOOL-dWellOiledMachine-2 · reason .claude/skills/build/SKILL.md .claude/skills/unattended/SKILL.md help/runtime.md memory/LIVE.md memory/backlog/TOOL.md tools/check-microformats.test.sh tools/gate-legs.json tools/memory-tree/kit.toml tools/roles/SKILL.template.md tools/runtime/kit.toml tools/runtime/next-laggards.txt tools/runtime/next.py tools/runtime/selftest.py tools/unattended/SKILL.template.md tools/unattended/stop-guard.js memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-2-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md
 
 2026-12-06T14:53:36Z dispatch · item 129fd688 TOOL-dWellOiledMachine-964 · reason memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/hooks/README.md tools/hooks/format-guard.js tools/hooks/format-guard.test.sh tools/hooks/instructions.toml tools/hooks/kit.toml tools/hooks/leak-rows.js tools/hooks/messages.json tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/lib/resolve-python.test.sh tools/playbook/templates/hook-message.template.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-964-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-964.md
+
+2026-12-06T15:01:11Z brief · item TOOL-dWellOiledMachine-964 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-06T15:02:53Z rescope · item add TOOL-dWellOiledMachine-974 · reason TOOL-dWellOiledMachine-2's builder handed its spec back (run wf_e9287114-b29): S6 grades its laggard list through policy.py lists --derived, the unbuilt arm of ask KICK-dKeptSession-90. A blocker between this build and its own landing is a discovery adopted here: 974 builds that arm, closing the ask, and unit 2 consumes it.

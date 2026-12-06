@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-964 — the hooks kit's hook texts onto renderRefusal and renderMessage
 
-**Status:** INPROGRESS · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,9 @@
 |---|---|---|
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-2-spec-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-964-3-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-3-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-964-5-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-5-spec-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-964-handback-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-handback-brief.md) | journal | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.md) | journal | TOOL-dWellOiledMachine-21 |
 
 <!-- /gen:spec-records -->
@@ -161,6 +164,9 @@ fallback line.
 - `tools/playbook/templates/hook-message.template.md` — this kit's sections
 - `tools/hooks/scratch-guard.test.sh`
 - `tools/hooks/format-guard.test.sh`
+- `tools/hooks/actions-free.fixture.sh` — its scratch repository's `cp "$HERE/scratch-guard.js" "$HOOKS/"`
+  also copies `render-message.js` and `messages.json` beside the copy, so a refusal it plants renders
+  from the table and not spec 21 S5's fallback
 - `tools/lib/resolve-python.test.sh` — the `loadMessages` parity arm
 - `memory/map/generated/symbols.json` — the new symbol
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md` — the
@@ -185,10 +191,15 @@ fallback line.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `git grep -nE "BLOCKED by|rule — [a-z]|No unit is routed|micro-format rules" --
-  tools/hooks/scratch-guard.js tools/hooks/leak-rows.js tools/hooks/format-guard.js` runs, it prints
-  nothing.
-  Red when: a row's text, or its rule line, is still a literal in a source.
+- **AC1** — When `{ sed '/^function loadMessages(/,/^}/d' tools/hooks/scratch-guard.js; cat
+  tools/hooks/leak-rows.js tools/hooks/format-guard.js; } |
+  grep -nE "BLOCKED by|rule — [a-z]|No unit is routed|micro-format rules"` runs, it prints nothing. The `sed` drops only `scratch-guard.js`'s
+  `function loadMessages(` block, S5's byte copy, whose fallback line spells `BLOCKED by`; the other
+  two sources are read whole.
+  Red when: a row's text, or its rule line, is still a literal in a source outside that block.
+  Does not check: a literal inside the dropped block, which AC6 holds byte-equal to
+  `loadMessages` in `tools/unattended/run-lease.js`, so only a text that function also spells passes
+  unseen; nor a message text none of the four patterns matches.
 - **AC2** — When `node -e` reads every `renderRefusal('` and `renderMessage('` key literal of the three
   sources and the keys of the hooks kit's `messages.json`, each literal is a key of the table, and each of
   the sixteen rules of §4 is spelled by at least one `renderRefusal` literal.
@@ -257,6 +268,11 @@ New arm: tools/lib/resolve-python.test.sh · covers AC6 · every tracked `functi
 ## 9. Revision log
 
 - rev-1 · 2026-12-06 · initial draft, by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-06 · §4 Files touched · §6 AC1 · §7 · Files touched names
+  `tools/hooks/actions-free.fixture.sh`, whose scratch copy of `scratch-guard.js` needs the renderer and
+  table beside it; AC1's grep drops S5's `loadMessages` byte copy, whose fallback it matched against S5
+  and AC6; §7's leg line re-derived by `--legs-for` over Files touched, unchanged; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-964-handback-brief.
 
 ## 10. Reuse audit
 

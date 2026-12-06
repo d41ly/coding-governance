@@ -20695,11 +20695,6 @@
     {
       "id": "loadMessages",
       "kind": "function",
-      "file": "tools/hooks/scratch-guard.js"
-    },
-    {
-      "id": "loadMessages",
-      "kind": "function",
       "file": "tools/unattended/run-lease.js"
     },
     {
@@ -29693,11 +29688,6 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
-      "id": "read_load_block",
-      "kind": "function",
-      "file": "tools/lib/resolve-python.test.sh"
-    },
-    {
       "id": "read_local_env_vars",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -32933,11 +32923,6 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
-      "id": "read_table_head",
-      "kind": "function",
-      "file": "tools/hooks/scratch-guard.test.sh"
-    },
-    {
       "id": "read_tables",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -35793,6 +35778,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "renderRouteDeny",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "renderRouteText",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -35816,6 +35806,11 @@
       "id": "renderShapeLine",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderShellDeny",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "renderShippedBlanks",
@@ -45591,11 +45586,6 @@
       "id": "run_switch_probe",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
-    },
-    {
-      "id": "run_table_bash",
-      "kind": "function",
-      "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
       "id": "run_tag_check",
