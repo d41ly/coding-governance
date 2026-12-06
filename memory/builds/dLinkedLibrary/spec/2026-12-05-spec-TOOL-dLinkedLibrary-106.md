@@ -9,6 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-106-build-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-106-build-brief.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-106-revision-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-106-revision-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
 
