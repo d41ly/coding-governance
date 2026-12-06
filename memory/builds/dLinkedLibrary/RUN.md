@@ -17,12 +17,12 @@ mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-04T17:32:51Z
+lease-utc: 2026-12-06T17:25:31Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 12752
+pid: 13408
 session: 1f60312d-68a7-4435-8d63-cdaff146e165
-keepalive: 91d2066d
+keepalive: 315bbeb0
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -252,3 +252,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T15:45:35Z dispatch · item ea9e9343 TOOL-dLinkedLibrary-50 · reason tools/codebase-map/dossier_move.py tools/codebase-map/README.md tools/codebase-map/test_codebase_map.py tools/codebase-map/test_codebase_map.template.py tools/codebase-map/map_lib.py memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-50.md memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-50-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md
 
 2026-12-06T16:02:06Z dispatch · item ea9e9343 TOOL-dLinkedLibrary-38 · reason tools/memory-tree/reuse_entries.py tools/memory-tree/README.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-38.md memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-38-acceptance-ledger.md
+
+2026-12-06T17:25:44Z resume · item dLinkedLibrary · reason working · keepalive 315bbeb0 · manual
