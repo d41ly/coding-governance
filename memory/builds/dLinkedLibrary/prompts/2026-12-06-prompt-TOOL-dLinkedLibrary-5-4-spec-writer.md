@@ -483,7 +483,7 @@ and TOOL-dLinkedLibrary-22's `decides` reader. `python tools/codebase-map/reuse_
 current holds-now decisions after supersession and the reuse entries as generated views"` ranked
 `render`, `render_family_view` and `derive_supersession_map`; the last is the map S2 calls through its
 new home, and no existing renderer lists decisions or entries, so no existing seam fits the two view
-bodies. Scout A's row cited `render_asbuilt_view` at `gen_build_index.py:1474` and the byte compare at
+bodies. Scout A's row cited `tools/memory-tree/gen_build_index.py#render_asbuilt_view` and the byte compare at
 :2807-2830; the compare TOOL-dLinkedLibrary-6 lands is its own, in the host it adds beside :1474.
 
 Recall terms used: `python tools/memory-recall/query.py "how is the holds-now view of superseded decisions rendered" --terms "holds-now view supersession map derive_supersession_map decision log superseded rows reuse view directives"`
