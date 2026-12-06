@@ -125,7 +125,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-5 — the generated views: the decision log's holds-now view and the reuse view](spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md) | 9 | 2 | CLOSED | rev-5 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-60 — `propose` reads the call unit 19 spells, filing each seam as the part `<feature>.<n>` before that unit's pass](spec/2026-10-27-spec-TOOL-dLinkedLibrary-60.md) | 9 | 2 | CLOSED | rev-2 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-106 — the bug-class catalogue backfilled: each leg-named class planted and observed, a class whose script one leg runs marked partly-gated, and each class's shape](spec/2026-12-05-spec-TOOL-dLinkedLibrary-106.md) | 10 | 1 | INPROGRESS | rev-1 | 2026-12-05 |
-| [TOOL-dLinkedLibrary-19 — the dossier's header becomes the feature node, and its prose moves into units and records](spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md) | 10 | 2 | DEFERRED | rev-6 | 2026-10-28 |
+| [TOOL-dLinkedLibrary-19 — the dossier's header becomes the feature node, and its prose moves into units and records](spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md) | 10 | 2 | DEFERRED | rev-7 | 2026-12-06 |
 | [TOOL-dLinkedLibrary-20 — the `feature` namespace armed as an instruction selector](spec/2026-10-26-spec-TOOL-dLinkedLibrary-20.md) | 11 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-38 — several reuse parts per feature, so each dossier seam becomes its own entry](spec/2026-10-26-spec-TOOL-dLinkedLibrary-38.md) | 11 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-50 — `dossier_move.py apply` takes the caller's build and unit, so an adopter's update can run it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-50.md) | 11 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 341 bound to this build, across 4 record folder(s).
+Records: 343 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -302,7 +302,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-06-prompt-TOOL-dLinkedLibrary-67-build-brief.md`, `2026-12-06-prompt-TOOL-dLinkedLibrary-60-build-brief.md` and 142 more under prompts/ |
+| briefs | `2026-12-06-prompt-TOOL-dLinkedLibrary-67-build-brief.md`, `2026-12-06-prompt-TOOL-dLinkedLibrary-60-build-brief.md` and 144 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md`, `2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md` and 120 more under build/ |
 | red-fix | `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-10.md` and 12 more under build/ |

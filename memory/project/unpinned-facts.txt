@@ -1,35 +1,16 @@
 # ledger · unpinned-facts · key site path,fact · direction shrink-only · drain key
 memory/DECISIONS.md	100 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	109 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	114 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	15 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	1531 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	16403 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	1692s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	1800 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	20 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	20 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	235 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	28 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	300s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	305 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	30720 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	32768 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	4 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	400 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	401 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	46 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	47 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	479 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	5 commits	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	60 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	61,908 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	646 B	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	750 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/DECISIONS.md	79 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	86 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	900 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	981s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/HYGIENE.md	1200 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/HYGIENE.md	20 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/HYGIENE.md	25 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -45,6 +26,25 @@ memory/archive/DECISIONS.2026-08-10.md	356 specs	1	9e21ac760dc0a43d6ed0073969227
 memory/archive/DECISIONS.2026-08-10.md	46 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/DECISIONS.2026-08-10.md	512 MB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/DECISIONS.2026-08-10.md	91 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	109 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	1531 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	1692s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	20 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	20 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	235 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	28 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	300s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	305 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	30720 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	32768 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	4 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	400 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	401 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	60 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	750 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	86 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	900 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	981s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/coding-governance-agents.template-v-3-0.md	15 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/coding-governance-agents.template-v-3-0.md	2 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/coding-governance-agents.template-v-3-0.md	3 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11682,9 +11682,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md	22 f
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md	3 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md	3 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md	400 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	32 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	32 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md	600 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md	1057 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md	1536 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md	33 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
