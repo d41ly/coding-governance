@@ -254,3 +254,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T16:02:06Z dispatch · item ea9e9343 TOOL-dLinkedLibrary-38 · reason tools/memory-tree/reuse_entries.py tools/memory-tree/README.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-38.md memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-38-acceptance-ledger.md
 
 2026-12-06T17:25:44Z resume · item dLinkedLibrary · reason working · keepalive 315bbeb0 · manual
+
+2026-12-06T17:33:24Z brief · item TOOL-dLinkedLibrary-20 · reason c3a7e19cdef9 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-20-build-brief.md
+
+2026-12-06T17:44:36Z dispatch · item e9788fb2 TOOL-dLinkedLibrary-20 · reason tools/playbook/namespaces.toml help/tags.md tools/playbook/README.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-20.md memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-20-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md
