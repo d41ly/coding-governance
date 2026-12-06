@@ -1,6 +1,6 @@
 # decisions — index
 
-> **Rotated 2026-12-06** — 106 rows moved byte-identical to [`archive/DECISIONS.2026-12-06.md`](archive/DECISIONS.2026-12-06.md) by TOOL-dLinkedLibrary-1's routing; each row's home in `builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md`. Nothing deleted.
+> **Rotated 2026-12-06** — 106 rows (DERIVED) moved byte-identical to [`archive/DECISIONS.2026-12-06.md`](archive/DECISIONS.2026-12-06.md) by TOOL-dLinkedLibrary-1's routing; each row's home in `builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md`. Nothing deleted.
 >
 > **Rotated 2026-08-10** — 79 rows moved byte-identical to [`archive/DECISIONS.2026-08-10.md`](archive/DECISIONS.2026-08-10.md), covering `PLAY-cDerivedGlossary-1` and `TOOL-aRuledParchment-1`..`TOOL-aMendedLedger-7`. Nothing deleted; the all-time id-collision grep still reaches them there.
 >
@@ -197,4 +197,4 @@
 - **TOOL-aMendedFleet-116** - **D11-c is reversed: a remote ruleset may bind unattended landings**: owner, 2026-10-07. Runs move to --permission-mode auto once node CLIs reach 2.1.281. Supersedes D11-c (`dDerivedDocket` design). The build is TOOL-aMendedFleet-117. Detail `builds/aMendedFleet/`.
 - **TOOL-dHomedResolver-4** - **rotated archives resolve at their DECLARED HOME; the build index refuses a half-staged rotation**: owner's prompt, 2026-10-09. Supersedes TOOL-cSpliceWarden-2's basename clause. Detail `builds/dHomedResolver/`.
 - **TOOL-dFoldedAudit-16** - **the drift pin cutoff_keys_armed rises 36 -> 38 for SPEC_SUPERSEDE_CUTOFF and SPEC_FOLD_CUTOFF**: agent, 2026-11-02, under the owner's accepted brief (a dated cutoff). Coexists-with TOOL-dTrueNorth-28. Detail `builds/dFoldedAudit/`.
-- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: 106 rows rotated to archive/DECISIONS.2026-12-06.md, which resolves at the declared home TOOL-dHomedResolver-4 names; each row's home in builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md · decides=record-kind.decision
+- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: 106 rows (DERIVED) rotated to archive/DECISIONS.2026-12-06.md, which resolves at the declared home TOOL-dHomedResolver-4 names; each row's home in builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md · decides=record-kind.decision

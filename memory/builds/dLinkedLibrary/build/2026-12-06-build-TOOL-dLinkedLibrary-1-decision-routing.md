@@ -3,7 +3,7 @@
 
 # TOOL-dLinkedLibrary-1 — the decision log's routing, 2026-12-06
 
-258 rows routed, 106 moved byte-identical to `archive/DECISIONS.2026-12-06.md`.
+258 rows routed (DERIVED), 106 moved byte-identical to `archive/DECISIONS.2026-12-06.md`.
 
 | # | Row | Rater A | Rater B | Settled | Home | Fate |
 |---|---|---|---|---|---|---|

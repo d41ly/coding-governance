@@ -1,3 +1,5 @@
+**Serves:** journal TOOL-dLinkedLibrary-1
+
 # TOOL-dLinkedLibrary-1 — routing brief: two raters label the live decision log
 
 The routing step of the unit's spec, §4 "Migration" and §8 F6 (a). The build pass landed the tooling
