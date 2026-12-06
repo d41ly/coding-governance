@@ -10,5 +10,9 @@
   "failure": "open",
   "budget-ms": 60000,
   "key": "none",
+  "refusal": [
+    {"rule": "run-open", "remedy": "run unattended.sh --plan and build the next READY unit, or --abort the run; never end the turn by asking", "actor": "self"},
+    {"rule": "landing-unstamped", "remedy": "run unattended.sh --landed to stamp the finished run", "actor": "self"}
+  ],
   "witness": {"record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session", "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"}
 }

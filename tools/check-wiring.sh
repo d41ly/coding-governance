@@ -1051,7 +1051,9 @@ check_hooks() {
 # PermissionRequest hook, or a gated tool with no PermissionRequest dispatcher entry (S9); an event that
 # cannot fail closed with no `witnesses.toml` row, and a pack on one whose witness names a record no row
 # declares (S10). It prints its population, and zero packs is `unarmed`, never `ok`. Each line names the
-# policy in force: an entry with no `onFailure` fails open (S5).
+# policy in force: an entry with no `onFailure` fails open (S5). A refusing row's declared refusal rules
+# and the rule lines its script's directory spells, both ways, with their own population, zero refusing
+# packs `unarmed` (TOOL-dWellOiledMachine-31 S4).
 # WHAT THIS DOES NOT CHECK: user, plugin or frontmatter settings (TOOL-dWellOiledMachine-37's), whether a
 # pack's verdict is right, and whether `onFailure` takes effect on the running binary.
 check_packs() {
@@ -1163,6 +1165,43 @@ if wit_p and os.path.exists(wit_p):
               + (f" · armed-by {r['armed-by']}" if r.get("armed-by") else "") for r in wrows]
 else:
     notes.append("witness — no witnesses.toml in the runtime kit here, so no witness row was graded")
+# TOOL-dWellOiledMachine-31 S4: the refusal rules both ways, per directory of a refusing row's script. The
+# sources are the tracked files directly in that directory, *.test.* excluded (§8 F3); a rule line is a
+# "rule — <rule>" string literal, the rule followed by an escaped newline or a closing quote, so prose that
+# merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule, or
+# whether a remedy is one its actor can perform.
+RULE_LIT = re.compile(r"rule \u2014 ([a-z][a-z0-9-]*)(?=\\n|[\"'\x60])")
+declared, rule_n, refusing = {}, 0, 0
+for ev, rows in events.items():
+    for r in rows if isinstance(rows, list) else []:
+        if not isinstance(r, dict) or r.get("class") != "refuse":
+            continue
+        refusing += 1
+        found = SCRIPT.findall(str(r.get("command", "")))
+        rules = [d.get("rule") for d in r.get("refusal") or [] if isinstance(d, dict)]
+        if not found or not rules:
+            reds.append(f"the {ev} pack {r.get('name')} refuses and " + ("names no script" if not found else "declares no refusal rule"))
+            continue
+        rule_n += len(rules)
+        declared.setdefault(os.path.dirname(found[0]), []).extend((r.get("name"), x) for x in rules)
+if declared:
+    import subprocess
+    ls = subprocess.run(["git", "ls-files", "-z", "--", *declared], capture_output=True, text=True, encoding="utf-8")
+    spelled = {}
+    for f in ls.stdout.split("\0") if ls.returncode == 0 else []:
+        if f and os.path.dirname(f) in declared and ".test." not in os.path.basename(f):
+            try:
+                with open(f, encoding="utf-8", errors="replace") as fh:
+                    for x in RULE_LIT.findall(fh.read()):
+                        spelled.setdefault((os.path.dirname(f), x), f)
+            except OSError:
+                pass
+    for d, pairs in declared.items():
+        names = {x for _p, x in pairs}
+        reds += [f"the pack {p} declares refusal rule {x}, which no source in {d} spells as a rule line" for p, x in pairs if (d, x) not in spelled]
+        reds += [f"{f} spells refusal rule {x}, which no refusing pack whose script sits in {d} ({', '.join(sorted({p for p, _x in pairs}))}) declares"
+                 for (sd, x), f in sorted(spelled.items()) if sd == d and x not in names]
+refusal_pop = f"{rule_n} refusal rule(s) over {refusing} refusing pack(s)"
 for m in reds:
     print("UNWIRED  packs     — " + m)
 n = sum(len(v) for v in events.values() if isinstance(v, list))
@@ -1173,6 +1212,10 @@ elif not reds:
     print(f"ok       packs     — {pop}")
 else:
     print(f"note     packs     — {pop}")
+if n and not refusing:
+    print(f"UNWIRED  packs     — unarmed · {refusal_pop}: a refusal population of zero is never green")
+elif n:
+    print(f"{'ok      ' if not reds else 'note    '} packs     — {refusal_pop}")
 if disp:
     print(f"note     packs     — hook-failure — open · {n_open} entr(ies) fail open" if n_open
           else f"ok       packs     — hook-failure — closed · {len(disp)} entr(ies) fail closed")

@@ -2008,7 +2008,7 @@ def run_return_check(stdin_text):
         reason = ("The return check refused this reply: it does not match the `return` template of %s, `%s`. "
                   "%d defect(s): %s. Return ONE corrected ```json block holding every required field of that "
                   "template, each value of its type, a closed set's value as the template spells it, and no "
-                  "field it does not name. This is send-back %d of %d (%s)."
+                  "field it does not name. This is send-back %d of %d (%s).\nrule — return-shape"
                   % (slot, template, len(defects), "; ".join(defects), attempts, retries, RETRIES_KEY))
         sys.stdout.buffer.write((json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False)
                                  + "\n").encode("utf-8"))

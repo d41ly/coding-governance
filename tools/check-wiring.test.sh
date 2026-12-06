@@ -2498,7 +2498,11 @@ if [ -f "$SGFRAG_K" ] && [ -f "$SMERGE" ] && [ -f "$REPO/$RUNTIME_DIR/witnesses.
   mkdir -p "./${KP}runtime" "./${KP}$HOOKS" .claude .governance
   cp "$SCRIPT" "$SMERGE" "./${KP}"
   cp "$REPO/$RUNTIME_DIR/dispatch.js" "$REPO/$RUNTIME_DIR/witnesses.toml" "$REPO/$RUNTIME_DIR/baseline.settings.json" "./${KP}runtime/"
-  cp "$SGFRAG_K" "./${KP}$HOOKS/"; printf '//\n' > "./${KP}$HOOKS/scratch-guard.js"
+  # The stub hook spells one rule line per rule the fragment declares (TOOL-dWellOiledMachine-31 S4).
+  cp "$SGFRAG_K" "./${KP}$HOOKS/"
+  "$py" -c 'import json,sys
+f=json.load(open(sys.argv[1],encoding="utf-8")); open(sys.argv[2],"w",encoding="utf-8",newline="\n").write("".join("x(\"rule \u2014 %s\\n\")\n" % d["rule"] for d in f["refusal"]))' \
+    "./${KP}$HOOKS/scratch-guard.fragment.json" "./${KP}$HOOKS/scratch-guard.js"
   "$py" "./${KP}settings-merge.py" --fragment "./${KP}$HOOKS/scratch-guard.fragment.json" >/dev/null 2>&1
   git add -A; git commit -q -m "one pack, rendered"
   read_pack_lines() { bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '  packs  '; }
@@ -2511,6 +2515,34 @@ p=sys.argv[1]; d=json.load(open(p,encoding="utf-8")); exec(sys.argv[2]); json.du
      "$(printf '%s\n' "$out" | grep -q '^ok       packs     — 1 pack(s) over 1 event(s) · 0 foreign' \
         && printf '%s\n' "$out" | grep -q '^ok       packs     — hook-failure — closed' \
         && ! printf '%s\n' "$out" | grep -q '^UNWIRED' && echo 1 || echo 0)"
+  # TOOL-dWellOiledMachine-31 AC1 AC3: the refusal fields. RED against the base reader, which reads no
+  # `refusal`: it counts no rule, and neither one-sided miss reds.
+  _nr=$("$py" -c 'import json,sys; print(len(json.load(open(sys.argv[1],encoding="utf-8"))["refusal"]))' "./${KP}$HOOKS/scratch-guard.fragment.json")
+  ck "DW31 AC3 a clean render counts the refusing pack's rules, every one spelled" \
+     "$(printf '%s\n' "$out" | grep -q "^ok       packs     — $_nr refusal rule(s) over 1 refusing pack(s)" && echo 1 || echo 0)"
+  write_json_edit .claude/hook-packs.json 'd["events"]["PreToolUse"][0]["refusal"].append({"rule":"ghost-rule","remedy":"r","actor":"self"})'
+  ck "DW31 AC3 a declared rule no source line spells is UNWIRED, naming the pack and the rule" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'pack scratch-guard declares refusal rule ghost-rule, which no source' && echo 1 || echo 0)"
+  git checkout -q -- .claude/hook-packs.json
+  printf 'x("rule \342\200\224 stray-rule%s")\n' '\n' >> "./${KP}$HOOKS/scratch-guard.js"  # the escape as an argument: printf would read it
+  ck "DW31 AC3 a source line naming an undeclared rule is UNWIRED, naming the rule and the pack" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'scratch-guard.js spells refusal rule stray-rule, which no refusing pack .*(scratch-guard) declares' && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}$HOOKS/scratch-guard.js"
+  # AC1: five malformed declarations each refused at --resolve-pack, naming the file and the field; a sound
+  # one prints one refusal line per rule.
+  _bad="./${KP}$HOOKS/bad.fragment.json"
+  for _c in 'none:refusal:d.pop("refusal")' 'boss:actor:d["refusal"][0]["actor"]="boss"' \
+            'newline:remedy:d["refusal"][0]["remedy"]="a\nb"' 'repeat:rule:d["refusal"].append(d["refusal"][0])' \
+            'warn:refusal:d["class"]="warn"'; do
+    cp "./${KP}$HOOKS/scratch-guard.fragment.json" "$_bad"; write_json_edit "$_bad" "${_c#*:*:}"
+    _o=$("$py" "./${KP}settings-merge.py" --resolve-pack "$_bad" 2>&1); _rc=$?
+    _f=${_c#*:}; _f=${_f%%:*}
+    ck "DW31 AC1 a refusal declaration broken by ${_c%%:*} exits 2 naming the file and the field $_f" \
+       "$([ "$_rc" = 2 ] && [[ $_o == *bad.fragment.json*"field $_f"* ]] && echo 1 || echo 0)"
+  done
+  rm -f "$_bad"
+  ck "DW31 AC1 a sound declaration prints one refusal line per rule" \
+     "$([ "$("$py" "./${KP}settings-merge.py" --resolve-pack "./${KP}$HOOKS/scratch-guard.fragment.json" | grep -c '^refusal\.')" = "$_nr" ] && echo 1 || echo 0)"
   write_json_edit .claude/settings.json 'd["hooks"].setdefault("PostToolUse",[]).append({"matcher":"Bash","hooks":[{"type":"command","command":"node \"${CLAUDE_PROJECT_DIR}/k/stray.js\""}]})'
   ck "DW10 AC4 a stray settings entry is UNWIRED: neither a dispatcher entry nor declared" \
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'PostToolUse k/stray.js is a hook entry .* neither a dispatcher entry nor declared' && echo 1 || echo 0)"

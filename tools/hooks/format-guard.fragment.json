@@ -9,5 +9,8 @@
   "class": "refuse",
   "failure": "open",
   "budget-ms": 60000,
-  "key": "none"
+  "key": "none",
+  "refusal": [
+    {"rule": "micro-format", "remedy": "re-send the final message ending with its state block in the charter's micro-format", "actor": "self"}
+  ]
 }

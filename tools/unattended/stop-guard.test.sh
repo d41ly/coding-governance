@@ -510,7 +510,8 @@ line=json.loads(open(sys.argv[1]).read().splitlines()[-1])
 print("same" if line["session_crons"]==json.loads(sys.argv[2]) else "differs")' "$_sidecar" "$CRONS")" "same"
 derive_sidecar "$F" >/dev/null; check_same "AC8 line stop_hook_active" "$(read_field "$_sidecar" stop_hook_active)" "true"
 R=$(extract_reason "$OUT")
-check_same "AC8 reason ends with the continuation" "${R##* This is a continuation the hook already blocked once.}" ""
+_t=${R##* This is a continuation the hook already blocked once.}; _t=${_t//$'\r'/}
+check_same "AC8 reason ends with the continuation, then its rule line" "${_t%% *}|${_t##* }" $'\nrule|run-open'
 check_hit "$R" "This is a continuation the hook already blocked once." "AC8 continuation sentence present"
 run_hook "$(build_payload "$F")"
 derive_sidecar "$F" >/dev/null; check_same "AC8 absent crons is null" "$(read_field "$_sidecar" session_crons)" "null"

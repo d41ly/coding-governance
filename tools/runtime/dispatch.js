@@ -9,8 +9,9 @@
 // registration order, it runs the pack's rendered command with the payload on stdin, bounded by its
 // `budget-ms`, and reads the verdict as the harness reads it: exit 2 with a stderr reason, or stdout JSON
 // carrying `decision`, `hookSpecificOutput` or `additionalContext`. The first refusal of a `refuse` pack
-// ends the run and is this process's output, unchanged; `warn` and `record` packs never block; contexts
-// are joined in order.
+// ends the run and is this process's output, its closing `rule — <rule>` line swapped for the declared
+// `refusal —` line (TOOL-dWellOiledMachine-31 S3), and a rule it does not declare is a failed pack; `warn`
+// and `record` packs never block; contexts are joined in order.
 //
 // A FAILED PACK (S6) is one that cannot start, exits other than 0 or 2, overruns `budget-ms`, or prints
 // output that opens with `{` and does not parse. `runtime.hook-failure` decides: `closed` refuses the call,
@@ -100,6 +101,28 @@ function readVerdict(pack, payloadText, root, event) {
   return { kind: refused ? "refuse" : "ok", json, text };
 }
 
+// A refusing pack's last reason line names the rule it refused under (TOOL-dWellOiledMachine-31 S3).
+const RULE_LINE_RE = /(?:^|\r?\n)rule — ([a-z][a-z0-9-]*)[ \t\r]*\n?$/;
+
+/** The dispatcher's last reason line, from the pack's declared refusal row. */
+function renderRefusalLine(pack, d) {
+  return `refusal — ${pack.name} · rule ${d.rule} · actor ${d.actor} · remedy ${d.remedy}`;
+}
+
+/**
+ * A `refuse` pack's refusal -> the same verdict, its reason's rule line swapped for renderRefusalLine's, or a
+ * failed verdict where the reason names no rule or one the pack's `refusal` row does not declare (S3).
+ */
+function resolveRefusal(pack, v) {
+  const text = v.json ? String(v.json.reason || "") : v.stderr;
+  const m = RULE_LINE_RE.exec(text);
+  const d = m && (Array.isArray(pack.refusal) ? pack.refusal : []).find((r) => r && r.rule === m[1]);
+  if (!d) return { kind: "failed", why: m ? `its refusal names rule ${m[1]}, which the pack does not declare` : "its refusal names no rule" };
+  const body = text.slice(0, m.index);
+  const reason = body ? `${body}\n${renderRefusalLine(pack, d)}` : renderRefusalLine(pack, d);
+  return v.json ? { kind: "refuse", json: v.json, text: JSON.stringify({ ...v.json, reason }) } : { kind: "refuse", stderr: reason + "\n" };
+}
+
 /** The python a journal line is written with, found by RUNNING each candidate (the Store stub exits 9009). */
 function writeHookFailure(root, fields) {
   const journal = path.join(__dirname, "journal.py");
@@ -143,7 +166,8 @@ function runPacks(event, packs, payload, payloadText, root) {
   let ask = null, permission = null;
   for (const pack of packs) {
     if (!pack || !checkMatcher(pack.matcher, subject)) continue;
-    const v = readVerdict(pack, payloadText, root, event);
+    let v = readVerdict(pack, payloadText, root, event);
+    if (v.kind === "refuse" && pack.class === "refuse") v = resolveRefusal(pack, v);
     if (v.kind === "failed") {
       if (resolveFailureMode(pack, root, session) === "closed") {
         return { stdout: "", code: 2,

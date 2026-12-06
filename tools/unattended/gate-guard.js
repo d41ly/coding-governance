@@ -846,7 +846,7 @@ function renderDeny(hits, live) {
     '\n\nInside a build pass a unit is observed by the direct check its spec names, in seconds. The\n' +
     `flagged bar and the self-test suites run at most once, at ${PHASES_ALLOW[0]}, by the main loop, and\n` +
     "only on the owner's typed opt-in; without it, warn that the run is owed. A quoted mention of the\n" +
-    'file is not a hit.\n'
+    'file is not a hit.\nrule — gate-shapes\n'
   )
 }
 
@@ -923,7 +923,7 @@ function renderAskDeny(live, questions) {
       'makes no measured observable worse, and record why. One no delegated resolver can take is parked,\n' +
       'and the run goes on to its next READY unit or holds:\n\n' +
       `  unattended.sh --park ${r.slug} --item "<the question, and its options>" --reason "<why no resolver the mandate delegates exists>"\n\n`
-  return head + route + 'The question this call asked:\n' + asked + '\n'
+  return head + route + 'The question this call asked:\n' + asked + '\nrule — run-lease\n'
 }
 
 function main() {

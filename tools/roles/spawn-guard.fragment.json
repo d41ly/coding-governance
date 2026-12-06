@@ -9,5 +9,13 @@
   "class": "refuse",
   "failure": "closed",
   "budget-ms": 30000,
-  "key": "runtime.agents-in-flight"
+  "key": "runtime.agents-in-flight",
+  "refusal": [
+    {"rule": "role-handoff", "remedy": "spawn the role from handoff.py render's output, or run a declared harness with handoff.py harness-args", "actor": "self"},
+    {"rule": "effort-level", "remedy": "pass the effort level the refusal's call prints for the role", "actor": "self"},
+    {"rule": "settings-in-force", "remedy": "render the settings with policy.py settings --write, then start a new session", "actor": "owner"},
+    {"rule": "free-action", "remedy": "run the act inside the item that owns it, or file it as an intake", "actor": "self"},
+    {"rule": "guard-load", "remedy": "install the hooks kit beside the roles kit: govkit apply --kits agent-cap", "actor": "owner"},
+    {"rule": "spec-audit-pack", "remedy": "install the review kit's spec-audit opt-in pack: govkit apply --kits review-harness", "actor": "owner"}
+  ]
 }

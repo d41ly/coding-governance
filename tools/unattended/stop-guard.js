@@ -356,7 +356,7 @@ function renderBlock(reason, slug, phase, verdict, n, total, kitRel, stopHookAct
       `\`bash ${kitRel}/unattended.sh --abort ${slug} --reason <text> --code <halt-code>\` if the run ` +
       'cannot proceed. Never end the turn by asking: there is nobody to answer, and a question is a stall.'
   if (stopHookActive) text += ' This is a continuation the hook already blocked once.'
-  return text
+  return text + (reason === 'landing-unstamped' ? '\nrule — landing-unstamped' : '\nrule — run-open')
 }
 
 function main() {

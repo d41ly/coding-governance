@@ -1047,11 +1047,13 @@ if [ "$MODE" = "--check" ]; then
     # A fragment naming a hook the kit dir does not carry is the other half of a partial copy: the
     # entry would point at nothing and the harness would report a hook error on every event.
     [ -f "$KIT_DIR/$GG_MARK" ] || { echo "unattended: $KIT_REL/$GG_BASE names the hook $GG_MARK, which is not a file in $KIT_REL, so the wired entry would point at nothing — re-copy the kit"; exit 1; }
+    # An event key is capitalised (PreToolUse, Stop); a pack row's own lists ("hooks", "refusal")
+    # are lowercase and must not read as the event the next row sits under.
     GG_WIRED=$( printf '%s\n' "$SJ_FLAT" \
       | awk -v M="$GG_MARK" -v W="$GG_MATCHER" -v E="$GG_EVENT" '
           { lead = prev; prev = $0
             s = lead
-            while (match(s, /"[A-Za-z]+":\[/)) { key = substr(s, RSTART + 1, RLENGTH - 4); s = substr(s, RSTART + RLENGTH); if (key != "hooks") ev = key }
+            while (match(s, /"[A-Za-z]+":\[/)) { key = substr(s, RSTART + 1, RLENGTH - 4); s = substr(s, RSTART + RLENGTH); if (key ~ /^[A-Z]/) ev = key }
             g = $0; sub(/\].*$/, "", g)
             if (index(g, M) && ev == E && match(g, /^{"matcher":"[^"]*"/) && substr(g, 13, RLENGTH - 13) == W) print "wired"
           }' | head -1 )

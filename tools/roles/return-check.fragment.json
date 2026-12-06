@@ -10,5 +10,8 @@
   "class": "refuse",
   "failure": "open",
   "budget-ms": 30000,
-  "key": "none"
+  "key": "none",
+  "refusal": [
+    {"rule": "return-shape", "remedy": "return one corrected json block holding every field of the role's return template", "actor": "self"}
+  ]
 }

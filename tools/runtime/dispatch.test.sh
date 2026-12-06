@@ -27,15 +27,22 @@ cp "$HERE/dispatch.js" "$HERE/journal.py" "$FX/tools/$RT_KIT/" || exit 2
 cp -r "$HERE/../$POLICY_KIT" "$FX/tools/$POLICY_KIT" && rm -rf "$FX/tools/$POLICY_KIT/__pycache__" || exit 2
 git -C "$FX" init -q -b main || exit 2
 
-printf '%s\n' 'process.stdin.resume(); process.stdin.on("end", () => { process.stderr.write("refused by refuse.js\n"); process.exit(2) })' > "$FX/packs/refuse.js"
+# The refusing pack closes its reason with the rule line, `scratch-root` unless the file `rule-name` names
+# another (TOOL-dWellOiledMachine-31 S3); block.js refuses a stop by the JSON shape, under rule run-open.
+printf '%s\n' 'const f = require("path").join(process.env.CLAUDE_PROJECT_DIR, "rule-name"); const r = require("fs").existsSync(f) ? require("fs").readFileSync(f, "utf8").trim() : "scratch-root"' \
+  'process.stdin.resume(); process.stdin.on("end", () => { process.stderr.write("BLOCKED by refuse: refused by refuse.js\nrule — " + r + "\n"); process.exit(2) })' > "$FX/packs/refuse.js"
+printf '%s\n' 'process.stdin.resume(); process.stdin.on("end", () => { process.stdout.write(JSON.stringify({ decision: "block", reason: "block: run open\nrule — run-open" })) })' > "$FX/packs/block.js"
 printf '%s\n' 'process.stdin.resume(); process.stdin.on("end", () => { process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: "ctx-one" } })) })' > "$FX/packs/context.js"
 printf '%s\n' 'require("fs").writeFileSync(require("path").join(process.env.CLAUDE_PROJECT_DIR, "ran-third"), "x")' > "$FX/packs/third.js"
 printf '%s\n' 'process.stdin.resume(); process.stdin.on("end", () => { process.stderr.write("warned by warn.js\n"); process.exit(2) })' > "$FX/packs/warn.js"
 printf '%s\n' 'const m = require("fs").readFileSync(require("path").join(process.env.CLAUDE_PROJECT_DIR, "fail-mode"), "utf8").trim()' \
   'if (m === "exit1") process.exit(1)' 'if (m === "sleep") setTimeout(() => {}, 8000)' 'if (m === "brace") process.stdout.write("{")' > "$FX/packs/fail.js"
 
-render_row() { # name class failure budget -> one pack row on Bash
-  printf '{"name": "%s", "matcher": "Bash", "command": "node \\"${CLAUDE_PROJECT_DIR}/packs/%s.js\\"", "owner": "fixture", "class": "%s", "failure": "%s", "budget-ms": %s, "key": "none"}' "$1" "$1" "$2" "$3" "$4"
+REMEDY='write under the session scratchpad'
+render_row() { # name class failure budget -> one pack row on Bash; a refuse row declares scratch-root and run-open
+  local refusal=''
+  [ "$2" = refuse ] && refusal=", \"refusal\": [{\"rule\": \"scratch-root\", \"remedy\": \"$REMEDY\", \"actor\": \"self\"}, {\"rule\": \"run-open\", \"remedy\": \"plan the next unit\", \"actor\": \"driver\"}]"
+  printf '{"name": "%s", "matcher": "Bash", "command": "node \\"${CLAUDE_PROJECT_DIR}/packs/%s.js\\"", "owner": "fixture", "class": "%s", "failure": "%s", "budget-ms": %s, "key": "none"%s}' "$1" "$1" "$2" "$3" "$4" "$refusal"
 }
 write_table() { # event, then rows joined -> the rendered pack table
   local ev=$1; shift
@@ -66,6 +73,25 @@ run_dispatch PreToolUse "$BASH_CALL"
 check_case "AC2 a warn pack answering exit 2 admits the call, contexts joined" "$([ "$RC" = 0 ] && [[ $OUT == *ctx-one* ]] && echo 1 || echo 0)"
 run_dispatch PreToolUse '{"session_id":"s1","tool_name":"Read","tool_input":{}}'
 check_case "AC2 a call no pack's matcher takes runs nothing" "$([ "$RC" = 0 ] && [ -z "$OUT" ] && echo 1 || echo 0)"
+
+# ---- TOOL-dWellOiledMachine-31 AC2: the refusal line. RED against a dispatcher that passes the pack's reason
+# ---- through: the declared line is missing there, and an undeclared rule's refusal passes as the pack's own.
+write_table PreToolUse "$(render_row refuse refuse closed 5000)"
+run_dispatch PreToolUse "$BASH_CALL"
+check_case "DW31 AC2 a declared rule: the reason keeps its first line and ends with the refusal line" \
+  "$([ "$RC" = 2 ] && [ "$(printf '%s\n' "$ERR" | head -1)" = "BLOCKED by refuse: refused by refuse.js" ] \
+     && [ "$(printf '%s\n' "$ERR" | tail -1)" = "refusal — refuse · rule scratch-root · actor self · remedy $REMEDY" ] \
+     && ! printf '%s\n' "$ERR" | grep -q '^rule — ' && echo 1 || echo 0)"
+printf 'nope\n' > "$FX/rule-name"
+run_dispatch PreToolUse "$BASH_CALL"
+check_case "DW31 AC2 an undeclared rule is a failed pack: refused by the dispatcher's own line under closed" \
+  "$([ "$RC" = 2 ] && [[ $ERR == "BLOCKED by dispatch: pack refuse failed (its refusal names rule nope, which the pack does not declare)"* ]] && echo 1 || echo 0)"
+rm -f "$FX/rule-name"
+write_table Stop "$(render_row block refuse open 5000)"
+run_dispatch Stop "$BASH_CALL"  # the fixture rows match Bash, so the stop payload names it
+check_case "DW31 AC2 a JSON block's reason ends with the refusal line, its first line kept" \
+  "$([ "$RC" = 0 ] && [ "$(printf '%s' "$OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).reason))')" \
+     = "$(printf 'block: run open\nrefusal — block · rule run-open · actor driver · remedy plan the next unit')" ] && echo 1 || echo 0)"
 
 # ---- AC6: each failure mode under each runtime.hook-failure value -----------------------------------
 write_table PreToolUse "$(render_row fail refuse closed 500)"

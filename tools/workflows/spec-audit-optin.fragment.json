@@ -9,5 +9,9 @@
   "class": "refuse",
   "failure": "closed",
   "budget-ms": 30000,
-  "key": "none"
+  "key": "none",
+  "refusal": [
+    {"rule": "optin-undeclared", "remedy": "the owner dates spec-audit: in the build README's front matter, or SPEC_AUDIT_DEFAULT in .unattended.conf", "actor": "owner"},
+    {"rule": "reader-unloaded", "remedy": "install the hooks kit at a place the refusal names", "actor": "owner"}
+  ]
 }

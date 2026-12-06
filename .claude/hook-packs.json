@@ -52,7 +52,14 @@
         "class": "refuse",
         "failure": "open",
         "budget-ms": 60000,
-        "key": "none"
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "micro-format",
+            "remedy": "re-send the final message ending with its state block in the charter's micro-format",
+            "actor": "self"
+          }
+        ]
       },
       {
         "name": "stop-guard",
@@ -63,6 +70,18 @@
         "failure": "open",
         "budget-ms": 60000,
         "key": "none",
+        "refusal": [
+          {
+            "rule": "run-open",
+            "remedy": "run unattended.sh --plan and build the next READY unit, or --abort the run; never end the turn by asking",
+            "actor": "self"
+          },
+          {
+            "rule": "landing-unstamped",
+            "remedy": "run unattended.sh --landed to stamp the finished run",
+            "actor": "self"
+          }
+        ],
         "witness": {
           "record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session",
           "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"
@@ -75,7 +94,7 @@
         "matcher": "*",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
         "owner": "agent-cap",
-        "class": "refuse",
+        "class": "record",
         "failure": "closed",
         "budget-ms": 30000,
         "key": "none"
@@ -102,7 +121,84 @@
         "class": "refuse",
         "failure": "closed",
         "budget-ms": 30000,
-        "key": "none"
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "scratch-root",
+            "remedy": "write scratch under the session scratchpad or the temp root, spelled absolute",
+            "actor": "self"
+          },
+          {
+            "rule": "orientation-card",
+            "remedy": "run /session-kickoff in this tree before the session's first commit",
+            "actor": "self"
+          },
+          {
+            "rule": "routed-path",
+            "remedy": "make one routed unit buildable, or route the unit that owns this write through /session-kickoff",
+            "actor": "self"
+          },
+          {
+            "rule": "role-writer",
+            "remedy": "route the write to a role whose class covers it, or leave it to the main loop",
+            "actor": "driver"
+          },
+          {
+            "rule": "policy-file",
+            "remedy": "change the policy through the loop kit's policy_edit.py, set at the owner's terminal",
+            "actor": "owner"
+          },
+          {
+            "rule": "payload-target",
+            "remedy": "name the target in tool_input.file_path, absolute or with a payload cwd",
+            "actor": "self"
+          },
+          {
+            "rule": "write-gate-conf",
+            "remedy": "make .memory-tree.conf readable with sound MEMORY_ROOT and ROUTED_PATHS",
+            "actor": "owner"
+          },
+          {
+            "rule": "shell-write",
+            "remedy": "re-scope the work order, or route the write to a role whose class and allowance cover it",
+            "actor": "driver"
+          },
+          {
+            "rule": "role-poll",
+            "remedy": "run the command with run_in_background and wait for its completion notification",
+            "actor": "self"
+          },
+          {
+            "rule": "role-gate",
+            "remedy": "return the need for the gate in the result, and verify with a fixture or a probe of your own code",
+            "actor": "self"
+          },
+          {
+            "rule": "driver-read",
+            "remedy": "dispatch a scout, the gov-researcher role, through a rendered handoff, and read what it returns",
+            "actor": "driver"
+          },
+          {
+            "rule": "free-action",
+            "remedy": "run the act inside the item that owns it, or file it as an intake",
+            "actor": "self"
+          },
+          {
+            "rule": "suite-grant",
+            "remedy": "leave the grant to the owner's typed phrase, which the UserPromptSubmit hook writes",
+            "actor": "owner"
+          },
+          {
+            "rule": "guard-threw",
+            "remedy": "fix the guard arm the refusal names: an arm that throws fails closed",
+            "actor": "owner"
+          },
+          {
+            "rule": "process-leak",
+            "remedy": "wait with the process-monitor kit's wait.py, or bound the tail",
+            "actor": "self"
+          }
+        ]
       },
       {
         "name": "spawn-guard",
@@ -112,7 +208,39 @@
         "class": "refuse",
         "failure": "closed",
         "budget-ms": 30000,
-        "key": "runtime.agents-in-flight"
+        "key": "runtime.agents-in-flight",
+        "refusal": [
+          {
+            "rule": "role-handoff",
+            "remedy": "spawn the role from handoff.py render's output, or run a declared harness with handoff.py harness-args",
+            "actor": "self"
+          },
+          {
+            "rule": "effort-level",
+            "remedy": "pass the effort level the refusal's call prints for the role",
+            "actor": "self"
+          },
+          {
+            "rule": "settings-in-force",
+            "remedy": "render the settings with policy.py settings --write, then start a new session",
+            "actor": "owner"
+          },
+          {
+            "rule": "free-action",
+            "remedy": "run the act inside the item that owns it, or file it as an intake",
+            "actor": "self"
+          },
+          {
+            "rule": "guard-load",
+            "remedy": "install the hooks kit beside the roles kit: govkit apply --kits agent-cap",
+            "actor": "owner"
+          },
+          {
+            "rule": "spec-audit-pack",
+            "remedy": "install the review kit's spec-audit opt-in pack: govkit apply --kits review-harness",
+            "actor": "owner"
+          }
+        ]
       },
       {
         "name": "gate-guard",
@@ -122,7 +250,19 @@
         "class": "refuse",
         "failure": "closed",
         "budget-ms": 30000,
-        "key": "none"
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "gate-shapes",
+            "remedy": "observe the unit by the direct check its spec names, and leave the bar and the suites to the main loop",
+            "actor": "self"
+          },
+          {
+            "rule": "run-lease",
+            "remedy": "decide the question and record why, or park it with unattended.sh --park; a finished run is stamped with --landed",
+            "actor": "self"
+          }
+        ]
       },
       {
         "name": "spec-audit-optin",
@@ -132,7 +272,19 @@
         "class": "refuse",
         "failure": "closed",
         "budget-ms": 30000,
-        "key": "none"
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "optin-undeclared",
+            "remedy": "the owner dates spec-audit: in the build README's front matter, or SPEC_AUDIT_DEFAULT in .unattended.conf",
+            "actor": "owner"
+          },
+          {
+            "rule": "reader-unloaded",
+            "remedy": "install the hooks kit at a place the refusal names",
+            "actor": "owner"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -176,7 +328,14 @@
         "class": "refuse",
         "failure": "open",
         "budget-ms": 30000,
-        "key": "none"
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "return-shape",
+            "remedy": "return one corrected json block holding every field of the role's return template",
+            "actor": "self"
+          }
+        ]
       }
     ],
     "StopFailure": [

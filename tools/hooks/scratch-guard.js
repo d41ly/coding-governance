@@ -992,8 +992,18 @@ function renderDeny(bad, allowed) {
         'that survives the session. If the name you used is a real conventional root on this machine, ' +
         'add it to POSIX_ROOT_CONVENTIONAL.'
       : '') +
-    '\n'
+    '\nrule — scratch-root\n'
   )
+}
+
+/**
+ * A deny text -> [the text before its closing rule line, that line or '']. Every refusal of this pack closes
+ * with the line naming the rule it refused under, which the dispatcher swaps for the declared refusal line
+ * (TOOL-dWellOiledMachine-31 S3); text composed after a deny goes before it, so the line stays last.
+ */
+function extractRuleLine(deny) {
+  const at = deny.lastIndexOf('\nrule — ')
+  return at < 0 ? [deny, ''] : [deny.slice(0, at + 1), deny.slice(at + 1)]
 }
 
 // ---- the orientation check ---------------------------------------------------------------------
@@ -1277,7 +1287,8 @@ function renderOrientationDeny(card, condition, cardTree, here) {
     `BLOCKED by scratch-guard: orientation card ${card.shown} ${what}.\n\n` +
     `Run ${remedy} before this session's first commit: the kickoff's --card --append writes the READY ` +
     'line and rewrites the card\'s tree cell to the tree it runs in. A subagent, a session with no card, ' +
-    `and a commit that CREATES a build README declaring authorized-by: ${ANCHOR_MODES.join(' or ')} are not gated.\n`
+    `and a commit that CREATES a build README declaring authorized-by: ${ANCHOR_MODES.join(' or ')} are not gated.\n` +
+    'rule — orientation-card\n'
   )
 }
 
@@ -1445,7 +1456,8 @@ function checkOriented(cmd, data) {
   } catch (e) {
     list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
   }
-  return { deny: renderOrientationDeny(card, pre[0].state === 'unmet' ? 'sentinel' : 'tree', pre[1].found || '', here) + list }
+  const [body, rule] = extractRuleLine(renderOrientationDeny(card, pre[0].state === 'unmet' ? 'sentinel' : 'tree', pre[1].found || '', here))
+  return { deny: body + list + rule }
 }
 
 // ---- the write gate (TOOL-aRoutedQuill-2) -------------------------------------------------------
@@ -1675,7 +1687,7 @@ function renderRouteDeny(tool, target, entry, conf, state, remedy) {
   return (
     `BLOCKED by scratch-guard: this ${tool} targets ${target}, a product path under ROUTED_PATHS entry ` +
     `\`${entry}\` in ${conf}, and ${state}.\n\n${remedy}\n\nA write outside ROUTED_PATHS — the unit's ` +
-    'spec and the orientation card included — is not gated.\n'
+    'spec and the orientation card included — is not gated.\nrule — routed-path\n'
   )
 }
 
@@ -1796,7 +1808,7 @@ function checkRenderedRole(tool, targetC, rel, top) {
     owned = index.state === 'ok' && Object.keys(index.roles).some((n) => n.toLowerCase() === name)
   }
   if (!owned) return null
-  return { deny: `BLOCKED by scratch-guard: ${targetC} is rendered by render_agents.py --write, and no writer edits it by hand. This ${tool} is refused for a role agent and the main loop alike: change the role's definition in the roles kit, then run render_agents.py --write, which renders the role index and every agent file it names (TOOL-dBoundRoles-6).\n` }
+  return { deny: `BLOCKED by scratch-guard: ${targetC} is rendered by render_agents.py --write, and no writer edits it by hand. This ${tool} is refused for a role agent and the main loop alike: change the role's definition in the roles kit, then run render_agents.py --write, which renders the role index and every agent file it names (TOOL-dBoundRoles-6).\nrule — role-writer\n` }
 }
 
 /**
@@ -1898,7 +1910,7 @@ function renderRoleDeny(cls, index, writers, w) {
   return (
     `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, a ${cls} path, and its writer is ${who}. ` +
     `The role index ${index.shown} lets ${writers.join(', ')} write the ${cls} class, and no other writer.\n\n` +
-    `${routes.join('\n')}${flip}\n`
+    `${routes.join('\n')}${flip}\nrule — role-writer\n`
   )
 }
 
@@ -1915,7 +1927,7 @@ function renderClassDeny(cls, index, r, w, memRoot) {
     : ''
   return (
     `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, ${where}, and its writer is role ${w.agentType}, whose writes is ${r.writes}. ${rule}\n\n` +
-    `The driver's remedy: route this write to a role whose class covers it${covers.length ? ` (${covers.join(', ')})` : ''}, or leave it to the main loop.${caller}\n`
+    `The driver's remedy: route this write to a role whose class covers it${covers.length ? ` (${covers.join(', ')})` : ''}, or leave it to the main loop.${caller}\nrule — role-writer\n`
   )
 }
 
@@ -1935,25 +1947,26 @@ function renderClassDeny(cls, index, r, w, memRoot) {
 function checkRoleWrite(cls, index, w) {
   const where = cls === 'other' ? 'a path in none of the spec, product and review classes' : `a ${cls} path`
   const head = `BLOCKED by scratch-guard: this ${w.tool} targets ${w.target}, ${where},`
+  const rule = 'rule — role-writer\n'
   if (index.state === 'absent') {
     if (!checkRoleGoverned(w.top)) return null
-    return { deny: `${head} and the role index ${index.shown} is absent while this tree carries rendered role agents. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is back; it is generated, so re-render it with render_agents.py --write (TOOL-dBoundRoles-6).\n` }
+    return { deny: `${head} and the role index ${index.shown} is absent while this tree carries rendered role agents. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is back; it is generated, so re-render it with render_agents.py --write (TOOL-dBoundRoles-6).\n${rule}` }
   }
   if (index.state === 'broken') {
-    return { deny: `${head} and the role index ${index.shown} ${index.why}. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is sound; it is generated, so re-render it rather than hand-edit it.\n` }
+    return { deny: `${head} and the role index ${index.shown} ${index.why}. Every spec and product write, and every role agent's write outside them, refuses in this repository until the index is sound; it is generated, so re-render it rather than hand-edit it.\n${rule}` }
   }
   if (cls === 'review' || cls === 'other') {
     // Step 6b (TOOL-dBoundRoles-9 S5): the `none` and `review` classes; every other role reads as at base.
     const r = Object.prototype.hasOwnProperty.call(index.roles, w.agentType) ? index.roles[w.agentType] : null
     if (!r || r.agent !== true) return null
     if (r.writes === 'review' && !(index.classes && typeof index.classes.review === 'string')) {
-      return { deny: `${head} and its writer is role ${w.agentType}, whose writes is review. The role index ${index.shown} carries no classes map spelling the review class's folder, so the write cannot be placed and refuses. The index is generated: re-render it with render_agents.py --write, which adopt-roles.sh --scaffold runs in an adopting tree (TOOL-dBoundRoles-9).\n` }
+      return { deny: `${head} and its writer is role ${w.agentType}, whose writes is review. The role index ${index.shown} carries no classes map spelling the review class's folder, so the write cannot be placed and refuses. The index is generated: re-render it with render_agents.py --write, which adopt-roles.sh --scaffold runs in an adopting tree (TOOL-dBoundRoles-9).\n${rule}` }
     }
     return checkRoleClass(r.writes, cls) ? null : { deny: renderClassDeny(cls, index, r, w, w.memRoot) }
   }
   const writers = Object.keys(index.roles).filter((n) => index.roles[n].agent === true && checkRoleClass(index.roles[n].writes, cls)).sort()
   if (writers.length === 0) {
-    return { deny: `${head} and the role arm is UNARMED for the ${cls} class: ${index.shown} names no role with agent: true and writes = ${cls}, so every ${cls} write refuses until one is declared.\n` }
+    return { deny: `${head} and the role arm is UNARMED for the ${cls} class: ${index.shown} names no role with agent: true and writes = ${cls}, so every ${cls} write refuses until one is declared.\n${rule}` }
   }
   if (w.agentType && writers.includes(w.agentType)) return null
   if (cls === 'spec') {
@@ -2108,7 +2121,7 @@ function checkPolicyFile(tool, target, top) {
   if (!helper || !fs.existsSync(helper)) return null
   const rel = require(helper).POLICY_REL
   if (typeof rel !== 'string' || buildComparablePath(target) !== buildComparablePath(path.join(top, buildNativePath(rel)))) return null
-  return { deny: `BLOCKED by scratch-guard: this ${tool} targets the policy file ${rel}, which no tool write changes. Its door is the loop kit's policy_edit.py: \`set <key> <value>\` at the owner's terminal, or on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, \`raise <cap> <new>\` for one measured-file cap, \`propose <key> <value>\` to print the change; each writes the change record and stages it beside the file (TOOL-dDeclaredLoop-2).\n` }
+  return { deny: `BLOCKED by scratch-guard: this ${tool} targets the policy file ${rel}, which no tool write changes. Its door is the loop kit's policy_edit.py: \`set <key> <value>\` at the owner's terminal, or on a live run's branch where the landed policy-file.guard is agents-with-reason or agents-within-mandate, \`raise <cap> <new>\` for one measured-file cap, \`propose <key> <value>\` to print the change; each writes the change record and stages it beside the file (TOOL-dDeclaredLoop-2).\nrule — policy-file\n` }
 }
 
 /**
@@ -2209,11 +2222,11 @@ function checkRouted(data, env) {
   const raw = [ti.file_path, ti.notebook_path].find((v) => typeof v === 'string' && v !== '')
   const cwd = typeof data.cwd === 'string' && data.cwd !== '' ? data.cwd : ''
   if (raw === undefined) {
-    return { deny: `BLOCKED by scratch-guard: this ${tool} payload carries neither tool_input.file_path nor tool_input.notebook_path as a non-empty string, so the write gate cannot place its target and refuses.\n` }
+    return { deny: `BLOCKED by scratch-guard: this ${tool} payload carries neither tool_input.file_path nor tool_input.notebook_path as a non-empty string, so the write gate cannot place its target and refuses.\nrule — payload-target\n` }
   }
   const native = buildNativePath(raw)
   if (!path.isAbsolute(native) && !cwd) {
-    return { deny: `BLOCKED by scratch-guard: this ${tool} names a relative target (${raw}) in tool_input.file_path or tool_input.notebook_path, and the payload carries no cwd to resolve it against, so the write gate refuses.\n` }
+    return { deny: `BLOCKED by scratch-guard: this ${tool} names a relative target (${raw}) in tool_input.file_path or tool_input.notebook_path, and the payload carries no cwd to resolve it against, so the write gate refuses.\nrule — payload-target\n` }
   }
   const target = resolveTargetPlace(native, cwd)
   const sessionStart = env.CLAUDE_PROJECT_DIR || cwd
@@ -2231,7 +2244,7 @@ function checkRouted(data, env) {
     confBytes = fs.readFileSync(confPath, 'utf8')
   } catch (e) {
     if (e && e.code === 'ENOENT') return { witness: `write gate not armed — no ${ROUTE_CONF} at ${buildComparablePath(top)}` }
-    return { deny: `BLOCKED by scratch-guard: ${confShown} exists and cannot be read (${(e && e.code) || e}), so the write gate cannot decide this ${tool} and refuses.\n` }
+    return { deny: `BLOCKED by scratch-guard: ${confShown} exists and cannot be read (${(e && e.code) || e}), so the write gate cannot decide this ${tool} and refuses.\nrule — write-gate-conf\n` }
   }
   const targetC = buildComparablePath(target)
   const memRoot = readConfKey(confBytes, 'MEMORY_ROOT')
@@ -2239,7 +2252,7 @@ function checkRouted(data, env) {
   const unarmed = checkUnarmed(memRoot, routed)
   if (unarmed) {
     if (targetC === confShown) return null
-    return { deny: `BLOCKED by scratch-guard: the write gate is UNARMED in this repository — ${confShown}: ${unarmed}. The gate reads MEMORY_ROOT and ROUTED_PATHS from that conf, and every write here refuses until both are sound; the one write admitted is to ${confShown} itself.\n` }
+    return { deny: `BLOCKED by scratch-guard: the write gate is UNARMED in this repository — ${confShown}: ${unarmed}. The gate reads MEMORY_ROOT and ROUTED_PATHS from that conf, and every write here refuses until both are sound; the one write admitted is to ${confShown} itself.\nrule — write-gate-conf\n` }
   }
   const rel = targetC.slice(buildComparablePath(top).length + 1)
   const rendered = checkRenderedRole(tool, targetC, rel, top)
@@ -2292,7 +2305,8 @@ function checkRouted(data, env) {
           : { on: false, why: `bar.inline-red-fixes reads ${JSON.stringify(v)}, neither on nor off, so the red-fix lane is closed` }
     const admit = checkRedLane({ agentType, index, governed, lane, reds })
     if (admit) return admit
-    return !lane.on && lane.why ? { deny: `${verdict.deny}${lane.why}\n` } : verdict
+    const [body, rule] = extractRuleLine(verdict.deny)
+    return !lane.on && lane.why ? { deny: `${body}${lane.why}\n${rule}` } : verdict
   }
   const card = sid ? readCard(mine.common, sid) : null
   if (!card || card.text === null) {
@@ -2429,7 +2443,7 @@ function renderShellDeny(tool, t, shown, reason) {
     `BLOCKED by scratch-guard: this ${tool} command writes ${shown} through ${t.why} (\`${t.value}\`), and a role ` +
     `agent's shell write is held to what an Edit or Write of the same target meets. ${reason}\n\n` +
     'The remedy is the driver\'s: re-scope the work order, or route the write to a role whose class and ' +
-    'allowance cover it (TOOL-dBoundRoles-7).\n'
+    'allowance cover it (TOOL-dBoundRoles-7).\nrule — shell-write\n'
   )
 }
 
@@ -2482,7 +2496,7 @@ function checkShellWrites(cmd, data, env) {
     if (!mine.key || mine.key !== session.key) continue
     const shown = buildComparablePath(target)
     const verdict = checkRouted({ tool_name: 'Write', tool_input: { file_path: target }, cwd, session_id: data.session_id, agent_type: type }, env)
-    if (verdict && verdict.deny) return { deny: renderShellDeny(tool, t, shown, `The write gate refuses that Write:\n\n${verdict.deny.trimEnd()}`) }
+    if (verdict && verdict.deny) return { deny: renderShellDeny(tool, t, shown, `The write gate refuses that Write:\n\n${extractRuleLine(verdict.deny)[0].trimEnd()}`) }
     if (verdict && verdict.witness && !witnesses.includes(verdict.witness)) witnesses.push(verdict.witness)
     if (allowance === null) allowance = readWorkOrderAllowance(data)
     if (allowance.deny) return { deny: renderShellDeny(tool, t, shown, `The work order's allowance is not read: ${allowance.deny}.`) }
@@ -2754,7 +2768,7 @@ function renderPollDeny(type, c, row) {
   return (
     `BLOCKED by scratch-guard: a role agent does not poll. Agent type ${type} ran \`${c.text}\`, which is row ${row}.\n\n` +
     'A command started with run_in_background notifies this agent when it exits, so that notification is the wait. ' +
-    `A pause under ${POLL_SLEEP_FLOOR_S} s outside a while or until loop is admitted; a PowerShell for or foreach loop counts too.\n`
+    `A pause under ${POLL_SLEEP_FLOOR_S} s outside a while or until loop is admitted; a PowerShell for or foreach loop counts too.\nrule — role-poll\n`
   )
 }
 
@@ -2806,7 +2820,7 @@ function renderGateDeny(type, c, row, leg, allow, shown) {
       ? `No checkout root was found from the payload cwd, CLAUDE_PROJECT_DIR or the script's directory, so no role index was read and the allowlist of ${type} is empty. `
       : `The allowlist of ${type} in the role index ${shown} is ${allow.length ? allow.map((n) => `"${n}"`).join(', ') : 'empty'}. `) +
     'Gates run in the main session at the merge or push threshold, so return the need in your result, ' +
-    'and verify your change with a fixture or a probe of your own code.\n'
+    'and verify your change with a fixture or a probe of your own code.\nrule — role-gate\n'
   )
 }
 
@@ -2876,10 +2890,10 @@ function checkRoleGate(cmd, data, env) {
   const index = loadRoleIndex(top)
   if (index.state === 'absent') {
     if (!checkRoleGoverned(top)) return null
-    return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} is absent while this tree carries rendered role agents, so the allowlist of ${type} cannot be read. Re-render the index with render_agents.py --write; gates run in the main session at the merge or push threshold (TOOL-dBoundRoles-6).\n` }
+    return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} is absent while this tree carries rendered role agents, so the allowlist of ${type} cannot be read. Re-render the index with render_agents.py --write; gates run in the main session at the merge or push threshold (TOOL-dBoundRoles-6).\nrule — role-gate\n` }
   }
   if (index.state === 'broken') {
-    return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} ${index.why}, so the allowlist of ${type} cannot be read. Repair or re-render the index; gates run in the main session at the merge or push threshold.\n` }
+    return { deny: `BLOCKED by scratch-guard: a role agent runs no gate, and the role index ${index.shown} ${index.why}, so the allowlist of ${type} cannot be read. Repair or re-render the index; gates run in the main session at the merge or push threshold.\nrule — role-gate\n` }
   }
   const role = index.roles[type]
   const allow = role && Array.isArray(role.gates) ? role.gates : []
@@ -3118,7 +3132,7 @@ function checkDriverRead(data, env) {
       : `driver.reads reads ${JSON.stringify(v)}, none of none-scout-only, state-reads-only and read-only-probes, so no read is admitted under it`
   return { deny: `BLOCKED by scratch-guard: the main loop's ${tool} is refused (TOOL-dBoundRoles-10) — ${why}.\n` +
     'The driver\'s remedy: dispatch a scout, the gov-researcher role, through a rendered handoff, `handoff.py render --role gov-researcher --build <slug> --part task` passed unchanged as an Agent call\'s prompt, and read what it returns.\n' +
-    'The owner\'s: set another value of driver.reads, read-only-probes to admit the main loop\'s searches, through the policy file\'s one door, the loop kit\'s policy_edit.py.\n' }
+    'The owner\'s: set another value of driver.reads, read-only-probes to admit the main loop\'s searches, through the policy file\'s one door, the loop kit\'s policy_edit.py.\nrule — driver-read\n' }
 }
 
 // ---- the item boundary (KICK-dKeptSession-13 S7) -------------------------------------------------
@@ -3323,7 +3337,7 @@ function runFreeAction(data) {
   try {
     free = checkFreeAction(data, process.env)
   } catch (e) {
-    process.stderr.write(`BLOCKED by scratch-guard: the actions.free arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name}.\n`)
+    process.stderr.write(`BLOCKED by scratch-guard: the actions.free arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name}.\nrule — guard-threw\n`)
     process.exit(2)
   }
   if (free && free.deny) {
@@ -3339,7 +3353,7 @@ function runFreeAction(data) {
     } catch (e) {
       list = `Card preconditions not listed: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`
     }
-    process.stderr.write(`BLOCKED by scratch-guard: ${free.deny}${free.note ? `${free.note}\n` : ''}${list}`)
+    process.stderr.write(`BLOCKED by scratch-guard: ${free.deny}${free.note ? `${free.note}\n` : ''}${list}rule — free-action\n`)
     process.exit(2)
   }
   if (free && free.unarmed) process.stderr.write(`scratch-guard: actions.free unarmed — ${free.unarmed}\n`)
@@ -3376,7 +3390,7 @@ function main() {
     try {
       read = checkDriverRead(data, process.env)
     } catch (e) {
-      read = data.agent_type ? null : { deny: `BLOCKED by scratch-guard: the main-loop read arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name} (TOOL-dBoundRoles-10).\n` }
+      read = data.agent_type ? null : { deny: `BLOCKED by scratch-guard: the main-loop read arm threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name} (TOOL-dBoundRoles-10).\nrule — guard-threw\n` }
     }
     if (read && read.deny) {
       process.stderr.write(read.deny)
@@ -3390,7 +3404,7 @@ function main() {
   const printGrantDenial = (targets) => {
     const hit = checkGrantWrite(targets)
     if (!hit) return
-    process.stderr.write(`BLOCKED by scratch-guard: ${hit} is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see help/slow-suites.md.\n`)
+    process.stderr.write(`BLOCKED by scratch-guard: ${hit} is a slow-suite grant file. Only the UserPromptSubmit hook writes a grant, from the owner's typed phrase; see help/slow-suites.md.\nrule — suite-grant\n`)
     process.exit(2)
   }
   if (data && WRITE_TOOLS.includes(data.tool_name)) {
@@ -3402,7 +3416,7 @@ function main() {
     try {
       gate = checkRouted(data, process.env)
     } catch (e) {
-      gate = { deny: `BLOCKED by scratch-guard: the write gate threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name}.\n` }
+      gate = { deny: `BLOCKED by scratch-guard: the write gate threw (${(e && e.message) || e}) and fails closed on a ${data.tool_name}.\nrule — guard-threw\n` }
     }
     if (gate && gate.deny) {
       process.stderr.write(gate.deny)
@@ -3461,7 +3475,7 @@ function main() {
   try {
     gate = checkRoleGate(cmd, data, process.env)
   } catch (e) {
-    gate = data.agent_type ? { deny: `BLOCKED by scratch-guard: the role-gate arm threw (${(e && e.message) || e}) and refuses a role agent's ${data.tool_name} call.\n` } : null
+    gate = data.agent_type ? { deny: `BLOCKED by scratch-guard: the role-gate arm threw (${(e && e.message) || e}) and refuses a role agent's ${data.tool_name} call.\nrule — guard-threw\n` } : null
   }
   if (gate && gate.deny) {
     process.stderr.write(gate.deny)
@@ -3474,7 +3488,7 @@ function main() {
   try {
     shell = checkShellWrites(cmd, data, process.env)
   } catch (e) {
-    shell = data.agent_type ? { deny: `BLOCKED by scratch-guard: the shell-write arm threw (${(e && e.message) || e}) and refuses a role agent's ${data.tool_name} call (TOOL-dBoundRoles-7).\n` } : null
+    shell = data.agent_type ? { deny: `BLOCKED by scratch-guard: the shell-write arm threw (${(e && e.message) || e}) and refuses a role agent's ${data.tool_name} call (TOOL-dBoundRoles-7).\nrule — guard-threw\n` } : null
   }
   if (shell && shell.deny) {
     process.stderr.write(shell.deny)
@@ -3490,7 +3504,7 @@ function main() {
     if (data.tool_name === 'Bash') leak = require('./leak-rows.js').checkLeak(cmd, { buildCommandView, scanCommandHeads, checkPollWait, readHeredocBodies, resolveKitDir })
   } catch { leak = null }
   if (leak) {
-    process.stderr.write(leak.instead)
+    process.stderr.write(leak.instead + 'rule — process-leak\n')
     process.exit(2)
   }
   // The actions.free arm (KICK-dKeptSession-8 S6), after the role-gate arm admits and before the

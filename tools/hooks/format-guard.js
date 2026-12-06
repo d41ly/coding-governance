@@ -617,6 +617,7 @@ function renderBlockReason(slug, defects, shapes, withAgents, owed = []) {
     'Re-send the final message so it ends with its state block: one bare `- committed — …` or `- merged — …` line per new commit, then the BUILD line with the SPEC line directly under it, each a bare `- ` list item at column 0, outside any fence.' +
       (withAgents > derived ? ' For each agent, paste unchanged the lines `handoff.py agents --handoff <path>` or `handoff.py agents --run <run-id>` prints.' : '') +
       ' This hook refuses once per turn end.',
+    'rule — micro-format',
   ].join('\n')
 }
 

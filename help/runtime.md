@@ -389,6 +389,33 @@ when the runtime kit is not installed, since every entry it writes runs that kit
 The dispatcher runs the packs whose matcher takes the call, in order. The first refusal from a
 `refuse` pack ends the run and is the answer; the contexts the packs add are joined.
 
+**How a pack says why it refused.** A `refuse` pack declares a `refusal` list, one entry per rule it
+refuses under: `rule` (lowercase words joined by `-`, once per pack), `remedy` (one line, at most 200
+bytes) and `actor`, who carries the remedy out: `self`, `producer`, `driver`, `owner` or
+`build:<slug>`. A `warn` or `record` pack carries no `refusal`.
+
+```json
+"refusal": [{"rule": "gate-shapes", "remedy": "leave the bar to the main loop", "actor": "self"}]
+```
+
+The pack ends every refusal, on stderr or in a `{"decision": "block"}` object's `reason`, with the line
+`rule — <rule>`. The dispatcher takes that line off and ends the reason with the declared one:
+
+```
+refusal — <pack> · rule <rule> · actor <actor> · remedy <remedy>
+```
+
+The rest of the pack's text, its first line included, stays as the pack wrote it. A refusal with no
+rule line, or one naming a rule the pack does not declare, counts as a failed pack (below).
+
+The render refuses a fragment, writing neither file, when a `refuse` pack has no `refusal` or an empty
+one, an entry missing a field, an actor outside the five, a remedy with a line break or over 200
+bytes, a rule declared twice, or when a `warn` or `record` pack carries one. To see what a fragment
+declares, run `python <prefix>/settings-merge.py --resolve-pack <fragment>`: it prints one
+`refusal.<rule>=<actor> · <remedy>` line per rule, or the refusal naming the file and the field.
+`check-wiring.sh` checks both ways that every declared rule is spelled as a `rule —` line in the pack
+script's directory and that every such line is declared.
+
 **What fails closed where.** A pack fails when it cannot start, exits with a code other than 0 or 2,
 runs past its budget, or prints output that starts with `{` and is not JSON. Then:
 

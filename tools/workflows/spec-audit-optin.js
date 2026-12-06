@@ -154,7 +154,7 @@ function checkSpecAuditDeclared(data) {
     `(TOOL-aBlindedTrial-7). The opt-in is the OWNER's (TOOL-aWardedAudit-4): never a key in an ` +
     `\`authorized-by: prompt\` or \`recipe\` README, which the run writes itself, and in a live ` +
     `unattended run only the \`spec-audit:\` fact its preflight pinned. This rule reads the Workflow call's ` +
-    `structured args only, never the script text.\n`
+    `structured args only, never the script text.\nrule — optin-undeclared\n`
   let readme = '(unplaced)'
   try {
     const a = extractWorkflowArgs(data)
@@ -299,7 +299,7 @@ function main() {
     process.stderr.write(
       `BLOCKED by spec-audit-optin: ${(e && e.message) || e}, so this Workflow call, whose args may be ` +
         `a spec audit, cannot be judged against its build's opt-in (TOOL-aBlindedTrial-6), and a call ` +
-        `this rule cannot judge is not admitted. Install the hooks kit at a place that message names.\n`,
+        `this rule cannot judge is not admitted. Install the hooks kit at a place that message names.\nrule — reader-unloaded\n`,
     )
     process.exit(2)
   }

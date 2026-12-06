@@ -6,7 +6,7 @@
   "marker": "scratch-guard.js",
   "hook_path": "{kit}/hooks/scratch-guard.js",
   "owner": "agent-cap",
-  "class": "refuse",
+  "class": "record",
   "failure": "closed",
   "budget-ms": 30000,
   "key": "none"

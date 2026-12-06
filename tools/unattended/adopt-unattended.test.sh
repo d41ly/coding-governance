@@ -479,7 +479,7 @@ hit "$out" "hooks: $(ls "$HERE"/*.fragment.json | grep -c '') fragment(s) wired"
 # A FIXTURE FRAGMENT naming a fixture hook: UNWIRED by name, wired by the merger, then refused when
 # its hook is deleted — the fragment-to-hook join, observed on a fragment the kit does not ship.
 # one key per line, the shape every shipped fragment has and the only one the adopter's sed reads
-printf '{\n  "name": "fx",\n  "event": "PreToolUse",\n  "matcher": "Read",\n  "marker": "fx.js",\n  "hook_path": "{kit}/unattended/fx.js",\n  "owner": "fixture",\n  "class": "refuse",\n  "failure": "closed",\n  "budget-ms": 30000,\n  "key": "none"\n}\n' > "$A/$KIT_REL/fx.fragment.json"
+printf '{\n  "name": "fx",\n  "event": "PreToolUse",\n  "matcher": "Read",\n  "marker": "fx.js",\n  "hook_path": "{kit}/unattended/fx.js",\n  "owner": "fixture",\n  "class": "refuse",\n  "failure": "closed",\n  "budget-ms": 30000,\n  "key": "none",\n  "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]\n}\n' > "$A/$KIT_REL/fx.fragment.json"
 printf 'process.exit(0)\n' > "$A/$KIT_REL/fx.js"
 out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
 same "arm 1a a fixture fragment is UNWIRED" "$rc" "1"

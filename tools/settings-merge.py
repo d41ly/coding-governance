@@ -332,7 +332,64 @@ def check_pack_fields(frag: dict, path) -> dict:
                 and all(isinstance(v, str) and v.strip() and "\n" not in v for v in w.values())):
             raise_field_refusal("witness", "must be {record, reader}, each a one-line string, or absent")
         out["witness"] = w
+    r = check_refusal_fields(frag, path)
+    if r is not None:
+        out["refusal"] = r
     return out
+
+
+# THE REFUSAL FIELDS (TOOL-dWellOiledMachine-31 S1): a `refuse` pack's `refusal`, one {rule, remedy, actor} per
+# rule it refuses under, beside `_PACK_FIELDS` as `witness` is. REFUSAL_ACTORS is a COPY of `actors` in
+# `[return.refusal]` of the roles kit's role-schema.toml (TOOL-dBoundRoles-26), held equal to it by the
+# selftest's parity arm (§8 F5), so a pack of any kit is graded without the roles kit installed.
+REFUSAL_ACTORS = ("self", "producer", "driver", "owner", "build:<slug>")
+_REFUSAL_RULE = re.compile(r"\A[a-z][a-z0-9-]*\Z")
+# ponytail: a generic slug shape, not the memory-tree kit's policy-driven grammar, which this standalone file cannot read.
+_REFUSAL_SLUG = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9-]*\Z")
+_REFUSAL_REMEDY_MAX = 200
+
+
+def check_refusal_fields(frag: dict, path):
+    """A fragment's `refusal` -> the list, or None for a `warn` or `record` pack, which carries none;
+    ValueError naming the file, the rule and the field a refusing pack's declaration breaks."""
+    v = frag.get("refusal")
+    if frag.get("class") != "refuse":
+        if v is not None:
+            raise ValueError(f"fragment {path} field refusal: a {frag.get('class')} pack refuses nothing, so it carries none")
+        return None
+    if not isinstance(v, list) or not v:
+        raise ValueError(f"fragment {path} field refusal: a refuse pack declares a non-empty list of "
+                         "{rule, remedy, actor}, one per rule it refuses under")
+    seen = set()
+    for i, d in enumerate(v):
+        rule = d.get("rule") if isinstance(d, dict) else None
+        where = f"fragment {path} refusal rule {rule if isinstance(rule, str) else f'#{i}'}"
+        if not isinstance(d, dict) or sorted(d) != ["actor", "remedy", "rule"]:
+            raise ValueError(f"{where} field refusal: each row is exactly {{rule, remedy, actor}}")
+        if not isinstance(rule, str) or not _REFUSAL_RULE.match(rule):
+            raise ValueError(f"{where} field rule: {rule!r} is not {_REFUSAL_RULE.pattern}")
+        if rule in seen:
+            raise ValueError(f"{where} field rule: {rule} is declared twice")
+        seen.add(rule)
+        rem = d["remedy"]
+        if (not isinstance(rem, str) or not rem.strip() or len(rem.encode("utf-8")) > _REFUSAL_REMEDY_MAX
+                or any(ord(c) < 32 or ord(c) == 127 for c in rem)):
+            raise ValueError(f"{where} field remedy: one line of 1 to {_REFUSAL_REMEDY_MAX} bytes with no control byte")
+        actor = d["actor"]
+        kind, _, slug = actor.partition(":") if isinstance(actor, str) else ("", "", "")
+        if not (actor in REFUSAL_ACTORS[:-1] or (kind == "build" and _REFUSAL_SLUG.match(slug))):
+            raise ValueError(f"{where} field actor: {actor!r} is none of {', '.join(REFUSAL_ACTORS)}")
+    return v
+
+
+def read_refusal_actors(schema: Path) -> tuple:
+    """The `actors` of `[return.refusal]` in a role schema, as a tuple; () where the file or the table is absent."""
+    import tomllib  # noqa: PLC0415 — read by the selftest's parity arm alone
+    try:
+        with open(schema, "rb") as fh:
+            return tuple(((tomllib.load(fh).get("return") or {}).get("refusal") or {}).get("actors") or ())
+    except (OSError, tomllib.TOMLDecodeError):
+        return ()
 
 
 def render_pack_fields(frag: dict) -> str:
@@ -340,6 +397,7 @@ def render_pack_fields(frag: dict) -> str:
     lines = [f"{k}={frag[k]}" for k in ("name", "event", "matcher", "marker", "hook_path", "interpreter")]
     lines.append("args=" + " ".join(frag["args"]))
     lines += [f"{k}={frag[k]}" for k in _PACK_FIELDS]
+    lines += [f"refusal.{d['rule']}={d['actor']} · {d['remedy']}" for d in frag.get("refusal") or ()]
     if frag.get("witness"):
         lines += [f"witness.record={frag['witness']['record']}", f"witness.reader={frag['witness']['reader']}"]
     return "\n".join(lines)
@@ -518,7 +576,7 @@ def remove_legacy_entries(hooks: dict, frag: dict, hook_path: str) -> None:
 DISPATCHER = "dispatch.js"
 PACK_TABLE = "hook-packs.json"
 BASELINE = "baseline.settings.json"
-_PACK_ORDER = ("name", "matcher", "command", "owner", "class", "failure", "budget-ms", "key", "witness")
+_PACK_ORDER = ("name", "matcher", "command", "owner", "class", "failure", "budget-ms", "key", "refusal", "witness")
 
 
 def resolve_dispatcher() -> Path:
@@ -537,8 +595,9 @@ def build_pack_row(frag: dict, hook_path: str) -> dict:
     row = {"name": frag["name"], "matcher": frag["matcher"],
            "command": render_command(hook_path, frag.get("interpreter", _DEFAULT_INTERPRETER), frag.get("args", ())),
            **{k: frag[k] for k in _PACK_FIELDS}}
-    if frag.get("witness"):
-        row["witness"] = frag["witness"]
+    for k in ("refusal", "witness"):
+        if frag.get(k):
+            row[k] = frag[k]
     return {k: row[k] for k in _PACK_ORDER if k in row}
 
 
@@ -755,8 +814,9 @@ def _selftest() -> int:
     # arm 12 reads. PINNED, never read back from the file, so a shipped fragment that drifts reds there.
     cap = {"name": "spawn-guard", "event": "PreToolUse", "matcher": "Workflow|Agent",
            "marker": "spawn-guard.js", "hook_path": hp}
-    # The pack fields every fixture fragment carries (TOOL-dWellOiledMachine-10 S1).
-    pack = {"owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none"}
+    # The pack fields every fixture fragment carries (TOOL-dWellOiledMachine-10 S1). Class `record`, so no
+    # fixture owes the refusal fields a `refuse` pack declares (TOOL-dWellOiledMachine-31), which arm 9b grades.
+    pack = {"owner": "fixture", "class": "record", "failure": "closed", "budget-ms": 30000, "key": "none"}
     capf = dict(cap, interpreter="node", args=[], **pack)
     recall = {"name": "recall-opened", "event": "PostToolUse", "matcher": "Read",
               "marker": "recall-opened.js", "hook_path": "{kit}/memory-recall/recall-opened.js"}
@@ -1111,6 +1171,46 @@ def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shippe
     assert load_fragment(bf)["witness"] == {"record": "r", "reader": "x.py"}
     bf.write_text(json.dumps({k: v for k, v in whole.items() if k not in _PACK_FIELDS}), encoding="utf-8")
     assert load_fragment(bf, pack=False)["marker"] == "m", "--resolve-fragment reads without the pack fields"
+
+    # 9b) TOOL-dWellOiledMachine-31 S1, S2: a refuse pack's `refusal`, each declaration that breaks it refused
+    #     naming the file and the field; a sound one loads, prints one `refusal.<rule>=` line per rule, and its
+    #     row carries it right after `key`.
+    decl = [{"rule": "scratch-root", "remedy": "write under the scratchpad", "actor": "self"},
+            {"rule": "run-lease", "remedy": "park the question", "actor": "build:dX"}]
+    refusing = dict(whole, **{"class": "refuse"}, refusal=decl)
+    for field, broken in (("refusal", {k: v for k, v in refusing.items() if k != "refusal"}),
+                          ("refusal", dict(refusing, refusal=[])),
+                          ("actor", dict(refusing, refusal=[dict(decl[0], actor="boss")])),
+                          ("actor", dict(refusing, refusal=[dict(decl[0], actor="build:")])),
+                          ("remedy", dict(refusing, refusal=[dict(decl[0], remedy="a\nb")])),
+                          ("remedy", dict(refusing, refusal=[dict(decl[0], remedy="x" * 201)])),
+                          ("rule", dict(refusing, refusal=[decl[0], decl[0]])),
+                          ("rule", dict(refusing, refusal=[dict(decl[0], rule="Bad")])),
+                          ("refusal", dict(refusing, refusal=[{"rule": "x", "remedy": "y"}])),
+                          ("refusal", dict(refusing, **{"class": "warn"}))):
+        bf.write_text(json.dumps(broken), encoding="utf-8")
+        try:
+            load_fragment(bf)
+            raise AssertionError(f"accepted a bad refusal declaration: {broken}")
+        except ValueError as e:
+            assert str(bf) in str(e) and f"field {field}" in str(e), e
+    bf.write_text(json.dumps(refusing), encoding="utf-8")
+    got9 = load_fragment(bf)
+    assert got9["refusal"] == decl
+    assert [ln for ln in render_pack_fields(got9).splitlines() if ln.startswith("refusal.")] == [
+        "refusal.scratch-root=self · write under the scratchpad", "refusal.run-lease=build:dX · park the question"]
+    row9 = list(build_pack_row(got9, "k/h.js"))
+    assert row9[row9.index("key") + 1] == "refusal", row9
+
+    # 9c) §8 F5: REFUSAL_ACTORS is the roles kit's `[return.refusal]` actors, both ways; a planted schema one
+    #     actor longer differs, so the parity is a comparison that can fail.
+    schema = resolve_sibling("roles", "role-schema.toml")
+    if schema is not None:
+        assert read_refusal_actors(schema) == REFUSAL_ACTORS, (read_refusal_actors(schema), REFUSAL_ACTORS)
+    planted = root / "role-schema.toml"
+    planted.write_text("[return.refusal]\nactors = [%s]\n" % ", ".join(
+        json.dumps(a) for a in REFUSAL_ACTORS + ("reviewer",)), encoding="utf-8")
+    assert read_refusal_actors(planted) != REFUSAL_ACTORS and len(read_refusal_actors(planted)) == len(REFUSAL_ACTORS) + 1
     assert main([str(root / "s8.json"), "--fragment", str(root / "nope.json")]) == 2
 
     # 12) TOOL-dBoundRoles-25 S6: with no --fragment the render wires the roles kit's spawn-guard.fragment.json,

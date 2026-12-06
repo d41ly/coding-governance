@@ -769,7 +769,7 @@ function resolveModelProfile(profiles, model) {
 
 // The refusal: the rule, the tool, the reason, and the call that prints the right value.
 function renderEffortDeny(tool, why, remedy) {
-  return `BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this ${tool} call — ${why}\n${remedy}\n`
+  return `BLOCKED by spawn-guard: rule 8 (TOOL-aGuardedEffort-1) refused this ${tool} call — ${why}\n${remedy}\nrule — effort-level\n`
 }
 
 // Rule 8 on a call rule 6 admitted: null when it was graded and admitted, or when the index carries
@@ -967,7 +967,7 @@ function main() {
   // TOOL-dBoundRoles-25 - the hooks kit's readers, before any rule reads them: a pack that cannot load
   // scratch-guard.js cannot read the index, and refuses the call rather than admit it unread.
   try { loadScratchGuard() } catch (e) {
-    process.stderr.write(`BLOCKED by spawn-guard: the hooks kit's scratch-guard.js could not be loaded (${String((e && e.message) || e).split(/\r?\n/)[0]}), so no rule of this guard can read the call, and a guard that cannot read does not admit. The owner installs the hooks kit beside the roles kit: govkit apply --kits agent-cap.\n`)
+    process.stderr.write(`BLOCKED by spawn-guard: the hooks kit's scratch-guard.js could not be loaded (${String((e && e.message) || e).split(/\r?\n/)[0]}), so no rule of this guard can read the call, and a guard that cannot read does not admit. The owner installs the hooks kit beside the roles kit: govkit apply --kits agent-cap.\nrule — guard-load\n`)
     process.exit(2)
   }
 
@@ -1000,7 +1000,7 @@ function main() {
     // TOOL-dBoundRoles-10 S3 - every rule-6 refusal of an Agent call names prompts.author and the value in force.
     if (deny && data.tool_name === 'Agent' && root) deny += renderAuthorNote(root) + '\n'
     if (deny) {
-      process.stderr.write(deny)
+      process.stderr.write(deny + 'rule — role-handoff\n')
       process.exit(2)
     }
   }
@@ -1033,7 +1033,7 @@ function main() {
       deny = `BLOCKED by spawn-guard: rule 7 (TOOL-dGroundRules-10) threw (while ${checkSettingsInForce.step || 'resolving the payload cwd'}: ${(e && e.message) || e}), and a rule that cannot finish does not admit.\n`
     }
     if (deny) {
-      process.stderr.write(deny)
+      process.stderr.write(deny + 'rule — settings-in-force\n')
       process.exit(2)
     }
   }
@@ -1052,13 +1052,13 @@ function main() {
       deny = `BLOCKED by spawn-guard: rule 9 (KICK-dKeptSession-8) threw (${(e && e.message) || e}), and a rule that cannot finish does not admit.\n`
     }
     if (deny) {
-      process.stderr.write(deny)
+      process.stderr.write(deny + 'rule — free-action\n')
       process.exit(2)
     }
   }
 
   // Last, the spec-audit opt-in pack's presence (TOOL-dFairHearing-22), defined below main(); the opt-in itself is the pack's.
-  { const deny = checkOptinPackPresent(data); if (deny) { process.stderr.write(deny); process.exit(2) } }
+  { const deny = checkOptinPackPresent(data); if (deny) { process.stderr.write(deny + 'rule — spec-audit-pack\n'); process.exit(2) } }
   process.exit(0)
 }
 // TOOL-dBoundRoles-25 S4 - THE PACK'S EXPORTS, each read by the roles kit alone: rule 8's resolver and check, for

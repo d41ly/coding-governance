@@ -9,5 +9,22 @@
   "class": "refuse",
   "failure": "closed",
   "budget-ms": 30000,
-  "key": "none"
+  "key": "none",
+  "refusal": [
+    {"rule": "scratch-root", "remedy": "write scratch under the session scratchpad or the temp root, spelled absolute", "actor": "self"},
+    {"rule": "orientation-card", "remedy": "run /session-kickoff in this tree before the session's first commit", "actor": "self"},
+    {"rule": "routed-path", "remedy": "make one routed unit buildable, or route the unit that owns this write through /session-kickoff", "actor": "self"},
+    {"rule": "role-writer", "remedy": "route the write to a role whose class covers it, or leave it to the main loop", "actor": "driver"},
+    {"rule": "policy-file", "remedy": "change the policy through the loop kit's policy_edit.py, set at the owner's terminal", "actor": "owner"},
+    {"rule": "payload-target", "remedy": "name the target in tool_input.file_path, absolute or with a payload cwd", "actor": "self"},
+    {"rule": "write-gate-conf", "remedy": "make .memory-tree.conf readable with sound MEMORY_ROOT and ROUTED_PATHS", "actor": "owner"},
+    {"rule": "shell-write", "remedy": "re-scope the work order, or route the write to a role whose class and allowance cover it", "actor": "driver"},
+    {"rule": "role-poll", "remedy": "run the command with run_in_background and wait for its completion notification", "actor": "self"},
+    {"rule": "role-gate", "remedy": "return the need for the gate in the result, and verify with a fixture or a probe of your own code", "actor": "self"},
+    {"rule": "driver-read", "remedy": "dispatch a scout, the gov-researcher role, through a rendered handoff, and read what it returns", "actor": "driver"},
+    {"rule": "free-action", "remedy": "run the act inside the item that owns it, or file it as an intake", "actor": "self"},
+    {"rule": "suite-grant", "remedy": "leave the grant to the owner's typed phrase, which the UserPromptSubmit hook writes", "actor": "owner"},
+    {"rule": "guard-threw", "remedy": "fix the guard arm the refusal names: an arm that throws fails closed", "actor": "owner"},
+    {"rule": "process-leak", "remedy": "wait with the process-monitor kit's wait.py, or bound the tail", "actor": "self"}
+  ]
 }

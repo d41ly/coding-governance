@@ -10338,6 +10338,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_refusal_fields",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "check_refusal_sites",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
@@ -19066,6 +19071,11 @@
       "id": "extractRouteUnits",
       "kind": "function",
       "file": "tools/unattended/mail-notice.js"
+    },
+    {
+      "id": "extractRuleLine",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "extractShellBodies",
@@ -31318,6 +31328,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "read_refusal_actors",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
       "id": "read_refusal_token",
       "kind": "function",
       "file": "tools/push-main.test.sh"
@@ -35633,6 +35648,11 @@
       "file": "tools/workflows/unattended-build.template.js"
     },
     {
+      "id": "renderRefusalLine",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
       "id": "renderRel",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -37901,6 +37921,11 @@
       "id": "resolveRealPath",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "resolveRefusal",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "resolveRepo",
