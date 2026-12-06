@@ -97,7 +97,9 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 494
+CHECK_FLOOR = 496
+# 494 -> 496, TOOL-dLinkedLibrary-4 S1: the two checks of `test_note_refs_not_evidence`, COUNTED off the
+# arm rather than measured, because the unit pass runs no suite.
 # 486 -> 494, TOOL-dWitnessedBar-1: the eight checks of `test_gate_health`, two per `--fixture` case,
 # COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 482 + 482 -> 486, TOOL-aSparedSpawn-34, the merge of local main into aSparedSpawn: base 478, plus 4
@@ -2813,6 +2815,33 @@ def test_evidence_oracle(tmp: pathlib.Path) -> None:
           f"detail: {[row['id'] for row in read_signal()['detail']]}")
 
 
+def test_note_refs_not_evidence(tmp: pathlib.Path) -> None:
+    """The `note-refs-not-evidence` plant (TOOL-dLinkedLibrary-4 S1, AC2): an OPEN spec whose id the
+    product source cites only on a `gov` note head line's `refs=` reads 0 on Signal 2, and the same id
+    on a plain comment line reads 1. Both halves, since only the pair discriminates a filter from a
+    signal that counts nothing. The note is composed here, so this file carries no head line."""
+    r = make_repo(tmp, name="noterefs")
+    unit, mark = "TOOL-aNoted-1", "gov" + ":note"
+    spec = pathlib.Path(SPEC_DIR_FOR_FIXTURE) / "2026-01-04-spec-aNoted-1.md"
+    (r / spec).write_text(f"# {unit} — a noted thing\n\n"
+                          "**Status:** OPEN · rev-1 · 2026-01-04 · node a · Tier-2 · base 0000000\n",
+                          encoding="utf-8", newline="\n")
+    (r / "src" / "noted.py").write_text(f"# {mark} layer.memory — a pointer → layer.memory refs={unit}\n",
+                                        encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite an open spec on a note line only", "--no-verify"], r)
+    sig = read_one_signal(r, "non_terminal_specs_cited_by_product_source")
+    check("note refs: an id cited only on a note line is not evidence its unit shipped",
+          all(row["id"] != unit for row in sig["detail"]), f"detail: {sig['detail']}")
+    (r / "src" / "plain.py").write_text(f"# cites {unit} on a plain comment line\n", encoding="utf-8", newline="\n")
+    run(["git", "add", "-A"], r)
+    run(["git", "commit", "-q", "-m", "chore: cite it on a plain comment line", "--no-verify"], r)
+    sig = read_one_signal(r, "non_terminal_specs_cited_by_product_source")
+    check("note refs: the same id on a plain comment line IS evidence, the filter hides no plain citation",
+          [row["cited_in"] for row in sig["detail"] if row["id"] == unit] == [["src/plain.py"]],
+          f"detail: {sig['detail']}")
+
+
 def test_local_grammar_matches_the_extractor(tmp: pathlib.Path) -> None:
     """The local fallback is not a second grammar, and this is what keeps it honest.
 
@@ -4705,6 +4734,7 @@ def main() -> int:
         test_ratchet_message_states_its_window(tmp)
         test_lang_mode_ratchet(tmp)
         test_evidence_oracle(tmp)
+        test_note_refs_not_evidence(tmp)
         test_local_grammar_matches_the_extractor(tmp)
         test_source_cited_ids(tmp)
         test_report_only_signal_is_judged_against_its_pin(tmp)

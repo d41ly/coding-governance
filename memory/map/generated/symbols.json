@@ -49878,6 +49878,11 @@
       "file": "tools/unattended/stop-guard.test.sh"
     },
     {
+      "id": "test_note_refs_not_evidence",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
       "id": "test_one_edit_extracts_one_pair",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"

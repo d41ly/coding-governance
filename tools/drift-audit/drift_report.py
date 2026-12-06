@@ -1010,6 +1010,9 @@ def _parse_slug(uid: str, root=None):
     middle = uid.partition("-")[2].rpartition("-")[0]
     return middle or None
 NON_TERMINAL = frozenset({"OPEN", "SPECCED", "BLOCKED", "INPROGRESS"})
+#: a `gov` note head line: at a line's start behind an optional comment marker, or behind a trailing
+#: `#` or `//` comment marker. A prose mention of the word mid-sentence is no head line.
+_NOTE_HEAD = re.compile(r"^[ \t]*(?:(?:#+|//+|/?\*+|--|;|<!--)[ \t]*)?gov:note[ \t]|[ \t](?:#+|//+)[ \t]*gov:note[ \t]")
 
 
 def signal_spec_status(ctx) -> dict:
@@ -1040,14 +1043,22 @@ def signal_spec_status(ctx) -> dict:
         # THE LAYER IS NOT EVIDENCE (TOOL-aMendedFleet-56 S10), nor are drift's two population homes
         # (TOOL-dWitnessedBar-16 S8): a baselines row spelling this id would otherwise cite it, and a
         # listed id could then never drain.
-        hit = ctx.git.run("grep", "-l", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
+        # A NOTE IS A POINTER, NEVER EVIDENCE (TOOL-dLinkedLibrary-4 S1): `-n`, so each hit is a line,
+        # and a file counts only where some hit line carries no `gov` note head line, so a note's
+        # `refs=` naming this id never reads as "this unit shipped".
+        hit = ctx.git.run("grep", "-n", "-z", "-w", "-F", own.group(1), "--", *ctx.evidence_globs,
                           *[f":(exclude){p}" for p in ctx.not_evidence])
-        if hit.returncode == 0 and hit.stdout.strip():
+        cited_in = []
+        for row in hit.stdout.splitlines() if hit.returncode == 0 else []:
+            path, _n, text = row.split("\0", 2) if row.count("\0") >= 2 else (row, "", row)
+            if not _NOTE_HEAD.search(text) and path not in cited_in:
+                cited_in.append(path)
+        if cited_in:
             suspect.append({
                 "file": str(p.relative_to(ctx.root)).replace("\\", "/"),
                 "id": own.group(1),
                 "status": m.group(1).upper(),
-                "cited_in": hit.stdout.strip().splitlines()[:3],
+                "cited_in": cited_in[:3],
             })
     # THE SECOND LIVENESS HALF, and the first one cannot substitute for it. `checked` counts
     # non-terminal keyed specs and is computed above before any glob is read, so an EVIDENCE_GLOBS
