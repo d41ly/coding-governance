@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -125,8 +125,8 @@ criterion AMENDED, naming this unit and the item.
 - **S24** — id 70, R51. `derive_block_anchor` keys a block by its first line that is not a banner, a
   comment line of one repeated punctuation character, so a banner block inserted above shifts no key.
   Observed by AC12.
-- **S25** — id 23, R27. The holds-now view's `<build>` cell links only where
-  `memory/builds/<slug>/README.md` is tracked, else prints the bare slug. Observed by AC13.
+- **S25** — id 23, R27. RETIRED at rev-5: moved whole into TOOL-dLinkedLibrary-5's S3, whose pass builds
+  the holds-now view and its fixture case. NOT OBSERVED here: this unit builds nothing for it.
 - **S26** — id 52, R43. `LIBRARY_VIEWS` moves to the catalogue key `memory.library-views`, read through
   `read_policy_value`; gov's `.governance/policy.toml` sets it, and `.memory-tree.conf` and its example
   hold no `LIBRARY_VIEWS` line.
@@ -240,7 +240,7 @@ criterion AMENDED, naming this unit and the item.
 - **consumes-from** `TOOL-dLinkedLibrary-17` — deviation record 171's route, which S20 reads (id 15)
 - **consumes-from** `TOOL-dLinkedLibrary-4` — `check_resolve` and `derive_defined_ids`, which S21 and S22 re-point (ids 31, 68)
 - **consumes-from** `TOOL-dLinkedLibrary-44` — `scan_comment_lines`, the population S22's citation cut reads (id 68)
-- **consumes-from** `TOOL-dLinkedLibrary-5` — the holds-now view's `<build>` cell, which S25 corrects (id 23)
+- **consumes-from** `TOOL-dLinkedLibrary-5` — the `holds-now` and `reuse` names it adds to `LIBRARY_VIEWS`, which S26 carries into `memory.library-views` (id 52)
 - **consumes-from** `TOOL-dLinkedLibrary-6` — `LIBRARY_VIEWS`, which S26 moves to the catalogue (id 52)
 - **consumes-from** `TOOL-dLinkedLibrary-24` — `GOTCHA_KEYS`, `gate:` and `--observe`, which S28, S30 and S31 settle (ids 17, 25, 33)
 - **consumes-from** `TOOL-dLinkedLibrary-7` — the legs and the read hook, which S32, S36 and S50 complete (ids 37, 48, 73)
@@ -293,7 +293,7 @@ output.
 - `tools/memory-tree/design_lib.py` (the `pin_hash_py` markers), `tools/lib/resolve-python.test.sh` (its `PARITY_ROWS` row): S17
 - `tools/memory-tree/reuse_entries.py`: S18
 - `tools/memory-tree/annotations.py`: S19 to S24, S51's `--command`
-- `tools/memory-tree/library_views.py`, `tools/memory-tree/gen_build_index.py`: S25, S26
+- `tools/memory-tree/library_views.py`, `tools/memory-tree/gen_build_index.py`: S26
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.toml`, `.governance/policy.json`, `tools/memory-tree/.memory-tree.conf.example`: S26, S27, S44
 - `tools/memory-tree/gotchas.py`, `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`, `memory/gotchas/INDEX.md`: S27 to S31, S42's `--leg-names`
 - the declarations units 9 and 10 wrote in `tools/memory-tree/kit.toml`, and `tools/gate-legs.json`, rendered by `leg_factory.py --write`: S33, S34
@@ -372,10 +372,9 @@ output.
   `budget: unarmed —` and exits 0; `--plant banner-insert` adds a `# ----` block above and the rows keep
   their keys.
   Red when: a missing base grades every block or none silently, or a banner moves a key.
-- **AC13** — When `python library_views.py --fixture --plant no-readme` renders, the slug cell is bare;
-  `python policy.py get memory.library-views` prints gov's value, and
+- **AC13** — When `python policy.py get memory.library-views` prints gov's value,
   `grep -c "LIBRARY_VIEWS" .memory-tree.conf` prints 0.
-  Red when: a dead link renders, or the key stays in the conf.
+  Red when: the key stays in the conf.
 - **AC14** — When `python policy.py get gotchas.fields` prints gov's value,
   `grep -c "GOTCHA_FIELDS" .memory-tree.conf` prints 0, `python -c` prints `GOTCHA_KEYS` holding `gate`, and a `kind: note` record
   is refused naming `kind: class` alone.
@@ -472,6 +471,10 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
   names and AC16 reads; and S17, S42 and S51 reach other kits by an inline parity copy and two
   subprocess verbs.
 - rev-4 · 2026-12-03 · §2 S40 · §4 Evidence · §6 AC16 · §7 · the leg line names `spawn-guard self-test` for `agent-cap self-test`, the leg TOOL-dBoundRoles-25 renamed when it retired `agent-cap.js`, and that leg's guard `tools/workflows/replay_scorer.py` is met; the encoding-posture rows are cited by their ledger keys, not by line; AC16's probe passes the manifest path as an argument, not inside the `-c` text, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
+- rev-5 · 2026-12-06 · §2 S25 · §3 Edges · §4 Files touched · §6 AC13 · D2: S25 is retired as moved to
+  TOOL-dLinkedLibrary-5's S3, AC13 drops its bare-slug probe, and the edge from unit 5 and the
+  `library_views.py` line name S26 alone; no other item renumbered, by the brief
+  2026-12-06-prompt-TOOL-dLinkedLibrary-5-divergence-brief.
 
 ## 10. Reuse audit
 

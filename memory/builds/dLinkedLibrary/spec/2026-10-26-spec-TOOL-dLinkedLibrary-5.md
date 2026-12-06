@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-5 — the generated views: the decision log's holds-now view and the reuse view
 
-**Status:** INPROGRESS · rev-4 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 9 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-5 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 9 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0242@866cebbc whole
 
@@ -16,6 +16,8 @@
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-5-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-5-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-5-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-5-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.md](../prompts/2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-5-3-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-3-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-5-4-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-4-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-5-build-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-build-brief.md) | journal | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-5-divergence-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-divergence-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
@@ -54,11 +56,13 @@ and relation graph, which it reads by linking to them and never renders again.
   `## ` heading of the log, in the log's order, each a table of its holding rows in log order, `| <id>
   | <build> | <decides> | <decision> | <narrowed by> |`: `<build>` a relative link to the build's
   README, where dTotalRecall's routing region (TOOL-dTotalRecall-4 S5) and relation graph
-  (TOOL-dTotalRecall-6 S7) stand; `<decides>` the row's `decides` targets as TOOL-dLinkedLibrary-22's
+  (TOOL-dTotalRecall-6 S7) stand, only where `memory/builds/<slug>/README.md` is among the paths
+  `research_returns.read_tracked` lists, else the bare slug (id 23, R27, moved from
+  TOOL-dLinkedLibrary-52's S25); `<decides>` the row's `decides` targets as TOOL-dLinkedLibrary-22's
   `derive_decision_rows` (`tools/memory-tree/row_grammar.py`, its S5 and S6) returns them, the
   commit that first added the row among them; `<decision>` the row's text with `|` escaped; `<narrowed by>` the ids
   of its partial edges, or `—`. A last section `## Superseded` lists each superseded row as `<old> →
-  <new>[, <new>…]`. Observed by AC1 and AC2.
+  <new>[, <new>…]`. Observed by AC1, AC2, AC6 and AC8.
 - **S4** — The reuse view. Under the H1 `# Reuse — features and conventions, with their directives`,
   the count line `<a> accepted · <p> proposed`; then `## Features` and `## Conventions`, the two areas
   an entry's part sits in, each a table of its accepted entries sorted by `reuse.tag`, `| <tag> |
@@ -68,10 +72,10 @@ and relation graph, which it reads by linking to them and never renders again.
 - **S5** — Never rendered again. `render_library_views` refuses a `VIEWS` row whose file is not under
   `<MEMORY_ROOT>/views/`, naming the row, before any render, so no library view writes a build README
   or the regions dTotalRecall renders there. Observed by AC5.
-- **S6** — The fixture cases `holds-now`, `holds-now-decides`, `holds-now-empty`, `reuse`,
-  `reuse-empty` and `outside-views`, added to `python library_views.py --fixture`, which
+- **S6** — The fixture cases `holds-now`, `holds-now-decides`, `holds-now-no-readme`, `holds-now-empty`,
+  `reuse`, `reuse-empty` and `outside-views`, added to `python library_views.py --fixture`, which
   `gen_build_index.py --selftest` already runs case by case (TOOL-dLinkedLibrary-6 S7). Observed by AC1
-  to AC5.
+  to AC5 and AC8.
 - **S7** — The docs: the memory-tree README's library-view section names the two views and their
   sources; `KIT_MEMORY_TREE_VERSION` moves. NOT OBSERVED by a criterion: prose, graded by `memory
   hygiene` at the close.
@@ -92,7 +96,7 @@ and relation graph, which it reads by linking to them and never renders again.
 - **consumes-from** `TOOL-dLinkedLibrary-1` — `reuse.toml`, the entries `read_reuse_entries` returns, with their states, for the reuse view
 - **consumes-from** `TOOL-dLinkedLibrary-22` — `decides`, the targets each holding row's `<decides>` cell renders
 - **consumes-from** external — PLAY-dOrderedCharter-18 S1's `id_grammar.py` (`extract_records`, `extract_supersessions`, `derive_supersession_map`); TOOL-dTotalRecall-4 S5 and -6 S7, the README regions the build cell links to; each DEFERRED at base and built before this build run
-- **hands-off** `TOOL-dLinkedLibrary-52` — the holds-now view's `<build>` cell, which unit 52 links only where the README is tracked (id 23)
+- **hands-off** `TOOL-dLinkedLibrary-52` — the `holds-now` and `reuse` names S1 adds to `LIBRARY_VIEWS`, which unit 52's S26 carries into the catalogue key `memory.library-views` (id 52); the `<build>` cell's tracked-README rule is S3's from rev-5 (id 23)
 - **hands-off** `TOOL-dLinkedLibrary-53` — the §7 leg line, which unit 53 completes with `policy fixtures` unless this unit's pass adds it first (id 56)
 
 ## 4. Design
@@ -106,8 +110,15 @@ and relation graph, which it reads by linking to them and never renders again.
   from `tools/memory-recall/extract.py`, which imports them back, as `query.py` reads them.
 - `memory/DECISIONS.md` holds four family sections (:8, :14, :20, :140) and 213 rows at `82a392696`
   (PINNED); `memory/archive/DECISIONS.2026-08-10.md` holds the 79 rows its rotation note (:3) names.
-- A row's id names its build: `<FAMILY>-<slug>-<seq>`, and `memory/builds/<slug>/README.md` exists for
-  each build the log's ids name, the routing and relation regions rendered there by dTotalRecall.
+- A row's id names its build: `<FAMILY>-<slug>-<seq>`, and where `memory/builds/<slug>/README.md` is
+  tracked it holds the routing and relation regions dTotalRecall renders. Not every build the log's ids
+  name has one: at `b0627f850` the live log holds rows of `aTaperedSluice`, `aWarmedTether` and
+  `bQuiltedLantern`, and `git ls-files memory/builds/<slug>/README.md` prints nothing for each, so a cell
+  linking every slug writes broken relative links into `memory/views/holds-now.md`.
+- `tools/memory-tree/research_returns.py#read_tracked` returns every tracked path at a root and raises
+  `ValueError` where git lists none; `tools/memory-tree/library_views.py#check_research_plant` already
+  reads it to prove the research view's links tracked, and the fixture tree
+  `tools/memory-tree/library_views.py#write_view_fixture` writes is a committed repository.
 
 ### The holds-now view, in shape
 
@@ -122,6 +133,7 @@ and relation graph, which it reads by linking to them and never renders again.
 | Id | Build | Decides | Decision | Narrowed by |
 |---|---|---|---|---|
 | TOOL-aExample-3 | <relative link to ../builds/aExample/README.md> | feature.x | <row text> | — |
+| TOOL-bNoReadme-2 | bNoReadme | — | <row text> | — |
 
 ## Superseded
 
@@ -225,18 +237,25 @@ Live at landing in gov, where `LIBRARY_VIEWS` names both; an adopter names them 
 - **AC6** — When `python tools/memory-tree/gen_build_index.py --check` runs at this unit's tip, it
   reports no drift for `holds-now.md` or `reuse.md`, and the holds-now count line's holding and
   superseded figures sum to the rows `python decision_rubric.py rows` prints.
-  Red when: either view drifts from its render, or the view's population is not the log's.
+  and every relative link in `holds-now.md` names a path `git ls-files` lists.
+  Red when: either view drifts from its render, the view's population is not the log's, or a link
+  names an untracked README.
   figure: DERIVED at observation.
 - **AC7** — When `grep -nE "memory-recall|from extract import|import extract" library_views.py` runs
   over the module at this unit's tip, it prints nothing, and `grep -n "id_grammar"` there names the
   import of `derive_supersession_map`.
   Red when: the view reads the recall kit's copy of the map.
+- **AC8** — When `python library_views.py --fixture --plant holds-now-no-readme` renders a log holding
+  one row of a build whose `README.md` the fixture commits and one row of a build it gives no README,
+  the first row's `Build` cell is a relative link to the committed README, the second's is the bare
+  slug, and every link the view holds names a path `research_returns.read_tracked` lists.
+  Red when: a `Build` cell links a README the tree does not track, or a tracked README is not linked.
 
 ## 7. Gates
 
 `memory hygiene` · `build-index selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `verdict epoch (kit version dates the engine)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
 
-New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC3 AC4 AC5 · the `--selftest` arm TOOL-dLinkedLibrary-6 adds, gaining the six cases of S6, its failing case the `holds-now` plant listing a wholly superseded row · none
+New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC3 AC4 AC5 AC8 · the `--selftest` arm TOOL-dLinkedLibrary-6 adds, gaining the cases S6 names, its failing case the `holds-now` plant listing a wholly superseded row · none
 
 ## 8. Open questions
 
@@ -254,6 +273,12 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC3 AC4 AC5 · the `
   delegated): (a), rung 1: the clause's view is "the decisions' holds-now view" of "the major-decision
   log" (cl-dClosedLoop-0238, cl-dClosedLoop-0242), and after the routing the archive holds rows whose
   homes are elsewhere. widens: none · relaxes: none
+- **F3 — Where is the bare-slug cell observed?** Options: (a) a new fixture case `holds-now-no-readme`
+  under S6, observed by AC8; (b) a sixth row in the `holds-now` plant, its build given no README, with
+  AC1's figures re-derived. (b) rewrites AC1's pinned count line and mixes the bare-slug rule into the supersession case;
+  (a) leaves AC1 as written and reds on the one rule. Recommendation (a).
+  RESOLVED (agent, 2026-12-06, delegated): (a), rung 3, the option that keeps every existing criterion.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -263,6 +288,11 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC3 AC4 AC5 · the `
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-52, TOOL-dLinkedLibrary-53, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-12-03 · §2 S2 · §4 Evidence · §7 · the leg line gains `branch-guard self-test`, whose guard a Files touched path trips; the two supersession functions are cited by symbol in `tools/memory-tree/id_grammar.py`, where they live at HEAD, the recall kit's line citations having outrun the file's length, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
 - rev-4 · 2026-12-03 · §9 · the rev-3 line drops the file's measured length, an unpinned figure; nothing else moved, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-5-gate-reds-brief.
+- rev-5 · 2026-12-06 · §2 S3, S6 · §3 Edges · §4 Evidence and the view's shape · §6 AC6, AC8 · §7 arm
+  line · §8 F3 · §10 · D1: the `<build>` cell links only a tracked README, else prints the bare slug,
+  folded from TOOL-dLinkedLibrary-52's S25 (id 23, R27), the evidence corrected for the builds the log
+  names with no tracked README, the hands-off edge re-pointed to S26's catalogue move, by the brief
+  2026-12-06-prompt-TOOL-dLinkedLibrary-5-divergence-brief.
 
 ## 10. Reuse audit
 
@@ -270,7 +300,8 @@ The seams extended are TOOL-dLinkedLibrary-6's `library_views.py`, whose `VIEWS`
 unit adds two rows to; `id_grammar`'s `extract_records`, `extract_supersessions` and
 `derive_supersession_map`, moved by PLAY-dOrderedCharter-18 S1 from `tools/memory-recall/extract.py`
 (:673, :706, verified at base) and called, never copied; TOOL-dLinkedLibrary-1's `read_reuse_entries`;
-and TOOL-dLinkedLibrary-22's `decides` reader. `python tools/codebase-map/reuse_lookup.py "render the
+TOOL-dLinkedLibrary-22's `decides` reader; and `research_returns.read_tracked`, the tracked-path list the
+research view's fixture already reads, which S3's build cell asks, never a second `git ls-files` call. `python tools/codebase-map/reuse_lookup.py "render the
 current holds-now decisions after supersession and the reuse entries as generated views"` ranked
 `render`, `render_family_view` and `derive_supersession_map`; the last is the map S2 calls through its
 new home, and no existing renderer lists decisions or entries, so no existing seam fits the two view
