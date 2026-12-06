@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-974 — `policy.py lists --check|--write <population> --derived <file>`, the shrink list's verb over any registered plain-name population
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 5b27e607 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62 · closes KICK-dKeptSession-90
+**Status:** INPROGRESS · rev-1 · 2026-12-06 · node a · Tier-2 · base 5b27e607 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62 · closes KICK-dKeptSession-90
 
 **Derived:** PLAY-dClosedLoop-2
 

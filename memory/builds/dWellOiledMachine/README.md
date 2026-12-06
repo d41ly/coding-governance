@@ -169,7 +169,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-965 — the roles kit's hook texts onto renderRefusal and render_refusal](spec/2026-12-06-spec-TOOL-dWellOiledMachine-965.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-966 — the unattended kit's hook texts past the lease exemplar onto renderRefusal and renderMessage](spec/2026-12-06-spec-TOOL-dWellOiledMachine-966.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-967 — the workflows kit's spec-audit opt-in refusals onto renderRefusal](spec/2026-12-06-spec-TOOL-dWellOiledMachine-967.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
-| [TOOL-dWellOiledMachine-974 — `policy.py lists --check|--write <population> --derived <file>`, the shrink list's verb over any registered plain-name population](spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md) | 14 | 2 | DEFERRED | rev-1 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-974 — `policy.py lists --check|--write <population> --derived <file>`, the shrink list's verb over any registered plain-name population](spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md) | 14 | 2 | INPROGRESS | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one](spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md) | 15 | 2 | INPROGRESS | rev-9 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry](spec/2026-10-26-spec-TOOL-dWellOiledMachine-32.md) | 15 | 2 | DEFERRED | rev-11 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find](spec/2026-10-26-spec-TOOL-dWellOiledMachine-39.md) | 16 | 2 | DEFERRED | rev-8 | 2026-12-06 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 463 bound to this build, across 4 record folder(s).
+Records: 464 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -452,7 +452,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | briefs | `2026-12-06-prompt-TOOL-dWellOiledMachine-974-adopt-brief.md`, `2026-12-06-prompt-TOOL-dWellOiledMachine-974-2-spec-writer.md` and 169 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
-| red-fix | `2026-12-06-build-TOOL-dWellOiledMachine-71-red-fix-27.md`, `2026-12-06-build-TOOL-dWellOiledMachine-71-red-fix-26.md` and 26 more under build/ |
+| red-fix | `2026-12-06-build-TOOL-dWellOiledMachine-82-red-fix-29.md`, `2026-12-06-build-TOOL-dWellOiledMachine-71-red-fix-27.md` and 27 more under build/ |
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-06-build-TOOL-dWellOiledMachine-1-widen-23.md`, `2026-12-06-build-TOOL-dWellOiledMachine-1-widen-22.md` and 21 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
