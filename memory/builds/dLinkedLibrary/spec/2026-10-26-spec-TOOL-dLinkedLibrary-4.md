@@ -18,6 +18,7 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-4-deviation-41.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-4-deviation-41.md) | deviation | — |
 | [2026-10-28-build-TOOL-dLinkedLibrary-4-deviation-42.md](../build/2026-10-28-build-TOOL-dLinkedLibrary-4-deviation-42.md) | deviation | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-4-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-4-acceptance-ledger.md) | journal | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-4-red-fix-15.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-4-red-fix-15.md) | red-fix | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-4-widen-10.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-4-widen-10.md) | widen | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-4-widen-7.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-4-widen-7.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-fix-brief.md) | research | TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-1 |
