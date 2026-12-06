@@ -490,9 +490,9 @@ hit "$out" "--fragment $KIT_REL/fx.fragment.json"
 # entry it renders runs the runtime kit's dispatcher and it refuses with none in the target
 # (TOOL-dWellOiledMachine-10 S3), so a copy of it runs from the fixture's tool root, the dispatcher
 # beside it, and the fragment lands as a row of the pack table beside the settings file (§8 F10).
-mkdir -p "$A/${TR_T}runtime"
+mkdir -p "$A/${TR_T}${RUNTIME_DIR##*/}"
 cp "$HERE/../settings-merge.py" "$A/${TR_T}settings-merge.py"
-cp "${HERE%/"$KIT_REL"}/$RUNTIME_DIR/dispatch.js" "$A/${TR_T}runtime/dispatch.js"
+cp "${HERE%/"$KIT_REL"}/$RUNTIME_DIR/dispatch.js" "$A/${TR_T}${RUNTIME_DIR##*/}/dispatch.js"
 ( cd "$A" && "$TESTPY" "${TR_T}settings-merge.py" --fragment "$KIT_REL/fx.fragment.json" >/dev/null 2>&1 )
 same "arm 1a the merger accepted the fixture fragment" "$?" "0"
 out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?

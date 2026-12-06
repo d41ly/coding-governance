@@ -381,8 +381,9 @@ SPAWN_FRAG="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-tople
 # TOOL-dWellOiledMachine-10 S3: settings-merge.py renders every pack behind the runtime kit's dispatcher and
 # refuses with no runtime kit, so each fixture copying it seeds the dispatcher beside it, and nothing else.
 RUNTIME_DIR=$(resolve_kit_dir "$_rkd_py" runtime dispatch.js "$HERE") || exit 2
-seed_runtime_kit() { # $1 = the directory holding the fixture's settings-merge.py -> its runtime/dispatch.js
-  mkdir -p "$1/runtime" && cp "$REPO/$RUNTIME_DIR/dispatch.js" "$1/runtime/"
+RT_KIT="${RUNTIME_DIR##*/}"
+seed_runtime_kit() { # $1 = the directory holding the fixture's settings-merge.py -> the dispatcher in its runtime kit
+  mkdir -p "$1/$RT_KIT" && cp "$REPO/$RUNTIME_DIR/dispatch.js" "$1/$RT_KIT/"
 }
 seed_spawn_guard() { # <kit dir> -> the roles kit's shipped fragment there, beside a stub pack
   mkdir -p "$1" && cp "$SPAWN_FRAG" "$1/" && printf '// stub\n' > "$1/spawn-guard.js"
@@ -2537,10 +2538,10 @@ p=sys.argv[1]; d=json.load(open(p,encoding="utf-8")); exec(sys.argv[2]); json.du
   git checkout -q -- .claude/settings.json
   "$py" -c 'import re,sys
 p=sys.argv[1]; s=open(p,encoding="utf-8").read(); i=s.index("event = \"Stop\""); a=s.rindex("[[witness]]",0,i); b=s.index("[[witness]]",i)
-open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}runtime/witnesses.toml"
+open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.toml"
   ck "DW10 AC10 an event that cannot fail closed with no witness row is UNWIRED" \
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'has no \[\[witness\]\] row for Stop, an event that cannot fail closed' && echo 1 || echo 0)"
-  git checkout -q -- "./${KP}runtime/witnesses.toml"
+  git checkout -q -- "./${KP}${RT_KIT}/witnesses.toml"
   # AC5: an entry with no onFailure fails open, and the session arm names the policy in force.
   write_json_edit .claude/settings.json 'd["hooks"]["PreToolUse"][0]["hooks"][0].pop("onFailure",None)'
   ck "DW10 AC5 --session over an entry with no onFailure prints hook-failure — open" \

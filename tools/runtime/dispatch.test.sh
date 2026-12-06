@@ -20,10 +20,11 @@ unset GOV_SESSION_KIND GIT_DIR GIT_WORK_TREE
 pass=0; fail=0
 check_case() { if [ "$2" = 1 ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
 
-[ -f "$HERE/../policy/policy-mirror.js" ] || { echo "dispatch.test: no policy kit beside $HERE, so no policy can be planted"; exit 2; }
-mkdir -p "$FX/tools/runtime" "$FX/.claude" "$FX/.governance" "$FX/packs" || exit 2
-cp "$HERE/dispatch.js" "$HERE/journal.py" "$FX/tools/runtime/" || exit 2
-cp -r "$HERE/../policy" "$FX/tools/policy" && rm -rf "$FX/tools/policy/__pycache__" || exit 2
+RT_KIT=${HERE##*/}; POLICY_KIT=policy  # the fixture lays both kits out under its own tool root
+[ -f "$HERE/../$POLICY_KIT/policy-mirror.js" ] || { echo "dispatch.test: no policy kit beside $HERE, so no policy can be planted"; exit 2; }
+mkdir -p "$FX/tools/$RT_KIT" "$FX/.claude" "$FX/.governance" "$FX/packs" || exit 2
+cp "$HERE/dispatch.js" "$HERE/journal.py" "$FX/tools/$RT_KIT/" || exit 2
+cp -r "$HERE/../$POLICY_KIT" "$FX/tools/$POLICY_KIT" && rm -rf "$FX/tools/$POLICY_KIT/__pycache__" || exit 2
 git -C "$FX" init -q -b main || exit 2
 
 printf '%s\n' 'process.stdin.resume(); process.stdin.on("end", () => { process.stderr.write("refused by refuse.js\n"); process.exit(2) })' > "$FX/packs/refuse.js"
@@ -48,7 +49,7 @@ seed_policy() { # the whole [runtime] table body -> committed
 run_dispatch() { # event payload -> OUT ERR RC
   local o e
   o=$(mktemp) e=$(mktemp)
-  printf '%s' "$2" | CLAUDE_PROJECT_DIR=$FX node "$FX/tools/runtime/dispatch.js" "$1" >"$o" 2>"$e"; RC=$?
+  printf '%s' "$2" | CLAUDE_PROJECT_DIR=$FX node "$FX/tools/$RT_KIT/dispatch.js" "$1" >"$o" 2>"$e"; RC=$?
   OUT=$(cat "$o"); ERR=$(cat "$e"); rm -f "$o" "$e"
 }
 measure_failures() { grep -c 'hook-failure' "$FX/.git/runlog/runtime.log" 2>/dev/null || echo 0; }
