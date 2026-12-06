@@ -34,7 +34,7 @@ Build `TOOL-dLinkedLibrary-5` from its spec `memory/builds/dLinkedLibrary/spec/2
   rows it moved, beside the older `DECISIONS.2026-08-10.md`), TOOL-dLinkedLibrary-22 (CLOSED at ac4d3e28e:
   `tools/memory-tree/row_grammar.py#derive_decision_rows`). `id_grammar.py` carries `extract_records`,
   `extract_supersessions` and `derive_supersession_map` at HEAD.
-- The spec's §4 Evidence figures (four family sections, 213 rows at `82a392696`) predate the routing; AC6's
+- The spec's §4 Evidence figures (four family sections, 213 rows at `82a392696`, PINNED) predate the routing; AC6's
   figure is DERIVED at observation from `python tools/memory-tree/decision_rubric.py rows`, so read the live log
   as it stands. The live log's pointer row for TOOL-dLinkedLibrary-1 is a row like any other.
 - §2 S7 and §4 Files touched name `KIT_MEMORY_TREE_VERSION` in `check-memory-hygiene.sh`: do NOT touch it. The
