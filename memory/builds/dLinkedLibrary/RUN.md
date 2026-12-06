@@ -205,3 +205,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T06:04:10Z brief · item TOOL-dLinkedLibrary-5 · reason 31d694e8398d memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-build-brief.md
 
 2026-12-06T06:17:57Z dispatch · item b0627f85 TOOL-dLinkedLibrary-5 · reason tools/memory-tree/library_views.py .memory-tree.conf tools/memory-tree/README.md memory/guides/SESSION-KICKOFF.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-5.md memory/builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-5-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/map/generated/symbols.json
+
+2026-12-06T07:11:08Z brief · item TOOL-dLinkedLibrary-5 · reason d4a7665f602f memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-build-brief.md
