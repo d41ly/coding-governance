@@ -14,13 +14,17 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-19` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md` (rev-7) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-19` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-19.md` (rev-8) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
 - This is dLinkedLibrary's build run, building in the build-order table's order. Commit directly in this working
-  tree, on `branch/nifty-jennings-f8bf80`. TOOL-dLinkedLibrary-106 waits on a spec revision and writes nothing
+  tree, on `branch/nifty-jennings-f8bf80`. TOOL-dLinkedLibrary-106 is merged and CLOSED; nothing else writes
   meanwhile.
+- A first pass of this unit diverged against rev-7 and wrote nothing: its seam model, its kept block, the prose
+  before a dossier's first section, AC3's count and AC2's probe did not match the 34 real dossiers (DERIVED: `git
+  ls-files memory/map/features/ | grep -c "\.md$"`). Rev-8 settles each as §8 F6 to F9; build that, and its probes
+  are under `C:/Temp/claude/s/585128233364/scratchpad/shape2.py` if you want them.
 - Built so far, and the classes their reds taught: every Python text IO and `subprocess` call names
   `encoding="utf-8"`; no shipped file spells a kit path such as `tools/codebase-map/...` or `tools/playbook/...`:
   a kit derives its own location, reaches a sibling kit through `resolve_kit_dir`, and a docstring cites a
