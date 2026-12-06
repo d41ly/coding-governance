@@ -62,13 +62,19 @@ CLASSES = {
     "minor": "the build's own records, or a gotcha",
 }
 RUBRIC = (
-    "Does the row settle a product direction a later build must honour, beyond the build that made it? "
-    "Then `major`, home `the log`.",
+    "Answer in this order and take the first question that holds.",
+    "Is the row superseded, retired or refuted by a later row or record, so nothing in it still binds? "
+    "Then `minor`, home the build record holding it.",
+    "Does a gotcha's `decision:` field cite the row? Then `minor`, home that gotcha, which states its rule.",
+    "Does it set one or more keys of `tools/policy/catalogue.toml`? Then `owner-ruling`, home `policy:<key>`.",
+    "Does it raise, lower or exempt a gate's row, such as a size limit, a ceiling or a pin? Then `waiver`, "
+    "home the registry recording that change under the row's id.",
+    "Does a method or protocol text, a guide under `memory/guides/`, `memory/HYGIENE.md` or a kit README, "
+    "state its rule today? Then `process-rule`, home that text's path.",
     "Does it name a feature or convention a later build must reuse? Then `reuse`, home its part's path.",
-    "Does it set a policy value? Then `owner-ruling`, home `policy:<key>`.",
-    "Does it state a rule of a method or protocol? Then `process-rule`, home the path of the text stating it.",
-    "Does it waive or exempt a gate's row? Then `waiver`, home the registry's path.",
-    "Otherwise `minor`, home the build record or gotcha holding it.",
+    "Does it settle a product direction a later build must honour, beyond the build that made it, that no "
+    "home above holds? Then `major`, home `the log`.",
+    "Otherwise `minor`, home the build record holding it.",
     "Name a home only where it already holds the row's fact; else leave the home `-`.",
 )
 RULING_RE = re.compile(r"\bruled (?P<cls>[a-z-]+)(?: (?P<home>\S+))?")
