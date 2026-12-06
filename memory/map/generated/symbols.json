@@ -20738,6 +20738,11 @@
       "file": "tools/unattended/run-lease.js"
     },
     {
+      "id": "loadMessages",
+      "kind": "function",
+      "file": "tools/workflows/spec-audit-optin.js"
+    },
+    {
       "id": "loadReaders",
       "kind": "function",
       "file": "tools/workflows/spec-audit-optin.js"
@@ -35553,11 +35558,6 @@
       "file": "tools/unattended/gate-guard.js"
     },
     {
-      "id": "renderDeny",
-      "kind": "function",
-      "file": "tools/workflows/spec-audit-optin.js"
-    },
-    {
       "id": "renderDriveFold",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -35566,6 +35566,11 @@
       "id": "renderDriveFold",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderExplain",
+      "kind": "function",
+      "file": "tools/workflows/spec-audit-optin.js"
     },
     {
       "id": "renderFanoutDeny",

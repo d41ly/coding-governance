@@ -1163,3 +1163,115 @@
 <!-- slot: attempt -->
 <!-- slot: retries -->
 <!-- slot: key -->
+
+## hooks.spec-audit-optin.optin-undeclared.explain
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.repo
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.repo -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.slug
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.slug -->
+<!-- slot: slug -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.review-dir
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.review-dir -->
+<!-- slot: dir -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.other-build
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.other-build -->
+<!-- slot: slug -->
+<!-- slot: dir -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.unit-spec
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.unit-spec -->
+<!-- slot: slug -->
+<!-- slot: spec -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.subjects
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.subjects -->
+<!-- slot: build -->
+<!-- slot: subject -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.msys
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.msys -->
+<!-- slot: repo -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.run-unread
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.run-unread -->
+<!-- slot: record -->
+<!-- slot: cause -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.pin-differs
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.pin-differs -->
+<!-- slot: record -->
+<!-- slot: pinned -->
+<!-- slot: passed -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.run-unpinned
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.run-unpinned -->
+<!-- slot: record -->
+<!-- slot: phase -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.self-key
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.self-key -->
+<!-- slot: readme -->
+<!-- slot: value -->
+<!-- slot: mode -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.conf-unread
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.conf-unread -->
+<!-- slot: conf -->
+<!-- slot: cause -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.conf-undated
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.conf-undated -->
+<!-- slot: readme -->
+<!-- slot: conf -->
+<!-- slot: value -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.readme
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.readme -->
+<!-- slot: readme -->
+<!-- slot: value -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.optin-undeclared.readme-unread
+
+<!-- units: message.hooks.spec-audit-optin.optin-undeclared.readme-unread -->
+<!-- slot: readme -->
+<!-- slot: cause -->
+<!-- slot: explain -->
+
+## hooks.spec-audit-optin.reader-unloaded
+
+<!-- units: message.hooks.spec-audit-optin.reader-unloaded -->
+<!-- slot: cause -->

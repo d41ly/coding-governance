@@ -305,3 +305,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T21:18:01Z dispatch · item b2146426 TOOL-dWellOiledMachine-966 · reason help/loop.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md
 
 2026-12-06T22:17:59Z dispatch · item c39f0f74 TOOL-dWellOiledMachine-967 · reason memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/playbook/templates/hook-message.template.md tools/workflows/instructions.toml tools/workflows/messages.json tools/workflows/spec-audit-optin.js tools/workflows/spec-audit-optin.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-967-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-967.md
+
+2026-12-06T22:26:48Z brief · item TOOL-dWellOiledMachine-967 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

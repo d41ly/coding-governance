@@ -337,7 +337,7 @@ check_spec_audit "rule0: spec-audit, README declares spec-audit: <date> → allo
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\"}"
 # AC3 — a non-date value is a claim with no owner date behind it; a body-only key is not front matter.
 printf -- '---\nslug: tSA\nspec-audit: yes\n---\n' > "$SAREADME"
-check_spec_audit "rule0: spec-audit: yes → deny, not a date" 2 "not a date;;spec-audit: yes" \
+check_spec_audit "rule0: spec-audit: yes → deny, not a date" 2 'not a date;;"yes"' \
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\"}"
 printf -- '---\nslug: tSA\n---\n\n```\nspec-audit: 2026-09-20\n```\n' > "$SAREADME"
 check_spec_audit "rule0: key only inside a fenced BODY block → deny (front matter only)" 2 "front matter" \
@@ -482,7 +482,7 @@ check_spec_audit "rule0/U7: the README deny names SPEC_AUDIT_DEFAULT as the othe
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\"}"
 printf 'SPEC_AUDIT_DEFAULT="2026-09-21"\n' > "$SACONF"
 printf -- '---\nslug: tSA\nspec-audit: yes\n---\n' > "$SAREADME"
-check_spec_audit "rule0/U7: README spec-audit: yes beside a dated default → deny, not a date (README wins)" 2 "not a date;;spec-audit: yes" \
+check_spec_audit "rule0/U7: README spec-audit: yes beside a dated default → deny, not a date (README wins)" 2 'not a date;;"yes"' \
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\"}"
 check_spec_audit "rule0/U7: dated conf, README absent → still could-not-be-read (fail-closed unchanged)" 2 "builds/tNone/README.md;;could not be read" \
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tNone/reviews\"}"
@@ -501,7 +501,7 @@ check_spec_audit "rule0/aWardedAudit: prompt README with a dated key → deny na
 # AC1 — a live run that pinned no fact, beside a slug README carrying a dated key → deny naming RUN.md.
 printf -- '---\nslug: tSA\nspec-audit: 2026-10-05\n---\n' > "$SAREADME"
 printf '# run\n\n## Run facts\n\nphase: BUILDING\nslug: tSA\n' > "$SARUN"
-check_spec_audit "rule0/aWardedAudit: live run with no spec-audit fact, worktree key → deny" 2 "builds/tSA/RUN.md;;live unattended run;;phase BUILDING" \
+check_spec_audit "rule0/aWardedAudit: live run with no spec-audit fact, worktree key → deny" 2 "builds/tSA/RUN.md;;live unattended run;;the run's phase;;BUILDING" \
   "{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\"}"
 # AC2 — the same live run pinning a dated fact, beside a README with NO key → allow.
 printf -- '---\nslug: tSA\n---\n' > "$SAREADME"
@@ -530,7 +530,7 @@ check_spec_audit "rule0/aWardedAudit: harness specAudit, live run pinning no fac
 printf '# run\n\n## Run facts\n\nphase: BUILDING\nspec-audit: 2026-10-05\n' > "$SARUN"
 check_spec_audit "rule0/aWardedAudit: harness specAudit equal to the pinned fact → allow" 0 "" "$SAH"
 printf '# run\n\n## Run facts\n\nphase: BUILDING\nspec-audit: 2026-09-01\n' > "$SARUN"
-check_spec_audit "rule0/aWardedAudit: harness specAudit differing from the pinned fact → deny" 2 "pins \`spec-audit: 2026-09-01\`;;the pinned date or nothing" "$SAH"
+check_spec_audit "rule0/aWardedAudit: harness specAudit differing from the pinned fact → deny" 2 "pins a \`spec-audit:\` date;;2026-09-01;;the pinned date or nothing" "$SAH"
 check_spec_audit "rule0/aWardedAudit: harness specAudit with an unplaceable slug → deny" 2 "is not one path segment" \
   "{\"repo\":\"$SAJ\",\"slug\":\"../x\",\"specAudit\":\"2026-10-05\"}"
 check_spec_audit "rule0/aWardedAudit: harness call with no specAudit → not this rule's business" 0 "" \
@@ -582,8 +582,10 @@ printf -- '---\nslug: tSA\n---\n' > "$SAREADME"
 # ---- the pack's own: a reader it cannot load (TOOL-dFairHearing-16 AC6) ----------------------------
 # The pack reads scratch-guard.js's `extractWorkflowArgs` and `readFrontMatterKey` (TOOL-dBoundRoles-25), from
 # the directory its inline `resolveKitDir` finds the hooks kit in. A copy finding no hooks kit cannot place
-# a call, so one whose args may be a spec audit is DENIED naming the three places looked, and any other
-# call is admitted: a missing reader must not turn the one call the rule refuses into an admission.
+# a call, so one whose args may be a spec audit is DENIED, and any other call is admitted: a missing reader
+# must not turn the one call the rule refuses into an admission. With no hooks kit there is no
+# render-message.js either, so the deny is loadMessages' stand-in naming the key (TOOL-dWellOiledMachine-967
+# §8 F3); where the renderer loads and only the readers do not, it is the table's text naming the reader.
 # The kit directory names are DERIVED, so the copy types no kit name.
 WFK=${HERE##*/}
 Q="$TMP/q"; mkdir -p "$Q/$WFK"; cp "$HOOK" "$Q/$WFK/"
@@ -595,16 +597,43 @@ check_copy() { # name expected_exit needle(empty for an allow) json
   else echo "FAIL $1 (exit $got, want $2${3:+, stderr carrying '$3'})"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 }
 SAQ="{\"tool_name\":\"Workflow\",\"tool_input\":{\"name\":\"tier2-review\",\"args\":{\"kind\":\"spec-audit\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\"}}}"
-check_copy "no hooks kit beside the pack: a spec-audit call is denied, naming scratch-guard.js" 2 'scratch-guard.js' "$SAQ"
-check_copy "no hooks kit beside the pack: a harness call carrying specAudit is denied too" 2 'looked in' \
+RU_STANDIN='message hooks.spec-audit-optin.reader-unloaded unavailable (render-message.js not loaded)'
+check_copy "no hooks kit beside the pack: a spec-audit call is denied, naming the key" 2 "$RU_STANDIN" "$SAQ"
+check_copy "no hooks kit beside the pack: a harness call carrying specAudit is denied too" 2 "$RU_STANDIN" \
   "{\"tool_name\":\"Workflow\",\"tool_input\":{\"scriptPath\":\"$GOOD\",\"args\":\"{\\\"repo\\\":\\\"$SAJ\\\",\\\"slug\\\":\\\"tSA\\\",\\\"specAudit\\\":\\\"2026-10-05\\\"}\"}}"
 check_copy "no hooks kit beside the pack: a diff review is admitted" 0 "" \
   "{\"tool_name\":\"Workflow\",\"tool_input\":{\"name\":\"tier2-review\",\"args\":{\"kind\":\"diff-review\",\"repo\":\"$SAJ\",\"reviewDir\":\"memory/builds/tSA/reviews\"}}}"
 # ...and with a scratch-guard.js beside it that exports no args reader, the reader it names is the missing one.
 HK_DIR=$(resolve_kit_dir "$TESTPY" hooks scratch-guard.js "$HERE") || { echo "FAIL no hooks kit resolves beside this kit, so the last arm has no scratch-guard.js to copy"; fail=$((fail+1)); }
+HKA="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$HK_DIR"
 mkdir -p "$Q/${HK_DIR##*/}"
 printf 'module.exports = { readFrontMatterKey: () => null, readConfKey: () => null }\n' > "$Q/${HK_DIR##*/}/scratch-guard.js"
+# TOOL-dWellOiledMachine-967: the renderer beside the stub and the table beside the copy, so the deny is the table's.
+cp "$HKA/render-message.js" "$Q/${HK_DIR##*/}/"; cp "$HERE/messages.json" "$Q/$WFK/"
 check_copy "a scratch-guard.js beside the pack exporting no args reader: denied, naming extractWorkflowArgs" 2 'extractWorkflowArgs' "$SAQ"
+# DW967 AC5 — the reader-unloaded refusal opens with the line the kit's messages.json holds for its key and ends
+# with its rule line, so a pack composing its text in code reds here.
+ru_head=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).messages["hooks.spec-audit-optin.reader-unloaded"].text.split("\n")[0])' "$HERE/messages.json" 2>/dev/null | tr -d '\r')
+if [ -n "$ru_head" ] && [ "$(head -n 1 "$TMP/err" | tr -d '\r')" = "$ru_head" ] && [ "$(tail -n 1 "$TMP/err" | tr -d '\r')" = 'rule — reader-unloaded' ]; then
+  echo "ok   DW967 AC5 reader-unloaded renders the table's text for its key and its rule line"; pass=$((pass+1))
+else echo "FAIL DW967 AC5 reader-unloaded did not render the table's text for its key (head '$ru_head')"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+# DW967 AC4 — an optin-undeclared refusal is the table's text for its site key, the shared explanation in its
+# `explain` slot, and the rule line: byte-equal to the hooks kit's renderer over this kit's table.
+printf '%s' "{\"tool_name\":\"Workflow\",\"tool_input\":{\"args\":{\"kind\":\"spec-audit\",\"repo\":7,\"reviewDir\":\"memory/builds/tSA/reviews\"}}}" \
+  | (cd "$TMP" && node "$HOOK") >/dev/null 2>"$TMP/err"; got=$?
+node -e 'const r = require(process.argv[1]), d = process.argv[2], k = "hooks.spec-audit-optin.optin-undeclared."
+process.stdout.write(r.renderRefusal(k + "repo", { explain: r.renderMessage(k + "explain", {}, d) }, d))' "$HKA/render-message.js" "$HERE" > "$TMP/want" 2>/dev/null
+if [ "$got" = 2 ] && [ -s "$TMP/want" ] && cmp -s "$TMP/want" "$TMP/err" && grep -qF 'BLOCKED by agent-cap:' "$TMP/err" && grep -qF 'is OPT-IN' "$TMP/err"; then
+  echo "ok   DW967 AC4 the repo deny is the table's text, its explanation and its rule line (exit $got)"; pass=$((pass+1))
+else echo "FAIL DW967 AC4 the repo deny is not the table's rendered text (exit $got)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+# DW967 AC5 — with this kit's messages.json absent, the same call is still refused, naming its key and its rule.
+TA="$TMP/ta"; mkdir -p "$TA/$WFK" "$TA/${HK_DIR##*/}"; cp "$HOOK" "$TA/$WFK/"; cp "$HKA/scratch-guard.js" "$HKA/render-message.js" "$TA/${HK_DIR##*/}/"
+printf '%s' "{\"tool_name\":\"Workflow\",\"tool_input\":{\"args\":{\"kind\":\"spec-audit\",\"repo\":7,\"reviewDir\":\"memory/builds/tSA/reviews\"}}}" \
+  | (cd "$TMP" && node "$TA/$WFK/spec-audit-optin.js") >/dev/null 2>"$TMP/err"; got=$?
+if [ "$got" = 2 ] && grep -qF 'message hooks.spec-audit-optin.optin-undeclared.repo unavailable' "$TMP/err" \
+  && [ "$(tail -n 1 "$TMP/err" | tr -d '\r')" = 'rule — optin-undeclared' ]; then
+  echo "ok   DW967 AC5 with no messages.json the deny still refuses, naming its key and its rule (exit $got)"; pass=$((pass+1))
+else echo "FAIL DW967 AC5 with no messages.json the deny did not name its key and rule (exit $got)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 # TOOL-dFairHearing-43 AC4: a receipt homes the hooks kit in a directory not named after it, so the pack
 # finds it by the hooks kit's rule and admits the dated opt-in; with the rows naming no file and no hooks kit
 # beside the copy, it denies naming the receipt it read. RED against the pack at unit 40, whose hard-coded
@@ -612,6 +641,9 @@ check_copy "a scratch-guard.js beside the pack exporting no args reader: denied,
 RH="$TMP/rh"; RHJ="$NODEDIR/rh"
 mkdir -p "$RH/.git" "$RH/.governance" "$RH/$WFK" "$RH/x/hk" "$RH/memory/builds/tSA/reviews"
 cp "$HOOK" "$RH/$WFK/"
+# TOOL-dWellOiledMachine-967: the renderer alone in the sibling hooks home and the table beside the copy, so the
+# receipt deny below renders the table's text with the load error, which names the receipt, in its slot.
+mkdir -p "$RH/${HK_DIR##*/}"; cp "$HKA/render-message.js" "$RH/${HK_DIR##*/}/"; cp "$HERE/messages.json" "$RH/$WFK/"
 QPACK="$RH/$WFK/spec-audit-optin.js"
 cp "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$HK_DIR/scratch-guard.js" "$RH/x/hk/"
 printf -- '---\nslug: tSA\nspec-audit: 2026-09-20\n---\n' > "$RH/memory/builds/tSA/README.md"
@@ -626,8 +658,9 @@ check_copy "FH43 AC4 the receipt's row names no file and no hooks kit is beside 
 # FLOOR_ASSERTIONS is the count every host runs: 53 rule-0 calls of check_spec_audit, two forms each,
 # 3 check arms, 6 pair and 4 fold arms, and the 6 above; on win32 the MSYS-mount arm adds 2 more.
 # RAISED 123 -> 125 by TOOL-dFairHearing-43: the two `FH43 AC4` receipt arms. Counted by hand, not by a
-# run: the pass runs no suite.
-FLOOR_ASSERTIONS=125
+# run: the pass runs no suite. RAISED 125 -> 128 by TOOL-dWellOiledMachine-967: the three `DW967` table arms,
+# counted the same way.
+FLOOR_ASSERTIONS=128
 echo "---- $pass passed, $fail failed ----"
 if [ "$pass" -lt "$FLOOR_ASSERTIONS" ]; then
   echo "FAIL executed $pass passing assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE or failing rather than absent"

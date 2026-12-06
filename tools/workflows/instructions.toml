@@ -1,0 +1,206 @@
+# instructions.toml: the review kit's instruction units, one [[unit]] row each, in the grammar
+# <prefix>/playbook/instruction_units.py reads. These are the fixed text of spec-audit-optin.js's two refusals
+# (TOOL-dWellOiledMachine-967): each is scoped to the `message.<key>` section of the playbook kit's hook-message
+# template that selects it, and `render_playbook.py --render-scope messages` renders them into messages.json beside
+# this file. A refusal's values are its slots, one per line below its text, and the opt-in explanation every
+# `optin-undeclared` site shares is the `.explain` section, rendered into each site's `explain` slot. Edit a unit
+# here, then re-render; never edit messages.json.
+
+# ---- optin-undeclared: the explanation every site carries ----------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.explain.opt-in"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.explain"]
+budget = "block"
+text = "A pre-code spec audit is OPT-IN (TOOL-aBlindedTrial-6): to run one, the build README's FRONT MATTER carries `spec-audit: <YYYY-MM-DD>`, the owner's date; a value that is not a date, or the key inside the body, reads as absent. Or the project's .unattended.conf declares `SPEC_AUDIT_DEFAULT=\"<YYYY-MM-DD>\"` for every build whose README declares no key (TOOL-aBlindedTrial-7)."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose build declares no dated opt-in"]
+help = "A spec audit spends a fan-out the owner did not ask for unless the owner dated it, so the call names both places the date may live."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.explain.owner"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.explain"]
+budget = "block"
+text = "The opt-in is the OWNER's (TOOL-aWardedAudit-4): never a key in an `authorized-by: prompt` or `recipe` README, which the run writes itself, and in a live unattended run only the `spec-audit:` fact its preflight pinned. This rule reads the Workflow call's structured args only, never the script text."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose build declares no dated opt-in"]
+help = "A key the run wrote itself is no owner's date, so the refusal says whose date counts and what the rule reads."
+owner = "dWellOiledMachine"
+
+# ---- optin-undeclared: one section per site ------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.repo.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.repo"]
+budget = "block"
+text = "BLOCKED by agent-cap: a spec-audit Workflow call whose `repo` is not a non-empty string cannot be placed, so it cannot be admitted."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call it cannot place"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.slug.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.slug"]
+budget = "block"
+text = "BLOCKED by agent-cap: a Workflow call carrying `specAudit` whose `slug` is not one path segment, and which names no `reviewDir`, cannot be placed, so it cannot be admitted. Below: that `slug`."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call it cannot place"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.review-dir.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.review-dir"]
+budget = "block"
+text = "BLOCKED by agent-cap: a spec-audit Workflow call whose `reviewDir` is not directly under a `builds/<slug>/` folder, or climbs through `..`, cannot be placed, so it cannot be admitted. Below: that `reviewDir`."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call it cannot place"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.other-build.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.other-build"]
+budget = "block"
+text = "BLOCKED by agent-cap: a Workflow call carrying `specAudit` names a `reviewDir` under another build than its `slug`'s, whose README and run-state file are not this run's, so it cannot be admitted. Below, one per line: the `slug` and the `reviewDir`."
+enforced-by = ["spec-audit-optin.js refuses a build harness call placed outside its own slug's build"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.unit-spec.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.unit-spec"]
+budget = "block"
+text = "BLOCKED by agent-cap: a Workflow call carrying `specAudit` names a `units[].specPath` outside its `slug`'s build folder, so it would audit a build whose opt-in this rule never read. Below, one per line: the `slug` and that `units[].specPath`."
+enforced-by = ["spec-audit-optin.js refuses a build harness call placed outside its own slug's build"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.subjects.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.subjects"]
+budget = "block"
+text = "BLOCKED by agent-cap: a spec-audit Workflow call whose `subjects` name a path outside the `builds/<slug>/` folder its `reviewDir` places it in would audit a build whose README this rule never read, so it cannot be admitted. Below, one per line: that build's slug and the path."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose subjects sit outside its reviewDir's build"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.msys.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.msys"]
+budget = "block"
+text = "BLOCKED by agent-cap: a spec-audit Workflow call whose `repo` is an MSYS mount path other than /<drive>/… cannot be placed from Node on Windows; pass the Windows or /<drive>/ spelling. Below: that `repo`."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call it cannot place"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.run-unread.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.run-unread"]
+budget = "block"
+text = "BLOCKED by agent-cap: the run-state file beside the build README could not be read for its `phase:` and `spec-audit:` facts, and a run-state file this hook cannot read is not one it may approve from. Below, one per line: the file and why its read failed."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose opt-in it cannot read"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.pin-differs.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.pin-differs"]
+budget = "block"
+text = "BLOCKED by agent-cap: the live run's run-state file pins a `spec-audit:` date, and this call passes a different `specAudit`; the harness takes the pinned date or nothing. Below, one per line: the file, the pinned date, and the `specAudit` passed."
+enforced-by = ["spec-audit-optin.js refuses a build harness call whose specAudit is not the date the live run pinned"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.run-unpinned.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.run-unpinned"]
+budget = "block"
+text = "BLOCKED by agent-cap: the run-state file names a live unattended run that pins no dated `spec-audit:` fact, so its preflight found no owner opt-in, and a key or default written into the worktree since is the run's own. Below, one per line: the file and the run's phase."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call in a live run that pinned no owner opt-in"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.self-key.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.self-key"]
+budget = "block"
+text = "BLOCKED by agent-cap: the build README declares `spec-audit:` under an `authorized-by:` mode other than `slug`, a README the run writes itself, so the key admits nothing. Below, one per line: the README, its `spec-audit:` value, and its `authorized-by:` mode."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose opt-in key sits in a README the run writes"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.conf-unread.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.conf-unread"]
+budget = "block"
+text = "BLOCKED by agent-cap: the project's .unattended.conf could not be read for its `SPEC_AUDIT_DEFAULT` key, and a conf this hook cannot read is not one it may approve from. Below, one per line: the file and why its read failed."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose opt-in it cannot read"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.conf-undated.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.conf-undated"]
+budget = "block"
+text = "BLOCKED by agent-cap: the build README declares no `spec-audit:` key, and the project's .unattended.conf declares a `SPEC_AUDIT_DEFAULT` that is not a date; a project-wide opt-in is dated or it is not one. Below, one per line: the README, the conf, and the value it declares."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose build declares no dated opt-in"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.readme.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.readme"]
+budget = "block"
+text = "BLOCKED by agent-cap: the build README declares no `spec-audit:` date in its front matter: a key that is absent, or whose value is not a date, admits nothing. Below, one per line: the README, and the value its key reads, `null` where it carries none."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose build declares no dated opt-in"]
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.optin-undeclared.readme-unread.said"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.optin-undeclared.readme-unread"]
+budget = "block"
+text = "BLOCKED by agent-cap: the build README could not be read for its `spec-audit:` key, and a README this hook cannot read is not one it may approve. Below, one per line: the README and why its read failed."
+enforced-by = ["spec-audit-optin.js refuses a spec-audit Workflow call whose opt-in it cannot read"]
+owner = "dWellOiledMachine"
+
+# ---- reader-unloaded -----------------------------------------------------------------------------------------------
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.reader-unloaded.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.spec-audit-optin.reader-unloaded"]
+budget = "block"
+text = "BLOCKED by spec-audit-optin: the hooks kit's readers did not load, so this Workflow call, whose args may be a spec audit, cannot be judged against its build's opt-in (TOOL-aBlindedTrial-6), and a call this rule cannot judge is not admitted. Below: why the load failed."
+enforced-by = ["spec-audit-optin.js refuses a Workflow call whose args may be a spec audit when the hooks kit's readers do not load"]
+help = "Without the readers the pack cannot tell a spec audit from any other call, so it refuses the one call its rule exists to refuse rather than admit it."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.spec-audit-optin.reader-unloaded.install"
+level = 3
+type = "pointer"
+scope = ["message.hooks.spec-audit-optin.reader-unloaded"]
+budget = "block"
+text = "If the line below names the places the pack looked, install the hooks kit at one of them: `govkit apply --kits agent-cap`, or `govkit update --kits agent-cap` where the install receipt already claims it."
+help = "The load error names where the pack looked, so the remedy is the install that puts the hooks kit there."
+owner = "dWellOiledMachine"

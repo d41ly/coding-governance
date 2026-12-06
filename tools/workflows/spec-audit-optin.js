@@ -19,10 +19,41 @@
  * this pack: the install receipt's row, then the two sibling probes. That location
  * rests on the working-tree receipt, so a forged row chooses the code this pack loads
  * (TOOL-dFairHearing-48 F1). A call it cannot load them for is judged without them: one
- * whose `args` may be a spec audit is DENIED by name, naming the reader, and every other call is
+ * whose `args` may be a spec audit is DENIED by name, naming the reader where the hooks kit's renderer loads
+ * and the key where it does not, and every other call is
  * admitted, since a missing reader must not turn the one call this rule refuses into an admission.
+ *
+ * THE TEXTS (TOOL-dWellOiledMachine-967). Both refusals render from this kit's `messages.json` through the hooks
+ * kit's `render-message.js`, loaded by `loadMessages`: each site calls `renderRefusal` with its own quoted key
+ * `hooks.spec-audit-optin.<rule>[.<site>]` and its values as slots, and the opt-in explanation every
+ * `optin-undeclared` site shares is one section `renderMessage` renders into its `explain` slot. The texts are
+ * this kit's units in `instructions.toml`, rendered by `render_playbook.py --render-scope messages`; a missing
+ * table, key or module still refuses, naming the key.
  */
 'use strict'
+
+// The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
+const path = require('path')
+
+/**
+ * The hooks kit's `render-message.js`, loaded once through `resolveKitDir`, for this kit's texts to render from
+ * `messages.json` beside this file; where the load throws, a stand-in whose refusal still refuses, naming the key
+ * and `render-message.js not loaded` (TOOL-dWellOiledMachine-21 S5). A byte copy of `run-lease.js`'s.
+ */
+function loadMessages() {
+  if (!loadMessages.at) {
+    try {
+      loadMessages.at = require(path.join(resolveKitDir('hooks', 'render-message.js', __dirname), 'render-message.js'))
+    } catch {
+      const why = 'render-message.js not loaded'
+      loadMessages.at = {
+        renderRefusal: (key) => `BLOCKED by ${String(key).split('.')[1]}: message ${key} unavailable (${why})\nrule — ${String(key).split('.')[2]}\n`,
+        renderMessage: (key) => `message ${key} unavailable (${why})`,
+      }
+    }
+  }
+  return loadMessages.at
+}
 
 // Bound by `loadReaders` before the rule runs; the rule reads them by these names.
 let extractWorkflowArgs, extractBuildSlug, readFrontMatterKey, readConfKey
@@ -144,17 +175,10 @@ function readSpecAuditDefault(bytes) {
 // The run-state phases past which no pre-code audit is owed: a record in one is no live run here.
 const NO_AUDIT_PHASES = ['LANDING', 'LANDED', 'ABORTED']
 
+// Each refusal below renders its own key of `messages.json`, the shared opt-in explanation in its `explain`
+// slot (TOOL-dWellOiledMachine-967 §8 F1); the module loads only on a refusal, never on an admitted call.
 function checkSpecAuditDeclared(data) {
-  const ID = 'TOOL-aBlindedTrial-6'
-  const renderDeny = (why) =>
-    `BLOCKED by agent-cap: ${why} A pre-code spec audit is OPT-IN (${ID}): to run one, the build ` +
-    `README's FRONT MATTER carries \`spec-audit: <YYYY-MM-DD>\` (the owner's date; a value that is ` +
-    `not a date, or the key inside the body, reads as absent), or the project's .unattended.conf ` +
-    `declares \`SPEC_AUDIT_DEFAULT="<YYYY-MM-DD>"\` for every build whose README declares no key ` +
-    `(TOOL-aBlindedTrial-7). The opt-in is the OWNER's (TOOL-aWardedAudit-4): never a key in an ` +
-    `\`authorized-by: prompt\` or \`recipe\` README, which the run writes itself, and in a live ` +
-    `unattended run only the \`spec-audit:\` fact its preflight pinned. This rule reads the Workflow call's ` +
-    `structured args only, never the script text.\nrule — optin-undeclared\n`
+  const renderExplain = () => loadMessages().renderMessage('hooks.spec-audit-optin.optin-undeclared.explain', {}, __dirname)
   let readme = '(unplaced)'
   try {
     const a = extractWorkflowArgs(data)
@@ -167,12 +191,13 @@ function checkSpecAuditDeclared(data) {
     const harness = a.specAudit !== undefined
     if (String(a.kind) !== 'spec-audit' && !harness) return null
     if (typeof a.repo !== 'string' || a.repo === '') {
-      return renderDeny(`a spec-audit Workflow call whose \`repo\` is not a non-empty string cannot be placed, so it cannot be admitted.`)
+      return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.repo', { explain: renderExplain() }, __dirname)
     }
     let rdir = a.reviewDir
     if (harness && !rdir) {
       if (typeof a.slug !== 'string' || !/^[A-Za-z0-9_-]+$/.test(a.slug)) {
-        return renderDeny(`a Workflow call carrying \`specAudit\` whose \`slug\` (${JSON.stringify(a.slug)}) is not one path segment, and which names no \`reviewDir\`, cannot be placed, so it cannot be admitted.`)
+        return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.slug',
+          { slug: JSON.stringify(a.slug), explain: renderExplain() }, __dirname)
       }
       rdir = 'memory/builds/' + a.slug + '/reviews'
     }
@@ -180,7 +205,8 @@ function checkSpecAuditDeclared(data) {
       .replace(/\\/g, '/').replace(/\/+$/, '').split('/')
     const dir = parts.slice(0, -1) // reviewDir's parent: the build folder
     if (dir.length < 2 || dir[dir.length - 2] !== 'builds' || dir[dir.length - 1] === '' || parts.indexOf('..') !== -1) {
-      return renderDeny(`a spec-audit Workflow call whose \`reviewDir\` (${JSON.stringify(rdir)}) is not directly under a \`builds/<slug>/\` folder, or climbs through \`..\`, cannot be placed, so it cannot be admitted.`)
+      return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.review-dir',
+        { dir: JSON.stringify(rdir), explain: renderExplain() }, __dirname)
     }
     // TOOL-aWardedAudit-6 S1 — A HARNESS CALL IS PLACED IN ITS OWN SLUG'S BUILD. Its nested audit reads
     // `units[].specPath` and writes to `reviewDir`, and nothing in the harness compares either with
@@ -189,18 +215,21 @@ function checkSpecAuditDeclared(data) {
     // no `specPath` is still to be specced and names nothing to place.
     if (harness && typeof a.slug === 'string' && a.slug !== '') {
       if (dir[dir.length - 1] !== a.slug) {
-        return renderDeny(`a Workflow call carrying \`specAudit\` for \`slug\` ${JSON.stringify(a.slug)} names a \`reviewDir\` (${JSON.stringify(rdir)}) under another build, whose README and run-state file are not this run's, so it cannot be admitted.`)
+        return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.other-build',
+          { slug: JSON.stringify(a.slug), dir: JSON.stringify(rdir), explain: renderExplain() }, __dirname)
       }
       const strayUnit = (Array.isArray(a.units) ? a.units : []).find((u) =>
         u && typeof u.specPath === 'string' && u.specPath !== '' && extractBuildSlug(u.specPath) !== a.slug)
       if (strayUnit !== undefined) {
-        return renderDeny(`a Workflow call carrying \`specAudit\` for \`slug\` ${JSON.stringify(a.slug)} names a \`units[].specPath\` (${JSON.stringify(strayUnit.specPath)}) outside \`builds/${a.slug}/\`, so it would audit a build whose opt-in this rule never read.`)
+        return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.unit-spec',
+          { slug: JSON.stringify(a.slug), spec: JSON.stringify(strayUnit.specPath), explain: renderExplain() }, __dirname)
       }
     }
     if (Array.isArray(a.subjects)) {
       const stray = a.subjects.find((s) => extractBuildSlug(s && s.path) !== dir[dir.length - 1])
       if (stray !== undefined) {
-        return renderDeny(`a spec-audit Workflow call whose \`subjects\` name a path (${JSON.stringify(stray && stray.path)}) outside \`builds/${dir[dir.length - 1]}/\`, the build its \`reviewDir\` places it in, would audit a build whose README this rule never read, so it cannot be admitted.`)
+        return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.subjects',
+          { build: dir[dir.length - 1], subject: JSON.stringify(stray && stray.path), explain: renderExplain() }, __dirname)
       }
     }
     const path = require('path')
@@ -211,7 +240,8 @@ function checkSpecAuditDeclared(data) {
     // exist, which hid the spelling that was actually tried.
     const repo = process.platform === 'win32' ? a.repo.replace(/\\/g, '/').replace(/^\/([A-Za-z])\//, '$1:/') : a.repo
     if (process.platform === 'win32' && repo.startsWith('/')) {
-      return renderDeny(`a spec-audit Workflow call whose \`repo\` (${JSON.stringify(a.repo)}) is an MSYS mount path other than /<drive>/… cannot be placed from Node on Windows; pass the Windows or /<drive>/ spelling.`)
+      return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.msys',
+        { repo: JSON.stringify(a.repo), explain: renderExplain() }, __dirname)
     }
     const root = path.resolve(data.cwd || process.cwd(), repo)
     readme = path.join(root, ...dir, 'README.md').split(path.sep).join('/')
@@ -227,7 +257,10 @@ function checkSpecAuditDeclared(data) {
     const runmd = path.join(root, ...dir, 'RUN.md').split(path.sep).join('/')
     let rbytes = null
     try { rbytes = require('fs').readFileSync(runmd, 'utf8') } catch (e) {
-      if (!e || e.code !== 'ENOENT') return renderDeny(`${runmd} could not be read for its \`phase:\` and \`spec-audit:\` facts (${(e && e.code) || (e && e.message) || e}), and a run-state file this hook cannot read is not one it may approve from.`)
+      if (!e || e.code !== 'ENOENT') {
+        return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.run-unread',
+          { record: runmd, cause: String((e && e.code) || (e && e.message) || e), explain: renderExplain() }, __dirname)
+      }
     }
     if (rbytes !== null) {
       // TOOL-aWardedAudit-6 S2 — READ AS THE DRIVER'S `fact()` READS: inside `## Run facts` alone, up to
@@ -242,9 +275,11 @@ function checkSpecAuditDeclared(data) {
         // preflight never read, which is the self-opt-in again with a fact standing beside it.
         if (/^\d{4}-\d{2}-\d{2}$/.test(f) && (!harness || a.specAudit === f)) return null
         if (/^\d{4}-\d{2}-\d{2}$/.test(f)) {
-          return renderDeny(`${runmd} pins \`spec-audit: ${f}\`, and this call passes \`specAudit\` ${JSON.stringify(a.specAudit)}; the harness takes the pinned date or nothing.`)
+          return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.pin-differs',
+            { record: runmd, pinned: f, passed: JSON.stringify(a.specAudit), explain: renderExplain() }, __dirname)
         }
-        return renderDeny(`${runmd} is a live unattended run (phase ${phase || '(none)'}) that pins no dated \`spec-audit:\` fact, so its preflight found no owner opt-in, and a key or default written into the worktree since is the run's own.`)
+        return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.run-unpinned',
+          { record: runmd, phase: phase || '(none)', explain: renderExplain() }, __dirname)
       }
     }
     // TOOL-aWardedAudit-2 S2 — a README the run writes itself admits nothing by its own key: the
@@ -252,7 +287,8 @@ function checkSpecAuditDeclared(data) {
     // can never record. Presence is the test, a non-date included, so the deny names the cause.
     const mode = readFrontMatterKey(bytes, 'authorized-by')
     if (v !== null && mode !== null && mode !== 'slug') {
-      return renderDeny(`${readme} declares \`spec-audit: ${v}\` under \`authorized-by: ${mode}\`, a README the run writes itself, so the key admits nothing.`)
+      return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.self-key',
+        { readme, value: v, mode, explain: renderExplain() }, __dirname)
     }
     if (v !== null && /^\d{4}-\d{2}-\d{2}$/.test(v)) return null
     if (v === null) {
@@ -261,20 +297,23 @@ function checkSpecAuditDeclared(data) {
       const conf = path.join(root, '.unattended.conf').split(path.sep).join('/')
       let cbytes = null
       try { cbytes = require('fs').readFileSync(conf, 'utf8') } catch (e) {
-        if (!e || e.code !== 'ENOENT') return renderDeny(`${conf} could not be read for its \`SPEC_AUDIT_DEFAULT\` key (${(e && e.code) || (e && e.message) || e}), and a conf this hook cannot read is not one it may approve from.`)
+        if (!e || e.code !== 'ENOENT') {
+          return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.conf-unread',
+            { conf, cause: String((e && e.code) || (e && e.message) || e), explain: renderExplain() }, __dirname)
+        }
       }
       const d = cbytes === null ? null : readSpecAuditDefault(cbytes)
       if (d !== null && d !== '') {
         if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return null
-        return renderDeny(`${readme} declares no \`spec-audit:\` key, and the project's ${conf} declares \`SPEC_AUDIT_DEFAULT="${d}"\`, which is not a date — a project-wide opt-in is dated or it is not one.`)
+        return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.conf-undated',
+          { readme, conf, value: JSON.stringify(d), explain: renderExplain() }, __dirname)
       }
     }
-    return renderDeny(
-      `${readme} declares no \`spec-audit:\` date in its front matter` +
-        (v === null ? '' : ` (it reads \`spec-audit: ${v}\`, which is not a date)`) + `.`,
-    )
+    return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.readme',
+      { readme, value: JSON.stringify(v), explain: renderExplain() }, __dirname)
   } catch (e) {
-    return renderDeny(`${readme} could not be read for its \`spec-audit:\` key (${(e && e.code) || (e && e.message) || e}), and a README this hook cannot read is not one it may approve.`)
+    return loadMessages().renderRefusal('hooks.spec-audit-optin.optin-undeclared.readme-unread',
+      { readme, cause: String((e && e.code) || (e && e.message) || e), explain: renderExplain() }, __dirname)
   }
 }
 
@@ -291,16 +330,15 @@ function main() {
   } catch (e) {
     // NO READER, NO PLACEMENT. Without the hooks kit's `extractWorkflowArgs` this file cannot tell a spec
     // audit from any other call, so it asks the raw `args` text whether one may be: a mention of the
-    // kind or of `specAudit` is denied naming the reader, and every other call is admitted.
+    // kind or of `specAudit` is denied naming the reader, and every other call is admitted. Where the hooks
+    // kit itself is absent, `render-message.js` is too, so the refusal is loadMessages' stand-in, which names
+    // the key and not the load error (TOOL-dWellOiledMachine-967 §8 F3).
     // ponytail: a text test over-reads in a broken install only, a diff review whose args mention the kind; the readers' probe is TOOL-dFairHearing-32's resolver port.
     const raw = data.tool_input && data.tool_input.args
     const text = typeof raw === 'string' ? raw : JSON.stringify(raw === undefined ? null : raw)
     if (!/spec-audit|specAudit/.test(String(text))) process.exit(0)
-    process.stderr.write(
-      `BLOCKED by spec-audit-optin: ${(e && e.message) || e}, so this Workflow call, whose args may be ` +
-        `a spec audit, cannot be judged against its build's opt-in (TOOL-aBlindedTrial-6), and a call ` +
-        `this rule cannot judge is not admitted. Install the hooks kit at a place that message names.\nrule — reader-unloaded\n`,
-    )
+    process.stderr.write(loadMessages().renderRefusal('hooks.spec-audit-optin.reader-unloaded',
+      { cause: String((e && e.message) || e) }, __dirname))
     process.exit(2)
   }
   const deny = checkSpecAuditDeclared(data)
