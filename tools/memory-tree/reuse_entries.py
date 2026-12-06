@@ -10,7 +10,9 @@
     python <prefix>/memory-tree/reuse_entries.py owed <slug>
     python <prefix>/memory-tree/reuse_entries.py --fixture [--plant <case>]
 
-THE ENTRY. A part `<map>/features/<feature>.reuse.toml` beside the dossier `<feature>.md`, or
+THE ENTRY. A part `<map>/features/<feature>.reuse.toml` or `<map>/features/<feature>.<n>.reuse.toml` beside
+the dossier `<feature>.md`, a feature holding several parts keyed to it by the stem before the first dot and
+`<n>` a positive integer with no leading zero (TOOL-dLinkedLibrary-38), or
 `<map>/conventions/<name>.reuse.toml` for a convention crossing features, `<map>` the memory root's `map`:
 one `[[unit]]` row, tag `unit.reuse.<stem>`, level 3, type `directive`, text opening `MUST`, and its
 `[unit.reuse]` table of six facts, `tag` (`feature.<name>` on a feature part), `needs`, `anchors`, `date`,
@@ -72,6 +74,7 @@ ASK_F1 = ("the instruction layer lists no reuse part yet: TOOL-dLinkedLibrary-1'
 PROPOSAL_RE = re.compile(r"\d{4}-\d{2}-\d{2}-build-.+-reuse-proposal-.+\.md$")
 FENCE_RE = re.compile(r"^```toml\n(.*?)^```", re.M | re.S)
 FEATURE_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
+ORDINAL_RE = re.compile(r"[1-9][0-9]*")
 
 
 def read_map_root(root, conf) -> pathlib.Path:
@@ -153,7 +156,8 @@ def read_decision_ids(root, conf) -> set:
 
 
 def check_reuse_entries(root, conf=None) -> list:
-    """S2: one finding per fault, `<part> · <why>`, over every part on disk."""
+    """S2: one finding per fault, `<part> · <why>`, over every part on disk. A feature part's feature is its
+    stem before the first dot (TOOL-dLinkedLibrary-38), the rest an ordinal `ORDINAL_RE` admits."""
     conf = conf or research_returns.read_conf(root)
     findings, ids = [], None
     for folder, path in read_parts(root, conf):
@@ -181,10 +185,13 @@ def check_reuse_entries(root, conf=None) -> list:
         if missing:
             why.append(f"reuse table lacks {', '.join(missing)}")
         if folder == "features":
-            if "tag" in reuse and reuse["tag"] != f"feature.{stem}":
-                why.append(f"reuse.tag {reuse['tag']!r} is not feature.{stem}")
-            if not path.with_name(f"{stem}.md").is_file():
-                why.append(f"no dossier {stem}.md beside it")
+            feature, dot, n = stem.partition(".")
+            if dot and not ORDINAL_RE.fullmatch(n):
+                why.append(f"ordinal {n!r} after {feature} is no positive integer with no leading zero")
+            if "tag" in reuse and reuse["tag"] != f"feature.{feature}":
+                why.append(f"reuse.tag {reuse['tag']!r} is not feature.{feature}")
+            if not path.with_name(f"{feature}.md").is_file():
+                why.append(f"no dossier {feature}.md beside it")
         if "build" in reuse and not pathlib.Path(root, conf["MEMORY_ROOT"], "builds", str(reuse["build"])).is_dir():
             why.append(f"build {reuse['build']!r} names no build folder")
         decision = str(reuse.get("decision", ""))
@@ -288,7 +295,7 @@ def derive_part_name(args) -> tuple:
     feature = args.feature
     if not isinstance(feature, str):
         return args.name, args.name
-    mo = re.fullmatch(re.escape(feature) + r"(?:[.-]([1-9][0-9]*))?", args.name)
+    mo = re.fullmatch(re.escape(feature) + rf"(?:[.-]({ORDINAL_RE.pattern}))?", args.name)
     if not FEATURE_RE.fullmatch(feature) or not mo:
         raise ValueError(f"--name {args.name} names no part of --feature {feature}: it is {feature}, "
                          f"{feature}.<n> or {feature}-<n>, <n> a positive integer, the feature [a-z0-9][a-z0-9-]*")
@@ -414,7 +421,8 @@ FX_UNIT = f"TOOL-{FX_BUILD}-1"
 FX_FEATURE = "memory/map/features/media-picker"
 FX_CONVENTION = "memory/map/conventions/one-reader.reuse.toml"
 PLANTS = ("entry", "bad-tag", "no-dossier", "bad-decision", "propose", "accept-unproven", "reject",
-          "owed-new-seam", "owed-every-unit", "owed-owner-asks", "seam-call")
+          "owed-new-seam", "owed-every-unit", "owed-owner-asks", "seam-call", "feature-parts", "part-ordinal",
+          "part-tag")
 OWED = {"owed-new-seam": "new-seam", "owed-every-unit": "every-unit", "owed-owner-asks": "owner-asks"}
 STUB = '''import shlex, sys
 argv = sys.argv[1:]
@@ -429,9 +437,9 @@ sys.exit(1)
 '''
 
 
-def render_fixture_part(name, folder="features", tag=None, decision="TOOL-tFix-1") -> str:
-    """A fixture part, its tag and decision overridable for the plants."""
-    facts = f'tag = "{"feature" if folder == "features" else "convention"}.{name}"'
+def render_fixture_part(name, folder="features", tag=None, decision="TOOL-tFix-1", feature=None) -> str:
+    """A fixture part, its tag, decision and `reuse.tag` feature overridable for the plants."""
+    facts = f'tag = "{"feature" if folder == "features" else "convention"}.{feature or name}"'
     return (f'[[unit]]\ntag = "{tag or "unit.reuse." + name}"\nlevel = 3\ntype = "directive"\n'
             f'scope = ["reader.every"]\ntrigger = "always"\nbudget = "line"\n'
             f'text = "MUST reuse the {name}."\nowner = "{FX_BUILD}"\n\n[unit.reuse]\n{facts}\n'
@@ -469,6 +477,14 @@ def write_reuse_fixture(top, plant) -> pathlib.Path:
         "no-dossier": {f"memory/map/features/uploader{SUFFIX}": render_fixture_part("uploader")},
         "bad-decision": {FX_CONVENTION: render_fixture_part("one-reader", "conventions", decision="TOOL-tFix-9")},
         "seam-call": {"memory/map/features/alpha.md": "# alpha\n"},
+        "feature-parts": {"memory/map/features/alpha.md": "# alpha\n",
+                          **{f"memory/map/features/{s}{SUFFIX}": render_fixture_part(s, feature="alpha")
+                             for s in ("alpha", "alpha.1", "alpha.2")}},
+        "part-ordinal": {"memory/map/features/alpha.md": "# alpha\n",
+                         **{f"memory/map/features/{s}{SUFFIX}": render_fixture_part(s, feature="alpha")
+                            for s in ("alpha.01", "alpha.x")}},
+        "part-tag": {"memory/map/features/alpha.md": "# alpha\n",
+                     f"memory/map/features/alpha.1{SUFFIX}": render_fixture_part("alpha.1")},
     }
     if plant in OWED:
         files[".governance/policy.toml"] = f'[reuse]\npropose = "{OWED[plant]}"\n'
@@ -513,7 +529,9 @@ def check_write_plant(root, plant) -> tuple:
 def check_seam_plant(root) -> tuple:
     """TOOL-dLinkedLibrary-60 AC1 to AC3: unit 19's call as spelled, parsed by `build_parser`, files the part
     `alpha.1` under the record tail `alpha-1`; `--name beta-1` is refused naming both; the call again, then
-    `--name alpha.1`, each refused naming the one record; nothing is written under the map."""
+    `--name alpha.1`, each refused naming the one record; nothing is written under the map. Then
+    (TOOL-dLinkedLibrary-38 S2) the fenced part, written to `alpha.1.reuse.toml` as `accept`'s apply command
+    would, checks with no finding."""
     stub, before = pathlib.Path(root, "stub/instructions_edit.py"), read_map_files(root)
     call = ["propose", "--feature", "alpha", "--name", "alpha-1", "--text", "MUST reuse x", "--need", "y",
             "--anchor", "gov:feature alpha", "--build", FX_BUILD, "--unit", FX_UNIT]
@@ -542,7 +560,10 @@ def check_seam_plant(root) -> tuple:
         ok &= rc == 2 and all(w in said[-1] for w in want)
     ok &= read_proposal_records(root, research_returns.read_conf(root)) == records
     ok &= records[0].read_bytes() == held and read_map_files(root) == before
-    return lines, ok
+    pathlib.Path(root, f"memory/map/features/alpha.1{SUFFIX}").write_bytes(
+        FENCE_RE.search(text.replace("\r\n", "\n")).group(1).encode("utf-8"))
+    said, rc = run_check(root)
+    return lines + said, ok and rc == 0
 
 
 def check_owed_plant(root, plant) -> tuple:
@@ -593,9 +614,12 @@ def run_fixture(plant) -> tuple:
                       and all(sorted(e["reuse"]) == sorted(FACTS) for e in entries))
             else:
                 lines, rc = run_check(root)
-                want = {"bad-tag": "is not unit.reuse.two-readers", "no-dossier": "no dossier uploader.md",
-                        "bad-decision": "decision 'TOOL-tFix-9' names no row"}.get(plant)
-                ok = rc == 0 if want is None else (rc == 1 and len(lines) == 2 and want in lines[0])
+                want = {"bad-tag": ["is not unit.reuse.two-readers"], "no-dossier": ["no dossier uploader.md"],
+                        "bad-decision": ["decision 'TOOL-tFix-9' names no row"],
+                        "part-ordinal": [f"alpha.01{SUFFIX} · ordinal '01'", f"alpha.x{SUFFIX} · ordinal 'x'"],
+                        "part-tag": [f"alpha.1{SUFFIX} · reuse.tag 'feature.alpha.1' is not feature.alpha"]}.get(plant)
+                ok = rc == 0 if want is None else (rc == 1 and len(lines) == len(want) + 1
+                                                   and all(w in ln for w, ln in zip(want, lines)))
     except (ValueError, OSError) as exc:
         return [f"{SAY}: fixture {label} could not be built: {exc}"], 2
     finally:
