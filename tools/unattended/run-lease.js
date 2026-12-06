@@ -6,7 +6,8 @@
  * `mail-notice.js` (KICK-dKeptSession-21); nothing here
  * reads stdin or exits, and nothing here spells a path outside
  * this directory — the conf basename, the conf keys, the record basename and the sidecar dir name
- * are the only literals.
+ * are the only literals. The one path past it is the hooks kit's `render-message.js`, which
+ * `loadMessages` finds through the kit's `resolveKitDir` port (TOOL-dWellOiledMachine-21 S5).
  *
  * gov:kit unattended@1.145 — a courtesy marker; the kit version gate pairs the four named `.sh`
  * carriers and every `*.template.md`, and does not read this one.
@@ -211,7 +212,68 @@ function renderUtc(date) {
   return (date || new Date()).toISOString().replace(/\.\d{3}Z$/, 'Z')
 }
 
+// The JS port of gov's lib-dir resolve_kit_dir, byte-identical to the hooks kit's in scratch-guard.js and
+// held to it by that dir's resolve-python.test.sh (§2k): the directory holding <anchor> of the kit gov
+// homes at <home>, a receipt row first, then <here>/<home>/ and <here>/../<home>/, else a thrown Error.
+// >>> resolveKitDir
+function resolveKitDir(home, anchor, here) {
+  const path = require('path')
+  const fs = require('fs')
+  const checkFile = (f) => { try { return fs.statSync(f).isFile() } catch { return false } }
+  here = path.resolve(here)
+  let root = here
+  for (let d = here; ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, '.git'))) { root = d; break }
+    if (path.dirname(d) === d) break
+  }
+  const receipt = path.join(root, '.governance', 'install.json')
+  let rows = []
+  try {
+    const data = JSON.parse(fs.readFileSync(receipt, 'utf8'))
+    rows = data && typeof data === 'object' && Array.isArray(data.files) ? data.files : []
+  } catch { rows = [] }
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || Array.isArray(row) || !row.path) continue
+    const src = String(row.source || '').split('/')
+    const n = src.length
+    const made = row.role === 'rendered' && String(row.path).split('/').pop() === anchor
+    if (!(n >= 2 && src[n - 2] === home && (src[n - 1] === anchor || made))) continue
+    const hit = path.resolve(root, String(row.path))
+    const rel = path.relative(root, hit)
+    const inside = rel !== '' && !path.isAbsolute(rel) && rel.split(path.sep)[0] !== '..'
+    if (checkFile(hit) && inside && !String(row.path).split(/[\\/]/).includes('..')) return path.dirname(hit)
+  }
+  const probes = [path.join(here, home), path.join(path.dirname(here), home)]
+  for (const cand of probes) if (checkFile(path.join(cand, anchor))) return cand
+  const renderPosix = (f) => f.split(path.sep).join('/')
+  const e = new Error(`no ${home} kit holding ${anchor} in this install: looked in ${renderPosix(receipt)}, ${renderPosix(probes[0])} and ${renderPosix(probes[1])}`)
+  e.receipt = receipt
+  throw e
+}
+// <<< resolveKitDir
+
+/**
+ * The hooks kit's `render-message.js`, loaded once through `resolveKitDir`, for this kit's hooks to render
+ * their messages from the `messages.json` beside them (TOOL-dWellOiledMachine-21 S5, its section 8 F8).
+ * Where the load throws, a stand-in whose texts name the key and `render-message.js not loaded`, its
+ * refusal still ending with the rule line, so a missing module never turns a refusal into an admit.
+ */
+function loadMessages() {
+  if (!loadMessages.at) {
+    try {
+      loadMessages.at = require(path.join(resolveKitDir('hooks', 'render-message.js', __dirname), 'render-message.js'))
+    } catch {
+      const why = 'render-message.js not loaded'
+      loadMessages.at = {
+        renderRefusal: (key) => `BLOCKED by ${String(key).split('.')[1]}: message ${key} unavailable (${why})\nrule — ${String(key).split('.')[2]}\n`,
+        renderMessage: (key) => `message ${key} unavailable (${why})`,
+      }
+    }
+  }
+  return loadMessages.at
+}
+
 module.exports = {
-  readStdin, resolveRepo, readConfValue, readMemoryRoot, readBoundKey, scanLeases, resolveLease, deriveSidecarPath, writeSidecarLine, readSidecarLines, renderUtc,
+  readStdin, resolveRepo, readConfValue, readMemoryRoot, readBoundKey, scanLeases, resolveLease, deriveSidecarPath, writeSidecarLine, readSidecarLines, renderUtc, loadMessages,
   CONF_BASENAME, MEMORY_ROOT_KEY, MEMORY_ROOT_DEFAULT, RECORD_BASENAME, SIDECAR_DIRNAME,
 }

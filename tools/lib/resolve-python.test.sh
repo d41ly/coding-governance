@@ -1306,6 +1306,9 @@ console.log(tried.map((c) => c.split(root).join("F").split(path.sep).join("/")).
 HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit 2
 ROLES_DIR=$(resolve_kit_dir "$REALPY" roles spawn-guard.js "$HERE") || exit 2
 WORKFLOWS_DIR=$(resolve_kit_dir "$REALPY" workflows spec-audit-optin.js "$HERE") || exit 2
+# TOOL-dWellOiledMachine-21 S5: the unattended kit's run-lease.js, in UNATTENDED_DIR above, carries a fourth
+# port, through which its hooks load the hooks kit's render-message.js; it answers the ten layouts and its
+# block matches the hooks kit's.
 JR="$TMP/jr"
 add_resolver_layout() { # <row> <receipt rows or empty> <file>... — one layout of the ten
   local d="$JR/r$1" j=$2 f _p; shift 2
@@ -1339,7 +1342,7 @@ for r in range(1, 11):
         print("refused")' "$HERE" "$JR" 2>&1 | tr -d '\r')
 [ "$jr_py" = "$(printf '%s\n' k h refused k p/h h refused h h f)" ] \
   || bad "the canonical resolve_kit_dir disagrees with the ten layouts of TOOL-dFairHearing-32, -37 and -48: ${jr_py//$'\n'/ }"; ok
-for jr_port in "$HOOKS_DIR/scratch-guard.js" "$ROLES_DIR/spawn-guard.js" "$WORKFLOWS_DIR/spec-audit-optin.js"; do
+for jr_port in "$HOOKS_DIR/scratch-guard.js" "$ROLES_DIR/spawn-guard.js" "$WORKFLOWS_DIR/spec-audit-optin.js" "$UNATTENDED_DIR/run-lease.js"; do
 jr_js=$("$NODE" -e '
 const fs = require("fs"), path = require("path")
 const m = /^\/\/ >>> resolveKitDir\n([\s\S]*?)^\/\/ <<< resolveKitDir$/m.exec(fs.readFileSync(process.argv[1], "utf8").replace(/\r/g, ""))
@@ -1356,6 +1359,8 @@ read_kit_block() { sed -n '/^\/\/ >>> resolveKitDir$/,/^\/\/ <<< resolveKitDir$/
 [ "$(read_kit_block "$HOOKS_DIR/scratch-guard.js" | wc -l)" -gt 2 ] && [ "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" = "$(read_kit_block "$WORKFLOWS_DIR/spec-audit-optin.js")" ] \
   && [ "$(read_kit_block "$ROLES_DIR/spawn-guard.js")" = "$(read_kit_block "$WORKFLOWS_DIR/spec-audit-optin.js")" ] \
   || bad "FH43 AC5 the three marked resolveKitDir blocks differ, or the hooks kit carries none"; ok
+[ "$(read_kit_block "$UNATTENDED_DIR/run-lease.js")" = "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" ] \
+  || bad "DW21 AC5 run-lease.js's marked resolveKitDir block differs from the hooks kit's"; ok
 # TOOL-dFairHearing-48 S1 - THE STATED LIMIT, PINNED. Row 10 holds the rung order; this holds the two real
 # load sites and the sentences. A forged receipt row beside a real sibling chooses what `readWriterBound`
 # and the pack load, 99 and the FORGED line being the fixture's own plants, and each kit home says so. It is

@@ -1,0 +1,68 @@
+# instructions.toml: the unattended kit's instruction units, one [[unit]] row each, in the grammar
+# <prefix>/playbook/instruction_units.py reads. These are the fixed text of the kit's hook messages
+# (TOOL-dWellOiledMachine-21 S3): each is scoped to the `message.<key>` section of the playbook kit's
+# hook-message template that selects it, and `render_playbook.py --render-scope messages` renders them
+# into messages.json beside this file. Edit a unit here, then re-render; never edit messages.json.
+
+[[unit]]
+tag = "unit.hooks.gate-guard.run-lease.landed.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.gate-guard.run-lease.landed"]
+budget = "block"
+text = "BLOCKED by gate-guard: this session holds the lease of a live unattended run, and an unattended run never asks, so `AskUserQuestion` is refused here. Below, one per line: the run's slug, its phase, its liveness verdict, its record, the route, and each question asked."
+enforced-by = ["gate-guard.js refuses AskUserQuestion from the session holding a live run lease"]
+help = "A run whose lease is held is unattended: a question stalls it until the owner is back, so the hook refuses the question and names the lease."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.gate-guard.run-lease.landed.stamp"
+level = 3
+type = "pointer"
+scope = ["message.hooks.gate-guard.run-lease.landed"]
+budget = "block"
+text = "When the verdict reads FINISHED-UNSTAMPED, run `unattended.sh --landed` as the route line spells it: the run's witness is already on the default branch, so the landing stamp is the one act left, not a question."
+help = "A finished run that is not yet stamped needs the landing stamp, not an answer, so the remedy names that verb."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.gate-guard.run-lease.park.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.gate-guard.run-lease.park"]
+budget = "block"
+text = "BLOCKED by gate-guard: this session holds the lease of an unattended run its liveness verdict calls unfinished, and a leased run never asks: `AskUserQuestion` stalls it until the owner is back. Below, one per line: the slug, phase, verdict, record, route and each question asked."
+enforced-by = ["gate-guard.js refuses AskUserQuestion from the session holding a live run lease"]
+help = "A live run that asks stalls until the owner is back, so the hook refuses the question and names the lease and its verdict."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.gate-guard.run-lease.park.park"
+level = 3
+type = "pointer"
+scope = ["message.hooks.gate-guard.run-lease.park"]
+budget = "block"
+text = "If no resolver the mandate delegates can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added; a question the protocol lets you decide is decided instead: take the option that makes no measured observable worse, and record why."
+help = "A question the run cannot decide is parked, so the run goes on to its next READY unit or holds rather than stalling."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.gate-guard.run-lease.unread.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.gate-guard.run-lease.unread"]
+budget = "block"
+text = "BLOCKED by gate-guard: this session holds the lease of an unattended run whose liveness could not be read, so its recorded phase stands, and a leased run never asks (`AskUserQuestion`). Below, one per line: the slug, phase, record, route and each question asked."
+enforced-by = ["gate-guard.js refuses AskUserQuestion from the session holding a live run lease"]
+help = "An unreadable liveness leaves the recorded phase standing, so the question is refused rather than let through on a driver that cannot run."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.gate-guard.run-lease.unread.park"
+level = 3
+type = "pointer"
+scope = ["message.hooks.gate-guard.run-lease.unread"]
+budget = "block"
+text = "If the run is live and no delegated resolver can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added, and the run goes on to its next READY unit or holds."
+help = "With the liveness unread the run may still be live, so the remedy is the park verb, which never stalls it."
+owner = "dWellOiledMachine"

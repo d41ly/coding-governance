@@ -747,6 +747,21 @@ def extract_hook(ctx, path, text=None):
     return [(f"hook.{name}", "tag", n, n, lines[n - 1] if lines else "")]
 
 
+#: TOOL-dWellOiledMachine-21 S1: the two message templates, under this registry's kit
+MESSAGE_TEMPLATES = ("templates/hook-message.template.md", "templates/harness-prompt.template.md")
+
+
+def extract_message(ctx, path, text=None):
+    """The `message` namespace (TOOL-dWellOiledMachine-21 S2): `message.<key>` for each `## <key>` heading of
+    the two message templates, at that heading, its section running to the next heading."""
+    if text is None:
+        return "" if any(_read_kit_file(ctx, path, t) for t in MESSAGE_TEMPLATES) else None
+    lines = text.splitlines()
+    heads = [n for n, ln in enumerate(lines, 1) if ln.startswith("## ")]
+    return [(f"message.{lines[n - 1][3:].strip()}", "tag", n, end, "\n".join(lines[n - 1:end]))
+            for n, end in zip(heads, [h - 1 for h in heads[1:]] + [len(lines)])]
+
+
 def extract_point(ctx, path, text=None):
     """The `point` namespace (TOOL-dWellOiledMachine-20 S3): the `name` of each `[[point]]` row of the point
     registry, the runtime kit's `points.toml` under the tool root, kind `tag`; and one `span` row per

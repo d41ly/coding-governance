@@ -420,6 +420,43 @@ declares, run `python <prefix>/settings-merge.py --resolve-pack <fragment>`: it 
 `check-wiring.sh` checks both ways that every declared rule is spelled as a `rule —` line in the pack
 script's directory and that every such line is declared.
 
+**How a hook or a harness adds a message.** A hook's message text, and a Workflow harness's prompt
+text, is never written in its code. It is a section of a template in the playbook kit's `templates/`
+folder: `hook-message.template.md` for a hook, `harness-prompt.template.md` for a harness. A section
+is a `## <key>` heading, then only slot lines:
+
+```text
+## hooks.gate-guard.run-lease.landed
+
+<!-- units: message.hooks.gate-guard.run-lease.landed -->
+<!-- slot: slug -->
+<!-- slot: phase -->
+```
+
+- The key. A refusal is `hooks.<pack>.<rule>`, the pack and one rule of its `refusal` list, with a
+  fourth `.<site>` segment where one rule has several texts. A context text is `hooks.<pack>.<name>`.
+  A harness prompt is `harness.<script>.<stage>`.
+- The units line selects the section's own `message.<key>`. Its text is the instruction units, the
+  `[[unit]]` rows of the hook's kit's `instructions.toml`, whose `scope` names that member: level 3
+  for a hook, 6 for a harness. A refusal's statement is a `constraint` whose `enforced-by` opens with
+  the hook file's name, and its remedy is a `pointer`.
+- Each slot line is a value the code passes at run time. It renders as a `{name}` line, filled once;
+  any other brace, `{{...}}` included, is kept as written.
+
+Then render: `python <prefix>/playbook/render_playbook.py --render-scope messages`. Each hook kit
+gets one `messages.json`, and each harness script the region between its `/* gov:harness-prompts */`
+and `/* /gov:harness-prompts */` lines, in its `.template.js` where it has one. Never edit either by
+hand: `--check-render --scope messages`, and `--check-render` with no scope, are red when one is
+stale, naming its path.
+
+A hook calls the hooks kit's `render-message.js` with the key, its slot values and its own directory.
+`renderRefusal` ends the text with the `rule — <rule>` line the dispatcher swaps; `renderMessage`, for
+a context text, never does. `check-wiring.sh` reads a quoted `hooks.<pack>.<rule>` key opening a
+`renderRefusal(` call as that rule's spelling, so the rule needs no `rule —` line of its own. A
+missing table, key or slot value still renders a refusal, naming the key and why. A harness calls
+`agent(renderHarnessPrompt('<key>', {...}))`, which throws naming the key and any slot left
+without a value.
+
 **What fails closed where.** A pack fails when it cannot start, exits with a code other than 0 or 2,
 runs past its budget, or prints output that starts with `{` and is not JSON. Then:
 

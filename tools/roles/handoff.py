@@ -1931,6 +1931,52 @@ def write_return_witness(line):
     print("check-return: %s" % line, file=sys.stderr)
 
 
+#: TOOL-dWellOiledMachine-21 S5: the table a kit's refusal texts render from, each read once per run, and the
+#: fill's one pattern: a declared `{name}`, every `{{...}}` span passed over whole.
+MESSAGES_TABLE = "messages.json"
+MESSAGE_TABLES = {}
+MESSAGE_FILL_RE = re.compile(r"\{\{[^{}]*\}\}|\{([a-z-]+)\}")
+
+
+def read_message_table(dir):
+    """The `messages` of `messages.json` in `dir`, read once per run; LookupError naming why it is unreadable."""
+    at = os.path.abspath(os.path.join(dir, MESSAGES_TABLE))
+    if at not in MESSAGE_TABLES:
+        try:
+            with open(at, encoding="utf-8") as fh:
+                data = json.load(fh)
+            ok = isinstance(data, dict) and data.get("schema") == 1 and isinstance(data.get("messages"), dict)
+            MESSAGE_TABLES[at] = data["messages"] if ok else "%s unreadable" % MESSAGES_TABLE
+        except FileNotFoundError:
+            MESSAGE_TABLES[at] = "no %s" % MESSAGES_TABLE
+        except (OSError, ValueError):
+            MESSAGE_TABLES[at] = "%s unreadable" % MESSAGES_TABLE
+    got = MESSAGE_TABLES[at]
+    if isinstance(got, str):
+        raise LookupError(got)
+    return got
+
+
+def render_refusal(key, slots, dir):
+    """The twin of the hooks kit's `render-message.js` renderRefusal, byte for byte: the message under `key`,
+    `hooks.<pack>.<rule>[.<site>]`, in `dir`'s table, its declared slots filled in one pass, then the line
+    `rule — <rule>`; a missing table, key or declared slot renders `BLOCKED by <pack>: message <key>
+    unavailable (<why>)` before that line (TOOL-dWellOiledMachine-21 S5)."""
+    parts = str(key).split(".")
+    pack, rule = (parts + ["", "", ""])[1:3]
+    try:
+        m = read_message_table(dir).get(key)
+        if not isinstance(m, dict) or not isinstance(m.get("text"), str) or not isinstance(m.get("slots"), list):
+            raise LookupError("%s holds no such key" % MESSAGES_TABLE)
+        miss = next((n for n in m["slots"] if slots is None or slots.get(n) is None), None)
+        if miss is not None:
+            raise LookupError("slot %s has no value" % miss)
+        text = MESSAGE_FILL_RE.sub(lambda x: str(slots[x[1]]) if x[1] and x[1] in m["slots"] else x[0], m["text"])
+    except LookupError as e:
+        text = "BLOCKED by %s: message %s unavailable (%s)" % (pack, key, e.args[0])
+    return "%s\nrule — %s\n" % (text, rule)
+
+
 def run_return_check(stdin_text):
     """`check-return` over one `SubagentStop` payload (TOOL-dBoundRoles-5 S2, S3), as the module doc
     states; the exit status, always 0. Every refusal to check is one `check-return:` line on stderr."""

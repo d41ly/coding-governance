@@ -62,6 +62,13 @@ include = ["leak-rows.js"]
 role = "engine"
 to = "{prefix}/hooks/leak-rows.js"
 
+# The one module every kit's hooks render their messages through, each kit's messages.json beside its own
+# hooks (TOOL-dWellOiledMachine-21 S5); absent, a refusal still refuses, naming the module not loaded.
+[[files]]
+include = ["render-message.js"]
+role = "engine"
+to = "{prefix}/hooks/render-message.js"
+
 # WITHHELD, TOOL-aQuenchedHarness-3: this suite stages a break into a copy of the hook
 # beside it, so its subject is the hook and it has a job only when that source changes.
 # `project-owned` rather than a second carve-out rule, because this home enumerates its

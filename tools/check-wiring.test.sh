@@ -2528,6 +2528,26 @@ p=sys.argv[1]; d=json.load(open(p,encoding="utf-8")); exec(sys.argv[2]); json.du
   ck "DW31 AC3 a source line naming an undeclared rule is UNWIRED, naming the rule and the pack" \
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'scratch-guard.js spells refusal rule stray-rule, which no refusing pack .*(scratch-guard) declares' && echo 1 || echo 0)"
   git checkout -q -- "./${KP}$HOOKS/scratch-guard.js"
+  # TOOL-dWellOiledMachine-21 AC8: the stub spells each rule as the key of a renderRefusal call, a site segment
+  # after the rule, and no rule line. RED against the base check, which reads rule lines only: every declared
+  # rule reads unspelled, and the undeclared call reads nothing.
+  "$py" -c 'import json,sys
+f=json.load(open(sys.argv[1],encoding="utf-8")); open(sys.argv[2],"w",encoding="utf-8",newline="\n").write("".join("x(renderRefusal(\"hooks.scratch-guard.%s.site\", {}, d))\n" % d["rule"] for d in f["refusal"]))' \
+    "./${KP}$HOOKS/scratch-guard.fragment.json" "./${KP}$HOOKS/scratch-guard.js"
+  ck "DW21 AC8 every rule spelled only as a renderRefusal key reads ok, each counted" \
+     "$(out=$(read_pack_lines); ! printf '%s\n' "$out" | grep -q '^UNWIRED' \
+        && printf '%s\n' "$out" | grep -q "^ok       packs     — $_nr refusal rule(s) over 1 refusing pack(s)" && echo 1 || echo 0)"
+  write_json_edit .claude/hook-packs.json 'd["events"]["PreToolUse"][0]["refusal"].append({"rule":"ghost-rule","remedy":"r","actor":"self"})'
+  ck "DW21 AC8 a declared rule no renderRefusal call names is UNWIRED" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'pack scratch-guard declares refusal rule ghost-rule, which no source' && echo 1 || echo 0)"
+  printf 'x(renderMessage("hooks.scratch-guard.ghost-rule", {}, d))\n' >> "./${KP}$HOOKS/scratch-guard.js"
+  ck "DW21 AC8 ...and stays UNWIRED where only a renderMessage call names it" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'pack scratch-guard declares refusal rule ghost-rule, which no source' && echo 1 || echo 0)"
+  git checkout -q -- .claude/hook-packs.json
+  printf 'x(renderRefusal("hooks.scratch-guard.stray-call.site", {}, d))\n' >> "./${KP}$HOOKS/scratch-guard.js"
+  ck "DW21 AC8 a renderRefusal call naming an undeclared rule is UNWIRED, naming the rule" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'scratch-guard.js spells refusal rule stray-call, which no refusing pack .*(scratch-guard) declares' && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}$HOOKS/scratch-guard.js"
   # AC1: five malformed declarations each refused at --resolve-pack, naming the file and the field; a sound
   # one prints one refusal line per rule.
   _bad="./${KP}$HOOKS/bad.fragment.json"

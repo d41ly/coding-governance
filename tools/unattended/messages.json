@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "messages": {
+    "hooks.gate-guard.run-lease.landed": {
+      "text": "BLOCKED by gate-guard: this session holds the lease of a live unattended run, and an unattended run never asks, so `AskUserQuestion` is refused here. Below, one per line: the run's slug, its phase, its liveness verdict, its record, the route, and each question asked.\nWhen the verdict reads FINISHED-UNSTAMPED, run `unattended.sh --landed` as the route line spells it: the run's witness is already on the default branch, so the landing stamp is the one act left, not a question.\n{slug}\n{phase}\n{verdict}\n{record}\n{route}\n{asked}",
+      "slots": [
+        "slug",
+        "phase",
+        "verdict",
+        "record",
+        "route",
+        "asked"
+      ]
+    },
+    "hooks.gate-guard.run-lease.park": {
+      "text": "BLOCKED by gate-guard: this session holds the lease of an unattended run its liveness verdict calls unfinished, and a leased run never asks: `AskUserQuestion` stalls it until the owner is back. Below, one per line: the slug, phase, verdict, record, route and each question asked.\nIf no resolver the mandate delegates can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added; a question the protocol lets you decide is decided instead: take the option that makes no measured observable worse, and record why.\n{slug}\n{phase}\n{verdict}\n{record}\n{route}\n{asked}",
+      "slots": [
+        "slug",
+        "phase",
+        "verdict",
+        "record",
+        "route",
+        "asked"
+      ]
+    },
+    "hooks.gate-guard.run-lease.unread": {
+      "text": "BLOCKED by gate-guard: this session holds the lease of an unattended run whose liveness could not be read, so its recorded phase stands, and a leased run never asks (`AskUserQuestion`). Below, one per line: the slug, phase, record, route and each question asked.\nIf the run is live and no delegated resolver can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added, and the run goes on to its next READY unit or holds.\n{slug}\n{phase}\n{record}\n{route}\n{asked}",
+      "slots": [
+        "slug",
+        "phase",
+        "record",
+        "route",
+        "asked"
+      ]
+    }
+  }
+}

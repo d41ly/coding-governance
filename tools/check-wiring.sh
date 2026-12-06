@@ -1200,6 +1200,10 @@ else:
 # merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule, or
 # whether a remedy is one its actor can perform.
 RULE_LIT = re.compile(r"rule \u2014 ([a-z][a-z0-9-]*)(?=\\n|[\"'\x60])")
+# TOOL-dWellOiledMachine-21 S8: a refusal rendered from a message table spells its rule as the third segment
+# of the quoted key opening a renderRefusal( or render_refusal( call, `hooks.<pack>.<rule>`, any `.<site>`
+# after it ignored. A renderMessage( call ends in no rule line, so it spells none.
+REFUSAL_CALL = re.compile(r"\b(?:renderRefusal|render_refusal)\(\s*[\"'\x60]hooks\.[a-z0-9][a-z0-9-]*\.([a-z][a-z0-9-]*)(?:\.[a-z0-9-]+)*[\"'\x60]")
 declared, rule_n, refusing = {}, 0, 0
 for ev, rows in events.items():
     for r in rows if isinstance(rows, list) else []:
@@ -1221,7 +1225,8 @@ if declared:
         if f and os.path.dirname(f) in declared and ".test." not in os.path.basename(f):
             try:
                 with open(f, encoding="utf-8", errors="replace") as fh:
-                    for x in RULE_LIT.findall(fh.read()):
+                    src = fh.read()
+                    for x in RULE_LIT.findall(src) + REFUSAL_CALL.findall(src):
                         spelled.setdefault((os.path.dirname(f), x), f)
             except OSError:
                 pass

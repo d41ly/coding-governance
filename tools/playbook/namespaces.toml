@@ -296,6 +296,18 @@ purpose-source = "{prefix}/settings-merge.py"
 join-armed-by = "dWellOiledMachine"
 minted = "anywhere"
 
+# TOOL-dWellOiledMachine-21 S2: one member per `## <key>` section of the two message templates, which its
+# own units line selects, so a section renders only the units scoped to its own message (its section 8 F1).
+[[namespace]]
+ns = "message"
+owner = "dWellOiledMachine"
+layer = "layer.runtime"
+source = "each ## <key> section of {prefix}/playbook/templates/hook-message.template.md and harness-prompt.template.md, message.<key> at its heading"
+extractor = "tag_index:extract_message"
+role = "selects"
+purpose-source = "{prefix}/playbook/templates/hook-message.template.md"
+join-armed-by = "dWellOiledMachine"
+
 # TOOL-dWellOiledMachine-20: the point registry declares each point; each `declares` word of layers.toml is
 # read as a citation of it, never a declaration.
 [[namespace]]

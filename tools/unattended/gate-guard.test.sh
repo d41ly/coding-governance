@@ -296,6 +296,9 @@ GOVKIT_DIR=$(resolve_kit_dir "$TESTPY" govkit govkit.py "$HERE") || exit 2
 GOVKIT="${GOVKIT_DIR##*/}"
 MT_KIT_DIR=$(resolve_kit_dir "$TESTPY" memory-tree gotchas.py "$HERE") || exit 2
 MT_KIT="${MT_KIT_DIR##*/}"
+# TOOL-dWellOiledMachine-21 S5: the hooks kit's render-message.js, which run-lease.js loads for the lease deny.
+RM_KIT_DIR=$(resolve_kit_dir "$TESTPY" hooks render-message.js "$HERE") || exit 2
+RENDER_MESSAGE="${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js"
 
 # The payload's `cwd` must be a path node resolves on this host: MSYS spells a scratch dir /tmp/x
 # where node wants C:/..., and a cwd node cannot walk keys nothing, which passes every deny arm for
@@ -725,8 +728,11 @@ else echo "FAIL PHASES_ALLOW [$got] != the driver's tail [$want] — a restateme
 # run-lease.js beside a STUB driver, stop-guard.test.sh's pattern: on --liveness the stub prints the
 # file GG_LIVENESS names and exits GG_LIVENESS_RC. The default prints `verdict: LIVE`, so Q1 to Q5
 # keep their exits; both parity arms keep reading the hook in place.
-KIT="$TMP/kit"; mkdir -p "$KIT"
-cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$KIT/"
+# TOOL-dWellOiledMachine-21 S5: the kit's messages.json beside them, and the hooks kit's render-message.js at
+# the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the deny's text is rendered from.
+KIT="$TMP/kit"; mkdir -p "$KIT/hooks"
+cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$HERE/messages.json" "$KIT/"
+cp "$RENDER_MESSAGE" "$KIT/hooks/"
 ASK_HOOK="$KIT/gate-guard.js"
 printf '%s\n' '#!/usr/bin/env bash' '[ "${1:-}" = --liveness ] && [ -n "${GG_LIVENESS:-}" ] && cat "$GG_LIVENESS"' 'exit "${GG_LIVENESS_RC:-0}"' > "$KIT/unattended.sh"
 export GG_LIVENESS="$TMP/liveness.txt"
@@ -751,7 +757,9 @@ print(json.dumps({"tool_name": t, "session_id": s, "cwd": cwd, "tool_input": {"c
   else echo "FAIL $name (exit $got, want $want; an allow wants an empty stderr)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
 }
 run_ask "Q1 the leaseholder asks at BUILDING -> deny" 2 "$B" tSess-1
-for tok in 'run fxFix, at BUILDING' 'liveness LIVE' 'unattended.sh --park fxFix' '--item' 'Raise the ceiling?' '17408' '20480'; do
+# Re-pointed by TOOL-dWellOiledMachine-21 S7: the slug, phase and verdict are slot lines of their own now.
+case "$(cat "$TMP/err")" in *$'\nfxFix\nBUILDING\nLIVE\n'*) echo "ok   Q1 the deny names the slug, phase and verdict, a line each"; pass=$((pass+1)) ;; *) echo "FAIL Q1 the deny does not name fxFix, BUILDING and LIVE a line each"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)) ;; esac
+for tok in 'BLOCKED by gate-guard:' 'unattended.sh --park fxFix' '--item' 'Raise the ceiling?' '17408' '20480' 'rule — run-lease'; do
   case "$(cat "$TMP/err")" in *"$tok"*) echo "ok   Q1 the deny names $tok"; pass=$((pass+1)) ;; *) echo "FAIL Q1 the deny does not name $tok"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)) ;; esac
 done
 run_ask "Q2 another session asks at BUILDING -> allow" 0 "$B" tSess-2
@@ -799,6 +807,31 @@ run_ask "Q11 a BUILDING record with its phase line deleted -> allow" 0 "$F" tSes
 printf '%s' '{"tool_name":"AskUserQuestion","session_id":"tSess-1","cwd":42,"tool_input":{}}' | node "$ASK_HOOK" >/dev/null 2>"$TMP/err"; got=$?
 if [ "$got" = 0 ] && [ ! -s "$TMP/err" ]; then echo "ok   Q12 a cwd of 42 makes resolveRepo throw -> allow (exit 0)"; pass=$((pass+1))
 else echo "FAIL Q12 a cwd of 42 (exit $got, want 0 with an empty stderr)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+
+# ---- TOOL-dWellOiledMachine-21 AC5: the lease deny rendered from the kit's messages.json ------------------
+# The FINISHED-UNSTAMPED deny is the `hooks.gate-guard.run-lease.landed` message, each value a line of its own
+# and the rule line last; with the table removed, and then with render-message.js removed, the question is
+# still refused, naming the key or the module, and still ending with the rule line the dispatcher swaps. RED
+# against a hook composing its text in code: it names neither fallback. WHAT THIS DOES NOT CHECK: the units'
+# wording, which the render of record and the instruction legs grade.
+check_lease_deny() { # <name> <substring>... — the last deny opens BLOCKED by gate-guard:, holds each, ends the rule line
+  local name=$1 tok miss=""; shift
+  for tok in "$@"; do case "$(cat "$TMP/err")" in *"$tok"*) ;; *) miss="$miss [$tok]" ;; esac; done
+  if [ -z "$miss" ] && head -n 1 "$TMP/err" | grep -q '^BLOCKED by gate-guard: ' && [ "$(tail -n 1 "$TMP/err" | tr -d '\r')" = 'rule — run-lease' ]
+  then echo "ok   $name"; pass=$((pass+1))
+  else echo "FAIL $name (missing:${miss:- none}; or no BLOCKED head or rule tail)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+}
+F=$(build_fixture LANDING); printf 'phase: LANDING\nverdict: FINISHED-UNSTAMPED\n' > "$GG_LIVENESS"
+run_ask "DW21 AC5 a FINISHED-UNSTAMPED lease with its table -> deny" 2 "$F" tSess-1
+check_lease_deny "DW21 AC5 ...rendered from hooks.gate-guard.run-lease.landed with every value a line" \
+  $'\nfxFix\nLANDING\nFINISHED-UNSTAMPED\n' 'fxFix/RUN.md' $'\nunattended.sh --landed fxFix\n'
+mv "$KIT/messages.json" "$KIT/messages.json.off"
+run_ask "DW21 AC5 the same lease with no messages.json -> still deny" 2 "$F" tSess-1
+check_lease_deny "DW21 AC5 ...naming the key unavailable" 'message hooks.gate-guard.run-lease.landed unavailable (no messages.json)'
+mv "$KIT/messages.json.off" "$KIT/messages.json"; mv "$KIT/hooks/render-message.js" "$KIT/hooks/render-message.js.off"
+run_ask "DW21 AC5 the same lease with no render-message.js -> still deny" 2 "$F" tSess-1
+check_lease_deny "DW21 AC5 ...naming the module not loaded" 'message hooks.gate-guard.run-lease.landed unavailable (render-message.js not loaded)'
+mv "$KIT/hooks/render-message.js.off" "$KIT/hooks/render-message.js"; printf 'phase: BUILDING\nverdict: LIVE\n' > "$GG_LIVENESS"
 
 # ---- TOOL-aClearedLedger-3: a manifest suite in flag form (row D6) ---------------------------------
 # The hook reads the manifest in the directory above its own, so these arms run the kit copy above

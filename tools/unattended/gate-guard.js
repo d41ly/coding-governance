@@ -902,28 +902,25 @@ function checkAsk(data) {
 }
 
 /**
- * The deny text: the first live lease with its liveness, the park route — or, at FINISHED-UNSTAMPED,
- * the landing stamp, as stop-guard's `landing-unstamped` reason says — and each question with its
- * option labels.
+ * The deny: the first live lease's message, keyed by the verdict its driver read (TOOL-dWellOiledMachine-21
+ * S7) — `.landed` at FINISHED-UNSTAMPED, the landing stamp as stop-guard's `landing-unstamped` reason says;
+ * `.park` at any other verdict; `.unread` with none — rendered from the kit's `messages.json` with the
+ * lease's values and each question with its option labels. The text is the hook-message units'.
  */
 function renderAskDeny(live, questions) {
   const r = live[0]
-  const asked = questions
-    .map((q) => `  - ${q.question} — options: ${q.labels.length ? q.labels.join(', ') : '(none)'}`)
-    .join('\n')
-  const head = r.verdict
-    ? `BLOCKED by gate-guard: this session holds the lease of the unattended run ${r.slug}, at ${r.phase}, liveness ${r.verdict} (${r.record}).\n`
-    : `BLOCKED by gate-guard: this session holds the lease of the unattended run ${r.slug}, at ${r.phase} (${r.record}); its liveness could not be read, so the recorded phase stands.\n`
-  const route = r.verdict === 'FINISHED-UNSTAMPED'
-    ? 'Its witness is already on the default branch, so the run is finished and unstamped. The one act\n' +
-      'left is the landing stamp, not a question:\n\n' +
-      `  unattended.sh --landed ${r.slug}\n\n`
-    : 'An unattended run never asks: nobody is there to answer, so the question stalls the run until\n' +
-      'the owner comes back. A question the protocol lets you decide is decided: take the option that\n' +
-      'makes no measured observable worse, and record why. One no delegated resolver can take is parked,\n' +
-      'and the run goes on to its next READY unit or holds:\n\n' +
-      `  unattended.sh --park ${r.slug} --item "<the question, and its options>" --reason "<why no resolver the mandate delegates exists>"\n\n`
-  return head + route + 'The question this call asked:\n' + asked + '\nrule — run-lease\n'
+  const asked = questions.map((q) => `  - ${q.question}${q.labels.length ? ` [${q.labels.join(' | ')}]` : ''}`).join('\n')
+  const { renderRefusal } = require(path.join(__dirname, 'run-lease.js')).loadMessages()
+  const park = `unattended.sh --park ${r.slug}`
+  if (r.verdict === 'FINISHED-UNSTAMPED') {
+    return renderRefusal('hooks.gate-guard.run-lease.landed',
+      { slug: r.slug, phase: r.phase, verdict: r.verdict, record: r.record, route: `unattended.sh --landed ${r.slug}`, asked }, __dirname)
+  }
+  if (r.verdict) {
+    return renderRefusal('hooks.gate-guard.run-lease.park',
+      { slug: r.slug, phase: r.phase, verdict: r.verdict, record: r.record, route: park, asked }, __dirname)
+  }
+  return renderRefusal('hooks.gate-guard.run-lease.unread', { slug: r.slug, phase: r.phase, record: r.record, route: park, asked }, __dirname)
 }
 
 function main() {
