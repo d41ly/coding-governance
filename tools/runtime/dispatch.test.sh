@@ -18,7 +18,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
 unset GOV_SESSION_KIND GIT_DIR GIT_WORK_TREE
 pass=0; fail=0
-ck() { if [ "$2" = 1 ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
+check_case() { if [ "$2" = 1 ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
 
 [ -f "$HERE/../policy/policy-mirror.js" ] || { echo "dispatch.test: no policy kit beside $HERE, so no policy can be planted"; exit 2; }
 mkdir -p "$FX/tools/runtime" "$FX/.claude" "$FX/.governance" "$FX/packs" || exit 2
@@ -33,7 +33,7 @@ printf '%s\n' 'process.stdin.resume(); process.stdin.on("end", () => { process.s
 printf '%s\n' 'const m = require("fs").readFileSync(require("path").join(process.env.CLAUDE_PROJECT_DIR, "fail-mode"), "utf8").trim()' \
   'if (m === "exit1") process.exit(1)' 'if (m === "sleep") setTimeout(() => {}, 8000)' 'if (m === "brace") process.stdout.write("{")' > "$FX/packs/fail.js"
 
-row() { # name class failure budget -> one pack row on Bash
+render_row() { # name class failure budget -> one pack row on Bash
   printf '{"name": "%s", "matcher": "Bash", "command": "node \\"${CLAUDE_PROJECT_DIR}/packs/%s.js\\"", "owner": "fixture", "class": "%s", "failure": "%s", "budget-ms": %s, "key": "none"}' "$1" "$1" "$2" "$3" "$4"
 }
 write_table() { # event, then rows joined -> the rendered pack table
@@ -41,67 +41,67 @@ write_table() { # event, then rows joined -> the rendered pack table
   local IFS=,
   printf '{"schema": 1, "events": {"%s": [%s]}}\n' "$ev" "$*" > "$FX/.claude/hook-packs.json"
 }
-plant_policy() { # the whole [runtime] table body -> committed
+seed_policy() { # the whole [runtime] table body -> committed
   printf '[runtime]\n%s\n' "$1" > "$FX/.governance/policy.toml"
   git -C "$FX" add -A && git -C "$FX" commit -qm policy --no-verify --allow-empty
 }
-dispatch() { # event payload -> OUT ERR RC
+run_dispatch() { # event payload -> OUT ERR RC
   local o e
   o=$(mktemp) e=$(mktemp)
   printf '%s' "$2" | CLAUDE_PROJECT_DIR=$FX node "$FX/tools/runtime/dispatch.js" "$1" >"$o" 2>"$e"; RC=$?
   OUT=$(cat "$o"); ERR=$(cat "$e"); rm -f "$o" "$e"
 }
-count_failures() { grep -c 'hook-failure' "$FX/.git/runlog/runtime.log" 2>/dev/null || echo 0; }
+measure_failures() { grep -c 'hook-failure' "$FX/.git/runlog/runtime.log" 2>/dev/null || echo 0; }
 BASH_CALL='{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"ls"}}'
 
 # ---- AC2: the refusing pack registered second ends the run; a warn pack never blocks ----------------
-plant_policy '"hook-failure" = "closed"'
-write_table PreToolUse "$(row context record open 5000)" "$(row refuse refuse closed 5000)" "$(row third refuse closed 5000)"
-dispatch PreToolUse "$BASH_CALL"
-ck "AC2 the refusing pack's exit 2 is the dispatcher's, with its reason" "$([ "$RC" = 2 ] && [[ $ERR == *"refused by refuse.js"* ]] && echo 1 || echo 0)"
-ck "AC2 the third pack never runs after a refusal" "$([ ! -f "$FX/ran-third" ] && echo 1 || echo 0)"
-write_table PreToolUse "$(row warn warn open 5000)" "$(row context record open 5000)"
-dispatch PreToolUse "$BASH_CALL"
-ck "AC2 a warn pack answering exit 2 admits the call, contexts joined" "$([ "$RC" = 0 ] && [[ $OUT == *ctx-one* ]] && echo 1 || echo 0)"
-dispatch PreToolUse '{"session_id":"s1","tool_name":"Read","tool_input":{}}'
-ck "AC2 a call no pack's matcher takes runs nothing" "$([ "$RC" = 0 ] && [ -z "$OUT" ] && echo 1 || echo 0)"
+seed_policy '"hook-failure" = "closed"'
+write_table PreToolUse "$(render_row context record open 5000)" "$(render_row refuse refuse closed 5000)" "$(render_row third refuse closed 5000)"
+run_dispatch PreToolUse "$BASH_CALL"
+check_case "AC2 the refusing pack's exit 2 is the dispatcher's, with its reason" "$([ "$RC" = 2 ] && [[ $ERR == *"refused by refuse.js"* ]] && echo 1 || echo 0)"
+check_case "AC2 the third pack never runs after a refusal" "$([ ! -f "$FX/ran-third" ] && echo 1 || echo 0)"
+write_table PreToolUse "$(render_row warn warn open 5000)" "$(render_row context record open 5000)"
+run_dispatch PreToolUse "$BASH_CALL"
+check_case "AC2 a warn pack answering exit 2 admits the call, contexts joined" "$([ "$RC" = 0 ] && [[ $OUT == *ctx-one* ]] && echo 1 || echo 0)"
+run_dispatch PreToolUse '{"session_id":"s1","tool_name":"Read","tool_input":{}}'
+check_case "AC2 a call no pack's matcher takes runs nothing" "$([ "$RC" = 0 ] && [ -z "$OUT" ] && echo 1 || echo 0)"
 
 # ---- AC6: each failure mode under each runtime.hook-failure value -----------------------------------
-write_table PreToolUse "$(row fail refuse closed 500)"
+write_table PreToolUse "$(render_row fail refuse closed 500)"
 for mode in exit1 sleep brace; do
   printf '%s\n' "$mode" > "$FX/fail-mode"
-  dispatch PreToolUse "$BASH_CALL"
-  ck "AC6 closed: a pack that fails by $mode is refused" "$([ "$RC" = 2 ] && [[ $ERR == *"BLOCKED by dispatch: pack fail failed"* ]] && echo 1 || echo 0)"
+  run_dispatch PreToolUse "$BASH_CALL"
+  check_case "AC6 closed: a pack that fails by $mode is refused" "$([ "$RC" = 2 ] && [[ $ERR == *"BLOCKED by dispatch: pack fail failed"* ]] && echo 1 || echo 0)"
 done
-plant_policy '"hook-failure" = "open"'
+seed_policy '"hook-failure" = "open"'
 for mode in exit1 sleep brace; do
   printf '%s\n' "$mode" > "$FX/fail-mode"
-  before=$(count_failures)
-  dispatch PreToolUse "$BASH_CALL"
-  after=$(count_failures)
-  ck "AC6 open: a pack that fails by $mode is admitted and journals one hook-failure line" "$([ "$RC" = 0 ] && [ "$after" = $((before + 1)) ] && echo 1 || echo 0)"
+  before=$(measure_failures)
+  run_dispatch PreToolUse "$BASH_CALL"
+  after=$(measure_failures)
+  check_case "AC6 open: a pack that fails by $mode is admitted and journals one hook-failure line" "$([ "$RC" = 0 ] && [ "$after" = $((before + 1)) ] && echo 1 || echo 0)"
 done
 printf 'not json' > "$FX/.claude/hook-packs.json"
-plant_policy '"hook-failure" = "closed"'
-dispatch PreToolUse "$BASH_CALL"
-ck "AC6 an unreadable pack table refuses under closed" "$([ "$RC" = 2 ] && [[ $ERR == *"BLOCKED by dispatch"* ]] && echo 1 || echo 0)"
+seed_policy '"hook-failure" = "closed"'
+run_dispatch PreToolUse "$BASH_CALL"
+check_case "AC6 an unreadable pack table refuses under closed" "$([ "$RC" = 2 ] && [[ $ERR == *"BLOCKED by dispatch"* ]] && echo 1 || echo 0)"
 
 # ---- AC8: the PermissionRequest decision with no approving pack ---------------------------------------
 write_table PermissionRequest
-decision() { printf '%s' "$OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).hookSpecificOutput.decision.behavior)}catch{process.stdout.write("none")}})'; }
-call() { printf '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
-GOV_SESSION_KIND=act dispatch PermissionRequest "$(call 'git status')"
-ck "AC8 an act session's unapproved gated call is denied" "$([ "$(decision)" = deny ] && echo 1 || echo 0)"
-plant_policy "$(printf '%s\n%s' '"attended-judge" = "allowance"' '"attended-allowance" = ["Bash(git status*)"]')"
-dispatch PermissionRequest "$(call 'git status')"
-ck "AC8 allowance: a call inside the allowance is allowed" "$([ "$(decision)" = allow ] && echo 1 || echo 0)"
-dispatch PermissionRequest "$(call 'rm -rf build')"
-ck "AC8 allowance: a planted call outside it gets no decision" "$([ "$(decision)" = none ] && echo 1 || echo 0)"
-dispatch PermissionRequest "$(call 'git status; rm -rf build')"
-ck "AC8 allowance: a compound call behind an allowed prefix gets no decision" "$([ "$(decision)" = none ] && echo 1 || echo 0)"
-plant_policy "$(printf '%s\n%s' '"attended-judge" = "person"' '"attended-allowance" = ["Bash(git status*)"]')"
-dispatch PermissionRequest "$(call 'git status')"
-ck "AC8 person: no call is allowed" "$([ "$(decision)" = none ] && echo 1 || echo 0)"
+read_decision() { printf '%s' "$OUT" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).hookSpecificOutput.decision.behavior)}catch{process.stdout.write("none")}})'; }
+render_payload() { printf '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
+GOV_SESSION_KIND=act run_dispatch PermissionRequest "$(render_payload 'git status')"
+check_case "AC8 an act session's unapproved gated call is denied" "$([ "$(read_decision)" = deny ] && echo 1 || echo 0)"
+seed_policy "$(printf '%s\n%s' '"attended-judge" = "allowance"' '"attended-allowance" = ["Bash(git status*)"]')"
+run_dispatch PermissionRequest "$(render_payload 'git status')"
+check_case "AC8 allowance: a call inside the allowance is allowed" "$([ "$(read_decision)" = allow ] && echo 1 || echo 0)"
+run_dispatch PermissionRequest "$(render_payload 'rm -rf build')"
+check_case "AC8 allowance: a planted call outside it gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
+run_dispatch PermissionRequest "$(render_payload 'git status; rm -rf build')"
+check_case "AC8 allowance: a compound call behind an allowed prefix gets no decision" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
+seed_policy "$(printf '%s\n%s' '"attended-judge" = "person"' '"attended-allowance" = ["Bash(git status*)"]')"
+run_dispatch PermissionRequest "$(render_payload 'git status')"
+check_case "AC8 person: no call is allowed" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
 
 echo "dispatch.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]

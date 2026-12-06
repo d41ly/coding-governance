@@ -308,29 +308,29 @@ _POLICY_KEY = re.compile(r"\A(?:none|[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)\Z")
 
 def check_pack_fields(frag: dict, path) -> dict:
     """The six pack fields -> {field: value}; ValueError naming the file and the field outside its set."""
-    def refuse(field: str, why: str):
+    def raise_field_refusal(field: str, why: str):
         raise ValueError(f"fragment {path} field {field}: {why}")
     out = {}
     for k in ("owner", "key"):
         v = frag.get(k)
         if not isinstance(v, str) or not v.strip() or any(c.isspace() for c in v):
-            refuse(k, "missing, empty or holding whitespace")
+            raise_field_refusal(k, "missing, empty or holding whitespace")
         out[k] = v
     if not _POLICY_KEY.match(out["key"]):
-        refuse("key", f"{out['key']!r} is neither none nor a policy key")
+        raise_field_refusal("key", f"{out['key']!r} is neither none nor a policy key")
     for k, allowed in (("class", _PACK_CLASSES), ("failure", _PACK_FAILURES)):
         if frag.get(k) not in allowed:
-            refuse(k, f"{frag.get(k)!r} is outside {', '.join(allowed)}")
+            raise_field_refusal(k, f"{frag.get(k)!r} is outside {', '.join(allowed)}")
         out[k] = frag[k]
     b = frag.get("budget-ms")
     if not isinstance(b, int) or isinstance(b, bool) or b <= 0:
-        refuse("budget-ms", f"{b!r} is not a positive integer")
+        raise_field_refusal("budget-ms", f"{b!r} is not a positive integer")
     out["budget-ms"] = b
     w = frag.get("witness")
     if w is not None:
         if not (isinstance(w, dict) and sorted(w) == ["reader", "record"]
                 and all(isinstance(v, str) and v.strip() and "\n" not in v for v in w.values())):
-            refuse("witness", "must be {record, reader}, each a one-line string, or absent")
+            raise_field_refusal("witness", "must be {record, reader}, each a one-line string, or absent")
         out["witness"] = w
     return out
 

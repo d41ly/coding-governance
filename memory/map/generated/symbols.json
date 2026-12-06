@@ -5593,11 +5593,6 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
-      "id": "call",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.test.sh"
-    },
-    {
       "id": "canonical_ctx",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -6986,6 +6981,11 @@
       "id": "check_carry_set",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "check_case",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "check_case",
@@ -12468,11 +12468,6 @@
       "file": "tools/memory-recall/recall-opened.test.sh"
     },
     {
-      "id": "ck",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.test.sh"
-    },
-    {
       "id": "claimant_index",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -13488,11 +13483,6 @@
       "file": "tools/memory-tree/hygiene-parity.test.sh"
     },
     {
-      "id": "count_failures",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.test.sh"
-    },
-    {
       "id": "count_never_falls",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -13571,11 +13561,6 @@
       "id": "decide",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
-    },
-    {
-      "id": "decision",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "declared_in_kits_json",
@@ -18763,11 +18748,6 @@
       "file": "tools/workflows/check-workflow-syntax.js"
     },
     {
-      "id": "dispatch",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.test.sh"
-    },
-    {
       "id": "dispbacklog",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -22843,6 +22823,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "measure_failures",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
+    },
+    {
       "id": "measure_fixture",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -24646,11 +24631,6 @@
       "id": "planned_writes",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
-    },
-    {
-      "id": "plant_policy",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "pop_guard",
@@ -27406,6 +27386,11 @@
       "id": "read_debt_gloss",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "read_decision",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "read_decision_ids",
@@ -36833,6 +36818,11 @@
       "file": "tools/run-gates/run-selftests.sh"
     },
     {
+      "id": "render_payload",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
+    },
+    {
       "id": "render_pin_flags",
       "kind": "function",
       "file": "tools/loop/review_bounds.py"
@@ -37181,6 +37171,11 @@
       "id": "render_row",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "render_row",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "render_row_after",
@@ -40913,11 +40908,6 @@
       "file": "tools/memory-tree/merge-rows.test.sh"
     },
     {
-      "id": "row",
-      "kind": "function",
-      "file": "tools/runtime/dispatch.test.sh"
-    },
-    {
       "id": "row_docs",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -42016,6 +42006,11 @@
       "id": "run_directives",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
+    },
+    {
+      "id": "run_dispatch",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "run_dispatch_gap",
@@ -47636,6 +47631,11 @@
       "id": "seed_no_empty",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "seed_policy",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "seed_population",
