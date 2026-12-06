@@ -1254,7 +1254,7 @@ def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shippe
     #     same event, nor over an absent file; each exits 0. An unreadable settings file exits 2.
     sg = root / "stop-guard.fragment.json"
     sg.write_text(json.dumps(dict({"name": "stop-guard", "event": "Stop", "matcher": "*", "marker": "stop-guard.js",
-                                   "hook_path": "k/unattended/stop-guard.js"},
+                                   "hook_path": "k/u/stop-guard.js"},
                                   **{k: capf[k] for k in _PACK_FIELDS})), encoding="utf-8")
 
     def write_stop_entry(name: str, command: str) -> Path:
@@ -1263,8 +1263,8 @@ def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shippe
             {"type": "command", "command": command}]}]}}), encoding="utf-8")
         return sf
 
-    for sf, want in ((write_stop_entry("legacy.json", render_command("k/unattended/stop-guard.js")), "stop-guard"),
-                     (write_stop_entry("dispatch.json", 'node "${CLAUDE_PROJECT_DIR}/k/runtime/dispatch.js" Stop'), ""),
+    for sf, want in ((write_stop_entry("legacy.json", render_command("k/u/stop-guard.js")), "stop-guard"),
+                     (write_stop_entry("dispatch.json", 'node "${CLAUDE_PROJECT_DIR}/k/rt/dispatch.js" Stop'), ""),
                      (root / "absent.json", "")):
         got = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(sf), "--resolve-legacy", str(sg)],
                              capture_output=True, text=True, encoding="utf-8", cwd=root)

@@ -2904,7 +2904,7 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
         stall-recorder, and the hooks kit's format-guard under `<prefix>hooks/`, where its fragment's
         literal `{kit}/hooks/` hook_path resolves."""
         h = tmp / sub
-        for d in (KIT_NAMES["unattended"], KIT_NAMES["runtime"], "hooks"):
+        for d in (KIT_NAMES["unattended"], KIT_NAMES["runtime"], KIT_NAMES["hooks"]):
             (h / PFX / d).mkdir(parents=True)
         shutil.copy(HERE.parent / "settings-merge.py", h / PFX / "settings-merge.py")
         shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", h / PFX / KIT_NAMES["runtime"] / "dispatch.js")
@@ -2912,7 +2912,7 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
             for ext in (".js", ".fragment.json"):
                 shutil.copy(KIT_DIRS["unattended"] / f"{n}{ext}", h / PFX / KIT_NAMES["unattended"] / f"{n}{ext}")
         for ext in (".js", ".fragment.json"):
-            shutil.copy(KIT_DIRS["hooks"] / f"format-guard{ext}", h / PFX / "hooks" / f"format-guard{ext}")
+            shutil.copy(KIT_DIRS["hooks"] / f"format-guard{ext}", h / PFX / KIT_NAMES["hooks"] / f"format-guard{ext}")
         return h
 
     def read_pack_names(h: pathlib.Path) -> set:
@@ -2926,9 +2926,9 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     # call; stop-guard's fragment then changes, and the step rewrites its row without claiming it.
     h = build_hook_target("frag-shared")
     hrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "unattended"},
-             {"path": f"{PFX}hooks/format-guard.fragment.json", "kit": "hooks"}]
+             {"path": f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json", "kit": "hooks"}]
     subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg, "--fragment",
-                    f"{PFX}hooks/format-guard.fragment.json"], cwd=h, capture_output=True, text=True, encoding="utf-8")
+                    f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json"], cwd=h, capture_output=True, text=True, encoding="utf-8")
     check("fragment wiring: shared-event-rewire LIVENESS both packs start wired",
           {"stop-guard", "format-guard"} <= read_pack_names(h), str(read_pack_names(h)))
     frag = json.loads((h / sg).read_text(encoding="utf-8"))
