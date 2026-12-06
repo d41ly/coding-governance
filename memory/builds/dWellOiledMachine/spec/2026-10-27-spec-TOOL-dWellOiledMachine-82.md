@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-82 — govkit's stale probe asks the pack table whether a fragment was wired, so a pre-existing guard is never recorded as added
 
-**Status:** DEFERRED · rev-3 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-3 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 13 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 

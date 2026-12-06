@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-964 — the hooks kit's hook texts onto renderRefusal and renderMessage
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
