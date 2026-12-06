@@ -55,7 +55,7 @@ are owed to the main loop at the close.
 - AC15 — `grep -n "point.hook-packs" tools/runtime/points.toml` finds the row with its `purpose` and `contract`;
   the tag index is owed to the `runtime points registry` leg.
 - AC16 — `grep -n "runtime.hook-failure\|runtime.attended-judge\|trusted copy" runtime.md` over `help/` matches
-  each: 3, 2 and 4 lines.
+  each of the three terms.
 - AC17 — `python tools/codebase-map/gen_map.py --write`, then `grep -c "PreToolUse tools/hooks/scratch-guard.js"
   memory/map/generated/inventories.json` printed 1 and `grep -c "tools/runtime/dispatch.js"` printed 0; the
   extractor raised naming `Stop` with that table row removed, and naming `PreToolUse` with no table.
