@@ -1004,8 +1004,8 @@ def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fix
     #     `format-guard, stop-guard` and each carrying its fragment path, last. RED against a set_pack_rows
     #     that appends in call order, which lists stop-guard first. The paths lie under the scratch root,
     #     outside the cwd, so each row keeps its own path in POSIX form.
-    sgp, fgp = (root / "frags" / "unattended" / "stop-guard.fragment.json",
-                root / "frags" / "hooks" / "format-guard.fragment.json")
+    sgp, fgp = (root / "frags" / "s" / "stop-guard.fragment.json",
+                root / "frags" / "f" / "format-guard.fragment.json")
     sg = dict(capf, name="stop-guard", event="Stop", matcher="*", marker="stop-guard.js", hook_path="k/stop-guard.js")
     fg = dict(capf, name="format-guard", event="Stop", matcher="*", marker="format-guard.js",
               hook_path="k/format-guard.js")
