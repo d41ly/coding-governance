@@ -219,3 +219,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T04:15:37Z draw · re-dispatch · TOOL-dWellOiledMachine-31 · 34/258 · 20261206T041537Z-2c1c04
 
 2026-12-06T04:15:37Z dispatch · item 738a8c64 TOOL-dWellOiledMachine-31 · reason memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-31.md
+
+2026-12-06T05:19:17Z dispatch · item 8b779855 TOOL-dWellOiledMachine-69 · reason tools/check-wiring.sh tools/check-wiring.test.sh help/runtime.md memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-69-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md
+
+2026-12-06T05:20:28Z brief · item TOOL-dWellOiledMachine-69 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

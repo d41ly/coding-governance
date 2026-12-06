@@ -33958,6 +33958,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_wt_hooks_path",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
       "id": "readme",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -54621,6 +54626,11 @@
       "id": "write_workflow_roles",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "write_worktree_hooks_path",
+      "kind": "function",
+      "file": "tools/check-wiring.sh"
     },
     {
       "id": "wrongShellAt",

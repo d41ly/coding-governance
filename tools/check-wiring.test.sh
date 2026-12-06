@@ -2596,6 +2596,32 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
   git config core.hooksPath "$OOT/wt/.githooks"
   ck "DW10 AC13 a core.hooksPath planted at another checkout is UNWIRED" \
      "$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  hooks' | grep -q 'resolves into the checkout' && echo 1 || echo 0)"
+  # TOOL-dWellOiledMachine-69 AC1-AC4: with extensions.worktreeConfig true, the linked worktree's own
+  # config.worktree value, pre-seeded into the primary's .githooks, overrides the shared key. Its session arm
+  # moves that one value to the copy, and never the shared key, the copy, a deliberate value, or ahead of the copy.
+  _prim=$(pwd); git config core.hooksPath "$hp"; git config extensions.worktreeConfig true
+  read_wt_hooks_path() { git -C "$OOT/wt" config --worktree --get core.hooksPath; }
+  git -C "$OOT/wt" config --worktree core.hooksPath "$_prim/.githooks"
+  mv "$hp" "$hp.away"
+  ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
+  ck "DW69 AC4 with no trusted copy yet, --session in a linked worktree moves nothing and writes no copy" \
+     "$([ "$(read_wt_hooks_path)" = "$_prim/.githooks" ] && [ ! -d "$hp" ] && echo 1 || echo 0)"
+  mv "$hp.away" "$hp"
+  ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
+  ck "DW69 AC1 --session in a linked worktree moves its config.worktree value to the copy, the shared key and the copy untouched" \
+     "$(git -C "$OOT/wt" config --show-origin core.hooksPath | grep 'config.worktree' | grep -qF "$hp" \
+        && [ "$(git config --file "$(git rev-parse --git-common-dir)/config" core.hooksPath)" = "$hp" ] \
+        && grep -q '^# planted' "$hp/pre-commit" && echo 1 || echo 0)"
+  mkdir -p "$OOT/deliberate"; cp "$hp/pre-commit" "$OOT/deliberate/"
+  git -C "$OOT/wt" config --worktree core.hooksPath "$OOT/deliberate"
+  ( cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session >/dev/null 2>&1 )
+  ck "DW69 AC3 a config.worktree value naming a directory outside every checkout is kept" \
+     "$([ "$(read_wt_hooks_path)" = "$OOT/deliberate" ] && echo 1 || echo 0)"
+  git config --unset extensions.worktreeConfig; git config core.hooksPath "$_prim/.githooks"
+  out=$(cd "$OOT/wt" && bash "./${KP}check-wiring.sh" --session 2>/dev/null)
+  ck "DW69 AC2 with extensions.worktreeConfig unset, --session in a linked worktree leaves the shared key and prints the note" \
+     "$([ "$(git config core.hooksPath)" = "$_prim/.githooks" ] \
+        && printf '%s\n' "$out" | grep -q '^note     hooks     — a linked worktree' && echo 1 || echo 0)"
   git worktree remove --force "$OOT/wt" 2>/dev/null
   cleanup
 else

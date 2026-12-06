@@ -470,9 +470,12 @@ A row whose entry is gone also reds. A foreign hook on `PermissionRequest` is ne
 
 **The git hooks run from a trusted copy.** `core.hooksPath` names `<git-common-dir>/gov/hooks`, a copy
 of every hook tracked under `.githooks/` as the DEFAULT branch has it. `check-wiring.sh --session`
-(run at session start) and `--fix` write it, in the primary tree only: `core.hooksPath` is one value
-every worktree of the clone shares, so in a linked worktree they move neither it nor the copy and
-only report. A branch's own `.githooks/` is never copied, so a branch cannot weaken the hooks that
+(run at session start) and `--fix` write the copy and the shared `core.hooksPath` in the primary tree
+only, so in a linked worktree they move neither. Where `extensions.worktreeConfig` is true, a linked
+worktree's own `config.worktree` value overrides the shared one: when that value points into a
+checkout and the primary tree has already written the copy, `--session` or `--fix` in that worktree
+moves that one value to the copy with `git config --worktree`. A value naming a directory outside
+every checkout is kept and reported. A branch's own `.githooks/` is never copied, so a branch cannot weaken the hooks that
 grade it. `check-wiring.sh --check` reds a `core.hooksPath` that points into a checkout, and
 `push-main.sh` refuses to land, exit 2, naming both paths, when a trusted copy exists and
 `core.hooksPath` names something else. A clone with no trusted copy yet lands with one line,

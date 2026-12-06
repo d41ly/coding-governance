@@ -976,6 +976,21 @@ check_into_checkout() { # $1 = a directory -> the work tree it sits inside (outs
   [ -n "$t" ] || return 1
   printf '%s\n' "$t"
 }
+write_worktree_hooks_path() { # $1 = the trusted directory -> rc 0 + the old value: this linked worktree's config.worktree core.hooksPath moved to it; rc 1 + why not; rc 2 + the failed write
+  # TOOL-dWellOiledMachine-69 S1, S2. Only this worktree's own scope, never the shared key and never the copy.
+  local on wt wtdir
+  on=$(git config --bool extensions.worktreeConfig 2>/dev/null) || on=""
+  [ "${on%$'\r'}" = true ] || { echo "extensions.worktreeConfig is not true, so the shared value applies here"; return 1; }
+  wt=$(git config --worktree --get core.hooksPath 2>/dev/null) || wt=""
+  wt=${wt%$'\r'}
+  [ -n "$wt" ] || { echo "this worktree's config.worktree sets no core.hooksPath"; return 1; }
+  wtdir=$(abspath "$wt")
+  { [ -n "$wtdir" ] && check_into_checkout "$wtdir" >/dev/null; } \
+    || { echo "this worktree's config.worktree core.hooksPath '$wt' is not inside a checkout, so it is kept"; return 1; }
+  [ -f "$1/pre-commit" ] || { echo "no trusted copy yet at $1; run --fix in the primary tree first"; return 1; }
+  git config --worktree core.hooksPath "$1" 2>/dev/null || { echo "git config --worktree core.hooksPath '$1'"; return 2; }
+  printf '%s\n' "$wt"
+}
 check_hooks() {
   if ! { [ -f .githooks/pre-commit ] && check_listed .githooks/pre-commit; }; then
     echo "skip     hooks     — no tracked .githooks/pre-commit"
@@ -986,14 +1001,28 @@ check_hooks() {
   cur=$(git config core.hooksPath 2>/dev/null || true)
   curdir=""; [ -z "$cur" ] || curdir=$(abspath "$cur")
   into=""; [ -z "$curdir" ] || into=$(check_into_checkout "$curdir") || into=""
-  # ONLY THE PRIMARY TREE WRITES (S13, §4 Rollout): core.hooksPath is one key every worktree of the clone
-  # shares, so a linked worktree, its git dir not the common dir, moves neither it nor the copy, and
-  # reports the state below.
-  local gdir cdir
+  # ONLY THE PRIMARY TREE WRITES THE COPY AND THE SHARED KEY (S13, §4 Rollout), so a linked worktree, its git
+  # dir not the common dir, moves neither. But where extensions.worktreeConfig is true a linked worktree's own
+  # config.worktree value overrides the shared key, so a linked worktree whose config.worktree names a checkout
+  # moves that one value to the copy, once the primary tree has written it (TOOL-dWellOiledMachine-69 S1, S2).
+  local gdir cdir why
   gdir=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null) || gdir=""
   cdir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || cdir=""
   if [ "$DO_FIX" = 1 ] && [ -n "$trusted" ] && [ "${gdir%$'\r'}" != "${cdir%$'\r'}" ]; then
-    echo "note     hooks     — a linked worktree: the trusted copy and core.hooksPath are written only in the primary tree, so neither moved here"
+    why=$(write_worktree_hooks_path "$trusted")
+    case $? in
+      0) echo "FIXED    hooks     — core.hooksPath (config.worktree) -> $trusted (was '$why')"
+         CW_HEALTH_LOG=${CW_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
+         add_health_event "$CW_HEALTH_LOG" check-wiring hookspath-set "core.hooksPath (config.worktree) -> $trusted · mode $MODE"
+         # Re-read the effective value, so the line below grades what git will run.
+         cur=$(git config core.hooksPath 2>/dev/null || true)
+         curdir=""; [ -z "$cur" ] || curdir=$(abspath "$cur")
+         into=""; [ -z "$curdir" ] || into=$(check_into_checkout "$curdir") || into="" ;;
+      2) echo "UNWIRED  hooks     — could not set core.hooksPath (config.worktree). Fix: $why"
+         unwired=$((unwired+1))
+         return ;;
+      *) echo "note     hooks     — a linked worktree: the trusted copy and core.hooksPath are written only in the primary tree, so neither moved here, and its config.worktree value did not: $why" ;;
+    esac
   elif [ "$DO_FIX" = 1 ] && [ -n "$trusted" ]; then
     # THE REFRESH, every run, so the copy follows the default branch as it moves.
     if ref=$(write_trusted_hooks "$trusted"); then
