@@ -513,7 +513,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "ns-word-leaf", "leg-rows", "pack-rows", "check-rows", "role-rows", "role-binding", "field-rows",
           "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
           "released-cost", "gc-predates", "held-key", "repeat-heading",
-          "memory-records")
+          "memory-records", "edges-annotation", "edges-class-from", "edges-dossier", "edges-decision-row")
 #: TOOL-aPrunedIndex-17 S3: the plants `run_fixture` runs inside `set_git_held`; every other asks git each time
 HELD_PLANTS = ("dead-versions", "named-probe", "released-rows", "released-cost", "gc-predates")
 #: S1: the one full object id a held read names, alone or naming its tree, and every flag it may carry before its paths
@@ -548,6 +548,117 @@ def derive_memory_files() -> tuple[dict, str]:
     files[instruction_units.derive_tool_rel(mt.name, "record-kinds.toml")] = (
         (mt / "record-kinds.toml").read_bytes().decode("utf-8").replace("\r\n", "\n"))
     return files, "\n" + "\n".join(rows)
+
+
+#: TOOL-dLinkedLibrary-17 S7: each `edges-*` plant's site, the `site` value of the edges it prints
+EDGES_SITES = {"edges-annotation": "annotation", "edges-class-from": "class", "edges-dossier": "dossier",
+               "edges-decision-row": "decision"}
+#: the two review records a planted class's `from:` names, and the row id of the planted decision log
+EDGES_REVIEWS = ("2026-01-01-review-TOOL-tFix-1-diff", "2026-01-02-review-TOOL-tFix-1-spec")
+
+
+def read_map_ids() -> list | None:
+    """The inventory ids the repository holding this kit claims in its map's `FOUNDATION.md`, the ids a planted
+    dossier's `[claims]` table must hold, since only an adopter's extractors name them; None where it does not
+    read."""
+    import tomllib
+    tree_lib, _ = ti.load_memory_tree()   # its one conf parser reads the map's conf, the same KEY=VALUE grammar
+    try:
+        host = resolve_repo_root()
+        conf = {"MAP_ROOT": "memory/map"}
+        if (host / ".codebase-map.conf").is_file():
+            tree_lib.parse_conf((host / ".codebase-map.conf").read_text(encoding="utf-8"), conf)
+        text = (host / conf["MAP_ROOT"] / "FOUNDATION.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+        return list(tomllib.loads(re.search(r"^```toml[ \t]*$(.*?)^```", text, re.M | re.S).group(1))["claims"])
+    except (OSError, AttributeError, KeyError, ti.TagError, tomllib.TOMLDecodeError):
+        return None
+
+
+def derive_edges_files(plant) -> dict:
+    """One `edges-*` plant's files (TOOL-dLinkedLibrary-17 S7). `edges-annotation`: a note spanning to its
+    `gov:end` and an anchor heading a definition. `edges-class-from`: a class whose `from:` names three items of
+    two review records, one reading `none — x`, and both records. `edges-dossier`: a foundation and the dossier
+    `alpha`, one claimed key, a glob over one planted file and one decision, at the default map root; nothing
+    where the host's map ids do not read. `edges-decision-row`: a log row writing two targets, and the spec of
+    the second."""
+    g = "gov" + ":"
+    if plant == "edges-annotation":
+        return {"src/alpha.py": (f"# {g}note feature.alpha — the alpha glue → layer.memory\nx = 1\ny = 2\n"
+                                 f"# {g}end feature.alpha\n\n\n# {g}feature feature.alpha\ndef alpha():\n    return x + y\n")}
+    if plant == "edges-class-from":
+        head = "---\nname: {0}\ndescription: a planted class\nkind: class\nfrom: {1}\n---\n# {0}\n"
+        items = f"{EDGES_REVIEWS[0]}#F3, {EDGES_REVIEWS[0]}#f4, {EDGES_REVIEWS[1]}#M1"
+        return {"memory/gotchas/fixture-class.md": head.format("fixture-class", items),
+                "memory/gotchas/fixture-none.md": head.format("fixture-none", "none — x"),
+                **{f"memory/builds/tFix/reviews/{stem}.md": "# a planted review\n" for stem in EDGES_REVIEWS}}
+    if plant == "edges-dossier":
+        ids = read_map_ids()
+        if ids is None:
+            return {}
+
+        def render_dossier(name, claimed, globs, decisions):
+            claims = "".join(f"{i} = {json.dumps(claimed if n == 0 else [])}\n" for n, i in enumerate(ids))
+            return (f'# {name}\n\n```toml\nfeature = "{name}"\ntitle = "the {name} fixture"\nstatus = "shipped"\n'
+                    f'streams = ["fixture"]\ndecisions = {json.dumps(decisions)}\n\n[claims]\n{claims}\n'
+                    f'[paths]\nglobs = {json.dumps(globs)}\n```\n')
+        return {"memory/map/FOUNDATION.md": render_dossier("foundation", [], [], []),
+                "memory/map/features/alpha.md": render_dossier("alpha", ["fixture-key"], ["src/alpha/*"], ["TOOL-tFix-1"]),
+                "src/alpha/a.py": "x = 1\n"}
+    return {"memory/DECISIONS.md": "# decisions — index\n\n- **TOOL-tFix-2** — a planted decision · decides=feature.alpha,TOOL-tFix-1\n",
+            "memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-1.md": "# TOOL-tFix-1 — a fixture unit\n"}
+
+
+def run_edges_plant(root, plant, say, run_verb) -> int:
+    """One `edges-*` plant over the fixture `build_tags_fixture` built with its files: the edges
+    `edge_grammar.read_tree_edges` reads at the plant's site, each printed, graded by `check_edges` and
+    resolved by `run_resolve` against the fixture's registry; `edges-decision-row` also runs `bundle
+    feature.alpha`. 0 only when the site's edges are the ones its criterion names."""
+    import edge_grammar as eg
+    site = EDGES_SITES[plant]
+    if plant == "edges-dossier" and not (root / "memory/map/features/alpha.md").is_file():
+        say("UNARMED — the host's map FOUNDATION.md names no inventory id, so no dossier is planted")
+        return 2
+    edges, _refused = eg.read_tree_edges(root, None)
+    mine = [e for e in edges if e["site"] == site]
+    for e in mine:
+        span = f"lines {e['line']}-{e['end_line']}" if "end_line" in e else f"line {e['line']}"
+        say(f"{site} · {e['type']} · {e.get('source', e['path'])} · {e['path']} {span} · {','.join(e['targets'])}")
+    reg = root / FIXTURE_KIT / "namespaces.toml"
+    rc = eg.build_resolve_context(root, reg)
+    try:
+        reds = eg.check_edges(mine, eg.read_edge_types(), ti.read_namespaces(reg), rc["classes"])
+        r_reds, counts = eg.run_resolve(mine, rc)
+    finally:
+        if rc["con"] is not None:
+            rc["con"].close()
+    for r in reds + r_reds:
+        say(r)
+    say(f"{len(mine)} {site} edge(s), {len(reds)} red, {counts['resolved']} target(s) resolved, "
+        f"{len(r_reds)} unresolved, {counts['unarmed']} unarmed")
+    got = sorted((e["type"], e.get("source", ""), e["path"], e["line"], e.get("end_line"), tuple(e["targets"])) for e in mine)
+    if plant == "edges-annotation":
+        want = sorted([("part-of", "", "src/alpha.py", 1, 4, ("feature.alpha",)),
+                       ("implements", "src/alpha.py::alpha", "src/alpha.py", 7, None, ("feature.alpha",))])
+    elif plant == "edges-class-from":
+        want = [("found-by", "class.fixture-class", "memory/gotchas/fixture-class.md", 5, None, EDGES_REVIEWS)]
+    elif plant == "edges-dossier":
+        want = sorted([("part-of", "fixture-key", "memory/map/features/alpha.md", 1, None, ("feature.alpha",)),
+                       ("part-of", "", "src/alpha/a.py", 1, None, ("feature.alpha",))])
+    else:
+        first = run_git(root, "rev-parse", "HEAD").strip()[:12]
+        want = [("decides", "TOOL-tFix-2", "memory/DECISIONS.md", 3, None, ("feature.alpha", "TOOL-tFix-1", first))]
+    ok = got == want and not reds and not r_reds
+    if plant == "edges-decision-row":
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            brc = run_verb(root, "bundle", "feature.alpha", sets={})
+        listed = [ln for ln in buf.getvalue().splitlines() if ln.startswith("tags:   memory/DECISIONS.md:") and " · decides · " in ln]
+        say(f"bundle feature.alpha: rc={brc}, " + (f"lists {listed[0][len('tags:   '):]}" if listed else "lists NO decision row"))
+        ok = ok and brc == 0 and len(listed) == 1
+    say(f"{site} edges {'as' if ok else 'NOT as'} expected")
+    return 0 if ok else 1
 
 
 #: TOOL-dTotalRecall-10 S4's `repeat-heading`: one H2 repeated, then a heading whose own fold is the repeat's suffix
@@ -834,6 +945,13 @@ def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
         files[f"{kit}/namespaces.toml"] += rows
         files[".memory-tree.conf"] += 'FAMILIES="tooling:TOOL"\n'
         files["memory/guides/ALPHA.md"] = GUIDE + "\nthe pocket `record.witness` holds no record file\n"
+    if plant in EDGES_SITES:  # TOOL-dLinkedLibrary-17 S7: feature.alpha declared, the shipped native classes, a family
+        shipped = (KIT_DIR / "namespaces.toml").read_text(encoding="utf-8")
+        files[".memory-tree.conf"] += 'FAMILIES="tooling:TOOL"\n'
+        files[f"{kit}/namespaces.toml"] += (derive_fixture_row("feature", "fixture_tags:extract_declared", "selects")
+                                            + "\n" + shipped[shipped.index("\n[[native]]") + 1:])
+        files["tools/corekit/core.tags"] += "feature.alpha\n"
+        files.update(derive_edges_files(plant))
     if plant == "unclosed-fence":
         files["memory/guides/ALPHA.md"] = GUIDE + UNCLOSED
     if plant == "unclosed-record":
@@ -974,6 +1092,8 @@ def run_plant(root, top, plant, sets) -> int:
         return run_kit_verb(*args, kit_rel=FIXTURE_KIT, **kw)
     if plant.startswith("positional-"):
         return run_positional_plant(root, top, plant, say, lambda: run_verb(root, "check", None, sets=sets))
+    if plant in EDGES_SITES:
+        return run_edges_plant(root, plant, say, run_verb)
     if plant.startswith("bundle-"):
         import contextlib
         import io

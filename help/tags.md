@@ -239,6 +239,7 @@ id pinned to a hash (`kit.y@1a2b3c4d`). The set, as `--list` prints it:
 | `reads` | `read-by` | `item`, `role` | `kind` | none |
 | `writes` | `written-by` | `item`, `role` | `kind` | none |
 | `promoted-from` | `promoted-to` | `unit`, `scenario` | any | none, and written by `instructions.edit` alone |
+| `found-by` | `found` | `record` | any | none |
 
 `any` is every registered namespace and every native id. `selects` is every namespace whose row in
 `namespaces.toml` has `role = "selects"`, so a selector namespace a later build registers is an
@@ -268,7 +269,14 @@ resolves.
 its `**Caused-by:**` and `**Made-by:**` lines, or a typed record's `- **Caused-by:**` and
 `- **Made-by:**` fields, each key once, read by memory-tree's one header reader; a spec's `**Carries:**` line as `carries-clause`; a
 work order's `gov:handoff` marker's `unit=` and `build=` as `serves`; an instruction unit's `edges`,
-`scope`, `required-by` and `enforced-by`; a code note's `refs=` segment; and a commit's trailers,
+`scope`, `required-by` and `enforced-by`; a code note's `refs=` segment; a code note's span as
+`part-of` its tags, the edge carrying the span's first and last line, and a `gov:feature` anchor as
+`implements` sourced at the definition it heads, both from `annotations.py spans`; a bug class's
+`from:` as one `found-by` edge to the review records its items name, never the finding id, from
+`gotchas.py --front-matter`; a map dossier's claimed keys and the tracked paths its globs attribute as
+`part-of` its feature, from the codebase-map kit's `gen_map.py --dossiers`, its `decisions` list read as
+no edge since `decided-by` is derived; a decision log row as `decides` its `decides=` targets and the
+commit that first wrote it, from `row_grammar.py --decisions --json`; and a commit's trailers,
 `Pass:`, `Gov-Unit:` and `Gov-Item:` as `serves`, `Gov-Act:` as `made-by`, `Gov-Session:` as
 `runs-in` and `Decided:` as `decides`. The trailer keys are the `[[trailer]]` rows of `edges.toml`. A
 row may carry no `type`: it registers a key that carries a value and no edge, which `Gov-Transition:`,
@@ -303,7 +311,7 @@ red, since the hygiene check already reds it. Nothing grades an edge's source ag
 id's section (`PLAY-dOrderedCharter-24#goal`) stays `unarmed`.
 
 - **List the set:** `python tools/playbook/edge_grammar.py --list` prints each type with its inverse,
-  `From`, `To` and `Pin`, then `edges: 27 types, 26 declared, 1 derived` and the trailer keys.
+  `From`, `To` and `Pin`, then `edges: 28 types, 27 declared, 1 derived` and the trailer keys.
 - **Check a file:** `python tools/playbook/edge_grammar.py --parse memory/guides/BUILD-METHOD.md`
   prints each edge and each red, then the derived inverses or the red count. It exits 1 on a red.
 - **Check the tree:** `python tools/playbook/edge_grammar.py --check` reads every site and the commit

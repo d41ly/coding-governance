@@ -501,6 +501,29 @@ if [ "$_tf" != 0 ]; then echo "FAIL — $_tf role and field namespace arm(s) fai
 echo "PASS — the role and field namespaces' plants"
 fi
 
+# THE TYPED-EDGE SITES' ARMS (TOOL-dLinkedLibrary-17 S7, its New arm line). Four tag-resolver plants, each the edges
+# `read_tree_edges` reads at one site over memory-tree's and codebase-map's verbs run as processes: a note's span to
+# its `gov:end` as `part-of` with its end line and an anchor as `implements` sourced at its definition; a class's
+# three `from:` items as one `found-by` edge to the two review records, resolved, and `none — x` as none; a
+# dossier's claimed key and attributed path as `part-of` its feature and its decision as none; and a log row's
+# `decides=` targets with its first commit as one `decides` edge, listed by `bundle feature.alpha`. What this
+# does not check: a site whose verb prints nothing at a tree it cannot read, which yields no edge.
+_uk=; check_sibling_kit memory-tree tree_lib.py || _uk=memory-tree
+check_sibling_kit codebase-map gen_map.py || _uk=${_uk:-codebase-map}
+if [ -n "$_uk" ]; then echo "UNARMED — the typed-edge sites' plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows tags "$HERE/gov_tag.py" <<PLANTS
+edges-annotation|0|annotation · part-of · src/alpha.py · src/alpha.py lines 1-4 · feature.alpha
+edges-annotation|0|tags: plant edges-annotation · annotation edges as expected
+edges-class-from|0|tags: plant edges-class-from · class edges as expected
+edges-dossier|0|tags: plant edges-dossier · dossier edges as expected
+edges-decision-row|0|lists memory/DECISIONS.md:whole · decides ·
+edges-decision-row|0|tags: plant edges-decision-row · decision edges as expected
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf typed-edge site arm(s) failed"; exit 1; fi
+echo "PASS — the typed-edge sites' plants"
+fi
+
 # THE EDGE GRAMMAR'S ARMS (PLAY-dOrderedCharter-24 §4). Each row runs `edge_grammar.py --fixture` over one
 # plant, the same row shape as the tag resolver's: the two-line block and a fenced line green, each
 # malformed plant naming both its bad lines in one refusal, the closed set's reds, and a selector a fixture

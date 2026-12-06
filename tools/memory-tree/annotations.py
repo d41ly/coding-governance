@@ -3,6 +3,8 @@
 
     python annotations.py check [--only <arm>] [--base <rev>]
     python annotations.py index
+    python annotations.py spans
+    python annotations.py span-share --feature <name> --pattern <regex>
     python annotations.py defined-ids --json
     python annotations.py --fixture --plant <case>
     python annotations.py --selftest
@@ -39,10 +41,25 @@ cites that git does not track. `feature`: each anchor joined both ways with the 
 (`reuse_entries.py`'s `read_reuse_entries`) through the join factory: an anchor no entry of its tag
 names, an accepted or proposed entry's anchor string no line carries, a second anchor of one tag, and
 an anchor in a file no lexer profile reads.
-WHAT THESE DO NOT CHECK: the pairing of a note and its `end` line; a convention entry's anchors; that
+WHAT THESE DO NOT CHECK: a convention entry's anchors; that
 a feature node has a dossier; a ref fitting the tag grammar with no slash, which the edge check
 resolves, so a dangling root-level path spelled like a tag reads as a tag; a triple-quoted string
 opening a line after a dict key's colon, which reads as a docstring.
+
+THE SPAN (TOOL-dLinkedLibrary-17 S4), `derive_note_span`, over the definitions of HEAD's code record,
+the playbook-render kit's `code_record.derive_code_record`, reached in process through the inline
+resolver: a note or anchor heading a definition, blank and decorator lines passed over, spans that
+definition; else a note runs to the first later `gov:end <its first tag>` inside the definition
+enclosing it; else to that enclosing definition's end; else it has none. `spans` prints one JSON object
+per unrefused note and anchor row, `path`, `line`, `word`, `tags`, `span` and `key`; no kit, or a
+degraded record, exits 2 with one `refused` line. `span` (S5) pairs, per file, each note no definition
+spans and each `gov:end` through `tree_lib.scan_family`: `unterminated`, `orphan`, `crossed`,
+`mismatched`, and `nested` for a pair inside another, each `annotations: span: <path> · <verdict> ·
+<message naming the line>`. WHAT IT DOES NOT CHECK: a second fault in a file after its first, a
+note's tags after its first, and a span's body. `span-share` (S6) counts a feature's outside spans,
+runs of pattern lines at most 3 apart in the tracked files outside MEMORY_ROOT a lexer profile reads
+that the codebase-map kit's `gen_map.py --dossiers` does not attribute to the feature, and how many a
+definition encloses: `hybrid loses`, exit 1, at 80% or more.
 
 `markers` (TOOL-dLinkedLibrary-12): every `gov` marker
 word of the tracked text outside MEMORY_ROOT, found by the playbook-render kit's `marker` extractor
@@ -643,8 +660,196 @@ def check_feature_anchors(root, conf) -> tuple:
     return (1 if out else 0), out + [f"{say}{population} rows · {len(out)} findings"]
 
 
+# ------------------------------------------------------------------------------ the span (TOOL-dLinkedLibrary-17)
+
+#: S5: the pairing family, each lead carrying its space so the tag is the factory's name
+SPAN_FAMILY = [("gov:note ", "gov:end ", None)]
+#: S5: the factory's rule words the span arm prints as another verdict
+SPAN_VERDICTS = {"unclosed": "unterminated"}
+#: S6: two matching lines at most this many lines apart join one span, and the share that loses the hybrid
+SPAN_GAP, SPAN_LOSES = 3, 80
+
+
+def read_code_rows(root) -> dict:
+    """`{path: [code_row, ...]}` of HEAD's code record, the playbook-render kit's `derive_code_record`
+    reached in process through the inline resolver (section 8 F5 (a)), each row `(path, key, kind, name,
+    line, end_line, hash)`. LookupError naming the kit where it does not resolve, and the record where it
+    is degraded or does not derive."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        kit = resolve_kit_dir("playbook", "code_record.py", os.path.dirname(os.path.abspath(__file__)))
+    except LookupError as exc:
+        raise LookupError(f"a note's span reads the playbook-render kit's code record, and {exc}") from None
+    if str(kit) not in sys.path:
+        sys.path.append(str(kit))
+    import code_record   # noqa: E402
+    try:
+        record = code_record.derive_code_record(str(root))
+        rows = record.code_row if not record.degraded else None
+    except (RuntimeError, OSError) as exc:
+        raise LookupError(f"HEAD's code record does not derive: {exc}") from None
+    if rows is None:
+        raise LookupError(f"HEAD's code record is degraded ({record.degraded}), so no definition's extent is read")
+    out = {}
+    for row in rows:
+        out.setdefault(row[0], []).append(row)
+    return out
+
+
+def derive_note_span(row, file_rows, code_rows, lines):
+    """S4: `(line, end_line, key)` of one `gov:note` or `gov:feature` row with no `rule`, or None.
+    `file_rows` are its file's scan rows, `code_rows` that file's `code_row` rows and `lines` its text.
+    (1) The first line after `block_end` that is neither blank nor a decorator line is a definition's
+    `line`: that definition. (2) A note: the first later `gov:end <its first tag>` before the `end_line`
+    of the innermost definition enclosing it, key None. (3) That enclosing definition's `end_line`, its
+    key. (4) None. An anchor takes case 1 alone."""
+    n = row["block_end"]   # the 0-based index of the line after the block
+    while n < len(lines) and (not lines[n].strip() or lines[n].lstrip().startswith("@")):
+        n += 1
+    heads = [c for c in code_rows if c[4] == n + 1]
+    if heads:
+        head = min(heads, key=lambda c: -c[5])
+        return head[4], head[5], head[1]
+    if row["word"] != "note":
+        return None
+    enclosing = [c for c in code_rows if c[4] < row["line"] <= c[5]]
+    inner = max(enclosing, key=lambda c: (c[4], -c[5])) if enclosing else None
+    limit = inner[5] if inner else float("inf")
+    end = next((r["line"] for r in sorted(file_rows, key=lambda r: r["line"])
+                if r["word"] == "end" and not r["rule"] and r["tags"][:1] == row["tags"][:1]
+                and row["line"] < r["line"] < limit), None)
+    if end is not None:
+        return row["line"], end, None
+    return (row["line"], inner[5], inner[1]) if inner else None
+
+
+def read_file_lines(root, rel) -> list:
+    """The working-tree text of `rel` at `root`, LF-folded and split, `[]` where it does not read."""
+    try:
+        return (pathlib.Path(root) / rel).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    except OSError:
+        return []
+
+
+def read_span_rows(root, rows=None) -> list:
+    """S4's `spans` rows: one per `scan_annotations` row whose word is `note` or `feature` and whose `rule`
+    is none, `{path, line, word, tags, span, key}`, `span` `[line, end_line]` or None. HEAD's code record is
+    read only where such a row exists; LookupError as `read_code_rows` raises it."""
+    rows = scan_annotations(root) if rows is None else rows
+    picked = [r for r in rows if r["word"] in ("note", "feature") and not r["rule"]]
+    code = read_code_rows(root) if picked else {}
+    by_path, out = {}, []
+    for r in rows:
+        by_path.setdefault(r["path"], []).append(r)
+    for r in picked:
+        span = derive_note_span(r, by_path[r["path"]], code.get(r["path"], []), read_file_lines(root, r["path"]))
+        out.append({"path": r["path"], "line": r["line"], "word": r["word"], "tags": r["tags"],
+                    "span": list(span[:2]) if span else None, "key": span[2] if span else None})
+    return out
+
+
+def check_note_spans(root, conf) -> tuple:
+    """S5, the `span` arm: `(exit, lines)`. Its population is each unrefused `gov:note` no definition spans
+    (S4's cases 2 and 4) and each unrefused `gov:end` row. Per file, the pairing text holds the file's line
+    count of empty lines, each population note's line reading `gov:note <first tag>` and each end line
+    `gov:end <tag>`, read by `tree_lib.scan_family`: its RegionError is the file's refusal, `unclosed`
+    printed `unterminated`, and a span it returns at depth 2 or more is refused as `nested`.
+    WHAT IT DOES NOT CHECK: a second fault in a file after its first, since the walk raises at the first;
+    a note's tags after its first; a span's body, which no reader takes."""
+    say = "annotations: span: "
+    try:
+        memroot = tree_lib.resolve_memory_root(conf)
+        rows = [r for r in read_scan(root, memroot=memroot)[0] if not r["rule"]]
+        spans = read_span_rows(root, rows) if any(r["word"] == "note" for r in rows) else []
+    except (ValueError, OSError, LookupError) as exc:
+        return 2, [f"{say}refused — {exc}"]
+    keyed = {(s["path"], s["line"]): s for s in spans}
+    population = [r for r in rows if r["word"] == "end" or (r["word"] == "note" and keyed[(r["path"], r["line"])]["key"] is None)]
+    if not population:
+        return 0, [f"{say}unarmed: no gov:end line and no note outside a definition"]
+    out, by_path = [], {}
+    for r in population:
+        by_path.setdefault(r["path"], []).append(r)
+    for rel, held in sorted(by_path.items()):
+        text = [""] * max(len(read_file_lines(root, rel)), max(r["line"] for r in held))
+        for r in held:
+            text[r["line"] - 1] = f"gov:{r['word']} {r['tags'][0]}"
+        try:
+            walked = tree_lib.scan_family("\n".join(text), SPAN_FAMILY)
+        except tree_lib.RegionError as exc:
+            out.append(f"{say}{rel} · {SPAN_VERDICTS.get(exc.rule, exc.rule)} · {exc}")
+            continue
+        out += [f"{say}{rel} · nested · line {s.open + 1}: 'gov:note {s.name}' opens inside another note's span and "
+                f"closes at line {s.close + 1}, a pair inside another" for s in walked if s.depth >= 2]
+    return (1 if out else 0), out + [f"{say}{len(population)} rows · {len(out)} findings"]
+
+
+def derive_span_share(root, feature, pattern) -> tuple:
+    """S6: `(spans, inside)` of `feature`'s outside spans: the tracked files outside MEMORY_ROOT a lexer
+    profile reads, whose text matches `pattern` and which `gen_map.py --dossiers` does not list in the
+    feature's `paths`; a span a run of matching lines, two at most SPAN_GAP lines apart joining one run;
+    inside where one `code_row`'s `line` to `end_line` encloses it. LookupError naming the codebase-map kit,
+    the verb, the feature or the record where one does not read."""
+    from backlog import resolve_kit_dir   # noqa: E402
+    try:
+        kit = resolve_kit_dir("codebase-map", "gen_map.py", os.path.dirname(os.path.abspath(__file__)))
+    except LookupError as exc:
+        raise LookupError(f"span-share reads the codebase-map kit's gen_map.py --dossiers, and {exc}") from None
+    p = subprocess.run([sys.executable, str(kit / "gen_map.py"), "--dossiers"], cwd=str(root), capture_output=True,
+                       stdin=subprocess.DEVNULL, env={**os.environ, "CODEBASE_MAP_ROOT": str(root)})
+    said = p.stdout.decode("utf-8", "replace")
+    if p.returncode != 0:
+        why = p.stderr.decode("utf-8", "replace").strip().splitlines()
+        raise LookupError(f"gen_map.py --dossiers exited {p.returncode}: {why[-1] if why else 'no message'}")
+    mine = next((d for d in map(json.loads, said.splitlines()) if d["feature"] == feature), None)
+    if mine is None:
+        raise LookupError(f"gen_map.py --dossiers prints no dossier of the feature {feature}")
+    match, attributed = re.compile(pattern), set(mine["paths"])
+    memroot = tree_lib.resolve_memory_root(read_conf(root))
+    found = {}
+    for rel in read_tracked_paths(root):
+        if rel in attributed or rel.startswith(memroot + "/"):
+            continue
+        lines = read_file_lines(root, rel)
+        if not any(match.search(ln) for ln in lines) or extract_code.resolve_lex_profile(rel, "\n".join(lines)) is None:
+            continue
+        runs = []
+        for n, ln in enumerate(lines, 1):
+            if match.search(ln):
+                if runs and n - runs[-1][1] <= SPAN_GAP:
+                    runs[-1][1] = n
+                else:
+                    runs.append([n, n])
+        found[rel] = runs
+    if not found:
+        return 0, 0
+    code = read_code_rows(root)
+    spans = [(rel, a, b) for rel, runs in found.items() for a, b in runs]
+    inside = sum(any(c[4] <= a and b <= c[5] for c in code.get(rel, ())) for rel, a, b in spans)
+    return len(spans), inside
+
+
+def print_span_share(root, feature, pattern) -> int:
+    """`span-share`: the one verdict line, exit 0 `hybrid holds`, 1 `hybrid loses` at SPAN_LOSES% or more,
+    2 with a `refused` line where a reader does not read or no span is found."""
+    try:
+        n, k = derive_span_share(root, feature, pattern)
+    except (LookupError, re.error, ValueError, OSError) as exc:
+        print(f"annotations: span-share: refused — {exc}")
+        return 2
+    if not n:
+        print(f"annotations: span-share: refused — no tracked file outside the memory root matches {pattern} "
+              f"outside the feature {feature}, so there is no share to measure")
+        return 2
+    share = k * 100 // n
+    loses = share >= SPAN_LOSES
+    print(f"span-share · feature {feature} · {n} spans · {k} inside a derivable definition ({share}%) · gap {SPAN_GAP} · "
+          f"hybrid {'loses' if loses else 'holds'}")
+    return 1 if loses else 0
+
+
 ARMS = {"markers": check_marker_words, "grammar": check_grammar, "resolve": check_resolve,
-        "feature": check_feature_anchors}
+        "feature": check_feature_anchors, "span": check_note_spans}
 
 
 def build_scratch_tree(base, name, files) -> str:
@@ -760,6 +965,29 @@ FX_CONF = 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n'
 FX_SPEC = "memory/builds/dAlpha/spec/2026-01-01-spec-TOOL-dAlpha-1.md"
 
 
+def derive_map_files(feature) -> dict | None:
+    """The codebase-map tree the share plant plants at the default map root: a foundation and one dossier of
+    `feature` claiming and globbing nothing, each `[claims]` table holding exactly the inventory ids the
+    repository holding this kit claims in its own `FOUNDATION.md`, since only an adopter's extractors name
+    them. None where that foundation does not read."""
+    try:
+        host = pathlib.Path(read_git_text(os.path.dirname(os.path.abspath(__file__)), "rev-parse", "--show-toplevel").strip())
+        conf = {"MAP_ROOT": "memory/map"}
+        if (host / ".codebase-map.conf").is_file():
+            tree_lib.parse_conf((host / ".codebase-map.conf").read_text(encoding="utf-8"), conf)
+        text = (host / conf["MAP_ROOT"] / "FOUNDATION.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+        ids = list(tomllib.loads(re.search(r"^```toml[ \t]*$(.*?)^```", text, re.M | re.S).group(1))["claims"])
+    except (OSError, AttributeError, KeyError, tomllib.TOMLDecodeError):
+        return None
+
+    def render_dossier(name):
+        claims = "".join(f"{i} = []\n" for i in ids)
+        return (f'# {name}\n\n```toml\nfeature = "{name}"\ntitle = "the {name} fixture"\nstatus = "shipped"\n'
+                f'streams = ["fixture"]\ndecisions = []\n\n[claims]\n{claims}\n[paths]\nglobs = []\n```\n')
+    return {"memory/map/FOUNDATION.md": render_dossier("foundation"),
+            f"memory/map/features/{feature}.md": render_dossier(feature)}
+
+
 def derive_plants() -> dict:
     """The plants of TOOL-dLinkedLibrary-4's section 6, each `[(variant, files, policy, then, arm, exit,
     wants)]`: `policy` a `(key, value)` planted in `.governance/policy.toml` or None, `then` files a second
@@ -796,7 +1024,49 @@ def derive_plants() -> dict:
 
     anchor, entry = f"# {g}feature feature.alpha\n", build_part("feature.alpha", [f"{g}feature feature.alpha"])
     features = "memory/map/features/"
+    # TOOL-dLinkedLibrary-17 S7: the span plants, each printing its spans (`spans`, the verb run in the plant's
+    # repository) or the span arm's verdict, and the share plant over a planted map
+    alpha, beta = f"# {g}note feature.alpha — a fixture span → layer.memory", f"# {g}note feature.beta — an inner span → layer.memory"
+    end_a, end_b = f"# {g}end feature.alpha", f"# {g}end feature.beta"
+    pair = "\n".join([alpha, "x = 1", end_a, ""])
+    spanned = {
+        "span-definition": "\n".join(["x = 1", alpha, "", "@staticmethod", "def alpha():", "    return 1", "", "y = 2", ""]),
+        "span-inside": "\n".join(["def outer():", "    x = 1", "    " + alpha.lstrip(), "    y = 2", "    return x + y", ""]),
+        "span-end": "\n".join([alpha, "x = 1", "y = 2", end_a, ""]),
+    }
+    verdict = {
+        "span-unterminated": ("\n".join([alpha, "x = 1", ""]), "unterminated · line 1:"),
+        "span-orphan": ("\n".join(["x = 1", end_a, ""]), "orphan · line 2:"),
+        "span-mismatched": ("\n".join([alpha, "x = 1", end_b, ""]), "mismatched · line 3:"),
+        "span-nested": ("\n".join([alpha, "x = 1", beta, "y = 2", end_b, end_a, ""]), "nested · line 3:"),
+        "span-crossed": ("\n".join([alpha, "x = 1", beta, "y = 2", end_a, end_b, ""]), "crossed · line 5:"),
+    }
+    shared = "\n".join(["def alpha_one():", '    return "alpha_lib"', "", "", "def alpha_two():",
+                        '    x = "alpha_lib"', "    return x", ""])
+    planted_map = derive_map_files("alpha")
+    loses = ((1, "hybrid loses"), (0, "· 2 inside a derivable definition (66%) · gap 3 · hybrid holds")) if planted_map \
+        else ((2, "span-share: refused"), (2, "span-share: refused"))
+    span_plants = {
+        "span-definition": [("decorated", {"src/s.py": spanned["span-definition"]}, None, None, "spans", 0,
+                             ("line 2 · note · span [5, 6] · key src/s.py::alpha",))],
+        "span-inside": [("enclosed", {"src/s.py": spanned["span-inside"]}, None, None, "spans", 0,
+                         ("line 3 · note · span [3, 5] · key src/s.py::outer",))],
+        "span-end": [("to-end", {"src/s.py": spanned["span-end"]}, None, None, "spans", 0,
+                      ("line 1 · note · span [1, 4] · key None",)),
+                     ("paired", {"src/s.py": spanned["span-end"]}, None, None, "span", 0, "span: 2 rows · 0 findings")],
+        **{name: [("refused", {"src/s.py": text}, None, None, "span", 1, f"span: src/s.py · {want}")]
+           for name, (text, want) in verdict.items()},
+        "span-refused": [("span", {"src/s.py": pair + f"y = 2\n# {g}end\n"}, None, None, "span", 0,
+                          "span: 2 rows · 0 findings"),
+                         ("grammar", {"src/s.py": pair + f"y = 2\n# {g}end\n"}, None, None, "grammar", 1,
+                          site("src/s.py", 5) + " · end takes one tag")],
+        "span-none": [("none", {"src/a.py": "x = 1\n"}, None, None, "span", 0, "span: unarmed:")],
+        "span-share-loses": [("loses", {"src/a.py": shared, **(planted_map or {})}, None, None, "span-share", *loses[0]),
+                             ("holds", {"src/a.py": shared, "src/b.py": 'NAME = "alpha_lib"\n', **(planted_map or {})},
+                              None, None, "span-share", *loses[1])],
+    }
     return {
+        **span_plants,
         "note-grammar": [("bad-lines", {"src/g.py": grammar}, None, None, "grammar", 1, bad)],
         "scan-sources": [("three-sources", {"src/s.py": scan, "bin/tool": shebang}, None, None, "scan", 0,
                           (site("src/s.py", 3) + " · note", site("src/s.py", 5) + " · note", "bin/tool:2 · note",
@@ -861,6 +1131,16 @@ def run_plant(base, plant) -> list:
             write_scratch_commit(root, "the plant, touched")
         if arm == "scan":
             code, lines = 0, [f"annotations: scan: {r['path']}:{r['line']} · {r['word']}" for r in scan_annotations(root)]
+        elif arm in ("spans", "span-share"):   # the verb itself, run in the plant's repository (AC7)
+            argv = ["spans"] if arm == "spans" else ["span-share", "--feature", "alpha", "--pattern", "alpha_lib"]
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            p = subprocess.run([sys.executable, os.path.abspath(__file__), *argv], cwd=root, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", env=env, stdin=subprocess.DEVNULL)
+            lines = p.stdout.splitlines() + p.stderr.splitlines()
+            if arm == "spans" and p.returncode == 0:
+                lines = [f"annotations: spans: {r['path']} · line {r['line']} · {r['word']} · span {r['span']} · key {r['key']}"
+                         for r in map(json.loads, lines)]
+            code = p.returncode
         else:
             code, lines = ARMS[arm](root, {**read_conf(root), BASE_KEY: first})
         out.append((label, code, lines))
@@ -890,7 +1170,8 @@ def main(argv) -> int:
     if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in derive_plants():
         return run_fixture(argv[2])
     verb, rest, only, base = (argv[0] if argv else ""), argv[1:], None, None
-    ok = (verb == "index" and not rest) or (verb == "defined-ids" and rest == ["--json"]) or verb == "check"
+    ok = ((verb in ("index", "spans") and not rest) or (verb == "defined-ids" and rest == ["--json"])
+          or verb == "check" or (verb == "span-share" and len(rest) == 4 and rest[0::2] == ["--feature", "--pattern"]))
     while verb == "check" and rest and ok:
         if len(rest) >= 2 and rest[0] == "--only" and rest[1] in ARMS:
             only, rest = rest[1], rest[2:]
@@ -899,7 +1180,8 @@ def main(argv) -> int:
         else:
             ok = False
     if not ok:
-        print(f"usage: annotations.py check [--only {'|'.join(ARMS)}] [--base <rev>] | index | defined-ids --json"
+        print(f"usage: annotations.py check [--only {'|'.join(ARMS)}] [--base <rev>] | index | spans"
+              " | span-share --feature <name> --pattern <regex> | defined-ids --json"
               f" | --fixture --plant {'|'.join(derive_plants())} | --selftest", file=sys.stderr)
         return 2
     try:
@@ -907,6 +1189,16 @@ def main(argv) -> int:
     except OSError as exc:
         print(f"annotations: refused — no repository holds {os.getcwd()}: {exc}")
         return 2
+    if verb == "span-share":
+        return print_span_share(root, rest[1], rest[3])
+    if verb == "spans":
+        try:
+            rows = read_span_rows(root)
+        except (LookupError, ValueError, OSError) as exc:
+            print(f"annotations: spans: refused — {exc}")
+            return 2
+        write_stdout_bytes("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+        return 0
     conf = read_conf(root)
     if verb in ("index", "defined-ids"):
         import id_grammar   # noqa: E402

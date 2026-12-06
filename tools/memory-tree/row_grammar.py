@@ -1473,7 +1473,8 @@ def derive_first_commits(root, conf, rev):
 
 def derive_decision_rows(root, conf, rev="HEAD"):
     """One dict per decision row: each keyed row of `<memory>/DECISIONS.md` and its rotated archives
-    (`id`, `text`, `source` "log", `decides`, `refused`), then each `Decided:` trailer value on `rev`'s
+    (`id`, `text`, `source` "log", `decides`, `refused`, and the `path` and 1-based `line` it is read at,
+    TOOL-dLinkedLibrary-17 S3), then each `Decided:` trailer value on `rev`'s
     history (`key` "<sha12>:<k>", `text`, `source` "trailer", `decides` [sha12]).
 
     A log row's `decides` is its written targets, each graded by the playbook kit's edge grammar, then
@@ -1492,7 +1493,7 @@ def derive_decision_rows(root, conf, rev="HEAD"):
         except OSError:
             raise Problem(f"row-grammar: {p} is tracked but is not on disk, so its decision rows could not "
                           f"be read") from None
-        for _n, line in unfenced_lines(text):
+        for n, line in unfenced_lines(text):
             mm = rowre.match(line) if line is not None else None
             if not mm:
                 continue
@@ -1510,7 +1511,8 @@ def derive_decision_rows(root, conf, rev="HEAD"):
             sha = first.get(body.strip())
             if sha:
                 decides.append(sha)
-            rows.append({"id": rid, "text": body, "source": "log", "decides": decides, "refused": refused})
+            rows.append({"id": rid, "text": body, "source": "log", "decides": decides, "refused": refused,
+                         "path": p, "line": n})
     import commit_trailers  # noqa: E402  the one trailer reader (TOOL-dDeclaredLoop-23 S3), at the call
     try:
         commits = commit_trailers.read_commits(root, [rev], keys=("Decided",))
