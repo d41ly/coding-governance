@@ -66,7 +66,7 @@ RUBRIC = (
     "Is the row superseded, retired or refuted by a later row or record, so nothing in it still binds? "
     "Then `minor`, home the build record holding it.",
     "Does a gotcha's `decision:` field cite the row? Then `minor`, home that gotcha, which states its rule.",
-    "Does it set one or more keys of `tools/policy/catalogue.toml`? Then `owner-ruling`, home `policy:<key>`.",
+    "Does it set one or more keys of the policy kit's `catalogue.toml`? Then `owner-ruling`, home `policy:<key>`.",
     "Does it raise, lower or exempt a gate's row, such as a size limit, a ceiling or a pin? Then `waiver`, "
     "home the registry recording that change under the row's id.",
     "Run `git grep -lw <id>` over `memory/guides/`, `memory/HYGIENE.md`, `memory/TEMPLATE-SPEC.md` and every "
@@ -221,7 +221,7 @@ def render_routing_record(date, rows, labels_a, labels_b, settled, moved, archiv
     lines = ["**Serves:** log " + UNIT,
              "**Caused-by:** " + UNIT, "",
              f"# {UNIT} — the decision log's routing, {date}", "",
-             f"{len(rows)} rows routed, {len(moved)} moved byte-identical to `{archive}`.", "",
+             f"{len(rows)} rows routed (DERIVED), {len(moved)} moved byte-identical to `{archive}`.", "",
              "| # | Row | Rater A | Rater B | Settled | Home | Fate |", "|---|---|---|---|---|---|---|"]
     # ponytail: the ordinal leads because a pipe-table row's first cell DEFINES its id (id_grammar's anchors),
     # and this record cites rows other builds own
@@ -234,7 +234,7 @@ def render_routing_record(date, rows, labels_a, labels_b, settled, moved, archiv
 
 def render_pointer_row(n, archive, record) -> str:
     """The pointer row the log gains, ending in its `decides=` segment."""
-    return (f"- **{UNIT}** — the log keeps major decisions only: {n} rows rotated to {archive}, which resolves at "
+    return (f"- **{UNIT}** — the log keeps major decisions only: {n} rows (DERIVED) rotated to {archive}, which resolves at "
             f"the declared home TOOL-dHomedResolver-4 names; each row's home in builds/{BUILD}/build/{record} · "
             f"decides=record-kind.decision")
 
@@ -263,7 +263,7 @@ def write_rotation(root, conf, rows, moved, date, record) -> str:
     last = max((n for n, i in enumerate(i for i in range(len(lines)) if i not in cut) if i in stay),
                default=len(kept) - 1)
     kept.insert(last + 1, render_pointer_row(len(rows_out), archive, record) + eol)
-    note = (f"> **Rotated {date}** — {len(rows_out)} rows moved byte-identical to [`{archive}`]({archive}) by "
+    note = (f"> **Rotated {date}** — {len(rows_out)} rows (DERIVED) moved byte-identical to [`{archive}`]({archive}) by "
             f"{UNIT}'s routing; each row's home in `builds/{BUILD}/build/{record}`. Nothing deleted.{eol}>{eol}")
     at = 2 if len(kept) > 1 and not kept[1].strip() else 1
     kept.insert(at, note)

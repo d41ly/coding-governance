@@ -2077,10 +2077,10 @@ def cmd_selftest() -> int:
             return str(pid) in out.split()
         heads, real_run = [], run_bounded
 
-        def spy_run(argv, cwd, ceiling):
+        def run_spied(argv, cwd, ceiling):
             heads.append(argv[0])   # the head each observed run hands `Popen`
             return real_run(argv, cwd, ceiling)
-        globals()["run_bounded"] = spy_run
+        globals()["run_bounded"] = run_spied
         try:
             t0 = time.monotonic()
             ttext = run_capture(lambda: cmd_observe(tt, ct, "c-tree"))
