@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one
 
-**Status:** DEFERRED · rev-9 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0280@62ada92d whole
 

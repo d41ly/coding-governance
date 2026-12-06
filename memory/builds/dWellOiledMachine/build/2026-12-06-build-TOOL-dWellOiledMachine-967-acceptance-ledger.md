@@ -24,7 +24,7 @@ Owed to the main loop at the close:
   - Every literal was a key of `tools/workflows/messages.json`, and none was missing.
   - No key of the table went unnamed.
   - `optin-undeclared` and `reader-unloaded` were each spelled by a refusal call.
-- AC3 — `python tools/playbook/render_playbook.py --check-render --scope messages` reported 4 files checked and 0
+- AC3 — `python tools/playbook/render_playbook.py --check-render --scope messages` reported 4 files checked (PINNED 2026-12-07) and 0
   drifted (exit 0). The schema half is owed, as above.
 - AC4 — a `node -e` call of `checkSpecAuditDeclared` with `repo: 7` returned the table's text for
   `hooks.spec-audit-optin.optin-undeclared.repo`. It opened `BLOCKED by agent-cap:`, carried the opt-in explanation
