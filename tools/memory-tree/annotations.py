@@ -780,8 +780,9 @@ def derive_plants() -> dict:
         render_note("layer.memory,practice.land", refs="TOOL-dAlpha-1"), "# callers MUST hold the lock", "x = 7",
         f"# {g}feature feature.alpha", "x = 8",
         f"# {g}end layer.memory", ""])
-    bad = ("src/g.py:1 ·", "src/g.py:3 ·", "src/g.py:5 ·", "src/g.py:7 ·", "src/g.py:9 ·", "src/g.py:13 ·",
-           "!src/g.py:15 ·", "!src/g.py:16 ·", "!src/g.py:18 ·", "!src/g.py:20 ·", "!src/g.py:12 ·")
+    site = "{}:{}".format
+    bad = (tuple(site("src/g.py", n) + " ·" for n in (1, 3, 5, 7, 9, 13))
+           + tuple("!" + site("src/g.py", n) + " ·" for n in (15, 16, 18, 20, 12)))
     scan = (f'"""A module.\n\n{g}note layer.memory — a docstring note → layer.memory\n"""\n'
             f"{render_note('layer.memory', 'a comment note')}\n"
             f'TEXT = "{render_note("layer.memory", "inside a string")}"\n')
@@ -798,31 +799,33 @@ def derive_plants() -> dict:
     return {
         "note-grammar": [("bad-lines", {"src/g.py": grammar}, None, None, "grammar", 1, bad)],
         "scan-sources": [("three-sources", {"src/s.py": scan, "bin/tool": shebang}, None, None, "scan", 0,
-                          ("src/s.py:3 · note", "src/s.py:5 · note", "bin/tool:2 · note", "!src/s.py:6"))],
+                          (site("src/s.py", 3) + " · note", site("src/s.py", 5) + " · note", "bin/tool:2 · note",
+                           "!" + site("src/s.py", 6)))],
         "grammar-values": [
             (value, {"src/b.py": block}, (GRAMMAR_KEY, value), {"src/b.py": edited}, "grammar", code, want)
             for value, code, want in (("voluntary", 0, "grammar: unarmed"), ("pushed-at-read", 0, "grammar: unarmed"),
-                                      ("required", 1, "src/b.py:2 · a comment block a hunk touches"))],
+                                      ("required", 1, site("src/b.py", 2) + " · a comment block a hunk touches"))],
         "refs-dangling-id": [
             ("dangling", {"src/a.py": render_note("layer.memory", refs="TOOL-dAlpha-2") + "\n"}, None, None, "resolve", 1,
-             "src/a.py:1 · refs= names TOOL-dAlpha-2, which no record defines"),
+             site("src/a.py", 1) + " · refs= names TOOL-dAlpha-2, which no record defines"),
             ("defined", {"src/a.py": render_note("layer.memory", refs="TOOL-dAlpha-1") + "\n"}, None, None, "resolve", 0,
              "· 0 findings")],
         "refs-dangling-path": [
             ("dangling", {"src/a.py": render_note("layer.memory", refs="memory/nope.md") + "\n"}, None, None, "resolve", 1,
-             "src/a.py:1 · refs= names memory/nope.md, which git does not track"),
+             site("src/a.py", 1) + " · refs= names memory/nope.md, which git does not track"),
             ("defined", {"src/a.py": render_note("layer.memory", refs=FX_SPEC) + "\n"}, None, None, "resolve", 0,
              "· 0 findings")],
         "scope-values": [
             ("notes", {"src/a.py": scope}, (SCOPE_KEY, "notes"), None, "resolve", 0, ("resolve: unarmed", "!TOOL-")),
             ("every-comment-ref", {"src/a.py": scope}, None, None, "resolve", 1,
-             ("src/a.py:3 · cites TOOL-dAlpha-7", "!TOOL-zFix-3"))],
+             (site("src/a.py", 3) + " · cites TOOL-dAlpha-7", "!TOOL-zFix-3"))],
         "feature-no-entry": [("no-entry", {"src/a.py": anchor}, None, None, "feature", 1,
-                              "src/a.py:1 · the anchor feature.alpha is named in the anchors of no reuse entry")],
+                              site("src/a.py", 1)
+                              + " · the anchor feature.alpha is named in the anchors of no reuse entry")],
         "entry-no-anchor": [("no-anchor", {features + "alpha.reuse.toml": entry}, None, None, "feature", 1,
                              f"{features}alpha.reuse.toml:")],
         "feature-twice": [("twice", {"src/a.py": anchor, "src/b.py": anchor, features + "alpha.reuse.toml": entry},
-                           None, None, "feature", 1, "src/b.py:1 · a second anchor of feature.alpha")],
+                           None, None, "feature", 1, site("src/b.py", 1) + " · a second anchor of feature.alpha")],
         "feature-no-pack": [("no-pack", {"notes.txt": anchor.lstrip("# "), features + "alpha.reuse.toml": entry},
                              None, None, "feature", 1, "notes.txt:1 · an anchor in a file no lexer profile reads")],
         "feature-joined": [("joined", {"src/a.py": anchor, features + "alpha.1.reuse.toml": entry,
