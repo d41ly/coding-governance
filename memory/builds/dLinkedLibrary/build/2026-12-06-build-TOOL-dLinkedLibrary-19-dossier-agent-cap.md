@@ -194,7 +194,7 @@ from the transcript, never the agent ledger (`TOOL-aOrientedCast-21`).
   verify agent" needs a session-to-build binding no payload field provides. Accepted because the
   concurrency rule binds every fan-out to the same number anyway; the residual is a wide fan-out that
   is legitimately not a review.
-- **The enclosing-opener walk is defeated by two nested wrappers or 59 lines of distance** between the
+- **The enclosing-opener walk is defeated by two nested wrappers or 59 lines of distance** between the (PINNED)
   `.map` and the `agent(` call. It needs a statement-level walk rather than an opener count, and the
   58/59 boundary is unfixtured. Tracked as `TOOL-aNumeralWarden-2`.
 - **The static scan cannot size a dynamically-built array**, by construction. It enforces "use the

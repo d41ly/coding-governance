@@ -36660,11 +36660,8 @@ memory/gotchas/arm-literal-strands-on-message-edit.md	check-unattended.test.sh:7
 memory/gotchas/fold-text-is-unreviewed-surface.md	BUILD-METHOD M8	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/guides/BUILD-METHOD.md	HYGIENE check 5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/guides/UNATTENDED-ASKS.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/map/features/build-method.md	kit-dogfood-parity.test.sh:30	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/build-method.md	tools/memory-tree/adopt-memory-tree.sh:59	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/build-method.md	tools/memory-tree/kit-dogfood-parity.test.sh:53	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/map/features/review-harnesses.md	drift-audit-code.js:48	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/map/features/review-harnesses.md	drift-audit-state.js:47	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 skills/session-kickoff/manifest-check.sh	run-gates.sh:407	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 skills/session-kickoff/manifest-check.test.sh	manifest-check.sh:60	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/check-install-prefix.test.sh	qdemo/colon.sh:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

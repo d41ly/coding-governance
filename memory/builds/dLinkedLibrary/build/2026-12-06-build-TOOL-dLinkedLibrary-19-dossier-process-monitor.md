@@ -61,7 +61,7 @@ conditional is what keeps the runner installable alone.
   captured fixtures only and its arms say so rather than implying coverage.
 - **"Parentless" is not "abandoned" on Windows.** A parent exiting neither reparents its children nor
   clears the field, so `explorer.exe`, `csrss.exe` and every long-lived desktop process reads
-  parentless — 24 of 337 rows, 18 of them over an hour old. Only the SCOPE FENCE separates those from
+  parentless — 24 of 337 rows, 18 of them over an hour old. Only the SCOPE FENCE separates those from (PINNED)
   a real orphan, which is why the fence runs before the classifier and why that ordering is a safety
   requirement rather than tidiness.
 - **The kit's self-tests are withheld from adopters** (`project-owned` in `kit.toml`, `subject = kit`

@@ -24,7 +24,7 @@ map had no playbook dossier until now.
 - The edge check `tools/playbook/edge_grammar.py --check` reads every site's edges through one adapter per site, the spec's `**Carries:**` line through `design_lib.parse_binding_lines` and the `**Serves:**` line through `tree_lib.read_bindings`, never a second regex, and resolves them through the tag index, the `[[native]]` classes' resolvers and the design view's committed revisions; it is the `edges` leg of the `tags` pack (PLAY-dOrderedCharter-28).
 - The writing practice's checks `tools/playbook/writing_practice.py` read records from the tree, never through the tag index, folding a heading through `tag_index.derive_heading_seg` and keeping the unpinned facts in a keyed list found by `positional.derive_list_path`; a heading or door finding under the builds folder is frozen and printed, while a new unpinned fact reds anywhere, and the module resolves memory-tree inside the functions that need it, never at import. Its `check` is the `writing practice (records and units)` leg and `check one-owner` the `one-owner` leg, both in the `tags` pack, and the resolver's `retired` check reads the compare base's section rows on every run (PLAY-dOrderedCharter-29).
 - Its `[[regenerate]]` render row is staged, stage 1: run-gates' `regen.py` re-renders it on `--regen`, and every bar proves it fresh with this kit's `[check]` first (TOOL-aPrimedIndex-1).
-- **The size ceiling is 49152 bytes, and that is a REVERSAL.** It read 32 KiB and "never raise the
+- **The size ceiling is 49152 bytes, and that is a REVERSAL.** It read 32 KiB and "never raise the (PINNED)
   limit" in four carriers until 2026-08-16, when the owner ordered the raise
   (`memory/DECISIONS.md`, `TOOL-aSiftedPlaybook-1`). Three prior units cite the old ceiling as a
   binding constraint; their reasoning stands and their premise does not. Read the live limit from
@@ -34,8 +34,8 @@ map had no playbook dossier until now.
   `tools/template-size-limits.txt` rather than passed in argv. It used to be a POSITIONAL, and the
   positional was load-bearing: it beat the environment, so raising the template's default could not
   move the engine's cap. The declaration therefore OUTRANKS the environment — moving the number out
-  of argv without that ordering would have let `MAX_BYTES=999999` lift the engine from 18 KiB to
-  48 KiB, silently undoing a property a landed unit built and verified. TOOL-dGroundRules-9 then
+  of argv without that ordering would have let `MAX_BYTES=999999` lift the engine from 18 KiB to (PINNED)
+  48 KiB, silently undoing a property a landed unit built and verified. TOOL-dGroundRules-9 then (PINNED)
   retired the positional and the environment both: the policy kit's `budgets.py` reads the
   declaration, at the landed revision, and `budgets.enforce` decides whether a breach refuses.
 - **The high-water ratchet is ADVISORY and never changes the exit code.** It replaces the forcing
@@ -45,7 +45,7 @@ map had no playbook dossier until now.
   fires forever, the permanently-red decoration `tools/drift-audit/drift_signals.py` names as an
   anti-pattern.
 - **The record is KEYED BY MEASURED FILE**, one `<path>\t<bytes>` row per subject, because one
-  shared number cannot serve two consumers ~14 KB apart: the smaller could never warn, and a
+  shared number cannot serve two consumers ~14 KB apart: the smaller could never warn, and a (PINNED)
   `--bump` on it would make the larger warn on every run forever.
 - **Both ceilings are DECLARED, not hardcoded.** `tools/template-size-limits.txt` holds one row per
   measured file with the value's history beside it, on `READ_PATH_CEILING`'s pattern. Resolution is

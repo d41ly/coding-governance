@@ -157,7 +157,7 @@ build harness refuses a declared `specAudit` beside no pinned `base` (`TOOL-aGra
   harnesses only, and a rule that lives in a gate rather than in the hook is still blind to the
   modality where the defect happens.
 - **NEITHER sibling parses `args`.** Both are `const a = args || {}` with no JSON parse, at
-  `drift-audit-state.js:47` and `drift-audit-code.js:48`, so a caller handing either a string falls
+  `tools/workflows/drift-audit-state.js@e492e4bf4:47` and `tools/workflows/drift-audit-code.js@8df892b86:48`, so a caller handing either a string falls
   back to the current directory — the wrong-repository defect `tier2-review.js` was hardened against
   and neither sibling was. Deliberately out of scope for the port, and tracked as
   `TOOL-dTieredTribunal-4`.

@@ -5,7 +5,7 @@
 ## Constraints & why
 
 The assertion is UNIQUENESS WITHIN A FILE, and the obvious alternative was rejected on measurement.
-"Every row parses" is a check that cannot fail here — 137 of 137 rows keyed on the day it shipped —
+"Every row parses" is a check that cannot fail here — 137 of 137 rows keyed on the day it shipped — (PINNED)
 over a property `merge-rows.py` already enforces at merge time, where it can actually be violated.
 Shipping it would have been a second answer to a question another leg answers, and a fixture that
 passes by finding nothing. Keyability survives only as the precondition that makes the uniqueness

@@ -23,13 +23,13 @@ here grades a run; the merge bar does that.
 **The RENDER rides an existing leg; the CARRIERS needed their own.** The method is a third `PAIRS`
 row on `kit-dogfood-parity.test.sh`, whose two arms already cover the two ways a rendered document
 goes wrong. But nothing enumerated the files POINTING at it, so `check-method-carriers.sh` and its
-self-test were added — 47 legs to 49. A self-test is itself a leg here, and both argv paths must
+self-test were added — 47 legs to 49. A self-test is itself a leg here, and both argv paths must (PINNED)
 appear in the charter gate suite or drift counts the uncredited one against a pin sitting exactly at
 its ceiling.
 
-**The render direction is TEMPLATE to LIVE.** `kit-dogfood-parity.test.sh:30` states it and `:66`
+**The render direction is TEMPLATE to LIVE.** `tools/memory-tree/kit-dogfood-parity.test.sh@ddb1994d8:30` states it and `:66`
 implements it as `render "$ship" > "$live"`. Four memory-recall hits assert the opposite and are
-stale; the spec's §10 records the discrepancy, because the same probe will mislead the next reader.
+stale; the spec's §10 records the discrepancy, because the same probe will mislead the next reader. (PINNED)
 
 ## Shared seams
 

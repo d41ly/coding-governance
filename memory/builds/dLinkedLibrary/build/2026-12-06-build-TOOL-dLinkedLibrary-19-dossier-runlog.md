@@ -32,7 +32,7 @@ sourcing reads it, because the kit ships and an adopter's root need not be `memo
 a root that leaves the repository, because units write under it.
 
 **Cost is counted, not timed.** Parsing is one split per line; the self-test patches `re.compile`
-and `subprocess.Popen` and counts zero of each over 100,000 lines, with a liveness probe proving the
+and `subprocess.Popen` and counts zero of each over 100,000 lines, with a liveness probe proving the (PINNED)
 counters can move. Wall time is printed report-only, and the leg's budget row is the cost verdict.
 
 **Redaction is ONE table of data, applied once on read, and every row carries its own proof.** The

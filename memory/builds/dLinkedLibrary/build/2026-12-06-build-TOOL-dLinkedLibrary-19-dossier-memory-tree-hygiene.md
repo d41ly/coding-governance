@@ -58,8 +58,8 @@ set in the file, because a project conf must not be able to spoof which engine g
 
 | class | byte bound | line bound |
 |---|---|---|
-| `guides/*.md` | `GUIDE_CAP_BYTES`, 96 KB default | `GUIDE_CAP_LINES`, 1200 by default |
-| `builds/*/README.md` | 25 KB (hardcoded) | none |
+| `guides/*.md` | `GUIDE_CAP_BYTES`, 96 KB default, PINNED | `GUIDE_CAP_LINES`, 1200 by default |
+| `builds/*/README.md` | 25 KB (hardcoded, PINNED) | none |
 | `<MAP_ROOT>/features/*.md` | `DOSSIER_CAP_BYTES` | none |
 | every other row document | `ROW_DOC_CAP_BYTES` | none |
 
@@ -220,7 +220,7 @@ The attended lander's mint names its unit through the leg's `--newest-unit` verb
   missing its evidence — and never the truncation, so the message points away from the cause.
   Class: `inline-fence-swallows-the-rest-of-the-file.md`.
 
-- The `builds/*/README.md` class at 25 KB has no byte-axis arm — `TOOL-aRelaxedShard-2`. A
+- The `builds/*/README.md` class at 25 KB has no byte-axis arm — `TOOL-aRelaxedShard-2`. A (PINNED)
   class whose ONLY bound is bytes is currently unarmed.
 - Checks 6 and 7 measure RAW working-tree bytes, so an adopter without the `eol=lf` pin gets a
   platform-dependent cap: a CRLF checkout adds one byte per line — `TOOL-aRootedPrefix-3`.

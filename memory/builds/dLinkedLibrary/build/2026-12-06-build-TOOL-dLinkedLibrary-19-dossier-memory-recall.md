@@ -25,7 +25,7 @@ dossier's `harness-hooks` claim.
   the definition-home filter over `records`, and its pattern takes the directory segment below the
   root as OPTIONAL — upstream's tree is `<root>/<dir>/DECISIONS.md`, this kit's own adopter writes a
   FLAT `<root>/DECISIONS.md`, and a pattern requiring the segment matched nothing here. Measured
-  before the fix: 0 files of 1325; after: 9 index files, and `spine` went 0 documents to 755. An
+  before the fix: 0 files of 1325; after: 9 index files, and `spine` went 0 documents to 755. An (PINNED)
   index named for an id FAMILY is admitted beside `DECISIONS`/`BACKLOG`, and that alternation is
   built from `CONF.families` rather than typed, so an adopter's prefixes are their own. A fourth
   arm admits `<root>/builds/<slug>/BACKLOG.md` by exact basename (`TOOL-dDerivedDocket-34`), the one
