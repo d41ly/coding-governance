@@ -57,9 +57,9 @@ from extract_code import (DEFINITION_CARRYING_EXTS, _DATA_EXTS, _IDENT_TOKEN_RE,
                           _LEX_PROFILES, _PROFILE_C, _PROFILE_PY, _PROFILE_SH, _PY_PREFIX_CHARS,
                           _TRIPLE_QUOTES, _identifier_tokens)
 
-#: gov:kit codebase-map@1.42 — engine identity. Bump on any engine/render change; mirrored into the
+#: gov:kit codebase-map@1.43 — engine identity. Bump on any engine/render change; mirrored into the
 #: generated artifacts as `codebase-map@<v>` so the deployer can grep the installed version.
-KIT_CODEBASE_MAP_VERSION = "1.42"
+KIT_CODEBASE_MAP_VERSION = "1.43"
 
 #: The per-repo conf, at the adopting repo's ROOT. Also the MARKER resolve_root walks up for: a
 #: repo that has adopted the kit has this file, and the kit needs no other declaration of where
@@ -68,13 +68,10 @@ CONF_NAME = ".codebase-map.conf"
 
 STATUS_VALUES = frozenset({"shipped", "shipped-dark", "building", "deferred"})
 
-#: Required prose sections in every feature dossier (headings pinned; content free).
-REQUIRED_HEADINGS = ("## Constraints & why", "## Shared seams", "## Gaps")
-
-#: The forward reuse-menu heading. DELIBERATELY NOT in REQUIRED_HEADINGS: that tuple is looped
-#: over every dossier with no exemption, so adding it there would retro-red the whole fleet.
-#: Enforced instead by a GRACED check (affordance_offenders) that skips dossiers on a shrink-only
-#: affordance-exempt list. Under it: leading `seam:` lines, or a single `none` line (parse_affordance).
+#: The forward reuse-menu heading, the one `## ` heading a dossier keeps (TOOL-dLinkedLibrary-19 S4):
+#: its prose moved to a record its `Prose:` line names. Its presence is a GRACED check
+#: (affordance_offenders) that skips dossiers on a shrink-only affordance-exempt list. Under it:
+#: `seam:` paragraphs, or a single `none` paragraph (read_affordance_paragraphs, parse_affordance).
 AFFORDANCE_HEADING = "## Reuse affordance"
 
 #: Permissive default: PREFIX-anything id (override with a project grammar in map_extractors —
@@ -1038,6 +1035,38 @@ def load_map_tree(
     return MapTree(foundation=foundation, dossiers=tuple(dossiers), baseline=baseline)
 
 
+@dataclass(frozen=True)
+class FeatureNode:
+    """A dossier header read as the `feature.<name>` node of the tag system (TOOL-dLinkedLibrary-19 S1)."""
+    tag: str
+    title: str
+    status: str
+    streams: tuple[str, ...]
+    decisions: tuple[str, ...]
+    globs: tuple[str, ...]
+    symbols: tuple[str, ...]
+    path: str
+
+
+def derive_feature_node(d: Dossier, path: str) -> FeatureNode:
+    """The node of one parsed dossier header, `path` its dossier."""
+    return FeatureNode(f"feature.{d.feature}", d.title, d.status, d.streams, d.decisions, d.globs, d.symbols, path)
+
+
+def read_feature_nodes(
+    inventory_ids: tuple[str, ...],
+    *,
+    root: Path | None = None,
+    decision_id_re: re.Pattern[str] = DEFAULT_DECISION_ID_RE,
+) -> list[FeatureNode]:
+    """One `FeatureNode` per dossier `load_map_tree` parses, its `path` repo-relative. The inventory ids are
+    the caller's, since only the project's `map_extractors.py` supplies them."""
+    base = root or repo_root()
+    tree = load_map_tree(inventory_ids, root=root, decision_id_re=decision_id_re)
+    features = (map_root(root) / "features").relative_to(base).as_posix()
+    return [derive_feature_node(d, f"{features}/{d.feature}.md") for d in tree.dossiers]
+
+
 def load_dossier_texts(map_dir: Path) -> dict[str, str]:
     """{feature -> raw dossier markdown} for FOUNDATION.md + every features/*.md — the prose half,
     read WITHOUT parsing the toml claims (so it needs no inventory_ids and survives a claim-shape
@@ -1192,6 +1221,60 @@ def parse_affordance(text: str) -> Affordance:
             break  # any other prose ends the block
         j += 1
     return Affordance(seams=tuple(seams), is_none=is_none, heading_present=True)
+
+
+def _read_affordance_runs(lines: list[str]) -> tuple[int | None, list[tuple[str, int, int]]]:
+    """`(heading index or None, [(kind, start, stop)])` over a dossier's `lines`, the one reading of the
+    affordance section behind `read_affordance_paragraphs`, the move's kept block and the prose gate."""
+    head = next((k for k, ln in enumerate(lines) if ln.strip() == AFFORDANCE_HEADING), None)
+    if head is None:
+        return None, []
+    end = next((k for k in range(head + 1, len(lines)) if lines[k].startswith("## ")), len(lines))
+    runs, start = [], None
+    for k in range(head + 1, end + 1):
+        s = lines[k].strip() if k < end else ""
+        if start is not None and (not s or _SEAM_RE.match(s)):
+            first = lines[start].strip()
+            kind = "seam" if _SEAM_RE.match(first) else "none" if _NONE_RE.match(first) else "prose"
+            runs.append((kind, start, k))
+            start = None
+        if s and start is None:
+            start = k
+    return head, runs
+
+
+def read_affordance_paragraphs(text: str) -> list[tuple[str, tuple[str, ...]]]:
+    """The whole `## Reuse affordance` section, its lines after the heading up to the next `## ` heading or
+    the end, as `(kind, lines)` paragraphs in document order (TOOL-dLinkedLibrary-19 S3). A paragraph is a
+    run of non-blank lines ended by a blank line, by the next line opening `seam:`, or by the section's end;
+    its kind is `seam` or `none` by its first line, stripped, and `prose` otherwise. So a wrapped seam is
+    one paragraph, where `parse_affordance` reads the leading run alone."""
+    lines = text.split("\n")
+    return [(kind, tuple(lines[a:b])) for kind, a, b in _read_affordance_runs(lines)[1]]
+
+
+def scan_prose_offenders(dossier_texts: dict[str, str]) -> list[str]:
+    """The features whose dossier holds prose (TOOL-dLinkedLibrary-19 S4): a non-blank line outside its H1,
+    its toml fence, its `Prose:` line, its AFFORDANCE_HEADING line and the `seam` and `none` paragraphs
+    under it, so another `## ` heading, prose before it and a `prose` paragraph in the section all offend.
+    WHAT IT DOES NOT READ: whether the kept seams are true, or whether the `Prose:` record exists."""
+    out = []
+    for feature in sorted(dossier_texts):
+        text = dossier_texts[feature]
+        lines = text.split("\n")
+        kept = set()
+        h1 = next((k for k, ln in enumerate(lines) if ln.startswith("# ")), None)
+        prose = next((k for k, ln in enumerate(lines) if ln.startswith("Prose: ")), None)
+        kept.update(k for k in (h1, prose) if k is not None)
+        if fence := _TOML_FENCE_RE.search(text):
+            kept.update(range(text.count("\n", 0, fence.start()), text.count("\n", 0, fence.end()) + 1))
+        head, runs = _read_affordance_runs(lines)
+        if head is not None:
+            kept.add(head)
+            kept.update(k for kind, a, b in runs if kind != "prose" for k in range(a, b))
+        if any(ln.strip() and k not in kept for k, ln in enumerate(lines)):
+            out.append(feature)
+    return out
 
 
 def load_affordance_exempt(root: Path | None = None, *, source: str = AFFORDANCE_FILE) -> frozenset[str]:

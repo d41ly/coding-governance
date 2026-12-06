@@ -9,8 +9,9 @@ inventories: `tools/codebase-map/map_extractors.py`; gate: see `.codebase-map.co
 - `baseline.txt` — shrink-only ratchet baseline, a ledger population (backfill inventory; never add new keys).
 - `affordance-exempt.txt` — shrink-only grace list, a ledger population, for dossiers predating `## Reuse affordance`
   (seeded at adoption; a new dossier is never graced, a touch drops entries).
-- `features/<feature>.md` — one dossier per feature: first ```toml fence = machine claims,
-  then `## Constraints & why` · `## Shared seams` · `## Gaps` · `## Reuse affordance` prose.
+- `features/<feature>.md` — one dossier per feature: first ```toml fence = machine claims, the
+  `feature.<name>` node; then a `Prose:` line naming the record its prose moved to and the
+  `## Reuse affordance` block, and no other prose (gate-enforced; `tools/codebase-map/dossier_move.py apply`).
 - `generated/` — `inventories.json` (keys-only) + `MAP.md` (claimant-annotated) + `CARDS.md`
   (one byte-capped card per feature, from its toml fence alone) + `symbols.json`
   (reuse-recall index — only when the SYMBOL tier is declared in map_extractors.py); regenerate

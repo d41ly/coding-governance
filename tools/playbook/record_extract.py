@@ -17,7 +17,8 @@ end_line, text)` rows `tag_index._write_parsed` writes. A row of kind `tag` or `
            `[section.<seg>]` tag under `memory.legacy-anchors = retag`, the kind's `sections` table's tag
            where it maps the title, else `section.<derive_anchor>` under `derived`.
   feature  each feature-tag anchor in tracked code outside Markdown: the marker word `feature` after the
-           `gov` prefix and a colon, then a `feature.<seg>` tag.
+           `gov` prefix and a colon, then a `feature.<seg>` tag; and, where the codebase-map kit resolves,
+           each map dossier's header, its node, through that kit's `gen_map.py --feature-nodes -`.
   class    each `<MEMORY_ROOT>/gotchas/*.md` whose front matter `gotchas.parse_front_matter` reads as
            kind `class`, `class.<name>`.
   marker   each `gov` marker word of tracked text whose word fits `seg`, `marker.<word>`, once per file
@@ -31,9 +32,11 @@ from __future__ import annotations
 
 import functools
 import itertools
+import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 
 sys.dont_write_bytecode = True
@@ -188,10 +191,49 @@ def extract_section(ctx, path, text=None):
     return out
 
 
-def extract_feature(_ctx, path, text=None):
-    """The `feature` namespace: each feature-tag anchor in tracked code outside Markdown (S1)."""
+@functools.cache
+def read_feature_verb():
+    """The codebase-map kit's `gen_map.py`, an optional sibling found through the inline `resolve_kit_dir`, or
+    None where it does not resolve; read outside this process, since a kit imports no sibling kit."""
+    from policy_value import resolve_kit_dir
+    try:
+        return resolve_kit_dir("codebase-map", "gen_map.py", KIT_DIR) / "gen_map.py"
+    except LookupError:
+        return None
+
+
+def check_dossier_path(ctx, path) -> bool:
+    """Whether `path` is a map dossier: a `features/*.md` beside the map's `FOUNDATION.md`, and the map kit
+    resolves. ponytail: the map root is read from the tree, not `.codebase-map.conf`."""
+    p = pathlib.PurePosixPath(path)
+    return (p.suffix == ".md" and p.parent.name == "features" and read_feature_verb() is not None
+            and (pathlib.Path(ctx["root"]) / p.parent.parent / "FOUNDATION.md").is_file())
+
+
+def read_header_rows(ctx, text) -> list:
+    """The dossier's header node as one `tag` row, its text the node's title: `text` piped to the map kit's
+    `gen_map.py --feature-nodes -`; none where that verb refuses the header (TOOL-dLinkedLibrary-19 S2)."""
+    p = subprocess.run([sys.executable, str(read_feature_verb()), "--feature-nodes", "-"], input=text,
+                       cwd=str(ctx["root"]), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode:
+        return []
+    nodes = [json.loads(ln) for ln in p.stdout.splitlines() if ln.startswith("{")]
+    return [(n["tag"], "tag", 1, 1, n["title"]) for n in nodes if ti.parse_tag(n["tag"])[1] is None]
+
+
+def extract_feature(ctx, path, text=None):
+    """The `feature` namespace: each feature-tag anchor in tracked code outside Markdown (S1), and each map
+    dossier's header as its `feature.<name>` node where the codebase-map kit resolves (TOOL-dLinkedLibrary-19
+    S2, its section 8 F4): one row per dossier blob, so a header row and an anchor row of one tag are one
+    member, the header its node and the anchor its site. Where the map does not resolve, anchors alone.
+    WHAT IT DOES NOT SEE: this extractor's version covers this module's bytes and imports, not `gen_map.py`'s,
+    so a change to the dossier grammar re-reads no cached dossier until this module moves."""
+    if path.endswith(".md"):
+        if not check_dossier_path(ctx, path):
+            return None if text is None else []
+        return "" if text is None else read_header_rows(ctx, text)
     if text is None:
-        return None if path.endswith(".md") else ""
+        return ""
     out, seen = [], set()
     for n, line in enumerate(text.splitlines(), 1):
         for m in FEATURE_RE.finditer(line):

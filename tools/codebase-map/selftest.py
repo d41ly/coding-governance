@@ -1052,6 +1052,47 @@ def test_affordance_exemption_drop():
     assert m.affordance_offenders(texts, kept) == []            # clears once it carries a seam:/none block
 
 
+def test_header_node_and_prose_reading(tmp: Path):
+    """TOOL-dLinkedLibrary-19 S1, S3, S4 over inline dossiers: a header read as its `feature.<name>` node,
+    the affordance section read whole into seam, `none` and prose paragraphs, a wrapped seam one paragraph,
+    and the prose gate exempting exactly the header, the `Prose:` line and the seam and `none` paragraphs."""
+    features = tmp / "memory" / "map" / "features"
+    features.mkdir(parents=True)
+    (tmp / "memory" / "map" / "FOUNDATION.md").write_text(
+        DOSSIER.replace('feature = "x"', 'feature = "foundation"'), encoding="utf-8")
+    (features / "x.md").write_text(DOSSIER, encoding="utf-8")
+    nodes = m.read_feature_nodes(IDS, root=tmp)
+    assert [(n.tag, n.title, n.status, n.decisions, n.path) for n in nodes] == [
+        ("feature.x", "X", "shipped", ("REC-someSlug-1",), "memory/map/features/x.md")], nodes
+
+    section = ("## Reuse affordance\n\nseam: a — reuse for one; extend via\n  its wrapped line\n"
+               "seam: b — reuse for two\n\nA prose paragraph,\nwrapped.\nseam: c — three\n\n")
+    assert m.read_affordance_paragraphs(section + "## Gaps\nnot read\n") == [
+        ("seam", ("seam: a — reuse for one; extend via", "  its wrapped line")), ("seam", ("seam: b — reuse for two",)),
+        ("prose", ("A prose paragraph,", "wrapped.")), ("seam", ("seam: c — three",))]
+    assert m.read_affordance_paragraphs("## Reuse affordance\nnone — glue\n") == [("none", ("none — glue",))]
+    assert m.read_affordance_paragraphs("## Gaps\nseam: a — x\n") == []
+    assert m.parse_affordance(section).seams == ("a",)  # the leading run, unchanged beside it
+
+    kept = DOSSIER + "\nProse: memory/r.md\n\n## Reuse affordance\n\nseam: a — x\n  wrapped\nseam: b — y\n"
+    nothing = DOSSIER + "\nProse: memory/r.md\n\n## Reuse affordance\n\nnone — glue\n"
+    texts = {"kept": kept, "none": nothing, "gaps": kept + "\n## Gaps\n\nback\n", "pre": DOSSIER + "\nLead.\n" + kept[
+        len(DOSSIER):], "para": kept + "\nA prose paragraph.\n"}
+    assert m.scan_prose_offenders(texts) == ["gaps", "para", "pre"], m.scan_prose_offenders(texts)
+
+
+def test_dossier_move_fixture():
+    """TOOL-dLinkedLibrary-19 S5: every case of `dossier_move.py --fixture` passes, each named."""
+    import subprocess
+    import dossier_move
+    kit = Path(os.path.abspath(__file__)).parent
+    p = subprocess.run([sys.executable, str(kit / "dossier_move.py"), "--fixture"], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    assert p.returncode == 0, p.stdout[-3000:] + p.stderr[-2000:]
+    for case in dossier_move.PLANTS:
+        assert f"fixture {case} · PASS" in p.stdout, f"case {case} did not pass:\n{p.stdout[-3000:]}"
+
+
 def test_seed_affordances(tmp: Path):
     """AC5: gen_map --seed-affordances --top N lists the N highest-fan-in seams no dossier yet
     declares, and NOTHING already declared. Pure core tested on a fixture repo (the CLI is thin
@@ -2154,6 +2195,10 @@ def main() -> int:
             "affordance graced presence + shrink-only exempt", lambda: test_affordance_graced_presence(Path(td))
         )
     failures += check("affordance exemption drop on touch (S4a / AC1)", test_affordance_exemption_drop)
+    with tempfile.TemporaryDirectory() as td:
+        failures += check("header node, affordance paragraphs, prose gate (TOOL-dLinkedLibrary-19)",
+                          lambda: test_header_node_and_prose_reading(Path(td)))
+    failures += check("dossier_move.py --fixture: every case (TOOL-dLinkedLibrary-19 S5)", test_dossier_move_fixture)
     with tempfile.TemporaryDirectory() as td:
         failures += check("seed-affordances worklist (S4b / AC5)", lambda: test_seed_affordances(Path(td)))
     with tempfile.TemporaryDirectory() as td:

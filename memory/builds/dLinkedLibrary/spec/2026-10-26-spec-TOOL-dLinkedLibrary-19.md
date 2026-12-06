@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-19 — the dossier's header becomes the feature node, and its prose moves into units and records
 
-**Status:** INPROGRESS · rev-8 · 2026-12-06 · node d · Tier-2 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-8 · 2026-12-06 · node d · Tier-2 · base 5fede642 · streams tooling · order 10 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0256@aea4db49 whole
 
@@ -14,6 +14,41 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-19-deviation-191.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-19-deviation-191.md) | deviation | — |
 | [2026-10-28-build-TOOL-dLinkedLibrary-19-deviation-192.md](../build/2026-10-28-build-TOOL-dLinkedLibrary-19-deviation-192.md) | deviation | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-acceptance-ledger.md) | log | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-agent-cap.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-agent-cap.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-annotation-style.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-annotation-style.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-branch-reconcile.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-branch-reconcile.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-build-method.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-build-method.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-build-readme-surface.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-build-readme-surface.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-closed-loop-atlas.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-closed-loop-atlas.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-codebase-map.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-codebase-map.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-gate-lint.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-gate-lint.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-govkit.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-govkit.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-install-prefix.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-install-prefix.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-kit-placeholders.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-kit-placeholders.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-lexicon.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-lexicon.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-loop.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-loop.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-recall.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-recall.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-tree-backlog.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-tree-backlog.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-tree-hygiene.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-tree-hygiene.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-tree-merge-driver.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-memory-tree-merge-driver.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-playbook-mode.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-playbook-mode.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-playbook.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-playbook.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-policy.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-policy.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-process-monitor.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-process-monitor.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-push-main.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-push-main.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-review-harnesses.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-review-harnesses.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-roles.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-roles.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-row-grammar.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-row-grammar.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-run-gates-turnstile.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-run-gates-turnstile.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-run-gates.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-run-gates.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-runlog.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-runlog.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-session-kickoff.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-session-kickoff.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-spec-tokens.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-spec-tokens.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-testsuite-counts.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-testsuite-counts.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-mandate.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-mandate.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md) | research | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md) | research | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-fix-brief.md) | research | TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |

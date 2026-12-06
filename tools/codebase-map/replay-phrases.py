@@ -28,14 +28,15 @@ Usage:
     {cli}            # with no args it also prints the ceiling
 
 `--floor` is the definition-of-done check for a change to the probe's ranking, its candidate lines
-or the fan-in it reads (the codebase-map dossier's `## Constraints & why`). It is still on no leg.
+or the fan-in it reads (the `## Constraints & why` of the codebase-map dossier's prose, in the record its
+`Prose:` line names, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-codebase-map`). It is still on no leg.
 
 `--predictors` is what earns, or refuses, a runtime miss line in `reuse_lookup.py`
 (TOOL-aMendedFleet-46). It reads the PREDICTORS quantities off each shortlist, grades each by
 its AUC against the hit label over two populations -- every graded phrase, and those whose truth
 is reachable -- beside a shuffled-label band, and prints exactly one `miss predictor:` verdict.
 Re-run it after
-every ranker or corpus change; the codebase-map dossier's `## Gaps` holds the last reading.
+every ranker or corpus change; the `## Gaps` of that record holds the last reading.
 """
 
 from __future__ import annotations

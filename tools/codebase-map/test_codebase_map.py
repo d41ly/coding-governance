@@ -8,7 +8,7 @@ gate finds it by walking up from itself, and every remedy it PRINTS spells the r
 
 Remedies when this gate fails on your change:
 - claim the new key in the owning `<MAP_ROOT>/features/<feature>.md` (create it from any
-  existing dossier — headings are pinned, prose is free), or
+  existing dossier — its header, a `Prose:` line and the `## Reuse affordance` block), or
 - claim it in `<MAP_ROOT>/FOUNDATION.md` if it is shared substrate;
 - `baseline.txt` never gains a key: the gate refuses one the baseline at the branch's base did not
   carry (the merge-base with the remote default branch) — claim it in a dossier instead;
@@ -18,8 +18,8 @@ WHAT THIS GATE DOES NOT CHECK, stated here because a structural check reads as a
 everybody who did not write it:
 - It does not read your CODE. Coverage is over the keys your extractors ENUMERATE, so a feature
   whose extractor does not see it is invisible to this gate and to the map.
-- It does not check that a dossier's PROSE is true, only that its headings are present and its
-  claimed keys exist. A dossier can describe a mechanism that was deleted last month.
+- It does not read the PROSE a dossier's `Prose:` line points at, only that the dossier holds none
+  and that its claimed keys exist. A record can describe a mechanism that was deleted last month.
 - Freshness is a BYTE COMPARE of the artifacts this gate knows how to render. An artifact
   `gen_map.py` writes and this gate does not list is not compared at all — which is
   `TOOL-dTracedLattice-4`, a different unit, and it is why the tier list below is explicit rather
@@ -178,13 +178,19 @@ def test_baseline_never_gains_a_key() -> None:
     )
 
 
-def test_dossier_prose_headings_pinned() -> None:
-    tree = m.load_map_tree(INVENTORY_IDS, decision_id_re=ID_RE)
-    features_dir = m.map_root() / "features"
-    for d in tree.dossiers:
-        text = (features_dir / f"{d.feature}.md").read_text(encoding="utf-8")
-        for heading in m.REQUIRED_HEADINGS:
-            assert heading in text, f"{d.source}: required section missing: {heading}"
+def test_dossier_holds_no_prose() -> None:
+    """A dossier is its header, its `Prose:` line and its `## Reuse affordance` block: prose moved to the
+    record that line names, and grows back nowhere (TOOL-dLinkedLibrary-19 S4)."""
+    texts = m.load_dossier_texts(m.map_root())
+    texts.pop("foundation", None)
+    offenders = m.scan_prose_offenders(texts)
+    print(f"     prose gate: {len(texts)} dossier(s) read, {len(offenders)} holding prose")
+    assert not offenders, (
+        f"dossiers holding prose outside their header, `Prose:` line and '{m.AFFORDANCE_HEADING}' block "
+        f"(another `## ` section, prose before it, or a prose paragraph under it): {offenders}\n"
+        f"Move it into the record: python {m.kit_rel()}/dossier_move.py apply, or append it to the record "
+        "the dossier's `Prose:` line names."
+    )
 
 
 def test_dossier_affordance_present_or_graced() -> None:
@@ -342,7 +348,7 @@ if __name__ == "__main__":
     for fn in (
         test_every_inventory_key_is_claimed_or_baselined,
         test_baseline_never_gains_a_key,
-        test_dossier_prose_headings_pinned,
+        test_dossier_holds_no_prose,
         test_dossier_affordance_present_or_graced,
         test_dossier_prose_carries_no_typed_count,
         test_path_derived_keys_are_posix,

@@ -8,6 +8,7 @@ Run from the ADOPTING repo's root (`<kit>` is this kit's install prefix; --help 
     python <kit>/gen_map.py --seed-baseline   # rewrite baseline.txt from unclaimed
     python <kit>/gen_map.py --seed-affordance-baseline [--out <path>]  # grace today's dossiers (adopt)
     python <kit>/gen_map.py --seed-affordances --top 10 # worklist: undeclared hot seams
+    python <kit>/gen_map.py --feature-nodes [-]  # each dossier header as its feature.<name> node, JSON
 
 Requires a filled <kit>/map_extractors.py (the template refuses an empty EXTRACTORS).
 """
@@ -15,6 +16,8 @@ Requires a filled <kit>/map_extractors.py (the template refuses an empty EXTRACT
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import json
 import os
 import sys
 from pathlib import Path
@@ -101,8 +104,9 @@ inventories: `{kit}/map_extractors.py`; gate: see `.codebase-map.conf` GATE_FILE
 - `baseline.txt` — shrink-only ratchet baseline, a ledger population (backfill inventory; never add new keys).
 - `affordance-exempt.txt` — shrink-only grace list, a ledger population, for dossiers predating `## Reuse affordance`
   (seeded at adoption; a new dossier is never graced, a touch drops entries).
-- `features/<feature>.md` — one dossier per feature: first ```toml fence = machine claims,
-  then `## Constraints & why` · `## Shared seams` · `## Gaps` · `## Reuse affordance` prose.
+- `features/<feature>.md` — one dossier per feature: first ```toml fence = machine claims, the
+  `feature.<name>` node; then a `Prose:` line naming the record its prose moved to and the
+  `## Reuse affordance` block, and no other prose (gate-enforced; `{kit}/dossier_move.py apply`).
 - `generated/` — `inventories.json` (keys-only) + `MAP.md` (claimant-annotated) + `CARDS.md`
   (one byte-capped card per feature, from its toml fence alone) + `symbols.json`
   (reuse-recall index — only when the SYMBOL tier is declared in map_extractors.py); regenerate
@@ -231,18 +235,43 @@ def _seed_affordances(top: int) -> None:
         )
 
 
+def _print_feature_nodes(stdin: bool) -> int:
+    """TOOL-dLinkedLibrary-19 S1: one JSON object per `FeatureNode`, every dossier `load_map_tree` parses,
+    or with `stdin` the one dossier read there through `parse_dossier` under the same ids, its `path` `-`.
+    A dossier that does not parse exits 1 naming why, printing no node."""
+    try:
+        if stdin:
+            text = sys.stdin.buffer.read().decode("utf-8")
+            nodes = [m.derive_feature_node(m.parse_dossier(text, IDS, decision_id_re=ID_RE, source="<stdin>"), "-")]
+        else:
+            nodes = m.read_feature_nodes(IDS, decision_id_re=ID_RE)
+    except (m.MapError, UnicodeDecodeError) as exc:
+        print(f"gen_map: --feature-nodes: {exc}", file=sys.stderr)
+        return 1
+    for node in nodes:
+        print(json.dumps(dataclasses.asdict(node), ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=_usage())
     mode = parser.add_mutually_exclusive_group(required=True)
     for flag in ("--scaffold", "--write", "--check", "--seed-baseline",
                  "--seed-affordance-baseline", "--seed-affordances"):
         mode.add_argument(flag, action="store_true")
+    mode.add_argument("--feature-nodes", nargs="?", const="", metavar="-",
+                      help="one JSON object per dossier header node; `-` reads one dossier from stdin")
     parser.add_argument("--top", type=int, default=10, help="--seed-affordances: worklist size (default 10)")
     parser.add_argument("--out", help="--seed-affordance-baseline: write the list here, the path "
                         "legacy_ledger.py seed --home hands it")
     args = parser.parse_args()
     if args.out is not None and not args.seed_affordance_baseline:
         parser.error("--out goes with --seed-affordance-baseline only")
+    if args.feature_nodes not in (None, "", "-"):
+        parser.error("--feature-nodes takes `-` (one dossier on stdin) or nothing")
+
+    if args.feature_nodes is not None:
+        return _print_feature_nodes(args.feature_nodes == "-")
 
     if args.scaffold:
         map_dir = m.map_root()
