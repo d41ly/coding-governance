@@ -827,7 +827,7 @@ eval "$(sed -n '/^seed() {/,/^}/p' "$HERE/adopt-unattended.test.sh")"
 FR="$TMP/real"; seed "$FR" >/dev/null 2>&1
 # TOOL-dWellOiledMachine-966: the block renders from the kit's messages.json through the hooks kit's
 # render-message.js, which the seed copies neither of; both go where run-lease.js's resolveKitDir probes.
-[ -d "$FR/$KIT_REL" ] && cp "$HERE/messages.json" "$FR/$KIT_REL/" && mkdir -p "$FR/${TR_T}hooks" && cp "$KIT/hooks/render-message.js" "$FR/${TR_T}hooks/"
+[ -d "$FR/$KIT_REL" ] && cp "$HERE/messages.json" "$FR/$KIT_REL/" && mkdir -p "$FR/$RM_KIT_DIR" && cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$FR/$RM_KIT_DIR/"
 mkdir -p "$FR/memory/builds/fxFix"
 printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: BUILDING\nbranch-ref: refs/heads/main\nsession: %s\npid: absent\n\n## Parked\n' "$SID" > "$FR/memory/builds/fxFix/RUN.md"
 if [ -f "$FR/$KIT_REL/stop-guard.js" ] && [ -f "$FR/$KIT_REL/unattended.sh" ]; then
