@@ -716,7 +716,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   "to": …}` line per unread row; its mtime is the local copy's age, and a failed or `--local` notice
   leaves it untouched. The kit's `PostToolUse` hook `mail-notice.js` reads it at every tool call under
   `every-tool-call`, the session's build the route's `- build:` of the tree's card file
-  `.claude/orientation-card.md` whose `card-owner —` line names the session, else its run lease's, and adds `mail — <n> unread for <slug> · <ids> · local copy <age>s old` to the
+  `.claude/orientation-card.md` whose `card-owner —` line names the session, else its run lease's, and adds its `hooks.mail-notice.unread` message, the unread count, the build, the ids and the local copy's age, to the
   session's context, with no git, policy or network call; past `fetch-seconds` it creates
   `<stamp>.fetching` exclusively and, only then, starts this verb detached with the stamp's bash. A
   notice that fetched, an `off` notice and a `--local` notice remove the marker; a notice whose fetch

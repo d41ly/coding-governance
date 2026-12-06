@@ -37,8 +37,9 @@
  * the driver beside this file as `--mail notice <slug>`, detached, its streams ignored, so the call
  * never waits; the verb clears the marker when its fetch rewrote the stamp, and a failed fetch keeps
  * the marker, touched at its end, so no call spawns again until it is older than twice `fetch-seconds`,
- * when it is replaced (KICK-dKeptSession-79 S3). Then, where the stamp holds a row, ONE `additionalContext` line:
- * `mail — <n> unread for <slug> · <ids> · local copy <age>s old`.
+ * when it is replaced (KICK-dKeptSession-79 S3). Then, where the stamp holds a row, ONE `additionalContext` text,
+ * the `hooks.mail-notice.unread` message of this kit's `messages.json`: the count, the build, the ids and the
+ * local copy's age (TOOL-dWellOiledMachine-966).
  *
  * WHAT THIS DOES NOT CHECK: that the local copy is current, only its age; the message bodies, never
  * read; a value changed in the policy file, which reaches this hook at the next notice. Every failure
@@ -145,11 +146,15 @@ function runDetachedFetch(file, head, slug, root, seconds) {
   return true
 }
 
-/** The one line: the rows' ids in the stamp's order, or null where the stamp holds none. */
+/**
+ * The notice, rendered from the kit's `messages.json` (TOOL-dWellOiledMachine-966) with the count, the
+ * build, the rows' ids in the stamp's order and the copy's age as slots; null where the stamp holds none.
+ */
 function renderMailNotice(slug, rows, ageS) {
   const ids = rows.map((r) => r && r.id).filter((id) => typeof id === 'string' && ID_RE.test(id))
   if (!ids.length) return null
-  return `mail — ${ids.length} unread for ${slug} · ${ids.join(' ')} · local copy ${ageS}s old`
+  return lease.loadMessages().renderMessage('hooks.mail-notice.unread',
+    { count: ids.length, slug, ids: ids.join(' '), age: `${ageS}s` }, __dirname)
 }
 
 function main() {

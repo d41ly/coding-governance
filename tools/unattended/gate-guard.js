@@ -835,19 +835,19 @@ function checkCommand(cmd, cwd, tool) {
   return { hits, live }
 }
 
+/**
+ * The deny, rendered from the kit's `messages.json` (TOOL-dWellOiledMachine-966): the shapes the command
+ * runs, the live run's phase and record, the phase the bar waits for and one `  <what>: <token>` line
+ * per hit are its slots; the text is the hook-message units'.
+ */
 function renderDeny(hits, live) {
-  const shapes = [...new Set(hits.map((h) => h.shape))].join(' and ')
-  const where = live.map((r) => `${r.phase} (${r.record})`).join(' and ')
-  const lines = hits.map((h) => `  ${h.what}: ${h.token}`).join('\n')
-  return (
-    `BLOCKED by gate-guard: this command runs ${shapes} while the unattended run on this\n` +
-    `branch is at ${where}, which is before ${PHASES_ALLOW[0]}.\n\n` +
-    lines +
-    '\n\nInside a build pass a unit is observed by the direct check its spec names, in seconds. The\n' +
-    `flagged bar and the self-test suites run at most once, at ${PHASES_ALLOW[0]}, by the main loop, and\n` +
-    "only on the owner's typed opt-in; without it, warn that the run is owed. A quoted mention of the\n" +
-    'file is not a hit.\nrule — gate-shapes\n'
-  )
+  const { renderRefusal } = require(path.join(__dirname, 'run-lease.js')).loadMessages()
+  return renderRefusal('hooks.gate-guard.gate-shapes', {
+    shapes: [...new Set(hits.map((h) => h.shape))].join(' and '),
+    where: live.map((r) => `${r.phase} (${r.record})`).join(' and '),
+    phase: PHASES_ALLOW[0],
+    hits: hits.map((h) => `  ${h.what}: ${h.token}`).join('\n'),
+  }, __dirname)
 }
 
 /**

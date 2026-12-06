@@ -365,7 +365,8 @@ run "AC1 GATE_SELFTESTS=1 on the plain bar at BUILDING -> deny"   2 "$B" "$BAR"
 check_names "AC1" 'GATE_SELFTESTS=1'
 case "$(cat "$TMP/err")" in *"BLOCKED by gate-guard"*) echo "ok   the deny carries the BLOCKED prefix"; pass=$((pass+1)) ;; *) echo "FAIL the deny is missing its BLOCKED prefix"; fail=$((fail+1)) ;; esac
 case "$(cat "$TMP/err")" in *"memory/builds/fxFix/RUN.md"*) echo "ok   the deny names the record path, derived from the walk"; pass=$((pass+1)) ;; *) echo "FAIL the deny does not name the record"; fail=$((fail+1)) ;; esac
-case "$(cat "$TMP/err")" in *"before VERIFYING"*) echo "ok   the deny names the phase the bar waits for"; pass=$((pass+1)) ;; *) echo "FAIL the deny does not name VERIFYING"; fail=$((fail+1)) ;; esac
+# Re-pointed by TOOL-dWellOiledMachine-966: the phase the bar waits for is a slot line of its own now.
+case "$(cat "$TMP/err")" in *$'\nVERIFYING\n'*) echo "ok   the deny names the phase the bar waits for"; pass=$((pass+1)) ;; *) echo "FAIL the deny does not name VERIFYING"; fail=$((fail+1)) ;; esac
 
 # ---- AC2: eleven deny payloads, each naming its matched token ------------------------------------
 run "AC2 GATE_FULL=1 prefix -> deny"               2 "$B" 'GATE_FULL=1 bash '"${PFX}${RUN_GATES}/run-gates.sh"''; check_names "AC2 prefix" 'GATE_FULL=1'
@@ -618,7 +619,8 @@ run "AC5 --writes naming a suite behind the driver -> allow"   0 "$B" 'bash '"${
 run "flag and suite in one command -> deny"                    2 "$B" "$BAR && bash ${PFX}${KIT_NAME}/unattended.test.sh"
 check_names "two shapes, first" 'GATE_SELFTESTS=1'
 check_names "two shapes, second" ''"${PFX}${KIT_NAME}/unattended.test.sh"''
-case "$(head -1 "$TMP/err")" in *"the flagged merge bar and a self-test suite"*) echo "ok   the first line names both shapes in words"; pass=$((pass+1)) ;; *) echo "FAIL the first line does not name both shapes"; fail=$((fail+1)) ;; esac
+# Re-pointed by TOOL-dWellOiledMachine-966: the shapes are the deny's first slot line, after its two unit lines.
+case "$(sed -n 3p "$TMP/err" | tr -d '\r')" in "the flagged merge bar and a self-test suite") echo "ok   the shapes line names both shapes in words"; pass=$((pass+1)) ;; *) echo "FAIL the shapes line does not name both shapes"; fail=$((fail+1)) ;; esac
 
 # ---- a quoted path still resolves; a pipe or a subshell is still a run --------------------------
 run "quoted suite path -> deny"                                2 "$B" 'bash "'"${PFX}${KIT_NAME}/unattended.test.sh"'"'
@@ -832,6 +834,27 @@ mv "$KIT/messages.json.off" "$KIT/messages.json"; mv "$RM_HOME/render-message.js
 run_ask "DW21 AC5 the same lease with no render-message.js -> still deny" 2 "$F" tSess-1
 check_lease_deny "DW21 AC5 ...naming the module not loaded" 'message hooks.gate-guard.run-lease.landed unavailable (render-message.js not loaded)'
 mv "$RM_HOME/render-message.js.off" "$RM_HOME/render-message.js"; printf 'phase: BUILDING\nverdict: LIVE\n' > "$GG_LIVENESS"
+
+# ---- TOOL-dWellOiledMachine-966 AC4: the bar deny rendered from the kit's messages.json --------------------
+# The flagged bar at BUILDING, run by the kit copy, is the `hooks.gate-guard.gate-shapes` message: its first line
+# is the table's, each value a line of its own, the rule line last; with the table removed it is still refused,
+# naming the key unavailable, and still ends with the rule line. RED against a deny composed in code, whose first
+# line is no line of the table. WHAT THIS DOES NOT CHECK: the units' wording, which the instruction legs grade.
+check_shapes_deny() { # <name> <substring>... — the last deny opens BLOCKED by gate-guard:, holds each, ends the rule line
+  local name=$1 tok miss=""; shift
+  for tok in "$@"; do case "$(cat "$TMP/err")" in *"$tok"*) ;; *) miss="$miss [$tok]" ;; esac; done
+  if [ -z "$miss" ] && head -n 1 "$TMP/err" | grep -q '^BLOCKED by gate-guard: ' && [ "$(tail -n 1 "$TMP/err" | tr -d '\r')" = 'rule — gate-shapes' ]
+  then echo "ok   $name"; pass=$((pass+1))
+  else echo "FAIL $name (missing:${miss:- none}; or no BLOCKED head or rule tail)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+}
+GS_HEAD=$(node -e 'const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).messages["hooks.gate-guard.gate-shapes"]; process.stdout.write(m ? m.text.split("\n")[0] : "")' "$(resolve_native "$KIT/messages.json")")
+run_planted "DW966 AC4 the flagged bar at BUILDING with its table -> deny" 2 "$B" "$BAR"
+check_shapes_deny "DW966 AC4 ...rendered from hooks.gate-guard.gate-shapes with every value a line" \
+  "${GS_HEAD:-no gate-shapes row in the table}"$'\n' $'\nVERIFYING\n' $'\n  flag: GATE_SELFTESTS=1\n' 'fxFix/RUN.md'
+mv "$KIT/messages.json" "$KIT/messages.json.off"
+run_planted "DW966 AC4 the same bar with no messages.json -> still deny" 2 "$B" "$BAR"
+check_shapes_deny "DW966 AC4 ...naming the key unavailable" 'message hooks.gate-guard.gate-shapes unavailable (no messages.json)'
+mv "$KIT/messages.json.off" "$KIT/messages.json"
 
 # ---- TOOL-aClearedLedger-3: a manifest suite in flag form (row D6) ---------------------------------
 # The hook reads the manifest in the directory above its own, so these arms run the kit copy above

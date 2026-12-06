@@ -294,3 +294,12 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T20:26:58Z draw · re-dispatch · TOOL-dWellOiledMachine-965 · 41/258 · 20261206T202658Z-94e366
 
 2026-12-06T20:26:58Z dispatch · item c742d83f TOOL-dWellOiledMachine-965 · reason tools/hooks/actions-free.fixture.sh help/agent-limit.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-965-acceptance-ledger.md memory/builds/dWellOiledMachine/prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-965.md tools/hooks/README.md tools/playbook/templates/hook-message.template.md tools/roles/adopt-roles.test.sh tools/roles/handoff.py tools/roles/instructions.toml tools/roles/messages.json tools/roles/spawn-guard.js tools/roles/spawn-guard.test.sh
+
+2026-12-06T21:00:39Z rescope · item defer TOOL-dWellOiledMachine-2 · reason its 2026-12-06T14:39:15Z dispatch left out the charter template, AGENTS.md and stop-guard.test.sh its S3, S9 and AC3 need (run wf_0c7863f0-01a), and check 49's order gate refuses widening it while 966 and 967 at order 14 are undispatched; deferred so 966 can claim stop-guard.js, then dispatched again after 966 with the widened write set
+
+2026-12-06T21:10:32Z dispatch · item b2146426 TOOL-dWellOiledMachine-966 · reason memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/playbook/templates/hook-message.template.md tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/unattended/instructions.toml tools/unattended/mail-notice.js tools/unattended/messages.json tools/unattended/stop-guard.js tools/unattended/stop-guard.test.sh tools/unattended/unattended.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-966-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-966.md
+
+2026-12-06T21:13:55Z brief · item TOOL-dWellOiledMachine-966 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-06T21:18:01Z draw · re-dispatch · TOOL-dWellOiledMachine-966 · 42/258 · 20261206T211801Z-73436c
+
+2026-12-06T21:18:01Z dispatch · item b2146426 TOOL-dWellOiledMachine-966 · reason help/loop.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md

@@ -1,6 +1,15 @@
 {
   "schema": 1,
   "messages": {
+    "hooks.gate-guard.gate-shapes": {
+      "text": "BLOCKED by gate-guard: this command runs the flagged merge bar or a self-test suite while the unattended run on this branch is before the phase the bar waits for. Below, one per line: the shapes it runs, the run's phase and record, that phase, and each hit as `<what>: <token>`.\nInside a build pass a unit is observed by the direct check its spec names, in seconds. The flagged bar (`GATE_FULL=1`, `GATE_SELFTESTS=1`) and the self-test suites run at most once, at the phase named below, by the main loop, and only on the owner's typed opt-in; without it, warn that the run is owed. A quoted mention of the file is not a hit.\n{shapes}\n{where}\n{phase}\n{hits}",
+      "slots": [
+        "shapes",
+        "where",
+        "phase",
+        "hits"
+      ]
+    },
     "hooks.gate-guard.run-lease.landed": {
       "text": "BLOCKED by gate-guard: this session holds the lease of a live unattended run, and an unattended run never asks, so `AskUserQuestion` is refused here. Below, one per line: the run's slug, its phase, its liveness verdict, its record, the route, and each question asked.\nWhen the verdict reads FINISHED-UNSTAMPED, run `unattended.sh --landed` as the route line spells it: the run's witness is already on the default branch, so the landing stamp is the one act left, not a question.\n{slug}\n{phase}\n{verdict}\n{record}\n{route}\n{asked}",
       "slots": [
@@ -32,6 +41,45 @@
         "route",
         "asked"
       ]
+    },
+    "hooks.mail-notice.unread": {
+      "text": "mail — the unread mail of this session's build in this node's local copy, which `mailbox.notice` shows at every tool call. Below, one per line: the count, the build, the message ids, and the local copy's age.\n{count}\n{slug}\n{ids}\n{age}",
+      "slots": [
+        "count",
+        "slug",
+        "ids",
+        "age"
+      ]
+    },
+    "hooks.stop-guard.landing-unstamped.block": {
+      "text": "BLOCKED by stop-guard: this session holds an unattended run whose witness is already on the default branch, so the run is finished and unstamped, and its turn end is refused; the stop-guard has just recorded the harness's cron listing. Never end the turn by asking. Below, one per line: the run's slug, its phase, this block against the cap `STOP_GUARD_BLOCKS` sets, the landing command, and a continuation note once the hook has blocked this turn.\nBefore ending the turn, run the landing command below, `unattended.sh --landed <slug>`, now: it reads that listing against the recorded keepalive id and stamps LANDED, or names the reap still owed.\n{slug}\n{phase}\n{block}\n{landed}\n{continued}",
+      "slots": [
+        "slug",
+        "phase",
+        "block",
+        "landed",
+        "continued"
+      ]
+    },
+    "hooks.stop-guard.landing-unstamped.continued": {
+      "text": "continuation — this stop follows one the hook already blocked in this turn, as the payload's `stop_hook_active` says.",
+      "slots": []
+    },
+    "hooks.stop-guard.run-open.block": {
+      "text": "BLOCKED by stop-guard: this session holds an unattended run that is still open and its owner is absent, so its turn end is refused. Never end the turn by asking: there is nobody to answer, and a question is a stall. Below, one per line: the run's slug, its phase, its liveness verdict, this block against the cap `STOP_GUARD_BLOCKS` sets, the plan command, the abort command, and a continuation note once the hook has blocked this turn.\nBefore ending the turn, run the plan command below, `unattended.sh --plan <slug>`, and build the next READY unit, or the abort command, with a reason and a halt code, if the run cannot proceed.\n{slug}\n{phase}\n{verdict}\n{block}\n{plan}\n{abort}\n{continued}",
+      "slots": [
+        "slug",
+        "phase",
+        "verdict",
+        "block",
+        "plan",
+        "abort",
+        "continued"
+      ]
+    },
+    "hooks.stop-guard.run-open.continued": {
+      "text": "continuation — this stop follows one the hook already blocked in this turn, as the payload's `stop_hook_active` says.",
+      "slots": []
     }
   }
 }

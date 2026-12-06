@@ -27,6 +27,50 @@
 <!-- slot: route -->
 <!-- slot: asked -->
 
+## hooks.gate-guard.gate-shapes
+
+<!-- units: message.hooks.gate-guard.gate-shapes -->
+<!-- slot: shapes -->
+<!-- slot: where -->
+<!-- slot: phase -->
+<!-- slot: hits -->
+
+## hooks.stop-guard.run-open.block
+
+<!-- units: message.hooks.stop-guard.run-open.block -->
+<!-- slot: slug -->
+<!-- slot: phase -->
+<!-- slot: verdict -->
+<!-- slot: block -->
+<!-- slot: plan -->
+<!-- slot: abort -->
+<!-- slot: continued -->
+
+## hooks.stop-guard.run-open.continued
+
+<!-- units: message.hooks.stop-guard.run-open.continued -->
+
+## hooks.stop-guard.landing-unstamped.block
+
+<!-- units: message.hooks.stop-guard.landing-unstamped.block -->
+<!-- slot: slug -->
+<!-- slot: phase -->
+<!-- slot: block -->
+<!-- slot: landed -->
+<!-- slot: continued -->
+
+## hooks.stop-guard.landing-unstamped.continued
+
+<!-- units: message.hooks.stop-guard.landing-unstamped.continued -->
+
+## hooks.mail-notice.unread
+
+<!-- units: message.hooks.mail-notice.unread -->
+<!-- slot: count -->
+<!-- slot: slug -->
+<!-- slot: ids -->
+<!-- slot: age -->
+
 ## hooks.scratch-guard.scratch-root.deny
 
 <!-- units: message.hooks.scratch-guard.scratch-root.deny -->

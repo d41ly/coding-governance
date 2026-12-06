@@ -45,6 +45,7 @@ print_bad()  { echo "FAIL $1"; fail=$((fail+1)); }
 check_same() { if [ "$2" = "$3" ]; then print_ok "$1"; else print_bad "$1: expected [$3], got [$2]"; fi; }
 check_hit()  { if grep -qF -- "$2" <<<"$1"; then print_ok "$3"; else print_bad "$3: missing [$2]"; fi; }
 check_miss() { if grep -qF -- "$2" <<<"$1"; then print_bad "$3: found [$2]"; else print_ok "$3"; fi; }
+check_line() { if grep -qxF -- "$2" <<<"${1//$'\r'/}"; then print_ok "$3"; else print_bad "$3: no line [$2]"; fi; }
 
 # TOOL-aRepatriatedFork-46: a kit is named by the name its directory has in THIS install, never
 # as a literal segment: this suite's own from where it sits, a sibling's through the resolver,
@@ -303,6 +304,10 @@ resolve_native() { cygpath -m "$1" 2>/dev/null || printf '%s' "$1"; }
 KIT="$TMP/kit"; mkdir -p "$KIT"
 cp "$HERE/stop-guard.js" "$HERE/run-lease.js" "$KIT/" 2>/dev/null
 HOOK="$KIT/stop-guard.js"
+# TOOL-dWellOiledMachine-966: the kit's messages.json beside the copy, and the hooks kit's render-message.js at
+# the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the block's text is rendered from.
+RM_KIT_DIR=$(resolve_kit_dir "$TESTPY" hooks render-message.js "$HERE") || exit 2
+mkdir -p "$KIT/hooks"; cp "$HERE/messages.json" "$KIT/"; cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$KIT/hooks/"
 cat > "$KIT/unattended.sh" <<'EOF'
 #!/usr/bin/env bash
 [ -n "${STOP_GUARD_TEST_COUNT:-}" ] && printf x >> "$STOP_GUARD_TEST_COUNT"
@@ -353,6 +358,10 @@ print(json.dumps(v) if isinstance(v,(dict,list,bool)) or v is None else v)' "$1"
 measure_lines() { grep -c '' "$1" 2>/dev/null || echo 0; }
 # extract_reason <stdout> — the `reason` string of the block JSON.
 extract_reason() { printf '%s' "$1" | "$TESTPY" -c 'import json,sys;d=json.loads(sys.stdin.read() or "{}");print(d["reason"] if d.get("decision")=="block" else "")'; }
+# read_reason <stdout> — the same string read by node, whose output is UTF-8 on every host, so a needle
+# holding a non-ASCII character compares; read_message <key> — the text of <key> in the copy's messages.json.
+read_reason() { printf '%s' "$1" | node -e 'let s = ""; process.stdin.on("data", (c) => { s += c }).on("end", () => { const d = JSON.parse(s || "{}"); process.stdout.write(d.decision === "block" ? d.reason : "") })'; }
+read_message() { node -e 'const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).messages[process.argv[2]]; process.stdout.write(m ? m.text : "")' "$(resolve_native "$KIT/messages.json")" "$1"; }
 read_now_ms() { "$TESTPY" -c 'import time;print(int(time.time()*1000))'; }
 # ---- arms ----------------------------------------------------------------------------------------
 
@@ -377,10 +386,12 @@ F=$(build_fixture BUILDING "$SID"); set_liveness BUILDING LIVE
 run_hook "$(build_payload "$F")"
 check_same "AC2 bound rc" "$RC" "0"
 R=$(extract_reason "$OUT")
-check_hit "$R" "unattended run fxFix" "AC2 reason names the slug"
+# Re-pointed by TOOL-dWellOiledMachine-966: the slug, phase and verdict are slot lines of their own now.
+check_line "$R" "fxFix" "AC2 reason names the slug"
 check_hit "$R" "block 1/6" "AC2 reason counts 1 of the default 6"
 check_hit "$R" "unattended.sh --plan fxFix" "AC2 reason names --plan"
-check_hit "$R" "phase BUILDING, liveness LIVE" "AC2 reason names phase and verdict"
+check_line "$R" "BUILDING" "AC2 reason names the phase"
+check_line "$R" "LIVE" "AC2 reason names the verdict"
 derive_sidecar "$F" >/dev/null; check_same "AC2 one sidecar line" "$(measure_lines "$_sidecar")" "1"
 derive_sidecar "$F" >/dev/null; check_same "AC2 line decision" "$(read_field "$_sidecar" decision)" "block"
 derive_sidecar "$F" >/dev/null; check_same "AC2 line blocks" "$(read_field "$_sidecar" blocks)" "1"
@@ -509,13 +520,15 @@ derive_sidecar "$F" >/dev/null; check_same "AC8 crons deep-equal" "$("$TESTPY" -
 line=json.loads(open(sys.argv[1]).read().splitlines()[-1])
 print("same" if line["session_crons"]==json.loads(sys.argv[2]) else "differs")' "$_sidecar" "$CRONS")" "same"
 derive_sidecar "$F" >/dev/null; check_same "AC8 line stop_hook_active" "$(read_field "$_sidecar" stop_hook_active)" "true"
-R=$(extract_reason "$OUT")
-_t=${R##* This is a continuation the hook already blocked once.}; _t=${_t//$'\r'/}
-check_same "AC8 reason ends with the continuation, then its rule line" "${_t%% *}|${_t##* }" $'\nrule|run-open'
-check_hit "$R" "This is a continuation the hook already blocked once." "AC8 continuation sentence present"
+# Re-pointed by TOOL-dWellOiledMachine-966: the continuation is the table's run-open.continued section, the
+# line before the rule line; read_reason and read_message read UTF-8 through node, so its em dash compares.
+R=$(read_reason "$OUT")
+SG_CONT=$(read_message hooks.stop-guard.run-open.continued)
+_t=$(tail -n 2 <<<"$R" | head -n 1)
+check_same "AC8 reason ends with the continuation, then its rule line" "${SG_CONT:+found}|$_t|${R##* }" "found|$SG_CONT|run-open"
 run_hook "$(build_payload "$F")"
 derive_sidecar "$F" >/dev/null; check_same "AC8 absent crons is null" "$(read_field "$_sidecar" session_crons)" "null"
-check_miss "$(extract_reason "$OUT")" "already blocked once" "AC8 the first stop carries no continuation"
+check_miss "$(read_reason "$OUT")" "${SG_CONT:-no continuation row in the table}" "AC8 the first stop carries no continuation"
 
 # ---- AC9: a sub-agent-shaped payload never binds: agent_id, then SubagentStop; and the fragment
 # ---- registers Stop alone.
@@ -560,7 +573,7 @@ R=$(extract_reason "$OUT")
 check_hit "$R" "finished and unstamped" "U8-AC1 reason says finished and unstamped"
 check_hit "$R" "unattended.sh --landed fxFix" "U8-AC1 reason names --landed"
 check_hit "$R" "block 1/6" "U8-AC1 reason counts 1 of the default 6"
-check_hit "$R" "phase LANDING" "U8-AC1 reason names the phase"
+check_line "$R" "LANDING" "U8-AC1 reason names the phase"
 check_miss "$R" "--plan" "U8-AC1 reason never names --plan"
 check_miss "$R" "--abort" "U8-AC1 reason never names --abort"
 derive_sidecar "$F" >/dev/null; check_same "U8-AC1 line decision" "$(read_field "$_sidecar" decision)" "block"
@@ -596,6 +609,36 @@ run_hook "$(build_payload "$F")"
 check_same "U8-AC5 unbound rc" "$RC" "0"
 check_same "U8-AC5 unbound stdout empty" "$OUT" ""
 derive_sidecar "$F" >/dev/null; [ ! -e "$_sidecar" ] && print_ok "U8-AC5 unbound writes no sidecar" || print_bad "U8-AC5 unbound wrote $_sidecar"
+
+# ---- TOOL-dWellOiledMachine-966 AC4: both blocks and the continuation are the table's texts. A continued stop
+# ---- of each reason class opens with its `.block` message's first line, holds its values as lines, and ends
+# ---- with its rule's `.continued` message, then its rule line; with the copy's messages.json removed the stop
+# ---- is still blocked, naming the key unavailable and keeping the rule line. RED against a block composed in
+# ---- code, whose first line is no line of the table. WHAT THIS DOES NOT CHECK: the units' wording.
+check_block() { # <name> <key> <rule> <reason> <line>... — the head of <key>, each line, its continuation, its rule
+  local name=$1 key=$2 rule=$3 r=$4 head cont tok miss=""; shift 4
+  head=$(read_message "hooks.stop-guard.$key.block" | head -n 1); cont=$(read_message "hooks.stop-guard.$key.continued")
+  for tok in "$@"; do grep -qxF -- "$tok" <<<"$r" || miss="$miss [$tok]"; done
+  if [ -n "$head" ] && [ -n "$cont" ] && [ -z "$miss" ] && [ "$(head -n 1 <<<"$r")" = "$head" ] \
+    && [ "$(tail -n 2 <<<"$r" | head -n 1)" = "$cont" ] && [ "$(tail -n 1 <<<"$r")" = "rule — $rule" ]
+  then print_ok "$name"; else print_bad "$name: missing${miss:- none}, or no table head, continuation or rule tail in [$r]"; fi
+}
+F=$(build_fixture BUILDING "$SID"); set_liveness BUILDING LIVE
+run_hook "$(build_payload "$F" '{"stop_hook_active":true}')"
+check_block "DW966 AC4 a continued run-open stop is the table's block and continuation" run-open run-open \
+  "$(read_reason "$OUT")" fxFix BUILDING LIVE "block 1/6"
+F=$(build_fixture LANDING "$SID"); set_liveness LANDING FINISHED-UNSTAMPED
+run_hook "$(build_payload "$F" '{"stop_hook_active":true}')"
+check_block "DW966 AC4 a continued landing-unstamped stop is the table's block and continuation" landing-unstamped landing-unstamped \
+  "$(read_reason "$OUT")" fxFix LANDING "block 1/6"
+mv "$KIT/messages.json" "$KIT/messages.json.off"
+F=$(build_fixture LANDING "$SID"); set_liveness LANDING FINISHED-UNSTAMPED
+run_hook "$(build_payload "$F" '{"stop_hook_active":true}')"
+R=$(read_reason "$OUT")
+check_same "DW966 AC4 with no messages.json the stop is still blocked, naming the key, its rule line last" \
+  "$(grep -c 'message hooks.stop-guard.landing-unstamped.block unavailable (no messages.json)' <<<"$R")|$(tail -n 1 <<<"$R")" \
+  "1|rule — landing-unstamped"
+mv "$KIT/messages.json.off" "$KIT/messages.json"
 
 # ---- AC18: the two bounds side by side — the default under the harness cap, the cap pinned at 8.
 check_same "AC18 BLOCKS_DEFAULT <= HARNESS_CONSECUTIVE_CAP" \
@@ -782,6 +825,9 @@ unset STOP_GUARD_TEST_COUNT
 TR_T=${KIT_REL%/*}; [ "$TR_T" = "$KIT_REL" ] && TR_T=""; [ -z "$TR_T" ] || TR_T="$TR_T/"
 eval "$(sed -n '/^seed() {/,/^}/p' "$HERE/adopt-unattended.test.sh")"
 FR="$TMP/real"; seed "$FR" >/dev/null 2>&1
+# TOOL-dWellOiledMachine-966: the block renders from the kit's messages.json through the hooks kit's
+# render-message.js, which the seed copies neither of; both go where run-lease.js's resolveKitDir probes.
+[ -d "$FR/$KIT_REL" ] && cp "$HERE/messages.json" "$FR/$KIT_REL/" && mkdir -p "$FR/${TR_T}hooks" && cp "$KIT/hooks/render-message.js" "$FR/${TR_T}hooks/"
 mkdir -p "$FR/memory/builds/fxFix"
 printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: BUILDING\nbranch-ref: refs/heads/main\nsession: %s\npid: absent\n\n## Parked\n' "$SID" > "$FR/memory/builds/fxFix/RUN.md"
 if [ -f "$FR/$KIT_REL/stop-guard.js" ] && [ -f "$FR/$KIT_REL/unattended.sh" ]; then

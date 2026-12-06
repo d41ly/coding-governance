@@ -342,21 +342,25 @@ function checkStop(liveness, backgroundTasks, knob, blocks) {
   return { decision: 'block', reason: 'run-open' }
 }
 
-/** The reason text the model reads under `Stop hook feedback:`, selected by the block's reason class. */
+/**
+ * The reason text the model reads under `Stop hook feedback:`, rendered from the kit's `messages.json`
+ * (TOOL-dWellOiledMachine-966): the block of the reason class's key, its run's values and commands as
+ * slots, and its `continued` slot the rule's continuation section under `stop_hook_active`, else empty.
+ */
 function renderBlock(reason, slug, phase, verdict, n, total, kitRel, stopHookActive) {
-  let text = reason === 'landing-unstamped'
-    ? `stop-guard: this session holds unattended run ${slug}, phase ${phase}, and its witness is already ` +
-      'on the default branch, so the run is finished and unstamped; ' +
-      `block ${n}/${total}. The stop-guard has just recorded the harness's cron listing. ` +
-      `Run \`bash ${kitRel}/unattended.sh --landed ${slug}\` now: it reads that listing against the ` +
-      'recorded keepalive id and stamps LANDED, or names the reap still owed. Never end the turn by asking.'
-    : `stop-guard: this session holds unattended run ${slug}, phase ${phase}, liveness ${verdict}; ` +
-      `block ${n}/${total}. The owner is absent. Run \`bash ${kitRel}/unattended.sh --plan ${slug}\` ` +
-      'and build the next READY unit, or ' +
-      `\`bash ${kitRel}/unattended.sh --abort ${slug} --reason <text> --code <halt-code>\` if the run ` +
-      'cannot proceed. Never end the turn by asking: there is nobody to answer, and a question is a stall.'
-  if (stopHookActive) text += ' This is a continuation the hook already blocked once.'
-  return text + (reason === 'landing-unstamped' ? '\nrule — landing-unstamped' : '\nrule — run-open')
+  const { renderRefusal, renderMessage } = lease.loadMessages()
+  const block = `block ${n}/${total}`
+  const driver = `bash ${kitRel}/unattended.sh`
+  if (reason === 'landing-unstamped') {
+    const continued = stopHookActive ? renderMessage('hooks.stop-guard.landing-unstamped.continued', {}, __dirname) : ''
+    return renderRefusal('hooks.stop-guard.landing-unstamped.block',
+      { slug, phase, block, landed: `${driver} --landed ${slug}`, continued }, __dirname)
+  }
+  const continued = stopHookActive ? renderMessage('hooks.stop-guard.run-open.continued', {}, __dirname) : ''
+  return renderRefusal('hooks.stop-guard.run-open.block', {
+    slug, phase, verdict, block, plan: `${driver} --plan ${slug}`,
+    abort: `${driver} --abort ${slug} --reason <text> --code <halt-code>`, continued,
+  }, __dirname)
 }
 
 function main() {

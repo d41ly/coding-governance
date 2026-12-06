@@ -22223,7 +22223,7 @@ same "KDS21 AC4 the notice writes every-tool-call and its interval into the stam
 git -C "$LF/c1" remote set-url origin "$LF/missing.git"
 nt_t0=${EPOCHREALTIME/[.,]/}; nt_out=$(run_notice_hook "$HERE/mail-notice.js" k21); nt_t1=${EPOCHREALTIME/[.,]/}
 same "KDS21 AC5 the origin away and the stamp fresh, the hook names the stamp's ids in under 500 ms" \
-  "$(grep -c "\"additionalContext\":\"mail — 2 unread for tFix · ${nt_q1:-unposted} ${nt_q2:-unposted} · local copy [0-9]*s old\"" <<<"$nt_out") $([ $(( (nt_t1 - nt_t0) / 1000 )) -lt 500 ] && echo fast)" "1 fast"
+  "$(grep -c "\"additionalContext\":\"mail — [^\"]*\\\\n2\\\\ntFix\\\\n${nt_q1:-unposted} ${nt_q2:-unposted}\\\\n[0-9]*s\"" <<<"$nt_out") $([ $(( (nt_t1 - nt_t0) / 1000 )) -lt 500 ] && echo fast)" "1 fast"
 same "KDS21 AC5 a subagent's call and an unbound session print nothing" "[$(run_notice_hook "$HERE/mail-notice.js" k21 agent-1)] [$(run_notice_hook "$HERE/mail-notice.js" k99)]" "[] []"
 same "KDS21 AC5 the hook spells no synchronous spawn and no policy read" "$(grep -c 'execFileSync\|spawnSync\|readPolicy' "$HERE/mail-notice.js")" "0"
 # ---- KICK-dKeptSession-79 S5, S6 and S3, the origin still away. A recorder preloaded into the hook stands
@@ -22245,7 +22245,7 @@ nt_card="$LF/c1/.claude/orientation-card.md"
 mkdir -p "$LF/c1/.claude" && printf 'card-owner — k79\n\n## route\n- build: tFix\n' > "$nt_card"
 touch "$nt_st"
 same "KDS79 S5 a card naming the session binds the hook" \
-  "$(grep -c "\"additionalContext\":\"mail — 2 unread for tFix · ${nt_q1:-unposted} ${nt_q2:-unposted} · local copy " <<<"$(run_notice_hook "$HERE/mail-notice.js" k79)") [$(run_notice_hook "$HERE/mail-notice.js" k98)]" "1 []"
+  "$(grep -c "\"additionalContext\":\"mail — [^\"]*\\\\n2\\\\ntFix\\\\n${nt_q1:-unposted} ${nt_q2:-unposted}\\\\n" <<<"$(run_notice_hook "$HERE/mail-notice.js" k79)") [$(run_notice_hook "$HERE/mail-notice.js" k98)]" "1 []"
 : > "$LF/spawn.log"; NT_PRELOAD="$LF/rec.js" run_notice_hook "$HERE/mail-notice.js" k79 >/dev/null
 same "KDS79 S5 the card path launches nothing" "[$(<"$LF/spawn.log")]" "[]"
 touch -d '2 hours ago' "$nt_st"; rm -f "$nt_st.fetching"; : > "$LF/spawn.log"
@@ -22278,7 +22278,11 @@ for nt_i in 1 2 3 4 5 6 7 8 9 10 11; do
 done
 same "KDS21 AC4 a payload within 20s of the post names it, the marker created one to three times" \
   "$([ -n "$nt_got" ] && [ "$nt_got" -le 20 ] && echo named) $([ "$nt_made" -ge 1 ] && [ "$nt_made" -le 3 ] && echo throttled)" "named throttled"
-mkdir -p "$LF/hk"; cp "$HERE/run-lease.js" "$LF/hk/"
+# TOOL-dWellOiledMachine-966: the copy renders its notice from the kit's messages.json through the hooks kit's
+# render-message.js, at `<copy>/hooks/` where run-lease.js's resolveKitDir probes; without both the copy prints
+# the fallback, which names no id, and the arm below would pass for the wrong reason.
+mkdir -p "$LF/hk/hooks"; cp "$HERE/run-lease.js" "$HERE/messages.json" "$LF/hk/"
+cp "$(node -e 'require(process.argv[1]).loadMessages(); process.stdout.write(Object.keys(require.cache).find((k) => k.endsWith("render-message.js")) || "")' "$HERE/run-lease.js")" "$LF/hk/hooks/"
 sed 's/= spawn(bash, /= ((...a) => ({ on() {}, unref() {} }))(bash, /' "$HERE/mail-notice.js" > "$LF/hk/mail-notice.js"
 same "KDS21 AC4 the stubbed hook differs from the hook by its one spawn line" "$(diff "$HERE/mail-notice.js" "$LF/hk/mail-notice.js" | grep -c '^>')" "1"
 for nt_i in $(seq 1 30); do [ -e "$nt_st.fetching" ] || break; sleep 1; done

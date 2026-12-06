@@ -66,3 +66,87 @@ budget = "block"
 text = "If the run is live and no delegated resolver can take the question, run the route line with `--item \"<the question, and its options>\" --reason \"<why no delegated resolver exists>\"` added, and the run goes on to its next READY unit or holds."
 help = "With the liveness unread the run may still be live, so the remedy is the park verb, which never stalls it."
 owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.gate-guard.gate-shapes.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.gate-guard.gate-shapes"]
+budget = "block"
+text = "BLOCKED by gate-guard: this command runs the flagged merge bar or a self-test suite while the unattended run on this branch is before the phase the bar waits for. Below, one per line: the shapes it runs, the run's phase and record, that phase, and each hit as `<what>: <token>`."
+enforced-by = ["gate-guard.js refuses the flagged bar and the self-test suites while the run on the branch is before VERIFYING"]
+help = "A pass that runs the bar or a suite spends minutes the main loop spends once at the close, so the hook refuses it and names each hit."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.gate-guard.gate-shapes.observed"
+level = 3
+type = "constraint"
+scope = ["message.hooks.gate-guard.gate-shapes"]
+budget = "block"
+text = "Inside a build pass a unit is observed by the direct check its spec names, in seconds. The flagged bar (`GATE_FULL=1`, `GATE_SELFTESTS=1`) and the self-test suites run at most once, at the phase named below, by the main loop, and only on the owner's typed opt-in; without it, warn that the run is owed. A quoted mention of the file is not a hit."
+enforced-by = ["gate-guard.js refuses the flagged bar and the self-test suites while the run on the branch is before VERIFYING"]
+help = "The remedy is the direct check, which a pass may always run, so the refusal never leaves the unit unobserved."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.stop-guard.run-open.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.stop-guard.run-open.block"]
+budget = "block"
+text = "BLOCKED by stop-guard: this session holds an unattended run that is still open and its owner is absent, so its turn end is refused. Never end the turn by asking: there is nobody to answer, and a question is a stall. Below, one per line: the run's slug, its phase, its liveness verdict, this block against the cap `STOP_GUARD_BLOCKS` sets, the plan command, the abort command, and a continuation note once the hook has blocked this turn."
+enforced-by = ["stop-guard.js blocks the turn end of a session bound to an open unattended run"]
+help = "A run that ends its turn waits for an owner who has left, so the hook blocks the stop and names the verbs that move the run on."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.stop-guard.run-open.plan"
+level = 3
+type = "pointer"
+scope = ["message.hooks.stop-guard.run-open.block"]
+budget = "block"
+text = "Before ending the turn, run the plan command below, `unattended.sh --plan <slug>`, and build the next READY unit, or the abort command, with a reason and a halt code, if the run cannot proceed."
+help = "An open run has a next unit or a reason to stop, so the remedy is the plan verb or the abort verb, never a question."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.stop-guard.landing-unstamped.refused"
+level = 3
+type = "constraint"
+scope = ["message.hooks.stop-guard.landing-unstamped.block"]
+budget = "block"
+text = "BLOCKED by stop-guard: this session holds an unattended run whose witness is already on the default branch, so the run is finished and unstamped, and its turn end is refused; the stop-guard has just recorded the harness's cron listing. Never end the turn by asking. Below, one per line: the run's slug, its phase, this block against the cap `STOP_GUARD_BLOCKS` sets, the landing command, and a continuation note once the hook has blocked this turn."
+enforced-by = ["stop-guard.js blocks the turn end of a session bound to an open unattended run"]
+help = "A finished run left unstamped sits at LANDING with its work on the default branch, so the hook blocks the stop until the stamp."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.stop-guard.landing-unstamped.landed"
+level = 3
+type = "pointer"
+scope = ["message.hooks.stop-guard.landing-unstamped.block"]
+budget = "block"
+text = "Before ending the turn, run the landing command below, `unattended.sh --landed <slug>`, now: it reads that listing against the recorded keepalive id and stamps LANDED, or names the reap still owed."
+help = "A finished run has no unit to build and nothing to abort, so the one act left is the landing stamp."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.stop-guard.continued"
+level = 3
+type = "definition"
+scope = ["message.hooks.stop-guard.run-open.continued", "message.hooks.stop-guard.landing-unstamped.continued"]
+budget = "block"
+text = "continuation — this stop follows one the hook already blocked in this turn, as the payload's `stop_hook_active` says."
+help = "A block on a continued stop says so, so the session reads that ending the turn again is the same act the hook just refused."
+owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.hooks.mail-notice.unread.said"
+level = 3
+type = "definition"
+scope = ["message.hooks.mail-notice.unread"]
+budget = "block"
+text = "mail — the unread mail of this session's build in this node's local copy, which `mailbox.notice` shows at every tool call. Below, one per line: the count, the build, the message ids, and the local copy's age."
+help = "Mail posted on another machine reaches the session at its next tool call, with no network call on that call's path."
+owner = "dWellOiledMachine"

@@ -6783,6 +6783,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "check_block",
+      "kind": "function",
+      "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
       "id": "check_block_fences",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -8923,6 +8928,11 @@
       "file": "tools/runtime/journal.py"
     },
     {
+      "id": "check_line",
+      "kind": "function",
+      "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
       "id": "check_line_break",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -11006,6 +11016,11 @@
       "id": "check_shape_runs",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
+    },
+    {
+      "id": "check_shapes_deny",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
     },
     {
       "id": "check_shell",
@@ -29958,6 +29973,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "read_message",
+      "kind": "function",
+      "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
       "id": "read_message_ids",
       "kind": "function",
       "file": "tools/lib/commit_trailers.py"
@@ -31191,6 +31211,11 @@
       "id": "read_readme_slugs",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_reason",
+      "kind": "function",
+      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "read_receipt",

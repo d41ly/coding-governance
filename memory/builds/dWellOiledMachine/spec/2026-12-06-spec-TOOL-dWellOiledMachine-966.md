@@ -1,12 +1,14 @@
 # TOOL-dWellOiledMachine-966 — the unattended kit's hook texts past the lease exemplar onto renderRefusal and renderMessage
 
-**Status:** DEFERRED · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
-*No record names this unit.*
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-966-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-966-acceptance-ledger.md) | journal | — |
 
 <!-- /gen:spec-records -->
 

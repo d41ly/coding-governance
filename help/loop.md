@@ -1141,8 +1141,8 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
   `every-item` (the default) at each item boundary; `every-tool-call` also after every tool call,
   where the unattended kit's `mail-notice.js` hook, finding your build on the route of the tree's
   card file `.claude/orientation-card.md` whose `card-owner —` line names your session, else on your
-  run lease, adds `mail — <n> unread for <slug> · <ids> · local
-  copy <n>s old` to the session's context from the copy the last notice wrote, with no network call, <!-- usage: hook:mail-notice d1c1243b -->
+  run lease, adds a `mail —` text naming the unread count, the build, the message ids and the local
+  copy's age to the session's context from the copy the last notice wrote, with no network call, <!-- usage: hook:mail-notice d1c1243b -->
   and starts one `--mail notice` in the background once that copy is older than
   `mailbox.fetch-seconds` (60 by default, 10 at least, PINNED from its catalogue row), so a message <!-- usage: policy:mailbox.fetch-seconds 15fe6233 -->
   posted on another machine reaches you within twice that; after a failed fetch the hook starts no
