@@ -6375,6 +6375,17 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
             return ""
 
     before = read_pack_rows()
+    # TOOL-dWellOiledMachine-82 S2: a target adopted before the table wires each hook as its OWN settings
+    # entry, which the merge below takes out. A fragment with no row is asked of settings-merge first, so
+    # a guard the target already held is never recorded as added and a rollback never unwires it. An
+    # exit 2 leaves the fragment as added, the reading before this probe.
+    legacy: set[str] = set()
+    for p, _k in live:
+        name = read_frag_name(p)
+        if name not in before and subprocess.run(
+                [sys.executable, sm, settings, "--resolve-legacy", p], cwd=str(target), capture_output=True,
+                text=True, encoding="utf-8").stdout.strip() == name:
+            legacy.add(name)
     out = subprocess.run([sys.executable, sm, settings] + [a for p, _k in live for a in ("--fragment", p)],
                          cwd=str(target), capture_output=True, text=True, encoding="utf-8")
     if out.returncode != 0:
@@ -6386,10 +6397,10 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     added: dict[str, list[str]] = {}
     for p, kit in live:
         name = read_frag_name(p)
-        if name not in before:
+        if name not in before and name not in legacy:
             print(f"govkit {verb} — hooks: {p} wired")
             added.setdefault(kit, []).append(p)
-        elif before[name] != after.get(name):
+        elif name in legacy or before[name] != after.get(name):
             print(f"govkit {verb} — hooks: {p} wired (a stale pack rewritten)")
         else:
             print(f"govkit {verb} — hooks: {p} already wired")

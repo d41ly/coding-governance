@@ -2893,6 +2893,72 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     check("fragment wiring: no settings-merge row wires nothing",
           gk.run_fragment_merges(t, rows[1:], landed, set(), "update") == {} and not test_wired("stop-guard"))
 
+    # TOOL-dWellOiledMachine-82: a guard the target held before the step is never recorded as added, so a
+    # rollback never unwires it — whether its pack shares its event with another kit's, or the target
+    # predates the pack table and holds the guard as its own settings entry.
+    sg = f"{PFX}{KIT_NAMES['unattended']}/stop-guard.fragment.json"
+    sr = f"{PFX}{KIT_NAMES['unattended']}/stall-recorder.fragment.json"
+
+    def build_hook_target(sub: str) -> pathlib.Path:
+        """A scratch target holding settings-merge, the dispatcher, the unattended kit's stop-guard and
+        stall-recorder, and the hooks kit's format-guard under `<prefix>hooks/`, where its fragment's
+        literal `{kit}/hooks/` hook_path resolves."""
+        h = tmp / sub
+        for d in (KIT_NAMES["unattended"], KIT_NAMES["runtime"], "hooks"):
+            (h / PFX / d).mkdir(parents=True)
+        shutil.copy(HERE.parent / "settings-merge.py", h / PFX / "settings-merge.py")
+        shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", h / PFX / KIT_NAMES["runtime"] / "dispatch.js")
+        for n in ("stop-guard", "stall-recorder"):
+            for ext in (".js", ".fragment.json"):
+                shutil.copy(KIT_DIRS["unattended"] / f"{n}{ext}", h / PFX / KIT_NAMES["unattended"] / f"{n}{ext}")
+        for ext in (".js", ".fragment.json"):
+            shutil.copy(KIT_DIRS["hooks"] / f"format-guard{ext}", h / PFX / "hooks" / f"format-guard{ext}")
+        return h
+
+    def read_pack_names(h: pathlib.Path) -> set:
+        try:
+            events = json.loads((h / ".claude" / "hook-packs.json").read_text(encoding="utf-8")).get("events") or {}
+        except (OSError, ValueError):
+            return set()
+        return {r.get("name") for rows in events.values() for r in rows}
+
+    # shared-event-rewire (AC1, AC2): stop-guard and format-guard, two kits' packs on `Stop` `*`, wired in one
+    # call; stop-guard's fragment then changes, and the step rewrites its row without claiming it.
+    h = build_hook_target("frag-shared")
+    hrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "unattended"},
+             {"path": f"{PFX}hooks/format-guard.fragment.json", "kit": "hooks"}]
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg, "--fragment",
+                    f"{PFX}hooks/format-guard.fragment.json"], cwd=h, capture_output=True, text=True, encoding="utf-8")
+    check("fragment wiring: shared-event-rewire LIVENESS both packs start wired",
+          {"stop-guard", "format-guard"} <= read_pack_names(h), str(read_pack_names(h)))
+    frag = json.loads((h / sg).read_text(encoding="utf-8"))
+    (h / sg).write_text(json.dumps(dict(frag, **{"budget-ms": frag["budget-ms"] + 1})), encoding="utf-8")
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        added = gk.run_fragment_merges(h, hrows, {sg}, set(), "update")
+    check("fragment wiring: shared-event-rewire records a rewritten pre-existing pack as not added",
+          added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said.getvalue(),
+          str(added) + said.getvalue())
+    with contextlib.redirect_stdout(io.StringIO()):
+        gk.remove_wired_fragments(h, hrows, added.get("unattended", []), "update")
+    check("fragment wiring: shared-event-rewire's rollback keeps both packs' rows",
+          {"stop-guard", "format-guard"} <= read_pack_names(h), str(read_pack_names(h)))
+
+    # no-table (AC3): a target adopted before the pack table holds stop-guard as its own `Stop` entry; landing
+    # stop-guard and stall-recorder records stall-recorder alone.
+    h = build_hook_target("frag-legacy")
+    (h / ".claude").mkdir()
+    (h / ".claude" / "settings.json").write_text(json.dumps({"hooks": {"Stop": [{"matcher": "*", "hooks": [
+        {"type": "command",
+         "command": f'node "${{CLAUDE_PROJECT_DIR}}/{PFX}{KIT_NAMES["unattended"]}/stop-guard.js"'}]}]}}),
+        encoding="utf-8")
+    lrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "unattended"},
+             {"path": sr, "kit": "unattended"}]
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        added = gk.run_fragment_merges(h, lrows, {sg, sr}, set(), "update")
+    check("fragment wiring: no-table records a pre-table guard's own entry as not added",
+          added == {"unattended": [sr]},
+          str(added) + said.getvalue())
+
 
 def measure_mode_carry(tmp: pathlib.Path, source: str, arms: set) -> dict:
     """DEPL-aLevelledCopy-1 AC1-AC5, AC7, AC8 over scratch govs whose `govkit.py` is `source`, so

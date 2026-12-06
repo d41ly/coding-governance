@@ -38,6 +38,9 @@ Usage:
       --resolve-fragment  print the fragment's hook_path with `{kit}`/`{here}` expanded, then
                      exit — the value the merge would write; check-wiring.sh carries the same
                      verb and the hook-destinations gate asserts the two agree
+      --resolve-legacy F  print F's name when SETTINGS_FILE holds F's own pre-dispatcher entry under
+                     its event (the `check_ours` join), nothing otherwise; writes nothing. govkit
+                     reads it before its merge, which takes that entry out (TOOL-dWellOiledMachine-82)
       --resolve-hook P  print P, a repo-relative hook path already expanded, or the target's
                      `adopter-owned` copy of it from `.governance/install.json`; exit 2 on a row
                      it refuses. check-wiring.sh CALLS this rather than reading the receipt itself
@@ -1246,6 +1249,29 @@ def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shippe
     assert read_refusal_actors(planted) != REFUSAL_ACTORS and len(read_refusal_actors(planted)) == len(REFUSAL_ACTORS) + 1
     assert main([str(root / "s8.json"), "--fragment", str(root / "nope.json")]) == 2
 
+    # 9d) TOOL-dWellOiledMachine-82 AC4: `--resolve-legacy` prints the fragment's name over a settings file
+    #     holding its OWN pre-dispatcher entry, and nothing over one holding only a dispatcher entry under the
+    #     same event, nor over an absent file; each exits 0. An unreadable settings file exits 2.
+    sg = root / "stop-guard.fragment.json"
+    sg.write_text(json.dumps(dict({"name": "stop-guard", "event": "Stop", "matcher": "*", "marker": "stop-guard.js",
+                                   "hook_path": "k/unattended/stop-guard.js"},
+                                  **{k: capf[k] for k in _PACK_FIELDS})), encoding="utf-8")
+
+    def write_stop_entry(name: str, command: str) -> Path:
+        sf = root / name
+        sf.write_text(json.dumps({"hooks": {"Stop": [{"matcher": "*", "hooks": [
+            {"type": "command", "command": command}]}]}}), encoding="utf-8")
+        return sf
+
+    for sf, want in ((write_stop_entry("legacy.json", render_command("k/unattended/stop-guard.js")), "stop-guard"),
+                     (write_stop_entry("dispatch.json", 'node "${CLAUDE_PROJECT_DIR}/k/runtime/dispatch.js" Stop'), ""),
+                     (root / "absent.json", "")):
+        got = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(sf), "--resolve-legacy", str(sg)],
+                             capture_output=True, text=True, encoding="utf-8", cwd=root)
+        assert got.returncode == 0 and got.stdout.strip() == want, (sf.name, got.returncode, got.stdout, got.stderr)
+    (root / "broken.json").write_text("{", encoding="utf-8")
+    assert main([str(root / "broken.json"), "--resolve-legacy", str(sg)]) == 2
+
     # 12) TOOL-dBoundRoles-25 S6: with no --fragment the render wires the roles kit's spawn-guard.fragment.json,
     #     read from its file. Beside a roles kit the default resolves and declares the pinned schema; in a
     #     settings-merge-only install no roles kit resolves, so a no-fragment run exits 2 and writes nothing.
@@ -1397,6 +1423,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--unwire", action="store_true")
     p.add_argument("--resolve-fragment", default=None, metavar="F")
     p.add_argument("--resolve-pack", default=None, metavar="F")
+    p.add_argument("--resolve-legacy", default=None, metavar="F")
     p.add_argument("--resolve-foreign", action="store_true")
     p.add_argument("--resolve-hook", default=None, metavar="P")
     p.add_argument("--selftest", action="store_true")
@@ -1425,6 +1452,18 @@ def main(argv: list[str] | None = None) -> int:
         if a.resolve_pack:
             # TOOL-dWellOiledMachine-10 S1: the one parser that grades a pack, printed for check-wiring.sh.
             print(render_pack_fields(load_fragment(Path(a.resolve_pack))))
+            return 0
+        if a.resolve_legacy:
+            # TOOL-dWellOiledMachine-82 S3: does the settings file hold F's OWN entry, the shape before the
+            # dispatcher? `run` takes it out, so only a read before the merge sees it; `check_ours` is the join.
+            frag = load_fragment(Path(a.resolve_legacy), pack=False)
+            hp = resolve_hook_path(frag["hook_path"], a.resolve_legacy)
+            hooks = _load(Path(a.settings_file)).get("hooks")
+            groups = hooks.get(frag["event"]) if isinstance(hooks, dict) else None
+            if any(isinstance(h, dict) and check_ours(h.get("command", ""), frag["marker"], hp)
+                   for g in (groups if isinstance(groups, list) else ())
+                   if isinstance(g, dict) and isinstance(g.get("hooks"), list) for h in g["hooks"]):
+                print(frag["name"])
             return 0
         if a.resolve_foreign:
             # TOOL-dWellOiledMachine-10 S3: `<event> <script> <owner>` per declared foreign hook.
