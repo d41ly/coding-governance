@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-4 — the `gov:note` grammar, the generated annotation index, its resolve check and `gov:feature` anchors joined both ways with reuse entries
 
-**Status:** INPROGRESS · rev-6 · 2026-12-06 · node d · Tier-2 · base 5fede642 · streams tooling · order 12 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-7 · 2026-12-06 · node d · Tier-2 · base 5fede642 · streams tooling · order 12 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0241@0e5185f1 whole
 **Carries:** node:policy-key.annotations.grammar
@@ -24,8 +24,11 @@
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-4-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-4-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-2-spec-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-4-3-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-3-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-4-4-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-4-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-4-alignment-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-alignment-brief.md) | journal | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-4-build-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-build-brief.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-4-respec-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-respec-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
@@ -89,10 +92,8 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
   from `tools/playbook/tag_index.py` into a canonical block `tag_re` in `tools/lib/tag_re.py`,
   `tag_index.py` keeping them inline under a new `tag_re` `PARITY_ROWS` row of
   `tools/lib/resolve-python.test.sh` and `annotations.py` carrying a copy, as TOOL-dTotalRecall-8 S5
-  moved `invocation_segments`. An anchor carries the full tag, `feature.<name>`, the one form
-  `tools/playbook/record_extract.py#FEATURE_RE` reads (F8 (a)); `<name>` is a dossier's stem, whose
-  header is the node `feature.<name>` (TOOL-dLinkedLibrary-19), and every reuse part of that feature,
-  `<name>.reuse.toml` or `<name>.<n>.reuse.toml`, names it in `reuse.tag`; a bare segment is refused.
+  moved `invocation_segments`. An anchor carries the full tag `feature.<name>`, `<name>` a dossier's
+  stem (F8 (a)); a bare segment is refused.
   The definition is at most 80 characters (systems `[design-annotations]`); `<target>` is a tag, a repo
   path or a backticked command; each `<ref>` is an id or a repo path, no space, comma or bracket inside
   it, the edge-target form itself graded by its own grammar's reader (S10). It returns a
@@ -108,7 +109,8 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
   Observed by AC4.
 - **S4** — The lexer's comment half, added to the canonical block in `tools/lib/extract_code.py`, its
   three copies and, by F7 (a), a fourth, `tools/memory-tree/extract_code.py`, under their
-  `extract_code` `PARITY_ROWS` row: `extract_comment_spans(src, ext)` yields `(line, text)` per comment
+  `extract_code` `PARITY_ROWS` row, its cases a new `extract_code` behaviour section of
+  `tools/lib/resolve-python.test.sh`, which holds none: `extract_comment_spans(src, ext)` yields `(line, text)` per comment
   line, strings excluded by the same single pass `tools/lib/extract_code.py#_identifier_tokens` uses; a
   Python docstring's lines yield as comment text; and `resolve_lex_profile(path, src)` picks the
   profile by extension, else by a first-line shebang naming `sh`, `bash`, `python` or `node`. Observed
@@ -126,10 +128,8 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
   --writer generator:{prefix}/codebase-map/gen_map.py --check "codebase-map coverage + freshness" --home
   memory/map/generated/annotations.json --layer layer.memory --lifecycle generated --readers-none
   "<why>" --purpose "gov:note and gov:feature rows of tracked code, queried by tag and never loaded
-  whole"`, the `<why>` naming TOOL-dLinkedLibrary-7's lookup. The writer is spelled through the prefix
-  token, as the landed `code` row spells its own; the verb writes the id-rule `""` and the purpose's
-  source `owner` (F6 (a)); the row homes the one path beside the `view` row's `memory/map/generated/*`
-  (F5 (a)). Where the map is not installed there is no index file, and S6 to S8 read
+  whole"`, the `<why>` naming TOOL-dLinkedLibrary-7's lookup. The verb writes the id-rule `""` and the
+  purpose's source `owner` (F6 (a)); the row homes the one path (F5 (a)). Where the map is not installed there is no index file, and S6 to S8 read
   `scan_annotations` directly. Observed by AC5.
 - **S6** — The grammar arm, `check_grammar(root, conf)`, under `annotations.grammar` read once per run
   by `read_policy_value("annotations.grammar", root)`: every row S2 refused is red with its path, line
@@ -178,7 +178,8 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
   default, said on stderr, as `tools/memory-tree/reuse_entries.py#read_owed_policy` does.
   `--fixture --plant <case>` builds one plant's scratch repository with
   `tools/memory-tree/annotations.py#build_scratch_tree`, its `.governance/policy.toml` planted where a
-  case names a value, and runs the arm; `--selftest` runs every plant beside the `markers` cases.
+  case names a value and the scratch repository then committed, since `read_policy_value` reads the
+  landed revision and `build_scratch_tree` only stages, and runs the arm; `--selftest` runs every plant beside the `markers` cases.
   Observed by AC3 to AC9.
 - **S10** — The code-site adapter `tools/playbook/edge_grammar.py#read_note_refs` reads each note's
   `refs=` from the `refs` field of the rows `annotations.py index` prints, run as a subprocess found
@@ -190,7 +191,10 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
   Two plants are re-spelled in S2's grammar, their verdicts unchanged: `tools/playbook/tag_bundle.py#NOTE`
   becomes `# gov:note practice.land — a planted note → practice.land refs=practice.land`, and the
   `bad-note-refs` plant becomes `# gov:note layer.memory — x → layer.memory refs=a b`, its expected
-  line in `tools/playbook/adopt-playbook.sh` the one the refusal prints. Observed by AC10 and AC15.
+  line in `tools/playbook/adopt-playbook.sh` the one the refusal prints; its site, which
+  `tools/playbook/edge_grammar.py#build_edges_fixture` writes outside any repository, is put under git
+  (a repository initialised at the fixture's top, the site added) so the `index` subprocess reads it.
+  Observed by AC10 and AC15.
   **Readers:** by name: `NOTE_RE` is spelled only in `tools/playbook/edge_grammar.py`, which this item
   edits · by value: `tools/playbook/tag_bundle.py#NOTE` and the `bad-note-refs` plant,
   both re-spelled here, and the `bad-note-refs` row of `tools/playbook/adopt-playbook.sh`.
@@ -198,7 +202,9 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
   `annotations.resolve-scope` in `tools/policy/catalogue.toml`, with their allowed values, default and
   owner `dLinkedLibrary`; this unit adds no row: it fills each row's `summary` and a `usage` the row
   admits (`annotations.grammar = "required"`, `annotations.resolve-scope = "notes"`), drains both names
-  from `tools/policy/unsummarised-keys.txt` with `python tools/policy/policy.py lists --write`, and
+  from `tools/policy/unsummarised-keys.txt` with `python tools/policy/policy.py lists --write` and
+  from `help/reference/policy.md`'s unsummarised list with `python tools/playbook/render_playbook.py
+  --reference`, and
   regenerates `.governance/policy.json` with `policy.py mirror --write` in a second commit. Observed by
   AC12.
 - **S12** — The guide. `tools/memory-tree/ANNOTATION-STYLE.template.md` and its render
@@ -239,9 +245,7 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
 - The reuse entries, their states and their proposal path: TOOL-dLinkedLibrary-1's and -38's; S8 reads
   their `tag` and `anchors` fields only.
 - The feature node and its namespace member: TOOL-dLinkedLibrary-19's; S8 reads no dossier.
-- The kit version bump: kit versions are minted at landing (`tools/push-main.sh`'s head comment,
-  TOOL-aMendedFleet-65, through `tools/govkit/govkit.py#cmd_mint`), so this unit touches no
-  `KIT_*_VERSION` constant and no `gov:kit` marker.
+- The kit version bump, minted at landing by `tools/govkit/govkit.py#cmd_mint` (TOOL-aMendedFleet-65).
 - A 30-block mutation probe and the load the head lines add (the count PINNED in layer-memory, which
   lists both as tests owed by the build): neither is in this clause; they are measured once notes
   exist, by the leg's unit.
@@ -270,7 +274,7 @@ holds no lexer copy, so `annotations.py` reaches it by F7 (a).
 
 All read at `e9788fb2b`.
 
-- `git grep -n -E "gov:(note|feature|end)" -- tools skills .githooks` finds no note or anchor in a
+- `git grep -n -E "gov:(note|feature|end)\b" -- tools skills .githooks` finds no note or anchor in a
   comment, only string literals, the two regexes and S15's call.
 - Signal 2 (`tools/drift-audit/drift_report.py#signal_spec_status`) reads `git grep -l -w -F <own id>`
   over the evidence globs as "this unit shipped"; aKeyedAnnotation measured one appended SPECCED id
@@ -278,19 +282,13 @@ All read at `e9788fb2b`.
   (`memory/builds/aKeyedAnnotation/build/2026-09-05-build-TOOL-aKeyedAnnotation-1-design-pass.md:26-29`),
   and its section 6 names "the spec-status oracle could filter marked lines and keep its meaning".
 - `tools/drift-audit/drift_report.py#build_source_cited_ids_with_no_record` is report-only (`gateable:
-  False`) and holds no pin: its DEFINITIONS loop, its CITATIONS scan over whole tracked non-memory text
-  and its slug discriminator are three blocks of the one function. drift-audit's `requires` names
+  False`) and holds no pin. drift-audit's `requires` names
   memory-tree (`tools/drift-audit/kit.toml`) and reaches it by subprocess
   (`tools/drift-audit/drift_report.py#_resolve_index_generator`).
 - Kits do import memory-tree modules: at call time (`tools/playbook/tag_index.py#load_memory_tree`,
   `tools/drift-audit/drift_report.py#_resolve_ident`) and at load (`tools/codebase-map/gen_map.py` imports
   `coverage_join`); F10 keeps this unit's three reads by subprocess.
-- The lexer `_LEX_PROFILES` lives in `tools/lib/extract_code.py` and its three copies, no longer in
-  `tools/codebase-map/map_lib.py`; `DEFINITION_CARRYING_EXTS` is derived from it. codebase-map requires
-  memory-tree (`tools/codebase-map/kit.toml`).
-- `compute_coverage` lives in `tools/memory-tree/coverage_join.py`, no longer in `map_lib.py`.
-- The `annotations.grammar` and `annotations.resolve-scope` rows of `tools/policy/catalogue.toml` hold
-  defaults `voluntary` and `every-comment-ref`; both names are on `tools/policy/unsummarised-keys.txt`.
+- codebase-map requires memory-tree (`tools/codebase-map/kit.toml`).
 - `tools/memory-tree/annotations.py#main` runs each `ARMS` entry as `arm(root, conf)`, the highest exit
   winning; `check_marker_words` exits 1 on its own `unarmed`.
 
@@ -346,16 +344,21 @@ same build run. Under the defaults a repository with no note sees the grammar an
 - `tools/memory-tree/marker-words.toml`: S14
 - `tools/lib/extract_code.py`, `tools/codebase-map/extract_code.py`, `tools/lexicon/extract_code.py`,
   `tools/playbook/extract_code.py`, `tools/memory-tree/extract_code.py` (new, F7 (a)): S4
-- `tools/lib/resolve-python.test.sh`: the `extract_code` row gains the memory-tree copy and its
-  behaviour section the comment-span cases, and the `tag_re` row is new
+- `tools/lib/resolve-python.test.sh`: S4, the `extract_code` row gaining the memory-tree copy and a
+  new `extract_code` behaviour section the comment-span cases; S2, the new `tag_re` row
 - `tools/lib/tag_re.py` (new), `tools/playbook/tag_index.py`: S2's canonical block and its inline copy
 - `tools/drift-audit/drift_report.py`: S1, S7's subprocess read
 - `tools/drift-audit/selftest.py`: S1's plant
-- `tools/codebase-map/gen_map.py`: S5; `tools/codebase-map/dossier_move.py`: S15
-- `memory/map/generated/annotations.json`: rendered by `gen_map.py --write`, never edited
-- `tools/memory-tree/record-kinds.toml`: S5's row, written by `record_kinds.py new`
+- `tools/codebase-map/gen_map.py`: S5; `tools/codebase-map/selftest.py`: S5's stale-index case (the
+  fourth `New arm:`); `tools/codebase-map/dossier_move.py`: S15
+- `memory/map/generated/annotations.json` (S5) and `memory/map/generated/symbols.json` (the
+  definitions S2, S4 and S9 add): rendered by `gen_map.py --write`, never edited
+- `tools/memory-tree/record-kinds.toml`, the `gen:record-kinds` region of
+  `tools/memory-tree/HYGIENE.template.md`: S5's row, written by `record_kinds.py new`; its render
+  `memory/HYGIENE.md` by `kit-dogfood-parity.test.sh --render`
 - `tools/playbook/edge_grammar.py`, `tools/playbook/tag_bundle.py`, `tools/playbook/adopt-playbook.sh`: S10
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.json`: S11
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.json`,
+  `help/reference/policy.md`: S11
 - `tools/memory-tree/ANNOTATION-STYLE.template.md`, `memory/guides/ANNOTATION-STYLE.md` (its render):
   S12
 - `help/annotations.md` (new), `help/README.md`: S12
@@ -380,8 +383,7 @@ same build run. Under the defaults a repository with no note sees the grammar an
 - error / empty / loading states — an empty population prints `unarmed`, never green; a refused policy
   read exits 2 naming the key; an absent policy kit reads the catalogue default and says so.
 - observability — every finding prints its arm, path, line and rule; each arm prints its row count.
-- risks — `every-comment-ref` reds existing dangling comment citations until TOOL-dLinkedLibrary-11's
-  legacy lands; no leg runs the arm before then.
+- risks — `every-comment-ref` reds dangling comment citations; no leg runs it (section 3).
 - testing — the plants of section 6 red and green; Signal 2's plant in drift-audit's selftest.
 - migration — none.
 - user docs — `help/annotations.md` and the guide, S12.
@@ -455,9 +457,11 @@ same build run. Under the defaults a repository with no note sees the grammar an
   `grep -n -A1 -E 'word = "(note|feature|end)"' tools/memory-tree/marker-words.toml` shows each reader
   naming `annotations.py`; with the `end` row deleted, it exits 1 naming `end`.
   Red when: a grammar word is missing from the registry, or a row still names the reader S10 retires.
-- **AC15** — When `git grep -n -E "(import|from) annotations\b" -- tools/drift-audit tools/codebase-map
-  tools/playbook` and `git grep -n -E "(import|from) tag_index\b" -- tools/memory-tree` run after the
-  pass, each prints nothing; `python annotations.py index` prints the bytes of the index file S5 renders under
+- **AC15** — When
+  `git grep -n -E "^[[:space:]]*(import|from) annotations([[:space:]]|$)" -- tools/drift-audit tools/codebase-map tools/playbook`
+  and
+  `git grep -n -E "^[[:space:]]*(import|from) tag_index([[:space:]]|$)" -- tools/memory-tree/annotations.py`
+  run after the pass, each prints nothing, as each does at `7bc5ecf4b`; `python annotations.py index` prints the bytes of the index file S5 renders under
   `memory/map/generated/`, and `python annotations.py defined-ids --json` one object holding `ids` and `slugs`.
   Red when: a kit imports another kit's module for a note, a tag or the defined set.
 - **AC16** — When `git grep -n -F "gov:feature {feature}" -- tools/codebase-map/dossier_move.py` runs
@@ -474,7 +478,7 @@ leg that runs S9's CLI is TOOL-dLinkedLibrary-7's, so neither is graded here as 
 
 New arm: tools/memory-tree/annotations.py · covers AC3 AC4 AC6 AC7 AC8 AC9 AC14 · its `--fixture` plants, each failing case staged by deleting the rule's predicate from its arm · none
 New arm: tools/drift-audit/selftest.py · covers AC2 · the `note-refs-not-evidence` plant, staged by reverting Signal 2's grep to `-l` · none
-New arm: tools/lib/resolve-python.test.sh · covers AC4 AC15 · the `extract_code` behaviour section's comment-span cases, staged by a string literal yielding a comment line, and the `tag_re` row, staged by one byte changed in `annotations.py`'s copy · none
+New arm: tools/lib/resolve-python.test.sh · covers AC4 AC15 · a new `extract_code` behaviour section's comment-span cases, staged by a string literal yielding a comment line, and the `tag_re` row, staged by one byte changed in `annotations.py`'s copy · none
 New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.json` reds `--check` · none
 
 ## 8. Open questions
@@ -518,21 +522,19 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   glob is narrowed in the same pass so one row admits it, an edit to a landed row; (c) no new row,
   the `view` row homing the file and the carried node `record-kind.annotation-index` answered under
   a deviation record. Recommendation: (a). This spec carries the node, the landed `code` row already
-  stands beside `gov-index` over one file, and (b) moves a row this unit does not own. Kept at rev-6:
-  no landed unit moved either row. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+  stands beside `gov-index` over one file, and (b) moves a row this unit does not own. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F6 — What source does the row's purpose carry?** `new --purpose` always writes `source = "owner"`
   (`tools/memory-tree/record_kinds.py#add_record_kind`, TOOL-dTotalRecall-16 S2), and a path source is
   set by hand or by `record_kinds.py --purpose-review --from <path> --write`. Options: (a) the row
   keeps `owner`, the text being this spec's; (b) the build run sets the path source by a second step,
   hand or `--purpose-review`, named in S5. Recommendation: (a): the landed `code` row carries `owner`,
-  and (b) adds a step for one cell no check compares. Kept at rev-6: the verb is unchanged. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+  and (b) adds a step for one cell no check compares. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F7 — How does `annotations.py` reach the lexer, the memory-tree kit holding no copy?** Options: (a)
   this unit adds `tools/memory-tree/extract_code.py` as a fourth copy under the `extract_code`
   `PARITY_ROWS` row, a scope item of its own; (b) `annotations.py` reads comment spans by subprocess
   from a kit that holds a copy; (c) the scan moves out of the memory-tree kit. Recommendation: (a). The
   memory-tree kit's `requires` is empty, so (b) leaves a core check unarmed wherever the other kit is
-  absent, and (c) re-homes `annotations.py`, which TOOL-dLinkedLibrary-12 created in this kit. Kept at
-  rev-6: `annotations.py` landed in memory-tree and the kit still holds no copy. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+  absent, and (c) re-homes `annotations.py`, which TOOL-dLinkedLibrary-12 created in this kit. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F8 — Does a `gov:feature` anchor carry the bare name or the full tag?** The landed extractor,
   `tools/playbook/record_extract.py#extract_feature` through `#FEATURE_RE`, reads
   `gov:feature feature.<name>` alone. F3's pick stands. Options: (a) the anchor carries the full tag,
@@ -540,8 +542,7 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   TOOL-dLinkedLibrary-19's criteria follow the landed grammar; (b) this unit re-points `FEATURE_RE` to
   admit a bare segment, with `tools/playbook/record_extract.py` under Files touched and its plants
   re-observed. Recommendation: (a): the landed extractor is the reader that exists, and (b) changes a
-  grammar a landed unit's rows are written in. Kept at rev-6: TOOL-dLinkedLibrary-1 rev-8 spells the
-  full tag and TOOL-dLinkedLibrary-19's AC2 the landed grammar; its proposal call's bare anchor is F9.
+  grammar a landed unit's rows are written in.
   RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F9 — Who re-spells the bare anchor `dossier_move.py` proposes?** Under F8 (a), the
   `gov:feature <feature>` that `tools/codebase-map/dossier_move.py#run_propose_call` passes names no row
@@ -575,6 +576,7 @@ New arm: tools/codebase-map/selftest.py · covers AC5 · a stale `annotations.js
   `index` verbs by subprocess; the "may import" reasoning is gone.
 - rev-5 · 2026-12-03 · §2 preconditions, S2, S5 · §3 Edges · §4 Files touched · §6 AC15 · §7 · §8 F5 to F8 added, open · the leg line gains `branch-guard self-test`, whose guard a Files touched path trips; the `annotation-index` call is spelled with the landed verb's flags and its writer through the prefix token; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value`; the lexer's copies are stated as the three at HEAD; AC15 names the index file without a path not yet tracked; the row that homes the file, the purpose's source, the lexer's reach and the anchor's spelling are the open forks F5 to F8, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 8, 9, 10 and 11.
 - rev-6 · 2026-12-06 · section 2 preconditions, S2 to S10, S14, S15 added, S13 dropped · section 3 Non-goals, Edges · section 4 Evidence, The line, Inventory, Files touched, Rollout · section 6 AC3, AC9, AC10, AC13, AC14, AC16 added · section 7 · section 8 F5 to F8 kept, F9 and F10 added · section 10 · re-aligned against `e9788fb2b` by the brief 2026-12-06-prompt-TOOL-dLinkedLibrary-4-alignment-brief. R1: units 1, 12 and 19 landed at rev-8; the preconditions are restated by symbol; S14 adds no `note` or `feature` row, which unit 12 registered (its F5 (a)), and re-points both rows' readers to `annotations.py`; S8 reads `read_reuse_entries`' parts and proposals and grades only anchor strings opening `gov:feature `. R2: an anchor names the header node `feature.<stem>`, several numbered parts `<feature>.<n>` answer one anchor (AC9), and the proposals `dossier_move.py apply` files per seam paragraph carry a bare anchor, so S15 re-spells it (F9). R3: the 17 bare `.py` line cites (DERIVED by `grep -c` on the rev-5 text) and the other bare code-line cites are re-cited by symbol or by path. R4: F5 to F8 kept, their premises re-read. R5, claims that no longer held: kit versions are minted at landing, so S13 and every `KIT_*_VERSION` path are dropped; `_LEX_PROFILES` and `compute_coverage` left `map_lib.py`; the drift builder holds no pin; the landed `ARMS` contract makes each arm `(root, conf)`, its `unarmed` exit 0 where `markers` exits 1; S10's resolver is `policy_value.py`'s, its readers are in the tree, and `tag_bundle.py#NOTE` and the `bad-note-refs` plant are re-spelled in S2's grammar, each refused row carrying `rule`; drift-audit, codebase-map and the playbook kit do import memory-tree modules, so S10 claims only that the playbook kit imports no `annotations.py`, and F10 keeps the subprocess reads; the policy read's LookupError degrades to the default; the class cell is `py.type`; AC13 names `help/annotations.md`. Hand-offs: unit 7, the arms' `(root, conf)` signature and `unarmed` exit 0; unit 11, `check_resolve(root, conf)`; unit 17, the row's `rule` field and the `end` row; unit 39, the full-tag anchor string; unit 52, S15's anchor, which its `apply` re-run follows; units 15, 44 and 64, none.
+- rev-7 · 2026-12-06 · section 2 S2, S4, S5, S9 to S11 · section 3 Non-goals · section 4 Evidence, Files touched · section 5 · section 6 AC15 · section 7 · section 8 · section 10 · the builder's divergence at `7bc5ecf4b`, by the brief 2026-12-06-prompt-TOOL-dLinkedLibrary-4-respec-brief. D1: Files touched adds each path it names; S11 names the page's render. D2, D3: AC15's greps match only a module import, the second over `annotations.py`, the memory-tree file reading a tag. N1: S4's new behaviour section. N2: S9's plant commits. N3: S10's site under git. Restated text trimmed. Hand-offs: unit 64, a plant naming a value commits; units 7, 11, 17, 39, 44 and 52, none.
 
 ## 10. Reuse audit
 
@@ -592,10 +594,8 @@ references"` ranked name stems (`parse` in `query.py`, `resolve`, `parse_args`, 
 `build_reference_index`); none parses a comment grammar, so no existing seam fits the parser and S2
 adds it, while the resolution reuses the drift builder above. `tools/playbook/edge_grammar.py#NOTE_RE`
 reads only a note's `refs=` segment, so S10 deletes it for the one parser rather than growing it.
-Scout B's row agreed on the drift seam and the lexer; its count of a 35-id exemption class
-(layer-memory:819-820) disagrees with the code, which drops ids of a slug no record anchors with no
-waiver list (`tools/drift-audit/drift_report.py#_parse_slug` and the slug set of
-`build_source_cited_ids_with_no_record`), the discriminator S7 keeps. The recall query returned scout
+Scout B's row agreed on the drift seam and the lexer; its exemption-class count disagrees with the
+code's slug discriminator, which S7 keeps. The recall query returned scout
 B's row, layer-memory `[annotations]` and the brief's row.
 
 Recall terms used: `python tools/memory-recall/query.py "what grammar does a gov:note annotation line follow and how are its references resolved" --terms "gov:note gov:feature annotation grammar refs resolve check source-cited ids shipped-evidence signal reuse entry anchor"`

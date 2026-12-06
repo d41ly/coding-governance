@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-4` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-4.md` (rev-6) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-4` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-4.md` (rev-7) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -29,6 +29,10 @@ Build `TOOL-dLinkedLibrary-4` from its spec `memory/builds/dLinkedLibrary/spec/2
   no record cites a build-method or hygiene section by its number, only by its `doc.` alias tag; every count in a
   record you write, or a line a generator writes into a record, carries an id, a path#symbol, PINNED or DERIVED on
   its line, and a section sign before a digit (`§3 records`) reads as a count, so spell it `§3 (OUT)` or by name.
+- The first build pass (workflow run `wf_dd5956db-c4a`) returned a divergence before its first edit; rev-7 folds
+  its findings: Files touched names every path the change writes, AC15's greps print nothing at `7bc5ecf4b`, and
+  S4, S9 and S10 say the `extract_code` behaviour section is new, a policy-setting plant commits, and the
+  `bad-note-refs` site goes under git.
 - S1 lands first, in its own commit, before any other edit, and AC1 reads Signal 2 before and after it. Every
   later item may share one pass commit; the `Pass:` trailer rides each commit you make.
 - The unit is large: S2 to S15 span four kits. A kit imports no sibling kit (F2, F10): every cross-kit read is a
