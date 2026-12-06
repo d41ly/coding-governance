@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 127 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 127 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -160,7 +160,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-36 — the harness conformance fixture: each binary's rows measured into the capability table and the node registry, read by `runtime.binary`, `runtime.owner-harness` and `runtime.act-harness`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-36.md) | 10 | 2 | CLOSED | rev-8 | 2026-12-05 |
 | [TOOL-dWellOiledMachine-10 — the one enforcement surface: the kits' fragments as packs behind one dispatcher entry per event, failing closed](spec/2026-10-26-spec-TOOL-dWellOiledMachine-10.md) | 11 | 2 | CLOSED | rev-10 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-31 — a hook pack's refusal text: its rule, remedy and actor declared in the pack contract and checked at registration](spec/2026-10-26-spec-TOOL-dWellOiledMachine-31.md) | 12 | 2 | CLOSED | rev-5 | 2026-12-06 |
-| [TOOL-dWellOiledMachine-69 — the trusted hooks copy written at the config scope that wins in each worktree](spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md) | 12 | 2 | DEFERRED | rev-1 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-69 — the trusted hooks copy written at the config scope that wins in each worktree](spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md) | 12 | 2 | INPROGRESS | rev-2 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-71 — a one-fragment settings-merge upserts its packs into the pack table and re-renders every entry from the whole table](spec/2026-10-27-spec-TOOL-dWellOiledMachine-71.md) | 12 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-21 — the hook-message and harness-prompt templates: hook text and Workflow prompts as slot-line templates over registered units](spec/2026-10-26-spec-TOOL-dWellOiledMachine-21.md) | 13 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-82 — govkit's stale probe asks the pack table whether a fragment was wired, so a pre-existing guard is never recorded as added](spec/2026-10-27-spec-TOOL-dWellOiledMachine-82.md) | 13 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -273,7 +273,7 @@ ids TOOL-dWellOiledMachine-960 TOOL-dWellOiledMachine-961 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 418 bound to this build, across 4 record folder(s).
+Records: 421 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -288,10 +288,10 @@ TOOL-dWellOiledMachine-49@rev-1 TOOL-dWellOiledMachine-5@rev-1 TOOL-dWellOiledMa
 TOOL-dWellOiledMachine-57@rev-1 TOOL-dWellOiledMachine-58@rev-1 TOOL-dWellOiledMachine-59@rev-1 TOOL-dWellOiledMachine-6@rev-1 TOOL-dWellOiledMachine-60@rev-1 TOOL-dWellOiledMachine-61@rev-1 TOOL-dWellOiledMachine-7@rev-1 TOOL-dWellOiledMachine-8@rev-1 TOOL-dWellOiledMachine-9@rev-1
 TOOL-dWellOiledMachine-100@rev-1 TOOL-dWellOiledMachine-101@rev-1 TOOL-dWellOiledMachine-102@rev-1 TOOL-dWellOiledMachine-103@rev-1 TOOL-dWellOiledMachine-104@rev-1 TOOL-dWellOiledMachine-105@rev-1 TOOL-dWellOiledMachine-106@rev-1 TOOL-dWellOiledMachine-107@rev-1 TOOL-dWellOiledMachine-108@rev-1
 TOOL-dWellOiledMachine-110@rev-1 TOOL-dWellOiledMachine-113@rev-1 TOOL-dWellOiledMachine-114@rev-1 TOOL-dWellOiledMachine-115@rev-1 TOOL-dWellOiledMachine-120@rev-1 TOOL-dWellOiledMachine-121@rev-1 TOOL-dWellOiledMachine-63@rev-1 TOOL-dWellOiledMachine-64@rev-1 TOOL-dWellOiledMachine-65@rev-1
-TOOL-dWellOiledMachine-66@rev-1 TOOL-dWellOiledMachine-67@rev-1 TOOL-dWellOiledMachine-68@rev-1 TOOL-dWellOiledMachine-70@rev-1 TOOL-dWellOiledMachine-71@rev-1 TOOL-dWellOiledMachine-72@rev-1 TOOL-dWellOiledMachine-73@rev-1 TOOL-dWellOiledMachine-74@rev-1 TOOL-dWellOiledMachine-75@rev-1
-TOOL-dWellOiledMachine-76@rev-1 TOOL-dWellOiledMachine-77@rev-1 TOOL-dWellOiledMachine-78@rev-1 TOOL-dWellOiledMachine-79@rev-1 TOOL-dWellOiledMachine-80@rev-1 TOOL-dWellOiledMachine-81@rev-1 TOOL-dWellOiledMachine-82@rev-1 TOOL-dWellOiledMachine-83@rev-1 TOOL-dWellOiledMachine-84@rev-1
-TOOL-dWellOiledMachine-85@rev-1 TOOL-dWellOiledMachine-86@rev-1 TOOL-dWellOiledMachine-87@rev-1 TOOL-dWellOiledMachine-88@rev-1 TOOL-dWellOiledMachine-89@rev-1 TOOL-dWellOiledMachine-90@rev-1 TOOL-dWellOiledMachine-91@rev-1 TOOL-dWellOiledMachine-92@rev-1 TOOL-dWellOiledMachine-93@rev-1
-TOOL-dWellOiledMachine-94@rev-1 TOOL-dWellOiledMachine-95@rev-1 TOOL-dWellOiledMachine-96@rev-1 TOOL-dWellOiledMachine-97@rev-1 TOOL-dWellOiledMachine-98@rev-1 TOOL-dWellOiledMachine-99@rev-1.
+TOOL-dWellOiledMachine-66@rev-1 TOOL-dWellOiledMachine-67@rev-1 TOOL-dWellOiledMachine-68@rev-1 TOOL-dWellOiledMachine-69@rev-1 TOOL-dWellOiledMachine-70@rev-1 TOOL-dWellOiledMachine-71@rev-1 TOOL-dWellOiledMachine-72@rev-1 TOOL-dWellOiledMachine-73@rev-1 TOOL-dWellOiledMachine-74@rev-1
+TOOL-dWellOiledMachine-75@rev-1 TOOL-dWellOiledMachine-76@rev-1 TOOL-dWellOiledMachine-77@rev-1 TOOL-dWellOiledMachine-78@rev-1 TOOL-dWellOiledMachine-79@rev-1 TOOL-dWellOiledMachine-80@rev-1 TOOL-dWellOiledMachine-81@rev-1 TOOL-dWellOiledMachine-82@rev-1 TOOL-dWellOiledMachine-83@rev-1
+TOOL-dWellOiledMachine-84@rev-1 TOOL-dWellOiledMachine-85@rev-1 TOOL-dWellOiledMachine-86@rev-1 TOOL-dWellOiledMachine-87@rev-1 TOOL-dWellOiledMachine-88@rev-1 TOOL-dWellOiledMachine-89@rev-1 TOOL-dWellOiledMachine-90@rev-1 TOOL-dWellOiledMachine-91@rev-1 TOOL-dWellOiledMachine-92@rev-1
+TOOL-dWellOiledMachine-93@rev-1 TOOL-dWellOiledMachine-94@rev-1 TOOL-dWellOiledMachine-95@rev-1 TOOL-dWellOiledMachine-96@rev-1 TOOL-dWellOiledMachine-97@rev-1 TOOL-dWellOiledMachine-98@rev-1 TOOL-dWellOiledMachine-99@rev-1.
 <!-- /gen:build-index -->
 
 <!-- gen:build-coverage -->
@@ -426,7 +426,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-06-prompt-TOOL-dWellOiledMachine-31-built-base-brief.md`, `2026-12-06-prompt-TOOL-dWellOiledMachine-31-2-spec-writer.md` and 133 more under prompts/ |
+| briefs | `2026-12-06-prompt-TOOL-dWellOiledMachine-69-built-base-brief.md`, `2026-12-06-prompt-TOOL-dWellOiledMachine-69-3-spec-writer.md` and 136 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-06-build-TOOL-dWellOiledMachine-10-red-fix-25.md`, `2026-12-06-build-TOOL-dWellOiledMachine-10-red-fix-24.md` and 23 more under build/ |

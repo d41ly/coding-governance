@@ -14781,6 +14781,11 @@ memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-18.md	65
 memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-20.md	4 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-20.md	49 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dUnstuckLanding/spec/2026-10-04-spec-TOOL-dUnstuckLanding-27.md	4 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	11 units	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	300s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	358s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	390s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	512s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
 memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md	101 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-a.md	2008 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-10-26-build-TOOL-dWellOiledMachine-1-reuse-scout-b.md	5,000 tokens	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14815,6 +14820,7 @@ memory/builds/dWellOiledMachine/build/2026-10-28-build-TOOL-dWellOiledMachine-1-
 memory/builds/dWellOiledMachine/build/2026-10-28-build-TOOL-dWellOiledMachine-1-reground-returns.md	9 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-10-28-build-TOOL-dWellOiledMachine-127-runlog-0487772d.md	125971s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/build/2026-11-03-build-TOOL-dWellOiledMachine-6-owner-fork-returns.md	18 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	127 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	13 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14875,6 +14881,13 @@ memory/builds/dWellOiledMachine/prompts/2026-10-29-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-1-spec-writer.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-1-prompt-writer.md	120 bytes	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15
+memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-built-base-brief.md	120 bytes	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	10 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	10240 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	1110 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14962,7 +14975,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md	390 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md	512 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md	72 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md	4 calls	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-79.md	10 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-79.md	10240 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-79.md	60 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -15229,16 +15241,3 @@ memory/map/features/row-grammar.md	137 rows	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	11 units	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	300s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	358s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	390s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/RUN.LANDED.9f33e979.md	512s	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	127 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-41-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md	20 specs	1	e2f093a3665169cfd8046c68dfa4aa0e6987ca90	widened:2026-12-05-build-TOOL-dWellOiledMachine-1-widen-1
-memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-built-base-brief.md	120 bytes	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15
-memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-22-1-prompt-writer.md	120 bytes	1	7287ef738241225dca101f6ab24ae465b6e66671	widened:2026-12-05-build-TOOL-dWellOiledMachine-22-widen-15
