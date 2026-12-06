@@ -57,7 +57,6 @@ SAY = "library-views"
 KEY = "LIBRARY_VIEWS"
 OFF_LINE = f"build-index: library views off — {KEY} is blank"
 VERDICT = "build-index VERDICT — library view"
-ALIASES = KIT.parent / "playbook" / "aliases.toml"  # the positional gate's alias table, shipped beside this kit
 POSITIONAL_RE = re.compile(r"(BUILD-METHOD|HYGIENE)(?:\.md)?`? (M[0-9]+|check [0-9]+)")
 
 
@@ -111,9 +110,11 @@ def read_supersession_map(root, conf, tracked) -> dict:
 
 def read_alias_targets() -> dict:
     """{positional ref: its stable tag} from the playbook kit's alias table; empty where that kit is absent."""
+    from backlog import resolve_kit_dir  # the kit's inline copy of the sibling resolver
     try:
-        return {a["ref"]: a["target"] for a in tomllib.loads(ALIASES.read_text(encoding="utf-8")).get("alias", [])}
-    except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError):
+        path = resolve_kit_dir("playbook", "aliases.toml", KIT) / "aliases.toml"
+        return {a["ref"]: a["target"] for a in tomllib.loads(path.read_text(encoding="utf-8")).get("alias", [])}
+    except (LookupError, OSError, tomllib.TOMLDecodeError, KeyError, TypeError):
         return {}
 
 

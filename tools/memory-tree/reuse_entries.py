@@ -283,7 +283,7 @@ def derive_part_name(args) -> tuple:
     """S1: `(part, record tail)` of a `propose` call. Bare `--feature` or `--convention`: the `--name`, both.
     Valued `--feature <feature>`: the name `<feature>`, `<feature>.<n>` or `<feature>-<n>`, `<n>` a positive
     integer with no leading zero, read as the part `<feature>.<n>`, its tail `<feature>-<n>` since `REC_TAIL`
-    (`tools/memory-tree/check-memory-hygiene.sh#REC_TAIL`) admits no dot. ValueError naming the name and the
+    (`check-memory-hygiene.sh#REC_TAIL`, this kit's) admits no dot. ValueError naming the name and the
     feature for any other name, or a feature outside `REC_TAIL`'s characters."""
     feature = args.feature
     if not isinstance(feature, str):
