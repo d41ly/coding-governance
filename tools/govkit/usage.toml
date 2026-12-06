@@ -1009,3 +1009,15 @@ shape = "verb"
 entry = "{prefix}/runlog/runlog.py"
 verb = "memory"
 flags = ["--from=", "--to=", "--landed=", "--transcripts=", "--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/settings-merge.py"
+shape = "verb"
+entry = "{prefix}/settings-merge.py"
+flags = ["--fragment=", "--hook-path=", "--check", "--unwire", "--resolve-fragment=", "--resolve-pack=", "--resolve-foreign", "--resolve-hook=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/check-wiring.sh"
+shape = "verb"
+entry = "{prefix}/check-wiring.sh"
+flags = ["--check", "--fix", "--session", "--resolve-fragment="]

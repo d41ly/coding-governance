@@ -382,8 +382,8 @@ block), its `failure` mode (`closed` or `open`), its `budget-ms` and the policy 
 `settings-merge.py` renders them: the packs go into `.claude/hook-packs.json`, beside the settings
 file, and `.claude/settings.json` holds ONE hook entry per event, which runs
 `node <prefix>/runtime/dispatch.js <Event>`. Never edit either file by hand: re-run the kit adopters,
-or `python <prefix>/settings-merge.py --fragment <file> ...` over every fragment, and run
-`bash <prefix>/check-wiring.sh --check`, whose `packs` lines grade the result. The render refuses
+or `python <prefix>/settings-merge.py --fragment <file> ...` over every fragment, and run <!-- usage: script:tools/settings-merge.py c7e588b1 -->
+`bash <prefix>/check-wiring.sh --check`, whose `packs` lines grade the result. The render refuses <!-- usage: script:tools/check-wiring.sh 49b42492 -->
 when the runtime kit is not installed, since every entry it writes runs that kit's dispatcher.
 
 The dispatcher runs the packs whose matcher takes the call, in order. The first refusal from a
