@@ -9,6 +9,8 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-06-build-TOOL-dWellOiledMachine-965-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-965-acceptance-ledger.md) | journal | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-965-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-965-1-prompt-writer.md) | log | — |
+| [2026-12-06-prompt-TOOL-dWellOiledMachine-965-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-965-2-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
@@ -75,8 +77,8 @@ the twin `render_refusal`.
 ### Evidence
 
 - Each row composes its text in code at this base: `git grep -nE "BLOCKED by|rule — [a-z]|refused this
-  reply"` over `tools/roles/spawn-guard.js` and `tools/roles/handoff.py` prints 19 lines outside
-  comments (PINNED 2026-12-06 at `84a37bf07`): the rows' 17, and two in spec 21's twin
+  reply"` over `tools/roles/spawn-guard.js` and `tools/roles/handoff.py` prints 19 lines (PINNED
+  2026-12-06 at `84a37bf07`) outside comments: the rows' 17, and two in spec 21's twin
   `tools/roles/handoff.py#render_refusal`, its docstring and its fallback, which AC1 drops.
 - `tools/roles/spawn-guard.js#renderHandoffDeny` is called at 34 sites, each passing its own reason,
   several of them a checker's return such as `#checkFraming`'s or `#checkHarnessLanded`'s (PINNED
@@ -244,8 +246,8 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC4 · rule 8's refusal match
 
 - rev-1 · 2026-12-06 · initial draft, by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
 - rev-2 · 2026-12-06 · §2 S3 · §4 Evidence · §6 AC1 · S3 writes the rendered text with its trailing
-  newline stripped as the return check's `reason`; §4's grep re-pinned at `84a37bf07`, 19 lines, two
-  of them spec 21's twin; AC1's grep drops S5's `loadMessages` byte copy and spec 21's
+  newline stripped as the return check's `reason`; §4's grep re-pinned, 19 lines (PINNED 2026-12-06 at `84a37bf07`),
+  two of them spec 21's twin; AC1's grep drops S5's `loadMessages` byte copy and spec 21's
   `render_refusal` twin, whose lines it matched against S5, AC6 and §3; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.
 

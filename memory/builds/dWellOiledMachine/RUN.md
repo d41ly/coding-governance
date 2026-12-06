@@ -274,3 +274,23 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T18:43:10Z dispatch · item 9d0e4d15 TOOL-dWellOiledMachine-964 · reason memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/hooks/README.md tools/hooks/actions-free.fixture.sh tools/hooks/format-guard.js tools/hooks/format-guard.test.sh tools/hooks/instructions.toml tools/hooks/kit.toml tools/hooks/leak-rows.js tools/hooks/messages.json tools/hooks/scratch-guard.js tools/hooks/scratch-guard.test.sh tools/lib/resolve-python.test.sh tools/playbook/templates/hook-message.template.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-964-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-964.md
 
 2026-12-06T18:52:45Z dispatch · item 9d0e4d15 TOOL-dWellOiledMachine-974 · reason help/policy.md memory/LIVE.md memory/backlog/KICK.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md tools/policy/README.md tools/policy/check_policy.py tools/policy/policy.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md
+
+2026-12-06T19:01:22Z brief · item TOOL-dWellOiledMachine-974 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-06T19:12:23Z draw · re-dispatch · TOOL-dWellOiledMachine-974 · 38/258 · 20261206T191223Z-00de73
+
+2026-12-06T19:12:23Z dispatch · item a57431fa TOOL-dWellOiledMachine-974 · reason tools/govkit/usage.toml
+
+2026-12-06T19:27:20Z dispatch · item 84a37bf0 TOOL-dWellOiledMachine-965 · reason help/agent-limit.md memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/hooks/README.md tools/playbook/templates/hook-message.template.md tools/roles/adopt-roles.test.sh tools/roles/handoff.py tools/roles/instructions.toml tools/roles/messages.json tools/roles/spawn-guard.js tools/roles/spawn-guard.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-965-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-965.md
+
+2026-12-06T19:30:01Z brief · item TOOL-dWellOiledMachine-965 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-06T19:31:18Z draw · re-dispatch · TOOL-dWellOiledMachine-974 · 39/258 · 20261206T193118Z-ed95d2
+
+2026-12-06T19:31:18Z dispatch · item 84a37bf0 TOOL-dWellOiledMachine-974 · reason tools/govkit/usage.toml help/policy.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md tools/policy/README.md tools/policy/check_policy.py tools/policy/policy.py memory/builds/dWellOiledMachine/README.md memory/backlog/KICK.md memory/backlog/TOOL.md memory/LIVE.md
+
+2026-12-06T19:41:35Z brief · item TOOL-dWellOiledMachine-2 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-06T19:53:46Z draw · re-dispatch · TOOL-dWellOiledMachine-965 · 40/258 · 20261206T195346Z-c94ef5
+
+2026-12-06T19:53:46Z dispatch · item c742d83f TOOL-dWellOiledMachine-965 · reason tools/hooks/actions-free.fixture.sh
+2026-12-06T20:26:58Z draw · re-dispatch · TOOL-dWellOiledMachine-965 · 41/258 · 20261206T202658Z-94e366
+
+2026-12-06T20:26:58Z dispatch · item c742d83f TOOL-dWellOiledMachine-965 · reason tools/hooks/actions-free.fixture.sh help/agent-limit.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-965-acceptance-ledger.md memory/builds/dWellOiledMachine/prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.md memory/builds/dWellOiledMachine/spec/2026-12-06-spec-TOOL-dWellOiledMachine-965.md tools/hooks/README.md tools/playbook/templates/hook-message.template.md tools/roles/adopt-roles.test.sh tools/roles/handoff.py tools/roles/instructions.toml tools/roles/messages.json tools/roles/spawn-guard.js tools/roles/spawn-guard.test.sh

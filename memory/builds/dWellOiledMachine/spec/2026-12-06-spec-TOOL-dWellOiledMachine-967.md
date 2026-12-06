@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-967 — the workflows kit's spec-audit opt-in refusals onto renderRefusal
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -128,9 +128,17 @@ kit; a kit installed without its table refuses with spec 21 S5's fallback line.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `git grep -nE "BLOCKED by|rule — [a-z]|is OPT-IN" -- tools/workflows/spec-audit-optin.js
-  | grep -vE "^[^:]+:[0-9]+:\s*(//|\*)"` runs, it prints nothing.
-  Red when: a row's text, or its rule line, is still a literal in the source.
+- **AC1** — When `sed '/^function loadMessages(/,/^}/d' tools/workflows/spec-audit-optin.js |
+  grep -nE "BLOCKED by|rule — [a-z]|is OPT-IN" | grep -vE "^[0-9]+:\s*(//|\*)"` runs, it prints
+  nothing. The `sed` drops only the `function loadMessages(` block, S4's byte copy, whose fallback
+  line spells `BLOCKED by`; every other line of the source is read. Read whole, that block matches
+  one line.
+  figure: the count one is PINNED 2026-12-06 at `84a37bf07`, read on
+  `tools/unattended/run-lease.js`'s `loadMessages`, which AC6 holds the copy equal to.
+  Red when: a row's text, or its rule line, is still a literal in the source outside that block.
+  Does not check: a literal inside the dropped block, which AC6 holds byte-equal to `run-lease.js`'s
+  `loadMessages`, so only a text that function also spells passes unseen; nor a message text none of
+  the three patterns matches.
 - **AC2** — When `node -e` reads every `renderRefusal('` and `renderMessage('` key literal of
   `tools/workflows/spec-audit-optin.js` against the keys of the workflows kit's `messages.json`, each
   literal is a key of the table, and both rules are spelled by a refusal call.
@@ -190,6 +198,9 @@ New arm: tools/workflows/spec-audit-optin.test.sh · covers AC4 AC5 · both refu
 ## 9. Revision log
 
 - rev-1 · 2026-12-06 · initial draft, by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-06 · §6 AC1 · AC1's grep drops S4's `loadMessages` byte copy, whose fallback line it
+  matched against S4 and AC6; no function this spec leaves unchanged carries a matching line at
+  `84a37bf07`; by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.
 
 ## 10. Reuse audit
 

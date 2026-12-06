@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-966 — the unattended kit's hook texts past the lease exemplar onto renderRefusal and renderMessage
 
-**Status:** DEFERRED · rev-1 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-2 · 2026-12-06 · node a · Tier-2 · base 2513c881 · streams tooling · order 14 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -185,6 +185,10 @@ New arm: tools/unattended/stop-guard.test.sh · covers AC4 · both blocks and th
 ## 9. Revision log
 
 - rev-1 · 2026-12-06 · initial draft, by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-964-migration-specs-brief.
+- rev-2 · 2026-12-06 · no section moved · AC1's grep needs no restatement: the three sources carry no
+  byte copy, reaching `loadMessages` through `run-lease.js`, and `tools/unattended/gate-guard.js#renderAskDeny`,
+  spec 21's and left unchanged, matches none of its patterns at `84a37bf07`; by the brief
+  2026-12-06-prompt-TOOL-dWellOiledMachine-965-handback-brief.
 
 ## 10. Reuse audit
 
