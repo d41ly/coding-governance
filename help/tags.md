@@ -28,13 +28,13 @@ namespaces are registered today, each read from the file that declares its membe
 | `field` | each read key of `READ_FAMILIES` in `tools/roles/roles_lib.py`, as `field.<family>.<name>`, and each harness stage key of `tools/roles/workflows.toml`, as `field.stage.<key>` with each capital lower-cased behind a hyphen, `specWriter` as `field.stage.spec-writer` |
 | `record` | each `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml`, as `record.<kind>` at its row, so a kind with no record file resolves; beside them each record under `memory/`, `memory/archive/` included, keyed by its id or its file's stem, which defines no tag |
 | `section` | each heading of a build record or a spec, as `section.<seg>`: its authored tag, the tag its kind's `sections` table maps its title to, such as `section.goal` for a spec's `## 1. Goal`, or its derived anchor as `memory.legacy-anchors` admits |
-| `feature` | each feature-tag anchor in tracked code, as `feature.<seg>`; none is written yet |
+| `feature` | each feature-tag anchor in tracked code outside Markdown, as `feature.<seg>`, and each map dossier's header under `memory/map/features/`, as `feature.<stem>`; a selector, so a unit's `scope` may name a `feature` tag, an `instructs` edge to it |
 | `class` | each `memory/gotchas/*.md` record whose front matter says `kind: class`, as `class.<name>` |
 | `marker` | each `gov:<word>` marker of tracked text, as `marker.<word>`; the words that exist, each with the check that reads it, are the rows of `tools/memory-tree/marker-words.toml`, and `python tools/memory-tree/annotations.py check --only markers` refuses a word outside the memory tree that no row declares, and a row whose word no file carries | <!-- usage: script:tools/memory-tree/annotations.py#check 1cb96e96 --> <!-- usage: script:tools/memory-tree/annotations.py c05705a3 -->
 
 A namespace whose file declares nothing yet prints as `unarmed`, and nothing in it is graded: `step`
 and `item` until the loop definition lands, `command` until a descriptor holds a `[[command]]` row,
-`check` until one holds a `[[numbered_check]]` row, `feature` until a feature-tag anchor is written.
+`check` until one holds a `[[numbered_check]]` row.
 `policy` is graded today. A tag in a namespace no row registers is red. `record` joined with dTotalRecall:
 `gov_tag.py show <id>#<tag>` prints one section of a record, `TOOL-dTotalRecall-9#section.goal` that spec's
 goal, the same text `gov_record.py show` prints.
@@ -242,8 +242,8 @@ id pinned to a hash (`kit.y@1a2b3c4d`). The set, as `--list` prints it:
 
 `any` is every registered namespace and every native id. `selects` is every namespace whose row in
 `namespaces.toml` has `role = "selects"`, so a selector namespace a later build registers is an
-`instructs` target without a change to `edges.toml`. A word no row registers yet, such as `feature`,
-`item` or `session`, admits nothing until its build registers it, and an id under such a
+`instructs` target without a change to `edges.toml`. A word no row registers yet, such as `session`,
+admits nothing until its build registers it, and an id under such a
 word is counted `unarmed`.
 
 **Native ids.** An id that is no tag belongs to a native class, one `[[native]]` row of

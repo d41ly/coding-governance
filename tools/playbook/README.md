@@ -325,7 +325,7 @@ registry, reaching memory-tree's modules through `tag_index.load_memory_tree`: `
 row of memory-tree's `record-kinds.toml` at its row, and one `record` row per record under the memory root, keyed
 by its id or its file stem, a kind no definition counts), `section` (each heading of a build record or a spec,
 its tag authored, mapped by its kind's `sections` table, or derived as `memory.legacy-anchors` admits),
-`feature` (each feature-tag anchor of tracked code, `unarmed` until one is written), `class` (each gotcha
+`feature` (each feature-tag anchor of tracked code and each map dossier's header, armed as an instruction selector by TOOL-dLinkedLibrary-20), `class` (each gotcha
 record of kind `class`) and `marker` (each `gov` marker word of tracked text, once per file).
 
 The later namespaces are not registered, so their tags red until the build that arms each adds its row:
