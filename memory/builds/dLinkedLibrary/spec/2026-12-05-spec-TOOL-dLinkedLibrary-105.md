@@ -1,12 +1,14 @@
 # TOOL-dLinkedLibrary-105 — a bug class's anchors marked as where it bit: a record-path anchor ranked last, each item's bit at, and a class that can never fire red
 
-**Status:** DEFERRED · rev-1 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 9 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-1 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 9 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0261@6566da73 part 2/3
 
 <!-- gen:spec-records -->
 
-*No record names this unit.*
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-105-build-brief.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-105-build-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
 
