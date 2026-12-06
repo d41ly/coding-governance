@@ -222,18 +222,21 @@ def render_routing_record(date, rows, labels_a, labels_b, settled, moved, archiv
              "**Caused-by:** " + UNIT, "",
              f"# {UNIT} — the decision log's routing, {date}", "",
              f"{len(rows)} rows routed, {len(moved)} moved byte-identical to `{archive}`.", "",
-             "| Row | Rater A | Rater B | Settled | Home | Fate |", "|---|---|---|---|---|---|"]
-    for rid, _text, _i in rows:
+             "| # | Row | Rater A | Rater B | Settled | Home | Fate |", "|---|---|---|---|---|---|---|"]
+    # ponytail: the ordinal leads because a pipe-table row's first cell DEFINES its id (id_grammar's anchors),
+    # and this record cites rows other builds own
+    for n, (rid, _text, _i) in enumerate(rows, 1):
         cls, home = settled[rid]
         fate = "moved" if rid in moved else "stays"
-        lines.append(f"| {rid} | {' '.join(labels_a[rid])} | {' '.join(labels_b[rid])} | {cls} | {home or '—'} | {fate} |")
+        lines.append(f"| {n} | {rid} | {' '.join(labels_a[rid])} | {' '.join(labels_b[rid])} | {cls} | {home or '—'} | {fate} |")
     return "\n".join(lines) + "\n"
 
 
 def render_pointer_row(n, archive, record) -> str:
     """The pointer row the log gains, ending in its `decides=` segment."""
-    return (f"- **{UNIT}** — the log keeps major decisions only: {n} rows rotated to {archive}, each row's home in "
-            f"builds/{BUILD}/build/{record} · decides=record-kind.decision")
+    return (f"- **{UNIT}** — the log keeps major decisions only: {n} rows rotated to {archive}, which resolves at "
+            f"the declared home TOOL-dHomedResolver-4 names; each row's home in builds/{BUILD}/build/{record} · "
+            f"decides=record-kind.decision")
 
 
 def write_rotation(root, conf, rows, moved, date, record) -> str:

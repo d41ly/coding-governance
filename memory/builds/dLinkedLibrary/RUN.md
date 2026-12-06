@@ -189,3 +189,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T02:40:17Z draw · fix-pass · TOOL-dLinkedLibrary-1 · 27/186 · 20261206T024017Z-b5abb3
 
 2026-12-06T02:40:17Z dispatch · item 83afb72f TOOL-dLinkedLibrary-1 · reason tools/memory-tree/decision_rubric.py
+2026-12-06T02:43:11Z draw · re-dispatch · TOOL-dLinkedLibrary-1 · 28/186 · 20261206T024311Z-d30e96
+2026-12-06T04:03:02Z draw · fix-pass · TOOL-dLinkedLibrary-1 · 29/186 · 20261206T040302Z-936ddf
+
+2026-12-06T04:03:02Z dispatch · item 639ac9fe TOOL-dLinkedLibrary-1 · reason tools/memory-tree/decision_rubric.py tools/memory-tree/check-arms.py
