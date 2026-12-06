@@ -663,6 +663,7 @@ memory-tree owns that file, which is why §0 makes this decision depend on §3.
    The copy is not optional plumbing: nothing else delivers that tool, so without it the merge dies
    with errno 2. Run the two in this order — `settings-merge.py` refuses to wire a hook whose script
    is not there, because settings would then dispatch `node` against nothing on every `Read`.
+   The merge adds or refreshes this kit's pack in `.claude/hook-packs.json` and keeps every other kit's.
    Declining the hook is a supported end state, not a gap: with no hook file and no settings block,
    `check-wiring.sh` prints a `skip … opt-in not taken` line. Copying the hook and skipping the merge
    is the one bad state — it prints UNWIRED at every session start until you merge it, and so does
@@ -966,6 +967,10 @@ Only if the project runs multiple nodes/worktrees (the charter's `[isolate]` pra
   bash <prefix>/check-wiring.sh --check                                                   # `ok card`, or which half is missing
   ```
 
+  Each command adds or refreshes that kit's pack in `.claude/hook-packs.json` and keeps every other kit's
+  packs, so running one of the four, or any subset, unwires nothing; the table lists the packs by
+  fragment path whatever order the commands ran in.
+
   The merger RE-MATCHES: an entry already in the file under no matcher, or under a different one,
   is moved under the fragment's matcher rather than duplicated, so a tree wired by hand before this
   step migrates by running the same four commands. `check-wiring.sh --session` auto-sets an unset
@@ -1048,6 +1053,7 @@ is reported `not wired`, never refused. The manual steps below are for a project
   ```bash
   python <gov>/<prefix>/settings-merge.py    # merges/creates .claude/settings.json; re-run = no-op; `--check` verifies; backs up to settings.json.bak on change
   ```
+  It adds or refreshes the spawn guard's pack in `.claude/hook-packs.json` and keeps every other kit's packs.
   With no `--fragment` it wires the roles kit's `spawn-guard.fragment.json`, inserting the block below (a hand-merge works too):
   ```json
   "PreToolUse": [ { "matcher": "Workflow|Agent", "hooks": [ { "type": "command",
@@ -2206,6 +2212,9 @@ python <prefix>/settings-merge.py --fragment <prefix>/hooks/scratch-guard.fragme
 bash <prefix>/check-wiring.sh --check                                        # confirm before step 2
 govkit update --write-withdrawals                                         # only now
 ```
+
+Each `settings-merge.py` line refreshes that one kit's pack and keeps every other kit's, so the two
+calls leave the rest of `.claude/hook-packs.json` as it was.
 
 `check-wiring.sh` REPORTS a legacy copy instead of failing on it, precisely so this two-step is
 possible: a tree mid-migration is told what remains, not blocked from finishing.

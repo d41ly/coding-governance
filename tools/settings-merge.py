@@ -576,7 +576,10 @@ def remove_legacy_entries(hooks: dict, frag: dict, hook_path: str) -> None:
 DISPATCHER = "dispatch.js"
 PACK_TABLE = "hook-packs.json"
 BASELINE = "baseline.settings.json"
-_PACK_ORDER = ("name", "matcher", "command", "owner", "class", "failure", "budget-ms", "key", "refusal", "witness")
+# `fragment` LAST (TOOL-dWellOiledMachine-71 S2): two adopters read the table as text and split a row only
+# where `"matcher"` directly follows its dropped `"name"`.
+_PACK_ORDER = ("name", "matcher", "command", "owner", "class", "failure", "budget-ms", "key", "refusal", "witness",
+               "fragment")
 
 
 def resolve_dispatcher() -> Path:
@@ -590,14 +593,21 @@ def resolve_dispatcher() -> Path:
                          f"behind its dispatcher, so nothing is wired without it") from None
 
 
-def build_pack_row(frag: dict, hook_path: str) -> dict:
-    """One pack-table row: the fragment's name, matcher, rendered command and its S1 fields."""
+def build_pack_row(frag: dict, hook_path: str, frag_file: str | None = None) -> dict:
+    """One pack-table row: the fragment's name, matcher, rendered command and its S1 fields, and with
+    `frag_file` the row key `fragment`, that file's path relative to the cwd (the target root) in POSIX
+    form, or its own path in POSIX form where it lies outside the cwd."""
     row = {"name": frag["name"], "matcher": frag["matcher"],
            "command": render_command(hook_path, frag.get("interpreter", _DEFAULT_INTERPRETER), frag.get("args", ())),
            **{k: frag[k] for k in _PACK_FIELDS}}
     for k in ("refusal", "witness"):
         if frag.get(k):
             row[k] = frag[k]
+    if frag_file:
+        try:
+            row["fragment"] = Path(frag_file).resolve().relative_to(Path.cwd().resolve()).as_posix()
+        except ValueError:
+            row["fragment"] = Path(frag_file).as_posix()
     return {k: row[k] for k in _PACK_ORDER if k in row}
 
 
@@ -612,9 +622,11 @@ def read_pack_table(path: Path) -> dict:
 
 
 def set_pack_rows(table: dict, rows: list, unwire: bool = False) -> None:
-    """Each (event, row) replaces the row of its name in place, or is appended to its event in the order
-    given, which is registration order; a row of that name under another event is dropped. With
-    `unwire`, the rows of those names are removed instead. An event left with no pack is dropped."""
+    """Each (event, row) replaces the row of its name, or is added to its event; a row of that name under
+    another event is dropped. With `unwire`, the rows of those names are removed instead. An event left
+    with no pack is dropped. Then each event's rows are ordered by `fragment` (absent reads as ""), then
+    by name, and the events by name: registration order, the same table whatever the order of calls
+    (TOOL-dWellOiledMachine-71 S2)."""
     events = table["events"]
     for event, row in rows:
         for ev in list(events):
@@ -627,8 +639,8 @@ def set_pack_rows(table: dict, rows: list, unwire: bool = False) -> None:
                 pre.append(row)
             else:
                 pre[at] = row
-    for ev in [e for e, rs in events.items() if not rs]:
-        del events[ev]
+    rank = lambda r: (str(r.get("fragment", "")), str(r.get("name", ""))) if isinstance(r, dict) else ("", "")  # noqa: E731
+    table["events"] = {ev: sorted(rs, key=rank) for ev, rs in sorted(events.items()) if rs}
 
 
 def render_union(matchers) -> str:
@@ -740,7 +752,7 @@ def run(settings_file: str, frags: list, check: bool, unwire: bool = False) -> i
             raise ValueError(f"{kit / DISPATCHER} is not under {Path.cwd()}, the target root every "
                              f"command here is relative to") from None
         table, obj = json.loads(tbefore), json.loads(before)
-        set_pack_rows(table, [(f["event"], build_pack_row(f, hp)) for f, _ff, hp in frags], unwire)
+        set_pack_rows(table, [(f["event"], build_pack_row(f, hp, ff)) for f, ff, hp in frags], unwire)
         hooks = obj.setdefault("hooks", {})
         if not isinstance(hooks, dict):
             raise ValueError("settings 'hooks' is not an object")
@@ -970,21 +982,42 @@ def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fix
     # PINNED AS LITERALS, never as cap["matcher"]: the arm that has to fail when a shipped matcher narrows.
     assert [g["matcher"] for g in h6["PreToolUse"]] == ["Workflow|Agent"]
     assert [g["matcher"] for g in h6["PostToolUse"]] == ["Read"]
-    assert sorted(read_table(sf6)["events"]) == ["PostToolUse", "PreToolUse"]
+    assert list(read_table(sf6)["events"]) == ["PostToolUse", "PreToolUse"]  # by name, not call order (DW71 S2)
     wired = sf6.read_text(encoding="utf-8")
     assert render_fixture(sf6, rf) == 0 and sf6.read_text(encoding="utf-8") == wired
     assert render_fixture(sf6, rf, check=True) == 0 and render_fixture(sf6, capf, check=True) == 0
 
     # 7b) AC1: two packs on one event render ONE entry whose matcher is their union, rows in registration
-    #     order; a changed budget replaces the row in place, and --check against the old one reads drift.
+    #     order, which with no fragment file is pack-name order (DW71 S2), never call order; a changed
+    #     budget replaces the row, and --check against the old one reads drift.
     bash_frag = dict(capf, name="bash-pack", matcher="Bash", marker="bash-pack.js", hook_path="k/bash-pack.js")
     assert render_fixture(sf6, bash_frag) == 0
-    assert read_entries(sf6, "PreToolUse") == [("Workflow|Agent|Bash", [disp("PreToolUse")])]
-    assert [r["name"] for r in read_table(sf6)["events"]["PreToolUse"]] == ["spawn-guard", "bash-pack"]
+    assert read_entries(sf6, "PreToolUse") == [("Bash|Workflow|Agent", [disp("PreToolUse")])]
+    assert [r["name"] for r in read_table(sf6)["events"]["PreToolUse"]] == ["bash-pack", "spawn-guard"]
     assert render_fixture(sf6, dict(capf, **{"budget-ms": 45000})) == 0
     rows = read_table(sf6)["events"]["PreToolUse"]
-    assert [(r["name"], r["budget-ms"]) for r in rows] == [("spawn-guard", 45000), ("bash-pack", 30000)], rows
+    assert [(r["name"], r["budget-ms"]) for r in rows] == [("bash-pack", 30000), ("spawn-guard", 45000)], rows
     assert render_fixture(sf6, capf, check=True) == 1
+
+    # 7c) TOOL-dWellOiledMachine-71 AC2: stop-guard's fragment then format-guard's, one call each, write the
+    #     table and settings byte-identical to ONE call over both in fragment-path order, the Stop rows
+    #     `format-guard, stop-guard` and each carrying its fragment path, last. RED against a set_pack_rows
+    #     that appends in call order, which lists stop-guard first. The paths lie under the scratch root,
+    #     outside the cwd, so each row keeps its own path in POSIX form.
+    sgp, fgp = (root / "frags" / "unattended" / "stop-guard.fragment.json",
+                root / "frags" / "hooks" / "format-guard.fragment.json")
+    sg = dict(capf, name="stop-guard", event="Stop", matcher="*", marker="stop-guard.js", hook_path="k/stop-guard.js")
+    fg = dict(capf, name="format-guard", event="Stop", matcher="*", marker="format-guard.js",
+              hook_path="k/format-guard.js")
+    sfa, sfb = root / "f7c-calls" / "settings.json", root / "f7c-once" / "settings.json"
+    assert run(str(sfa), [(sg, str(sgp), sg["hook_path"])], False) == 0
+    assert run(str(sfa), [(fg, str(fgp), fg["hook_path"])], False) == 0
+    assert run(str(sfb), [(fg, str(fgp), fg["hook_path"]), (sg, str(sgp), sg["hook_path"])], False) == 0
+    for name in ("settings.json", PACK_TABLE):
+        assert (sfa.parent / name).read_bytes() == (sfb.parent / name).read_bytes(), name
+    rows = read_table(sfa)["events"]["Stop"]
+    assert [(r["name"], list(r)[-1], r["fragment"]) for r in rows] == [
+        ("format-guard", "fragment", fgp.as_posix()), ("stop-guard", "fragment", sgp.as_posix())], rows
 
     # 8) a pack's OWN drift is read independently of another's
     sf7 = root / "g" / "settings.json"

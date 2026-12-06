@@ -345,6 +345,14 @@ check_equal "test_pack_wired_hook_is_counted" \
 grep -q "hook entries PostToolUse 1, SessionStart 1" "$WORK/out" \
   && add_pass "test_pack_wired_hook_counts_one_per_event" \
   || add_fail "test_pack_wired_hook_counts_one_per_event ($(grep -m1 'hook entries\|NOT WIRED' "$WORK/out"))"
+# --- TOOL-dWellOiledMachine-71 AC5: the procmon-report row carrying its `fragment` path, last, as settings-merge
+# writes it, still counts PostToolUse once. RED against the count of the bare `procmon-hook` stem, which reads 2.
+PACK_REPORT_FRAG="${PACK_REPORT%\}},\"fragment\":\"$KIT_REL/procmon-hook.fragment.json\"}"
+check_equal "test_pack_row_fragment_path_is_not_counted" \
+    "$(SETTINGS_BODY="$SETTINGS_DISPATCH" PACKS_BODY="{\"schema\":1,\"events\":{\"PostToolUse\":[$PACK_REPORT_FRAG],\"SessionStart\":[$PACK_SESSION]}}" run_against "$(build_base_conf)")" 0
+grep -q "hook entries PostToolUse 1, SessionStart 1" "$WORK/out" \
+  && add_pass "test_pack_row_fragment_path_counts_one" \
+  || add_fail "test_pack_row_fragment_path_counts_one ($(grep -m1 'hook entries\|NOT WIRED' "$WORK/out"))"
 check_equal "test_pack_row_removed_refuses" \
     "$(SETTINGS_BODY="$SETTINGS_DISPATCH" PACKS_BODY="{\"schema\":1,\"events\":{\"SessionStart\":[$PACK_SESSION]}}" run_against "$(build_base_conf)")" 1
 grep -q "PostToolUse (--fragment $KIT_REL/procmon-hook.fragment.json)" "$WORK/out" \

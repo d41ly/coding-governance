@@ -382,11 +382,15 @@ block), its `failure` mode (`closed` or `open`), its `budget-ms` and the policy 
 `settings-merge.py` renders them: the packs go into `.claude/hook-packs.json`, beside the settings
 file, and `.claude/settings.json` holds ONE hook entry per event, which runs
 `node <prefix>/runtime/dispatch.js <Event>`. Never edit either file by hand: re-run the kit adopters,
-or `python <prefix>/settings-merge.py --fragment <file> ...` over every fragment, and run <!-- usage: script:tools/settings-merge.py c7e588b1 -->
+or `python <prefix>/settings-merge.py --fragment <file> ...` for one kit or several, and run <!-- usage: script:tools/settings-merge.py c7e588b1 -->
 `bash <prefix>/check-wiring.sh --check`, whose `packs` lines grade the result. The render refuses <!-- usage: script:tools/check-wiring.sh 49b42492 -->
 when the runtime kit is not installed, since every entry it writes runs that kit's dispatcher.
+A call naming one fragment adds or refreshes that kit's packs and keeps every other kit's: it reads
+the table, sets those rows and re-renders every entry from the whole table. Each row records its
+`fragment` path, and the table lists each event's packs by that path, then by name, so the same
+fragments render the same table whatever order they were wired in.
 
-The dispatcher runs the packs whose matcher takes the call, in order. The first refusal from a
+The dispatcher runs the packs whose matcher takes the call, in fragment-path order. The first refusal from a
 `refuse` pack ends the run and is the answer; the contexts the packs add are joined.
 
 **How a pack says why it refused.** A `refuse` pack declares a `refusal` list, one entry per rule it

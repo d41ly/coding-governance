@@ -223,3 +223,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T05:19:17Z dispatch · item 8b779855 TOOL-dWellOiledMachine-69 · reason tools/check-wiring.sh tools/check-wiring.test.sh help/runtime.md memory/map/generated/symbols.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-69-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-69.md
 
 2026-12-06T05:20:28Z brief · item TOOL-dWellOiledMachine-69 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-06T06:21:35Z dispatch · item 6c318bcb TOOL-dWellOiledMachine-71 · reason tools/settings-merge.py tools/process-monitor/adopt-process-monitor.sh tools/process-monitor/adopt-process-monitor.test.sh help/runtime.md .claude/hook-packs.json .claude/settings.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/govkit/usage.toml memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-71-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-71.md WIRE-INTO-PROJECT.md
+
+2026-12-06T06:22:35Z brief · item TOOL-dWellOiledMachine-71 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

@@ -1,115 +1,39 @@
 {
   "schema": 1,
   "events": {
-    "SessionStart": [
+    "PostToolUse": [
       {
-        "name": "orientation-card",
-        "matcher": "startup|clear",
-        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --write",
-        "owner": "kickoff-manifest",
+        "name": "recall-opened",
+        "matcher": "Read",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/memory-recall/recall-opened.js\"",
+        "owner": "memory-recall",
         "class": "record",
         "failure": "open",
-        "budget-ms": 60000,
-        "key": "none"
+        "budget-ms": 10000,
+        "key": "none",
+        "fragment": "tools/memory-recall/recall-opened.fragment.json"
       },
       {
-        "name": "orientation-replay",
-        "matcher": "resume|compact",
-        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --replay",
-        "owner": "kickoff-manifest",
-        "class": "record",
-        "failure": "open",
-        "budget-ms": 60000,
-        "key": "none"
-      },
-      {
-        "name": "check-wiring",
-        "matcher": "startup|resume|clear",
-        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/check-wiring.sh\" --session",
-        "owner": "check-wiring",
-        "class": "record",
-        "failure": "open",
-        "budget-ms": 60000,
-        "key": "none"
-      },
-      {
-        "name": "procmon-session",
-        "matcher": "startup|resume|clear",
+        "name": "procmon-report",
+        "matcher": "Bash|PowerShell",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\"",
         "owner": "process-monitor",
         "class": "record",
         "failure": "open",
-        "budget-ms": 30000,
-        "key": "none"
-      }
-    ],
-    "Stop": [
-      {
-        "name": "format-guard",
-        "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/format-guard.js\"",
-        "owner": "agent-cap",
-        "class": "refuse",
-        "failure": "open",
-        "budget-ms": 60000,
+        "budget-ms": 10000,
         "key": "none",
-        "refusal": [
-          {
-            "rule": "micro-format",
-            "remedy": "re-send the final message ending with its state block in the charter's micro-format",
-            "actor": "self"
-          }
-        ]
+        "fragment": "tools/process-monitor/procmon-hook.fragment.json"
       },
       {
-        "name": "stop-guard",
+        "name": "mail-notice",
         "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stop-guard.js\"",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/mail-notice.js\"",
         "owner": "unattended",
-        "class": "refuse",
+        "class": "record",
         "failure": "open",
-        "budget-ms": 60000,
+        "budget-ms": 10000,
         "key": "none",
-        "refusal": [
-          {
-            "rule": "run-open",
-            "remedy": "run unattended.sh --plan and build the next READY unit, or --abort the run; never end the turn by asking",
-            "actor": "self"
-          },
-          {
-            "rule": "landing-unstamped",
-            "remedy": "run unattended.sh --landed to stamp the finished run",
-            "actor": "self"
-          }
-        ],
-        "witness": {
-          "record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session",
-          "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"
-        }
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "name": "scratch-guard-prompt",
-        "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
-        "owner": "agent-cap",
-        "class": "record",
-        "failure": "closed",
-        "budget-ms": 30000,
-        "key": "none"
-      }
-    ],
-    "SubagentStart": [
-      {
-        "name": "scratch-guard-subagent",
-        "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
-        "owner": "agent-cap",
-        "class": "record",
-        "failure": "open",
-        "budget-ms": 30000,
-        "key": "none"
+        "fragment": "tools/unattended/mail-notice.fragment.json"
       }
     ],
     "PreToolUse": [
@@ -198,7 +122,8 @@
             "remedy": "wait with the process-monitor kit's wait.py, or bound the tail",
             "actor": "self"
           }
-        ]
+        ],
+        "fragment": "tools/hooks/scratch-guard.fragment.json"
       },
       {
         "name": "spawn-guard",
@@ -240,7 +165,8 @@
             "remedy": "install the review kit's spec-audit opt-in pack: govkit apply --kits review-harness",
             "actor": "owner"
           }
-        ]
+        ],
+        "fragment": "tools/roles/spawn-guard.fragment.json"
       },
       {
         "name": "gate-guard",
@@ -262,7 +188,8 @@
             "remedy": "decide the question and record why, or park it with unattended.sh --park; a finished run is stamped with --landed",
             "actor": "self"
           }
-        ]
+        ],
+        "fragment": "tools/unattended/gate-guard.fragment.json"
       },
       {
         "name": "spec-audit-optin",
@@ -284,39 +211,131 @@
             "remedy": "install the hooks kit at a place the refusal names",
             "actor": "owner"
           }
-        ]
+        ],
+        "fragment": "tools/workflows/spec-audit-optin.fragment.json"
       }
     ],
-    "PostToolUse": [
+    "SessionStart": [
       {
-        "name": "recall-opened",
-        "matcher": "Read",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/memory-recall/recall-opened.js\"",
-        "owner": "memory-recall",
+        "name": "orientation-card",
+        "matcher": "startup|clear",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --write",
+        "owner": "kickoff-manifest",
         "class": "record",
         "failure": "open",
-        "budget-ms": 10000,
-        "key": "none"
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "skills/session-kickoff/orientation-card.fragment.json"
       },
       {
-        "name": "procmon-report",
-        "matcher": "Bash|PowerShell",
+        "name": "orientation-replay",
+        "matcher": "resume|compact",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --replay",
+        "owner": "kickoff-manifest",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "skills/session-kickoff/orientation-replay.fragment.json"
+      },
+      {
+        "name": "check-wiring",
+        "matcher": "startup|resume|clear",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/check-wiring.sh\" --session",
+        "owner": "check-wiring",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "tools/check-wiring.fragment.json"
+      },
+      {
+        "name": "procmon-session",
+        "matcher": "startup|resume|clear",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/process-monitor/procmon-hook.js\"",
         "owner": "process-monitor",
         "class": "record",
         "failure": "open",
-        "budget-ms": 10000,
-        "key": "none"
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/process-monitor/procmon-session.fragment.json"
+      }
+    ],
+    "Stop": [
+      {
+        "name": "format-guard",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/format-guard.js\"",
+        "owner": "agent-cap",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "micro-format",
+            "remedy": "re-send the final message ending with its state block in the charter's micro-format",
+            "actor": "self"
+          }
+        ],
+        "fragment": "tools/hooks/format-guard.fragment.json"
       },
       {
-        "name": "mail-notice",
+        "name": "stop-guard",
         "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/mail-notice.js\"",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stop-guard.js\"",
+        "owner": "unattended",
+        "class": "refuse",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "refusal": [
+          {
+            "rule": "run-open",
+            "remedy": "run unattended.sh --plan and build the next READY unit, or --abort the run; never end the turn by asking",
+            "actor": "self"
+          },
+          {
+            "rule": "landing-unstamped",
+            "remedy": "run unattended.sh --landed to stamp the finished run",
+            "actor": "self"
+          }
+        ],
+        "witness": {
+          "record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session",
+          "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"
+        },
+        "fragment": "tools/unattended/stop-guard.fragment.json"
+      }
+    ],
+    "StopFailure": [
+      {
+        "name": "stall-recorder",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stall-recorder.js\"",
         "owner": "unattended",
         "class": "record",
         "failure": "open",
         "budget-ms": 10000,
-        "key": "none"
+        "key": "none",
+        "witness": {
+          "record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line",
+          "reader": "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"
+        },
+        "fragment": "tools/unattended/stall-recorder.fragment.json"
+      }
+    ],
+    "SubagentStart": [
+      {
+        "name": "scratch-guard-subagent",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/hooks/scratch-guard-subagent.fragment.json"
       }
     ],
     "SubagentStop": [
@@ -335,23 +354,21 @@
             "remedy": "return one corrected json block holding every field of the role's return template",
             "actor": "self"
           }
-        ]
+        ],
+        "fragment": "tools/roles/return-check.fragment.json"
       }
     ],
-    "StopFailure": [
+    "UserPromptSubmit": [
       {
-        "name": "stall-recorder",
+        "name": "scratch-guard-prompt",
         "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stall-recorder.js\"",
-        "owner": "unattended",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\"",
+        "owner": "agent-cap",
         "class": "record",
-        "failure": "open",
-        "budget-ms": 10000,
+        "failure": "closed",
+        "budget-ms": 30000,
         "key": "none",
-        "witness": {
-          "record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line",
-          "reader": "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"
-        }
+        "fragment": "tools/hooks/scratch-guard-prompt.fragment.json"
       }
     ]
   }
