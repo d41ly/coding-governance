@@ -34,9 +34,12 @@
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a.md) | journal | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a2.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a2.md) | journal | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a3.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a3.md) | journal | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a4.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-a4.md) | journal | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b.md) | journal | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b2.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b2.md) | journal | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b3.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b3.md) | journal | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b4.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b4.md) | journal | — |
+| [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md) | log | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md) | journal | — |
@@ -80,6 +83,8 @@
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-1-5-researcher.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-1-5-researcher.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-1-6-researcher.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-1-6-researcher.md) | log | — |
 | [2026-12-06-prompt-TOOL-dLinkedLibrary-1-7-researcher.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-1-7-researcher.md) | log | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-1-8-researcher.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-1-8-researcher.md) | log | — |
+| [2026-12-06-prompt-TOOL-dLinkedLibrary-1-9-researcher.md](../prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-1-9-researcher.md) | log | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
