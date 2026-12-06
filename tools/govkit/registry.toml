@@ -51,6 +51,9 @@ default = [
   # TOOL-aRoutedQuill-5 S1: the write gate and the fan-out cap ship with every default install, wired
   # by settings-merge, and check-wiring reports an install left unwired or unarmed.
   "agent-cap",
+  # TOOL-dWellOiledMachine-10 S3: settings-merge renders every fragment as a pack behind the runtime kit's
+  # dispatcher, so it requires `runtime` and the default carries `runtime` (which requires `policy`).
+  "runtime",
   "settings-merge",
   "check-wiring",
   # TOOL-aOrientedCast-8 S1: the role catalogue, its agent types and the `/build` Skill bind only
