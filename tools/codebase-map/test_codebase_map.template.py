@@ -188,7 +188,8 @@ def test_dossier_holds_no_prose() -> None:
     assert not offenders, (
         f"dossiers holding prose outside their header, `Prose:` line and '{m.AFFORDANCE_HEADING}' block "
         f"(another `## ` section, prose before it, or a prose paragraph under it): {offenders}\n"
-        f"Move it into the record: python {m.kit_rel()}/dossier_move.py apply, or append it to the record "
+        f"Move it into the record: python {m.kit_rel()}/dossier_move.py apply --build <your build> --unit <your unit>, "
+        "or append it to the record "
         "the dossier's `Prose:` line names."
     )
 

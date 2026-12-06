@@ -4365,6 +4365,11 @@
     {
       "id": "build_parser",
       "kind": "function",
+      "file": "tools/codebase-map/dossier_move.py"
+    },
+    {
+      "id": "build_parser",
+      "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
@@ -6856,6 +6861,11 @@
       "id": "check_build_backlog",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "check_build_folder",
+      "kind": "function",
+      "file": "tools/codebase-map/dossier_move.py"
     },
     {
       "id": "check_build_landed",
