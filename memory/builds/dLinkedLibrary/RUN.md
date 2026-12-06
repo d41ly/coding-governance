@@ -193,3 +193,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-06T04:03:02Z draw · fix-pass · TOOL-dLinkedLibrary-1 · 29/186 · 20261206T040302Z-936ddf
 
 2026-12-06T04:03:02Z dispatch · item 639ac9fe TOOL-dLinkedLibrary-1 · reason tools/memory-tree/decision_rubric.py tools/memory-tree/check-arms.py
+
+2026-12-06T04:42:53Z brief · item TOOL-dLinkedLibrary-67 · reason 653cd889517a memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-67-build-brief.md
