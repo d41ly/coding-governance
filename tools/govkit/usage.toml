@@ -158,6 +158,19 @@ entry = "{prefix}/memory-tree/annotations.py"
 flags = ["--selftest"]
 
 [[usage]]
+id = "script:{prefix}/memory-tree/annotations.py#lookup"
+shape = "verb"
+entry = "{prefix}/memory-tree/annotations.py"
+verb = "lookup"
+flags = ["--tag=", "--path=", "--json"]
+
+[[usage]]
+id = "script:{prefix}/runlog/follow_through.py"
+shape = "verb"
+entry = "{prefix}/runlog/follow_through.py"
+flags = ["--baseline=", "--after="]
+
+[[usage]]
 id = "script:{prefix}/memory-tree/legacy_ledger.py#seed"
 shape = "verb"
 entry = "{prefix}/memory-tree/legacy_ledger.py"

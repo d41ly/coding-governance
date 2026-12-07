@@ -1505,6 +1505,57 @@
     ]
   },
   {
+    "name": "annotations",
+    "tag": "leg.memory-tree.annotations",
+    "tests": [
+      "feature.annotation-style"
+    ],
+    "purpose": "runs the annotation checks over the tracked tree",
+    "argv": [
+      "python3",
+      "{prefix}/memory-tree/annotations.py",
+      "check",
+      "--only",
+      "markers,grammar,resolve,feature,span"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 300,
+    "enforces": [
+      "practice.one-fact"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "annotations selftest",
+    "tag": "leg.memory-tree.annotations-selftest",
+    "tests": [
+      "feature.annotation-style"
+    ],
+    "purpose": "arms the annotation checks over scratch trees",
+    "argv": [
+      "python3",
+      "{prefix}/memory-tree/annotations.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 600,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "playbook render wiring",
     "pass_leg": true,
     "tag": "leg.playbook-render.playbook-render-wiring",
@@ -5705,6 +5756,35 @@
     "ceiling": 180,
     "enforces": [
       "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "annotations-read self-test",
+    "tag": "leg.gov.annotations-read-self-test",
+    "tests": [
+      "feature.annotation-style"
+    ],
+    "purpose": "tests the hook pushing notes at a code read",
+    "argv": [
+      "bash",
+      "{prefix}/hooks/annotations-read.test.sh"
+    ],
+    "guard": [
+      "{prefix}/hooks/annotations-read.js",
+      "{prefix}/hooks/annotations-read.test.sh",
+      "{prefix}/hooks/scratch-guard.js",
+      "{prefix}/memory-tree/annotations.py",
+      "{prefix}/memory-tree/annotations.sh",
+      "{prefix}/lib/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 300,
+    "enforces": [
+      "practice.gate"
     ],
     "stage": [
       "step.test"

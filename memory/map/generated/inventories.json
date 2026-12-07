@@ -6,6 +6,9 @@
       "agent-cap restatement",
       "agent-cap restatement self-test",
       "agent-instructions wiring",
+      "annotations",
+      "annotations selftest",
+      "annotations-read self-test",
       "backlog migration selftest",
       "branch-guard self-test",
       "branch-reconcile selftest",
@@ -268,6 +271,7 @@
     ],
     "harness-hooks": [
       "PostToolUse memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js",
+      "PostToolUse tools/hooks/annotations-read.js",
       "PostToolUse tools/memory-recall/recall-opened.js",
       "PostToolUse tools/process-monitor/procmon-hook.js",
       "PostToolUse tools/unattended/mail-notice.js",

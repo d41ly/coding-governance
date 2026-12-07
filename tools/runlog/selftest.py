@@ -557,7 +557,11 @@ from collections import Counter  # noqa: E402
 # RAISED 1724 -> 1746 by TOOL-dTotalRecall-122: the two path arms the raise above left out, counted by reading:
 # `test_memory_dtr43_paths` with 10 checks and 3 decoy checks, 13, and `test_memory_dtr53_paths` with 6 and 3, 9.
 # 13 + 9 = 22
-ASSERTION_FLOOR = 1746
+# RAISED 1746 -> 1755 by TOOL-dLinkedLibrary-7, the follow-through test: ONE new arm with 6 checks —
+# `test_follow_through_plants`' three AC6 plants, each its reads, cross-build and same-build, and AC7's three
+# verdicts. Its decoy checks move it by 3.
+# 6 + 3 = 9
+ASSERTION_FLOOR = 1755
 
 PASS = []
 FAIL = []
@@ -9817,6 +9821,29 @@ def test_memory_dtr118_root():
         _rc, rows, _lines, _out = run_memory_plant(case, "runlog-mem-dtr118-")
         check(f"memory dTR-118: the {case} plant counts {want} on {column}", read_memory_cell(rows, column), want)
         check(f"memory dTR-118 liveness: ...over the {case} plant's one agent", read_memory_cell(rows, "agents"), 1)
+
+
+def run_follow_plant(case):
+    """`follow_through.py --fixture --plant <case>`'s printed lines; what it printed is kept for the decoy check."""
+    r = subprocess.run([sys.executable, str(HERE / "follow_through.py"), "--fixture", "--plant", case],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    EMITTED.extend((r.stdout, r.stderr))
+    return r.stdout.splitlines()
+
+
+def test_follow_through_plants():
+    # TOOL-dLinkedLibrary-7 AC6: one code read citing TOOL-dX-3, then its spec; counted cross-build only where no
+    # dX path came first and the spec lands inside the 10-call window. Each tuple is (reads, cross-build,
+    # same-build), the read count its liveness. AC7: the verdict over each planted pair of windows.
+    for case, want in (("same-build", (1, 0, 1)), ("cross-build", (1, 1, 0)), ("beyond-window", (1, 0, 0))):
+        m = re.search(r"· (\d+) reads · cross-build (\d+) .* same-build (\d+) ·", "\n".join(run_follow_plant(case)))
+        check(f"follow-through AC6: the {case} plant counts (reads, cross-build, same-build)",
+              tuple(int(g) for g in m.groups()) if m else None, want)
+    said = [ln.rsplit("verdict ", 1)[-1] for ln in run_follow_plant("verdicts")]
+    for i, (label, want) in enumerate((("after 9% over baseline 6% and control 5%", "keep voluntary"),
+                                       ("after 7% over baseline 6%", "choose pushed-at-read"),
+                                       ("199 qualifying reads", "insufficient"))):
+        check(f"follow-through AC7: {label} reads {want}", said[i] if i < len(said) else None, want)
 
 
 def main():

@@ -1,0 +1,7 @@
+{
+  "name": "annotations-read",
+  "event": "PostToolUse",
+  "matcher": "Read|Grep|Bash|PowerShell",
+  "marker": "annotations-read.js",
+  "hook_path": "{kit}/hooks/annotations-read.js"
+}

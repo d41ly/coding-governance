@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """annotations — the checks over the machine annotations of tracked text (shared interface I10).
 
-    python annotations.py check [--only <arm>] [--base <rev>]
+    python annotations.py check [--only <arm>[,<arm>]...] [--base <rev>]
     python annotations.py check --only resolve|budget --measure
+    python annotations.py lookup (--tag <tag> | --path <path>)... [--json]
     python annotations.py index
     python annotations.py spans
     python annotations.py span-share --feature <name> --pattern <regex>
@@ -167,9 +168,10 @@ HEAD_MAX_BYTES = 160
 REF_FAULT_RE = re.compile(r"[\s,\[\](){}<>]")
 RULE_WORD_RE = re.compile(r"\b(?:MUST|NEVER)\b")
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-#: the two policy keys, each with its values, the catalogue default first
+#: the three policy keys, each with its values, the catalogue default first
 GRAMMAR_KEY, GRAMMAR_VALUES = "annotations.grammar", ("voluntary", "required", "pushed-at-read")
 SCOPE_KEY, SCOPE_VALUES = "annotations.resolve-scope", ("every-comment-ref", "notes")
+LOOKUP_KEY, LOOKUP_VALUES = "annotations.lookup", ("query-and-map", "query", "map-index")
 #: the conf key `--base` sets, since every arm takes `(root, conf)`
 BASE_KEY = "ANNOTATIONS_BASE"
 #: an anchor string of a reuse entry, the prefix the feature arm grades
@@ -339,6 +341,44 @@ def render_annotation_index(rows) -> str:
         return "[]\n"
     rows = sorted(rows, key=lambda r: (r["path"], r["line"]))
     return "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n"
+
+
+def read_map_root(top) -> str:
+    """The codebase map's root under `top`: `.codebase-map.conf`'s MAP_ROOT, `memory/map` where unset."""
+    conf, path = {"MAP_ROOT": "memory/map"}, pathlib.Path(top) / ".codebase-map.conf"
+    if path.is_file():
+        tree_lib.parse_conf(path.read_text(encoding="utf-8"), conf)
+    return conf["MAP_ROOT"]
+
+
+def lookup_annotations(root, value, tags=(), paths=()) -> tuple:
+    """TOOL-dLinkedLibrary-7 S2: `(rows, installed)`, the rows matching a `tags` member or lying at or under
+    a `paths` member, each with `source` `query`, `map` or `both`, sorted by path and line. `value` is
+    `annotations.lookup`'s: `query` the marker query alone, fresh from the working tree; `map-index` the
+    map's `generated/annotations.json` alone; `query-and-map` their union keyed by path and line.
+    `installed` False where that index file is absent, and then the marker query answers every value."""
+    def check_match(r):
+        return (any(t in r["tags"] for t in tags)
+                or any(r["path"] == p or r["path"].startswith(p.rstrip("/") + "/") for p in paths))
+
+    index = pathlib.Path(root) / read_map_root(root) / "generated" / "annotations.json"
+    installed = index.is_file()
+    got = {}
+    if value != "map-index" or not installed:
+        got = {(r["path"], r["line"]): {**r, "source": "query"} for r in scan_annotations(root) if check_match(r)}
+    if value != "query" and installed:
+        for r in json.loads(index.read_text(encoding="utf-8")):
+            if check_match(r):
+                key = (r["path"], r["line"])
+                got[key] = {**got[key], "source": "both"} if key in got else {**r, "source": "map"}
+    return [got[k] for k in sorted(got)], installed
+
+
+def render_lookup_row(r) -> str:
+    """One lookup row as text: `<path> · line <line> · <tags> · <definition> → <target>[ · refs <refs>] · <source>`."""
+    refs = f" · refs {','.join(r['refs'])}" if r["refs"] else ""
+    return (f"{r['path']} · line {r['line']} · {','.join(r['tags'])} · {r['definition']} → {r['target']}{refs}"
+            f" · {r['source']}")
 
 
 def derive_touched_blocks(root, base) -> list:
@@ -1016,6 +1056,11 @@ def run_selftest() -> int:
             code, lines = check_marker_words(root, conf, pathlib.Path(root) / reg)
             if not check_wants(code, lines, want_code, want):
                 failed.append(f"annotations: selftest: {name}: exit {code}, wanted {want_code} and `{want}`: {lines}")
+            # FOREIGN_PREFIX_PROBE (TOOL-aRepatriatedFork-52 S1): the case above ran the subject, and a probe stops here.
+            if os.environ.get("FOREIGN_PREFIX_PROBE") == "1":
+                print("foreign-prefix-probe: stopped after 1 arm")
+                print("\n".join(failed) or "annotations: selftest: OK — 1 cases")
+                return 1 if failed else 0
         plants = derive_plants()
         for plant, variants in plants.items():
             for (label, code, lines), variant in zip(run_plant(base, plant), variants):
@@ -1047,10 +1092,7 @@ def derive_map_files(feature) -> dict | None:
     them. None where that foundation does not read."""
     try:
         host = pathlib.Path(read_git_text(os.path.dirname(os.path.abspath(__file__)), "rev-parse", "--show-toplevel").strip())
-        conf = {"MAP_ROOT": "memory/map"}
-        if (host / ".codebase-map.conf").is_file():
-            tree_lib.parse_conf((host / ".codebase-map.conf").read_text(encoding="utf-8"), conf)
-        text = (host / conf["MAP_ROOT"] / "FOUNDATION.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+        text = (host / read_map_root(host) / "FOUNDATION.md").read_text(encoding="utf-8").replace("\r\n", "\n")
         ids = list(tomllib.loads(re.search(r"^```toml[ \t]*$(.*?)^```", text, re.M | re.S).group(1))["claims"])
     except (OSError, AttributeError, KeyError, tomllib.TOMLDecodeError):
         return None
@@ -1226,9 +1268,51 @@ def derive_plants() -> dict:
                              ("holds", {"src/a.py": shared, "src/b.py": 'NAME = "alpha_lib"\n', **(planted_map or {})},
                               None, None, "span-share", *loses[1])],
     }
+    # TOOL-dLinkedLibrary-7 AC2: one finding per arm, each named by the text only that arm prints, and the
+    # leg's arm set; AC3: a note the index holds, one added since its render and one the index alone holds
+    arm_files = {"markers": {"src/m.py": f"x = 1\n# {g}planted-word\n"},
+                 "grammar": {"src/g.py": f"# {g}note Bad_Tag — a bad tag → layer.memory\nx = 1\n"},
+                 "resolve": {"src/r.py": render_note("layer.memory", refs="TOOL-dAlpha-2") + "\ndef alpha():\n    return 1\n"},
+                 "feature": {"src/f.py": anchor + "def beta():\n    return 2\n"},
+                 "span": {"src/s.py": f"{beta}\nx = 1\n"},
+                 "budget": {"src/b.py": render_block(BLOCK_MAX_LINES + 1)}}
+    arm_said = {"markers": "unregistered gov: word planted-word", "grammar": "the tag 'Bad_Tag'",
+                "resolve": "refs= names TOOL-dAlpha-2", "feature": "the anchors of no reuse entry",
+                "span": "span: src/s.py · unterminated", "budget": blocked}
+    touch = {"src/b.py": render_block(BLOCK_MAX_LINES + 1, edited=True)}
+    leg_set = [n for n in ARMS if n != "budget"]
+
+    def build_arm_variant(label, left, arm):
+        files = {rel: text for name, part in arm_files.items() if name not in left for rel, text in part.items()}
+        return (label, files, None, None if "budget" in left else touch, arm, 1,
+                tuple(("!" if name in left else "") + said for name, said in arm_said.items()))
+
+    noted = render_note("feature.alpha", "an indexed note")
+    index_row = {"path": "src/a.py", "line": 1, "word": "note", "tags": ["feature.alpha"],
+                 "definition": "an indexed note", "target": "layer.memory", "refs": [], "block_end": 1, "rule": None}
+    index = {"memory/map/generated/annotations.json": render_annotation_index(
+        [index_row, {**index_row, "path": "src/gone.py", "definition": "a note the index alone holds"}])}
+    looked = {"src/a.py": noted + "\nx = 1\n" + render_note("feature.alpha", "a note added since the render") + "\n"}
+    both, query, mapped = "src/a.py · line 1 · feature.alpha · an indexed note", "src/a.py · line 3", "src/gone.py · line 1"
+    lookup_plants = {
+        "leg-all-arms": [build_arm_variant("all", (), "check"),
+                         *(build_arm_variant(f"less-{n}", (n,), "check") for n in ARMS),
+                         build_arm_variant("leg-set", ("budget",), "check:" + ",".join(leg_set))],
+        "lookup-values": [
+            ("query-and-map", {**looked, **index}, (LOOKUP_KEY, "query-and-map"), None, "lookup", 0,
+             (both + " → layer.memory · both", query + " · feature.alpha · a note added since the render → layer.memory · query",
+              mapped + " · feature.alpha · a note the index alone holds → layer.memory · map")),
+            ("query", {**looked, **index}, (LOOKUP_KEY, "query"), None, "lookup", 0,
+             (both + " → layer.memory · query", query, "!" + mapped)),
+            ("map-index", {**looked, **index}, (LOOKUP_KEY, "map-index"), None, "lookup", 0,
+             (both + " → layer.memory · map", mapped, "!" + query)),
+            ("map-index-absent", looked, (LOOKUP_KEY, "map-index"), None, "lookup", 0,
+             ("map: not installed — the marker query answers", both + " → layer.memory · query", query))],
+    }
     return {
         **span_plants,
         **budget_plants,
+        **lookup_plants,
         "note-grammar": [("bad-lines", {"src/g.py": grammar}, None, None, "grammar", 1, bad)],
         "scan-sources": [("three-sources", {"src/s.py": scan, "bin/tool": shebang}, None, None, "scan", 0,
                           (site("src/s.py", 3) + " · note", site("src/s.py", 5) + " · note", "bin/tool:2 · note",
@@ -1313,8 +1397,9 @@ def run_plant(base, plant) -> list:
             arm = "budget"
         if arm == "scan":
             code, lines = 0, [f"annotations: scan: {r['path']}:{r['line']} · {r['word']}" for r in scan_annotations(root)]
-        elif arm in ("spans", "span-share"):   # the verb itself, run in the plant's repository (AC7)
-            argv = ["spans"] if arm == "spans" else ["span-share", "--feature", "alpha", "--pattern", "alpha_lib"]
+        elif arm in ("spans", "span-share", "lookup"):   # the verb itself, run in the plant's repository (AC7)
+            argv = {"spans": ["spans"], "span-share": ["span-share", "--feature", "alpha", "--pattern", "alpha_lib"],
+                    "lookup": ["lookup", "--tag", "feature.alpha"]}[arm]
             env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
             p = subprocess.run([sys.executable, os.path.abspath(__file__), *argv], cwd=root, capture_output=True,
                                text=True, encoding="utf-8", errors="replace", env=env, stdin=subprocess.DEVNULL)
@@ -1323,6 +1408,11 @@ def run_plant(base, plant) -> list:
                 lines = [f"annotations: spans: {r['path']} · line {r['line']} · {r['word']} · span {r['span']} · key {r['key']}"
                          for r in map(json.loads, lines)]
             code = p.returncode
+        elif arm.partition(":")[0] == "check":   # TOOL-dLinkedLibrary-7 S2: every arm, or the set, as `main` runs them
+            names, code, lines = arm.partition(":")[2].split(",") if ":" in arm else list(ARMS), 0, []
+            for name in (n for n in ARMS if n in names):
+                arm_code, arm_lines = ARMS[name](root, {**read_conf(root), BASE_KEY: first})
+                code, lines = max(code, arm_code), lines + arm_lines
         else:
             code, lines = ARMS[arm](root, {**read_conf(root), BASE_KEY: first})
         out.append((label, code, lines))
@@ -1352,21 +1442,33 @@ def main(argv) -> int:
     if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in derive_plants():
         return run_fixture(argv[2])
     verb, rest, only, base, measure = (argv[0] if argv else ""), argv[1:], None, None, False
-    ok = ((verb in ("index", "spans") and not rest)
+    tags, paths, as_json = [], [], False
+    ok = ((verb in ("index", "spans") and not rest) or (verb == "lookup" and rest)
           or verb == "check" or (verb == "span-share" and len(rest) == 4 and rest[0::2] == ["--feature", "--pattern"]))
     while verb == "check" and rest and ok:
-        if len(rest) >= 2 and rest[0] == "--only" and rest[1] in ARMS:
-            only, rest = rest[1], rest[2:]
+        if len(rest) >= 2 and rest[0] == "--only" and only is None:   # TOOL-dLinkedLibrary-7 S1: an arm set
+            only, rest = rest[1].split(","), rest[2:]
+            ok = all(name in ARMS for name in only)
         elif len(rest) >= 2 and rest[0] == "--base":
             base, rest = rest[1], rest[2:]
         elif rest[0] == "--measure" and not measure:
             measure, rest = True, rest[1:]
         else:
             ok = False
-    if not ok or (measure and only not in ("resolve", "budget")):   # S3: a measure is one arm's population
-        print(f"usage: annotations.py check [--only {'|'.join(ARMS)}] [--base <rev>] [--measure, with --only "
-              "resolve|budget] | index | spans | span-share --feature <name> --pattern <regex>"
-              f" | --fixture --plant {'|'.join(derive_plants())} | --selftest", file=sys.stderr)
+    while verb == "lookup" and rest and ok:   # TOOL-dLinkedLibrary-7 S2
+        if len(rest) >= 2 and rest[0] in ("--tag", "--path"):
+            (tags if rest[0] == "--tag" else paths).append(rest[1])
+            rest = rest[2:]
+        elif rest[0] == "--json" and not as_json:
+            as_json, rest = True, rest[1:]
+        else:
+            ok = False
+    if (not ok or (measure and only not in (["resolve"], ["budget"]))   # S3: a measure is one arm's population
+            or (verb == "lookup" and not tags + paths)):
+        print(f"usage: annotations.py check [--only <arm>[,<arm>]...] [--base <rev>] [--measure, with --only "
+              "resolve|budget] | lookup (--tag <tag> | --path <path>)... [--json] | index | spans"
+              f" | span-share --feature <name> --pattern <regex> | --fixture --plant {'|'.join(derive_plants())}"
+              f" | --selftest; an <arm> is {'|'.join(ARMS)}", file=sys.stderr)
         return 2
     try:
         root = tree_lib.read_git_output(os.getcwd(), ["rev-parse", "--show-toplevel"]).decode("utf-8").strip()
@@ -1394,18 +1496,30 @@ def main(argv) -> int:
     if measure:   # TOOL-dLinkedLibrary-11 S3: one TAB row per key, its fields then its count, for the seed
         import id_grammar   # noqa: E402
         try:
-            sites = (derive_resolve_sites(root, conf, "every-comment-ref")[1] if only == "resolve"
+            sites = (derive_resolve_sites(root, conf, "every-comment-ref")[1] if only == ["resolve"]
                      else derive_long_blocks(root))
         except (OSError, ValueError, id_grammar.ConfError) as exc:
-            print(f"annotations: {only}: refused — {exc}", file=sys.stderr)
+            print(f"annotations: {only[0]}: refused — {exc}", file=sys.stderr)
             return 2
         write_stdout_bytes("".join("\t".join([*key, str(n)]) + "\n" for key, n in sorted(sites.items())))
+        return 0
+    if verb == "lookup":
+        try:
+            value = read_arm_policy(root, LOOKUP_KEY, LOOKUP_VALUES)
+            rows, installed = lookup_annotations(root, value, tags, paths)
+        except (OSError, ValueError) as exc:
+            print(f"annotations: lookup: refused — {exc}", file=sys.stderr)
+            return 2
+        if value != "query" and not installed:
+            print("annotations lookup · map: not installed — the marker query answers", file=sys.stderr)
+        write_stdout_bytes(json.dumps(rows, ensure_ascii=False) + "\n" if as_json
+                           else "".join(render_lookup_row(r) + "\n" for r in rows))
         return 0
     if base:
         conf[BASE_KEY] = base
     code = 0
     for name, arm in ARMS.items():
-        if only in (None, name):
+        if only is None or name in only:
             arm_code, lines = arm(root, conf)
             print("\n".join(lines))
             code = max(code, arm_code)
@@ -1414,4 +1528,5 @@ def main(argv) -> int:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main(sys.argv[1:]))

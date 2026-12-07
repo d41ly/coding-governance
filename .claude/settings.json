@@ -108,6 +108,15 @@
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/mail-notice.js\""
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/annotations-read.js\""
+          }
+        ]
       }
     ],
     "Stop": [

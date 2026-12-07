@@ -84,23 +84,33 @@ written in and that the feature's dossier does not claim. It prints the run coun
 definition encloses and the share, and `hybrid loses` with exit 1 at 80% or more, when `gov:end` would
 be needed almost nowhere.
 
-## The two keys
+## The three keys
 
 Set them in `.governance/policy.toml`; `python tools/policy/policy.py get <key>` reads the value in
 force; each key's summary and usage are documented in [Policy keys](reference/policy.md).
 
 | Key | Values | Default | What it does |
 |---|---|---|---|
-| `annotations.grammar` | `voluntary`, `required`, `pushed-at-read` | `voluntary` | Under `voluntary` only a comment block that carries a `gov:note` head line is graded. Under `required` every comment block a change touches since the compare base must open with one. `pushed-at-read` grades as `voluntary`. |
+| `annotations.grammar` | `voluntary`, `required`, `pushed-at-read` | `voluntary` | Under `voluntary` only a comment block that carries a `gov:note` head line is graded. Under `required` every comment block a change touches since the compare base must open with one. `pushed-at-read` grades as `voluntary`, and also turns on the [read hook](#the-read-hook). |
+| `annotations.lookup` | `query-and-map`, `query`, `map-index` | `query-and-map` | Where [a lookup](#look-notes-up) answers from: `query-and-map` the fresh marker query over the working tree and the codebase map's annotation index together, `query` the marker query alone, `map-index` the index alone. With no map installed, every value answers from the marker query. |
 | `annotations.resolve-scope` | `every-comment-ref`, `notes` | `every-comment-ref` | Under `notes` every `refs=` id must be defined by a record and every `refs=` path tracked, read in the files carrying a note. Under `every-comment-ref` so must every id any comment line cites whose slug some record anchors, and every memory path such a line cites, read in every comment line of every profiled tracked file outside the memory root, whether or not it carries a note. |
 
 ## What the checks refuse
 
-`python tools/memory-tree/annotations.py check [--only <arm>] [--base <rev>]` prints one line per
-finding, `annotations: <arm>: <path>:<line> · <rule>`, then a summary per arm, and exits 1 on any
-finding. An arm with nothing to grade prints `unarmed` and exits 0, `markers` excepted. An arm whose
+`python tools/memory-tree/annotations.py check [--only <arm>[,<arm>]...] [--base <rev>]` runs every
+arm, or the comma-separated set `--only` names, in one process, prints one line per finding,
+`annotations: <arm>: <path>:<line> · <rule>`, then a summary per arm, and exits with the highest arm
+exit: 1 on any finding, 2 where an arm refuses. A name that is no arm, an empty name or a second
+`--only` prints the usage line and exits 2. An arm with nothing to grade prints `unarmed` and exits 0, `markers` excepted. An arm whose
 policy key does not read exits 2 naming it; with no policy kit it reads the key's default and says so
 on stderr. The `check` verb is documented beside the marker namespace in [tags](tags.md).
+
+The merge bar runs every arm but `budget` as the `annotations` leg, `check --only
+markers,grammar,resolve,feature,span`. `budget` is held out of the leg until a repair unit redefines
+which comment blocks count as touched: a lander's version mint edits a header comment, so today every
+landing would red it. Until then run it by hand with `check --only budget`; the bar grades no touched
+block's length and no note head's bytes, and its plants still run red and green under the
+`annotations selftest` leg.
 
 - **`grammar`** — a head line the parser refuses (a bad tag, no `→`, a definition over 80
   characters, a bare `gov:feature` segment, a malformed `refs=`), a `MUST` or `NEVER` block with no
@@ -146,6 +156,77 @@ reads as a docstring, so a head line inside it is graded as a comment's.
 
 One more verb serves another kit: `index` prints every head line's row as JSON, the bytes the
 codebase map keeps as `memory/map/generated/annotations.json`.
+
+## Look notes up
+
+`lookup` finds the notes and anchors that carry a tag, or that sit in a file or under a directory, and
+`--tag` and `--path` repeat, a row matching any of them: <!-- usage: script:tools/memory-tree/annotations.py#lookup 4ad97cf7 -->
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries a placeholder the shell reads as a redirect -->
+
+```bash
+python tools/memory-tree/annotations.py lookup --tag <tag>
+python tools/memory-tree/annotations.py lookup --path <path> --json
+```
+
+Each row prints `<path> · line <line> · <tags> · <definition> → <target>[ · refs <refs>] · <source>`,
+the source being where it was found: `query`, the marker query run fresh over the working tree;
+`map`, the codebase map's index, rendered at the map's last write; or `both`. A row the map marks
+`map` alone is gone from the tree since that write, and a row marked `query` alone was added since.
+`--json` prints the rows as one JSON list, each object the index row's fields and `source`.
+`annotations.lookup` says which sources answer. Where `memory/map/generated/annotations.json` (under
+your `MAP_ROOT`) is absent, the map is not installed: the lookup says
+`annotations lookup · map: not installed — the marker query answers` on stderr and answers from the
+marker query. A policy value it cannot read exits 2 naming the key.
+
+## The read hook
+
+Under `annotations.grammar = "pushed-at-read"` the hooks kit's `annotations-read.js` pushes the notes
+of the code an agent reads into its context, so a note reaches the reader without a lookup. It fires
+after each Read, Grep, Bash and PowerShell call: <!-- usage: hook:annotations-read 349c4b29 -->
+
+- **What counts as a read.** A Read's file, a Grep's path, and the path arguments of a shell `grep`,
+  `rg`, `sed -n`, `cat`, `head`, `tail`, `git grep`, `git show <rev>:<path>`, `Get-Content` or
+  `Select-String`, never the command's output. A `cd` before the read, or `git -C <dir>`, is followed.
+  Only a path that exists inside the repository counts.
+- **What it pushes.** Each read file's rows from `annotations.sh lookup --path <path> --json`, at most
+  2,048 bytes, a directory's files nearest first. A path pushed once in a session is not pushed again in
+  it; the session's list sits under the git common dir, `annotations/pushed-<session>.txt`.
+- **When it says nothing.** Under any other value, where the policy kit or the memory-tree kit is
+  absent, where no bash resolves, or where the lookup runs past its 4-second bound. It never blocks the
+  call it follows.
+
+It is wired by merging its fragment, `tools/hooks/annotations-read.fragment.json`, into
+`.claude/settings.json` with `settings-merge.py --fragment`.
+
+## The follow-through test
+
+`follow_through.py` measures whether agents follow a code comment's pointer to the record it names,
+the figure that decides whether `annotations.grammar` should move to `pushed-at-read`. It reads this
+clone's session transcripts: <!-- usage: script:tools/runlog/follow_through.py 2964b871 -->
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries a placeholder the shell reads as a redirect -->
+
+```bash
+python tools/runlog/follow_through.py
+python tools/runlog/follow_through.py --baseline <since>..<until> --after <since>..<until>
+```
+
+Each window prints one line,
+`follow-through · <window> · <n> reads · cross-build <k> (<p>%) · control <c>% · same-build <s> · within 3 calls <e>% · <m> sessions`:
+
+- **reads** — reads of a code file whose read lines hold a comment citing an id or a `memory/` path,
+  the file as the last commit before the read held it.
+- **cross-build** — those followed, within the next 10 tool calls, by a read of the cited path or of a
+  `memory/` file whose name holds the cited id, where the cited record's build is none the session had
+  already opened. A follow inside a build the session was already working on prints as `same-build`
+  and is not counted, since it says nothing about the pointer.
+- **control** — the same count for the pointers of the next noted file the session did not read: how
+  often a session reaches such a record anyway.
+
+With both windows it prints one verdict. `insufficient` where either window holds under 200 reads or
+10 sessions. `keep voluntary` where the after window's cross-build rate is at least the baseline's
+plus 2 points and at least its own control's plus 2 points: the pointers are followed without a push.
+`choose pushed-at-read` otherwise. The verdict recommends; your policy file sets the value. With no
+window the 30 days before now are measured.
 
 ## The comment budget
 
