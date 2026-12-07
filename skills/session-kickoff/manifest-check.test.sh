@@ -1524,7 +1524,7 @@ unset CARD_MAP_BOUND
 # TOOL-dWellOiledMachine-23 — the default load and the `next —` line, over a base repo carrying copies of the
 # runtime and policy kits, found in gov as the checker finds them and excluded from git, a committed
 # `.governance/policy.toml` per value, a capability table planted under GOV_HARNESS_TABLES, a stub `next.py` in
-# the runtime copy and a stub level-0 renderer `memory-tree/gov_map.py` tracked in the tree. Staged red by the
+# the runtime copy and a stub level-0 renderer `gov_map.py` in its memory-tree home. Staged red by the
 # base script, which loads the card alone and prints no `next —` line.
 # WHAT THIS DOES NOT CHECK: the real `next` verb and the real renderer, which their own units' suites observe.
 WL_TAB="$TMP/wl.tables"; mkdir -p "$WL_TAB"
@@ -1543,13 +1543,14 @@ run_load() { GOV_HARNESS_TABLES="$WL_TAB" run_card "$1" "$WL" 0 - --card "--$3" 
 read_load_tail() { { grep -q '^load — ' "$CARD_OUT" && sed -n '/^load — /,$p' "$CARD_OUT" || tail -1 "$CARD_OUT"; } | tr -d '\r' | tr '\n' '|' | sed 's/|$//'; }
 mkrepo hookload; WL=$R; WL_RT="$WL/${MC_RT##*/}"
 wl_pk=$(ROOT="$GOVROOT" MC_DIR="${CHECK%/*}" resolve_kit_file policy policy.py)
-mkdir -p "$WL/.governance" "$WL/memory-tree" "$WL/memory" "$WL/policy"
+WL_MT="$WL/memory-tree"
+mkdir -p "$WL/.governance" "$WL_MT" "$WL/memory" "$WL/policy"
 { cp -r "$MC_RT_ROOT/$MC_RT/." "$WL_RT/" && rm -rf "$WL_RT/fixtures" && cp -r "${wl_pk%/*}/." "$WL/policy/" \
   && printf '/policy/\n' >> "$WL/.git/info/exclude"; } \
   || { echo "FAIL WOM23 fixture: no runtime or policy kit to copy from $GOVROOT"; fail=$((fail+1)); }
 write_load_stub "$WL_RT/next.py" "print('engine line')
 print('$WL_NEXT')"
-write_load_stub "$WL/memory-tree/gov_map.py" "print('map-line-1'); print('map-line-2'); print('map-line-3')"
+write_load_stub "$WL_MT/gov_map.py" "print('map-line-1'); print('map-line-2'); print('map-line-3')"
 printf 'live line 1\nlive line 2\n' > "$WL/memory/LIVE.md"
 write_load_cap 100000
 # AC1 — each value: `card` adds nothing, `card-and-map` the stub renderer's stdout, `card-and-live` LIVE.md's bytes.
@@ -1589,7 +1590,7 @@ grep -qE '^CARD_NEXT_BOUND=\$\{CARD_NEXT_BOUND:-10\}$' "$CHECK" && grep -qE '^CA
   && { echo "ok   WOM23 S2 S5 the shipped bounds are CARD_NEXT_BOUND 10 and CARD_LOAD_BOUND 5"; pass=$((pass+1)); } \
   || { echo "FAIL WOM23 S2 S5 the shipped bounds are CARD_NEXT_BOUND 10 and CARD_LOAD_BOUND 5"; grep -nE '^CARD_(NEXT|LOAD)_BOUND=' "$CHECK" | sed 's/^/    /'; fail=$((fail+1)); }
 # AC7 — an 8000-byte map under a 6000-byte cap is withheld and named; under 400 only three lines print.
-write_load_stub "$WL/memory-tree/gov_map.py" "print('\\n'.join(('map-line-%d' % n).ljust(79, '.') for n in range(1, 101)))"
+write_load_stub "$WL_MT/gov_map.py" "print('\\n'.join(('map-line-%d' % n).ljust(79, '.') for n in range(1, 101)))"
 commit_all "$WL" "an 8000-byte map"
 write_load_cap 6000
 run_load "WOM23 AC7 a replay with the map over a 6000-byte cap" wl1 replay
@@ -1601,10 +1602,10 @@ check_eq "WOM23 AC7 the card over the cap too: only the over-cap, now — and ne
   "$(sed 's/ — .*//' "$CARD_OUT" | tr -d '\r' | tr '\n' '|' | sed 's/|$//')"
 write_load_cap 100000
 # AC9 — no renderer in the tree, then a renderer past CARD_LOAD_BOUND: the card alone, named, next — last.
-git -C "$WL" rm -q memory-tree/gov_map.py && commit_all "$WL" "no renderer"
+git -C "$WL" rm -q "${WL_MT##*/}/gov_map.py" && commit_all "$WL" "no renderer"
 run_load "WOM23 AC9 a write with no map renderer" wl1 write
 check_eq "WOM23 AC9 no renderer: the card alone, named, and next — last" "load — card only: no map renderer|$WL_NEXT" "$(read_load_tail)"
-write_load_stub "$WL/memory-tree/gov_map.py" "time.sleep(10)"; commit_all "$WL" "a silent renderer"
+write_load_stub "$WL_MT/gov_map.py" "time.sleep(10)"; commit_all "$WL" "a silent renderer"
 CARD_LOAD_BOUND=1 run_load "WOM23 AC9 a write with a renderer past the bound" wl1 write
 check_eq "WOM23 AC9 a silent renderer: the card alone, named, no map" "load — card only: the map renderer did not answer|$WL_NEXT|0" \
   "$(read_load_tail)|$(grep -c '^map-line-' "$CARD_OUT")"
