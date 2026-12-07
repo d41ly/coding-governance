@@ -1318,6 +1318,11 @@
       "file": ".githooks/pre-push.runlog.test.sh"
     },
     {
+      "id": "add_session_cell",
+      "kind": "function",
+      "file": "tools/runlog/record.py"
+    },
+    {
       "id": "add_sibling_worktree",
       "kind": "function",
       "file": "tools/unattended/resume-tick.test.sh"
@@ -3006,6 +3011,11 @@
       "id": "build_aborted_work_landed",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "build_act_launch",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "build_adapt_base",
@@ -6438,6 +6448,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "check_act_ready",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
       "id": "check_act_rows",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
@@ -6511,6 +6526,11 @@
       "id": "check_alias_rows",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_alive",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "check_all",
@@ -9326,6 +9346,11 @@
       "id": "check_node_merge_arm",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
+    },
+    {
+      "id": "check_node_writer_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "check_noop",
@@ -14031,6 +14056,11 @@
       "id": "derive_absent_flags",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "derive_act_id",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "derive_action",
@@ -22505,6 +22535,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/cadence.py"
     },
     {
@@ -26086,6 +26121,16 @@
       "id": "read_acceptance_files",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
+    },
+    {
+      "id": "read_act",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "read_act_policy",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "read_activatable_kinds",
@@ -32063,6 +32108,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_run_acts",
+      "kind": "function",
+      "file": "tools/runlog/record.py"
+    },
+    {
       "id": "read_run_base",
       "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
@@ -32116,6 +32166,11 @@
       "id": "read_run_rows",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
+    },
+    {
+      "id": "read_run_session",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "read_run_state",
@@ -32836,6 +32891,11 @@
       "id": "read_start",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_start_event",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "read_stash",
@@ -37873,6 +37933,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "render_wall",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
       "id": "render_warn_marker",
       "kind": "function",
       "file": "tools/policy/budgets.py"
@@ -38178,9 +38243,19 @@
       "file": "tools/hooks/leak-rows.js"
     },
     {
+      "id": "resolve_act_anchor",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
       "id": "resolve_active_practices",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "resolve_acts_dir",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "resolve_address",
@@ -41458,6 +41533,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_act",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
       "id": "run_actor_patch_check",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -42626,6 +42706,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "run_fixture",
@@ -48683,6 +48768,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_act",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_adopter",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -50733,6 +50823,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_schema_acts_act_key",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "test_scope_over_the_frozen_corpus_is_exact",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -51726,6 +51821,21 @@
       "id": "write_acceptance",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_act_pending",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "write_act_record",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "write_act_session",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
     },
     {
       "id": "write_after",

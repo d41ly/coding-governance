@@ -50,7 +50,7 @@ CAPABILITY_NAMES = ("prompt-submit", "subagent-stop", "permission-request", "pre
                     "subagent-start", "subagent-stop-owner-stopped", "subagent-stop-stalled", "subagent-stop-killed",
                     "return-byte-match", "hook-hold-timeout", "single-agent-backend", "on-failure",
                     "program-launch", "resume", "hook-events", "hook-trust", "transcript-home",
-                    "transcript-retention", "hook-bash")
+                    "transcript-retention", "hook-bash", "start-event")
 UNMEASURED = "unmeasured"
 VERSION_RE = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")

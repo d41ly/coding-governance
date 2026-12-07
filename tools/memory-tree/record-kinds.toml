@@ -913,3 +913,17 @@ readers-none = "a grant is read by check_suite_grant in a slow suite's opt-in bl
 lifecycle = "out"
 check = "record-kinds"
 purpose = { text = "a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant", source = "help/slow-suites.md:34" }
+
+[[record-kind]]
+name = "act"
+tag = "record.act"
+layer = "layer.runtime"
+home = "memory/builds/*/build/*-act-*.md"
+id-rule = "<date>-build-<unit id>-act-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.act.required", fields = ["Act", "Item", "Work-order", "Harness", "Session", "Node", "Cause", "Epoch", "Transcript", "Tokens-in", "Tokens-out", "Wall"] }
+writer = "gov_record.py new act"
+readers = []
+readers-none = "read by the runtime kit's spend and trace and the run log's Acts table, never through a role's work-order read key"
+lifecycle = "frozen"
+check = "memory hygiene"
+purpose = { text = "one role act's identity, cost and duration, written once at its exit", source = "owner" }

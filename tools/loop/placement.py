@@ -765,11 +765,13 @@ def read_build_lease(root, build):
     return None if cls in ("free", "mine") else cls
 
 
-def read_lease_class(root, build):
+def read_lease_class(root, build, session=None):
     """`free` where the build lease of `build` is free, `mine` where it is held under this node's fleet tag by
     this session, as the unattended driver's `--lease status build <build>` prints it (TOOL-dPlacedRequest-34
     S22), else the fact that fails (TOOL-dTotalRecall-2 S6). An unreadable lease is a fact, never a pass; a
-    session the harness exposes none of holds no lease."""
+    session the harness exposes none of holds no lease. `session`, where given, is compared in place of
+    `CLAUDE_CODE_SESSION_ID`: the record door's node writer passes its build run's session
+    (TOOL-dWellOiledMachine-32 S12)."""
     import shlex
     from breakpoints import run_sourced   # it runs the driver, so here and only for the facts that read a lease
     try:
@@ -791,7 +793,7 @@ def read_lease_class(root, build):
     _tail, tag, sess, _status, verdict, _epoch = row
     if verdict in FREE_VERDICTS:
         return "free"
-    me = os.environ.get("CLAUDE_CODE_SESSION_ID") or "absent"
+    me = (session if session is not None else os.environ.get("CLAUDE_CODE_SESSION_ID")) or "absent"
     if verdict in ("live", "held") and tag == mine and mine != "-" and sess == me and me != "absent":
         return "mine"
     return "the build lease of %s reads %s, held by %s session %s" % (build, verdict, tag, sess)

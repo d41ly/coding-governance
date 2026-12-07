@@ -3777,8 +3777,10 @@ if [ -n "$_gru" ]; then
         run_record_door nr planted-ask --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --field Text=hello --caused-by TOOL-dTotalRecall-2)
   hit "wrote memory/builds/dTotalRecall/asks/TOOL-dTotalRecall-$((${_grn:-0} + 1)).md"
   hit "exists memory/builds/dTotalRecall/asks/TOOL-dTotalRecall-$((${_grn:-0} + 1)).md"
+  # TOOL-dWellOiledMachine-32 AC10: the node writer, a sessionless mint under its build run's own lease and no other
+  out=$("$_PY" "$HERE/build_records.py" --fixture --plant node-writer 2>&1); hit 'build-records: PASS node-writer'
 else
-  echo "skip the record door's lease and counter arms: no unattended kit beside this one, so its 12 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+12))
+  echo "skip the record door's lease and counter arms: no unattended kit beside this one, so its 13 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+13))
 fi
 
 # --- TOOL-dTotalRecall-9 (AC3, AC4, AC5, AC7, AC8, AC9) — the record finder and the read budget, each plant of

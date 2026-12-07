@@ -8849,6 +8849,70 @@ def test_schema_ac3_liveness():
           (0, ["glob"], 1))
 
 
+def test_schema_acts_act_key():
+    """TOOL-dWellOiledMachine-32 AC7, AC11, AC12: the class model's record rendered with one act row, its
+    `acts` fact after `units` and its `acts` table after the units table, with their Data twin, graded by
+    `check_record` under each `trace.identity` value. Red on a session id the key forbids admitted, one it
+    allows refused, a UUID outside the `session` cell passing, an 11-digit act id passing, the fact passing
+    under `## Coverage`, or the heading list moving."""
+    fx = build_schema_fixture()
+    if fx is None:
+        return
+    m, rel = fx["m"], fx["rel"]
+    own = [u["id"] for u in m["units"] if u.get("id")]
+    act = "act-0123456789ab"
+    acts = {"total": 1, "capped": False, "rows": [[act, FX_SID, "512", "7m47s"]], "identity": "session"}
+    text = rl_record.render_record(m, "memory", acts=acts)
+    lines = text.split("\n")
+
+    def grade(body, identity):
+        return [(ln, rule) for ln, rule, _why in rl_record.check_record(rel, body.encode("utf-8"), FX_SLUG, own,
+                                                                       "memory", identity)]
+
+    def read_line_at(body, needle):
+        return next((n for n, ln in enumerate(body.split("\n"), 1) if needle in ln), 0)
+
+    units = read_line_at(text, "- units: ")
+    check("32 AC12: the acts fact renders right after the units fact",
+          lines[units] if units else None, "- acts: 1 · shown 1")
+    check_true("32 AC12: ...and the acts table under ## Units, its one row carrying the session id",
+               f"| {act} | {FX_SID} | 512 | 7m47s |" in text
+               and text.index("## Units") < text.index("| act | session | tokens | wall |") < text.index("## Decisions"),
+               text[text.index("## Units"):text.index("## Decisions")][:600])
+    check("32 AC11: under trace.identity session the record grades clean", grade(text, "session"), [])
+    row_ln, twin_ln = read_line_at(text, f"| {act} |"), read_line_at(text, f'["{act}"')
+    for identity in ("act-only", "salted", None):
+        got = grade(text, identity)
+        check(f"32 AC7 AC11: under {identity} the session cell is refused by its class and the uuid rule, in "
+              "the row and its twin", sorted(set(got)), sorted({(row_ln, "cell"), (row_ln, "uuid"),
+                                                                (twin_ln, "cell"), (twin_ln, "uuid")}))
+    withheld = rl_record.render_record(m, "memory", acts=dict(acts, identity="act-only"))
+    check_true("32 AC11: under act-only the renderer withholds the session id itself",
+               FX_SID not in withheld and f"| {act} | - | 512 | 7m47s |" in withheld, withheld[-400:])
+    check("32 AC11: ...and that record grades clean under act-only", grade(withheld, "act-only"), [])
+    other = FX_SID_B
+    for case, body in (
+            ("in the row's tokens cell", text.replace(f"| {FX_SID} | 512 |", f"| {FX_SID} | {other} |")),
+            ("in the units fact", text.replace(lines[units - 1], lines[units - 1] + " " + other))):
+        at = read_line_at(body, other)
+        check_true(f"32 AC11: a UUID {case} is refused by the uuid rule at its line under session",
+                   (at, "uuid") in grade(body, "session"), grade(body, "session"))
+    short = text.replace(act, act[:-1])
+    check_true("32 AC7: an act id of 11 hex digits is refused naming its class under session and act-only",
+               (row_ln, "cell") in grade(short, "session") and (row_ln, "cell") in grade(short, "act-only"),
+               (grade(short, "session"), grade(short, "act-only")))
+    moved = text.replace("- acts: 1 · shown 1\n", "").replace("## Coverage\n\n", "## Coverage\n\n- acts: 1 · shown 1\n")
+    check_true("32 AC12: the acts fact under ## Coverage is refused",
+               (read_line_at(moved, "- acts: "), "cell") in grade(moved, "session"), grade(moved, "session"))
+    capped = rl_record.render_record(m, "memory", acts={"total": 57, "capped": True, "rows": [],
+                                                        "identity": "session"})
+    check_true("32 S10: past the find cap the fact names the total and no table renders, grading clean",
+               "- acts: 57 · not rendered past the find cap" in capped and "| act | session |" not in capped
+               and grade(capped, "session") == [], grade(capped, "session"))
+    check("32 AC12: the heading list is the base's eight, Data last", rl_record.RECORD_SCHEMA["headings"],
+          ("Summary", "Timeline", "Units", "Decisions", "Conformance", "Anomalies", "Coverage", "Data"))
+
+
 def test_schema_ac4_cost_and_index():
     """AC4: fixture indexes of 1 and 100 records, and of 1 and 50 builds carrying run-state files, cost
     the same git calls, the five S4 and S6 name; and the leg grades the index, not the working tree."""

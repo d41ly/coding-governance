@@ -546,11 +546,13 @@ def cmd_record(args) -> int:
             if not rec.derive_serves(model):
                 print(unbound)
                 return 0
-            sys.stdout.write(rec.render_record(model, mr, rec.measure_commitment(model, journals)))
+            sys.stdout.write(rec.render_record(model, mr, rec.measure_commitment(model, journals),
+                                               acts=rec.read_run_acts(root, model)))
             print("runlog: record not written; pass --write to write it into the build folder",
                   file=sys.stderr)
             return 0
-        path = rec.write_record(root, model, journal_root=journals, memory_root=mr)
+        path = rec.write_record(root, model, journal_root=journals, memory_root=mr,
+                                acts=rec.read_run_acts(root, model))
     except (OSError, ValueError) as exc:
         print(f"runlog: the record was not written: {exc}", file=sys.stderr)
         return 2

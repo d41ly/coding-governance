@@ -440,6 +440,11 @@ required on every kind whose registry row is not `root = true`, so `new log` wit
 `log` and `Caused-by`, nothing written; `build-readme` and `claim` are the roots, standing in until the
 intake and binding kinds land. `Made-by` is `lease-<slug>` where the mint runs under the build lease this
 session holds and `owner` otherwise (the `made-by-stand-in` class, which the `made-by` edge row admits).
+A process with no session id of its own, `CLAUDE_CODE_SESSION_ID` unset or empty, is the node writer
+(TOOL-dWellOiledMachine-32 S12): the door compares the lease with the `session:` fact under `## Run facts`
+of its build's `RUN.md` (`read_run_session`) in place of its own, so a supervisor on this node mints under
+`lease-<slug>` while the build's run holds the lease live under this node's fleet tag, and is refused,
+naming the holder, under any lease another session or node holds; with no run session it reads as before.
 Each `--edge "<anchor> <type>=<target>[,<target>]"` is a column-0 `**Edges:** <type>=<targets>` line under
 the heading of that derived anchor, one line per type; an unregistered type, an anchor the record lacks,
 a second line of one type under one heading and a target the edge grammar cannot classify each exit 2.

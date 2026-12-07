@@ -718,7 +718,8 @@ carry it too:
   written by `gov_record.py new shape-run`, TOOL-dTotalRecall-11) · `mailbox-message` (one
   mailbox message a build's transition disposed, fields `Id`, `From`, `To`, `Kind`, `Subject`,
   `Answers`, `State`, `Reply` and `Ref` and its body in one `~~~~` fenced block, written by the loop
-  kit's transition writer). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
+  kit's transition writer) · `act` (one role act's identity, cost and duration, written once at its
+  exit by `gov_record.py new act`, TOOL-dWellOiledMachine-32). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
   groupable the first time two authors spell one relation differently.
@@ -852,7 +853,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-60 kinds · 29 purposes pending
+61 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -916,6 +917,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `lander-marker` | `record.lander-marker` | `<git-common-dir>/push-main-active` | `push-main.sh` | — | — | `record-kinds` | — |
 | `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
 | `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
+| `act` | `record.act` | `memory/builds/*/build/*-act-*.md` | `gov_record.py new act` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one role act's identity, cost and duration, written once at its exit |
 
 <!-- /gen:record-kinds -->
 

@@ -5,8 +5,10 @@ A run's model is machine-local, and most runs are made on some other node. This 
 ONE tracked record in the build folder, under the declared memory root, that every node can read. The
 repository is public, so the record is STRUCTURAL ONLY: every value in it is drawn from `RECORD_SCHEMA`,
 a closed set of value classes. Some are shaped, such as a UTC timestamp, a duration or a sha. The rest
-are closed vocabularies, such as the coverage states. No free text, absolute path, session id, host id
-or command can reach the file, because nothing reaches it except through a class. A model value outside
+are closed vocabularies, such as the coverage states. No free text, absolute path, host id or command can
+reach the file, because nothing reaches it except through a class, and a harness session id reaches it in
+one place only: the `session` cell of a Units `acts` row, under `trace.identity = session`
+(TOOL-dWellOiledMachine-32 S10); under every other value of that key the leg refuses it. A model value outside
 its field's class is written `-`, which also stands for an absent value, and the summary's `values
 withheld` line counts every one, so a model that grew a value the schema does not admit says so. An
 UNKNOWN value is absent too: a count from a source the model never read is `-` rather than the zero
@@ -59,6 +61,7 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -212,6 +215,14 @@ RECORD_SCHEMA = {
         "units": _UNIT + r"(?: " + _UNIT + r")*",
         "path": _PATH,
         "ref": r"(?:" + _PATH + r"(?::[0-9]{1,7})?|[0-9a-f]{7,40})",
+        # THE ACT KEY (TOOL-dWellOiledMachine-32 S10): an act id, the runtime kit's `derive_act_id`; a
+        # harness session id, the UUID shape of the roles kit's `SESSION_ID_RE`, which only the Units `acts`
+        # table's `session` cell carries and only under `trace.identity = session` (`check_record`); and an
+        # act's wall, the three forms of the runtime kit's `render_wall`, a duration from the session's JSON
+        # result copied off its committed act record, never a time of day.
+        "act-id": r"act-[0-9a-f]{12}",
+        "harness-session": r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+        "wall": r"[0-9]{1,2}s|[0-9]{1,2}m[0-9]{2}s|[0-9]{1,9}h[0-9]{2}m",
     },
     "vocab": {
         "yes-no": ("yes", "no"),
@@ -281,13 +292,19 @@ RECORD_SCHEMA = {
             ),
         },
         "Units": {
-            "facts": (("units", ("{int} · shown {int} · aggregated {yes-no}",)),),
+            # `acts` (TOOL-dWellOiledMachine-32 S10): the run's act records, found through the record door's
+            # capped `find`; its second template names the total where `find` printed its cap line, and the
+            # table is then not rendered. A record carrying neither, every one landed before it, grades as before.
+            "facts": (("units", ("{int} · shown {int} · aggregated {yes-no}",)),
+                      ("acts", ("{int} · shown {int}", "{int} · not rendered past the find cap"))),
             "tables": (
                 {"name": "units",
                  "header": ("order", "unit", "status", "commits", "dispatched", "briefed", "built"),
                  "cols": ("int", "unit", "unit-status", "int", "int", "int", "sha")},
                 {"name": "by-status", "header": ("#", "status", "units"),
                  "cols": ("int", "unit-status", "int")},
+                {"name": "acts", "header": ("act", "session", "tokens", "wall"),
+                 "cols": ("act-id", "harness-session", "int", "wall")},
             ),
         },
         "Decisions": {
@@ -519,11 +536,14 @@ def build_forbidden() -> tuple:
 
 def render_cell(ctx, cls, value) -> str:
     """ONE value through its class: itself when it belongs, `-` when it is absent or does not, and a
-    value that does not belong, or that carries a forbidden shape, is counted as withheld."""
+    value that does not belong, or that carries a forbidden shape, is counted as withheld. A
+    `harness-session` cell skips the forbidden shapes under `trace.identity = session` alone, `ctx["identity"]`
+    (TOOL-dWellOiledMachine-32 S10); under any other value its UUID is withheld like every other."""
     if cls == "none" or value is None or value == "" or value == [] or value == NONE:
         return NONE
     text = str(value)
-    if ctx["match"][cls](text) and not any(rx.search(text) for rx in ctx.get("forbidden", ())):
+    forbidden = () if cls == "harness-session" and ctx.get("identity") == "session" else ctx.get("forbidden", ())
+    if ctx["match"][cls](text) and not any(rx.search(text) for rx in forbidden):
         return text
     ctx["withheld"] += 1
     return NONE
@@ -999,9 +1019,10 @@ def build_summary_facts(m, ctx, serves, commitment) -> list:
     return facts
 
 
-def build_record_parts(model, memory_root=None, commitment=None) -> dict:
+def build_record_parts(model, memory_root=None, commitment=None, acts=None) -> dict:
     """Everything a render needs that does not depend on the bounds, computed ONCE, so a render that has
-    to halve its bounds counts each withheld value once."""
+    to halve its bounds counts each withheld value once. `acts` is `read_run_acts`' answer, or None where
+    no act was read, and then the record carries no `acts` fact."""
     m = derive_view(model)
     serves = derive_serves(m)
     if not serves:
@@ -1016,9 +1037,13 @@ def build_record_parts(model, memory_root=None, commitment=None) -> dict:
             "entries": build_entry_rows(m, ctx), "rounds": build_round_rows(m, ctx),
             "conformance": build_conformance_rows(m, ctx), "anomalies": build_anomaly_rows(m, ctx),
             "coverage": build_coverage_rows(m, ctx)}
+    if acts is not None:
+        ctx["identity"] = acts.get("identity")
+        cols = derive_table("Units", "acts")["cols"]
+        rows["acts"] = [[render_cell(ctx, cls, v) for cls, v in zip(cols, row)] for row in acts.get("rows") or []]
     summary = build_summary_facts(m, ctx, serves, commitment)
     summary.insert(len(summary) - 1, ("values withheld", str(ctx["withheld"])))
-    return {"m": m, "ctx": ctx, "serves": serves, "rows": rows, "summary": summary}
+    return {"m": m, "ctx": ctx, "serves": serves, "rows": rows, "summary": summary, "acts": acts}
 
 
 def build_record_doc(parts, edge, bound) -> dict:
@@ -1060,6 +1085,20 @@ def build_record_doc(parts, edge, bound) -> dict:
                                         f"{'yes' if agg else 'no'}")],
                     "tables": [{"name": t_units["name"], "header": t_units["header"], "rows": body}] if body
                     else []}
+    acts = parts.get("acts")
+    if acts is not None:   # TOOL-dWellOiledMachine-32 S10: at most `bound` rows, so the cap stays reachable
+        total = acts.get("total")
+        if acts.get("capped"):
+            doc["Units"]["facts"].append(("acts", render_fact(
+                ctx, derive_fact_templates("Units", "acts")[1], (derive_count(total),))))
+        else:
+            shown_acts = rows["acts"][:bound]
+            doc["Units"]["facts"].append(("acts", render_fact(
+                ctx, derive_fact_templates("Units", "acts")[0],
+                (derive_count(total), derive_count(None if total is None else len(shown_acts))))))
+            if shown_acts:
+                doc["Units"]["tables"].append({"name": "acts", "header": derive_table("Units", "acts")["header"],
+                                               "rows": shown_acts})
 
     ledger = m.get("ledger") or {}
     counts = ledger.get("counts") or {}
@@ -1183,13 +1222,13 @@ def render_markdown(doc, serves) -> str:
     return "\n".join(out) + "\n"
 
 
-def render_record(model, memory_root=None, commitment=None, bounds=None) -> str:
+def render_record(model, memory_root=None, commitment=None, bounds=None, acts=None) -> str:
     """The record's bytes, as text. A pure function of the model: no git call and no file read.
 
     Raises ValueError when the run served no spec-defined unit, or when even every section
     aggregated and no timeline row shown cannot fit the cap.
     """
-    parts = build_record_parts(model, memory_root, commitment)
+    parts = build_record_parts(model, memory_root, commitment, acts)
     edge, bound = bounds or (TIMELINE_EDGE, LIST_BOUND)
     turn = 0
     while True:
@@ -1208,10 +1247,11 @@ def render_record(model, memory_root=None, commitment=None, bounds=None) -> str:
         turn += 1
 
 
-def write_record(root, model, journal_root=None, memory_root=None, date=None):
+def write_record(root, model, journal_root=None, memory_root=None, date=None, acts=None):
     """Render the run's record and write it into its build folder, through a temp file and contained
     under that build. Returns the path, or None when the run served no spec-defined unit, in which case
-    nothing is written. `journal_root` None means no journal is read and the commitment is `none`."""
+    nothing is written. `journal_root` None means no journal is read and the commitment is `none`; `acts`
+    is `read_run_acts`' answer, None rendering no `acts` fact."""
     m = derive_view(model)
     serves = derive_serves(m)
     if not serves:
@@ -1219,7 +1259,7 @@ def write_record(root, model, journal_root=None, memory_root=None, date=None):
     root = pathlib.Path(root)
     mr = memory_root if memory_root is not None else rl.resolve_memory_root(root)
     commitment = measure_commitment(m, journal_root) if journal_root is not None else None
-    text = render_record(m, mr, commitment)
+    text = render_record(m, mr, commitment, acts=acts)
     path, _existed = resolve_record_path(root, m, serves, date, mr)
     base = (root / mr / "builds" / m["slug"]).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1229,6 +1269,57 @@ def write_record(root, model, journal_root=None, memory_root=None, date=None):
     tmp.write_bytes(text.encode("utf-8"))
     os.replace(tmp, path)
     return path
+
+
+# ---------------------------------------------------------------------------------- the run's acts
+ACT_FIELD_RE = re.compile(r"^- \*\*(Act|Session|Tokens-out|Wall):\*\* (.+)$")
+FIND_CAP_RE = re.compile(r"([0-9]+) rows match; ")
+
+
+def read_run_acts(root, model) -> dict:
+    """The run's act records (TOOL-dWellOiledMachine-32 S10): `{"total", "capped", "rows", "identity"}`,
+    each row `[act, session, tokens, wall]` from one act record's `Act`, `Session`, `Tokens-out` and `Wall`.
+    The records are found by `gov_record.py find --kind act --build <slug>` and each read by `show <key>`,
+    the memory-tree kit's door found beside this one and run as a process, and kept where the commit that
+    added the record falls inside the run's window, half-open. A `find` ending in its cap line is never
+    read as the whole population: `capped`, its total, and no row. `total` None where `find` refused, so
+    the count renders `-`. `identity` is `trace.identity` as the policy kit's `get` prints it."""
+    m = derive_view(model)
+    slug = str(m.get("slug") or "")
+    rc, out, _why = ex.run_kit_verb("policy", "policy.py", ["get", "trace.identity"], root)
+    identity = out.strip() if rc == 0 else None
+    rc, out, _why = ex.run_kit_verb("memory-tree", "gov_record.py", ["find", "--kind", "act", "--build", slug], root)
+    if rc != 0:
+        return {"total": None, "capped": False, "rows": [], "identity": identity}
+    lines = [ln for ln in out.splitlines() if ln.strip()]
+    cap = FIND_CAP_RE.match(lines[-1]) if lines else None
+    if cap:
+        return {"total": int(cap.group(1)), "capped": True, "rows": [], "identity": identity}
+    keys = {}
+    for ln in lines:
+        parts = ln.split(" · ")
+        if len(parts) >= 5:
+            keys.setdefault(parts[0], parts[-1].rsplit(":", 1)[0])
+    start, end = (m.get("window") or {}).get("start"), (m.get("window") or {}).get("end")
+    added = {}
+    if keys and isinstance(start, (int, float)) and isinstance(end, (int, float)):
+        p = subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=off", "log", "--diff-filter=A",
+                            "--format=%x1e%ct", "--name-only", "--", *sorted(set(keys.values()))],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        for chunk in (p.stdout if p.returncode == 0 else "").split("\x1e"):
+            head, *paths = [x for x in chunk.split("\n") if x.strip()] or [""]
+            for path in paths:
+                if head.isdigit():
+                    added.setdefault(path, int(head))
+    rows = []
+    for key, path in sorted(keys.items()):
+        t = added.get(path)
+        if t is None or not start <= t < end:
+            continue
+        rc, text, _why = ex.run_kit_verb("memory-tree", "gov_record.py", ["show", key], root)
+        fields = dict(f.groups() for f in map(ACT_FIELD_RE.match, text.splitlines() if rc == 0 else []) if f)
+        rows.append([fields.get("Act"), fields.get("Session"), fields.get("Tokens-out"), fields.get("Wall")])
+    return {"total": len(rows), "capped": False, "rows": rows, "identity": identity}
 
 
 # ---------------------------------------------------------------------------------- the commitment
@@ -1401,8 +1492,9 @@ LIVENESS_RULES = ("root", "glob")
 # The tracked glob the leg reads, as path SEGMENTS under the memory root, each matched with
 # `fnmatchcase`, so a `*` never crosses a `/`. `check_records` holds it to `derive_record_relpath`.
 RECORD_GLOB = ("builds", "*", "build", "*-" + RECORD_TAG + "-*.md")
-# What a table row may lead with: a time, a sha or an ordinal, so no row leads with an id.
-FIRST_CELL_CLASSES = ("utc", "sha", "int")
+# What a table row may lead with: a time, a sha or an ordinal, so no row leads with a unit id; or an act
+# id, `act-` and twelve hex digits, the Units `acts` table's key (TOOL-dWellOiledMachine-32 S10).
+FIRST_CELL_CLASSES = ("utc", "sha", "int", "act-id")
 # How many refusals are printed per record. The COUNT is never capped; only the list is.
 RECORD_REFUSALS_SHOWN = 20
 
@@ -1433,12 +1525,14 @@ def read_index_entries(root, memory_root) -> list:
     return out
 
 
-def build_record_checks(slug, memory_root, own_ids) -> dict:
+def build_record_checks(slug, memory_root, own_ids, identity=None) -> dict:
     """Every class of `RECORD_SCHEMA` as `(regex source, predicate)`, bound to ONE build.
 
     Compiled HERE from the schema's data, deliberately not taken from the renderer's `build_matchers`:
     the leg is the second enforcement point, and one that called the renderer's code would only confirm
-    it. The regex sources feed the fact templates; the predicates grade each value whole.
+    it. The regex sources feed the fact templates; the predicates grade each value whole. `harness-session`
+    admits a value under `identity` `session` alone, `trace.identity` (TOOL-dWellOiledMachine-32 S10), so
+    every other value of the key, an unread one included, refuses a session id by its class.
     """
     out = {}
     for name, pat in RECORD_SCHEMA["shaped"].items():
@@ -1453,6 +1547,8 @@ def build_record_checks(slug, memory_root, own_ids) -> dict:
     out["units"] = (out["units"][0], lambda text: bool(text) and all(
         bool(unit_rx(t)) and t in own for t in text.split(" ")))
     out["none"] = ("(?!)", lambda text: False)
+    if identity != "session":
+        out["harness-session"] = (out["harness-session"][0], lambda text: False)
     return out
 
 
@@ -1523,14 +1619,17 @@ def check_table_row(ln, section, cells, table, checks) -> list:
     return out
 
 
-def scan_forbidden(lines) -> list:
+def scan_forbidden(lines, admitted=()) -> list:
     """`(line, rule, why)` for every line carrying a forbidden shape, read from `RECORD_SCHEMA` and
-    compiled here. The shape itself is never echoed, only where it sits."""
+    compiled here. The shape itself is never echoed, only where it sits. `admitted` holds `(line, start,
+    end)` spans the `uuid` rule skips, each a Units `acts` row's whole `session` cell under
+    `trace.identity = session` (TOOL-dWellOiledMachine-32 S10); a UUID anywhere else is refused."""
     rules = [(rule, re.compile(p)) for rule, p in RECORD_SCHEMA["forbidden"].items()]
     out = []
     for ln, line in enumerate(lines, 1):
         for rule, rx in rules:
-            m = rx.search(line)
+            m = next((m for m in rx.finditer(line) if rule != "uuid" or not any(
+                a == ln and s <= m.start() and m.end() <= e for a, s, e in admitted)), None)
             if m:
                 out.append((ln, rule, f"a forbidden shape at column {m.start() + 1}"))
     return out
@@ -1597,8 +1696,19 @@ def parse_json_pairs(pairs):
     return seen
 
 
-def check_record_data(json_lines, fence_ln, checks) -> list:
-    """The `Data` block: JSON, with exactly the schema's keys at every level, each value in its class."""
+UUID_RE = re.compile(RECORD_SCHEMA["forbidden"]["uuid"])
+
+
+def add_session_cell(admitted, ln, start, cell) -> None:
+    """Add the span of an `acts` row's `session` cell at `(ln, start)` to `admitted`, where the cell is a
+    UUID whole and `admitted` collects spans, which it does under `trace.identity = session` alone."""
+    if admitted is not None and UUID_RE.fullmatch(cell):
+        admitted.append((ln, start, start + len(cell)))
+
+
+def check_record_data(json_lines, fence_ln, checks, admitted=None) -> list:
+    """The `Data` block: JSON, with exactly the schema's keys at every level, each value in its class.
+    Each Units `acts` row's `session` cell span joins `admitted` (`add_session_cell`)."""
     if any("\\" in text for _, text in json_lines):
         ln = next(n for n, text in json_lines if "\\" in text)
         return [(ln, "data", "a JSON escape, which no value the schema admits needs")]
@@ -1656,14 +1766,23 @@ def check_record_data(json_lines, fence_ln, checks) -> list:
                 if not isinstance(row, list) or not all(isinstance(c, str) for c in row):
                     out.append((at, "data", f"a row of table `{decl['name']}` is not a list of strings"))
                     continue
-                out += check_table_row(resolve_line(json.dumps(row, ensure_ascii=False, separators=(",", ":"))),
-                                       name, row, decl, checks)
+                spelled = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+                ln = resolve_line(spelled)
+                if name == "Units" and decl["name"] == "acts" and len(row) == len(decl["header"]):
+                    text = next((t for n, t in json_lines if n == ln), "")
+                    at = text.find(spelled)
+                    if at >= 0:
+                        add_session_cell(admitted, ln, at + len(json.dumps(row[0], ensure_ascii=False)) + 3,
+                                           row[1])
+                out += check_table_row(ln, name, row, decl, checks)
     return out
 
 
-def check_record_lines(lines, checks, slug, own_ids) -> list:
+def check_record_lines(lines, checks, slug, own_ids, admitted=None) -> list:
     """The record grammar, line by line: the fixed head, the declared headings in order, each section's
-    declared facts before its declared tables, and one fenced JSON block under `## Data`."""
+    declared facts before its declared tables, and one fenced JSON block under `## Data`. Each Units `acts`
+    row's `session` cell span, in its markdown row and in the Data twin, joins `admitted` where it is a
+    list (`add_session_cell`)."""
     out = [(ln, "line", "a CR byte; the renderer writes LF only") for ln, line in enumerate(lines, 1)
            if "\r" in line]
     lines = [line.replace("\r", "") for line in lines]
@@ -1730,7 +1849,10 @@ def check_record_lines(lines, checks, slug, own_ids) -> list:
             if not (line.startswith("| ") and line.endswith(" |")):
                 out.append((ln, "line", "a table row not framed `| … |`"))
                 continue
-            out += check_table_row(ln, sec, line[2:-2].split(" | "), table["decl"], checks)
+            cells = line[2:-2].split(" | ")
+            if sec == "Units" and table["decl"]["name"] == "acts" and len(cells) == len(table["decl"]["header"]):
+                add_session_cell(admitted, ln, 2 + len(cells[0]) + 3, cells[1])
+            out += check_table_row(ln, sec, cells, table["decl"], checks)
             continue
         if line.startswith("- "):
             label, sep, value = line[2:].partition(": ")
@@ -1762,13 +1884,16 @@ def check_record_lines(lines, checks, slug, own_ids) -> list:
     elif data_state == "open":
         out.append((fence_ln, "data", "the Data block's fence is never closed"))
     else:
-        out += check_record_data(json_lines, fence_ln, checks)
+        out += check_record_data(json_lines, fence_ln, checks, admitted)
     return out
 
 
-def check_record(rel, data, slug, own_ids, memory_root) -> list:
+def check_record(rel, data, slug, own_ids, memory_root, identity=None) -> list:
     """Every refusal ONE record's staged bytes earn, as sorted `(line, rule, why)`, graded against
-    `RECORD_SCHEMA` alone. Line 0 is the record as a whole."""
+    `RECORD_SCHEMA` alone. Line 0 is the record as a whole. `identity` is `trace.identity`: under
+    `session` the `uuid` rule skips exactly the Units `acts` rows' `session` cells the record grammar's
+    own parse finds, in the markdown and the Data twin, and under any other value, None included, a
+    session id is refused by its class and by that rule (TOOL-dWellOiledMachine-32 S10)."""
     out = []
     name = rel.rsplit("/", 1)[-1]
     if RECORD_NAME_RE.fullmatch(name) is None:
@@ -1783,8 +1908,10 @@ def check_record(rel, data, slug, own_ids, memory_root) -> list:
         out.append((data[:exc.start].count(b"\n") + 1, "unreadable", "the bytes are not UTF-8"))
         return sorted(out)
     lines = text.split("\n")
-    out += scan_forbidden(lines)
-    out += check_record_lines(lines, build_record_checks(slug, memory_root, own_ids), slug, own_ids)
+    admitted = [] if identity == "session" else None
+    out += check_record_lines(lines, build_record_checks(slug, memory_root, own_ids, identity), slug, own_ids,
+                              admitted)
+    out += scan_forbidden(lines, admitted or ())
     return sorted(set(out))
 
 
@@ -1906,7 +2033,7 @@ def check_records(root, memory_root=None) -> dict:
     wanted += [e["obj"] for slug in with_records for e in specs.get(slug, []) if e["stage"] == 0]
     wanted += [e["obj"] for e in run_files.values() if e["stage"] == 0]
     blobs = mdl.read_blobs(root, wanted, decode=False)
-    own = {}
+    own, identity = {}, None
     for slug in with_records:
         id_re = mdl.build_unit_id_re(slug)
         units = (mdl.derive_spec_unit((blobs.get(e["obj"]) or b"").decode("utf-8", "replace"), id_re)
@@ -1922,7 +2049,10 @@ def check_records(root, memory_root=None) -> dict:
         elif blobs.get(e["obj"]) is None:
             found = [(0, "unreadable", "the staged blob could not be read")]
         else:
-            found = check_record(rel, blobs[e["obj"]], slug, own.get(slug, set()), mr)
+            if identity is None and b'"name":"acts"' in blobs[e["obj"]]:   # read once, where a record holds acts
+                rc, said, _why = ex.run_kit_verb("policy", "policy.py", ["get", "trace.identity"], root)
+                identity = said.strip() if rc == 0 else "unread"
+            found = check_record(rel, blobs[e["obj"]], slug, own.get(slug, set()), mr, identity)
         out["refusals"] += [(rel, ln, rule, why) for ln, rule, why in found]
     if run_files:
         texts = {p: (blobs.get(e["obj"]) or b"").decode("utf-8", "replace") for p, e in run_files.items()}

@@ -689,10 +689,11 @@ BIND_HEAD_LINES = 12
 # `gov_record.py new shape-run` from the review record and compared back to that line by `shape_run.py --check`.
 # `mailbox-message` (KICK-dKeptSession-5 S12) is one mailbox message a build's transition disposed, its
 # fields and its body in one fenced block, written by the loop kit's transition writer through
-# `write_record`, no door.
+# `write_record`, no door. `act` (TOOL-dWellOiledMachine-32 S7) is one role act's identity, cost and duration,
+# written once at its exit by the runtime kit's `act.py record` through `gov_record.py new act`.
 TYPED_RECORD_KINDS = ("deviation", "exception", "override", "change", "red-fix", "disposition", "acceptance",
                       "transition", "recommendation", "widen", "leg-tail", "flake", "gate-health", "card",
-                      "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message")
+                      "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "act")
 RECORD_KIND_TOKENS = ("spec-audit", "diff-review", "log", "research") + TYPED_RECORD_KINDS
 # TOOL-dTotalRecall-18 S7: `journal` was the evidence kind's name until the kind became `log`. The old
 # token is a READ-ONLY alias: a record written under it is bound as written, so no records region

@@ -574,3 +574,45 @@ held in the shrink-only list `memory/project/next-laggards.txt`: a laggard the l
 so is a listed name that is no longer a laggard. When you add a command, end its script with the tail
 or mark the row `terminal = true`; after fixing a listed one, `next.py --check-commands --write` drains
 its name. The check reads the `run` file and never runs it, so an early exit before the tail passes.
+
+## Acts: the act id, `session: pending` and the act record
+
+Every launch the loop makes is one **act**, and the act has its own id, minted before anything starts:
+`act-` and twelve hex digits, derived from this node's fleet tag, the work order's instance key and the
+launch time. `build_act_launch` in `act.py` wraps `launch_act`, writes the act's pending record under
+`.git/gov/acts/<act>.md` on this node (never committed) and hands the act its id as `GOV_ACT`.
+
+The record also needs the harness's own session id, and how it arrives is a row of the harness's
+capability table. Where `preset-session-id` reads `true`, the launch passes `--session-id <uuid>` and the
+record holds that id at once. Where it reads `false`, the record holds `session: pending` until the
+harness prints the event its `start-event` row names, `<JSON object type>:<field>`. A harness whose rows
+say neither is refused before anything starts, `launch — refused · <harness> · no session id it can key`.
+
+Nothing is committed for an act while its record reads `session: pending`: `act.py ready <act>` exits 0
+once the id is there and 1 while it is pending, and `act.py read <act>` prints the record. A start event
+that never arrives fails the launch: after 60 seconds (`GOV_ACT_START_SECONDS` changes the bound) the act's
+processes are killed, the record reads `state: failed` and the launch prints
+`act — launch failed · <act> · no start event in 60s` and exits 3.
+
+When the act ends, `act.py record <act> <result.json> --build <slug>` writes its **act record** once,
+through the record door (`gov_record.py new act`), a file `<date>-build-<unit id>-act-<n>.md` in the
+build's `build/` folder, caused by the build's first unit. Its fields are `Act`, `Item`, `Work-order`,
+`Harness`, `Session`, `Node`, `Cause`, `Epoch`, `Transcript` (`transcript=<harness>:<session>`),
+`Tokens-in`, `Tokens-out` and `Wall`. The cost and the wall come from the session's JSON result, its
+`usage` and its `duration_ms` (`7m47s`), never from a clock on this machine. Two policy keys choose what
+it may carry:
+
+- `trace.cost`: `tokens+wall` (the default) writes all three; `tokens` writes `Wall: withheld`; `none`
+  writes all three `withheld`.
+- `trace.identity`: `session` (the default) writes the harness session id in `Session` and
+  `Transcript`; `act-only` and `salted` write both `withheld`.
+
+```toml
+[trace]
+cost = "tokens"
+identity = "act-only"
+```
+
+A run's record lists its acts under `## Units`: an `acts` count and one `act | session | tokens | wall`
+row per act record added during the run. The run log's schema check admits a session id in that
+`session` cell only, and only under `trace.identity = "session"`.

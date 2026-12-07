@@ -54,6 +54,10 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   and a bare one: the bare row the one laggard, the seeded list green, the bare row calling the tail red
   as stale, a second bare row red as unlisted, and a tree with no row `unarmed` (TOOL-dWellOiledMachine-2
   AC1, AC2, AC4, AC5).
+- `act.py --fixture`: the act id twice and once more, a preset and a start-event adapter table planted under
+  `GOV_HARNESS_TABLES`, stubs that print a result, print a start event late and never print one, and the act
+  record written through the record door under each `trace.cost` and `trace.identity` value
+  (TOOL-dWellOiledMachine-32 AC1-AC6).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -1243,6 +1247,17 @@ def test_next():
               rc == 1 and "command.fx.bare2: " in out and "command.fx.bare:" not in out, (rc, out))
 
 
+def test_act():
+    """TOOL-dWellOiledMachine-32 AC1-AC6: `act.py --fixture`, its two planted adapter tables and three stub
+    binaries over a scratch repository, every case held."""
+    p = subprocess.run([sys.executable, str(HERE / "act.py"), "--fixture"], cwd=HERE, env=SCRATCH_ENV,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    out = p.stdout.replace("\r", "")
+    check("32 AC1-AC6 act.py --fixture holds every case, exit 0",
+          p.returncode == 0 and "act: PASS — 14 case(s) · 0 failed" in out and "act: FAIL" not in out,
+          (p.returncode, out[-1200:], p.stderr[-400:]))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -1257,7 +1272,7 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next):
+                test_conformance, test_next, test_act):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

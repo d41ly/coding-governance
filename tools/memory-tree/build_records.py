@@ -124,6 +124,12 @@ record's stem, then each optional field the line carries (`Merged`, `Trigger`, `
 shape-run --review <path>`, never this file's `new`, and `shape_run.py --check` compares each record with
 its review's line.
 
+THE ACT KIND (TOOL-dWellOiledMachine-32 S7): `<date>-build-<unit id>-act-<n>.md`, one role act's identity, cost
+and duration, written once at the act's exit: `Act` (its id), `Item`, `Work-order`, `Harness`, `Session`, `Node`,
+`Cause`, `Epoch`, `Transcript`, `Tokens-in`, `Tokens-out` and `Wall`, then `Caused-by`, the build's anchor unit.
+Its door is the record door's `gov_record.py new act`, called by the runtime kit's `act.py record`; the title
+`act <act id>` keeps one write per act through the content key.
+
 ONE LINE PER VALUE, at the one writer (PLAY-dOrderedCharter-49 S53): `write_record` refuses a field value
 holding a CR or an LF, or opening `**<Word>:**`, before it writes anything, so no door's value forges a
 field; every door's refusal exits 1, writing nothing. Its `lines`, written after the fields, are refused
@@ -315,12 +321,17 @@ KINDS = {
         "required": ("Id", "From", "To", "Kind", "Subject", "Answers", "State", "Reply", "Ref"),
         "closed": (),
     },
+    "act": {   # TOOL-dWellOiledMachine-32 S7: one role act, written once at its exit by `gov_record.py new act`
+        "required": ("Act", "Item", "Work-order", "Harness", "Session", "Node", "Cause", "Epoch", "Transcript",
+                     "Tokens-in", "Tokens-out", "Wall"),
+        "closed": (),
+    },
 }
 if set(KINDS) != set(TYPED_RECORD_KINDS):
     raise ImportError("build_records: the kind table and tree_lib.TYPED_RECORD_KINDS differ on "
                       + ", ".join(sorted(set(KINDS) ^ set(TYPED_RECORD_KINDS))))
 DOORS = ("exception", "change", "override", "red-fix", "disposition", "recommendation")  # the kinds `new <kind>` writes; every other kind is `write_record`'s alone
-PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "recommendation", "ask-door", "door-header")
+PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "recommendation", "ask-door", "door-header", "node-writer")
 SHA40 = re.compile(r"[0-9a-f]{40}")
 #: how many taken `<n>` the mint steps past before it refuses (TOOL-dTotalRecall-43 S43), a bound, not a measure
 MINT_RETRIES = 64
@@ -1087,6 +1098,24 @@ def check_mint_authority(root, build):
     return read_mint_authority(root, build)[0]
 
 
+def read_run_session(root, build):
+    """The `session:` fact under `## Run facts` of `<memory root>/builds/<build>/RUN.md`, its build run's session,
+    or None where the file or the fact is absent (TOOL-dWellOiledMachine-32 S12)."""
+    memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
+    path = pathlib.Path(root, memory_root, "builds", build, "RUN.md")
+    try:
+        lines = path.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    except OSError:
+        return None
+    on = False
+    for line in lines:
+        if line.startswith("## "):
+            on = line.rstrip() == "## Run facts"
+        elif on and line.startswith("session:"):
+            return line[len("session:"):].strip() or None
+    return None
+
+
 def read_mint_authority(root, build):
     """`(lines, made-by)` of a mint under `build`: the lines it prints, after its authority reads, and the
     `Made-by` stand-in the record names, `lease-<build>` where it mints under the build lease this session
@@ -1096,6 +1125,10 @@ def read_mint_authority(root, build):
     (`gen_build_index.read_claim_lines`), this session's admitting and another's refusing; with neither, or a
     claim naming no session, the charter's per-session rule, named: an unnamed holder is never read as this
     session, and a named one refuses a session that has no id of its own (TOOL-dTotalRecall-121 S2).
+    THE NODE WRITER (TOOL-dWellOiledMachine-32 S12): a process with `CLAUDE_CODE_SESSION_ID` unset or empty
+    has the lease classed against `read_run_session`, the session its build's run names, so it mints under
+    `lease-<build>` where that run holds the lease live under this node's fleet tag, and under no other lease;
+    with no run session it reads as before, and the claim arm is unchanged.
     ValueError naming the holder or the fact (S6, §4 "Minting")."""
     from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
     lines, loop = [], None
@@ -1109,7 +1142,8 @@ def read_mint_authority(root, build):
         if str(loop) not in sys.path:
             sys.path.insert(0, str(loop))
         import placement  # noqa: E402  the loop kit's lease comparison, kept one (§8 F6)
-        cls = placement.read_lease_class(root, build)
+        run = None if os.environ.get("CLAUDE_CODE_SESSION_ID") else read_run_session(root, build)
+        cls = placement.read_lease_class(root, build) if run is None else placement.read_lease_class(root, build, run)
         if cls == "mine":
             return lines, f"lease-{build}"
         if cls != "free":
@@ -1625,6 +1659,113 @@ STAGE_PLANTS = {
 FOREIGN_LINE = "- EXMP-tDoor-99 · filed 2026-01-01 · another writer's ask"
 
 
+def check_node_writer_plant():
+    """`--fixture --plant node-writer` (TOOL-dWellOiledMachine-32 AC10): the record door's node writer in a clone of
+    a seed holding this kit's registry and a build `xLeased` whose `RUN.md` names `session: s-run`, over a bare
+    remote, each call a `new deviation` with `CLAUDE_CODE_SESSION_ID` removed unless the case sets it: under a
+    live build lease held by this node's fleet tag and `s-run` it writes, its `Made-by` `lease-xLeased`; under one
+    held by `s-other`, or by another fleet tag, it is refused exit 2 naming the holder; and with
+    `CLAUDE_CODE_SESSION_ID=s-other` under the `s-run` lease it is refused. -> `(failures, cases)`, or `(None,
+    why)` where the unattended or the loop kit does not resolve beside this one."""
+    import subprocess
+    import tempfile
+    import backlog  # noqa: E402  the sibling resolver
+    import record_kinds  # noqa: E402  the registry's kit path
+    from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
+    for home, anchor in (("unattended", "unattended.sh"), ("loop", "breakpoints.py")):
+        try:
+            backlog.resolve_kit_dir(home, anchor, KIT)
+        except LookupError:
+            return None, f"no {home} kit beside this one"
+    bad, cases, top = [], [0], pathlib.Path(tempfile.mkdtemp(prefix="nw-"))
+    unit = "TOOL-xLeased-2"
+
+    def run_git(root, *args):
+        return subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+                              check=True).stdout
+
+    def run_deviation(root, reason, session=None):
+        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID"}
+        if session is not None:
+            env["CLAUDE_CODE_SESSION_ID"] = session
+        fields = (f"Departs from={unit}@rev-1", "Hand-off=spec-to-code", "Before=b", "After=a",
+                  "Cause=builder discovery", f"Reason={reason}", "Evidence=e", "Risk=additive", "Approver=p",
+                  "Follow-through=gap x", f"Caused-by={unit}")
+        p = subprocess.run([sys.executable, str(KIT / "gov_record.py"), "new", "deviation", "--build", "xLeased",
+                            "--unit", unit, "--title", "t", *(x for f in fields for x in ("--field", f))],
+                           cwd=str(root), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=600, env=env)
+        return p.returncode, (p.stdout + p.stderr).strip()
+
+    def check_case(case, got, rc, needles):
+        lack = [n for n in needles if n not in got[1]]
+        cases[0] += 1
+        if got[0] != rc or lack:
+            bad.append(f"{case}: exited {got[0]}, not {rc}; missing {lack}: {got[1][:300]}")
+        print(f"build-records: node-writer · {case} · exit {got[0]}")
+
+    try:
+        seed = top / "seed"
+        files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', ".unattended.conf": 'RUN_CLAIMS="on"\n',
+                 "memory/builds/xLeased/README.md": "---\nslug: xLeased\n---\n\n# xLeased\n",
+                 "memory/builds/xLeased/RUN.md": "# xLeased - run state\n\n## Run facts\nphase: RUNNING\nsession: s-run\n",
+                 f"memory/builds/xLeased/spec/2026-09-01-spec-{unit}.md":
+                     f"# {unit} — the leased unit\n\n**Status:** INPROGRESS · rev-1 · 2026-09-01 · node d · Tier-2 · base 0123abcd\n",
+                 f"{record_kinds.derive_kit_rel()}/{record_kinds.REGISTRY}": (KIT / record_kinds.REGISTRY).read_bytes().decode("utf-8")}
+        for rel, text in files.items():
+            pathlib.Path(seed, rel).parent.mkdir(parents=True, exist_ok=True)
+            pathlib.Path(seed, rel).write_bytes(text.encode("utf-8"))
+        for argv in (("init", "-q", "--template="), ("symbolic-ref", "HEAD", "refs/heads/main"),
+                     ("config", "user.name", "fx"), ("config", "user.email", "fx@example.invalid"),
+                     ("config", "commit.gpgsign", "false"), ("config", "core.autocrlf", "false"),
+                     ("add", "-A"), ("commit", "-qm", "the node-writer seed")):
+            run_git(seed, *argv)
+        run_git(top, "init", "-q", "--bare", "--template=", "r.git")
+        run_git(seed, "push", "-q", (top / "r.git").as_posix(), "HEAD:refs/heads/main")
+        run_git(top / "r.git", "symbolic-ref", "HEAD", "refs/heads/main")
+        run_git(top, "clone", "-q", "-c", "core.autocrlf=false", (top / "r.git").as_posix(), "a")
+        a = top / "a"
+        for argv in (("config", "user.name", "fx"), ("config", "user.email", "fx@example.invalid"),
+                     ("config", "core.autocrlf", "false")):
+            run_git(a, *argv)
+        loop = str(backlog.resolve_kit_dir("loop", "breakpoints.py", KIT))
+        if loop not in sys.path:
+            sys.path.insert(0, loop)
+        from breakpoints import run_sourced   # noqa: E402  the driver's fleet tag, as the lease reader reads it
+        _rc, mine = run_sourced(a, "load_driver_conf >/dev/null 2>&1; resolve_fleet_tag 2>/dev/null")
+        mine = mine.strip() or "-"
+
+        def write_lease(tag, session):
+            now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            msg = (f"gov-claim xLeased/build\n\nslug: xLeased\nnode: {tag}\nhost: h\nsession: {session}\nkeepalive: k\n"
+                   f"status: live\nlease-utc: {now}\nbeat-utc: {now}\nepoch: 1\nkind: build\nfleet-tag: {tag}\nrenews: yes")
+            tree = subprocess.run(["git", "mktree"], cwd=str(a), input="", capture_output=True, text=True,
+                                  encoding="utf-8", check=True).stdout.strip()
+            run_git(a, "push", "-q", "-f", "origin", f"{run_git(a, 'commit-tree', tree, '-m', msg).strip()}:"
+                                                     "refs/gov/leases/xLeased/build")
+
+        write_lease(mine, "s-other")
+        check_case("another session's lease", run_deviation(a, "r1"), 2,
+                   [f"refused deviation: the build lease of xLeased reads live, held by {mine} session s-other"])
+        write_lease("z", "s-run")
+        check_case("another node's lease", run_deviation(a, "r2"), 2,
+                   ["refused deviation: the build lease of xLeased reads live, held by z session s-run"])
+        write_lease(mine, "s-run")
+        check_case("a session of its own under the run's lease", run_deviation(a, "r3", session="s-other"), 2,
+                   [f"refused deviation: the build lease of xLeased reads live, held by {mine} session s-run"])
+        check_case("the run's own lease", run_deviation(a, "r4"), 0, ["wrote memory/builds/xLeased/build/"])
+        made = [ln for p in sorted((a / "memory/builds/xLeased/build").glob("*-deviation-*.md"))
+                for ln in p.read_bytes().decode("utf-8").splitlines() if ln.startswith("- **Made-by:**")]
+        cases[0] += 1
+        if made != ["- **Made-by:** lease-xLeased"]:
+            bad.append(f"the run's own lease: the records' Made-by lines read {made}, not one lease-xLeased")
+    except (subprocess.CalledProcessError, OSError) as exc:
+        bad.append(f"the fixture could not be built: {exc}")
+    finally:
+        remove_tree(top)
+    return bad, cases[0]
+
+
 def check_door_header_plant():
     """`--fixture --plant door-header` (TOOL-dTotalRecall-19 AC1 to AC3, AC5): the record door's header in a
     clone of a seed holding this kit's registry, over a bare remote: a `log` with no `--caused-by` refused
@@ -2034,9 +2175,10 @@ def run_fixture(plant):
     from deviation_join import remove_tree, set_env_aside   # noqa: E402  the kit's fixture helpers
     from tree_lib import GIT_ENV_LEAKS, read_bindings        # noqa: E402
     unit, bad, written = "ARCH-tKinds-1", [], {}
-    if plant in ("ask-door", "door-header"):   # TOOL-dTotalRecall-7, -19: a door's cases, each in a seed of its own
+    if plant in ("ask-door", "door-header", "node-writer"):   # TOOL-dTotalRecall-7, -19, TOOL-dWellOiledMachine-32: a door's cases, each in a seed of its own
         with set_env_aside(GIT_ENV_LEAKS):
-            bad, cases = check_ask_plant() if plant == "ask-door" else check_door_header_plant()
+            bad, cases = {"ask-door": check_ask_plant, "door-header": check_door_header_plant,
+                          "node-writer": check_node_writer_plant}[plant]()
         if bad is None:
             print(f"build-records: SKIP {plant} — {cases}, so its cases are UNEXERCISED here")
             return 0
@@ -2046,6 +2188,7 @@ def run_fixture(plant):
             return 1
         print(f"build-records: PASS {plant} — {cases} cases: " + (
             "refuse, family, index-lock, foreign row, foreign read-back, file, replay, grade, refused read, remote" if plant == "ask-door"
+            else "another session's lease, another node's lease, a session of its own, the run's own lease, its Made-by" if plant == "node-writer"
             else "causeless, unresolved cause, three edge refusals, field-newline, edge-newline, field-name-newline, "
                  "field-name-twice, index-lock, index-lock gone, foreign line, made-by owner, "
                  "replay, unit, title, cause, edge, no edge, build, unread header, typed, made-by lease, root log, mint beside a draft, mint-collision"))
