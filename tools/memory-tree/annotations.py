@@ -35,9 +35,12 @@ under `annotations.grammar`: every refused line, a note whose comment block hold
 and carries no `refs=`, and a calendar date in a note's block; under `required` also every comment
 block a hunk touches since the base (`--base`, else the merge bar's compare base) that opens with no
 note head line. `resolve`, under `annotations.resolve-scope`: every `refs=` id no record defines and
-every `refs=` path git does not track; under `every-comment-ref` also every id in a scanned comment
-line whose slug some record anchors and no record defines, and every MEMORY_ROOT path such a line
-cites that git does not track. `feature`: each anchor joined both ways with the reuse entries
+every `refs=` path git does not track; under `every-comment-ref` also every id in a comment line
+whose slug some record anchors and no record defines, and every MEMORY_ROOT path such a line cites
+that git does not track, over `scan_comment_lines`, every comment line of every profiled tracked file
+outside MEMORY_ROOT, its summary `<n> comment line(s) over <f> file(s) · <k> findings` and `unarmed`
+only where no such file has a profile; under `notes` over the notes alone, `unarmed` where none
+exists (TOOL-dLinkedLibrary-44). `feature`: each anchor joined both ways with the reuse entries
 (`reuse_entries.py`'s `read_reuse_entries`) through the join factory: an anchor no entry of its tag
 names, an accepted entry's anchor string no line carries, a second anchor of one tag, and an anchor
 in a file no lexer profile reads; a proposed entry whose anchor no line carries is listed, not red, and
@@ -353,13 +356,15 @@ def read_conf(root) -> dict:
     return conf
 
 
-def read_scan(root, rev=None, memroot=None) -> tuple:
+def read_scan(root, rev=None, memroot=None, paths=None) -> tuple:
     """`(rows, comments, unprofiled)`: the rows of `scan_annotations`, each scanned file's comment lines
-    `{path: [(line, text)]}`, and `[(path, text)]` of each candidate no lexer profile reads."""
+    `{path: [(line, text)]}`, and `[(path, text)]` of each candidate no lexer profile reads. The
+    candidates are `paths` where given, else the files one `git grep` of the three head words finds."""
     memroot = memroot or tree_lib.resolve_memory_root(read_conf(root))
-    listed = read_git_text(root, "grep", "-l", "-I", "-z", "-E", r"gov:(note|feature|end)\b", *([rev] if rev else []),
-                           "--", ".", f":(exclude){memroot}/", ok=(0, 1))
-    paths = sorted(p.split(":", 1)[1] if rev else p for p in listed.split("\0") if p)
+    if paths is None:
+        listed = read_git_text(root, "grep", "-l", "-I", "-z", "-E", r"gov:(note|feature|end)\b",
+                               *([rev] if rev else []), "--", ".", f":(exclude){memroot}/", ok=(0, 1))
+        paths = sorted(p.split(":", 1)[1] if rev else p for p in listed.split("\0") if p)
     rows, comments, unprofiled = [], {}, []
     for rel in paths:
         try:
@@ -399,6 +404,17 @@ def scan_annotations(root, rev=None) -> list:
     its shebang, each comment line holding the prefix parsed by `parse_note_line`. `block_end` is the last
     line of the contiguous comment block the line opens; `rule` a refused line's rule, else None."""
     return read_scan(root, rev)[0]
+
+
+def scan_comment_lines(root):
+    """TOOL-dLinkedLibrary-44 S1: `(path, line, text)` for every comment line of every tracked file outside
+    MEMORY_ROOT that the lexer profiles, by its extension or its shebang, with no `gov:` narrowing: the
+    per-file read of `scan_annotations`, over every tracked path rather than its `git grep`."""
+    memroot = tree_lib.resolve_memory_root(read_conf(root))
+    outside = [p for p in read_tracked_paths(root) if not p.startswith(memroot + "/")]
+    for rel, spans in read_scan(root, memroot=memroot, paths=outside)[1].items():
+        for n, text in spans:
+            yield rel, n, text
 
 
 def render_annotation_index(rows) -> str:
@@ -553,16 +569,19 @@ def check_grammar(root, conf) -> tuple:
 
 def check_resolve(root, conf) -> tuple:
     """S7, the `resolve` arm: `(exit, lines)`. Every `refs=` id no record defines and every `refs=` path git
-    does not track; under `every-comment-ref`, also each id in a scanned comment line whose slug some
-    record anchors and no record defines, and each MEMORY_ROOT path such a line cites that git does not
-    track. A ref fitting the tag grammar with no slash is a tag, the edge check's to resolve."""
+    does not track; under `every-comment-ref`, also each id in a comment line whose slug some record
+    anchors and no record defines, and each MEMORY_ROOT path such a line cites that git does not track,
+    over `scan_comment_lines`' population, every profiled tracked file outside MEMORY_ROOT
+    (TOOL-dLinkedLibrary-44 S2). Under `notes` the population is the notes `scan_annotations` finds. A
+    ref fitting the tag grammar with no slash is a tag, the edge check's to resolve."""
     say = "annotations: resolve: "
     import id_grammar   # noqa: E402
     try:
         scope = read_arm_policy(root, SCOPE_KEY, SCOPE_VALUES)
         memroot = tree_lib.resolve_memory_root(conf)
-        rows, comments, _u = read_scan(root, memroot=memroot)
         tracked = set(read_tracked_paths(root))
+        outside = None if scope == "notes" else sorted(p for p in tracked if not p.startswith(memroot + "/"))
+        rows, comments, _u = read_scan(root, memroot=memroot, paths=outside)
         defined = derive_defined_ids(root, memroot, tracked)
         g = id_grammar.grammar_for(root)
     except (ValueError, OSError, id_grammar.ConfError) as exc:
@@ -587,24 +606,24 @@ def check_resolve(root, conf) -> tuple:
                     add_finding(r["path"], r["line"], bare, f"refs= names {bare}, which no record defines")
             elif bare.rstrip("/") not in known and ("/" in bare or not TAG_RE.fullmatch(bare)):
                 add_finding(r["path"], r["line"], bare, f"refs= names {bare}, which git does not track")
-    if scope == "every-comment-ref":
-        cited_path = re.compile(rf"(?<![\w./-]){re.escape(memroot)}/[\w./-]*")
-        for rel, spans in comments.items():
-            for n, said in spans:
-                for m in g.ID_RE.finditer(said):
-                    if derive_id_slug(m.group(0), root) in slugs:
-                        population += 1
-                        if m.group(0) not in ids:
-                            add_finding(rel, n, m.group(0), f"cites {m.group(0)}, whose slug a record anchors and which no record defines")
-                for m in cited_path.finditer(said):
-                    cited = m.group(0).rstrip(".,:;")
-                    population += 1
-                    if cited.rstrip("/") not in known:
-                        add_finding(rel, n, cited, f"cites {cited}, which git does not track")
-    if not population:
-        return 0, [f"{say}unarmed: no refs= target" + (" and no comment citation" if scope != "notes" else "")
-                   + f" in the scanned text outside {memroot}/"]
-    return (1 if out else 0), out + [f"{say}{population} rows · {len(out)} findings"]
+    if scope == "notes":   # TOOL-dLinkedLibrary-44 S3: unarmed only where no note exists
+        if not any(r["word"] == "note" and not r["rule"] for r in rows):
+            return 0, [f"{say}unarmed: no note in the tracked text outside {memroot}/"]
+        return (1 if out else 0), out + [f"{say}{population} rows · {len(out)} findings"]
+    if not comments:   # S3: unarmed only where no tracked file outside the memory root has a profile
+        return 0, [f"{say}unarmed: no tracked file outside {memroot}/ has a lexer profile"]
+    cited_path = re.compile(rf"(?<![\w./-]){re.escape(memroot)}/[\w./-]*")
+    for rel, spans in comments.items():
+        for n, said in spans:
+            for m in g.ID_RE.finditer(said):
+                if m.group(0) not in ids and derive_id_slug(m.group(0), root) in slugs:
+                    add_finding(rel, n, m.group(0), f"cites {m.group(0)}, whose slug a record anchors and which no record defines")
+            for m in cited_path.finditer(said):
+                cited = m.group(0).rstrip(".,:;")
+                if cited.rstrip("/") not in known:
+                    add_finding(rel, n, cited, f"cites {cited}, which git does not track")
+    lines = sum(map(len, comments.values()))
+    return (1 if out else 0), out + [f"{say}{lines} comment line(s) over {len(comments)} file(s) · {len(out)} findings"]
 
 
 def check_feature_anchors(root, conf) -> tuple:
@@ -1099,10 +1118,16 @@ def derive_plants() -> dict:
              site("src/a.py", 1) + " · refs= names memory/nope.md, which git does not track"),
             ("defined", {"src/a.py": render_note("layer.memory", refs=FX_SPEC) + "\n"}, None, None, "resolve", 0,
              "· 0 findings")],
-        "scope-values": [
-            ("notes", {"src/a.py": scope}, (SCOPE_KEY, "notes"), None, "resolve", 0, ("resolve: unarmed", "!TOOL-")),
+        "scope-values": [   # a note exists under `notes`, so a count prints (TOOL-dLinkedLibrary-44 S3)
+            ("notes", {"src/a.py": scope}, (SCOPE_KEY, "notes"), None, "resolve", 0, ("resolve: 0 rows · 0 findings", "!TOOL-")),
             ("every-comment-ref", {"src/a.py": scope}, None, None, "resolve", 1,
              (site("src/a.py", 3) + " · cites TOOL-dAlpha-7", "!TOOL-zFix-3"))],
+        # TOOL-dLinkedLibrary-44 AC1, AC2: no `gov:` line anywhere, one plain comment citing an undefined id
+        "comment-ref-no-note": [
+            ("every-comment-ref", {"src/a.py": "x = 1\n# see TOOL-dAlpha-7\n"}, None, None, "resolve", 1,
+             (site("src/a.py", 2) + " · cites TOOL-dAlpha-7", "1 comment line(s) over 2 file(s) · 1 findings")),
+            ("notes", {"src/a.py": "x = 1\n# see TOOL-dAlpha-7\n"}, (SCOPE_KEY, "notes"), None, "resolve", 0,
+             ("resolve: unarmed:", "!TOOL-"))],
         "feature-no-entry": [("no-entry", {"src/a.py": anchor}, None, None, "feature", 1,
                               site("src/a.py", 1)
                               + " · the anchor feature.alpha is named in the anchors of no reuse entry")],
