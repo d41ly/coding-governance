@@ -37,8 +37,8 @@ Build `TOOL-dLinkedLibrary-44` from its spec `memory/builds/dLinkedLibrary/spec/
   so the verb-offender pin in `.lexicon.conf` does not move. Where a name cannot be verb-led, re-measure the pin
   with a comment naming this unit, as the file's earlier re-measures are written.
 - TOOL-dLinkedLibrary-4 is CLOSED at `f0246739a` with its red fixes at `cf3ced2f3` and `df0d1d1ac`: the
-  `check_feature_anchors`, `scan_comment_lines` and plant table of `tools/memory-tree/annotations.py` are the tree's,
-  and the spec's preconditions name them by symbol.
+  `check_resolve`, `scan_annotations` and plant table of `tools/memory-tree/annotations.py` are the tree's, and the
+  spec's preconditions name them by symbol. `scan_comment_lines` is not in the tree: this unit mints it (its S1).
 - Leave every `KIT_*_VERSION` constant and `gov:kit` marker alone: the lander mints at landing.
 - TOOL-dLinkedLibrary-17 is CLOSED at `cc1c23b17`, merged at `6eceed2a8`: its pass taught that a generated output
   such as `memory/map/generated/symbols.json` is admitted undeclared, so run its generator and stage what it
