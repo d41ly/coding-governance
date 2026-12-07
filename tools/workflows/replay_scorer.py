@@ -1552,7 +1552,8 @@ CORPUS_FILES = 5
 CORPUS_KITS = 2
 #: A shell segment reading the files it names (TOOL-dLinkedLibrary-16 section 4 "The counts").
 FILE_READ_PROGRAMS = frozenset({"cat", "head", "tail", "sed", "awk", "less", "wc"})
-#: A `code_record.py neighbourhood` row's file: a definition's `<path>:<line>-<end> · ` or a sibling's `<path> · `.
+#: A `code_record.py neighbourhood` row's file: a definition row opens with its path, a colon and its line range,
+#: a sibling row with its path alone, and either is followed by the ` · ` separator.
 SLOT_ROW = re.compile(r"^(.+?)(?::\d+-\d+)? · ")
 #: A closed Tier-2 spec's status header, as `git grep -E` reads it.
 CLOSED_TIER2 = r"^\*\*Status:\*\* CLOSED .*· Tier-2( ·|$)"
