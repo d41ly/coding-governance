@@ -502,10 +502,11 @@ def build_hooks_clone(fx, top):
     table = bindings.resolve_kit_dir("playbook", "edges.toml", HERE)
     (tools / table.name).mkdir()
     shutil.copyfile(table / "edges.toml", tools / table.name / "edges.toml")
-    (tools / "lib").mkdir()
+    shims = bindings.resolve_kit_dir("lib", "resolve-python.sh", HERE)
+    (tools / shims.name).mkdir()
     for name in ("resolve-python.sh", "refuse-wrong-shell.sh"):
-        shutil.copyfile(HERE.parent / "lib" / name, tools / "lib" / name)
-    hooks = top / "hooks"
+        shutil.copyfile(shims / name, tools / shims.name / name)
+    hooks = top / "fixture-hooks"
     hooks.mkdir()
     for name in ("prepare-commit-msg", "commit-msg"):
         shutil.copyfile(root / ".githooks" / name, hooks / name)
