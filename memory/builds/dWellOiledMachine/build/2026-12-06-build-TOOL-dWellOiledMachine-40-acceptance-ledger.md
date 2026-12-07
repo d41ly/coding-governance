@@ -25,8 +25,9 @@ Owed to the main loop at the close:
   at-landing landing, and refused an unknown value with ValueError.
 - AC2: a child process in `na` under `every-pass` committed units 1 to 3's returns at `pass-commit`, each a work
   file then the acceptance record naming that commit, printed `returns made`, and was tree-killed; `nb` fetched
-  and checked out `origin/build/fx`, and `python next.py tFx` printed `next — item.build.base · unit TOOL-tFx-4 ·
-  …`; `git diff --name-only <base>..origin/build/fx` listed `ret-1.txt`, `ret-2.txt`, `ret-3.txt` and the three
+  and checked out `origin/build/fx`, and `python next.py tFx` printed
+  `next — item.build.base · unit TOOL-tFx-4 · …`;
+  `git diff --name-only <base>..origin/build/fx` listed `ret-1.txt`, `ret-2.txt`, `ret-3.txt` and the three
   acceptance records.
 - AC3: with `push-main-active` in `na`'s git dir and `na`'s `git push origin main` running a 60-second stub bar
   (`GOV_GATE_CMD_TEST=1`, ready file written), `run_build_push` from `nb` returned in 1.7 s (PINNED 2026-12-08)
