@@ -39,6 +39,12 @@ Build `TOOL-dLinkedLibrary-21` from its spec `memory/builds/dLinkedLibrary/spec/
 - TOOL-dLinkedLibrary-4 is CLOSED at `f0246739a` with its red fixes at `cf3ced2f3` and `df0d1d1ac`: the
   `check_feature_anchors`, `scan_comment_lines` and plant table of `tools/memory-tree/annotations.py` are the tree's,
   and the spec's preconditions name them by symbol.
+- TOOL-dLinkedLibrary-11 is CLOSED, merged at `de531c465` with its red fix at `4dbe6079b`: its pass taught that a
+  command a help page shows in a fence or a code span is tested against a `[[usage]]` verb row of
+  `tools/govkit/usage.toml` (`python tools/govkit/docs_leg.py` names an UNROWED page command), so a command you
+  show needs its row, and a row needs one anchor with the fingerprint `docs_leg.py --fingerprints` prints; and that a
+  path a kickoff manifest lists under `watch:` (`memory/guides/SESSION-KICKOFF.md`) refuses a commit until that
+  manifest is re-stamped, so name any such path in your return before you write it.
 - Leave every `KIT_*_VERSION` constant and `gov:kit` marker alone: the lander mints at landing.
 - TOOL-dLinkedLibrary-17 is CLOSED at `cc1c23b17`, merged at `6eceed2a8`: its pass taught that a generated output
   such as `memory/map/generated/symbols.json` is admitted undeclared, so run its generator and stage what it
