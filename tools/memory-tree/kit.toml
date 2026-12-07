@@ -984,6 +984,30 @@ drain = "none"
 direction = "ceiling"
 home = "memory/project/date-cutoffs.txt"
 
+# THE ANNOTATION LEGACY (TOOL-dLinkedLibrary-11 S3): the resolve arm's dangling citations, keyed by path and
+# ref, and every comment block over the budget's line cap, keyed by path and block anchor, each measured by
+# its arm's `--measure` and compared by that arm; an all-digit anchor is `verbatim`, never a line number.
+[[ledger]]
+population = "annotation-resolve-legacy"
+leg = "annotations"
+seed = ["python", "{prefix}/memory-tree/annotations.py", "check", "--only", "resolve", "--measure"]
+key = "site"
+fields = ["path", "ref"]
+drain = "key"
+direction = "shrink-only"
+home = "memory/project/annotation-resolve-legacy.txt"
+
+[[ledger]]
+population = "untouched-long-blocks"
+leg = "annotations"
+seed = ["python", "{prefix}/memory-tree/annotations.py", "check", "--only", "budget", "--measure"]
+key = "site"
+fields = ["path", "anchor"]
+verbatim = ["anchor"]
+drain = "hunk"
+direction = "shrink-only"
+home = "memory/project/untouched-long-blocks.txt"
+
 # Each list this kit's adopter seeds converts at the adopter's next update (TOOL-dWitnessedBar-16 S10).
 [[upgrade]]
 id = "memory-tree/curation-debt-to-ledger"

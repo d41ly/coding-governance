@@ -5223,11 +5223,6 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
-      "id": "build_source_cited_ids_with_no_record",
-      "kind": "function",
-      "file": "tools/drift-audit/drift_report.py"
-    },
-    {
       "id": "build_source_fixture",
       "kind": "function",
       "file": "tools/check-install-prefix.test.sh"
@@ -6811,6 +6806,11 @@
       "id": "check_blob_reader",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "check_block_budget",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "check_block_fences",
@@ -8891,6 +8891,11 @@
       "id": "check_ledger_header",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "check_ledger_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "check_leg_claimable",
@@ -14308,6 +14313,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "derive_block_anchor",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "derive_block_extents",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -14626,6 +14636,11 @@
       "id": "derive_command_file",
       "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "derive_comment_blocks",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_commit_range",
@@ -16288,6 +16303,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "derive_long_blocks",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "derive_low_waters",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -17441,6 +17461,11 @@
       "id": "derive_requires_closure",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_resolve_sites",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_response_name",
@@ -27651,11 +27676,6 @@
       "id": "read_defined",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
-    },
-    {
-      "id": "read_defined_ids",
-      "kind": "function",
-      "file": "tools/drift-audit/drift_report.py"
     },
     {
       "id": "read_defined_ids",
@@ -38393,6 +38413,11 @@
       "file": "tools/run-gates/regen.py"
     },
     {
+      "id": "resolve_arm_base",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "resolve_arm_rows",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -47883,11 +47908,6 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
-      "id": "seed_definitions_kit",
-      "kind": "function",
-      "file": "tools/drift-audit/selftest.py"
-    },
-    {
       "id": "seed_direction_missing",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -51046,11 +51066,6 @@
       "id": "test_source_ac7_discovered_reach",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
-    },
-    {
-      "id": "test_source_cited_ids",
-      "kind": "function",
-      "file": "tools/drift-audit/selftest.py"
     },
     {
       "id": "test_source_target",

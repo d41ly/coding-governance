@@ -14,10 +14,12 @@ that resolves to no record or tracked path. `help/annotations.md` is the page fo
 rest of this file, the counterfactual, the dispositions of a number and the one-line test, stays
 prose that no check reads.
 
-Two signals do read a citation, both report-only and both present only where the drift-audit kit is
-installed: `source_cited_ids_resolving_to_no_record` reads every id a tracked source file cites and
-reports each one no record defines, and `open_asks_cited_by_product_source` reports the live asks
-product source cites. Neither blocks a merge.
+Whether a citation resolves is the `annotations` leg's `resolve` arm's question, answered once: under
+`every-comment-ref` it reads every id and memory path any comment line cites, and the citations that
+dangled when it was seeded are held as the shrink-only ledger population `annotation-resolve-legacy`,
+so an old one prints `legacy` and a new one blocks a merge. One drift signal reads a citation too,
+report-only and present only where the drift-audit kit is installed: `open_asks_cited_by_product_source`
+reports the live asks product source cites, and never blocks a merge.
 
 It restates nothing another file owns. The id grammar belongs to the recall extractor, where your
 memory tree ships one. The ban on writing a derived count into prose belongs to the governance

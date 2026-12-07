@@ -57,7 +57,8 @@ roles_dir="$1"
 
 Definitions are read from the code record of HEAD, so a note in a file changed since the last commit
 spans the committed definitions. `annotations.py spans` prints each note and anchor with its span and
-the key of the definition that gives it, one JSON object per line. The span is what the edge check
+the key of the definition that gives it, one JSON object per line; with no playbook-render kit, or a
+degraded code record, it exits 2 with one `refused` line. The span is what the edge check
 reads: a note with a span is a `part-of` edge to its tags carrying the span's first and last line, and
 an anchor an `implements` edge from the definition it heads (see [tags](tags.md)).
 
@@ -97,7 +98,9 @@ force; each key's summary and usage are documented in [Policy keys](reference/po
 
 `python tools/memory-tree/annotations.py check [--only <arm>] [--base <rev>]` prints one line per
 finding, `annotations: <arm>: <path>:<line> · <rule>`, then a summary per arm, and exits 1 on any
-finding. An arm with nothing to grade prints `unarmed` and exits 0. The `check` verb is documented beside the marker namespace in [tags](tags.md).
+finding. An arm with nothing to grade prints `unarmed` and exits 0, `markers` excepted. An arm whose
+policy key does not read exits 2 naming it; with no policy kit it reads the key's default and says so
+on stderr. The `check` verb is documented beside the marker namespace in [tags](tags.md).
 
 - **`grammar`** — a head line the parser refuses (a bad tag, no `→`, a definition over 80
   characters, a bare `gov:feature` segment, a malformed `refs=`), a `MUST` or `NEVER` block with no
@@ -110,13 +113,82 @@ finding. An arm with nothing to grade prints `unarmed` and exits 0. The `check` 
   direction binds an accepted entry only: a proposed entry whose anchor no line carries yet is listed,
   `proposed <name> · anchor gov:feature feature.<feature> not yet in the tree`, and counted on the summary
   line as `<p> proposed awaiting an anchor`, never red, so you see it before you accept it.
-- **`markers`** — a `gov:<word>` the registry `tools/memory-tree/marker-words.toml` does not declare.
+- **`markers`** — every `gov:<word>` of the tracked text outside the memory tree, one trailing hyphen
+  stripped so a stem written as a prefix reads as its stem, graded both ways against the registry
+  `tools/memory-tree/marker-words.toml`: a word no row declares is red at its path and line, and so is a
+  row whose word no file carries. A row whose `reader` is `none` prints `unread` and is not red. The
+  registry refuses a row missing a field, a duplicate word, a word outside the tag grammar's segment, a
+  kind outside the five, and a reader that is neither `none` nor a tracked path. A reader under the
+  tool root is spelled `{prefix}/<path under the tool root>` and resolved against the kit's own tool
+  root; one outside it is spelled as its repository path, and an untracked one is refused. A
+  `{prefix}/` reader whose rest is empty, absolute, or holds a backslash or an empty, `.` or `..`
+  segment is refused. A row is owned here where its `owner` is an id a tracked spec of this repository
+  defines. A well-formed `{prefix}/` reader the tree does not track is refused on an owned row, naming
+  its word, reader and owner, and on a row owned outside this repository reads `not installed`,
+  announced once and never red. A registered word no file carries is red only on an owned row; the
+  rest print one count line of the rows owned outside this repository. No word found, or no row read,
+  prints `unarmed` and exits 1, and a playbook-render kit that does not resolve exits 2 with one
+  `refused` line. It does not check that a row's `reader` still reads its word or that its `reads` line
+  is true; a word quoted under the memory tree, which marks nothing; a file git tracks that the
+  checkout lacks; the install-prefix spelling of a reader, which `tools/check-install-prefix.sh` bans;
+  that a `not installed` reader was not deleted or renamed, or that it sits in a kit homed under
+  another directory; or a mistyped `owner`, which reads as owned outside, so its stale word is counted
+  there and its missing reader reads `not installed`.
 - **`span`** — a note and its `gov:end` lines that do not pair: `unterminated`, `orphan`,
   `mismatched`, `crossed` and `nested`, as [Spans and `gov:end`](#spans-and-govend) states.
+- **`budget`** — a comment block the change touched that is over the line cap, and a note head line
+  over the byte cap, as [The comment budget](#the-comment-budget) states.
 
-Two more verbs serve other kits: `index` prints every head line's row as JSON, the bytes the
-codebase map keeps as `memory/map/generated/annotations.json`, and `defined-ids --json` prints the
-ids the memory tree defines and their slugs.
+None of the checks grades a convention entry's anchors, or that a feature node has a dossier. A ref
+fitting the tag grammar with no slash is a tag, the edge check's to resolve, so a dangling root-level
+path spelled like a tag reads as a tag. A triple-quoted string opening a line after a dict key's colon
+reads as a docstring, so a head line inside it is graded as a comment's.
+
+One more verb serves another kit: `index` prints every head line's row as JSON, the bytes the
+codebase map keeps as `memory/map/generated/annotations.json`.
+
+## The comment budget
+
+Two caps hold comment load, both constants of `annotations.py`:
+
+- **12 lines** for a comment block, a run of consecutive comment lines, that the change touches since
+  the compare base. A longer one is red, naming its first line and its line count. A block no hunk
+  touches is never red for its length.
+- **160 bytes** for a `gov:note` head line, counted in UTF-8 after the comment marker. A longer one is
+  red, naming its byte count.
+
+`budget` takes its base from `--base <rev>`, else the merge bar's compare base, and with neither it
+refuses with exit 2.
+
+What was already there when the checks arrived is held as two ledger populations, each registered by a
+`[[ledger]]` table of the memory-tree kit's `kit.toml` and each shrink-only:
+
+| Population | Its home | A row is | Drains by |
+|---|---|---|---|
+| `annotation-resolve-legacy` | `memory/project/annotation-resolve-legacy.txt` | a path and a ref the `resolve` check finds dangling under `every-comment-ref`, its count the comment lines in that path citing it | key: the ref resolves or is no longer cited, and you delete the row |
+| `untouched-long-blocks` | `memory/project/untouched-long-blocks.txt` | a path and a block's anchor, the first eight hex digits of a hash of its first comment line with `#2`, `#3` for a repeat, its count the block's lines | hunk: a change touches the block and brings it to 12 lines or under, and you delete the row |
+
+A finding whose row holds its count prints `legacy` and is not red. Every other difference is red,
+`annotations: <check>: <population> · <finding> · <key> · measured <n>, declared <m>`:
+`undeclared site` for a new dangling citation or a new long block, `count rose`, `count fell` (lower
+the row to the new count), and `unmeasured row` (delete the row). An anchor holds no line number, so a
+block that moves keeps its row. A touched block over 12 lines is red even where a row holds it.
+
+Seed both homes once, at the commit that installs the kit:
+
+```bash
+python <prefix>/memory-tree/legacy_ledger.py seed --population annotation-resolve-legacy
+python <prefix>/memory-tree/legacy_ledger.py seed --population untouched-long-blocks
+```
+
+Each runs `annotations.py check --only resolve --measure` or `--only budget --measure`, which prints
+the population as TAB rows, and writes them stamped with HEAD's sha. Until a home is seeded it declares
+no row, so every finding is red and one line names that seed command.
+
+After a rename the rows still name the old path, and `ratchet (rename)` reports each one left
+uncarried. In gov, `python tools/lib/legacy_ledger.py carry <population>`, gov's own verb, re-keys
+them. In an adopter, whose copy `<prefix>/memory-tree/legacy_ledger.py` carries `seed` alone, edit the
+path field of each row `ratchet (rename)` names to the new path.
 
 The drift report does not count a note's `refs=` as evidence that a unit shipped: a file whose only
 lines citing an id are `gov:note` heads is dropped from that signal.

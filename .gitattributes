@@ -150,6 +150,9 @@ memory/project/encoding-js-sites.txt merge=rows
 memory/project/path-literal-sites.txt merge=rows
 memory/project/quoting-sites.txt merge=rows
 memory/project/shell-role.txt merge=rows
+# TOOL-dLinkedLibrary-11 S5: the annotations legacy and the untouched long comment blocks.
+memory/project/annotation-resolve-legacy.txt merge=rows
+memory/project/untouched-long-blocks.txt merge=rows
 
 # Wholly GENERATED views: a merge takes this side, and check 9 (gen_build_index.py --check) or
 # check 17 (gotchas.py --check) then reds the stale result until `--write` re-renders it.

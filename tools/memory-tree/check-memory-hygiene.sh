@@ -1141,8 +1141,9 @@ bp=$(printf '%s\n' "$p1" | grep . | while IFS= read -r e; do case "$e" in
   # The same class: the memory-tree and codebase-map kits' keyed pin populations and the date
   # cutoffs, which their adopter seeds at these paths (TOOL-dWitnessedBar-17 S7). The two unseeded
   # homes, `live-rows.txt` and `severity-unlabelled.txt`, are never written while their seed is
-  # empty, so the unit giving either a seed adds its name here.
-  F:row-duplicates.txt|F:unbound-records.txt|F:dossier-decisions-empty.txt|F:date-cutoffs.txt) ;;
+  # empty, so the unit giving either a seed adds its name here. The annotations legacy and the long comment
+  # blocks are this kit's too, seeded through its `[[ledger]]` tables (TOOL-dLinkedLibrary-11 S5).
+  F:row-duplicates.txt|F:unbound-records.txt|F:dossier-decisions-empty.txt|F:date-cutoffs.txt|F:annotation-resolve-legacy.txt|F:untouched-long-blocks.txt) ;;
   # The same class: the gate-lint kit's portability ledgers, which its `[[ledger]]` tables register and its
   # seed writes at these paths at every adopter (TOOL-dWitnessedBar-24 S13), named here and not in a
   # project's PROJECT_REGISTRY_EXTRA, the rule TOOL-dWitnessedBar-17 S7 follows (TOOL-dWitnessedBar-51 S13).
