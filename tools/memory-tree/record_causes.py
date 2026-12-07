@@ -5,6 +5,8 @@
     python <prefix>/memory-tree/record_causes.py --measure             # the legacy population's causes rows
     python <prefix>/memory-tree/record_causes.py --print-stand-ins     # the made-by-stand-in class's members
     python <prefix>/memory-tree/record_causes.py --print-record-keys   # the record-key class's members
+    python <prefix>/memory-tree/record_causes.py --print-session-ids   # the session class's members, this node's
+    python <prefix>/memory-tree/record_causes.py --print-act-ids       # the act class's members, this clone's
     python <prefix>/memory-tree/record_causes.py --backfill            # write the cause line the causes check lacks
     python <prefix>/memory-tree/record_causes.py --backfill --build <slug>   # write it in one build's records alone
     python <prefix>/memory-tree/record_causes.py --cause-writers       # the writer census's lines alone
@@ -133,6 +135,12 @@ ANCHOR_DEFAULT = "derived"   # the catalogue default, which holds where no polic
 LEGACY_SECTION = "-"   # a population row's section cell naming the record itself
 #: the `made-by-stand-in` class (TOOL-dTotalRecall-19 S4): `owner`, or the build lease a mint ran under
 STAND_IN_RE = re.compile(r"owner|lease-[A-Za-z0-9][A-Za-z0-9_-]*")
+#: the `act` class (TOOL-dWellOiledMachine-35 S1): I15's act id, its one compiled form, here because the
+#: native-class reader imports a pattern's module with only this kit on `sys.path`
+ACT_RE = re.compile(r"act-[0-9a-f]{12}")
+#: the `session` class: the roles kit's lowercase-UUID session id (handoff.py's SESSION_ID_RE), carried
+#: because this kit imports no sibling kit; a change to the session id's shape moves both
+SESSION_ID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 HEADING_RE = re.compile(r"#{2,3} (?P<text>.*\S)")
 #: an authored heading tag, the `[section.<anchor>]` TOOL-dTotalRecall-20's retag step writes
 AUTHORED_TAG_RE = re.compile(r"\[section\.(?P<seg>[a-z0-9][a-z0-9-]*)\](?:[ \t]|$)")
@@ -290,6 +298,21 @@ def read_readme_slugs(root, tracked=None, conf=None) -> list:
 def read_stand_ins(root) -> set:
     """The `made-by-stand-in` class's members: `owner` always, `lease-<slug>` for each tracked build README."""
     return {"owner"} | {f"lease-{s}" for s in read_readme_slugs(root)}
+
+
+def read_session_ids(root) -> list:
+    """The `session` class's members (TOOL-dWellOiledMachine-35 S1): the stem of each
+    `<git-common-dir>/gov/session-bindings/*.md` that SESSION_ID_RE matches, this node's alone."""
+    common = run_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+    home = pathlib.Path(common, "gov", "session-bindings") if common else None
+    return sorted(p.stem for p in (home.glob("*.md") if home and home.is_dir() else []) if SESSION_ID_RE.fullmatch(p.stem))
+
+
+def read_act_ids(root) -> list:
+    """The `act` class's members (TOOL-dWellOiledMachine-35 S1): the `<act>` of each `refs/gov/bindings/<act>`
+    this clone holds that ACT_RE matches; no fetch is made."""
+    out = run_git(root, "for-each-ref", "--format=%(refname)", "refs/gov/bindings/").stdout.split()
+    return sorted(a for a in (r.rsplit("/", 1)[-1] for r in out) if ACT_RE.fullmatch(a))
 
 
 def read_defined_ids(root) -> set:
@@ -1472,6 +1495,9 @@ def main(argv) -> int:
     elif argv == ["--print-record-keys"]:
         keys = sorted(read_record_keys(root))
         lines, rc = keys, 0 if keys else 3
+    elif argv in (["--print-session-ids"], ["--print-act-ids"]):   # TOOL-dWellOiledMachine-35 S1
+        lines = read_session_ids(root) if argv[0] == "--print-session-ids" else read_act_ids(root)
+        rc = 0 if lines else 3
     elif len(argv) == 3 and argv[:2] == ["--fixture", "--plant"]:
         lines, rc = run_fixture(argv[2])
     else:

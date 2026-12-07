@@ -342,8 +342,9 @@ CARD_CONTEXT_BOUND=${CARD_CONTEXT_BOUND:-5}
 CARD_LOCK_HOLD=${CARD_LOCK_HOLD:-20}
 CARD_LOCK_WAIT=${CARD_LOCK_WAIT:-25}
 # The lines a stored `## pointers` section holds, the one list `check_card_pointers` reads: each later
-# session unit appends its own word (KICK-dKeptSession-26 `budget`, KICK-dKeptSession-5 `mail`).
-POINTER_LINES="records forks item budget mail"
+# session unit appends its own word (KICK-dKeptSession-26 `budget`, KICK-dKeptSession-5 `mail`,
+# TOOL-dWellOiledMachine-35 `sessions`).
+POINTER_LINES="records forks item budget mail sessions"
 # The `claims —` cell's three constants (TOOL-aGraftedHelix-2): the read's bound in seconds, the
 # second clock's hide age, and the row cap. The bound's env override exists for the self-test's
 # slow-driver arm, as CARD_CAP_BYTES's does; none of the three is an adopter knob.
@@ -3311,6 +3312,8 @@ write_card_follow() { # slug · state · terminal 0|1 -> its card — lines; 0 a
 #                                     <slug>` line as it prints it, under CARD_BUDGET_BOUND (KICK-dKeptSession-26)
 #   mail — <id> <id> …|none          the build's open mail, the unattended driver's `--mail read <slug> --open
 #                                     --ids`, under CARD_CLAIMS_BOUND (KICK-dKeptSession-5 S13)
+#   sessions — <session8> <status> · …|none   the build's session bindings and each one's listed status,
+#                                     the runtime kit's `session_node.py sessions <slug>` (TOOL-dWellOiledMachine-35 S6)
 # A source that does not resolve is its line's `<word> — skipped: <why>`, the `item —` line still ending
 # ` · at <sha8>`. THE ITEM BOUNDARY, I12, is the loop kit's `position.py <slug> --boundary <pointer>`, run by
 # `run_item_boundary` under CARD_POSITION_BOUND, once per process: its file is kept for every later write.
@@ -3368,7 +3371,8 @@ render_pointers() { # slug · boundary file -> the section on stdout; 0 always
     "boundary — none crossed · item "*) item=${b#boundary — none crossed · item }; item=${item%% · *} ;;
     "boundary — "*" → "*) item=${b##* → } ;;
     *) printf 'forks — skipped: %s\n' "${b:-no boundary was read}"
-       printf 'item — skipped: %s · at %s\n' "${b:-no boundary was read}" "$at"; render_budget_line "$1"; render_mail_line "$1"; return 0 ;;
+       printf 'item — skipped: %s · at %s\n' "${b:-no boundary was read}" "$at"; render_budget_line "$1"; render_mail_line "$1"
+       render_sessions_line "$1"; return 0 ;;
   esac
   ids=$(sed -n 's/^forked — //p' "$2" | head -n 1)
   memroot=$(read_memory_root) || memroot=""
@@ -3385,6 +3389,31 @@ render_pointers() { # slug · boundary file -> the section on stdout; 0 always
   printf 'item — %s · at %s\n' "$item" "$at"
   render_budget_line "$1"
   render_mail_line "$1"
+  render_sessions_line "$1"
+}
+
+# The section's `sessions —` line (TOOL-dWellOiledMachine-35 S6): the one line the runtime kit's
+# `session_node.py sessions <slug>` prints, `sessions — <session8> <status> · …` or `sessions — none`, each
+# session binding of the build with the status its harness adapter's `[sessions]` listing reports. Found
+# through `resolve_kit_file runtime`, as the `records —` line finds the memory-tree kit, run in `$ROOT` with
+# stdin closed under CARD_CLAIMS_BOUND; any other answer is one `sessions — skipped:` line. WHAT THIS DOES
+# NOT CHECK: that a listed session is alive past this render; its listed status says what the harness said.
+render_sessions_line() { # slug -> one sessions — line on stdout; 0 always
+  local sn py rc sf="$CARD_TMP/pointers.sessions" line
+  sn=$(resolve_kit_file runtime session_node.py)
+  [ -n "$sn" ] || { printf 'sessions — skipped: no runtime kit session_node.py resolves in this tree\n'; return 0; }
+  py=$(resolve_python 2>/dev/null) || { printf 'sessions — skipped: no Python resolves on this node\n'; return 0; }
+  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
+    || { printf 'sessions — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
+  (cd "$ROOT" && timeout -k 2 "$CARD_CLAIMS_BOUND" "$py" "$sn" sessions "$1" </dev/null > "$sf" 2>/dev/null); rc=$?
+  line=$(LC_ALL=C awk '{ sub(/\r$/, "") } NF { print; exit }' "$sf" 2>/dev/null)
+  rm -f "$sf" 2>/dev/null
+  case "$rc:$line" in
+    0:sessions\ —\ *) printf '%s\n' "$line" ;;
+    124:*|137:*) printf 'sessions — skipped: session_node.py sessions did not answer within %ss\n' "$CARD_CLAIMS_BOUND" ;;
+    *) printf 'sessions — skipped: session_node.py sessions exited %s\n' "$rc" ;;
+  esac
+  return 0
 }
 
 # The section's `mail —` line (KICK-dKeptSession-5 S13): the build's open messages, the unattended driver's

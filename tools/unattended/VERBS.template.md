@@ -641,9 +641,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   written: no session id` or `mail — off` (exit 2). The ring comes only after the message is
   written, so the mailbox is written first under every value of the `deps.messaging` policy key,
   which picks the live channels it rings with the message's two fields, its mail ref and its id, and
-  nothing else: `live-and-mailbox` (the default) and `live-only` ring each live channel the harness
-  offers, none in this one, and print `ring — none · no live channel in this harness (stand-in
-  dWellOiledMachine)` until dWellOiledMachine's Runtime declares its doorbell point;
+  nothing else: `live-and-mailbox` (the default) and `live-only` ring the live inbox, the runtime
+  kit's `session_node.py ring <ref> <id>`, which posts `mail — <id> · <ref>` into each session this
+  node binds to the message's `to` whose harness's `live-inbox` row reads `yes`, and print its one
+  line: `ring — posted <n> · <adapter> live-inbox reads yes`, `ring — none · <adapter> live-inbox
+  reads <no|unmeasured>` or `ring — none · no live session bound to <to>`; where no python or no
+  runtime kit resolves, `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`;
   `mailbox-only` rings nothing and prints `ring — off (deps.messaging: mailbox-only)`. A
   `deps.messaging` that does not read rings as `live-and-mailbox` under one `unattended: NOTE -`
   line on stderr, and a ring never changes the post's exit. `--mail read <who> [--open] [--ids] [--local] [--sent]` reads a build's mailbox, `<who>` a slug, read

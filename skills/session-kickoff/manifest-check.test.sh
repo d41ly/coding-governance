@@ -1854,10 +1854,37 @@ check_eq "K2 AC6 --card --check reports each miss once, never its own annotation
 # KICK-dKeptSession-13 S2: a `## pointers` section lacking a POINTER_LINES word is refused by that
 # word, one POINTERS line per word; the card is restored byte for byte after the arm.
 cp "$(read_card_copy "$CCLONE" "$K2A")" "$TMP/k2card.pointers.bak"
-{ cat "$TMP/k2card.pointers.bak"; printf '## pointers\nrecords — r\nitem — i\nbudget — b\nmail — m\n'; } > "$TMP/k2.x" \
+{ cat "$TMP/k2card.pointers.bak"; printf '## pointers\nrecords — r\nitem — i\nbudget — b\nmail — m\nsessions — s\n'; } > "$TMP/k2.x" \
   && write_card_view "$CCLONE" "$K2A" < "$TMP/k2.x"
 run_card "K13 --card --check names the pointers word the section lacks and exits 1" "$CWT" 1 "POINTERS — the '## pointers' section has no 'forks —' line, which POINTER_LINES lists; --card --pointers --build <slug> --session" --card --check --session "$K2A"
 check_eq "K13 --card --check prints one POINTERS line per missing word" "1" "$(grep -c '^POINTERS — ' "$CARD_OUT")"
+# TOOL-dWellOiledMachine-35 AC6: the section's `sessions —` line, read out of the checker and run in the clone's
+# worktree, never as `--card --pointers`, whose build-card store could reach the clone's origin. Two bindings of
+# build zSess35 and one of zOther35 in the clone's common dir; fixture tables under GOV_HARNESS_TABLES whose
+# claude-code `[sessions]` argv prints an id-to-status map, AI_AGENT naming claude-code. The line lists the two
+# with their status and never the third; a build with no binding reads `sessions — none`; and a section lacking
+# the line fails `--card --check` naming `sessions`. Staged against a pointers writer omitting the line, or one
+# listing every binding, a row reds.
+eval "$(awk '/^render_sessions_line\(\) \{ /,/^}$/' "$CHECK")"
+K35_SN=$(ROOT="$CCLONE" MC_DIR="$(dirname "$CHECK")" resolve_kit_file runtime session_node.py)
+K35_S1=35000001-aaaa-4aaa-8aaa-aaaaaaaaaaaa; K35_S2=35000002-bbbb-4bbb-8bbb-bbbbbbbbbbbb; K35_S3=35000003-cccc-4ccc-8ccc-cccccccccccc
+mkdir -p "$TMP/k35t" "$TMP/k35c"
+for k35_f in "${K35_SN%/*}"/harnesses/*.toml; do cp "$k35_f" "$TMP/k35t/"; done
+{ grep -v '^argv = \["claude", "agents", "--json"\]$' "${K35_SN%/*}/harnesses/claude-code.toml" | grep -v '^\[sessions\]$'
+  printf "\n[sessions]\nargv = ['%s', '-c', 'import json; print(json.dumps({\"%s\": \"running\", \"%s\": \"idle\", \"%s\": \"idle\"}))']\n" \
+    "$MC_PY" "$K35_S1" "$K35_S2" "$K35_S3"; } > "$TMP/k35t/claude-code.toml"
+for k35_s in "$K35_S1:zSess35" "$K35_S2:zSess35" "$K35_S3:zOther35"; do
+  (cd "$CWT" && "$MC_PY" "$CARD_SB" set "${k35_s%%:*}" build "${k35_s#*:}")
+done
+render_k35_line() { ( ROOT="$CWT" MC_DIR="$(dirname "$CHECK")" CARD_TMP="$TMP/k35c" CARD_CLAIMS_BOUND=60 \
+  GOV_HARNESS_TABLES="$TMP/k35t" AI_AGENT=claude-code_k35 render_sessions_line "$1" ); }
+check_eq "K35 AC6 the sessions — line lists zSess35's two bindings with their listed status, not zOther35's" \
+  "sessions — ${K35_S1:0:8} running · ${K35_S2:0:8} idle" "$(render_k35_line zSess35)"
+check_eq "K35 AC6 a build no binding names reads sessions — none" "sessions — none" "$(render_k35_line zNone35)"
+{ cat "$TMP/k2card.pointers.bak"; printf '## pointers\nrecords — r\nforks — none\nitem — i\nbudget — b\nmail — m\n'; } > "$TMP/k2.x" \
+  && write_card_view "$CCLONE" "$K2A" < "$TMP/k2.x"
+run_card "K35 AC6 --card --check over a section lacking the sessions — line names sessions and exits 1" "$CWT" 1 "POINTERS — the '## pointers' section has no 'sessions —' line" --card --check --session "$K2A"
+check_eq "K35 AC6 ...and it is the one POINTERS line" "1" "$(grep -c '^POINTERS — ' "$CARD_OUT")"
 write_card_view "$CCLONE" "$K2A" < "$TMP/k2card.pointers.bak"
 
 # The refusals: each leaves the card byte-identical. `run_card` feeds /dev/null, so every body
@@ -2794,7 +2821,9 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # plant prints; no suite ran in the pass, each plant was run alone by direct CLI.
 # +1: RAISED by KICK-aKeptRoute-3 S3 — the plant it adds to `--list` (incident), one ok row from the loop
 # above for its three held lines; no suite ran in the pass, the plant was run alone by direct CLI.
-FLOOR_ASSERTIONS=450
+# +4: RAISED by TOOL-dWellOiledMachine-35 AC6 — the K35 block's three check_eq calls and one run_card, counted
+# off the block; no suite ran in the pass, the block was probed alone over a scratch clone.
+FLOOR_ASSERTIONS=454
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

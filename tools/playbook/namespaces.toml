@@ -364,3 +364,17 @@ class = "record-key"
 owner = "dTotalRecall"
 pattern = "tree_lib:RECORD_KEY_RE"
 resolver = "record_causes:--print-record-keys"
+
+# TOOL-dWellOiledMachine-35 S1: an act and a session, read beside the index from the binding records and never
+# written into it; members are this clone's `refs/gov/bindings/<act>` and this node's session bindings.
+[[native]]
+class = "act"
+owner = "dWellOiledMachine"
+pattern = "record_causes:ACT_RE"
+resolver = "record_causes:--print-act-ids"
+
+[[native]]
+class = "session"
+owner = "dWellOiledMachine"
+pattern = "record_causes:SESSION_ID_RE"
+resolver = "record_causes:--print-session-ids"

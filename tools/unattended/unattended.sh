@@ -4158,18 +4158,25 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
 # ref and the message's id and nothing else, the payload `--mail notice --ring` takes, so a lost ring
 # costs latency alone. `deps.messaging`, read through `read_lease_policy`, picks the channels: under
 # `mailbox-only` it rings nothing and prints `ring — off (deps.messaging: mailbox-only)`; under
-# `live-and-mailbox` and `live-only` it rings each live channel the harness offers, none in this
-# harness, and prints `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`,
-# the doorbell point dWellOiledMachine's Runtime declares in its `[extend]` joining here. The mailbox
+# `live-and-mailbox` and `live-only` it rings the live inbox (TOOL-dWellOiledMachine-35 S5): the runtime
+# kit's `session_node.py ring <ref> <id>`, run through `run_runtime_tool`, posts `mail — <id> · <ref>`
+# into each session bound to the message's recipient whose harness's `live-inbox` row reads `yes`, and
+# its one `ring —` line is printed. Where it prints none, because no python or no runtime kit resolves,
+# the line is `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`. The mailbox
 # is written first under every value. A refused read takes `live-and-mailbox` under one `unattended:
 # NOTE -` line on stderr naming the refusal. A ring never fails a post: 0 on every path.
 run_mail_ring() { # mail ref · message id -> 0, its one `ring —` line on stdout
-  local v=live-and-mailbox
+  local v=live-and-mailbox line
   if read_lease_policy deps.messaging >/dev/null; then v=$LP_VALUE
   else echo "unattended: NOTE - deps.messaging did not read, so the ring takes live-and-mailbox: $LP_VALUE" >&2
   fi
   case "$v" in
-    mailbox-only) echo "ring — off (deps.messaging: mailbox-only)" ;;
+    mailbox-only) echo "ring — off (deps.messaging: mailbox-only)"; return 0 ;;
+  esac
+  line=$(run_runtime_tool session_node.py ring "${1:-}" "${2:-}") || :
+  line=${line%%$'\n'*}; line=${line%$'\r'}
+  case "$line" in
+    "ring — "*) printf '%s\n' "$line" ;;
     *) echo "ring — none · no live channel in this harness (stand-in dWellOiledMachine)" ;;
   esac
   return 0

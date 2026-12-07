@@ -22321,12 +22321,15 @@ if in_shard 8; then
 # recorder holds nothing and the post prints `mail — lost`, exit 1. AC4: a sourced driver whose
 # `read_lease_policy` refuses `deps.messaging` alone prints S2's NOTE naming the planted refusal and
 # the `live-and-mailbox` ring line, exit 0. RED, observed at the close, is the base driver, which
-# prints no ring line. WHAT THIS BLOCK DOES NOT DRIVE: a live channel, since this harness offers none
-# (the spec's F1); the texts and generated copies (AC5 to AC7), probed in the unit's acceptance ledger.
+# prints no ring line. WHAT THIS BLOCK DOES NOT DRIVE: a live post, which the runtime selftest's
+# session-node arm drives over fixture tables (TOOL-dWellOiledMachine-35 AC5); the texts and generated
+# copies (AC5 to AC7), probed in the unit's acceptance ledger.
 # ==================================================================================================
 LF=$(mktemp -d); write_lease_fixture
 printf 'a message body\n' > "$LF/body.txt"
-mr_none='ring — none · no live channel in this harness (stand-in dWellOiledMachine)'
+# TOOL-dWellOiledMachine-35 S5: the ring runs the runtime kit's live inbox, and no session on c1 is bound
+# to build:fy, so its line is the no-session line; a ring naming no message on its ref says so.
+mr_none='ring — none · no live session bound to build:fy'
 run_ring_arm() { # session · subject -> the post's stdout and exit
   ( cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=$1 GOV_RUNLOG=0 \
       bash "$SCRIPT" --mail post tFix --to build:fy --kind landed --subject "$2" "$LF/body.txt" 2>/dev/null )
@@ -22373,7 +22376,7 @@ mr_got=$( cd "$LF/c1" || exit 1; set +u; . "$SCRIPT" >/dev/null 2>&1; load_drive
   run_mail_ring refs/gov/mail/fx/a/s1 0123456789ab 2>&1; echo "rc=$?" )
 same "KDS6 AC4 a refused read prints one NOTE naming the key and the refusal, then the live-and-mailbox line, exit 0" \
   "$mr_got" "unattended: NOTE - deps.messaging did not read, so the ring takes live-and-mailbox: a planted refusal
-$mr_none
+ring — none · no message 0123456789ab on refs/gov/mail/fx/a/s1
 rc=0"
 rm -rf "$LF"
 fi   # ---- region 8 continues below, past a seam of its own for the block above

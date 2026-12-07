@@ -61,6 +61,11 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   record written through the record door under each `trace.cost` and `trace.identity` value
   (TOOL-dWellOiledMachine-32 AC1-AC6); `unmeasured`, `no` and an eventless `returned` table refused, and
   `--case shipped-table` (TOOL-dWellOiledMachine-67 AC1, AC2).
+- `session_node.py show`, `ring` and `sessions` over a bare remote and its clone holding two session bindings of
+  one build, a `Gov-Session` commit, an act record and a foreign act's I16 binding, under fixture adapter tables
+  whose `live-inbox` row reads `yes` then `no`; `build_index` over that clone; the `act` and `session` native
+  rows through `read_native_classes`; and their two `record_causes.py --print-*` resolvers there and in a
+  clone holding no binding (TOOL-dWellOiledMachine-35 AC1-AC5, AC8).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -1275,6 +1280,152 @@ def test_act():
           (p.returncode, out[-1200:], p.stderr[-400:]))
 
 
+SN_S1, SN_S2 = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+SN_ACT, SN_FOREIGN, SN_RECORDED = "act-0a1b2c3d4e5f", "act-ffffffffffff", "act-5e6f7a8b9c0d"
+SN_MSG, SN_STRAY = "0123456789ab", "ba9876543210"
+
+
+def write_session_tables(tables, inbox, listing, live):
+    """The fixture tables under `tables`: the shipped two, claude-code's `live-inbox` row reading `live`,
+    its `[inbox]` argv appending `{session} {line}` to `inbox` and its `[sessions]` argv printing `listing`."""
+    for name in ("claude-code.toml", "codex.toml"):
+        shutil.copyfile(HERE / "harnesses" / name, tables / name)
+    text = (HERE / "harnesses" / "claude-code.toml").read_text(encoding="utf-8").replace("\r\n", "\n")
+    row = 'name = "live-inbox"\nvalue = "unmeasured"'
+    text = text.replace(row, f'name = "live-inbox"\nvalue = "{live}"\nmeasured-on = "2026-12-07"\nbinary-version = "9.9.9"')
+    text = re.sub(r"\n\[sessions\]\nargv = [^\n]*\n", "\n", text)   # the shipped listing, replaced below
+    append = "import sys; open(sys.argv[1], 'a', encoding='utf-8').write(sys.argv[2] + ' ' + sys.argv[3] + '\\n')"
+    show = "import sys; sys.stdout.write(open(sys.argv[1], encoding='utf-8').read())"
+    text += (f"\n[inbox]\nargv = {facts.render_fact_value([sys.executable, '-c', append, str(inbox), '{session}', '{line}'])}\n"
+             f"\n[sessions]\nargv = {facts.render_fact_value([sys.executable, '-c', show, str(listing)])}\n")
+    (tables / "claude-code.toml").write_text(text, encoding="utf-8", newline="\n")
+    return row in (HERE / "harnesses" / "claude-code.toml").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def write_session_mail(clone, ref, msg_id, to):
+    """One `gov-mail fx/<id>` commit at this node's cache of `ref`, `refs/gov/remote/<tail>`, as a post leaves it."""
+    msg = f"gov-mail fx/{msg_id}\n\nid: {msg_id}\nbuild: fx\nto: {to}\nkind: landed\n\na body\n"
+    import bindings
+    sha = bindings.run_fixture_git(clone, "commit-tree", bindings.EMPTY_TREE, "-m", msg)
+    bindings.run_fixture_git(clone, "update-ref", "refs/gov/remote/" + ref[len("refs/gov/"):], sha)
+
+
+def test_session_node():
+    """TOOL-dWellOiledMachine-35 AC1-AC5, AC8: a bare remote and its clone holding two session bindings of build
+    `fx`, `<s1>` an act's naming act-0a1b2c3d4e5f and `<s2>` after it; one commit carrying `Gov-Session: <s2>`; an
+    act record naming `<s2>`; act-ffffffffffff's I16 binding written by `write_binding` with node `b`; and the
+    fixture tables under GOV_HARNESS_TABLES with AI_AGENT naming claude-code. `show`, `ring` and `sessions` run
+    as the CLI; `build_index` over the clone; the native rows read by `read_native_classes`; the two
+    `--print-*` resolvers here and in a second clone holding no binding."""
+    import bindings
+    import session_binding
+    top = pathlib.Path(tempfile.mkdtemp(prefix="sn"))
+    try:
+        a = bindings.build_bindings_fixture(top)
+        fx = {"bash": hosts.resolve_bash()}
+        rc_w, out_w = bindings.run_fixture_shell(fx, a, "write_binding", SN_FOREIGN, "1", "b", bindings.FIXTURE_TASK)
+        for sid, fields in ((SN_S1, (("owner", SN_ACT), ("act", SN_ACT), ("build", "fx"), ("node", "a"))),
+                            (SN_S2, (("build", "fx"), ("node", "a"), ("after", SN_S1)))):
+            for key, value in fields:
+                session_binding.run_set(sid, key, value, a)
+        rec = a / "memory" / "builds" / "fx" / "build" / "2026-12-07-build-TOOL-fx-1-act-1.md"
+        rec.parent.mkdir(parents=True)
+        rec.write_text(f"# act {SN_RECORDED}\n\n- **Act:** {SN_RECORDED}\n- **Session:** {SN_S2}\n", encoding="utf-8",
+                       newline="\n")
+        bindings.run_fixture_git(a, "add", "-A")
+        bindings.run_fixture_git(a, "commit", "-q", "--no-verify", "-m", f"fx: the session's commit\n\nGov-Session: {SN_S2}")
+        sha = bindings.run_fixture_git(a, "rev-parse", "HEAD")
+        tables, inbox, listing = top / "t", top / "inbox.txt", top / "listing.json"
+        tables.mkdir()
+        inbox.write_text("", encoding="utf-8")
+        listing.write_text(json.dumps({SN_S1: "running", SN_S2: "idle", "33333333-3333-4333-8333-333333333333": "gone"}),
+                           encoding="utf-8")
+        seeded = write_session_tables(tables, inbox, listing, "yes")
+        env = SCRATCH_ENV | {"GOV_HARNESS_TABLES": str(tables), "AI_AGENT": "claude-code_fx"}
+
+        def run_node(*args, cwd=a):
+            p = subprocess.run([sys.executable, str(HERE / "session_node.py"), *args], cwd=cwd, env=env,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+            return p.returncode, p.stdout.replace("\r", "").strip()
+
+        rc1, out1 = run_node("show", "act-000000000000")
+        check("35 AC1 show act-000000000000, an id no binding names, prints unresolved, exit 1",
+              (rc1, out1) == (1, "unresolved"), (rc1, out1))
+        rc2, out2 = run_node("show", SN_S2)
+        want2 = [f"session — {SN_S2} · node a · build fx · owner yes", f"runs-in — {SN_RECORDED}", f"after — {SN_S1}",
+                 f"commit — {sha[:8]}"]
+        check("35 AC2 show <s2> prints its after edge to <s1>, its commit and the act record's runs-in edge",
+              rc2 == 0 and out2.splitlines() == want2, (rc2, out2))
+        rc3, out3 = run_node("show", SN_S1)
+        check("35 AC2 show <s1> prints runs-in — act-0a1b2c3d4e5f, owner act and after — none",
+              rc3 == 0 and out3.splitlines() == [f"session — {SN_S1} · node a · build fx · owner act",
+                                                 f"runs-in — {SN_ACT}", "after — none"], (rc3, out3))
+        rc4, out4 = run_node("show", SN_ACT)
+        check("35 AC3 show act-0a1b2c3d4e5f resolves to <s1>'s node", rc4 == 0 and out4 == out3, (rc4, out4))
+        rc5, out5 = run_node("show", SN_FOREIGN)
+        check("35 AC4 show act-ffffffffffff, bound on node b with no session binding here, prints not-local: node b",
+              (rc5, out5) == (0, "not-local: node b") and rc_w == 0, (rc5, out5, rc_w, out_w))
+        # AC3: the index the playbook kit builds over the clone holds no act row, and is not empty.
+        pb = launch.resolve_kit_dir("playbook", "tag_index.py", HERE)
+        sys.path.insert(0, str(pb))
+        import tag_index
+        ctx = tag_index.derive_context(a, pb / "namespaces.toml")
+        con = tag_index.load_index(a)
+        try:   # load_view's build_index over the clone's HEAD tree, the bindings written before it
+            tree = tag_index.load_view(con, a, ctx, overlay=False)["tree"]
+            rows = tag_index.read_index_rows(con, ctx, tree)
+        finally:
+            con.close()
+        held = tag_index.derive_index_path(a).read_bytes().count(SN_ACT.encode())
+        check("35 AC3 build_index over the clone: the index file holds act-0a1b2c3d4e5f 0 times, and some row",
+              held == 0 and len(rows) > 0 and not any(SN_S1 in r for r in rows), (held, len(rows)))
+        # AC5: the ring over a post to build:fx, the row yes, then no; and a post to build:fy.
+        ref = f"refs/gov/mail/fx/a/{SN_S2}"
+        write_session_mail(a, ref, SN_MSG, "build:fx")
+        rc6, out6 = run_node("ring", ref, SN_MSG)
+        posted = inbox.read_text(encoding="utf-8").splitlines()
+        check("35 AC5 a yes row posts mail — <id> · <ref> once per live session of fx",
+              seeded and rc6 == 0 and out6 == "ring — posted 2 · claude-code live-inbox reads yes"
+              and sorted(posted) == [f"{s} mail — {SN_MSG} · {ref}" for s in (SN_S1, SN_S2)], (rc6, out6, posted))
+        write_session_tables(tables, inbox, listing, "no")
+        inbox.write_text("", encoding="utf-8")
+        rc7, out7 = run_node("ring", ref, SN_MSG)
+        check("35 AC5 a no row posts nothing and prints ring — none · claude-code live-inbox reads no, exit 0",
+              (rc7, out7) == (0, "ring — none · claude-code live-inbox reads no") and not inbox.read_text(encoding="utf-8"),
+              (rc7, out7))
+        write_session_mail(a, ref, SN_STRAY, "build:fy")
+        rc8, out8 = run_node("ring", ref, SN_STRAY)
+        check("35 AC5 a post to build:fy prints ring — none · no live session bound to build:fy",
+              (rc8, out8) == (0, "ring — none · no live session bound to build:fy"), (rc8, out8))
+        rc9, out9 = run_node("sessions", "fx")
+        rc10, out10 = run_node("sessions", "fy")
+        check("35 S6 sessions fx lists both sessions with their listed status; fy reads none",
+              (rc9, out9, rc10, out10) == (0, "sessions — 11111111 running · 22222222 idle", 0, "sessions — none"),
+              (out9, out10))
+        # AC8: the native rows the edge checks read, and their two resolvers here and in a clone holding none.
+        import edge_grammar
+        classes = edge_grammar.read_native_classes(pb / "namespaces.toml", HERE.parent.parent)
+        got = [(k, classes[k]["pattern"], classes[k]["resolver"]) for k in ("act", "session") if k in classes]
+        check("35 AC8 read_native_classes reads the act and session rows from the memory-tree kit",
+              got == [("act", "record_causes:ACT_RE", "record_causes:--print-act-ids"),
+                      ("session", "record_causes:SESSION_ID_RE", "record_causes:--print-session-ids")]
+              and classes["act"]["re"].fullmatch(SN_ACT) and classes["session"]["re"].fullmatch(SN_S1), got)
+        rc_mod = launch.resolve_kit_dir("memory-tree", "record_causes.py", HERE) / "record_causes.py"
+        b = bindings.add_fixture_clone(top, "b")
+        said = {}
+        for where in (a, b):
+            for flag in ("--print-session-ids", "--print-act-ids"):
+                p = subprocess.run([sys.executable, str(rc_mod), flag], cwd=where, env=env, capture_output=True,
+                                   text=True, encoding="utf-8", errors="replace", timeout=120)
+                said[(where.name, flag)] = (p.returncode, p.stdout.split())
+        check("35 AC8 --print-session-ids prints <s1> <s2> and --print-act-ids act-ffffffffffff; each exits 3 in a "
+              "clone holding no binding",
+              said == {("a", "--print-session-ids"): (0, [SN_S1, SN_S2]), ("a", "--print-act-ids"): (0, [SN_FOREIGN]),
+                       ("b", "--print-session-ids"): (3, []), ("b", "--print-act-ids"): (3, [])}, said)
+    finally:
+        shutil.rmtree(top, onexc=set_writable)
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -1289,7 +1440,7 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next, test_act):
+                test_conformance, test_next, test_act, test_session_node):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

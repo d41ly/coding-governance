@@ -645,6 +645,11 @@
     {
       "id": "Refused",
       "kind": "class",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
       "file": "tools/workflows/render_lenses.py"
     },
     {
@@ -10501,6 +10506,11 @@
       "id": "check_receipt_vintage",
       "kind": "function",
       "file": "tools/memory-tree/check-verdict-epoch.sh"
+    },
+    {
+      "id": "check_recipient_bound",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "check_recommendation_fields",
@@ -23045,6 +23055,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/spike.py"
     },
     {
@@ -26608,9 +26623,19 @@
       "file": "tools/runtime/commit_queue.py"
     },
     {
+      "id": "read_act_ids",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
+    },
+    {
       "id": "read_act_policy",
       "kind": "function",
       "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "read_act_records",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "read_activatable_kinds",
@@ -30423,6 +30448,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "read_live_sessions",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
       "id": "read_live_versions",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -30521,6 +30551,11 @@
       "id": "read_mail_rows",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "read_mail_to",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "read_mailbox",
@@ -33073,6 +33108,16 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "read_session_commits",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "read_session_headers",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
       "id": "read_session_id",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -33080,7 +33125,27 @@
     {
       "id": "read_session_ids",
       "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_session_ids",
+      "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "read_session_key",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "read_session_listing",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "read_session_node",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "read_session_record",
@@ -37508,6 +37573,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "render_k35_line",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "render_key",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -38323,9 +38393,24 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "render_session_lines",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
       "id": "render_session_text",
       "kind": "function",
       "file": "tools/runtime/launch.py"
+    },
+    {
+      "id": "render_sessions_line",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "render_sessions_line",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "render_settings",
@@ -39026,6 +39111,11 @@
       "id": "resolveWaitCommand",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "resolve_act",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "resolve_act_anchor",
@@ -41673,6 +41763,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "resolve_session",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
+    },
+    {
       "id": "resolve_session_binding",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -41681,6 +41776,11 @@
       "id": "resolve_session_file",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "resolve_session_harness",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "resolve_session_tree",
@@ -42381,6 +42481,11 @@
       "id": "run_adapt_plant",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "run_adapter_argv",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "run_adopter",
@@ -44151,6 +44256,11 @@
       "id": "run_git_text",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "run_git_text",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "run_gov_first",
@@ -46076,6 +46186,11 @@
       "id": "run_rf31_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "run_ring",
+      "kind": "function",
+      "file": "tools/runtime/session_node.py"
     },
     {
       "id": "run_ring_arm",
@@ -52013,6 +52128,11 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_session_node",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_shell_constructs",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
@@ -55783,9 +55903,19 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "write_session_mail",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "write_session_record",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "write_session_tables",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "write_settings",

@@ -694,6 +694,54 @@ the harness re-reads that file after a compaction. With no such unit the pointer
 The keep-list unit `unit.runtime.compact-keep-list` is proposed to the owner and is not yet in the
 runtime kit's manifest.
 
+## The session node: `runs-in`, `after`, the live inbox and the card's `sessions —` line
+
+A session is a node of its own, derived from the bindings and never written into the tag index. Run
+`python <runtime kit>/session_node.py show <session id>` to see one:
+
+```text
+session — 6c1f0b8e-… · node a · build fx · owner act
+runs-in — act-0a1b2c3d4e5f
+after — 2b9d4e11-…
+commit — 1a2b3c4d
+```
+
+- **Its sources** are the session's binding (its `node`, `build`, `owner` and `after`), every act record
+  whose `Session` field names it, and every commit whose `Gov-Session` trailer names it, or its digest
+  under `trace.identity` `salted`.
+- **Two edges join it.** `runs-in` goes from an act to the session it ran in (the binding's `act`, an act
+  record's `Session`) and from a commit to its session (the `Gov-Session` trailer). `after` goes from a
+  session to the one it resumed or forked from (the binding's `after`).
+- **Two native-id classes name them.** `act` (an id `act-` and twelve hex digits) and `session` (a
+  lowercase UUID) are rows of the playbook kit's `namespaces.toml`, so an edge naming either resolves:
+  the `act` class's members are the `refs/gov/bindings/<act>` this clone holds, and the `session` class's
+  are this machine's session bindings.
+- **`show act-<12 hex>`** answers the session the act ran in where a binding on this machine names it.
+  An act bound on another machine, its binding reading `node b`, answers `not-local: node b`; one whose
+  binding is malformed, or that only an act record names, answers `not-local: node unknown`; and an id
+  nothing names answers `unresolved`, exit 1.
+
+**The live inbox.** After `--mail post`, `--mail ack` or an answer writes its message, the ring reads the
+message's recipient and posts the one line `mail — <id> · <ref>` into each session on this machine bound
+to it, through that session's harness: yours takes `runtime.owner-harness`, an act's `runtime.act-harness`.
+It posts only where the harness's measured `live-inbox` row reads:
+
+- `yes`: the line goes through the adapter's `[inbox]` argv, and the ring prints
+  `ring — posted <n> · <harness> live-inbox reads yes`;
+- `no`: nothing is posted, `ring — none · <harness> live-inbox reads no`;
+- `unmeasured`: nothing is posted, `ring — none · <harness> live-inbox reads unmeasured`. Claude Code's row
+  reads `unmeasured` until the conformance fixture measures it, so no Claude Code session is posted to yet.
+
+A recipient no session is bound to prints `ring — none · no live session bound to <to>`. The ring never
+changes the post's exit, and the mailbox is always written first.
+
+**The card's `sessions —` line.** The orientation card's `## pointers` section lists the build's sessions,
+`sessions — <first 8 of the id> <status> · …`, each with the status its harness's `[sessions]` listing
+reports (`claude agents --json` for Claude Code), `unlisted` where the listing does not name it,
+`sessions — none` where no binding names the build, and `sessions — skipped: <why>` when the listing
+fails. A stale binding still lists its session; its status shows whether it is alive. A card whose section
+lacks the line fails `--card --check`, naming `sessions`.
+
 ## Workspaces: `build.worktree`, the commit queue and the sweep
 
 The runtime kit gives each unit of a build a **workspace**, a git worktree it allocates and records, and

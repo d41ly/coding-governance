@@ -283,6 +283,25 @@ never passed. A commit with neither mark is an owner's own and is not graded.
 The lander runs the same check over the landing's `R..HEAD` at `--carry` and `--land`, after the carry
 lines, and refuses on any exit but 0. The `runtime bindings fixtures` leg runs `--fixture`.
 
+## The session node
+
+`session_node.py` derives a session's node from the bindings alone and writes nothing
+(TOOL-dWellOiledMachine-35): its I17 session binding, the act records whose `Session` names it and the
+commits whose `Gov-Session` trailer names it, read through the inline trailer reader `bindings.read_commits`.
+
+```bash
+python <this kit>/session_node.py show <session|act>   # the node's lines, or not-local: node <x>; 0 · 1 unresolved · 2 refused
+python <this kit>/session_node.py ring <ref> <id>      # the live inbox: one ring — line, exit 0 always
+python <this kit>/session_node.py sessions <slug>      # the card's one sessions — line, exit 0
+```
+
+`show` prints `session — <id> · node <tag> · build <slug> · owner <yes|act|machine>`, one `runs-in — <act>`
+per act, `after — <session|none>` and one `commit — <sha8>` per commit. `ring`, which the unattended driver's
+`run_mail_ring` runs, reads the message's `to:` on its mail ref and posts `mail — <id> · <ref>` through
+the `[inbox] argv` of each bound session's harness whose `live-inbox` row reads `yes`. `sessions` reads
+the `[sessions] argv` listing of each session's harness, an id-to-status map. The `act` and `session`
+native-id classes are the memory-tree kit's `record_causes.py --print-act-ids` and `--print-session-ids`.
+
 ## What it does not do
 
 It runs no launch: the supervisor that does is a later unit. It keeps no act record, mints no act id
