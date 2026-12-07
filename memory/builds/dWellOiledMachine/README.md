@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 138 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 138 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -178,7 +178,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-38.md) | 18 | 2 | CLOSED | rev-6 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-77 — a session is bound as the owner only when no machine launcher started it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md) | 18 | 2 | CLOSED | rev-5 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap](spec/2026-10-26-spec-TOOL-dWellOiledMachine-23.md) | 19 | 2 | CLOSED | rev-10 | 2026-12-07 |
-| [TOOL-dWellOiledMachine-73 — the orientation card stored through the runtime kit where it resolves, and at its legacy home where it does not](spec/2026-10-27-spec-TOOL-dWellOiledMachine-73.md) | 19 | 2 | DEFERRED | rev-4 | 2026-12-07 |
+| [TOOL-dWellOiledMachine-73 — the orientation card stored through the runtime kit where it resolves, and at its legacy home where it does not](spec/2026-10-27-spec-TOOL-dWellOiledMachine-73.md) | 19 | 2 | INPROGRESS | rev-4 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-11 — workspaces by `build.worktree`: the allocator, the commit queue, integration before release, and a sweep that reaps only what it allocated](spec/2026-10-26-spec-TOOL-dWellOiledMachine-11.md) | 20 | 2 | DEFERRED | rev-7 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-33 — the `Gov-*` trailers written from the binding at every commit site, and the commit-key check at the push and in `commit-msg`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-33.md) | 21 | 2 | DEFERRED | rev-8 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-35 — the session node derived from bindings: `runs-in` and `after`, acts and sessions as native-id classes, the live inbox and the card's session list](spec/2026-10-26-spec-TOOL-dWellOiledMachine-35.md) | 22 | 2 | DEFERRED | rev-7 | 2026-12-06 |

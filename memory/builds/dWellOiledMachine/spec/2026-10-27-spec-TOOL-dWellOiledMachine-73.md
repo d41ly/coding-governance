@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-73 — the orientation card stored through the runtime kit where it resolves, and at its legacy home where it does not
 
-**Status:** DEFERRED · rev-4 · 2026-12-07 · node a · Tier-2 · base ecdd6551 · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-4 · 2026-12-07 · node a · Tier-2 · base ecdd6551 · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -186,6 +186,7 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the 
   and AC1 and AC2 observe the same file under (a) and (b). RESOLVED (agent, 2026-12-07, delegated, `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`):
   (b): (a) undoes 38's no-Python decision on every guarded write, (c) leaves a no-kit handoff with no card.
   widens: none · relaxes: none
+  options: (b) > (a) > (c) · pick: (b) · admitted-by: principle.p18
 
 ## 9. Revision log
 
