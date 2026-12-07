@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-8` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md` (rev-7) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-8` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md` (rev-8) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -52,6 +52,10 @@ Build `TOOL-dLinkedLibrary-8` from its spec `memory/builds/dLinkedLibrary/spec/2
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
+- Rev-8 settles the four points the first builder, workflow run `wf_c3c37f19-6ca`, returned as a divergence:
+  the decisions item's `probe` outcome, the ruling's literal `closed` set, the below-floor rounds kept as
+  `re-dispatch` draws read by a new `tools/loop/budget.py` `count` verb (section 8 F8), and the reconstruct brief
+  record with `adopt reconstruct --land` (section 8 F9). `tools/loop/budget.py` is in the dispatched write set.
 - Section 8 F7 settles that this unit adds `adopt` to `tools/loop/loop_lib.py#PROGRAM_SEGMENTS` and builds the
   `end` route target; F5's owner ruling stands as ruled. `memory/HYGIENE.md` is the render of
   `tools/memory-tree/HYGIENE.template.md`: edit the template and re-render, never the render. `.governance/policy.json`
