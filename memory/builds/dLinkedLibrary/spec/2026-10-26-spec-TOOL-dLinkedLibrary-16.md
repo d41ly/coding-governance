@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-16 — the code replay: a unit's files read and its lookups counted with the `code` slot and without, scored by the scorer factory against the seed alone
 
-**Status:** INPROGRESS · rev-7 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-8 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0253@22d88118 whole
 
@@ -27,6 +27,7 @@
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-3-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-16-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-4-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-alignment-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-build-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-brief.md) | journal | — |
@@ -39,7 +40,8 @@
 The night pass made the per-item `code` slot core on one probe: on the unit dispatch 102 replayed,
 the seed's one-hop neighbourhood and kit siblings held 16 of the 20 files its spec writer read where
 the seed alone held 5 (PINNED,
-`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-code-orientation.md@5edb57a1c008:94`).
+`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-code-orientation.md@5edb57a1c008`,
+section 4 "Candidates", the B column's "Result" row).
 That was one unit, read from its old transcripts. This unit replays builds with the `code` slot
 handed and without it, counts each run's files read and lookups, and scores them through
 dFairHearing's scorer factory on the losing test the code research committed before its probe: the
@@ -110,10 +112,15 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
   Observed by AC2.
 - **S4** — The runs. For each corpus unit, two arms, `without` and `with`, two runs each: one fresh
   clone per unit, arm and attempt at the build commit's parent, run as TOOL-dFairHearing-30 S1 to S3
-  say, each one `Workflow` call of `tools/workflows/unattended-unit.js` building the unit from its
-  spec and brief. The `with` arm's brief is the unit's brief with one `### task:code` section
-  appended holding the slot, written outside the clone, so the clean check still holds. Observed by
-  AC6.
+  say. Each clone gets `git branch main HEAD` before any read: with no remote, its policy read
+  resolves `refs/heads/main` (`tools/policy/policy.py#derive_landed_revision`). The `without` arm
+  hands the clone's brief at the parent. The `with` arm's brief is that brief with one
+  `### task:code` section appended holding the slot, written at the unit's own brief path in the
+  clone and committed there as one commit before the clean check (section 8 F6 (a)). The call's
+  `facts` are `handoff.py facts --input prompt=<brief> --input spec=<spec>`, run with the clone as
+  its working directory, since `tools/workflows/unattended-unit.js` refuses a call without them where
+  `roles.builder` travels (TOOL-dBoundRoles-13 S6); each run is one `Workflow` call of that harness
+  building the unit from its spec and brief. Observed by AC6.
 - **S5** — The counts, per run, from the builder's transcript: `read_files`, the files of P the run
   read (section 4 "The counts"), and `lookups`, `measure_existence_searches`'s figure. Observed by
   AC1.
@@ -126,7 +133,7 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
   `memory/builds/dLinkedLibrary/build/<date>-build-TOOL-dLinkedLibrary-16-code-replay-verdict.md`,
   opening `**Serves:** research TOOL-dLinkedLibrary-16`, carrying `**Verdict:** win` or
   `**Verdict:** lose`, both recalls, the reported medians, the manifest's path, and each clone's
-  name, `HEAD` and status before its call; the manifest beside it,
+  name, parent, `HEAD` and status before its call; the manifest beside it,
   `<date>-build-TOOL-dLinkedLibrary-16-code-replay-manifest.json`. Observed by AC6.
 - **S8** — The fixture, `replay_scorer.py --instance code-replay --fixture --plant <case>`: a scratch
   repository with a derived record, a spec carrying a Files touched estimate, and canned builder
@@ -159,8 +166,8 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
 
 - The losing test, committed before its probe: candidate B loses when "not better than its own seed
   on recall of the feature files the agent then read (procedure tools excluded)"
-  (`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-code-orientation.md@5edb57a1c008:93`,
-  the B column's losing-test row).
+  (`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-code-orientation.md@5edb57a1c008`,
+  section 4 "Candidates", the B column's "Losing test" row).
 - The research's unit: TOOL-dRedressedBar-24, its spec read from `5b30e4b47` and its build from
   `73b80ed31`, which changed 22 files (PINNED, `git show --stat 73b80ed31`, verified at the run
   branch's head); its spec's Files touched names 16 paths, the same at `5b30e4b47` (PINNED,
@@ -200,11 +207,12 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
 
 ### The runs
 
-| Corpus unit | Arms | Runs per arm | Clone names |
-|---|---|---|---|
-| the research's unit, TOOL-dRedressedBar-24, and its two S2 derives | `without`, `with` | 2 | `k<u><a><n>`, `<u>` 1 to 3, `<a>` `o` or `w`, `<n>` the attempt from 1 |
+| Corpus unit | Arms | Runs per arm | Clone names | Brief and `HEAD` |
+|---|---|---|---|---|
+| the research's unit, TOOL-dRedressedBar-24, and its two S2 derives | `without`, `with` | 2 | `k<u><a><n>`, `<u>` 1 to 3, `<a>` `o` or `w`, `<n>` the attempt from 1 | `without`: the unit's brief, `HEAD` the parent; `with`: the brief plus `### task:code` at the same path, `HEAD` the one commit adding it over the parent (F6 (a)) |
 
-Twelve builder runs (DERIVED from the table: three units, two arms, two runs). A run whose clone is
+Twelve builder runs and six `facts` lists, one per unit and arm, since an arm's two attempts hand
+the same brief and spec (DERIVED from the table: three units, two arms, two runs). A run whose clone is
 not clean before its call, or whose builder dies, takes the next attempt in a new clone, as
 TOOL-dFairHearing-30 S2 and S3 say; every attempt is in the record.
 
@@ -247,7 +255,10 @@ The runs happen once, at this unit's pass in the build run.
   transcripts and the record once.
 - error / empty / loading states — an unpaired case, a missing transcript, an absent
   `check-spec-tokens.py`, a seed with no path of P, a `neighbourhood` exit other than 0 or an empty
-  R is a refusal naming it, never a score.
+  R is a refusal naming it, never a score. A clone with no remote and no local `main` refuses its
+  policy read (`memory.code-languages: refs/heads/main names no commit`), which S4's
+  `git branch main HEAD` prevents; a brief outside the clone, which `handoff.py facts` refuses
+  (`names no file inside the repository`), F6 (a) prevents.
 - observability — the record names every clone, its status and both recalls.
 - risks — a corpus of three units is small; the verdict is the clause's test as the research wrote
   it, and the record states the corpus size beside the result.
@@ -282,10 +293,14 @@ The runs happen once, at this unit's pass in the build run.
   Red when: the research's unit is missing or a unit with fewer than five files of P is chosen.
   figure: the two derived units are DERIVED at the pass base; `73b80ed31` is PINNED.
 - **AC6** — When the pass runs the twelve builds and writes S7's record, the record carries a
-  `**Verdict:**` line, both recalls, and for every attempt its clone name, `HEAD` and an empty status
-  before its call.
-  Red when: an attempt is missing from the record, or a status before a call is not empty.
-  cost: twelve builder runs and their clones, the price of twelve build passes.
+  `**Verdict:**` line, both recalls, and for every attempt its clone name, parent, `HEAD` and an empty
+  status before its call; for a `with` attempt, `git -C <clone> diff --name-only <parent> HEAD`
+  prints the unit's brief path alone, and for a `without` attempt `HEAD` is the parent.
+  Red when: an attempt is missing from the record, a status before a call is not empty, or a `with`
+  attempt's commit changes a path beyond its brief.
+  cost: twelve builder runs and their clones, the price of twelve build passes, beside six inline
+  `facts` lists of about 49 to 91 thousand characters each (DERIVED, `handoff.py facts | wc -c` at
+  the run branch's head).
 
 ## 7. Gates
 
@@ -366,12 +381,25 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 · the `
   rows are candidate B's seed, one hop and kit siblings, so the experiment tests the slot that will
   ship and builds no second render. RESOLVED (agent, 2026-12-04, delegated): (b). options: (b) > (a) > (c) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none; under (a) or (b) the main loop files
   the re-targeted ask once.
+- **F6 — Where does the `with` arm's brief sit?** Rev-7 wrote it outside the clone, so the clean
+  check holds, yet `tools/roles/handoff.py#read_repo_file` refuses a path outside the repository it
+  runs in, and `tools/workflows/unattended-unit.js`, which reads no file, refuses a builder call
+  without `facts` (TOOL-dBoundRoles-13 S6). Options: (a) the brief written at the unit's own brief
+  path in the clone and committed there as one commit before the clean check, the record naming the
+  parent and that commit as `HEAD`; the commit changes one path under `memory/`, outside P, so
+  neither P nor `read_files` moves, and both arms hand the brief under one path; (b) the brief under
+  the clone's git directory, which no status lists: `read_repo_file` admits it as a file under the
+  root, but its key names a `.git/` path where the `without` arm's names the brief path, so the arms
+  differ by more than the slot; (c) the runs drop `roles.builder`, so `facts` is optional, against
+  the charter's roles practice and unlike the builds the slot serves. Recommendation (a): the arms
+  differ by the `### task:code` section alone. RESOLVED (agent, 2026-12-07, delegated): (a), under
+  the owner's 2026-12-06 mandate to re-align specs ahead of builds. options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft, from the packet's Items 16, night pass point 3,
-  `memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-code-orientation.md@32a7a46bf3e9:79`
-  to its line 92 and its line 123, TOOL-dFairHearing-12, -23 and -30,
+  `memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-code-orientation.md@32a7a46bf3e9`
+  section 4 "Candidates" and section 6's dTotalRecall row, TOOL-dFairHearing-12, -23 and -30,
   TOOL-dTotalRecall-17 S1 and section 4, and scout C's row for cl-0253.
 - rev-2 · 2026-10-26 · section 3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-52, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-10-27 · section 4 · "The runs" table's corpus-unit cell cites TOOL-dRedressedBar-24 after its
@@ -384,6 +412,7 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 · the `
 - rev-5 · 2026-11-05 · section 2 preamble and S3 · section 3 Edges · section 4 Files touched · section 8 F3 · the owner resolved F3 to (b), by `2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks`: `replay_scorer.py` reads memory-tree's edge readers and runlog's transcript readers in process, under two `requires_if` rows on `tools/workflows/kit.toml`; no ask is filed.
 - rev-6 · 2026-12-03 · section 2 preamble, S1, S5 · section 3 Non-goals, Edges · section 4 Evidence, The counts, Files touched · section 7 · section 8 F4 and F5 added, open · section 10 · the leg line gains `spawn-guard self-test`, whose guard `tools/workflows/replay_scorer.py` trips; the transcript readers are named as landed, `measure_existence_searches` and `read_transcript_calls` with no `resolve_session_tree`, the `runlog` row is stated as landed and the instance is scored as `--experiment <src>`; the dump is restated as TOOL-dTotalRecall-8 section 4 "The record"'s text, and how the past-tree record is read is the open fork F4; F1's premise is restated on TOOL-dFurnishedOrders-17 and its ask and S3's render are the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 21, 22 and 23.
 - rev-7 · 2026-12-07 · section 1 · section 2 preamble, S1, S3, S8 · section 3 Non-goals, Edges · section 4 Evidence, The counts, The runs, Files touched · section 5 · section 6 AC2, AC7 · section 7 · section 8 F3 · section 9 · section 10 · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-16-alignment-brief, its items R1 to R3 and its re-verification, against the run branch's head `b1301b392`: R1, TOOL-dLinkedLibrary-14 rev-5 mints `tools/playbook/gov_code.py` with `derive_callers`, `derive_callees` and `derive_tests` and the verbs `callers` and `tests`, no `callees`, in the `playbook-render` kit, and S3 reads none of them, since F5 (b), resolved 2026-12-04 and folded here, hands `tools/playbook/code_record.py#print_neighbourhood`'s rows, so the Edges bullet for TOOL-dLinkedLibrary-14 names that payload as unread and section 4 Evidence states unit 14's rev-5 surface; R2, re-derived from `tools/workflows/kit.toml` and `tools/govkit/govkit.py#selfcheck` check 7, which reads a row's `kit` as a registry id: the record and neighbourhood reads are one new row naming `playbook-render`, F4 (b) folded, the `runlog` row keeps the transcript read, and the `memory-tree` row now carries the seed read, `tools/check-spec-tokens.py#extract_files_touched` reaching `tools/memory-tree/design_lib.py#read_spec_writes`, F3's pick (b) standing with that one path moved; R3, TOOL-dFairHearing-12, -23 and -30 are CLOSED at the head, and `INSTANCES`, `derive_paired_cases`, `read_raw_output`, `check_experiment`, `scan_pairing_sites`, `measure_existence_searches`, `read_transcript_calls` and `measure_call_searches` are tracked in `tools/workflows/replay_scorer.py`, so no precondition diverges; R4, `scan_pairing_sites` skips its own file, so it never reads the instance: S1 says so and AC7, which observed nothing, is dropped with its `covers` entry; R5, the research record's cites are pinned at blob `5edb57a1c008`, where the losing test is line 93 and the 16-of-20 figure line 94, not line 91, and rev-1's at blob `32a7a46bf3e9`; R6, `extract_files_touched` is cited by symbol, not at line 564, where it no longer sits; R7, F3's precedent cite names the `unattended` and `review-harness` rows of `tools/memory-tree/kit.toml`, which holds no `drift-audit` row at the head; R8, `tools/workflows/tier2-review.template.js` and `tools/workflows/tier2-review.js` leave Files touched, the version line the lander's, and section 3 says so and keeps `memory/map/generated/` out; R9, the leg line, re-derived by `check-spec-tokens.py --legs-for` over the paths left, gains `hook destinations self-test` and `policy fixtures`, which `tools/workflows/kit.toml` trips; every section sign before a digit is spelled by name. No Files touched path is on the `watch:` list of `memory/guides/SESSION-KICKOFF.md`. Hand-offs: TOOL-dLinkedLibrary-14's hands-off bullet to this unit names readers S3 no longer calls, left to that spec's next revision; TOOL-dLinkedLibrary-52's `measure_read_files` is unchanged.
+- rev-8 · 2026-12-07 · section 1 · section 2 S4, S7 · section 4 Evidence, The runs · section 5 · section 6 AC6 · section 8 F6 added, resolved · section 9 rev-1 line · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-brief, after S4's runs were refused at the run branch's head: R1, where the `with` arm's brief sits, is F6, resolved (a), the brief committed at its own path in the clone before the clean check, so S4, "The runs" table, S7 and AC6 name each attempt's parent and `HEAD`; R2, S4 runs `git branch main HEAD` in each clone before any read, and section 5 names the `refs/heads/main names no commit` refusal it prevents; R3, AC6's `cost:` line names the six inline `facts` lists beside the twelve builder runs; the research record's cites in sections 1, 4 and 9 name its sections and rows, not lines; no `KIT_*_VERSION` constant or `gov:kit` marker moved, the lander's.
 
 ## 10. Reuse audit
 
