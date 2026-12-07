@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-8 — retrofit's record kinds, the `origin` field, and the `adopt` program the core's own command runs
 
-**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 20 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-7 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 20 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0245@2d7af537 whole
 **Carries:** node:record-kind.baseline
@@ -36,6 +36,8 @@
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 |
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-8-1-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-8-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks.md) | research | TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-22 |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-8-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-8-1-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-8-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-8-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-8-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-8-alignment-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-9 |
 
@@ -56,94 +58,105 @@ and `adopt.reconstruct`, which `retrofit.reconstruct` governs. A decision the ow
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build, each specced and DEFERRED at base
-`5fede642`: the kind registry and its factory `record_kinds.py new` (TOOL-dTotalRecall-1 S1, S3, S9)
-with the `home`, `lifecycle`, `readers` and `layer` columns (TOOL-dTotalRecall-18 S1), the `purpose`
-column (TOOL-dTotalRecall-16 S1, S2) and the `unarmed` key (TOOL-dTotalRecall-42 S2);
-`TYPED_RECORD_KINDS` and the factory's per-kind table (PLAY-dOrderedCharter-42 S1 to S3); the record
-door `gov_record.py new <kind>` over `write_new_record` in `tools/memory-tree/build_records.py`
-(TOOL-dTotalRecall-2 S1 to S6, PLAY-dOrderedCharter-7 S7); `tools/playbook/core.py` and its owner
-proof (PLAY-dOrderedCharter-7 S6, S9; PLAY-dOrderedCharter-15); the item schema in
-`tools/loop/loop.toml` and `check_program` (TOOL-dDeclaredLoop-12 S1, S3); the ledger factory and
-`test.seed` (TOOL-dWitnessedBar-13 S1, S2, S10; TOOL-dWitnessedBar-15 S1); the one trailer reader
-`commit_trailers.decided(commit)` (TOOL-dDeclaredLoop-23 S3); and TOOL-dLinkedLibrary-1's rubric
-module `tools/memory-tree/decision_rubric.py` with `CLASSES`, `RUBRIC`, its labels-file form and
-`derive_kappa` (its S5); and the memory-tree kit's one policy read,
-`tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8).
+Preconditions this unit calls and does not build, each CLOSED and re-read at the run branch's head
+`130ed96c3`: the kind registry and its factory `tools/memory-tree/record_kinds.py#add_record_kind`, the
+`new` verb (TOOL-dTotalRecall-1, -16, -18, -25, -42); `tools/memory-tree/tree_lib.py#TYPED_RECORD_KINDS`
+and the per-kind table `tools/memory-tree/build_records.py#KINDS`, refused at import when the two differ
+(PLAY-dOrderedCharter-42); the record door `gov_record.py new <kind>` over
+`tools/memory-tree/build_records.py#write_new_record`, whose header carries `Made-by` and `Caused-by`
+(TOOL-dTotalRecall-2, -19); `tools/playbook/core.py#main` and the owner proof as landed,
+`tools/playbook/instructions_edit.py#check_terminal_proof` (PLAY-dOrderedCharter-7, -15 S5); the item
+rows of `tools/loop/loop.toml`, `tools/loop/loop_lib.py#check_program` and its no-step programs
+`tools/loop/loop_lib.py#PROGRAM_SEGMENTS` (TOOL-dDeclaredLoop-12, -50), and the `[[record-version]]` rows
+`tools/loop/loop_items.py#check_record_versions` grades (TOOL-dDeclaredLoop-24); the ledger factory
+`tools/memory-tree/legacy_ledger.py`, its `seed` and `read_registrations` (TOOL-dWitnessedBar-13, -15);
+the trailer reader `tools/memory-tree/commit_trailers.py#read_commits`, `Decided` a `[[trailer]]` key of
+`tools/playbook/edges.toml`; unit 1's `tools/memory-tree/decision_rubric.py` (S6); and the kit's one
+policy read `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8). Divergences at the
+head, each restated below: `commit_trailers.decided(commit)` (TOOL-dDeclaredLoop-23 S3) is no function,
+the read being `read_commits`; `program = "adopt"` (section 8 F2's ask, TOOL-dDeclaredLoop-118) is filed and
+unbuilt; the route target `end` (section 8 F5's ask) was never filed; `item.test.seed` (TOOL-dWitnessedBar-15)
+is no row of `tools/loop/loop.toml`, waiting on TOOL-dDeclaredLoop-118; and the record-version pins live
+in `tools/loop/loop.toml`, not `tools/loop/item-schema.toml`.
 
-- **S1** — The kinds, each a `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml` written
-  by `record_kinds.py new <name> --tag record.<name> --writer <door> --check <leg> --purpose "<line>"`
-  (shared interface I3, node `record-kind.<name>`), the `--purpose` TOOL-dTotalRecall-16 S2 requires,
-  with every column TOOL-dTotalRecall-18 S1 requires, as TOOL-dTotalRecall-25 S1 spells its row; each
-  row's values are §4 "The kinds"'s. As built the factory is one verb,
-  `tools/memory-tree/record_kinds.py#add_record_kind`. It requires `--home`, `--layer`, `--lifecycle`,
-  one of `--reader` or `--readers-none`, and one `--field` per key of a `fields` row; for a member of
-  `TYPED_RECORD_KINDS` it writes `schema.source` and the `id-rule` itself; it has no flag for
-  `unarmed`; and it refuses a `rows` row. S1 therefore lands in this order: the tuple and the
-  per-kind table first, then `new` once each for `census` and `ruling` with those flags, then each
-  row's `unarmed` line added by hand, the one way a row gains that key. How the `baseline` row lands
-  is §8 F6, open. `census` and `ruling` are typed kinds: this unit adds
-  both to `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py` (PLAY-dOrderedCharter-42 S1), which
-  `RECORD_KIND_TOKENS` concatenates (TOOL-dTotalRecall-18 S7), so their Serves lines bind and a
-  `-census-<n>.md` or `-ruling-<n>.md` record serving another kind reads malformed (its S3); each
-  gains a row in `tools/memory-tree/build_records.py`'s per-kind table of required fields and closed
-  sets, refused at import when its keys differ from the tuple (its S2); and each registry row is a
-  factory kind's (TOOL-dTotalRecall-1 §4 "The rows"), form `fields`, its `schema.source` that table,
-  writer `gov_record.py new <kind>`, the door being the factory's adapter (TOOL-dTotalRecall-2 S1,
-  S2), check `memory hygiene`. `baseline`, form `rows`, writer `legacy_ledger.py seed`
-  (`test.seed`), whose `home` and `check` are the sentinel `ledger`: each `[[ledger]]`
-  registration's own `home` and `leg`, read by `read_registrations`. `check_record_kinds` admits the
-  sentinel beside TOOL-dTotalRecall-18 S1's three home forms and grades it as it grades a literal,
-  every registered `home` tracked or recorded unarmed and every registered `leg` a leg of
+- **S1** — The kinds, each a `[[record-kind]]` row of `tools/memory-tree/record-kinds.toml` (shared
+  interface I3, node `record-kind.<name>`), each row's values section 4 "The kinds"'s. The factory
+  `tools/memory-tree/record_kinds.py#add_record_kind` requires `--tag`, `--writer`, `--check`, `--home`,
+  `--layer`, `--lifecycle`, `--purpose`, one of `--reader` or `--readers-none`, and one `--field` per
+  key of a `fields` row; for a member of `TYPED_RECORD_KINDS` it writes `schema.source` and the
+  `id-rule` itself; it writes no `unarmed` or `cardinality`; and its `NEW_FORMS` refuse a `rows` row.
+  S1 lands in this order: `census` and `ruling` added to `TYPED_RECORD_KINDS` in
+  `tools/memory-tree/tree_lib.py`, which `RECORD_KIND_TOKENS` concatenates, so their Serves lines bind
+  and a `-census-<n>.md` or `-ruling-<n>.md` record serving another kind reads malformed; each a row of
+  `tools/memory-tree/build_records.py#KINDS`, `required` section 4's fields then `Caused-by` and `closed` section 4's
+  sets; then `record_kinds.py new` once each for `census` and `ruling`, writer `gov_record.py new <kind>`,
+  check `memory hygiene`; then by hand each row's `cardinality = { caused-by = { per-source = "1",
+  per-target = "many" } }` and `unarmed` line, as the `shape-run` row carries them. The `baseline` row
+  is appended by hand in the registry's column order and the view re-rendered by
+  `python tools/memory-tree/record_kinds.py --write` (section 8 F6, resolved): form `rows`, writer
+  `legacy_ledger.py seed`, `home` and `check` the sentinel `ledger`, meaning each `[[ledger]]`
+  registration's own `home` and `leg`, read by `read_registrations`. `check_record_kinds` and
+  `tools/memory-tree/record_kinds.py#check_home` admit the sentinel on a `rows` row alone and grade it as
+  a literal: every registered `home` tracked or recorded unarmed and every registered `leg` a leg of
   `tools/gate-legs.json`. Observed by AC9.
-- **S2** — The `origin` field (shared interface I20): every record the door writes carries one
-  `- **Origin:** <value>` line after its `**Serves:**` line, its value `written`,
+- **S2** — The `origin` field (shared interface I20): every record the door writes carries one origin
+  after its `Made-by`, a `- **Origin:** <value>` field after a typed kind's `- **Made-by:**` and a
+  `**Origin:** <value>` line after an untyped kind's `**Caused-by:**`, its value `written`,
   `reconstructed@<sha8> <sources>` or `imported:<path>`, derived by the door and never typed. The door
   writes `written` unless its caller passes `--reconstructed-from <sha> --source <path>…`, from which
   it derives `reconstructed@<sha8> <sources>` after checking that the sha resolves and each source
   exists at it, or `--imported-from <path>`, which it derives as `imported:<path>` after checking the
-  path is tracked and outside the memory root. A `--field Origin=<value>` is refused, exit 2.
-  `write_new_record` takes the same two arguments by keyword. Observed by AC8.
+  path is tracked and outside the memory root. A `--field Origin=<value>` is refused, exit 2, as
+  `--field Made-by` is. `write_new_record` takes the two as keywords after `edges`,
+  `reconstructed_from` and `imported_from`. Observed by AC8.
 - **S3** — The program, `python tools/playbook/core.py adopt <verb> --build <slug> --unit <id>`
   (shared interface I21), `<verb>` one of `census`, `practices`, `decisions` and `reconstruct`, with
-  `instructions` reserved for TOOL-dLinkedLibrary-23. `core.py` dispatches each of these four verbs as
-  a subprocess to `tools/memory-tree/adopt_program.py`, found by `resolve_kit_dir("memory-tree",
-  "adopt_program.py", here)`, so no kit imports a sibling. `--build` and `--unit` name the build the
-  owner opened for the adoption and its unit, under whose claim the door mints every record; without
-  them the program refuses. Never `govkit adopt`, which writes the install receipt
-  (`tools/govkit/govkit.py:12611`). Observed by AC1.
+  `instructions` reserved for TOOL-dLinkedLibrary-23. A branch of `tools/playbook/core.py#main`
+  dispatches each verb as a subprocess to `tools/memory-tree/adopt_program.py`, found by
+  `resolve_kit_dir("memory-tree", "adopt_program.py", KIT_DIR)`, the resolver
+  `tools/playbook/policy_value.py#resolve_kit_dir` as `tools/playbook/core.py#load_memory_tree` uses it,
+  so no kit imports a sibling. `--build` and `--unit` name the build the owner opened for the adoption
+  and its unit, under whose claim the door mints every record; without them the program refuses. Never
+  `govkit adopt`, `tools/govkit/govkit.py#cmd_adopt`, which writes the install receipt. Observed by AC1.
 - **S4** — `adopt census`: a read-only scan of the tree at HEAD by `scan_practices(root, sha)` over
-  the classes of §4 "The census", each CI job its own practice and a job whose steps deploy, publish
-  or push marked `refused`. It writes one `census` record per practice, ranked by instances, largest
-  first; the heat ranking of keys times reads is dTendedCadence's, and the census prints
-  `heat — not installed` until it lands. A re-run at the same SHA writes nothing new. Observed by AC1.
+  the classes of section 4 "The census", each CI job its own practice and a job whose steps deploy, publish
+  or push marked `refused`. It writes one `census` record per practice, caused by the `--unit` id,
+  ranked by instances, largest first; the heat ranking of keys times reads is dTendedCadence's, and the
+  census prints `heat — not installed` until it lands. A re-run at the same SHA writes nothing new: the
+  door answers `exists` for a record whose content key matches (TOOL-dTotalRecall-117). Observed by AC1.
 - **S5** — `adopt practices`: with no flag, it prints each practice no `ruling` names, in rank
-  order, with the four practice rulings of §4 "The kinds" and the recommendation and unruled reading
-  `retrofit.practice-pending` gives, per §4 "The pending practice". `--rule <census record> <ruling>
-  --reason <text>` writes one `ruling` record through the door's owner path, under
-  PLAY-dOrderedCharter-15's owner proof; it refuses a second ruling for one practice, an `import` of
-  a `refused` CI job, and a caller that is not the owner. Observed by AC2.
+  order, with the four practice rulings of section 4 "The kinds" and the recommendation and unruled reading
+  `retrofit.practice-pending` gives, per section 4 "The pending practice". `--rule <census record> <ruling>
+  --reason <text>` writes one `ruling` record caused by that census record's stem. The owner proof is
+  tested once, by `core.py` before it dispatches `--rule` or `--ratify`: where
+  `tools/playbook/instructions_edit.py#check_terminal_proof` answers None it exits 2; and
+  `adopt_program.py` refuses either write, exit 2, where
+  `tools/memory-tree/build_records.py#read_mint_authority` answers `lease-<build>`, a session holding
+  the build lease being no owner. It refuses a second ruling for one practice and an `import` of a
+  `refused` CI job. Observed by AC2.
 - **S6** — `adopt decisions`: `--candidates` prints one `<candidate id> TAB <text>` line per candidate,
-  the shape `decision_rubric.py rows` prints, with `RUBRIC` and `CLASSES`, for two raters; the
-  candidates are the `decision-doc` practices' documents, one per document section headed as a
-  decision, and, under `docs-and-trailers` only, each `Decided:` value
-  `commit_trailers.decided(commit)` returns; a candidate id is the first 8 hex digits of the SHA-1 of
-  its source and anchor, and a source a `declined` ruling names is never a candidate again.
-  `--rate <labels-a> <labels-b>` reads the two raters' labels files in TOOL-dLinkedLibrary-1's form
-  and computes the agreement with `derive_kappa`. Below 0.8 no candidate moves: the verb exits 3
-  naming the agreement, and the rubric is revised and the candidates rated again, at most
-  `flow.route-backs` times. At or above it, the verb writes the adoption's routing record (§4 "The
-  decisions"), every candidate a row with its two labels, its settled class or `split`, its origin
-  `reconstructed@<sha8> <source>` and its lifecycle `reconstructed`; a split candidate is never
-  major (FK-4-6). Observed by AC3, AC4 and AC6.
+  the shape `decision_rubric.py rows` prints, with `decision_rubric.py#RUBRIC` and `#CLASSES`, for two
+  raters; the candidates are the `decision-doc` practices' documents, one per document section headed as
+  a decision, and, under `docs-and-trailers` only, each `Decided` value
+  `tools/memory-tree/commit_trailers.py#read_commits(root, ["HEAD"], ["Decided"])` returns; a candidate id
+  is the first 8 hex digits (PINNED) of the SHA-1 of its source and anchor, and a source a `declined`
+  ruling names is never a candidate again. `--rate <labels-a> <labels-b>` reads the two raters' labels
+  files through `tools/memory-tree/decision_rubric.py#read_label_rows`, the fenced
+  `<id>\t<class>\t<home>` form, and computes the agreement with
+  `tools/memory-tree/decision_rubric.py#derive_kappa` over each file's `{id: class}`. Below
+  `tools/memory-tree/decision_rubric.py#PASS_KAPPA` no candidate moves: the verb exits 3 naming the
+  agreement, and the rubric is revised and the candidates rated again, at most `flow.route-backs` times.
+  At or above it, the verb writes the adoption's routing record (section 4 "The decisions"), every candidate a
+  row with its two labels, its settled class or `split`, its origin `reconstructed@<sha8> <source>` and
+  its lifecycle `reconstructed`; a split candidate is never major (FK-4-6). Observed by AC3, AC4 and AC6.
 - **S7** — `adopt.decisions-ratify`, through `retrofit.decisions`: under `author-rubric` (the
   default) no reconstructed decision waits on the owner; under `docs-owner-ratifies` and
   `docs-and-trailers`, `adopt decisions --ratify` lists each candidate settled `major` and each
-  `split` one, and `--ratify <candidate id> ratified|declined --reason <text>` writes a `ruling`
-  through the owner path, its `Subject` `<routing record>#<candidate id>`. A decision's lifecycle is
-  derived, never rewritten into the landed routing record: `read_decision_lifecycle(root, build)`
-  answers `rejected` for a candidate a `declined` ruling names and `reconstructed` otherwise, and the
-  program's listings omit `rejected` ones. Observed by AC3 and AC5.
+  `split` one, and `--ratify <candidate id> ratified|declined --reason <text>` writes a `ruling` under
+  S5's proof, its `Subject` `<routing record>#<candidate id>`, caused by the routing record's stem. A
+  decision's lifecycle is derived, never rewritten into the landed routing record:
+  `read_decision_lifecycle(root, build)` answers `rejected` for a candidate a `declined` ruling names and
+  `reconstructed` otherwise, and the program's listings omit `rejected` ones. Observed by AC3 and AC5.
 - **S8** — `adopt reconstruct`, through `retrofit.reconstruct`: under `on-touch` (the default) it
   prints `reconstruct — not run: retrofit.reconstruct is on-touch` and exits 0, `build.unit-pass`
   reconstructing on first touch; under `at-adoption` it runs once, after a census exists, and a second
@@ -152,40 +165,41 @@ module `tools/memory-tree/decision_rubric.py` with `CLASSES`, `RUBRIC`, its labe
   codebase map is installed, and lands each dossier the agent returns with a column-0 `**Origin:**
   reconstructed@<sha8> <sources>` line under its H1; with the map absent it prints `reconstruct —
   nothing: the codebase map is not installed`. Observed by AC7.
-- **S9** — The items: five `[[item]]` rows in `tools/loop/loop.toml` in TOOL-dDeclaredLoop-12's
-  schema, tags `item.adopt.census`, `item.adopt.practices`, `item.adopt.decisions`,
-  `item.adopt.decisions-ratify` and `item.adopt.reconstruct`, transcribed from flow-steps' `[adopt]`
-  rows (flow-steps.md:712-717) per §4 "The items", each naming `program = "adopt"` in place of
-  `step` (§8 F2's ask), one actor of one kind (TOOL-dDeclaredLoop-12:125, TOOL-dDeclaredLoop-9 S1),
-  `inputs`, `allowance` and `returns` on every non-role item (TOOL-dDeclaredLoop-12:127-128), each
-  input naming a layer tag, each `returns` written `record-kind.<name>@<n>` (TOOL-dDeclaredLoop-24 §4
-  "Records at a version"), and `routes` holding exactly the outcomes as keys, each naming a declared
-  item (TOOL-dDeclaredLoop-12 §4 "The program check") or, for a terminal outcome, `end` (§8 F5's ask).
-  `tools/loop/item-schema.toml` gains the `[[record-version]]` rows pinning `record-kind.census` and
-  `record-kind.ruling` at version 1, their hashes from S1's factory rows; the `research` and `dossier`
-  versions are their owners'. `item.test.seed`'s `needs` gains `item.adopt.census`. Observed by AC10.
+- **S9** — The items (section 8 F7): `adopt` joins `tools/loop/loop_lib.py#PROGRAM_SEGMENTS`, as the review,
+  probe and entry programs did, and `check_program` admits the route target `end` on an `item.adopt.`
+  row alone, refusing it on any other row; the docstring and `tools/loop/README.md` name both. Five
+  `[[item]]` rows in `tools/loop/loop.toml`, each `step = "none"`, tags `item.adopt.census`,
+  `item.adopt.practices`, `item.adopt.decisions`, `item.adopt.decisions-ratify` and
+  `item.adopt.reconstruct`, transcribed from flow-steps' `[adopt]` table per section 4 "The items": one actor
+  of one kind (TOOL-dDeclaredLoop-9 S1), `inputs`, `allowance` and `returns` on every non-role item,
+  each input naming a layer tag, each `returns` `record-kind.<name>@<n>`, and `routes` exactly the
+  outcomes, each a declared item, a stand-in or `end`. Two `[[record-version]]` rows in
+  `tools/loop/loop.toml` pin `record-kind.census` and `record-kind.ruling` at version 1 (PINNED), each `fields`
+  the hash `tools/loop/loop_items.py#derive_record_hash` gives S1's `KINDS` row, as the
+  `loop: record-version` line of `loop_items.py check` prints it; `research` and `dossier` are untyped
+  and need no row. Two plants join `tools/loop/loop_lib.py#PLANTS`: `adopt-need`, an adopt row needing
+  an undeclared item, and `end-on-step`, `end` on a step's row. Observed by AC10.
 - **S10** — The keys: `retrofit.decisions`, `retrofit.practice-pending` and `retrofit.reconstruct`,
-  each read once per verb, and `flow.route-backs` read by S6, by `read_policy_value(<key>, root)`,
-  the memory-tree kit's one policy read, `tools/memory-tree/tree_lib.py#read_policy_value`
-  (TOOL-aNimbleMend-8), which runs
-  `policy.py get` as a subprocess, since a kit imports no sibling kit (PLAY-dOrderedCharter-7 §4 "The
-  policy reads"). It raises `LookupError` where no policy kit resolves beside the kit, on which each
-  of the four reads takes its key's catalogue default and says so on stderr, as
-  `tools/memory-tree/ratchet.py` reads `retrofit.widen`, and `ValueError` where the reader refuses,
-  which is the verb's exit 2. The three keys' catalogue rows (`tools/policy/catalogue.toml:1524`,
-  `:1530`, `:1536`, owner dLinkedLibrary) gain `summary` and `usage`, their names leave
-  `tools/policy/unsummarised-keys.txt` through `policy.py lists --write`, and `.governance/policy.json`
-  is regenerated by `policy.py mirror --write`. Observed by AC11.
+  each read once per verb, and `flow.route-backs` read by S6, by
+  `tools/memory-tree/tree_lib.py#read_policy_value(<key>, root)`, each key a literal first argument,
+  which runs `policy.py get` as a subprocess, since a kit imports no sibling. It raises `LookupError`
+  where no policy kit resolves, on which each read takes its key's catalogue default and says so on
+  stderr, as `tools/memory-tree/ratchet.py#read_widen_policy` reads `retrofit.widen`, and `ValueError`
+  where the reader refuses, which is the verb's exit 2. The three keys' `[[key]]` rows of
+  `tools/policy/catalogue.toml`, owner dLinkedLibrary, gain `summary` and `usage`, as the
+  `decisions.major` row carries them; their names leave `tools/policy/unsummarised-keys.txt` through
+  `policy.py lists --write`, `.governance/policy.json` is regenerated by `policy.py mirror --write`, and
+  `help/reference/policy.md` by `render_playbook.py --reference`. Observed by AC11.
 - **S11** — The fixture, `python adopt_program.py --fixture --plant <case>`: a scratch repository with
   a remote, an adoption build and unit, a committed `.governance/policy.toml` per plant, and the
-  practices of §4 "The census"; rater route files and an owner-proof stub as the plants need. The
-  plants are §6's. Observed by AC1 to AC8.
+  practices of section 4 "The census"; rater labels files and an owner-proof stub as the plants need. The
+  plants are section 6's. Observed by AC1 to AC8.
 - **S12** — The docs: `help/adopt.md`, the program's verbs in order, each policy value, the census
-  classes, and what `origin` means on a record, linked from `help/README.md`; in
-  `tools/memory-tree/HYGIENE.template.md`, the `origin` field, `baseline`, and `census` and `ruling`
-  in the closed kind list with a half-line each naming this unit, as PLAY-dOrderedCharter-42 S5 adds
-  its three kinds there, rendered into `memory/HYGIENE.md` by `adopt-memory-tree.sh --render`.
-  Observed by AC12.
+  classes, and what `origin` means on a record, each key's usage anchor the docs leg reads, linked from
+  `help/README.md`; `help/loop.md` names the adopt program and its `end` target; in
+  `tools/memory-tree/HYGIENE.template.md`, the `origin` field, `baseline`, and `census` and `ruling` in
+  the closed kind list with a half-line each naming this unit, as the typed kinds sit there, rendered
+  into `memory/HYGIENE.md` by `adopt-memory-tree.sh --render`. Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -201,11 +215,11 @@ module `tools/memory-tree/decision_rubric.py` with `CLASSES`, `RUBRIC`, its labe
 
 ### Edges
 
-- **consumes-from** `TOOL-dLinkedLibrary-1` — `derive_kappa`, the one two-rater agreement S6 computes, with `CLASSES`, `RUBRIC` and the labels-file form the raters answer in
+- **consumes-from** `TOOL-dLinkedLibrary-1` — `tools/memory-tree/decision_rubric.py#derive_kappa`, the one two-rater agreement S6 computes, with `#CLASSES`, `#RUBRIC`, `#PASS_KAPPA` and `#read_label_rows`, the labels-file form the raters answer in
 - **hands-off** `TOOL-dLinkedLibrary-9` — `origin`, the field and its three values the door writes, which that unit re-derives from history, renders and ranks
 - **hands-off** `TOOL-dLinkedLibrary-10` — `baseline`, the kind whose records are the ledger's population files, whose progress the cell reports
 - **hands-off** `TOOL-dLinkedLibrary-23` — `origin`, the `imported:<path>` value its paragraph proposals carry, beside the `adopt` dispatcher whose `instructions` verb it adds and the census class `instruction-file`
-- **consumes-from** external — TOOL-dTotalRecall-1, -2, -8, -16, -18 and -42, PLAY-dOrderedCharter-7, -15 and -42, TOOL-dDeclaredLoop-9, -12, -23 and -24, TOOL-dWitnessedBar-13 and -15, DEFERRED at base and built before this unit's pass
+- **consumes-from** external — TOOL-dTotalRecall-1, -2, -8, -16, -18, -19 and -42, PLAY-dOrderedCharter-7, -15 and -42, TOOL-dDeclaredLoop-9, -12, -24 and -50, TOOL-dWitnessedBar-13 and -15, each CLOSED at the head `130ed96c3`
 - **hands-off** `TOOL-dLinkedLibrary-37` — `adopt_program.py decisions --rate` and the door's `--imported-from`, through which unit 37 mints its two planted records (id 58)
 - **hands-off** `TOOL-dLinkedLibrary-47` — `adopt program selftest`, the leg unit 47 adds to run this unit's plants; this unit's ledger names it for the arm line (id 50)
 - **hands-off** `TOOL-dLinkedLibrary-51` — `CI_REFUSE_PATTERNS` and the `ci-job` class, which unit 51 widens (id 67)
@@ -215,35 +229,39 @@ module `tools/memory-tree/decision_rubric.py` with `CLASSES`, `RUBRIC`, its labe
 
 ### Evidence
 
-- No practice census exists: `tools/govkit/census.py:1-26` answers whether an adopter's blob is in
-  gov's history (IN-SYNC, DRIFT, FORK), a different question; it shows the read-only shape S4 keeps.
-- `govkit adopt` is taken: `cmd_adopt` at `tools/govkit/govkit.py:12611` writes the install receipt.
-- The three keys are declared, owner dLinkedLibrary, at `tools/policy/catalogue.toml:1524-1539`, and
-  each name is on `tools/policy/unsummarised-keys.txt` (lines 173, 176, 177), verified at base.
-- `flow.route-backs` is declared at `tools/policy/catalogue.toml:754`, default 3, owner dDeclaredLoop.
-- No kappa or two-rater code exists: `git grep -i kappa -- tools` finds only a Greek-letter word list
-  in `tools/govkit/selftest.py:9640` at base.
+- No practice census exists: `tools/govkit/census.py`, by its module docstring, answers whether an
+  adopter's blob is in gov's history, a different question; it shows the read-only shape S4 keeps.
+- `govkit adopt` is taken: `tools/govkit/govkit.py#cmd_adopt` writes the install receipt.
+- The three keys are `[[key]]` rows of `tools/policy/catalogue.toml`, owner dLinkedLibrary, with no
+  `summary` or `usage`, so each name is on `tools/policy/unsummarised-keys.txt`, re-read at `130ed96c3`.
+- `flow.route-backs` is a `[[key]]` row of `tools/policy/catalogue.toml`, owner dDeclaredLoop.
+- The two-rater agreement is unit 1's, `tools/memory-tree/decision_rubric.py#derive_kappa`, Cohen's
+  kappa; its `redraw` verb draws on unit 1's own budget row and is no bound S6 can reuse.
+- The no-step programs' terminal outcomes route to a stand-in today, such as
+  `stand-in:{prefix}/unattended/unattended.sh`; no row of `tools/loop/loop.toml` routes to `end`.
 
 ### The kinds
 
 | Kind | Form | Fields, in order | Writer | Home | Lifecycle |
 |---|---|---|---|---|---|
-| `census` | `fields` | `Class`, `Practice`, `Instances`, `Paths`, `Rank`, `State`, `Taken at` | `gov_record.py new census` | `memory/builds/*/build/*-census-*.md` | `append-only` |
-| `ruling` | `fields` | `Subject`, `Ruling`, `Ruled by`, `Reason` | `gov_record.py new ruling` | `memory/builds/*/build/*-ruling-*.md` | `append-only` |
+| `census` | `fields` | `Class`, `Practice`, `Instances`, `Paths`, `Rank`, `State`, `Taken at`, `Caused-by` | `gov_record.py new census` | `memory/builds/*/build/*-build-*-census-*.md` | `append-only` |
+| `ruling` | `fields` | `Subject`, `Ruling`, `Ruled by`, `Reason`, `Caused-by` | `gov_record.py new ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `append-only` |
 | `baseline` | `rows` | none: each ledger file's header, graded by the factory | `legacy_ledger.py seed` | the sentinel `ledger` | `current-state` |
 
 Every row's `layer` is `layer.memory`, its `readers` `[]` with `readers-none = "no work-order read key
 hands it; adopt_program.py reads it"`, and its purpose one line naming the verb that writes it. The
-`id-rule` is `<date>-build-<unit id>-<kind>-<n>.md` for `census` and `ruling`, `""` for `baseline`.
-Gov's own tree holds no adoption build, so the `census` and `ruling` rows carry
-`unarmed = "no adoption in this tree; core.py adopt arms it"` (TOOL-dTotalRecall-42 S2).
+`id-rule` is `<date>-build-<unit id>-<kind>-<n>.md` for `census` and `ruling`, which the factory writes,
+and `""` for `baseline`. Gov's own tree holds no adoption build, so the `census` and `ruling` rows carry
+`unarmed = "no adoption in this tree; core.py adopt arms it"` (TOOL-dTotalRecall-42 S2) and the
+`caused-by` cardinality S1 names. A census record's cause is the adoption's `--unit` id, a ruling's its
+subject record's stem.
 
 `State` is `importable` or `refused: <why>`. `Ruling` is closed by its subject: `import`, `translate`,
 `alongside` or `retire` for a census record; `ratified` or `declined` for a routing record's
 candidate; `unit`, `amend <tag>` or `drop` for an instruction paragraph (TOOL-dLinkedLibrary-23 S7).
-`Ruled by` is `owner`. These closed sets sit on the `ruling` row of the factory's per-kind table
-(PLAY-dOrderedCharter-42 S2), which the door's write-boundary refusal reads for a factory kind
-through the factory's `read_record` refusals (TOOL-dTotalRecall-2 S4). Records are named
+`Ruled by` is `owner`. These closed sets sit in `closed` on the `ruling` row of
+`tools/memory-tree/build_records.py#KINDS`, which the door's write-boundary refusal reads through
+`tools/memory-tree/build_records.py#read_record`. Records are named
 `<date>-build-<unit id>-<kind>-<n>.md` in the adoption build's `build/` folder, the typed kinds'
 grammar (PLAY-dOrderedCharter-42 S1, S3).
 
@@ -291,26 +309,33 @@ labels, its settled class and its origin `reconstructed@<sha8> <source>`.
 
 | Tag | Actor | Needs | Inputs | Allowance | Returns | Outcomes and routes |
 |---|---|---|---|---|---|---|
-| `item.adopt.census` | `command:adopt.census` | none | `layer.memory:the tracked tree at HEAD` | `records` | `record-kind.census@1` | `taken` to `item.test.seed` |
-| `item.adopt.practices` | `owner` | census | `layer.memory:record-kind.census@1` | `records` | `record-kind.ruling@1` | `ruled` to `item.test.seed`; `pending` to itself |
+| `item.adopt.census` | `command:adopt.census` | none | `layer.memory:the tracked tree at HEAD` | `records` | `record-kind.census@1` | `taken` to `stand-in:{prefix}/memory-tree/legacy_ledger.py` |
+| `item.adopt.practices` | `owner` | census | `layer.memory:record-kind.census@1` | `records` | `record-kind.ruling@1` | `ruled` to `stand-in:{prefix}/memory-tree/legacy_ledger.py`; `pending` to itself; `defaulted` to `end` |
 | `item.adopt.decisions` | `role:gov-researcher` | census | the role's | the role's | `record-kind.research@1` | `routed` to `item.adopt.decisions-ratify`; `below-floor` to itself, within `flow.route-backs` |
-| `item.adopt.decisions-ratify` | `owner` | decisions | `layer.memory:record-kind.research@1` | `records` | `record-kind.ruling@1` | `ratified`, `declined` to `end` (§8 F5) |
-| `item.adopt.reconstruct` | `command:adopt.reconstruct` | census | `layer.memory:record-kind.census@1` | `records` | `record-kind.dossier@1` | `done`, `skipped` (under `on-touch`) to `end` (§8 F5) |
+| `item.adopt.decisions-ratify` | `owner` | decisions | `layer.memory:record-kind.research@1` | `records` | `record-kind.ruling@1` | `ratified`, `declined`, `defaulted` to `end` (section 8 F5) |
+| `item.adopt.reconstruct` | `command:adopt.reconstruct` | census | `layer.memory:record-kind.census@1` | `records` | `record-kind.dossier@1` | `done`, `skipped` (under `on-touch`) to `end` (section 8 F5) |
 
-Each row's `owner` is `dLinkedLibrary`, its `witness` the record its `returns` names, and each
-`allowance` a word of `WRITES` (`tools/roles/check_roles.py:96`). A ruling routes to `item.test.seed`,
-the practice's migration flow-steps names (`flow-steps.md:713-714`: the seed imports or translates
-each practice its ruling names). `item.adopt.decisions` has one actor: flow-steps' "reviewer, as two
-raters" (:715) is one role dispatched twice, and TOOL-dDeclaredLoop-9 refuses only a list, a comma or
-two kinds in `actor` (its §4 "The actor"); the slot is `gov-researcher`, the raters'
-(TOOL-dLinkedLibrary-1 §4 "The rubric"), as TOOL-dDeclaredLoop-9 S1 spells a role `role:<slot>`.
+Each row's `step` is `none`, its `owner` `dLinkedLibrary`, its `witness` `{ class = "history", by = <the
+record its returns names> }`, and each `allowance` a word of `tools/roles/check_roles.py#WRITES`. A ruling
+and the census route to the seed's tool, the stand-in for `item.test.seed` while that row waits on
+TOOL-dDeclaredLoop-118: flow-steps' `[adopt]` table names the seed as each ruling's migration, the seed
+importing or translating each practice its ruling names. The termination check,
+`tools/loop/termination.py`, holds each loop: `item.adopt.practices` carries `waits = ["pending"]`, and
+both owner items `deadline = "policy.run.owner-deadline"` and `on-deadline = "defaulted"`, a practice
+past it read as `retrofit.practice-pending` says and a candidate kept `reconstructed`;
+`item.adopt.decisions` carries `draws = { below-floor = "re-dispatch" }`, a cause of
+`tools/loop/budget.py#CAUSES`. `item.adopt.decisions` has one actor: flow-steps' "reviewer, as two
+raters" is one role dispatched twice, and TOOL-dDeclaredLoop-9 refuses only a list, a comma or two kinds
+in `actor` (its section 4 "The actor"); the slot is `gov-researcher`, the raters' (TOOL-dLinkedLibrary-1 section 4
+"The rubric"), its role file `tools/roles/agents/gov-researcher.agent.md`.
 
 ### Inventory
 
-Minted: `tools/memory-tree/adopt_program.py` with `scan_practices`, `rank_practices`,
-`route_candidates`, `read_decision_lifecycle`, `CI_REFUSE_PATTERNS`; the routing record; the `adopt` subcommand of `core.py`;
+Minted: `tools/memory-tree/adopt_program.py` with `scan_practices`, `derive_practice_rank`,
+`derive_candidate_routes`, `read_decision_lifecycle`, `CI_REFUSE_PATTERNS`; the routing record; the `adopt` subcommand of `core.py`;
 the door flags `--reconstructed-from`, `--source` and `--imported-from`; the kinds `census`,
-`ruling`, `baseline`; the home sentinel `ledger`; the five item rows; `help/adopt.md`. Naming cells:
+`ruling`, `baseline`; the home sentinel `ledger`; the program segment `adopt` and the route target `end`;
+the plants `adopt-need` and `end-on-step`; the five item rows; `help/adopt.md`. Naming cells:
 each function asked of the lexicon's `--suggest` under `--as py.function` at the pass.
 
 ### Migration
@@ -326,21 +351,22 @@ The program runs only when called. Every default is the passive one: no owner wa
 ### Files touched (estimate)
 
 - `tools/memory-tree/adopt_program.py` (new)
-- `tools/playbook/core.py`: the `adopt` dispatcher
-- `tools/playbook/render_playbook.py`: `KIT_PLAYBOOK_RENDER_VERSION` moved
-- `tools/memory-tree/gov_record.py` and `tools/memory-tree/build_records.py`: S2, and S1's two per-kind rows
+- `tools/playbook/core.py`: the `adopt` dispatcher and the owner proof, S3, S5
+- `tools/memory-tree/gov_record.py` and `tools/memory-tree/build_records.py`: S2, and S1's two `KINDS` rows
 - `tools/memory-tree/tree_lib.py`: `census` and `ruling` in `TYPED_RECORD_KINDS`, S1
 - `tools/memory-tree/record_kinds.py`: the `ledger` sentinel
 - `tools/memory-tree/record-kinds.toml`: the three rows
-- `tools/loop/item-schema.toml`: the two `[[record-version]]` pins, S9
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION` moved
+- `tools/loop/loop.toml`: the five items and the two `[[record-version]]` rows, S9
+- `tools/loop/loop_lib.py`: `adopt` in `PROGRAM_SEGMENTS`, the `end` target and two plants, S9
+- `tools/loop/README.md`
 - `tools/memory-tree/HYGIENE.template.md` (the source) and `memory/HYGIENE.md` (its render)
-- `tools/loop/loop.toml`: the five items and `item.test.seed`'s need
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `tools/policy/policy.py` (`KIT_POLICY_VERSION`)
-- `.governance/policy.json`: regenerated, in its own commit
+- `tools/policy/catalogue.toml` and `tools/policy/unsummarised-keys.txt`, S10
+- `.governance/policy.json` and `help/reference/policy.md`: regenerated, S10
 - `tools/memory-tree/README.md`
-- `help/adopt.md` (new)
-- `help/README.md`
+- `help/adopt.md` (new), `help/README.md` and `help/loop.md`
+
+No path above is on the `watch:` list of `memory/guides/SESSION-KICKOFF.md`, so no manifest re-stamp is
+owed; each kit's version constant is the lander's.
 
 ### Alternatives rejected
 
@@ -355,11 +381,13 @@ The program runs only when called. Every default is the passive one: no owner wa
 
 - security — the census reads and never executes: CI files are parsed as text, a deploy, publish or
   push job is refused at the census, and nothing in the adopter's tree runs. Owner rulings pass the
-  owner proof. The door validates every field and every origin fact at the write boundary.
+  owner proof in `core.py` and are refused under a build lease. WHAT IT DOES NOT CHECK: a direct run of
+  `adopt_program.py` outside `core.py` skips the terminal proof, and the lease refusal alone holds it.
+  The door validates every field and every origin fact at the write boundary.
 - perf / scale — one `git ls-files` and one `git grep -c` per marker class; decisions scale with the
   candidates, each rated once per round.
 - error / empty / loading states — a repository with no practices writes no census record and says
-  so; an agreement below 0.8 moves nothing; a missing build or unit refuses.
+  so; an agreement below `PASS_KAPPA` moves nothing; a missing build or unit refuses.
 - observability — every verb prints what it wrote, each refusal names its rule, and the routes
   instrument keeps both raters' answers so the agreement can be re-derived.
 - risks — a practice class the census does not know stays uncounted; the classes are a table this
@@ -381,17 +409,17 @@ The program runs only when called. Every default is the passive one: no owner wa
   the recommendation `alongside`; with `retrofit.practice-pending = "propose-retire"` committed, the
   recommendation is `retire` and the practice reads `retire proposed`; `--rule <record> import` on
   `release` exits 2, a second ruling of one practice exits 2, and a ruling from a caller failing the
-  owner proof exits 2.
+  owner proof, or minting under the build lease, exits 2.
   Red when: an unruled practice reads retired, or an automated caller writes a ruling.
 - **AC3** — When the plant `split` rates four candidates, both raters `major` on one, both `minor` on
-  one, `waiver` and `process-rule` on one and `major` and `minor` on another, at an agreement of 0.8
-  or more, the routing record holds four rows with lifecycle `reconstructed` and an origin
+  one, `waiver` and `process-rule` on one and `major` and `minor` on another, at an agreement of
+  `decision_rubric.py#PASS_KAPPA` or more, the routing record holds four rows with lifecycle `reconstructed` and an origin
   `reconstructed@<sha8> <source>`, the two split ones settled `split` with `Major` `no`; under
   `author-rubric` `--ratify` lists none; under `docs-owner-ratifies` it lists the major one and the
   two split ones.
   Red when: the planted split candidate is settled major, or is listed for ratifying under
   `author-rubric`.
-- **AC4** — When the plant `floor` rates route files whose `derive_kappa` agreement is below 0.8, the
+- **AC4** — When the plant `floor` rates labels files whose `derive_kappa` agreement is below `PASS_KAPPA`, the
   verb exits 3 naming the agreement and writes no routing record; with `flow.route-backs = 1`
   committed, a second below-floor round exits 3 naming the exhausted bound.
   Red when: a candidate moves below the floor, or rounds run past the bound.
@@ -418,12 +446,13 @@ The program runs only when called. Every default is the passive one: no owner wa
   (PLAY-dOrderedCharter-42 S4) runs, it writes a `census` and a `ruling` record and reads each `bound`.
   Red when: the `ledger` sentinel is read as a literal home or passes an unknown leg, or a census or
   ruling record reads malformed.
-- **AC10** — When `python loop_lib.py --check` runs at the pass tip, its population holds the five
-  `item.adopt.*` rows and `item.test.seed` needing `item.adopt.census`; with a planted need naming an
-  undeclared item, it exits 1 naming it.
-  Red when: an adopt item is outside the program check.
-  fixture: needs §8 F2's and F5's asks landed in dDeclaredLoop; until then the rows are a stand-in
-  the check names.
+- **AC10** — When `python tools/loop/loop_lib.py --check` runs at the pass tip, it exits 0 and prints
+  the `adopt` program's five `item.adopt.*` rows; `python tools/loop/loop_items.py check` prints
+  `loop: record-version record-kind.census · 1` and the same for `record-kind.ruling`;
+  `python tools/loop/termination.py check` names no `item.adopt.` row; `--fixture --plant adopt-need`
+  exits 1 naming the undeclared need, and `--fixture --plant end-on-step` exits 1 naming `end` on a
+  step's row.
+  Red when: an adopt item is outside the program check, or `end` passes outside the adopt program.
 - **AC11** — When `python policy.py get retrofit.reconstruct` runs with no value set it prints
   `on-touch`, and after `policy.py lists --write` the summary list names none of the three keys.
   Red when: a row is missing or still unsummarised.
@@ -433,9 +462,10 @@ The program runs only when called. Every default is the passive one: no owner wa
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit epoch (shipped bytes move, the version moves)` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `codebase-map gate coverage` · `branch-guard self-test` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `record-kinds` · `loop definition` · `loop definition fixtures` · `loop item kind` · `loop termination` · `docs` · `help reference pages` · `kit epoch (shipped bytes move, the version moves)` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `policy fixtures` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
 
 New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · `adopt_program.py --selftest` runs every plant under the `record-kinds` leg, its failing case staged by a router that writes a split candidate major · none
+New arm: tools/loop/loop_lib.py · covers AC10 · the plants `adopt-need` and `end-on-step` join `loop_lib.py --selftest`, each staging a row the check refuses · none
 
 ## 8. Open questions
 
@@ -446,7 +476,7 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   carrier; (c) has no `**Serves:**` binding for a ruling. RESOLVED (agent, 2026-10-26, delegated):
   (a), rung 3, every write through the door's existing minting rule. widens: none · relaxes: none
 - **F2 — How is an adopt item declared, when the item schema names one of five steps?**
-  TOOL-dDeclaredLoop-12 §3 keeps every adopt item out of the five steps, and TOOL-dWitnessedBar-15 §8
+  TOOL-dDeclaredLoop-12 section 3 keeps every adopt item out of the five steps, and TOOL-dWitnessedBar-15 section 8
   F4 recommends the same ask for `item.test.seed`. Options: (a) ask dDeclaredLoop that an `[[item]]`
   row may name `program = "adopt"` in place of `step`; (b) declare the rows under `step.test`; (c)
   keep the items outside `loop.toml`. (b) misplaces them and (c) leaves the item join blind.
@@ -456,7 +486,8 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   `[adopt]` table, and TOOL-dDeclaredLoop-12's schema requires a step", accept "an `[[item]]` row
   naming `program = "adopt"` in place of `step` is held by `check_program`'s need, outcome, route and
   layer rules and not its step-exit rule, seen on a planted adopt row with an undeclared need".
-  widens: none · relaxes: none
+  widens: none · relaxes: none · Re-pointed at rev-7 by F7: the `item.adopt.` rows join
+  `PROGRAM_SEGMENTS`, and the filed ask, TOOL-dDeclaredLoop-118, stays for `item.test.seed`.
 - **F3 — How does the `baseline` kind name its home, when each population's home differs?**
   Options: (a) a sentinel `ledger` meaning each registration's own `home` and `leg`, resolved by
   `read_registrations`; (b) the comma list of every registered home typed into the row; (c) one glob
@@ -465,7 +496,7 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   widens: none · relaxes: none
 - **F4 — What does `adopt reconstruct` reconstruct?** The design says "records for code no unit
   touched" and names the first-touch dossier as the reconstructed record's other source
-  (retrofit.md:455). Options: (a) dossiers for the paths no dossier claims, where the codebase map is
+  (`memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md` `[origin]`). Options: (a) dossiers for the paths no dossier claims, where the codebase map is
   installed; (b) every record kind a unit pass writes; (c) code purposes. (b) names kinds whose
   first-touch writers are dScopedBuild's and unbuilt; (c) are not records and are
   TOOL-dLinkedLibrary-15's. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3. widens: none · relaxes: none
@@ -474,21 +505,31 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   `done` and `skipped` end the program, and a route names a declared item, `transition` or
   `stand-in:<path>` (TOOL-dDeclaredLoop-12 S3). Options: (a) join F2's ask: on a `program = "adopt"`
   row, `check_program` admits the target `end`; (b) a declared exit item `item.adopt.exit`, a node
-  flow-steps' `[adopt]` table (`flow-steps.md:710-719`) does not name, so the design owns no such
+  flow-steps' `[adopt]` table (`memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-flow-steps.md`) does not name, so the design owns no such
   node; (c) `transition`, which reads a cross-step move the transition tables join both ways
-  (TOOL-dDeclaredLoop-12 §3), from a program with no step. (b) mints an undesigned node and (c) a
+  (TOOL-dDeclaredLoop-12 section 3), from a program with no step. (b) mints an undesigned node and (c) a
   transition no table holds. Recommendation: (a). RESOLVED (owner, 2026-11-05): (a) join F2's ask, the
   target `end`. The ask the build run files in dDeclaredLoop's `BACKLOG.md`, with F2's: "an
   adopt-program item's terminal outcome routes to `end`" · accept `check_program` admits `end` on a
-  `program = "adopt"` row and refuses it on a step row, seen on one planted row of each.
+  `program = "adopt"` row and refuses it on a step row, seen on one planted row of each. At rev-7 the
+  ask was never filed (DERIVED, `git grep` over `memory/` at `130ed96c3`); F7 lands the target here.
 - **F6 — How does the `baseline` row land, now that the factory refuses a `rows` row?** S1 assumed
   `record_kinds.py new` wrote all three rows. As built,
   `tools/memory-tree/record_kinds.py#add_record_kind` writes the forms `fields`, `fence` and
   `generated` alone. Options: (a) the `baseline` row is appended by hand in the registry's column
   order, and `python record_kinds.py --write` re-renders the view; (b) `NEW_FORMS` gains `rows` in
-  this unit or in TOOL-dLinkedLibrary-1, whose §8 F5 puts the same choice for the `decision` row.
+  this unit or in TOOL-dLinkedLibrary-1, whose section 8 F5 puts the same choice for the `decision` row.
   Recommendation: (a), one answer for both specs: every `rows` row at HEAD was written by hand.
   RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F7 — Who lands the adopt rows' step and the `end` target, now neither ask is built?** At
+  `130ed96c3` F2's ask is TOOL-dDeclaredLoop-118, filed and unspecced; F5's was never filed; and
+  `tools/loop/loop_lib.py#PROGRAM_SEGMENTS` is the seam three no-step programs joined, each row at
+  `step = "none"`. Options: (a) this unit adds `adopt` to `PROGRAM_SEGMENTS` and has `check_program`
+  admit `end` on an `item.adopt.` row alone, the owner's F5 accept as AC10, routing the census and a
+  ruling to the seed's tool as a stand-in while `item.test.seed` waits; (b) S9 waits on
+  TOOL-dDeclaredLoop-118 and a filed `end` ask, AC10 unobservable until both land. (a) meets AC10 and
+  keeps F5's target and reuses the seam M5 found; (b) leaves S9 unbuildable.
+  RESOLVED (agent, 2026-12-07, delegated): options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: `check_program`'s route rule, on `item.adopt.` rows alone
 
 ## 9. Revision log
 
@@ -500,21 +541,25 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
 - rev-4 · 2026-11-05 · §2 S9 · §4 "The items" · §8 F5 · the owner resolved F5 to (a), by `2026-11-05-prompt-TOOL-dLinkedLibrary-8-owner-forks`: an adopt item's terminal outcome routes to `end`, the ask filed with F2's in dDeclaredLoop's `BACKLOG.md`.
 - rev-5 · 2026-11-05 · §2 S1 · the cite of TOOL-dTotalRecall-1's verb taking no flag for the other columns names its section, `TOOL-dTotalRecall-1 S9`, not `:101-102`, which that spec's rev-5 moved onto its S8; cross-check row 9, no design change, by the brief prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-reground.md
 - rev-6 · 2026-12-03 · §2 preconditions, S1, S10 · §7 · §8 F6 added, open · §10 · the leg line gains the five legs whose guards `tools/memory-tree/tree_lib.py` and `tools/memory-tree/check-memory-hygiene.sh` trip; S1 states the factory as built and its landing order, the tuple and per-kind table before `new` and the `unarmed` lines by hand; the policy read is cited as `tools/memory-tree/tree_lib.py#read_policy_value` with its `LookupError` fallback; how the `baseline` row lands is the open fork F6, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 13 and 14.
+- rev-7 · 2026-12-07 · section 2, S1 to S3, S5, S6, S9, S10, S12 · section 3 Edges · section 4 · section 5 · section 6 AC2 to AC4, AC10 · section 7 · section 8 F2, F4, F5 notes, F7 added, resolved · section 10 · re-aligned to `130ed96c3` by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-8-alignment-brief. R1: every precondition re-read CLOSED; divergences named: `commit_trailers.decided` is `read_commits`, and the unbuilt `program = "adopt"` ask, the unfiled `end` ask and the absent `item.test.seed` are settled by F7 onto `PROGRAM_SEGMENTS`; the owner proof is `check_terminal_proof` in `core.py`, plus a lease refusal. R2: `census` and `ruling` take the typed home glob, `Caused-by` and its cardinality, and the door's `Made-by`; the record-version pins move to `tools/loop/loop.toml`; the owner items take `waits`, `deadline` and `on-deadline`, the decisions item `draws`, for `tools/loop/termination.py`; `help/reference/policy.md` re-renders; `check-memory-hygiene.sh` and every version constant leave Files touched. R3: S6 reads unit 1's `read_label_rows`, `derive_kappa`, `PASS_KAPPA`. Line cites re-spelled; `rank_practices` and `route_candidates`, refused by the lexicon, renamed; the leg line re-derived by `--legs-for`. No hand-off payload moves (units 9, 10, 23, 37, 47, 51, 52); the external consumes-from line is restated.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dTotalRecall-1's registry and factory for the three kinds, with its
 `check_record_kinds` taught the `ledger` sentinel; TOOL-dTotalRecall-2's door, which gains the origin
-derivation rather than a second writer; PLAY-dOrderedCharter-7's `core.py` for the dispatcher;
-TOOL-dDeclaredLoop-12's item rows; TOOL-dDeclaredLoop-23's `decided` for trailers;
-TOOL-dLinkedLibrary-1's `derive_kappa`. `python tools/codebase-map/reuse_lookup.py "census of a
+derivation rather than a second writer; PLAY-dOrderedCharter-7's `core.py` for the dispatcher and
+PLAY-dOrderedCharter-15's `tools/playbook/instructions_edit.py#check_terminal_proof` for the owner
+proof; TOOL-dDeclaredLoop-12's item rows on the no-step seam
+`tools/loop/loop_lib.py#PROGRAM_SEGMENTS`; `tools/memory-tree/commit_trailers.py#read_commits` for
+trailers; TOOL-dLinkedLibrary-1's `derive_kappa` and `read_label_rows`. `python tools/codebase-map/reuse_lookup.py "census of a
 repository's own practices lint configs ci jobs decision documents codeowners"` ranked `census`
 (`tools/memory-tree/merge-rows.py`), `CensusRefused` (`tools/process-monitor/census.py`) and
-`derive_census_tree` (`tools/policy/policy.py:1043`); each counts something else (merge rows,
+`tools/policy/policy.py#derive_census_tree`; each counts something else (merge rows,
 processes, an install receipt), so no existing seam fits the practice census, and
 `tools/govkit/census.py` is a fork census, read only for its read-only shape. Scout D's lines
-agreed with source at base (`govkit.py:12611`, `catalogue.toml:1524-1539`); its proposal to edit
-`tree_lib.py:406` stands in the form the parents now give it: S1 adds `census` and `ruling` to
+agreed with source at base and, re-read at `130ed96c3`, still do (`tools/govkit/govkit.py#cmd_adopt`,
+the three `retrofit.*` rows of `tools/policy/catalogue.toml`); its proposal to edit
+`tools/memory-tree/tree_lib.py` stands in the form the parents now give it: S1 adds `census` and `ruling` to
 `TYPED_RECORD_KINDS` (PLAY-dOrderedCharter-42 S1), since `RECORD_KIND_TOKENS` is the four untyped
 tokens plus that tuple and no registry row joins it on its own (TOOL-dTotalRecall-18 S7). The policy
 keys are read through the memory-tree kit's one policy read,
