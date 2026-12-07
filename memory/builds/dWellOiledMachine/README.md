@@ -178,7 +178,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-38.md) | 18 | 2 | CLOSED | rev-6 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-77 — a session is bound as the owner only when no machine launcher started it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md) | 18 | 2 | CLOSED | rev-5 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap](spec/2026-10-26-spec-TOOL-dWellOiledMachine-23.md) | 19 | 2 | DEFERRED | rev-9 | 2026-12-06 |
-| [TOOL-dWellOiledMachine-73 — the orientation card stored through the runtime kit where it resolves, and at its legacy home where it does not](spec/2026-10-27-spec-TOOL-dWellOiledMachine-73.md) | 19 | 2 | DEFERRED | rev-3 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-73 — the orientation card stored through the runtime kit where it resolves, and at its legacy home where it does not](spec/2026-10-27-spec-TOOL-dWellOiledMachine-73.md) | 19 | 2 | DEFERRED | rev-4 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-11 — workspaces by `build.worktree`: the allocator, the commit queue, integration before release, and a sweep that reaps only what it allocated](spec/2026-10-26-spec-TOOL-dWellOiledMachine-11.md) | 20 | 2 | DEFERRED | rev-7 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-33 — the `Gov-*` trailers written from the binding at every commit site, and the commit-key check at the push and in `commit-msg`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-33.md) | 21 | 2 | DEFERRED | rev-8 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-35 — the session node derived from bindings: `runs-in` and `after`, acts and sessions as native-id classes, the live inbox and the card's session list](spec/2026-10-26-spec-TOOL-dWellOiledMachine-35.md) | 22 | 2 | DEFERRED | rev-7 | 2026-12-06 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 510 bound to this build, across 4 record folder(s).
+Records: 514 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -449,12 +449,12 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md`, `2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md` and 190 more under prompts/ |
+| briefs | `2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md`, `2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md` and 193 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-07-build-TOOL-dWellOiledMachine-966-red-fix-30.md`, `2026-12-07-build-TOOL-dWellOiledMachine-39-red-fix-40.md` and 39 more under build/ |
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
-| widen | `2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24.md`, `2026-12-06-build-TOOL-dWellOiledMachine-1-widen-23.md` and 22 more under build/ |
+| widen | `2026-12-07-build-TOOL-dWellOiledMachine-77-widen-25.md`, `2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24.md` and 23 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
 | logs | `2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-967-acceptance-ledger.md` and 36 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |

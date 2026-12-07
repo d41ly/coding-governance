@@ -35372,6 +35372,7 @@ memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-7.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-8.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
 memory/builds/dWellOiledMachine/build/2026-12-05-build-TOOL-dWellOiledMachine-88-widen-9.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-13
+memory/builds/dWellOiledMachine/build/2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24.md	BUILD-METHOD M4	1	ecdd65510af74215f1dd7b7871c6a3c2efef4777	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-25
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	resume-tick.sh:385	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	tools/workflows/unattended-build.js:49-61	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	.claude/roles.json:43	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35447,6 +35448,9 @@ memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-88-3-spec-writer.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-10
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-88-frozen-72-brief.md	model.py:147	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-11
 memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine-88-frozen-72-brief.md	record.py:1217-1221	1	5401e49369762f79d36f2a66a8aa64dcd99145c4	widened:2026-12-05-build-TOOL-dWellOiledMachine-88-widen-12
+memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-1-prompt-writer.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
+memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
+memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	.governance/policy.json:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	adopt-runlog.sh:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md	adopt-unattended.sh:635	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36010,6 +36014,7 @@ memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.m
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-72.md	tools/runlog/runlog.py:472	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-74.md	tools/workflows/tier2-review.template.js:1365	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-74.md	tools/workflows/tier2-review.template.js:39	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-78.md	tools/run-gates/run-gates.sh:1626	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-78.md	tools/unattended/lib-unattended.sh:645-669	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-78.md	tools/unattended/lib-unattended.sh:661	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36846,7 +36851,3 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-1-prompt-writer.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
-memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
-memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
-memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24

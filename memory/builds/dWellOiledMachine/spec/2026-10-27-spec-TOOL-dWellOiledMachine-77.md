@@ -12,6 +12,7 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-77-deviation-771.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-77-deviation-771.md) | deviation | — |
 | [2026-12-06-build-TOOL-dWellOiledMachine-77-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-77-acceptance-ledger.md) | journal | — |
 | [2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24.md](../build/2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24.md) | widen | — |
+| [2026-12-07-build-TOOL-dWellOiledMachine-77-widen-25.md](../build/2026-12-07-build-TOOL-dWellOiledMachine-77-widen-25.md) | widen | — |
 | [2026-12-07-prompt-TOOL-dWellOiledMachine-77-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md) | journal | — |
