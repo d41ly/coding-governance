@@ -510,3 +510,9 @@ value needs Universal Ctags: a ctags whose `--version` fails or names another bu
 ctags runs with `--options=NONE` in a scratch directory with `CTAGS` and `ETAGS` dropped, so no option file or
 variable of the adopter's adds to it. A ctags overload is a row of its own, keyed `#2`, `#3` in line order. The user
 page is `help/code-languages.md` in gov.
+
+`gov_code.py` is the record's reader for an agent (TOOL-dLinkedLibrary-14): `show`, `callers` and `tests` of one
+definition, `where` for a whole word over the tracked files, and `map [<kit>]` for the code by kit, each reading
+`derive_code_record` in process. On a degraded record, or a file whose `none:<ext>` the `languages` cell holds,
+`show`, `callers` and `tests` name why and fall to `where`, one `git grep` that carries the `scan_words_py` block
+inline. The user page is `help/code.md` in gov.

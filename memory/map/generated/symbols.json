@@ -6928,6 +6928,11 @@
       "file": "tools/gate-lint/fork-count.sh"
     },
     {
+      "id": "check_callers",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "check_calls_invariant",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -8033,6 +8038,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_floor",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "check_floor_bash",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -9091,6 +9101,11 @@
       "id": "check_manifest",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "check_map",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "check_map_arms",
@@ -11153,6 +11168,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_show",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "check_shrink_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -11858,6 +11878,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "check_target",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "check_target_local_config",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -11906,6 +11931,11 @@
       "id": "check_test_path",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "check_tests",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "check_time_classes",
@@ -12456,6 +12486,11 @@
       "id": "check_when_forms_agree",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_where",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "check_whole_conflict",
@@ -14443,6 +14478,16 @@
       "file": "tools/runlog/follow_through.py"
     },
     {
+      "id": "derive_callees",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
+      "id": "derive_callers",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "derive_candidate",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
@@ -15351,6 +15396,11 @@
       "id": "derive_flaked",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "derive_floor",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "derive_floor_breaches",
@@ -18591,6 +18641,11 @@
       "id": "derive_termination_composition",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "derive_tests",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "derive_tether_reads",
@@ -22505,6 +22560,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
     {
@@ -25108,6 +25168,11 @@
       "file": "tools/memory-tree/corpus_ids.py"
     },
     {
+      "id": "print_definition",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "print_degraded",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -25298,6 +25363,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "print_lines",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "print_liveness",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -25311,6 +25381,11 @@
       "id": "print_mailbox",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_map",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "print_measure",
@@ -25706,6 +25781,11 @@
       "id": "print_wake",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_where",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "print_written",
@@ -36563,6 +36643,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "render_code_map",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "render_code_record",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -41178,6 +41263,11 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "resolve_target",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
       "id": "resolve_template",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -44475,6 +44565,11 @@
     {
       "id": "run_plant",
       "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
+      "id": "run_plant",
+      "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
     {
@@ -45610,6 +45705,11 @@
     {
       "id": "run_selftest",
       "kind": "function",
+      "file": "tools/playbook/gov_code.py"
+    },
+    {
+      "id": "run_selftest",
+      "kind": "function",
       "file": "tools/playbook/positional.py"
     },
     {
@@ -46146,6 +46246,11 @@
       "id": "run_used_after_worktree_removed",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "run_verb",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "run_verb",
@@ -47936,6 +48041,21 @@
       "id": "scan_view_guard",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "scan_words",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "scan_words",
+      "kind": "function",
+      "file": "tools/lib/scan_words.py"
+    },
+    {
+      "id": "scan_words",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "scan_work_orders",

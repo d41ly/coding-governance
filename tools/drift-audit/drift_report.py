@@ -2360,6 +2360,27 @@ def build_backlog_asks_unlabelled(ctx) -> dict:
             "live": len(judged) > 0, "detail": [{"id": i} for i in hits[:20]]}
 
 
+# >>> scan_words_py -- canonical copy: scan_words.py in the gov lib dir (byte-identical; gated)
+def scan_words(root, words, pathspecs):
+    """`(hits, None)`, `hits` each matched word's `{path: count}` over the tracked files `pathspecs` names, every
+    one when it is empty; `({}, None)` on no match, git's exit 1; `(None, <git's last stderr line>)` on any exit
+    above 1, which judges nothing. `-z` splits a path from its match by NUL, never by a ':' a path may hold."""
+    if not words:
+        return {}, None
+    got = subprocess.run(["git", "-C", str(root), "grep", "-o", "-z", "-w", "-F", "-f", "-", "--", *pathspecs],
+                         input="".join(w + "\n" for w in words), capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
+    if got.returncode > 1:
+        return None, ((got.stderr or "").strip().splitlines() or [f"exit {got.returncode}"])[-1]
+    hits: dict = {}
+    for line in got.stdout.splitlines():
+        path, _, match = line.partition("\0")
+        held = hits.setdefault(match.strip(), {})
+        held[path] = held.get(path, 0) + 1
+    return hits, None
+# <<< scan_words_py
+
+
 # Signal 2's sibling for asks (TOOL-aMendedFleet-55): a LIVE ask whose id tracked product source
 # cites may describe work that already shipped. REPORT-ONLY and pinless, because source legitimately
 # cites an ask it has not fixed yet — a forward reference reads exactly like a fix here — and no
@@ -2376,19 +2397,10 @@ def build_open_asks_cited_by_source(ctx) -> dict:
     ids = sorted({r["id"].strip() for r in judged})
     cited: dict = {}
     if ids:
-        # `-z` so a path is split from its match by NUL, not by a ':' a path may hold. Exit 1 is
-        # "no match", a clean zero; anything above it is git failing, which judges nothing.
-        hit = subprocess.run(["git", "-C", str(ctx.root), "grep", "-o", "-z", "-w", "-F", "-f", "-",
-                              "--", *ctx.evidence_globs],
-                             input="".join(i + "\n" for i in ids), capture_output=True, text=True,
-                             encoding="utf-8", errors="replace")
-        if hit.returncode > 1:
-            said = ((hit.stderr or "").strip().splitlines() or [f"exit {hit.returncode}"])[-1]
+        cited, said = scan_words(ctx.root, ids, ctx.evidence_globs)
+        if cited is None:
             return {"signal": name, "value": 0, "of": 0, "tolerance": None, "gateable": False,
                     "live": False, "detail": [{"note": f"git grep failed: {said[:240]}"}]}
-        for line in hit.stdout.splitlines():
-            path, _, match = line.partition("\0")
-            cited.setdefault(match.strip(), set()).add(path)
     seen = ctx.git.run("ls-files", "--", *ctx.evidence_globs)
     evidence_files = len(seen.stdout.split()) if seen.returncode == 0 else 0
     detail = sorted(({"id": r["id"].strip(), "status": r.get("status"),

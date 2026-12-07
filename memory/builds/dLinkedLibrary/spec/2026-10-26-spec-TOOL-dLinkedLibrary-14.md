@@ -13,6 +13,7 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-14-deviation-141.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-14-deviation-141.md) | deviation | — |
 | [2026-10-28-build-TOOL-dLinkedLibrary-14-deviation-142.md](../build/2026-10-28-build-TOOL-dLinkedLibrary-14-deviation-142.md) | deviation | — |
+| [2026-12-07-build-TOOL-dLinkedLibrary-14-acceptance-ledger.md](../build/2026-12-07-build-TOOL-dLinkedLibrary-14-acceptance-ledger.md) | journal | — |
 | [2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md](../build/2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md) | deviation | — |
 | [2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md](../build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md) | widen | — |
 | [2026-12-07-build-TOOL-dLinkedLibrary-14-widen-19.md](../build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-19.md) | widen | — |

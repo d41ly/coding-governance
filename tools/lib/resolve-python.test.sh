@@ -519,6 +519,7 @@ owned_tempdir_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
 owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
 check_suite_grant|$ROOT/$KIT_REL/suite-grant.sh|$KIT_REL/suite-grant
 suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
+scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 "
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
