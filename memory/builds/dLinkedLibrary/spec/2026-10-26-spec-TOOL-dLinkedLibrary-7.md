@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-7 — the `annotations` leg, the lookup under `annotations.lookup`, the read hook on shell reads, and the follow-through test
 
-**Status:** INPROGRESS · rev-5 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 15 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-6 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 15 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0244@e14fc5fd whole
 **Carries:** node:policy-key.annotations.lookup
@@ -24,8 +24,11 @@
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-7-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-7-1-spec-writer.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-7-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-7-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-7-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-3-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-7-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-4-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-7-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-alignment-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-7-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-build-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
@@ -71,24 +74,39 @@ Preconditions this unit calls and does not build, each read at the run branch's 
 | the transcripts | `tools/runlog/extract.py#resolve_session_tree`, `tools/runlog/extract.py#read_records`, `tools/runlog/extract.py#extract_segments` | the runlog kit | one session's records, and a shell command's segments |
 
 - **S1** — The leg `annotations`, declared once by `python tools/run-gates/leg_factory.py new
-  annotations --kit memory-tree --argv '["python3", "{kit}/annotations.py", "check"]' --subject repo
-  --chunk declarations --stage step.test --tests feature.annotation-style --enforces practice.one-fact
-  --purpose "runs the annotation checks over the tracked tree"`. That call appends a `[[gate_leg]]`
+  annotations --kit memory-tree --argv '["python3", "{kit}/annotations.py", "check", "--only",
+  "markers,grammar,resolve,feature,span"]' --subject repo --chunk declarations --stage step.test
+  --tests feature.annotation-style --enforces practice.one-fact --purpose "runs the annotation checks
+  over the tracked tree"`. That call appends a `[[gate_leg]]`
   row and its `[gate_leg.gov]` sub-table to `tools/memory-tree/kit.toml` and renders
   `tools/gate-legs.json`. It takes no `--guard`, so the leg runs on every bar as `drift-audit records`
   does. Its `ceiling` is measured at its first clean run and written into the `[gate_leg.gov]`
   sub-table, and `leg_factory.py --write` renders it. `annotations.py check` with no `--only` runs
   every entry of `tools/memory-tree/annotations.py#ARMS` in one process and exits the highest arm
-  exit: 1 where an arm finds, 2 where an arm refuses. The leg's name is the `leg` value of
-  TOOL-dLinkedLibrary-11's two `[[ledger]]` rows in `tools/memory-tree/kit.toml`,
-  `annotation-resolve-legacy` and `untouched-long-blocks`, which key both populations to this leg.
-  Both homes are seeded at the head, `memory/project/annotation-resolve-legacy.txt` and
-  `memory/project/untouched-long-blocks.txt`. The budget arm exited 0 over its home at
-  TOOL-dLinkedLibrary-11's pass, by that unit's acceptance ledger, its AC10 line. The full `check`
-  at the head is not observed by this spec pass, which runs no leg. So the pass runs `annotations.py
-  check` before it declares the leg. Where an arm finds there, the pass declares nothing and returns a
-  divergence naming the arm and its findings, since each arm's unit is CLOSED and a leg landed red
-  holds every bar.
+  exit: 1 where an arm finds, 2 where an arm refuses.
+  - The arm set (section 8 F6): `tools/memory-tree/annotations.py#main` takes `--only` as one
+    `ARMS` key or a comma-separated set of them, and runs the named arms in table order in one
+    process, exiting the highest arm exit. A member outside `ARMS`, an empty member or a repeated
+    `--only` prints the usage line and exits 2, and `--measure` still takes exactly one arm, `resolve`
+    or `budget`. The leg's set names every arm but `budget`, which is held dark: the leg does not run
+    it, and the repair unit section 8 F6 recommends turns it on by re-declaring the leg's argv as
+    `check` with no `--only`. Until then the bar grades no touched block's length, no note head's
+    bytes and no `untouched-long-blocks` row; the arm's plants still run red and green under
+    `annotations selftest`.
+  - The leg's name is the `leg` value of TOOL-dLinkedLibrary-11's two `[[ledger]]` rows in
+    `tools/memory-tree/kit.toml`, `annotation-resolve-legacy` and `untouched-long-blocks`, which key
+    both populations to this leg. Both homes are seeded at the head,
+    `memory/project/annotation-resolve-legacy.txt` and `memory/project/untouched-long-blocks.txt`; the
+    second is compared on the bar once `budget` is on.
+  - The precondition, at the run branch's head: the leg's own argv, `annotations.py check --only
+    markers,grammar,resolve,feature,span`, exits 0. The rev-5 pass observed those five arms print no
+    finding at `4a4a53563` (DERIVED, the divergence brief
+    2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief), and this spec pass runs no arm. So the
+    pass runs the leg's argv before it declares the leg. Where an arm of the set finds there, the pass
+    declares nothing and returns a divergence naming the arm and its findings, since each arm's unit
+    is CLOSED and a leg landed red holds every bar. A `budget` finding is no divergence, since the leg
+    does not run that arm.
+
   Beside it, the module's own suite gets its leg, `annotations selftest`, declared the same way:
   `--kit memory-tree --argv '["python3", "{kit}/annotations.py", "--selftest"]' --subject kit --chunk
   selftests --guard '["{kit}/", "{prefix}/playbook/", "{prefix}/policy/"]' --stage step.test --tests
@@ -124,7 +142,8 @@ Preconditions this unit calls and does not build, each read at the run branch's 
   `<path> · line <line> · <tags> · <definition> → <target>[ · refs <refs>] · <mark>`; `--json` prints the
   rows as one JSON list, each object the scan's fields and `source`. A refused policy read exits 2
   naming the key. `tools/memory-tree/annotations.py#run_plant` gains two `arm` values, `check`, every
-  `ARMS` entry run as `main`'s loop runs them, and `lookup`. Observed by AC2 and AC3.
+  `ARMS` entry run as `main`'s loop runs them, or the arms of `<set>` under `check:<set>`, the set
+  `--only` takes (S1), and `lookup`. Observed by AC2 and AC3.
 - **S3** — The read hook, `tools/hooks/annotations-read.js`, PostToolUse on `Read|Grep|Bash|PowerShell`
   through `tools/hooks/annotations-read.fragment.json`, whose fields are those
   `tools/hooks/format-guard.fragment.json` holds. It is merged into `.claude/settings.json` by `python
@@ -214,7 +233,10 @@ Preconditions this unit calls and does not build, each read at the run branch's 
   --write` in a second commit, as TOOL-dLinkedLibrary-1's `5e2aa6764` did. Observed by AC8.
 - **S9** — `help/annotations.md`, as it stands with TOOL-dLinkedLibrary-11's `## The comment budget`
   section and its two `legacy_ledger.py` usage anchors, is extended:
-  - `## What the checks refuse` says the bar runs `check` whole as the `annotations` leg.
+  - `## What the checks refuse` says the bar runs every arm but `budget` as the `annotations` leg,
+    that `budget` runs by hand through `check --only budget` until the repair unit section 8 F6
+    recommends turns it on, and spells the verb's line as `check [--only <arm>[,<arm>]...] [--base
+    <rev>]`.
   - `## The two keys` is retitled `## The three keys`, and its table gains `annotations.lookup` with
     its three values and default.
   - A lookup section shows `python tools/memory-tree/annotations.py lookup --tag <tag>`, `--path` and
@@ -235,6 +257,8 @@ Preconditions this unit calls and does not build, each read at the run branch's 
 ## 3. Non-goals (OUT)
 
 - The arms the leg runs: their units' (the precondition table). This unit adds no rule to any arm.
+- Redefining which comment blocks the `budget` arm counts as touched, and turning that arm on in the
+  leg: the repair unit section 8 F6 recommends.
 - The work order's code-notes slot and `annotations.delivery`: dFurnishedOrders', which reads S2's
   lookup.
 - Widening `tools/memory-recall/recall-opened.js`. It observes which recall hit was read and pushes
@@ -250,9 +274,10 @@ Preconditions this unit calls and does not build, each read at the run branch's 
 - **consumes-from** `TOOL-dLinkedLibrary-12` — `marker`, the registry `check_marker_words` grades as the leg's `markers` arm, and `annotations.py`'s `ARMS` table and `annotations.py --selftest`, which the two legs run
 - **consumes-from** `TOOL-dLinkedLibrary-4` — `parse_note_line`, with `scan_annotations`, `annotations.json` and the `grammar`, `resolve` and `feature` arms behind `annotations.py check`; and `pushed-at-read`, the value whose hook this unit builds
 - **consumes-from** `TOOL-dLinkedLibrary-17` — `check_note_spans`, the leg's `span` arm, run alone by `annotations.py check --only span`
-- **consumes-from** `TOOL-dLinkedLibrary-11` — `annotation-resolve-legacy`, with `untouched-long-blocks` and `check_block_budget`, the populations whose `[[ledger]]` rows name this unit's leg as their `leg`, and the leg's `budget` arm
+- **consumes-from** `TOOL-dLinkedLibrary-11` — `annotation-resolve-legacy`, with `untouched-long-blocks` and `check_block_budget`, the populations whose `[[ledger]]` rows name this unit's leg as their `leg`, and the `budget` arm, which the leg holds dark (section 8 F6)
 - **consumes-from** external — the memory-tree policy read `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8), the hooks kit's exported readers `tools/hooks/scratch-guard.js#readPolicyValue` and `tools/hooks/scratch-guard.js#scanCommandHeads`, the `resolve_bash_js` block, TOOL-dWitnessedBar-11's leg factory, `settings-merge.py --fragment` and the runlog kit's transcript readers
 - **hands-off** `TOOL-dLinkedLibrary-52` — the `annotations selftest` and read-hook legs and the read hook's bounds, which unit 52 completes (ids 37, 48, 73)
+- **hands-off** external — the repair unit section 8 F6 recommends, which the main loop adds to this build through `unattended.sh --rescope dLinkedLibrary --act add` with the id it mints: it redefines a touched comment block, observes the predicate over the real tree, and turns the `budget` arm on by re-declaring the `annotations` leg's argv as `check` with no `--only`
 
 ## 4. Design
 
@@ -298,7 +323,8 @@ Preconditions this unit calls and does not build, each read at the run branch's 
 | `lookup_annotations` | function, `annotations.py` | `py.function`, asked at the pass |
 | `LOOKUP_KEY`, `LOOKUP_VALUES` | constants, `annotations.py` | none declared |
 | `lookup`, `--tag`, `--path`, `--json` | verb and flags of `annotations.py` | none |
-| `leg-all-arms`, `lookup-values` | plants of `annotations.py` | none |
+| `leg-all-arms`, its `leg-set` variant, `lookup-values` | plants of `annotations.py` | none |
+| `check:<set>` | a plant `arm` value of `annotations.py` | none |
 | `tools/memory-tree/annotations.sh` | launcher | none |
 | `tools/hooks/annotations-read.js`, its fragment and suite | hook | none |
 | `ANNOTATIONS_READ_BOUND_MS` | constant, the hook | none declared |
@@ -308,7 +334,8 @@ Preconditions this unit calls and does not build, each read at the run branch's 
 
 ### Rollout
 
-The leg is live at landing and grades the tree under the defaults. The hook is wired at landing and
+The leg is live at landing and grades the tree under the defaults with every arm but `budget`, which
+stays dark until the repair unit section 8 F6 recommends re-declares the leg's argv. The hook is wired at landing and
 silent under every value but `pushed-at-read`; an adopter receives it with the hooks kit and its
 fragment, merged by `settings-merge.py --fragment`.
 
@@ -371,21 +398,28 @@ TOOL-dLinkedLibrary-11 seeded.
   the marker query; the test prints `insufficient` under its floor and chooses nothing.
 - observability — the leg prints each arm's summary line; the test prints its counts and windows.
 - risks — a same-build session that never reads its build folder before the code read counts as
-  cross-build; the control is measured the same way, so the bias falls on both sides of the lift.
+  cross-build; the control is measured the same way, so the bias falls on both sides of the lift. The
+  leg does not run `budget` until the repair unit turns it on, so a long touched block lands
+  ungraded until then (section 8 F6).
 - testing — the plants of section 6 and the hook's suite.
 - migration — none.
 - user docs — `help/annotations.md` and `help/reference/policy.md`, S8 and S9.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python tools/memory-tree/annotations.py check` runs over the tree after the pass, it
-  prints one `annotations: <arm>:` summary line for each of `markers`, `grammar`, `resolve`,
-  `feature`, `span` and `budget`, and exits 0.
-  Red when: an arm is missing from the run, or an arm's findings do not turn the exit to 1.
+- **AC1** — When `python tools/memory-tree/annotations.py check --only
+  markers,grammar,resolve,feature,span`, the leg's argv, runs over the tree after the pass, it prints
+  one `annotations: <arm>:` summary line for each of those five, no `annotations: budget:` line, and
+  exits 0; `check` with no `--only` prints a sixth summary line, `budget`'s. Given `--only
+  markers,nope`, it prints the usage line and exits 2.
+  Red when: an arm of the set is missing from the run, `budget` runs under the set, or a member
+  outside `ARMS` is admitted.
 - **AC2** — When `python tools/memory-tree/annotations.py --fixture --plant leg-all-arms` runs, its
   `all` variant plants one finding per arm and runs `check`, exiting 1 and naming six findings, one per
-  arm; each of its six `less-<arm>` variants leaves one plant out and names five.
-  Red when: an arm's finding is lost from the full run.
+  arm; each of its six `less-<arm>` variants leaves one plant out and names five. Its `leg-set` variant
+  plants the same six and runs `check:markers,grammar,resolve,feature,span`, exiting 1 and naming the
+  five findings of the set and none of `budget`'s.
+  Red when: an arm's finding is lost from the full run, or the set runs an arm it does not name.
 - **AC3** — When `python tools/memory-tree/annotations.py --fixture --plant lookup-values` runs `lookup
   --tag feature.alpha` under a planted `annotations.lookup` of `query-and-map`, `query` and
   `map-index`, the first prints the scan's rows and the index's, marking a row added since the last
@@ -439,7 +473,7 @@ The new copies of the `resolve_python`, `refuse_wrong_shell` and `resolve_bash_j
 `tools/lib/resolve-python.test.sh` populations by that suite's own scan, so no arm of it moves.
 
 New arm: tools/hooks/annotations-read.test.sh · covers AC4 AC5 · the hook over a fixture repository, staged by a shell read that pushes nothing and a second read that pushes again · none
-New arm: tools/memory-tree/annotations.py · covers AC2 AC3 · the `leg-all-arms` and `lookup-values` plants, staged by an arm left out of `check` and a value returning another's rows · none
+New arm: tools/memory-tree/annotations.py · covers AC2 AC3 · the `leg-all-arms` plant with its `leg-set` variant and the `lookup-values` plant, staged by an arm left out of `check`, the `budget` arm run under the leg's set, and a value returning another's rows · none
 New arm: tools/runlog/selftest.py · covers AC6 AC7 · `follow_through.py`'s plants, staged by counting a same-build follow · none
 
 ## 8. Open questions
@@ -485,6 +519,45 @@ New arm: tools/runlog/selftest.py · covers AC6 AC7 · `follow_through.py`'s pla
   hook requiring only `scratch-guard.js` beside it as `format-guard.js` does, and the bash rule the
   block every gov JavaScript launcher of bash carries.
   options: (a) in-process readPolicyValue > (b) a spawned get CLI > (c) a new policy-mirror verb · pick: (a) in-process readPolicyValue · admitted-by: principle.p18
+  widens: none · relaxes: none
+- **F6 — How does the `annotations` leg land while the `budget` arm is red at the run branch's head?**
+  The rev-5 pass, Workflow run `wf_e064750d-483`, ran `annotations.py check` at `4a4a53563` before
+  declaring the leg: `budget` red on 42 findings, every other arm printing none (DERIVED there, by the
+  divergence brief 2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief). The arm's touched set is
+  `git diff -U0` against `tools/memory-tree/annotations.py#resolve_arm_base`, the merge-base with
+  `origin/main`, which is the run's BASE, so it is the whole run's cumulative diff
+  (`tools/memory-tree/annotations.py#derive_touched_blocks`). A lander's version mint edits a header
+  comment line, as the `gov:kit` line of `tools/branch-reconcile/adopt-branch-reconcile.sh` shows, and
+  `untouched-long-blocks` excuses an untouched block only
+  (`tools/memory-tree/annotations.py#check_block_budget`). Options:
+  (a) the leg declared over the five arms green today, `--only` widened to an arm set, `budget` held
+  dark out of that set until a repair unit redefines touched and turns it on;
+  (b) this unit redefines touched inside `annotations.py`: a block counts only where a hunk's changed
+  lines fall inside it and change comment text;
+  (c) the 42 blocks shrunk to the limit (DERIVED, the same brief), across the files they sit in;
+  (d) the arm's base moved from the merge-base with `origin/main` to the unit's own pass base;
+  (e) a base pinned in `.memory-tree.conf` as `ANNOTATIONS_BASE`, which `resolve_arm_base` reads first;
+  (f) the five-arm leg of (a) with no repair unit filed.
+  Weighed by M3's vetoes and the charter's gate and class practices: (b) adds a rule to an arm, which
+  section 3 rules out (veto 1), and its predicate is unmeasured over the real tree, which the class
+  practice asks first. A mint changes comment text inside the header block, so it still counts, and a
+  whole-file comment region stays one block, `.lexicon.conf`'s 455 lines among them (DERIVED, the same
+  brief). (c) writes product files outside this unit's write set (veto 3), and fixes instances the
+  next landing's mint re-reds. (d) changes the arm (veto 1) and leaves the bar's own run, the lander
+  and remote CI, with no unit base to read. (e) writes `.memory-tree.conf`, outside the write set (veto
+  3), types a base beside the history it describes, and every later landing widens its touched set
+  again. (a) and (f) survive; (f) leaves the class with no unit owning it, one more follow-up open.
+  The leg states what it does not check (S1), and the arm's plants still run red and green under
+  `annotations selftest`, so the gate practice holds.
+  Recommendation, filed by the main loop through `unattended.sh --rescope dLinkedLibrary --act add`
+  with the id it mints: a repair unit that redefines a touched comment block so a version mint and a
+  code edit beside a header do not count, settles the whole-file comment region, runs that predicate
+  over the real tree before it lands, extends `--fixture --plant budget-touched` with a header-only
+  touch observed red and then green, and re-declares the `annotations` leg's argv as `check` with no
+  `--only`. This unit's hand-off to it is section 3's Edges block.
+  RESOLVED (agent, 2026-12-07, delegated): (a), rung 3, the most feature-rich survivor: the leg lands
+  green over five arms, and the sixth turns on in the unit that owns its class.
+  options: (a) a five-arm leg and a repair unit > (f) a five-arm leg and no repair unit · pick: (a) a five-arm leg and a repair unit · admitted-by: principle.p18
   widens: none · relaxes: none
 
 ## 9. Revision log
@@ -543,6 +616,19 @@ New arm: tools/runlog/selftest.py · covers AC6 AC7 · `follow_through.py`'s pla
   S32 names `tools/hooks/kit.toml` and `practice.verify` for `annotations selftest` and
   `annotations-read self-test`; at rev-5 the second is declared in `tools/govkit/registry.toml` and both
   carry `practice.gate`, and the hook needs no `readTokenAt` export.
+- rev-6 · 2026-12-07 · section 2 S1, S2, S9 · section 3 non-goals, Edges · section 4 Inventory,
+  Rollout · section 5 risks · AC1, AC2 · section 7 New arm · section 8 F6 · settled by the divergence
+  brief 2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief, after the rev-5 pass
+  `wf_e064750d-483` stopped before any write on the `budget` arm.
+  R1, the fork: F6 resolved (a), the leg declared over every arm but `budget` through `--only` widened
+  to an arm set, `budget` held dark.
+  R2, the follow-on: the repair unit is F6's recommendation, filed by the main loop through `--rescope
+  --act add`, and a `hands-off` external bullet in Edges; the pick changes no arm here, so no
+  header-only plant lands here, and the `leg-set` variant of `leg-all-arms` joins the section 7 arm line.
+  R3, the precondition: S1 runs the leg's own argv at the head before it declares, a `budget` finding no
+  divergence, and the ceiling is still measured at the first clean run.
+  R4, the rest holds: Files touched names the same paths, so the section 7 leg line is re-derived
+  unchanged.
 
 ## 10. Reuse audit
 
@@ -551,7 +637,8 @@ which declares the three legs; scratch-guard's exported readers, `tools/hooks/sc
 and `tools/hooks/scratch-guard.js#readPolicyValue` among them, required as `tools/hooks/format-guard.js`
 requires them; the `resolve_bash_js` block, canonical `tools/lib/resolve_bash.js#scanBash`, carried as
 `tools/policy/policy-mirror.js` carries it; `tools/memory-tree/annotations.py#read_arm_policy`, the
-arms' policy read; the plant runner `tools/memory-tree/annotations.py#run_plant`; the launcher pattern
+arms' policy read; the `--only` flag of `tools/memory-tree/annotations.py#main`, widened to the leg's
+arm set (section 8 F6) rather than a second flag; the plant runner `tools/memory-tree/annotations.py#run_plant`; the launcher pattern
 of `tools/memory-tree/merge-rows.sh`; the fragment wiring of `settings-merge.py --fragment`; and the
 runlog kit's transcript readers, `tools/runlog/extract.py#resolve_session_tree`,
 `tools/runlog/extract.py#read_records` and `tools/runlog/extract.py#extract_segments`.

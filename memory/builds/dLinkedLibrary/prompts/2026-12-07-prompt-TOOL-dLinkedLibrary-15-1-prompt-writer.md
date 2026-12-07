@@ -3,7 +3,7 @@
 
 # gov-prompt-writer handoff — TOOL-dLinkedLibrary-15
 
-<!-- gov:handoff role=gov-prompt-writer build=dLinkedLibrary unit=TOOL-dLinkedLibrary-15 item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-1-prompt-writer.md role-sha=05124eca6a8e task-sha=c5c8b4c15910 -->
+<!-- gov:handoff role=gov-prompt-writer build=dLinkedLibrary unit=TOOL-dLinkedLibrary-15 item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-1-prompt-writer.md role-sha=05124eca6a8e task-sha=2e5a77d8f689 -->
 
 ## Role
 
@@ -77,13 +77,13 @@ Not supplied, optional: `input:code`.
 
 ### input:question
 
-<!-- gov:fact key=cmd:379a5c6efebc:f41b937ec1a7 class=claimed -->
+<!-- gov:fact key=cmd:379a5c6efebc:21a5771dbd5e class=claimed -->
 
-Re-align unit 15's spec to the run branch's head per its alignment brief, items R1 to R7, so its build pass can build it as written.
+Re-align unit 15's spec to the run branch's head per its alignment brief, items R1 to R7, so its build pass can build it as written. Unit 14, which it reads, is now at rev-5: its reader is tools/playbook/gov_code.py and its primitive is scan_words.
 
 ### input:work-order
 
-<!-- gov:fact key=cmd:e16d0f92ef11:305e2702f79b class=witnessed -->
+<!-- gov:fact key=cmd:e16d0f92ef11:3dfe7a428177 class=witnessed -->
 
 `````
 ## Role
@@ -295,7 +295,7 @@ any code span, followed on its item by `options: <o1> > <o2> · pick: <o1> · ad
 
 ### input:spec
 
-<!-- gov:fact key=record:memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md@39a622f13eeb class=claimed -->
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md@5e05d9ef14ef class=claimed -->
 
 ````
 # TOOL-dLinkedLibrary-15 — code purposes: derived first from docstrings and headers, an agent's pass for the rest as `memory.code-enrich` says, keyed to body hashes and joined both ways with a pending population
@@ -316,6 +316,7 @@ any code span, followed on its item by `options: <o1> > <o2> · pick: <o1> · ad
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-fix-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-fix-brief.md) | research | TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-1 |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-15-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-15-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-alignment-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -632,7 +633,7 @@ Recall terms used: `python tools/memory-recall/query.py "how are code purposes d
 
 ### task:reuse
 
-<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@978eb0bcec15 class=claimed -->
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@ff254f3c62a2 class=claimed -->
 
 ```
 each spec's §10 names its seam; the harnesses tools/workflows/unattended-build.js and unattended-unit.js drive the passes.
@@ -640,7 +641,7 @@ each spec's §10 names its seam; the harnesses tools/workflows/unattended-build.
 
 ### card:route
 
-<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@978eb0bcec15 class=claimed -->
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@ff254f3c62a2 class=claimed -->
 
 ```
 - build: dLinkedLibrary
