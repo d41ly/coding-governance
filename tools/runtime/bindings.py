@@ -933,7 +933,7 @@ def run_plant_floor(fx, top):
     floor keys: an act-made commit whose binding is local reads `bound local`, `--check` exits 0, and stderr
     carries the floor's one skipped line."""
     a, act = build_bindings_fixture(top), FIXTURE_ACTS[0]
-    kit = top / "k" / "runtime"
+    kit = top / "k" / HERE.name
     kit.mkdir(parents=True)
     for src in HERE.glob("*.py"):
         shutil.copyfile(src, kit / src.name)

@@ -2183,6 +2183,7 @@ cmd_land() {
       exit 1
     fi
     check_carry_set "$R" || exit 1
+    # arm-signature: not-local · 1 red
     check_carry_bindings "$R" || exit 1
     check_landing_verdict "$(git rev-parse --verify HEAD)" || exit 1
     # THE FENCE READ, once per attempt and before the verdict files are cleared (TOOL-dPlacedRequest-15
@@ -2257,6 +2258,7 @@ cmd_carry() {
     read_tip_object "$R" || exit 3
   fi
   check_carry_set "$R" || exit 1
+  # arm-signature: not-local · 1 red
   check_carry_bindings "$R" || exit 1
   exit 0
 }
