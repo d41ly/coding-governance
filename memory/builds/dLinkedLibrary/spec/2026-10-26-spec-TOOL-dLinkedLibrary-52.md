@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -235,6 +235,7 @@ criterion AMENDED, naming this unit and the item.
 - **consumes-from** `TOOL-dLinkedLibrary-22` — `derive_decision_rows`, which S4 to S6 complete (ids 6, 19, 32)
 - **consumes-from** `TOOL-dLinkedLibrary-25` — the S3 and S4 edits of `memory/DECISIONS.md`, the guide sentence and the `kind: note` refusal, which S7 to S9 and S29 restore or re-point (ids 7, 18, 28, 34)
 - **consumes-from** `TOOL-dLinkedLibrary-11` — the deleted drift signal and `derive_block_anchor`, which S9 and S23 to S24 follow (ids 7, 69, 70)
+- **consumes-from** `TOOL-dLinkedLibrary-107` — the `budget` arm on the bar, whose no-base case exits 2 until S23 reads it as `unarmed`, and its stamp skip, with which S24's banner skip composes in the one anchor rule (ids 69, 70)
 - **consumes-from** `TOOL-dLinkedLibrary-23` — `adopt_instructions.py`, its capture, its paragraph key and its leg, which S10 to S17 and S35 harden (ids 9, 40, 63, 21, 60, 62, 61, 36, 47)
 - **consumes-from** `TOOL-dLinkedLibrary-12` — `annotations.py`'s selftest plants, which S19 composes at run time (id 14)
 - **consumes-from** `TOOL-dLinkedLibrary-17` — deviation record 171's route, which S20 reads (id 15)
@@ -475,6 +476,9 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
   TOOL-dLinkedLibrary-5's S3, AC13 drops its bare-slug probe, and the edge from unit 5 and the
   `library_views.py` line name S26 alone; no other item renumbered, by the brief
   2026-12-06-prompt-TOOL-dLinkedLibrary-5-divergence-brief.
+- rev-6 · 2026-12-07 · §3 Edges · the Edges block gains the bullet mirroring TOOL-dLinkedLibrary-107;
+  no S-item moved, their re-alignment owed when this unit is next, by the brief
+  2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief, item E3.
 
 ## 10. Reuse audit
 

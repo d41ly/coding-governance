@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-11 — the annotation resolve check's legacy and the untouched long comment blocks registered as ledger populations
 
-**Status:** CLOSED · rev-8 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-9 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0248@8c261008 whole
 
@@ -294,6 +294,7 @@ calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first c
 - **consumes-from** external — dWitnessedBar's ledger factory, seed verb, ratchet legs and `drift-pins` population (TOOL-dWitnessedBar-13, -14, -15, -16); dOrderedCharter's `derive_pin_hash` (PLAY-dOrderedCharter-24 S7)
 - **consumes-from** `TOOL-dLinkedLibrary-44` — `scan_comment_lines`, the non-empty default population the `annotation-resolve-legacy` seed reads and `derive_long_blocks` groups (id 22)
 - **hands-off** `TOOL-dLinkedLibrary-52` — `derive_block_anchor` and the budget's compare base, `resolve_arm_base`, which unit 52 settles (ids 69, 70)
+- **hands-off** `TOOL-dLinkedLibrary-107` — `check_block_budget` and `derive_touched_blocks`, with `derive_long_blocks` and the `untouched-long-blocks` rows, which unit 107 redefines, re-keys and puts on the bar
 
 ## 4. Design
 
@@ -662,6 +663,9 @@ New arm: tools/memory-tree/corpus_ids.py · covers AC9 · a scratch tree whose `
   Files touched and its `New arm:` line, AC9 drops its README clause, which still exits 0 at
   `dbe5a8357` but observes nothing this unit builds, and the leg line drops `build-index selftest` and
   `tier2-review self-test`, re-derived from the paths left (F8). Hand-offs: none.
+- rev-9 · 2026-12-07 · section 3 Edges · the Edges block gains the bullet mirroring
+  TOOL-dLinkedLibrary-107, after unit 24's precedent for units 105 and 106; nothing else moved, by the
+  brief 2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief, item E2.
 
 ## 10. Reuse audit
 
