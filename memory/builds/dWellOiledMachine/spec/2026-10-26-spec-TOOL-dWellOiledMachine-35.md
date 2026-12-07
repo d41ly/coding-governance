@@ -332,7 +332,7 @@ tables directory named by `GOV_HARNESS_TABLES` holding a `claude-code.toml` whos
 
 ## 7. Gates
 
-`govkit acceptance matrix` · `playbook render selftest` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `unattended kit gate` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `runtime points registry` · `leak shapes (every leftover ends within its bound)` · `recall floor` · `recall floor arms`
+`govkit acceptance matrix` · `playbook render selftest` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `unattended kit gate` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `runtime points registry` · `leak shapes (every leftover ends within its bound)` · `recall floor` · `recall floor arms` · `runtime session-binding fixtures`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC8 · `test_session_node`'s fixture bindings and fixture tables, staged against a resolver that reads no binding and against a native row naming `act:ACT_RE` · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `sessions —` line open and none, staged by a planted pointers writer omitting it · none

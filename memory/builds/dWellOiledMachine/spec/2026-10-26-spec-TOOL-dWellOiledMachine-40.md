@@ -199,7 +199,7 @@ a planted build `fx` of five units on branch `build/fx`.
 
 ## 7. Gates
 
-`pre-push self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `recall floor` · `recall floor arms`
+`pre-push self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `recall floor` · `recall floor arms` · `runtime workspace fixtures` · `commit-keys selftest`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · `test_build_push`'s two clones and planted lander files, staged against a queue that never pushes · none
 

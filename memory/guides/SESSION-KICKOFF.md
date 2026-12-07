@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-07T22:07:23+02:00 @ a5f7be39e48edadd1525a3a8b7867b2b78711ce9
+last-audit: 2026-12-07T22:39:44+02:00 @ 2d70480550012c2429bf52cad848abbafa7f53ef
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: f6513f024b3340a60835e112acca0c59ca5ea573
+last-body-change: 2d70480550012c2429bf52cad848abbafa7f53ef
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -135,6 +135,11 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   (`help/slow-suites.md`); without it an agent warns that the run is owed (TOOL-aWarnedSuite-3). The
   cost is process creation, not logic: `memory/gotchas/process-creation-is-the-suite-cost.md` · prune
   when the owner rescinds that ruling.
+- 2026-12-07 · a spec whose unit declares a new leg · the spec-token checker reds a §7 leg line naming a leg
+  not yet in `tools/gate-legs.json`, and reds the spec for leaving it off once the pass renders it; so the
+  leg sits in a sentence under the line until the pass commits, then moves onto the line, and the builder
+  never re-runs `--dispatch` mid-pass (dWellOiledMachine units 11, 33) · prune when the checker reads a
+  leg the spec itself declares.
 
 
 ### Environment traps worth front-loading
