@@ -2863,11 +2863,11 @@ tools/playbook/code_record.py::resolve_calls.resolve_python	none	1	a052fc6b1c3de
 tools/playbook/code_record.py::resolve_calls.scan_scopes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/code_record.py::resolve_invocations.resolve_path	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/code_record.py::resolve_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/code_record.py::run_selftest.build_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/code_record.py::run_selftest.check_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/code_record.py::run_selftest.read_calls	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/code_record.py::run_selftest.read_parses	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/playbook/code_record.py::run_selftest.run_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/code_record.py::run_record_arms.build_repo	none	1	3daa404b38a8b961d4fce4364bb09936b2de0936	seeded
+tools/playbook/code_record.py::run_record_arms.check_arm	none	1	3daa404b38a8b961d4fce4364bb09936b2de0936	seeded
+tools/playbook/code_record.py::run_record_arms.read_calls	none	1	3daa404b38a8b961d4fce4364bb09936b2de0936	seeded
+tools/playbook/code_record.py::run_record_arms.read_parses	none	1	3daa404b38a8b961d4fce4364bb09936b2de0936	seeded
+tools/playbook/code_record.py::run_record_arms.run_verb	none	1	3daa404b38a8b961d4fce4364bb09936b2de0936	seeded
 tools/playbook/core.py::Case.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/core.py::Case.check_gate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/core.py::Case.set_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
