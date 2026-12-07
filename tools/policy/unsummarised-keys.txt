@@ -90,7 +90,6 @@ maintain.record-when
 maintain.security-review
 maintain.tiers
 memory.code-budget
-memory.code-enrich
 memory.code-roles
 memory.default-load
 memory.map-budget
@@ -129,11 +128,8 @@ resume.partial
 retrofit.cadence
 retrofit.claim-cap
 retrofit.claim-on-touch
-retrofit.decisions
 retrofit.drain
 retrofit.drain-cap
-retrofit.practice-pending
-retrofit.reconstruct
 retrofit.slot-bytes
 retrofit.unseeded
 retrofit.widen

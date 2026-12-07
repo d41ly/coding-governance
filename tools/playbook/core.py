@@ -6,6 +6,7 @@
     python core.py new <kind> <name> ...   the kind row's factory
     python core.py exceptions            the exception register under `core.exceptions`
     python core.py fixture [--plant <case>]  the plants, each in a throwaway repository
+    python core.py adopt <verb> --build <slug> --unit <id> ...  the adopt program, memory-tree's adopt_program.py
 
 THE REGISTRIES, beside this file: `principles.toml` (one `[[principle]]` row per design principle, fixed),
 `kinds.toml` (one `[[kind]]` row per extension kind: `tag`, `owner`, `binds`, `population`, `factory`, `gate`),
@@ -35,7 +36,13 @@ no record carries before that check lands, so it admits none; `none` admits none
 Both keys are read through `policy_value.read_policy_value`, the root's committed policy at its landed
 revision; a refused read is red naming the key, and no check runs on a guessed value.
 
-Exit 0 green, 1 red, 2 a usage refusal.
+ADOPT (TOOL-dLinkedLibrary-8) is the program the core's own command runs where distribution is absent: `census`,
+`practices`, `decisions` and `reconstruct`, each a subprocess of memory-tree's `adopt_program.py`, under the build
+and unit `--build` and `--unit` name, refused without them. A `--rule` or a `--ratify <candidate>` is the
+owner's, dispatched only where `instructions_edit.check_terminal_proof` answers a proof. Never `govkit adopt`,
+which writes the install receipt.
+
+Exit 0 green, 1 red, 2 a usage refusal; `adopt` exits as its program does.
 """
 from __future__ import annotations
 
@@ -64,6 +71,7 @@ PENDING_KEYS = ("principle", "practice", "leg", "kind")
 SKILL_DESCRIPTION_MAX = 1024
 PRACTICE_LINE_MAX = 200
 OWN_FACTORY = re.compile(r"core\.py new (?P<kind>[a-z-]+)$")
+ADOPT_VERBS = ("census", "practices", "decisions", "reconstruct")   # `instructions` is TOOL-dLinkedLibrary-23's
 
 
 class CoreRefused(Exception):
@@ -980,10 +988,43 @@ def run_fixture(plant=None):
     return out, 1 if failed else 0
 
 
+def run_adopt(argv):
+    """`adopt <verb> --build <slug> --unit <id> ...` (TOOL-dLinkedLibrary-8 S3, S5): `(lines, exit)`. The verb, one
+    of `ADOPT_VERBS`, runs as a subprocess of memory-tree's `adopt_program.py`, found by `resolve_kit_dir`, so this
+    kit imports no sibling; `instructions` is reserved for TOOL-dLinkedLibrary-23. A write of the owner's, a
+    `--rule` or a `--ratify` naming a candidate, is dispatched only where `check_terminal_proof` answers a proof:
+    the owner proof is tested here, once. Exit 2 for a usage refusal or a failed proof, else the program's."""
+    verb, rest = (argv[0], argv[1:]) if argv else ("", [])
+    if verb == "instructions":
+        return [f"{SAY}: refused · adopt instructions is TOOL-dLinkedLibrary-23's verb, not built"], 2
+    if verb not in ADOPT_VERBS:
+        return [f"{SAY}: refused · adopt <verb> --build <slug> --unit <id>, the verb one of {', '.join(ADOPT_VERBS)}"], 2
+    lacking = [f for f in ("--build", "--unit") if f not in rest]
+    if lacking:
+        return [f"{SAY}: refused · adopt {verb} needs {' and '.join(lacking)}: the build the owner opened for the "
+                f"adoption and its unit, under whose claim every record is minted"], 2
+    at = rest.index("--ratify") if "--ratify" in rest else None
+    owner_write = "--rule" in rest or (at is not None and at + 1 < len(rest) and not rest[at + 1].startswith("--"))
+    if owner_write:
+        from instructions_edit import check_terminal_proof  # noqa: E402  the owner proof, beside this file
+        if check_terminal_proof() is None:
+            return [f"{SAY}: refused · adopt {verb}: a ruling is the owner's, and this caller holds no owner proof "
+                    f"(standard error is no interactive terminal)"], 2
+    try:
+        program = resolve_kit_dir("memory-tree", "adopt_program.py", KIT_DIR) / "adopt_program.py"
+    except LookupError as exc:
+        return [f"{SAY}: refused · adopt runs memory-tree's adopt_program.py: {exc}"], 2
+    p = subprocess.run([sys.executable, str(program), verb, *rest], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", stdin=subprocess.DEVNULL)
+    return (p.stdout + p.stderr).splitlines(), p.returncode
+
+
 def main(argv):
     verb, rest = (argv[0], argv[1:]) if argv else ("", [])
     try:
-        if verb == "meta-check" and not rest:
+        if verb == "adopt":
+            lines, rc = run_adopt(rest)
+        elif verb == "meta-check" and not rest:
             lines, rc = run_meta_check()
         elif verb == "kinds" and not rest:
             lines, rc = run_kinds()

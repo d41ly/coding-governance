@@ -41,6 +41,12 @@ never by import, so a sibling kit's table is read without crossing a kit boundar
 `fence` row alone and required there, `<module>:<function>`, a `<module>.py` of this kit's own directory
 and a function at its top level taking a record's text and returning its reds (`resolve_validator`).
 
+THE LEDGER SENTINEL (TOOL-dLinkedLibrary-8 S1). `LEDGER_HOME`, `ledger`, as a row's `home` and `check` both, on
+a `rows` row alone, names each `[[ledger]]` registration's own `home` and `leg`, read by `legacy_ledger`'s
+`read_registrations`: a registration whose `leg` is no leg of the manifest is red, naming the row and that leg,
+and a registered home no tracked file matches prints `<row>: unseeded <home>` and is never red, since the
+ledger's own `seed` writes it. The sentinel on any other form, or as one of the two cells alone, is red.
+
 THE VIEW, the HYGIENE template's `gen:record-kinds` region, is one `<n> kinds · <p> purposes pending`
 line and one table line per row: `Kind`, `Tag`, `Home`, `Writer`, `Read by`, `Written by`, `Check` and
 `Purpose`, the text or `—`, each `|` in a value written `\\|`. `Read by`
@@ -221,7 +227,9 @@ GIT_OWN = ("HEAD", "ORIG_HEAD", "FETCH_HEAD", "MERGE_HEAD", "CHERRY_PICK_HEAD", 
            "sequencer", "BISECT_*", "rr-cache", "gc.pid", "lfs", "SQUASH_MSG", "TAG_EDITMSG", "NOTES_MERGE_*",
            "fsmonitor--daemon*", "gitk.cache")
 UNARMED = "unarmed"
-FORMS = ("fields", "header", "rows", "generated", "fence")
+#: a `rows` row's `home` and `check` both, meaning each `[[ledger]]` registration's own (TOOL-dLinkedLibrary-8 S1)
+LEDGER_HOME = "ledger"
+FORMS =("fields", "header", "rows", "generated", "fence")
 SCHEMA_KEYS = ("form", "fields", "source", "validator")
 GRADED_FORMS = ("fields", "fence")   # the forms whose records this check grades one by one
 NEW_FORMS = (*GRADED_FORMS, "generated")   # the forms `new` writes (TOOL-dTotalRecall-25 S7, -8 S11)
@@ -482,7 +490,13 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
         reds.append(f"{at}: tag {row['tag']!r} is not record.{name}")
     if "writer" in row and not (isinstance(row["writer"], str) and row["writer"].strip()):
         reds.append(f"{at}: the column `writer` is empty: name the door, `generator:<path>` or `hand`")
-    if "check" in row and row["check"] not in legs:
+    form = (row.get("schema") or {}).get("form") if isinstance(row.get("schema"), dict) else None
+    sentinel = [c for c in ("home", "check") if row.get(c) == LEDGER_HOME]
+    if sentinel and (form != "rows" or len(sentinel) != 2):
+        reds.append(f"{at}: the sentinel {LEDGER_HOME!r} as {' and '.join(sentinel)} on a {form!r} row: only a "
+                    f"`rows` row names it, as its home and its check both")
+    # S1: a sentinel row's homes and legs are its registrations', graded by `check_ledger_homes`
+    if "check" in row and not sentinel and row["check"] not in legs:
         reds.append(f"{at}: check {row['check']!r} names no leg of {LEGS}")
     for col in ("layer", "lifecycle", "id-rule"):
         if col in row and not isinstance(row[col], str):
@@ -501,9 +515,8 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
                     f"kit whose writer writes the kind")
     if isinstance(row.get("lifecycle"), str) and row["lifecycle"] not in LIFECYCLES:
         reds.append(f"{at}: the column `lifecycle` {row['lifecycle']!r} is not one of {', '.join(LIFECYCLES)}")
-    if "home" in row:
-        reds += check_home(row["home"], at, (row.get("schema") or {}).get("form") if isinstance(row.get("schema"), dict) else None,
-                           root)
+    if "home" in row and not sentinel:
+        reds += check_home(row["home"], at, form, root)
     readers, none_why = row.get("readers"), row.get("readers-none")
     if "readers" in row and not (isinstance(readers, list) and all(isinstance(r, str) and r for r in readers)):
         reds.append(f"{at}: `readers` is not a list of read keys")
@@ -1381,6 +1394,31 @@ def check_alias_compares(root, tool_rel: str) -> tuple[list[str], list[str]]:
     return lines, reds
 
 
+def check_ledger_homes(root, rows: list[dict], legs: set) -> tuple[list[str], list[str]]:
+    """`(lines, reds)` of each `rows` row whose home and check are `LEDGER_HOME` (TOOL-dLinkedLibrary-8 S1): each
+    `[[ledger]]` registration `legacy_ledger.read_registrations` reads, its `leg` a leg of `legs` or red naming the
+    row and the leg, its `home` tracked or one `<row>: unseeded <home>` line, never red. A registration file that
+    does not read is red, naming why."""
+    named = [r.get("name") for r in rows if r.get("home") == LEDGER_HOME and r.get("check") == LEDGER_HOME
+             and isinstance(r.get("schema"), dict) and r["schema"].get("form") == "rows"]
+    if not named:
+        return [], []
+    import legacy_ledger  # noqa: E402  the ledger factory beside this file, its registrations' one reader
+    try:
+        regs = legacy_ledger.read_registrations(root)
+    except ValueError as e:
+        return [], [f"row {n}: the [[ledger]] registrations do not read: {str(e).splitlines()[0]}" for n in named]
+    lines, reds = [], []
+    for name in named:
+        for reg in regs:
+            if reg.leg not in legs:
+                reds.append(f"row {name}: the [[ledger]] {reg.population} of {reg.source} names the leg {reg.leg!r}, "
+                            f"no leg of {LEGS}")
+            if not read_tracked(root, reg.home):
+                lines.append(f"{name}: unseeded {reg.home}")
+    return lines, reds
+
+
 def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tuple[list[str], int]:
     """S3, S4, S6 and the gap-key join over the tree at `root`: `(lines, exit)`. `typed_kinds` stands in
     for `tree_lib.TYPED_RECORD_KINDS` (the fixture's list)."""
@@ -1405,6 +1443,8 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
     for n, row in enumerate(rows, 1):
         reds += check_row(row, n, legs, root, tool_rel)
     reds += [f"row {k}: declared twice" for k in sorted({x for x in names if isinstance(x, str) and names.count(x) > 1})]
+    ledger_lines, ledger_reds = check_ledger_homes(root, rows, legs)
+    reds += ledger_reds
     by_name = {r.get("name"): r for r in rows}
     for k in typed_kinds:
         src = (by_name.get(k, {}).get("schema") or {}).get("source", "") if isinstance(by_name.get(k, {}).get("schema"), dict) else ""
@@ -1517,7 +1557,7 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
     reds += purpose_reds
     lines = [f"{SAY}: {len(rows)} rows · " + " · ".join(counts)]
     lines += [f"{SAY}: {ln}" for ln in ([value_note] if value_note else []) + [purpose_line]]
-    lines += [f"{SAY}: {u}" for u in unarmed]
+    lines += [f"{SAY}: {u}" for u in unarmed + ledger_lines]
     if note:
         lines.append(f"{SAY}: legacy · {note}")
     def render_view_names(names):

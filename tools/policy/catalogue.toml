@@ -1722,18 +1722,24 @@ owner = "dWitnessedBar"
 name = "retrofit.reconstruct"
 allowed = ["on-touch", "at-adoption", "on-ask"]
 default = "on-touch"
+summary = "Whether the adopt program reconstructs dossiers for the code no dossier claims: on first touch by a unit pass, once at adoption after a census, or each time the owner asks."
+usage = 'retrofit.reconstruct = "at-adoption"'
 owner = "dLinkedLibrary"
 
 [[key]]
 name = "retrofit.decisions"
 allowed = ["author-rubric", "docs-owner-ratifies", "docs-and-trailers"]
 default = "author-rubric"
+summary = "Who settles an adoption's reconstructed decisions: two raters by the author's rubric, the owner ratifying each major or split one from the documents, or the same with the Decided commit trailers read too; a split one is never major."
+usage = 'retrofit.decisions = "docs-owner-ratifies"'
 owner = "dLinkedLibrary"
 
 [[key]]
 name = "retrofit.practice-pending"
 allowed = ["alongside", "propose-retire"]
 default = "alongside"
+summary = "What the adopt program recommends for a practice the owner has not ruled on: keep it alongside as it is, or propose retiring it, kept as it is until the owner rules."
+usage = 'retrofit.practice-pending = "propose-retire"'
 owner = "dLinkedLibrary"
 
 [[key]]

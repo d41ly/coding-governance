@@ -1,0 +1,1045 @@
+#!/usr/bin/env python3
+"""adopt_program.py — the adopt program the core's own command runs where distribution is absent
+(TOOL-dLinkedLibrary-8): a census of an adopter's own practices, the owner's ruling on each, the decisions its
+documents hold, rated by two raters, and the reconstruction of the code no dossier claims.
+
+    python <prefix>/memory-tree/adopt_program.py census --build <slug> --unit <id>
+    python <prefix>/memory-tree/adopt_program.py practices --build <slug> --unit <id> [--rule <census record> <ruling> --reason <text>]
+    python <prefix>/memory-tree/adopt_program.py decisions --build <slug> --unit <id> --candidates
+    python <prefix>/memory-tree/adopt_program.py decisions --build <slug> --unit <id> --rate <labels-a> <labels-b>
+    python <prefix>/memory-tree/adopt_program.py decisions --build <slug> --unit <id> --ratify [<candidate id> ratified|declined --reason <text>]
+    python <prefix>/memory-tree/adopt_program.py reconstruct --build <slug> --unit <id> [--land <dossier> --reconstructed-from <sha> --source <path>...]
+    python <prefix>/memory-tree/adopt_program.py --fixture --plant <case>
+    python <prefix>/memory-tree/adopt_program.py --selftest
+
+Its caller is `core.py adopt <verb>`, which tests the owner proof once before it dispatches a `--rule` or a
+`--ratify` naming a candidate; a direct run skips that proof, and the lease refusal below alone holds it. Every
+record is minted under `--build` and `--unit`, the build the owner opened for the adoption and its unit, through
+the record door `build_records.write_new_record`, which derives each record's origin.
+
+THE CENSUS. `scan_practices(root, sha)` reads the tree at `sha` and never runs anything in it, over the classes
+of `CLASSES`: `lint-config`, one practice per tool; `ci-job`, each job of a workflow file its own practice, read
+by indentation, `refused: <pattern>` where a line of the job matches `CI_REFUSE_PATTERNS`; `decision-doc`, one
+practice per `adr` or `decisions` directory and per tracked `DECISIONS.md`; `codeowners`; `comment-convention`,
+one practice per marker, counted by `git grep -c`; and `instruction-file`. The memory root and the kits' own tool
+root are outside every class. `census` writes one `census` record per practice caused by the unit, ranked by
+`derive_practice_rank`, instances first; a re-run at the same sha answers `exists` for each.
+
+THE PRACTICES. `practices` lists each practice no `ruling` names, in rank order, with the recommendation and the
+reading `retrofit.practice-pending` gives; `--rule` writes one `ruling` caused by the census record, refusing a
+second ruling of one practice, an `import` of a `refused` job, and a mint under the build lease.
+
+THE DECISIONS. `--candidates` prints `<id>\\t<text>` per candidate: each `##` section of a decision document,
+or its H1 where it has none, and under `docs-and-trailers` each `Decided` trailer at HEAD; the id is the first
+eight hex of the SHA-1 of `<source>#<anchor>`, and a candidate a `declined` ruling names is never listed again.
+`--rate` reads two labels files through `decision_rubric.read_label_rows` and computes `derive_kappa`: below
+`PASS_KAPPA` nothing moves, one `re-dispatch` is drawn on the build's budget and `budget.py count` read, exit 3
+naming the agreement, or the exhausted bound where `count` prints `non-converging` or the draw `exhausted`. At or
+above it the routing record is written, one row per candidate, `derive_candidate_routes` settling each: the
+raters' agreed class, or `split`, never major. `--ratify` lists, under `docs-owner-ratifies` and
+`docs-and-trailers`, each candidate settled `major` or `split` no ruling names, and writes the owner's
+`ratified` or `declined` ruling; `read_decision_lifecycle` derives `rejected` from a `declined` ruling and never
+rewrites the record.
+
+THE RECONSTRUCTION. Under `retrofit.reconstruct = "on-touch"`, the default, `reconstruct` runs nothing. Under
+`at-adoption` it runs once after a census, and under `on-ask` each time: where the codebase map is installed it
+writes a `research` record `<date>-build-<unit>-reconstruct-brief.md` caused by the newest census record, naming
+each code path no dossier names, per top-level directory. `--land` lands one returned dossier under the map's
+`features/` with its `**Origin:** reconstructed@<sha8> <sources>` line under its H1, refusing a name that exists.
+
+Each `retrofit.*` key is read once per verb through `tree_lib.read_policy_value`; where no policy kit resolves
+the verb takes the catalogue default and says so on stderr. Exit 0 done, 2 a refusal, 3 an agreement below the
+floor, 4 a mint waiting offline. WHAT IT DOES NOT CHECK: a practice class `CLASSES` does not name; whether a
+section headed in a decision document is a decision, which the raters answer; whether a dossier naming a path
+describes it.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import fnmatch
+import hashlib
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+sys.dont_write_bytecode = True
+KIT = pathlib.Path(__file__).resolve().parent
+if str(KIT) not in sys.path:
+    sys.path.insert(0, str(KIT))
+import build_records  # noqa: E402  the record door every record goes through
+import decision_rubric  # noqa: E402  the labels reader, the agreement and its floor (TOOL-dLinkedLibrary-1)
+
+SAY = "adopt"
+VERBS = ("census", "practices", "decisions", "reconstruct")
+CLASSES = ("lint-config", "ci-job", "decision-doc", "codeowners", "comment-convention", "instruction-file")
+#: a CI job one of whose lines holds one of these deploys, publishes or pushes, and is refused at the census
+CI_REFUSE_PATTERNS = ("git push", "npm publish", "twine upload", "docker push", "gh release", "deploy")
+LINT_FILES = ((".eslintrc*", "eslint"), (".prettierrc*", "prettier"), (".editorconfig", "editorconfig"),
+              (".flake8", "flake8"), (".pylintrc", "pylint"), (".shellcheckrc", "shellcheck"),
+              (".golangci.yml", "golangci-lint"))
+PYPROJECT_LINTERS = ("ruff", "black", "isort", "flake8", "pylint", "mypy", "pyright", "pydocstyle", "bandit")
+CI_WORKFLOWS = (".github/workflows/*.yml", ".gitlab-ci.yml", "azure-pipelines.yml")
+GITLAB_KEYS = ("stages", "variables", "image", "default", "include", "workflow", "before_script", "after_script",
+               "services", "cache")
+DECISION_DIRS = ("adr", "decisions")
+CODEOWNERS = ("CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS")
+MARKERS = ("TODO(", "FIXME", "XXX")
+INSTRUCTION_FILES = ("CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md", ".cursorrules")
+PATHS_SHOWN = 5
+PRACTICE_RULINGS = ("import", "translate", "alongside", "retire")
+CANDIDATE_RULINGS = ("ratified", "declined")
+#: `retrofit.practice-pending` -> (the recommended ruling, how an unruled practice reads)
+PENDING = {"alongside": ("alongside", "alongside, kept as it is"),
+           "propose-retire": ("retire", "retire proposed, kept as it is until the owner rules")}
+ID_HEX = 8
+ROUTING = "decision-routing"
+BRIEF = "reconstruct-brief"
+ITEM_DECISIONS = "item.adopt.decisions"
+CODE_SUFFIXES = (".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".sh", ".go", ".rs", ".java", ".kt", ".rb",
+                 ".c", ".h", ".cc", ".cpp", ".cs", ".swift", ".php")
+ROW_RE = re.compile(r"^\| `(?P<id>[0-9a-f]{8})` \| (?P<source>\S+) \| (?P<a>[a-z-]+) \| (?P<b>[a-z-]+) \| "
+                    r"(?P<settled>[a-z-]+) \| (?P<major>yes|no) \| (?P<origin>[^|]+) \| (?P<lifecycle>[a-z]+) \|$")
+
+
+# ------------------------------------------------------------------------------------------ reads
+def run_git(root, *args) -> str:
+    """`git <args>` at `root`, its stdout as UTF-8; an empty string where git refuses."""
+    p = subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", stdin=subprocess.DEVNULL)
+    return p.stdout if p.returncode == 0 else ""
+
+
+def read_blob(root, sha, path) -> str:
+    """The text of `path` at `sha`, empty where it is no file there."""
+    return run_git(root, "show", f"{sha}:{path}")
+
+
+def read_memory_root(root) -> str:
+    """The memory root the conf names, `memory` by default."""
+    return (build_records.read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
+
+
+def derive_tool_root() -> str | None:
+    """The directory the kits are installed under, repository-relative, from this kit's place in its own checkout;
+    None where the kit sits at no prefix."""
+    import record_kinds  # noqa: E402  the kit's derived place in its checkout
+    parent = pathlib.PurePosixPath(record_kinds.derive_kit_rel()).parent.as_posix()
+    return None if parent in (".", "") else parent
+
+
+def read_map_root(root) -> str | None:
+    """The codebase map's root where the map is installed, its `.codebase-map.conf` at the root naming
+    `MAP_ROOT`, `memory/map` by default; None where the conf is absent."""
+    conf = pathlib.Path(root, ".codebase-map.conf")
+    if not conf.is_file():
+        return None
+    value = "memory/map"
+    for line in conf.read_text(encoding="utf-8").splitlines():
+        key, eq, rest = line.strip().partition("=")
+        if eq and key.strip() == "MAP_ROOT" and rest.strip():
+            value = rest.strip().strip("'\"")
+    return value.strip("/")
+
+
+def read_key(read, key, default):
+    """`read()`, one `retrofit.*` key's value; its catalogue `default` where no policy kit resolves, said on
+    stderr. ValueError from the reader passes: the verb's refusal."""
+    try:
+        return read()
+    except LookupError as exc:
+        print(f"{SAY}: {key} reads its catalogue default {default}: no policy kit resolves: {exc}", file=sys.stderr)
+        return default
+
+
+def read_ci_jobs(text, path) -> list:
+    """`[(job, refusing pattern or None)]` of one CI file, read by indentation without a YAML library: a GitHub
+    workflow's `jobs:` children, a GitLab file's top-level keys but its reserved ones and `.hidden` ones, and an
+    Azure file's `- job:` and `- deployment:` entries. A job's block is its head and every line under it
+    indented past it."""
+    lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
+
+    def read_indent(ln):
+        return len(ln) - len(ln.lstrip(" "))
+
+    def read_block(i):
+        out = [lines[i].lower()]   # the head too: an Azure `- deployment:` deploys
+        for ln in lines[i + 1:]:
+            if ln.strip() and not ln.lstrip().startswith("#") and read_indent(ln) <= read_indent(lines[i]):
+                break
+            out.append(ln.lower())
+        return out
+
+    heads = []
+    if path.endswith("azure-pipelines.yml"):
+        heads = [(i, m.group(2)) for i, ln in enumerate(lines)
+                 if (m := re.match(r"^\s*- (job|deployment):\s*['\"]?([\w.-]+)", ln))]
+    elif path.endswith(".gitlab-ci.yml"):
+        heads = [(i, m.group(1)) for i, ln in enumerate(lines) if (m := re.match(r"^([\w][\w .-]*):\s*$", ln))
+                 and m.group(1) not in GITLAB_KEYS]
+    else:
+        at = next((i for i, ln in enumerate(lines) if re.match(r"^jobs:\s*$", ln)), None)
+        if at is not None:
+            body = [(i, ln) for i, ln in enumerate(lines[at + 1:], at + 1) if ln.strip() and not ln.lstrip().startswith("#")]
+            stop = next((i for i, ln in body if read_indent(ln) == 0), len(lines))
+            inner = [(i, ln) for i, ln in body if i < stop]
+            least = min((read_indent(ln) for _i, ln in inner), default=0)
+            heads = [(i, m.group(1)) for i, ln in inner
+                     if read_indent(ln) == least and (m := re.match(r"^\s*([\w.-]+):", ln))]
+    return [(job, next((p for p in CI_REFUSE_PATTERNS if any(p in ln for ln in read_block(i))), None))
+            for i, job in heads]
+
+
+def scan_practices(root, sha) -> list:
+    """Every practice of the tree at `sha`, read and never run: `{class, practice, instances, paths, state}` each,
+    outside the memory root and the kits' tool root (TOOL-dLinkedLibrary-8 S4)."""
+    mem, tool = read_memory_root(root), derive_tool_root()
+
+    def check_outside(p):
+        return not any(p == r or p.startswith(r + "/") for r in (mem, tool) if r)
+
+    paths = [p for p in run_git(root, "ls-tree", "-r", "-z", "--name-only", sha).split("\0") if p and check_outside(p)]
+    found, tools = [], {}
+    for p in paths:
+        base = p.rsplit("/", 1)[-1]
+        name = next((n for pat, n in LINT_FILES if fnmatch.fnmatchcase(base, pat)), None)
+        if name:
+            tools.setdefault(name, []).append(p)
+        if base == "pyproject.toml":
+            try:
+                table = tomllib.loads(read_blob(root, sha, p)).get("tool") or {}
+            except tomllib.TOMLDecodeError:
+                table = {}
+            for linter in sorted(t for t in table if t in PYPROJECT_LINTERS):
+                tools.setdefault(linter, []).append(p)
+    found += [("lint-config", n, ps, None) for n, ps in sorted(tools.items())]
+    for p in paths:
+        if fnmatch.fnmatchcase(p, CI_WORKFLOWS[0]) and p.count("/") == 2 or p in CI_WORKFLOWS[1:]:
+            found += [("ci-job", f"{p}#{job}", [p], refused) for job, refused in read_ci_jobs(read_blob(root, sha, p), p)]
+    docs = {}
+    for p in paths:
+        dirs = p.split("/")[:-1]
+        at = next((n for n in range(len(dirs), 0, -1) if dirs[n - 1] in DECISION_DIRS), None)
+        if at:
+            docs.setdefault("/".join(dirs[:at]), []).append(p)
+        elif p.rsplit("/", 1)[-1] == "DECISIONS.md":
+            docs.setdefault(p, []).append(p)
+    found += [("decision-doc", d, ps, None) for d, ps in sorted(docs.items())]
+    owners = [p for p in paths if p in CODEOWNERS]
+    found += [("codeowners", "CODEOWNERS", owners, None)] if owners else []
+    excluded = [f":(exclude){r}" for r in (mem, tool) if r]
+    for marker in MARKERS:
+        hits = []
+        for line in run_git(root, "grep", "-c", "-F", "-e", marker, sha, "--", ".", *excluded).splitlines():
+            where, _c, count = line.rpartition(":")
+            if count.isdigit():
+                hits.append((where.split(":", 1)[1] if where.startswith(sha) else where, int(count)))
+        if hits:
+            found.append(("comment-convention", marker, [p for p, _n in hits], None, sum(n for _p, n in hits)))
+    found += [("instruction-file", p, [p], None) for p in paths if p in INSTRUCTION_FILES]
+    return [{"class": f[0], "practice": f[1], "paths": f[2], "instances": f[4] if len(f) > 4 else len(f[2]),
+             "state": f"refused: {f[3]}" if f[3] else "importable"} for f in found]
+
+
+def derive_practice_rank(practices) -> list:
+    """`practices` ordered by instances, largest first, then class and name, each given its `rank` from 1."""
+    ordered = sorted(practices, key=lambda p: (-p["instances"], CLASSES.index(p["class"]), p["practice"]))
+    return [dict(p, rank=n) for n, p in enumerate(ordered, 1)]
+
+
+def render_paths(paths) -> str:
+    """At most `PATHS_SHOWN` paths, then `+<n>` for the rest."""
+    shown = ", ".join(paths[:PATHS_SHOWN])
+    return shown + (f" +{len(paths) - PATHS_SHOWN}" if len(paths) > PATHS_SHOWN else "")
+
+
+def read_build_records(root, build, kind) -> list:
+    """`[{path, stem, fields}]` of the build's tracked `kind` records in mint order."""
+    grammar = build_records.derive_record_name(kind)
+    tracked = run_git(root, "ls-files", "-z", "--", f"{read_memory_root(root)}/builds/{build}/build/").split("\0")
+    found = [(p, m) for p in tracked if p and (m := grammar.search(p))]
+    out = []
+    for rel, m in sorted(found, key=lambda pm: (pathlib.PurePosixPath(pm[0]).name[:10], int(pm[1].group("n")))):
+        p = pathlib.Path(root, rel)
+        if p.is_file():
+            text = p.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+            fields = {f.group(1): f.group(2).strip() for ln in text.split("\n") if (f := build_records.FIELD.match(ln))}
+            out.append({"path": rel, "stem": p.stem, "fields": fields})
+    return out
+
+
+def read_named_records(root, build, suffix) -> list:
+    """The build's tracked `build/` records whose name ends `-<suffix>.md`, sorted."""
+    tracked = run_git(root, "ls-files", "-z", "--", f"{read_memory_root(root)}/builds/{build}/build/").split("\0")
+    return sorted(p for p in tracked if p.endswith(f"-{suffix}.md"))
+
+
+def check_lease(root, build) -> None:
+    """ValueError where a mint under `build` would be the build lease's: a session holding the lease is no owner."""
+    _lines, made_by = build_records.read_mint_authority(root, build)
+    if made_by.startswith("lease-"):
+        raise ValueError(f"the build lease of {build} is held by this session, and a ruling is the owner's, never "
+                         f"a lease holder's")
+
+
+def print_written(written) -> int:
+    """One door result printed: the authority's lines, then `<word> <path>`; 4 where the mint waits."""
+    word, said, _key, lines = written
+    for line in lines:
+        print(f"{SAY}: {line}")
+    print(f"{SAY}: {word} {said}")
+    return 4 if word == "waiting" else 0
+
+
+# ------------------------------------------------------------------------------------------ census
+def run_census(root, build, unit) -> int:
+    """`census`: one census record per practice at HEAD, caused by `unit`, ranked."""
+    sha = run_git(root, "rev-parse", "HEAD").strip()
+    if not sha:
+        raise ValueError("HEAD names no commit, so there is no tree to take a census of")
+    ranked = derive_practice_rank(scan_practices(root, sha))
+    if not ranked:
+        print(f"{SAY}: census · no practice found at {sha[:8]}, so no census record is written")
+    for p in ranked:
+        fields = [("Class", p["class"]), ("Practice", p["practice"]), ("Instances", str(p["instances"])),
+                  ("Paths", render_paths(p["paths"])), ("Rank", str(p["rank"])), ("State", p["state"]),
+                  ("Taken at", sha[:8])]
+        rc = print_written(build_records.write_new_record(root, "census", build, unit, f"{p['class']} {p['practice']}",
+                                                          fields, caused_by=unit))
+        if rc:
+            return rc
+    print(f"{SAY}: heat — not installed: the ranking by keys times reads is dTendedCadence's maintain.retrofit-heat")
+    return 0
+
+
+# ------------------------------------------------------------------------------------------ practices
+def run_practices(root, build, unit, rule, reason) -> int:
+    """`practices`: the unruled practices listed, or `--rule` written."""
+    from tree_lib import read_policy_value   # noqa: E402  the kit's one policy read
+    value = read_key(lambda: read_policy_value("retrofit.practice-pending", root), "retrofit.practice-pending",
+                     "alongside")
+    if value not in PENDING:
+        raise ValueError(f"retrofit.practice-pending reads {value!r}, outside {' | '.join(PENDING)}")
+    census = read_build_records(root, build, "census")
+    by_stem = {c["stem"]: c for c in census}
+
+    def derive_identity(c):
+        return c["fields"].get("Class"), c["fields"].get("Practice")
+
+    ruled = {derive_identity(by_stem[r["fields"]["Subject"]]): r["stem"] for r in read_build_records(root, build, "ruling")
+             if r["fields"].get("Subject") in by_stem}
+    if rule is None:
+        latest = {derive_identity(c): c for c in census}
+        pending = sorted((c for k, c in latest.items() if k not in ruled),
+                         key=lambda c: int(c["fields"].get("Rank", "0") or 0))
+        recommend, reads = PENDING[value]
+        print(f"{SAY}: practices · retrofit.practice-pending {value} · rulings {' · '.join(PRACTICE_RULINGS)}")
+        for c in pending:
+            f = c["fields"]
+            print(f"{SAY}: practice {c['stem']} · {f.get('Class')} {f.get('Practice')} · rank {f.get('Rank')} · "
+                  f"{f.get('State')} · recommend {recommend} · reads {reads}")
+        if not pending:
+            print(f"{SAY}: practices · none unruled" + ("" if census else ": no census record yet, run adopt census"))
+        return 0
+    target, ruling = rule
+    stem = pathlib.PurePosixPath(target.replace("\\", "/")).name.removesuffix(".md")
+    c = by_stem.get(stem)
+    if c is None:
+        raise ValueError(f"--rule {target} names no census record of {build}")
+    if ruling not in PRACTICE_RULINGS:
+        raise ValueError(f"--rule {ruling} is no practice ruling: {' | '.join(PRACTICE_RULINGS)}")
+    if derive_identity(c) in ruled:
+        raise ValueError(f"{c['fields'].get('Practice')} is ruled already, by {ruled[derive_identity(c)]}, and a practice "
+                         f"takes one ruling")
+    if ruling == "import" and c["fields"].get("State", "").startswith("refused"):
+        raise ValueError(f"{c['fields'].get('Practice')} reads {c['fields']['State']}, and a refused job is never "
+                         f"imported")
+    if not (reason or "").strip():
+        raise ValueError("--reason <text> is required: a ruling says why")
+    check_lease(root, build)
+    return print_written(build_records.write_new_record(
+        root, "ruling", build, unit, f"{ruling} {c['fields'].get('Practice')}",
+        [("Subject", stem), ("Ruling", ruling), ("Ruled by", "owner"), ("Reason", reason.strip())], caused_by=stem))
+
+
+# ------------------------------------------------------------------------------------------ decisions
+def derive_candidate_id(source, anchor) -> str:
+    """The first `ID_HEX` hex of the SHA-1 of `<source>#<anchor>`."""
+    return hashlib.sha1(f"{source}#{anchor}".encode("utf-8")).hexdigest()[:ID_HEX]
+
+
+def derive_anchor(text) -> str:
+    """A heading's anchor: lower case, each run of other characters one `-`."""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "section"
+
+
+def read_candidates(root, build, value, sha) -> list:
+    """`[{id, source, text}]`: each decision document's `##` sections, or its H1 where it has none, and under
+    `docs-and-trailers` each `Decided` trailer at HEAD; a candidate `read_decision_lifecycle` reads `rejected`
+    left out."""
+    import commit_trailers  # noqa: E402  the trailer reader beside this file
+    docs = sorted({p for pr in scan_practices(root, sha) if pr["class"] == "decision-doc" for p in pr["paths"]})
+    out = []
+    for path in docs:
+        heads, fence = [], False
+        for line in read_blob(root, sha, path).replace("\r\n", "\n").split("\n"):
+            if line.startswith(("```", "~~~")):
+                fence = not fence
+            elif not fence and (m := re.match(r"^(#{1,2}) +(\S.*?)\s*#*\s*$", line)):
+                heads.append((len(m.group(1)), m.group(2)))
+        level = 2 if any(n == 2 for n, _t in heads) else 1
+        for _n, text in [h for h in heads if h[0] == level][: None if level == 2 else 1]:
+            anchor = derive_anchor(text)
+            out.append({"id": derive_candidate_id(path, anchor), "source": f"{path}#{anchor}", "text": text})
+    if value == "docs-and-trailers":
+        for commit in commit_trailers.read_commits(root, ["HEAD"], ["Decided"]):
+            for said in commit["trailers"]["Decided"]:
+                source = f"commit:{commit['sha'][:8]}"
+                out.append({"id": derive_candidate_id(source, said), "source": source, "text": said})
+    rejected = {i for i, life in read_decision_lifecycle(root, build).items() if life == "rejected"}
+    return [c for c in out if c["id"] not in rejected and "\t" not in c["text"]]
+
+
+def derive_candidate_routes(labels_a, labels_b) -> dict:
+    """`{id: (settled, major)}` over two raters' `{id: class}`: the class both gave, or `split` where they
+    differ; `major` only where both said major, so a split candidate is never major (FK-4-6)."""
+    return {i: (a, a == "major") if a == labels_b[i] else ("split", False) for i, a in labels_a.items()}
+
+
+def derive_ratify_listing(routes, value) -> list:
+    """The ids `--ratify` lists under `retrofit.decisions = value`: none under `author-rubric`, else each settled
+    `major` or `split`."""
+    if value == "author-rubric":
+        return []
+    return [i for i, (settled, major) in routes.items() if major or settled == "split"]
+
+
+def read_routing_rows(root, build) -> list:
+    """`[{record, id, source, a, b, settled, major, origin, lifecycle}]` of every tracked routing record of the
+    build, in name order."""
+    out = []
+    for rel in read_named_records(root, build, ROUTING):
+        p = pathlib.Path(root, rel)
+        text = p.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n") if p.is_file() else ""
+        out += [dict(m.groupdict(), record=p.stem) for ln in text.split("\n") if (m := ROW_RE.match(ln))]
+    return out
+
+
+def read_decision_lifecycle(root, build) -> dict:
+    """`{candidate id: rejected | reconstructed}` over the build's routing records: `rejected` where a `declined`
+    ruling's `Subject` names `<routing record>#<id>`, else `reconstructed`. Derived; no record is rewritten."""
+    declined = {r["fields"].get("Subject") for r in read_build_records(root, build, "ruling")
+                if r["fields"].get("Ruling") == "declined"}
+    return {r["id"]: "rejected" if f"{r['record']}#{r['id']}" in declined else "reconstructed"
+            for r in read_routing_rows(root, build)}
+
+
+def run_budget(root, *args) -> tuple:
+    """`(exit, output)` of the loop kit's `budget.py <args>` at `root`, found by `resolve_kit_dir`, since no kit
+    imports a sibling; LookupError where it does not resolve."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    tool = resolve_kit_dir("loop", "budget.py", KIT) / "budget.py"
+    p = subprocess.run([sys.executable, str(tool), *args], cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def read_round(root, build) -> tuple:
+    """`(n, converging | non-converging)`, `budget.py count` over the decisions item; ValueError where it refuses."""
+    rc, out = run_budget(root, "count", "--build", build, "--item", ITEM_DECISIONS)
+    said = out.splitlines()[-1].split() if out else []
+    if rc != 0 or len(said) != 2 or not said[0].isdigit():
+        raise ValueError(f"budget.py count answered exit {rc}: {out[-300:]}")
+    return int(said[0]), said[1]
+
+
+def write_routing_record(root, build, unit, sha, cands, labels_a, labels_b, kappa, rnd) -> int:
+    """The adoption's routing record, written once and staged, never rewritten (S6, section 4 "The decisions")."""
+    rel = f"{read_memory_root(root)}/builds/{build}/build/{datetime.date.today().isoformat()}-build-{unit}-{ROUTING}.md"
+    path = pathlib.Path(root, rel)
+    if path.exists():
+        raise ValueError(f"{rel} exists, and a landed routing record is never rewritten")
+    _lines, made_by = build_records.read_mint_authority(root, build)
+    census = read_build_records(root, build, "census")
+    cause = census[-1]["stem"] if census else unit
+    routes = derive_candidate_routes(labels_a, labels_b)
+    sources = sorted({c["source"].split("#", 1)[0] for c in cands.values()})
+    head = [f"# {unit} — decision routing", f"kappa {kappa:.3f} over {len(cands)} candidates · round {rnd}", "",
+            f"**Serves:** research {unit}", f"**Made-by:** {made_by}", f"**Caused-by:** {cause}",
+            f"**Origin:** reconstructed@{sha[:8]} {' '.join(sources)}", "",
+            "| Candidate | Source | Label A | Label B | Settled | Major | Origin | Lifecycle |",
+            "|---|---|---|---|---|---|---|---|"]
+    rows = [f"| `{i}` | {c['source']} | {labels_a[i]} | {labels_b[i]} | {routes[i][0]} | "
+            f"{'yes' if routes[i][1] else 'no'} | reconstructed@{sha[:8]} {c['source'].split('#', 1)[0]} | "
+            f"reconstructed |" for i, c in cands.items()]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "x", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(head + rows) + "\n")
+    refused = build_records.add_to_index(root, rel)
+    if refused:
+        path.unlink()
+        raise ValueError(f"{rel} was not staged, so it was removed: {refused}")
+    print(f"{SAY}: wrote {rel} · kappa {kappa:.3f} over {len(cands)} candidates · round {rnd}")
+    return 0
+
+
+def run_decisions(root, build, unit, a) -> int:
+    """`decisions`: `--candidates`, `--rate` or `--ratify`, exactly one."""
+    from tree_lib import read_policy_value   # noqa: E402  the kit's one policy read
+    modes = [m for m, given in (("--candidates", a.candidates), ("--rate", a.rate), ("--ratify", a.ratify is not None))
+             if given]
+    if len(modes) != 1:
+        raise ValueError("decisions takes one of --candidates, --rate <labels-a> <labels-b> and --ratify")
+    value = read_key(lambda: read_policy_value("retrofit.decisions", root), "retrofit.decisions", "author-rubric")
+    if value not in ("author-rubric", "docs-owner-ratifies", "docs-and-trailers"):
+        raise ValueError(f"retrofit.decisions reads {value!r}, outside author-rubric | docs-owner-ratifies | "
+                         f"docs-and-trailers")
+    sha = run_git(root, "rev-parse", "HEAD").strip()
+    if a.candidates:
+        for c in read_candidates(root, build, value, sha):
+            print(f"{c['id']}\t{c['text']}")
+        return 0
+    if a.rate:
+        cands = {c["id"]: c for c in read_candidates(root, build, value, sha)}
+        rows = [decision_rubric.read_label_rows(p) for p in a.rate]
+        labels_a, labels_b = ({i: cls for i, (cls, _h) in r.items()} for r in rows)
+        for side, labels in (("a", labels_a), ("b", labels_b)):
+            if set(labels) != set(cands):
+                raise ValueError(f"the labels of rater {side} cover {sorted(set(labels) ^ set(cands))[:5]} beside "
+                                 f"or without the {len(cands)} candidates")
+        kappa = decision_rubric.derive_kappa(labels_a, labels_b)
+        if kappa < decision_rubric.PASS_KAPPA:
+            rc, out = run_budget(root, "draw", "--build", build, "--cause", "re-dispatch", "--item", ITEM_DECISIONS)
+            if rc == 3:
+                print(f"{SAY}: decisions · kappa {kappa:.3f} below {decision_rubric.PASS_KAPPA} · nothing moved · the "
+                      f"rework budget is exhausted, the bound: {out.splitlines()[0] if out else 'exhausted'}")
+                return 3
+            if rc != 0:
+                raise ValueError(f"the re-dispatch draw was refused, so no round is counted: {out[-300:]}")
+            n, word = read_round(root, build)
+            if word == "non-converging":
+                print(f"{SAY}: decisions · kappa {kappa:.3f} below {decision_rubric.PASS_KAPPA} · nothing moved · "
+                      f"round {n} is past flow.route-backs, the exhausted bound: non-converging")
+            else:
+                print(f"{SAY}: decisions · kappa {kappa:.3f} below {decision_rubric.PASS_KAPPA} · nothing moved · "
+                      f"revise the rubric and rate again · round {n} · converging")
+            return 3
+        n, _word = read_round(root, build)
+        return write_routing_record(root, build, unit, sha, cands, labels_a, labels_b, kappa, n + 1)
+    rows = read_routing_rows(root, build)
+    ruled = {r["fields"].get("Subject") for r in read_build_records(root, build, "ruling")}
+    routes = {r["id"]: (r["settled"], r["major"] == "yes") for r in rows if f"{r['record']}#{r['id']}" not in ruled}
+    listed = derive_ratify_listing(routes, value)
+    if not a.ratify:
+        if value == "author-rubric":
+            print(f"{SAY}: ratify · none: retrofit.decisions is author-rubric, so no reconstructed decision waits on "
+                  f"the owner")
+        for r in (r for r in rows if r["id"] in listed):
+            print(f"{SAY}: ratify {r['id']} · {r['settled']} · {r['source']} · a {r['a']} · b {r['b']}")
+        if value != "author-rubric" and not listed:
+            print(f"{SAY}: ratify · none waiting")
+        return 0
+    if len(a.ratify) != 2 or a.ratify[1] not in CANDIDATE_RULINGS:
+        raise ValueError(f"--ratify <candidate id> {'|'.join(CANDIDATE_RULINGS)} --reason <text>")
+    cid, verdict = a.ratify
+    if value == "author-rubric":
+        raise ValueError("retrofit.decisions is author-rubric, so no reconstructed decision waits on the owner")
+    row = next((r for r in rows if r["id"] == cid and cid in listed), None)
+    if row is None:
+        raise ValueError(f"{cid} is no candidate waiting on the owner: {' '.join(listed) or 'none waits'}")
+    if not (a.reason or "").strip():
+        raise ValueError("--reason <text> is required: a ruling says why")
+    check_lease(root, build)
+    return print_written(build_records.write_new_record(
+        root, "ruling", build, unit, f"{verdict} {cid}",
+        [("Subject", f"{row['record']}#{cid}"), ("Ruling", verdict), ("Ruled by", "owner"),
+         ("Reason", a.reason.strip())], caused_by=row["record"]))
+
+
+# ------------------------------------------------------------------------------------------ reconstruct
+def write_landed_dossier(root, dossier, sha, sources) -> int:
+    """`--land`: one returned dossier under the map's `features/`, its origin line under its H1, refusing a name
+    the folder holds."""
+    map_root = read_map_root(root)
+    if map_root is None:
+        raise ValueError("reconstruct — nothing: the codebase map is not installed, so no dossier lands")
+    src = pathlib.Path(dossier)
+    if not src.is_file():
+        raise ValueError(f"--land {dossier} is no file")
+    rel = f"{map_root}/features/{src.name}"
+    dest = pathlib.Path(root, rel)
+    if dest.exists():
+        raise ValueError(f"{rel} exists, and a landed dossier is never overwritten")
+    origin = build_records.derive_record_origin(root, (sha, sources))
+    lines = src.read_bytes().decode("utf-8").replace("\r\n", "\n").split("\n")
+    at = next((n for n, ln in enumerate(lines) if ln.startswith("# ")), None)
+    if at is None:
+        raise ValueError(f"--land {dossier} has no H1 to set its origin under")
+    lines[at + 1:at + 1] = [f"**Origin:** {origin}"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with open(dest, "x", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines))
+    refused = build_records.add_to_index(root, rel)
+    if refused:
+        dest.unlink()
+        raise ValueError(f"{rel} was not staged, so it was removed: {refused}")
+    print(f"{SAY}: landed {rel} · {origin}")
+    return 0
+
+
+def run_reconstruct(root, build, unit, a) -> int:
+    """`reconstruct`: the brief under `retrofit.reconstruct`, or `--land`."""
+    if a.land:
+        if not a.reconstructed_from or not a.source:
+            raise ValueError("--land <dossier> --reconstructed-from <sha> --source <path>... names its origin")
+        return write_landed_dossier(root, a.land, a.reconstructed_from, a.source)
+    from tree_lib import read_policy_value   # noqa: E402  the kit's one policy read
+    value = read_key(lambda: read_policy_value("retrofit.reconstruct", root), "retrofit.reconstruct", "on-touch")
+    if value == "on-touch":
+        print(f"{SAY}: reconstruct — not run: retrofit.reconstruct is on-touch, so build.unit-pass reconstructs on "
+              f"first touch")
+        return 0
+    if value not in ("at-adoption", "on-ask"):
+        raise ValueError(f"retrofit.reconstruct reads {value!r}, outside on-touch | at-adoption | on-ask")
+    census = read_build_records(root, build, "census")
+    if not census:
+        raise ValueError(f"no census record of {build}: run adopt census first")
+    briefs = read_named_records(root, build, BRIEF)
+    if value == "at-adoption" and briefs:
+        raise ValueError(f"reconstruct ran at adoption already, its brief {briefs[-1]}; retrofit.reconstruct = "
+                         f"\"on-ask\" runs it again")
+    map_root = read_map_root(root)
+    if map_root is None:
+        print(f"{SAY}: reconstruct — nothing: the codebase map is not installed")
+        return 0
+    mem, tool = read_memory_root(root), derive_tool_root()
+    tracked = [p for p in run_git(root, "ls-files", "-z").split("\0") if p]
+    claims = "\n".join(pathlib.Path(root, p).read_bytes().decode("utf-8", "replace") for p in tracked
+                       if p.startswith(f"{map_root}/features/") and p.endswith(".md") and pathlib.Path(root, p).is_file())
+    code = [p for p in tracked if p.endswith(CODE_SUFFIXES)
+            and not any(p.startswith(r + "/") for r in (mem, tool, map_root) if r)]
+    kits = {}
+    for p in (p for p in code if p not in claims):
+        kits.setdefault(p.split("/", 1)[0] if "/" in p else ".", []).append(p)
+    said = "; ".join(f"{k}: {' '.join(ps)}" for k, ps in sorted(kits.items())) or "none"
+    for k, ps in sorted(kits.items()):
+        print(f"{SAY}: reconstruct · {k} · {len(ps)} path(s) no dossier claims")
+    name = f"{datetime.date.today().isoformat()}-build-{unit}-{BRIEF}"
+    return print_written(build_records.write_new_record(root, "research", build, unit, "reconstruct brief",
+                                                        [("Unclaimed", said)], name=name, caused_by=census[-1]["stem"]))
+
+
+# ------------------------------------------------------------------------------------------ the CLI
+def main(argv) -> int:
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8", errors="replace")
+    if argv == ["--selftest"]:
+        return run_selftest()
+    if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"]:
+        return run_fixture(argv[2])
+    if not argv or argv[0] not in VERBS:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    verb = argv[0]
+    ap = argparse.ArgumentParser(prog=f"adopt_program.py {verb}", allow_abbrev=False)
+    ap.add_argument("--build")
+    ap.add_argument("--unit")
+    if verb == "practices":
+        ap.add_argument("--rule", nargs=2, metavar=("RECORD", "RULING"))
+        ap.add_argument("--reason")
+    elif verb == "decisions":
+        ap.add_argument("--candidates", action="store_true")
+        ap.add_argument("--rate", nargs=2, metavar=("LABELS_A", "LABELS_B"))
+        ap.add_argument("--ratify", nargs="*")
+        ap.add_argument("--reason")
+    elif verb == "reconstruct":
+        ap.add_argument("--land")
+        ap.add_argument("--reconstructed-from")
+        ap.add_argument("--source", action="extend", nargs="+", default=[])
+    a = ap.parse_args(argv[1:])
+    if not a.build or not a.unit:
+        print(f"{SAY}: refused {verb} · --build <slug> and --unit <id> are required: the adoption's build and unit, "
+              f"under whose claim every record is minted")
+        return 2
+    top = run_git(".", "rev-parse", "--show-toplevel").strip()
+    if not top:
+        print(f"{SAY}: refused {verb} · the working directory is in no git repository")
+        return 2
+    root = pathlib.Path(top)
+    try:
+        if not build_records.SLUG.match(a.build) or not pathlib.Path(root, read_memory_root(root), "builds",
+                                                                         a.build).is_dir():
+            raise ValueError(f"--build {a.build} names no build folder of this tree: the owner opens the adoption's "
+                             f"build first")
+        if verb == "census":
+            return run_census(root, a.build, a.unit)
+        if verb == "practices":
+            return run_practices(root, a.build, a.unit, a.rule, a.reason)
+        if verb == "decisions":
+            return run_decisions(root, a.build, a.unit, a)
+        return run_reconstruct(root, a.build, a.unit, a)
+    except (ValueError, OSError) as exc:
+        print(f"{SAY}: refused {verb} · {exc}")
+        return 2
+
+
+# ------------------------------------------------------------------------------------------ the fixture
+FX_BUILD = "dAdoption"
+FX_UNIT = "TOOL-dAdoption-1"
+FX_SESSION = "s-adopt"
+PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "reconstruct", "origin")
+FX_TREE = {".eslintrc.json": "{}\n",
+           ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                       "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                       "      - run: npm publish\n",
+           "docs/adr/0001-use-tabs.md": "# Use tabs\n\nWe indent with tabs.\n",
+           "CODEOWNERS": "* @owner\n",
+           "CLAUDE.md": "# Instructions\n",
+           "src/app.py": "# TODO(a): one\n# TODO(b): two\n# TODO(c): three\n"}
+
+
+def run_tool(root, script, *args) -> tuple:
+    """`(exit, output)` of `python <script> <args>` at `root`, as the fixture's session, with no GIT_ variable."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(CLAUDE_CODE_SESSION_ID=FX_SESSION, PYTHONIOENCODING="utf-8")
+    p = subprocess.run([sys.executable, str(script), *args], cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=600, env=env)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def run_fixture_git(root, *args) -> str:
+    """`git <args>` at `root`, raising where git refuses: a fixture that cannot be built is no verdict."""
+    return subprocess.run(["git", *args], cwd=str(root), capture_output=True, text=True, encoding="utf-8",
+                          check=True).stdout
+
+
+def write_fixture_files(root, files, message) -> None:
+    """`files` written at `root`, committed and pushed."""
+    for rel, text in files.items():
+        pathlib.Path(root, rel).parent.mkdir(parents=True, exist_ok=True)
+        pathlib.Path(root, rel).write_bytes(text.encode("utf-8"))
+    run_fixture_git(root, "add", "--", *files)
+    run_fixture_git(root, "commit", "-qm", message)
+    run_fixture_git(root, "push", "-q", "origin", "HEAD:refs/heads/main")
+
+
+def write_fixture(top, tree) -> pathlib.Path:
+    """A scratch adopter under `top`: a seed holding the memory-tree conf, the driver's conf, the adoption build
+    with its unit's spec and its run-state file, this kit's registry and `tree`, pushed to a bare remote and
+    cloned; -> the clone."""
+    import record_kinds  # noqa: E402  the registry's path in an install
+    seed = pathlib.Path(top, "seed")
+    files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', ".unattended.conf": 'RUN_CLAIMS="on"\n',
+             f"memory/builds/{FX_BUILD}/README.md": f"---\nslug: {FX_BUILD}\n---\n\n# {FX_BUILD}\n",
+             f"memory/builds/{FX_BUILD}/RUN.md": f"# {FX_BUILD} — run state\n",
+             f"memory/builds/{FX_BUILD}/spec/2026-12-01-spec-{FX_UNIT}.md":
+                 f"# {FX_UNIT} — the adoption\n\n**Status:** INPROGRESS · rev-1 · 2026-12-01 · node d · Tier-2 · base 0123abcd\n",
+             f"{record_kinds.derive_kit_rel()}/{record_kinds.REGISTRY}": (KIT / record_kinds.REGISTRY).read_bytes().decode("utf-8"),
+             **tree}
+    for rel, text in files.items():
+        pathlib.Path(seed, rel).parent.mkdir(parents=True, exist_ok=True)
+        pathlib.Path(seed, rel).write_bytes(text.encode("utf-8"))
+    for argv in (("init", "-q", "--template="), ("symbolic-ref", "HEAD", "refs/heads/main"),
+                 ("config", "user.name", "fx"), ("config", "user.email", "fx@example.invalid"),
+                 ("config", "commit.gpgsign", "false"), ("config", "core.autocrlf", "false"),
+                 ("add", "-A"), ("commit", "-qm", "the adopter")):
+        run_fixture_git(seed, *argv)
+    run_fixture_git(top, "init", "-q", "--bare", "--template=", "r.git")
+    run_fixture_git(seed, "push", "-q", pathlib.Path(top, "r.git").as_posix(), "HEAD:refs/heads/main")
+    run_fixture_git(pathlib.Path(top, "r.git"), "symbolic-ref", "HEAD", "refs/heads/main")
+    run_fixture_git(top, "clone", "-q", "-c", "core.autocrlf=false", pathlib.Path(top, "r.git").as_posix(), "a")
+    clone = pathlib.Path(top, "a")
+    for argv in (("config", "user.name", "fx"), ("config", "user.email", "fx@example.invalid"),
+                 ("config", "core.autocrlf", "false"), ("config", "commit.gpgsign", "false")):
+        run_fixture_git(clone, *argv)
+    return clone
+
+
+def write_fixture_lease(clone) -> None:
+    """The build lease of the adoption build taken by the fixture's session, pushed, as the door's lease
+    reader reads it."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    loop = str(resolve_kit_dir("loop", "breakpoints.py", KIT))
+    if loop not in sys.path:
+        sys.path.insert(0, loop)
+    from breakpoints import run_sourced   # noqa: E402  the driver's fleet tag, as the lease reader reads it
+    _rc, tag = run_sourced(clone, "load_driver_conf >/dev/null 2>&1; resolve_fleet_tag 2>/dev/null")
+    tag = tag.strip() or "-"
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    msg = (f"gov-claim {FX_BUILD}/build\n\nslug: {FX_BUILD}\nnode: {tag}\nhost: h\nsession: {FX_SESSION}\n"
+           f"keepalive: k\nstatus: live\nlease-utc: {now}\nbeat-utc: {now}\nepoch: 1\nkind: build\nfleet-tag: {tag}\n"
+           f"renews: yes")
+    tree = subprocess.run(["git", "mktree"], cwd=str(clone), input="", capture_output=True, text=True,
+                          encoding="utf-8", check=True).stdout.strip()
+    lease = run_fixture_git(clone, "commit-tree", tree, "-m", msg).strip()
+    run_fixture_git(clone, "push", "-q", "-f", "origin", f"{lease}:refs/gov/leases/{FX_BUILD}/build")
+
+
+def write_labels(path, rows) -> str:
+    """A rater's labels file of `rows`, `(id, class)` each, in its fence; -> its path."""
+    body = "".join(f"{i}\t{cls}\t-\n" for i, cls in rows)
+    pathlib.Path(path).write_text(f"# labels\n\n```\n{body}```\n", encoding="utf-8")
+    return str(path)
+
+
+def run_fixture(plant) -> int:
+    """One plant over a scratch adopter: its observations, then `held` or `MISSED`; exit 0 held, 1 missed, 2 the
+    fixture could not be built."""
+    if plant not in PLANTS:
+        print(f"{SAY}: no plant {plant!r}; the plants are {', '.join(PLANTS)}")
+        return 2
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    from deviation_join import remove_tree   # noqa: E402  the kit's fixture helper
+    try:
+        core = resolve_kit_dir("playbook", "core.py", KIT) / "core.py"
+        budget = resolve_kit_dir("loop", "budget.py", KIT) / "budget.py"
+        resolve_kit_dir("unattended", "unattended.sh", KIT)
+    except LookupError as exc:
+        print(f"{SAY}: fixture · {plant} · not built: {exc}")
+        return 2
+    top = pathlib.Path(tempfile.mkdtemp(prefix="adopt-"))
+    bad = []
+    me = KIT / "adopt_program.py"
+    unit = ["--build", FX_BUILD, "--unit", FX_UNIT]
+
+    def check(case, held, said=""):
+        print(f"{SAY}: fixture · {plant} · {case} · {'held' if held else 'MISSED'}")
+        if not held:
+            bad.append(f"{case}: {said[-400:]}")
+
+    try:
+        tree = dict(FX_TREE) if plant in ("census", "practices", "reconstruct", "origin") else {}
+        if plant in ("split", "floor", "decline"):
+            n = 4 if plant == "split" else 3
+            tree = {f"docs/adr/000{i}-d{i}.md": f"# Decision {i}\n\nText {i}.\n" for i in range(1, n + 1)}
+        if plant == "trailers":
+            tree = {"docs/adr/0001-d1.md": "# Decision 1\n"}
+        a = write_fixture(top, tree)
+        fx = globals()[f"check_{plant.replace('-', '_')}_plant"]
+        fx(a, top, core, me, budget, unit, check)
+    except (subprocess.CalledProcessError, OSError, ValueError, KeyError) as exc:
+        print(f"{SAY}: fixture · {plant} · not built: {exc}")
+        remove_tree(top)
+        return 2
+    remove_tree(top)
+    for why in bad:
+        print(f"{SAY}: fixture · {plant} · MISSED {why}")
+    print(f"{SAY}: fixture · {plant} · {'MISSED' if bad else 'held'}")
+    return 1 if bad else 0
+
+
+def read_status(a) -> list:
+    """`git status --porcelain` lines at the clone."""
+    return run_fixture_git(a, "status", "--porcelain").splitlines()
+
+
+def check_census_plant(a, top, core, me, budget, unit, check):
+    """AC1: one census record per practice, the release job refused, the ranks, only new records in the status,
+    a second run writing nothing, and no `--build` refused."""
+    rc, out = run_tool(a, core, "adopt", "census", *unit)
+    recs = read_build_records(a, FX_BUILD, "census")
+    by = {r["fields"].get("Practice"): r["fields"] for r in recs}
+    check("one record per practice", rc == 0 and len(recs) == 7 and out.count("adopt: wrote ") == 7, out)
+    check("release refused", by.get(".github/workflows/ci.yml#release", {}).get("State") == "refused: npm publish"
+          and by.get(".github/workflows/ci.yml#test", {}).get("State") == "importable", str(by))
+    check("ranked by instances", by.get("TODO(", {}).get("Rank") == "1" and by.get("TODO(", {}).get("Instances") == "3",
+          str(by.get("TODO(")))
+    status = read_status(a)
+    check("only new records", status and all(ln.startswith("A  ") and "-census-" in ln for ln in status), "\n".join(status))
+    rc, out = run_tool(a, core, "adopt", "census", *unit)
+    check("a second run writes nothing", rc == 0 and "adopt: wrote" not in out and out.count("adopt: exists") == 7, out)
+    rc, out = run_tool(a, core, "adopt", "census", "--unit", FX_UNIT)
+    check("no --build", rc == 2 and "--build" in out, out)
+
+
+def check_practices_plant(a, top, core, me, budget, unit, check):
+    """AC2: the listing under both values, the refused import, the second ruling, the owner proof and the lease."""
+    rc, out = run_tool(a, me, "census", *unit)
+    run_fixture_git(a, "commit", "-qm", "the census")
+    by = {r["fields"].get("Practice"): r["stem"] for r in read_build_records(a, FX_BUILD, "census")}
+    rc, out = run_tool(a, core, "adopt", "practices", *unit)
+    listed = [ln for ln in out.splitlines() if ln.startswith("adopt: practice ")]
+    check("listed alongside", rc == 0 and len(listed) == 7 and all("recommend alongside" in ln for ln in listed), out)
+    write_fixture_files(a, {".governance/policy.toml": '[retrofit]\npractice-pending = "propose-retire"\n'}, "propose")
+    rc, out = run_tool(a, core, "adopt", "practices", *unit)
+    listed = [ln for ln in out.splitlines() if ln.startswith("adopt: practice ")]
+    check("listed retire proposed", rc == 0 and len(listed) == 7 and all(
+        "recommend retire · reads retire proposed" in ln for ln in listed) and "retired" not in out, out)
+    rc, out = run_tool(a, me, "practices", *unit, "--rule", by[".github/workflows/ci.yml#release"], "import",
+                       "--reason", "r")
+    check("a refused job is never imported", rc == 2 and "never imported" in out, out)
+    rc, out = run_tool(a, me, "practices", *unit, "--rule", by["eslint"], "alongside", "--reason", "kept")
+    check("a ruling written", rc == 0 and "-ruling-1.md" in out, out)
+    rc, out = run_tool(a, me, "practices", *unit, "--rule", by["eslint"], "retire", "--reason", "again")
+    check("a second ruling refused", rc == 2 and "ruled already" in out, out)
+    rc, out = run_tool(a, core, "adopt", "practices", *unit, "--rule", by["CODEOWNERS"], "alongside", "--reason", "r")
+    check("no owner proof", rc == 2 and "owner proof" in out and len(read_build_records(a, FX_BUILD, "ruling")) == 1, out)
+    write_fixture_lease(a)
+    rc, out = run_tool(a, me, "practices", *unit, "--rule", by["CODEOWNERS"], "alongside", "--reason", "r")
+    check("the lease holder is no owner", rc == 2 and "build lease" in out
+          and len(read_build_records(a, FX_BUILD, "ruling")) == 1, out)
+
+
+def read_candidate_ids(a, me, unit) -> tuple:
+    """`(exit, [(id, text)], output)` of `--candidates`."""
+    rc, out = run_tool(a, me, "decisions", *unit, "--candidates")
+    return rc, [tuple(ln.split("\t", 1)) for ln in out.splitlines() if "\t" in ln], out
+
+
+def check_split_plant(a, top, core, me, budget, unit, check):
+    """AC3, AMENDED to its four planted candidates (TOOL-dLinkedLibrary-52 resizes the plant): their agreement,
+    0.333, is below the floor, so nothing moves; the router settles both split candidates `split`, never major,
+    and lists none under `author-rubric` and the major one and both split ones under `docs-owner-ratifies`."""
+    rc, cands, out = read_candidate_ids(a, me, unit)
+    check("four candidates", rc == 0 and len(cands) == 4, out)
+    ids = [i for i, _t in cands]
+    pairs = list(zip(ids, (("major", "major"), ("minor", "minor"), ("waiver", "process-rule"), ("major", "minor"))))
+    la = write_labels(top / "a.md", [(i, x) for i, (x, _y) in pairs])
+    lb = write_labels(top / "b.md", [(i, y) for i, (_x, y) in pairs])
+    rc, out = run_tool(a, me, "decisions", *unit, "--rate", la, lb)
+    check("below the floor nothing moves", rc == 3 and "kappa 0.333" in out
+          and not read_named_records(a, FX_BUILD, ROUTING), out)
+    routes = derive_candidate_routes({i: x for i, (x, _y) in pairs}, {i: y for i, (_x, y) in pairs})
+    split = [routes[i] for i in ids[2:]]
+    check("split never major", routes[ids[0]] == ("major", True) and routes[ids[1]] == ("minor", False)
+          and split == [("split", False)] * 2, str(routes))
+    check("listed per value", derive_ratify_listing(routes, "author-rubric") == []
+          and sorted(derive_ratify_listing(routes, "docs-owner-ratifies")) == sorted([ids[0], ids[2], ids[3]]), str(routes))
+
+
+def check_floor_plant(a, top, core, me, budget, unit, check):
+    """AC4: a below-floor round draws one re-dispatch and counts `1 converging`; with `flow.route-backs = 1` the
+    second counts `2 non-converging` and names the exhausted bound."""
+    rc, cands, out = read_candidate_ids(a, me, unit)
+    ids = [i for i, _t in cands]
+    la = write_labels(top / "a.md", list(zip(ids, ("major", "minor", "waiver"))))
+    lb = write_labels(top / "b.md", list(zip(ids, ("minor", "waiver", "major"))))
+    rc, out = run_tool(a, me, "decisions", *unit, "--rate", la, lb)
+    check("the agreement named", rc == 3 and "kappa -0.500 below" in out and "converging" in out
+          and not read_named_records(a, FX_BUILD, ROUTING), out)
+    rc, said = run_tool(a, budget, "count", "--build", FX_BUILD, "--item", ITEM_DECISIONS)
+    check("one round counted", rc == 0 and said.splitlines()[-1:] == ["1 converging"], said)
+    write_fixture_files(a, {".governance/policy.toml": "[flow]\nroute-backs = 1\n"}, "one route-back")
+    rc, out = run_tool(a, me, "decisions", *unit, "--rate", la, lb)
+    check("the bound named", rc == 3 and "flow.route-backs, the exhausted bound" in out, out)
+    rc, said = run_tool(a, budget, "count", "--build", FX_BUILD, "--item", ITEM_DECISIONS)
+    check("two rounds, non-converging", rc == 0 and said.splitlines()[-1:] == ["2 non-converging"], said)
+
+
+def check_decline_plant(a, top, core, me, budget, unit, check):
+    """AC5: a declined candidate reads `rejected`, its routing record's bytes unchanged, and is no candidate
+    again."""
+    write_fixture_files(a, {".governance/policy.toml": '[retrofit]\ndecisions = "docs-owner-ratifies"\n'}, "ratifies")
+    rc, cands, out = read_candidate_ids(a, me, unit)
+    ids = [i for i, _t in cands]
+    rows = list(zip(ids, ("major", "minor", "waiver")))
+    rc, out = run_tool(a, me, "decisions", *unit, "--rate", write_labels(top / "a.md", rows),
+                       write_labels(top / "b.md", rows))
+    routing = read_named_records(a, FX_BUILD, ROUTING)
+    check("routed", rc == 0 and len(routing) == 1 and "kappa 1.000" in out, out)
+    run_fixture_git(a, "commit", "-qm", "the routing record")
+    before = pathlib.Path(a, routing[0]).read_bytes()
+    rc, out = run_tool(a, me, "decisions", *unit, "--ratify")
+    check("the major one listed", rc == 0 and f"adopt: ratify {ids[0]} · major" in out and ids[1] not in out, out)
+    rc, out = run_tool(a, me, "decisions", *unit, "--ratify", ids[0], "declined", "--reason", "not ours")
+    check("declined", rc == 0 and "-ruling-1.md" in out, out)
+    check("rejected", read_decision_lifecycle(a, FX_BUILD).get(ids[0]) == "rejected"
+          and pathlib.Path(a, routing[0]).read_bytes() == before, str(read_decision_lifecycle(a, FX_BUILD)))
+    rc, again, out = read_candidate_ids(a, me, unit)
+    check("never a candidate again", rc == 0 and ids[0] not in [i for i, _t in again] and len(again) == 2, out)
+
+
+def check_trailers_plant(a, top, core, me, budget, unit, check):
+    """AC6: a `Decided:` trailer is a candidate under `docs-and-trailers` alone."""
+    run_fixture_git(a, "commit", "-q", "--allow-empty", "-m", "decide\n\nDecided: tabs over spaces")
+    write_fixture_files(a, {".governance/policy.toml": '[retrofit]\ndecisions = "docs-and-trailers"\n'}, "trailers")
+    rc, cands, out = read_candidate_ids(a, me, unit)
+    check("listed under docs-and-trailers", rc == 0 and "tabs over spaces" in [t for _i, t in cands], out)
+    write_fixture_files(a, {".governance/policy.toml": '[retrofit]\ndecisions = "docs-owner-ratifies"\n'}, "docs")
+    rc, cands, out = read_candidate_ids(a, me, unit)
+    check("omitted under docs-owner-ratifies", rc == 0 and len(cands) == 1 and "tabs" not in out, out)
+
+
+def check_reconstruct_plant(a, top, core, me, budget, unit, check):
+    """AC7: nothing under the default; once under `at-adoption`, its brief caused by the newest census; again
+    under `on-ask`; and `--land`, which never overwrites."""
+    run_tool(a, me, "census", *unit)
+    run_fixture_git(a, "commit", "-qm", "the census")
+    newest = read_build_records(a, FX_BUILD, "census")[-1]["stem"]
+    rc, out = run_tool(a, me, "reconstruct", *unit)
+    check("not run under on-touch", rc == 0 and "reconstruct — not run" in out and not read_status(a), out)
+    write_fixture_files(a, {".governance/policy.toml": '[retrofit]\nreconstruct = "at-adoption"\n'}, "at adoption")
+    rc, out = run_tool(a, me, "reconstruct", *unit)
+    check("no map, nothing", rc == 0 and "the codebase map is not installed" in out and not read_status(a), out)
+    write_fixture_files(a, {".codebase-map.conf": "MAP_ROOT=memory/map\n", "src/other.py": "x = 1\n",
+                            "memory/map/features/app.md": "# App\n\nClaims `src/app.py`.\n"}, "the map")
+    rc, out = run_tool(a, me, "reconstruct", *unit)
+    briefs = read_named_records(a, FX_BUILD, BRIEF)
+    text = pathlib.Path(a, briefs[0]).read_text(encoding="utf-8") if briefs else ""
+    check("the brief", rc == 0 and len(briefs) == 1 and "src/other.py" in text and "src/app.py" not in text
+          and f"**Caused-by:** {newest}" in text, out + text)
+    run_fixture_git(a, "commit", "-qm", "the brief")
+    rc, out = run_tool(a, me, "reconstruct", *unit)
+    check("once at adoption", rc == 2 and briefs and briefs[0] in out, out)
+    write_fixture_files(a, {".governance/policy.toml": '[retrofit]\nreconstruct = "on-ask"\n'}, "on ask")
+    rc, out = run_tool(a, me, "reconstruct", *unit)
+    check("again on ask", rc == 0, out)
+    dossier = pathlib.Path(top, "other.md")
+    dossier.write_text("# Other\n\nThe other module.\n", encoding="utf-8")
+    sha = run_fixture_git(a, "rev-parse", "HEAD").strip()
+    land = ["--land", str(dossier), "--reconstructed-from", sha, "--source", "src/other.py"]
+    rc, out = run_tool(a, me, "reconstruct", *unit, *land)
+    dest = pathlib.Path(a, "memory/map/features/other.md")
+    lines = dest.read_text(encoding="utf-8").split("\n") if dest.is_file() else []
+    check("landed", rc == 0 and lines[:2] == ["# Other", f"**Origin:** reconstructed@{sha[:8]} src/other.py"], out)
+    before = dest.read_bytes() if dest.is_file() else b""
+    rc, out = run_tool(a, me, "reconstruct", *unit, *land)
+    check("never overwritten", rc == 2 and "never overwritten" in out and dest.read_bytes() == before, out)
+
+
+def check_origin_plant(a, top, core, me, budget, unit, check):
+    """AC8: a typed Origin refused, `written` by default, a reconstruction verified, an unverifiable source
+    refused, and an import outside the memory root."""
+    door = KIT / "gov_record.py"
+    sha = run_fixture_git(a, "rev-parse", "HEAD").strip()
+
+    def write_census(practice, *more):
+        return run_tool(a, door, "new", "census", *unit, "--title", practice, "--caused-by", FX_UNIT,
+                        *(t for k, v in (("Class", "codeowners"), ("Practice", practice), ("Instances", "1"),
+                                         ("Paths", "CODEOWNERS"), ("Rank", "1"), ("State", "importable"),
+                                         ("Taken at", sha[:8])) for t in ("--field", f"{k}={v}")), *more)
+
+    rc, out = write_census("p0", "--field", "Origin=written")
+    check("a typed origin refused", rc == 2 and "--field Origin" in out, out)
+    rc, out = write_census("p1")
+    rel = out.split("wrote ", 1)[1].split(" ", 1)[0] if "wrote " in out else ""
+    check("written", rc == 0 and rel and "- **Origin:** written\n" in pathlib.Path(a, rel).read_text(encoding="utf-8"), out)
+    rc, out = write_census("p2", "--reconstructed-from", sha, "--source", "src/app.py")
+    rel = out.split("wrote ", 1)[1].split(" ", 1)[0] if "wrote " in out else ""
+    check("reconstructed", rc == 0 and rel and f"- **Origin:** reconstructed@{sha[:8]} src/app.py\n"
+          in pathlib.Path(a, rel).read_text(encoding="utf-8"), out)
+    rc, out = write_census("p3", "--reconstructed-from", sha, "--source", "src/absent.py")
+    check("an unverifiable source refused", rc == 2 and "src/absent.py" in out, out)
+    rc, out = write_census("p4", "--imported-from", "CLAUDE.md")
+    rel = out.split("wrote ", 1)[1].split(" ", 1)[0] if "wrote " in out else ""
+    check("imported", rc == 0 and rel and "- **Origin:** imported:CLAUDE.md\n"
+          in pathlib.Path(a, rel).read_text(encoding="utf-8"), out)
+
+
+def run_selftest() -> int:
+    """Every plant, each held; one line per plant, then the summary. Exit 0 every plant held, else 1."""
+    failed = []
+    for plant in PLANTS:
+        rc = run_fixture(plant)
+        if rc != 0:
+            failed.append(f"{plant} (exit {rc})")
+    print(f"{SAY}: selftest · {len(PLANTS)} plant(s) · {'FAIL ' + ', '.join(failed) if failed else 'PASS'}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

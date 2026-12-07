@@ -837,9 +837,12 @@ BIND_HEAD_LINES = 12
 # `mailbox-message` (KICK-dKeptSession-5 S12) is one mailbox message a build's transition disposed, its
 # fields and its body in one fenced block, written by the loop kit's transition writer through
 # `write_record`, no door.
+# `census` and `ruling` (TOOL-dLinkedLibrary-8 S1) are an adoption's practice census, one record per practice,
+# and the owner's ruling on one practice or one reconstructed decision, each written by `gov_record.py new <kind>`
+# from the adopt program, `adopt_program.py`.
 TYPED_RECORD_KINDS = ("deviation", "exception", "override", "change", "red-fix", "disposition", "acceptance",
                       "transition", "recommendation", "widen", "leg-tail", "flake", "gate-health", "card",
-                      "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message")
+                      "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "census", "ruling")
 RECORD_KIND_TOKENS = ("spec-audit", "diff-review", "log", "research") + TYPED_RECORD_KINDS
 # TOOL-dTotalRecall-18 S7: `journal` was the evidence kind's name until the kind became `log`. The old
 # token is a READ-ONLY alias: a record written under it is bound as written, so no records region

@@ -728,10 +728,15 @@ carry it too:
   written by `gov_record.py new shape-run`, TOOL-dTotalRecall-11) · `mailbox-message` (one
   mailbox message a build's transition disposed, fields `Id`, `From`, `To`, `Kind`, `Subject`,
   `Answers`, `State`, `Reply` and `Ref` and its body in one `~~~~` fenced block, written by the loop
-  kit's transition writer). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
+  kit's transition writer) · `census` (one practice an adoption's census found, written by `core.py adopt
+  census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice or decision, written by
+  `core.py adopt practices --rule` and `adopt decisions --ratify`, TOOL-dLinkedLibrary-8). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
-  groupable the first time two authors spell one relation differently.
+  groupable the first time two authors spell one relation differently. Every record the door writes
+  carries an origin it derives and never takes typed: `written`, `reconstructed@<sha8> <sources>` or
+  `imported:<path>`, a typed kind's `- **Origin:**` field after its `- **Made-by:**`, an untyped kind's
+  `**Origin:**` line after its header lines; a record from before it carries none and reads unrecorded.
 - `<id>` is family-qualified, so a record can name a spec in ANOTHER build — which real corpora need,
   because one closing review legitimately covers two builds. On a `spec-audit` record dated on or
   after `SPEC_AUDIT_PIN_CUTOFF`, or carrying no date, each id is written `<id>@rev-<N>`, N the
@@ -881,7 +886,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-64 kinds · 29 purposes pending
+67 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -949,6 +954,9 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `research-return` | `record.research-return` | `memory/builds/*/*/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a research record's final return, selected by its declared kind line for the research view |
 | `decision` | `record.decision` | `memory/DECISIONS.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the log of major product decisions; every other decision row lives in its own home |
 | `annotation-index` | `record.annotation-index` | `memory/map/generated/annotations.json` | `generator:{prefix}/codebase-map/gen_map.py` | — | `gov-architect`, `gov-planner` | `codebase-map coverage + freshness` | gov:note and gov:feature rows of tracked code, queried by tag and never loaded whole |
+| `census` | `record.census` | `memory/builds/*/build/*-build-*-census-*.md` | `gov_record.py new census` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one practice of an adopter's tree, written by adopt census |
+| `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
+| `baseline` | `record.baseline` | `ledger` | `legacy_ledger.py seed` | — | — | `ledger` | a ledger's population file, one row per kept key, written by legacy_ledger.py seed |
 
 <!-- /gen:record-kinds -->
 

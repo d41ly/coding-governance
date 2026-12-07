@@ -315,6 +315,17 @@ KINDS = {
         "required": ("Id", "From", "To", "Kind", "Subject", "Answers", "State", "Reply", "Ref"),
         "closed": (),
     },
+    "census": {   # TOOL-dLinkedLibrary-8 S1: one practice of an adopter's tree, written by `adopt census` through
+        # `gov_record.py new census`; `State` is `importable` or `refused: <why>`, so no closed set holds it
+        "required": ("Class", "Practice", "Instances", "Paths", "Rank", "State", "Taken at", "Caused-by"),
+        "closed": (),
+    },
+    "ruling": {   # TOOL-dLinkedLibrary-8 S1: the owner's ruling on one census record or one routed candidate,
+        # written by `adopt practices --rule` or `adopt decisions --ratify` through `gov_record.py new ruling`
+        "required": ("Subject", "Ruling", "Ruled by", "Reason", "Caused-by"),
+        "closed": (("Ruling", ("import", "translate", "alongside", "retire", "ratified", "declined")),
+                   ("Ruled by", ("owner",))),
+    },
 }
 if set(KINDS) != set(TYPED_RECORD_KINDS):
     raise ImportError("build_records: the kind table and tree_lib.TYPED_RECORD_KINDS differ on "
@@ -1220,7 +1231,48 @@ def render_edge_lines(text, rows):
     return "\n".join(lines)
 
 
-def write_new_record(root, kind, build, unit, title, fields, name=None, caused_by=None, edges=()):
+def derive_record_origin(root, reconstructed_from=None, imported_from=None):
+    """A record's origin (TOOL-dLinkedLibrary-8 S2), derived and never typed: `written`; or, `reconstructed_from`
+    a `(sha, [source path…])` pair, `reconstructed@<sha8> <sources>` once the sha names a commit and each source
+    is a file at it; or, `imported_from` a path, `imported:<path>` once the path is tracked and outside the memory
+    root. ValueError naming the flag that does not hold, both given, or a source given with no sha."""
+    if reconstructed_from is not None and imported_from is not None:
+        raise ValueError("--reconstructed-from and --imported-from name two origins, and a record has one")
+    if imported_from is not None:
+        rel = str(imported_from).replace("\\", "/").strip()
+        memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
+        tracked = subprocess.run(["git", "ls-files", "--", f":(literal){rel}"], cwd=str(root), capture_output=True,
+                                 text=True, encoding="utf-8").stdout.strip()
+        if not rel or tracked != rel:
+            raise ValueError(f"--imported-from {imported_from}: no tracked file of this tree, so nothing was imported")
+        if rel == memory_root or rel.startswith(memory_root + "/"):
+            raise ValueError(f"--imported-from {rel} is under the memory root {memory_root}/, and an import comes from "
+                             f"outside it")
+        return f"imported:{rel}"
+    if reconstructed_from is None:
+        return "written"
+    sha, sources = reconstructed_from
+    if not sha:
+        raise ValueError("--source names a reconstruction's sources and --reconstructed-from <sha> its commit; "
+                         "give both or neither")
+    if not sources:
+        raise ValueError(f"--reconstructed-from {sha} names no --source <path>, and a reconstruction reads one")
+    got = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}"], cwd=str(root),
+                         capture_output=True, text=True, encoding="utf-8")
+    full = got.stdout.strip()
+    if got.returncode != 0 or not SHA40.fullmatch(full):
+        raise ValueError(f"--reconstructed-from {sha} names no commit of this repository")
+    for src in sources:
+        rel = str(src).replace("\\", "/").strip()
+        kind = subprocess.run(["git", "cat-file", "-t", f"{full}:{rel}"], cwd=str(root), capture_output=True,
+                              text=True, encoding="utf-8").stdout.strip()
+        if not rel or any(c.isspace() for c in rel) or kind != "blob":
+            raise ValueError(f"--source {src} is no file at {full[:8]}, so the reconstruction cannot be verified")
+    return f"reconstructed@{full[:8]} " + " ".join(str(s).replace("\\", "/").strip() for s in sources)
+
+
+def write_new_record(root, kind, build, unit, title, fields, name=None, caused_by=None, edges=(),
+                     reconstructed_from=None, imported_from=None):
     """The record door's one write (TOOL-dTotalRecall-2 S1-S8): the `kind` record of `build` serving `unit`,
     headed `title`, `fields` its `(key, value)` pairs in the caller's order, `name` the stem a row with an
     empty `id-rule` takes. In order: the row (S2), the render and its refusal by the kind's own check (S3,
@@ -1240,8 +1292,12 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
 
     The content key (TOOL-dTotalRecall-117) holds everything the caller supplies, the build, the unit, the title,
     the cause, the edge lines and the fields, read back from the record's bytes by `read_key_fields`, the one
-    reader of both sides of the compare; `Made-by`, the date and the minted `<n>` stay out. A listed record whose
-    header refuses to read has no key: it is never `exists`, and at the call's own path it is the refusal."""
+    reader of both sides of the compare; `Made-by`, `Origin`, the date and the minted `<n>` stay out. A listed record
+    whose header refuses to read has no key: it is never `exists`, and at the call's own path it is the refusal.
+
+    The origin (TOOL-dLinkedLibrary-8 S2): `derive_record_origin(root, reconstructed_from, imported_from)`, refused
+    before anything is rendered, a typed kind's `- **Origin:**` field after its `- **Made-by:**` and an untyped
+    kind's `**Origin:**` line after its last header line; a caller's `Origin` field is refused as `Made-by` is."""
     import fnmatch
     import record_kinds  # noqa: E402  the registry's template and field check
     from tree_lib import BIND_RE, TYPED_RECORD_KINDS, read_header_edges
@@ -1258,6 +1314,10 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
         raise ValueError(why)
     if any(k == "Made-by" for k, _v in fields):
         raise ValueError("--field Made-by: the door writes Made-by from the authority it mints under")
+    if any(k == "Origin" for k, _v in fields):
+        raise ValueError("--field Origin: the door derives Origin, written unless --reconstructed-from or "
+                         "--imported-from names another")
+    origin = derive_record_origin(root, reconstructed_from, imported_from)
     named = [v for k, v in fields if k == "Caused-by"]
     if named and caused_by and named[0] != caused_by:
         raise ValueError(f"--caused-by {caused_by} and --field Caused-by={named[0]} name two causes, and a record "
@@ -1311,17 +1371,18 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
         body = [head, "", f"**Serves:** {kind} {unit}"]
         if not typed:
             body += [f"**Made-by:** {made_by}"] + ([f"**Caused-by:** {cause}"] if cause else [])
+            body += [f"**Origin:** {origin}"]
         body += [""]
         body += [f"- **{f}:** {given[f]}" if f in given else f"- **{f}:** " for f in order]
         body += [f"- **{k}:** {v}" for k, v in ordered if k not in order]
-        body += [f"- **Made-by:** {made_by}"] if typed else []
+        body += [f"- **Made-by:** {made_by}", f"- **Origin:** {origin}"] if typed else []
         return render_edge_lines("\n".join(body) + "\n", edge_rows)
 
     def read_ordered_fields(text):
         """A record's `(key, value)` field lines, the row's fields first in schema order, then the rest,
-        `Made-by` left out: who minted a record is no part of what it says."""
+        `Made-by` and `Origin` left out: who minted a record, and how, is no part of what it says."""
         pairs = [(m.group(1), m.group(2).strip()) for ln in text.replace("\r\n", "\n").split("\n")
-                 if (m := FIELD.match(ln)) and m.group(1) != "Made-by"]
+                 if (m := FIELD.match(ln)) and m.group(1) not in ("Made-by", "Origin")]
         seen = dict(pairs)
         return [(f, seen[f]) for f in order if f in seen] + [(k, v) for k, v in pairs if k not in order]
 
@@ -1436,7 +1497,7 @@ def write_new_record(root, kind, build, unit, title, fields, name=None, caused_b
                 raise ValueError(f"the factory's layout and the {kind} template disagree at {at}")
             check_text(at, written, made_by)
             text = written   # the bytes a refused stage undoes
-        rel = write_record(root, build, unit, kind, title, ordered + [("Made-by", made_by)], today,
+        rel = write_record(root, build, unit, kind, title, ordered + [("Made-by", made_by), ("Origin", origin)], today,
                            check=check_written, place=lambda text: render_edge_lines(text, edge_rows))
     else:
         if seq:
