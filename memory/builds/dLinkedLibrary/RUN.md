@@ -284,3 +284,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T00:17:10Z brief · item TOOL-dLinkedLibrary-39 · reason 7db792f9eac3 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-39-build-brief.md
 
 2026-12-07T00:26:12Z dispatch · item 76aa7ef6 TOOL-dLinkedLibrary-39 · reason tools/memory-tree/annotations.py help/annotations.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-39.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-39-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md
+
+2026-12-07T00:50:32Z rescope · item retire TOOL-dLinkedLibrary-41 · reason TOOL-dLinkedLibrary-17 and TOOL-dLinkedLibrary-18 landed all of its scope: check_note_spans refuses nested at depth 2 or more, SPAN_FAMILY leads carry their space, and marker-contract's nested pair row pins the depth origin (spec rev-2 F2 (a), principle.p18)
