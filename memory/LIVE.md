@@ -4,7 +4,7 @@
 Derived, never authored: a build leaves this file when every one of its units reaches a
 terminal status. Nothing here is edited by hand.
 
-Dormant: no record dated within 21 days of 2026-12-07, the newest record date in this tree (dLinkedLibrary).
+Dormant: no record dated within 21 days of 2026-12-08, the newest record date in this tree (dLinkedLibrary).
 
 Landed-unclosed: the build's non-terminal units whose id tracked product source cites, by drift-audit's non_terminal_specs_cited_by_product_source join. A candidate to close, not a verdict.
 
@@ -20,7 +20,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [dDeclaredLoop](builds/dDeclaredLoop/README.md) | DEFERRED | d | 2026-10-21 | tooling | 121 | 2026-11-23 | active | 0 |
 | [dFurnishedOrders](builds/dFurnishedOrders/README.md) | DEFERRED | d | 2026-10-21 | tooling | 62 | 2026-12-03 | active | 0 |
 | [dIndexedDesign](builds/dIndexedDesign/README.md) | DEFERRED | d | 2026-10-21 | tooling | 54 | 2026-12-03 | active | 0 |
-| [dLinkedLibrary](builds/dLinkedLibrary/README.md) | INPROGRESS | d | 2026-10-21 | tooling | 108 | 2026-12-07 | active | 1 |
+| [dLinkedLibrary](builds/dLinkedLibrary/README.md) | DEFERRED | d | 2026-10-21 | tooling | 108 | 2026-12-08 | active | 0 |
 | [dMindYourWords](builds/dMindYourWords/README.md) | DEFERRED | d | 2026-10-21 | tooling | 52 | 2026-12-03 | active | 0 |
 | [dQuietDisk](builds/dQuietDisk/README.md) | DEFERRED | d | 2026-11-20 | tooling | 52 | 2026-11-23 | active | 0 |
 | [dRankedPlan](builds/dRankedPlan/README.md) | DEFERRED | d | 2026-10-21 | tooling | 83 | 2026-12-03 | active | 0 |

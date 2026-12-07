@@ -474,6 +474,15 @@ What a read key whose record another supersedes does: refuse the render naming i
 memory.superseded-slices = "mark"
 ```
 
+## `retrofit.reconstruct`
+Documented on [help/adopt.md](../adopt.md).
+
+## `retrofit.decisions`
+Documented on [help/adopt.md](../adopt.md).
+
+## `retrofit.practice-pending`
+Documented on [help/adopt.md](../adopt.md).
+
 ## `trace.leg-output`
 <!-- usage: policy:trace.leg-output b5f47620 -->
 Where a failing leg's output tail lives: kept by its hash in the common dir and named in the verdict under either value, and under `tail-by-hash` also committed as a `leg-tail` record by the run-gates kit's `keep_tails.py`.
@@ -518,7 +527,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (195)
+## Not yet summarised (192)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -697,9 +706,6 @@ tests.fixture-templates = "per-case"
 - `retrofit.claim-cap`
 - `retrofit.widen`
 - `retrofit.unseeded`
-- `retrofit.reconstruct`
-- `retrofit.decisions`
-- `retrofit.practice-pending`
 - `retrofit.cadence`
 - `retrofit.slot-bytes`
 - `commits.edge-check`
