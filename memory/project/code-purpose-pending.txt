@@ -4939,6 +4939,10 @@ tools/workflows/drift-audit-state.template.js::chunk	none	1	a052fc6b1c3de8f630a8
 tools/workflows/drift-audit-state.template.js::renderLivenessNote	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/render_lenses.py::Refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/render_lenses.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/replay_scorer.py::check_code_plant.build_manifest	none	1	38c8fb6d74ef68f64311a1b5338f248b6e916abe	seeded
+tools/workflows/replay_scorer.py::check_code_plant.read_refusal	none	1	38c8fb6d74ef68f64311a1b5338f248b6e916abe	seeded
+tools/workflows/replay_scorer.py::check_code_plant.write_commit	none	1	38c8fb6d74ef68f64311a1b5338f248b6e916abe	seeded
+tools/workflows/replay_scorer.py::check_code_plant.write_transcript	none	1	38c8fb6d74ef68f64311a1b5338f248b6e916abe	seeded
 tools/workflows/replay_scorer.py::check_hit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/replay_scorer.py::check_path_match	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/replay_scorer.py::derive_path_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

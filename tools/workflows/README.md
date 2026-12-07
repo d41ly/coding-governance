@@ -977,8 +977,21 @@ losing test: past audits replayed with the map handed and without, run only as `
 known set is each audit's `### <item>.` headings, read by `extract_item_findings` into the confirmed
 appendix findings each names, and its lens transcripts are read through the runlog kit, reached in
 process by the inline `resolve_kit_dir` under a `requires_if` row; where no runlog kit resolves it
-exits 2 `unarmed`. All three sit in one `INSTANCES` table, and `check_instances` reds when it
-lacks one. Every population arrives as a `<src>`: a working-tree path, a 40-hex blob or
+exits 2 `unarmed`. The fourth, `code-replay` (`TOOL-dLinkedLibrary-16`), is the per-item `code` slot's
+losing test: a unit's builds replayed with the slot handed and without, run only as `--experiment`. P is
+the `code_file` rows of the playbook-render kit's code record at the build commit's parent, outside
+`memory/`, not `.md` and not skipped; the seed is the spec's Files touched read by `check-spec-tokens.py`,
+kept in P; the slot is `code_record.py neighbourhood <seed>`'s rows, cut at 16 KiB by `render_code_slot`.
+Each builder transcript's `read_files` (`Read` calls and `cat`, `head`, `tail`, `sed`, `awk`, `less` or `wc`
+operands naming a path of P) and `lookups` (`measure_existence_searches`) are counted, and
+`derive_code_verdict` wins only where the slot names more of the files the `without` arm read than the seed
+does; the arms' median counts are reported and decide nothing. A case one arm answered and the other did
+not, a transcript that is not a file, a non-empty status before a call, a seed holding no path of P and an
+empty R are refused. `--instance code-replay --corpus` prints the research's unit and the two most recent
+CLOSED Tier-2 units whose one code-changing `Pass:` commit changes five files of P in two kits, and
+`--fixture --plant <counts|slot|verdict|unpaired|corpus>` runs one plant over a scratch repository. Both
+kits are read in process under `requires_if` rows, and where one does not resolve it exits 2 `unarmed`.
+All four sit in one `INSTANCES` table, and `check_instances` reds when it lacks one. Every population arrives as a `<src>`: a working-tree path, a 40-hex blob or
 `<rev>:<path>`, read by one `git cat-file blob`, and an object git cannot read is refused, never an
 empty arm. `derive_paired_cases` is the one place variants are paired with cases: it refuses an
 answer outside the population, a variant that answered nothing and an empty pairing, and each figure
