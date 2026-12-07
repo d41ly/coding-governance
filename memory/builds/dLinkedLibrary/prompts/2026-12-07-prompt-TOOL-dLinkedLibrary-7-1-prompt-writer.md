@@ -250,7 +250,7 @@ section 8 item RESOLVED (agent) with its options line. The status stays `DEFERRE
   `tools/hooks/agent-cap.js#POLICY_HELPER`. Restate S3 and section 8 F5 to what exists: an export it needs that the file
   does not have is a change this unit makes, named in Files touched.
 - **R5 — positional cites.** Section 1 and section 2 cite records and code as bare `path:line` ranges
-  (`tools/policy/policy-mirror.js:6`, `tools/policy/catalogue.toml:1338` among them); re-spell each as a path with a
+  (`tools/policy/policy-mirror.js@a338c19c:6`, `tools/policy/catalogue.toml@c2eb8bb2:1338` among them); re-spell each as a path with a
   symbol, a section or a heading, and so every other bare `path:line` in the spec, a fixture or expected-output string
   included. Spell a section sign before a digit by name.
 - **R6 — generated outputs.** `memory/map/generated/symbols.json` and `memory/map/generated/annotations.json` are
@@ -350,7 +350,7 @@ Preconditions this unit calls and does not build: `annotations.py` with `scan_an
 (TOOL-dLinkedLibrary-12), the memory-tree kit's one policy read
 `tools/memory-tree/tree_lib.py#read_policy_value`, landed by TOOL-aNimbleMend-8 with the call shape
 `read_policy_value(key, root)` this unit uses, the landed
-`policy-mirror.js get` CLI (`tools/policy/policy-mirror.js:6`, `:160`), and the leg factory's `new` and
+`policy-mirror.js get` CLI (`tools/policy/policy-mirror.js@a338c19c:6`, `:160`), and the leg factory's `new` and
 `--write` (TOOL-dWitnessedBar-11 S1 to S3).
 
 - **S1** — The leg, declared once by `python tools/run-gates/leg_factory.py new` as a `[[gate_leg]]` row
@@ -420,7 +420,7 @@ Preconditions this unit calls and does not build: `annotations.py` with `scan_an
   `tools/run-gates/selftest-budgets.txt` rows and its `harness-hooks` claim in the dossier. Observed
   by AC4, AC5 and AC10.
 - **S6** — The follow-through test, `tools/runlog/follow_through.py`, over the transcripts the runlog
-  kit already reads (`resolve_session_tree`, `read_records`, `extract_segments`, `tools/runlog/extract.py:266`,
+  kit already reads (`resolve_session_tree`, `read_records`, `extract_segments`, `tools/runlog/extract.py@603ebe7d:266`,
   `:308`, `:372`). A qualifying read is a Read or shell read of a tracked code file whose read region,
   taken from the file at the last commit before the read's timestamp, holds a comment citing an id or a
   `memory/` path; a follow is a read, within the next 10 tool calls of that session, of the cited path
@@ -440,7 +440,7 @@ Preconditions this unit calls and does not build: `annotations.py` with `scan_an
   pushed-at-read` otherwise. At the pass the baseline is measured on the 30 days before the pass, its
   line recorded in the acceptance ledger, and the after run is an ask the pass files in
   `memory/builds/dLinkedLibrary/BACKLOG.md` (§8 F3). Observed by AC7.
-- **S8** — `annotations.lookup`'s catalogue row (`tools/policy/catalogue.toml:1338`) gains a `summary`
+- **S8** — `annotations.lookup`'s catalogue row (`tools/policy/catalogue.toml@c2eb8bb2:1338`) gains a `summary`
   and the `usage` `annotations.lookup = "query"`; the name leaves `tools/policy/unsummarised-keys.txt`
   through `policy.py lists --write`, and `.governance/policy.json` regenerates in a second commit.
   Observed by AC8.
@@ -473,11 +473,11 @@ Preconditions this unit calls and does not build: `annotations.py` with `scan_an
 
 - `tools/memory-recall/recall-opened.js` is the only read hook at base: PostToolUse, matcher `Read`
   (`recall-opened.fragment.json`), telemetry only, and it fails open (`:200-208`).
-- scratch-guard exports `buildCommandView` and `buildComparablePath` (`tools/hooks/scratch-guard.js:1615`)
-  and defines `readTokenAt` (`:305`) and `buildNativePath` (`:819`); `tools/unattended/gate-guard.js:211`
+- scratch-guard exports `buildCommandView` and `buildComparablePath` (`tools/hooks/scratch-guard.js@e5467b2f:1615`)
+  and defines `readTokenAt` (`:305`) and `buildNativePath` (`:819`); `tools/unattended/gate-guard.js@753568ec:211`
   holds a diverged copy, so a third copy is refused and the hook requires the first.
-- `format-guard.js` already requires `scratch-guard.js` beside it (`tools/hooks/kit.toml:84-86`).
-  `agent-cap.js:465-469` locates `../policy/policy-mirror.js` and `require`s it, the in-process read
+- `format-guard.js` already requires `scratch-guard.js` beside it (`tools/hooks/kit.toml@dbff461f:84-86`).
+  `tools/hooks/agent-cap.js@8eab6c4f:465-469` locates `../policy/policy-mirror.js` and `require`s it, the in-process read
   KICK-dKeptSession-8 S5 replaces in its own hook with a spawn of the `get` CLI; `policy-mirror.js`
   exports only `readPolicy` and `PolicyRefusal` (`:188`), so its `resolveBash` (`:66`) is private.
 - The harness's bundled schema gives PostToolUse `hookSpecificOutput.additionalContext` (§8 F4).
@@ -674,17 +674,17 @@ New arm: tools/lib/resolve-python.test.sh · covers none · the launcher's `PARI
 ## 10. Reuse audit
 
 The seams extended are TOOL-dWitnessedBar-11's leg factory, which declares the three legs;
-scratch-guard's exported parsers (`tools/hooks/scratch-guard.js:1615`), required as `format-guard.js`
+scratch-guard's exported parsers (`tools/hooks/scratch-guard.js@e5467b2f:1615`), required as `format-guard.js`
 requires them; the `policy-mirror.js get` CLI, spawned as KICK-dKeptSession-8 S5 spawns it, and
-`resolveBash`'s candidate order (`tools/policy/policy-mirror.js:66`), copied under arm 2j; the launcher
+`resolveBash`'s candidate order (`tools/policy/policy-mirror.js@a338c19c:66`), copied under arm 2j; the launcher
 pattern of `tools/memory-tree/merge-rows.sh`; the fragment wiring of `settings-merge.py --fragment`; and
-the runlog kit's transcript readers (`tools/runlog/extract.py:266`, `:308`, `:372`).
+the runlog kit's transcript readers (`tools/runlog/extract.py@603ebe7d:266`, `:308`, `:372`).
 `python tools/codebase-map/reuse_lookup.py "gate leg over annotation checks and a read hook on shell
 reads"` ranked name stems (`read`, `read_text`, `check`, `legs`, `read_conf`); none is a read hook or a
 shell-path parser, and the parser that exists, scratch-guard's, is the seam taken. Scout B's row
-proposed copying scratch-guard's functions inline as `gate-guard.js:211` did; that copy has diverged
+proposed copying scratch-guard's functions inline as `tools/unattended/gate-guard.js@753568ec:211` did; that copy has diverged
 (`readTokenAt` takes a third `stop` argument there), which is why S3 requires the original. Scout B's
-`scratch-guard.js:161-162` and `:818` in systems.md are stale (`:166` and `:819` at base). The recall
+`tools/hooks/scratch-guard.js@e5467b2f:161-162` and `:818` in systems.md are stale (`:166` and `:819` at base). The recall
 query returned scout B's row, the AN-1 answer and the brief's row.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the annotations leg find notes and when does the read hook fire on shell reads" --terms "annotations leg annotations.lookup query-and-map marker query map index read hook shell reads pushed-at-read follow-through threshold"`

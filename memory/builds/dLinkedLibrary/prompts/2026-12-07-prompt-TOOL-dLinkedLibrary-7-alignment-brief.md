@@ -47,7 +47,7 @@ section 8 item RESOLVED (agent) with its options line. The status stays `DEFERRE
   `tools/hooks/agent-cap.js#POLICY_HELPER`. Restate S3 and section 8 F5 to what exists: an export it needs that the file
   does not have is a change this unit makes, named in Files touched.
 - **R5 — positional cites.** Section 1 and section 2 cite records and code as bare `path:line` ranges
-  (`tools/policy/policy-mirror.js:6`, `tools/policy/catalogue.toml:1338` among them); re-spell each as a path with a
+  (`tools/policy/policy-mirror.js@a338c19c:6`, `tools/policy/catalogue.toml@c2eb8bb2:1338` among them); re-spell each as a path with a
   symbol, a section or a heading, and so every other bare `path:line` in the spec, a fixture or expected-output string
   included. Spell a section sign before a digit by name.
 - **R6 — generated outputs.** `memory/map/generated/symbols.json` and `memory/map/generated/annotations.json` are

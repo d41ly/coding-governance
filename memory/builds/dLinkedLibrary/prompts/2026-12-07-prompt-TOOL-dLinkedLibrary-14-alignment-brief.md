@@ -34,7 +34,7 @@ section 8 item RESOLVED (agent) with its options line. The status stays `DEFERRE
   cell or a function name to what exists, cited by full path and symbol.
 - **R3 — positional cites.** Every bare `path:line` in the spec (`tools/drift-audit/drift_report.py`,
   `tools/codebase-map/map_lib.py`, `tools/branch-reconcile/branch_reconcile.py`, the research record, and any
-  fixture or expected-output string such as `a.py:4`) is re-spelled as a path with a symbol or a section, or
+  fixture or expected-output string such as the `a.py` line of section 4 "The lines") is re-spelled as a path with a symbol or a section, or
   blob-pinned; an expected output that must print a line spells it through a formatter. Spell a section sign before
   a digit by name.
 - **R4 — the kit versions.** Leave every `KIT_*_VERSION` constant and `gov:kit` marker to the lander, which mints at

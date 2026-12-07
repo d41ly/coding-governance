@@ -22741,16 +22741,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md	tool
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md	BUILD-METHOD M3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md	tools/gate-legs.json:1368	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	agent-cap.js:465-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	gate-guard.js:211	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	scratch-guard.js:161-162	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	tools/hooks/kit.toml:84-86	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	tools/hooks/scratch-guard.js:1615	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	tools/policy/catalogue.toml:1338	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	tools/policy/policy-mirror.js:6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	tools/policy/policy-mirror.js:66	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	tools/runlog/extract.py:266	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md	tools/unattended/gate-guard.js:211	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md	catalogue.toml:1524-1539	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md	govkit.py:12611	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md	tools/govkit/census.py:1-26	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36924,3 +36914,30 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	a.py:4	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	map_lib.py:318	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	a.py:4-6	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	b.py:7	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	b.py:9	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	test_a.py:3	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	drift_report.py:2119	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	map_lib.py:878	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	branch_reconcile.py:488	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	a.py:4	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	map_lib.py:318	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	a.py:4-6	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	b.py:7	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	b.py:9	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	test_a.py:3	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	drift_report.py:2119	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	map_lib.py:878	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-2-spec-writer.md	branch_reconcile.py:488	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	a.py:4	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	a.py:4-6	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	b.py:7	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	b.py:9	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	branch_reconcile.py:488	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	drift_report.py:2119	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	map_lib.py:318	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	map_lib.py:878	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
+memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18.md	test_a.py:3	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-18
