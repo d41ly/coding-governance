@@ -2,99 +2,14 @@
 """annotations — the checks over the machine annotations of tracked text (shared interface I10).
 
     python annotations.py check [--only <arm>] [--base <rev>]
+    python annotations.py check --only resolve|budget --measure
     python annotations.py index
     python annotations.py spans
     python annotations.py span-share --feature <name> --pattern <regex>
-    python annotations.py defined-ids --json
     python annotations.py --fixture --plant <case>
     python annotations.py --selftest
 
-THE GRAMMAR (TOOL-dLinkedLibrary-4 S2), one parser, `parse_note_line`, over the text of one comment line
-with its marker stripped. Three head lines, each the prefix `gov` and a colon, then the word:
-
-    note <tag>[,<tag>...] — <definition> → <target> [refs=<ref>[,<ref>...]]
-    feature feature.<name>
-    end <tag>
-
-A tag fits the tag grammar's `TAG_RE` within `TAG_MAX_BYTES`, the `tag_re` block carried inline below;
-an anchor carries the full tag `feature.<name>`, never a bare segment; a definition is at most 80
-characters; a target is a tag, a repo path or a backticked command; a ref is an id or a repo path with
-no space, comma or bracket, its edge-target form graded by the edge grammar's reader. A line opening no
-head is no grammar line and parses to None. `scan_annotations` reads every tracked file outside
-MEMORY_ROOT that one `git grep` finds holding a head word, through this kit's copy of the lexer
-(`extract_code.py`): a comment line or a Python docstring line, never a string literal. `index` prints
-its rows, the bytes the codebase map renders as `generated/annotations.json`; `defined-ids --json` the
-ids a record under MEMORY_ROOT defines and their slugs, the drift report's population.
-
-`check` runs each arm of ARMS from the repository holding the working directory, every finding line
-opening `annotations: <arm>: `. `grammar`, `resolve` and `feature` (TOOL-dLinkedLibrary-4) each print
-one finding per line, `<path>:<line> · <rule>`, then one summary, `<n> rows · <k> findings`, or
-`unarmed: <why>` on an empty population, which exits 0; each reads its policy key once, a refused read
-exiting 2 naming it and an absent policy kit reading the catalogue default, said on stderr. `grammar`,
-under `annotations.grammar`: every refused line, a note whose comment block holds a MUST or NEVER line
-and carries no `refs=`, and a calendar date in a note's block; under `required` also every comment
-block a hunk touches since the base (`--base`, else the merge bar's compare base) that opens with no
-note head line. `resolve`, under `annotations.resolve-scope`: every `refs=` id no record defines and
-every `refs=` path git does not track; under `every-comment-ref` also every id in a comment line
-whose slug some record anchors and no record defines, and every MEMORY_ROOT path such a line cites
-that git does not track, over `scan_comment_lines`, every comment line of every profiled tracked file
-outside MEMORY_ROOT, its summary `<n> comment line(s) over <f> file(s) · <k> findings` and `unarmed`
-only where no such file has a profile; under `notes` over the notes alone, `unarmed` where none
-exists (TOOL-dLinkedLibrary-44). `feature`: each anchor joined both ways with the reuse entries
-(`reuse_entries.py`'s `read_reuse_entries`) through the join factory: an anchor no entry of its tag
-names, an accepted entry's anchor string no line carries, a second anchor of one tag, and an anchor
-in a file no lexer profile reads; a proposed entry whose anchor no line carries is listed, not red, and
-its summary adds `<p> proposed awaiting an anchor`.
-WHAT THESE DO NOT CHECK: a convention entry's anchors; that
-a feature node has a dossier; a ref fitting the tag grammar with no slash, which the edge check
-resolves, so a dangling root-level path spelled like a tag reads as a tag; a triple-quoted string
-opening a line after a dict key's colon, which reads as a docstring.
-
-THE SPAN (TOOL-dLinkedLibrary-17 S4), `derive_note_span`, over the definitions of HEAD's code record,
-the playbook-render kit's `code_record.derive_code_record`, reached in process through the inline
-resolver: a note or anchor heading a definition, blank and decorator lines passed over, spans that
-definition; else a note runs to the first later `gov:end <its first tag>` inside the definition
-enclosing it; else to that enclosing definition's end; else it has none. `spans` prints one JSON object
-per unrefused note and anchor row, `path`, `line`, `word`, `tags`, `span` and `key`; no kit, or a
-degraded record, exits 2 with one `refused` line. `span` (S5) pairs, per file, each note no definition
-spans and each `gov:end` through `tree_lib.scan_family`: `unterminated`, `orphan`, `crossed`,
-`mismatched`, and `nested` for a pair inside another, each `annotations: span: <path> · <verdict> ·
-<message naming the line>`. WHAT IT DOES NOT CHECK: a second fault in a file after its first, a
-note's tags after its first, and a span's body. `span-share` (S6) counts a feature's outside spans,
-runs of pattern lines at most 3 apart in the tracked files outside MEMORY_ROOT a lexer profile reads
-that the codebase-map kit's `gen_map.py --dossiers` does not attribute to the feature, and how many a
-definition encloses: `hybrid loses`, exit 1, at 80% or more.
-
-`markers` (TOOL-dLinkedLibrary-12): every `gov` marker
-word of the tracked text outside MEMORY_ROOT, found by the playbook-render kit's `marker` extractor
-(`record_extract.py`'s extract_marker, reached at call time through `record_find`), one trailing hyphen
-stripped so a stem written as a prefix reads as its stem, graded both ways against the member registry
-`marker-words.toml` beside this file: a word no row declares is red at its path and line, and so is a
-row whose word no file carries. A row whose `reader` is `none` prints `unread` and does not red. The
-registry is read by `read_marker_words`, which refuses a row missing a field, a duplicate word, a word
-outside the tag grammar's `seg`, a kind outside the five, or a reader that is neither `none` nor a
-tracked path. A reader under the tool root is spelled `{prefix}/<path under the tool root>` and is
-resolved against this kit's own tool root, the parent of `tree_lib.kit_rel()`; a reader outside it is
-spelled as its repository path. A row is owned where its `owner` is an id a tracked spec of this
-repository defines (`gen_build_index.spec_ids`), read only on a run with a stale or an absent-reader
-row. The adopter envelope (TOOL-dLinkedLibrary-48, -62): a well-formed `{prefix}/` reader this tree
-does not track is refused on an owned row, naming its word, reader and owner, and on a row owned
-outside this repository reads `not installed`, announced once and never red, its row still
-registered; one whose rest is empty, absolute, or holds a backslash or an empty, `.` or `..` segment
-is refused, and so is an untracked repository-path reader, whatever its owner. A registered word no
-file carries is red only on an owned row; the rest print one count line of rows owned outside this
-repository.
-
-Exit: 0 green · 1 a refusal, or an `unarmed` population (no word found, no row read) · 2 the
-playbook-render kit does not resolve, one `refused` line naming it.
-WHAT IT DOES NOT CHECK: that a row's `reader` still reads its word, or that its `reads` line is true;
-a word quoted under MEMORY_ROOT, which marks nothing; a file git calls tracked but the checkout lacks;
-the install-prefix spelling of a reader, which `check-install-prefix.sh` bans, so a bare reader under
-the tool root that resolves is read as valid here; that a `{prefix}/` reader read `not installed` on a
-row owned outside this repository was not deleted or renamed, nor that it sits in a kit homed under
-another directory; and a row whose `owner` is mistyped or names a unit with no spec here, which is
-owned outside, so its stale word is counted there and its missing reader reads `not installed`.
-"""
+Each verb and arm is described in `help/annotations.md` and in its function's own docstring."""
 from __future__ import annotations
 
 import dataclasses
@@ -245,6 +160,10 @@ HEAD_RE = re.compile(r"gov:(note|feature|end)(?=[ \t]|$)")
 #: an anchor's text in a file no lexer profile reads, the feature arm's one look at such a file
 ANCHOR_TEXT_RE = re.compile(r"gov:feature[ \t]+feature\.[a-z0-9]")
 DEFINITION_MAX = 80
+#: the budget's two caps, PINNED by the Budget bullet of the systems round's `[design-annotations]` section
+#: (TOOL-dLinkedLibrary-11 S1): a touched comment block's lines, and a note head line's UTF-8 bytes
+BLOCK_MAX_LINES = 12
+HEAD_MAX_BYTES = 160
 REF_FAULT_RE = re.compile(r"[\s,\[\](){}<>]")
 RULE_WORD_RE = re.compile(r"\b(?:MUST|NEVER)\b")
 DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
@@ -378,16 +297,13 @@ def read_scan(root, rev=None, memroot=None, paths=None) -> tuple:
             unprofiled.append((rel, text))
             continue
         spans = comments[rel] = extract_code.extract_comment_spans(text, key)
-        numbers = {n for n, _t in spans}
+        ends = {n: last for first, last in derive_comment_blocks(spans) for n in range(first, last + 1)}
         for n, said in spans:
             parsed = parse_note_line(said) if "gov:" in said else None
             if parsed is None:
                 continue
-            end = n
-            while end + 1 in numbers:
-                end += 1
             row = {"path": rel, "line": n, "word": HEAD_RE.match(said.strip()).group(1), "tags": [],
-                   "definition": "", "target": "", "refs": [], "block_end": end, "rule": None}
+                   "definition": "", "target": "", "refs": [], "block_end": ends[n], "rule": None}
             if isinstance(parsed, NoteRefused):
                 row["rule"] = parsed.rule
             else:
@@ -451,13 +367,7 @@ def derive_touched_blocks(root, base) -> list:
         firsts = {}
         for n, said in extract_code.extract_comment_spans(text, key) if key else ():
             firsts.setdefault(n, said)
-        runs = []
-        for n in sorted(firsts):
-            if runs and n == runs[-1][1] + 1:
-                runs[-1][1] = n
-            else:
-                runs.append([n, n])
-        for first, last in runs:
+        for first, last in derive_comment_blocks(list(firsts.items())):
             if lines & set(range(first, last + 1)):
                 head = HEAD_RE.match(firsts[first])
                 blocks.append({"path": rel, "line": first, "block_end": last,
@@ -465,11 +375,48 @@ def derive_touched_blocks(root, base) -> list:
     return blocks
 
 
+def derive_comment_blocks(spans) -> list:
+    """TOOL-dLinkedLibrary-11 S2: `[(first, last)]`, the runs of consecutive line numbers in
+    `extract_comment_spans`' output `spans`, in line order, a line yielded twice counted once."""
+    runs = []
+    for n in sorted({n for n, _t in spans}):
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return [(first, last) for first, last in runs]
+
+
+def derive_block_anchor(texts, at) -> str:
+    """TOOL-dLinkedLibrary-11 S2: the key of block `at` of one file, `texts` its blocks' first comment
+    lines in file order: `derive_pin_hash` of `texts[at]`, then `#<n>` where an earlier block's first line
+    hashes the same, `<n>` its ordinal counted from 2. It holds no line number, so a moved block keeps it."""
+    import design_lib   # noqa: E402  the one pin normaliser, this kit's
+    pin = design_lib.derive_pin_hash(texts[at])
+    n = 1 + sum(design_lib.derive_pin_hash(t) == pin for t in texts[:at])
+    return pin if n == 1 else f"{pin}#{n}"
+
+
+def derive_long_blocks(root) -> dict:
+    """TOOL-dLinkedLibrary-11 S3: `{(path, anchor): lines}` for every comment block of `scan_comment_lines`
+    longer than BLOCK_MAX_LINES, touched or not, keyed by `derive_block_anchor`: the `untouched-long-blocks`
+    population the `budget` arm compares and its `--measure` prints."""
+    by_path, out = {}, {}
+    for rel, n, text in scan_comment_lines(root):
+        by_path.setdefault(rel, {}).setdefault(n, text)
+    for rel, firsts in by_path.items():
+        blocks = derive_comment_blocks(list(firsts.items()))
+        texts = [firsts[first] for first, _last in blocks]
+        for at, (first, last) in enumerate(blocks):
+            if last - first + 1 > BLOCK_MAX_LINES:
+                out[(rel, derive_block_anchor(texts, at))] = last - first + 1
+    return out
+
+
 def derive_defined_ids(root, memroot=None, tracked=None) -> dict:
     """S7: `{"ids", "slugs"}`, each sorted: every id on an anchor line of a tracked file under MEMORY_ROOT
-    and every spec's own H1 id, under `grammar_for(root)`, and the slug of each, the DEFINITIONS half the
-    drift report's source-citation signal reads through `defined-ids --json`. ConfError where the tree's
-    conf declares no usable grammar."""
+    and every spec's own H1 id, under `grammar_for(root)`, and the slug of each, the DEFINITIONS half
+    `check_resolve` reads. ConfError where the tree's conf declares no usable grammar."""
     import id_grammar   # noqa: E402  this kit's one id grammar, at the call
     g = id_grammar.grammar_for(root)
     memroot = memroot or tree_lib.resolve_memory_root(read_conf(root))
@@ -523,6 +470,47 @@ def read_arm_policy(root, key, values) -> str:
     return value
 
 
+def resolve_arm_base(root, conf) -> tuple:
+    """`(base, why)` an arm grading a change compares against (TOOL-dLinkedLibrary-11 S1): the conf's
+    ANNOTATIONS_BASE, which `--base` sets, else the merge bar's compare base, `resolve_compare_base`;
+    `base` None where neither resolves, `why` saying why."""
+    if conf.get(BASE_KEY):
+        return conf[BASE_KEY], ""
+    import coverage_join   # noqa: E402  the merge bar's compare base, this kit's
+    return coverage_join.resolve_compare_base(root)
+
+
+def check_ledger_rows(root, population, measured, say) -> tuple:
+    """TOOL-dLinkedLibrary-11 S4: `(refusal, held, lines)` of `measured`, `{key: count}`, against the home
+    of the `[[ledger]]` table registering `population`, through `compare_counts` under shrink-only.
+    `held` the measured keys whose row holds their count; `lines` one red line per compare finding, in
+    the wording of the ratchet's both-ways leg, and, where an absent or unarmed home declares no row,
+    one naming the seed command; `refusal` the one line where a registration is refused or a row
+    malformed, else None. A population no table registers holds no key and prints nothing."""
+    import legacy_ledger as LL   # noqa: E402  the ledger factory, this kit's copy
+    try:
+        reg = next((r for r in LL.read_registrations(root) if r.population == population), None)
+        state = LL.read_home_state(pathlib.Path(root, reg.home)) if reg else "absent"
+        declared, bad = LL.read_ledger(root, reg) if state == "armed" else ({}, [])
+    except (ValueError, OSError, UnicodeDecodeError) as exc:
+        return f"{say}refused — {population}: {exc}", set(), []
+    if bad:
+        return f"{say}refused — {population} · {reg.home} {LL.render_malformed(bad[0])}", set(), []
+    if reg is None:
+        return None, set(), []
+    found = LL.compare_counts(measured, {k: r[0] for k, r in declared.items()}, "shrink-only")
+    lines = [f"{say}{population} · {name} · {chr(9).join(key)} · measured {have}, declared {want}"
+             for name, key, have, want in found]
+    if found and state != "armed":
+        try:
+            kit = pathlib.Path(os.path.relpath(os.path.dirname(os.path.abspath(__file__)), root)).as_posix()
+        except ValueError:   # another drive on Windows
+            kit = pathlib.Path(os.path.dirname(os.path.abspath(__file__))).as_posix()
+        lines.append(f"{say}{population} · its home {reg.home} is {state}, so it declares no row: seed it with "
+                     f"`python {kit}/legacy_ledger.py seed --population {population}`")
+    return None, set(measured) - {key for _n, key, _h, _w in found}, lines
+
+
 def check_grammar(root, conf) -> tuple:
     """S6, the `grammar` arm: `(exit, lines)`. Every refused line; a note whose block holds a MUST or NEVER
     line and carries no `refs=`; a date in a note's block. Under `required`, also each comment block a
@@ -548,10 +536,7 @@ def check_grammar(root, conf) -> tuple:
                 for n, said in block if (d := DATE_RE.search(said))]
     touched = []
     if value == "required":
-        base, why = conf.get(BASE_KEY), ""
-        if not base:
-            import coverage_join   # noqa: E402  the merge bar's compare base, this kit's
-            base, why = coverage_join.resolve_compare_base(root)
+        base, why = resolve_arm_base(root, conf)
         if not base:
             return 2, [f"{say}refused — {GRAMMAR_KEY} is required and no compare base resolves: {why}; pass --base <rev>"]
         try:
@@ -567,33 +552,28 @@ def check_grammar(root, conf) -> tuple:
     return (1 if out else 0), out + [f"{say}{n} rows · {len(out)} findings"]
 
 
-def check_resolve(root, conf) -> tuple:
-    """S7, the `resolve` arm: `(exit, lines)`. Every `refs=` id no record defines and every `refs=` path git
-    does not track; under `every-comment-ref`, also each id in a comment line whose slug some record
-    anchors and no record defines, and each MEMORY_ROOT path such a line cites that git does not track,
-    over `scan_comment_lines`' population, every profiled tracked file outside MEMORY_ROOT
-    (TOOL-dLinkedLibrary-44 S2). Under `notes` the population is the notes `scan_annotations` finds. A
-    ref fitting the tag grammar with no slash is a tag, the edge check's to resolve."""
-    say = "annotations: resolve: "
+def derive_resolve_sites(root, conf, scope) -> tuple:
+    """TOOL-dLinkedLibrary-11 S3: `(findings, sites, said)`, the `resolve` arm's population under `scope`:
+    `findings` one `(path, line, target, rule)` per finding, deduplicated per line and target; `sites`
+    `{(path, target): count}`, its count the distinct comment lines in the path citing the target, the
+    `annotation-resolve-legacy` population; `said` the summary's count text, or None where the
+    population is unarmed. ValueError, OSError or the id grammar's ConfError where a read is refused."""
     import id_grammar   # noqa: E402
-    try:
-        scope = read_arm_policy(root, SCOPE_KEY, SCOPE_VALUES)
-        memroot = tree_lib.resolve_memory_root(conf)
-        tracked = set(read_tracked_paths(root))
-        outside = None if scope == "notes" else sorted(p for p in tracked if not p.startswith(memroot + "/"))
-        rows, comments, _u = read_scan(root, memroot=memroot, paths=outside)
-        defined = derive_defined_ids(root, memroot, tracked)
-        g = id_grammar.grammar_for(root)
-    except (ValueError, OSError, id_grammar.ConfError) as exc:
-        return 2, [f"{say}refused — {exc}"]
+    memroot = tree_lib.resolve_memory_root(conf)
+    tracked = set(read_tracked_paths(root))
+    outside = None if scope == "notes" else sorted(p for p in tracked if not p.startswith(memroot + "/"))
+    rows, comments, _u = read_scan(root, memroot=memroot, paths=outside)
+    defined = derive_defined_ids(root, memroot, tracked)
+    g = id_grammar.grammar_for(root)
     ids, slugs, id_whole = set(defined["ids"]), set(defined["slugs"]), re.compile(g.ID)
     known = tracked | {rel.rsplit("/", i)[0] for rel in tracked for i in range(1, rel.count("/") + 1)}
-    out, seen, population = [], set(), 0
+    out, seen, population, sites = [], set(), 0, {}
 
     def add_finding(rel, n, target, rule):
         if (rel, n, target) not in seen:
             seen.add((rel, n, target))
-            out.append(f"{say}{rel}:{n} · {rule}")
+            out.append((rel, n, target, rule))
+            sites[(rel, target)] = sites.get((rel, target), 0) + 1
 
     for r in rows:
         if r["word"] != "note" or r["rule"]:
@@ -608,10 +588,10 @@ def check_resolve(root, conf) -> tuple:
                 add_finding(r["path"], r["line"], bare, f"refs= names {bare}, which git does not track")
     if scope == "notes":   # TOOL-dLinkedLibrary-44 S3: unarmed only where no note exists
         if not any(r["word"] == "note" and not r["rule"] for r in rows):
-            return 0, [f"{say}unarmed: no note in the tracked text outside {memroot}/"]
-        return (1 if out else 0), out + [f"{say}{population} rows · {len(out)} findings"]
+            return [], {}, None
+        return out, sites, f"{population} rows"
     if not comments:   # S3: unarmed only where no tracked file outside the memory root has a profile
-        return 0, [f"{say}unarmed: no tracked file outside {memroot}/ has a lexer profile"]
+        return [], {}, None
     cited_path = re.compile(rf"(?<![\w./-]){re.escape(memroot)}/[\w./-]*")
     for rel, spans in comments.items():
         for n, said in spans:
@@ -623,7 +603,75 @@ def check_resolve(root, conf) -> tuple:
                 if cited.rstrip("/") not in known:
                     add_finding(rel, n, cited, f"cites {cited}, which git does not track")
     lines = sum(map(len, comments.values()))
-    return (1 if out else 0), out + [f"{say}{lines} comment line(s) over {len(comments)} file(s) · {len(out)} findings"]
+    return out, sites, f"{lines} comment line(s) over {len(comments)} file(s)"
+
+
+def check_resolve(root, conf) -> tuple:
+    """S7, the `resolve` arm: `(exit, lines)`. Every `refs=` id no record defines and every `refs=` path git
+    does not track; under `every-comment-ref`, also each id in a comment line whose slug some record
+    anchors and no record defines, and each MEMORY_ROOT path such a line cites that git does not track,
+    over `scan_comment_lines`' population, every profiled tracked file outside MEMORY_ROOT
+    (TOOL-dLinkedLibrary-44 S2). Under `notes` the population is the notes `scan_annotations` finds. A
+    ref fitting the tag grammar with no slash is a tag, the edge check's to resolve. Under
+    `every-comment-ref` the sites of `derive_resolve_sites` are compared with `annotation-resolve-legacy`
+    through `check_ledger_rows` (TOOL-dLinkedLibrary-11 S4): a finding whose site a row holds prints
+    `legacy` and is not red; under `notes` the legacy is not graded."""
+    say = "annotations: resolve: "
+    import id_grammar   # noqa: E402
+    try:
+        scope = read_arm_policy(root, SCOPE_KEY, SCOPE_VALUES)
+        memroot = tree_lib.resolve_memory_root(conf)
+        findings, sites, said = derive_resolve_sites(root, conf, scope)
+    except (ValueError, OSError, id_grammar.ConfError) as exc:
+        return 2, [f"{say}refused — {exc}"]
+    if scope == "notes":
+        lead = [f"{say}annotation-resolve-legacy · not graded under notes"]
+        if said is None:
+            return 0, lead + [f"{say}unarmed: no note in the tracked text outside {memroot}/"]
+        out = [f"{say}{rel}:{n} · {rule}" for rel, n, _t, rule in findings]
+        return (1 if out else 0), lead + out + [f"{say}{said} · {len(out)} findings"]
+    if said is None:
+        return 0, [f"{say}unarmed: no tracked file outside {memroot}/ has a lexer profile"]
+    refusal, held, red = check_ledger_rows(root, "annotation-resolve-legacy", sites, say)
+    if refusal:
+        return 2, [refusal]
+    legacy = [f"{say}{rel}:{n} · legacy · {rule}" for rel, n, target, rule in findings if (rel, target) in held]
+    out = [f"{say}{rel}:{n} · {rule}" for rel, n, target, rule in findings if (rel, target) not in held] + red
+    return (1 if out else 0), legacy + out + [f"{say}{said} · {len(out)} findings · {len(legacy)} legacy"]
+
+
+def check_block_budget(root, conf) -> tuple:
+    """TOOL-dLinkedLibrary-11 S1, the `budget` arm: `(exit, lines)`. Each comment block a hunk touches since
+    the base, `resolve_arm_base`'s, longer than BLOCK_MAX_LINES lines is red, naming its line count, and
+    each note head line longer than HEAD_MAX_BYTES UTF-8 bytes, naming its byte count, touched or not.
+    Every block over the cap, touched or not, `derive_long_blocks`, is compared with
+    `untouched-long-blocks` through `check_ledger_rows` (S4): a block a row holds prints `legacy` and is
+    not red, and the cap grades a touched block whether or not it is a row. No base refuses, exit 2."""
+    say = "annotations: budget: "
+    base, why = resolve_arm_base(root, conf)
+    if not base:
+        return 2, [f"{say}refused — no compare base resolves: {why}; pass --base <rev>"]
+    try:
+        memroot = tree_lib.resolve_memory_root(conf)
+        touched = derive_touched_blocks(root, base)
+        rows, comments, _u = read_scan(root, memroot=memroot)
+        long = derive_long_blocks(root)
+    except (ValueError, OSError) as exc:
+        return 2, [f"{say}refused — {exc}"]
+    out = [f"{say}{b['path']}:{b['line']} · a comment block a hunk touches since {base[:12]} is {n} lines, over the "
+           f"{BLOCK_MAX_LINES} a block admits" for b in touched if (n := b["block_end"] - b["line"] + 1) > BLOCK_MAX_LINES]
+    for r in rows:
+        said = next((t for n, t in comments[r["path"]] if n == r["line"] and "gov:" in t), "") if r["word"] == "note" else ""
+        if len(said.encode("utf-8")) > HEAD_MAX_BYTES:
+            out.append(f"{say}{r['path']}:{r['line']} · a note head line is {len(said.encode('utf-8'))} bytes, over the "
+                       f"{HEAD_MAX_BYTES} a head line admits")
+    refusal, held, red = check_ledger_rows(root, "untouched-long-blocks", long, say)
+    if refusal:
+        return 2, [refusal]
+    legacy = [f"{say}{rel} · legacy · block {anchor} · {long[(rel, anchor)]} lines" for rel, anchor in sorted(held)]
+    out += red
+    return (1 if out else 0), legacy + out + [f"{say}{len(touched)} touched blocks · {len(long)} long blocks · "
+                                              f"{len(out)} findings · {len(legacy)} legacy"]
 
 
 def check_feature_anchors(root, conf) -> tuple:
@@ -876,7 +924,7 @@ def print_span_share(root, feature, pattern) -> int:
 
 
 ARMS = {"markers": check_marker_words, "grammar": check_grammar, "resolve": check_resolve,
-        "feature": check_feature_anchors, "span": check_note_spans}
+        "feature": check_feature_anchors, "span": check_note_spans, "budget": check_block_budget}
 
 
 def build_scratch_tree(base, name, files) -> str:
@@ -1018,7 +1066,8 @@ def derive_map_files(feature) -> dict | None:
 def derive_plants() -> dict:
     """The plants of TOOL-dLinkedLibrary-4's section 6, each `[(variant, files, policy, then, arm, exit,
     wants)]`: `policy` a `(key, value)` planted in `.governance/policy.toml` or None, `then` files a second
-    commit writes over the first, the base `required` grades against, and `arm` an ARMS name or `scan`.
+    commit writes over the first, a None text deleting its file, the base `required` and `budget` grade
+    against, and `arm` an ARMS name, `scan`, or `carry`, the budget arm once the renames are carried.
     Composed here, so this file carries no grammar line."""
     g = "gov" + ":"
 
@@ -1076,6 +1125,85 @@ def derive_plants() -> dict:
     }
     shared = "\n".join(["def alpha_one():", '    return "alpha_lib"', "", "", "def alpha_two():",
                         '    x = "alpha_lib"', "    return x", ""])
+    # TOOL-dLinkedLibrary-11 S7: the budget and legacy plants, each tree holding the shipped `kit.toml`'s two
+    # tables and the homes its case seeds, a row stamped as the seed stamps it
+    import design_lib   # noqa: E402  the one pin normaliser, which keys a block
+    import legacy_ledger as LL   # noqa: E402  the header a home opens with
+    try:
+        shipped = tomllib.loads(pathlib.Path(os.path.abspath(__file__)).with_name("kit.toml").read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        shipped = {}
+    tables = [t for t in shipped.get("ledger", []) if t.get("population") in ("annotation-resolve-legacy",
+                                                                                 "untouched-long-blocks")]
+
+    def render_ledgers(cites=(), blocks=()):
+        files = {"kit.toml": "".join("[[ledger]]\n" + "".join(f"{k} = {json.dumps(v)}\n" for k, v in t.items()) + "\n"
+                                     for t in tables)}
+        for t in tables:
+            reg = LL.Registration(t["population"], (), t["key"], tuple(t["fields"]), t["drain"], t["direction"],
+                                  t["home"], t["leg"])
+            rows = cites if reg.population == "annotation-resolve-legacy" else blocks
+            files[reg.home] = LL.render_header(reg) + "\n" + "".join(
+                "\t".join([*key, str(n), "abcdef12", "seeded"]) + "\n" for key, n in rows)
+        return files
+
+    def render_block(n, at=2, edited=False):
+        lines = ["# the block opens"] + [f"# its line {i}" + (", edited" if edited and i == 3 else "") for i in range(2, n + 1)]
+        return "x = 1\n" * (at - 1) + "\n".join(lines) + "\ny = 2\n"
+
+    def render_head(size):
+        said = f"{g}note layer.memory — a long head → layer.memory refs="
+        return f"# {said}{'x' * (size - len(said.encode('utf-8')))}\nx = 1\n"
+
+    pin, blocked = design_lib.derive_pin_hash("the block opens"), "a comment block a hunk touches"
+    held = (((("src/b.py", pin), BLOCK_MAX_LINES + 1),))
+    cite, cited = "x = 1\n# see TOOL-dAlpha-7\n", ((("src/a.py", "TOOL-dAlpha-7"), 1),)
+    twice = render_block(BLOCK_MAX_LINES + 1) + render_block(BLOCK_MAX_LINES + 1)
+    renamed = {"src/b.py": None, "src/c.py": render_block(BLOCK_MAX_LINES + 1)}
+    budget_plants = {
+        "budget-touched": [
+            ("over", {"src/b.py": render_block(BLOCK_MAX_LINES + 1), **render_ledgers()}, None,
+             {"src/b.py": render_block(BLOCK_MAX_LINES + 1, edited=True)}, "budget", 1,
+             (site("src/b.py", 2) + f" · {blocked}", f"is {BLOCK_MAX_LINES + 1} lines", "undeclared site")),
+            ("at-cap", {"src/b.py": render_block(BLOCK_MAX_LINES), **render_ledgers()}, None,
+             {"src/b.py": render_block(BLOCK_MAX_LINES, edited=True)}, "budget", 0, ("· 0 findings", "!" + blocked))],
+        "budget-head": [
+            ("over", {"src/h.py": render_head(HEAD_MAX_BYTES + 1), **render_ledgers()}, None, None, "budget", 1,
+             site("src/h.py", 1) + f" · a note head line is {HEAD_MAX_BYTES + 1} bytes"),
+            ("at-cap", {"src/h.py": render_head(HEAD_MAX_BYTES), **render_ledgers()}, None, None, "budget", 0,
+             ("· 0 findings", "!bytes, over"))],
+        "anchor-moves": [
+            ("moved", {"src/b.py": twice, **render_ledgers(blocks=(*held, (("src/b.py", pin + "#2"), BLOCK_MAX_LINES + 1)))},
+             None, {"src/b.py": "w = 0\nv = 0\n" + twice}, "budget", 0,
+             (f"src/b.py · legacy · block {pin} · {BLOCK_MAX_LINES + 1} lines",
+              f"src/b.py · legacy · block {pin}#2 · {BLOCK_MAX_LINES + 1} lines", "· 0 findings · 2 legacy"))],
+        "legacy-held": [
+            ("every-comment-ref", {"src/a.py": cite, **render_ledgers(cites=cited)}, None, None, "resolve", 0,
+             (site("src/a.py", 2) + " · legacy · cites TOOL-dAlpha-7", "· 0 findings · 1 legacy")),
+            ("notes", {"src/a.py": cite, **render_ledgers(cites=cited)}, (SCOPE_KEY, "notes"), None, "resolve", 0,
+             "annotation-resolve-legacy · not graded under notes")],
+        "legacy-gained": [
+            ("second-file", {"src/a.py": cite, "src/b.py": cite, **render_ledgers(cites=cited)}, None, None, "resolve", 1,
+             ("annotation-resolve-legacy · undeclared site · src/b.py\tTOOL-dAlpha-7",
+              site("src/a.py", 2) + " · legacy"))],
+        "legacy-drained": [
+            ("resolves", {"src/a.py": cite, FX_SPEC.replace("TOOL-dAlpha-1", "TOOL-dAlpha-7"): "# TOOL-dAlpha-7 — a unit\n",
+                          **render_ledgers(cites=cited)}, None, None, "resolve", 1,
+             "annotation-resolve-legacy · unmeasured row · src/a.py\tTOOL-dAlpha-7")],
+        "blocks-held": [
+            ("untouched", {"src/b.py": render_block(BLOCK_MAX_LINES + 1), **render_ledgers(blocks=held)}, None, None,
+             "budget", 0, (f"src/b.py · legacy · block {pin} · {BLOCK_MAX_LINES + 1} lines", "· 0 findings · 1 legacy"))],
+        "blocks-touched": [
+            ("touched", {"src/b.py": render_block(BLOCK_MAX_LINES + 1), **render_ledgers(blocks=held)}, None,
+             {"src/b.py": render_block(BLOCK_MAX_LINES + 1, edited=True)}, "budget", 1,
+             (site("src/b.py", 2) + f" · {blocked}", f"is {BLOCK_MAX_LINES + 1} lines", "!undeclared site"))],
+        "legacy-renamed": [
+            ("uncarried", {"src/b.py": render_block(BLOCK_MAX_LINES + 1), **render_ledgers(blocks=held)}, None, renamed,
+             "budget", 1, (f"untouched-long-blocks · undeclared site · src/c.py\t{pin}",
+                           f"untouched-long-blocks · unmeasured row · src/b.py\t{pin}")),
+            ("carried", {"src/b.py": render_block(BLOCK_MAX_LINES + 1), **render_ledgers(blocks=held)}, None, renamed,
+             "carry", 0, (f"src/c.py · legacy · block {pin} · {BLOCK_MAX_LINES + 1} lines", "· 0 findings · 1 legacy"))],
+    }
     planted_map = derive_map_files("alpha")
     loses = ((1, "hybrid loses"), (0, "· 2 inside a derivable definition (66%) · gap 3 · hybrid holds")) if planted_map \
         else ((2, "span-share: refused"), (2, "span-share: refused"))
@@ -1100,6 +1228,7 @@ def derive_plants() -> dict:
     }
     return {
         **span_plants,
+        **budget_plants,
         "note-grammar": [("bad-lines", {"src/g.py": grammar}, None, None, "grammar", 1, bad)],
         "scan-sources": [("three-sources", {"src/s.py": scan, "bin/tool": shebang}, None, None, "scan", 0,
                           (site("src/s.py", 3) + " · note", site("src/s.py", 5) + " · note", "bin/tool:2 · note",
@@ -1170,10 +1299,18 @@ def run_plant(base, plant) -> list:
             planted[".governance/policy.toml"] = f'{policy[0]} = "{policy[1]}"\n'
         root = build_scratch_tree(base, f"{plant}-{label}", planted)
         first = write_scratch_commit(root, "the plant")
-        for rel, text in (then or {}).items():
-            (pathlib.Path(root) / rel).write_bytes(text.encode("utf-8"))
+        for rel, text in (then or {}).items():   # a None text deletes, so a delete and an add read as a rename
+            if text is None:
+                (pathlib.Path(root) / rel).unlink()
+            else:
+                (pathlib.Path(root) / rel).write_bytes(text.encode("utf-8"))
         if then:
             write_scratch_commit(root, "the plant, touched")
+        if arm == "carry":   # TOOL-dLinkedLibrary-11 AC5: gov's `carry` verb's two calls, then the budget arm
+            import legacy_ledger as LL   # noqa: E402
+            reg = next(r for r in LL.read_registrations(root) if r.population == "untouched-long-blocks")
+            LL.write_rows(root, reg, LL.carry_renames(root, reg, first)[0])
+            arm = "budget"
         if arm == "scan":
             code, lines = 0, [f"annotations: scan: {r['path']}:{r['line']} · {r['word']}" for r in scan_annotations(root)]
         elif arm in ("spans", "span-share"):   # the verb itself, run in the plant's repository (AC7)
@@ -1214,19 +1351,21 @@ def main(argv) -> int:
         return run_selftest()
     if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in derive_plants():
         return run_fixture(argv[2])
-    verb, rest, only, base = (argv[0] if argv else ""), argv[1:], None, None
-    ok = ((verb in ("index", "spans") and not rest) or (verb == "defined-ids" and rest == ["--json"])
+    verb, rest, only, base, measure = (argv[0] if argv else ""), argv[1:], None, None, False
+    ok = ((verb in ("index", "spans") and not rest)
           or verb == "check" or (verb == "span-share" and len(rest) == 4 and rest[0::2] == ["--feature", "--pattern"]))
     while verb == "check" and rest and ok:
         if len(rest) >= 2 and rest[0] == "--only" and rest[1] in ARMS:
             only, rest = rest[1], rest[2:]
         elif len(rest) >= 2 and rest[0] == "--base":
             base, rest = rest[1], rest[2:]
+        elif rest[0] == "--measure" and not measure:
+            measure, rest = True, rest[1:]
         else:
             ok = False
-    if not ok:
-        print(f"usage: annotations.py check [--only {'|'.join(ARMS)}] [--base <rev>] | index | spans"
-              " | span-share --feature <name> --pattern <regex> | defined-ids --json"
+    if not ok or (measure and only not in ("resolve", "budget")):   # S3: a measure is one arm's population
+        print(f"usage: annotations.py check [--only {'|'.join(ARMS)}] [--base <rev>] [--measure, with --only "
+              "resolve|budget] | index | spans | span-share --feature <name> --pattern <regex>"
               f" | --fixture --plant {'|'.join(derive_plants())} | --selftest", file=sys.stderr)
         return 2
     try:
@@ -1245,14 +1384,22 @@ def main(argv) -> int:
         write_stdout_bytes("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
         return 0
     conf = read_conf(root)
-    if verb in ("index", "defined-ids"):
-        import id_grammar   # noqa: E402
+    if verb == "index":
         try:
-            write_stdout_bytes(render_annotation_index(scan_annotations(root)) if verb == "index"
-                               else json.dumps(derive_defined_ids(root)) + "\n")
-        except (OSError, ValueError, id_grammar.ConfError) as exc:
+            write_stdout_bytes(render_annotation_index(scan_annotations(root)))
+        except (OSError, ValueError) as exc:
             print(f"annotations: {verb}: refused — {exc}", file=sys.stderr)
             return 2
+        return 0
+    if measure:   # TOOL-dLinkedLibrary-11 S3: one TAB row per key, its fields then its count, for the seed
+        import id_grammar   # noqa: E402
+        try:
+            sites = (derive_resolve_sites(root, conf, "every-comment-ref")[1] if only == "resolve"
+                     else derive_long_blocks(root))
+        except (OSError, ValueError, id_grammar.ConfError) as exc:
+            print(f"annotations: {only}: refused — {exc}", file=sys.stderr)
+            return 2
+        write_stdout_bytes("".join("\t".join([*key, str(n)]) + "\n" for key, n in sorted(sites.items())))
         return 0
     if base:
         conf[BASE_KEY] = base

@@ -2442,139 +2442,11 @@ def build_cutoff_keys_armed(ctx) -> dict:
 
 
 # --------------------------------------------------------------------------------------------
-# Signal — a unit id cited by tracked SOURCE that no record defines
-#
-# THE HALF NOTHING HAD. The memory-tree orphan check counts ids cited-but-not-defined WITHIN the
-# memory tree; its population is the memory tree by construction, so its honest zero says nothing
-# about code. Product source cites unit ids densely and one of those pointers had resolved to no
-# record for its entire life without anything noticing.
-#
-# THE DISCRIMINATOR IS SLUG-RESOLVABILITY, NOT A PATH PREDICATE, and that is measured rather than
-# preferred. This repo puts self-test arms inside product modules and fixture ids inside test
-# helpers, so a path split is wrong in whichever direction it is set. An id whose SLUG anchors at
-# least one record is a real citation of a real build; an id whose slug anchors none is a fixture.
-# The fixture ids in this tree are `tOne`, `tRun`, `tRos`, `zFix` and friends — slugs no record
-# anchors — so they drop out with no waiver list at all, which is what makes this population small
-# and every member actionable.
-#
-# REPORT-ONLY, and shrink-only through the ratchet row its pin carries. `gateable: False` means it
-# can never enter the over-tolerance set, so the ONLY thing holding the pin is that raising it lands
-# in RATCHETS and needs a reason written in place.
-# --------------------------------------------------------------------------------------------
-
-
-def _resolve_annotations():
-    """The memory-tree kit's annotations CLI, through `resolve_kit_dir` like every sibling lookup."""
-    try:
-        kit = resolve_kit_dir("memory-tree", "annotations.py", pathlib.Path(__file__).resolve().parent)
-    except LookupError:
-        return None
-    return kit / "annotations.py"
-
-
-def read_defined_ids(ctx) -> tuple:
-    """`(doc, note)`: `{"ids", "slugs"}` from `annotations.py defined-ids --json` at the tree's root, or None
-    and why, where the kit does not resolve or the verb prints no such object (TOOL-dLinkedLibrary-4 S7)."""
-    cli = _resolve_annotations()
-    if cli is None:
-        return None, "the memory-tree kit is not installed beside this one"
-    try:
-        out = subprocess.run([sys.executable, str(cli), "defined-ids", "--json"], cwd=str(ctx.root),
-                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
-        doc = json.loads(out.stdout) if out.returncode == 0 else None
-    except (OSError, subprocess.SubprocessError, ValueError) as exc:
-        return None, f"the defined ids could not be read: {exc}"
-    if not isinstance(doc, dict) or not isinstance(doc.get("ids"), list) or not isinstance(doc.get("slugs"), list):
-        said = ((out.stderr or "").strip().splitlines() or [f"exit {out.returncode}"])[-1]
-        return None, f"annotations.py defined-ids printed no id object: {said[:240]}"
-    return doc, ""
-
-
-def build_source_cited_ids_with_no_record(ctx) -> dict:
-    name = "source_cited_ids_resolving_to_no_record"
-    grammar_re = ctx.id_re
-    mem = ctx.memory_root + "/"
-
-    tracked = ctx.git.run("ls-files")
-    if tracked.returncode != 0:
-        return _build_not_asked(name, "git could not list tracked files")
-    paths = [p for p in tracked.stdout.splitlines() if p.strip()]
-
-    # DEFINITIONS: an id on an anchor line anywhere under the memory root, PLUS a spec's own H1.
-    # Anchors, not citations - the whole discriminator rests on the difference. The H1 half is
-    # not optional and is easy to miss: the recall grammar's heading anchor deliberately starts
-    # at two hashes, so a spec titling itself with its own id is NOT anchored by it. Without the
-    # H1 pattern the memory-tree corpus checker also carries, every spec id in the tree reads as
-    # undefined and this signal reports a hundred-odd phantom findings. Measured that way first.
-    # ONE ANSWER TO "IS THIS ID DEFINED" (TOOL-dLinkedLibrary-4 S7): the memory-tree kit's
-    # `annotations.py defined-ids --json` derives it, run as a process as the ask projection runs
-    # the index generator, and a tree where that kit does not resolve leaves this signal unread.
-    defined_doc, why = read_defined_ids(ctx)
-    if defined_doc is None:
-        return _build_not_asked(name, why)
-    defined, slugs = set(defined_doc["ids"]), set(defined_doc["slugs"])
-
-    # CITATIONS: any id anywhere in tracked source OUTSIDE the memory root. Deliberately the whole
-    # tracked non-memory population rather than the product globs: the question here is citation
-    # integrity, and a dangling id in a test file is as wrong as one in a module.
-    cited: dict[str, set] = {}
-    scanned = 0
-    for rel in paths:
-        if rel.startswith(mem):
-            continue
-        try:
-            text = (ctx.root / rel).read_text(encoding="utf-8", errors="replace")
-        except (OSError, UnicodeDecodeError):
-            continue
-        scanned += 1
-        for m in grammar_re.finditer(text):
-            cited.setdefault(m.group(0), set()).add(rel)
-
-    findings = []
-    for uid in sorted(cited):
-        if uid in defined:
-            continue
-        s = _parse_slug(uid, ctx.root)
-        if not s or s not in slugs:
-            continue  # a slug no record anchors: a fixture, not a finding
-        findings.append({"id": uid, "cited_in": sorted(cited[uid])[:3]})
-
-    # LIVENESS, and the second half is NOT the one it looks like it should be. The obvious pair is
-    # the slug set and the scanned-file count, and the file count is VACUOUS: this report is
-    # itself a tracked non-memory file, so a tree with the kit installed always has source to
-    # scan and that half can never read zero. Found by trying to observe it RED and failing,
-    # which is the only way that class ever surfaces.
-    #
-    # What CAN collapse is the CITED set. A grammar bound to the wrong families matches nothing,
-    # every file is still scanned, and the signal reports a confident zero over a corpus full of
-    # ids it cannot see. So `live` keys on the slug set and the cited set; the file count stays
-    # REPORTED, because it is the denominator a reader needs, but it decides nothing.
-    return {
-        "signal": name,
-        "value": len(findings),
-        "of": len(cited),
-        "known_slugs": len(slugs),
-        "scanned_source_files": scanned,
-        "tolerance": 0,
-        "gateable": False,
-        "live": bool(slugs) and bool(cited),
-        "unjudgeable": 0,
-        "detail": findings[:20],
-    }
-
-
-# --------------------------------------------------------------------------------------------
 # Signal - refs that still owe a backlog relocation (TOOL-dDerivedDocket-13)
 #
-# THE FLEET-WIDE HALF. The hooks beside `.githooks/` instruct a straggler at the moment its own node
-# can see it, and `check-wiring.sh` names the LOCAL ones from a session tree. Neither reaches a
-# branch pushed from another node, or a branch whose worktree runs its own pre-flip hook files. This
-# walks the remote-tracking refs as well as the local ones, so a straggler is reported from ANY
-# node's drift run until its changes are accounted on the default branch.
-#
-# REPORT-ONLY. `gateable: False`, so `--check` never reds on it: a straggler is a normal state of a
-# transition and its remedy is a relocation somebody has to perform, not a merge to block. Before
-# the flip it reports the whole migration inventory; after it, the stragglers left, until zero.
+# THE FLEET-WIDE HALF: it walks the remote-tracking refs as well as the local ones, so a straggler
+# another node pushed, which the hooks and `check-wiring.sh` never see, reports until it is accounted.
+# REPORT-ONLY, `gateable: False`: a straggler is a normal state of a transition, not a merge to block.
 #
 # IT DECIDES NOTHING. The judgement of what is accounted belongs to the relocation engine and the
 # transition audit; this signal runs the engine's own `--stragglers` inventory and counts its rows.
@@ -4094,7 +3966,6 @@ SIGNALS = [build_lexicon_marginal_offense_rate,
            build_backlog_asks_unlabelled,
            build_open_asks_cited_by_source,
            build_cutoff_keys_armed,
-           build_source_cited_ids_with_no_record,
            build_backlog_stragglers,
            build_nonterminal_merged_runs,
            build_aborted_work_landed, build_discarded_work_landed,
