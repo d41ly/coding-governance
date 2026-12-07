@@ -383,3 +383,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T18:54:39Z draw · fix-pass · TOOL-dLinkedLibrary-16 · 49/186 · 20261207T185439Z-1081da
 
 2026-12-07T18:54:39Z dispatch · item 669b9c8f TOOL-dLinkedLibrary-16 · reason tools/workflows/replay_scorer.py memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-16-code-replay-verdict.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-16-code-replay-manifest.json
+
+2026-12-07T19:02:42Z brief · item TOOL-dLinkedLibrary-46 · reason ff5ff038a512 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-46-build-brief.md
+
+2026-12-07T19:14:57Z dispatch · item e0ee4baa TOOL-dLinkedLibrary-46 · reason tools/playbook/code_record.py tools/playbook/kit.toml tools/run-gates/selftest-budgets.txt memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-46-acceptance-ledger.md
