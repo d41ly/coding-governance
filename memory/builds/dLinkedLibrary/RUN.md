@@ -363,3 +363,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T14:24:30Z dispatch · item 407b4b30 TOOL-dLinkedLibrary-107 · reason tools/memory-tree/annotations.py tools/lib/kit_stamp_re.py tools/drift-audit/drift_report.py tools/lib/resolve-python.test.sh memory/project/untouched-long-blocks.txt help/annotations.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-107-widen-20.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-107-acceptance-ledger.md
 
 2026-12-07T14:24:34Z brief · item TOOL-dLinkedLibrary-107 · reason 0fc339458e27 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-build-brief.md
+
+2026-12-07T15:04:47Z brief · item TOOL-dLinkedLibrary-14 · reason c65121403cdb memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-build-brief.md
+
+2026-12-07T15:21:31Z dispatch · item 21c46230 TOOL-dLinkedLibrary-14 · reason tools/playbook/gov_code.py tools/lib/scan_words.py tools/lib/resolve-python.test.sh tools/drift-audit/drift_report.py tools/govkit/usage.toml tools/playbook/README.md help/code.md help/README.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-acceptance-ledger.md

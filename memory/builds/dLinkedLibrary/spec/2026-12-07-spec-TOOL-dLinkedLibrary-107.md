@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-107 — the `budget` arm's touched block redefined, so a version mint and a code edit beside a header do not count, and a long block keyed by a line holding text
 
-**Status:** INPROGRESS · rev-3 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-3 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** node:system.annotations
 

@@ -18,7 +18,7 @@
 
 Revise `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md` (rev-5) to rev-6 so it agrees with
 `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md` (rev-5) and
-`memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md` (rev-7), whose section 9 lines name
+`memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md` (rev-7), whose revision-log lines name
 the hand-offs below. Change nothing else. The status stays `DEFERRED`.
 
 ### Items

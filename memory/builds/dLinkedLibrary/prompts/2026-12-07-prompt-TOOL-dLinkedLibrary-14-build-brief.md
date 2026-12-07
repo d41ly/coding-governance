@@ -18,11 +18,11 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-14` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md` (rev-5) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-14` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md` (rev-6) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
-- This is dLinkedLibrary's build run, building its specs in the build-order table's order. You build in a pass tree of your own, on the branch the harness gives you, cut from the records commit `passBase` names; the main loop writes spec records in the run's own tree meanwhile, never under your write set. Commit on your pass branch only.
+- This is dLinkedLibrary's build run, building its specs in the build-order table's order. You build in a pass tree of your own, on the branch the harness gives you, cut from the records commit `passBase` names; the main loop writes spec records in the run's own tree meanwhile, never under your write set. Another unit's pass may run beside yours over a disjoint write set; touch nothing outside yours. Commit on your pass branch only.
 - Built so far, and the classes their reds taught: every Python text IO and `subprocess` call names
   `encoding="utf-8"`; no shipped file spells a kit path such as `tools/memory-tree/...` or `tools/policy/...`, a
   kit deriving a path from its own location; no record, test, fixture or expected-output string cites a bare
@@ -53,6 +53,13 @@ Build `TOOL-dLinkedLibrary-14` from its spec `memory/builds/dLinkedLibrary/spec/
   anchors (`python tools/govkit/docs_leg.py` names a TWICE); `help/code-languages.md` is unit 21's page to link from,
   outside your write set, so name the link in your return if it is owed.
 - No path in your Files touched is on the `watch:` list of `memory/guides/SESSION-KICKOFF.md`.
+- TOOL-dLinkedLibrary-107 is CLOSED, merged at `21c46230f`: `tools/drift-audit/drift_report.py` now carries the
+  `kit_stamp_re` inline block, its `ESCAPE_STAMP_PATTERNS` opening with `*KIT_STAMP_RES`, and
+  `tools/lib/resolve-python.test.sh` carries its `kit_stamp_re` row in `PARITY_ROWS`; your `scan_words` copy and row
+  sit beside those, never in place of them. Its `budget` arm keys a long comment block by its first comment line
+  holding text and no kit stamp, so a block you lengthen past the cap in a file you touch needs its row in
+  `memory/project/untouched-long-blocks.txt` raised through `python tools/memory-tree/ratchet.py widen`, or the block
+  cut; `python tools/memory-tree/annotations.py check --only budget` reads it by hand.
 - Leave every `KIT_*_VERSION` constant and `gov:kit` marker alone: the lander mints at landing.
 - TOOL-dLinkedLibrary-17 is CLOSED at `cc1c23b17`, merged at `6eceed2a8`: its pass taught that a generated output
   such as `memory/map/generated/symbols.json` is admitted undeclared, so run its generator and stage what it

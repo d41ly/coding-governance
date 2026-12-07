@@ -225,7 +225,7 @@ head.
   printed `826 touched blocks · 1893 long blocks · 63 findings · 1882 legacy` (DERIVED, that pass's return).
 - Both list the same 48 lines worded `a comment block a hunk touches` (DERIVED, that pass's return). Each is a real
   edit to comment text this run's commits made, most of them in module docstrings. 3 lie in unit 107's write set and
-  45 do not (DERIVED, that pass's return), across about 30 files in six kits.
+  45 do not (DERIVED, that pass's return), across files in six kits.
 - 7 `untouched-long-blocks ·` findings come from unit 7's landing and owe nothing to S1 or S3 (DERIVED, that pass's
   return). They are 4 undeclared sites, in `tools/hooks/annotations-read.js`, `tools/runlog/follow_through.py` and
   `tools/memory-tree/annotations.py`, and 3 counts that rose, in `.lexicon.conf`, `tools/playbook/code_record.py` and
@@ -245,7 +245,7 @@ head.
   predicate runs. Turning `budget` on inside this build reds this build's landing by construction.
   - Options: (a) S6 leaves this build, so the leg keeps its `--only` set and `budget` keeps running by hand. The leg is
     turned on by a follow-up after this build lands, when the merge-base moves past these commits, and the main loop
-    files that follow-up as an ask at the close. (b) The pass cuts all 48 blocks. That writes about 30 files in six
+    files that follow-up as an ask at the close. (b) The pass cuts all 48 blocks. That writes files in six
     kits, several on the write sets of units 14, 46 and 52 still to come, against veto 3. (c) Module docstrings are
     carved out of the block definition. That is an exemption read as coverage, which the charter's gate practice
     refuses. (d) A later base. F1 (d) already rejects it.
