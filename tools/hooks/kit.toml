@@ -112,6 +112,24 @@ include = ["format-guard.fragment.json"]
 role = "engine"
 to = "{prefix}/hooks/format-guard.fragment.json"
 
+# annotations-read — PostToolUse on Read, Grep, Bash and PowerShell (TOOL-dLinkedLibrary-7 S3): pushes a read
+# file's code notes under annotations.grammar = pushed-at-read. It requires scratch-guard.js beside it,
+# as format-guard does, and both ship to the same directory.
+[[files]]
+include = ["annotations-read.js"]
+role = "engine"
+to = "{prefix}/hooks/annotations-read.js"
+
+# WITHHELD, as format-guard.test.sh is: its subject is the hook beside it.
+[[files]]
+include = ["annotations-read.test.sh"]
+role = "project-owned"
+
+[[files]]
+include = ["annotations-read.fragment.json"]
+role = "engine"
+to = "{prefix}/hooks/annotations-read.fragment.json"
+
 [adopt]
 # RESTORED. TOOL-aQuenchedHarness-3 removed two `[[gate_leg]]` rows from this file and took
 # the `[adopt]` table and the whole `[check]` block out with them -- the hunk boundaries ran
@@ -149,7 +167,7 @@ ok = true
 # withheld both suites, and they are legs on GOV's bar alone. The rest of the argument --
 # no adopter verb, no rendered artifact, wiring is check-wiring's question -- holds as it did.
 none = """
-this kit ships a hook and a settings fragment and nothing that runs: its two self-tests are withheld from every adopter and are legs on gov's bar alone, and there is no rendered artifact. Whether the hook is WIRED is check-wiring's question, not this kit's
+this kit ships a hook and a settings fragment and nothing that runs: its self-tests are withheld from every adopter and are legs on gov's bar alone, and there is no rendered artifact. Whether the hook is WIRED is check-wiring's question, not this kit's
 """
 
 [[lf_pin]]

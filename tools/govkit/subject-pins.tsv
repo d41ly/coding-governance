@@ -13,6 +13,9 @@
 agent-cap restatement	repo	product
 agent-cap restatement self-test	kit	selftests
 agent-instructions wiring	repo	wiring
+annotations	repo	declarations
+annotations selftest	kit	selftests
+annotations-read self-test	kit	selftests
 backlog migration selftest	kit	selftests
 branch-guard self-test	repo	selftests
 branch-reconcile selftest	kit	selftests

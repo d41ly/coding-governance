@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -135,7 +135,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-44 — the resolve arm's default population: every comment line of every profiled file, not only files that carry a note](spec/2026-10-26-spec-TOOL-dLinkedLibrary-44.md) | 13 | 2 | CLOSED | rev-2 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-11 — the annotation resolve check's legacy and the untouched long comment blocks registered as ledger populations](spec/2026-10-26-spec-TOOL-dLinkedLibrary-11.md) | 14 | 2 | CLOSED | rev-9 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-41 — the span arm reads `iter_family` on its own conventions: a top-level pair at depth 1, a lead that carries its space](spec/2026-10-26-spec-TOOL-dLinkedLibrary-41.md) | 14 | 2 | WONTDO | rev-2 | 2026-12-07 |
-| [TOOL-dLinkedLibrary-7 — the `annotations` leg, the lookup under `annotations.lookup`, the read hook on shell reads, and the follow-through test](spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md) | 15 | 2 | INPROGRESS | rev-6 | 2026-12-07 |
+| [TOOL-dLinkedLibrary-7 — the `annotations` leg, the lookup under `annotations.lookup`, the read hook on shell reads, and the follow-through test](spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md) | 15 | 2 | CLOSED | rev-6 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-107 — the `budget` arm's touched block redefined, so a version mint and a code edit beside a header do not count, and the arm turned on in the `annotations` leg](spec/2026-12-07-spec-TOOL-dLinkedLibrary-107.md) | 16 | 2 | DEFERRED | rev-1 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-21 — the ctags extractor pack: definitions and ranges for every language the built-in extractors do not read](spec/2026-10-26-spec-TOOL-dLinkedLibrary-21.md) | 16 | 2 | CLOSED | rev-5 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-14 — the code reader: `gov map code`, and `gov code show`, `callers`, `tests` and `where`, `git grep` its floor](spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md) | 17 | 2 | DEFERRED | rev-6 | 2026-12-07 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 505 bound to this build, across 4 record folder(s).
+Records: 506 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -309,7 +309,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-07-build-TOOL-dLinkedLibrary-11-red-fix-16.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md` and 14 more under build/ |
 | widen | `2026-12-07-build-TOOL-dLinkedLibrary-7-widen-17.md`, `2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14.md` and 17 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
-| logs | `2026-12-07-build-TOOL-dLinkedLibrary-44-acceptance-ledger.md`, `2026-12-07-build-TOOL-dLinkedLibrary-39-acceptance-ledger.md` and 40 more under build/ |
+| logs | `2026-12-07-build-TOOL-dLinkedLibrary-7-acceptance-ledger.md`, `2026-12-07-build-TOOL-dLinkedLibrary-44-acceptance-ledger.md` and 41 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

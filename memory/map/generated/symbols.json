@@ -3580,6 +3580,11 @@
     {
       "id": "build_fixture",
       "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
       "file": "tools/lib/commit_trailers.py"
     },
     {
@@ -4415,6 +4420,11 @@
     {
       "id": "build_payload",
       "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
+      "id": "build_payload",
+      "kind": "function",
       "file": "tools/unattended/stall-recorder.test.sh"
     },
     {
@@ -4456,6 +4466,11 @@
       "id": "build_plan",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "build_plant_calls",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
     },
     {
       "id": "build_plant_repo",
@@ -5830,6 +5845,11 @@
     {
       "id": "checkCandidate",
       "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
+      "id": "checkCandidate",
+      "kind": "function",
       "file": "tools/lib/resolve_bash.js"
     },
     {
@@ -5911,6 +5931,11 @@
       "id": "checkFetchDue",
       "kind": "function",
       "file": "tools/unattended/mail-notice.js"
+    },
+    {
+      "id": "checkFile",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "checkFile",
@@ -10153,6 +10178,11 @@
       "file": "tools/loop/guard.py"
     },
     {
+      "id": "check_pushed",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
       "id": "check_pytest_ini_probe",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -11143,6 +11173,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "check_silent",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
       "id": "check_single_carry",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -11956,6 +11991,11 @@
       "id": "check_trigger_cause",
       "kind": "function",
       "file": "tools/loop/probe.py"
+    },
+    {
+      "id": "check_true",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "check_true",
@@ -14398,6 +14438,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "derive_call_paths",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
+    },
+    {
       "id": "derive_candidate",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
@@ -15341,6 +15386,16 @@
       "id": "derive_folds",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
+    },
+    {
+      "id": "derive_follow_through",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
+    },
+    {
+      "id": "derive_followed",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
     },
     {
       "id": "derive_foreign",
@@ -17078,6 +17133,11 @@
       "file": "tools/playbook/extract_code.py"
     },
     {
+      "id": "derive_rate",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
+    },
+    {
       "id": "derive_reach",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
@@ -17356,6 +17416,11 @@
       "id": "derive_rel",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "derive_rel",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
     },
     {
       "id": "derive_relation_base",
@@ -18776,6 +18841,11 @@
       "id": "derive_verdict",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "derive_verdict",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
     },
     {
       "id": "derive_verdictless_tree",
@@ -21703,6 +21773,11 @@
       "file": "tools/memory-recall/recall-opened.test.sh"
     },
     {
+      "id": "lookup_annotations",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "ma0_reset",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -22001,6 +22076,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "main",
@@ -22665,6 +22745,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runlog/follow_through.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runlog/runlog.py"
     },
     {
@@ -22846,6 +22931,11 @@
       "id": "measureBlocks",
       "kind": "function",
       "file": "tools/unattended/stop-guard.js"
+    },
+    {
+      "id": "measureDepth",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "measureLensSlots",
@@ -24758,6 +24848,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "parse_window",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
+    },
+    {
       "id": "parse_worktrees",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -25091,6 +25186,11 @@
       "id": "print_feed",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_follow_fixture",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
     },
     {
       "id": "print_gap_keys",
@@ -25771,6 +25871,11 @@
       "id": "readBytes",
       "kind": "function",
       "file": "tools/unattended/stop-guard.js"
+    },
+    {
+      "id": "readCallPaths",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "readCard",
@@ -28678,6 +28783,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "read_git_text",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
+    },
+    {
       "id": "read_gloss",
       "kind": "function",
       "file": "tools/lexicon/canon.py"
@@ -29373,6 +29483,11 @@
       "file": "tools/loop/factories.py"
     },
     {
+      "id": "read_kit_dir",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
       "id": "read_kit_home",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
@@ -30040,6 +30155,11 @@
     {
       "id": "read_map_root",
       "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "read_map_root",
+      "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
@@ -30271,6 +30391,11 @@
       "id": "read_native_classes",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_native_dir",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "read_native_members",
@@ -31626,6 +31751,11 @@
       "id": "read_region",
       "kind": "function",
       "file": "tools/runlog/prose.py"
+    },
+    {
+      "id": "read_region_cites",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
     },
     {
       "id": "read_register",
@@ -33418,6 +33548,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "read_tool_calls",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
+    },
+    {
       "id": "read_tool_errors",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -34596,6 +34731,11 @@
       "id": "refuse_wrong_shell",
       "kind": "function",
       "file": "tools/memory-tree/adopt-memory-tree.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.sh"
     },
     {
       "id": "refuse_wrong_shell",
@@ -35943,6 +36083,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "renderNoteRow",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "renderOrientationDeny",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -37038,6 +37183,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "render_lookup_row",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "render_loop_order",
       "kind": "function",
       "file": "tools/loop/composition.py"
@@ -38081,6 +38231,11 @@
       "id": "render_widen_record",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "render_window_line",
+      "kind": "function",
+      "file": "tools/runlog/follow_through.py"
     },
     {
       "id": "render_work_order_blocks",
@@ -40260,6 +40415,11 @@
     {
       "id": "resolve_python",
       "kind": "function",
+      "file": "tools/memory-tree/annotations.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.sh"
     },
     {
@@ -41468,9 +41628,19 @@
       "file": "tools/unattended/stop-guard.js"
     },
     {
+      "id": "runLookup",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "runOwnerHalf",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
+      "id": "runProbe",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "runProbe",
@@ -42948,6 +43118,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_follow_plant",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "run_format",
       "kind": "function",
       "file": "tools/workflows/check_by_design_parity.py"
@@ -43436,6 +43611,11 @@
       "id": "run_hook",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
+    },
+    {
+      "id": "run_hook",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "run_hook",
@@ -46255,6 +46435,11 @@
     {
       "id": "scanBash",
       "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
+      "id": "scanBash",
+      "kind": "function",
       "file": "tools/lib/resolve_bash.js"
     },
     {
@@ -46381,6 +46566,11 @@
       "id": "scanSegments",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "scanShellPaths",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "scanSimple",
@@ -49661,6 +49851,11 @@
       "id": "test_floor_runs_record_find_fusion",
       "kind": "function",
       "file": "tools/memory-recall/test_recall_floor.py"
+    },
+    {
+      "id": "test_follow_through_plants",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
     },
     {
       "id": "test_foreign_parity",
@@ -54980,6 +55175,11 @@
     {
       "id": "wrongShellAt",
       "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
+      "id": "wrongShellAt",
+      "kind": "function",
       "file": "tools/lib/resolve_bash.js"
     },
     {
@@ -55196,6 +55396,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/memory-tree/adopt-memory-tree.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.sh"
     },
     {
       "id": "wrong_shell_at",

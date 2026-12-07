@@ -3,7 +3,6 @@
 # row the catalogue no longer owes, a row the catalogue owes and this list lacks, and a row the
 # list at the compare base did not carry. Give a row both fields, then `lists --write`.
 annotations.delivery
-annotations.lookup
 attendance.scope
 autonomy
 budgets.*

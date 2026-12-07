@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 237 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -13,6 +13,9 @@ Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · 
 | `agent-cap restatement` | agent-cap |
 | `agent-cap restatement self-test` | agent-cap |
 | `agent-instructions wiring` | playbook |
+| `annotations` | annotation-style |
+| `annotations selftest` | annotation-style |
+| `annotations-read self-test` | annotation-style |
 | `backlog migration selftest` | memory-tree-hygiene |
 | `branch-guard self-test` | baseline |
 | `branch-reconcile selftest` | branch-reconcile |
@@ -284,6 +287,7 @@ Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · 
 | key | claimant |
 |---|---|
 | `PostToolUse memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js` | closed-loop-atlas |
+| `PostToolUse tools/hooks/annotations-read.js` | annotation-style |
 | `PostToolUse tools/memory-recall/recall-opened.js` | memory-recall |
 | `PostToolUse tools/process-monitor/procmon-hook.js` | process-monitor |
 | `PostToolUse tools/unattended/mail-notice.js` | unattended |

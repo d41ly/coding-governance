@@ -2970,3 +2970,24 @@ ceiling = 180
 subject = "repo"
 enforces = ["principle.p35"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "annotations-read self-test"
+tag = "leg.gov.annotations-read-self-test"
+why = "it runs annotations-read.test.sh, which <prefix>/hooks/kit.toml withholds with role = project-owned: the suite's subject is the hook beside it, so it has a job only where that source changes, as format-guard self-test's row says. NOT a [[gate_leg]] in the descriptor: a descriptor row naming a leg the target cannot carry is what reds the deployer. TOOL-dLinkedLibrary-7."
+tests = ["feature.annotation-style"]
+purpose = "tests the hook pushing notes at a code read"
+argv = ["bash", "{prefix}/hooks/annotations-read.test.sh"]
+guard = [
+  "{prefix}/hooks/annotations-read.js",
+  "{prefix}/hooks/annotations-read.test.sh",
+  "{prefix}/hooks/scratch-guard.js",
+  "{prefix}/memory-tree/annotations.py",
+  "{prefix}/memory-tree/annotations.sh",
+  "{prefix}/lib/",
+]
+chunk = "selftests"
+ceiling = 300
+subject = "kit"
+enforces = ["practice.gate"]
+stage = ["step.test"]

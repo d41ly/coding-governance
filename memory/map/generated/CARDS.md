@@ -25,6 +25,8 @@ Annotation style: what a code comment citing a governance record must carry
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/annotation-style.md`
 - decisions 1: `TOOL-aKeyedAnnotation-1`
+- gate-legs 3: `annotations`, `annotations selftest`, `annotations-read self-test`
+- harness-hooks 1: `PostToolUse tools/hooks/annotations-read.js`
 - guides 1: `ANNOTATION-STYLE.md`
 - globs 2: `tools/memory-tree/ANNOTATION-STYLE.template.md`, `memory/guides/ANNOTATION-STYLE.md`
 

@@ -1211,3 +1211,32 @@ stage = ["step.test"]
 [gate_leg.gov]
 chunk = "records"
 ceiling = 125
+
+[[gate_leg]]
+name = "annotations"
+tag = "leg.memory-tree.annotations"
+tests = ["feature.annotation-style"]
+purpose = "runs the annotation checks over the tracked tree"
+argv = ["python3", "{kit}/annotations.py", "check", "--only", "markers,grammar,resolve,feature,span"]
+subject = "repo"
+enforces = ["practice.one-fact"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 300
+
+[[gate_leg]]
+name = "annotations selftest"
+tag = "leg.memory-tree.annotations-selftest"
+tests = ["feature.annotation-style"]
+purpose = "arms the annotation checks over scratch trees"
+argv = ["python3", "{kit}/annotations.py", "--selftest"]
+guard = ["{kit}/", "{prefix}/playbook/", "{prefix}/policy/"]
+subject = "kit"
+enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 600

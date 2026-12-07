@@ -1514,6 +1514,8 @@ owner = "dOrderedCharter"
 name = "annotations.lookup"
 allowed = ["query-and-map", "query", "map-index"]
 default = "query-and-map"
+summary = "Where a lookup of code notes by tag or path answers from: the fresh marker query over the working tree and the codebase map's annotation index together, each row marked by its source, the marker query alone, or the index alone; with no map installed the marker query answers."
+usage = 'annotations.lookup = "query"'
 owner = "dLinkedLibrary"
 
 [[key]]

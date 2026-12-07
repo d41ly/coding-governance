@@ -386,6 +386,14 @@ How many rows `gov tag bundle` prints before it folds rows by their kit director
 tags.bundle-rows = 80
 ```
 
+## `annotations.lookup`
+<!-- usage: policy:annotations.lookup 824cdb34 -->
+Where a lookup of code notes by tag or path answers from: the fresh marker query over the working tree and the codebase map's annotation index together, each row marked by its source, the marker query alone, or the index alone; with no map installed the marker query answers.
+
+```text
+annotations.lookup = "query"
+```
+
 ## `annotations.resolve-scope`
 <!-- usage: policy:annotations.resolve-scope 86677287 -->
 Which citations in code comments must resolve to a defined record id or a tracked path: only the refs= of gov:note lines, or every id and memory path any comment line cites.
@@ -502,7 +510,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (197)
+## Not yet summarised (196)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -661,7 +669,6 @@ tests.fixture-templates = "per-case"
 - `review.loop.window-days`
 - `review.loop.catch-source`
 - `budgets.*`
-- `annotations.lookup`
 - `annotations.delivery`
 - `instructions.slices`
 - `instructions.task-charter`
