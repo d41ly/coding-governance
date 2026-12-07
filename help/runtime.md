@@ -749,3 +749,61 @@ build branch. It prints one `sweep — reaped <path> · <why>` or `sweep — kep
 candidate. branch-reconcile reports a worktree a workspace record names as `keep (a leased workspace)`.
 
 To see every case run, use `python workspace.py --fixture` from the runtime kit's folder.
+
+## Commit keys: the `Gov-*` trailers, `trace.identity` and `commits.edge-check`
+
+Every commit made under a binding names it in four trailers, written in this order beside `Pass:` and
+before the attribution trailer:
+
+```text
+Gov-Act: act-0a1b2c3d4e5f
+Gov-Unit: TOOL-x-3
+Gov-Item: item.fx.unit@TOOL-x-3#0a1b2c3d
+Gov-Session: 6c1f0b8e-2a7d-4f43-9e0b-1d2c3b4a5f60
+```
+
+`Gov-Act` names the act, `Gov-Item` its item instance key and `Gov-Unit` the unit in that key; each is
+written only where the binding names it. Your own commits carry no `Gov-Act`: a commit with neither an act
+trailer nor an act committer (`<act>@gov-act.invalid`) is the owner's. `python commit_keys.py trailers`, from
+the runtime kit's folder, prints the lines for the binding you run under; `--act <act>` prints an act's.
+
+Three places write them, all through that one command:
+
+- the **commit queue**, `enqueue_commit`, on every act commit;
+- the **lander**, `push-main.sh`, into the prepared merge, and in the attended landing into the reconcile
+  merge and its `mint:`, `steps:` and `regen:` commits; with no binding it prints
+  `push-main: no binding to take Gov-* trailers from (<why>)` and writes none;
+- **`.githooks/prepare-commit-msg`**, in your own session (its binding reads `owner: yes`): it appends what
+  is missing and never touches a message that already carries a `Gov-*` trailer, a merge or a squash.
+
+`trace.identity` decides `Gov-Session` (never set by a preset):
+
+- `act-only`: no `Gov-Session`.
+- `session` (the default): the harness session id.
+- `salted`: 64 hex, the HMAC-SHA256 of the session id under this node's salt, the same value the act
+  binding's `digest:` and the act record's `Session` carry. `python commit_keys.py digest <session>` prints it.
+
+**Where the salt lives.** In the node's credential store, never in a file: the Windows Credential Manager
+target `gov-node-salt`, libsecret's `service gov key node-salt` on a Linux desktop, or, where
+`runtime.secret-home` is `env-injected`, the variable `GOV_NODE_SALT` your service manager sets. The first
+salted use writes 32 random bytes into an empty store. With no store reachable it stops with
+`commit keys — salted needs a node salt: <why>`.
+
+`commits.edge-check` decides where the keys are checked:
+
+- `push-leg` (the default): the leg `commit keys name their act`, `python commit_keys.py --check`, over
+  `<current default>..HEAD`. An act-made commit whose `Gov-Act` is missing, malformed or names no binding is
+  red, and so is a `Gov-Session` that breaks `trace.identity`: `gov-session-under-act-only`, `no-gov-session`
+  or `raw-or-foreign-digest`.
+- `commit-msg` (strict's value): the same leg, and `.githooks/commit-msg` refuses such a commit when it is made.
+- `off`: neither runs; each prints `commit keys — off (commits.edge-check: off)`.
+
+```toml
+[trace]
+identity = "salted"
+
+[commits]
+edge-check = "commit-msg"
+```
+
+To see every case run, use `python commit_keys.py --selftest` from the runtime kit's folder.

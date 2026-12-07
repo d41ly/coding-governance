@@ -236,3 +236,58 @@ stage = ["step.test"]
 [gate_leg.gov]
 chunk = "selftests"
 ceiling = 180
+
+# THE `commit keys name their act` LEG (TOOL-dWellOiledMachine-33 S8): `commit_keys.py --check` over the range
+# the binding reader gives every reader, `<current default>..HEAD` with `--no-merges`: the act binding reader's
+# verdicts, then one line per `Gov-Session` finding under `trace.identity`; under `commits.edge-check: off` it
+# prints the off line and passes. It enforces principle.p35 (§8 F4): an act-made commit names its act.
+[[gate_leg]]
+name = "commit keys name their act"
+tag = "leg.runtime.commit-keys-name-their-act"
+tests = ["feature.runtime"]
+purpose = "requires each act-made commit to name its act and session"
+argv = ["python", "{kit}/commit_keys.py", "--check"]
+reads = { history = "its verdict is a function of the commit graph and its messages, not of the tree alone (TOOL-dWellOiledMachine-33).", remote = "it reads the range from the default branch's tracking ref and fetches the act binding namespace once where a binding is missing locally." }
+subject = "repo"
+enforces = ["principle.p35"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 120
+
+# THE `commit-keys selftest` LEG (TOOL-dWellOiledMachine-33 §7): `commit_keys.py --selftest` plants the queue's
+# trailers, each check rule, the stub salt store, `off`, an unregistered key and, where this repository tracks
+# them, the filler and strict's `commit-msg` arm, in a bare remote and its clones under the temp dir.
+[[gate_leg]]
+name = "commit-keys selftest"
+tag = "leg.runtime.commit-keys-selftest"
+tests = ["feature.runtime"]
+purpose = "plants each commit-key case in a bare remote and its clones"
+argv = ["python", "{kit}/commit_keys.py", "--selftest"]
+guard = [
+  "{kit}/commit_keys.py",
+  "{kit}/commit_queue.py",
+  "{kit}/bindings.py",
+  "{kit}/bindings.sh",
+  "{kit}/act.py",
+  "{kit}/session_binding.py",
+  "{kit}/locks.py",
+]
+subject = "kit"
+enforces = ["principle.p35"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 300
+guard = [
+  "{kit}/commit_keys.py",
+  "{kit}/commit_queue.py",
+  "{kit}/bindings.py",
+  "{kit}/bindings.sh",
+  "{kit}/act.py",
+  "{kit}/session_binding.py",
+  "{kit}/locks.py",
+  ".githooks/",
+]

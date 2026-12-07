@@ -1879,6 +1879,33 @@ read_mint_unit() {  # range -> the unit id on stdout, or nothing
   printf '%s\n' "$out" | head -n 1
 }
 
+# THE Gov-* TRAILERS (TOOL-dWellOiledMachine-33 S3). The lander is a commit site of its own: it asks the
+# runtime kit's `commit_keys.py trailers` ONCE per run, under the binding it runs under, an act's (`GOV_ACT`)
+# or the owner's session, and writes the lines into every commit it makes: the prepared merge's message, as
+# its trailer paragraph, so each fold reuses it; the attended landing's reconcile merge, in a trailer
+# paragraph of its own; and its `mint:`, `steps:` and `regen:` commits, in the paragraph holding `Pass: none`.
+# No binding, no runtime kit or no python writes none and says why on one line.
+GOV_TRAILERS="" gov_read=""
+read_gov_trailers() {  # -> GOV_TRAILERS set, once per run · 0
+  [ -n "$gov_read" ] && return 0
+  gov_read=1
+  local got rc py dir err out
+  got=$(resolve_lander_kit runtime commit_keys.py); rc=$?
+  if [ "$rc" != 0 ]; then
+    echo "push-main: no binding to take Gov-* trailers from ($got)" >&2
+    return 0
+  fi
+  py=${got%%$'\t'*} dir=${got#*$'\t'}
+  err=$(mktemp)
+  if ! out=$(cd "$top" && "$py" "$top/$dir/commit_keys.py" trailers 2>"$err"); then
+    echo "push-main: no binding to take Gov-* trailers from ($(tail -n 1 "$err" | tr -d '\r'))" >&2
+    rm -f "$err"
+    return 0
+  fi
+  rm -f "$err"
+  GOV_TRAILERS=$(printf '%s\n' "$out" | tr -d '\r')
+}
+
 # `write_merge_fold <first> <second> <message>` rewrites the detached prepared merge over the working
 # tree, same parents and message, when the tree differs from HEAD, and leaves the new merge in the
 # caller's `t`. `commit-tree`, so no pre-commit hook fires (the MINT note in `cmd_prepare`). Its two
@@ -2061,11 +2088,13 @@ write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
     echo "push-main: prepared ${oldb:0:8} — first parent ${R:0:8} (the advertised tip) · second parent ${t:0:8}"
     return 0
   fi
+  read_gov_trailers   # before the checkout, so the kit it runs is the branch's
   if ! git checkout --detach "$R" >/dev/null 2>&1; then
     echo "push-main: could not check out the advertised tip ${R:0:8} to merge onto; nothing was changed." >&2
     return 1
   fi
   msg="merge: $SLUG — land onto $remote/$def at ${R:0:8}"
+  [ -z "$GOV_TRAILERS" ] || msg="$msg"$'\n\n'"$GOV_TRAILERS"
   if ! git merge --no-ff "$oldb" -m "$msg" >/dev/null 2>&1; then
     git merge --abort >/dev/null 2>&1 || true
     git checkout "$branch" >/dev/null 2>&1 || true
@@ -2340,13 +2369,16 @@ if [ -n "$dirt" ]; then
   exit 2
 fi
 
+read_gov_trailers
+pass_para="Pass: none"
+[ -z "$GOV_TRAILERS" ] || pass_para="$pass_para"$'\n'"$GOV_TRAILERS"
 attempt=1
 while [ "$attempt" -le "$max" ]; do
   git fetch "$remote" "$def" 2>/dev/null || { echo "push-main: 'git fetch $remote $def' failed." >&2; exit 2; }
 
   if ! git merge-base --is-ancestor "$remote/$def" HEAD 2>/dev/null; then
     echo "push-main: $remote/$def advanced — reconciling before the gate (attempt $attempt/$max)..." >&2
-    if ! git merge --no-ff "$remote/$def" -m "Merge $remote/$def into $def (push-main reconcile)"; then
+    if ! git merge --no-ff "$remote/$def" -m "Merge $remote/$def into $def (push-main reconcile)" ${GOV_TRAILERS:+-m "$GOV_TRAILERS"}; then
       git merge --abort
       echo "push-main: reconcile CONFLICT — resolve manually, commit, then re-run push-main. Aborted (no push)." >&2
       exit 1
@@ -2372,7 +2404,7 @@ while [ "$attempt" -le "$max" ]; do
   fi
   if [ "$staged" = 0 ]; then
     mint_unit=$(read_mint_unit "$mt..HEAD")
-    if ! git commit -q --no-verify -m "mint: kit versions onto $remote/$def at ${mt:0:8}${mint_unit:+ for $mint_unit}" -m "Pass: none"; then
+    if ! git commit -q --no-verify -m "mint: kit versions onto $remote/$def at ${mt:0:8}${mint_unit:+ for $mint_unit}" -m "$pass_para"; then
       echo "push-main: could not commit the minted versions. Aborted (no push)." >&2
       exit 1
     fi
@@ -2401,7 +2433,7 @@ while [ "$attempt" -le "$max" ]; do
   fi
   if [ "$staged" = 0 ]; then
     gf_unit=$(read_mint_unit "$mt..HEAD")
-    if ! git commit -q --no-verify -m "steps: gov first onto $remote/$def at ${mt:0:8}${gf_unit:+ for $gf_unit}" -m "Pass: none"; then
+    if ! git commit -q --no-verify -m "steps: gov first onto $remote/$def at ${mt:0:8}${gf_unit:+ for $gf_unit}" -m "$pass_para"; then
       echo "push-main: could not commit gov's receipt of the upgrade steps. Aborted (no push)." >&2
       exit 1
     fi
@@ -2429,7 +2461,7 @@ while [ "$attempt" -le "$max" ]; do
   fi
   if [ "$staged" = 0 ]; then
     regen_unit=$(read_mint_unit "$mt..HEAD")
-    if ! git commit -q --no-verify -m "regen: generated outputs onto $remote/$def at ${mt:0:8}${regen_unit:+ for $regen_unit}" -m "Pass: none"; then
+    if ! git commit -q --no-verify -m "regen: generated outputs onto $remote/$def at ${mt:0:8}${regen_unit:+ for $regen_unit}" -m "$pass_para"; then
       echo "push-main: could not commit the regenerated outputs. Aborted (no push)." >&2
       exit 1
     fi

@@ -686,7 +686,7 @@ def read_act_commits(repo, rng):
                          "--format=%H%x1f%ce%x1f%(trailers:key=Gov-Act,keyonly,separator=%x1d)%x1e", rng, "--"])
     marks = {}
     for rec in raw.decode("utf-8", "replace").split("\x1e"):
-        parts = rec.strip().split("\x1f")
+        parts = rec.strip("\r\n").split("\x1f")   # never strip(): it eats the \x1f an empty trailer field ends on
         if len(parts) == 3:
             marks[parts[0]] = (parts[1], len([k for k in parts[2].split("\x1d") if k.strip()]))
     commits = []
@@ -697,6 +697,19 @@ def read_act_commits(repo, rng):
         if acts or who is not None:
             commits.append({"sha": row["sha"], "acts": acts, "committer": who})
     return len(rows), commits
+
+
+def derive_act_verdict(repo, acts, who, state):
+    """S7's verdict of one act-made commit, `(verdict, shown)`: `acts` its `Gov-Act:` values and `who` the act
+    its committer email names, or None. The one rule, which `check_bindings` runs over a range and the commit
+    keys' `commit-msg` arm over the commit being made (TOOL-dWellOiledMachine-33 S7)."""
+    bad = next((a for a in acts if not ACT_RE.fullmatch(a)), None)
+    if bad is not None:
+        return "no act", bad or "(empty)"
+    if len(set(acts)) != 1 or who != acts[0]:
+        return "unmarked", "trailer " + ("/".join(acts) or "-") + " · committer " + (who or "-")
+    got = read_binding(repo, acts[0], state)["source"]
+    return {"local": "bound local", "ref": "bound ref"}.get(got, got), acts[0]
 
 
 def check_bindings(repo, default_tip=None, state=None):
@@ -714,15 +727,7 @@ def check_bindings(repo, default_tip=None, state=None):
              f"{total} commit(s) · {len(commits)} act-made"]
     bound = absent = red = 0
     for c in commits:
-        acts, who = c["acts"], c["committer"]
-        bad = next((a for a in acts if not ACT_RE.fullmatch(a)), None)
-        if bad is not None:
-            verdict, shown = "no act", bad or "(empty)"
-        elif len(set(acts)) != 1 or who != acts[0]:
-            verdict, shown = "unmarked", "trailer " + ("/".join(acts) or "-") + " · committer " + (who or "-")
-        else:
-            got = read_binding(repo, acts[0], state)["source"]
-            verdict, shown = {"local": "bound local", "ref": "bound ref"}.get(got, got), acts[0]
+        verdict, shown = derive_act_verdict(repo, c["acts"], c["committer"], state)
         if verdict.startswith("bound"):
             bound += 1
         elif verdict == "not-local":

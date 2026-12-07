@@ -394,6 +394,10 @@ path = ".githooks/commit-msg"
 why = "gov's own commit-time carrier for hygiene check 26, deliberately not shipped. It is the one hook that sees every CONCLUDED merge -- a clean `git merge` fires `pre-merge-commit` with no `MERGE_HEAD` and then this hook with one -- and it calls the memory-tree kit's transition audit over the pending merge. An adopter wires its own carrier per the runbook's switch section, because a hook file is copied whole and a target that already owns a `commit-msg` would have it overwritten. The runbook names this file as the REFERENCE. TOOL-dDerivedDocket-9."
 
 [[exempt]]
+path = ".githooks/prepare-commit-msg"
+why = "gov's own `Gov-*` trailer filler in the owner's session, deliberately not shipped, for the reason its `commit-msg` sibling states: a hook file is copied whole, so a target that already owns a `prepare-commit-msg` would have it overwritten. It appends what the runtime kit's `commit_keys.py trailers` prints, and the kit's commit-key leg grades the same commits at the push wherever no filler is wired; an adopter copies it as the REFERENCE. TOOL-dWellOiledMachine-33 S4."
+
+[[exempt]]
 path = ".githooks/pre-commit.test.sh"
 why = "gov's own red/green self-test of the reference branch-guard block. The runbook prescribes copying the BLOCK into the target's own pre-commit, not this file."
 

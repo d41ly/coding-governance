@@ -99,6 +99,48 @@ if [ -z "$un_ran" ] && [ -f "$top/.unattended.conf" ]; then
   echo "commit-msg: .unattended.conf is here but the unattended kit is not, so the commit-time check did NOT run; check 23 still grades this commit at the close."
 fi
 
+# The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
+# carried inline: an inline copy is a second set of bytes to keep byte-identical, and this file is
+# gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
+# Loaded once, by whichever arm below needs it first.
+py=""
+load_python() {  # -> 0 with py set · 1 no resolver · 2 the wrong shell · 3 no usable launcher
+  [ -n "$py" ] && return 0
+  local base resolver=""
+  for base in "$top/$tool_root/lib" "$top/lib"; do
+    if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
+  done
+  [ -n "$resolver" ] || return 1
+  # shellcheck source=/dev/null
+  . "$resolver"
+  . "${resolver%/*}/refuse-wrong-shell.sh"
+  refuse_wrong_shell || return 2
+  py=$(resolve_python) || { py=""; return 3; }
+}
+
+# THE COMMIT-KEY ARM (TOOL-dWellOiledMachine-33 S9), on every commit ahead of the merge-only exit: where
+# `commits.edge-check` reads `commit-msg`, strict's cell, the runtime kit's `commit_keys.py --message` grades
+# the commit being made and a finding refuses it; `push-leg` and `off` answer 0 there. The policy file is
+# read for the words first, so a repository whose policy names neither strict nor the key starts no python:
+# the key can be `commit-msg` only where the file says one of them. A missing kit or python is said and
+# lets the commit through, since the push leg grades the same commits.
+policy_file="$top/.governance/policy.toml"
+if [ -f "$policy_file" ] && grep -qE 'strict|edge-check' "$policy_file"; then
+  ck=""
+  for base in "$top/$tool_root/runtime" "$top/runtime"; do
+    if [ -f "$base/commit_keys.py" ]; then ck="$base/commit_keys.py"; break; fi
+  done
+  if [ -z "$ck" ]; then
+    echo "commit-msg: the runtime kit is not installed under '$top', so the commit-key arm did NOT run; the push leg still grades this commit."
+  elif ! load_python; then
+    echo "commit-msg: no usable python launcher, so the commit-key arm did NOT run; the push leg still grades this commit."
+  else
+    (cd "$top" && "$py" "$ck" --message "$1"); rc=$?
+    [ "$rc" = 1 ] && exit 1
+    [ "$rc" = 0 ] || echo "commit-msg: the commit-key arm could not run (exit $rc); the push leg still grades this commit."
+  fi
+fi
+
 git_dir=$(git rev-parse --git-dir 2>/dev/null) || finish_ok "$1"
 [ -f "$git_dir/MERGE_HEAD" ] || finish_ok "$1"
 
@@ -113,27 +155,16 @@ if [ -z "$module" ]; then
   finish_ok "$1"
 fi
 
-# The python launcher, through the repo's ONE resolver. Sourced from a DERIVED path rather than
-# carried inline: an inline copy is a second set of bytes to keep byte-identical, and this file is
-# gov-side only — an adopter wires its own carrier, which is what the runbook's switch section says.
-resolver=""
-for base in "$top/$tool_root/lib" "$top/lib"; do
-  if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
-done
-if [ -z "$resolver" ]; then
-  echo "commit-msg: the python-launcher resolver is not beside this tree, so the transition audit"
-  echo "commit-msg: did NOT run over this merge. Check 26 still binds at the push boundary."
-  finish_ok "$1"
-fi
-# shellcheck source=/dev/null
-. "$resolver"
-. "${resolver%/*}/refuse-wrong-shell.sh"
-refuse_wrong_shell || exit 2
-if ! py=$(resolve_python); then
-  echo "commit-msg: no usable python launcher, so the transition audit did NOT run over this merge."
-  echo "commit-msg: Check 26 still binds at the push boundary."
-  finish_ok "$1"
-fi
+load_python; rc=$?
+case "$rc" in
+  1) echo "commit-msg: the python-launcher resolver is not beside this tree, so the transition audit"
+     echo "commit-msg: did NOT run over this merge. Check 26 still binds at the push boundary."
+     finish_ok "$1" ;;
+  2) exit 2 ;;
+  3) echo "commit-msg: no usable python launcher, so the transition audit did NOT run over this merge."
+     echo "commit-msg: Check 26 still binds at the push boundary."
+     finish_ok "$1" ;;
+esac
 
 "$py" "$module" --staged || exit $?
 finish_ok "$1"

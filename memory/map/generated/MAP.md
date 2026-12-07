@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 241 · kits: 21 · git-hooks: 4 · harness-hooks: 19 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 243 · kits: 21 · git-hooks: 5 · harness-hooks: 19 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -31,6 +31,8 @@ Inventories: gate-legs: 241 · kits: 21 · git-hooks: 4 · harness-hooks: 19 · 
 | `codebase-map coverage + freshness` | codebase-map |
 | `codebase-map gate coverage` | codebase-map |
 | `codebase-map kit selftest` | codebase-map |
+| `commit keys name their act` | runtime |
+| `commit-keys selftest` | runtime |
 | `core kinds` | playbook |
 | `core meta-check` | playbook |
 | `core practices conformance` | playbook |
@@ -286,6 +288,7 @@ Inventories: gate-legs: 241 · kits: 21 · git-hooks: 4 · harness-hooks: 19 · 
 | `pre-commit` | baseline |
 | `pre-push` | push-main |
 | `pre-rebase` | memory-tree-hygiene |
+| `prepare-commit-msg` | runtime |
 
 ## harness-hooks
 

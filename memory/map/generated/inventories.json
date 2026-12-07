@@ -24,6 +24,8 @@
       "codebase-map coverage + freshness",
       "codebase-map gate coverage",
       "codebase-map kit selftest",
+      "commit keys name their act",
+      "commit-keys selftest",
       "core kinds",
       "core meta-check",
       "core practices conformance",
@@ -272,7 +274,8 @@
       "commit-msg",
       "pre-commit",
       "pre-push",
-      "pre-rebase"
+      "pre-rebase",
+      "prepare-commit-msg"
     ],
     "harness-hooks": [
       "PostToolUse memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrackedAtlas-4-regen.js",

@@ -12,8 +12,9 @@ index one at a time, in arrival order, and neither meets `index.lock` (gap-conc-
 
 Paths are read literally (`--literal-pathspecs`), so a pathspec's magic never stages a path the caller did
 not name. The queue takes no lock and no marker of the lander's (`push-main-active` among them) and pushes
-nothing: pushing is TOOL-dWellOiledMachine-40's under `build.push`, and the `Gov-*` trailers are
-TOOL-dWellOiledMachine-33's to put in `message`.
+nothing: pushing is TOOL-dWellOiledMachine-40's under `build.push`. Every commit it makes carries the act's
+`Gov-*` trailers, `commit_keys.derive_gov_trailers` over the act's binding, joined to `message`'s trailer block
+before its attribution trailer (TOOL-dWellOiledMachine-33 S2).
 
 WHAT IT DOES NOT CHECK: a ticket left by a process that died holds the queue until it is TICKET_STALE_S old,
 after which it is dropped; a turn held longer than that by a live call is not serialised against the next.
@@ -31,6 +32,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hosts  # noqa: E402 - the kit's one bash rule, for bindings.sh
 from bindings import BINDINGS_SH, GIT_ENV_LEAKS  # noqa: E402 - the act identity's one writer and the hook leaks
+import commit_keys  # noqa: E402 - the one Gov-* trailer writer
 from locks import hold_lock  # noqa: E402
 
 QUEUE_WAIT_S = 600   # seconds a call waits for its turn before it is refused
@@ -96,12 +98,15 @@ def read_act_identity(act) -> dict:
 
 
 def enqueue_commit(repo, build, workspace, paths, message, act) -> str:
-    """S6: `paths` committed alone in `workspace` in the build's turn, under `act`'s committer; -> the sha.
-    ValueError for no path or a refused act, OSError naming git's refusal, TimeoutError for no turn."""
+    """S6: `paths` committed alone in `workspace` in the build's turn, under `act`'s committer and with its
+    `Gov-*` trailers; -> the sha. ValueError for no path, a refused act or an unread `trace.identity`,
+    LookupError for no node salt under `salted`, OSError naming git's refusal, TimeoutError for no turn."""
     paths = [str(p) for p in paths]
     if not paths:
         raise ValueError("enqueue_commit — refused · no path to commit")
     env = dict(os.environ, **read_act_identity(act))
+    message = commit_keys.derive_trailered_message(message, commit_keys.derive_gov_trailers(
+        commit_keys.read_commit_binding(workspace, act), commit_keys.read_trace_identity(workspace), workspace))
 
     def run_commit():
         rc, _out, err = run_git(workspace, "--literal-pathspecs", "add", "--all", "--", *paths)

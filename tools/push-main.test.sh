@@ -281,7 +281,9 @@ fail=0
 # the hang's, counted off the block; no suite ran in the pass.
 # 113 = 111 + TOOL-dTotalRecall-24's two RE AC7 rows, one per landing path, counted off the block; no
 # suite ran in the pass. The two counts met at the reconcile merge of origin/main.
-FLOOR_ASSERTIONS=113
+# 115 = 113 + TOOL-dWellOiledMachine-33's two rows of 58, the owner's landing and the act's, counted off the
+# block; no suite ran in the pass.
+FLOOR_ASSERTIONS=115
 n=0; skipped=0
 ok()  { echo "  ok   — $1"; n=$((n + 1)); }
 bad() { echo "  FAIL — $1"; fail=1; }
@@ -2457,6 +2459,83 @@ case "$rc14b|$out14b" in
   *) bad "AC14 expected the no trusted copy yet line, got rc $rc14b: $out14b" ;;
 esac
 cd "$SRC" || exit 2
+
+# 58 — TOOL-dWellOiledMachine-33 AC2: THE LANDER WRITES THE Gov-* TRAILERS from the binding it runs under. Each
+#      arm is a clone of this repository at its committed HEAD, pushed to a bare remote as main. Under the
+#      owner's session binding, `session_binding.py set <sid> owner yes` with CLAUDE_CODE_SESSION_ID naming it,
+#      --prepare's merge carries `Gov-Session: <sid>` and no `Gov-Act:` in its trailer paragraph; the attended
+#      landing with a reconcile (the remote moved by a second clone), a mint (a kit file moved), a gov-first step
+#      (a planted passing step) and a regeneration (a stale index row) owed writes the same into the reconcile
+#      merge's trailer paragraph and into the `Pass: none` paragraph of its `mint:`, `steps:` and `regen:`
+#      commits. Run again under an act's pending record, GOV_ACT and the act's committer, each carries
+#      `Gov-Act: <act>` too. Staged red against the base lander, which writes `Pass: none` alone and merges
+#      with a subject only.
+_rt_ck=$(cd "$HERE" && for d in */; do [ -f "$d/commit_keys.py" ] && { printf '%s' "${d%/}"; break; }; done)
+read_keys_para() { # a commit -> its last paragraph, its lines joined by '|'
+  git log -1 --format=%B "$1" | awk 'BEGIN { RS = "" } { p = $0 } END { print p }' | tr -d '\r' | tr '\n' '|'
+}
+run_keys_landing() { # remote dir · work dir · act id or "" -> `<site>=<trailer paragraph>`, one line per commit the landing made
+  local R c s sid=5b1e0c7d-0000-4000-8000-00000000003a k v
+  build_regen_fixture "$1" "$2" || return 1
+  export CLAUDE_CODE_SESSION_ID=$sid
+  if [ -n "$3" ]; then
+    "$_py_arms" -c 'import sys; sys.path.insert(0, sys.argv[1]); import act
+a, s = sys.argv[2], sys.argv[3]
+act.write_act_pending({"act": a, "item": "item.fx.unit", "work-order": "k", "harness": "claude-code", "session": s,
+                       "node": "a", "cause": "item.fx.unit@TOOL-tFix-58#0a1b2c3d", "epoch": "1",
+                       "transcript": "claude-code:" + s, "state": "running"}, ".")' "${KIT_REL}$_rt_ck" "$3" "$sid" || return 1
+    while IFS='=' read -r k v; do export "$k=${v%$'\r'}"; done < <(bash "${KIT_REL}$_rt_ck/bindings.sh" derive_act_identity "$3")
+    export GOV_ACT=$3
+  else
+    "$_py_arms" "${KIT_REL}$_rt_ck/session_binding.py" set "$sid" owner yes >/dev/null || return 1
+  fi
+  R=$(git rev-parse HEAD)
+  git checkout -q -b feat58
+  git commit -q --no-verify --allow-empty -m "TOOL-tFix-58: a branch to land"
+  unset GATE_PUSH_BASE; bash "$lander" --prepare --slug tGovKeys >/dev/null 2>&1 || echo "prepare-rc=$?"
+  echo "prepared=$(read_keys_para HEAD)"
+  git checkout -q main
+  write_unit_spec TOOL-tFix-58 || return 1
+  printf '# a comment line, push-main.test case 58\n' >> "${KIT_REL}$_mt_rl/extract.py"
+  printf '\n[[upgrade]]\nid = "govkit/planted-keys"\nup = ["python", "-c", "pass"]\ndown = ["python", "-c", "pass"]\nwitness = ["python", "-c", "pass"]\nsurfaces = []\nneeds-target = false\n' >> "${KIT_REL}$_mt_gk/steps.toml"
+  write_stale_index || return 1
+  git add -A && git commit -q --no-verify -m "TOOL-tFix-58: a mint, a step and a regeneration owed"
+  git clone -q "$1" "$2-o" && git -C "$2-o" -c user.email=t@e -c user.name=t commit -q --no-verify --allow-empty \
+    -m "TOOL-tFix-58: the remote moves" && git -C "$2-o" push -q --no-verify origin main || return 1
+  bash "$lander" >/dev/null 2>&1 || echo "land-rc=$?"
+  for c in $(git log --format=%H "$R..HEAD"); do
+    s=$(git log -1 --format=%s "$c")
+    case "$s" in
+      "Merge origin/main into main (push-main reconcile)") echo "reconcile=$(read_keys_para "$c")" ;;
+      mint:*|steps:*|regen:*) echo "${s%%:*}=$(read_keys_para "$c")" ;;
+    esac
+  done
+}
+check_keys_landing() { # output · the Gov-* lines every site must hold, '|'-joined -> 0 where every site holds them
+  local site line
+  case "$1" in *-rc=*) return 1 ;; esac
+  for site in prepared reconcile mint steps regen; do
+    line=$(printf '%s\n' "$1" | sed -n "s/^$site=//p" | head -n 1)
+    case "$site|$line" in
+      prepared\|*|reconcile\|*) [ "$line" = "$2|" ] || return 1 ;;
+      *) [ "$line" = "Pass: none|$2|" ] || return 1 ;;
+    esac
+  done
+}
+if [ -n "$_rt_ck" ] && [ -n "$_mt_gk" ] && [ -n "$_mt_rl" ] && [ -n "$_rg_k" ] && [ -n "$_py_arms" ]; then
+  sid58=5b1e0c7d-0000-4000-8000-00000000003a act58=act-0a1b2c3d4e5f
+  out58=$(run_keys_landing "$tmp/remote58.git" "$tmp/work58" "")
+  check_keys_landing "$out58" "Gov-Session: $sid58" \
+    && ok "58 the owner's landing writes Gov-Session and no Gov-Act into the prepared merge, the reconcile merge and the mint, steps and regen commits" \
+    || bad "58 a site of the owner's landing lacks its Gov-Session paragraph or carries a Gov-Act: $out58"
+  out58b=$(run_keys_landing "$tmp/remote58b.git" "$tmp/work58b" "$act58")
+  check_keys_landing "$out58b" "Gov-Act: $act58|Gov-Unit: TOOL-tFix-58|Gov-Item: item.fx.unit@TOOL-tFix-58#0a1b2c3d|Gov-Session: $sid58" \
+    && ok "58 an act's landing writes Gov-Act, Gov-Unit, Gov-Item and Gov-Session into every site" \
+    || bad "58 a site of the act's landing lacks its Gov-* paragraph: $out58b"
+  cd "$SRC" || exit 2
+else
+  skipped=1; echo "  skip — 58 no runtime kit, govkit deployer, runlog kit, regen.py or python beside this lander, so the Gov-* trailer arms did not run"
+fi
 
 # THE FLOOR (TOOL-dPlacedRequest-98), compared only where no dependency skip fired: an adopter whose
 # install lacks a sibling kit runs fewer rows on a healthy lander, and takes its verdict from `fail`.

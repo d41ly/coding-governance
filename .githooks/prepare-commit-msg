@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# prepare-commit-msg — the `Gov-*` trailer filler in the owner's session (TOOL-dWellOiledMachine-33 S4).
+#
+# WHAT IT DOES. In a session whose session binding (I17, `<git-common-dir>/gov/session-bindings/<id>.md`,
+# the id `CLAUDE_CODE_SESSION_ID`) reads `owner: yes`, it appends the `Gov-*` lines the runtime kit's
+# `commit_keys.py trailers` prints to the message file, through `git interpret-trailers --in-place
+# --if-exists doNothing`. Under the default `trace.identity` that is `Gov-Session: <session id>` and no
+# `Gov-Act:`: a commit carrying neither act mark is the owner's.
+#
+# WHAT IT NEVER DOES. It never edits a message that already carries a `Gov-*` trailer, so a commit the queue
+# or the lander trailered is left byte for byte; it never runs for a merge or a squash source; and an act's
+# session, whose binding names the act, is the commit queue's to trailer. With no binding, no kit or no python
+# it says so on one line and lets the commit through: this hook appends, it never refuses. git runs it under
+# `--no-verify` too.
+#
+# EVERY PATH HERE IS DERIVED, as in .githooks/commit-msg: the tool root and the kit name are values, probed
+# in both install layouts.
+#
+# WHAT IT DOES NOT CHECK: that the lines are right, which the commit-key leg grades at the push; a commit
+# made where this hook is not wired.
+set -u
+msg=$1
+case "${2:-}" in merge|squash) exit 0 ;; esac
+[ -f "$msg" ] || exit 0
+git interpret-trailers --parse "$msg" 2>/dev/null | grep -q '^Gov-' && exit 0
+print_skip() { echo "prepare-commit-msg: $1, so no Gov-* trailer was written." >&2; exit 0; }
+
+sid=${CLAUDE_CODE_SESSION_ID:-}
+case "$sid" in
+  ""|*..*|*[!A-Za-z0-9._-]*) print_skip "no session id names a session binding (CLAUDE_CODE_SESSION_ID '${sid}')" ;;
+esac
+common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
+binding="$common/gov/session-bindings/$sid.md"
+[ -f "$binding" ] || print_skip "no session binding for $sid in this repository"
+grep -qx 'owner: yes' "$binding" || exit 0
+
+top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+tool_root=tools
+kit_name=runtime
+module=""
+for base in "$top/$tool_root/$kit_name" "$top/$kit_name"; do
+  if [ -f "$base/commit_keys.py" ]; then module="$base/commit_keys.py"; break; fi
+done
+[ -n "$module" ] || print_skip "the runtime kit is not installed under '$top'"
+resolver=""
+for base in "$top/$tool_root/lib" "$top/lib"; do
+  if [ -f "$base/resolve-python.sh" ]; then resolver="$base/resolve-python.sh"; break; fi
+done
+[ -n "$resolver" ] || print_skip "the python-launcher resolver is not beside this tree"
+# shellcheck source=/dev/null
+. "$resolver"
+py=$(resolve_python) || print_skip "no usable python launcher"
+
+err=$(mktemp)
+lines=$(cd "$top" && "$py" "$module" trailers 2>"$err") || { why=$(tail -n 1 "$err" | tr -d '\r'); rm -f "$err"; print_skip "$why"; }
+rm -f "$err"
+args=()
+while IFS= read -r line; do
+  line=${line%$'\r'}
+  [ -n "$line" ] && args+=(--trailer "$line")
+done <<< "$lines"
+[ "${#args[@]}" -gt 0 ] || exit 0
+git interpret-trailers --in-place --if-exists doNothing "${args[@]}" "$msg" \
+  || echo "prepare-commit-msg: git interpret-trailers could not write the Gov-* trailers into the message." >&2
+exit 0

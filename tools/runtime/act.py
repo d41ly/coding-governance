@@ -33,8 +33,10 @@ anchor the loop kit's `resolve_build_anchor`, both kits found by the inline `res
 processes. `Tokens-in` (the input, cache-creation and cache-read tokens summed) and `Tokens-out` come from the
 result's `usage`, `Wall` from its `duration_ms` through `render_wall`, never from a journal time of day;
 `trace.cost` `tokens` writes `Wall: withheld` and `none` all three, and a missing result withholds all three
-and says so. `trace.identity` `session` writes `Session` and `Transcript`; `act-only` and `salted` write both
-`withheld`. Both keys are read by the policy kit's `get` as a bounded process.
+and says so. `trace.identity` `session` writes `Session` and `Transcript`; `act-only` writes both `withheld`;
+`salted` writes `Session` as `commit_keys.derive_session_digest` of the id, the value the act binding's
+`digest:` carries, and `Transcript` `withheld`, since the path carries the raw id (TOOL-dWellOiledMachine-33
+S11). Both keys are read by the policy kit's `get` as a bounded process.
 
     python act.py read <act>                       the pending record; exit 2 where there is none
     python act.py ready <act>                      exit 0 ready, 1 pending, 2 no pending record
@@ -45,11 +47,12 @@ and says so. `trace.identity` `session` writes `Session` and `Transcript`; `act-
     python act.py --fixture --case shipped-table   the branch the shipped claude-code table selects, or its
                                                    refusal, launched in a scratch repository
 
-WHAT IT DOES NOT CHECK: that a measured row is true of the binary, which the conformance fixture measures; that
-the start event's id is the session's; and the salted digest, which TOOL-dWellOiledMachine-33 supplies.
+WHAT IT DOES NOT CHECK: that a measured row is true of the binary, which the conformance fixture measures; and
+that the start event's id is the session's.
 """
 import datetime
 import hashlib
+import hmac
 import json
 import os
 import pathlib
@@ -313,9 +316,16 @@ def write_act_record(act, result_path, build, repo=None):
     if cost == "none":
         tin = tout = WITHHELD
     shown = identity == "session"
+    session = rec["session"] if shown else WITHHELD
+    if identity == "salted":   # the digest the binding carries; the transcript path holds the raw id (33 S11)
+        import commit_keys
+        try:
+            session = commit_keys.derive_session_digest(rec["session"], repo)
+        except LookupError as exc:
+            raise ValueError("act — refused · salted needs a node salt: %s" % exc) from None
     anchor = resolve_act_anchor(build, repo)
     fields = (("Act", act), ("Item", rec.get("item")), ("Work-order", rec.get("work-order")),
-              ("Harness", rec.get("harness")), ("Session", rec["session"] if shown else WITHHELD),
+              ("Harness", rec.get("harness")), ("Session", session),
               ("Node", rec.get("node")), ("Cause", rec.get("cause")), ("Epoch", rec.get("epoch")),
               ("Transcript", "transcript=%s" % rec.get("transcript") if shown else WITHHELD),
               ("Tokens-in", tin), ("Tokens-out", tout), ("Wall", wall))
@@ -402,7 +412,9 @@ def run_fixture():
 
         def set_policy(cost, identity):
             (repo / ".governance").mkdir(exist_ok=True)
-            (repo / ".governance" / "policy.toml").write_text('[trace]\ncost = "%s"\nidentity = "%s"\n' % (cost, identity),
+            # the salt from the stub store `env-injected` reads, never the node's own (33 AC11)
+            (repo / ".governance" / "policy.toml").write_text('[trace]\ncost = "%s"\nidentity = "%s"\n\n[runtime]\n'
+                                                              'secret-home = "env-injected"\n' % (cost, identity),
                                                               encoding="utf-8", newline="\n")
             run_git("add", "-A")
             run_git("commit", "-q", "--no-verify", "-m", "%s %s" % (cost, identity))
@@ -527,18 +539,26 @@ def run_fixture():
         rc, lines = write_act_record(act, result_path, "tAct", repo)
         check("AC5 a second call for the act writes nothing new", rc == 0 and any(ln.startswith("exists ") for ln in lines),
               lines)
-        for cost, identity, want_cost, want_id in (("tokens", "session", ("123", "512", WITHHELD), True),
-                                                    ("none", "session", (WITHHELD,) * 3, True),
-                                                    ("tokens+wall", "act-only", ("123", "512", "7m47s"), False),
-                                                    ("tokens+wall", "salted", ("123", "512", "7m47s"), False)):
+        os.environ["GOV_NODE_SALT"] = "fixture-store-salt"
+        digest = hmac.new(b"fixture-store-salt", sid.encode("utf-8"), hashlib.sha256).hexdigest()
+        shown = (sid, "transcript=claude-code:%s" % sid)
+        for cost, identity, want_cost, want_ids in (("tokens", "session", ("123", "512", WITHHELD), shown),
+                                                    ("none", "session", (WITHHELD,) * 3, shown),
+                                                    ("tokens+wall", "act-only", ("123", "512", "7m47s"), (WITHHELD,) * 2),
+                                                    ("tokens+wall", "salted", ("123", "512", "7m47s"), (digest, WITHHELD))):
             set_policy(cost, identity)
-            rc, lines = write_act_record(act, result_path, "tAct", repo)
+            # salted writes fields act-only did not, so its record is a new act's: a copy of the pending record
+            rec_act = derive_act_id("d", "salted", "t") if identity == "salted" else act
+            if rec_act != act:
+                write_act_pending(dict(read_act(act, repo), act=rec_act), repo)
+            rc, lines = write_act_record(rec_act, result_path, "tAct", repo)
             f = read_fields(lines)
             ids = (f.get("Session"), f.get("Transcript"))
-            check("AC5 AC6 trace.cost %s, trace.identity %s" % (cost, identity),
-                  rc == 0 and (f.get("Tokens-in"), f.get("Tokens-out"), f.get("Wall")) == want_cost
-                  and (ids == (sid, "transcript=claude-code:%s" % sid) if want_id else ids == (WITHHELD, WITHHELD)),
+            check("AC5 AC6 trace.cost %s, trace.identity %s%s" % (cost, identity, " (33 AC11: Session the digest)"
+                                                                  if identity == "salted" else ""),
+                  rc == 0 and (f.get("Tokens-in"), f.get("Tokens-out"), f.get("Wall")) == want_cost and ids == want_ids,
                   (rc, lines, f))
+        del os.environ["GOV_NODE_SALT"]
     except (OSError, ValueError, subprocess.SubprocessError, launch.LaunchRefused) as exc:
         check("the fixture ran", False, exc)
     finally:

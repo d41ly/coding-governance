@@ -1958,6 +1958,64 @@
     ]
   },
   {
+    "name": "commit keys name their act",
+    "tag": "leg.runtime.commit-keys-name-their-act",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "requires each act-made commit to name its act and session",
+    "argv": [
+      "python",
+      "{prefix}/runtime/commit_keys.py",
+      "--check"
+    ],
+    "reads": {
+      "history": "its verdict is a function of the commit graph and its messages, not of the tree alone (TOOL-dWellOiledMachine-33).",
+      "remote": "it reads the range from the default branch's tracking ref and fetches the act binding namespace once where a binding is missing locally."
+    },
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 120,
+    "enforces": [
+      "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "commit-keys selftest",
+    "tag": "leg.runtime.commit-keys-selftest",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each commit-key case in a bare remote and its clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/commit_keys.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/runtime/commit_keys.py",
+      "{prefix}/runtime/commit_queue.py",
+      "{prefix}/runtime/bindings.py",
+      "{prefix}/runtime/bindings.sh",
+      "{prefix}/runtime/act.py",
+      "{prefix}/runtime/session_binding.py",
+      "{prefix}/runtime/locks.py",
+      ".githooks/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 300,
+    "enforces": [
+      "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [

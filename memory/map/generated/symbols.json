@@ -723,6 +723,11 @@
       "file": "tools/memory-tree/hygiene-parity.test.sh"
     },
     {
+      "id": "SaltMissing",
+      "kind": "class",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "ScenarioConflict",
       "kind": "class",
       "file": "tools/loop/scenario.py"
@@ -3953,6 +3958,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "build_hooks_clone",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "build_hv_repo",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -4051,6 +4061,11 @@
       "id": "build_key_text",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "build_keys_clone",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "build_kill_job",
@@ -7363,6 +7378,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "check_commit_keys",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "check_commit_message",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -8883,6 +8903,11 @@
       "file": "tools/run-gates/run-gates.gov.test.sh"
     },
     {
+      "id": "check_keys_landing",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "check_kickoff_facts_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -9356,6 +9381,11 @@
       "id": "check_message_decisions",
       "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
+    },
+    {
+      "id": "check_message_keys",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "check_method",
@@ -14308,6 +14338,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "derive_act_verdict",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "derive_action",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -15701,6 +15736,11 @@
       "id": "derive_gov_rows",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
+    },
+    {
+      "id": "derive_gov_trailers",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "derive_governed_paths",
@@ -18263,9 +18303,19 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "derive_session_digest",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "derive_session_dir",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "derive_session_rule",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "derive_set_plan",
@@ -18806,6 +18856,11 @@
       "id": "derive_tracked",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "derive_trailered_message",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "derive_transition",
@@ -22906,6 +22961,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "main",
@@ -27803,6 +27863,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "read_commit_binding",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "read_commit_paths",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
@@ -28743,6 +28808,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "read_fixture_committer",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "read_fixture_conf",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -29141,6 +29211,11 @@
       "id": "read_gov_text",
       "kind": "function",
       "file": "tools/govkit/fixtures/make_adopter_receipt.py"
+    },
+    {
+      "id": "read_gov_trailers",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "read_gov_tree",
@@ -29761,6 +29836,11 @@
       "id": "read_keys",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_keys_para",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "read_kind_composition",
@@ -30803,6 +30883,11 @@
       "file": "tools/runtime/profile.py"
     },
     {
+      "id": "read_node_salt",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "read_node_spans",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
@@ -31476,6 +31561,11 @@
       "id": "read_policy_key",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "read_policy_key",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "read_policy_key",
@@ -33951,6 +34041,11 @@
       "id": "read_touched_paths",
       "kind": "function",
       "file": "tools/policy/guard.py"
+    },
+    {
+      "id": "read_trace_identity",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "read_tracked",
@@ -42920,6 +43015,11 @@
     {
       "id": "run_cli",
       "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "run_cli",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -42951,6 +43051,11 @@
       "id": "run_commit",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "run_commit_keys_fixture",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_commit_on",
@@ -44353,6 +44458,16 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_keys_cli",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "run_keys_landing",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "run_keys_not_scalar",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45173,6 +45288,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_digest",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "run_plant_driver",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
@@ -45216,6 +45336,11 @@
       "id": "run_plant_home_moved",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_hooks",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_plant_ignored_conf",
@@ -45263,6 +45388,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_off",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "run_plant_populated_empty_armed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45276,6 +45406,11 @@
       "id": "run_plant_process",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
+    },
+    {
+      "id": "run_plant_queue",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_plant_queue",
@@ -45303,6 +45438,11 @@
       "file": "tools/runtime/workspace.py"
     },
     {
+      "id": "run_plant_session",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "run_plant_sweep",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
@@ -45326,6 +45466,16 @@
       "id": "run_plant_unmarked",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_plant_unmarked",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "run_plant_unregistered",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_plant_untouched_quiet",
@@ -46116,6 +46266,11 @@
       "id": "run_scratch_verb",
       "kind": "function",
       "file": "tools/loop/scenario.py"
+    },
+    {
+      "id": "run_secret_tool",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_seed",
@@ -49181,6 +49336,11 @@
       "id": "set_fixture_env",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "set_fixture_hooks",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "set_fixture_policy",
@@ -53818,6 +53978,11 @@
       "file": "tools/run-gates/leg_factory.py"
     },
     {
+      "id": "write_fixture_act",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "write_fixture_card",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
@@ -54358,6 +54523,16 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "write_keys_commit",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "write_keys_policy",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "write_kind_instance",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -54756,6 +54931,11 @@
       "id": "write_node_fact",
       "kind": "function",
       "file": "tools/runtime/facts.py"
+    },
+    {
+      "id": "write_node_salt",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "write_normaliser",
