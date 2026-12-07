@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-16 — the code replay: a unit's files read and its lookups counted with the `code` slot and without, scored by the scorer factory against the seed alone
 
-**Status:** INPROGRESS · rev-8 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-9 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0253@22d88118 whole
 
@@ -28,8 +28,11 @@
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-3-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-4-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-16-5-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-5-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-16-6-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-6-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-alignment-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-build-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-2-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-2-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -42,19 +45,19 @@ the seed's one-hop neighbourhood and kit siblings held 16 of the 20 files its sp
 the seed alone held 5 (PINNED,
 `memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-research-code-orientation.md@5edb57a1c008`,
 section 4 "Candidates", the B column's "Result" row).
-That was one unit, read from its old transcripts. This unit replays builds with the `code` slot
-handed and without it, counts each run's files read and lookups, and scores them through
-dFairHearing's scorer factory on the losing test the code research committed before its probe: the
-slot loses if its recall of the files the unit then read is no better than its seed's alone (night
-pass point 3).
+That was one unit, read from its old transcripts. This unit builds the replay of builds with the
+`code` slot handed and without it: it counts each run's files read and lookups, and scores them
+through dFairHearing's scorer factory on the losing test the code research committed before its
+probe. The slot loses if its recall of the files the unit then read is no better than its seed's
+alone (night pass point 3). The runs themselves are a follow-up's (section 3, section 8 F7).
 
 ## 2. Scope (IN)
 
 The scorer is TOOL-dFairHearing-12's factory `tools/workflows/replay_scorer.py` (S1:
 `tools/workflows/replay_scorer.py#INSTANCES`, `tools/workflows/replay_scorer.py#derive_paired_cases`,
 `tools/workflows/replay_scorer.py#read_raw_output`), its manifest check
-`tools/workflows/replay_scorer.py#check_experiment` (TOOL-dFairHearing-23 S4) and its run procedure
-TOOL-dFairHearing-30 S1 to S3 (one fresh clone per case, arm and attempt, clean before the call).
+`tools/workflows/replay_scorer.py#check_experiment` (TOOL-dFairHearing-23 S4). Its run procedure,
+TOOL-dFairHearing-30 S1 to S3, is the follow-up's (section 3).
 The transcript counts are TOOL-dTotalRecall-17 S1's, landed as
 `tools/workflows/replay_scorer.py#measure_existence_searches`: it reads one transcript through
 `tools/workflows/replay_scorer.py#read_transcript_calls`, runlog's `tools/runlog/extract.py#read_records`
@@ -110,17 +113,6 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
   ranges, never bodies. Any exit but 0 is a refusal naming the unit and the exit. The render stops
   adding rows at 16 KiB (NP-8's answer, PINNED), and the manifest records the last file it named.
   Observed by AC2.
-- **S4** — The runs. For each corpus unit, two arms, `without` and `with`, two runs each: one fresh
-  clone per unit, arm and attempt at the build commit's parent, run as TOOL-dFairHearing-30 S1 to S3
-  say. Each clone gets `git branch main HEAD` before any read: with no remote, its policy read
-  resolves `refs/heads/main` (`tools/policy/policy.py#derive_landed_revision`). The `without` arm
-  hands the clone's brief at the parent. The `with` arm's brief is that brief with one
-  `### task:code` section appended holding the slot, written at the unit's own brief path in the
-  clone and committed there as one commit before the clean check (section 8 F6 (a)). The call's
-  `facts` are `handoff.py facts --input prompt=<brief> --input spec=<spec>`, run with the clone as
-  its working directory, since `tools/workflows/unattended-unit.js` refuses a call without them where
-  `roles.builder` travels (TOOL-dBoundRoles-13 S6); each run is one `Workflow` call of that harness
-  building the unit from its spec and brief. Observed by AC6.
 - **S5** — The counts, per run, from the builder's transcript: `read_files`, the files of P the run
   read (section 4 "The counts"), and `lookups`, `measure_existence_searches`'s figure. Observed by
   AC1.
@@ -129,12 +121,6 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
   files of R the seed names, each summed over the corpus and divided by R's summed size. The slot
   loses when its recall is no better than the seed's. The `with` and `without` arms' median `lookups`
   and `read_files` are reported beside it and decide nothing. Observed by AC3.
-- **S7** — The record,
-  `memory/builds/dLinkedLibrary/build/<date>-build-TOOL-dLinkedLibrary-16-code-replay-verdict.md`,
-  opening `**Serves:** research TOOL-dLinkedLibrary-16`, carrying `**Verdict:** win` or
-  `**Verdict:** lose`, both recalls, the reported medians, the manifest's path, and each clone's
-  name, parent, `HEAD` and status before its call; the manifest beside it,
-  `<date>-build-TOOL-dLinkedLibrary-16-code-replay-manifest.json`. Observed by AC6.
 - **S8** — The fixture, `replay_scorer.py --instance code-replay --fixture --plant <case>`: a scratch
   repository with a derived record, a spec carrying a Files touched estimate, and canned builder
   transcripts under a private projects root. The plants are section 6's. Observed by AC1 to AC5.
@@ -149,6 +135,19 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
 - Editing the factory's other instances, its pairing or the run procedure: TOOL-dFairHearing-12, -23
   and -30's, called here.
 - The map's replay: TOOL-dTotalRecall-17's `map-replay`, whose transcript readers this unit shares.
+- S4, the runs, and S7, their verdict record, as rev-8 wrote them: they leave this build (section 8
+  F7). A `Workflow` script reads no file, so `tools/workflows/unattended-unit.js` takes each run's
+  `facts` only as the call's inline `args`, and each of the twelve args files runs 51048 to 93221
+  characters (DERIVED, `C:/Temp/k<u><a><n>b/args.json`, each written by the main loop with `json.dump`).
+  That output stays in the main loop's context. The follow-up is the ask the main loop files at this
+  unit's close: run the replay once `unattended-unit.js` can take `facts` by a path the main loop
+  names, or from a session given that budget. Its verdict record is the one F1's and F5's asks name. `derive_code_verdict` (S6) stays as built, observed by S8's
+  plants.
+- The prepared clones: the twelve clones `k<u><a><n>` S4 prepared stay on disk at rev-8's shape for the
+  follow-up, each beside its args directory `k<u><a><n>b` (DERIVED, `ls -d C:/Temp/k[123][ow]*`).
+  `k1o1` ran as workflow run `wf_4d6a2bda-6b1` and was stopped before its builder wrote anything; it
+  is spent and never reused (TOOL-dFairHearing-30 S3). That arm's two runs are `k1o2` and a new
+  `k1o3`, and every other clone is unused.
 - The workflows kit's version line and every `gov:kit` marker: the lander moves them at landing.
 - The codebase map's outputs under `memory/map/generated/`: declared in no Files touched; the pass
   runs their generator and stages what it rewrites.
@@ -156,8 +155,8 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
 ### Edges
 
 - **consumes-from** `TOOL-dLinkedLibrary-14` — `tools/playbook/gov_code.py`, its `derive_callers`, `derive_callees` and `derive_tests`, which that spec's rev-5 hands this unit from the `playbook-render` kit; under section 8 F5 (b) S3 reads none of them, and this bullet stands until that spec's next revision retires its hands-off
-- **consumes-from** external — TOOL-dFairHearing-12 S1 and S6, TOOL-dFairHearing-23 S4 and TOOL-dFairHearing-30 S1 to S3 (the factory, its manifest check and its clone procedure), TOOL-dTotalRecall-17 S1 (`measure_existence_searches` and `read_transcript_calls`), and TOOL-dTotalRecall-8 S14 and its record (`tools/playbook/code_record.py#derive_code_record` and `tools/playbook/code_record.py#print_neighbourhood`, read under the `playbook-render` row, section 8 F3 to F5); each CLOSED at the run branch's head
-- **hands-off** external — TOOL-dFurnishedOrders-17, the DEFERRED spec that carries the per-item `code` slot at HEAD: the verdict record of S7 is its input, and section 8 F5 (b) re-targets F1's ask at dFurnishedOrders' `BACKLOG.md`
+- **consumes-from** external — TOOL-dFairHearing-12 S1 and S6 and TOOL-dFairHearing-23 S4 (the factory and its manifest check), TOOL-dTotalRecall-17 S1 (`measure_existence_searches` and `read_transcript_calls`), and TOOL-dTotalRecall-8 S14 and its record (`tools/playbook/code_record.py#derive_code_record` and `tools/playbook/code_record.py#print_neighbourhood`, read under the `playbook-render` row, section 8 F3 to F5); each CLOSED at the run branch's head
+- **hands-off** external — TOOL-dFurnishedOrders-17, the DEFERRED spec that carries the per-item `code` slot at HEAD: the verdict record, the follow-up's (section 3), is its input, and section 8 F5 (b) re-targets F1's ask at dFurnishedOrders' `BACKLOG.md`
 - **hands-off** `TOOL-dLinkedLibrary-52` — `measure_read_files`, which unit 52 re-points at the one shell-read definition (id 42)
 
 ## 4. Design
@@ -207,6 +206,9 @@ CLOSED at the run branch's head `b1301b392`, and every symbol this section names
 
 ### The runs
 
+This unit runs none of them: they are the follow-up's (section 3, section 8 F7). The table holds
+rev-8's shape, the one the prepared clones carry.
+
 | Corpus unit | Arms | Runs per arm | Clone names | Brief and `HEAD` |
 |---|---|---|---|---|
 | the research's unit, TOOL-dRedressedBar-24, and its two S2 derives | `without`, `with` | 2 | `k<u><a><n>`, `<u>` 1 to 3, `<a>` `o` or `w`, `<n>` the attempt from 1 | `without`: the unit's brief, `HEAD` the parent; `with`: the brief plus `### task:code` at the same path, `HEAD` the one commit adding it over the parent (F6 (a)) |
@@ -220,7 +222,7 @@ TOOL-dFairHearing-30 S2 and S3 say; every attempt is in the record.
 
 Minted: the instance key `code-replay`; `render_code_slot`, `measure_read_files`,
 `derive_code_verdict` and `derive_code_corpus` in `replay_scorer.py`; the flags `--corpus`,
-`--fixture` and `--plant` of the instance; the verdict record and its manifest. Naming cells: each
+`--fixture` and `--plant` of the instance. Naming cells: each
 function asked of the lexicon's `--suggest` under `--as py.function` at the pass.
 
 ### Migration
@@ -229,15 +231,13 @@ None.
 
 ### Rollout
 
-The runs happen once, at this unit's pass in the build run.
+This unit's pass runs none of them; the follow-up runs them once (section 3).
 
 ### Files touched (estimate)
 
 - `tools/workflows/replay_scorer.py`: the `code-replay` instance
 - `tools/workflows/README.md`: the factory paragraph, in its section on `review_replay.py`, names the fourth instance
 - `tools/workflows/kit.toml`: a new `requires_if` row for `playbook-render`, its `why` naming the instance's record and neighbourhood reads (section 8 F3 and F4); the `memory-tree` and `runlog` rows, present at HEAD for other reads, each `why` gaining the instance's seed read and transcript read
-- `memory/builds/dLinkedLibrary/build/<date>-build-TOOL-dLinkedLibrary-16-code-replay-verdict.md` (new)
-- `memory/builds/dLinkedLibrary/build/<date>-build-TOOL-dLinkedLibrary-16-code-replay-manifest.json` (new)
 
 ### Alternatives rejected
 
@@ -251,17 +251,14 @@ The runs happen once, at this unit's pass in the build run.
 
 - security — every run is in a throwaway clone under `%TEMP%`, never the working repository; the
   slot is rendered from tracked text and handed as a brief section, not as a tool grant.
-- perf / scale — twelve builder runs, the cost of one build pass each; the scoring itself reads
-  transcripts and the record once.
+- perf / scale — the scoring reads transcripts and the record once. The follow-up's twelve builder
+  runs cost a build pass each and an inline `facts` list each, which is why they leave (F7).
 - error / empty / loading states — an unpaired case, a missing transcript, an absent
   `check-spec-tokens.py`, a seed with no path of P, a `neighbourhood` exit other than 0 or an empty
-  R is a refusal naming it, never a score. A clone with no remote and no local `main` refuses its
-  policy read (`memory.code-languages: refs/heads/main names no commit`), which S4's
-  `git branch main HEAD` prevents; a brief outside the clone, which `handoff.py facts` refuses
-  (`names no file inside the repository`), F6 (a) prevents.
-- observability — the record names every clone, its status and both recalls.
+  R is a refusal naming it, never a score.
+- observability — `derive_code_verdict` reports both recalls and the arms' medians (S6).
 - risks — a corpus of three units is small; the verdict is the clause's test as the research wrote
-  it, and the record states the corpus size beside the result.
+  it, and the follow-up's record states the corpus size beside the result.
 - testing — the plants of S8.
 - migration — none.
 - user docs — none: `help/` covers neither the scorer factory nor the replays, as
@@ -292,15 +289,6 @@ The runs happen once, at this unit's pass in the build run.
   brief path.
   Red when: the research's unit is missing or a unit with fewer than five files of P is chosen.
   figure: the two derived units are DERIVED at the pass base; `73b80ed31` is PINNED.
-- **AC6** — When the pass runs the twelve builds and writes S7's record, the record carries a
-  `**Verdict:**` line, both recalls, and for every attempt its clone name, parent, `HEAD` and an empty
-  status before its call; for a `with` attempt, `git -C <clone> diff --name-only <parent> HEAD`
-  prints the unit's brief path alone, and for a `without` attempt `HEAD` is the parent.
-  Red when: an attempt is missing from the record, a status before a call is not empty, or a `with`
-  attempt's commit changes a path beyond its brief.
-  cost: twelve builder runs and their clones, the price of twelve build passes, beside six inline
-  `facts` lists of about 49 to 91 thousand characters each (DERIVED, `handoff.py facts | wc -c` at
-  the run branch's head).
 
 ## 7. Gates
 
@@ -395,6 +383,20 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 · the `
   differ by the `### task:code` section alone. RESOLVED (agent, 2026-12-07, delegated): (a), under
   the owner's 2026-12-06 mandate to re-align specs ahead of builds. options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
+- **F7 — Where do S4's runs go, when each one's inline `facts` stays in the main loop's context?**
+  `tools/workflows/unattended-unit.js` takes `facts` only as the call's inline `args`, since a
+  `Workflow` script reads no file, and the spawn guard admits an `Agent` call only as a rendered role
+  handoff (`tools/roles/spawn-guard.js`, its RULE 6), so no launcher agent can carry the call. The
+  twelve args files hold 860k characters in all (DERIVED, the files' sizes), and
+  AGENTS.md's `[cost]` practice reads a check nobody can afford to run as never run. Options: (a) S4,
+  S7 and AC6 leave this build, and the main loop files a follow-up ask at the close: run the replay
+  once `unattended-unit.js` can take `facts` by a path the main loop names, or from a session given
+  that budget; (b) one attempt per arm, six runs, which still pastes 430k characters (DERIVED, half the
+  860k above) and drops the attempt pairing S4 and TOOL-dFairHearing-30 S2 rely on; (c) the twelve
+  runs as written. Recommendation (a): S1 to S3, S5, S6 and S8 are built, and the runs need a harness
+  this build does not own. RESOLVED (agent, 2026-12-07, delegated): (a), under the owner's 2026-12-06
+  mandate. options: (a) the replay handed to a follow-up > (b) one attempt per arm · pick: (a) the replay handed to a follow-up · admitted-by: principle.p18
+
 ## 9. Revision log
 
 - rev-1 · 2026-10-26 · initial draft, from the packet's Items 16, night pass point 3,
@@ -413,6 +415,7 @@ New arm: tools/workflows/replay_scorer.py · covers AC1 AC2 AC3 AC4 AC5 · the `
 - rev-6 · 2026-12-03 · section 2 preamble, S1, S5 · section 3 Non-goals, Edges · section 4 Evidence, The counts, Files touched · section 7 · section 8 F4 and F5 added, open · section 10 · the leg line gains `spawn-guard self-test`, whose guard `tools/workflows/replay_scorer.py` trips; the transcript readers are named as landed, `measure_existence_searches` and `read_transcript_calls` with no `resolve_session_tree`, the `runlog` row is stated as landed and the instance is scored as `--experiment <src>`; the dump is restated as TOOL-dTotalRecall-8 section 4 "The record"'s text, and how the past-tree record is read is the open fork F4; F1's premise is restated on TOOL-dFurnishedOrders-17 and its ask and S3's render are the open fork F5, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 21, 22 and 23.
 - rev-7 · 2026-12-07 · section 1 · section 2 preamble, S1, S3, S8 · section 3 Non-goals, Edges · section 4 Evidence, The counts, The runs, Files touched · section 5 · section 6 AC2, AC7 · section 7 · section 8 F3 · section 9 · section 10 · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-16-alignment-brief, its items R1 to R3 and its re-verification, against the run branch's head `b1301b392`: R1, TOOL-dLinkedLibrary-14 rev-5 mints `tools/playbook/gov_code.py` with `derive_callers`, `derive_callees` and `derive_tests` and the verbs `callers` and `tests`, no `callees`, in the `playbook-render` kit, and S3 reads none of them, since F5 (b), resolved 2026-12-04 and folded here, hands `tools/playbook/code_record.py#print_neighbourhood`'s rows, so the Edges bullet for TOOL-dLinkedLibrary-14 names that payload as unread and section 4 Evidence states unit 14's rev-5 surface; R2, re-derived from `tools/workflows/kit.toml` and `tools/govkit/govkit.py#selfcheck` check 7, which reads a row's `kit` as a registry id: the record and neighbourhood reads are one new row naming `playbook-render`, F4 (b) folded, the `runlog` row keeps the transcript read, and the `memory-tree` row now carries the seed read, `tools/check-spec-tokens.py#extract_files_touched` reaching `tools/memory-tree/design_lib.py#read_spec_writes`, F3's pick (b) standing with that one path moved; R3, TOOL-dFairHearing-12, -23 and -30 are CLOSED at the head, and `INSTANCES`, `derive_paired_cases`, `read_raw_output`, `check_experiment`, `scan_pairing_sites`, `measure_existence_searches`, `read_transcript_calls` and `measure_call_searches` are tracked in `tools/workflows/replay_scorer.py`, so no precondition diverges; R4, `scan_pairing_sites` skips its own file, so it never reads the instance: S1 says so and AC7, which observed nothing, is dropped with its `covers` entry; R5, the research record's cites are pinned at blob `5edb57a1c008`, where the losing test is line 93 and the 16-of-20 figure line 94, not line 91, and rev-1's at blob `32a7a46bf3e9`; R6, `extract_files_touched` is cited by symbol, not at line 564, where it no longer sits; R7, F3's precedent cite names the `unattended` and `review-harness` rows of `tools/memory-tree/kit.toml`, which holds no `drift-audit` row at the head; R8, `tools/workflows/tier2-review.template.js` and `tools/workflows/tier2-review.js` leave Files touched, the version line the lander's, and section 3 says so and keeps `memory/map/generated/` out; R9, the leg line, re-derived by `check-spec-tokens.py --legs-for` over the paths left, gains `hook destinations self-test` and `policy fixtures`, which `tools/workflows/kit.toml` trips; every section sign before a digit is spelled by name. No Files touched path is on the `watch:` list of `memory/guides/SESSION-KICKOFF.md`. Hand-offs: TOOL-dLinkedLibrary-14's hands-off bullet to this unit names readers S3 no longer calls, left to that spec's next revision; TOOL-dLinkedLibrary-52's `measure_read_files` is unchanged.
 - rev-8 · 2026-12-07 · section 1 · section 2 S4, S7 · section 4 Evidence, The runs · section 5 · section 6 AC6 · section 8 F6 added, resolved · section 9 rev-1 line · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-brief, after S4's runs were refused at the run branch's head: R1, where the `with` arm's brief sits, is F6, resolved (a), the brief committed at its own path in the clone before the clean check, so S4, "The runs" table, S7 and AC6 name each attempt's parent and `HEAD`; R2, S4 runs `git branch main HEAD` in each clone before any read, and section 5 names the `refs/heads/main names no commit` refusal it prevents; R3, AC6's `cost:` line names the six inline `facts` lists beside the twelve builder runs; the research record's cites in sections 1, 4 and 9 name its sections and rows, not lines; no `KIT_*_VERSION` constant or `gov:kit` marker moved, the lander's.
+- rev-9 · 2026-12-07 · section 1 · section 2 preamble, S4 and S7 removed · section 3 Non-goals, Edges · section 4 The runs, Inventory, Rollout, Files touched · section 5 · section 6 AC6 dropped · section 8 F7 added, resolved · section 10 · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-16-divergence-2-brief, after S4's first run, `k1o1`, was stopped: R1, F7 resolved (a), so S4 and S7 are restated in section 3 as the follow-up's, with why, AC6 is dropped, the verdict record and manifest leave Files touched and Inventory, and TOOL-dFairHearing-30 leaves the consumes-from edge and the seams; S6's `derive_code_verdict` stays as built, observed by S8's plants; R2, section 3 records the twelve prepared clones on disk at rev-8's shape, `k1o1` spent, its arm's runs `k1o2` and a new `k1o3`, every other clone unused; the closing item, no bare `path:line` cite was found, every numeric fact written carries DERIVED on its line, and no `KIT_*_VERSION` constant or `gov:kit` marker moved, the lander's.
 
 ## 10. Reuse audit
 
@@ -421,7 +424,7 @@ through `tools/workflows/replay_scorer.py#derive_paired_cases`; TOOL-dTotalRecal
 `tools/workflows/replay_scorer.py#measure_existence_searches` and its runlog readers, shared rather
 than copied, with `tools/workflows/replay_scorer.py#resolve_kit_dir` finding a kit as
 `tools/workflows/replay_scorer.py#resolve_runlog_extract` already does; TOOL-dFairHearing-30's clone
-procedure; TOOL-dTotalRecall-8's `tools/playbook/code_record.py#derive_code_record` for P and
+procedure, which the follow-up's runs take (section 3); TOOL-dTotalRecall-8's `tools/playbook/code_record.py#derive_code_record` for P and
 `tools/playbook/code_record.py#print_neighbourhood` for the slot's rows, the rows the product slot
 renders, so no second render is built; and `tools/check-spec-tokens.py#extract_files_touched` for
 the seed. `python tools/codebase-map/reuse_lookup.py "score recall of files read in a replay with and

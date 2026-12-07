@@ -140,7 +140,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-21 — the ctags extractor pack: definitions and ranges for every language the built-in extractors do not read](spec/2026-10-26-spec-TOOL-dLinkedLibrary-21.md) | 16 | 2 | CLOSED | rev-5 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-14 — the code reader: `gov map code`, and `gov code show`, `callers`, `tests` and `where`, `git grep` its floor](spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md) | 17 | 2 | CLOSED | rev-6 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-15 — code purposes: derived first from docstrings and headers, an agent's pass for the rest as `memory.code-enrich` says, keyed to body hashes and joined both ways with a pending population](spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md) | 18 | 2 | CLOSED | rev-5 | 2026-12-07 |
-| [TOOL-dLinkedLibrary-16 — the code replay: a unit's files read and its lookups counted with the `code` slot and without, scored by the scorer factory against the seed alone](spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md) | 19 | 2 | INPROGRESS | rev-8 | 2026-12-07 |
+| [TOOL-dLinkedLibrary-16 — the code replay: a unit's files read and its lookups counted with the `code` slot and without, scored by the scorer factory against the seed alone](spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md) | 19 | 2 | CLOSED | rev-9 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-46 — the code record's selftest aggregate, which runs the code reader's and the enrichment's selftests under the `playbook render selftest` leg the arm lines claimed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md) | 19 | 2 | CLOSED | rev-5 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-8 — retrofit's record kinds, the `origin` field, and the `adopt` program the core's own command runs](spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md) | 20 | 2 | INPROGRESS | rev-7 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-47 — the `adopt program selftest` leg, which runs the adopt program's plants unit 8's arm line claimed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md) | 21 | 2 | DEFERRED | rev-3 | 2026-10-28 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 524 bound to this build, across 4 record folder(s).
+Records: 527 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -303,13 +303,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-07-prompt-TOOL-dLinkedLibrary-8-build-brief.md`, `2026-12-07-prompt-TOOL-dLinkedLibrary-8-alignment-brief.md` and 257 more under prompts/ |
+| briefs | `2026-12-07-prompt-TOOL-dLinkedLibrary-8-build-brief.md`, `2026-12-07-prompt-TOOL-dLinkedLibrary-8-alignment-brief.md` and 260 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | red-fix | `2026-12-07-build-TOOL-dLinkedLibrary-11-red-fix-16.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md` and 14 more under build/ |
 | widen | `2026-12-07-build-TOOL-dLinkedLibrary-7-widen-17.md`, `2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14.md` and 18 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
 | logs | `2026-12-07-build-TOOL-dLinkedLibrary-7-acceptance-ledger.md`, `2026-12-07-build-TOOL-dLinkedLibrary-46-acceptance-ledger.md` and 46 more under build/ |
-| open asks | `BACKLOG.md`, 6 open |
+| open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->
