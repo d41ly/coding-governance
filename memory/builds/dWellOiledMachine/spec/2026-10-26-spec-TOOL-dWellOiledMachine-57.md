@@ -171,6 +171,8 @@ refs/gov/requests/3f9c2a7d01be
   and in the request lease acquire, `GOV_DOOR_VERB` on the beat, `KIT_UNATTENDED_VERSION` moved
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
 - `help/runtime.md`
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 
@@ -236,7 +238,7 @@ Each case runs `python door_fixture.py --case <name>` over the fixture's clones,
 
 ## 7. Gates
 
-`unattended kit gate` · `memory hygiene` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
+`unattended kit gate` · `memory hygiene` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 

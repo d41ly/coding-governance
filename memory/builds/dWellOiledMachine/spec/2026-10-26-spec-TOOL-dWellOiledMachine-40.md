@@ -148,6 +148,8 @@ None: the branch push is new, and the catalogue row exists
 - `tools/runtime/README.md`: the build push and its line
 - `help/runtime.md`
 - `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 

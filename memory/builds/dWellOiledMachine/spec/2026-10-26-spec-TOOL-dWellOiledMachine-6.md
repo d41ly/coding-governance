@@ -238,6 +238,8 @@ a take-over is read within a minute on the old holder's node.
   `launch_act`, the header
 - `tools/unattended/resume-tick.test.sh`: the two flag assertions re-pointed
 - `help/runtime.md`
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 
@@ -315,7 +317,7 @@ argv and exits as the case says, and the loop kit's position engine stubbed to a
 
 ## 7. Gates
 
-`unattended kit gate` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `runtime selftest`
+`unattended kit gate` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `runtime selftest` · `recall floor` · `recall floor arms` · `runtime points registry`
 
 The unattended kit's self-test suites, `resume-tick.test.sh` among them, are waived for this build's
 landing (README rule 8); S11 still re-points its two assertions.

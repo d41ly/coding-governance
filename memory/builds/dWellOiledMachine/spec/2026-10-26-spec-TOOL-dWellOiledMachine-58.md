@@ -250,6 +250,8 @@ The op is read off the commit `<src>` names, through `git cat-file commit`; the 
   their atomic pushes
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
 - `help/runtime.md`: the door and its limit, the page created if no earlier unit made it
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 
@@ -332,7 +334,7 @@ fixture's clones, never `gov_record.py door` itself.
 
 ## 7. Gates
 
-`unattended kit gate` · `push-main self-test` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `policy fixtures` · `kit/dogfood doc parity` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest`
+`unattended kit gate` · `push-main self-test` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `policy fixtures` · `kit/dogfood doc parity` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `commit-keys selftest` · `runtime points registry` · `runtime workspace fixtures`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8); the
 fixture is this unit's own observation and the arm below its home.

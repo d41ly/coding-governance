@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-35 — the session node derived from bindings: `runs-in` and `after`, acts and sessions as native-id classes, the live inbox and the card's session list
 
-**Status:** DEFERRED · rev-7 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-8 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 22 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0313@ab83255b whole
 
@@ -251,6 +251,10 @@ None: the classes, the module and the card line are additive, and no record is r
 - `help/runtime.md`
 - `help/loop.md`: the ring's paragraph
 - `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
+- `memory/guides/SESSION-KICKOFF.md`: the last-audit re-stamp, since `skills/session-kickoff/manifest-check.sh` is watched
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered for the new module and functions
+- `tools/run-gates/selftest-budgets.txt`: the `runtime selftest` row, re-read once the new arm runs in it
 
 ### Alternatives rejected
 
@@ -430,6 +434,9 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC6 · the `ses
   built base; Files touched gains the arm, the README, the driver's suite, the verbs guide, the
   loop page and the close, and §7 is re-derived; every bare line citation re-cited; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+- rev-8 · 2026-12-07 · §4 Files touched · after the builder's hand-back (run wf_c154666d-ef4): adds the
+  kickoff manifest's re-stamp, the map renders and the budget row, the paths the commit hooks refused the
+  built pass for. No design moves.
 
 ## 10. Reuse audit
 

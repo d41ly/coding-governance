@@ -215,6 +215,8 @@ remote refuses custom refs learns it from S5 and sets `fallback`.
 - `tools/runtime/hosts.py`
 - `help/runtime.md`
 - `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 

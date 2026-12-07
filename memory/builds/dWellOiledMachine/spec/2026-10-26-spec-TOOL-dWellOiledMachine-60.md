@@ -175,6 +175,8 @@ before this unit, whose notice was posted after its push, is never re-notified.
 - `tools/runtime/selftest.py`: AC6's queue arm
 - `help/runtime.md`
 - `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 
@@ -234,7 +236,7 @@ The fixture is a bare remote and two clones, `na` and `nb`, under `%TEMP%` with 
 
 ## 7. Gates
 
-`push-main self-test` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry`
+`push-main self-test` · `unattended kit gate` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry` · `commit-keys selftest` · `runtime workspace fixtures`
 
 New arm: tools/push-main.test.sh · covers AC1 AC2 AC3 AC4 AC6 · the three-refspec landing, a dropped notice, a released beat, a re-run and a take-over, staged against TOOL-dPlacedRequest-15's two-refspec lander · none
 New arm: tools/unattended/unattended.test.sh · covers AC5 · the notice verb and the extracted builder, staged against a `write_mail_ref` that builds its own chain · none

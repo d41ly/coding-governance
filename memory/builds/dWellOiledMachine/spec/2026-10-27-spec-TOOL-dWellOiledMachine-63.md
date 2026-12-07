@@ -134,6 +134,8 @@ the reach `check_claim_writable`'s `mine` row grants the tick today, and no more
 - `tools/unattended/unattended.sh`: `GOVREF_DOOR` gains `--node`
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
 - `help/runtime.md`
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 

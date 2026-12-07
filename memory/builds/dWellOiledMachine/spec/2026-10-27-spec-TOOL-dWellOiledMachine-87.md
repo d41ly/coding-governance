@@ -85,6 +85,8 @@ proves the two agree on one claim matrix.
 - `tools/memory-tree/gov_record.py`: S1 to S3
 - `tools/memory-tree/door_fixture.py`: the three cases
 - `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-63.md` (S5's rev bump)
+- `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
+  re-rendered by `gen_map.py --write` when a symbol moves
 
 ### Alternatives rejected
 
