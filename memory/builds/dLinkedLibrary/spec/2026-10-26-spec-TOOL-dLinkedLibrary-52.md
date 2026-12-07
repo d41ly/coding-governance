@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them
 
-**Status:** DEFERRED · rev-6 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-7 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -235,7 +235,7 @@ criterion AMENDED, naming this unit and the item.
 - **consumes-from** `TOOL-dLinkedLibrary-22` — `derive_decision_rows`, which S4 to S6 complete (ids 6, 19, 32)
 - **consumes-from** `TOOL-dLinkedLibrary-25` — the S3 and S4 edits of `memory/DECISIONS.md`, the guide sentence and the `kind: note` refusal, which S7 to S9 and S29 restore or re-point (ids 7, 18, 28, 34)
 - **consumes-from** `TOOL-dLinkedLibrary-11` — the deleted drift signal and `derive_block_anchor`, which S9 and S23 to S24 follow (ids 7, 69, 70)
-- **consumes-from** `TOOL-dLinkedLibrary-107` — the `budget` arm on the bar, whose no-base case exits 2 until S23 reads it as `unarmed`, and its stamp skip, with which S24's banner skip composes in the one anchor rule (ids 69, 70)
+- **consumes-from** `TOOL-dLinkedLibrary-107` — its stamp and empty-line skip, with which S24's banner skip composes in the one anchor rule (id 70)
 - **consumes-from** `TOOL-dLinkedLibrary-23` — `adopt_instructions.py`, its capture, its paragraph key and its leg, which S10 to S17 and S35 harden (ids 9, 40, 63, 21, 60, 62, 61, 36, 47)
 - **consumes-from** `TOOL-dLinkedLibrary-12` — `annotations.py`'s selftest plants, which S19 composes at run time (id 14)
 - **consumes-from** `TOOL-dLinkedLibrary-17` — deviation record 171's route, which S20 reads (id 15)
@@ -427,7 +427,7 @@ output.
 
 ## 7. Gates
 
-`policy check` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `foreign-prefix parity (every self-test at three prefixes)` · `every held leg is budgeted, every budget row resolves` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `encoding posture (text IO names its encoding)` · `drift-audit selftest` · `playbook render selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `marker contracts` · `gotchas selftest` · `kit/dogfood doc parity` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spawn-guard self-test` · `format-guard self-test` · `hook destinations self-test` · `pre-push run-log line` · `review-join self-test` · `run-gates run-log line` · `runlog selftest` · `scratch-guard self-test` · `straggler-guard arms` · `tier2-review self-test` · `transition-audit arms` · `unattended-build self-test` · `verifier fan-out self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`policy check` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `annotations-read self-test` · `recall floor` · `recall floor arms` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `foreign-prefix parity (every self-test at three prefixes)` · `every held leg is budgeted, every budget row resolves` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `encoding posture (text IO names its encoding)` · `drift-audit selftest` · `playbook render selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `marker contracts` · `gotchas selftest` · `kit/dogfood doc parity` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spawn-guard self-test` · `format-guard self-test` · `hook destinations self-test` · `pre-push run-log line` · `review-join self-test` · `run-gates run-log line` · `runlog selftest` · `scratch-guard self-test` · `straggler-guard arms` · `tier2-review self-test` · `transition-audit arms` · `unattended-build self-test` · `verifier fan-out self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/memory-tree/annotations.py · covers AC10 AC11 AC12 · the `citation-shapes`, `no-remote` and `banner-insert` plants, the failing case staged by the rev-1 cut and ordinal key · none
 New arm: tools/playbook/adopt_instructions.py · covers AC6 AC7 AC8 · the `rule-drop`, `stale-copy`, `ignored-file`, `marker-body` and `repeat-under-refuse` plants, the failing case a captured marker-bearing body · none
@@ -479,6 +479,12 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
 - rev-6 · 2026-12-07 · §3 Edges · the Edges block gains the bullet mirroring TOOL-dLinkedLibrary-107;
   no S-item moved, their re-alignment owed when this unit is next, by the brief
   2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief, item E3.
+- rev-7 · 2026-12-07 · §3 Edges · the edge from TOOL-dLinkedLibrary-107 names its stamp and empty-line
+  skip alone: that unit no longer puts the `budget` arm on the bar, so S23 reads no bar case from it;
+  no S-item moved, by TOOL-dLinkedLibrary-107's rev-3 and the brief
+  2026-12-07-prompt-TOOL-dLinkedLibrary-107-divergence-brief, item R1 · section 7 · the leg line gains
+  `annotations-read self-test`, the leg unit 7 landed, whose guard names `tools/memory-tree/annotations.py`, by
+  the main loop.
 
 ## 10. Reuse audit
 

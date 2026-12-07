@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-107` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-07-spec-TOOL-dLinkedLibrary-107.md` (rev-2) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-107` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-07-spec-TOOL-dLinkedLibrary-107.md` (rev-3) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -37,9 +37,6 @@ Build `TOOL-dLinkedLibrary-107` from its spec `memory/builds/dLinkedLibrary/spec
   `tools/govkit/usage.toml` with the fingerprint `docs_leg.py --fingerprints` prints. A new function name is
   verb-led (`python tools/lexicon/lexicon.py --suggest <name> --as <cell>`), so the verb-offender pin in
   `.lexicon.conf` does not move; a name that cannot be verb-led is named in your return for the main loop.
-- A path the kickoff manifest lists under `watch:` (`memory/guides/SESSION-KICKOFF.md`, `tools/gate-legs.json` among
-  them) refuses a commit until that manifest's `last-audit:` line is re-stamped in the same commit: re-stamp it and
-  change nothing else in it, as TOOL-dLinkedLibrary-1 (`97e6a26f2`) did.
 - A generated output such as `memory/map/generated/symbols.json` is admitted undeclared: run its generator
   (`python tools/codebase-map/gen_map.py --write`) and stage what it rewrites. Name each new `exit` site of a
   selftest script in your return.
@@ -52,10 +49,14 @@ Build `TOOL-dLinkedLibrary-107` from its spec `memory/builds/dLinkedLibrary/spec
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
-- TOOL-dLinkedLibrary-7 is CLOSED at `d43af0e0b`: the `annotations` leg in `tools/memory-tree/kit.toml` runs
-  `check --only markers,grammar,resolve,feature,span`, and this unit re-declares its argv as `check` with no `--only`
-  through `python tools/run-gates/leg_factory.py`, never by hand in `tools/gate-legs.json`. Run the redefined
-  predicate over the real tree before you re-declare the leg, and name its finding count in the ledger.
+- TOOL-dLinkedLibrary-7 is CLOSED at `d43af0e0b`. This unit's first pass (workflow run `wf_893e9875-852`)
+  committed nothing and returned a divergence; rev-3 answers it (the divergence brief
+  2026-12-07-prompt-TOOL-dLinkedLibrary-107-divergence-brief). The `annotations` leg keeps its `--only` set in this
+  build: leave `tools/memory-tree/kit.toml`, `tools/gate-legs.json` and `memory/guides/SESSION-KICKOFF.md` alone. The
+  over-cap touched blocks the run's own commits made are not this pass's to cut; record S5's two runs and their
+  counts in the ledger.
+- The widen record is dispatched as `memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-107-widen-1.md`.
+  If `ratchet.py widen` writes another name, dispatch that path with `--writes` before you stage it.
 
 ### Acceptance
 
