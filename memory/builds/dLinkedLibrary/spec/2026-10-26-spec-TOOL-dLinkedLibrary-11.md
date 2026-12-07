@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-11 — the annotation resolve check's legacy and the untouched long comment blocks registered as ledger populations
 
-**Status:** INPROGRESS · rev-4 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-5 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0248@8c261008 whole
 
@@ -20,6 +20,7 @@
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-3-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-11-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-4-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-alignment-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-build-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief.md) | journal | — |
@@ -47,7 +48,7 @@ This unit adds the budget arm and registers both populations through the ledger 
 ## 2. Scope (IN)
 
 Landed preconditions this unit calls and does not build, each read at the run branch's head
-`007a2dde4`. The ledger factory is `tools/lib/legacy_ledger.py`, carried byte-identical inside
+`007a2dde4`, and those rev-5 moves re-read at `1cec0bb9d`. The ledger factory is `tools/lib/legacy_ledger.py`, carried byte-identical inside
 `tools/memory-tree/legacy_ledger.py`, which this kit's checks import as `LL`
 (`tools/memory-tree/ratchet.py` and `tools/memory-tree/check-arms.py` do). From TOOL-dWitnessedBar-13:
 `tools/memory-tree/legacy_ledger.py#read_registrations`, `tools/memory-tree/legacy_ledger.py#read_ledger`,
@@ -55,7 +56,10 @@ Landed preconditions this unit calls and does not build, each read at the run br
 `tools/memory-tree/legacy_ledger.py#render_header`, `tools/memory-tree/legacy_ledger.py#render_malformed`,
 `tools/memory-tree/legacy_ledger.py#carry_renames` and `tools/memory-tree/legacy_ledger.py#write_rows`.
 From TOOL-dWitnessedBar-15: the seed verb, `tools/memory-tree/legacy_ledger.py#run_seed_cli` over
-`tools/memory-tree/legacy_ledger.py#seed_population`. From TOOL-dWitnessedBar-16: the `drift-pins`
+`tools/memory-tree/legacy_ledger.py#seed_population`. The kit copy's `__main__` runs `seed` alone, any other verb
+printing its usage, as its module docstring says. The `read` and `carry` verbs are gov's own,
+`tools/lib/legacy_ledger.py#cmd_read` and `tools/lib/legacy_ledger.py#cmd_carry` under its `main`, and
+gov's lib dir ships nothing (that file's docstring), so an adopter's install has neither. From TOOL-dWitnessedBar-16: the `drift-pins`
 population, a `[[ledger]]` table of `tools/drift-audit/kit.toml` homed at `memory/project/drift-pins.txt`.
 From PLAY-dOrderedCharter-24 S7: `tools/memory-tree/design_lib.py#derive_pin_hash`. From this build,
 TOOL-dLinkedLibrary-4, CLOSED at `f0246739a`: the arms and readers the table below gives as landed.
@@ -64,18 +68,19 @@ TOOL-dLinkedLibrary-4, CLOSED at `f0246739a`: the arms and readers the table bel
 |---|---|
 | `tools/memory-tree/annotations.py#parse_note_line` | `(text)`, one comment line's text with its marker stripped, to a `Note`, a `NoteRefused` or None |
 | `tools/memory-tree/annotations.py#scan_annotations` | `(root, rev=None)`, to rows `{path, line, word, tags, definition, target, refs, block_end, rule}` |
-| `tools/memory-tree/annotations.py#read_scan` | `(root, rev=None, memroot=None)`, to `(rows, comments, unprofiled)`; its `block_end` loop is a run of consecutive comment lines |
+| `tools/memory-tree/annotations.py#read_scan` | `(root, rev=None, memroot=None, paths=None)`, to `(rows, comments, unprofiled)`, over `paths` where given, else the files one `git grep` of the head words finds; its `block_end` loop is a run of consecutive comment lines |
 | `tools/memory-tree/annotations.py#derive_touched_blocks` | `(root, base)`, to `{path, line, block_end, headed}` per comment block a hunk of `git diff base` touches, its runs built inline |
 | `tools/memory-tree/annotations.py#derive_defined_ids` | `(root, memroot=None, tracked=None)`, to `{"ids", "slugs"}`; called by `check_resolve` and printed by the `defined-ids --json` verb of `main` |
-| `tools/memory-tree/annotations.py#check_resolve` | `(root, conf)`, to `(exit, lines)`; findings in the `<path>:<line> · <rule>` form, deduplicated per line and target |
+| `tools/memory-tree/annotations.py#check_resolve` | `(root, conf)`, to `(exit, lines)`; findings in the `<path>:<line> · <rule>` form, deduplicated per line and target; under `every-comment-ref` it reads `scan_comment_lines`' population, calling `read_scan` with `paths` every tracked path outside the memory root |
 | `tools/memory-tree/annotations.py#check_grammar` | `(root, conf)`; under `required` its base is the conf's `ANNOTATIONS_BASE`, else `tools/memory-tree/coverage_join.py#resolve_compare_base`, and no base refuses with exit 2 |
 | `tools/memory-tree/annotations.py#ARMS` | the arm dictionary `main` runs, each arm `(root, conf)` to `(exit, lines)`, `--only` admitting its keys and `--base` setting `tools/memory-tree/annotations.py#BASE_KEY` |
 | `tools/memory-tree/extract_code.py#extract_comment_spans` | `(src, ext)`, to `[(line, text)]`, string literals excluded and docstring lines included; the kit's copy of `tools/lib/extract_code.py#extract_comment_spans` under the `extract_code` parity row |
 
-One precondition is unbuilt: `scan_comment_lines(root)`, which TOOL-dLinkedLibrary-44 S1 mints at
-order 13, yielding `(path, line, text)` for every comment line of every tracked profiled file outside
-the memory root. It is not in `tools/memory-tree/annotations.py` at the run branch's head, and both
-measures below read it.
+From TOOL-dLinkedLibrary-44, CLOSED at `fbd9c860f` and merged at `f61d22393`:
+`tools/memory-tree/annotations.py#scan_comment_lines`, `(root)`, yielding `(path, line, text)` for every
+comment line of every tracked profiled file outside the memory root, through `read_scan` with `paths`
+those files. `check_resolve` reads the same population through `read_scan` directly, and no function
+calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first caller.
 
 - **S1** — The budget arm. `check_block_budget(root, conf)` in `tools/memory-tree/annotations.py` is
   the `budget` entry of `ARMS`, with the `(exit, lines)` shape every arm has, so `annotations.py check
@@ -152,8 +157,10 @@ measures below read it.
   grades a touched block whether or not it is a row; a row whose block a hunk brought to the cap or
   under reads `unmeasured row` until the pass clears it from the home, the drain by hunk. Neither arm calls
   `compare_to_base` or `carry_renames`: a gained or raised row is graded over every registration by
-  `ratchet (never gains)`, `tools/memory-tree/ratchet.py#run_never_gains`; a rename is re-keyed by
-  `legacy_ledger.py carry <population>`, and `ratchet (rename)`, `tools/memory-tree/ratchet.py#run_rename`,
+  `ratchet (never gains)`, `tools/memory-tree/ratchet.py#run_never_gains`; in gov a rename is re-keyed
+  by `python tools/lib/legacy_ledger.py carry <population>`, gov's own verb
+  (`tools/lib/legacy_ledger.py#cmd_carry`), and in an adopter, whose kit copy has no carry verb, by
+  editing the path field of each row `ratchet (rename)` names (section 8 F4); and `ratchet (rename)`, `tools/memory-tree/ratchet.py#run_rename`,
   reds one left uncarried. Observed by AC4 and AC5.
 - **S5** — The seed at the pass. Once S1 to S4 and S6 stand in the working tree,
   `python tools/memory-tree/legacy_ledger.py seed --population annotation-resolve-legacy` and
@@ -175,8 +182,11 @@ measures below read it.
   one caller it is. The signal's row leaves `memory/project/drift-pins.txt`, and its row leaves the
   `## The signals` table of `tools/drift-audit/README.md`. In `tools/drift-audit/selftest.py`,
   `test_source_cited_ids` is deleted, its subject held by the resolve arm's plants;
-  `test_report_only_signal_is_judged_against_its_pin` is re-pointed at another report-only signal the
-  fixture drives above zero, its premise check kept; `seed_definitions_kit` goes with its last
+  `test_report_only_signal_is_judged_against_its_pin` is re-pointed at `shrink_only_lists_not_shrinking`,
+  report-only with tolerance 0 (`tools/drift-audit/drift_report.py#signal_shrink_only`),
+  which the fixture drives above zero with no plant, its `shrinkme` list seeded and never drained
+  (`tools/drift-audit/selftest.py#make_repo`); its premise check is kept, and its dangling-citation
+  plant and its call of `seed_definitions_kit` go. `seed_definitions_kit` goes with its last
   caller. The `defined-ids --json` verb of `tools/memory-tree/annotations.py#main` loses its one
   reader and is deleted, charter rule `[yagni]`, with its usage line and the sentences naming it;
   `derive_defined_ids` stays, `check_resolve` its one caller. The paragraph of section `A1 — What this
@@ -206,13 +216,15 @@ measures below read it.
   `anchor-moves`, `legacy-held`, `legacy-gained`, `legacy-drained`, `blocks-held`, `blocks-touched`,
   `legacy-renamed`. Observed by AC1, AC2, AC4 and AC5.
 - **S8** — `help/annotations.md` gains a section on the budget: the two caps, the two populations,
-  the seed command an adopter runs, how a row drains, and `legacy_ledger.py carry` after a rename.
-  Observed by AC8.
+  the seed command an adopter runs, how a row drains, and what follows a rename: in gov,
+  `python tools/lib/legacy_ledger.py carry <population>`, named as gov's own verb; in an adopter, whose
+  copy `<prefix>/memory-tree/legacy_ledger.py` carries `seed` alone, the path field of each row
+  `ratchet (rename)` names edited to the new path (section 8 F4). Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
 - The ledger factory, its grammar, merge class, seed verb, carry verb and copy route:
-  TOOL-dWitnessedBar-13's and -15's. The `drift-pins` population: TOOL-dWitnessedBar-16's; this unit
+  TOOL-dWitnessedBar-13's and -15's, a `read` or `carry` verb in the kit copy among them. The `drift-pins` population: TOOL-dWitnessedBar-16's; this unit
   takes one row out of it.
 - The ratchet pack's base compare, rename and populated legs over every registration:
   TOOL-dWitnessedBar-14's.
@@ -337,8 +349,9 @@ constant is the lander's, which mints it at landing.
 
 ## 5. Production-readiness checklist
 
-- security — the homes are written only by the factory's atomic `write_rows`, the seed argv runs
-  with no shell, and a home that is absent or unarmed grades every finding red, never green.
+- security — the seed and gov's carry write the homes only through the factory's atomic `write_rows`;
+  an adopter's hand re-key of a moved row (S4) is read back by the same parser, which refuses a
+  malformed row as S4 says; the seed argv runs with no shell, and a home that is absent or unarmed grades every finding red, never green.
 - perf / scale — the budget measure lexes each tracked profiled file once through
   `scan_comment_lines`; the resolve measure is the arm's own pass over the same lines.
 - error / empty / loading states — a seed that fails leaves an `# unarmed` home, never an empty
@@ -369,7 +382,8 @@ constant is the lander's, which mints it at landing.
   runs at the pass, the home's first line is `# ledger · annotation-resolve-legacy · key site path,ref ·
   direction shrink-only · drain key` and it holds one row per row `check --only resolve --measure`
   prints; `--population untouched-long-blocks` does the same with `key site path,anchor` and `drain
-  hunk`; and `python tools/memory-tree/legacy_ledger.py read untouched-long-blocks` exits 0.
+  hunk`; and gov's own `python tools/lib/legacy_ledger.py read untouched-long-blocks` exits 0, its
+  header matching its registration.
   Red when: a measured row has no ledger row, a header disagrees with its registration, or
   `read_registrations` refuses or lacks either population.
   figure: DERIVED at the seed.
@@ -383,7 +397,7 @@ constant is the lander's, which mints it at landing.
   untouched block over the cap that is a row prints `legacy` and exits 0; under `--plant
   blocks-touched` a commit touching it exits 1 naming its line count; under `--plant legacy-renamed`
   a `git mv` whose rows are not carried exits 1 naming `undeclared site`, and once
-  `carry_renames` and `write_rows` re-key them, as `legacy_ledger.py carry` does, the arm exits 0.
+  `carry_renames` and `write_rows` re-key them, as gov's `carry` verb in `tools/lib/legacy_ledger.py` does, the arm exits 0.
   Red when: a touched legacy block passes, or a carried rename reads as a drain and a gain.
 - **AC6** — When `grep -n "annotation-resolve-legacy.txt\|untouched-long-blocks.txt"` runs over
   `tools/memory-tree/check-memory-hygiene.sh` and `.gitattributes`, each home is named once in check 3's
@@ -396,9 +410,12 @@ constant is the lander's, which mints it at landing.
   the usage line.
   Red when: the drift signal, its pin row, a reader spelling its name, or the verb survives.
 - **AC8** — When `grep -n "untouched-long-blocks" help/annotations.md` runs, it finds the budget
-  section naming both populations, the seed command and how a row drains, and `grep -n "defined-ids"
-  help/annotations.md` prints nothing.
-  Red when: the page does not describe the budget, or still names the deleted verb.
+  section naming both populations, the seed command and how a row drains; `grep -n "legacy_ledger.py carry"
+  help/annotations.md` finds `python tools/lib/legacy_ledger.py carry <population>` named as gov's own
+  verb, beside the adopter's re-key of the path field; and `grep -n "defined-ids" help/annotations.md`
+  prints nothing.
+  Red when: the page does not describe the budget, hands an adopter a carry verb its install lacks, or
+  still names the deleted verb.
 
 ## 7. Gates
 
@@ -409,7 +426,7 @@ the ratchet legs read every registration, S3's two among them; the `annotations`
 TOOL-dLinkedLibrary-7's and does not exist at this spec's base.
 
 New arm: tools/memory-tree/annotations.py · covers AC1 AC2 AC4 AC5 · the S7 plants, each failing case staged by deleting the cap or the ledger compare from its arm · none
-New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm re-pointed at another report-only signal, staged by the retired signal's name left in the list · none
+New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm re-pointed at `shrink_only_lists_not_shrinking`, staged by the retired signal's name left in the list · none
 
 ## 8. Open questions
 
@@ -441,6 +458,15 @@ New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm 
   every criterion, by the tie-break's reuse of a seam M5 found, the factory's `verbatim` field as
   `refusal-retirements` and `unarmed-branches` use it in `tools/memory-tree/kit.toml`.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F4 — What does an adopter run after a rename, when its install has no carry verb?** The carry verb
+  is `tools/lib/legacy_ledger.py#cmd_carry`, gov's own; the kit copy `tools/memory-tree/legacy_ledger.py`
+  carries `seed` alone, and a seed never rewrites an armed home's rows
+  (`tools/memory-tree/legacy_ledger.py#seed_population`). Options: (a) S4 and S8 name gov's verb by its
+  path as gov's, and an adopter edits the path field of each row `ratchet (rename)` names; (b) the page
+  names gov's verb only; (c) a `carry` verb in the kit copy, vetoed as section 3's non-goal. (b) leaves
+  an adopter a red `ratchet (rename)` with no remedy. RESOLVED (agent, 2026-12-07, delegated): (a),
+  rung 3, the most feature-rich survivor, a remedy for both readers with no code beyond this unit.
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -472,6 +498,14 @@ New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm 
   `budget` as an `ARMS` entry; TOOL-dLinkedLibrary-52 receives `derive_block_anchor(texts, at)` and the
   base in `resolve_arm_base`, and its S21 finds `derive_defined_ids` with `check_resolve` its one
   caller and no verb; TOOL-dLinkedLibrary-4 and TOOL-dLinkedLibrary-44 receive no change.
+- rev-5 · 2026-12-07 · section 2 preconditions, S4, S6, S8 · section 3 Non-goals · section 5 security ·
+  section 6 AC3, AC5, AC8 · section 7 New arm · section 8 F4 added · section 10 · by the brief
+  2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief, folding its builder's divergence at
+  `c125e99c2`. D1: AC3's `read` is gov's `tools/lib/legacy_ledger.py#cmd_read`, the kit copy carrying
+  `seed` alone. D2: S4's and S8's carry is gov's `tools/lib/legacy_ledger.py#cmd_carry`, an adopter
+  re-keying a row's path by hand, F4. D3: `scan_comment_lines` landed by TOOL-dLinkedLibrary-44, read by
+  `check_resolve` through `read_scan`, not called, at `1cec0bb9d`; `read_scan` takes `paths`. S6's
+  self-test arm names `shrink_only_lists_not_shrinking`. Hand-offs: none.
 
 ## 10. Reuse audit
 
@@ -482,7 +516,7 @@ renames (`tools/memory-tree/ratchet.py#run_never_gains`, `tools/memory-tree/ratc
 TOOL-dLinkedLibrary-4's `tools/memory-tree/annotations.py#check_resolve`,
 `tools/memory-tree/annotations.py#derive_touched_blocks` and
 `tools/memory-tree/extract_code.py#extract_comment_spans`; TOOL-dLinkedLibrary-44's
-`scan_comment_lines`; and `tools/memory-tree/design_lib.py#derive_pin_hash` for the block key.
+`tools/memory-tree/annotations.py#scan_comment_lines`; and `tools/memory-tree/design_lib.py#derive_pin_hash` for the block key.
 `python tools/codebase-map/reuse_lookup.py "shrink-only legacy population of dangling comment citations
 and long comment blocks"`, re-run at the run branch's head, ranked `population`
 (`tools/govkit/refusal_join.py`), `seed_population` (the factory's three copies),
