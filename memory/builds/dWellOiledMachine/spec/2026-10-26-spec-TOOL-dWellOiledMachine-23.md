@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap
 
-**Status:** INPROGRESS · rev-9 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-10 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 19 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0301@29109ea6 whole
 **Carries:** node:policy-key.memory.default-load
@@ -23,6 +23,9 @@
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-23-1-prompt-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-23-1-prompt-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-23-2-spec-writer.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-23-2-spec-writer.md) | log | — |
 | [2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.md](../prompts/2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-23-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-23-1-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-23-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-23-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-23-handback-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-23-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -46,16 +49,25 @@ letting the harness cut it silently (night pass, point 5).
   `card-and-map` (I31). A refused read, `read_card_policy`'s exit 1, loads `card` and prints
   `load — card only: memory.default-load refused`; no policy kit beside the engine reads the default, as
   every key of that reader does. Observed by AC1.
-- **S2** — The set. `card` is the card the hook already prints. `card-and-map` adds the level-0 map,
-  `python tools/memory-tree/gov_map.py`'s output from its cache `<git-common-dir>/gov/map/<tree>.map`
-  (TOOL-dTotalRecall-14 S2, S7); `card-and-live` adds the generated `memory/LIVE.md`. The extra is
-  printed under one line `load — <value> · <bytes> bytes` after the card. As built, TOOL-dTotalRecall-14
-  is DEFERRED and held under ask TOOL-dTotalRecall-111, OPEN, after two lost map replays: `gov_map.py`,
-  its cache and any reader of `memory.map-budget` are not in the tree. While `gov_map.py` is not in
-  the tree, `card-and-map` loads `card` and prints `load — card only: no map renderer`, the form S1's
-  refused read prints, judged before S7's cap (§8 F5); the map half arms when a renderer lands, on that
-  ask's outcome. The level-0 map is not the instruction map `derive_map_block`
-  (`skills/session-kickoff/manifest-check.sh#derive_map_block`) already prints first in a replay, whose
+- **S2** — The set. `card` is the card the hook already prints. `card-and-map` adds the level-0 map:
+  the engine finds the renderer by `resolve_kit_file memory-tree gov_map.py`
+  (`skills/session-kickoff/manifest-check.sh#resolve_kit_file`), runs it with no argument under the
+  interpreter `resolve_python` answers (`skills/session-kickoff/manifest-check.sh#resolve_python`), so
+  it prints level 0 and reads its own cache (TOOL-dTotalRecall-14 S2, S7), and prints its stdout. The
+  run is bounded by the new `CARD_LOAD_BOUND`, 5 s, in the `timeout -k 2` form `derive_map_block` runs
+  the instruction map in (`skills/session-kickoff/manifest-check.sh#derive_map_block`); the engine
+  opens no cache file of its own. The 5 s is PINNED 2026-12-07, unmeasured with no renderer to time:
+  `CARD_MEMORY_BOUND`'s figure (`skills/session-kickoff/manifest-check.sh#CARD_MEMORY_BOUND`). A renderer that exits non-zero,
+  outlasts the bound, or cannot be bounded on a node with no working `timeout -k` loads `card` and
+  prints `load — card only: the map renderer did not answer`. `card-and-live` adds the generated
+  `memory/LIVE.md`. The extra is printed under one line `load — <value> · <bytes> bytes` after the card.
+  As built, TOOL-dTotalRecall-14 is DEFERRED and held under ask TOOL-dTotalRecall-111, OPEN, after two
+  lost map replays: `gov_map.py`, its cache and any reader of `memory.map-budget` are not in the tree
+  (`git ls-files` names no `gov_map.py` at `247c59d4e`, PINNED 2026-12-07). While `resolve_kit_file`
+  answers nothing for it, `card-and-map` loads `card` and prints `load — card only: no map renderer`,
+  the form S1's refused read prints, judged before S7's cap (§8 F5); the map half arms when a renderer
+  lands, on that ask's outcome. The level-0 map is not the instruction map `derive_map_block`
+  already prints first in a replay, whose
   `map —` line this unit leaves as it is. Observed by AC1 and AC9.
 - **S3** — Who loads it. Only a session whose binding (I17, TOOL-dWellOiledMachine-12) reads
   `owner: yes`; an act session loads its work order and gets no extra. Observed by AC2.
@@ -84,9 +96,14 @@ letting the harness cut it silently (night pass, point 5).
   directory keeps the session's transcript, found by its session id under the harness's transcript
   home (`tools/runtime/conformance.py#TRANSCRIPT_DIRS`). `derive_conformance_rows`
   (`tools/runtime/conformance.py#derive_conformance_rows`) derives the row `session-start-output-cap`
-  from the SessionStart hook attachment that transcript records: `value` the delivered byte count, and
-  the extra `cut` = `"yes"` when it fell short of 32768, else `"no"`. A record with no such case, or a
-  transcript with no such attachment, reads `unmeasured`, never a value of 0. `conformance.py run --live
+  from that transcript's `attachment` record whose `attachment.type` is `hook_additional_context` and
+  `attachment.hookEvent` is `SessionStart`, its `attachment.content` a list of strings: `value` the
+  delivered byte count, the sum of the UTF-8 bytes of that list's strings, and the extra `cut` =
+  `"yes"` when it fell short of 32768, else `"no"`. The `hook_success` attachment beside it carries
+  the hook's raw stdout, the JSON envelope, and is not the delivered text, so it is never counted. A
+  record with no such case, or a transcript with no such attachment, reads `unmeasured`, never a value
+  of 0. Shape read in a claude-code 2.1.330 transcript on this node, the `hook_additional_context`
+  attachment keyed `content`, `hookEvent`, `hookName`, `toolUseID`, `type` (PINNED 2026-12-07). `conformance.py run --live
   --write` writes the row through `write_capability_rows`
   (`tools/runtime/harness.py#write_capability_rows`) to `tools/runtime/harnesses/claude-code.toml`
   (I7, TOOL-dWellOiledMachine-14), dated and versioned as every row it writes, and `run --replay <dir>`
@@ -117,14 +134,30 @@ letting the harness cut it silently (night pass, point 5).
   synthetic conformance records under the new `tools/runtime/fixtures/hook-cap/`, each holding a
   `session-start-cap` case and a `[claims]` row for `session-start-output-cap`, are read by
   `conformance.py run --replay`, which exits 1 on a row that differs from its claim. The leg
-  `runtime hook-cap fixtures` runs that replay: one `[[gate_leg]]` row of `tools/runtime/kit.toml`,
-  `enforces = ["principle.p27"]` (§8 F4), made by
-  `python tools/run-gates/leg_factory.py new "runtime hook-cap fixtures" --kit runtime --argv
-  '["python", "{kit}/conformance.py", "run", "--replay", "{kit}/fixtures/hook-cap"]' --subject kit …`,
-  whose `--write` renders it into `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1 to S3;
-  PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`). The kit descriptor's `project-owned` list
-  names each new fixture file, which the runtime self-test's fixture-list arm requires. Observed by AC1
-  to AC9.
+  `runtime hook-cap fixtures` runs that replay, and is one `[[exempt_leg]]` row of the deployer's
+  registry `tools/govkit/registry.toml`, beside the `runtime selftest` row, never a `[[gate_leg]]` of
+  `tools/runtime/kit.toml`: that descriptor withholds `fixtures/` with `role = "project-owned"` and
+  says a leg running a withheld path is a registry row (`tools/runtime/kit.toml@1e3fcb1fcc82:27`), and
+  `govkit selfcheck` reds a descriptor leg whose argv names a path no rule writes
+  (`tools/govkit/govkit.py#silenced_legs`), so every adopter's `apply` would withhold it. The row is made by
+
+  ```
+  python tools/run-gates/leg_factory.py new "runtime hook-cap fixtures" --exempt "<why>" \
+    --argv '["python", "{prefix}/runtime/conformance.py", "run", "--replay", "{prefix}/runtime/fixtures/hook-cap"]' \
+    --subject kit --purpose "replays the hook-cap records against their claims" \
+    --enforces principle.p27 --tests feature.runtime --stage step.test --chunk selftests --ceiling 60
+  ```
+
+  with the flags `main` parses and `run_new` checks (`tools/run-gates/leg_factory.py#main`,
+  `tools/run-gates/leg_factory.py#run_new`): `--exempt`, named in place of `--kit`, carries the
+  non-empty `why` and sends the row to the registry, `--chunk` and `--ceiling` landing in it; `new` then
+  runs `--write`, rendering `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1 to S3). The `why` says the
+  leg replays fixtures the kit withholds, as the sibling row's does; `principle.p27` is §8 F4's pick,
+  and `tests`, `stage` and `chunk` are the sibling's. The ceiling of 60 s is PINNED 2026-12-07 and not measured, a third of the sibling's
+  180 for an offline replay of three records. The fixture files stay in the kit descriptor's
+  `project-owned` list, naming each, which the runtime self-test's fixture-list arm requires: shipping
+  them instead breaks that arm's equality of the list with the files under `fixtures/`. Observed by
+  AC1 to AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -143,7 +176,7 @@ letting the harness cut it silently (night pass, point 5).
 - **consumes-from** `TOOL-dWellOiledMachine-14` — `tools/runtime/harness.py#CAPABILITY_NAMES`, which S6 adds `session-start-output-cap` to, `tools/runtime/harness.py#write_capability_rows`, through which the row is written, and `tools/runtime/harness.py#read_capability`, which `harness.py capability` answers S7 and S8 from
 - **consumes-from** `TOOL-dWellOiledMachine-2` — the `next —` line the load ends with, and its terminal form
 - **consumes-from** `TOOL-dWellOiledMachine-1` — `tools/runtime/launch.py#launch_act`, the one launcher the live measurement's probe session starts through, by `run_probe`
-- **consumes-from** external — `gov_map.py` and its cache (TOOL-dTotalRecall-14 S2, S7)
+- **consumes-from** external — `gov_map.py`'s level-0 print, which reads its own cache (TOOL-dTotalRecall-14 S2, S7)
 - **hands-off** `TOOL-dWellOiledMachine-79` — the session-start fallback and the hook-cap measurement (findings 23, 41, 57), which the spec audit's minors batch repairs
 - **hands-off** `TOOL-dWellOiledMachine-90` — the map extra keyed on `owner`, which treats `machine` as `yes` (finding 38)
 
@@ -158,7 +191,9 @@ SessionStart runs as one settings entry, `node tools/runtime/dispatch.js Session
 `skills/session-kickoff/orientation-replay.fragment.json`), then `check-wiring` and `procmon-session`.
 `runPacks` joins every pack's text into one `additionalContext` (`tools/runtime/dispatch.js#runPacks`).
 At this base the write prints the card and the door lines, and the replay prints the instruction map,
-the stored card, the build's `card —` line, the resume, position, lead and context lines and one `now —`
+the stored card, which since TOOL-dWellOiledMachine-38 (`ecdd65510`) is the session binding's card
+view that `read_card_view` reads through `session_binding.py read <sid> --card`
+(`skills/session-kickoff/manifest-check.sh#read_card_view`), the build's `card —` line, the resume, position, lead and context lines and one `now —`
 line (`skills/session-kickoff/manifest-check.sh#print_replay`); neither prints a level-0 map or a
 `next —` line, or checks a size against any harness figure. The card's own cap is `CARD_CAP_BYTES`
 (`skills/session-kickoff/manifest-check.sh#CARD_CAP_BYTES`), a byte figure of the card alone. The one
@@ -184,7 +219,7 @@ next — item.build.unit · actor builder · key item.build.unit@1·2#9b1c
 
 The probe case's hook prints lines `map-line-<n>` padded to 64 bytes, 512 lines, as one
 `additionalContext`, so the delivered count and the last line seen both say where a cut fell. The
-derivation takes the SessionStart hook's attachment from the transcript the case keeps; a transcript
+derivation takes S6's `hook_additional_context` attachment from the transcript the case keeps; a transcript
 with no such attachment reads `unmeasured`, as a launch a record lacks reads in every conformance row,
 never a row of 0. The row is PINNED to its `binary-version`, and a later harness version re-runs
 `conformance.py run --live --write`.
@@ -197,7 +232,8 @@ never a row of 0. The row is PINNED to its `binary-version`, and a later harness
 | `session-start-cap` | conformance probe case | `tools/runtime/conformance.py` |
 | `memory.default-load` | a key `read_card_policy` reads | `skills/session-kickoff/manifest-check.sh` |
 | `load —` | output line | `skills/session-kickoff/manifest-check.sh` |
-| `runtime hook-cap fixtures` | gate leg | `[[gate_leg]]` row of `tools/runtime/kit.toml` |
+| `runtime hook-cap fixtures` | gate leg | `[[exempt_leg]]` row of `tools/govkit/registry.toml` |
+| `CARD_LOAD_BOUND` | bound on the map run, seconds | `skills/session-kickoff/manifest-check.sh` |
 
 ### Files touched (estimate)
 
@@ -207,7 +243,8 @@ never a row of 0. The row is PINNED to its `binary-version`, and a later harness
 - `tools/runtime/conformance.py`: the `session-start-cap` case and its row
 - `tools/runtime/harness.py`: `session-start-output-cap` in `CAPABILITY_NAMES`
 - `tools/runtime/fixtures/hook-cap/` (new): the three synthetic records
-- `tools/runtime/kit.toml`: the leg's declaration and the fixture files in its `project-owned` list
+- `tools/govkit/registry.toml`: the leg's `[[exempt_leg]]` row
+- `tools/runtime/kit.toml`: the fixture files in its `project-owned` list, and nothing else
 - `tools/runtime/harnesses/claude-code.toml`: the row AC5's live run writes
 - `help/orientation-card.md`: the default load and its `load —` line
 - `tools/gate-legs.json` (rendered by `leg_factory.py --write`, never edited)
@@ -231,8 +268,8 @@ never a row of 0. The row is PINNED to its `binary-version`, and a later harness
 
 - security — reads only the tree's own generated map, `memory/LIVE.md` and the policy key; the live
   measurement runs in the conformance fixture's scratch repository through the one launcher.
-- perf / scale — the map comes from its cache; one `next` call bounded at 10 s, inside the pack's
-  60000 ms budget; the sum is over bytes already rendered.
+- perf / scale — the map is one `gov_map.py` run bounded by `CARD_LOAD_BOUND`, which reads its own
+  cache; one `next` call bounded at 10 s; both inside the pack's 60000 ms budget; the sum is over bytes already rendered.
 - error / empty / loading states — a refused key, an unmeasured cap, a missing map and a silent `next`
   verb each print a `load —` or `next — none` line and the card still arrives.
 - observability — the `load —` line names the value, the bytes and any withholding.
@@ -248,12 +285,14 @@ never a row of 0. The row is PINNED to its `binary-version`, and a later harness
 
 The fixture is a scratch repository with the kickoff kit, unit 12's binding with `owner: yes` and
 `build: fx`, a planted `.governance/policy.toml`, a planted capability table under
-`GOV_HARNESS_TABLES`, a stub `gov_map.py` with its map cache and a stub `next` verb printing
+`GOV_HARNESS_TABLES`, a stub `tools/memory-tree/gov_map.py` tracked in the scratch tree, so
+`resolve_kit_file memory-tree gov_map.py` finds it, printing a planted map, and a stub `next` verb printing
 `next — item.build.unit · actor builder · key k1`.
 
 - **AC1** — When `bash manifest-check.sh --card --write --session t1` runs under each planted value of
-  `memory.default-load`, `card` prints no `load —` extra, `card-and-map` prints the stub map after a
-  `load — card-and-map` line, and `card-and-live` prints `memory/LIVE.md`'s bytes.
+  `memory.default-load`, `card` prints no `load —` extra, `card-and-map` prints the stub renderer's
+  stdout, run through `resolve_kit_file memory-tree gov_map.py`, after a `load — card-and-map` line,
+  and `card-and-live` prints `memory/LIVE.md`'s bytes.
   Red when: a value loads the wrong set.
 - **AC2** — When the same command runs with the binding reading `owner: act-0123456789ab` and the value
   `card-and-map`, no map is printed.
@@ -283,20 +322,24 @@ The fixture is a scratch repository with the kickoff kit, unit 12's binding with
   `load — over cap`, withholds the map, ends with the `next —` line, prints at most 6000 bytes and
   exits 0; with the row at 400 it prints only the over-cap, `now —` and `next —` lines.
   Red when: output over the cap is printed, or the run exits non-zero.
-- **AC8** — When `grep -n -A16 "runtime hook-cap fixtures"` runs over the runtime kit's `kit.toml`, it
-  prints a `[[gate_leg]]` row whose `enforces` holds `principle.p27`; and
-  `python tools/run-gates/leg_factory.py --check` exits 0 with that row declared.
-  Red when: the leg is in the manifest with no declaration, or its declaration carries no `enforces`.
+- **AC8** — When `grep -n -B1 -A14 'name = "runtime hook-cap fixtures"' tools/govkit/registry.toml`
+  runs, it prints `[[exempt_leg]]` on the line before the name and, inside the row, a `why`,
+  `subject = "kit"`, `enforces = ["principle.p27"]` and the argv naming
+  `{prefix}/runtime/fixtures/hook-cap`; `grep -rn -B1 'name = "runtime hook-cap fixtures"' tools
+  --include=kit.toml` prints nothing; and `python tools/run-gates/leg_factory.py --check` exits 0.
+  Red when: the registry holds no such row, or a `[[gate_leg]]` row names the leg.
 - **AC9** — When the scratch tree holds no `gov_map.py` and the value is `card-and-map`, `bash
   manifest-check.sh --card --write --session t1` prints `load — card only: no map renderer` and no map,
-  and its last line is still the `next —` line.
-  Red when: a map, an empty extra or no `load —` line is printed with no renderer.
+  and its last line is still the `next —` line; with a stub renderer that sleeps past
+  `CARD_LOAD_BOUND=1`, it prints `load — card only: the map renderer did not answer` and no map.
+  Red when: a map, an empty extra or no `load —` line is printed with no renderer, or the run waits on
+  a silent one past the bound.
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `check-wiring self-test` · `install-prefix self-test` · `push-main self-test` · `settings-merge selftest` · `spec-tokens self-test` · `chain-packet self-test` · `dead-path carriers self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `kit-placeholders self-test` · `foreign-prefix parity (every self-test at three prefixes)` · `leak shapes (every leftover ends within its bound)` · `run-gates evidence` · `recall floor` · `recall floor arms`
+`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `check-wiring self-test` · `install-prefix self-test` · `push-main self-test` · `settings-merge selftest` · `spec-tokens self-test` · `chain-packet self-test` · `dead-path carriers self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `kit-placeholders self-test` · `foreign-prefix parity (every self-test at three prefixes)` · `leak shapes (every leftover ends within its bound)` · `run-gates evidence` · `recall floor` · `recall floor arms` · `runtime session-binding fixtures` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join`
 
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC6 AC7 AC9 · each value, an act binding, a silent `next` verb, an unmeasured cap, an over-cap map and an absent renderer, staged by the base script, which loads the card alone and prints no `next —` line · none
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 AC3 AC6 AC7 AC9 · each value, an act binding, a silent `next` verb, an unmeasured cap, an over-cap map and an absent or silent renderer, staged by the base script, which loads the card alone and prints no `next —` line · none
 New arm: tools/runtime/conformance.py · covers AC4 · the cut and attachment-less records, staged against a derivation that takes the transcript's length as delivered · none
 
 ## 8. Open questions
@@ -385,6 +428,12 @@ New arm: tools/runtime/conformance.py · covers AC4 · the cut and attachment-le
   touched names the help page, fixtures, renders and index files; §7 is re-derived by `--legs-for`;
   every bare line citation is re-cited by symbol; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+- rev-10 · 2026-12-07 · §2 S2, S6, S9 · §3 Edges · §4 Evidence, The measurement, Inventory, Files
+  touched · §5 · §6 fixture, AC1, AC8, AC9 · §7 · §10 · after the builder's hand-back: the leg is an
+  `[[exempt_leg]]` registry row, the fixtures staying `project-owned`; the hook runs `gov_map.py`
+  through `resolve_kit_file` under `CARD_LOAD_BOUND`; S6 measures the `hook_additional_context`
+  attachment; the stored card is cited as unit 38's binding card view; §7 gains the legs the registry
+  and `manifest-check.sh` trip; by the brief 2026-12-07-prompt-TOOL-dWellOiledMachine-23-handback-brief.
 
 ## 10. Reuse audit
 
@@ -392,7 +441,8 @@ The seams extended are the kickoff kit's SessionStart pair, `write_card` and `pr
 (`skills/session-kickoff/manifest-check.sh#write_card`,
 `skills/session-kickoff/manifest-check.sh#print_replay`), which the dispatcher already runs at every
 source this unit names; the engine's one policy reader `read_card_policy` and kit finder
-`resolve_kit_file`; and unit 36's conformance fixture for the measurement (§8 F6), whose probe runs
+`resolve_kit_file`, which also finds `gov_map.py`, run in `derive_map_block`'s bounded form; the
+registry's `[[exempt_leg]]` rows, as `runtime selftest`'s; and unit 36's conformance fixture for the measurement (§8 F6), whose probe runs
 through unit 1's `launch_act` and whose row lands in unit 14's table through `write_capability_rows`.
 The map is TOOL-dTotalRecall-14's renderer and cache, and the `next —` line unit 2's verb.
 `python tools/codebase-map/reuse_lookup.py "print the default memory load at session start under a size
