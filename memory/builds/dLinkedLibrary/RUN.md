@@ -347,3 +347,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T11:38:49Z dispatch · item 585bf0b3 TOOL-dLinkedLibrary-7 · reason tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/memory-tree/annotations.py tools/memory-tree/annotations.sh tools/memory-tree/kit.toml tools/govkit/registry.toml tools/hooks/annotations-read.js tools/hooks/annotations-read.fragment.json tools/hooks/annotations-read.test.sh tools/hooks/kit.toml tools/hooks/scratch-guard.js .claude/settings.json tools/govkit/subject-pins.tsv tools/run-gates/selftest-budgets.txt memory/map/features/annotation-style.md tools/runlog/follow_through.py tools/runlog/selftest.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md .governance/policy.json memory/builds/dLinkedLibrary/BACKLOG.md help/annotations.md tools/govkit/usage.toml .lexicon.conf memory/project/docs-undocumented.txt memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-7-acceptance-ledger.md
 
 2026-12-07T11:42:45Z brief · item TOOL-dLinkedLibrary-7 · reason c69927d35b8f memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-fix-brief.md
+
+2026-12-07T12:56:50Z brief · item TOOL-dLinkedLibrary-107 · reason 14d1a05e0587 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-build-brief.md
+
+2026-12-07T12:56:54Z brief · item TOOL-dLinkedLibrary-8 · reason afc3b0a8d94f memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-8-build-brief.md
+
+2026-12-07T13:06:58Z dispatch · item 7f0b3e8a TOOL-dLinkedLibrary-107 · reason tools/memory-tree/annotations.py tools/lib/kit_stamp_re.py tools/drift-audit/drift_report.py tools/lib/resolve-python.test.sh memory/project/untouched-long-blocks.txt tools/memory-tree/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md help/annotations.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-107-acceptance-ledger.md
