@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-15 — code purposes: derived first from docstrings and headers, an agent's pass for the rest as `memory.code-enrich` says, keyed to body hashes and joined both ways with a pending population
 
-**Status:** DEFERRED · rev-5 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 18 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-5 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 18 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0252@5aa0f94b whole
 **Carries:** node:policy-key.memory.code-enrich
@@ -21,6 +21,7 @@
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-15-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-3-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-15-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-4-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-15-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-alignment-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-15-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-build-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-15-handoff-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-handoff-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
