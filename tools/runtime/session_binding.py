@@ -2,7 +2,7 @@
 """session_binding.py — the session binding, I17: one record per session on every source (TOOL-dWellOiledMachine-12).
 
 THE RECORD is `<git-common-dir>/gov/session-bindings/<session id>.md`, node-local and never committed: a
-header of `key: value` lines in FIELDS' order (`session`, `owner` `yes` or the act id, `build` a slug or
+header of `key: value` lines in FIELDS' order (`session`, `owner` `yes`, `machine` or the act id, `build` a slug or
 `none`, `act` an act id or `none`, `node` the fleet tag, `started-utc`, `after` a session id or `none`,
 `source`, `transcript`, `bound-utc`), then any `## <name>` sections. A write that names no section keeps
 each section's bytes as they were; the header is re-rendered. The session id is refused unless it matches
@@ -23,6 +23,8 @@ each other's write.
 
 `bind` reads `session_id`, `source` and `transcript_path`: `started-utc` is written once, `source`,
 `transcript` and `bound-utc` on every call; `owner` and `act` read the launch environment's `GOV_ACT`, and
+where it is absent `owner` is `machine` when `GOV_SESSION_KIND` is set to any value, the marker every
+machine launcher sets, else `yes`; and
 on `resume` or `fork` `after` is the first `sessionId` the transcript's first line carries where it differs
 from this session's. It prints nothing on stdout, since a SessionStart hook's stdout reaches the session.
 
@@ -76,6 +78,7 @@ REPLAYED_SOURCES = ("resume", "compact", "fork")
 DELIVERY_WINDOW_S = 60
 POSITION_BOUND = 30
 NONE = "none"
+MACHINE = "machine"
 SAY = "session-binding"
 
 
@@ -114,7 +117,7 @@ def check_one_line(value, key) -> str:
 
 #: Each settable field's grammar; `session` is the file's own name and is never set.
 FIELD_CHECKS = {
-    "owner": lambda v: v == "yes" or bool(ACT_RE.fullmatch(v)),
+    "owner": lambda v: v in ("yes", MACHINE) or bool(ACT_RE.fullmatch(v)),
     "build": lambda v: v == NONE or bool(SLUG_RE.fullmatch(v)),
     "act": lambda v: v == NONE or bool(ACT_RE.fullmatch(v)),
     "node": lambda v: v == NONE or bool(TAG_RE.fullmatch(v)),
@@ -297,9 +300,11 @@ def run_bind(payload, env=None, repo=None) -> pathlib.Path:
     if act and not ACT_RE.fullmatch(act):
         raise Refused(f"GOV_ACT {act[:40]!r} is not an act id, act- and twelve hex digits")
     after = read_transcript_after(transcript, sid) if source in ("resume", "fork") and transcript != NONE else None
+    # TOOL-dWellOiledMachine-77: a machine launcher's marker, of any value, empty too, is never the owner.
+    owner = act or (MACHINE if "GOV_SESSION_KIND" in env else "yes")
 
     def set_fields(header, _sections):
-        header.update({"owner": act or "yes", "act": act or NONE, "source": source, "transcript": transcript,
+        header.update({"owner": owner, "act": act or NONE, "source": source, "transcript": transcript,
                        "bound-utc": render_utc()})
         if after is not None:
             header["after"] = after
@@ -429,6 +434,7 @@ PLANTS = {
     "precompact": "AC6: one compaction line, a checkpoint ref holding both edits, and the tree, index and branch unmoved",
     "card-cap": "AC8: a measured reattach-cap-bytes under the card refuses the append naming it; unmeasured, the cap — line names CARD_CAP_BYTES",
     "race": "AC9: bind and put-section started together twenty times keep both writes",
+    "resume-tick-env": "77 AC1, AC2: the tick launcher's exports bind owner machine, an empty marker too; neither marker binds yes; GOV_ACT the act",
 }
 
 
@@ -477,11 +483,46 @@ def render_payload(sid, source, repo, transcript="") -> bytes:
                        "hook_event_name": "SessionStart"}).encode("utf-8")
 
 
+def derive_fixture_env() -> dict:
+    """This process's environment with neither launch marker, so a plant binds as a hand-started session."""
+    return {k: v for k, v in os.environ.items() if k not in ("GOV_ACT", "GOV_SESSION_KIND")} | {"GOV_NODE": "fx"}
+
+
+def read_launcher_exports(script) -> dict:
+    """Each literal `export NAME=value` the tick's launcher block writes; a `%q`-quoted value is skipped."""
+    text = pathlib.Path(script).read_text(encoding="utf-8").replace("\r\n", "\n")
+    start = text.find("# THE LAUNCHER")
+    block = text[start:text.find('> "$launcher"', start)] if start >= 0 else ""
+    return dict(re.findall(r"printf 'export ([A-Z_][A-Z0-9_]*)=([^%'\\]*)\\n'", block))
+
+
+def check_plant_resume_tick_env() -> tuple[bool, str]:
+    """TOOL-dWellOiledMachine-77 AC1, AC2: the tick's launcher environment binds `machine`; neither marker, `yes`."""
+    try:
+        tick = launch.resolve_kit_dir("unattended", "resume-tick.sh", HERE) / "resume-tick.sh"
+    except LookupError:
+        return True, "skipped — no unattended kit's resume-tick.sh beside this kit"
+    exports = read_launcher_exports(tick)
+    repo, env = build_scratch_repo(), derive_fixture_env()
+    seen = {}
+    for sid, add in (("s-tick", exports), ("s-hand", {}),
+                     ("s-act", {"GOV_ACT": "act-0123456789ab", "GOV_SESSION_KIND": "act"})):
+        rc, said = run_cli(repo, "bind", stdin=render_payload(sid, "resume", repo), env=env | add)
+        held = read_binding(sid, repo)
+        seen[sid] = (rc, *(held[0].get(k) for k in ("owner", "act"))) if held else (rc, said.strip()[-120:], None)
+    run_bind(json.loads(render_payload("s-empty", "startup", repo)), env | {"GOV_SESSION_KIND": ""}, repo)
+    seen["s-empty"] = (0, read_binding("s-empty", repo)[0].get("owner"), NONE)
+    want = {"s-tick": (0, MACHINE, NONE), "s-hand": (0, "yes", NONE), "s-act": (0, "act-0123456789ab", "act-0123456789ab"),
+            "s-empty": (0, MACHINE, NONE)}
+    return seen == want, (f"launcher exports {' '.join(sorted(exports)) or 'none'} · "
+                          + " · ".join(f"{sid} owner {v[1]} act {v[2]}" for sid, v in seen.items()))
+
+
 def check_plant_sources() -> tuple[bool, str]:
     repo = build_scratch_repo()
     sid, tx = "s-sources", repo / "tx.jsonl"
     tx.write_text('{"sessionId": "s-before", "type": "summary"}\n', encoding="utf-8")
-    env = {k: v for k, v in os.environ.items() if k != "GOV_ACT"} | {"GOV_NODE": "fx"}
+    env = derive_fixture_env()
     seen, started, rc_all = [], None, []
     for source in ("startup", "resume", "clear", "compact", "fork"):
         rc, _said = run_cli(repo, "bind", stdin=render_payload(sid, source, repo, str(tx)), env=env)
@@ -506,7 +547,7 @@ def check_plant_sources() -> tuple[bool, str]:
 
 def check_plant_miss() -> tuple[bool, str]:
     repo = build_scratch_repo()
-    env = {k: v for k, v in os.environ.items() if k != "GOV_ACT"} | {"GOV_NODE": "fx"}
+    env = derive_fixture_env()
     for sid, source in (("s-missed", "resume"), ("s-delivered", "compact")):
         run_bind(json.loads(render_payload(sid, source, repo)), env, repo)
     bound = parse_utc(read_binding("s-delivered", repo)[0]["bound-utc"])
@@ -527,7 +568,7 @@ def check_plant_precompact(here=None) -> tuple[bool, str]:
     (loop_dir / "position.py").write_text(
         'import json\nprint(json.dumps({"next": {"item": "item.fx.unit-pass"}}))\n', encoding="utf-8")
     sid = "s-compact"
-    env = {k: v for k, v in os.environ.items() if k != "GOV_ACT"} | {"GOV_NODE": "fx"}
+    env = derive_fixture_env()
     run_bind(json.loads(render_payload(sid, "startup", repo)), env, repo)
     run_set(sid, "build", "fx", repo)
     (repo / "a.txt").write_text("a edited\n", encoding="utf-8")
@@ -551,7 +592,7 @@ def check_plant_precompact(here=None) -> tuple[bool, str]:
 
 
 def run_race_round(repo, sid, prefix) -> bool:
-    env = {k: v for k, v in os.environ.items() if k != "GOV_ACT"} | {"GOV_NODE": "fx"}
+    env = derive_fixture_env()
     procs = [subprocess.Popen([sys.executable, *prefix, "bind"], cwd=repo, stdin=subprocess.PIPE, env=env,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL),
              subprocess.Popen([sys.executable, *prefix, "put-section", sid, "delivery"], cwd=repo,
@@ -607,7 +648,8 @@ def build_card_clone() -> tuple[pathlib.Path | None, str]:
 
 def run_card(clone, mc, args, stdin=b"", env_add=None) -> tuple[int, str]:
     import hosts  # the kit's bash resolver, which runs each candidate
-    env = {k: v for k, v in os.environ.items() if k not in ("GOV_ACT", "CARD_CAP_BYTES", "GOV_HARNESS_TABLES")}
+    env = {k: v for k, v in os.environ.items() if k not in ("GOV_ACT", "GOV_SESSION_KIND", "CARD_CAP_BYTES",
+                                                             "GOV_HARNESS_TABLES")}
     branch = run_git(clone, "rev-parse", "--abbrev-ref", "HEAD").strip()
     env |= {"GOV_NODE": "fx", "GOV_DEFAULT_BRANCH": branch, **(env_add or {})}
     p = subprocess.run([hosts.resolve_bash(), str(clone / mc), *args], cwd=clone, input=stdin, capture_output=True,
@@ -655,7 +697,7 @@ def check_plant_compact_card() -> tuple[bool, str]:
     run_git(clone, "add", "-A")
     run_git(clone, "commit", "-q", "--no-verify", "-m", "fixture: build fx, one unit and its brief")
     head = run_git(clone, "rev-parse", "HEAD").strip()
-    sid, env = "s-route", {k: v for k, v in os.environ.items() if k != "GOV_ACT"} | {"GOV_NODE": "fx"}
+    sid, env = "s-route", derive_fixture_env()
     run_bind(json.loads(render_payload(sid, "startup", clone)), env, clone)
     rc_w, said_w = run_card(clone, mc, ["--card", "--write"], render_payload(sid, "startup", clone))
     task = ("## task\n- **Title:** t\n- **Goal (1–2 sentences):** a fixture kickoff\n- **IN scope:** the card\n"
@@ -734,7 +776,8 @@ def run_fixture(plant=None) -> int:
         return 2
     funcs = {"sources": check_plant_sources, "silent-replay": check_plant_silent_replay,
              "miss": check_plant_miss, "compact-card": check_plant_compact_card,
-             "precompact": check_plant_precompact, "card-cap": check_plant_card_cap, "race": check_plant_race}
+             "precompact": check_plant_precompact, "card-cap": check_plant_card_cap, "race": check_plant_race,
+             "resume-tick-env": check_plant_resume_tick_env}
     bad = 0
     for name in [plant] if plant else list(PLANTS):
         try:

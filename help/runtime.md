@@ -649,6 +649,12 @@ delivered — compact · 3911 · 2026-10-26T22:40:52Z
 
 - `owner` is `yes` for a session you started, or the act id when the launcher set `GOV_ACT=<act>`; an
   act session gets no card, since its work order carries every fact.
+- `owner: machine` binds a session whose launch sets `GOV_SESSION_KIND`, to any value, and no `GOV_ACT`,
+  with `act: none`: a machine launcher started it. The unattended kit's resume tick exports
+  `GOV_SESSION_KIND=machine` before its `claude -p --resume`, and an act launch carries
+  `GOV_SESSION_KIND=act`. Only a session with neither variable binds `owner: yes`.
+- The limit: a headless session started by hand, outside every launcher, binds `owner: yes`,
+  since the person who starts it is the owner; so does a launcher added without the marker.
 - `build` is set when the card's `## route` names a build (`--card --append`), and a replay at a
   compaction or a resume then prints that build's current card, even where the session's own card names
   no route.

@@ -9983,6 +9983,11 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "check_plant_resume_tick_env",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "check_plant_rows",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -15396,6 +15401,11 @@
       "id": "derive_fixture_boundary",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "derive_fixture_env",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "derive_fixture_files",
@@ -29776,6 +29786,11 @@
       "id": "read_launch_verb",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "read_launcher_exports",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "read_layer_kinds",

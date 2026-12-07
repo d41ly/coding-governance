@@ -567,7 +567,9 @@ run_tick() { # worktree · slug · session · host
   # THE ATTEMPT LINE, appended BEFORE the launch, so a tick that dies mid-launch still counts; the
   # launched pid is written onto it AFTER, because it exists only then.
   printf '%s attempt %s session %s pid %s pid-alive %s out %s\n' "$utc" "$n" "$sid" "$RL_PID" "$RL_ALIVE" "$out" >> "$log"
-  # THE LAUNCHER: four statements, and the record of what was launched, argv included. The PATH
+  # THE LAUNCHER: five statements, and the record of what was launched, argv included. The
+  # GOV_SESSION_KIND export marks the resume a machine launch, so its session binding reads
+  # `owner: machine` and never `yes` (TOOL-dWellOiledMachine-77). The PATH
   # export is what lets a suite's stub `claude` win — a login shell would re-read its profile and
   # put the real CLI back. `-p` warns after 3 s with no stdin, so stdin is /dev/null. `--max-turns`
   # is absent from `claude --help` on CLI 2.1.178 and ACCEPTED by it, measured 2026-09-16 on node
@@ -579,6 +581,7 @@ run_tick() { # worktree · slug · session · host
   # was stopped. A resumer whose background work hangs never exits, and the hung-launch row ends it.
   {
     printf 'export PATH=%q\n' "$PATH"
+    printf 'export GOV_SESSION_KIND=machine\n'
     printf 'export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0\n'
     printf 'cd %q || exit 2\n' "$wt"
     printf 'claude -p --resume %q --dangerously-skip-permissions --max-turns %q %q </dev/null >%q 2>&1\n' "$sid" "$RESUME_TURNS" "$payload" "$out"
