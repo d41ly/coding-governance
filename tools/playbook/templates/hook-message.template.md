@@ -42,7 +42,7 @@
 <!-- slot: phase -->
 <!-- slot: verdict -->
 <!-- slot: block -->
-<!-- slot: plan -->
+<!-- slot: next -->
 <!-- slot: abort -->
 <!-- slot: continued -->
 

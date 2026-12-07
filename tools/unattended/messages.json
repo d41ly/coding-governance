@@ -66,13 +66,13 @@
       "slots": []
     },
     "hooks.stop-guard.run-open.block": {
-      "text": "BLOCKED by stop-guard: this session holds an unattended run that is still open and its owner is absent, so its turn end is refused. Never end the turn by asking: there is nobody to answer, and a question is a stall. Below, one per line: the run's slug, its phase, its liveness verdict, this block against the cap `STOP_GUARD_BLOCKS` sets, the plan command, the abort command, and a continuation note once the hook has blocked this turn.\nBefore ending the turn, run the plan command below, `unattended.sh --plan <slug>`, and build the next READY unit, or the abort command, with a reason and a halt code, if the run cannot proceed.\n{slug}\n{phase}\n{verdict}\n{block}\n{plan}\n{abort}\n{continued}",
+      "text": "BLOCKED by stop-guard: this session holds an unattended run that is still open and its owner is absent, so its turn end is refused. Never end the turn by asking: there is nobody to answer, and a question is a stall. Below, one per line: the run's slug, its phase, its liveness verdict, this block against the cap `STOP_GUARD_BLOCKS` sets, the next command, the abort command, and a continuation note once the hook has blocked this turn.\nBefore ending the turn, run the next command below, the runtime kit's `next.py <slug>`, and take the step its last `next —` line names, or the abort command, with a reason and a halt code, if the run cannot proceed.\n{slug}\n{phase}\n{verdict}\n{block}\n{next}\n{abort}\n{continued}",
       "slots": [
         "slug",
         "phase",
         "verdict",
         "block",
-        "plan",
+        "next",
         "abort",
         "continued"
       ]

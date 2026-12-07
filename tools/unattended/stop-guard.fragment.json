@@ -11,7 +11,7 @@
   "budget-ms": 60000,
   "key": "none",
   "refusal": [
-    {"rule": "run-open", "remedy": "run unattended.sh --plan and build the next READY unit, or --abort the run; never end the turn by asking", "actor": "self"},
+    {"rule": "run-open", "remedy": "run the runtime kit's next.py and take the step its last next — line names, or --abort the run; never end the turn by asking", "actor": "self"},
     {"rule": "landing-unstamped", "remedy": "run unattended.sh --landed to stamp the finished run", "actor": "self"}
   ],
   "witness": {"record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session", "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"}

@@ -329,7 +329,7 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/runtime.md`
 - decisions 1: `TOOL-dWellOiledMachine-1`
-- gate-legs 2: `runtime selftest`, `runtime points registry`
+- gate-legs 3: `runtime selftest`, `runtime points registry`, `runtime next tails`
 - kits 1: `runtime`
 - globs 1: `tools/runtime/**`
 

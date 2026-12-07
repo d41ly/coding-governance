@@ -56,7 +56,7 @@
  * the session. An allow here is the wedge the aWokenSentinel spec-audit's B1 names: the turn ends,
  * nothing resumes the session, and the record sits at LANDING with its work on `main`. A bound
  * session at that verdict is therefore blocked, under the same cap as `run-open`, and told that
- * `--landed` is the one act left — never `--plan` or `--abort`, because a finished run has no unit
+ * `--landed` is the one act left — never `next.py` or `--abort`, because a finished run has no unit
  * to build and nothing to abort. An UNBOUND record at LANDING never reaches this table: every
  * pre-unit-1 record in the tree keeps ending its turns silently, by construction of the key.
  *
@@ -332,7 +332,7 @@ function checkStop(liveness, backgroundTasks, knob, blocks) {
   if (liveness.verdict === 'HELD') return { decision: 'allow', reason: 'held' }
   // TOOL-dDerivedDocket-62 S5: the liveness was read in the worktree the payload's cwd names, and
   // that worktree is not on the run's branch, so its copy cannot tell a held run from a working one;
-  // blocking with `run-open` would send the session to `--plan` from a stale copy. Every other path
+  // blocking with `run-open` would send the session to `next.py` from a stale copy. Every other path
   // on which this hook cannot read the run allows, and so does this one, spending no block.
   if (liveness.verdict === 'ELSEWHERE') return { decision: 'allow', reason: 'elsewhere' }
   if (backgroundTasks > 0) return { decision: 'allow', reason: 'background-tasks' }
@@ -357,8 +357,16 @@ function renderBlock(reason, slug, phase, verdict, n, total, kitRel, stopHookAct
       { slug, phase, block, landed: `${driver} --landed ${slug}`, continued }, __dirname)
   }
   const continued = stopHookActive ? renderMessage('hooks.stop-guard.run-open.continued', {}, __dirname) : ''
+  // The step to take is the runtime kit's `next.py <slug>` (TOOL-dWellOiledMachine-2 S9), that kit found
+  // through the resolver, its path spelled from this kit's own; where no runtime kit resolves, the line
+  // names the kit rather than a guessed path.
+  let next = `python <the runtime kit>/next.py ${slug}`
+  try {
+    const dir = path.relative(__dirname, lease.resolveKitDir('runtime', 'next.py', __dirname)).replace(/\\/g, '/')
+    next = `python ${path.posix.join(kitRel, dir)}/next.py ${slug}`
+  } catch {}
   return renderRefusal('hooks.stop-guard.run-open.block', {
-    slug, phase, verdict, block, plan: `${driver} --plan ${slug}`,
+    slug, phase, verdict, block, next,
     abort: `${driver} --abort ${slug} --reason <text> --code <halt-code>`, continued,
   }, __dirname)
 }

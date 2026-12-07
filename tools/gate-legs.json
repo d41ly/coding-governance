@@ -1852,6 +1852,28 @@
     ]
   },
   {
+    "name": "runtime next tails",
+    "tag": "leg.runtime.runtime-next-tails",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "checks each declared command ends with the next tail",
+    "argv": [
+      "python",
+      "{prefix}/runtime/next.py",
+      "--check-commands"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 60,
+    "enforces": [
+      "principle.p15"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [

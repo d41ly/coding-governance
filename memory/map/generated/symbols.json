@@ -4198,6 +4198,11 @@
       "file": "tools/playbook/fixtures/row_kind.py"
     },
     {
+      "id": "build_next_repo",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "build_no_progress_model",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -15968,6 +15973,11 @@
       "file": "tools/run-gates/leg_factory.py"
     },
     {
+      "id": "derive_laggards",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
+    },
+    {
       "id": "derive_landed_builds",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -16441,6 +16451,11 @@
       "id": "derive_next_item",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "derive_next_lines",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
     },
     {
       "id": "derive_node_table",
@@ -22535,6 +22550,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/next.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/points.py"
     },
     {
@@ -25121,6 +25141,16 @@
       "id": "print_neighbourhood",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "print_next",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
+    },
+    {
+      "id": "print_next_json",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
     },
     {
       "id": "print_note",
@@ -35983,6 +36013,11 @@
       "file": "tools/hooks/leak-rows.js"
     },
     {
+      "id": "render_act_line",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
+    },
+    {
       "id": "render_affordance_exempt",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -37676,6 +37711,11 @@
       "id": "render_template",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "render_terminal_line",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
     },
     {
       "id": "render_token",
@@ -41948,6 +41988,11 @@
       "file": "tools/run-gates/product_tests.py"
     },
     {
+      "id": "run_check_commands",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
+    },
+    {
       "id": "run_check_render",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -42316,6 +42361,11 @@
       "id": "run_engine",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "run_engine",
+      "kind": "function",
+      "file": "tools/runtime/next.py"
     },
     {
       "id": "run_entry_claim",
@@ -43886,6 +43936,11 @@
       "id": "run_new_in",
       "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "run_next",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "run_no_kit_cases",
@@ -50006,6 +50061,11 @@
       "id": "test_neighbour_predicate_is_directory_scoped",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "test_next",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_no_backend_refuses",

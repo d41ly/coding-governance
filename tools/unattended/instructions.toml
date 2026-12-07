@@ -95,19 +95,19 @@ level = 3
 type = "constraint"
 scope = ["message.hooks.stop-guard.run-open.block"]
 budget = "block"
-text = "BLOCKED by stop-guard: this session holds an unattended run that is still open and its owner is absent, so its turn end is refused. Never end the turn by asking: there is nobody to answer, and a question is a stall. Below, one per line: the run's slug, its phase, its liveness verdict, this block against the cap `STOP_GUARD_BLOCKS` sets, the plan command, the abort command, and a continuation note once the hook has blocked this turn."
+text = "BLOCKED by stop-guard: this session holds an unattended run that is still open and its owner is absent, so its turn end is refused. Never end the turn by asking: there is nobody to answer, and a question is a stall. Below, one per line: the run's slug, its phase, its liveness verdict, this block against the cap `STOP_GUARD_BLOCKS` sets, the next command, the abort command, and a continuation note once the hook has blocked this turn."
 enforced-by = ["stop-guard.js blocks the turn end of a session bound to an open unattended run"]
 help = "A run that ends its turn waits for an owner who has left, so the hook blocks the stop and names the verbs that move the run on."
 owner = "dWellOiledMachine"
 
 [[unit]]
-tag = "unit.hooks.stop-guard.run-open.plan"
+tag = "unit.hooks.stop-guard.run-open.next"
 level = 3
 type = "pointer"
 scope = ["message.hooks.stop-guard.run-open.block"]
 budget = "block"
-text = "Before ending the turn, run the plan command below, `unattended.sh --plan <slug>`, and build the next READY unit, or the abort command, with a reason and a halt code, if the run cannot proceed."
-help = "An open run has a next unit or a reason to stop, so the remedy is the plan verb or the abort verb, never a question."
+text = "Before ending the turn, run the next command below, the runtime kit's `next.py <slug>`, and take the step its last `next —` line names, or the abort command, with a reason and a halt code, if the run cannot proceed."
+help = "An open run has a next step or a reason to stop, so the remedy is the next verb or the abort verb, never a question."
 owner = "dWellOiledMachine"
 
 [[unit]]

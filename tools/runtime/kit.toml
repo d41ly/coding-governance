@@ -126,3 +126,37 @@ stage = ["step.test"]
 [gate_leg.gov]
 chunk = "declarations"
 ceiling = 60
+
+# THE `next` LAGGARDS (TOOL-dWellOiledMachine-2 S6): each declared command that neither ends with the
+# `next.py --tail` call nor declares `terminal = true`, a shrink-only list drained to empty, so no later
+# command joins it. `next.py --check-commands` grades it and `--write` drains it, both through the policy
+# kit's `lists --check|--write next-laggards --derived <file>`; the seed is the check's own `--derive`.
+# Its home sits under the memory root as every plain-name list's does: a home under this kit's own
+# directory would spell a kit path in a shipped file.
+[[ledger]]
+population = "next-laggards"
+leg = "runtime next tails"
+seed = ["python", "{prefix}/runtime/next.py", "--check-commands", "--derive"]
+key = "key"
+fields = ["name"]
+drain = "key"
+direction = "shrink-only"
+home = "memory/project/next-laggards.txt"
+
+[[gate_leg]]
+name = "runtime next tails"
+tag = "leg.runtime.runtime-next-tails"
+tests = ["feature.runtime"]
+purpose = "checks each declared command ends with the next tail"
+argv = ["python", "{kit}/next.py", "--check-commands"]
+subject = "repo"
+enforces = ["principle.p15"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 60
+
+[[command]]
+verb = "next"
+run = "next.py"

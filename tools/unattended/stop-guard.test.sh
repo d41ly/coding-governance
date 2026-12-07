@@ -381,7 +381,7 @@ check_same "AC1 the literal absent never binds" "$OUT" ""
 derive_sidecar "$F" >/dev/null; [ ! -e "$_sidecar" ] && print_ok "AC1 the literal absent writes no sidecar" || print_bad "AC1 the literal absent wrote a line"
 
 # ---- AC2: a bound session on an open run is BLOCKED, the reason names the slug, the count and
-# ---- --plan, and the sidecar holds one block line with blocks 1.
+# ---- next.py, and the sidecar holds one block line with blocks 1.
 F=$(build_fixture BUILDING "$SID"); set_liveness BUILDING LIVE
 run_hook "$(build_payload "$F")"
 check_same "AC2 bound rc" "$RC" "0"
@@ -389,7 +389,9 @@ R=$(extract_reason "$OUT")
 # Re-pointed by TOOL-dWellOiledMachine-966: the slug, phase and verdict are slot lines of their own now.
 check_line "$R" "fxFix" "AC2 reason names the slug"
 check_hit "$R" "block 1/6" "AC2 reason counts 1 of the default 6"
-check_hit "$R" "unattended.sh --plan fxFix" "AC2 reason names --plan"
+# Re-pointed by TOOL-dWellOiledMachine-2 S9: the step to take is the runtime kit's next.py, never --plan.
+check_hit "$R" "next.py fxFix" "AC2 reason names next.py"
+check_miss "$R" "--plan" "AC2 reason never names --plan"
 check_line "$R" "BUILDING" "AC2 reason names the phase"
 check_line "$R" "LIVE" "AC2 reason names the verdict"
 derive_sidecar "$F" >/dev/null; check_same "AC2 one sidecar line" "$(measure_lines "$_sidecar")" "1"

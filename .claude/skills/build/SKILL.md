@@ -79,7 +79,7 @@ Stage 3's harness runs it as its AUDIT stage, and only where `specAudit` was pas
 
 ## Stage 5 — build
 
-Until `--plan --paths` prints `next: none - every tracked spec is terminal`, for the next READY unit:
+Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal`, for the next READY unit:
 
 1. set its spec's status to INPROGRESS and its date to today, an edit touching nothing else: the
    owner's go is the approval INPROGRESS records;

@@ -527,3 +527,50 @@ landed and the next session in the primary tree has refreshed the copy.
 The pre-commit, commit-msg and pre-rebase hooks refuse when they are killed by a signal (exit 128
 plus its number), and pre-commit and commit-msg append one line to
 `<git-common-dir>/gov/commit-witness.log` when they let a commit through. A KILL cannot be caught.
+
+## What now: `next.py` and the `next —` line
+
+`next.py <slug>`, run from the runtime kit's directory or by its path, asks the loop kit's position
+engine where the build `<slug>` stands and prints the engine's lines, then ends with exactly one
+`next —` line, the step to take. `next.py <slug> --json` prints the engine's JSON object with one more
+field, `next_line`, holding that same last line. Asking writes nothing. The build skill
+loops until that line opens `next — none · terminal`, and an open unattended run's stop guard names
+`next.py <slug>` as the step to take before a turn may end.
+
+The last line has two forms. When there is something to do, it names the item, its unit, who acts
+and the item's key:
+
+```text
+next — item.build.base · unit TOOL-tPos-3 · actor command:build.base · key item.build.base@TOOL-tPos-3#30f8b7d0
+```
+
+Otherwise it says `none`, then the engine's answer and its reason:
+
+```text
+next — none · terminal · every unit deployed
+```
+
+It exits 0 for every answer but `invalid-input`, which exits 2. `next.py --tail <slug>` prints the
+last line alone, for a command to end with; with no slug it reads `GOV_BUILD`, and with neither it
+prints `next — none · unbound · no build named` and exits 0. The shape is defined once, in the
+charter's micro-formats.
+
+**Every declared command ends with the tail, or says it is terminal.** A kit declares a command as a
+`[[command]]` row of its `kit.toml`, a `verb` and the `run` file beside it. `next.py
+--check-commands`, the `runtime next tails` leg, reads every row: a row whose `run` file spells a call
+to `next.py --tail` passes, and so does a row whose command has no next step, such as a check whose
+exit its caller reads, when it says so:
+
+```toml
+[[command]]
+verb = "seen-red"
+run = "seen_red.py"
+terminal = true
+```
+
+Any other row is a laggard, named `command.<kit id>.<verb>`. The check prints the count of commands,
+terminal rows and laggards, and `unarmed` where no row exists, which is never a pass. The laggards are
+held in the shrink-only list `memory/project/next-laggards.txt`: a laggard the list lacks is red, and
+so is a listed name that is no longer a laggard. When you add a command, end its script with the tail
+or mark the row `terminal = true`; after fixing a listed one, `next.py --check-commands --write` drains
+its name. The check reads the `run` file and never runs it, so an early exit before the tail passes.

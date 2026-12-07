@@ -10,7 +10,7 @@ decisions = ["TOOL-dWellOiledMachine-1"]
 stage = ["step.build", "step.test"]
 
 [claims]
-gate-legs = ["runtime selftest", "runtime points registry"]
+gate-legs = ["runtime selftest", "runtime points registry", "runtime next tails"]
 kits = ["runtime"]
 git-hooks = []
 harness-hooks = []

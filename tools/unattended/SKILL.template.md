@@ -147,7 +147,8 @@ A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-co
 
 ## Resume
 
-`unattended.sh --status <slug>`, then `unattended.sh --resume <slug> --keepalive-id <id>`. A take-over
+`unattended.sh --status <slug>`, then `python {{TOOL_ROOT}}runtime/next.py <slug>`, whose last `next —` line is
+the step to take, then `unattended.sh --resume <slug> --keepalive-id <id>`. A take-over
 reaps with `{{KEEPALIVE_DELETE}}` before scheduling, and runs `{{RESUME_SCHEDULE_DELETE}}` only after.
 
 ## Close

@@ -183,6 +183,16 @@ arm "a head defined twice reds" red \
   "a definition head is defined more than once, so a reader keeping its first definition and one keeping its last read two different shapes" \
   '/^- `gates/a\
 - `gates — RED · <leg>`'
+# TOOL-dWellOiledMachine-2 AC3: the charter's `next` shape, an alternation inside its placeholder and two
+# optional segments in brackets, passes; a second `next` definition beside it reds by check 9.
+arm "the next shape with its optional segments passes" ok "" \
+  '/^- `gates/a\
+- `next — <item tag|none>[ · unit <unit> · actor <actor> · key <instance key>][ · <answer> · <reason>]`'
+arm "a second next definition reds" red \
+  "a definition head is defined more than once, so a reader keeping its first definition and one keeping its last read two different shapes" \
+  '/^- `gates/a\
+- `next — <item tag|none>[ · unit <unit> · actor <actor> · key <instance key>][ · <answer> · <reason>]`\
+- `next — <item tag>`'
 # PLAY-dOrderedCharter-2 S5: a field asking for a credential reds, today's `up` field among them, and a
 # field naming where the credential lives does not.
 arm "a field asking for a credential reds" red \

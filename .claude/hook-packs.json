@@ -292,7 +292,7 @@
         "refusal": [
           {
             "rule": "run-open",
-            "remedy": "run unattended.sh --plan and build the next READY unit, or --abort the run; never end the turn by asking",
+            "remedy": "run the runtime kit's next.py and take the step its last next — line names, or --abort the run; never end the turn by asking",
             "actor": "self"
           },
           {

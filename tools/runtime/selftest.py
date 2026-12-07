@@ -48,6 +48,12 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   policy; `preflight` under `runtime.journal` "all"; `--check-toolchain` over the tree and a planted tool
   root; a conformance write then a spike write over a scratch table; the source's flags
   (TOOL-dWellOiledMachine-36 AC1, AC3-AC9, AC11, AC13).
+- `next.py --fixture --plant` over the engine's `steps`, `terminal` and `bad-transition` plants, and with
+  `--tail`; `next.py --tail` with no slug; and `next.py --check-commands` over a scratch repository of this
+  kit's copy, the policy kit's `policy.py`, the factory's copy and a kit `fx` of a tail row, a terminal row
+  and a bare one: the bare row the one laggard, the seeded list green, the bare row calling the tail red
+  as stale, a second bare row red as unlisted, and a tree with no row `unarmed` (TOOL-dWellOiledMachine-2
+  AC1, AC2, AC4, AC5).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -1135,6 +1141,108 @@ def test_conformance():
     check("36 AC11 the fixture's source names no permission- or hook-skipping flag", hits == [], hits)
 
 
+def run_next(cwd, *args):
+    """-> (exit, stdout) of the `next.py` in `cwd`, this kit or a scratch copy of it, run there with `args`
+    under the scratch environment: no GOV_BUILD."""
+    p = subprocess.run([sys.executable, str(pathlib.Path(cwd, "next.py")), *args], cwd=cwd, env=SCRATCH_ENV,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    return p.returncode, p.stdout.replace("\r", "")
+
+
+NEXT_FX = """id = "fx"
+home = "fx"
+
+[[command]]
+verb = "tail"
+run = "tail.sh"
+
+[[command]]
+verb = "done"
+run = "done.py"
+terminal = true
+
+[[command]]
+verb = "bare"
+run = "bare.py"
+"""
+
+
+def build_next_repo(root, commands=True):
+    """A scratch repository at `root` laid out as this tree is, the tool root read from this file's place:
+    copies of this kit's `next.py`, `launch.py` and descriptor, `[[command]]` row stripped unless `commands`;
+    the policy kit's `policy.py` and the memory-tree kit's baseline ledger factory, which `lists` loads; and a
+    kit `fx` of three `[[command]]` rows, one calling the tail, one terminal, one bare (none where not
+    `commands`). Committed on main. -> the runtime kit copy's directory."""
+    troot = root / HERE.parent.name
+    tree = launch.resolve_kit_dir("memory-tree", "legacy_ledger.py", HERE)
+    desc = (HERE / "kit.toml").read_text(encoding="utf-8")
+    if not commands:
+        desc = re.sub(r"(?m)^\[\[command\]\]\n(?:[a-z].*\n)*", "", desc.replace("\r\n", "\n"))
+    files = {troot / HERE.name / "kit.toml": desc,
+             troot / "fx" / "kit.toml": NEXT_FX if commands else 'id = "fx"\nhome = "fx"\n',
+             troot / "fx" / "tail.sh": "#!/usr/bin/env bash\necho tail\npython next.py --tail\n",
+             troot / "fx" / "done.py": "print('done')\n", troot / "fx" / "bare.py": "print('bare')\n"}
+    for src, dest in ((HERE / "next.py", HERE.name), (HERE / "launch.py", HERE.name), (POLICY / "policy.py", POLICY.name),
+                      *((tree / f, tree.name) for f in ("legacy_ledger.py", "coverage_join.py", "backlog.py"))):
+        files[troot / dest / src.name] = src.read_text(encoding="utf-8")
+    for path, text in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    (root / "memory" / "project").mkdir(parents=True)
+    for argv in (["init", "-q"], ["symbolic-ref", "HEAD", "refs/heads/main"], ["add", "-A"],
+                 ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--no-verify", "-m", "fx"]):
+        subprocess.run(["git", *argv], cwd=root, env=SCRATCH_ENV, capture_output=True, timeout=60)
+    return troot / HERE.name
+
+
+def test_next():
+    """TOOL-dWellOiledMachine-2 AC1, AC2, AC4, AC5: the verb over the engine's plants, its tail, and the
+    check over a fixture kit's three command rows and the laggard list the factory seeds."""
+    def read_next_lines(out):
+        return [ln for ln in out.splitlines() if ln.startswith("next — ")]
+    act = "next — item.build.base · unit TOOL-tPos-3 · actor command:build.base · key item.build.base@TOOL-tPos-3#"
+    for plant, head, want_rc in (("steps", act, 0), ("terminal", "next — none · terminal · ", 0),
+                                 ("bad-transition", "next — none · invalid-input · ", 2)):
+        rc, out = run_next(HERE, "--fixture", "--plant", plant)
+        last = (out.splitlines() or [""])[-1]
+        check(f"2 AC1 --plant {plant} ends with its one next — line, exit {want_rc}",
+              rc == want_rc and last.startswith(head) and read_next_lines(out) == [last], (rc, out[-600:]))
+    rc, out = run_next(HERE, "--tail")
+    check("2 AC2 --tail with no slug and no GOV_BUILD prints the unbound line alone, exit 0",
+          rc == 0 and out == "next — none · unbound · no build named\n", (rc, out))
+    rc, out = run_next(HERE, "--fixture", "--plant", "steps", "--tail")
+    check("2 AC2 --fixture --plant steps --tail prints the act line alone",
+          rc == 0 and len(out.splitlines()) == 1 and out.startswith(act), (rc, out))
+    with tempfile.TemporaryDirectory() as t:
+        kit = build_next_repo(pathlib.Path(t, "e"), commands=False)
+        rc, out = run_next(kit, "--check-commands")
+        check("2 AC4 a tree with no [[command]] row prints unarmed, exit 0", rc == 0 and "· unarmed ·" in out, (rc, out))
+        repo = pathlib.Path(t, "r")
+        kit = build_next_repo(repo)
+        rc, out = run_next(kit, "--check-commands", "--derive")
+        check("2 AC4 the bare row is the one laggard, by its command tag", rc == 0 and out == "command.fx.bare\t1\n",
+              (rc, out))
+        factory = kit.parent / launch.resolve_kit_dir("memory-tree", "legacy_ledger.py", HERE).name / "legacy_ledger.py"
+        seed = subprocess.run([sys.executable, str(factory), "seed", "--population", "next-laggards"], cwd=repo,
+                              env=SCRATCH_ENV, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=120)
+        rc, out = run_next(kit, "--check-commands")
+        check("2 AC5 the list the factory seeds names the bare row, and the check is green",
+              seed.returncode == 0 and rc == 0 and "1 laggard(s)" in out and "green" in out,
+              (seed.stdout, seed.stderr, rc, out))
+        bare = kit.parent / "fx" / "bare.py"
+        bare.write_text("import subprocess\nsubprocess.run(['python', 'next.py', '--tail'])\n", encoding="utf-8")
+        rc, out = run_next(kit, "--check-commands")
+        check("2 AC5 the bare row calling the tail reds the stale name, exit 1",
+              rc == 1 and "command.fx.bare: stale" in out, (rc, out))
+        bare.write_text("print('bare')\n", encoding="utf-8")
+        desc = kit.parent / "fx" / "kit.toml"
+        desc.write_text(NEXT_FX + '\n[[command]]\nverb = "bare2"\nrun = "bare.py"\n', encoding="utf-8", newline="\n")
+        rc, out = run_next(kit, "--check-commands")
+        check("2 AC5 a new bare row the list lacks reds, exit 1",
+              rc == 1 and "command.fx.bare2: " in out and "command.fx.bare:" not in out, (rc, out))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -1149,7 +1257,7 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance):
+                test_conformance, test_next):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

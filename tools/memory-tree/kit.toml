@@ -1165,6 +1165,7 @@ ceiling = 300
 [[command]]
 verb = "seen-red"
 run = "seen_red.py"
+terminal = true
 
 [[gate_leg]]
 name = "shape-run records (each record equals its review line)"

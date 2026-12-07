@@ -274,6 +274,6 @@ function loadMessages() {
 }
 
 module.exports = {
-  readStdin, resolveRepo, readConfValue, readMemoryRoot, readBoundKey, scanLeases, resolveLease, deriveSidecarPath, writeSidecarLine, readSidecarLines, renderUtc, loadMessages,
+  readStdin, resolveRepo, readConfValue, readMemoryRoot, readBoundKey, scanLeases, resolveLease, deriveSidecarPath, writeSidecarLine, readSidecarLines, renderUtc, loadMessages, resolveKitDir,
   CONF_BASENAME, MEMORY_ROOT_KEY, MEMORY_ROOT_DEFAULT, RECORD_BASENAME, SIDECAR_DIRNAME,
 }
