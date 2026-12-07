@@ -503,3 +503,10 @@ the key. `linguist-vendored` and `linguist-generated` paths are left out by the 
 binary, LFS, oversized and unparsed files leave an `s` line. A derivation past its time ceiling prints `degraded`,
 exits 2 and is never cached; its reader uses `git grep`. A cached text that differs from its derivation is red, and
 deleting the index costs one rebuild.
+
+The header's `languages` cell names each definition-carrying extension no extractor reads as `none:<ext>`, so a Go
+file under `builtin` reads `python,shell,javascript,none:go`, and a reader falls back to `git grep` for it. A ctags
+value needs Universal Ctags: a ctags whose `--version` fails or names another build stops the run naming the key, and
+ctags runs with `--options=NONE` in a scratch directory with `CTAGS` and `ETAGS` dropped, so no option file or
+variable of the adopter's adds to it. A ctags overload is a row of its own, keyed `#2`, `#3` in line order. The user
+page is `help/code-languages.md` in gov.

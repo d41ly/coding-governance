@@ -21,7 +21,8 @@ place, from 0, among the `f` and `d` lines, so an `f` line's ordinal is its modu
     a <language> <ambiguous>/<sites>          that language's edges ship as mentions
     s <path> <reason>                         a skipped input
 
-A definition's key is `<path>::<qualified name>`; a name defined twice in one file reads as its first. What a
+A definition's key is `<path>::<qualified name>`; a name defined twice in one file reads as its first, and a ctags
+overload reads as `#<n>`. The `languages` cell names each extension no extractor reads as `none:<ext>`. What a
 reader derives from the tree's listing or from a blob is stored nowhere: a file outside the languages, a test,
 a kit, a call's line, a body's text. `derive_code_record` answers all of it, as rows.
 
@@ -246,11 +247,17 @@ def read_code_config(root) -> dict:
         if not found:
             raise CodeRecordError(f"{KEY} is {value} and no ctags is on PATH: install one, or set the key to builtin")
         try:
-            out = subprocess.run([found, "--version"], capture_output=True, text=True, encoding="utf-8",
-                                 errors="replace", stdin=subprocess.DEVNULL, timeout=60).stdout
+            p = subprocess.run([found, "--version"], capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", stdin=subprocess.DEVNULL, timeout=60,
+                               env={k: v for k, v in os.environ.items() if k.upper() not in ("CTAGS", "ETAGS")})
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise CodeRecordError(f"{KEY} is {value} and {found} did not answer --version: {exc}") from None
-        says = " ".join((out.splitlines() or [""])[0].split(",")[0].split())
+        first = (p.stdout.splitlines() or [""])[0]
+        if p.returncode or not first.startswith("Universal Ctags"):
+            raise CodeRecordError(f"{KEY} is {value} and {found} is not Universal Ctags, whose JSON output the record "
+                                  "reads (Exuberant Ctags has none): its --version "
+                                  + (f"exited {p.returncode}" if p.returncode else f"answered {first[:80]!r}"))
+        says = " ".join(first.split(",")[0].split())
     h = hashlib.sha256()
     for name in ("code_record.py", "extract_code.py"):
         h.update((KIT_DIR / name).read_bytes().replace(b"\r\n", b"\n"))
@@ -398,8 +405,10 @@ def read_ctags_defs(cfg, want) -> dict:
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(text.encode("utf-8"))
         try:
-            p = subprocess.run([cfg["ctags"], "--output-format=json", "--fields=+neKS", "-f", "-", "-L", "-"], cwd=top,
-                               input="".join(f"./{x}\n" for x in sorted(want)).encode("utf-8"), capture_output=True)
+            p = subprocess.run([cfg["ctags"], "--options=NONE", "--output-format=json", "--fields=+neKS", "-f", "-",
+                                "-L", "-"], cwd=top, input="".join(f"./{x}\n" for x in sorted(want)).encode("utf-8"),
+                               capture_output=True,
+                               env={k: v for k, v in os.environ.items() if k.upper() not in ("CTAGS", "ETAGS")})
         except OSError as exc:
             raise CodeRecordError(f"{KEY} is {cfg['value']} and {cfg['ctags']} did not run: {exc}") from None
     if p.returncode:
@@ -418,11 +427,13 @@ def read_ctags_defs(cfg, want) -> dict:
             name = str(row.get("name", "")).replace(".", "_")
             tags[path].append((row["line"], int(row.get("end") or row["line"]), kind, scope, name))
     for path, rows in tags.items():
-        lines, held, defs = want[path].split("\n"), set(), []
+        lines, held, defs, seen = want[path].split("\n"), set(), [], collections.Counter()
         for line, end, kind, scope, name in sorted(rows):
             if not name or not name.isprintable():
                 continue
             qual = f"{scope}.{name}" if scope in held else name
+            seen[qual] += 1
+            qual = qual if seen[qual] == 1 else f"{qual}#{seen[qual]}"   # an overload is a row and a key of its own
             held.add(qual)
             defs.append((qual, "class" if kind in CTAGS_CLASSES else "function", line, max(end, line),
                          xc.derive_range_hash(lines, line, max(end, line))))
@@ -455,6 +466,10 @@ def extract_facts(text, path, lang, ctags_defs) -> dict:
             return {"error": " ".join(str(why).split())[:120]}
     if ctags_defs is not None:
         got["defs"] = ctags_defs
+        # each call re-anchored to the latest-starting ctags definition holding its line, the file when none does
+        # ponytail: one scan of the file's definitions per call site; an interval index if a file's sites run large
+        got["calls"] = [(max(((d[2], d[0]) for d in ctags_defs if d[2] <= line <= d[3]), default=(0, ""))[1], name, line)
+                        for _scope, name, line in got["calls"]]
     got["imports"] = [i for i in got["imports"] if not re.search(r"\s", i[1])]   # a module the `i` line can hold
     got["invokes"] = extract_invocations(text, lang, got["argv"])
     return got
@@ -686,9 +701,10 @@ def derive_tool_rel(root) -> str:
 
 # ------------------------------------------------------------------------------------------ the text
 
-def render_code_record(cfg, code, facts, rows, ordinal, calls, invokes, registers, skipped) -> str:
-    """The record's one text, §4's grammar as the module docstring spells it."""
-    out = [f"code-record 1\t{cfg['extractors']}\t{cfg['languages']}"]
+def render_code_record(cfg, code, facts, rows, ordinal, calls, invokes, registers, skipped, unread=()) -> str:
+    """The record's one text, §4's grammar as the module docstring spells it; `unread` the extensions no extractor
+    reads, each a `none:<ext>` entry of the `languages` cell."""
+    out = [f"code-record 1\t{cfg['extractors']}\t{cfg['languages']}" + "".join(f",none:{e}" for e in sorted(unread))]
     edges: dict = collections.defaultdict(set)
     names: dict = collections.defaultdict(set)
     runs: dict = collections.defaultdict(set)
@@ -815,7 +831,9 @@ def build_derivation(root, tree, cfg, held, ceiling) -> dict:
     invokes = resolve_invocations(code, out["facts"], ordinal)
     registers = read_registry_edges(texts[(tree, manifest)], {p: texts[(tree, p)] for p in tomls}, tool_rel, ordinal)
     out.update(code=code, rows=rows, calls=calls, invokes=invokes, registers=registers)
-    out["text"] = render_code_record(cfg, code, out["facts"], rows, ordinal, calls, invokes, registers, skipped)
+    unread = {xc.ext_of(p) for p, _b in inputs["entries"]
+              if not derive_language(p, cfg) and "." + xc.ext_of(p) in xc.DEFINITION_CARRYING_EXTS}
+    out["text"] = render_code_record(cfg, code, out["facts"], rows, ordinal, calls, invokes, registers, skipped, unread)
     if check_ceiling():
         out["text"] = ""
     return out
@@ -1249,18 +1267,28 @@ def run_selftest() -> int:
                                         ".governance/policy.toml": "# unset\n"})
         check_arm("builtin reads no go", "a.go" not in derive_code_record(root).text
                   and any(r[0] == "a.go" for r in derive_code_record(root).code_file))
+        plain = derive_code_record(root).code_meta["languages"]
         write_commit(root, {".governance/policy.toml": '[memory]\ncode-languages = "builtin+ctags"\n'}, "ctags")
-        path = os.environ["PATH"]
+        path, saved = os.environ["PATH"], os.environ.copy()
         try:
             os.environ["PATH"] = os.pathsep.join(p for p in path.split(os.pathsep) if not shutil.which("ctags", path=p))
             rc, said = run_verb(check_code_record, root, CODE_RUN_CEILING)
             check_arm("no ctags", rc == 2 and KEY in said, said)
             stub = pathlib.Path(top) / "bin"
             stub.mkdir()
+            # the stub logs each spawn's argv, working directory and ctags variables to `seen`, and answers the
+            # `version` and `tags` an arm writes beside it: an empty `version` exits 3
             (stub / "ctags_stub.py").write_text(
-                'import os, sys\nif "--version" in sys.argv:\n    print("Stub Ctags 9.9, a fixture")\nelse:\n'
-                '    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lines"), "wb").write(sys.stdin.buffer.read())\n'
-                '    print(\'{"_type": "tag", "name": "Go", "path": "a.go", "line": 3, "end": 4, "kind": "func"}\')\n',
+                'import json, os, sys\nhere = os.path.dirname(os.path.abspath(__file__))\n'
+                'with open(os.path.join(here, "seen"), "a", encoding="utf-8") as f:\n'
+                '    f.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd(),\n'
+                '                        "env": [k for k in ("CTAGS", "ETAGS") if k in os.environ]}) + "\\n")\n'
+                'said = {n: open(os.path.join(here, n), encoding="utf-8").read() for n in ("version", "tags")\n'
+                '        if os.path.exists(os.path.join(here, n))}\n'
+                'if "--version" in sys.argv:\n    print(said.get("version", "Universal Ctags 9.9, a fixture"))\n'
+                '    sys.exit(0 if said.get("version", "x") else 3)\n'
+                'open(os.path.join(here, "lines"), "wb").write(sys.stdin.buffer.read())\n'
+                'print(said.get("tags", \'{"_type": "tag", "name": "Go", "path": "a.go", "line": 3, "end": 4, "kind": "func"}\'))\n',
                 encoding="utf-8")
             if os.name == "nt":
                 (stub / "ctags.cmd").write_bytes(f'@"{sys.executable}" "{stub / "ctags_stub.py"}" %*\r\n'.encode("utf-8"))
@@ -1269,8 +1297,50 @@ def run_selftest() -> int:
                 (stub / "ctags").chmod(0o755)
             os.environ["PATH"] = str(stub) + os.pathsep + os.environ["PATH"]
             rec = derive_code_record(root)
-            check_arm("ctags pack", "Stub Ctags 9.9" in rec.text.split("\n")[0] and "a.go::Go" in {r[1] for r in rec.code_row}
-                      and "ok.py::f" in {r[1] for r in rec.code_row}, rec.text)
+            check_arm("ctags pack", "Universal Ctags 9.9" in rec.text.split("\n")[0]
+                      and "a.go::Go" in {r[1] for r in rec.code_row} and "ok.py::f" in {r[1] for r in rec.code_row}, rec.text)
+            check_arm("builtin none", plain == "python,shell,javascript,none:go"
+                      and "none:" not in rec.code_meta["languages"], f"{plain} {rec.code_meta['languages']}")
+            for arm, says in (("ctags exuberant", "Exuberant Ctags 5.8, Copyright (C) 1996-2009 Darren Hiebert\n"),
+                              ("ctags version fails", "")):
+                (stub / "version").write_text(says, encoding="utf-8")
+                rc, said = run_verb(check_code_record, root, CODE_RUN_CEILING)
+                check_arm(arm, rc == 2 and KEY in said and "not Universal Ctags" in said, said)
+            (stub / "version").unlink()
+            tag = {"_type": "tag", "path": "b.java", "kind": "method", "scope": "Shop", "scopeKind": "class"}
+            (stub / "tags").write_text("\n".join(json.dumps(tag | t) for t in (
+                {"name": "add", "line": 6, "end": 7}, {"name": "Shop", "line": 1, "end": 8, "kind": "class", "scope": ""},
+                {"name": "add", "line": 2, "end": 3}, {"name": "add", "line": 4, "end": 5})) + "\n", encoding="utf-8")
+            write_commit(root, {"b.java": "class Shop {\n  void add(int a) {\n  }\n  void add(long a) {\n  }\n"
+                                          "  void add(String a) {\n  }\n}\n"}, "overloads")
+            got = [(r[1], r[4]) for r in derive_code_record(root).code_row if r[0] == "b.java"]
+            check_arm("ctags overloads", got == [("b.java::Shop", 1), ("b.java::Shop.add", 2), ("b.java::Shop.add#2", 4),
+                                                 ("b.java::Shop.add#3", 6)], str(got))
+            (stub / "tags").write_text('{"_type": "tag", "name": "main", "path": "c.rs", "line": 1, "kind": "function"}\n',
+                                       encoding="utf-8")
+            write_commit(root, {"c.rs": "fn main() {\n    run();\n}\n"}, "no end")
+            got = [r[4:] for r in derive_code_record(root).code_row if r[0] == "c.rs"]
+            check_arm("ctags no end", got == [(1, 1, xc.derive_range_hash(["fn main() {"], 1, 1))], str(got))
+            (stub / "tags").write_text("", encoding="utf-8")
+            (stub / "seen").write_text("", encoding="utf-8")
+            os.environ.update(CTAGS="--fields=-n", ETAGS="--fields=-n")
+            write_commit(root, {".ctags.d/extra.ctags": "--regex-go=/^var ([a-z]+)/\\1/v,variable/\n",
+                                "e.go": "package e\n"}, "options")
+            derive_code_record(root)
+            seen = [json.loads(ln) for ln in (stub / "seen").read_text(encoding="utf-8").splitlines()]
+            run = [s for s in seen if "--version" not in s["argv"]]
+            check_arm("ctags options", len(run) == 1 and run[0]["argv"][:1] == ["--options=NONE"] and len(seen) == 2
+                      and os.path.normcase(run[0]["cwd"]) != os.path.normcase(str(root)) and not any(s["env"] for s in seen),
+                      str(seen))
+            for k in ("CTAGS", "ETAGS"):
+                del os.environ[k]
+            (stub / "tags").write_text("\n".join(json.dumps({"_type": "tag", "path": "d.py", "kind": "function"} | t) for t in (
+                {"name": "entry", "line": 1, "end": 2}, {"name": "helper", "line": 5, "end": 6})) + "\n", encoding="utf-8")
+            write_commit(root, {".governance/policy.toml": '[memory]\ncode-languages = "ctags"\n',
+                                "d.py": "def main():\n    return helper()\n\n\ndef helper():\n    return 1\n"}, "anchors")
+            edge = derive_code_record(root).code_edge
+            check_arm("ctags anchors", ("d.py::entry", "d.py::helper", "calls", 2) in edge, str(edge))
+            write_commit(root, {".governance/policy.toml": '[memory]\ncode-languages = "builtin+ctags"\n'}, "back")
             write_commit(root, {"-fZ.go": "package z\n\nfunc Z() {\n}\n", "z9/kit.toml": 'id = "z9"\n'}, "dash")
             loose = pathlib.Path(top) / "loose"
             for name, text in (("n\nl.go", "package n\n"), ("j\nk/kit.toml", 'id = "jk"\n')):
@@ -1291,7 +1361,8 @@ def run_selftest() -> int:
                       and [answers.get(k) for k in asked] == ['id = "jk"\n', 'id = "z9"\n', None],
                       f"{lines} {skipped} {answers}")
         finally:
-            os.environ["PATH"] = path
+            os.environ.clear()
+            os.environ.update(saved)
 
         root = build_repo(top, "empty", {"note.md": "nothing\n"})
         rc, said = run_verb(check_code_record, root, CODE_RUN_CEILING)
