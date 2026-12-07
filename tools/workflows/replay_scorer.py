@@ -1627,10 +1627,12 @@ def render_code_slot(clone, seed, cap=SLOT_CAP):
     """`(rows, last)` (TOOL-dLinkedLibrary-16 S3): the rows `code_record.py neighbourhood <seed>` prints with `clone`
     as its working directory, in its order, adding none past `cap` bytes; `last` is the file of the last row
     kept where the cap cut the render, else None. The verb writes only the node index under the clone's git
-    directory, so it runs before the clean check. Refused: an empty seed, no playbook-render kit, and any exit
-    but 0, named."""
+    directory, so it runs before the clean check. Refused: an empty seed, a seed path opening `-`, which the
+    verb's parser would read as an option, no playbook-render kit, and any exit but 0, named."""
     if not seed:
         raise Refusal("slot: an empty seed renders nothing")
+    if any(p.startswith("-") for p in seed):
+        raise Refusal(f"slot: seed path(s) {', '.join(p for p in seed if p.startswith('-'))} open `-`, read as an option")
     try:
         kit = resolve_kit_dir("playbook", "code_record.py", KIT_DIR)
     except LookupError as exc:
