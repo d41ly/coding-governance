@@ -1149,6 +1149,9 @@ bp=$(printf '%s\n' "$p1" | grep . | while IFS= read -r e; do case "$e" in
   # project's PROJECT_REGISTRY_EXTRA, the rule TOOL-dWitnessedBar-17 S7 follows (TOOL-dWitnessedBar-51 S13).
   F:encoding-stdout-sites.txt|F:encoding-js-sites.txt|F:path-literal-sites.txt|F:quoting-sites.txt) ;;
   F:shell-role.txt) ;;
+  # The same class: the playbook-render kit's code purposes, its slots and its pending population, which
+  # its `code_enrich.py` writes at these paths at every adopter carrying it (TOOL-dLinkedLibrary-15 S6).
+  F:code-purposes.tsv|F:code-purpose-pending.txt) ;;
   # S2 — PROJECT_REGISTRY_EXTRA. A project may ADD registries under <M>/project/ without
   # forking this whitelist, which is what adopter nc carved this file out to do.
   #

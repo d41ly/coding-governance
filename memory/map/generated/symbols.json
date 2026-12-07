@@ -6868,6 +6868,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "check_brief",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "check_brief_items",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -7506,6 +7511,11 @@
       "id": "check_delegated_fork",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_derive",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "check_derived",
@@ -8721,6 +8731,11 @@
       "id": "check_item_seeds",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_join",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "check_journal",
@@ -10468,6 +10483,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "check_refuse",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "check_refused35",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
@@ -11240,7 +11260,17 @@
     {
       "id": "check_slot",
       "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "check_slot",
+      "kind": "function",
       "file": "tools/policy/presets.py"
+    },
+    {
+      "id": "check_slot_row",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "check_slot_table",
@@ -12391,6 +12421,11 @@
       "id": "check_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "check_values",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "check_verb_flag",
@@ -14388,6 +14423,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "derive_blob_purposes",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "derive_block_anchor",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -15326,6 +15366,11 @@
       "id": "derive_first_seen",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "id": "derive_first_sentence",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "derive_first_set_row",
@@ -16603,6 +16648,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "derive_name",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "derive_named_paths",
       "kind": "function",
       "file": "tools/playbook/practice_census.py"
@@ -16913,6 +16963,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_pending_path",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "derive_pending_steps",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -17136,6 +17191,11 @@
       "id": "derive_purpose_cut",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "derive_purposes",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "derive_push_failure",
@@ -18268,6 +18328,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_slot_path",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "derive_slot_policy",
       "kind": "function",
       "file": "tools/loop/scenario.py"
@@ -18301,6 +18366,11 @@
       "id": "derive_source_paths",
       "kind": "function",
       "file": "tools/codebase-map/reuse_lookup.py"
+    },
+    {
+      "id": "derive_source_purpose",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "derive_source_rows",
@@ -21748,6 +21818,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "load_text_rules",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "load_toml",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -22531,6 +22606,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/playbook/check_layers.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "main",
@@ -23361,6 +23441,11 @@
       "id": "measure_pass",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "measure_pending",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "measure_pg6_call",
@@ -27518,6 +27603,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_code_row",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "read_code_rows",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -28058,6 +28148,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "read_docstrings",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "read_doctor_args",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -28156,6 +28251,11 @@
       "id": "read_engine_conf_reader",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "read_enrich_value",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "read_entry_members",
@@ -30053,6 +30153,11 @@
       "file": "tools/memory-tree/corpus_ids.py"
     },
     {
+      "id": "read_live_record",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "read_live_row",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
@@ -30533,6 +30638,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_note_purposes",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "read_note_refs",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -30826,6 +30936,11 @@
       "id": "read_pending",
       "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "read_pending_args",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "read_pending_rows",
@@ -32813,6 +32928,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "read_show_line",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "read_shrink_base",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -32911,6 +33031,11 @@
       "id": "read_slot_table",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "read_slots",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "read_slots_key",
@@ -35698,6 +35823,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "remove_unheld_purpose_rows",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "remove_unheld_recall_rows",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
@@ -37458,6 +37588,11 @@
       "file": "tools/run-gates/run-selftests.sh"
     },
     {
+      "id": "render_pending_brief",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "render_pin_flags",
       "kind": "function",
       "file": "tools/loop/review_bounds.py"
@@ -37606,6 +37741,11 @@
       "id": "render_prose_report",
       "kind": "function",
       "file": "tools/runlog/prose.py"
+    },
+    {
+      "id": "render_purpose",
+      "kind": "function",
+      "file": "tools/playbook/gov_code.py"
     },
     {
       "id": "render_purpose_line",
@@ -42310,6 +42450,11 @@
     {
       "id": "run_check",
       "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "run_check",
+      "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
     },
     {
@@ -44178,6 +44323,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "run_measure",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "run_measure_cutoffs",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -44468,6 +44618,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "run_pending",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
       "id": "run_pfx_push",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -44556,6 +44711,11 @@
       "id": "run_plant",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "run_plant",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "run_plant",
@@ -44826,6 +44986,11 @@
       "id": "run_population",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "run_population_write",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "run_positional_plant",
@@ -45700,6 +45865,11 @@
     {
       "id": "run_selftest",
       "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "run_selftest",
+      "kind": "function",
       "file": "tools/playbook/code_record.py"
     },
     {
@@ -45881,6 +46051,11 @@
       "id": "run_slot_bar",
       "kind": "function",
       "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "run_slot_write",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "run_slots",
@@ -46250,6 +46425,11 @@
     {
       "id": "run_verb",
       "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "run_verb",
+      "kind": "function",
       "file": "tools/playbook/gov_code.py"
     },
     {
@@ -46356,6 +46536,11 @@
       "id": "run_write",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_write",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "run_write",
@@ -54916,6 +55101,11 @@
       "id": "write_slot_files",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
+    },
+    {
+      "id": "write_slots",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "write_slug_claim",

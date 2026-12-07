@@ -1,6 +1,6 @@
 """gov_code — the code record's reader, `gov code` and `gov map code` (TOOL-dLinkedLibrary-14).
 
-    python gov_code.py show|callers|tests <target>      a definition, the calls and mentions into it, its tests
+    python gov_code.py show|callers|tests <target>      a definition and its purpose, the calls and mentions into it, its tests
     python gov_code.py where <word> [-- <pathspec>...]  each tracked file holding the word whole, and its count
     python gov_code.py map [<kit>]                      the code namespace by kit, or one kit's definitions
     python gov_code.py --fixture --plant <case> | --selftest
@@ -25,6 +25,7 @@ KIT_DIR = pathlib.Path(os.path.abspath(__file__)).parent
 if str(KIT_DIR) not in sys.path:
     sys.path.insert(0, str(KIT_DIR))
 
+import code_enrich as ce  # noqa: E402
 import code_record as cr  # noqa: E402
 import extract_code as xc  # noqa: E402
 import tag_index as ti  # noqa: E402
@@ -126,6 +127,11 @@ def render_code_map(rec, kit=None) -> list:
 
 # ------------------------------------------------------------------------------------------ the verbs
 
+def render_purpose(purpose, source) -> str:
+    """S8 of TOOL-dLinkedLibrary-15: a `show` line's last cell, the purpose `code_enrich.derive_purposes` gives."""
+    return f"{purpose} (stale)" if source == "stale" else purpose or "purpose pending"
+
+
 def print_lines(lines, target) -> int:
     print("\n".join(lines) if lines else f"none — {target}")
     return 0 if lines else 1
@@ -154,8 +160,9 @@ def print_definition(root, verb, target, ceiling=cr.CODE_RUN_CEILING) -> int:
         first: dict = {}
         for r in rec.code_row:
             first.setdefault(r[1], r)
+        said = ce.derive_purposes(root, rec, keys)
         return print_lines([f"{k} · {first[k][2]} · {first[k][0]}:{first[k][4]}-{first[k][5]} · hash {first[k][6][:8]}"
-                            for k in keys], target)
+                            f" · {render_purpose(*said[k])}" for k in keys], target)
     if form == "file":
         raise cr.CodeRecordError(f"{target} is a file and {verb} reads one definition: pass <path>::<qualified name>")
     if len(keys) > 1:
@@ -199,7 +206,7 @@ def check_show(root) -> list:
     rc, key = run_verb(print_definition, root, "show", "a.py::Base.g")
     rc2, bare = run_verb(print_definition, root, "show", "g")
     rc3, file = run_verb(print_definition, root, "show", "a.py")
-    want = re.compile(r"a\.py::Base\.g · function · a\.py:\d+-\d+ · hash [0-9a-f]{8}")
+    want = re.compile(r"a\.py::Base\.g · function · a\.py:\d+-\d+ · hash [0-9a-f]{8} · purpose pending")
     return [("key", rc == 0 and len(key) == 1 and bool(want.fullmatch(key[0])), key),
             ("bare method name", rc2 == 0 and bare == key, bare),
             ("file in line order", rc3 == 0 and [ln.split(" · ")[0] for ln in file]

@@ -418,6 +418,14 @@ Which extractors the code record reads a tree with: builtin takes Python, shell 
 memory.code-languages = "builtin+ctags"
 ```
 
+## `memory.code-enrich`
+<!-- usage: policy:memory.code-enrich 6ed0778b -->
+Where a code definition's purpose comes from once its docstring or header comment gives none: symbol-hash-slots reads an agent-written slot keyed to the definition's body hash, stale once that hash moves; in-code-notes reads a gov:note spanning the definition; derived-only reads nothing more.
+
+```text
+memory.code-enrich = "in-code-notes"
+```
+
 ## `memory.load-budget`
 <!-- usage: policy:memory.load-budget 263be443 -->
 The bytes the default load's memory share may take at session start, the card and the auto-memory index each measured against it as its own figure on the card's memory cell, a k being 1,000 bytes.
@@ -510,7 +518,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (196)
+## Not yet summarised (195)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -678,7 +686,6 @@ tests.fixture-templates = "per-case"
 - `memory.default-load`
 - `memory.code-budget`
 - `memory.code-roles`
-- `memory.code-enrich`
 - `memory.mirror`
 - `memory.project-map`
 - `memory.map-budget`

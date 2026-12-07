@@ -189,6 +189,28 @@ witness = ["python", "{gov}/govkit/steps/registry_to_ledger.py", "witness", "{ta
 surfaces = ["file:memory/project/positional-refs.txt"]
 needs-target = false
 
+# THE PENDING PURPOSES, a ledger population (TOOL-dLinkedLibrary-15 S6): each definition of the code record
+# with no purpose, joined both ways by `code_enrich.py --check`. `verbatim` keeps a key ending `:<digits>`.
+[[ledger]]
+population = "code-purpose-pending"
+leg = "playbook render selftest"
+seed = ["python", "{prefix}/playbook/code_enrich.py", "--measure"]
+key = "key"
+fields = ["definition", "reason"]
+verbatim = ["definition"]
+drain = "none"
+direction = "declared-set"
+home = "memory/project/code-purpose-pending.txt"
+
+# Its render at each landing (S7). Stage 2: it reads no other generated output.
+[[generated]]
+path = "{memory_root}/project/code-purpose-pending.txt"
+generator = "code_enrich.py"
+why = "the definitions of the code record with no purpose, re-measured at each landing (TOOL-dLinkedLibrary-15)"
+write = ["python", "{kit}/code_enrich.py", "--write"]
+check = ["python", "{kit}/code_enrich.py", "--check"]
+stage = 2
+
 [[gate_leg]]
 tag = "leg.playbook-render.playbook-render-wiring"
 tests = ["feature.playbook"]

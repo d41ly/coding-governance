@@ -307,6 +307,20 @@ verb = "map"
 flags = []
 
 [[usage]]
+id = "script:{prefix}/playbook/code_enrich.py#pending"
+shape = "verb"
+entry = "{prefix}/playbook/code_enrich.py"
+verb = "pending"
+flags = ["--kit=", "--limit=", "--brief"]
+
+[[usage]]
+id = "script:{prefix}/playbook/code_enrich.py#write"
+shape = "verb"
+entry = "{prefix}/playbook/code_enrich.py"
+verb = "write"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/playbook/edge_grammar.py"
 shape = "verb"
 entry = "{prefix}/playbook/edge_grammar.py"
