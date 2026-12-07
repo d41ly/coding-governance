@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-21 — the ctags extractor pack: definitions and ranges for every language the built-in extractors do not read
 
-**Status:** INPROGRESS · rev-4 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-5 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0258@bbce050b whole
 
@@ -15,8 +15,11 @@
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-21-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-21-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-21-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-3-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-21-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-4-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-21-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-alignment-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-21-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-build-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-21-divergence-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-divergence-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
@@ -65,15 +68,21 @@ read for ctags's, and `tools/playbook/code_record.py#render_facts` anchors each 
 built-in scope's name among them, the file when none matches. Version skew is met by the landed arm:
 the version line is hashed into the cache `version`, so a node answering another version re-parses
 every blob and one record never mixes two versions. Its selftest,
-`tools/playbook/code_record.py#run_selftest`, plants a stub answering `Stub Ctags 9.9`.
+`tools/playbook/code_record.py#run_selftest`, plants a stub whose `--version` answers `Stub Ctags 9.9, a
+fixture`, and its landed arm `ctags pack` checks the record header for `Stub Ctags 9.9`; S1's check
+refuses that stub, so S1 changes its answer and the arm's expected string with it.
 
 What the landed arm lacks, by section 8 F3's (a):
 
 - **S1** — The Universal Ctags check, in `tools/playbook/code_record.py#read_code_config`. A ctags
   whose `--version` exits non-zero, or whose first line does not start `Universal Ctags`, raises
   `CodeRecordError` naming `memory.code-languages` and saying the binary is not Universal Ctags
-  (Exuberant Ctags has no JSON output). The selftest's existing stub answers a first line starting
-  `Universal Ctags`, so its landed arms keep passing. Observed by AC1.
+  (Exuberant Ctags has no JSON output). The selftest's landed stub in
+  `tools/playbook/code_record.py#run_selftest` answers `Stub Ctags 9.9, a fixture`, which this check
+  refuses, turning the landed arms `ctags pack` and `ctags list input` red; the pass changes the stub's
+  `--version` answer to `Universal Ctags 9.9, a fixture` and the `ctags pack` arm's expected header
+  string from `Stub Ctags 9.9` to `Universal Ctags 9.9`, so both landed arms keep passing. Observed by
+  AC1.
 - **S2** — The run's isolation. `tools/playbook/code_record.py#read_ctags_defs` passes
   `--options=NONE` as ctags's first argument, and both of its spawns, `--version` in
   `tools/playbook/code_record.py#read_code_config` and the run, take the caller's environment less
@@ -104,15 +113,20 @@ What the landed arm lacks, by section 8 F3's (a):
 - **S6** — The arms, in `tools/playbook/code_record.py#run_selftest`, over the landed `tags` scratch
   repository and its stub on a private `PATH` (a script, and a `.cmd` shim on Windows): the stub's
   canned tags are written per arm beside it, and it records its argv, its working directory and
-  whether `CTAGS` or `ETAGS` reached it. The arms are named in section 6. Observed by AC1 to AC5.
+  whether `CTAGS` or `ETAGS` reached it. Its default `--version` answer is S1's `Universal Ctags`
+  line, and only the arms `ctags exuberant` and `ctags version fails` stage a refused one. The arms
+  are named in section 6. Observed by AC1 to AC5.
 - **S7** — The kit README. `tools/playbook/README.md`'s section "The code record" gains one paragraph:
   the `none:<ext>` entry, the Universal Ctags requirement, and a pointer to `help/code-languages.md`.
   Observed by AC6.
 - **S8** — The page `help/code-languages.md`: the three values of `memory.code-languages`, what each
   extracts, that a ctags value needs Universal Ctags on `PATH` on every node, that a missing or
   non-Universal ctags stops the record, that the record names the version, and what `none:<ext>`
-  means; it carries the usage anchor `python tools/govkit/docs_leg.py --list` prints for the key, and
-  `help/README.md` links it. Observed by AC6.
+  means. It carries no usage anchor of its own for `policy:memory.code-languages`: the key's anchor
+  already sits under the `memory.code-languages` heading of `help/reference/policy.md`, and
+  `tools/govkit/docs_leg.py#read_docs_state` refuses a key anchored on two pages (TWICE), so the page
+  links that section as `reference/policy.md#memorycode-languages`. `help/README.md` links the page.
+  Observed by AC6.
 
 ## 3. Non-goals (OUT)
 
@@ -295,6 +309,7 @@ New arm: tools/playbook/code_record.py · covers AC1 AC2 AC3 AC4 AC5 · `code_re
 - rev-2 · 2026-10-26 · section 3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-46, TOOL-dLinkedLibrary-52, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-12-03 · section 2 preamble, S1, S4, S5 · section 3 Edges · section 4 The run, Inventory, Files touched · section 6 AC4, AC6 · section 7 New arm · section 8 F3 added, open · every path is re-homed to `tools/playbook/`, the kit version moved being the playbook-render kit's, so `tools/memory-tree/check-memory-hygiene.sh` leaves Files touched and its `branch-guard self-test` guard no longer trips; `code_row` and `code_meta` are restated as built, the ctags version read from `extractors`; the parent's landed ctags arm is stated, and what this unit still builds is the open fork F3, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 27, 28.
 - rev-4 · 2026-12-07 · section 1 · section 2 S1 to S8 · section 3 · section 4 · section 5 · section 6 AC1 to AC6 · section 7 · section 8 F1, F2, F3 · section 10 · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-21-alignment-brief, items R1 to R3 and its re-verification: R1, F3's (a) folded: S1 to S5 are changes to the landed `tools/playbook/code_record.py` functions, S6 its selftest arms, no new module, S3's empty-hash rule and AC3 restated to the landed one-line row, the help page kept as S8; R2, F1 re-resolved (c), superseded by F3's (a), and F2 kept with its (b) met by the landed `CTAGS_FUNCTIONS` and `CTAGS_CLASSES`; R3, the Files touched row that moved the kit version is dropped, the lander minting it; R4, F3's (a) named three functions, but S4's anchor sits in `tools/playbook/code_record.py#extract_facts` and S5's entry in `tools/playbook/code_record.py#build_derivation` and `tools/playbook/code_record.py#render_code_record`; R5, version skew (rev-3 S6, AC6) is met by the landed cache version, so it leaves scope; R6, rev-3 S2's refusal of an unparsable line, S5's ctags `language` as `lang` and F2's count of the kinds left out are outside F3's (a) and move to section 3; R7, the memory-tree README holds no code-record section, so S7's paragraph goes to `tools/playbook/README.md`; R8, the evidence's `git grep` now finds four files, and every bare line cite is blob-pinned; hand-offs: TOOL-dLinkedLibrary-14 reads the entry spelled `none:<ext>`, TOOL-dLinkedLibrary-46 runs the arms inside `code_record.py --selftest` with no module of its own, TOOL-dLinkedLibrary-52's `extract_ctags_defs` is the landed `read_ctags_defs`, whose copies already keep each tracked path.
+- rev-5 · 2026-12-07 · section 2 second paragraph, S1, S6, S8 · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-21-divergence-brief, items D1 and D2, from the build pass of workflow `wf_4c380721-008` at base `305dfeee9`, which committed nothing: D1, the landed stub in `tools/playbook/code_record.py#run_selftest` answers `Stub Ctags 9.9, a fixture`, not a `Universal Ctags` line, so S1 now has the pass change that answer to `Universal Ctags 9.9, a fixture` and the `ctags pack` arm's expected header string with it, S6 makes it the stub's default answer, and section 2's second paragraph states the landed stub and arm as they are; D2, `help/reference/policy.md` already anchors `policy:memory.code-languages` and `tools/govkit/docs_leg.py#read_docs_state` refuses a second anchor (TWICE), so S8's page carries no anchor of its own and links that section; AC6 holds as written, its greps naming neither anchor; no fork was opened.
 
 ## 10. Reuse audit
 
