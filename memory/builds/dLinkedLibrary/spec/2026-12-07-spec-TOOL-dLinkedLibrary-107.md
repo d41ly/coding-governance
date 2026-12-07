@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-107 — the `budget` arm's touched block redefined, so a version mint and a code edit beside a header do not count, and the arm turned on in the `annotations` leg
 
-**Status:** DEFERRED · rev-2 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-2 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** node:system.annotations
 
@@ -12,6 +12,7 @@
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-3-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-4-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-107-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-build-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-spec-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-spec-brief.md) | journal | — |
 
