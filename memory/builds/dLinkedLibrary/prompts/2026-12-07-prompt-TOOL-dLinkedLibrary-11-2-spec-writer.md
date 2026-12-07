@@ -304,17 +304,17 @@ hash `derive_pin_hash` (PLAY-dOrderedCharter-24 S7). From this build: `parse_not
 - **S6** — drift's report of the same question retires with its pin: the signal
   `source_cited_ids_resolving_to_no_record` and its builder `build_source_cited_ids_with_no_record` are
   deleted from `tools/drift-audit/drift_report.py` with its entry in the signal list, its pin row
-  leaves the `drift-pins` population (at base the `PINS` key at `tools/drift-audit/drift_signals.py:308`
+  leaves the `drift-pins` population (at base the `PINS` key at `tools/drift-audit/drift_signals.py@6d736c56:308`
   and its `RATCHETS` row at `:456-457`), and its README row goes. The resolve arm's
   `every-comment-ref` population and `annotation-resolve-legacy` answer "does a source citation
   resolve" once (§8 F1). The builder's definitions half already lives in `annotations.py` as
   `derive_defined_ids` (TOOL-dLinkedLibrary-4 S7), which the builder imports; the deletion removes that
   import and leaves `check_resolve` the function's one caller, its defined set unchanged. Observed by AC7.
-  **Readers:** by name: `build_source_cited_ids_with_no_record` at `tools/drift-audit/drift_report.py:2204`
-  and `:3531`; `source_cited_ids_resolving_to_no_record` at `drift_report.py:2205`,
-  `tools/drift-audit/drift_signals.py:308` and `:457`, `tools/drift-audit/README.md:147`, and
-  `tools/drift-audit/selftest.py:2826` and `:2940`, whose two arms move to the resolve arm's plants and
-  to another report-only signal; `memory/map/generated/symbols.json:2841` is a render, regenerated ·
+  **Readers:** by name: `build_source_cited_ids_with_no_record` at `tools/drift-audit/drift_report.py@8fb2b38b:2204`
+  and `:3531`; `source_cited_ids_resolving_to_no_record` at `tools/drift-audit/drift_report.py@8fb2b38b:2205`,
+  `tools/drift-audit/drift_signals.py@6d736c56:308` and `:457`, `tools/drift-audit/README.md:147`, and
+  `tools/drift-audit/selftest.py@632a9122:2826` and `:2940`, whose two arms move to the resolve arm's plants and
+  to another report-only signal; `memory/map/generated/symbols.json@e9c57b33:2841` is a render, regenerated ·
   by value: the `drift-audit records` leg's `--check`, which grades the pin's status column; no
   reader outside drift-audit compares the signal's value, its name spelled nowhere else in `tools/`
   (`git grep` at base).
@@ -348,7 +348,7 @@ hash `derive_pin_hash` (PLAY-dOrderedCharter-24 S7). From this build: `parse_not
 
 ### Evidence
 
-- The pin `"source_cited_ids_resolving_to_no_record": 2` sits at `tools/drift-audit/drift_signals.py:308`
+- The pin `"source_cited_ids_resolving_to_no_record": 2` sits at `tools/drift-audit/drift_signals.py@6d736c56:308`
   with its RATCHETS row at `:456-457`; its comment says both survivors "belong to one foreign build
   whose records were minted and never written" and every other dangling citation is a fixture dropped
   by slug "with NO waiver list" (`:298-307`).
@@ -418,7 +418,7 @@ Live at landing; the arms gate once TOOL-dLinkedLibrary-7's leg runs them in the
   finding that replaced the first design's count over blocks of 9 or more.
 - **Keying a block by its line.** The factory refuses it, and every edit above the block would move it.
 - **Keeping drift's report and pin beside the ledger.** Two readers of one question, each with its own
-  tolerance; drift's own straggler signal states the rule (`drift_report.py:2300`).
+  tolerance; drift's own straggler signal states the rule (`tools/drift-audit/drift_report.py@8fb2b38b:2300`).
 
 ## 5. Production-readiness checklist
 
@@ -522,7 +522,7 @@ and long comment blocks"` ranked `population` (`tools/govkit/refusal_join.py`), 
 (`tools/policy/policy.py`); each is one registry's own shrink check, the class the factory replaces, so
 no existing seam at base fits and the factory is the seam. Scout B's row proposed `key = "record"` for
 the resolve legacy; S3 keys it by site, path and ref, so a second file citing a known dangling id is a
-gain. Scout B's `map_lib.py:714` for the lexer is stale (`:663` at base). The recall query returned
+gain. Scout B's `tools/codebase-map/map_lib.py@ab4fc2c3:714` for the lexer is stale (`:663` at base). The recall query returned
 scout B's row, systems' Budget paragraph and retrofit's ledger line.
 
 Recall terms used: `python tools/memory-recall/query.py "how are dangling comment citations and long comment blocks held as shrink-only legacy" --terms "ledger population annotation-resolve-legacy untouched-long-blocks shrink-only scalar pin touched-block budget 12 lines block anchor"`

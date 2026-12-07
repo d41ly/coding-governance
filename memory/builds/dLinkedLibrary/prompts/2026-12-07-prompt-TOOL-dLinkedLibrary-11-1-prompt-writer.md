@@ -312,8 +312,8 @@ any code span, followed on its item by `options: <o1> > <o2> · pick: <o1> · ad
 ## 1. Goal
 
 Comment load is unbudgeted: comments are 41% of code bytes and about 29% of commits add a long block
-(gap-mem-18). The systems round set the budget, "a block a commit touches is at most 12 lines, and a
-head line at most 160 B", with the untouched legacy blocks over 12 lines a ledger population keyed by
+(gap-mem-18). The systems round set the budget (PINNED), "a block a commit touches is at most 12 lines, and a
+head line at most 160 B" (PINNED), with the untouched legacy blocks over 12 lines a ledger population keyed by
 path and block anchor, and the resolve check's legacy a second one, never a count a drained block could
 offset (`memory/builds/dClosedLoop/build/2026-10-16-build-PLAY-dClosedLoop-1-systems.md:334-337`;
 retrofit, `2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md:155-157`). This unit adds the budget arm and
@@ -335,9 +335,9 @@ hash `derive_pin_hash` (PLAY-dOrderedCharter-24 S7). From this build: `parse_not
 
 - **S1** — The budget arm, `check_block_budget(root, base)` in `tools/memory-tree/annotations.py`,
   behind `annotations.py check --only budget`: each comment block a hunk touches since
-  `resolve_compare_base(root)`, from `derive_touched_blocks`, is at most 12 lines, and each `gov:note`
-  head line `parse_note_line` reads is at most 160 bytes; each breach is red with its path, its block's
-  first line and its size. An untouched block over 12 lines is admitted only as a row of
+  `resolve_compare_base(root)`, from `derive_touched_blocks`, is at most 12 lines (PINNED), and each `gov:note`
+  head line `parse_note_line` reads is at most 160 bytes (PINNED); each breach is red with its path, its block's
+  first line and its size. An untouched block over 12 lines (PINNED) is admitted only as a row of
   `untouched-long-blocks` (S3). Observed by AC1.
 - **S2** — The block anchor, `derive_block_anchor(path, block)`: `derive_pin_hash` of the block's first
   comment line's text, followed by `#<n>` when the same first line opens an earlier block of the file,
@@ -373,17 +373,17 @@ hash `derive_pin_hash` (PLAY-dOrderedCharter-24 S7). From this build: `parse_not
 - **S6** — drift's report of the same question retires with its pin: the signal
   `source_cited_ids_resolving_to_no_record` and its builder `build_source_cited_ids_with_no_record` are
   deleted from `tools/drift-audit/drift_report.py` with its entry in the signal list, its pin row
-  leaves the `drift-pins` population (at base the `PINS` key at `tools/drift-audit/drift_signals.py:308`
+  leaves the `drift-pins` population (at base the `PINS` key at `tools/drift-audit/drift_signals.py@6d736c56:308`
   and its `RATCHETS` row at `:456-457`), and its README row goes. The resolve arm's
   `every-comment-ref` population and `annotation-resolve-legacy` answer "does a source citation
   resolve" once (§8 F1). The builder's definitions half already lives in `annotations.py` as
   `derive_defined_ids` (TOOL-dLinkedLibrary-4 S7), which the builder imports; the deletion removes that
   import and leaves `check_resolve` the function's one caller, its defined set unchanged. Observed by AC7.
-  **Readers:** by name: `build_source_cited_ids_with_no_record` at `tools/drift-audit/drift_report.py:2204`
-  and `:3531`; `source_cited_ids_resolving_to_no_record` at `drift_report.py:2205`,
-  `tools/drift-audit/drift_signals.py:308` and `:457`, `tools/drift-audit/README.md:147`, and
-  `tools/drift-audit/selftest.py:2826` and `:2940`, whose two arms move to the resolve arm's plants and
-  to another report-only signal; `memory/map/generated/symbols.json:2841` is a render, regenerated ·
+  **Readers:** by name: `build_source_cited_ids_with_no_record` at `tools/drift-audit/drift_report.py@8fb2b38b:2204`
+  and `:3531`; `source_cited_ids_resolving_to_no_record` at `tools/drift-audit/drift_report.py@8fb2b38b:2205`,
+  `tools/drift-audit/drift_signals.py@6d736c56:308` and `:457`, `tools/drift-audit/README.md:147`, and
+  `tools/drift-audit/selftest.py@632a9122:2826` and `:2940`, whose two arms move to the resolve arm's plants and
+  to another report-only signal; `memory/map/generated/symbols.json@e9c57b33:2841` is a render, regenerated ·
   by value: the `drift-audit records` leg's `--check`, which grades the pin's status column; no
   reader outside drift-audit compares the signal's value, its name spelled nowhere else in `tools/`
   (`git grep` at base).
@@ -417,7 +417,7 @@ hash `derive_pin_hash` (PLAY-dOrderedCharter-24 S7). From this build: `parse_not
 
 ### Evidence
 
-- The pin `"source_cited_ids_resolving_to_no_record": 2` sits at `tools/drift-audit/drift_signals.py:308`
+- The pin `"source_cited_ids_resolving_to_no_record": 2` sits at `tools/drift-audit/drift_signals.py@6d736c56:308`
   with its RATCHETS row at `:456-457`; its comment says both survivors "belong to one foreign build
   whose records were minted and never written" and every other dangling citation is a fixture dropped
   by slug "with NO waiver list" (`:298-307`).
@@ -444,7 +444,7 @@ tools/x/y.py	3f9c2a71#2	14	5fede642	seeded
 | Factory finding | `annotation-resolve-legacy` | `untouched-long-blocks` |
 |---|---|---|
 | declared, at or under count | `legacy`, printed | `legacy`, printed |
-| `undeclared site` | a new dangling citation, red | an untouched block over 12 lines not seeded, red |
+| `undeclared site` | a new dangling citation, red | an untouched block over 12 lines (PINNED) not seeded, red |
 | `count rose` | more lines cite the dangling ref, red | the block grew, which only a touch can do, so S1 reds it first |
 | `unmeasured row` | the ref resolves or is gone: remove the row | the block was cut or touched: remove the row |
 
@@ -487,7 +487,7 @@ Live at landing; the arms gate once TOOL-dLinkedLibrary-7's leg runs them in the
   finding that replaced the first design's count over blocks of 9 or more.
 - **Keying a block by its line.** The factory refuses it, and every edit above the block would move it.
 - **Keeping drift's report and pin beside the ledger.** Two readers of one question, each with its own
-  tolerance; drift's own straggler signal states the rule (`drift_report.py:2300`).
+  tolerance; drift's own straggler signal states the rule (`tools/drift-audit/drift_report.py@8fb2b38b:2300`).
 
 ## 5. Production-readiness checklist
 
@@ -510,7 +510,7 @@ Live at landing; the arms gate once TOOL-dLinkedLibrary-7's leg runs them in the
   over a commit touching a 13-line comment block, it exits 1 naming the block and `13 lines`; a 12-line
   touched block passes; under `--plant budget-head` a 161-byte `gov:note` head line exits 1 naming
   `161 B`.
-  Red when: a touched block over 12 lines or a head line over 160 B passes.
+  Red when: a touched block over 12 lines or a head line over 160 B passes (PINNED).
 - **AC2** — When `python annotations.py --fixture --plant anchor-moves` inserts ten lines above a long
   block and re-derives its anchor, the anchor is unchanged, and a second block opening with the same
   line reads `#2`.
@@ -591,7 +591,7 @@ and long comment blocks"` ranked `population` (`tools/govkit/refusal_join.py`), 
 (`tools/policy/policy.py`); each is one registry's own shrink check, the class the factory replaces, so
 no existing seam at base fits and the factory is the seam. Scout B's row proposed `key = "record"` for
 the resolve legacy; S3 keys it by site, path and ref, so a second file citing a known dangling id is a
-gain. Scout B's `map_lib.py:714` for the lexer is stale (`:663` at base). The recall query returned
+gain. Scout B's `tools/codebase-map/map_lib.py@ab4fc2c3:714` for the lexer is stale (`:663` at base). The recall query returned
 scout B's row, systems' Budget paragraph and retrofit's ledger line.
 
 Recall terms used: `python tools/memory-recall/query.py "how are dangling comment citations and long comment blocks held as shrink-only legacy" --terms "ledger population annotation-resolve-legacy untouched-long-blocks shrink-only scalar pin touched-block budget 12 lines block anchor"`
