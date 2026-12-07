@@ -318,3 +318,6 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T05:53:49Z draw · re-dispatch · TOOL-dLinkedLibrary-11 · 42/186 · 20261207T055349Z-08c007
 
 2026-12-07T05:53:49Z dispatch · item 9246ccc9 TOOL-dLinkedLibrary-11 · reason tools/memory-tree/annotations.py tools/memory-tree/kit.toml memory/project/annotation-resolve-legacy.txt memory/project/untouched-long-blocks.txt tools/memory-tree/check-memory-hygiene.sh .gitattributes tools/drift-audit/drift_report.py tools/drift-audit/README.md tools/drift-audit/selftest.py memory/project/drift-pins.txt tools/memory-tree/ANNOTATION-STYLE.template.md memory/guides/ANNOTATION-STYLE.md help/annotations.md tools/memory-tree/corpus_ids.py memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-11.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-11-acceptance-ledger.md
+2026-12-07T06:24:19Z draw · re-dispatch · TOOL-dLinkedLibrary-11 · 43/186 · 20261207T062419Z-43194c
+
+2026-12-07T06:24:20Z dispatch · item 8ef458f2 TOOL-dLinkedLibrary-11 · reason memory/guides/SESSION-KICKOFF.md
