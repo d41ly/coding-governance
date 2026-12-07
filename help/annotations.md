@@ -104,8 +104,11 @@ finding. An arm with nothing to grade prints `unarmed` and exits 0. The `check` 
   `refs=`, a dated note block, and under `required` an unheaded comment block the change touched.
 - **`resolve`** — a `refs=` id no record defines or a `refs=` path git does not track; under
   `every-comment-ref` also such ids and memory paths on any comment line.
-- **`feature`** — an anchor no reuse entry of its tag names, an accepted or proposed entry whose
-  anchor no line carries, a second anchor for one tag, and an anchor in a file no lexer reads.
+- **`feature`** — an anchor no reuse entry of its tag names, an accepted entry whose anchor no line
+  carries, a second anchor for one tag, and an anchor in a file no lexer reads. The entry-to-anchor
+  direction binds an accepted entry only: a proposed entry whose anchor no line carries yet is listed,
+  `proposed <name> · anchor gov:feature feature.<feature> not yet in the tree`, and counted on the summary
+  line as `<p> proposed awaiting an anchor`, never red, so you see it before you accept it.
 - **`markers`** — a `gov:<word>` the registry `tools/memory-tree/marker-words.toml` does not declare.
 - **`span`** — a note and its `gov:end` lines that do not pair: `unterminated`, `orphan`,
   `mismatched`, `crossed` and `nested`, as [Spans and `gov:end`](#spans-and-govend) states.
