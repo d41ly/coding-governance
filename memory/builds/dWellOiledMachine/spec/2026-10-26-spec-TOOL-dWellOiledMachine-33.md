@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-33 — the `Gov-*` trailers written from the binding at every commit site, and the commit-key check at the push and in `commit-msg`
 
-**Status:** DEFERRED · rev-8 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-9 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0311@d9f33c79 whole
 **Carries:** node:policy-key.commits.edge-check
@@ -248,6 +248,10 @@ names strict or sets the key.
 - `help/runtime.md`
 - `tools/gate-legs.json` (rendered by `leg_factory.py --write`, never edited)
 - `tools/govkit/subject-pins.tsv` (rendered by `govkit.py selfcheck --write`, never edited)
+- `tools/run-gates/selftest-budgets.txt`: the two held legs' budget rows
+- `memory/map/features/runtime.md`: the runtime dossier claims the two legs
+- `memory/guides/SESSION-KICKOFF.md`: the last-audit re-stamp, since `tools/gate-legs.json` is watched
+- `.lexicon.conf`: `VERB_OFFENDER_PIN` re-measured where a new name the spec fixes offends
 - `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md` and
   `memory/map/generated/symbols.json` (re-rendered at the close for the new modules)
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
@@ -337,7 +341,7 @@ for `CLAUDE_CODE_SESSION_ID`, and a stub credential store reached through `GOV_N
 
 ## 7. Gates
 
-`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `push-main self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `backlog migration selftest` · `branch-guard self-test` · `branch-reconcile selftest` · `build-index selftest` · `chain-packet self-test` · `check-arms selftest` · `check-wiring self-test` · `codebase-map adopter e2e` · `codebase-map kit selftest` · `corpus-ids selftest` · `dead-path carriers self-test` · `drift-audit selftest` · `foreign-prefix parity (every self-test at three prefixes)` · `format-guard self-test` · `gotchas selftest` · `install-prefix self-test` · `kit-placeholders self-test` · `kit/dogfood doc parity` · `leak shapes (every leftover ends within its bound)` · `manifest-check self-test` · `memory-hygiene self-test` · `memory-recall kit selftest` · `pre-push bar self-test` · `pre-push run-log line` · `pre-push self-test` · `pytest-guardrails self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `recall floor` · `review-join self-test` · `routed-commits selftest` · `row-grammar selftest` · `row-keyed merge driver replay` · `run-gates evidence` · `run-gates turnstile` · `runtime points registry` · `scratch-guard self-test` · `settings-merge selftest` · `spawn-guard self-test` · `spec-tokens self-test` · `straggler-guard arms` · `transition-audit arms` · `verdict-epoch self-test` · `verifier fan-out self-test`
+`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `push-main self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `backlog migration selftest` · `branch-guard self-test` · `branch-reconcile selftest` · `build-index selftest` · `chain-packet self-test` · `check-arms selftest` · `check-wiring self-test` · `codebase-map adopter e2e` · `codebase-map kit selftest` · `corpus-ids selftest` · `dead-path carriers self-test` · `drift-audit selftest` · `foreign-prefix parity (every self-test at three prefixes)` · `format-guard self-test` · `gotchas selftest` · `install-prefix self-test` · `kit-placeholders self-test` · `kit/dogfood doc parity` · `leak shapes (every leftover ends within its bound)` · `manifest-check self-test` · `memory-hygiene self-test` · `memory-recall kit selftest` · `pre-push bar self-test` · `pre-push run-log line` · `pre-push self-test` · `pytest-guardrails self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `recall floor` · `review-join self-test` · `routed-commits selftest` · `row-grammar selftest` · `row-keyed merge driver replay` · `run-gates evidence` · `run-gates turnstile` · `runtime points registry` · `scratch-guard self-test` · `settings-merge selftest` · `spawn-guard self-test` · `spec-tokens self-test` · `straggler-guard arms` · `transition-audit arms` · `verdict-epoch self-test` · `verifier fan-out self-test` · `runtime workspace fixtures`
 
 The new legs `commit keys name their act` and `commit-keys selftest` are declared as `[[gate_leg]]` rows of `tools/runtime/kit.toml` in this unit and rendered into the manifest (S8).
 
@@ -404,6 +408,10 @@ New arm: tools/runtime/commit_keys.py · covers AC3 AC5 · the filler and the st
   names the copy, the parity row, renders and index files; §7 is re-derived by `--legs-for`; every
   bare line citation is re-cited by symbol or blob-pinned line; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-23-alignment-brief.
+- rev-9 · 2026-12-07 · §4 Files touched · §7 · Files touched adds the budget rows, the runtime dossier, the kickoff manifest's
+  re-stamp and `.lexicon.conf`, the paths the commit hooks grade a pass that adds a held leg against, as
+  unit 11's builder found at its hand-back (run wf_994cc085-571); §7 adds `runtime workspace fixtures`,
+  whose guard `tools/runtime/commit_queue.py` trips since unit 11 built it (a7aebcb98). No design moves.
 
 ## 10. Reuse audit
 
