@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find
 
-**Status:** DEFERRED · rev-8 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-9 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0317@9d62f0b1 whole
 
@@ -21,6 +21,9 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md) | journal | TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-41 |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-39-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-39-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-39-1-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-39-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-39-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-39-handback-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-39-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -85,11 +88,23 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   `tools/push-main.sh#resolve_tip` has just read, through the inline python
   resolver, and refuses the landing (`exit 1`) on any exit but 0, printing the check's lines.
   Observed by AC8.
-- **S9** — The kit carries what it reads inline. `bindings.sh` carries the `gov_ref_sh` block and
-  `bindings.py` the `commit_trailers_py` block, each byte-identical, each a row of `PARITY_ROWS` in
-  `tools/lib/resolve-python.test.sh`. `bindings.py` imports `resolve_remote` from `tools/runtime/facts.py`,
+- **S9** — The kit carries what it reads inline, each block byte-identical to its canonical.
+  `bindings.sh` carries the `gov_ref_sh` block with the two it travels with: `gov_feed_sh`, whose
+  `add_feed_event` the writer's success exit calls (`tools/lib/gov-ref.sh`, its USAGE header), and
+  `health_log_sh`, which every `gov_feed_sh` copy is sourced after (`tools/lib/resolve-python.test.sh#read_feed_carriers`).
+  It also carries the `resolve_python` block, and with it the `refuse_wrong_shell` block and a
+  `refuse_wrong_shell || exit 2` call, which every `resolve_python` carrier holds
+  (`tools/lib/resolve-python.test.sh#scan_rws_coverage`). `bindings.py` carries the `commit_trailers_py`
+  block with the three it travels with in `tools/lib/commit_trailers.py`: `resolve_kit_dir`, through
+  which the reader finds the trailer key table, `git_env_leaks_py`, the git variables its runner keeps out, and
+  `remove_tree_py`. A row of `PARITY_ROWS` in `tools/lib/resolve-python.test.sh` finds every copy by
+  its marker, so each block is graded by its existing row and no row is added; only the comments
+  above the `gov_ref_sh` and `commit_trailers_py` rows, which name each block's carriers, gain
+  `bindings.sh` and `bindings.py`. `bindings.py` imports `resolve_remote` from `tools/runtime/facts.py`,
   which already carries the `remote_ladder_py` block under its parity row, as the kit's modules import
-  each other, so the kit holds one copy. `tools/runtime/kit.toml` (I1) lists both files. Observed by AC9.
+  each other, so the kit holds one copy. The runtime kit's descriptor already claims both new files
+  through its `[[files]] include = "**"` row (`tools/runtime/kit.toml`, its first `[[files]]` row), so
+  nothing is added there for them. Observed by AC9.
 - **S10** — The fixture and its leg. `python tools/runtime/bindings.py --fixture --plant <case>` builds
   a bare remote and its clones under `%TEMP%` with short names and prints the case's observation, exit 0
   when it holds. The leg `runtime bindings fixtures` runs every case. It is declared once, as a
@@ -102,6 +117,13 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   form: `check_causes`, over its own population, reds a tracked record whose `Made-by` names an act id
   that `bindings.py --read <act>` answers `not-local`. The row keeps its id, its filed date and its
   place, and stays the one row for the ask. Observed by AC11.
+- **S12** — The floor reads `Gov-Act` (§8 F8). `FLOOR_KEYS` in the canonical `commit_trailers_py` block
+  (`tools/lib/commit_trailers.py#FLOOR_KEYS`) gains `Gov-Act`, already a `[[trailer]]` row of the
+  playbook kit's `tools/playbook/edges.toml`, so the floor stays a closed list of that table's rows and
+  an install holding the runtime kit and no playbook kit reads the trailer S5 reads instead of refusing
+  it. The memory-tree kit's and the unattended kit's `commit_trailers.py` and `bindings.py` take the
+  same bytes under the block's parity row, and `help/tags.md`'s floor list names the key. Observed by
+  AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -119,6 +141,8 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
 - The act binding at a spawn (PermissionRequest): TOOL-dWellOiledMachine-7. The session node:
   TOOL-dWellOiledMachine-35.
 - Pruning `refs/gov/bindings`: nothing prunes it in this build; a binding is a few hundred bytes.
+- Requiring the playbook kit from the runtime kit, or reading `Gov-Act` outside `read_commits`: §8 F8
+  rejects both; the floor carries the key (S12).
 
 ### Edges
 
@@ -149,6 +173,13 @@ unregistered by this unit. `tools/runtime/facts.py` already carries the `remote_
 landing's range is already a current one: `tools/push-main.sh#cmd_land` and `tools/push-main.sh#cmd_carry`
 resolve `R` with `tools/push-main.sh#resolve_tip` on every call and grade `R..HEAD` through
 `tools/push-main.sh#check_carry_set`.
+
+Probed again at `5aa2bf7aa` (PINNED 2026-12-07). Where no trailer key table resolves,
+`tools/lib/commit_trailers.py#read_key_table` answers `FLOOR_KEYS`, which holds no `Gov-Act`, and
+`tools/lib/commit_trailers.py#read_commits` then refuses that key by name; the runtime kit's
+`requires` names the policy kit only (`tools/runtime/kit.toml`), so §8 F8. The lander asks the slug
+grammar before any verb runs (`tools/push-main.sh#load_slug_class`), and its legacy shape
+`[a-z][A-Za-z]{2,}` refuses a two-letter slug.
 
 ### The record
 
@@ -202,12 +233,22 @@ under the current range.
 
 - `tools/runtime/bindings.sh` (new)
 - `tools/runtime/bindings.py` (new)
-- `tools/runtime/kit.toml` (the two files listed, and the leg's `[[gate_leg]]` row)
+- `tools/runtime/kit.toml`: the leg's `[[gate_leg]]` row; its `[[files]] include = "**"` row already
+  claims both new files (S9)
 - `tools/runtime/README.md`: the binding and the check (§5 user docs)
 - `tools/push-main.sh`
 - `tools/push-main.test.sh`
-- `tools/lib/resolve-python.test.sh`
+- `tools/lib/resolve-python.test.sh`: the carrier comments above the `gov_ref_sh` and
+  `commit_trailers_py` rows, no new row (S9)
+- `tools/lib/commit_trailers.py`, `tools/memory-tree/commit_trailers.py`,
+  `tools/unattended/commit_trailers.py`: `FLOOR_KEYS` gains `Gov-Act` (S12)
+- `help/tags.md`: the floor list names `Gov-Act` (S12)
 - `tools/gate-legs.json`: rendered by `leg_factory.py --write`, never hand-edited
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's last-audit re-stamp, since `tools/gate-legs.json`
+  is a watched file
+- `memory/map/features/runtime.md`: the dossier claim of the new gate-legs key
+- `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md`,
+  `memory/map/generated/CARDS.md`, `memory/map/generated/symbols.json`: the codebase map's renders
 - `memory/builds/dTotalRecall/BACKLOG.md`: TOOL-dTotalRecall-106's accept line, reworded in place (S11)
 - `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
 
@@ -231,7 +272,7 @@ under the current range.
 - observability — one `range —` line, one `act —` line per act-made commit and one `bindings —` total.
 - risks — the population is empty until TOOL-dWellOiledMachine-33 and -6 write act-made commits, so a
   green check before then grades nothing, and its `0 act-made` says so.
-- testing — the fixture plants under AC1 to AC8, the parity rows of AC9 and the arms in §7.
+- testing — the fixture plants under AC1 to AC8 and AC12, the carried blocks of AC9 and the arms in §7.
 - migration — none: the namespace and the identity are new.
 - user docs — `tools/runtime/README.md`, the kit's page, gains the binding and the check (I1).
 
@@ -267,13 +308,16 @@ case, `write_gov_ref` and `read_commits` installed from their parents.
   prints `no act` and a well-formed act id the remote lacks prints `not-local`, and `--check` exits 1
   for each alone.
   Red when: either verdict leaves the exit 0.
-- **AC8** — When `bash push-main.sh --carry --slug fx` runs in AC7's clone, it prints the check's lines
+- **AC8** — When `bash push-main.sh --carry --slug fxFix` runs in AC7's clone, it prints the check's lines
   after the carry lines and exits 1, and in AC4's clone C it exits 0.
   Red when: the landing passes over a `not-local` or `no act` commit.
-- **AC9** — When `grep -n -A60 PARITY_ROWS` reads the resolver suite §4 names, its parity table holds rows for `bindings.sh`'s
-  `gov_ref_sh` block and `bindings.py`'s `commit_trailers_py` block, and `grep -c ">>> remote_ladder_py"
-  bindings.py` prints 0.
-  Red when: a block in either file drifts from its canonical copy and no row names it.
+- **AC9** — When `grep -o "^# >>> [a-z_]*" bindings.sh` runs it prints exactly the five markers
+  (DERIVED from S9's list) `gov_ref_sh`, `gov_feed_sh`, `health_log_sh`, `resolve_python` and
+  `refuse_wrong_shell`, and over `bindings.py` exactly the four (DERIVED from S9's list)
+  `commit_trailers_py`, `resolve_kit_dir`, `git_env_leaks_py` and `remove_tree_py`, so
+  `grep -c ">>> remote_ladder_py" bindings.py` prints 0; and `grep -n -A3 "^# gov_ref_sh\|^# commit_trailers_py"`
+  over the resolver suite §4 names prints carrier comments naming `bindings.sh` and `bindings.py`.
+  Red when: a carried block drifts from its canonical copy, or one S9 names is missing from its carrier.
 - **AC10** — When `grep -n -A16 'runtime bindings fixtures' kit.toml` runs over the runtime kit's
   descriptor, it prints the leg's `[[gate_leg]]` row with `enforces = ["principle.p35"]`, and `python
   leg_factory.py --check` exits 0.
@@ -282,12 +326,19 @@ case, `write_gov_ref` and `read_commits` installed from their parents.
   prints the ask's one row, whose accept line names `Made-by` and `bindings.py --read` and no longer
   reads `over its range`.
   Red when: the accept line still states the commit-range form, or a second row carries the ask.
+- **AC12** — When `python bindings.py --fixture --plant floor` runs, a copy of `bindings.py` with no
+  playbook kit beside it grades an act-made commit whose binding is local: `--check` prints `bound local`
+  and exits 0, and stderr carries the floor's one `unregistered-key check skipped` line.
+  Red when: the check refuses the `Gov-Act` key, or exits other than 0.
 
 ## 7. Gates
 
 `push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `recall floor` · `recall floor arms` · `runtime selftest` · `runtime points registry`
 
-New arm: tools/runtime/bindings.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each plant staged against a reader with S4's range replaced by the branch's fork point and S6's fetch removed · none
+The leg `runtime bindings fixtures` is declared in this unit (S10); its own fixture grades AC1 to
+AC8 and AC12 once the pass renders it into `tools/gate-legs.json`.
+
+New arm: tools/runtime/bindings.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC12 · each plant staged against a reader with S4's range replaced by the branch's fork point and S6's fetch removed, and the `floor` plant against a `FLOOR_KEYS` without `Gov-Act` · none
 New arm: tools/push-main.test.sh · covers AC8 · `--carry` over a planted `no act` commit, staged by a `check_carry_bindings` that returns 0 · none
 New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `bindings.py`'s `commit_trailers_py` block · none
 
@@ -344,6 +395,20 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
   (veto 3), and leaves two rows for one need. (a) keeps the one ask, filed once: S11 rewords its accept
   line in place, and the row stays in dTotalRecall's `BACKLOG.md`, the build that owns `check_causes`.
   widens: none · relaxes: none
+- **F8 — How does S5 read `Gov-Act` in an install with the runtime kit and no playbook kit?** Raised
+  by the builder at the hand-back. Where no trailer key table resolves, `read_commits` reads only
+  `FLOOR_KEYS`, which holds no `Gov-Act`, so S5's read refuses the key and S8 refuses every landing,
+  an empty range included (§4 Evidence). Options: (a) `FLOOR_KEYS` gains `Gov-Act` in the canonical
+  `commit_trailers_py` block and every copy, the key already a row of the playbook kit's table, so the
+  floor stays a closed list of its rows; (b) the runtime kit's `requires` gains the playbook kit; (c)
+  the check refuses by name, exit 2, and the landing with it, as today; (d) `check_carry_bindings`
+  skips the check with one note where the key is unregistered. Decided by
+  `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`: (b) is a new install
+  dependency for every runtime adopter (veto 2); (d) lands an act-made commit ungraded, which AC8's
+  red-when forbids (veto 1). Of the survivors (a) grades every install and leaves no follow-up, while
+  (c) leaves such an install unable to land. Recommendation: (a). RESOLVED (agent, 2026-12-07,
+  delegated): (a), carried into S12 and §3. options: (a) > (c) · pick: (a) · admitted-by: principle.p18
+  · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -363,6 +428,13 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
   `commit_trailers_py`; the policy shim is `tools/policy/policy-shim.sh`; Files touched gains the kit's
   README and the close, and §7 is re-derived; every bare line citation re-cited by symbol; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
+- rev-9 · 2026-12-07 · §2 S9, S12 · §3 · §4 Evidence, Files touched · §5 · AC8, AC9, AC12 · §7 · §8 F8 ·
+  after the builder's hand-back: §7 names `runtime bindings fixtures` in a sentence below the leg
+  line, as spec 2 names its leg; Files touched gains the
+  hook-required paths, the carrier comments and S12's files; S9 and AC9 name every carried block, no
+  new parity row and nothing added to the descriptor; AC8 runs on the admitted slug `fxFix`; F8,
+  the `Gov-Act` floor key, resolved (agent, delegated) to (a) and carried into S12, AC12 and §3; by the
+  brief 2026-12-07-prompt-TOOL-dWellOiledMachine-39-handback-brief.
 
 ## 10. Reuse audit
 
