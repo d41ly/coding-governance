@@ -14,6 +14,7 @@
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-51-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-51-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-51-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-51-2-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-51-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-51-alignment-brief.md) | journal | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-51-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-51-build-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 |
 
 <!-- /gen:spec-records -->
