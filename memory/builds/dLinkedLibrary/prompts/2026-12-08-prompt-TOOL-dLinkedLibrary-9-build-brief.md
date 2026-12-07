@@ -64,7 +64,7 @@ Build `TOOL-dLinkedLibrary-9` from its spec `memory/builds/dLinkedLibrary/spec/2
 - The pass commits, each subject naming `TOOL-dLinkedLibrary-9`, each FINAL trailer block carrying `Pass: TOOL-dLinkedLibrary-9` beside
   `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`, and nothing after it. Stage explicit paths only,
   never `git add -A`.
-- The spec's status is `DEFERRED`; move it to `CLOSED` in the last pass commit, after every edit has
+- The spec's status is `INPROGRESS`; move it to `CLOSED` in the last pass commit, after every edit has
   landed. If the write gate refuses that flip from the pass tree, leave the status and say so in your return: the main
   loop flips it at the merge. Run `python tools/memory-tree/gen_build_index.py --write`
   after staging and commit every file it rewrites.
