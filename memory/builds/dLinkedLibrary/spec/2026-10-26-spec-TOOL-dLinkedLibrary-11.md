@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-11 — the annotation resolve check's legacy and the untouched long comment blocks registered as ledger populations
 
-**Status:** INPROGRESS · rev-5 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-6 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0248@8c261008 whole
 
@@ -21,8 +21,11 @@
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-3-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-4-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-11-5-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-5-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-11-6-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-6-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-alignment-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-build-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-2-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-2-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -141,7 +144,7 @@ calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first c
   keys every block of `scan_comment_lines`' lines longer than `BLOCK_MAX_LINES` by its path and
   anchor, its count its lines, touched or not, so the seeding pass's own long blocks are seeded.
   Observed by AC3.
-- **S4** — The arms read their populations. `compare_ledger_rows(root, population, measured, say)`,
+- **S4** — The arms read their populations. `check_ledger_rows(root, population, measured, say)`,
   called by both arms, reads the registration by its population through `read_registrations`, its
   home through `read_ledger`, and runs `compare_counts(measured, declared, "shrink-only")`. A
   measured key whose row holds its count is held: each finding line of it prints `· legacy ·` and
@@ -296,7 +299,7 @@ The counts in this sketch are illustrations, PINNED to nothing.
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `check_block_budget`, `resolve_arm_base`, `derive_comment_blocks`, `derive_block_anchor`, `derive_resolve_sites`, `derive_long_blocks`, `compare_ledger_rows` | functions, `tools/memory-tree/annotations.py` | `py.function`, asked at the pass |
+| `check_block_budget`, `resolve_arm_base`, `derive_comment_blocks`, `derive_block_anchor`, `derive_resolve_sites`, `derive_long_blocks`, `check_ledger_rows` | functions, `tools/memory-tree/annotations.py` | `py.function`, answered OK by `python tools/lexicon/lexicon.py --suggest <name> --as py.function` for each, section 8 F5 |
 | `BLOCK_MAX_LINES`, `HEAD_MAX_BYTES` | constants, `tools/memory-tree/annotations.py` | none |
 | `budget` | an `ARMS` key | none |
 | `--measure` | flag of `annotations.py check` | none |
@@ -467,6 +470,18 @@ New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm 
   an adopter a red `ratchet (rename)` with no remedy. RESOLVED (agent, 2026-12-07, delegated): (a),
   rung 3, the most feature-rich survivor, a remedy for both readers with no code beyond this unit.
   options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F5 — What is S4's shared compare called, when its rev-5 name leads with a verb the lexicon does not
+  declare?** `compare` is not in the `VERBS:` table of `.lexicon.conf`, so the rev-5 name adds a verb
+  offender over the equality pin `VERB_OFFENDER_PIN` there, a file outside Files touched. Options: (a)
+  `check_ledger_rows`, which `python tools/lexicon/lexicon.py --suggest check_ledger_rows --as py.function`
+  answers OK and which no tracked file defines (`git grep -n check_ledger_rows` finds only this build's
+  records); (b) `.lexicon.conf` joins Files touched and the pin is re-measured with a comment naming
+  this unit. (b) raises a declared ceiling the file declaring it does not grant a run to raise, an
+  owner's move by `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, and
+  leaves one more offender for the lexicon to carry. RESOLVED (agent, 2026-12-07, delegated): (a), the
+  most feature-rich survivor, meeting every criterion with no file beyond Files touched and the verb
+  every arm of `tools/memory-tree/annotations.py#ARMS` already leads with.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -494,7 +509,7 @@ New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm 
   `tools/memory-tree/check-memory-hygiene.sh`. R10: the all-digit anchor exempted by `verbatim`, F3.
   R11: each measure prints its arm's own population, the long blocks touched or not, and an empty
   seed owes a seen-red line. R12: `resolve_arm_base`, `derive_comment_blocks` and
-  `compare_ledger_rows` extracted at their second instance. Hand-offs: TOOL-dLinkedLibrary-7 receives
+  `check_ledger_rows` extracted at their second instance. Hand-offs: TOOL-dLinkedLibrary-7 receives
   `budget` as an `ARMS` entry; TOOL-dLinkedLibrary-52 receives `derive_block_anchor(texts, at)` and the
   base in `resolve_arm_base`, and its S21 finds `derive_defined_ids` with `check_resolve` its one
   caller and no verb; TOOL-dLinkedLibrary-4 and TOOL-dLinkedLibrary-44 receive no change.
@@ -506,6 +521,11 @@ New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm 
   re-keying a row's path by hand, F4. D3: `scan_comment_lines` landed by TOOL-dLinkedLibrary-44, read by
   `check_resolve` through `read_scan`, not called, at `1cec0bb9d`; `read_scan` takes `paths`. S6's
   self-test arm names `shrink_only_lists_not_shrinking`. Hand-offs: none.
+- rev-6 · 2026-12-07 · S4 · section 4 Inventory · section 8 F5 added · section 9 the rev-4 line's R12 ·
+  by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-2-brief, folding its builder's
+  divergence at `518c96e70`. D4: S4's shared compare, which failed the naming lexicon on its `compare`
+  verb, is renamed `check_ledger_rows` in S4, the Inventory and R12, F5, and the Inventory's lexicon
+  cell for the minted functions reads as answered. Hand-offs: none.
 
 ## 10. Reuse audit
 

@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-11` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-11.md` (rev-5) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-11` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-11.md` (rev-6) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -50,6 +50,9 @@ Build `TOOL-dLinkedLibrary-11` from its spec `memory/builds/dLinkedLibrary/spec/
   findings, by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief: AC3 reads through gov's own
   `tools/lib/legacy_ledger.py`, the carry verb is gov's own, an adopter re-keys a renamed row by hand (section 8 F4),
   and `scan_comment_lines` is a landed precondition. S6's self-test arm re-points at `shrink_only_lists_not_shrinking`.
+- The second build pass (run `wf_eaf4a1dd-0b0`) diverged at `518c96e70` and wrote nothing; rev-6 folds its one
+  finding, by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-2-brief: the ledger compare S4 extracts
+  is named `check_ledger_rows` (section 8 F5), which the lexicon answers OK, and `.lexicon.conf` stays untouched.
 - Leave every `KIT_*_VERSION` constant and `gov:kit` marker alone: the lander mints at landing.
 - TOOL-dLinkedLibrary-17 is CLOSED at `cc1c23b17`, merged at `6eceed2a8`: its pass taught that a generated output
   such as `memory/map/generated/symbols.json` is admitted undeclared, so run its generator and stage what it
