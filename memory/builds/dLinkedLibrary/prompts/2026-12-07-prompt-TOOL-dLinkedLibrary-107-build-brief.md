@@ -55,8 +55,15 @@ Build `TOOL-dLinkedLibrary-107` from its spec `memory/builds/dLinkedLibrary/spec
   build: leave `tools/memory-tree/kit.toml`, `tools/gate-legs.json` and `memory/guides/SESSION-KICKOFF.md` alone. The
   over-cap touched blocks the run's own commits made are not this pass's to cut; record S5's two runs and their
   counts in the ledger.
-- The widen record is dispatched as `memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-107-widen-1.md`.
-  If `ratchet.py widen` writes another name, dispatch that path with `--writes` before you stage it.
+- The widen record is dispatched as `memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-107-widen-20.md`:
+  `ratchet.py widen` numbers its records across the build folder, and the highest there is 19 (DERIVED, a listing of
+  that folder at the pass base). No other pass runs beside this one. If it writes another number, dispatch that
+  path with `--writes` before you stage it.
+- The second pass of this unit (workflow run `wf_46acef64-f11`) built and probed every S-item and committed nothing,
+  only because the record's name missed the write set. Its patch is
+  `C:/Temp/claude/s/585128233364/scratchpad/u107/pass-107.patch`, new file included, and its probe outputs sit
+  beside it. Read it, verify it against the spec, apply what holds, and re-run the widen through the door rather than
+  copying its record.
 
 ### Acceptance
 
