@@ -174,7 +174,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry](spec/2026-10-26-spec-TOOL-dWellOiledMachine-32.md) | 15 | 2 | CLOSED | rev-12 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find](spec/2026-10-26-spec-TOOL-dWellOiledMachine-39.md) | 16 | 2 | CLOSED | rev-9 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-67 — build_act_launch branches on the measured values of `preset-session-id`, and `start-event` becomes a measured row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md) | 16 | 2 | CLOSED | rev-5 | 2026-12-07 |
-| [TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented](spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md) | 17 | 2 | INPROGRESS | rev-7 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented](spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md) | 17 | 2 | INPROGRESS | rev-8 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-38.md) | 18 | 2 | DEFERRED | rev-6 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-77 — a session is bound as the owner only when no machine launcher started it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md) | 18 | 2 | DEFERRED | rev-4 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-23 — the session-start hook loading the set `memory.default-load` names, ending with `next`'s line, held under the hook channel's measured cap](spec/2026-10-26-spec-TOOL-dWellOiledMachine-23.md) | 19 | 2 | DEFERRED | rev-9 | 2026-12-06 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 496 bound to this build, across 4 record folder(s).
+Records: 499 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -449,7 +449,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-07-prompt-TOOL-dWellOiledMachine-67-handback-brief.md`, `2026-12-07-prompt-TOOL-dWellOiledMachine-67-2-spec-writer.md` and 181 more under prompts/ |
+| briefs | `2026-12-07-prompt-TOOL-dWellOiledMachine-67-handback-brief.md`, `2026-12-07-prompt-TOOL-dWellOiledMachine-67-2-spec-writer.md` and 184 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-07-build-TOOL-dWellOiledMachine-966-red-fix-30.md`, `2026-12-07-build-TOOL-dWellOiledMachine-39-red-fix-40.md` and 38 more under build/ |

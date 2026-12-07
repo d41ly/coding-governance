@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented
 
-**Status:** INPROGRESS · rev-7 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-8 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0290@b1905801 whole
 **Carries:** node:record-kind.session-binding
@@ -20,6 +20,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-12-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-1-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-12-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -107,18 +110,27 @@ summary drops; and the card is held under the harness's re-attachment cap (night
   TOOL-dDeclaredLoop-7's `python tools/loop/position.py <slug> --json` names for the binding's build,
   the loop kit found by `resolve_kit_dir` (`tools/runtime/launch.py#resolve_kit_dir`), else `none`.
   Observed by AC6.
-- **S9** — The keep-list. One instruction unit, `runtime.compact-keep-list`, a `[[unit]]` row of the
-  new `tools/runtime/instructions.toml`, the runtime kit's manifest that `read_manifests`
-  (`tools/playbook/instructions_edit.py#read_manifests`) lists for every kit with a descriptor, written
-  through `python tools/playbook/instructions_edit.py add --manifest runtime` (PLAY-dOrderedCharter-15
-  S2). It renders as the `# Compact instructions` section of root `CLAUDE.md`, which the entry-files
-  scope writes as import lines alone (`tools/playbook/render_playbook.py#write_pointer_or_copy`): this
-  unit extends that function so the claude pointer carries, after its imports, the lines
-  `tools/playbook/render_playbook.py#render_unit_slots` expands for the selector
-  `runtime.compact-keep-list`, and `tools/playbook/render_playbook.py#check_import_line` reads that
-  pointer as current (§8 F2, amended, and F6). The section tells the summary to keep the card's pointers, the build, the item and the open
-  asks verbatim, and names the classes a summary loses: handles (SHAs, ids, citations), each decision's
-  condition, rejected options and open forks. Observed by AC7.
+- **S9** — The keep-list. One instruction unit, `unit.runtime.compact-keep-list`, scoped
+  `unit.compact-instructions`, a `[[unit]]` row for `tools/runtime/instructions.toml`, a manifest
+  `tools/playbook/instructions_edit.py#read_manifests` lists before it is written. Policy
+  `owner-command-agents-propose` with proof `tty-cli` makes `tools/playbook/instructions_edit.py#run_write`
+  refuse all but the owner at a terminal, so the pass runs `instructions_edit.py propose add --manifest
+  runtime --tag unit.runtime.compact-keep-list --scope unit.compact-instructions …`, which writes nothing
+  and prints an `apply with:` line (`tools/playbook/instructions_edit.py#render_proposal`), and files that
+  line through `bash tools/unattended/unattended.sh --propose dWellOiledMachine --item
+  TOOL-dWellOiledMachine-12 --step S9 --reason "<line>"` for the owner to apply (§8 F8); a reason is one
+  line (`tools/unattended/unattended.sh#check_step_fields`), so the unit's `text` is §4's three sentences
+  on one line. `tools/playbook/render_playbook.py#write_pointer_or_copy` writes after a claude pointer's
+  imports a `# Compact instructions` heading and the lines
+  `tools/playbook/render_playbook.py#render_unit_slots` expands for a `<!-- units:
+  unit.compact-instructions -->` slot, only when it selects a unit; and
+  `tools/playbook/render_playbook.py#write_entry_file` reads a pointer as `pointer, current` only when its
+  bytes equal that render, rewriting without `--force` one holding the scope's imports alone or with a
+  prior section. `--check-render` does not check the section: the base `check_import_line` reads a pointer
+  with trailing lines as current. With no row the live pointer renders unchanged (§8 F2, amended, F6, F8).
+  The section keeps the card's pointers, the build, the item and the open asks verbatim, and names the
+  classes a summary loses: handles (SHAs, ids, citations), each decision's condition, rejected options
+  and open forks. Observed by AC7.
 - **S10** — The card's size check. The card door `write_session_card`
   (`skills/session-kickoff/manifest-check.sh#write_session_card`), through which `write_card` and
   `add_card_body` both store, refuses a card over `min(CARD_CAP_BYTES, reattach)`, `reattach` the
@@ -253,7 +265,7 @@ Keep each decision with its condition, the options it rejected, and every open f
 | `session-binding`, `precompact` | hook packs | `tools/runtime/*.fragment.json` |
 | `refs/gov/checkpoints/<sid>/<n>` | local ref namespace, never pushed | S8 |
 | `reattach-cap-bytes` | capability name and seeded row | `tools/runtime/harness.py`, `tools/runtime/harnesses/claude-code.toml` |
-| `runtime.compact-keep-list` | instruction unit | `tools/runtime/instructions.toml` |
+| `unit.runtime.compact-keep-list`, scope `unit.compact-instructions` | instruction unit, proposed (§8 F8) | `memory/builds/dWellOiledMachine/RUN.md` |
 | `GOV_ACT` | launch environment key | S3 |
 | `card — not delivered`, `card miss —`, `checkpoint —`, `cap —` | output lines | S5, S6, S8, S10 |
 | `runtime session-binding fixtures` | gate leg | `[[gate_leg]]` row of `tools/runtime/kit.toml` |
@@ -265,12 +277,11 @@ Keep each decision with its condition, the options it rejected, and every open f
 - `tools/runtime/session-binding.sh` (new)
 - `tools/runtime/session-binding.fragment.json` (new)
 - `tools/runtime/precompact.fragment.json` (new)
-- `tools/runtime/instructions.toml` (new, written through `instructions_edit.py`)
 - `tools/runtime/harness.py`: `reattach-cap-bytes` in `CAPABILITY_NAMES`
 - `tools/runtime/harnesses/claude-code.toml`: the seeded row
 - `tools/runtime/kit.toml`: the leg's declaration
 - `tools/loop/loop.toml`: the two packs' `[[hook]]` stage rows
-- `tools/playbook/render_playbook.py`: S9 in `write_pointer_or_copy` and `check_import_line`, and its
+- `tools/playbook/render_playbook.py`: S9 in `write_pointer_or_copy` and `write_entry_file`, and its
   self-test arm in §7
 - `skills/session-kickoff/manifest-check.sh`
 - `skills/session-kickoff/manifest-check.test.sh`
@@ -282,6 +293,7 @@ Keep each decision with its condition, the options it rejected, and every open f
 - `.claude/hook-packs.json` and `.claude/settings.json` (rendered by the settings merge from the
   fragments, never edited; the settings gain a PreCompact dispatcher entry)
 - `CLAUDE.md` (rendered by the entry-files scope, never edited)
+- `memory/builds/dWellOiledMachine/RUN.md`: S9's proposal, written by `unattended.sh --propose`
 - `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md` and
   `memory/map/generated/symbols.json` (re-rendered at the close for the new hooks and functions)
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
@@ -308,7 +320,8 @@ Keep each decision with its condition, the options it rejected, and every open f
 - observability — the `## delivery` section per start, `card miss —` lines, and one `compaction`
   journal line per compaction.
 - risks — `after` depends on the transcript's shape (§4); the keep-list's effect on a summary is
-  unmeasured until TOOL-dWellOiledMachine-36's fixture runs a compaction; the card cap stays
+  unmeasured until TOOL-dWellOiledMachine-36's fixture runs a compaction; the keep-list waits on the
+  owner applying S9's proposal (§8 F8); the card cap stays
   `CARD_CAP_BYTES` until a live run measures `reattach-cap-bytes`.
 - testing — the fixture plants of AC1 to AC9 and the arms in §7.
 - migration — none: the record home and the packs are new; the replay's exit change applies to hook
@@ -348,11 +361,14 @@ The fixture is a scratch repository, a stub payload per source, a stub capabilit
   `session=<sid>`, `build=fx`, `item=<tag>` and `trigger=auto`, `refs/gov/checkpoints/<sid>/1` names a
   commit whose tree holds both edits, and `git status --porcelain` is unchanged.
   Red when: no line is journaled, or the tree, index or branch moves.
-- **AC7** — When `python tools/playbook/render_playbook.py --render-scope entry-files` has run and
-  `grep -n -A4 "# Compact instructions" CLAUDE.md` runs over the entry file it wrote, the section names
-  handles, a decision's condition, rejected options and open forks, and
-  `python tools/playbook/render_playbook.py --check-render --scope entry-files` exits 0.
-  Red when: any of the four classes is missing, or the check reds the pointer that carries the section.
+- **AC7** — When a scratch clone `git clone -q --local . "$S/fx"` stages the proposed row in its
+  runtime manifest and `python tools/playbook/render_playbook.py --render-scope
+  entry-files --target "$S/fx" --aliases claude` runs, `grep -A4 "# Compact instructions" "$S/fx/CLAUDE.md"`
+  names handles, a decision's condition, rejected options and open forks, and `--check-render --scope
+  entry-files` over that target exits 0; on the live tree `grep -F "item TOOL-dWellOiledMachine-12 · step
+  S9" memory/builds/dWellOiledMachine/RUN.md` prints the proposal naming `unit.runtime.compact-keep-list`,
+  and `--check-render --scope entry-files` exits 0 with `CLAUDE.md` unchanged.
+  Red when: the fixture lacks a class, a check reds, the live pointer changes, or no proposal is filed.
 - **AC8** — When `python session_binding.py --fixture --plant card-cap` plants a measured
   `reattach-cap-bytes` row of 4096 in the stub table and a 5000-byte card body, `--card --append` exits
   2 naming `reattach-cap-bytes`, 4096 and 5000; with the row `unmeasured` the card's `cap —` line names
@@ -374,7 +390,7 @@ The fixture is a scratch repository, a stub payload per source, a stub capabilit
 New arm: tools/runtime/session_binding.py · covers AC1 AC3 AC4 AC5 AC6 AC8 AC9 · each plant staged against a writer with the lock, the exit-0 hook path and the checkpoint removed in turn · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC8 · a hook-run replay over an over-cap render, staged by the base `write_card`, which exits 2 · none
 New arm: tools/check-wiring.test.sh · covers AC2 · the rendered settings' SessionStart dispatcher entry matching `fork`, staged by the base fragments · none
-New arm: tools/playbook/render_playbook.py · covers AC7 · a claude pointer carrying the keep-list section read as current, staged by the base `check_import_line`, which reds it · none
+New arm: tools/playbook/render_playbook.py · covers AC7 · a claude pointer rendered with the keep-list section, staged by the base `write_pointer_or_copy`, which writes no section · none
 
 ## 8. Open questions
 
@@ -420,6 +436,15 @@ New arm: tools/playbook/render_playbook.py · covers AC7 · a claude pointer car
   fork rule (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`) and the
   brief 2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief; F4 is amended.
   options: (a) · pick: (a) · admitted-by: principle.p18
+- **F8 — How does S9's row land under `owner-command-agents-propose`?** `run_write` refuses an agent and
+  prints a proposal. Options: (a) file it through `unattended.sh --propose dWellOiledMachine`, quoting the
+  `apply with:` line `instructions_edit.py propose add` prints, the owner applying it at a terminal; (b)
+  write the row by hand, as units 2 and 964 to 967 did; (c) split S9 into a deferred unit. (b) routes
+  around a tool's refusal and changes a governance carrier, M3's veto 2; (c) defers a unit, which the
+  run's mandate refuses. Recommendation: (a). RESOLVED (agent, 2026-12-07, delegated): (a), by
+  `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority` and the brief
+  2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback-brief.
+  options: (a) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -447,6 +472,9 @@ New arm: tools/playbook/render_playbook.py · covers AC7 · a claude pointer car
   rows, help page, renders and index files; §7 is re-derived by `--legs-for`; every bare line citation
   is re-cited by symbol or blob-pinned line; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
+- rev-8 · 2026-12-07 · §2 S9 · §4 Inventory, Files touched · §5 · §6 AC7 · §7 · §8 F8 · S9's row filed as
+  a proposal (F8), its tag valid, its renderer functions named; by the brief
+  2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback-brief.
 
 ## 10. Reuse audit
 
