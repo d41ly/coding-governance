@@ -1511,7 +1511,7 @@ def test_build_push():
     top = pathlib.Path(tempfile.mkdtemp(prefix="bp"))
     landing = None
     try:
-        hooks = top / "hooks"
+        hooks = top / "fixture-hooks"
         hooks.mkdir()
         shutil.copyfile(root / ".githooks" / "pre-push", hooks / "pre-push")
         na = bindings.build_bindings_fixture(top)
