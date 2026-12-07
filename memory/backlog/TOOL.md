@@ -629,6 +629,7 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-36](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A GATED OR JUDGEMENT CLASS EARNS A LEFT-SHIFT. TOOL-dDeclaredLoop-20… |
 | [TOOL-dLinkedLibrary-103](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | HIGH | — | 2026-11-22 | THE CODE RECORD IS NOT BUILT. TOOL-dTotalRecall-8 lost its own… |
 | [TOOL-dLinkedLibrary-104](../builds/dLinkedLibrary/BACKLOG.md) | DEFERRED | LOW | TOOL-dGroundRules-113 | 2026-12-05 | the bug-class platform membership arm TOOL-dLinkedLibrary-22 §8 F8… |
+| [TOOL-dLinkedLibrary-108](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-07 | the follow-through test's after window (TOOL-dLinkedLibrary-7 S7, its… |
 | [TOOL-dMindYourWords-18](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | MED | TOOL-dMindYourWords-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dMindYourWords-19](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | THE WORK ORDER HAS NO VOCABULARY SLOT. TOOL-dMindYourWords-9 hands the… |
 | [TOOL-dMindYourWords-20](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | NO HOOK PACK RENDERS INTO A GIT HOOK. TOOL-dWellOiledMachine-10's… |
