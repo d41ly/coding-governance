@@ -272,6 +272,41 @@ entry = "{prefix}/playbook/gov_tag.py"
 flags = ["--rebuild", "--gc", "--list-positional", "--fixture", "--plant=", "--set="]
 
 [[usage]]
+id = "script:{prefix}/playbook/gov_code.py#show"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "show"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#callers"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "callers"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#tests"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "tests"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#where"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "where"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/playbook/gov_code.py#map"
+shape = "verb"
+entry = "{prefix}/playbook/gov_code.py"
+verb = "map"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/playbook/edge_grammar.py"
 shape = "verb"
 entry = "{prefix}/playbook/edge_grammar.py"
