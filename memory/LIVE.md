@@ -28,7 +28,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [dShippedRelease](builds/dShippedRelease/README.md) | DEFERRED | d | 2026-10-21 | deployer | 145 | 2026-12-03 | active | 0 |
 | [dTendedCadence](builds/dTendedCadence/README.md) | DEFERRED | d | 2026-10-21 | tooling | 74 | 2026-12-03 | active | 0 |
 | [dTotalRecall](builds/dTotalRecall/README.md) | DEFERRED | d | 2026-10-21 | tooling | 128 | 2026-12-04 | active | 0 |
-| [dWellOiledMachine](builds/dWellOiledMachine/README.md) | OPEN | d | 2026-10-21 | tooling | 147 | 2026-12-07 | active | 0 |
+| [dWellOiledMachine](builds/dWellOiledMachine/README.md) | INPROGRESS | d | 2026-10-21 | tooling | 147 | 2026-12-07 | active | 0 |
 | [dWitnessedBar](builds/dWitnessedBar/README.md) | DEFERRED | d | 2026-10-21 | tooling | 117 | 2026-11-28 | active | 0 |
 | [aBatchedLintel](builds/aBatchedLintel/README.md) | INPROGRESS | a | 2026-08-03 | tooling | 2 | 2026-08-08 | dormant | 1 |
 | [aClearedLedger](builds/aClearedLedger/README.md) | DEFERRED | a | 2026-11-13 | tooling | 16 | 2026-11-14 | dormant | 0 |

@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 138 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 138 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -172,8 +172,8 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-974 — `policy.py lists --check|--write <population> --derived <file>`, the shrink list's verb over any registered plain-name population](spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md) | 14 | 2 | CLOSED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one](spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md) | 15 | 2 | CLOSED | rev-9 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry](spec/2026-10-26-spec-TOOL-dWellOiledMachine-32.md) | 15 | 2 | CLOSED | rev-12 | 2026-12-07 |
-| [TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find](spec/2026-10-26-spec-TOOL-dWellOiledMachine-39.md) | 16 | 2 | DEFERRED | rev-8 | 2026-12-06 |
-| [TOOL-dWellOiledMachine-67 — launch_act branches on the measured values of `preset-session-id`, and `start-event` becomes a measured row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md) | 16 | 2 | DEFERRED | rev-4 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find](spec/2026-10-26-spec-TOOL-dWellOiledMachine-39.md) | 16 | 2 | INPROGRESS | rev-8 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-67 — launch_act branches on the measured values of `preset-session-id`, and `start-event` becomes a measured row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md) | 16 | 2 | INPROGRESS | rev-4 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented](spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md) | 17 | 2 | DEFERRED | rev-7 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-38 — the per-session orientation card retired into the session binding, with the write gate's card and route reads re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-38.md) | 18 | 2 | DEFERRED | rev-6 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-77 — a session is bound as the owner only when no machine launcher started it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md) | 18 | 2 | DEFERRED | rev-4 | 2026-12-06 |
