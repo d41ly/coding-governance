@@ -334,3 +334,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T07:33:34Z brief · item TOOL-dLinkedLibrary-21 · reason 192f1a6b46f9 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-21-build-brief.md
 
 2026-12-07T07:48:17Z dispatch · item 5f21106f TOOL-dLinkedLibrary-21 · reason tools/playbook/code_record.py tools/playbook/README.md help/code-languages.md help/README.md
+
+2026-12-07T08:37:38Z brief · item TOOL-dLinkedLibrary-7 · reason 3a379f10f7aa memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-7-build-brief.md
+
+2026-12-07T08:45:28Z dispatch · item 20f615f3 TOOL-dLinkedLibrary-7 · reason tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/memory-tree/annotations.py tools/memory-tree/annotations.sh tools/memory-tree/kit.toml tools/govkit/registry.toml tools/hooks/annotations-read.js tools/hooks/annotations-read.fragment.json tools/hooks/annotations-read.test.sh tools/hooks/kit.toml tools/hooks/scratch-guard.js .claude/settings.json tools/govkit/subject-pins.tsv tools/run-gates/selftest-budgets.txt memory/map/features/annotation-style.md tools/runlog/follow_through.py tools/runlog/selftest.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md .governance/policy.json memory/builds/dLinkedLibrary/BACKLOG.md help/annotations.md tools/govkit/usage.toml
