@@ -36,6 +36,19 @@
         "fragment": "tools/unattended/mail-notice.fragment.json"
       }
     ],
+    "PreCompact": [
+      {
+        "name": "precompact",
+        "matcher": "*",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/runtime/session-binding.sh\" precompact",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 60000,
+        "key": "none",
+        "fragment": "tools/runtime/precompact.fragment.json"
+      }
+    ],
     "PreToolUse": [
       {
         "name": "scratch-guard",
@@ -229,7 +242,7 @@
       },
       {
         "name": "orientation-replay",
-        "matcher": "resume|compact",
+        "matcher": "resume|compact|fork",
         "command": "bash \"${CLAUDE_PROJECT_DIR}/skills/session-kickoff/manifest-check.sh\" --card --replay",
         "owner": "kickoff-manifest",
         "class": "record",
@@ -259,6 +272,17 @@
         "budget-ms": 30000,
         "key": "none",
         "fragment": "tools/process-monitor/procmon-session.fragment.json"
+      },
+      {
+        "name": "session-binding",
+        "matcher": "startup|resume|clear|compact|fork",
+        "command": "bash \"${CLAUDE_PROJECT_DIR}/tools/runtime/session-binding.sh\" bind",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 30000,
+        "key": "none",
+        "fragment": "tools/runtime/session-binding.fragment.json"
       }
     ],
     "Stop": [

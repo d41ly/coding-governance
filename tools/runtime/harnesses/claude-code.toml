@@ -116,3 +116,7 @@ value = "unmeasured"
 [[capability]]
 name = "on-failure"
 value = "unmeasured"
+
+[[capability]]
+name = "reattach-cap-bytes"
+value = "unmeasured"

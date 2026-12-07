@@ -623,3 +623,67 @@ identity = "act-only"
 A run's record lists its acts under `## Units`: an `acts` count and one `act | session | tokens | wall`
 row per act record added during the run. The run log's schema check admits a session id in that
 `session` cell only, and only under `trace.identity = "session"`.
+
+## Session bindings: every start, the card's delivery and each compaction
+
+Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,
+a node-local record that is never committed. The `session-binding` pack runs on every SessionStart source,
+`startup`, `resume`, `clear`, `compact` and `fork`, <!-- usage: hook:session-binding e1217929 --> and it
+never blocks a start: a binding that cannot be written says so on stderr and the session goes ahead.
+
+```text
+session: 5e1d…
+owner: yes
+build: dWellOiledMachine
+act: none
+node: a
+started-utc: 2026-10-26T20:01:07Z
+after: none
+source: compact
+transcript: C:/Users/…/5e1d….jsonl
+bound-utc: 2026-10-26T22:40:51Z
+
+## delivery
+delivered — compact · 3911 · 2026-10-26T22:40:52Z
+```
+
+- `owner` is `yes` for a session you started, or the act id when the launcher set `GOV_ACT=<act>`; an
+  act session gets no card, since its work order carries every fact.
+- `build` is set when the card's `## route` names a build (`--card --append`), and a replay at a
+  compaction or a resume then prints that build's current card, even where the session's own card names
+  no route.
+- `after` is the session a `resume` or `fork` continues, read from the transcript's first line, or `none`.
+- `started-utc` is written once; `source`, `transcript` and `bound-utc` on every start.
+
+The record's one writer is `session_binding.py` in the runtime kit, with the verbs `bind`, `set <sid>
+<key> <value>`, `put-section <sid> <name>`, `path <sid>`, `read <sid>`, `misses [--since <utc>]` and
+`precompact`. Each write holds the record's lock, so two hooks writing at once never lose each other's
+write. A session id outside `[A-Za-z0-9._-]`, or one carrying `..`, is refused and nothing is written.
+
+**A card is never silently undelivered.** When the card hook cannot deliver, because the card is over its
+cap, the session id is refused or the home is unwritable, it prints `card — not delivered · <reason>` and
+the `now —` line, exits 0, and records `not delivered — <reason>` in the binding's `## delivery`. A
+delivered card records `delivered — <source> · <bytes> · <utc>`. Run by hand with `--session`, the same
+commands still exit 2. To list the starts that got no card, run `session_binding.py misses` from the
+runtime kit's folder: one `card miss — <sid> · <source> · <bound-utc> · <why>` line per `resume`,
+`compact` or `fork` start of yours with no delivery within 60 seconds (`hook never ran`) or a
+`not delivered` line, then `card misses — <n>`.
+
+**The card's cap** is the smaller of `CARD_CAP_BYTES` (8192 unless set) and the measured
+`reattach-cap-bytes` row of the session harness's capability table. The shipped row is `unmeasured`, so
+the cap is `CARD_CAP_BYTES` alone until the conformance fixture measures it; the card's `cap —` line says
+which figure holds, and an over-cap refusal names it.
+
+**Each compaction is checkpointed and journaled.** The `precompact` pack runs before every compaction.
+<!-- usage: hook:precompact 3b6edd35 --> Where the tree holds tracked changes it records them as a
+`git stash create` commit under the local ref `refs/gov/checkpoints/<sid>/<n>`, never pushed, and as a
+`checkpoint — <sha12> · <k> path(s) · <utc>` line in the binding's `## checkpoint`. It moves neither
+the tree, the index nor any branch, and commits nothing. To get the work back, run
+`git stash apply <sha>` with the checkpoint's sha. Then it writes one `compaction` line to the runtime
+journal with the session, the build, the item in flight and the trigger, `auto` or `manual`.
+
+**What a summary keeps.** The playbook's entry-files scope writes a `# Compact instructions` section
+under root `CLAUDE.md`'s imports, made of the instruction units scoped `unit.compact-instructions`;
+the harness re-reads that file after a compaction. With no such unit the pointer is its imports alone.
+The keep-list unit `unit.runtime.compact-keep-list` is proposed to the owner and is not yet in the
+runtime kit's manifest.

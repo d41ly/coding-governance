@@ -178,3 +178,24 @@ stage = ["step.test"]
 [gate_leg.gov]
 chunk = "selftests"
 ceiling = 180
+
+# THE `runtime session-binding fixtures` LEG (TOOL-dWellOiledMachine-12 S11): `session_binding.py --fixture` plants
+# every session binding case in scratch repositories, the card cases in a local clone running the kickoff kit's
+# card writer, which only gov tracks beside this kit; an adopter's run says those three plants skipped. It
+# enforces principle.p22 (§8 F5): a binding on every source and a card never silently undelivered.
+[[gate_leg]]
+name = "runtime session-binding fixtures"
+tag = "leg.runtime.runtime-session-binding-fixtures"
+tests = ["feature.runtime"]
+purpose = "plants each session binding case in scratch repositories"
+argv = ["python", "{kit}/session_binding.py", "--fixture"]
+guard = ["{kit}/session_binding.py", "{kit}/locks.py", "{kit}/session-binding.sh", "{kit}/harness.py"]
+subject = "kit"
+enforces = ["principle.p22"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 600
+guard = ["{kit}/session_binding.py", "{kit}/locks.py", "{kit}/session-binding.sh", "{kit}/harness.py",
+         "skills/session-kickoff/manifest-check.sh"]

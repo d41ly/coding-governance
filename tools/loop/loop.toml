@@ -1251,6 +1251,10 @@ key = "PostToolUse {prefix}/unattended/mail-notice.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
+key = "PreCompact {prefix}/runtime/session-binding.sh"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
 key = "PreToolUse {prefix}/hooks/scratch-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
@@ -1276,6 +1280,10 @@ stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
 key = "SessionStart {prefix}/process-monitor/procmon-hook.js"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
+key = "SessionStart {prefix}/runtime/session-binding.sh"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]

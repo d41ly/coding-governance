@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 238 · kits: 21 · git-hooks: 4 · harness-hooks: 17 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 239 · kits: 21 · git-hooks: 4 · harness-hooks: 19 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -205,6 +205,7 @@ Inventories: gate-legs: 238 · kits: 21 · git-hooks: 4 · harness-hooks: 17 · 
 | `runtime next tails` | runtime |
 | `runtime points registry` | runtime |
 | `runtime selftest` | runtime |
+| `runtime session-binding fixtures` | runtime |
 | `scratch-guard self-test` | agent-cap |
 | `selftest harness self-test` | run-gates |
 | `settings-merge selftest` | baseline |
@@ -292,6 +293,7 @@ Inventories: gate-legs: 238 · kits: 21 · git-hooks: 4 · harness-hooks: 17 · 
 | `PostToolUse tools/memory-recall/recall-opened.js` | memory-recall |
 | `PostToolUse tools/process-monitor/procmon-hook.js` | process-monitor |
 | `PostToolUse tools/unattended/mail-notice.js` | unattended |
+| `PreCompact tools/runtime/session-binding.sh` | runtime |
 | `PreToolUse tools/hooks/scratch-guard.js` | agent-cap |
 | `PreToolUse tools/roles/spawn-guard.js` | roles |
 | `PreToolUse tools/unattended/gate-guard.js` | unattended |
@@ -299,6 +301,7 @@ Inventories: gate-legs: 238 · kits: 21 · git-hooks: 4 · harness-hooks: 17 · 
 | `SessionStart skills/session-kickoff/manifest-check.sh` | session-kickoff |
 | `SessionStart tools/check-wiring.sh` | foundation |
 | `SessionStart tools/process-monitor/procmon-hook.js` | process-monitor |
+| `SessionStart tools/runtime/session-binding.sh` | runtime |
 | `Stop tools/hooks/format-guard.js` | agent-cap |
 | `Stop tools/unattended/stop-guard.js` | unattended |
 | `StopFailure tools/unattended/stall-recorder.js` | unattended |

@@ -2648,5 +2648,23 @@ else
   echo "skip DW10 pack and trusted-copy cases — the scratch-guard fragment, settings-merge.py or the runtime kit's witnesses.toml is not beside this suite; no pass counted"
 fi
 
+# TOOL-dWellOiledMachine-12 AC2 — every SessionStart source reaches a pack: the runtime kit's shipped
+# session-binding fragment, merged into a fresh settings file, gives the SessionStart dispatcher entry a
+# matcher holding `fork`, which no shipped fragment matched before it.
+SBFRAG="$REPO/$RUNTIME_DIR/session-binding.fragment.json"
+if [ -f "$SMERGE" ] && [ -f "$SBFRAG" ]; then
+  newrepo
+  mkdir -p "${KIT_REL:-.}/$RT_KIT"; cp "$SMERGE" "${KP}settings-merge.py"; seed_runtime_kit "./${KIT_REL:-.}"
+  cp "$SBFRAG" "${KP}$RT_KIT/"; printf '# stub\n' > "${KP}$RT_KIT/session-binding.sh"
+  "$py" "${KP}settings-merge.py" --fragment "${KP}$RT_KIT/session-binding.fragment.json" >/dev/null 2>&1
+  _sbm=$("$py" -c 'import json, sys; print(" ".join(e.get("matcher", "") for e in json.load(open(sys.argv[1]))["hooks"]["SessionStart"]))' \
+    .claude/settings.json 2>/dev/null)
+  ck "DW12 AC2 the merged SessionStart dispatcher entry matches fork (matcher: ${_sbm:-none})" \
+     "$(printf '%s' "$_sbm" | tr ' |' '\n\n' | grep -qx fork && echo 1 || echo 0)"
+  cleanup
+else
+  echo "skip DW12 AC2 — settings-merge.py or the runtime kit's session-binding.fragment.json is not beside this suite; no pass counted"
+fi
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]

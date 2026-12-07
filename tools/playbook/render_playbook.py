@@ -388,6 +388,9 @@ IMPORT_LINE_RE = re.compile(rf'^@\.*/?([^/\n]*/)*{re.escape(CANON)}[^\S\n]*$', r
 CARD = '.claude/orientation-card.md'
 CARD_IMPORT_RE = re.compile(rf'^@{re.escape(CARD)}[^\S\n]*$', re.M)
 CARD_LISTED_RE = re.compile(rf'"fileName"[^\S\n]*:[^\S\n]*\[[^\]]*"{re.escape(CARD)}"')
+# TOOL-dWellOiledMachine-12 S9: the claude pointer's keep-list section, the units this selector selects.
+COMPACT_SLOT = 'unit.compact-instructions'
+COMPACT_HEADING = '# Compact instructions'
 PARITY_GATE = 'check-playbook-parity.sh'
 PRACTICES_LINE_RE = re.compile(r'^[ \t]*\{\{PRACTICES\}\}[ \t]*$', re.M)
 # PLAY-dOrderedCharter-6: the drive section, one line per `[[drive]]` row of the selected kits' descriptors.
@@ -2124,6 +2127,25 @@ def check_scope_arms(check_arm) -> None:
                 check_arm(not (tgt / 'AGENTS.override.md').exists(),
                           f'no override file under --mode {mode} {" ".join(card)}', mode)
 
+        # TOOL-dWellOiledMachine-12 S9: a unit scoped to the compact slot renders as the claude pointer's
+        # `# Compact instructions` section, the one-line pointer rewritten without --force, then current.
+        kit = tgt / load_units_module().derive_kit_prefix() / 'fxkit'
+        kit.mkdir(parents=True, exist_ok=True)
+        (kit / 'kit.toml').write_text('id = "fxkit"\n', encoding='utf-8')
+        (kit / 'instructions.toml').write_text(
+            f'[[unit]]\ntag = "unit.fxkit.keep"\nlevel = 1\ntype = "directive"\nscope = ["{COMPACT_SLOT}"]\n'
+            'trigger = "At a compaction"\nbudget = "block"\ntext = "Keep every handle as written."\n'
+            'owner = "fx"\nhelp = "A summary drops handles."\n', encoding='utf-8')
+        read_git(tgt, 'add', '--', kit.relative_to(tgt).as_posix())
+        (tgt / 'CLAUDE.md').unlink()
+        (tgt / 'CLAUDE.md').write_bytes(f'@{CANON}\n'.encode('utf-8'))
+        rc, said = run_main('--render-scope', 'entry-files', '--target', tgt, '--aliases', 'claude')
+        want = f'@{CANON}\n\n{COMPACT_HEADING}\n\nKeep every handle as written.\n'.encode('utf-8')
+        check_arm(rc == 0 and (tgt / 'CLAUDE.md').read_bytes() == want,
+                  'a unit scoped to the compact slot renders the pointer\'s Compact instructions section', said)
+        rc, said = run_main('--render-scope', 'entry-files', '--target', tgt, '--aliases', 'claude')
+        check_arm(rc == 0 and '(pointer, current)' in said, 'the pointer holding its section reads current', said)
+
         gate = tgt / load_units_module().derive_kit_prefix() / PARITY_GATE
         rc, said = run_main('--check-render', '--scope', 'claims', '--target', tgt)
         check_arm(rc == 1 and PARITY_GATE in said, 'the claims scope reds a tree holding no gate', said)
@@ -3707,15 +3729,37 @@ def check_card_import(target: Path, aliases: list[str]) -> int:
     return 1 if reds else 0
 
 
+def render_claude_pointer(target: Path, back: str, card: bool = False) -> str:
+    """A claude pointer's bytes: the `@<canonical>` import, under `card` the card's, then a `# Compact
+    instructions` section of the lines `render_unit_slots` expands for a COMPACT_SLOT slot, only where it
+    selects a unit (TOOL-dWellOiledMachine-12 S9): the harness re-reads root `CLAUDE.md` after a compaction.
+    A unit the slot reaches only through `reader.every` is left out, since `AGENTS.md` already loads it, so
+    the section is the units scoped to it and their amendments. With none the pointer is its imports alone."""
+    import overlay
+    imports = f'@{back}\n' + (f'@{CARD}\n' if card else '')
+    placed: list = []
+    render_unit_slots(f'<!-- units: {COMPACT_SLOT} -->', target, [], placed)
+    if not placed:
+        return imports
+    iu = load_units_module()
+    every = {u.tag for u in (*iu.read_units(target), *overlay.read_overlay(target).units)
+             if COMPACT_SLOT not in u.scope and not overlay.derive_edge_targets(u)}
+    lines = [line for tag, line in placed if tag not in every]
+    return imports + (f'\n{COMPACT_HEADING}\n\n' + '\n'.join(lines) + '\n' if lines else '')
+
+
 def write_pointer_or_copy(target: Path, name: str, rel: str, back: str, card: bool = False) -> None:
-    """A claude alias's `@<canonical>` import, then under `card` the card's, and any other alias's copy of
-    the canonical's bytes."""
+    """A claude alias's pointer, `render_claude_pointer`'s bytes, and any other alias's copy of the
+    canonical's bytes."""
     path = target / rel
-    path.unlink(missing_ok=True)
     if name == 'claude':
-        path.write_bytes((f'@{back}\n' + (f'@{CARD}\n' if card else '')).encode('utf-8'))
-        print(f'  + {rel} (@{back} import{" and the card" if card else ""})')
+        text = render_claude_pointer(target, back, card)
+        path.unlink(missing_ok=True)
+        path.write_bytes(text.encode('utf-8'))
+        print(f'  + {rel} (@{back} import{" and the card" if card else ""}'
+              f'{" and the compact instructions" if COMPACT_HEADING in text else ""})')
     else:
+        path.unlink(missing_ok=True)
         shutil.copyfile(target / CANON, path)
         print(f'  + {rel} (copy — no native pointer; drift re-syncs with --force)')
 
@@ -3745,6 +3789,19 @@ def write_entry_file(target: Path, name: str, mode: str, force: bool, card: bool
         if path.exists() and check_link_target(path):
             print(f'  = {rel} (symlink, current)')
             return rel
+    elif name == 'claude' and path.is_file() and check_import_line(path):
+        # S9: a claude pointer is current only holding its render's bytes, the compact section included; one
+        # holding the scope's imports alone, or them with a prior section, is rewritten without --force.
+        want = render_claude_pointer(target, back, card).encode('utf-8')
+        have = path.read_bytes()
+        if have == want:
+            print(f'  = {rel} (pointer, current)')
+            return rel
+        head = have.split(f'\n{COMPACT_HEADING}\n'.encode('utf-8'), 1)[0]
+        one_line = head in (want.split(f'\n{COMPACT_HEADING}\n'.encode('utf-8'), 1)[0], f'@{back}\n'.encode('utf-8'))
+        if not one_line and not force:
+            return print_refusal(f'{rel} imports {CANON} but holds lines its render does not: move them into '
+                                 f'{CANON}, then pass --force, which replaces the file')
     elif path.is_file() and check_import_line(path) and not (
             card and not CARD_IMPORT_RE.search(path.read_text(encoding='utf-8', errors='replace'))):
         print(f'  = {rel} (pointer, current)')

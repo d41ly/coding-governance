@@ -1900,6 +1900,35 @@
     ]
   },
   {
+    "name": "runtime session-binding fixtures",
+    "tag": "leg.runtime.runtime-session-binding-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each session binding case in scratch repositories",
+    "argv": [
+      "python",
+      "{prefix}/runtime/session_binding.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/runtime/session_binding.py",
+      "{prefix}/runtime/locks.py",
+      "{prefix}/runtime/session-binding.sh",
+      "{prefix}/runtime/harness.py",
+      "skills/session-kickoff/manifest-check.sh"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 600,
+    "enforces": [
+      "principle.p22"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [

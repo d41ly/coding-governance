@@ -329,8 +329,9 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/runtime.md`
 - decisions 1: `TOOL-dWellOiledMachine-1`
-- gate-legs 4: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`
+- gate-legs 5: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`
 - kits 1: `runtime`
+- harness-hooks 2: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`
 - globs 1: `tools/runtime/**`
 
 ## session-kickoff

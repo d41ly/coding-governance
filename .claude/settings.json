@@ -14,7 +14,7 @@
     ],
     "SessionStart": [
       {
-        "matcher": "startup|clear|resume|compact",
+        "matcher": "startup|clear|resume|compact|fork",
         "hooks": [
           {
             "type": "command",
@@ -113,6 +113,18 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PermissionRequest",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PreCompact",
             "onFailure": "block"
           }
         ]

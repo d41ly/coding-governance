@@ -1,0 +1,15 @@
+{
+  "name": "session-binding",
+  "purpose": "binds the session to its record on every start source",
+  "event": "SessionStart",
+  "matcher": "startup|resume|clear|compact|fork",
+  "marker": "session-binding.sh",
+  "hook_path": "{here}/session-binding.sh",
+  "interpreter": "bash",
+  "args": ["bind"],
+  "owner": "runtime",
+  "class": "record",
+  "failure": "open",
+  "budget-ms": 30000,
+  "key": "none"
+}

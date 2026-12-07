@@ -640,6 +640,11 @@
     {
       "id": "Refused",
       "kind": "class",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
       "file": "tools/workflows/render_lenses.py"
     },
     {
@@ -3248,6 +3253,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "build_card_clone",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "build_carried_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -3886,6 +3896,11 @@
       "id": "build_harness_zero",
       "kind": "function",
       "file": "tools/check-testsuite-counts.test.sh"
+    },
+    {
+      "id": "build_header",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "build_headless_argv",
@@ -5105,6 +5120,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -5141,6 +5161,11 @@
       "id": "build_scratch_repo",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "build_scratch_repo",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "build_scratch_repo",
@@ -8008,6 +8033,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "check_field",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "check_field_keys",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -9508,6 +9538,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "check_one_line",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "check_one_line_regions",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -9913,9 +9948,19 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "check_plant_card_cap",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "check_plant_case",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "check_plant_compact_card",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "check_plant_found",
@@ -9923,9 +9968,34 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "check_plant_miss",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "check_plant_precompact",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "check_plant_race",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "check_plant_rows",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_plant_silent_replay",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "check_plant_sources",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "check_plant_tokens",
@@ -11106,6 +11176,11 @@
       "id": "check_serves_line",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_session_id",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "check_settings_scope",
@@ -16628,6 +16703,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "derive_node_tag",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "derive_number",
       "kind": "function",
       "file": "tools/playbook/row_checks.py"
@@ -19398,6 +19478,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "extract_card_startup",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "extract_card_tokens",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -20356,6 +20441,11 @@
       "id": "hitl",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "hold_lock",
+      "kind": "function",
+      "file": "tools/runtime/locks.py"
     },
     {
       "id": "hook_probe",
@@ -22775,6 +22865,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/spike.py"
     },
     {
@@ -24178,6 +24273,11 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
+      "id": "parse_binding",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "parse_binding_lines",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -24848,6 +24948,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "parse_utc",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "parse_verdicts",
       "kind": "function",
       "file": "tools/run-gates/profile_bar.py"
@@ -25049,6 +25154,11 @@
     },
     {
       "id": "print_card_said",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "print_card_undelivered",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
@@ -25621,6 +25731,11 @@
       "id": "print_selftests_owed",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_session_id_refusal",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "print_spawn_populations",
@@ -26763,6 +26878,16 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "read_binding",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "read_binding_build",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "read_binding_context",
       "kind": "function",
       "file": "tools/runtime/bindings.sh"
@@ -27139,6 +27264,11 @@
     },
     {
       "id": "read_card_build",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_card_cap",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
@@ -29318,6 +29448,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "read_item_tag",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "read_items",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
@@ -30058,6 +30193,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "read_lock_holder",
+      "kind": "function",
+      "file": "tools/runtime/locks.py"
+    },
+    {
       "id": "read_log",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
@@ -30766,6 +30906,11 @@
       "id": "read_pauses",
       "kind": "function",
       "file": "tools/run-gates/derive-ceilings.py"
+    },
+    {
+      "id": "read_payload",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "read_peer_verdict",
@@ -32538,6 +32683,11 @@
       "file": "tools/memory-tree/record_find.py"
     },
     {
+      "id": "read_section",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "read_section_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -33661,6 +33811,11 @@
       "id": "read_trailer_rows",
       "kind": "function",
       "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "read_transcript_after",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "read_transcript_calls",
@@ -34865,6 +35020,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/session-binding.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/unattended/adopt-unattended.sh"
     },
     {
@@ -35311,6 +35471,11 @@
       "id": "remove_scratch",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
+    },
+    {
+      "id": "remove_scratch_dirs",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "remove_scratch_tree",
@@ -36413,6 +36578,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "render_binding",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "render_boundary_lines",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -36536,6 +36706,11 @@
       "id": "render_claim_body",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "render_claude_pointer",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "render_clauses",
@@ -37331,6 +37506,11 @@
       "id": "render_payload",
       "kind": "function",
       "file": "tools/runtime/dispatch.test.sh"
+    },
+    {
+      "id": "render_payload",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "render_pin_flags",
@@ -38153,6 +38333,11 @@
       "file": "tools/runlog/memory_measure.py"
     },
     {
+      "id": "render_utc",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "render_value",
       "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
@@ -38696,6 +38881,16 @@
       "id": "resolve_binary",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "resolve_binding_path",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "resolve_bindings_dir",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "resolve_brief_record",
@@ -40620,6 +40815,11 @@
     {
       "id": "resolve_python",
       "kind": "function",
+      "file": "tools/runtime/session-binding.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
       "file": "tools/unattended/adopt-unattended.sh"
     },
     {
@@ -41131,6 +41331,11 @@
       "id": "resolve_session_tree",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "resolve_session_tree",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "resolve_shared_records",
@@ -41983,6 +42188,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_bind",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "run_binding_fetch",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
@@ -42161,6 +42371,11 @@
       "id": "run_card",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_card",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "run_card_append",
@@ -42441,6 +42656,11 @@
       "id": "run_cli",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "run_cli",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "run_code_every_role",
@@ -43010,6 +43230,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
     },
     {
@@ -43506,6 +43731,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "run_git",
@@ -44278,6 +44508,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "run_misses",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "run_missing_target_plant",
       "kind": "function",
       "file": "tools/govkit/shims.py"
@@ -44913,6 +45148,11 @@
       "file": "tools/run-gates/precommit.py"
     },
     {
+      "id": "run_precompact",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "run_prefix_commit",
       "kind": "function",
       "file": ".githooks/pre-commit.test.sh"
@@ -45103,6 +45343,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_put_section",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "run_pw",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
@@ -45111,6 +45356,11 @@
       "id": "run_quiet_leg",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "run_race_round",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "run_raise",
@@ -45823,9 +46073,19 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "run_session_binding",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "run_set",
       "kind": "function",
       "file": "tools/loop/policy_edit.py"
+    },
+    {
+      "id": "run_set",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "run_settle",
@@ -48513,6 +48773,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "set_binding",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "set_builds_mode",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"
@@ -48661,6 +48926,11 @@
       "id": "set_runstate_fact",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "set_section",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "set_share_rule",
@@ -52313,6 +52583,11 @@
       "file": "tools/runtime/bindings.sh"
     },
     {
+      "id": "write_binding_text",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
       "id": "write_block",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -52404,6 +52679,11 @@
     },
     {
       "id": "write_card_cache",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "write_card_delivery",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },
@@ -52561,6 +52841,11 @@
       "id": "write_checklist_plant",
       "kind": "function",
       "file": "tools/loop/loop_checklist.py"
+    },
+    {
+      "id": "write_checkpoint",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "write_claim",
@@ -55801,6 +56086,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/runtime/hosts.py"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/runtime/session-binding.sh"
     },
     {
       "id": "wrong_shell_at",

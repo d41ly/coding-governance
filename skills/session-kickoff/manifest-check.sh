@@ -236,6 +236,13 @@ fi
 # The session the caller named, before a follow's or a pointers publish's default fills CARD_SID below:
 # `--card --pointers` writes a session card only when one was named (KICK-dKeptSession-13 S4).
 CARD_SID_GIVEN=${CARD_SID:+1}
+# THE HOOK RUN (TOOL-dWellOiledMachine-12 S5): a `--write` or `--replay` whose session id comes from the
+# payload on stdin, none named by `--session`. The dispatcher reads a pack's stdout into the session only
+# from an exit-0 run, so a hook run never exits non-zero where it could not deliver: an over-cap card, a
+# refused session id and an unwritable home each print `card — not delivered · <reason>` and the `now —`
+# line, exit 0, through `print_card_undelivered`. The same verbs run by hand with `--session` keep exit 2.
+CARD_HOOK=""; CARD_UNDELIVERED=""
+case "$CARD:$CARD_VERB:$CARD_SID_GIVEN" in 1:write:|1:replay:) CARD_HOOK=1 ;; esac
 if [ -n "$CARD" ]; then
   case "$CARD_VERB:${CARD_BUILD:+b}" in
     publish:|follow:|lookup:|pointers:|boundary:) echo "MANIFEST env ERROR — --card --$CARD_VERB needs --build <slug>"; exit 2 ;;
@@ -907,16 +914,24 @@ read_session_id() {
   [[ $payload =~ $re_tx ]] && CARD_TRANSCRIPT=${BASH_REMATCH[1]//\\\\//}
   [[ $payload =~ $re_src ]] && CARD_SOURCE=${BASH_REMATCH[1]}
   [ -n "$sid" ] || sid="$CARD_SID"
+  # A hook run is one the payload reached: with nothing on stdin either, no channel carried an id at all.
+  [ -n "$payload" ] || CARD_HOOK=""
   if [ -z "$sid" ] && [ "$CARD_VERB" = append ]; then
     echo "MANIFEST env ERROR — --card --append has no session id: stdin is the body, so pass --session <sid>"; exit 2
   fi
-  [ -n "$sid" ] || { echo "MANIFEST env ERROR — --card --$CARD_VERB has no session id: none in the JSON on stdin (the SessionStart hook's channel) and no --session <sid> given"; exit 2; }
+  [ -n "$sid" ] || { print_session_id_refusal "--card --$CARD_VERB has no session id: none in the JSON on stdin (the SessionStart hook's channel) and no --session <sid> given"; return 0; }
   case "$sid" in
-    *..*) echo "MANIFEST env ERROR — session id '$sid' carries '..' and is not joined into a path"; exit 2 ;;
+    *..*) print_session_id_refusal "session id '$sid' carries '..' and is not joined into a path"; return 0 ;;
   esac
   printf '%s' "$sid" | grep -qE '^[A-Za-z0-9][A-Za-z0-9._-]*$' \
-    || { echo "MANIFEST env ERROR — session id '$sid' carries a path separator or a byte outside [A-Za-z0-9._-] and is not joined into a path"; exit 2; }
+    || { print_session_id_refusal "session id '$sid' carries a path separator or a byte outside [A-Za-z0-9._-] and is not joined into a path"; return 0; }
   CARD_SID="$sid"
+}
+# A refused session id: exit 2 naming it, or in a hook run the reason kept for `print_card_undelivered`,
+# which the verb dispatch prints before any card is read, so the refused id is never joined into a path.
+print_session_id_refusal() { # why -> exit 2; 0 in a hook run, CARD_UNDELIVERED holding why and CARD_SID empty
+  if [ -n "$CARD_HOOK" ]; then CARD_UNDELIVERED=$1; CARD_SID=""; return 0; fi
+  echo "MANIFEST env ERROR — $1"; exit 2
 }
 
 # The session's Claude Code version, read from `AI_AGENT` by the unattended driver's rule, spelled again
@@ -1274,6 +1289,8 @@ render_card() {
   above=$(
     derive_node_tag "$registry"
     derive_cli_line
+    # The card's cap and which figure sets it (TOOL-dWellOiledMachine-12 S10), where the verb read one.
+    [ -z "$CARD_CAP_LINE" ] || printf '%s\n' "$CARD_CAP_LINE"
     render_tree_cell
     printf 'worktrees — %s\n' "$(git worktree list 2>/dev/null | wc -l | tr -d '[:space:]')"
     derive_drift_line
@@ -1519,16 +1536,81 @@ write_card() {
   fi
   cat "$CARD_FILE"
 }
-# `write_card`'s refusal line for the door's CARD_DOOR_WHY, then exit 2.
+# `write_card`'s refusal line for the door's CARD_DOOR_WHY, then exit 2; in a hook run the reason goes to
+# `print_card_undelivered`, which exits 0 (TOOL-dWellOiledMachine-12 S5).
 print_card_refusal() {
-  local bytes
+  local bytes why
   case "$CARD_DOOR_WHY" in
     cap\ *) bytes=${CARD_DOOR_WHY#cap }
-      echo "MANIFEST env ERROR — the startup card is $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES); a bounded derivation overflowed, so nothing was written" ;;
-    lock\ *) echo "MANIFEST env ERROR — the card lock stayed held (${CARD_DOOR_WHY#lock } s waited), so nothing was written" ;;
-    *) echo "MANIFEST env ERROR — cannot write ${CARD_DOOR_WHY#write }" ;;
+      why="the startup card is $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap ($CARD_CAP_NAME); a bounded derivation overflowed, so nothing was written" ;;
+    lock\ *) why="the card lock stayed held (${CARD_DOOR_WHY#lock } s waited), so nothing was written" ;;
+    *) why="cannot write ${CARD_DOOR_WHY#write }" ;;
   esac
+  [ -z "$CARD_HOOK" ] || print_card_undelivered "$why"
+  echo "MANIFEST env ERROR — $why"
   exit 2
+}
+
+# THE CARD NEVER SILENTLY UNDELIVERED (TOOL-dWellOiledMachine-12 S5): a hook run that delivers no card says
+# so on one line, then the `now —` line, records `not delivered — <why>` in the session binding, and exits
+# 0, since the dispatcher drops the stdout of any other exit. A refused session id is recorded nowhere.
+print_card_undelivered() { # why -> the two lines; exit 0
+  printf 'card — not delivered · %s\n' "$1"
+  derive_head_state
+  printf 'now — HEAD %s · %s · %s · %s · keys skipped: the card was not delivered\n' "$HEAD_SHA" "$HEAD_BRANCH" "$HEAD_DIRTY" "$TOPLEVEL"
+  [ -z "$CARD_SID" ] || write_card_delivery "not delivered — $1"
+  exit 0
+}
+
+# The session binding's verbs (TOOL-dWellOiledMachine-12 S2), through the runtime kit's `session_binding.py`,
+# found as every sibling is by `resolve_kit_file`; 1 where no kit or no python resolves, and nothing said.
+run_session_binding() { # verb args... -> its exit, stdin passed through
+  local sb py
+  sb=$(resolve_kit_file runtime session_binding.py)
+  [ -n "$sb" ] || return 1
+  py=$(resolve_python 2>/dev/null) || return 1
+  "$py" "$sb" "$@"
+}
+# A hook run's delivery, `delivered — <source> · <bytes> · <utc>` or `not delivered — <why>`, as the binding's
+# one `## delivery` line, read by `session_binding.py misses`. 0 always: a card is never refused for its record.
+write_card_delivery() { # line -> 0
+  printf '%s\n' "$1" | run_session_binding put-section "$CARD_SID" delivery >/dev/null 2>&1
+  return 0
+}
+# The binding's `build`, or nothing where it reads `none` or no binding answers (S7).
+read_binding_build() { # -> the slug, or nothing; 0 always
+  run_session_binding read "$CARD_SID" 2>/dev/null </dev/null | LC_ALL=C awk '{ sub(/\r$/, "") } /^build: [A-Za-z0-9]+$/ && $2 != "none" { print $2; exit }'
+  return 0
+}
+
+# THE CARD'S CAP (TOOL-dWellOiledMachine-12 S10): the smaller of CARD_CAP_BYTES and the session harness's
+# measured `reattach-cap-bytes` row, read by the runtime kit's `harness.py capability claude-code
+# reattach-cap-bytes` (exit 0 measured, 1 unmeasured). CARD_CAP_BYTES takes the smaller, so every check of it
+# reads one cap, CARD_CAP_NAME names which governs, and CARD_CAP_LINE is the card's `cap —` line, which says
+# when CARD_CAP_BYTES stands alone. Read once per card verb, before anything renders.
+CARD_CAP_NAME=CARD_CAP_BYTES; CARD_CAP_LINE=""
+read_card_cap() { # -> 0 always, CARD_CAP_BYTES, CARD_CAP_NAME and CARD_CAP_LINE set
+  local h py out rc v
+  h=$(resolve_kit_file runtime harness.py)
+  if [ -z "$h" ] || ! py=$(resolve_python 2>/dev/null); then
+    CARD_CAP_LINE="cap — $CARD_CAP_BYTES bytes · CARD_CAP_BYTES alone: no runtime kit resolves, so reattach-cap-bytes is unread"
+    return 0
+  fi
+  out=$("$py" "$h" capability claude-code reattach-cap-bytes 2>/dev/null </dev/null); rc=$?
+  v=${out%% *}; v=${v%$'\r'}
+  if [ "$rc" = 0 ] && [[ $v =~ ^[0-9]+$ ]]; then
+    if [ "$v" -lt "$CARD_CAP_BYTES" ]; then
+      CARD_CAP_LINE="cap — $v bytes · reattach-cap-bytes $v, under CARD_CAP_BYTES $CARD_CAP_BYTES"
+      CARD_CAP_NAME=reattach-cap-bytes; CARD_CAP_BYTES=$v
+    else
+      CARD_CAP_LINE="cap — $CARD_CAP_BYTES bytes · CARD_CAP_BYTES $CARD_CAP_BYTES, under reattach-cap-bytes $v"
+    fi
+  elif [ "$rc" = 1 ]; then
+    CARD_CAP_LINE="cap — $CARD_CAP_BYTES bytes · CARD_CAP_BYTES alone: reattach-cap-bytes is unmeasured"
+  else
+    CARD_CAP_LINE="cap — $CARD_CAP_BYTES bytes · CARD_CAP_BYTES alone: reattach-cap-bytes is unread, the capability read exited $rc"
+  fi
+  return 0
 }
 
 # The injected load points, measured once the card is on disk (PLAY-dOrderedCharter-11 S5): the playbook
@@ -1633,7 +1715,9 @@ derive_pockets_block() {
 # its keys read. A missing card is written fresh under the replay's own name in its header.
 # THE RESUME (TOOL-dPlacedRequest-2 S7): a stored card whose `## route` names a build is first re-keyed
 # from that build's card by `resolve_build_card`, and its `card —` line, the route re-check and the
-# `resume —` and `partial —` lines print after the card, before the `now —` line.
+# `resume —` and `partial —` lines print after the card, before the `now —` line. A stored card whose
+# route names no build takes the session binding's `build` where it is not `none` (TOOL-dWellOiledMachine-12
+# S7), so a compaction returns the build card's current tail, never the session's startup card alone.
 REPLAY_KEYS=""
 print_replay() {
   local build="" said="" keep
@@ -1645,6 +1729,7 @@ print_replay() {
   derive_map_block
   if [ -f "$CARD_FILE" ]; then
     build=$(read_card_build "$CARD_FILE")
+    [ -n "$build" ] || build=$(read_binding_build)
     [ -z "$build" ] || said=$(resolve_build_card "$build")
     keep=$CARD_TMP
     print_rekeyed_card
@@ -2565,7 +2650,7 @@ add_card_body() {
   if ! write_session_card - body "$CARD_TMP/annotated"; then
     case "$CARD_DOOR_WHY" in
       cap\ *) bytes=${CARD_DOOR_WHY#cap }
-        echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap (CARD_CAP_BYTES), so nothing was appended" ;;
+        echo "MANIFEST env ERROR — the card would be $bytes bytes, $((bytes - CARD_CAP_BYTES)) over the $CARD_CAP_BYTES-byte cap ($CARD_CAP_NAME), with a $(wc -c < "$CARD_TMP/body" | tr -d '[:space:]')-byte body, so nothing was appended" ;;
       shape\ *) echo "MANIFEST env ERROR — $CARD_FILE holds ${CARD_DOOR_WHY#shape } READY lines after its startup lines, not one; rewrite it with --card --write --session $CARD_SID, and nothing was appended" ;;
       absent) echo "MANIFEST env ERROR — no card for session $CARD_SID at $CARD_FILE; write one with --card --write --session $CARD_SID before appending to it, and nothing was appended" ;;
       lock\ *) echo "MANIFEST env ERROR — the card lock stayed held (${CARD_DOOR_WHY#lock } s waited), so nothing was appended" ;;
@@ -2856,7 +2941,7 @@ render_build_card() { # slug · step · tail file · writer verb -> the card on 
   } | derive_pockets_block > "$out"
   bytes=$(wc -c < "$out" | tr -d '[:space:]')
   if [ "$bytes" -gt "$CARD_CAP_BYTES" ]; then
-    printf 'card — not written: the build card is %s bytes, over the %s-byte cap (CARD_CAP_BYTES)\n' "$bytes" "$CARD_CAP_BYTES"
+    printf 'card — not written: the build card is %s bytes, over the %s-byte cap (%s)\n' "$bytes" "$CARD_CAP_BYTES" "$CARD_CAP_NAME"
     return 1
   fi
   cat "$out"
@@ -3563,14 +3648,20 @@ run_mail_interrupts() { # slug · [--local] -> the interrupt — mailbox lines o
 }
 
 if [ -n "$CARD" ]; then
+  # A hook run whose session id was refused delivers nothing, and says so (TOOL-dWellOiledMachine-12 S5).
+  [ -z "$CARD_UNDELIVERED" ] || print_card_undelivered "$CARD_UNDELIVERED"
   case "$CARD_VERB" in
     write|replay|publish|follow|lookup|pointers|boundary)
-      CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
+      CARD_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mfcard.XXXXXX") || {
+        [ -z "$CARD_HOOK" ] || print_card_undelivered "no scratch dir could be made under ${TMPDIR:-/tmp}"
+        echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp}"; exit 2; }
       trap 'remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; rm -rf "$CARD_TMP"' EXIT ;;
   esac
+  # The one cap every verb that renders or stores a card checks against (S10).
+  case "$CARD_VERB" in write|replay|publish|follow|lookup|pointers|append) read_card_cap ;; esac
   # Each verb prints the `$CARD_TMP/door.said` lines it has not printed yet, each once, where it rendered
   # the card file itself before the door did (KICK-aKeptRoute-1 S3); a replay and a lookup render once more,
-  # since neither is sure to have written.
+  # since neither is sure to have written. A hook run records what it delivered (S5).
   case "$CARD_VERB" in
     write)  write_card write; print_card_said ;;
     replay) print_replay; write_session_card - render; print_card_said ;;
@@ -3579,6 +3670,10 @@ if [ -n "$CARD" ]; then
       trap 'remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; rm -rf "$CARD_TMP"' EXIT
       if [ "$CARD_VERB" = append ]; then
         add_card_body; print_card_said
+        # S4: a route naming a build names it in the session binding too.
+        if [ "$CARD_ROUTE" = 1 ] && _b=$(read_card_build "$CARD_TMP/body") && [ -n "$_b" ]; then
+          run_session_binding set "$CARD_SID" build "$_b" </dev/null >/dev/null 2>&1
+        fi
         # The publish at READY (S3): a body landing a real READY line and a route publishes its build's card.
         if [ "$CARD_APPEND_READY" = 1 ] && [ "$CARD_ROUTE" = 1 ] && _b=$(read_card_build "$CARD_TMP/body") && [ -n "$_b" ]; then
           write_card_publish "$_b" append
@@ -3603,6 +3698,11 @@ if [ -n "$CARD" ]; then
       mv -f "$_bt" "$CARD_OUT" 2>/dev/null || { rm -f "$_bt"; echo "MANIFEST env ERROR — cannot rename the verb's lines into $CARD_OUT"; exit 2; }
       exit "$_brc" ;;
   esac
+  # S5: what a hook run delivered, recorded in the session binding as its `## delivery` line.
+  if [ -n "$CARD_HOOK" ] && [ -f "$CARD_FILE" ]; then
+    _src=$CARD_VERB; [[ $CARD_SOURCE =~ ^[a-z]+$ ]] && _src=$CARD_SOURCE
+    write_card_delivery "delivered — $_src · $(wc -c < "$CARD_FILE" | tr -d '[:space:]') · $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  fi
   exit 0
 fi
 

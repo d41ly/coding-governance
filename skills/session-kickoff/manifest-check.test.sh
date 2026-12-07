@@ -1358,6 +1358,17 @@ check_eq "AC6 --card --path prints exactly one line" "1" "$(wc -l < "$CARD_OUT" 
 grep -qE '^CARD_CAP_BYTES=\$\{CARD_CAP_BYTES:-8192\}$' "$CHECK" \
   && { echo "ok   AC7 the shipped CARD_CAP_BYTES default is 8192"; pass=$((pass+1)); } \
   || { echo "FAIL AC7 the shipped CARD_CAP_BYTES default is 8192"; grep -n '^CARD_CAP_BYTES=' "$CHECK" | sed 's/^/    /'; fail=$((fail+1)); }
+# TOOL-dWellOiledMachine-12 AC3 — a hook run (the session id from the payload on stdin) never ends silent: an
+# over-cap render prints `card — not delivered` and the `now —` line at exit 0, where the hand-run above exits 2.
+printf '{"session_id":"%s-h7","source":"compact","hook_event_name":"SessionStart"}' "$NONCE" \
+  | (cd "$CWT" && CARD_CAP_BYTES=100 bash "$CHECK" --card --replay > "$CARD_OUT" 2>&1); got=$?
+[ "$got" = 0 ] && grep -q '^card — not delivered · .*over the 100-byte cap' "$CARD_OUT" && grep -q '^now — HEAD ' "$CARD_OUT" \
+  && { echo "ok   WOM12 AC3 a hook-run replay over the cap says card — not delivered and now —, exit 0"; pass=$((pass+1)); } \
+  || { echo "FAIL WOM12 AC3 a hook-run replay over the cap says card — not delivered and now —, exit 0 (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
+# AC8 — with no measured reattach-cap-bytes row the card's `cap —` line says CARD_CAP_BYTES stands alone.
+grep -q '^cap — [0-9]* bytes · CARD_CAP_BYTES alone: ' "$CARD_HOME/$NONCE-t5.md" \
+  && { echo "ok   WOM12 AC8 a card read under no measured reattach-cap-bytes names CARD_CAP_BYTES on its cap — line"; pass=$((pass+1)); } \
+  || { echo "FAIL WOM12 AC8 a card read under no measured reattach-cap-bytes names CARD_CAP_BYTES on its cap — line"; sed 's/^/    /' "$CARD_HOME/$NONCE-t5.md"; fail=$((fail+1)); }
 
 # The dispatch itself: --card with no verb refuses; --write WITHOUT --card still reaches the manifest
 # catch-all exactly as before this verb family existed.
