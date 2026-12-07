@@ -91,7 +91,7 @@ force; each key's summary and usage are documented in [Policy keys](reference/po
 | Key | Values | Default | What it does |
 |---|---|---|---|
 | `annotations.grammar` | `voluntary`, `required`, `pushed-at-read` | `voluntary` | Under `voluntary` only a comment block that carries a `gov:note` head line is graded. Under `required` every comment block a change touches since the compare base must open with one. `pushed-at-read` grades as `voluntary`. |
-| `annotations.resolve-scope` | `every-comment-ref`, `notes` | `every-comment-ref` | Under `notes` every `refs=` id must be defined by a record and every `refs=` path tracked. Under `every-comment-ref` so must every id any comment line cites whose slug some record anchors, and every memory path such a line cites. |
+| `annotations.resolve-scope` | `every-comment-ref`, `notes` | `every-comment-ref` | Under `notes` every `refs=` id must be defined by a record and every `refs=` path tracked, read in the files carrying a note. Under `every-comment-ref` so must every id any comment line cites whose slug some record anchors, and every memory path such a line cites, read in every comment line of every profiled tracked file outside the memory root, whether or not it carries a note. |
 
 ## What the checks refuse
 
@@ -103,7 +103,8 @@ finding. An arm with nothing to grade prints `unarmed` and exits 0. The `check` 
   characters, a bare `gov:feature` segment, a malformed `refs=`), a `MUST` or `NEVER` block with no
   `refs=`, a dated note block, and under `required` an unheaded comment block the change touched.
 - **`resolve`** — a `refs=` id no record defines or a `refs=` path git does not track; under
-  `every-comment-ref` also such ids and memory paths on any comment line.
+  `every-comment-ref` also such ids and memory paths in every comment line of every profiled tracked file outside the memory root,
+  its summary `<n> comment line(s) over <f> file(s) · <k> findings`. Under `notes` it prints `unarmed` only where no note exists.
 - **`feature`** — an anchor no reuse entry of its tag names, an accepted entry whose anchor no line
   carries, a second anchor for one tag, and an anchor in a file no lexer reads. The entry-to-anchor
   direction binds an accepted entry only: a proposed entry whose anchor no line carries yet is listed,

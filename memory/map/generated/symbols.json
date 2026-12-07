@@ -46623,6 +46623,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "scan_comment_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "scan_commit_messages",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
