@@ -522,8 +522,9 @@ def check_plant_miss() -> tuple[bool, str]:
 def check_plant_precompact(here=None) -> tuple[bool, str]:
     repo = build_scratch_repo({"a.txt": "a\n", "b.txt": "b\n"})
     stub = build_scratch_dir("sbk")
-    (stub / "loop").mkdir()
-    (stub / "loop" / "position.py").write_text(
+    loop_dir = stub / launch.resolve_kit_dir("loop", "position.py", HERE).name
+    loop_dir.mkdir()
+    (loop_dir / "position.py").write_text(
         'import json\nprint(json.dumps({"next": {"item": "item.fx.unit-pass"}}))\n', encoding="utf-8")
     sid = "s-compact"
     env = {k: v for k, v in os.environ.items() if k != "GOV_ACT"} | {"GOV_NODE": "fx"}
@@ -535,7 +536,7 @@ def check_plant_precompact(here=None) -> tuple[bool, str]:
                      run_git(repo, "ls-files", "-s"))
     before = state()
     said = run_precompact({"session_id": sid, "trigger": "auto", "cwd": str(repo), "transcript_path": ""},
-                          here=stub / "runtime")
+                          here=stub / HERE.name)
     after = state()
     log = journal.resolve_journal_root(repo) / journal.PRODUCER_FILES[journal.PRODUCER]
     lines = [ln for ln in log.read_text(encoding="utf-8").splitlines() if "class=compaction" in ln]
