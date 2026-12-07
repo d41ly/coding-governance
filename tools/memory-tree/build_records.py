@@ -1257,7 +1257,7 @@ def derive_record_origin(root, reconstructed_from=None, imported_from=None):
                          "give both or neither")
     if not sources:
         raise ValueError(f"--reconstructed-from {sha} names no --source <path>, and a reconstruction reads one")
-    got = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}"], cwd=str(root),
+    got = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "--end-of-options", f"{sha}^{{commit}}"], cwd=str(root),
                          capture_output=True, text=True, encoding="utf-8")
     full = got.stdout.strip()
     if got.returncode != 0 or not SHA40.fullmatch(full):
