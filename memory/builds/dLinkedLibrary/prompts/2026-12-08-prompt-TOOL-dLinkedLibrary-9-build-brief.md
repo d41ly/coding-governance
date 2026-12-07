@@ -54,7 +54,7 @@ Build `TOOL-dLinkedLibrary-9` from its spec `memory/builds/dLinkedLibrary/spec/2
   `path#symbol` or blob-pinned, never a bare `path:line`.
 - Rev-5 re-aligned this spec to `507f1fa94`, after TOOL-dLinkedLibrary-8 landed the door's origin
   (`tools/memory-tree/build_records.py#write_new_record`). `tools/gate-legs.json` is rendered by
-  `python tools/memory-tree/leg_factory.py --write`, never by hand, and it is on the `watch:` list of
+  `python tools/run-gates/leg_factory.py --write`, never by hand, and it is on the `watch:` list of
   `memory/guides/SESSION-KICKOFF.md`, so re-stamp that manifest's `last-audit:` line in the same commit.
   TOOL-dLinkedLibrary-51 builds beside you over a disjoint write set and owns `help/adopt.md`; your help page
   links it and never edits it.
