@@ -277,7 +277,7 @@ Preconditions this unit calls and does not build, each read at the run branch's 
 - **consumes-from** `TOOL-dLinkedLibrary-11` — `annotation-resolve-legacy`, with `untouched-long-blocks` and `check_block_budget`, the populations whose `[[ledger]]` rows name this unit's leg as their `leg`, and the `budget` arm, which the leg holds dark (section 8 F6)
 - **consumes-from** external — the memory-tree policy read `tools/memory-tree/tree_lib.py#read_policy_value` (TOOL-aNimbleMend-8), the hooks kit's exported readers `tools/hooks/scratch-guard.js#readPolicyValue` and `tools/hooks/scratch-guard.js#scanCommandHeads`, the `resolve_bash_js` block, TOOL-dWitnessedBar-11's leg factory, `settings-merge.py --fragment` and the runlog kit's transcript readers
 - **hands-off** `TOOL-dLinkedLibrary-52` — the `annotations selftest` and read-hook legs and the read hook's bounds, which unit 52 completes (ids 37, 48, 73)
-- **hands-off** external — the repair unit section 8 F6 recommends, which the main loop adds to this build through `unattended.sh --rescope dLinkedLibrary --act add` with the id it mints: it redefines a touched comment block, observes the predicate over the real tree, and turns the `budget` arm on by re-declaring the `annotations` leg's argv as `check` with no `--only`
+- **hands-off** `TOOL-dLinkedLibrary-107` — the `annotations` leg's `--only` arm set, which unit 107, the repair unit section 8 F6 recommends, re-declares as plain `check` with no `--only`, turning the `budget` arm on once it redefines a touched comment block and observes the predicate over the real tree
 
 ## 4. Design
 
@@ -550,7 +550,7 @@ New arm: tools/runlog/selftest.py · covers AC6 AC7 · `follow_through.py`'s pla
   The leg states what it does not check (S1), and the arm's plants still run red and green under
   `annotations selftest`, so the gate practice holds.
   Recommendation, filed by the main loop through `unattended.sh --rescope dLinkedLibrary --act add`
-  with the id it mints: a repair unit that redefines a touched comment block so a version mint and a
+  as `TOOL-dLinkedLibrary-107`: a repair unit that redefines a touched comment block so a version mint and a
   code edit beside a header do not count, settles the whole-file comment region, runs that predicate
   over the real tree before it lands, extends `--fixture --plant budget-touched` with a header-only
   touch observed red and then green, and re-declares the `annotations` leg's argv as `check` with no
@@ -629,6 +629,10 @@ New arm: tools/runlog/selftest.py · covers AC6 AC7 · `follow_through.py`'s pla
   divergence, and the ceiling is still measured at the first clean run.
   R4, the rest holds: Files touched names the same paths, so the section 7 leg line is re-derived
   unchanged.
+- rev-7 · 2026-12-07 · section 3 Edges · section 8 F6 · the external hand-off to the repair unit
+  becomes `**hands-off** `TOOL-dLinkedLibrary-107``, the id it was filed under, mirroring that unit's
+  consumes-from edge, and F6's recommendation names the id; the status line is left to the pass, by
+  the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief, item E1.
 
 ## 10. Reuse audit
 

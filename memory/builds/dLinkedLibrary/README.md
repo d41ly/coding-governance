@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 93 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -133,14 +133,15 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-17 — typed edges from annotations, front matter, dossiers and decision rows, and the span rule with `gov:end <tag>`](spec/2026-10-26-spec-TOOL-dLinkedLibrary-17.md) | 13 | 2 | CLOSED | rev-6 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-39 — the anchor arm reds an accepted entry with no anchor line and lists a proposed one without red](spec/2026-10-26-spec-TOOL-dLinkedLibrary-39.md) | 13 | 2 | CLOSED | rev-3 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-44 — the resolve arm's default population: every comment line of every profiled file, not only files that carry a note](spec/2026-10-26-spec-TOOL-dLinkedLibrary-44.md) | 13 | 2 | CLOSED | rev-2 | 2026-12-07 |
-| [TOOL-dLinkedLibrary-11 — the annotation resolve check's legacy and the untouched long comment blocks registered as ledger populations](spec/2026-10-26-spec-TOOL-dLinkedLibrary-11.md) | 14 | 2 | CLOSED | rev-8 | 2026-12-07 |
+| [TOOL-dLinkedLibrary-11 — the annotation resolve check's legacy and the untouched long comment blocks registered as ledger populations](spec/2026-10-26-spec-TOOL-dLinkedLibrary-11.md) | 14 | 2 | CLOSED | rev-9 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-41 — the span arm reads `iter_family` on its own conventions: a top-level pair at depth 1, a lead that carries its space](spec/2026-10-26-spec-TOOL-dLinkedLibrary-41.md) | 14 | 2 | WONTDO | rev-2 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-7 — the `annotations` leg, the lookup under `annotations.lookup`, the read hook on shell reads, and the follow-through test](spec/2026-10-26-spec-TOOL-dLinkedLibrary-7.md) | 15 | 2 | INPROGRESS | rev-6 | 2026-12-07 |
+| [TOOL-dLinkedLibrary-107 — the `budget` arm's touched block redefined, so a version mint and a code edit beside a header do not count, and the arm turned on in the `annotations` leg](spec/2026-12-07-spec-TOOL-dLinkedLibrary-107.md) | 16 | 2 | DEFERRED | rev-1 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-21 — the ctags extractor pack: definitions and ranges for every language the built-in extractors do not read](spec/2026-10-26-spec-TOOL-dLinkedLibrary-21.md) | 16 | 2 | CLOSED | rev-5 | 2026-12-07 |
-| [TOOL-dLinkedLibrary-14 — the code reader: `gov map code`, and `gov code show`, `callers`, `tests` and `where`, `git grep` its floor](spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md) | 17 | 2 | DEFERRED | rev-5 | 2026-12-07 |
-| [TOOL-dLinkedLibrary-15 — code purposes: derived first from docstrings and headers, an agent's pass for the rest as `memory.code-enrich` says, keyed to body hashes and joined both ways with a pending population](spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md) | 18 | 2 | DEFERRED | rev-4 | 2026-12-07 |
-| [TOOL-dLinkedLibrary-16 — the code replay: a unit's files read and its lookups counted with the `code` slot and without, scored by the scorer factory against the seed alone](spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md) | 19 | 2 | DEFERRED | rev-6 | 2026-11-05 |
-| [TOOL-dLinkedLibrary-46 — the `code record selftest` leg, which runs the code reader's, the enrichment's and the ctags pack's selftests the arm lines claimed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md) | 19 | 2 | DEFERRED | rev-4 | 2026-10-28 |
+| [TOOL-dLinkedLibrary-14 — the code reader: `gov map code`, and `gov code show`, `callers`, `tests` and `where`, `git grep` its floor](spec/2026-10-26-spec-TOOL-dLinkedLibrary-14.md) | 17 | 2 | DEFERRED | rev-6 | 2026-12-07 |
+| [TOOL-dLinkedLibrary-15 — code purposes: derived first from docstrings and headers, an agent's pass for the rest as `memory.code-enrich` says, keyed to body hashes and joined both ways with a pending population](spec/2026-10-26-spec-TOOL-dLinkedLibrary-15.md) | 18 | 2 | DEFERRED | rev-5 | 2026-12-07 |
+| [TOOL-dLinkedLibrary-16 — the code replay: a unit's files read and its lookups counted with the `code` slot and without, scored by the scorer factory against the seed alone](spec/2026-10-26-spec-TOOL-dLinkedLibrary-16.md) | 19 | 2 | DEFERRED | rev-7 | 2026-12-07 |
+| [TOOL-dLinkedLibrary-46 — the code record's selftest aggregate, which runs the code reader's and the enrichment's selftests under the `playbook render selftest` leg the arm lines claimed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md) | 19 | 2 | DEFERRED | rev-5 | 2026-12-07 |
 | [TOOL-dLinkedLibrary-8 — retrofit's record kinds, the `origin` field, and the `adopt` program the core's own command runs](spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md) | 20 | 2 | DEFERRED | rev-6 | 2026-11-05 |
 | [TOOL-dLinkedLibrary-47 — the `adopt program selftest` leg, which runs the adopt program's plants unit 8's arm line claimed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md) | 21 | 2 | DEFERRED | rev-3 | 2026-10-28 |
 | [TOOL-dLinkedLibrary-51 — the CI census reads every workflow file, every line a job runs, and refuses a job that publishes, pushes or holds a write grant](spec/2026-10-26-spec-TOOL-dLinkedLibrary-51.md) | 21 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -165,7 +166,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-57 — the reuse-lookup step's witness keyed on the `MAP_CLI` value its before-image recorded](spec/2026-10-27-spec-TOOL-dLinkedLibrary-57.md) | 26 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-58 — the reuse-lookup step over a target that holds no `.unattended.conf`: nothing created, the witness green](spec/2026-10-27-spec-TOOL-dLinkedLibrary-58.md) | 26 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-89 — the CI census reads GitLab's `spec:` header document and refuses a job an `inputs` interpolation reaches](spec/2026-10-27-spec-TOOL-dLinkedLibrary-89.md) | 26 | 2 | DEFERRED | rev-3 | 2026-10-27 |
-| [TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them](spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md) | 27 | 2 | DEFERRED | rev-5 | 2026-10-28 |
+| [TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them](spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md) | 27 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dLinkedLibrary-53 — the records-and-observations half of the round-1 audit's minors: 11 findings closed by a criterion, a waiver row or a declaration](spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md) | 27 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-69 — the lookup's retirement step reads `MAP_CLI` the way bash `source` reads it](spec/2026-10-27-spec-TOOL-dLinkedLibrary-69.md) | 27 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-70 — the lookup's retirement step re-points every spelling of a lookup-naming `MAP_CLI`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-70.md) | 27 | 2 | DEFERRED | rev-1 | 2026-10-27 |
@@ -196,11 +197,11 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 483 bound to this build, across 4 record folder(s).
+Records: 501 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106.
+Ids no `spec-audit` record has ever named: TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107.
 
 Ids whose spec moved past its audited revision: TOOL-dLinkedLibrary-1@rev-1 TOOL-dLinkedLibrary-10@rev-1 TOOL-dLinkedLibrary-11@rev-1 TOOL-dLinkedLibrary-12@rev-1 TOOL-dLinkedLibrary-13@rev-1 TOOL-dLinkedLibrary-14@rev-1 TOOL-dLinkedLibrary-15@rev-1 TOOL-dLinkedLibrary-16@rev-1
 TOOL-dLinkedLibrary-17@rev-1 TOOL-dLinkedLibrary-18@rev-1 TOOL-dLinkedLibrary-19@rev-1 TOOL-dLinkedLibrary-2@rev-1 TOOL-dLinkedLibrary-20@rev-1 TOOL-dLinkedLibrary-21@rev-1 TOOL-dLinkedLibrary-22@rev-1 TOOL-dLinkedLibrary-23@rev-1 TOOL-dLinkedLibrary-24@rev-1 TOOL-dLinkedLibrary-25@rev-1
@@ -215,7 +216,7 @@ TOOL-dLinkedLibrary-92@rev-1 TOOL-dLinkedLibrary-93@rev-1 TOOL-dLinkedLibrary-94
 
 <!-- gen:build-coverage -->
 
-Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 89 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 90 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 24
 - carried in parts: 1 (cl-dClosedLoop-0261)
@@ -262,7 +263,7 @@ Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 89 spec(s) 
 | 13 | `TOOL-dLinkedLibrary-17`, `TOOL-dLinkedLibrary-39`, `TOOL-dLinkedLibrary-44` | no |
 | 14 | `TOOL-dLinkedLibrary-11`, `TOOL-dLinkedLibrary-41` | yes |
 | 15 | `TOOL-dLinkedLibrary-7` | no |
-| 16 | `TOOL-dLinkedLibrary-21` | no |
+| 16 | `TOOL-dLinkedLibrary-107`, `TOOL-dLinkedLibrary-21` | yes |
 | 17 | `TOOL-dLinkedLibrary-14` | no |
 | 18 | `TOOL-dLinkedLibrary-15` | no |
 | 19 | `TOOL-dLinkedLibrary-16`, `TOOL-dLinkedLibrary-46` | yes |
@@ -302,7 +303,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief.md`, `2026-12-07-prompt-TOOL-dLinkedLibrary-7-build-brief.md` and 224 more under prompts/ |
+| briefs | `2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief.md`, `2026-12-07-prompt-TOOL-dLinkedLibrary-7-build-brief.md` and 242 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md`, `2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md` and 120 more under build/ |
 | red-fix | `2026-12-07-build-TOOL-dLinkedLibrary-11-red-fix-16.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md` and 14 more under build/ |
