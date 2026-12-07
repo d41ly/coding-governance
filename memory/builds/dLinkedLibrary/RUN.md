@@ -372,3 +372,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T16:39:26Z draw · re-dispatch · TOOL-dLinkedLibrary-14 · 48/186 · 20261207T163926Z-efa765
 
 2026-12-07T16:39:26Z dispatch · item 91ecd16c TOOL-dLinkedLibrary-14 · reason tools/playbook/gov_code.py tools/lib/scan_words.py tools/lib/resolve-python.test.sh tools/drift-audit/drift_report.py tools/govkit/usage.toml tools/playbook/README.md help/code.md help/README.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-acceptance-ledger.md
+
+2026-12-07T17:22:09Z brief · item TOOL-dLinkedLibrary-15 · reason 9b26f2fc37f3 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-15-build-brief.md
+
+2026-12-07T17:22:14Z brief · item TOOL-dLinkedLibrary-16 · reason 0e8f28d9e83d memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-16-build-brief.md
+
+2026-12-07T17:32:02Z dispatch · item ec87d84c TOOL-dLinkedLibrary-15 · reason tools/playbook/code_enrich.py tools/playbook/gov_code.py tools/playbook/kit.toml tools/playbook/README.md tools/memory-tree/check-memory-hygiene.sh memory/guides/SESSION-KICKOFF.md tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt .governance/policy.json help/reference/policy.md tools/govkit/usage.toml help/code.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-15-acceptance-ledger.md
