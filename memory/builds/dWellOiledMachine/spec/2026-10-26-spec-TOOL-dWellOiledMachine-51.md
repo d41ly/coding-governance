@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 54 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 54 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0329@4e8f519b whole
 **Carries:** node:policy-key.build.spend-cap
@@ -39,7 +39,7 @@ the parked debt's review).
   `measured` with one `spend — NOTE · <why>` line, so a read failure never invents a cap. Observed by
   AC1, AC3.
 - **S2** — A build's spend, derived and never typed. `derive_build_spend(root, slug)` sums
-  `Tokens-In` plus `Tokens-Out`, and `Wall`, over the build's act records, kind `act`
+  `Tokens-in` plus `Tokens-out`, and `Wall`, over the build's act records, kind `act`
   (TOOL-dWellOiledMachine-32 S7, S8), read through `read_act_records(root, slug)`
   (TOOL-dWellOiledMachine-53 S4), which runs `record find --kind act --build <slug>`
   (TOOL-dTotalRecall-9 S3) split by `--paths` until no query prints the 40-row cap's total line, and
@@ -81,7 +81,7 @@ the parked debt's review).
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-32` — `act`, the act records whose `Tokens-In`, `Tokens-Out` and `Wall` the spend sums, and `write_act_record`, after which the cap is checked
+- **consumes-from** `TOOL-dWellOiledMachine-32` — `act`, the act records whose `Tokens-in`, `Tokens-out` and `Wall` the spend sums, and `write_act_record`, after which the cap is checked
 - **consumes-from** `TOOL-dWellOiledMachine-53` — `read_act_records`, the one read of act records, over `record find` and `record show`
 - **consumes-from** external — TOOL-dTotalRecall-9's `record find` and `record show`; TOOL-dDeclaredLoop-31's `--exhausted` and `derive_ending`; the unattended kit's `verb_close`
 
@@ -160,7 +160,7 @@ build `hz`, each with planted act records.
   per build with its summed tokens and acts, the `p50` and `p90` of `fx` and `gy` only, and the
   `measured` suggestion line.
   Red when: an open build enters the trend, a sum is off, or the suggestion is missing.
-- **AC2** — When `hz` holds an act record whose `Tokens-In` reads `withheld` under
+- **AC2** — When `hz` holds an act record whose `Tokens-in` reads `withheld` under
   `trace.cost = "tokens+wall"` and an ended pending act with no record, `python spend.py check hz`
   prints two `spend — unrecorded` lines and exits 1, and `unattended.sh --close hz` refuses naming
   them; with a cap set and `trace.cost = "none"` it prints `cap unenforceable` and exits 1.
@@ -176,7 +176,7 @@ build `hz`, each with planted act records.
 
 ## 7. Gates
 
-`policy check` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest`
+`policy check` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/spend.py · covers AC1 AC2 AC3 · each plant staged against a spend that counts withheld fields as zero and a cap check that never runs `--exhausted` · none
 
@@ -209,6 +209,7 @@ New arm: tools/runtime/spend.py · covers AC1 AC2 AC3 · each plant staged again
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-5 · 2026-12-07 · S2, §3 Edges and AC2, §7 · the consumed act record fields respelled as TOOL-dWellOiledMachine-32 rev-12 writes them inside `FIELD_KEY`, `Tokens-in` and `Tokens-out`, and §7 names the runtime points registry leg its files touched trip, by the brief 2026-12-07-prompt-TOOL-dWellOiledMachine-32-handback-brief.
 
 ## 10. Reuse audit
 

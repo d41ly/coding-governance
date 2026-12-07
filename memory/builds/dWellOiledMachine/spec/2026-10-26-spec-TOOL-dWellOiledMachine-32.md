@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry
 
-**Status:** INPROGRESS · rev-11 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-12 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 15 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0310@6e643d4a whole
 **Carries:** node:record-kind.act
@@ -26,6 +26,9 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-32-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-32-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-32-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-32-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.md) | journal | TOOL-dWellOiledMachine-48 |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-32-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-32-1-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-32-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-32-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-32-handback-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-32-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -95,15 +98,18 @@ say, and makes the run log's closed-schema leg read the same key.
   `tools/memory-tree/record-kinds.toml` (TOOL-dTotalRecall-1 S1, -18 S1): `tag = "record.act"`, `layer =
   "layer.runtime"`, `home = "memory/builds/*/build/*-act-*.md"`, `id-rule =
   "<date>-build-<unit id>-act-<n>.md"`, `schema = { form = "fields", source =
-  "{prefix}/memory-tree/build_records.py:KINDS.act.required", fields = [...] }`, `writer = "gov_record.py
+  "{prefix}/memory-tree/build_records.py:KINDS.act.required", fields = ["Act", "Item", "Work-order",
+  "Harness", "Session", "Node", "Cause", "Epoch", "Transcript", "Tokens-in", "Tokens-out", "Wall"] }`, `writer = "gov_record.py
   new act"`, `readers = []` with `readers-none = "read by the runtime kit's spend and trace and the run
   log's Acts table, never through a role's work-order read key"`, `lifecycle = "frozen"`, `check =
   "memory hygiene"` and `purpose = { text = "one role act's identity, cost and duration, written once at
   its exit", source = "owner" }`. The row joins through `python record_kinds.py new act` with `--purpose`,
   without which it exits 2; for a member of the typed kind list it writes the factory-sourced
   `schema.source` and the `id-rule`, and `check_record_kinds` reds a typed row sourced elsewhere
-  (`tools/memory-tree/record_kinds.py#check_row`). Its fields are `Act`, `Item`, `Work-Order`, `Harness`, `Session`, `Node`, `Cause`, `Epoch`,
-  `Transcript`, `Tokens-In`, `Tokens-Out` and `Wall`. `write_act_record <act> <result.json>` writes it
+  (`tools/memory-tree/record_kinds.py#check_row`). Its fields are `Act`, `Item`, `Work-order`, `Harness`, `Session`, `Node`, `Cause`, `Epoch`,
+  `Transcript`, `Tokens-in`, `Tokens-out` and `Wall`, each whole inside
+  `tools/memory-tree/build_records.py#FIELD_KEY`, which `#check_field_keys` grades every field name
+  against before the door writes and `#FIELD` reads back, the spelling the landed shape-run kind's `Out-tokens` follows. `write_act_record <act> <result.json>` writes it
   once, at the act's exit, through TOOL-dTotalRecall-2's door, `gov_record.py new act --build <slug>
   --unit <anchor> --title "act <act id>" --caused-by <anchor>` with the fields, `<anchor>` the unit id
   TOOL-dDeclaredLoop-3 §8 F2's rule gives. `tools/memory-tree/build_records.py#write_new_record` refuses
@@ -115,7 +121,7 @@ say, and makes the run log's closed-schema leg read the same key.
   field, not part of the name (§8 F4). A call with no `--caused-by` is refused (TOOL-dTotalRecall-19
   S3), so the writer passes a target that resolves (§8 F5). Observed by AC5 and AC9.
 - **S8** — Cost and duration from the session's JSON result, never from a journal time of day (the
-  owner's AP-21): `Tokens-In` and `Tokens-Out` from its `usage`, `Wall` from its `duration_ms`
+  owner's AP-21): `Tokens-in` and `Tokens-out` from its `usage`, `Wall` from its `duration_ms`
   rendered by `render_wall` in `tools/runtime/act.py`. That function is a small pure helper carried in
   the runtime kit, in the three forms of the roles kit's (`tools/roles/handoff.py#render_wall`: `45s`,
   `7m47s`, `1h02m`), since a kit imports no sibling kit (TOOL-dGroundRules-1 §4;
@@ -131,17 +137,33 @@ say, and makes the run log's closed-schema leg read the same key.
 - **S10** — The run log's closed-schema leg reads the same key. `RECORD_SCHEMA`
   (`tools/runlog/record.py`) gains the value classes `act-id` (`act-[0-9a-f]{12}`) and
   `harness-session` (the UUID shape of `tools/roles/handoff.py#SESSION_ID_RE`), and the record
-  gains an `Acts` table, one row per act record of the run: `act`, `session`, `tokens` and `wall`. The
-  rows are found with `python gov_record.py find --kind act --build <slug>` (TOOL-dTotalRecall-9 S3),
+  gains an `Acts` table, one row per act record of the run: `act`, `session`, `tokens` and `wall`.
+  **Its section.** The table and its capped-total fact go under `Units`, a heading
+  `RECORD_SCHEMA["headings"]` already lists, so the heading list `#check_record_lines` compares whole
+  and the `Data` section list `#check_record_data` compares whole stay as they are:
+  `RECORD_SCHEMA["sections"]["Units"]` gains, after its `units` fact, the fact `acts`, templates
+  `{int} · shown {int}` and `{int} · not rendered past the find cap`, and, after its `by-status` table,
+  the table `acts`, header `act`, `session`, `tokens`, `wall`. Both checks grade only the facts and
+  tables a record carries and require none, so a landed run record, which carries neither, grades as
+  before. The rows are found with `python gov_record.py find --kind act --build <slug>` (TOOL-dTotalRecall-9 S3),
   run as a subprocess found through the inline `resolve_kit_dir` block, which prints keys only, at most
-  40 (`tools/memory-tree/record_find.py#FIND_CAP`), and has no run filter. Each key's `Act`, `Session`, `Tokens-Out` and `Wall` are read through
+  40 (`tools/memory-tree/record_find.py#FIND_CAP`), and has no run filter. Each key's `Act`, `Session`, `Tokens-out` and `Wall` are read through
   `gov_record.py show <key>` (its S5). The rows kept are those whose record was added by a commit inside
   the run's own `window`, the `window` field of `tools/runlog/record.py#RECORD_SCHEMA`.
   A `find` whose last line is the `<total> rows match` line is never read as a whole population: the
-  table is not rendered, and the record says why, naming the total, until the uncapped `find --all` §8 F6 asks of dTotalRecall lands (§8 F8). `tools/runlog/record.py#check_records`
+  table is not rendered, and the `acts` fact's second template names the total, until the uncapped `find --all` §8 F6 asks of dTotalRecall lands (§8 F8).
+  **The `uuid` narrowing.** `RECORD_SCHEMA["forbidden"]["uuid"]`, which `#scan_forbidden` applies to
+  every line of a record and `#build_forbidden` hands `#render_cell`, narrows in
+  `tools/runlog/record.py` to admit one place: a UUID that is the whole `session` cell of a `Units`
+  `acts` row, in its markdown row or in that row's line of the `Data` twin, while `trace.identity`
+  reads `session`. `#check_record` hands `#scan_forbidden` the line and column span of each such cell,
+  found by the same table parse `#check_record_lines` and `#check_record_data` make, and the `uuid`
+  rule skips exactly those spans; `#render_cell` skips the forbidden shapes for a `harness-session`
+  cell under `session` only. Every other place keeps the rule whole under every value of the key: a
+  UUID in another cell of the row, another table, a fact or the head is refused. `tools/runlog/record.py#check_records`
   reads `trace.identity` and refuses a `harness-session` value unless it is `session`, so the leg that
   refused every session id (the module docstring of `tools/runlog/record.py`) now refuses exactly what
-  the key forbids. Observed by AC7.
+  the key forbids. Observed by AC7, AC11 and AC12.
 - **S11** — The page `help/runtime.md` gains the act id, `session: pending`, the start-event bound, the
   act record's fields and the two keys' values. Observed by AC8.
 - **S12** — The record door's node-writer arm (§8 F7). As built, `read_mint_authority`
@@ -235,8 +257,10 @@ state: launching
 | `start-event` | capability name | `CAPABILITY_NAMES`, `tools/runtime/harness.py` |
 | `<git-common-dir>/gov/acts/` | node-local home | the pending records |
 | `act` | record kind row | `tools/memory-tree/record-kinds.toml` |
+| `Act`, `Item`, `Work-order`, `Harness`, `Session`, `Node`, `Cause`, `Epoch`, `Transcript`, `Tokens-in`, `Tokens-out`, `Wall` | act record fields, each inside `FIELD_KEY` | `KINDS`, `tools/memory-tree/build_records.py` |
 | `act-id`, `harness-session` | value classes | `RECORD_SCHEMA`, `tools/runlog/record.py` |
-| `Acts` | record table | `tools/runlog/record.py` |
+| `Acts` | record table `acts` and fact `acts`, under the `Units` section | `RECORD_SCHEMA`, `tools/runlog/record.py` |
+| the `uuid` narrowing | forbidden-rule span skip | `scan_forbidden`, `render_cell`, `check_record`, `tools/runlog/record.py` |
 | `act — launch failed` | output line | `tools/runtime/act.py` |
 | `read_run_session` | function | `tools/memory-tree/build_records.py` |
 | `session` | `read_lease_class` parameter | `tools/loop/placement.py` |
@@ -247,9 +271,18 @@ py.function` at the pass.
 
 ### Migration
 
-Additive: the record kind, the classes and the table are new, and a run with no act record renders
-the table empty and says so in the record's own words. The leg's refusal narrows from every session
-id to session ids under `act-only` and `salted`, so no landed record turns red.
+Additive, with no heading added: the record kind, the two value classes, and the `Units` section's
+`acts` fact and `acts` table are new. `RECORD_SCHEMA["headings"]` and the `Data` block's section set,
+which `tools/runlog/record.py#check_record_lines` and `#check_record_data` compare whole, are
+unchanged, so the 40 landed run records (PINNED 2026-12-07, `git ls-files
+'memory/builds/*/build/*-runlog-*.md'`), none carrying an `acts` fact or table, grade as before and
+need no rewrite (AC12). A run with no act record renders the fact `acts: 0 · shown 0` and no table.
+The `uuid` rule of `RECORD_SCHEMA["forbidden"]` narrows in `tools/runlog/record.py` at one place only,
+the `session` cell of a `Units` `acts` row and its `Data` twin line under `trace.identity = session`
+(S10, AC11): no landed record carries such a cell, and every other UUID is refused as before. The
+leg's refusal of a session id narrows from every session id to session ids under `act-only` and
+`salted` and every one outside that cell, so no landed record turns red. Reversing it drops the fact,
+the table, the classes and the span skip, and a record carrying any of them reads red again.
 
 ### Files touched (estimate)
 
@@ -322,7 +355,7 @@ after one second, one never printing it, one printing a JSON result.
   figure: the 2-second bound is PINNED for the fixture; the default 60 is the constant's.
 - **AC5** — When `write_act_record` reads the stub's JSON result under `trace.cost = "tokens+wall"`,
   the committed `-act-<n>.md` record, its `Act` field the act id and its `Caused-by` the anchor unit,
-  carries `Tokens-In`, `Tokens-Out` and a `Wall` rendered from `duration_ms`; under `tokens` its `Wall` reads `withheld`; under `none` all three do.
+  carries `Tokens-in`, `Tokens-out` and a `Wall` rendered from `duration_ms`; under `tokens` its `Wall` reads `withheld`; under `none` all three do.
   Red when: a cost field is filled from a journal time, or `none` leaves one filled.
 - **AC6** — When the planted policy sets `trace.identity = "session"`, the record's `Session` holds
   the UUID and `Transcript` reads `transcript=claude-code:<uuid>`; under `act-only` and under `salted`
@@ -350,6 +383,19 @@ after one second, one never printing it, one printing a JSON result.
   the holder; and run with `CLAUDE_CODE_SESSION_ID=s-other` under the `s-run` lease it is refused as today.
   Red when: a sessionless mint is admitted under a lease another session or node holds, or refused
   under its own run's.
+- **AC11** — When `python runlog.py check-records` grades a planted record under
+  `trace.identity = "session"` whose `Units` `acts` row carries a UUID as its whole `session` cell, and
+  that row's `Data` twin line the same UUID, it passes; the same record with a UUID also in that row's
+  `tokens` cell, in an `Anomalies` row, or in the `units` fact is refused naming the `uuid` rule at that
+  line; and under `act-only` the `session`-cell UUID is refused naming the `uuid` rule.
+  Red when: the admitted cell is refused under `session`, or a UUID outside it passes under any value.
+- **AC12** — When `python runlog.py check-records` runs over the repository's landed run records it
+  exits 0 as at the base; when it grades a planted record whose `## Units` carries the `acts` fact
+  after `units` and the `acts` table after `by-status`, with their `Data` twin, it passes, and the
+  same fact or table under `## Coverage` is refused; and `python -c "import sys;
+  sys.path.insert(0, 'tools/runlog'); import record; print(record.RECORD_SCHEMA['headings'])"` prints
+  the eight headings of the base, `Data` last.
+  Red when: a landed run record turns red, the heading list changes, or the table passes outside `Units`.
 
 ## 7. Gates
 
@@ -360,7 +406,7 @@ runs it where it exists.
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `act.py --fixture`'s two adapter tables and three stubs, staged against a launcher that mints no act · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC10 · the `node-writer` plant run beside the record door's lease arms, staged against the base `read_mint_authority`, which refuses every sessionless mint under a live lease · none
-New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row under each `trace.identity` value, staged against the base schema, which refuses every session id · none
+New arm: tools/runlog/selftest.py · covers AC7 AC11 AC12 · a session id in an `Acts` row under each `trace.identity` value, a UUID beside it outside the `session` cell, and the `acts` fact and table under `Units` and under `Coverage`, staged against the base schema, which refuses every session id and declares no `acts` · none
 
 ## 8. Open questions
 
@@ -480,6 +526,11 @@ New arm: tools/runlog/selftest.py · covers AC7 · a session id in an `Acts` row
   refuses (F10); the fixture plants `claude-code` tables; dTotalRecall's door and `find` are built;
   `tools/runtime/launch.py` leaves Files touched; every bare line citation re-cited; by the brief
   2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
+- rev-12 · 2026-12-07 · S7, S8, S10, §4 Inventory and Migration, AC5, AC11 and AC12 (added), §7 · the
+  act record's fields renamed inside `FIELD_KEY` (`Work-order`, `Tokens-in`, `Tokens-out`), the `Acts`
+  table and its `acts` fact placed under the landed `Units` heading, and the `uuid` rule narrowed to
+  the `acts` table's `session` cell under `trace.identity = session`, by the brief
+  2026-12-07-prompt-TOOL-dWellOiledMachine-32-handback-brief.
 
 ## 10. Reuse audit
 

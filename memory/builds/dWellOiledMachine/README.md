@@ -171,7 +171,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-967 — the workflows kit's spec-audit opt-in refusals onto renderRefusal](spec/2026-12-06-spec-TOOL-dWellOiledMachine-967.md) | 14 | 2 | CLOSED | rev-2 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-974 — `policy.py lists --check|--write <population> --derived <file>`, the shrink list's verb over any registered plain-name population](spec/2026-12-06-spec-TOOL-dWellOiledMachine-974.md) | 14 | 2 | CLOSED | rev-1 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-2 — the `next` verb over the position function, the `next —` micro-format, and every declared command ending with one](spec/2026-10-26-spec-TOOL-dWellOiledMachine-2.md) | 15 | 2 | CLOSED | rev-9 | 2026-12-07 |
-| [TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry](spec/2026-10-26-spec-TOOL-dWellOiledMachine-32.md) | 15 | 2 | INPROGRESS | rev-11 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-32 — the act as the key: minted at launch with the harness session id, its record, its cost and duration, and the identity committed records may carry](spec/2026-10-26-spec-TOOL-dWellOiledMachine-32.md) | 15 | 2 | INPROGRESS | rev-12 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find](spec/2026-10-26-spec-TOOL-dWellOiledMachine-39.md) | 16 | 2 | DEFERRED | rev-8 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-67 — launch_act branches on the measured values of `preset-session-id`, and `start-event` becomes a measured row](spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md) | 16 | 2 | DEFERRED | rev-4 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented](spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md) | 17 | 2 | DEFERRED | rev-7 | 2026-12-06 |
@@ -208,7 +208,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-70 — the slot reap and the stale-lock break by rename into a graveyard, with the residual window named](spec/2026-10-27-spec-TOOL-dWellOiledMachine-70.md) | 36 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-45 — the admission queue: every spawn and Workflow call waits its turn under `runtime.agents-in-flight`, clamped to the share it can hold, and handed to the executor past the hook's hold](spec/2026-10-26-spec-TOOL-dWellOiledMachine-45.md) | 37 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-66 — refusal rows and rule lines for the act-binding and in-flight admission packs](spec/2026-10-27-spec-TOOL-dWellOiledMachine-66.md) | 37 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-53 — admission under `runtime.admission-scope`: the node's plan and hardware ledgers, charged by every project and weighed by the profile's shares](spec/2026-10-26-spec-TOOL-dWellOiledMachine-53.md) | 38 | 2 | DEFERRED | rev-3 | 2026-10-28 |
+| [TOOL-dWellOiledMachine-53 — admission under `runtime.admission-scope`: the node's plan and hardware ledgers, charged by every project and weighed by the profile's shares](spec/2026-10-26-spec-TOOL-dWellOiledMachine-53.md) | 38 | 2 | DEFERRED | rev-4 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-52 — the node beat: the supervisor's beat carrying the node's capacity, free slots, load, holds and plan allowance, and nothing of another project](spec/2026-10-26-spec-TOOL-dWellOiledMachine-52.md) | 39 | 2 | DEFERRED | rev-5 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped](spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md) | 40 | 2 | DEFERRED | rev-7 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained](spec/2026-10-26-spec-TOOL-dWellOiledMachine-27.md) | 41 | 2 | DEFERRED | rev-6 | 2026-10-27 |
@@ -226,7 +226,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-54 — discovery and the pick: one read of a project's claimable ready set, a pure replaceable pick filtered by the node profile, and the preset check refusing a harness with no model](spec/2026-10-26-spec-TOOL-dWellOiledMachine-54.md) | 51 | 2 | DEFERRED | rev-6 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-42 — `gov-session` retired with an upgrade step: a hand-off becomes an `intake` message or a unit offered at placement, every reader re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md) | 52 | 2 | DEFERRED | rev-4 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-34 — `gov trace <key>` and `gov why <key>` over the one index, one timeline engine bounded by `trace.rows`, and the health and stall logs folded into the journal grammar](spec/2026-10-26-spec-TOOL-dWellOiledMachine-34.md) | 53 | 2 | DEFERRED | rev-6 | 2026-10-28 |
-| [TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says](spec/2026-10-26-spec-TOOL-dWellOiledMachine-51.md) | 54 | 2 | DEFERRED | rev-4 | 2026-10-28 |
+| [TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says](spec/2026-10-26-spec-TOOL-dWellOiledMachine-51.md) | 54 | 2 | DEFERRED | rev-5 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-65 — the stall journal line carries the limit's reset, and the limit hold reads it there](spec/2026-10-27-spec-TOOL-dWellOiledMachine-65.md) | 54 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice](spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md) | 55 | 2 | DEFERRED | rev-7 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-81 — the stall line's reset read from the transcript's measured limit record, never from an unmeasured payload field](spec/2026-10-27-spec-TOOL-dWellOiledMachine-81.md) | 55 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 476 bound to this build, across 4 record folder(s).
+Records: 479 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -449,7 +449,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-06-prompt-TOOL-dWellOiledMachine-974-adopt-brief.md`, `2026-12-06-prompt-TOOL-dWellOiledMachine-974-2-spec-writer.md` and 172 more under prompts/ |
+| briefs | `2026-12-07-prompt-TOOL-dWellOiledMachine-32-handback-brief.md`, `2026-12-07-prompt-TOOL-dWellOiledMachine-32-2-spec-writer.md` and 175 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-07-build-TOOL-dWellOiledMachine-966-red-fix-30.md`, `2026-12-07-build-TOOL-dWellOiledMachine-2-red-fix-32.md` and 30 more under build/ |

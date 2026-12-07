@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-53 — admission under `runtime.admission-scope`: the node's plan and hardware ledgers, charged by every project and weighed by the profile's shares
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 38 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 38 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0331@df99638c whole
 **Carries:** node:policy-key.runtime.admission-scope
@@ -73,7 +73,7 @@ node profile's shares and count free slots against its capacity (v2 P40, cloud-a
   prints at most 40 rows and no content, its last line `<total> rows match` past that, so while a
   query prints that line the read re-queries with a `--paths` glob ending `-act-<p>*.md`, `<p>` one
   hex digit longer, until none does: the act id is 12 hex digits (TOOL-dWellOiledMachine-32 S1), so
-  the split ends. Each row's `Item`, `Wall`, `Tokens-In` and `Tokens-Out` are read through
+  the split ends. Each row's `Item`, `Wall`, `Tokens-in` and `Tokens-out` are read through
   `gov_record.py show <key>` (its S5), and `ledgers.py` keeps the rows whose `Item` is the kind. A
   failed read leaves the estimate at the ceiling. Its `expires-utc` is the charge plus those hours, a backstop for a holder that dies.
   Each reservation witnesses the pool reading it was admitted against, `plan-source` and
@@ -257,7 +257,7 @@ Each case runs `python ledgers.py fixture --case <name>` from the runtime kit di
 
 ## 7. Gates
 
-`lexicon naming predicates` · `govkit acceptance matrix` · `straggler-guard arms` · `memory hygiene` · `runtime selftest`
+`lexicon naming predicates` · `govkit acceptance matrix` · `straggler-guard arms` · `memory hygiene` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each fixture case, staged by its planted break: a charge skipped under `session`, equal caps, a forged project admitted, a newer major read, the estimate ignoring the rows · none
 
@@ -283,6 +283,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each
   keys through a `policy.py get` subprocess, per the parents' cross-check
   `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 136 and 137.
 - rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-4 · 2026-12-07 · S4, §7 · the consumed act record fields respelled as TOOL-dWellOiledMachine-32 rev-12 writes them inside `FIELD_KEY`, `Tokens-in` and `Tokens-out`, and §7 names the runtime points registry leg its files touched trip, by the brief 2026-12-07-prompt-TOOL-dWellOiledMachine-32-handback-brief.
 
 ## 10. Reuse audit
 
