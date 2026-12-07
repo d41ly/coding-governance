@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-46 — the code record's selftest aggregate, which runs the code reader's and the enrichment's selftests under the `playbook render selftest` leg the arm lines claimed
 
-**Status:** INPROGRESS · rev-5 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-5 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 19 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 

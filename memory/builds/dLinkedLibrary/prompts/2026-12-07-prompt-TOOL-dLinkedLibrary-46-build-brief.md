@@ -38,7 +38,7 @@ Build `TOOL-dLinkedLibrary-46` from its spec `memory/builds/dLinkedLibrary/spec/
   `tools/playbook/kit.toml` with `leg = "playbook render selftest"` already, so there is nothing to re-point. Observe
   AC5 against that row and leave `tools/playbook/kit.toml` unwritten unless AC5's reading says otherwise.
 - `tools/run-gates/selftest-budgets.txt` moves only when AC4's reading of the `playbook render selftest` leg exceeds its
-  60 s row; time the aggregate by direct CLI (`bash tools/playbook/adopt-playbook.sh --selftest`) and write the reading
+  60 s row (PINNED, the `playbook render selftest` row of `tools/run-gates/selftest-budgets.txt`); time the aggregate by direct CLI (`bash tools/playbook/adopt-playbook.sh --selftest`) and write the reading
   into the row's reason only then.
 - Units 15 and 16 taught three more: a row of `memory/project/docs-undocumented.txt` that your work anchors must leave
   that list in the same pass; a commit touching a path on `memory/guides/SESSION-KICKOFF.md`'s `watch:` list counts
