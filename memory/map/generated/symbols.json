@@ -14968,6 +14968,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "derive_default_load",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "derive_default_preset",
       "kind": "function",
       "file": "tools/policy/presets.py"
@@ -19493,6 +19498,11 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "extract_card_lines",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "extract_card_parts",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -23663,6 +23673,11 @@
       "file": "tools/run-gates/run-gates.runlog.test.sh"
     },
     {
+      "id": "measure_start_context",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "measure_timeline_events",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -25171,6 +25186,11 @@
       "id": "print_card_held",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "print_card_load",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "print_card_ref",
@@ -26941,6 +26961,11 @@
       "id": "read_binding_message",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "read_binding_owner",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "read_bindings",
@@ -30231,6 +30256,11 @@
       "id": "read_load_block",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "read_load_tail",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "read_local_env_vars",
@@ -37490,6 +37520,11 @@
     {
       "id": "render_next_line",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "render_next_line",
+      "kind": "function",
       "file": "tools/loop/position.py"
     },
     {
@@ -44440,6 +44475,11 @@
     {
       "id": "run_load",
       "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "run_load",
+      "kind": "function",
       "file": "tools/policy/presets.py"
     },
     {
@@ -46661,6 +46701,11 @@
       "id": "run_verb",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "run_verb_bounded",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "run_verdict_route",
@@ -54313,9 +54358,24 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_load_cap",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "write_load_fixture",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_load_policy",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "write_load_stub",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "write_lock_row",

@@ -1041,6 +1041,10 @@ check_eq() {
     echo "FAIL $1"; printf '    want: %s\n    got:  %s\n' "$2" "$3"; fail=$((fail+1)); fi
 }
 read_cell() { grep -m1 "^$1 — " "$(read_card_copy "$CCLONE" "$2")"; }   # $1=cell $2=session id
+# extract_card_lines <file> — a card verb's output less the default load's one `load —` line and its closing `next —`
+# line (TOOL-dWellOiledMachine-23), for the arms that compare the card's own bytes; no map renderer resolves in
+# these trees, so no map lines are printed.
+extract_card_lines() { grep -v -e '^load — ' -e '^next — ' "$1"; }
 # TOOL-aRoutedQuill-12 AC1 — `read_memory_root` reads the conf as bash does, every spelling bash accepts.
 eval "$(awk '/^read_memory_root\(\) \{$/,/^}$/' "$CHECK")"
 mkdir -p "$TMP/mr"
@@ -1109,8 +1113,9 @@ t1=$(date +%s)
 # TOOL-dWellOiledMachine-38 AC1: the binding carries the marker line, and the retired per-session home is never written.
 check_eq "WOM38 AC1 the binding holds one <!-- card --> line and no card is written at the retired home" "1|absent" \
   "$(grep -cx '<!-- card -->' "$CARD_HOME/$NONCE-t1.md" 2>/dev/null)|$([ -e "$CCLONE/.git/orientation/$NONCE-t1.md" ] && echo present || echo absent)"
-if cmp -s "$CARD_OUT" "$(read_card_copy "$CCLONE" "$NONCE-t1")"; then echo "ok   AC1 stdout equals the card's bytes"; pass=$((pass+1)); else
-  echo "FAIL AC1 stdout equals the card's bytes"; diff "$CARD_OUT" "$(read_card_copy "$CCLONE" "$NONCE-t1")" | sed 's/^/    /'; fail=$((fail+1)); fi
+if extract_card_lines "$CARD_OUT" | cmp -s - "$(read_card_copy "$CCLONE" "$NONCE-t1")"; then echo "ok   AC1 stdout equals the card's bytes, then the load's lines"; pass=$((pass+1)); else
+  echo "FAIL AC1 stdout equals the card's bytes, then the load's lines"; extract_card_lines "$CARD_OUT" | diff - "$(read_card_copy "$CCLONE" "$NONCE-t1")" | sed 's/^/    /'; fail=$((fail+1)); fi
+check_eq "WOM23 S5 the write's last line is its one next — line" "next|1" "$(tail -1 "$CARD_OUT" | cut -c1-4)|$(grep -c '^next — ' "$CARD_OUT")"
 
 # AC2 — every startup cell, each derived by the suite from git and compared to the card.
 wt_top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT" rev-parse --show-toplevel); wt_head=$(git -C "$CWT" rev-parse HEAD)
@@ -1211,7 +1216,7 @@ cp "$(read_card_copy "$CCLONE" "$NONCE-t1")" "$TMP/t1.before"
 cwt_map=$(ROOT="$CWT" MC_DIR="${CHECK%/*}" resolve_kit_file playbook instruction_units.py)
 run_card "AC5 --card --replay prints the stored card" "$CWT" 0 "orientation — $NONCE-t1 · written " --card --replay --session "$NONCE-t1"
 check_eq "AC5 replay = the instruction map, the stored bytes, then exactly one now — line" \
-  "$("$MC_PY" "$cwt_map" map --root "$CWT" </dev/null | tr -d '\r'; cat "$TMP/t1.before"; printf 'now — HEAD %s · card-wt · dirty %s · %s · keys view fresh · remote evidence\n' "$wt_head" "$(git -C "$CWT" status --porcelain | wc -l | tr -d '[:space:]')" "$wt_top")" "$(cat "$CARD_OUT")"
+  "$("$MC_PY" "$cwt_map" map --root "$CWT" </dev/null | tr -d '\r'; cat "$TMP/t1.before"; printf 'now — HEAD %s · card-wt · dirty %s · %s · keys view fresh · remote evidence\n' "$wt_head" "$(git -C "$CWT" status --porcelain | wc -l | tr -d '[:space:]')" "$wt_top")" "$(extract_card_lines "$CARD_OUT")"
 cmp -s "$TMP/t1.before" "$(read_card_copy "$CCLONE" "$NONCE-t1")" && { echo "ok   AC5 the file on disk is byte-identical after the replay"; pass=$((pass+1)); } \
   || { echo "FAIL AC5 the file on disk is byte-identical after the replay"; fail=$((fail+1)); }
 run_card "AC5 a second replay" "$CWT" 0 - --card --replay --session "$NONCE-t1"
@@ -1483,11 +1488,12 @@ unset CARD_OVERLAP_BOUND
 # `derive_map_block` call after the card in `print_replay`.
 # check_replay <name> <session> <want first lines> — $CARD_OUT against the stored card, one now — line.
 check_replay() {
-  local n; n=$(printf '%s\n' "$3" | wc -l | tr -d '[:space:]')
-  check_eq "$1: the map's lines come first" "$3" "$(head -n "$n" "$CARD_OUT")"
-  check_eq "$1: then the stored card's bytes, then one now — line" \
-    "$(<"$(read_card_copy "$R" "$NONCE-$2")")|1|now" \
-    "$(sed -n "$((n + 1)),\$p" "$CARD_OUT" | sed '$d')|$(grep -c '^now — ' "$CARD_OUT")|$(tail -1 "$CARD_OUT" | cut -c1-3)"
+  local n s="$TMP/card.out.s"; n=$(printf '%s\n' "$3" | wc -l | tr -d '[:space:]')
+  extract_card_lines "$CARD_OUT" > "$s"
+  check_eq "$1: the map's lines come first" "$3" "$(head -n "$n" "$s")"
+  check_eq "$1: then the stored card's bytes, then one now — line, then the next — line" \
+    "$(<"$(read_card_copy "$R" "$NONCE-$2")")|1|now|next" \
+    "$(sed -n "$((n + 1)),\$p" "$s" | sed '$d')|$(grep -c '^now — ' "$s")|$(tail -1 "$s" | cut -c1-3)|$(tail -1 "$CARD_OUT" | cut -c1-4)"
 }
 mkrepo mapnone
 run_card "map block: setup, a card with no playbook module" "$R" 0 - --card --write --session "$NONCE-t79a"
@@ -1514,6 +1520,94 @@ export CARD_MAP_BOUND=1
 run_card "map block: a map past the bound replays at exit 0" "$R" 0 - --card --replay --session "$NONCE-t79b"
 check_replay "map block: a map past the bound" t79b "map — skipped: the map did not answer within 1s"
 unset CARD_MAP_BOUND
+
+# TOOL-dWellOiledMachine-23 — the default load and the `next —` line, over a base repo carrying copies of the
+# runtime and policy kits, found in gov as the checker finds them and excluded from git, a committed
+# `.governance/policy.toml` per value, a capability table planted under GOV_HARNESS_TABLES, a stub `next.py` in
+# the runtime copy and a stub level-0 renderer `memory-tree/gov_map.py` tracked in the tree. Staged red by the
+# base script, which loads the card alone and prints no `next —` line.
+# WHAT THIS DOES NOT CHECK: the real `next` verb and the real renderer, which their own units' suites observe.
+WL_TAB="$TMP/wl.tables"; mkdir -p "$WL_TAB"
+WL_NEXT='next — item.build.unit · actor builder · key k1'
+write_load_cap() { # bytes, or empty for no measured row
+  if [ -n "$1" ]; then
+    printf '[[capability]]\nname = "session-start-output-cap"\nvalue = %s\nmeasured-on = "2026-12-07"\nbinary-version = "2.1.330"\n' "$1"
+  fi > "$WL_TAB/claude-code.toml"
+}
+write_load_policy() { printf '[memory]\n"default-load" = "%s"\n' "$1" > "$WL/.governance/policy.toml"; commit_all "$WL" "default-load $1"; }
+# write_load_stub <file> <python body> — a stub the engine runs, its stdout UTF-8 on every node.
+write_load_stub() { printf 'import sys, time\nsys.stdout.reconfigure(encoding="utf-8")\n%s\n' "$2" > "$1"; }
+# run_load <name> <session> <verb> — the verb under the planted table, a hand run naming its session.
+run_load() { GOV_HARNESS_TABLES="$WL_TAB" run_card "$1" "$WL" 0 - --card "--$3" --session "$NONCE-$2"; }
+# read_load_tail — the output from its `load —` line on, `|`-joined, or the last line where none prints.
+read_load_tail() { { grep -q '^load — ' "$CARD_OUT" && sed -n '/^load — /,$p' "$CARD_OUT" || tail -1 "$CARD_OUT"; } | tr -d '\r' | tr '\n' '|' | sed 's/|$//'; }
+mkrepo hookload; WL=$R; WL_RT="$WL/${MC_RT##*/}"
+wl_pk=$(ROOT="$GOVROOT" MC_DIR="${CHECK%/*}" resolve_kit_file policy policy.py)
+mkdir -p "$WL/.governance" "$WL/memory-tree" "$WL/memory" "$WL/policy"
+{ cp -r "$MC_RT_ROOT/$MC_RT/." "$WL_RT/" && rm -rf "$WL_RT/fixtures" && cp -r "${wl_pk%/*}/." "$WL/policy/" \
+  && printf '/policy/\n' >> "$WL/.git/info/exclude"; } \
+  || { echo "FAIL WOM23 fixture: no runtime or policy kit to copy from $GOVROOT"; fail=$((fail+1)); }
+write_load_stub "$WL_RT/next.py" "print('engine line')
+print('$WL_NEXT')"
+write_load_stub "$WL/memory-tree/gov_map.py" "print('map-line-1'); print('map-line-2'); print('map-line-3')"
+printf 'live line 1\nlive line 2\n' > "$WL/memory/LIVE.md"
+write_load_cap 100000
+# AC1 — each value: `card` adds nothing, `card-and-map` the stub renderer's stdout, `card-and-live` LIVE.md's bytes.
+write_load_policy card
+run_load "WOM23 AC1 a write under card" wl1 write
+check_eq "WOM23 AC1 card prints no load — line, and the next — line last" "0|$WL_NEXT" "$(grep -c '^load — ' "$CARD_OUT")|$(read_load_tail)"
+write_load_policy card-and-map
+run_load "WOM23 AC1 a write under card-and-map" wl1 write
+check_eq "WOM23 AC1 card-and-map prints the renderer's stdout under its load — line, then next —" \
+  "load — card-and-map · 33 bytes|map-line-1|map-line-2|map-line-3|$WL_NEXT" "$(read_load_tail)"
+write_load_policy card-and-live
+run_load "WOM23 AC1 a write under card-and-live" wl1 write
+check_eq "WOM23 AC1 card-and-live prints LIVE.md's bytes under its load — line, then next —" \
+  "load — card-and-live · 24 bytes|live line 1|live line 2|$WL_NEXT" "$(read_load_tail)"
+# AC2 — an act session loads no extra.
+write_load_policy card-and-map
+(cd "$WL" && "$MC_PY" "$CARD_SB" set "$NONCE-wl2" owner act-0123456789ab) >/dev/null 2>&1
+run_load "WOM23 AC2 a write for an act session" wl2 write
+check_eq "WOM23 AC2 an act session prints no load — line and no map" "0|0|$WL_NEXT" \
+  "$(grep -c '^load — ' "$CARD_OUT")|$(grep -c '^map-line-' "$CARD_OUT")|$(read_load_tail)"
+# AC6 — no measured row: the card alone, named.
+write_load_cap ""
+run_load "WOM23 AC6 a write under an unmeasured cap" wl1 write
+check_eq "WOM23 AC6 an unmeasured cap loads the card alone and says so" \
+  "load — card only: the hook output cap is unmeasured for claude-code|$WL_NEXT" "$(read_load_tail)"
+write_load_cap 100000
+# AC3 — a compaction's replay ends with the next — line, after now —; a silent verb is the terminal line.
+wl_pay=$(printf '{"session_id":"%s-wl1","source":"compact","hook_event_name":"SessionStart"}' "$NONCE")
+printf '%s' "$wl_pay" | (cd "$WL" && GOV_HARNESS_TABLES="$WL_TAB" bash "$CHECK" --card --replay > "$CARD_OUT" 2>&1); got=$?
+check_eq "WOM23 AC3 a compact replay exits 0, its last line the next — line, now — before it" "0|$WL_NEXT|now" \
+  "$got|$(tail -1 "$CARD_OUT")|$(grep -v -e '^map-line-' -e '^load — ' "$CARD_OUT" | tail -2 | head -1 | cut -c1-3)"
+cp "$WL_RT/next.py" "$TMP/wl.next"; write_load_stub "$WL_RT/next.py" "time.sleep(15)"
+printf '%s' "$wl_pay" | (cd "$WL" && CARD_NEXT_BOUND=1 GOV_HARNESS_TABLES="$WL_TAB" bash "$CHECK" --card --replay > "$CARD_OUT" 2>&1); got=$?
+check_eq "WOM23 AC3 a next verb past its bound ends the replay with the terminal line" "0|next — none · next verb did not answer" "$got|$(tail -1 "$CARD_OUT")"
+cp "$TMP/wl.next" "$WL_RT/next.py"
+grep -qE '^CARD_NEXT_BOUND=\$\{CARD_NEXT_BOUND:-10\}$' "$CHECK" && grep -qE '^CARD_LOAD_BOUND=\$\{CARD_LOAD_BOUND:-5\}$' "$CHECK" \
+  && { echo "ok   WOM23 S2 S5 the shipped bounds are CARD_NEXT_BOUND 10 and CARD_LOAD_BOUND 5"; pass=$((pass+1)); } \
+  || { echo "FAIL WOM23 S2 S5 the shipped bounds are CARD_NEXT_BOUND 10 and CARD_LOAD_BOUND 5"; grep -nE '^CARD_(NEXT|LOAD)_BOUND=' "$CHECK" | sed 's/^/    /'; fail=$((fail+1)); }
+# AC7 — an 8000-byte map under a 6000-byte cap is withheld and named; under 400 only three lines print.
+write_load_stub "$WL/memory-tree/gov_map.py" "print('\\n'.join(('map-line-%d' % n).ljust(79, '.') for n in range(1, 101)))"
+commit_all "$WL" "an 8000-byte map"
+write_load_cap 6000
+run_load "WOM23 AC7 a replay with the map over a 6000-byte cap" wl1 replay
+check_eq "WOM23 AC7 over the cap: the map withheld, one over-cap line, next — last, at most 6000 bytes" "0|1|$WL_NEXT|1" \
+  "$(grep -c '^map-line-' "$CARD_OUT")|$(grep -c '^load — over cap · [0-9]* bytes · cap 6000 · withheld map$' "$CARD_OUT")|$(tail -1 "$CARD_OUT")|$([ "$(wc -c < "$CARD_OUT")" -le 6000 ] && echo 1)"
+write_load_cap 400
+run_load "WOM23 AC7 a replay whose card alone is over a 400-byte cap" wl1 replay
+check_eq "WOM23 AC7 the card over the cap too: only the over-cap, now — and next — lines" "load|now|next" \
+  "$(sed 's/ — .*//' "$CARD_OUT" | tr -d '\r' | tr '\n' '|' | sed 's/|$//')"
+write_load_cap 100000
+# AC9 — no renderer in the tree, then a renderer past CARD_LOAD_BOUND: the card alone, named, next — last.
+git -C "$WL" rm -q memory-tree/gov_map.py && commit_all "$WL" "no renderer"
+run_load "WOM23 AC9 a write with no map renderer" wl1 write
+check_eq "WOM23 AC9 no renderer: the card alone, named, and next — last" "load — card only: no map renderer|$WL_NEXT" "$(read_load_tail)"
+write_load_stub "$WL/memory-tree/gov_map.py" "time.sleep(10)"; commit_all "$WL" "a silent renderer"
+CARD_LOAD_BOUND=1 run_load "WOM23 AC9 a write with a renderer past the bound" wl1 write
+check_eq "WOM23 AC9 a silent renderer: the card alone, named, no map" "load — card only: the map renderer did not answer|$WL_NEXT|0" \
+  "$(read_load_tail)|$(grep -c '^map-line-' "$CARD_OUT")"
 
 # TOOL-dPlacedRequest-9 AC5 — the card's `## pockets` section over a stub `pockets` verb the resolver finds
 # as the repo's one tracked `instruction_units.py`: the section sits immediately above `recent —` and the

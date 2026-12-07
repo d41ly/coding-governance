@@ -5836,5 +5836,29 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "runtime hook-cap fixtures",
+    "tag": "leg.gov.runtime-hook-cap-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "replays the hook-cap records against their claims",
+    "argv": [
+      "python",
+      "{prefix}/runtime/conformance.py",
+      "run",
+      "--replay",
+      "{prefix}/runtime/fixtures/hook-cap"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 60,
+    "enforces": [
+      "principle.p27"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

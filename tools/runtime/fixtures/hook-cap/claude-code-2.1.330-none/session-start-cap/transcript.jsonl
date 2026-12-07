@@ -1,0 +1,1 @@
+{"type": "attachment", "attachment": {"type": "hook_success", "hookEvent": "SessionStart", "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"map-line-1..................................", "hookName": "SessionStart:startup", "toolUseID": "SessionStart"}, "sessionId": "00000000-0000-4000-8000-000000000003"}

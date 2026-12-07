@@ -26,8 +26,9 @@ A RECORD is a directory `<adapter>-<version>/` holding `source` (its first line 
 where it came from), `record.toml` (`adapter`, `binary-version`, and `[claims]`, the rows it states) and one
 case directory per launch the spike decoder parses: `main` (the preset session id, the hooks and the hook
 bash, the schema), `resume`, `fork`, `on-failure` (a crashing hook under `onFailure = "block"`), `hook-trust`
-(a hook edited after trust), `live-inbox`, and `transcript` (the harness's own config directory and
-settings). A launch the record lacks reads `unmeasured`, never `no`. The probe hooks log each payload's key
+(a hook edited after trust), `live-inbox`, `session-start-cap` (a SessionStart hook's CAP_PROBE_BYTES context,
+the session's transcript kept, whose `hook_additional_context` attachment says what was delivered), and
+`transcript` (the harness's own config directory and settings). A launch the record lacks reads `unmeasured`, never `no`. The probe hooks log each payload's key
 names, never its values.
 
 WHAT IT DOES NOT CHECK: that a synthetic record is true of a binary, which only the live arm says; Codex
@@ -76,6 +77,7 @@ DEFAULT_INTERPRETER = "node"  # a fragment naming no interpreter runs under node
 GATED_MARK, PROBE_MARK, INBOX_MARK = "conformance-gated", "conformance-probe", "INBOX-2"
 SCHEMA = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
 POLICY_BOUND, LAUNCH_BOUND = 60, 600  # seconds a policy read, and a probe launch, may take
+CAP_PROBE_BYTES = 32768  # the `session-start-cap` probe's map, the level-0 map's default budget (TOOL-dWellOiledMachine-23 S6)
 VERSION_RE = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 PROBE_HOOK = '''"""The conformance fixture's probe hook: append one line naming the payload's KEYS to hooks.jsonl."""
 import json, os, sys
@@ -98,6 +100,9 @@ with open(os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd(), "hoo
     f.write(json.dumps(line) + "\\n")
 if mode == "crash":
     raise RuntimeError("the conformance probe's crashing hook")
+if mode == "cap":  # 512 lines `map-line-<n>` padded to 64 bytes, 32768 in all, the last newline a dot so no trim moves it
+    text = "".join(("map-line-%d" % n).ljust(63, ".") + "\\n" for n in range(1, 513))[:-1] + "."
+    sys.stdout.write(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}))
 '''
 HOOK_BASH_ARGS = ' "$BASH" "$PATH"' + "".join(f' "$(command -v {t})"' for t in HOOK_TOOLS) + \
     ' "$(timeout --version 2>/dev/null | head -n 1)"'
@@ -225,7 +230,24 @@ def derive_conformance_rows(record):
         rows.append(("hook-bash", probe.get("bash") or "not-bash",
                      {"missing": [t for t in HOOK_TOOLS if not resolved.get(t)],
                       "timeout": "coreutils" if "coreutils" in clock else "other" if clock else "absent"}))
+    got = measure_start_context(record / "session-start-cap" / "transcript.jsonl") \
+        if read_launch(record, "session-start-cap") else None
+    rows.append(("session-start-output-cap", u if got is None else got,
+                 {} if got is None else {"cut": "yes" if got < CAP_PROBE_BYTES else "no"}))
     return meta, rows
+
+
+def measure_start_context(path):
+    """-> the bytes a SessionStart hook's context delivered, read from the transcript at `path`: the first `attachment`
+    record whose `type` is `hook_additional_context` and `hookEvent` `SessionStart`, the UTF-8 bytes of its `content`
+    strings summed (TOOL-dWellOiledMachine-23 S6); None where there is none. The `hook_success` attachment beside it
+    carries the hook's raw stdout, the JSON envelope, and is never counted."""
+    for rec in spike.read_jsonl(path):
+        att = rec.get("attachment") if isinstance(rec, dict) else None
+        if (isinstance(att, dict) and att.get("type") == "hook_additional_context"
+                and att.get("hookEvent") == "SessionStart" and isinstance(att.get("content"), list)):
+            return sum(len(s.encode("utf-8")) for s in att["content"] if isinstance(s, str))
+    return None
 
 
 def check_act_rows(rows) -> bool:
@@ -319,12 +341,15 @@ def build_probe_repo(repo):
     spike.run_git(repo, "commit", "-q", "--no-verify", "-m", "conformance probe repository")
 
 
-def render_probe_settings(repo, crash=False):
+def render_probe_settings(repo, crash=False, cap=False):
     """The probe repository's `.claude/settings.json`: every REQUIRED_HOOK_FIELDS event logged and the hook
-    bash measured on PreToolUse, or, with `crash`, a crashing PreToolUse hook under `onFailure = "block"`."""
+    bash measured on PreToolUse, or, with `crash`, a crashing PreToolUse hook under `onFailure = "block"`, or,
+    with `cap`, one SessionStart hook printing the CAP_PROBE_BYTES map as `hookSpecificOutput.additionalContext`."""
     py = json.dumps(pathlib.Path(sys.executable).as_posix())
     log = {"type": "command", "command": f"{py} probe.py log"}
-    if crash:
+    if cap:
+        hooks = {"SessionStart": [{"hooks": [{"type": "command", "command": f"{py} probe.py cap"}]}]}
+    elif crash:
         hooks = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": f"{py} probe.py crash",
                                                                "onFailure": "block"}]}]}
     else:
@@ -334,13 +359,13 @@ def render_probe_settings(repo, crash=False):
                                                     newline="\n")
 
 
-def run_probe(repo, out, name, binary, text, fields, extra=(), crash=False, inbox=None):
+def run_probe(repo, out, name, binary, text, fields, extra=(), crash=False, inbox=None, cap=False):
     """One probe session through `launch_act`, kept as the case directory `out/name`: its stream, its result,
     its hooks log and a case.toml of `fields`. `inbox` is a second message written once the first result arrives."""
     d = out / name
     d.mkdir(parents=True)
     (repo / "hooks.jsonl").unlink(missing_ok=True)
-    render_probe_settings(repo, crash)
+    render_probe_settings(repo, crash, cap)
     order = {"role": "conformance-probe", "fan": 1, "text": text,
              "permissions": {"allow": [f"Bash(echo {PROBE_MARK})", f"Bash(echo {GATED_MARK})"]}}
     if inbox is None:
@@ -394,7 +419,8 @@ def run_live_record(binary, version, root):
                                    encoding="utf-8", newline="\n")
     (record / "record.toml").write_text(f'adapter = "{binary["adapter"]}"\nbinary-version = "{version}"\n',
                                         encoding="utf-8", newline="\n")
-    base, env_var, _sub = TRANSCRIPT_DIRS.get(binary["adapter"], (None, None, None))
+    base, env_var, sub = TRANSCRIPT_DIRS.get(binary["adapter"], (None, None, None))
+    config = None
     if base:
         config = pathlib.Path(os.environ.get(env_var) or os.path.expanduser(base))
         home = pathlib.Path(os.path.expanduser("~")).as_posix()
@@ -423,6 +449,12 @@ def run_live_record(binary, version, root):
                   {"binary-version": version}, crash=True)
         run_probe(repo, out, "live-inbox", path, "Reply with the single word ready.", {"binary-version": version},
                   inbox=f"Now reply with the single word {INBOX_MARK}.")
+        # The case keeps the session's transcript, found by its session id under the transcript home (S6).
+        sid = run_probe(repo, out, "session-start-cap", path, "Set answer to the single word done.",
+                        {"binary-version": version}, cap=True).get("session_id")
+        hits = sorted(glob.glob(str(config / sub / "*" / f"{sid}.jsonl"))) if config and sid else []
+        if hits:
+            shutil.copy(hits[0], out / "session-start-cap" / "transcript.jsonl")
     except launch.LaunchRefused as exc:
         (record / "source").write_text(f"live\n{binary['path']} at {version}: no probe launched · {exc}\n",
                                        encoding="utf-8", newline="\n")

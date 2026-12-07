@@ -1,0 +1,6 @@
+adapter = "claude-code"
+binary-version = "2.1.330"
+
+# The row this record states; `run --replay` derives it from the kept transcript and compares.
+[claims]
+session-start-output-cap = 32768

@@ -2991,3 +2991,16 @@ ceiling = 180
 subject = "kit"
 enforces = ["principle.p36"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "runtime hook-cap fixtures"
+tag = "leg.gov.runtime-hook-cap-fixtures"
+why = "it replays the three synthetic records under `<prefix>/runtime/fixtures/hook-cap/`, which `<prefix>/runtime/kit.toml` withholds with `role = \"project-owned\"` with the rest of `fixtures/`: its subject is the conformance fixture's `session-start-output-cap` derivation in that directory, so it has a job only when that source changes, and none in a tree that copy-installs the kit and never edits it, as the `runtime selftest` row beside it. NOT a [[gate_leg]] in the descriptor: govkit selfcheck reds a descriptor leg running a path its own descriptor withholds. TOOL-dWellOiledMachine-23 S9."
+tests = ["feature.runtime"]
+purpose = "replays the hook-cap records against their claims"
+argv = ["python", "{prefix}/runtime/conformance.py", "run", "--replay", "{prefix}/runtime/fixtures/hook-cap"]
+chunk = "selftests"
+ceiling = 60
+subject = "kit"
+enforces = ["principle.p27"]
+stage = ["step.test"]

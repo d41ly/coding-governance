@@ -26,7 +26,8 @@ this is a launchpad, not a meeting.
 **Efficiency rules (non-negotiable):**
 - Run the whole of Step 1 as **ONE batched shell command**, not a call per check.
 - **Never re-derive what's already in context** — `CLAUDE.md` is auto-loaded; a SessionStart
-  hook may already have reported worktree/branch state. Consume, don't recompute.
+  hook may already have reported worktree/branch state: the card, the set `memory.default-load`
+  names under its `load —` line, and a closing `next —` line. Consume, don't recompute.
 - Read the manifest **exactly once**; grep/offset large files instead of re-reading whole.
 - **Skip inapplicable steps silently-but-stated** (no remote → no fetch; no id scheme → no
   slug; say so in one clause, don't ceremonialize).

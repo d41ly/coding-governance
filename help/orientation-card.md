@@ -249,6 +249,38 @@ If you update from an engine older than this, two things change: a lookup over a
 kickoff's `READY` line no longer replaces its task and route with the build's, and `--card --write`
 no longer resets such a card.
 
+## What loads with the card
+
+At startup, after `/clear`, at a resume and after a compaction, the card is followed by the set the policy
+key `memory.default-load` names, for the owner's own session only; a launched act session gets the card
+alone. `card` loads nothing more. `card-and-map`, the default, adds the level-0 memory map, which the
+memory-tree kit's `gov_map.py` prints; `card-and-live` adds `memory/LIVE.md`. The extra prints under one
+line, after the card and before the replay's `now —` line:
+
+```text
+load — card-and-map · 18211 bytes
+```
+
+The extra is armed only once the harness's output cap for a SessionStart hook is measured: the
+`session-start-output-cap` row of `tools/runtime/harnesses/claude-code.toml`, which `conformance.py run
+--live --write` writes. Until then, and whenever the extra cannot load, the card loads alone and one line
+says why:
+
+- `load — card only: the hook output cap is unmeasured for claude-code`
+- `load — card only: no map renderer`, while no `gov_map.py` is in the tree
+- `load — card only: the map renderer did not answer`, a renderer that fails or runs past 5 seconds
+- `load — card only: memory.default-load refused`, a policy read that refused
+
+Everything the run prints is summed before it prints. Over the measured cap the extra is withheld,
+never cut: `load — over cap · 40112 bytes · cap 32768 · withheld map`. When the card and its closing
+lines alone are over, only that line, the `now —` line and the `next —` line print. The text the
+`check-wiring` and `procmon-session` hooks add after the card is not in that sum.
+
+Every one of these runs ends with one `next —` line, the runtime kit's `next.py --tail` for your session's
+build: `next — item.build.unit · unit TOOL-x-1 · actor builder · key …`, or `next — none · unbound · no
+build named` where the session names no build, or `next — none · next verb did not answer` when the verb
+takes more than 10 seconds. Nothing prints after it.
+
 ## When a session resumes
 
 When a replayed card's route names a build, the replay runs the lookup first, then checks the route
