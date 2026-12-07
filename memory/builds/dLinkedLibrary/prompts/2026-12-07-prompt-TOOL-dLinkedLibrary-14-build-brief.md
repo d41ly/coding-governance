@@ -60,6 +60,16 @@ Build `TOOL-dLinkedLibrary-14` from its spec `memory/builds/dLinkedLibrary/spec/
   holding text and no kit stamp, so a block you lengthen past the cap in a file you touch needs its row in
   `memory/project/untouched-long-blocks.txt` raised through `python tools/memory-tree/ratchet.py widen`, or the block
   cut; `python tools/memory-tree/annotations.py check --only budget` reads it by hand.
+- The deviation from cl-dClosedLoop-0251 that S8 and section 8 F1 owe is written: the main loop recorded it through
+  `python tools/memory-tree/gov_record.py new deviation` as
+  `memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`. Write no deviation
+  record of your own, and cite that one in your ledger for S8.
+- This unit's first pass (workflow run `wf_704c727e-fd6`) built every S-item, probed AC1 to AC8 and committed nothing,
+  only because the deviation record lay outside its write set. Its staged work is the patch
+  `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-14-pass.patch`, which applies with
+  `git apply --index` at the pass base. Read it, verify it against the spec, apply what holds, re-run
+  `python tools/codebase-map/gen_map.py --write`, and observe each criterion and each `New arm:` red again before you
+  commit.
 - Leave every `KIT_*_VERSION` constant and `gov:kit` marker alone: the lander mints at landing.
 - TOOL-dLinkedLibrary-17 is CLOSED at `cc1c23b17`, merged at `6eceed2a8`: its pass taught that a generated output
   such as `memory/map/generated/symbols.json` is admitted undeclared, so run its generator and stage what it

@@ -367,3 +367,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T15:04:47Z brief · item TOOL-dLinkedLibrary-14 · reason c65121403cdb memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-build-brief.md
 
 2026-12-07T15:21:31Z dispatch · item 21c46230 TOOL-dLinkedLibrary-14 · reason tools/playbook/gov_code.py tools/lib/scan_words.py tools/lib/resolve-python.test.sh tools/drift-audit/drift_report.py tools/govkit/usage.toml tools/playbook/README.md help/code.md help/README.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-14-acceptance-ledger.md
+
+2026-12-07T15:54:01Z brief · item TOOL-dLinkedLibrary-14 · reason 0d443485afea memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-build-brief.md
