@@ -20,15 +20,16 @@ You fix ONE unit's pass-leg reds; the spec is the contract and this brief names 
 
 Turn the reds that `pass-legs.sh --base b1301b392` recorded over TOOL-dLinkedLibrary-7's pass (tip `e00ccdba2`, branch
 `worktree-wf_fddd24f2-592-1`) green, and bring the run's branch into that pass branch so `pass-tree.sh --merge` can
-land it. Work in the pass tree `C:/projects/coding-governance/.claude/worktrees/wf_fddd24f2-592-1` only, with no change
-to any section 6 criterion's verdict.
+land it. Your pass tree is cut at that pass's tip `e00ccdba2`, so it holds the pass's two commits; work there only,
+with no change to any section 6 criterion's verdict.
 
 ### Items
 
 - **F0 — the reconcile, first.** `pass-tree.sh --merge` refused the pass: both sides changed
   `memory/builds/dLinkedLibrary/README.md`, and the pass side's `ids:` front-matter line (ask TOOL-dLinkedLibrary-108,
   which `tools/memory-tree/gen_build_index.py#apply_front_matter_ids` renders from the roster) lies outside a gen region.
-  In the pass tree, `git merge --no-ff --no-commit branch/nifty-jennings-f8bf80`; the one conflict is that README.
+  In your pass tree, `git merge --no-ff --no-commit branch/nifty-jennings-f8bf80` at the run branch's tip; the one
+  conflict is that README.
   Resolve it by taking the run branch's copy and re-rendering, never by hand-merging it:
   `python tools/memory-tree/gen_build_index.py --write`, then `python tools/run-gates/regen.py --write`, stage
   every file they rewrite, and commit the merge with the trailer block `Pass: none` and the `Co-Authored-By` line.
