@@ -157,7 +157,7 @@ and 51 and 53 consume what it writes.
 1. Spec 32: rename the act record's fields inside `FIELD_KEY`'s grammar, the spelling the landed `Out-tokens`
    field of the shape-run kind follows, for example `Work-order`, `Tokens-in` and `Tokens-out`, in S7, §4
    Inventory, the record-kind row's `fields`, AC5 and every other place the spec names them. Decided by
-   BUILD-METHOD M3: renaming keeps the landed parent's grammar and every typed reader of it unchanged, where
+   `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`: renaming keeps the landed parent's grammar and every typed reader of it unchanged, where
    widening `FIELD_KEY` would change a shared grammar no Scope line names.
 2. Specs 51 and 53: rename every consumed spelling of those fields to the same names, and nothing else.
 3. Spec 32, S10 and §4 Migration: name the narrowing of the forbidden `uuid` rule that lets the Acts session
@@ -231,7 +231,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 ### framing:added
 
-The field rename is already decided by BUILD-METHOD M3, as item 1 records, so it is not a fork to reopen. Specs 51 and 53 change only in their consumed field spellings, and none of the three changes its design beyond the defects `brief:goal` names. Each status word stays as it stands.
+The field rename is already decided by `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, as the first item records, so it is not a fork to reopen. Specs 51 and 53 change only in their consumed field spellings, and none of the three changes its design beyond the defects `brief:goal` names. Each status word stays as it stands.
 
 ### framing:no-stop
 
