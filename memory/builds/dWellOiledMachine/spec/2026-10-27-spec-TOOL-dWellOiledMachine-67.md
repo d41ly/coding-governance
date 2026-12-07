@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-67 — build_act_launch branches on the measured values of `preset-session-id`, and `start-event` becomes a measured row
 
-**Status:** DEFERRED · rev-5 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-5 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 

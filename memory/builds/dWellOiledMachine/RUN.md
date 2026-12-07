@@ -345,3 +345,6 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T03:42:31Z rescope · item defer TOOL-dWellOiledMachine-67 · reason unit 67 handed back (wf_09d43427-5e6) and its spec is now rev-5; its dispatch reserves memory/map/generated/symbols.json, which unit 39's in-flight pass must re-render to commit, so 67 re-dispatches after 39 commits
 
 2026-12-07T04:03:58Z rescope · item defer TOOL-dWellOiledMachine-39 · reason unit 39 built and handed back uncommitted (wf_566baf1c-647): --dispatch refused its widening because spec 39's §7 omits the runtime bindings fixtures leg; the pass is saved as a patch and re-dispatches with its full write set after its spec revision and unit 67's commit
+2026-12-07T04:17:34Z draw · re-dispatch · TOOL-dWellOiledMachine-67 · 51/258 · 20261207T041734Z-bd8c4c
+
+2026-12-07T04:17:34Z dispatch · item d7229eaf TOOL-dWellOiledMachine-67 · reason help/runtime.md memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/runtime/act.py tools/runtime/conformance.py tools/runtime/harnesses/claude-code.toml tools/runtime/harnesses/codex.toml tools/runtime/selftest.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-67-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md
