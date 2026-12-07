@@ -1601,6 +1601,8 @@ name = "memory.code-enrich"
 allowed = ["symbol-hash-slots", "in-code-notes", "derived-only"]
 default = "symbol-hash-slots"
 owner = "dLinkedLibrary"
+summary = "Where a code definition's purpose comes from once its docstring or header comment gives none: symbol-hash-slots reads an agent-written slot keyed to the definition's body hash, stale once that hash moves; in-code-notes reads a gov:note spanning the definition; derived-only reads nothing more."
+usage = 'memory.code-enrich = "in-code-notes"'
 
 [[key]]
 name = "memory.load-budget"

@@ -516,3 +516,10 @@ definition, `where` for a whole word over the tracked files, and `map [<kit>]` f
 `derive_code_record` in process. On a degraded record, or a file whose `none:<ext>` the `languages` cell holds,
 `show`, `callers` and `tests` name why and fall to `where`, one `git grep` that carries the `scan_words_py` block
 inline. The user page is `help/code.md` in gov.
+
+`code_enrich.py` gives each definition a purpose (TOOL-dLinkedLibrary-15), and `show` ends its line with it: the
+first sentence of its docstring or header comment, cached per blob in the index, else the second source
+`memory.code-enrich` names, a slot of `code-purposes.tsv` keyed to the body hash by default, stale once the hash
+moves. `pending --brief` prints an agent's task over the definitions with none, `write <file>` is the slots' one
+writer, and the `code-purpose-pending` population, rendered by `--write` and joined both ways by `--check`, holds
+the definitions still without one. The user page is `help/code.md` in gov.

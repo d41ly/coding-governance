@@ -20,8 +20,9 @@ exists yet, so `gov code <verb>` and `gov map code` are spelled `gov_code.py <ve
 ## The verbs
 
 - **Show a definition:** `python tools/playbook/gov_code.py show derive_code_record` prints one line per
-  definition the target resolves to: its key, `function` or `class`, its path and line range, and the
-  first eight hex of its body hash. <!-- usage: script:tools/playbook/gov_code.py#show e854948e -->
+  definition the target resolves to: its key, `function` or `class`, its path and line range, the
+  first eight hex of its body hash, and its purpose, as [Purposes](#purposes) says.
+  <!-- usage: script:tools/playbook/gov_code.py#show e854948e -->
 - **Find its callers:** `python tools/playbook/gov_code.py callers tools/playbook/code_record.py::derive_code_record`
   prints a `calls —` line for each call the record resolved to the definition, then a `mentions —` line
   for each call it could not resolve that ends in the same name, such as `obj.h()` for a method `h`.
@@ -42,7 +43,7 @@ exists yet, so `gov code <verb>` and `gov map code` are spelled `gov_code.py <ve
 ## The lines
 
 ```text
-show       <key> · <kind> · <path>:<line>-<end_line> · hash <first 8 hex of the hash>
+show       <key> · <kind> · <path>:<line>-<end_line> · hash <first 8 hex of the hash> · <purpose>
 callers    calls — <caller key> · <caller path>:<line>
            mentions — <caller path>:<line> · <name>
 tests      tests — <test path>:<line> · <test key>
@@ -57,6 +58,39 @@ map <kit>  - <key> · <calls> calls, <tests> tests
 Exit 0 when a verb prints a finding, 1 when it prints `none — <target>`, and 2 on a refusal: one
 `gov-code: refused · <why>` line on standard error, for a malformed or ambiguous target, a file target
 given to `callers` or `tests`, or a record that cannot be built, such as a ctags value with no ctags.
+
+## Purposes
+
+Each `show` line ends with the definition's purpose, one line saying what it is for. A purpose is derived
+first, from a Python definition's docstring or, in another language, the `#` or `//` comment block right
+above it: its first sentence, cut to 120 bytes at a word, and never a text that only repeats the name. The
+policy key [`memory.code-enrich`](reference/policy.md#memorycode-enrich) says where the rest come from:
+
+- `symbol-hash-slots`, the default: a slot an agent wrote in `memory/project/code-purposes.tsv`, keyed to
+  the definition's body hash;
+- `in-code-notes`: a `gov:note` whose span is the definition, such as one in the comment block above it;
+- `derived-only`: nowhere, so a definition with no docstring or header has none.
+
+A slot is fresh while its hash is the definition's body hash. When the body changes, the slot goes stale:
+`show` still prints its text, marked `(stale)`, until a new slot replaces it. A definition with no purpose,
+or only a stale one, shows `purpose pending` and is listed in `memory/project/code-purpose-pending.txt`,
+which each landing re-renders.
+
+**The agent's pass**, under `symbol-hash-slots` only:
+
+1. `python tools/playbook/code_enrich.py pending --limit 40 --brief` prints a task for one agent: up to 40
+   pending definitions, each with its key, its hash and its line range, then the rules and the answer
+   format. `--kit tools/playbook` keeps one kit's definitions, and `--kit -` the files under none.
+   <!-- usage: script:tools/playbook/code_enrich.py#pending 3f034fc9 -->
+2. Give the task to an agent, and save the rows it returns, `<key> TAB <hash> TAB <purpose>`, to a file.
+3. `python tools/playbook/code_enrich.py write rows.tsv` writes them as slots. It writes every row or none:
+   a row whose key is not a definition, whose hash is not the definition's, whose purpose is longer than
+   one line of 120 bytes, holds a control character or a backtick, only repeats the name, or names a
+   definition that already holds a fresh slot is refused with its reason, and the command exits 2.
+   <!-- usage: script:tools/playbook/code_enrich.py#write f750fcfe -->
+
+Under the other two values `--brief` and `write` refuse, naming the value, so no agent writes a purpose nothing
+reads.
 
 ## The floor: `gov code where`
 
