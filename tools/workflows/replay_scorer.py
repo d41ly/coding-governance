@@ -10,6 +10,8 @@ the self-test's proof, which reads aScoutedSeam's committed records where the tr
     python3 replay_scorer.py --instance review-replay --known <src> --candidate <src> [--window N]
     python3 replay_scorer.py --experiment <src> [--repo <clone>]
     python3 replay_scorer.py --design-recall --key <known-set file> --seed <mode> <record-run-1> [<record-run-2> ...]
+    python3 replay_scorer.py --instance code-replay --corpus [--repo <repo>]
+    python3 replay_scorer.py --instance code-replay --fixture --plant <counts|slot|verdict|unpaired|corpus>
     python3 replay_scorer.py --selftest
 
 A `<src>` resolves in one order: an existing working-tree path; else a 40-hex blob id; else
@@ -41,7 +43,15 @@ or a judged cell without `primary` and `covered`, is a refusal naming the arm an
 kit, found by the inline `resolve_kit_dir` under a `requires_if` row and imported at use; where none resolves
 it refuses `unarmed`. `derive_map_verdict` reads the three terms, recall, searches and bytes, the recall rise
 against `measure_rise_noise`'s two standard errors plus RECALL_MARGIN; one run count per audit and arm is declared
-and held (TOOL-dTotalRecall-123).
+and held (TOOL-dTotalRecall-123). `code-replay` (TOOL-dLinkedLibrary-16) scores the per-item `code` slot's
+losing test, a unit's builds replayed with the slot handed and without, as `--experiment` alone: P is the
+`code_file` rows of the playbook-render kit's code record at the build commit's parent, outside `memory/`, not
+`.md` and not skipped; the seed is the spec's Files touched read by `check-spec-tokens.py` beside this kit's
+tool root, kept in P; the slot is `code_record.py neighbourhood <seed>`'s rows, cut at SLOT_CAP bytes by
+`render_code_slot`; and `derive_code_verdict` wins only where the slot names more of the files the
+`without` arm read than the seed does. Its corpus is `derive_code_corpus`'s, and its plants run in a
+scratch repository. Both kits are reached in process under `requires_if` rows; where one does not resolve it
+refuses `unarmed`.
 
 THE EXPERIMENT SHAPE. `check_experiment` reads one committed JSON manifest (`--experiment <src>`) and
 runs every rule of aScoutedSeam's method before the first figure line, a broken one exiting 2 by name:
@@ -68,13 +78,15 @@ never reaches a record folder's bench), whose filter is `all()` over a second po
 an `in` test from the outer case to the inner variant, or an `is not None` test naming both. What it
 does not see: a JavaScript harness, and a pairing written as a `for` loop building a common list.
 
-Exit: 0 scored run · 1 red self-test, or a design-recall run under its bar · 2 any refusal or argument error.
+Exit: 0 scored run · 1 red self-test, a design-recall run under its bar, or a code-replay plant reading otherwise · 2 any
+refusal, argument error, or plant with no kit to read.
 """
 
 import argparse
 import ast
 import contextlib
 import hashlib
+import importlib.util
 import io
 import json
 import math
@@ -123,16 +135,17 @@ CODE_TOKEN = re.compile(r"-{0,2}[A-Za-z_][\w-]*")
 HEX40 = re.compile(r"[0-9a-fA-F]{40}")
 KIT_DIR = pathlib.Path(__file__).resolve().parent
 #: The instances the factory exists for; `check_instances` reds when the table lacks one. `map-replay` joined
-#: with TOOL-dTotalRecall-17 S1.
-INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay")
+#: with TOOL-dTotalRecall-17 S1, and `code-replay` with TOOL-dLinkedLibrary-16 S1.
+INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay")
 #: The arm count `run_selftest` must reach, as review_replay.py declares its own. Raised 18 -> 21 by
 #: TOOL-dFairHearing-27 S19: its three arms, tag-item, experiment-freeze-spelling and pairing-walk. Raised 21 -> 24
 #: by TOOL-dFairHearing-32 S9: replay-subject, experiment-references and held-out-pathspec. Raised 24 -> 25 by
 #: TOOL-dFairHearing-37 S5: held-out-tracked. Raised 25 -> 26 by TOOL-dFairHearing-46 S5: stated-shape. Raised 26 -> 29
 #: by TOOL-dFairHearing-48 S3, S5: appendix-pipe, appendix-break and proof-pinned. Raised 29 -> 32 by
 #: TOOL-dTotalRecall-17 section 7: map-known, map-verdict and map-transcript. Raised 32 -> 33 by TOOL-dTotalRecall-122
-#: S4: map-experiment. Raised 33 -> 34 by TOOL-dTotalRecall-123 S3: map-noise.
-ARMS_DECLARED = 34
+#: S4: map-experiment. Raised 33 -> 34 by TOOL-dTotalRecall-123 S3: map-noise. Raised 34 -> 39 by
+#: TOOL-dLinkedLibrary-16 S8: code-counts, code-slot, code-verdict, code-unpaired and code-corpus.
+ARMS_DECLARED = 39
 
 
 class Refusal(Exception):
@@ -1525,6 +1538,429 @@ def measure_map_experiment(manifest, arms, repo="."):
     return head + known_lines + recalls + terms + [f"verdict {verdict}" + (f" {', '.join(lost)}" if lost else "")]
 
 
+# ---- the code-replay instance (TOOL-dLinkedLibrary-16): the per-item `code` slot's losing test, a unit's builds
+# replayed with the slot handed and without, the slot's recall of the files the without arm read against its seed's.
+
+#: The research's unit and its build commit, the corpus's first row (PINNED, TOOL-dLinkedLibrary-16 S2).
+RESEARCH_UNIT = ("TOOL-dRedressedBar-24", "73b80ed31")
+#: The slot's byte cap, NP-8's answer (PINNED, TOOL-dLinkedLibrary-16 S3): the render adds no row past it.
+SLOT_CAP = 16384
+#: The corpus rule (TOOL-dLinkedLibrary-16 S2): the derived units beside the research's, each build commit
+#: changing at least CORPUS_FILES files of P in at least CORPUS_KITS kits.
+CORPUS_SIZE = 2
+CORPUS_FILES = 5
+CORPUS_KITS = 2
+#: A shell segment reading the files it names (TOOL-dLinkedLibrary-16 section 4 "The counts").
+FILE_READ_PROGRAMS = frozenset({"cat", "head", "tail", "sed", "awk", "less", "wc"})
+#: A `code_record.py neighbourhood` row's file: a definition's `<path>:<line>-<end> · ` or a sibling's `<path> · `.
+SLOT_ROW = re.compile(r"^(.+?)(?::\d+-\d+)? · ")
+#: A closed Tier-2 spec's status header, as `git grep -E` reads it.
+CLOSED_TIER2 = r"^\*\*Status:\*\* CLOSED .*· Tier-2( ·|$)"
+#: A code-replay manifest's `units` entry and `candidates` entry, each key required.
+UNIT_KEYS = frozenset({"case", "unit", "commit", "spec", "brief", "slot", "last"})
+RUN_KEYS = frozenset({"case", "arm", "clone", "head", "status", "transcript"})
+CODE_PLANTS = ("counts", "slot", "verdict", "unpaired", "corpus")
+
+
+def read_git_stdout(repo, *argv):
+    """One git command's stdout in `repo`, argv only; refused naming the command where git exits non-zero."""
+    try:
+        proc = subprocess.run(["git", "-C", str(repo), *argv], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", check=False)
+    except OSError as exc:
+        raise Refusal(f"`git {argv[0]}` could not run ({exc})") from None
+    if proc.returncode:
+        raise Refusal(f"`git {' '.join(argv[:3])}` exited {proc.returncode}: {proc.stderr.strip()[:300] or 'no stderr'}")
+    return proc.stdout
+
+
+def resolve_code_record():
+    """The playbook-render kit's `code_record` module, found through the inline `resolve_kit_dir` and imported at
+    use, as `resolve_runlog_extract` reaches runlog. Refused `unarmed` where no such kit resolves or loads."""
+    try:
+        kit = resolve_kit_dir("playbook", "code_record.py", pathlib.Path(__file__).absolute().parent)
+    except LookupError as exc:
+        raise Refusal(f"unarmed: {exc}") from None
+    if str(kit) not in sys.path:
+        sys.path.insert(0, str(kit))
+    try:
+        import code_record  # noqa: E402  the playbook-render kit's, on the path just added
+    except ImportError as exc:
+        raise Refusal(f"unarmed: {kit.as_posix()}/code_record.py does not load ({exc})") from None
+    return code_record
+
+
+def derive_code_population(repo, rev):
+    """`{path: kit}` of P at `rev` (TOOL-dLinkedLibrary-16 section 4 "The counts"): the `code_file` rows of
+    `derive_code_record(repo, rev)` outside `memory/`, not ending `.md` and not skipped, each with its kit, ""
+    for none. Refused: a degraded record, and any refusal the record raises."""
+    cr = resolve_code_record()
+    try:
+        rec = cr.derive_code_record(pathlib.Path(repo).absolute(), rev)
+        if rec.degraded:
+            raise Refusal(f"code record at {rev}: degraded ({rec.degraded}), so P is unread")
+        return {p: kit for p, _blob, _lang, kit, _test, skipped in rec.code_file
+                if not skipped and p.split("/")[0] != MEMORY_ROOT and not p.endswith(".md")}
+    except (cr.CodeRecordError, cr.PolicyRefused, cr.ti.TagError, OSError) as exc:
+        raise Refusal(f"code record at {rev}: {exc}") from None
+
+
+def read_code_seed(repo, rev, spec, population):
+    """A unit's seed (TOOL-dLinkedLibrary-16 S3): the paths of `population` its spec at `rev` declares under
+    `### Files touched`, in the spec's order, read by `extract_files_touched` of the `check-spec-tokens.py` in
+    this kit's tool root, loaded by path. `[]` for a spec with no such sub-head or none of P, which each
+    caller refuses or skips. Refused: no such checker, and a checker that does not load."""
+    path = KIT_DIR.parent / "check-spec-tokens.py"
+    if not path.is_file():
+        raise Refusal(f"seed of {spec}: no {path.as_posix()}, whose extract_files_touched reads it")
+    try:
+        loader = importlib.util.spec_from_file_location("check_spec_tokens", path)
+        tokens = importlib.util.module_from_spec(loader)
+        loader.loader.exec_module(tokens)
+        read = tokens.extract_files_touched(read_raw_output(f"{rev}:{spec}", repo), set(population))
+    except (ImportError, OSError, SyntaxError) as exc:
+        raise Refusal(f"seed of {spec}: {path.as_posix()} does not read it ({exc})") from None
+    return [p for p in (read[0] if read else []) if p in population]
+
+
+def render_code_slot(clone, seed, cap=SLOT_CAP):
+    """`(rows, last)` (TOOL-dLinkedLibrary-16 S3): the rows `code_record.py neighbourhood <seed>` prints with `clone`
+    as its working directory, in its order, adding none past `cap` bytes; `last` is the file of the last row
+    kept where the cap cut the render, else None. The verb writes only the node index under the clone's git
+    directory, so it runs before the clean check. Refused: an empty seed, no playbook-render kit, and any exit
+    but 0, named."""
+    if not seed:
+        raise Refusal("slot: an empty seed renders nothing")
+    try:
+        kit = resolve_kit_dir("playbook", "code_record.py", KIT_DIR)
+    except LookupError as exc:
+        raise Refusal(f"unarmed: {exc}") from None
+    try:
+        proc = subprocess.run([sys.executable, str(kit / "code_record.py"), "neighbourhood", *seed], cwd=str(clone),
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
+    except OSError as exc:
+        raise Refusal(f"slot in {clone}: code_record.py neighbourhood could not run ({exc})") from None
+    if proc.returncode:
+        raise Refusal(f"slot in {clone}: code_record.py neighbourhood exited {proc.returncode}: "
+                      f"{(proc.stderr or proc.stdout).strip()[:300]}")
+    rows, size = [], 0
+    for row in proc.stdout.splitlines():
+        size += len(row.encode("utf-8")) + 1
+        if size > cap:   # ponytail: a first row past the cap keeps nothing and names no file
+            return rows, SLOT_ROW.match(rows[-1]).group(1) if rows else None
+        rows.append(row)
+    return rows, None
+
+
+def measure_read_files(path, population):
+    """The paths of `population` one builder transcript read (TOOL-dLinkedLibrary-16 S5): each `Read` call's
+    `file_path`, and each word of a shell segment `extract_segments` reads whose program is a FILE_READ_PROGRAMS
+    member. A word names a path of P when it equals it or ends `/<path>`, so a clone's absolute path reads as
+    its tracked path; each path counts once. A `sed -i` operand counts too, since an in-place edit reads its
+    file first. Not read: a path a `Grep` or `Glob` printed, and a read nested in `bash -c`."""
+    ex = resolve_runlog_extract()
+    words = set()
+    for kind, _id, name, value in read_transcript_calls(path):
+        if kind != "use":
+            continue
+        if name == "Read":
+            words.add(value.get("file_path"))
+        elif name in ex.SHELL_TOOLS and isinstance(value.get("command"), str):
+            for seg, _sep in ex.extract_segments(value["command"]):
+                if derive_segment_program(ex, seg)[0] in FILE_READ_PROGRAMS:
+                    words.update(seg)
+    names = {w.replace("\\", "/") for w in words if isinstance(w, str)}
+    # ponytail: P times the words read, a few hundred by a few hundred per run
+    return {p for p in population if any(n == p or n.endswith("/" + p) for n in names)}
+
+
+def derive_code_corpus(repo=".", research=RESEARCH_UNIT):
+    """`[{unit, commit, parent, spec, brief, files, kits, seed, line}]` (TOOL-dLinkedLibrary-16 S2): `research` first,
+    then the CORPUS_SIZE most recent CLOSED Tier-2 units at HEAD whose build commit changes at least
+    CORPUS_FILES files of P at its parent in at least CORPUS_KITS kits, each with its spec and a brief at that
+    parent and a seed holding a path of P. A unit's build commit is its one non-merge commit carrying its
+    `Pass:` trailer that changes a path outside `memory/` not ending `.md`; a unit with none or several is no
+    candidate. A brief is `<date>-prompt-<unit>-brief.md` or `-build-brief.md` under its build's `prompts/`.
+    Refused: a research unit with no CLOSED Tier-2 spec, spec or brief at its parent, or seed in P."""
+    specs = {}
+    for line in read_git_stdout(repo, "grep", "-l", "-E", CLOSED_TIER2, "HEAD", "--",
+                                f"{MEMORY_ROOT}/builds/*/spec/*.md").splitlines():
+        spec = line.partition(":")[2]
+        specs[spec.rsplit("/", 1)[-1].partition("-spec-")[2].removesuffix(".md")] = spec
+    log = read_git_stdout(repo, "log", "--no-merges", "--no-renames", "--name-only", "--grep=^Pass: ",
+                          "--format=%x1e%H%x1f%(trailers:key=Pass,valueonly,separator=%x1f)", "HEAD")
+    builds = {}
+    for chunk in log.split("\x1e")[1:]:
+        head, _, rest = chunk.partition("\n")
+        sha, *passes = head.split("\x1f")
+        changed = [f for f in rest.splitlines() if f and f.split("/")[0] != MEMORY_ROOT and not f.endswith(".md")]
+        if changed:
+            for unit in passes:
+                builds.setdefault(unit.strip(), []).append((sha, changed))
+
+    def read_entry(unit, sha, changed):
+        """The unit's corpus entry at `sha`'s parent, or None where it has no spec, brief or seed there."""
+        spec = specs[unit]
+        parent = read_git_stdout(repo, "rev-parse", "--verify", f"{sha}^").strip()
+        prompts = f"{spec.rsplit('/spec/', 1)[0]}/prompts/"
+        listing = read_git_stdout(repo, "ls-tree", "-r", "--name-only", parent, "--", spec, prompts).splitlines()
+        briefs = sorted(p for p in listing if p.endswith((f"-prompt-{unit}-brief.md", f"-prompt-{unit}-build-brief.md")))
+        if spec not in listing or not briefs:
+            return None
+        population = derive_code_population(repo, parent)
+        seed = read_code_seed(repo, parent, spec, population)
+        hits = [f for f in changed if f in population]
+        kits = {population[f] for f in hits} - {""}
+        return seed and {"unit": unit, "commit": sha, "parent": parent, "spec": spec, "brief": briefs[-1], "files": len(hits),
+                         "kits": len(kits), "seed": seed,
+                         "line": f"{unit} {sha[:9]} · spec {spec} · brief {briefs[-1]} · {len(hits)} file(s) of P "
+                                 f"in {len(kits)} kit(s) · seed {len(seed)}"}
+
+    unit, commit = research
+    if unit not in specs:
+        raise Refusal(f"corpus: the research unit {unit} has no CLOSED Tier-2 spec at HEAD")
+    sha = read_git_stdout(repo, "rev-parse", "--verify", f"{commit}^{{commit}}").strip()
+    changed = read_git_stdout(repo, "diff-tree", "-r", "--no-renames", "--no-commit-id", "--name-only", sha).splitlines()
+    first = read_entry(unit, sha, [f for f in changed if f.split("/")[0] != MEMORY_ROOT and not f.endswith(".md")])
+    if not first:
+        raise Refusal(f"corpus: the research unit {unit} has no spec, brief or seed of P at {commit}'s parent")
+    chosen, seen = [first], {}
+    for unit, rows in builds.items():
+        seen[unit] = rows[0][0] if len(rows) == 1 else None
+    for unit, sha in seen.items():   # the log's order, newest build commit first
+        if len(chosen) > CORPUS_SIZE:
+            break
+        if sha is None or unit not in specs or unit == research[0]:
+            continue
+        changed = builds[unit][0][1]
+        if len(changed) < CORPUS_FILES:
+            continue
+        entry = read_entry(unit, sha, changed)
+        if entry and entry["files"] >= CORPUS_FILES and entry["kits"] >= CORPUS_KITS:
+            chosen.append(entry)
+    return chosen
+
+
+def derive_code_verdict(manifest, arms=None, repo="."):
+    """The code-replay experiment's lines (TOOL-dLinkedLibrary-16 S6): the arms, the parsed counts and the
+    pairing, one line per run (`read_files`, `lookups`) and per unit, both recalls, each arm's median counts,
+    reported and deciding nothing, then `verdict win` or `verdict lose`.
+
+    `units` is one `{case, unit, commit, spec, brief, slot, last}` per corpus unit, `slot` the rows
+    `render_code_slot` kept and `last` its cut or null; `candidates` one `{case, arm, clone, head, status,
+    transcript}` per run, `status` the clone's status before its call. Two arms, `settings.code` false in one and
+    true in the other. Per unit, R is the union of the `without` arm's `read_files`; the slot's recall is the
+    files of R its rows name and the seed's those it holds, each summed over the units and divided by R's summed
+    size, so the slot wins only where it names more. The `with` arm's reads decide nothing. Refused, never a
+    score: a case one arm answered and the other did not, named by `derive_paired_cases`'s unanswered ids; a
+    status not empty; a transcript that is not a file, named; a seed with no path of P; a slot past SLOT_CAP;
+    and an empty R."""
+    arms = manifest["arms"] if arms is None else arms
+    units, candidates = manifest.get("units"), manifest.get("candidates")
+    if not isinstance(units, list) or not units or not all(
+            isinstance(u, dict) and set(u) == UNIT_KEYS and isinstance(u["slot"], list)
+            and all(isinstance(r, str) and SLOT_ROW.match(r) for r in u["slot"])
+            and all(isinstance(u[k], str) and u[k] for k in UNIT_KEYS - {"slot", "last"})
+            and (u["last"] is None or isinstance(u["last"], str)) for u in units):
+        raise Refusal(f"units: not a non-empty list of {{{', '.join(sorted(UNIT_KEYS))}}}, `slot` the rendered rows "
+                      "and `last` a file or null")
+    cases = [u["case"] for u in units]
+    if len(set(cases)) != len(cases):
+        raise Refusal(f"units: a case named twice in {', '.join(cases)}")
+    check_case_evidence("code-replay", [{"id": u["case"], "subject": [u["commit"], u["spec"]]} for u in units])
+    flags = {a["name"]: a["settings"].get("code") for a in arms}
+    if len(arms) != 2 or not any(v is True for v in flags.values()) or not any(v is False for v in flags.values()):
+        raise Refusal(f"arms: {json.dumps(flags)} — the code experiment takes two arms, `settings.code` false in one and true in the other")
+    without = next(n for n, v in flags.items() if v is False)
+    runs = {a["name"]: [] for a in arms}
+    if not isinstance(candidates, list):
+        raise Refusal(f"candidates {candidates!r}: not a list of {{{', '.join(sorted(RUN_KEYS))}}}, one per run")
+    for i, c in enumerate(candidates):
+        if not isinstance(c, dict) or set(c) != RUN_KEYS or not all(isinstance(c[k], str) for k in RUN_KEYS):
+            raise Refusal(f"candidates[{i}]: not an object of exactly {', '.join(sorted(RUN_KEYS))}, each a string")
+        if c["arm"] not in runs:
+            raise Refusal(f"candidates[{i}] (case {c['case']}): arm {c['arm']!r} is not a declared arm")
+        if c["status"]:
+            raise Refusal(f"candidates[{i}] (case {c['case']}, clone {c['clone']}): its status before the call is "
+                          f"{c['status']!r}, not empty, so the run is not scored")
+        runs[c["arm"]].append(c)
+    paired, unanswered = derive_paired_cases(cases, {a: [c["case"] for c in rs] for a, rs in runs.items()})
+    gaps = [f"case {case} unanswered by {a}" for a, ids in unanswered.items() for case in ids]
+    if gaps:
+        raise Refusal(f"unpaired: {'; '.join(gaps)}, so a partial population is never scored")
+    for c in candidates:
+        if not pathlib.Path(repo, c["transcript"]).is_file():
+            raise Refusal(f"transcript {c['transcript']}: no such file (case {c['case']}, arm {c['arm']}, clone {c['clone']})")
+    head = (check_one_variable(arms) + measure_parsed(arms, runs)
+            + [render_population(paired, len(cases), unanswered, a["name"]) for a in arms])
+    lines, slot_hits, seed_hits, total = [], 0, 0, 0
+    counts = {a: ([], []) for a in runs}
+    for u in units:
+        if len("\n".join(u["slot"]).encode("utf-8")) > SLOT_CAP:
+            raise Refusal(f"unit {u['unit']}: its slot holds more than {SLOT_CAP} bytes, past the cap it is cut at")
+        parent = read_git_stdout(repo, "rev-parse", "--verify", f"{u['commit']}^").strip()
+        population = derive_code_population(repo, parent)
+        seed = set(read_code_seed(repo, parent, u["spec"], population))
+        if not seed:
+            raise Refusal(f"unit {u['unit']}: its seed, {u['spec']}'s Files touched, holds no path of P at {parent[:9]}")
+        named = {SLOT_ROW.match(r).group(1) for r in u["slot"]}
+        reached = set()
+        for a, rs in runs.items():
+            for c in rs:
+                if c["case"] != u["case"]:
+                    continue
+                transcript = pathlib.Path(repo, c["transcript"])
+                files, n = measure_read_files(transcript, population), measure_existence_searches(transcript)
+                counts[a][0].append(len(files))
+                counts[a][1].append(n)
+                lines.append(f"run {u['case']} {a} {c['clone']} at {c['head'][:9]}: read_files {len(files)} · lookups {n}")
+                if a == without:
+                    reached |= files
+        if not reached:
+            raise Refusal(f"unit {u['unit']}: R is empty, the {without} arm read no file of P, so no recall is defined")
+        slot_hits, seed_hits, total = slot_hits + len(reached & named), seed_hits + len(reached & seed), total + len(reached)
+        lines.append(f"unit {u['case']} {u['unit']} {u['commit']}: P {len(population)} · seed {len(seed)} · slot "
+                     f"{len(named)} file(s)" + (f", cut after {u['last']}" if u["last"] else "") + f" · R {len(reached)} · "
+                     f"slot names {len(reached & named)} · seed names {len(reached & seed)}")
+    figures = [f"recall slot: {slot_hits} of {total}", f"recall seed: {seed_hits} of {total}"]
+    figures += [f"median {a}: read_files {statistics.median(reads):g} · lookups {statistics.median(looks):g} over "
+                f"{len(reads)} run(s), reported and deciding nothing" for a, (reads, looks) in counts.items()]
+    return head + lines + figures + [f"verdict {'win' if slot_hits > seed_hits else 'lose'}"]
+
+
+def render_transcript(calls):
+    """One transcript's text: each `(id, (tool, input), result)` as the assistant line carrying the call, then
+    the user line carrying its result."""
+    return "".join(json.dumps({"type": kind, "message": {"content": [body]}}) + "\n" for tid, (name, given), result in calls
+                   for kind, body in (("assistant", {"type": "tool_use", "id": tid, "name": name, "input": given}),
+                                      ("user", {"type": "tool_result", "tool_use_id": tid, "content": result})))
+
+
+def check_code_plant(case):
+    """`(lines, why)` of one code-replay plant (TOOL-dLinkedLibrary-16 S8, section 6's criteria), over a scratch
+    repository under the temp folder: a base commit of two kits, a test and six specs with their briefs, the slot
+    rendered there, then one `Pass:`-trailered build commit per spec, and canned builder transcripts under a
+    private projects root. `why` is None where the plant reads as its criterion says, the text of what it read
+    otherwise, and `("skip", reason)` where no runlog or playbook-render kit resolves.
+
+    counts (AC1) · slot (AC2) · verdict (AC3) · unpaired (AC4) · corpus (AC5's rule, its research unit planted)."""
+    if case not in CODE_PLANTS:
+        raise Refusal(f"plant {case!r}: not one of {', '.join(CODE_PLANTS)}")
+    try:
+        resolve_runlog_extract()
+        resolve_code_record()
+    except Refusal as exc:
+        return [], ("skip", f"no runlog or playbook-render kit resolves beside this kit: {exc}")
+    core, use, seed = "tools/ka/core.py", "tools/kb/use.py", ["tools/ka/core.py"]
+    files = {"tools/ka/kit.toml": 'id = "ka"\n', core: "def f():\n    return 1\n", "tools/ka/helper.py": "def h():\n    return 2\n",
+             "tools/ka/a1.py": "A1 = 1\n", "tools/ka/a2.py": "A2 = 2\n", "tools/kb/kit.toml": 'id = "kb"\n',
+             use: "from core import f\n\n\ndef g():\n    return f()\n", "tools/kb/more.py": "M = 1\n",
+             "tests/test_core.py": "from core import f\n\n\ndef test_f():\n    f()\n"}
+    for n in range(1, 7):
+        files[f"{MEMORY_ROOT}/builds/bx/spec/2026-01-01-spec-TOOL-bX-{n}.md"] = (
+            f"**Status:** CLOSED · rev-1 · 2026-01-01 · node a · {'Tier-1' if n == 6 else 'Tier-2'} · base 0 · order {n}\n\n"
+            f"### Files touched (estimate)\n\n- `{core}`\n")
+        files[f"{MEMORY_ROOT}/builds/bx/prompts/2026-01-01-prompt-TOOL-bX-{n}-build-brief.md"] = "the brief\n"
+    spec = f"{MEMORY_ROOT}/builds/bx/spec/2026-01-01-spec-TOOL-bX-1.md"
+    both = [core, "tools/ka/helper.py", "tools/ka/a1.py", use, "tools/kb/more.py"]
+    builds = [[core], both, both, [core, "tools/ka/helper.py", use, "tools/kb/more.py", "tools/kb/new.py", f"{MEMORY_ROOT}/n.txt"],
+              ["tools/ka/kit.toml", core, "tools/ka/helper.py", "tools/ka/a1.py", "tools/ka/a2.py"], both]
+    with tempfile.TemporaryDirectory(prefix="k16") as tmp:
+        repo, projects = pathlib.Path(tmp, "r"), pathlib.Path(tmp, "projects", "k16")
+        projects.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", str(repo)], capture_output=True, check=True)
+        subprocess.run(["git", "-C", str(repo), "config", "core.autocrlf", "false"], capture_output=True, check=True)
+
+        def write_commit(changes, n, unit=None):
+            for rel, text in changes.items():
+                pathlib.Path(repo, rel).parent.mkdir(parents=True, exist_ok=True)
+                pathlib.Path(repo, rel).write_text(text, encoding="utf-8", newline="\n")
+            stamp = f"2026-01-01T00:00:{n:02d}+00:00"
+            env = {**os.environ, "GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp}
+            for argv in (["add", "-A"], ["-c", "user.name=p", "-c", "user.email=p@p", "commit", "-qm",
+                                         f"commit {n}" + (f"\n\nPass: {unit}\n" if unit else "")]):
+                subprocess.run(["git", "-C", str(repo), *argv], capture_output=True, check=True, env=env)
+            return read_git_stdout(repo, "rev-parse", "HEAD").strip()
+
+        def write_transcript(name, reads, extra=()):
+            path = projects / f"{name}.jsonl"
+            path.write_text(render_transcript([(f"t{i}", ("Read", {"file_path": f"{repo.as_posix()}/{p}"}), "x")
+                                               for i, p in enumerate(reads)] + list(extra)), encoding="utf-8")
+            return path.as_posix()
+
+        def read_refusal(fn):
+            try:
+                fn()
+            except Refusal as exc:
+                return str(exc)
+            return None
+
+        base = write_commit(files, 0)
+        rows, last = render_code_slot(repo, seed)
+        cut = render_code_slot(repo, seed, sum(len(r.encode("utf-8")) + 1 for r in rows[:2])) if case == "slot" else None
+        made = [write_commit({p: (pathlib.Path(repo, p).read_text(encoding="utf-8") if pathlib.Path(repo, p).exists() else "")
+                              + "# edit\n" for p in paths}, n, f"TOOL-bX-{n}") for n, paths in enumerate(builds, 1)]
+
+        def build_manifest(reads, slot, cut_at=None, cases=("u1",), skip=()):
+            return {"instance": "code-replay",
+                    "units": [{"case": c, "unit": "TOOL-bX-1", "commit": made[0], "spec": spec, "slot": slot, "last": cut_at,
+                               "brief": f"{MEMORY_ROOT}/builds/bx/prompts/2026-01-01-prompt-TOOL-bX-1-build-brief.md"} for c in cases],
+                    "candidates": [{"case": c, "arm": arm, "clone": f"k{c[1:]}{'w' if arm == 'with' else 'o'}{n}", "head": base,
+                                    "status": "", "transcript": write_transcript(f"{c}-{arm}-{n}", reads[arm])}
+                                   for c in cases for arm in ("without", "with") for n in (1, 2) if (c, arm) not in skip],
+                    "arms": [{"name": "without", "settings": {"code": False}, "dispatched": 2 * len(cases)},
+                             {"name": "with", "base": "without", "settings": {"code": True}, "dispatched": 2 * len(cases)}]}
+
+        if case == "counts":
+            path = write_transcript("counts", [core, use, spec], [
+                ("s1", ("Bash", {"command": "sed -n 1,5p tools/ka/helper.py | head"}), "x"),
+                ("g1", ("Grep", {"pattern": "f"}), "x"), ("g2", ("Grep", {"pattern": "g"}), "x")])
+            got = measure_read_files(path, derive_code_population(repo, base))
+            n = measure_existence_searches(path)
+            return ([f"counts: read_files {len(got)} ({', '.join(sorted(got))}) · lookups {n}"],
+                    None if (len(got), n) == (3, 2) else f"read {len(got)} file(s) and {n} lookup(s), not 3 and 2")
+        if case == "slot":
+            want = [(core, "def"), (use, "caller f"), ("tests/test_core.py", "test f"),
+                    *((f"tools/ka/{p}", "sibling") for p in ("a1.py", "a2.py", "helper.py", "kit.toml"))]
+            got = [(SLOT_ROW.match(r).group(1), r.split(" · ")[-1]) for r in rows]
+            lines = [f"slot: {r}" for r in rows] + [f"slot cut: {r}" for r in cut[0]] + [f"slot cut after: {cut[1]}"]
+            if got != want or last is not None or any("return" in r for r in rows):
+                return lines, f"the render read {got!r}, cut after {last!r}, not {want!r} whole and bodiless"
+            if cut != (rows[:2], use):
+                return lines, f"the cap past two rows read {cut!r}, not the def and caller rows cut after {use}"
+            said = check_experiment(build_manifest({"without": [core, use], "with": [core]}, cut[0], cut[1]), str(repo))
+            lines += said
+            return lines, None if any(f", cut after {use} ·" in s for s in said) else "the verdict's unit line names no cut"
+        if case == "verdict":
+            lines = []
+            for reads, want in (({"without": [core, use], "with": [core]}, "win"), ({"without": [core], "with": [core]}, "lose"),
+                                ({"without": [core], "with": [core, use]}, "lose")):
+                said = check_experiment(build_manifest(reads, rows), str(repo))
+                lines += said
+                recalls = [s.partition(": ")[2] for s in said if s.startswith("recall ")]
+                if said[-1] != f"verdict {want}":
+                    return lines, f"reads {reads} read {said[-1]!r}, not verdict {want}"
+                if want == "lose" and len(set(recalls)) != 1:
+                    return lines, f"reads {reads} read recalls {recalls!r}, not two equal ones"
+            return lines, None
+        if case == "unpaired":
+            reads = {"without": [core, use], "with": [core]}
+            said = read_refusal(lambda: check_experiment(build_manifest(reads, rows, cases=("u1", "u2"), skip={("u2", "with")}), str(repo)))
+            lines = [f"unpaired: refused — {said}"]
+            if not said or "case u2 unanswered by with" not in said:
+                return lines, f"a case the with arm never answered read {said!r}"
+            manifest = build_manifest(reads, rows)
+            gone = (projects / "none.jsonl").as_posix()
+            manifest["candidates"][1]["transcript"] = gone
+            said = read_refusal(lambda: check_experiment(manifest, str(repo)))
+            lines.append(f"missing transcript: refused — {said}")
+            return lines, None if said and gone in said else f"a transcript path that does not exist read {said!r}"
+        got = derive_code_corpus(repo, ("TOOL-bX-1", made[0][:9]))
+        names = [e["unit"] for e in got]
+        return ([e["line"] for e in got], None if names == ["TOOL-bX-1", "TOOL-bX-3", "TOOL-bX-2"] and got[0]["commit"] == made[0]
+                else f"the corpus read {names!r}, not TOOL-bX-1 at {made[0][:9]}, then TOOL-bX-3 and TOOL-bX-2")
+
+
 def check_experiment(manifest, repo="."):
     """An experiment's lines, every rule before the first figure; a broken rule is a Refusal naming the rule, the arm or case, and the value."""
     why = check_instances()
@@ -1590,6 +2026,10 @@ INSTANCES = {
                    "measure": derive_map_verdict,
                    "case_evidence": derive_replay_evidence, "experiment": measure_map_experiment,
                    "manifest": ({"instance", "known", "candidates", "arms", "map"}, set())},
+    "code-replay": {"readers": (read_raw_output, read_code_seed, read_transcript_calls),
+                    "measure": derive_code_verdict,
+                    "case_evidence": derive_replay_evidence, "experiment": derive_code_verdict,
+                    "manifest": ({"instance", "units", "candidates", "arms"}, set())},
 }
 
 
@@ -2283,13 +2723,6 @@ def run_selftest():
             bad = f"a set failing recall alone with no run measured read {lost!r}"
         return bad or (None if derive_map_verdict(edge) == ("win", []) else f"the boundary set read {derive_map_verdict(edge)!r}")
 
-    def render_transcript(calls):
-        """One transcript's text: each `(id, (tool, input), result)` as the assistant line carrying the call, then
-        the user line carrying its result."""
-        return "".join(json.dumps({"type": kind, "message": {"content": [body]}}) + "\n" for tid, (name, given), result in calls
-                       for kind, body in (("assistant", {"type": "tool_use", "id": tid, "name": name, "input": given}),
-                                          ("user", {"type": "tool_result", "tool_use_id": tid, "content": result})))
-
     def render_map_report(ids):
         head = f"**Serves:** diff-review X-1\n\nRange: {'a' * 40}..{'b' * 40}\n\n"  # census: kept cause-writer fixture: a record head its fixture plants
         return (head + "".join(f"### H{i}. item {i} (finding {i})\n\n" for i in ids)
@@ -2450,7 +2883,8 @@ def run_selftest():
             ("appendix-pipe", check_appendix_pipe_arm), ("appendix-break", check_appendix_break_arm),
             ("proof-pinned", check_proof_pinned_arm), ("map-known", check_map_known_arm), ("map-verdict", check_map_verdict_arm),
             ("map-experiment", check_map_experiment_arm), ("map-noise", check_map_noise_arm),
-            ("map-transcript", check_map_transcript_arm)]
+            ("map-transcript", check_map_transcript_arm),
+            *((f"code-{plant}", lambda plant=plant: check_code_plant(plant)[1]) for plant in CODE_PLANTS)]
     passed = skipped = ran = 0
     for name, arm in arms:
         ran += 1
@@ -2488,10 +2922,34 @@ def main(argv):
     ap.add_argument("--design-recall", action="store_true")
     ap.add_argument("--key", metavar="FILE")
     ap.add_argument("--seed", metavar="MODE")
+    ap.add_argument("--corpus", action="store_true")
+    ap.add_argument("--fixture", action="store_true")
+    ap.add_argument("--plant", choices=CODE_PLANTS)
     ap.add_argument("records", nargs="*", metavar="RECORD")
     args = ap.parse_args(argv)
     if args.selftest:
         return run_selftest()
+    if (args.corpus or args.fixture or args.plant) and args.instance != "code-replay":
+        ap.error("--corpus, --fixture and --plant are the code-replay instance's")
+    if args.instance == "code-replay" and not args.experiment:
+        if args.corpus == bool(args.fixture or args.plant) or bool(args.fixture) != bool(args.plant):
+            ap.error("code-replay is scored as --experiment <src>; it takes --corpus, or --fixture --plant <case>")
+        try:
+            if args.corpus:
+                print("\n".join(e["line"] for e in derive_code_corpus(args.repo)))
+                return 0
+            lines, why = check_code_plant(args.plant)
+        except Refusal as exc:
+            print(f"replay_scorer: REFUSED — {exc}", file=sys.stderr)
+            return 2
+        print("\n".join(lines))
+        if isinstance(why, tuple):
+            print(f"replay_scorer: SKIP {args.plant} — {why[1]}", file=sys.stderr)
+            return 2
+        if why:
+            print(f"replay_scorer: FAIL {args.plant} — {why}", file=sys.stderr)
+            return 1
+        return 0
     if args.records and not args.design_recall:
         ap.error("a positional record is read by --design-recall alone")
     if args.design_recall:

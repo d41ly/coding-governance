@@ -7238,6 +7238,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_code_plant",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "check_code_record",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -14693,6 +14698,11 @@
       "file": "tools/memory-tree/import_walk.py"
     },
     {
+      "id": "derive_code_corpus",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "derive_code_digest",
       "kind": "function",
       "file": "tools/lib/history_store.py"
@@ -14713,6 +14723,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_code_population",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "derive_code_record",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -14721,6 +14736,11 @@
       "id": "derive_code_slot_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_code_verdict",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "derive_command_file",
@@ -23413,6 +23433,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "measure_read_files",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "measure_ready_tree",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -27523,6 +27548,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "read_code_seed",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "read_code_slot",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
@@ -28856,6 +28886,11 @@
       "id": "read_git_stdout",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_git_stdout",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "read_git_text",
@@ -36653,6 +36688,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "render_code_slot",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "render_command",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -38193,6 +38233,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "render_transcript",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "render_transition_conf",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -38881,6 +38926,11 @@
       "id": "resolve_clean_oids",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
+    },
+    {
+      "id": "resolve_code_record",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "resolve_commit",
