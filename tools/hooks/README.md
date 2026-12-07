@@ -452,8 +452,9 @@ gone) or `down`. What a step is: gov's help page `help/upgrade-steps.md`.
 `Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob` matcher, and for a shell call, after its
 scratch verdict it runs ONE more check, `checkOriented` (`TOOL-aReplayedCard-1`). A `git commit`
 issued by the main loop is refused, exit 2, while the session's orientation card — the file the
-kickoff kit's `manifest-check.sh --card --write` writes at session start under
-`<git-common-dir>/orientation/<session_id>.md` — still holds the writer's sentinel `READY — none yet`,
+kickoff kit's `manifest-check.sh --card --write` writes at session start into the session binding
+`<git-common-dir>/gov/session-bindings/<session_id>.md`, after its `<!-- card -->` line
+(`TOOL-dWellOiledMachine-38`) — still holds the writer's sentinel `READY — none yet`,
 or names a different tree than the commit targets. The deny names the card path, the condition and
 the remedy: `/session-kickoff`, or `cd <target-tree> && /session-kickoff` when the trees differ,
 because the kickoff's `--card --append` rewrites the card's `tree —` cell to the tree it runs in.
@@ -707,8 +708,8 @@ since its previous stop unreported, or leaves out the `agent` or `returned` line
 dispatched or received. The reason reaches the model as `Stop hook feedback:`, names each
 defect and quotes the charter definition it breaks.
 
-**When it arms.** All three, or it exits 0 and prints nothing: the session's orientation card under
-`<git-common-dir>/orientation/<session_id>.md` exists; its `## route` carries a `- build: <slug>` line;
+**When it arms.** All three, or it exits 0 and prints nothing: the session's orientation card, the card
+view of `<git-common-dir>/gov/session-bindings/<session_id>.md`, exists; its `## route` carries a `- build: <slug>` line;
 and `<MEMORY_ROOT>/LIVE.md` at the payload cwd's toplevel lists `<slug>`, `MEMORY_ROOT` read from the
 toplevel's `.memory-tree.conf` with no default. LIVE.md is the generated non-terminal set, so a build
 leaves the hook's reach when its last unit reaches a terminal status. The card and route readers are

@@ -1,7 +1,10 @@
 # The orientation card
 
-**What it is.** Every session start writes an orientation card: one file per session under the git
-common directory's `orientation/` folder, written by the kickoff engine `manifest-check.sh --card`.
+**What it is.** Every session start writes an orientation card: one per session, stored in the session's
+binding `<git common dir>/gov/session-bindings/<session id>.md` after its `<!-- card -->` line, written by the
+kickoff engine `manifest-check.sh --card`, and read back by `session_binding.py read <session id> --card`. A
+card a session wrote before this release, at the retired `<git common dir>/orientation/<session id>.md`, is
+still read where the binding holds none, until the upgrade row `kickoff-manifest/card-into-binding` closes.
 Its cells say where the session stands, the tree, the worktrees, the drift, the overlaps, the claims
 and the health log, then `recent —`, the last commits, and the kickoff's `READY` line once one is
 appended. A resumed or compacted session reads it back through the replay. Every cell is derived;

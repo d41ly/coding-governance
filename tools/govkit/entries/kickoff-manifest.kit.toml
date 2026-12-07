@@ -72,6 +72,16 @@ witness = ["python", "{gov}/govkit/steps/kickoff_facts_to_overlay.py", "witness"
 surfaces = []
 needs-target = false
 
+# TOOL-dWellOiledMachine-38 S5: the session card moved into the session binding; the retired home is read as an
+# upgrade step until this row's window closes, and the step writes nothing, since both homes are in the git dir.
+[[upgrade]]
+id = "kickoff-manifest/card-into-binding"
+up = ["python", "{gov}/govkit/steps/kickoff_card_into_binding.py", "up", "{target}"]
+down = ["python", "{gov}/govkit/steps/kickoff_card_into_binding.py", "down", "{target}"]
+witness = ["python", "{gov}/govkit/steps/kickoff_card_into_binding.py", "witness", "{target}"]
+surfaces = ["file:<git-common-dir>/orientation/<sid>.md"]
+needs-target = false
+
 [[gate_leg]]
 tag = "leg.kickoff-manifest.kickoff-manifest-ratchet"
 # TOOL-aScouredKit-12. The PATH IS PASSED, because the engine cannot derive it. `manifest-check.sh`

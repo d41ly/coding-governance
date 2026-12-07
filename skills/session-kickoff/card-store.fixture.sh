@@ -72,6 +72,9 @@ eval "$(awk '/^resolve_kit_dir\(\) \{$/,/^}$/' "$CHECK")"
 eval "$(awk '/^resolve_kit_file\(\) \{$/,/^}$/' "$CHECK")"
 GOVROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel 2>/dev/null) || { echo "card-store: $HERE is in no repository"; exit 2; }
 PY=$(resolve_python 2>/dev/null) || { echo "card-store: no Python resolves on this node"; exit 2; }
+# The runtime kit's binding writer, the session card's store (TOOL-dWellOiledMachine-38), read by read_card_copy.
+SB=$(ROOT="$GOVROOT" MC_DIR="$HERE" resolve_kit_file runtime session_binding.py)
+[ -n "$SB" ] || { echo "card-store: no runtime kit session_binding.py resolves beside $HERE"; exit 2; }
 
 S=$(mktemp -d "${TMPDIR:-/tmp}/cardstore.XXXXXX") || { echo "card-store: no scratch directory under ${TMPDIR:-/tmp}"; exit 2; }
 trap 'rm -rf "$S"' EXIT
@@ -144,7 +147,7 @@ write_card_fixture() {
   git -C "$R" config user.email fixture@test && git -C "$R" config user.name fixture \
     && git -C "$R" config commit.gpgsign false && git -C "$R" config core.autocrlf false \
     && mkdir -p "$S/hooks" && git -C "$R" config core.hooksPath "$S/hooks" || return 1
-  for f in "memory-tree corpus_ids.py" "loop loop_transition.py" "unattended unattended.sh"; do
+  for f in "memory-tree corpus_ids.py" "loop loop_transition.py" "unattended unattended.sh" "runtime session_binding.py"; do
     f=$(ROOT="$GOVROOT" MC_DIR="$HERE" resolve_kit_file $f); [ -n "$f" ] || return 1
     rel=${f#"$GOVROOT"/}; rel=${rel%/*}
     mkdir -p "$R/$rel" && cp -R "$GOVROOT/$rel/." "$R/$rel/" || return 1
@@ -303,23 +306,33 @@ run_card_route() {
 }
 # measure_card_units <card file> — the `- unit:` lines of its authored tail.
 measure_card_units() { read_card_authored "$1" | grep -c '^- unit: '; }
-T1="$R/.git/orientation/t1.md"
+# read_card_copy <tree> <sid> — the path of a fresh copy of that session's stored card, the card view its session binding
+# holds after the `<!-- card -->` line, read by the runtime kit's `session_binding.py read <sid> --card` in that
+# tree (TOOL-dWellOiledMachine-38 S6); the copy is empty where no card is stored. Read anew at every call.
+read_card_copy() {
+  local f="$S/view.${1##*/}.$2"
+  (cd "$1" && "$PY" "$SB" read "$2" --card) > "$f" 2>/dev/null || : > "$f"
+  printf '%s\n' "$f"
+}
+# write_card_view <tree> <sid> — that session's stored card replaced by stdin through `put-card`, as the engine's door
+# stores it, every byte of the binding above its marker kept.
+write_card_view() { (cd "$1" && "$PY" "$SB" put-card "$2"); }
 # write_card_kept — the state every `tail-` case starts from: the READY append, which publishes a route of
 # one unit, the records and the second spec, then a route-only append naming both units, so the session's
 # card routes two units and the published card one. The authored tail is kept in $S/kept. A fixture that
 # did not reach that state exits 2: a case over a card with nothing to lose would hold by observing nothing.
 write_card_kept() {
-  run_card_append && write_card_records && run_card_route TOOL-tFix-1 TOOL-tFix-2 && read_card_authored "$T1" > "$S/kept" \
-    && [ "$(measure_card_units "$T1")" = 2 ] && grep -qx '## task' "$S/kept" && tail -n 1 "$S/kept" | grep -q '^READY — tFix' \
+  run_card_append && write_card_records && run_card_route TOOL-tFix-1 TOOL-tFix-2 && read_card_authored "$(read_card_copy "$R" t1)" > "$S/kept" \
+    && [ "$(measure_card_units "$(read_card_copy "$R" t1)")" = 2 ] && grep -qx '## task' "$S/kept" && tail -n 1 "$S/kept" | grep -q '^READY — tFix' \
     && [ "$(read_ref_card "$O" | grep -c '^- unit: ')" = 1 ] \
     || { echo "card-store: session t1's card could not be brought to a route of two units over a published route of one"; sed 's/^/    /' "$OUT"; exit 2; }
 }
 # check_card_kept — 0 when session t1's authored tail equals $S/kept byte for byte, and the tree's card
 # file, less its envelope's two lines and its owner line, equals the stored card.
 check_card_kept() {
-  read_card_authored "$T1" > "$S/kept.now"
+  read_card_authored "$(read_card_copy "$R" t1)" > "$S/kept.now"
   tr -d '\r' < "$R/.claude/orientation-card.md" 2>/dev/null | sed '1,2d;$d' > "$S/kept.file"
-  [ -s "$S/kept" ] && cmp -s "$S/kept" "$S/kept.now" && tr -d '\r' < "$T1" | cmp -s - "$S/kept.file"
+  [ -s "$S/kept" ] && cmp -s "$S/kept" "$S/kept.now" && tr -d '\r' < "$(read_card_copy "$R" t1)" | cmp -s - "$S/kept.file"
 }
 # run_card_replay [source] [transcript] — the replay as the hook runs it, its payload piped on stdin with no
 # --session, naming the given `source` and `transcript_path`, never through run_card_engine, which closes
@@ -424,7 +437,7 @@ case "$PLANT" in
     t2=$EPOCHSECONDS; CARD_FETCH_BOUND=4 run_card_append; t3=$EPOCHSECONDS
     print_card_held "AC3 the append names no answer within the bound" "$(grep -qx 'card — remote-ref not written: no answer within 4s' "$OUT"; echo $?)"
     print_card_held "AC3 the append took $((t3 - t2 - t1 + t0))s over the control, within the bound plus 3s" "$([ $((t3 - t2 - t1 + t0)) -le 7 ]; echo $?)"
-    print_card_held "AC3 the session card is written" "$(grep -q '^READY — tFix' "$R/.git/orientation/t1.md"; echo $?)" ;;
+    print_card_held "AC3 the session card is written" "$(grep -q '^READY — tFix' "$(read_card_copy "$R" t1)"; echo $?)" ;;
   store-remote|store-local|store-folder|store-empty)
     case "$PLANT" in
       store-remote) set_card_policy card.store remote-ref ;; store-local) set_card_policy card.store local-clone ;;
@@ -440,7 +453,7 @@ case "$PLANT" in
     print_card_held "AC3 written: remote-ref $([ "$ref" = 0 ] && echo yes || echo no) · local-clone $([ "$cache" = 0 ] && echo yes || echo no) · build-folder $([ "$folder" = 0 ] && echo yes || echo no)" "$([ "$ref $cache $folder" = "$want" ]; echo $?)"
     if [ "$PLANT" = store-empty ]; then
       print_card_held "AC3 the empty set is refused, named" "$(grep -q '^card — skipped: card.store refused' "$OUT"; echo $?)"
-      print_card_held "AC3 the session card alone is written" "$(grep -q '^READY — tFix' "$R/.git/orientation/t1.md"; echo $?)"
+      print_card_held "AC3 the session card alone is written" "$(grep -q '^READY — tFix' "$(read_card_copy "$R" t1)"; echo $?)"
     fi ;;
   follow-rerender|follow-per-step|follow-fixed)
     case "$PLANT" in
@@ -484,7 +497,7 @@ case "$PLANT" in
     mkdir -p "$S/clone2/.git/orientation" && printf '# card-ref 0000000000000000000000000000000000000000\ncard — tFix · step stale · published - · by t0\n' > "$S/clone2/.git/orientation/tFix.md"
     run_card_engine "$S/clone2" --card --lookup --build tFix --session t2
     print_card_held "AC6 a stale cache is not trusted: re-derived" "$(grep -q '^card — tFix · re-derived · ref ' "$OUT"; echo $?)"
-    print_card_held "AC6 t2.md holds the session's header and the build card's tail" "$(head -n 1 "$S/clone2/.git/orientation/t2.md" | grep -q '^orientation — t2 ' && grep -qx '## route' "$S/clone2/.git/orientation/t2.md"; echo $?)"
+    print_card_held "AC6 t2.md holds the session's header and the build card's tail" "$(head -n 1 "$(read_card_copy "$S/clone2" t2)" | grep -q '^orientation — t2 ' && grep -qx '## route' "$(read_card_copy "$S/clone2" t2)"; echo $?)"
     print_card_held "AC6 the cache is rewritten to the ref" "$(head -n 1 "$S/clone2/.git/orientation/tFix.md" | grep -qx "# card-ref $c1"; echo $?)"
     if [ "$PLANT" = lookup-offline ]; then
       mv "$O" "$O.gone"
@@ -516,7 +529,14 @@ case "$PLANT" in
     printf -v payload '{"session_id":"t1","cwd":"%s"}' "$R"
     (cd "$R" && printf '%s' "$payload" | bash "$CHECK" --card --replay) > "$OUT" 2>&1
     print_card_held "AC12 the replay re-keyed the routed build's card" "$(grep -q '^card — tFix · ' "$OUT"; echo $?)"
-    print_card_held "AC12 FETCH_HEAD's mtime is unchanged" "$([ "$(stat -c %Y "$R/.git/FETCH_HEAD")" = "$m0" ]; echo $?)" ;;
+    print_card_held "AC12 FETCH_HEAD's mtime is unchanged" "$([ "$(stat -c %Y "$R/.git/FETCH_HEAD")" = "$m0" ]; echo $?)"
+    # TOOL-dWellOiledMachine-38 S5, the legacy arm: a session whose binding holds no card replays the retired
+    # per-session card, read as an upgrade step; the binding's own card view is every other case's.
+    printf 'orientation — tL · written 2026-01-01T00:00:00+0000 · by manifest-check.sh --card --write\nREADY — none yet\n' > "$R/.git/orientation/tL.md"
+    printf -v payload '{"session_id":"tL","cwd":"%s"}' "$R"
+    (cd "$R" && printf '%s' "$payload" | bash "$CHECK" --card --replay) > "$OUT" 2>&1
+    print_card_held "WOM38 AC6 the replay reads the legacy card where no binding holds one" \
+      "$(grep -q '^orientation — tL · written 2026-01-01T00:00:00+0000 ' "$OUT"; echo $?)" ;;
   fixture-run)
     # KICK-dKeptSession-12 AC4: the verb over a stub fixture exiting 0, 1 and 2, each into its own
     # scratch dir; every file under the scratch tree but those dirs and the case's output is listed
@@ -559,7 +579,7 @@ case "$PLANT" in
       "$([ "$rc" = 0 ] && grep -q '^card-fixture — pass · fixture [0-9a-f]\{8\} · cli unknown · ' "$v"; echo $?)"
     run_card_engine "$R" --card --write --session t1
     print_card_held "AC3 the card's cli — cell keeps its reason" \
-      "$(grep -m1 '^cli — ' "$R/.git/orientation/t1.md" | tr -d '\r' | grep -qx 'cli — skipped: claude --version printed no version'; echo $?)" ;;
+      "$(grep -m1 '^cli — ' "$(read_card_copy "$R" t1)" | tr -d '\r' | grep -qx 'cli — skipped: claude --version printed no version'; echo $?)" ;;
   context-*|partial-*|terminal-route|fixture-stale|fixture-cli-*|worktree-named|replay-order)
     case "$PLANT" in context-*|fixture-stale|fixture-cli-path-differs|worktree-named|replay-order) export AI_AGENT=claude-code_9-9-2_agent ;; fixture-cli-unknown) unset AI_AGENT ;; fixture-cli-short) export AI_AGENT=claude-code_9-9-0_agent ;; esac
     # The verdict's reader compares a recorded pass with PATH's `claude` too (KICK-dKeptSession-38 S1),
@@ -596,11 +616,11 @@ case "$PLANT" in
     esac
     if [ "$PLANT" = terminal-route ]; then
       run_card_engine "$R" --card --follow --build tFix --to landed --terminal
-      cp "$R/.git/orientation/t1.md" "$S/before"
+      cp "$(read_card_copy "$R" t1)" "$S/before"
       write_card_body "$S/route" 0
       (cd "$R" && bash "$CHECK" --card --append --session t1 < "$S/route") > "$OUT" 2>&1; rc=$?
       print_card_held "AC9 a route to a terminal build exits 1 printing route R7 REFUSED" "$([ "$rc" = 1 ] && grep -q 'route R7 REFUSED' "$OUT"; echo $?)"
-      print_card_held "AC9 the card is unchanged" "$(cmp -s "$S/before" "$R/.git/orientation/t1.md"; echo $?)"
+      print_card_held "AC9 the card is unchanged" "$(cmp -s "$S/before" "$(read_card_copy "$R" t1)"; echo $?)"
     fi
     (cd "$R" && printf '%s' "$payload" | bash "$CHECK" --card --replay) > "$OUT" 2>&1
     case "$PLANT" in
@@ -719,11 +739,11 @@ case "$PLANT" in
         # KICK-aKeptRoute-1 S4, S7: session t1 holds a real READY line, so the lookup keeps its authored tail
         # and takes the published card's `## pointers` section alone. Staged against a lookup writing the
         # foreign tail, whose READY line names another base, the row reds.
-        read_card_authored "$T1" > "$S/kept"
+        read_card_authored "$(read_card_copy "$R" t1)" > "$S/kept"
         run_card_engine "$R" --card --lookup --build tFix --session t1
         print_card_held "S4 the lookup, run after the follow, keeps t1's authored tail and takes that card's ## pointers section" \
           "$(grep -q '^card — tFix · ' "$OUT" && check_card_kept && [ -n "$(read_card_section "$S/card")" ] \
-            && [ "$(read_card_section "$T1")" = "$(read_card_section "$S/card")" ]; echo $?)" ;;
+            && [ "$(read_card_section "$(read_card_copy "$R" t1)")" = "$(read_card_section "$S/card")" ]; echo $?)" ;;
     esac ;;
   pointers-render)
     # KICK-dKeptSession-13 AC1, AC11: `--card --pointers` over two journal records, one spec-audit record
@@ -743,8 +763,8 @@ case "$PLANT" in
     print_card_held "AC1 the section sits above the READY line, which is still last" \
       "$(tr -d '\r' < "$S/card" | awk '/^## pointers$/ { p = NR } /^READY — / { r = NR } END { exit !(p && r > p && r == NR) }'; echo $?)"
     run_card_engine "$R" --card --check --session t1; rc=$?
-    print_card_held "AC11 --card --check passes the session card as written" "$([ "$rc" = 0 ] && read_card_section "$R/.git/orientation/t1.md" | grep -q '^forks — '; echo $?)"
-    grep -v '^forks — ' "$R/.git/orientation/t1.md" > "$S/t1.cut" && cp "$S/t1.cut" "$R/.git/orientation/t1.md"
+    print_card_held "AC11 --card --check passes the session card as written" "$([ "$rc" = 0 ] && read_card_section "$(read_card_copy "$R" t1)" | grep -q '^forks — '; echo $?)"
+    grep -v '^forks — ' "$(read_card_copy "$R" t1)" > "$S/t1.cut" && write_card_view "$R" t1 < "$S/t1.cut"
     run_card_engine "$R" --card --check --session t1; rc=$?
     print_card_held "AC11 with its forks — line cut the check exits 1 naming forks —" "$([ "$rc" = 1 ] && grep -q "no 'forks —' line" "$OUT"; echo $?)" ;;
   pointers-boundary)
@@ -762,7 +782,7 @@ case "$PLANT" in
     run_card_engine "$R" --card --boundary --build tFix --session t1
     print_card_held "AC2 the stub still at K2 after a commit: nothing published, the session card's at reads $h8" \
       "$(grep -qxF "boundary — none crossed · item $K2" "$OUT" && [ "$(git -C "$O" rev-parse --verify -q "$REF")" = "$c1" ] \
-        && read_card_section "$R/.git/orientation/t1.md" | grep -qxF "item — $K2 · at $h8"; echo $?)"
+        && read_card_section "$(read_card_copy "$R" t1)" | grep -qxF "item — $K2 · at $h8"; echo $?)"
     run_card_engine "$R" --card --boundary --build tFix --session t1 --out "$S/boundary.out"
     print_card_held "AC2 with --out the stdout is empty and the file holds the lines" "$([ ! -s "$OUT" ] && grep -qxF "boundary — none crossed · item $K2" "$S/boundary.out"; echo $?)"
     run_card_engine "$R" --card --boundary --build tFix --session t1 --out "$S/nowhere/boundary.out"; rc=$?
@@ -774,7 +794,7 @@ case "$PLANT" in
     run_card_engine "$R" --card --boundary --build tFix --session t1
     print_card_held "AC3 the crossing leaves the ref unchanged and rewrites the session card's item — line" \
       "$(grep -qxF "boundary — none → $K1" "$OUT" && [ "$(git -C "$O" rev-parse --verify -q "$REF")" = "$c1" ] \
-        && read_card_section "$R/.git/orientation/t1.md" | grep -q "^item — $K1 · at "; echo $?)"
+        && read_card_section "$(read_card_copy "$R" t1)" | grep -q "^item — $K1 · at "; echo $?)"
     # KICK-dKeptSession-44 S10, AC8: the tree's card file, which KICK-dKeptSession-8's arm reads, is
     # re-rendered at the same crossing, so under at-transitions it holds the new item too. Staged against a
     # crossing that skips write_card_file, the row reds on the stale item.
@@ -852,8 +872,8 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     run_card_engine "$R" --card --pointers --build tFix --session t1
     run_card_engine "$R" --card --check --session t1; rc=$?
     print_card_held "AC2 --card --check passes the session card as written, its line after item — reading budget — open 0/4" \
-      "$([ "$rc" = 0 ] && [ "$(read_card_budget "$R/.git/orientation/t1.md")" = 'budget — open 0/4' ]; echo $?)"
-    grep -v '^budget — ' "$R/.git/orientation/t1.md" > "$S/t1.cut" && cp "$S/t1.cut" "$R/.git/orientation/t1.md"
+      "$([ "$rc" = 0 ] && [ "$(read_card_budget "$(read_card_copy "$R" t1)")" = 'budget — open 0/4' ]; echo $?)"
+    grep -v '^budget — ' "$(read_card_copy "$R" t1)" > "$S/t1.cut" && write_card_view "$R" t1 < "$S/t1.cut"
     run_card_engine "$R" --card --check --session t1; rc=$?
     print_card_held "AC2 with its budget — line cut the check exits 1 naming budget —" "$([ "$rc" = 1 ] && grep -q "no 'budget —' line" "$OUT"; echo $?)" ;;
   budget-no-kit)
@@ -869,7 +889,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
       "$([ "$(read_card_budget "$S/card")" = 'budget — skipped: no loop kit' ]; echo $?)"
     run_card_engine "$R" --card --check --session t1; rc=$?
     print_card_held "AC3 --card --check passes the session card carrying the skip" \
-      "$([ "$rc" = 0 ] && read_card_section "$R/.git/orientation/t1.md" | grep -qx 'budget — skipped: no loop kit'; echo $?)" ;;
+      "$([ "$rc" = 0 ] && read_card_section "$(read_card_copy "$R" t1)" | grep -qx 'budget — skipped: no loop kit'; echo $?)" ;;
   position-act)
     # KICK-dKeptSession-15 AC1: the stub engine answering act at item.build.unit-pass, a frontier row
     # naming item.design.unit-spec ahead of it, so a match not anchored on `next` misses.
@@ -1011,7 +1031,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     set_card_position key "$K1"; run_card_append
     run_card_engine "$R" --card --pointers --build tFix --session t1
     print_card_held "AC8 the session card's pointers section carries $want" \
-      "$(read_card_section "$R/.git/orientation/t1.md" | grep -qxF "$want"; echo $?)" ;;
+      "$(read_card_section "$(read_card_copy "$R" t1)" | grep -qxF "$want"; echo $?)" ;;
   mail-boundary)
     # KICK-dKeptSession-10 AC2: the card moved to K1 by a first crossing, then the stub engine answering K2
     # and its planted `mail` line; then the key held, no crossing; then a crossing back to K1 with the
@@ -1090,7 +1110,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     run_card_engine "$R" --card --write --session t2
     run_card_engine "$R" --card --lookup --build tFix --session t2
     print_card_held "AC5 sentinel: a card reading the sentinel adopts the published tail, its route of one unit" \
-      "$([ "$(measure_card_units "$R/.git/orientation/t2.md")" = 1 ] && tail -n 1 "$R/.git/orientation/t2.md" | grep -q '^READY — tFix' \
+      "$([ "$(measure_card_units "$(read_card_copy "$R" t2)")" = 1 ] && tail -n 1 "$(read_card_copy "$R" t2)" | grep -q '^READY — tFix' \
         && ! grep -q 'published tail not adopted' "$OUT"; echo $?)" ;;
   tail-pointers)
     # AC7, AC6: five writers over ONE card, in this order. A commit, the stub crossing none → K1 and the
@@ -1104,21 +1124,21 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     git -C "$R" commit -q --allow-empty -m "fixture: a later base"; set_card_position key "$K1"
     run_card_engine "$R" --card --boundary --build tFix --session t1
     print_card_held "AC7 boundary: it keeps the authored tail, the card file agrees, and the item — line names the planted key" \
-      "$(check_card_kept && read_card_section "$T1" | grep -q "^item — $K1 · at "; echo $?)"
+      "$(check_card_kept && read_card_section "$(read_card_copy "$R" t1)" | grep -q "^item — $K1 · at "; echo $?)"
     run_card_engine "$R" --card --pointers --build tFix --session t1
     print_card_held "AC7 pointers verb: --card --pointers --session keeps the authored tail, and the card file agrees" \
-      "$(check_card_kept && read_card_section "$T1" | grep -q "^item — $K1 · at "; echo $?)"
-    cp "$T1" "$S/before"
+      "$(check_card_kept && read_card_section "$(read_card_copy "$R" t1)" | grep -q "^item — $K1 · at "; echo $?)"
+    cp "$(read_card_copy "$R" t1)" "$S/before"
     run_card_engine "$R" --card --follow --build tFix --to designing
     print_card_held "AC7 follow: it leaves the stored card byte-identical" \
-      "$(read_ref_card "$O" | head -n 1 | grep -q '^card — tFix · step designing ·' && cmp -s "$S/before" "$T1"; echo $?)"
+      "$(read_ref_card "$O" | head -n 1 | grep -q '^card — tFix · step designing ·' && cmp -s "$S/before" "$(read_card_copy "$R" t1)"; echo $?)"
     run_card_engine "$R" --card --write --session t1
     print_card_held "AC6 write: --card --write keeps the authored tail under a header naming --card --write" \
-      "$(check_card_kept && head -n 1 "$T1" | tr -d '\r' | grep -q ' · by manifest-check\.sh --card --write$'; echo $?)"
-    printf 'READY — a second line\n' >> "$T1"
+      "$(check_card_kept && head -n 1 "$(read_card_copy "$R" t1)" | tr -d '\r' | grep -q ' · by manifest-check\.sh --card --write$'; echo $?)"
+    { cat "$(read_card_copy "$R" t1)"; printf 'READY — a second line\n'; } > "$S/t1.cut" && write_card_view "$R" t1 < "$S/t1.cut"
     run_card_engine "$R" --card --write --session t1
     print_card_held "AC6 write, planted: over a tail holding two READY lines the write leaves the sentinel alone" \
-      "$([ "$(read_card_tail "$T1")" = 'READY — none yet' ]; echo $?)" ;;
+      "$([ "$(read_card_tail "$(read_card_copy "$R" t1)")" = 'READY — none yet' ]; echo $?)" ;;
   tail-race)
     # AC8: the card routing one unit, under `card.pointers at-transitions`, so a crossing writes the
     # session card's section and publishes no build card. THE STAGED ROUND, the proof: the stub crosses
@@ -1143,7 +1163,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     run_card_route TOOL-tFix-1 TOOL-tFix-2; rc=$?
     wait "$bp"; set_card_position budget-delay ""
     print_card_held "AC8 staged: an append inside the boundary's pointer derivation is kept, the route naming both units and item — $K1" \
-      "$([ "$opened" = 0 ] && [ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = 2 ] && read_card_section "$T1" | grep -q "^item — $K1 · at "; echo $?)"
+      "$([ "$opened" = 0 ] && [ "$rc" = 0 ] && [ "$(measure_card_units "$(read_card_copy "$R" t1)")" = 2 ] && read_card_section "$(read_card_copy "$R" t1)" | grep -q "^item — $K1 · at "; echo $?)"
     lost=""; want=2; key=$K1
     for round in 1 2 3 4; do
       git -C "$R" commit -q --allow-empty -m "fixture: round $round"
@@ -1153,7 +1173,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
       bp=$!; sleep 0.7
       if [ "$want" = 2 ]; then run_card_route TOOL-tFix-1 TOOL-tFix-2; else run_card_route TOOL-tFix-1; fi; rc=$?
       wait "$bp"
-      { [ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = "$want" ] && read_card_section "$T1" | grep -q "^item — $key · at "; } \
+      { [ "$rc" = 0 ] && [ "$(measure_card_units "$(read_card_copy "$R" t1)")" = "$want" ] && read_card_section "$(read_card_copy "$R" t1)" | grep -q "^item — $key · at "; } \
         || lost="$lost $round"
     done
     print_card_held "AC8 unstaged: 4 rounds of a boundary and an append 0.7 s later kept both writes (lost:${lost:- none})" "$([ -z "$lost" ]; echo $?)" ;;
@@ -1162,20 +1182,20 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     # waits CARD_LOCK_WAIT=1 and refuses. Staged against an append writing past a live lock, the row reds.
     # AC11: then a lock whose `pid.door` names a process that has ended, its deadline ten minutes off; the
     # seam's staleness rule breaks it at once. Staged against a door recording no process, the row reds.
-    write_card_kept; cp "$T1" "$S/before"
+    write_card_kept; cp "$(read_card_copy "$R" t1)" "$S/before"
     lk="$R/.git/orientation/t1.lock"
     mkdir "$lk" && printf 'another-writer\n' > "$lk/owner" && printf '%s\n' "$((EPOCHSECONDS + 600))" > "$lk/until" \
       || { echo "card-store: no lock could be planted at $lk"; exit 2; }
     CARD_LOCK_WAIT=1 run_card_route TOOL-tFix-1; rc=$?
     print_card_held "AC10 held: under a live lock the append exits 2, nothing was appended, the card byte-identical" \
-      "$([ "$rc" = 2 ] && grep -q 'nothing was appended' "$OUT" && cmp -s "$S/before" "$T1" && [ -d "$lk" ]; echo $?)"
+      "$([ "$rc" = 2 ] && grep -q 'nothing was appended' "$OUT" && cmp -s "$S/before" "$(read_card_copy "$R" t1)" && [ -d "$lk" ]; echo $?)"
     rm -rf "$lk"; sleep 0 & dead=$!; wait "$dead"
     mkdir "$lk" && printf 'a-dead-writer\n' > "$lk/owner" && printf '%s\n' "$((EPOCHSECONDS + 600))" > "$lk/until" \
       && printf '%s - %s:%s \n' "$dead" "${HOSTNAME:-}" "${OSTYPE:-}" > "$lk/pid.door" \
       || { echo "card-store: no lock could be planted at $lk"; exit 2; }
     run_card_route TOOL-tFix-1; rc=$?
     print_card_held "AC11 dead: a lock left by an ended process is broken: the append exits 0, its route written, and health.log holds card-lock-broken" \
-      "$([ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = 1 ] && grep -q 'card-lock-broken' "$R/.git/health.log" 2>/dev/null && [ ! -d "$lk" ]; echo $?)" ;;
+      "$([ "$rc" = 0 ] && [ "$(measure_card_units "$(read_card_copy "$R" t1)")" = 1 ] && grep -q 'card-lock-broken' "$R/.git/health.log" 2>/dev/null && [ ! -d "$lk" ]; echo $?)" ;;
   incident)
     # KICK-aKeptRoute-3 AC1, AC2: TOOL-aTetheredBrood-51's sequence, once, over the real card engine and
     # the real scratch-guard.js. The kickoff routes one unit and publishes; a second unit is rostered and
@@ -1212,7 +1232,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
         rc=0
       elif [ "$step" = 5 ]; then
         set_card_position key "$K1"; run_card_engine "$R" --card --pointers --build tFix --session t1
-        read_card_section "$T1" | grep -q "^item — $K1 · at " || { refused=1; echo "step 5: the item — line does not name $K1" >> "$S/trace"; }
+        read_card_section "$(read_card_copy "$R" t1)" | grep -q "^item — $K1 · at " || { refused=1; echo "step 5: the item — line does not name $K1" >> "$S/trace"; }
       elif [ "$step" = 6 ]; then : > "$R/src/new.txt"; run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
       elif [ "$step" = 7 ]; then printf 'b\n' >> "$R/src/a.txt"; run_card_replay; run_card_hook Edit "$RT/src/a.txt"; rc=$?
       elif [ "$step" = 8 ]; then
@@ -1225,7 +1245,7 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
         run_card_replay; run_card_hook Write "$RT/src/b.txt"; rc=$?
       fi
       [ "$rc" = 0 ] || { refused=1; { echo "step $step: the hook exited $rc"; cat "$OUT"; } >> "$S/trace"; }
-      n="$(measure_card_units "$T1") $(measure_card_units "$CF")"
+      n="$(measure_card_units "$(read_card_copy "$R" t1)") $(measure_card_units "$CF")"
       [ "$step" = 4 ] || [ "$n" = "2 2" ] || { lost=1; echo "step $step: the stored card and the card file route $n unit(s)" >> "$S/trace"; }
     done
     cp "$S/trace" "$OUT"

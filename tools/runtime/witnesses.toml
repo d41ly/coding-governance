@@ -8,7 +8,7 @@
 
 [[witness]]
 event = "SessionStart"
-record = "<git-common-dir>/orientation/<session>.md, the orientation card"
+record = "<git-common-dir>/gov/session-bindings/<session>.md, the orientation card after its <!-- card --> line"
 reader = "<prefix>/hooks/scratch-guard.js, which reads the card's route on every gated call"
 
 [[witness]]

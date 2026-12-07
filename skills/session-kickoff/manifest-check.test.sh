@@ -123,6 +123,19 @@ git -C "$TEMPLATE" config user.email t@test; git -C "$TEMPLATE" config user.name
 git -C "$TEMPLATE" config core.autocrlf false
 printf 'all:\n\ttrue\n' > "$TEMPLATE/Makefile"; echo gov > "$TEMPLATE/docs/GOV.md"
 git -C "$TEMPLATE" add -A; git -C "$TEMPLATE" commit -qm base
+# write_card_store <tree> — the card's store in that tree (TOOL-dWellOiledMachine-38): the engine stores a session
+# card through the runtime kit's session_binding.py, which it finds at <tree>/<home>, so the tree gets that writer
+# and the modules it imports, excluded from git so no status or tracked-file count moves. Derived, never spelled.
+MC_RT=$(cd "${CHECK%/*}" && git ls-files --full-name -- ':/*/session_binding.py' 2>/dev/null | head -1); MC_RT=${MC_RT%/*}
+MC_RT_ROOT=$(unset GIT_DIR GIT_WORK_TREE; git -C "${CHECK%/*}" rev-parse --show-toplevel)
+write_card_store() {
+  local m d="$1/${MC_RT##*/}"
+  mkdir -p "$d" && for m in session_binding journal launch locks; do cp "$MC_RT_ROOT/$MC_RT/$m.py" "$d/" || return 1; done
+  mkdir -p "$(git -C "$1" rev-parse --path-format=absolute --git-common-dir)/info" \
+    && printf '/%s/\n' "${MC_RT##*/}" >> "$(git -C "$1" rev-parse --path-format=absolute --git-common-dir)/info/exclude"
+}
+[ -n "$MC_RT" ] && write_card_store "$TEMPLATE" \
+  || { echo "FAIL the base repo has no card store: no runtime kit session_binding.py is tracked beside $CHECK"; fail=$((fail+1)); }
 mkrepo() { R="$TMP/$1"; cp -r "$TEMPLATE" "$R"; }   # $1=name → sets R; a copy of the base repo (Makefile watch + docs/GOV.md anchor)
 
 stamp_line() {
@@ -985,7 +998,19 @@ git clone -q --local "$GOVROOT" "$CCLONE" \
   && git -C "$CCLONE" add -A && git -C "$CCLONE" commit -q --no-verify -m "fixture: the reader under test and TOOL-zCardFixture-10" \
   && git -C "$CCLONE" worktree add -q "$CWT" -b card-wt && git -C "$CCLONE" worktree add -q "$CWT2" -b card-wt2 \
   || { echo "FAIL card fixture: cannot clone $GOVROOT, commit the fixture and add two worktrees under $TMP"; fail=$((fail+1)); }
-CARD_HOME="$CCLONE/.git/orientation"
+# The card's home is the session binding (TOOL-dWellOiledMachine-38): its card view, after the `<!-- card -->`
+# line, is read through the runtime kit's `session_binding.py read <sid> --card` in the card's tree and written
+# through its `put-card`, the kit's path derived from the index, never spelled.
+CARD_HOME="$CCLONE/.git/gov/session-bindings"
+CARD_SB="$GOVROOT/$(git -C "$GOVROOT" ls-files -- '*/session_binding.py' 2>/dev/null | head -1)"
+# read_card_copy <tree> <sid> — the path of a fresh copy of that session's card view, empty where none is stored.
+read_card_copy() {
+  local f="$TMP/view.${1##*/}.$2"
+  (cd "$1" && "$MC_PY" "$CARD_SB" read "$2" --card) > "$f" 2>/dev/null || : > "$f"
+  printf '%s\n' "$f"
+}
+# write_card_view <tree> <sid> — that session's card view replaced by stdin, every byte above its marker kept.
+write_card_view() { (cd "$1" && "$MC_PY" "$CARD_SB" put-card "$2"); }
 CUSER="${USERNAME:-${USER:-}}"
 # The node cell answers GOV_NODE first (TOOL-dPlacedRequest-49 S23), so an ambient one would move every
 # user-matched node row below; the GOV_NODE arm sets it per call.
@@ -1015,7 +1040,7 @@ check_eq() {
   if [ "$2" = "$3" ]; then echo "ok   $1"; pass=$((pass+1)); else
     echo "FAIL $1"; printf '    want: %s\n    got:  %s\n' "$2" "$3"; fail=$((fail+1)); fi
 }
-read_cell() { grep -m1 "^$1 — " "$CARD_HOME/$2.md"; }   # $1=cell $2=session id
+read_cell() { grep -m1 "^$1 — " "$(read_card_copy "$CCLONE" "$2")"; }   # $1=cell $2=session id
 # TOOL-aRoutedQuill-12 AC1 — `read_memory_root` reads the conf as bash does, every spelling bash accepts.
 eval "$(awk '/^read_memory_root\(\) \{$/,/^}$/' "$CHECK")"
 mkdir -p "$TMP/mr"
@@ -1079,10 +1104,13 @@ write_manifest "$CWT" "$(git -C "$CWT" rev-parse HEAD)" "AGENTS.md" "AGENTS.md" 
 t0=$(date +%s)
 run_card "AC1 --card --write writes the card and prints it" "$CWT" 0 "orientation — $NONCE-t1 · written " --card --write --session "$NONCE-t1"
 t1=$(date +%s)
-[ -f "$CARD_HOME/$NONCE-t1.md" ] && { echo "ok   AC1 the card is at <common-dir>/orientation/<sid>.md (wall $((t1-t0))s)"; pass=$((pass+1)); } \
-  || { echo "FAIL AC1 the card is at <common-dir>/orientation/<sid>.md"; ls "$CCLONE/.git" | sed 's/^/    /'; fail=$((fail+1)); }
-if cmp -s "$CARD_OUT" "$CARD_HOME/$NONCE-t1.md"; then echo "ok   AC1 stdout equals the card's bytes"; pass=$((pass+1)); else
-  echo "FAIL AC1 stdout equals the card's bytes"; diff "$CARD_OUT" "$CARD_HOME/$NONCE-t1.md" | sed 's/^/    /'; fail=$((fail+1)); fi
+[ -s "$(read_card_copy "$CCLONE" "$NONCE-t1")" ] && { echo "ok   AC1 the card is the card view of <common-dir>/gov/session-bindings/<sid>.md (wall $((t1-t0))s)"; pass=$((pass+1)); } \
+  || { echo "FAIL AC1 the card is the card view of <common-dir>/gov/session-bindings/<sid>.md"; ls "$CCLONE/.git" | sed 's/^/    /'; fail=$((fail+1)); }
+# TOOL-dWellOiledMachine-38 AC1: the binding carries the marker line, and the retired per-session home is never written.
+check_eq "WOM38 AC1 the binding holds one <!-- card --> line and no card is written at the retired home" "1|absent" \
+  "$(grep -cx '<!-- card -->' "$CARD_HOME/$NONCE-t1.md" 2>/dev/null)|$([ -e "$CCLONE/.git/orientation/$NONCE-t1.md" ] && echo present || echo absent)"
+if cmp -s "$CARD_OUT" "$(read_card_copy "$CCLONE" "$NONCE-t1")"; then echo "ok   AC1 stdout equals the card's bytes"; pass=$((pass+1)); else
+  echo "FAIL AC1 stdout equals the card's bytes"; diff "$CARD_OUT" "$(read_card_copy "$CCLONE" "$NONCE-t1")" | sed 's/^/    /'; fail=$((fail+1)); fi
 
 # AC2 — every startup cell, each derived by the suite from git and compared to the card.
 wt_top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT" rev-parse --show-toplevel); wt_head=$(git -C "$CWT" rev-parse HEAD)
@@ -1099,13 +1127,13 @@ else
   echo "skip AC2 live — this tree declares no memory root with a LIVE.md, so the count arm has no oracle (AC10 covers the skipped: shape)"
 fi
 check_eq "AC2 recent — the five subjects of git log --oneline -5" \
-  "$(git -C "$CWT" log --oneline -5)" "$(awk '/^recent —/{f=1;next} /^READY —/{exit} f' "$CARD_HOME/$NONCE-t1.md")"
-check_eq "AC2 the card ends with the READY sentinel" "READY — none yet" "$(tail -1 "$CARD_HOME/$NONCE-t1.md")"
-grep -qE "^orientation — $NONCE-t1 · written [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{4} · by manifest-check.sh --card --write$" "$CARD_HOME/$NONCE-t1.md" \
+  "$(git -C "$CWT" log --oneline -5)" "$(awk '/^recent —/{f=1;next} /^READY —/{exit} f' "$(read_card_copy "$CCLONE" "$NONCE-t1")")"
+check_eq "AC2 the card ends with the READY sentinel" "READY — none yet" "$(tail -1 "$(read_card_copy "$CCLONE" "$NONCE-t1")")"
+grep -qE "^orientation — $NONCE-t1 · written [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{4} · by manifest-check.sh --card --write$" "$(read_card_copy "$CCLONE" "$NONCE-t1")" \
   && { echo "ok   AC2 the header names the session, the ISO time and the writer verb"; pass=$((pass+1)); } \
-  || { echo "FAIL AC2 the header names the session, the ISO time and the writer verb"; head -1 "$CARD_HOME/$NONCE-t1.md" | sed 's/^/    /'; fail=$((fail+1)); }
+  || { echo "FAIL AC2 the header names the session, the ISO time and the writer verb"; head -1 "$(read_card_copy "$CCLONE" "$NONCE-t1")" | sed 's/^/    /'; fail=$((fail+1)); }
 # Counted with tr, not grep: an MSYS grep handed a CR pattern matches EVERY line (measured: 12 of 12 on a LF card).
-[ "$(tr -dc '\r' < "$CARD_HOME/$NONCE-t1.md" | wc -c | tr -d '[:space:]')" = 0 ] && { echo "ok   AC2 the card is LF"; pass=$((pass+1)); } || { echo "FAIL AC2 the card is LF"; fail=$((fail+1)); }
+[ "$(tr -dc '\r' < "$(read_card_copy "$CCLONE" "$NONCE-t1")" | wc -c | tr -d '[:space:]')" = 0 ] && { echo "ok   AC2 the card is LF"; pass=$((pass+1)); } || { echo "FAIL AC2 the card is LF"; fail=$((fail+1)); }
 
 # AC3 — no session id on either channel, then a path-shaped one; nothing is written under any of them.
 before=$(ls "$CARD_HOME" | wc -l | tr -d '[:space:]')
@@ -1113,10 +1141,10 @@ run_card "AC3 no id on stdin and no --session → exit 2 naming both channels" "
 run_card "AC3 a session id carrying '..' is refused" "$CWT" 2 "carries '..' and is not joined into a path" --card --write --session "$NONCE-..-t3"
 run_card "AC3 a session id carrying a path separator is refused" "$CWT" 2 "carries a path separator or a byte outside" --card --write --session "$NONCE/t3"
 run_card "AC3 an empty --session value is refused" "$CWT" 2 "has no session id" --card --write --session ""
-check_eq "AC3 the refused ids wrote nothing under orientation/" "$before" "$(ls "$CARD_HOME" | wc -l | tr -d '[:space:]')"
+check_eq "AC3 the refused ids wrote no binding" "$before" "$(ls "$CARD_HOME" | wc -l | tr -d '[:space:]')"
 # The hook channel: the SessionStart JSON on stdin, no --session.
 (cd "$CWT" && printf '{"session_id":"%s","hook_event_name":"SessionStart"}\n' "$NONCE-t2" | bash "$CHECK" --card --write > "$CARD_OUT" 2>&1); got=$?
-[ "$got" = 0 ] && [ -f "$CARD_HOME/$NONCE-t2.md" ] && { echo "ok   AC3 the session id is read from the hook's JSON on stdin"; pass=$((pass+1)); } \
+[ "$got" = 0 ] && [ -s "$(read_card_copy "$CCLONE" "$NONCE-t2")" ] && { echo "ok   AC3 the session id is read from the hook's JSON on stdin"; pass=$((pass+1)); } \
   || { echo "FAIL AC3 the session id is read from the hook's JSON on stdin (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 
 # TOOL-cMendedVintage-9 — stdin held OPEN across the call. `run_card` cannot serve: it feeds
@@ -1135,7 +1163,7 @@ timeout 2 cat <&9 >/dev/null 2>&1; got=$?
 # where one spawn costs up to 818 ms loaded. Only the red path, a verb that blocks, pays it.
 t0=$EPOCHSECONDS
 (cd "$CWT" && timeout 120 bash "$CHECK" --card --path --session "$NONCE-t9s" <&9 > "$CARD_OUT" 2>&1); got=$?
-[ "$got" = 0 ] && grep -qF -- "/orientation/$NONCE-t9s.md" "$CARD_OUT" \
+[ "$got" = 0 ] && grep -qF -- "/gov/session-bindings/$NONCE-t9s.md" "$CARD_OUT" \
   && { echo "ok   S4 --session returns with stdin held open (wall $((EPOCHSECONDS - t0))s)"; pass=$((pass+1)); } \
   || { echo "FAIL S4 --session blocked on an open stdin (exit $got; 124 = the 120 s hang bound fired) — read_session_id read stdin although --session had answered"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 exec 9>&-; rm -f "$TMP/openstdin"
@@ -1179,31 +1207,31 @@ rm -f "$CWT/REG3.md"
 # AC5 — replay: the playbook kit's instruction map (PLAY-dOrderedCharter-4), the stored bytes, one
 # `now —` line, the file untouched; a missing card is written fresh under the replay's own name, node
 # cell resolved. The map is the clone's own `map` verb, found as the checker finds it.
-cp "$CARD_HOME/$NONCE-t1.md" "$TMP/t1.before"
+cp "$(read_card_copy "$CCLONE" "$NONCE-t1")" "$TMP/t1.before"
 cwt_map=$(ROOT="$CWT" MC_DIR="${CHECK%/*}" resolve_kit_file playbook instruction_units.py)
 run_card "AC5 --card --replay prints the stored card" "$CWT" 0 "orientation — $NONCE-t1 · written " --card --replay --session "$NONCE-t1"
 check_eq "AC5 replay = the instruction map, the stored bytes, then exactly one now — line" \
   "$("$MC_PY" "$cwt_map" map --root "$CWT" </dev/null | tr -d '\r'; cat "$TMP/t1.before"; printf 'now — HEAD %s · card-wt · dirty %s · %s · keys view fresh · remote evidence\n' "$wt_head" "$(git -C "$CWT" status --porcelain | wc -l | tr -d '[:space:]')" "$wt_top")" "$(cat "$CARD_OUT")"
-cmp -s "$TMP/t1.before" "$CARD_HOME/$NONCE-t1.md" && { echo "ok   AC5 the file on disk is byte-identical after the replay"; pass=$((pass+1)); } \
+cmp -s "$TMP/t1.before" "$(read_card_copy "$CCLONE" "$NONCE-t1")" && { echo "ok   AC5 the file on disk is byte-identical after the replay"; pass=$((pass+1)); } \
   || { echo "FAIL AC5 the file on disk is byte-identical after the replay"; fail=$((fail+1)); }
 run_card "AC5 a second replay" "$CWT" 0 - --card --replay --session "$NONCE-t1"
 check_eq "AC5 a second replay still prints exactly one now — line" "1" "$(grep -c '^now — ' "$CARD_OUT")"
 write_manifest "$CWT" "$wt_head" "AGENTS.md" "AGENTS.md" "" "" "" "registry: REG1.md"
 run_card "AC5 --card --replay for a session with no card writes one" "$CWT" 0 "orientation — $NONCE-t5 · written " --card --replay --session "$NONCE-t5"
-grep -q "^orientation — $NONCE-t5 · written .* · by manifest-check.sh --card --replay$" "$CARD_HOME/$NONCE-t5.md" \
+grep -q "^orientation — $NONCE-t5 · written .* · by manifest-check.sh --card --replay$" "$(read_card_copy "$CCLONE" "$NONCE-t5")" \
   && { echo "ok   AC5 the replay-written card names --card --replay as its writer"; pass=$((pass+1)); } \
-  || { echo "FAIL AC5 the replay-written card names --card --replay as its writer"; head -1 "$CARD_HOME/$NONCE-t5.md" | sed 's/^/    /'; fail=$((fail+1)); }
+  || { echo "FAIL AC5 the replay-written card names --card --replay as its writer"; head -1 "$(read_card_copy "$CCLONE" "$NONCE-t5")" | sed 's/^/    /'; fail=$((fail+1)); }
 check_eq "AC5 the replay-written card resolves the node cell" "node — q · $CUSER" "$(read_cell node "$NONCE-t5")"
 check_eq "AC5 the replay-written card is followed by one now — line" "1" "$(grep -c '^now — ' "$CARD_OUT")"
 
 # TOOL-dDeclaredLoop-8 AC6 — the card's second line is the `keys —` cell over the loop kit's
 # `claims.py card-keys`, found as the checker finds it; with the clone's copy hidden it reads skipped:
 # and the card still writes. RED against a `render_card` that prints no `keys —` cell.
-check_eq "DL8 AC6 the card's second line opens keys — view k1:" "keys — view k1:" "$(sed -n 2p "$CARD_HOME/$NONCE-t1.md" | grep -o '^keys — view k1:')"
+check_eq "DL8 AC6 the card's second line opens keys — view k1:" "keys — view k1:" "$(sed -n 2p "$(read_card_copy "$CCLONE" "$NONCE-t1")" | grep -o '^keys — view k1:')"
 dl_ck=$(ROOT="$CWT" MC_DIR="${CHECK%/*}" resolve_kit_file loop claims.py)
 [ -n "$dl_ck" ] && mv "$dl_ck" "$TMP/claims.py.hidden"
 run_card "DL8 AC6 --card --write with the loop kit hidden" "$CWT" 0 "keys — skipped: no loop kit resolves in this tree" --card --write --session "$NONCE-k6"
-check_eq "DL8 AC6 ...and the card is written, the skipped cell its second line" "keys — skipped: no loop kit resolves in this tree" "$(sed -n 2p "$CARD_HOME/$NONCE-k6.md")"
+check_eq "DL8 AC6 ...and the card is written, the skipped cell its second line" "keys — skipped: no loop kit resolves in this tree" "$(sed -n 2p "$(read_card_copy "$CCLONE" "$NONCE-k6")")"
 [ -n "$dl_ck" ] && mv "$TMP/claims.py.hidden" "$dl_ck"
 # AC7 — a replay in a worktree after a commit moved its HEAD names that worktree's toplevel, reads the
 # view key re-derived, re-renders the `tree —` cell and keeps the stored TAIL (its READY line and
@@ -1212,18 +1240,19 @@ check_eq "DL8 AC6 ...and the card is written, the skipped cell its second line" 
 # RED against a replay that prints the stored card whatever the key.
 CWT3="$TMP/card-wt3"; git -C "$CCLONE" worktree add -q "$CWT3" -b card-wt3
 run_card "DL8 AC7 setup: --card --write in a third worktree" "$CWT3" 0 - --card --write --session "$NONCE-k7"
-sed -i 's/^READY — none yet$/## route\n- build: zCardFixture\nREADY — kickoff · base 0000000/' "$CARD_HOME/$NONCE-k7.md"
-cp "$CARD_HOME/$NONCE-k7.md" "$TMP/k7.before"
+sed 's/^READY — none yet$/## route\n- build: zCardFixture\nREADY — kickoff · base 0000000/' "$(read_card_copy "$CCLONE" "$NONCE-k7")" > "$TMP/k7.x" \
+  && write_card_view "$CCLONE" "$NONCE-k7" < "$TMP/k7.x"
+cp "$(read_card_copy "$CCLONE" "$NONCE-k7")" "$TMP/k7.before"
 git -C "$CWT3" commit -q --allow-empty --no-verify -m "move the third worktree's HEAD"
 wt3_top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT3" rev-parse --show-toplevel); wt3_head=$(git -C "$CWT3" rev-parse HEAD)
 run_card "DL8 AC7 --card --replay after the commit" "$CWT3" 0 "· $wt3_top · keys view re-derived · remote evidence" --card --replay --session "$NONCE-k7"
-check_eq "DL8 AC7 the TAIL, READY line and route included, is byte-identical" "$(awk '/^## route/,0' "$TMP/k7.before")" "$(awk '/^## route/,0' "$CARD_HOME/$NONCE-k7.md")"
-check_eq "DL8 AC7 the claims — cell is the stored one" "$(grep -m1 '^claims — ' "$TMP/k7.before")" "$(grep -m1 '^claims — ' "$CARD_HOME/$NONCE-k7.md")"
-check_eq "DL8 AC7 the tree — cell names the moved HEAD" "1" "$(grep -c "^tree — .* · BASE $wt3_head · " "$CARD_HOME/$NONCE-k7.md")"
-cp "$CARD_HOME/$NONCE-k7.md" "$TMP/k7.after"
+check_eq "DL8 AC7 the TAIL, READY line and route included, is byte-identical" "$(awk '/^## route/,0' "$TMP/k7.before")" "$(awk '/^## route/,0' "$(read_card_copy "$CCLONE" "$NONCE-k7")")"
+check_eq "DL8 AC7 the claims — cell is the stored one" "$(grep -m1 '^claims — ' "$TMP/k7.before")" "$(grep -m1 '^claims — ' "$(read_card_copy "$CCLONE" "$NONCE-k7")")"
+check_eq "DL8 AC7 the tree — cell names the moved HEAD" "1" "$(grep -c "^tree — .* · BASE $wt3_head · " "$(read_card_copy "$CCLONE" "$NONCE-k7")")"
+cp "$(read_card_copy "$CCLONE" "$NONCE-k7")" "$TMP/k7.after"
 run_card "DL8 AC7 a second replay over the unmoved tree reads fresh" "$CWT3" 0 "· $wt3_top · keys view fresh · remote evidence" --card --replay --session "$NONCE-k7"
-cmp -s "$TMP/k7.after" "$CARD_HOME/$NONCE-k7.md" && { echo "ok   DL8 AC7 the fresh replay leaves the card byte-identical"; pass=$((pass+1)); } \
-  || { echo "FAIL DL8 AC7 the fresh replay leaves the card byte-identical"; diff "$TMP/k7.after" "$CARD_HOME/$NONCE-k7.md" | sed 's/^/    /'; fail=$((fail+1)); }
+cmp -s "$TMP/k7.after" "$(read_card_copy "$CCLONE" "$NONCE-k7")" && { echo "ok   DL8 AC7 the fresh replay leaves the card byte-identical"; pass=$((pass+1)); } \
+  || { echo "FAIL DL8 AC7 the fresh replay leaves the card byte-identical"; diff "$TMP/k7.after" "$(read_card_copy "$CCLONE" "$NONCE-k7")" | sed 's/^/    /'; fail=$((fail+1)); }
 
 # ---- the card file (PLAY-dOrderedCharter-8 S2, S3) -------------------------------------------------
 # The stored card rendered, inside its level-1 envelope, into the tree of the SessionStart payload's
@@ -1236,7 +1265,7 @@ printf -v CF_PAYLOAD '{"session_id":"%s","cwd":"%s","hook_event_name":"SessionSt
 check_card_file() {   # $1=name: the opener, the owner line (no transcript_path in the payload), the stored card's bytes, the closer
   { printf '[%s · Level 1 · %s]\n' "$CF_REL" "the build's card: where this session stands; level 0 outranks it"
     printf 'card-owner — %s · absent\n' "$CF_SID"
-    cat "$CARD_HOME/$CF_SID.md"; printf '[/%s]\n' "$CF_REL"; } > "$TMP/cf.want"
+    cat "$(read_card_copy "$CCLONE" "$CF_SID")"; printf '[/%s]\n' "$CF_REL"; } > "$TMP/cf.want"
   cmp -s "$TMP/cf.want" "$CWT2/$CF_REL" && { echo "ok   $1"; pass=$((pass+1)); } \
     || { echo "FAIL $1"; diff "$TMP/cf.want" "$CWT2/$CF_REL" 2>&1 | sed 's/^/    /'; fail=$((fail+1)); }
 }
@@ -1341,14 +1370,22 @@ check_eq "owner AC6: the owner's own write with a new transcript records it, pri
   "card-owner — s1 · $OW_T1B|0" "$(read_owner_line)|$(grep -cE '^card-file — (skipped|took over):' "$CARD_OUT")"
 
 # AC6 — --path prints one line and touches nothing.
-run_card "AC6 --card --path prints the card's path" "$CWT" 0 "/orientation/$NONCE-t6.md" --card --path --session "$NONCE-t6"
+run_card "AC6 --card --path prints the card's path, the session binding's (TOOL-dWellOiledMachine-38 AC2)" "$CWT" 0 "/gov/session-bindings/$NONCE-t6.md" --card --path --session "$NONCE-t6"
 check_eq "AC6 --card --path prints exactly one line" "1" "$(wc -l < "$CARD_OUT" | tr -d '[:space:]')"
-[ ! -e "$CARD_HOME/$NONCE-t6.md" ] && { echo "ok   AC6 --card --path wrote no card"; pass=$((pass+1))
+[ ! -s "$(read_card_copy "$CCLONE" "$NONCE-t6")" ] && { echo "ok   AC6 --card --path wrote no card"; pass=$((pass+1))
  } || { echo "FAIL AC6 --card --path wrote no card"; fail=$((fail+1)); }
+# TOOL-dWellOiledMachine-38 S5, the legacy arm: with no binding, the retired per-session card is the card read,
+# an upgrade step; once it is gone, the session has no card.
+mkdir -p "$CCLONE/.git/orientation"
+printf 'orientation — %s · written 2026-09-14T00:00:00+0000 · by manifest-check.sh --card --write\n- `skills/session-kickoff/SKILL.md`\nREADY — none yet\n' "$NONCE-tL" \
+  > "$CCLONE/.git/orientation/$NONCE-tL.md"
+run_card "WOM38 AC6 --card --check reads the legacy card where no binding holds one" "$CWT" 0 - --card --check --session "$NONCE-tL"
+rm -f "$CCLONE/.git/orientation/$NONCE-tL.md"
+run_card "WOM38 AC6 ...and with the legacy card gone the session has none" "$CWT" 2 "no card for session $NONCE-tL at " --card --check --session "$NONCE-tL"
 
 # AC7 — the cap forced under the startup card's size: a refusal naming cap and overage, no file.
 (cd "$CWT" && CARD_CAP_BYTES=100 bash "$CHECK" --card --write --session "$NONCE-t7" </dev/null > "$CARD_OUT" 2>&1); got=$?
-[ "$got" = 2 ] && grep -q "over the 100-byte cap" "$CARD_OUT" && [ ! -e "$CARD_HOME/$NONCE-t7.md" ] \
+[ "$got" = 2 ] && grep -q "over the 100-byte cap" "$CARD_OUT" && [ ! -s "$(read_card_copy "$CCLONE" "$NONCE-t7")" ] \
   && { echo "ok   AC7 a card over CARD_CAP_BYTES is refused with exit 2, naming the cap, and leaves no file"; pass=$((pass+1)); } \
   || { echo "FAIL AC7 a card over CARD_CAP_BYTES is refused with exit 2, naming the cap, and leaves no file (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 # The arm above proves the mechanism for 100, a value it substituted. The SHIPPED value is the
@@ -1366,9 +1403,9 @@ printf '{"session_id":"%s-h7","source":"compact","hook_event_name":"SessionStart
   && { echo "ok   WOM12 AC3 a hook-run replay over the cap says card — not delivered and now —, exit 0"; pass=$((pass+1)); } \
   || { echo "FAIL WOM12 AC3 a hook-run replay over the cap says card — not delivered and now —, exit 0 (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 # AC8 — with no measured reattach-cap-bytes row the card's `cap —` line says CARD_CAP_BYTES stands alone.
-grep -q '^cap — [0-9]* bytes · CARD_CAP_BYTES alone: ' "$CARD_HOME/$NONCE-t5.md" \
+grep -q '^cap — [0-9]* bytes · CARD_CAP_BYTES alone: ' "$(read_card_copy "$CCLONE" "$NONCE-t5")" \
   && { echo "ok   WOM12 AC8 a card read under no measured reattach-cap-bytes names CARD_CAP_BYTES on its cap — line"; pass=$((pass+1)); } \
-  || { echo "FAIL WOM12 AC8 a card read under no measured reattach-cap-bytes names CARD_CAP_BYTES on its cap — line"; sed 's/^/    /' "$CARD_HOME/$NONCE-t5.md"; fail=$((fail+1)); }
+  || { echo "FAIL WOM12 AC8 a card read under no measured reattach-cap-bytes names CARD_CAP_BYTES on its cap — line"; sed 's/^/    /' "$(read_card_copy "$CCLONE" "$NONCE-t5")"; fail=$((fail+1)); }
 
 # The dispatch itself: --card with no verb refuses; --write WITHOUT --card still reaches the manifest
 # catch-all exactly as before this verb family existed.
@@ -1377,7 +1414,7 @@ run_card "--write without --card is still a manifest path argument" "$CWT" 2 "'-
 
 # AC9 — no fetch and no ref move: a remote one commit ahead, refs identical after, no FETCH_HEAD.
 mkrepo aheadremote; AHEAD_R="$R"
-git clone -q "$AHEAD_R" "$TMP/aheadlocal" 2>/dev/null
+git clone -q "$AHEAD_R" "$TMP/aheadlocal" 2>/dev/null; write_card_store "$TMP/aheadlocal"
 echo ahead > "$AHEAD_R/ahead.txt"; commit_all "$AHEAD_R" "remote moves ahead"
 h_before=$(git -C "$TMP/aheadlocal" rev-parse HEAD); o_before=$(git -C "$TMP/aheadlocal" rev-parse origin/main)
 rm -f "$TMP/aheadlocal/.git/FETCH_HEAD"
@@ -1385,7 +1422,7 @@ run_card "AC9 --card --write in a repo whose remote is ahead, and with no manife
 check_eq "AC9 HEAD and origin/main are unchanged after the card" "$h_before $o_before" \
   "$(git -C "$TMP/aheadlocal" rev-parse HEAD) $(git -C "$TMP/aheadlocal" rev-parse origin/main)"
 [ ! -e "$TMP/aheadlocal/.git/FETCH_HEAD" ] && { echo "ok   AC9 no FETCH_HEAD was written"; pass=$((pass+1)); } || { echo "FAIL AC9 no FETCH_HEAD was written"; fail=$((fail+1)); }
-check_eq "AC9 a primary tree's card says primary" "tree — $(unset GIT_DIR GIT_WORK_TREE; git -C "$TMP/aheadlocal" rev-parse --show-toplevel) · primary · branch main · BASE $h_before · clean" "$(grep -m1 '^tree — ' "$TMP/aheadlocal/.git/orientation/$NONCE-t9.md")"
+check_eq "AC9 a primary tree's card says primary" "tree — $(unset GIT_DIR GIT_WORK_TREE; git -C "$TMP/aheadlocal" rev-parse --show-toplevel) · primary · branch main · BASE $h_before · clean" "$(grep -m1 '^tree — ' "$(read_card_copy "$TMP/aheadlocal" "$NONCE-t9")")"
 
 # AC10 — no .memory-tree.conf: exit 0 and a skipped: live cell, never a refusal.
 mkrepo noconf; write_manifest "$R" "$(head_sha "$R")" "Makefile" "docs/GOV.md"
@@ -1400,11 +1437,11 @@ mkrepo drifthist; DH="$R/.git/drift-history.tsv"; dh_head=$(head_sha "$R")
   for r in 'sigLive\tlive\t2\t76' 'sigZero\tlive\t0\t10' 'sigDead\tdead\t0\t0'; do
     printf "2026-10-02T00:00:00Z\t%s\torigin/main\tx\t$r\t-\n" "$dh_head"; done; } > "$DH"
 dh_want="drift — last bar 2026-10-02T00:00:00Z at ${dh_head:0:8} · HEAD · 3 signals · 1 nonzero · 1 dead · sigDead DEAD, sigLive=2/76"
-read_drift_cell() { grep -m1 '^drift — ' "$R/.git/orientation/$NONCE-$1.md"; }
+read_drift_cell() { grep -m1 '^drift — ' "$(read_card_copy "$R" "$NONCE-$1")"; }
 run_card "drift cell: --card --write over a two-group history" "$R" 0 - --card --write --session "$NONCE-t76a"
 check_eq "drift cell: the LAST group's utc, sha, counts and names, dead first" "$dh_want" "$(read_drift_cell t76a)"
 check_eq "drift cell: sits after worktrees — and before live —" "worktrees drift live" \
-  "$(grep -oE '^(worktrees|drift|live) — ' "$R/.git/orientation/$NONCE-t76a.md" | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
+  "$(grep -oE '^(worktrees|drift|live) — ' "$(read_card_copy "$R" "$NONCE-t76a")" | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
 printf '2026-10-03T00:00:00Z\t%s\to\tx\tsigNew\tdead\t0\t0\t-\n' "$dh_head" >> "$DH"
 run_card "drift cell: --card --replay after a third group" "$R" 0 - --card --replay --session "$NONCE-t76a"
 check_eq "drift cell: the replay prints the stored cell, not the new group" "$dh_want" "$(grep -m1 '^drift — ' "$CARD_OUT")"
@@ -1427,11 +1464,11 @@ ov_head="unattended: overlap probe — 7 unmerged remote ref(s) read as of this 
   printf 'for i in 1 2 3 4 5 6 7; do echo "  origin/b$i · deadbeef · 0d old · 1 shared: src/x.sh (diff)"; done\n'; } > "$ov_drv"
 commit_all "$R" "the stub driver and an empty conf"
 run_card "overlaps cell: --card --write over a driver that answers" "$R" 0 - --card --write --session "$NONCE-t77b"
-check_eq "overlaps cell: the probe's first line prints verbatim" "overlaps — $ov_head" "$(grep -m1 '^overlaps — ' "$R/.git/orientation/$NONCE-t77b.md")"
-check_eq "overlaps cell: five rows, indented by two spaces" "5" "$(grep -c '^  origin/b' "$R/.git/orientation/$NONCE-t77b.md")"
-check_eq "overlaps cell: the rest are counted" "  … 2 more" "$(grep -m1 '^  … ' "$R/.git/orientation/$NONCE-t77b.md")"
+check_eq "overlaps cell: the probe's first line prints verbatim" "overlaps — $ov_head" "$(grep -m1 '^overlaps — ' "$(read_card_copy "$R" "$NONCE-t77b")")"
+check_eq "overlaps cell: five rows, indented by two spaces" "5" "$(grep -c '^  origin/b' "$(read_card_copy "$R" "$NONCE-t77b")")"
+check_eq "overlaps cell: the rest are counted" "  … 2 more" "$(grep -m1 '^  … ' "$(read_card_copy "$R" "$NONCE-t77b")")"
 check_eq "overlaps cell: sits after drift — and before live —" "worktrees drift overlaps live" \
-  "$(grep -oE '^(worktrees|drift|overlaps|live) — ' "$R/.git/orientation/$NONCE-t77b.md" | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
+  "$(grep -oE '^(worktrees|drift|overlaps|live) — ' "$(read_card_copy "$R" "$NONCE-t77b")" | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
 printf '#!/usr/bin/env bash\necho "unattended: a stub refusal"; exit 2\n' > "$ov_drv"
 run_card "overlaps cell: a refusing driver is a skipped: line naming its first line" "$R" 0 "overlaps — skipped: unattended: a stub refusal" --card --write --session "$NONCE-t77c"
 printf '#!/usr/bin/env bash\nsleep 5\n' > "$ov_drv"
@@ -1449,7 +1486,7 @@ check_replay() {
   local n; n=$(printf '%s\n' "$3" | wc -l | tr -d '[:space:]')
   check_eq "$1: the map's lines come first" "$3" "$(head -n "$n" "$CARD_OUT")"
   check_eq "$1: then the stored card's bytes, then one now — line" \
-    "$(<"$R/.git/orientation/$NONCE-$2.md")|1|now" \
+    "$(<"$(read_card_copy "$R" "$NONCE-$2")")|1|now" \
     "$(sed -n "$((n + 1)),\$p" "$CARD_OUT" | sed '$d')|$(grep -c '^now — ' "$CARD_OUT")|$(tail -1 "$CARD_OUT" | cut -c1-3)"
 }
 mkrepo mapnone
@@ -1464,10 +1501,10 @@ printf 'import sys\nif sys.argv[1:2] == ["map"]:\n    print("[AGENTS.md · Level
 commit_all "$R" "the stub instruction map"
 run_card "map block: the startup writer over a stub map" "$R" 0 - --card --write --session "$NONCE-t79b"
 check_eq "map block: the startup writer prints no map — line and no envelope line" "0" "$(grep -cE '^(map — |\[)' "$CARD_OUT")"
-cp "$R/.git/orientation/$NONCE-t79b.md" "$TMP/t79b.before"
+cp "$(read_card_copy "$R" "$NONCE-t79b")" "$TMP/t79b.before"
 run_card "map block: a replay over a stub map" "$R" 0 - --card --replay --session "$NONCE-t79b"
 check_replay "map block: a stub map" t79b "$mp_two"
-cmp -s "$TMP/t79b.before" "$R/.git/orientation/$NONCE-t79b.md" && { echo "ok   map block: the stored card is byte-identical after the replay"; pass=$((pass+1)); } \
+cmp -s "$TMP/t79b.before" "$(read_card_copy "$R" "$NONCE-t79b")" && { echo "ok   map block: the stored card is byte-identical after the replay"; pass=$((pass+1)); } \
   || { echo "FAIL map block: the stored card is byte-identical after the replay"; fail=$((fail+1)); }
 printf 'import sys\nprint("boom")\nsys.exit(3)\n' > "$mp_mod"
 run_card "map block: a refusing map replays at exit 0" "$R" 0 - --card --replay --session "$NONCE-t79b"
@@ -1488,7 +1525,7 @@ mkrepo pockcell; pk_mod="$R/$mp_kit/instruction_units.py"; mkdir -p "$R/$mp_kit"
 printf 'import sys\nif sys.argv[1:2] == ["pockets"]:\n    print("## pockets")\n    print("- room " + sys.argv[sys.argv.index("--room") + 1])\n' > "$pk_mod"
 commit_all "$R" "the stub pockets verb"
 run_card "pockets: a card over a stub pockets verb" "$R" 0 - --card --write --session "$NONCE-t81a"
-pk_card="$R/.git/orientation/$NONCE-t81a.md"
+pk_card="$(read_card_copy "$R" "$NONCE-t81a")"
 check_eq "pockets: the section sits immediately above recent —, handed the room the cap leaves" \
   "## pockets|- room $(( 8192 - $(grep -v -e '^## pockets$' -e '^- room [0-9]*$' "$pk_card" | wc -c | tr -d '[:space:]') ))|recent —" \
   "$(awk '/^## pockets$/{f=1} f{print} /^recent —/{exit}' "$pk_card" | tr '\n' '|' | sed 's/|$//')"
@@ -1496,13 +1533,13 @@ printf 'import sys\nprint("pockets: refused · a stub refusal")\nsys.exit(2)\n' 
 run_card "pockets: a refusing verb still writes the card" "$R" 0 - --card --write --session "$NONCE-t81b"
 check_eq "pockets: the refusal is one skipped: line, immediately above recent —" \
   "pockets — skipped: pockets: refused · a stub refusal|recent —" \
-  "$(awk '/^recent —/{print prev "|" $0; exit} {prev=$0}' "$R/.git/orientation/$NONCE-t81b.md")"
+  "$(awk '/^recent —/{print prev "|" $0; exit} {prev=$0}' "$(read_card_copy "$R" "$NONCE-t81b")")"
 printf 'import time\ntime.sleep(5)\n' > "$pk_mod"
 export CARD_POCKETS_BOUND=1
 run_card "pockets: a verb past the bound still writes the card" "$R" 0 - --card --write --session "$NONCE-t81c"
 check_eq "pockets: a verb past the bound is one skipped: line naming the bound" \
   "pockets — skipped: the pockets verb did not answer within 1s" \
-  "$(grep -m1 '^pockets — ' "$R/.git/orientation/$NONCE-t81c.md")"
+  "$(grep -m1 '^pockets — ' "$(read_card_copy "$R" "$NONCE-t81c")")"
 unset CARD_POCKETS_BOUND
 
 # PLAY-dOrderedCharter-11 S5 — the injected load points measured at a card write: the playbook kit's
@@ -1517,9 +1554,9 @@ cp "$ij_src" "$R/$ij_kit/load_sets.py" \
 printf -- '---\nname: a\ndescription: An agent that does one thing well.\n---\nbody\n' > "$R/.claude/agents/a.md"
 commit_all "$R" "the load-set module and one agent file"
 CARD_INJECTED_CAPS="agent-list=5" run_card "injected cell: a cap below the agent list prints its breach" "$R" 0 "injected — breach · agent list" --card --write --session "$NONCE-t78a"
-check_eq "injected cell: the breach line is appended to the stored card" "1" "$(grep -c '^injected — breach · agent list' "$R/.git/orientation/$NONCE-t78a.md")"
+check_eq "injected cell: the breach line is appended to the stored card" "1" "$(grep -c '^injected — breach · agent list' "$(read_card_copy "$R" "$NONCE-t78a")")"
 CARD_INJECTED_CAPS="agent-list=5000" run_card "injected cell: a cap above it writes the card" "$R" 0 - --card --write --session "$NONCE-t78b"
-check_eq "injected cell: no breach line under the cap" "0" "$(grep -c '^injected — ' "$R/.git/orientation/$NONCE-t78b.md")"
+check_eq "injected cell: no breach line under the cap" "0" "$(grep -c '^injected — ' "$(read_card_copy "$R" "$NONCE-t78b")")"
 
 # PLAY-dOrderedCharter-14 AC4, AC5 — the `memory —` cell: gov's playbook `memory_index.py` and its policy
 # reader, found as the checker finds every sibling and copied beside the fixture's root, over a scratch
@@ -1538,9 +1575,9 @@ mkdir -p "$mm_dir" && printf -- '- [a rule](a-rule.md) — one rule\n' > "$mm_di
 printf -- '---\nname: a-rule\ndescription: one rule\ntype: feedback\n---\nbody\n' > "$mm_dir/a-rule.md"
 HOME="$mm_home" run_card "memory cell: --card --write over a HOME holding an index" "$R" 0 - --card --write --session "$NONCE-t80b"
 check_eq "memory cell: one line, which reached the index and read its budget" "1|memory.load-budget" \
-  "$(grep -c '^memory — ' "$R/.git/orientation/$NONCE-t80b.md")|$(grep -m1 '^memory — ' "$R/.git/orientation/$NONCE-t80b.md" | grep -o 'memory\.load-budget' | head -1)"
+  "$(grep -c '^memory — ' "$(read_card_copy "$R" "$NONCE-t80b")")|$(grep -m1 '^memory — ' "$(read_card_copy "$R" "$NONCE-t80b")" | grep -o 'memory\.load-budget' | head -1)"
 check_eq "memory cell: sits after live — and before claims —" "live memory claims" \
-  "$(grep -oE '^(live|memory|claims) — ' "$R/.git/orientation/$NONCE-t80b.md" | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
+  "$(grep -oE '^(live|memory|claims) — ' "$(read_card_copy "$R" "$NONCE-t80b")" | cut -d' ' -f1 | tr '\n' ' ' | sed 's/ $//')"
 HOME="$TMP/memempty" run_card "memory cell: no memory directory is a skipped: line at exit 0" "$R" 0 "memory — skipped: no auto-memory index at" --card --write --session "$NONCE-t80c"
 printf 'import time\ntime.sleep(5)\n' > "$R/$mm_kit/memory_index.py"
 export CARD_MEMORY_BOUND=1
@@ -1571,13 +1608,13 @@ cli_card() {   # $1=session suffix $2=AI_AGENT value, or - for unset; run in THI
   if [ "$2" = - ]; then unset AI_AGENT; else export AI_AGENT="$2"; fi
   run_card "cli cell: --card --write under AI_AGENT=$2" "$CL" 0 - --card --write --session "$NONCE-$1"
 }
-cli_cell() { grep -m1 '^cli — ' "$CL/.git/orientation/$NONCE-$1.md"; }
+cli_cell() { grep -m1 '^cli — ' "$(read_card_copy "$CL" "$NONCE-$1")"; }
 cli_card t4a claude-code_2-1-286_agent
 check_eq "cli cell: a PATH claude older than the session is a NOTE" \
   "cli — NOTE: PATH claude 2.1.178 is older than this session's 2.1.286, so a session started from PATH runs the older CLI" \
   "$(cli_cell t4a)"
 check_eq "cli cell: sits directly after node —" "cli" \
-  "$(grep -A1 '^node — ' "$CL/.git/orientation/$NONCE-t4a.md" | sed -n 2p | cut -d' ' -f1)"
+  "$(grep -A1 '^node — ' "$(read_card_copy "$CL" "$NONCE-t4a")" | sed -n 2p | cut -d' ' -f1)"
 cli_card t4b claude-code_2-1-99_harness
 check_eq "cli cell: fields compare as integers, so 2.1.178 is newer than 2.1.99" \
   "cli — PATH claude 2.1.178 is newer than this session's 2.1.99" "$(cli_cell t4b)"
@@ -1615,7 +1652,7 @@ if [ -n "$cli_aa_set" ]; then export AI_AGENT="$cli_aa"; else unset AI_AGENT; fi
 # append spawns is the clone's copy of the memory-tree id reader, which the fixture commit above
 # made the working tree's; `TOOL-zCardFixture-10` is defined there by a spec H1 alone and
 # `TOOL-zCardFixture-11` is cited by its prose and defined nowhere.
-K2A="$NONCE-k2a"; K2CARD="$CARD_HOME/$K2A.md"
+K2A="$NONCE-k2a"
 run_card "K2 setup: a card for the append arms" "$CWT" 0 - --card --write --session "$K2A"
 render_ready_line() { printf 'READY — aTest · node a · card-wt · base %s · Tier-2 · gates x' "$1"; }   # $1=base sha
 # render_task_section [title] — a `## task` section with all eight fields filled (KICK-aOrientedCast-1).
@@ -1651,12 +1688,13 @@ chmod +x "$SHIM/git" "$SHIM/python"
 # the `:455` it used to cite fell past its end at the switch-over.
 { render_task_section; printf '## read\n- `skills/session-kickoff/SKILL.md:47-60` — the skeleton\n## records\n- TOOL-cBriefedPilot-11 — one clause — memory/builds/cBriefedPilot/BACKLOG.md\n%s\n' "$(render_ready_line "$wt_head")"; } \
   | (cd "$CWT" && PATH="$SHIM:$PATH" GOV_PYTHON=python bash "$CHECK" --card --append --session "$K2A" > "$CARD_OUT" 2>&1); got=$?   # gov:literal-python — names the SHIM on PATH, which exec's the resolved REAL_PY
-[ "$got" = 0 ] && grep -q '^- TOOL-cBriefedPilot-11 — one clause' "$K2CARD" && ! grep -q 'UNVERIFIED' "$K2CARD" \
+[ "$got" = 0 ] && grep -q '^- TOOL-cBriefedPilot-11 — one clause' "$(read_card_copy "$CCLONE" "$K2A")" && ! grep -q 'UNVERIFIED' "$(read_card_copy "$CCLONE" "$K2A")" \
   && { echo "ok   K2 AC1 a clean body is appended with no UNVERIFIED line"; pass=$((pass+1)); } \
   || { echo "FAIL K2 AC1 a clean body is appended with no UNVERIFIED line (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
-check_eq "K2 AC1 the checker spawned git ls-files exactly once" "1" "$(grep -c '^ls-files -- ' "$SPAWN_LOG")"
+# The card store's one lookup of its writer, `ls-files -- session_binding.py …`, is the runtime kit's, not the reader's.
+check_eq "K2 AC1 the checker spawned git ls-files exactly once" "1" "$(grep '^ls-files -- ' "$SPAWN_LOG" | grep -vc 'session_binding\.py')"
 check_eq "K2 AC1 the checker spawned the id reader exactly once" "1" "$(grep -c 'corpus_ids.py --print-defined-ids$' "$SPAWN_LOG")"
-check_eq "K2 AC1 the card ends with the body's READY line" "$(render_ready_line "$wt_head")" "$(tail -1 "$K2CARD")"
+check_eq "K2 AC1 the card ends with the body's READY line" "$(render_ready_line "$wt_head")" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2A")")"
 # AC6, clean half — before the misses arrive.
 run_card "K2 AC6 --card --check over a clean card exits 0" "$CWT" 0 - --card --check --session "$K2A"
 check_eq "K2 AC6 --card --check over a clean card prints nothing" "0" "$(grep -c . "$CARD_OUT")"
@@ -1665,7 +1703,7 @@ check_eq "K2 AC6 --card --check over a clean card prints nothing" "0" "$(grep -c
 { render_task_section; printf '## read\n- `nope/missing.md:1-2` — untracked\n- `skills/session-kickoff/SKILL.md:1-99999` — past the end\n- `skills/session-kickoff/SKILL.md:1-3` — inside\n## records\n- TOOL-zCardFixture-11 — cited by a record, defined by none\n- TOOL-zCardFixture-1 — a substring of the defined -10\n- TOOL-zCardFixture-10 — defined\n%s\n' "$(render_ready_line "$wt_head")"; } \
   | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2A" > "$CARD_OUT" 2>&1); got=$?
 check_eq "K2 AC2 the append with misses exits 0" "0" "$got"
-read_next_line() { awk -v r="$1" 'f{print; exit} index($0,r)==1{f=1}' "$K2CARD"; }   # the line after the row that starts with $1
+read_next_line() { awk -v r="$1" 'f{print; exit} index($0,r)==1{f=1}' "$(read_card_copy "$CCLONE" "$K2A")"; }   # the line after the row that starts with $1
 skill_lines=$(awk 'END{print NR}' "$CWT/skills/session-kickoff/SKILL.md")
 check_eq "K2 AC2 an untracked path is annotated beneath its row" "UNVERIFIED — nope/missing.md:1-2" "$(read_next_line '- `nope/missing.md:1-2`')"
 check_eq "K2 AC2 a range past the end is annotated with the count" "UNVERIFIED — skills/session-kickoff/SKILL.md:1-99999 (past end: $skill_lines lines)" "$(read_next_line '- `skills/session-kickoff/SKILL.md:1-99999`')"
@@ -1679,16 +1717,17 @@ run_card "K2 AC6 --card --check over an annotated card prints the misses and exi
 check_eq "K2 AC6 --card --check reports each miss once, never its own annotation lines" "4" "$(grep -c '^UNVERIFIED — ' "$CARD_OUT")"
 # KICK-dKeptSession-13 S2: a `## pointers` section lacking a POINTER_LINES word is refused by that
 # word, one POINTERS line per word; the card is restored byte for byte after the arm.
-cp "$K2CARD" "$TMP/k2card.pointers.bak"
-printf '## pointers\nrecords — r\nitem — i\nbudget — b\nmail — m\n' >> "$K2CARD"
+cp "$(read_card_copy "$CCLONE" "$K2A")" "$TMP/k2card.pointers.bak"
+{ cat "$TMP/k2card.pointers.bak"; printf '## pointers\nrecords — r\nitem — i\nbudget — b\nmail — m\n'; } > "$TMP/k2.x" \
+  && write_card_view "$CCLONE" "$K2A" < "$TMP/k2.x"
 run_card "K13 --card --check names the pointers word the section lacks and exits 1" "$CWT" 1 "POINTERS — the '## pointers' section has no 'forks —' line, which POINTER_LINES lists; --card --pointers --build <slug> --session" --card --check --session "$K2A"
 check_eq "K13 --card --check prints one POINTERS line per missing word" "1" "$(grep -c '^POINTERS — ' "$CARD_OUT")"
-cp "$TMP/k2card.pointers.bak" "$K2CARD"
+write_card_view "$CCLONE" "$K2A" < "$TMP/k2card.pointers.bak"
 
 # The refusals: each leaves the card byte-identical. `run_card` feeds /dev/null, so every body
 # goes through the pipe form.
-cp "$K2CARD" "$TMP/k2.before"
-check_card_unchanged() { cmp -s "$TMP/k2.before" "$K2CARD" && { echo "ok   $1"; pass=$((pass+1)); } || { echo "FAIL $1"; fail=$((fail+1)); }; }
+cp "$(read_card_copy "$CCLONE" "$K2A")" "$TMP/k2.before"
+check_card_unchanged() { cmp -s "$TMP/k2.before" "$(read_card_copy "$CCLONE" "$K2A")" && { echo "ok   $1"; pass=$((pass+1)); } || { echo "FAIL $1"; fail=$((fail+1)); }; }
 # AC3 — no token at all.
 printf 'nothing here\n%s\n' "$(render_ready_line "$wt_head")" | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2A" > "$CARD_OUT" 2>&1); got=$?
 [ "$got" = 1 ] && grep -q 'DEAD PROBE' "$CARD_OUT" && { echo "ok   K2 AC3 a token-free body is DEAD PROBE, exit 1"; pass=$((pass+1)); } \
@@ -1698,7 +1737,7 @@ check_card_unchanged "K2 AC3 the card is byte-identical after DEAD PROBE"
 # replaces the tail and can shrink the card. Since TOOL-dPlacedRequest-9 an append refits the card's
 # `## pockets` section to the room the body leaves, so a short body now lands; this body is padded
 # past the card's own size, so the card's other parts pass the cap with no section at all.
-k2cap=$(( $(wc -c < "$K2CARD" | tr -d '[:space:]') + 8 ))
+k2cap=$(( $(wc -c < "$(read_card_copy "$CCLONE" "$K2A")" | tr -d '[:space:]') + 8 ))
 k2pad=$(printf '%*s' "$k2cap" '' | tr ' ' x)
 printf '## open\n- `AGENTS.md:1`\n%s\n' "$k2pad" | (cd "$CWT" && CARD_CAP_BYTES=$k2cap bash "$CHECK" --card --append --session "$K2A" > "$CARD_OUT" 2>&1); got=$?
 [ "$got" = 2 ] && grep -qE "the card would be [0-9]+ bytes, [0-9]+ over the $k2cap-byte cap" "$CARD_OUT" \
@@ -1753,11 +1792,11 @@ run_card "K2 a check with no card is refused naming --card --write" "$CWT" 2 "wr
 printf '## task\n- `AGENTS.md:1`\n' | (cd "$CWT" && bash "$CHECK" --card --append > "$CARD_OUT" 2>&1); got=$?
 [ "$got" = 2 ] && grep -q 'stdin is the body, so pass --session <sid>' "$CARD_OUT" && { echo "ok   K2 --append with no --session is refused: stdin is the body"; pass=$((pass+1)); } \
   || { echo "FAIL K2 --append with no --session is refused: stdin is the body (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
-printf 'READY — a second one\n' >> "$K2CARD"
+{ cat "$(read_card_copy "$CCLONE" "$K2A")"; printf 'READY — a second one\n'; } > "$TMP/k2.x" && write_card_view "$CCLONE" "$K2A" < "$TMP/k2.x"
 printf '## task\n- `AGENTS.md:1`\n' | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2A" > "$CARD_OUT" 2>&1); got=$?
 [ "$got" = 2 ] && grep -q 'holds 2 READY lines after its startup lines, not one' "$CARD_OUT" && { echo "ok   K2 a card holding two READY lines is refused, not stacked"; pass=$((pass+1)); } \
   || { echo "FAIL K2 a card holding two READY lines is refused, not stacked (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
-cp "$TMP/k2.before" "$K2CARD"
+write_card_view "$CCLONE" "$K2A" < "$TMP/k2.before"
 
 # AC9 — a unique basename resolves; an ambiguous one is annotated with the tracked count.
 n_readme=$(git -C "$CWT" ls-files | awk -F/ '$NF=="README.md"' | wc -l | tr -d '[:space:]')
@@ -1768,20 +1807,20 @@ check_eq "K2 AC9 an ambiguous basename is annotated with the tracked count" "UNV
 
 # AC5 — the sentinel: a body whose only READY line is the sentinel leaves it; a real one replaces
 # it; a body without one goes in before it and leaves it.
-K2B="$NONCE-k2b"; K2BCARD="$CARD_HOME/$K2B.md"
+K2B="$NONCE-k2b"
 run_card "K2 AC5 setup: a fresh card with the sentinel" "$CWT" 0 - --card --write --session "$K2B"
 printf '## open\n- `AGENTS.md:1`\nREADY — none yet\n' | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2B" > "$CARD_OUT" 2>&1); got=$?
 check_eq "K2 AC5 a body whose only READY line is the sentinel exits 0" "0" "$got"
-check_eq "K2 AC5 ...and the card holds exactly one READY line" "1" "$(grep -c '^READY — ' "$K2BCARD")"
-check_eq "K2 AC5 ...which is the sentinel, last" "READY — none yet" "$(tail -1 "$K2BCARD")"
+check_eq "K2 AC5 ...and the card holds exactly one READY line" "1" "$(grep -c '^READY — ' "$(read_card_copy "$CCLONE" "$K2B")")"
+check_eq "K2 AC5 ...which is the sentinel, last" "READY — none yet" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2B")")"
 { render_task_section; printf '## read\n- `AGENTS.md:1`\n%s\n' "$(render_ready_line "$wt_head")"; } | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2B" > "$CARD_OUT" 2>&1); got=$?
-check_eq "K2 AC5 a real READY line replaces the sentinel: one READY line" "1" "$(grep -c '^READY — ' "$K2BCARD")"
-check_eq "K2 AC5 ...and it is the body's" "$(render_ready_line "$wt_head")" "$(tail -1 "$K2BCARD")"
-check_eq "K2 AC5 ...and the earlier no-READY body went with the tail" "0" "$(grep -c '^## open' "$K2BCARD")"
+check_eq "K2 AC5 a real READY line replaces the sentinel: one READY line" "1" "$(grep -c '^READY — ' "$(read_card_copy "$CCLONE" "$K2B")")"
+check_eq "K2 AC5 ...and it is the body's" "$(render_ready_line "$wt_head")" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2B")")"
+check_eq "K2 AC5 ...and the earlier no-READY body went with the tail" "0" "$(grep -c '^## open' "$(read_card_copy "$CCLONE" "$K2B")")"
 printf '## open\n- parked: `AGENTS.md:2`\n' | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2B" > "$CARD_OUT" 2>&1); got=$?
-check_eq "K2 AC5 a second append without a READY line leaves the real one, last" "$(render_ready_line "$wt_head")" "$(tail -1 "$K2BCARD")"
-check_eq "K2 AC5 ...before which the new body sits" '- parked: `AGENTS.md:2`' "$(tail -2 "$K2BCARD" | head -1)"
-check_eq "K2 AC5 ...and the card still holds one READY line and one task section" "1 1" "$(grep -c '^READY — ' "$K2BCARD") $(grep -c '^## task' "$K2BCARD")"
+check_eq "K2 AC5 a second append without a READY line leaves the real one, last" "$(render_ready_line "$wt_head")" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2B")")"
+check_eq "K2 AC5 ...before which the new body sits" '- parked: `AGENTS.md:2`' "$(tail -2 "$(read_card_copy "$CCLONE" "$K2B")" | head -1)"
+check_eq "K2 AC5 ...and the card still holds one READY line and one task section" "1 1" "$(grep -c '^READY — ' "$(read_card_copy "$CCLONE" "$K2B")") $(grep -c '^## task' "$(read_card_copy "$CCLONE" "$K2B")")"
 
 # TOOL-cMendedVintage-16 — the charter-conformant READY line. The charter's [r1] makes an emitted micro-format
 # a markdown list item, so the form a kickoff actually writes carries a leading `- `. Before the
@@ -1789,52 +1828,52 @@ check_eq "K2 AC5 ...and the card still holds one READY line and one task section
 # append took the no-READY branch, left the sentinel last, skipped the `tree —` re-render, and
 # `--card --check` then saw no real READY line and never demanded the `## task` section. A WIDENING,
 # not a swap — the bare form the AC5 block above exercises is every card already on disk.
-K2R="$NONCE-k2r"; K2RCARD="$CARD_HOME/$K2R.md"
+K2R="$NONCE-k2r"
 run_card "K2 R1 setup: a fresh card with the sentinel" "$CWT" 0 - --card --write --session "$K2R"
 { render_task_section; printf '## read\n- `AGENTS.md:1`\n- %s\n' "$(render_ready_line "$wt_head")"; } | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2R" > "$CARD_OUT" 2>&1); got=$?
 check_eq "K2 R1 a list-item READY line appends" "0" "$got"
-check_eq "K2 R1 ...replaces the sentinel, which is gone" "0" "$(grep -c 'READY — none yet' "$K2RCARD")"
-check_eq "K2 R1 ...and is the card's last line" "- $(render_ready_line "$wt_head")" "$(tail -1 "$K2RCARD")"
+check_eq "K2 R1 ...replaces the sentinel, which is gone" "0" "$(grep -c 'READY — none yet' "$(read_card_copy "$CCLONE" "$K2R")")"
+check_eq "K2 R1 ...and is the card's last line" "- $(render_ready_line "$wt_head")" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2R")")"
 printf '## open\n- parked: `AGENTS.md:2`\n' | (cd "$CWT" && bash "$CHECK" --card --append --session "$K2R" > "$CARD_OUT" 2>&1)
 check_eq "K2 R1 a later bodiless-READY append still moves it last, not duplicated" "1 - $(render_ready_line "$wt_head")" \
-  "$(grep -c 'READY — ' "$K2RCARD") $(tail -1 "$K2RCARD")"
-sed -i 's/^## task$/## tsk/' "$K2RCARD"
+  "$(grep -c 'READY — ' "$(read_card_copy "$CCLONE" "$K2R")") $(tail -1 "$(read_card_copy "$CCLONE" "$K2R")")"
+sed 's/^## task$/## tsk/' "$(read_card_copy "$CCLONE" "$K2R")" > "$TMP/k2.x" && write_card_view "$CCLONE" "$K2R" < "$TMP/k2.x"
 run_card "K2 R1 --card --check counts it as a REAL READY line and demands ## task" "$CWT" 1 "carries a real READY line and no '## task' section" --card --check --session "$K2R"
 
 # AC11 — a real READY line with no `## task` beneath it.
-sed -i 's/^## task$/## tsk/' "$K2BCARD"
+sed 's/^## task$/## tsk/' "$(read_card_copy "$CCLONE" "$K2B")" > "$TMP/k2.x" && write_card_view "$CCLONE" "$K2B" < "$TMP/k2.x"
 run_card "K2 AC11 --card --check refuses a real READY line with no ## task section" "$CWT" 1 "carries a real READY line and no '## task' section" --card --check --session "$K2B"
-sed -i 's/^## tsk$/## task/' "$K2BCARD"
+sed 's/^## tsk$/## task/' "$(read_card_copy "$CCLONE" "$K2B")" > "$TMP/k2.x" && write_card_view "$CCLONE" "$K2B" < "$TMP/k2.x"
 run_card "K2 AC11 --card --check over a card holding both exits 0" "$CWT" 0 - --card --check --session "$K2B"
 
 # AC10 — written in worktree A, appended from sibling worktree B: B's tree cell, the other startup
 # lines byte-identical; a second full body from B replaces the first under a cap two would breach.
-K2C="$NONCE-k2c"; K2CCARD="$CARD_HOME/$K2C.md"
+K2C="$NONCE-k2c"
 run_card "K2 AC10 setup: a card written in worktree A" "$CWT" 0 - --card --write --session "$K2C"
-cp "$K2CCARD" "$TMP/k2c.before"
+cp "$(read_card_copy "$CCLONE" "$K2C")" "$TMP/k2c.before"
 k2c_startup=$(( $(wc -l < "$TMP/k2c.before" | tr -d '[:space:]') - 1 ))   # a fresh card is STARTUP + the sentinel
 b_head=$(git -C "$CWT2" rev-parse HEAD)
 render_big_body() { render_task_section "$1"; printf '## read\n'; awk 'BEGIN{for(i=0;i<60;i++) print "- `AGENTS.md:1` — padding row " i}'; printf 'READY — aTest · node a · card-wt2 · base %s · Tier-2 · gates x\n' "$b_head"; }
-k2c_cap=$(( $(wc -c < "$K2CCARD" | tr -d '[:space:]') + $(render_big_body one | wc -c | tr -d '[:space:]') * 3 / 2 ))
+k2c_cap=$(( $(wc -c < "$(read_card_copy "$CCLONE" "$K2C")" | tr -d '[:space:]') + $(render_big_body one | wc -c | tr -d '[:space:]') * 3 / 2 ))
 render_big_body one | (cd "$CWT2" && CARD_CAP_BYTES=$k2c_cap bash "$CHECK" --card --append --session "$K2C" > "$CARD_OUT" 2>&1); got=$?
 check_eq "K2 AC10 the append from worktree B exits 0" "0" "$got"
 check_eq "K2 AC10 the tree cell names B's toplevel, kind, branch, BASE and dirty count" \
   "tree — $(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT2" rev-parse --show-toplevel) · worktree · branch card-wt2 · BASE $b_head · $(n=$(git -C "$CWT2" status --porcelain | wc -l | tr -d '[:space:]'); [ "$n" = 0 ] && echo clean || echo "dirty $n")" \
-  "$(grep -m1 '^tree — ' "$K2CCARD")"
+  "$(grep -m1 '^tree — ' "$(read_card_copy "$CCLONE" "$K2C")")"
 check_eq "K2 AC10 the other startup lines are byte-identical" \
-  "$(head -n "$k2c_startup" "$TMP/k2c.before" | grep -v '^tree — ')" "$(head -n "$k2c_startup" "$K2CCARD" | grep -v '^tree — ')"
+  "$(head -n "$k2c_startup" "$TMP/k2c.before" | grep -v '^tree — ')" "$(head -n "$k2c_startup" "$(read_card_copy "$CCLONE" "$K2C")" | grep -v '^tree — ')"
 render_big_body two | (cd "$CWT2" && CARD_CAP_BYTES=$k2c_cap bash "$CHECK" --card --append --session "$K2C" > "$CARD_OUT" 2>&1); got=$?
 [ "$got" = 0 ] && { echo "ok   K2 AC10 a second full body from B lands under a cap two bodies would breach"; pass=$((pass+1)); } \
   || { echo "FAIL K2 AC10 a second full body from B lands under a cap two bodies would breach (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 check_eq "K2 AC10 ...and the card holds one READY line, one task section, the second title" "1 1 1 0" \
-  "$(grep -c '^READY — ' "$K2CCARD") $(grep -c '^## task' "$K2CCARD") $(grep -c 'Title:\*\* two' "$K2CCARD") $(grep -c 'Title:\*\* one' "$K2CCARD")"
+  "$(grep -c '^READY — ' "$(read_card_copy "$CCLONE" "$K2C")") $(grep -c '^## task' "$(read_card_copy "$CCLONE" "$K2C")") $(grep -c 'Title:\*\* two' "$(read_card_copy "$CCLONE" "$K2C")") $(grep -c 'Title:\*\* one' "$(read_card_copy "$CCLONE" "$K2C")")"
 
 # ---- the aReplayedCard closing review, round 1: F1, F7, F8 and F9, each observed RED first -------
 # F1 — memory-tree installed WITHOUT memory-recall: the reader is present and so is its grammar,
 # which is the memory-tree kit's own `id_grammar.py` since PLAY-dOrderedCharter-18. The recall kit's
 # extractor is hidden in the worktree for the one arm and restored after it, and the append still
 # CHECKS the card's id citations — no "id citations unchecked" NOTE — and judges the paths.
-K2E="$NONCE-k2e"; K2ECARD="$CARD_HOME/$K2E.md"
+K2E="$NONCE-k2e"
 run_card "F1 setup: a card for the no-grammar arm" "$CWT" 0 - --card --write --session "$K2E"
 # PLAY-dOrderedCharter-17 S10: the recall kit is a declared slot. With none to hide the hidden-reader
 # arm skips with the slot line, its 2 assertions counted.
@@ -1848,7 +1887,7 @@ mv "$CWT/$RECALL_REL/extract.py.hid" "$CWT/$RECALL_REL/extract.py"
 [ "$got" = 0 ] && ! grep -q '^NOTE: id citations unchecked' "$CARD_OUT" && grep -q ' 1 tokens · 0 unverified ' "$CARD_OUT" \
   && { echo "ok   F1 a reader with no memory-recall kit still checks ids, no NOTE, the path is judged, the append lands (exit 0)"; pass=$((pass+1)); } \
   || { echo "FAIL F1 a reader with no memory-recall kit still checks ids, no NOTE, the path is judged, the append lands (exit $got)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
-check_eq "F1 ...and the card ends with the body's READY line" "$(render_ready_line "$wt_head")" "$(tail -1 "$K2ECARD")"
+check_eq "F1 ...and the card ends with the body's READY line" "$(render_ready_line "$wt_head")" "$(tail -1 "$(read_card_copy "$CCLONE" "$K2E")")"
 fi
 # F7 — a root-level tracked file cited by NAME is a path token (the spec-token lint's "exact tracked
 # path" half); a slashless dotted word that is not tracked (`e.g`) is nothing, never an UNVERIFIED.
@@ -1910,13 +1949,13 @@ run_route_append() { (cd "$CWT2" && bash "$CHECK" --card --append --session "$1"
 # to "$TMP/<sid>.before". Called with a redirect, never at a pipe's end, so its counters survive.
 check_route_refusal() {
   local got; run_route_append "$2"; got=$?
-  if [ "$got" = "$3" ] && grep -qF -- "$4" "$CARD_OUT" && cmp -s "$TMP/$2.before" "$CARD_HOME/$2.md"; then
+  if [ "$got" = "$3" ] && grep -qF -- "$4" "$CARD_OUT" && cmp -s "$TMP/$2.before" "$(read_card_copy "$CCLONE" "$2")"; then
     echo "ok   $1"; pass=$((pass+1))
   else
     echo "FAIL $1 (exit $got, want $3, the text '$4' and the card byte-identical)"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1))
   fi
 }
-KQ="$NONCE-kq"; KQCARD="$CARD_HOME/$KQ.md"
+KQ="$NONCE-kq"
 run_card "KQ setup: a card in worktree B" "$CWT2" 0 - --card --write --session "$KQ"
 { render_task_section; printf '## read\n- `AGENTS.md:1`\n'; print_route_ready; } | run_route_append "$KQ"; got=$?
 check_eq "KQ setup: a kickoff body lands on it" "0" "$got"
@@ -1925,27 +1964,32 @@ check_eq "KQ setup: a kickoff body lands on it" "0" "$got"
 : > "$SPAWN_LOG"
 print_route_body TOOL-zCardFixture-10 "$QS10" | (cd "$CWT2" && PATH="$SHIM:$PATH" GOV_PYTHON=python bash "$CHECK" --card --append --session "$KQ" > "$CARD_OUT" 2>&1); got=$?   # gov:literal-python — names the SHIM on PATH, which exec's the resolved REAL_PY
 check_eq "KQ AC2 a conforming route with no READY line appends" "0" "$got"
-check_eq "KQ AC2 ...above the card's last line, its READY line" "- brief: $QBRIEF|$(print_route_ready)|" "$(tail -2 "$KQCARD" | tr '\n' '|')"
-check_eq "KQ AC10 the route rules add no git ls-files spawn" "1" "$(grep -c '^ls-files -- ' "$SPAWN_LOG")"
+check_eq "KQ AC2 ...above the card's last line, its READY line" "- brief: $QBRIEF|$(print_route_ready)|" "$(tail -2 "$(read_card_copy "$CCLONE" "$KQ")" | tr '\n' '|')"
+check_eq "KQ AC10 the route rules add no git ls-files spawn" "1" "$(grep '^ls-files -- ' "$SPAWN_LOG" | grep -vc 'session_binding\.py')"
 check_eq "KQ AC10 ...and no id reader spawn" "1" "$(grep -c 'corpus_ids.py --print-defined-ids$' "$SPAWN_LOG")"
-# AC3 — a second route takes the first's place.
+# AC3 — a second route takes the first's place. TOOL-dWellOiledMachine-38 AC2: the append rewrites the card view
+# alone, so the binding's header and its `## delivery` section, planted first, stand byte for byte above the marker.
+printf 'delivered — startup · 1 · 2026-09-14T00:00:00Z\n' | (cd "$CWT2" && "$MC_PY" "$CARD_SB" put-section "$KQ" delivery)
+sed '/^<!-- card -->$/q' "$CARD_HOME/$KQ.md" > "$TMP/kq.above"
 print_route_body TOOL-zCardFixture-12 "$QS12" | run_route_append "$KQ"; got=$?
 check_eq "KQ AC3 a second route naming another tracked spec appends" "0" "$got"
+check_eq "WOM38 AC2 a route append keeps every byte above the card marker, the delivery section's included" "1|0" \
+  "$(grep -c '^## delivery$' "$TMP/kq.above")|$(sed '/^<!-- card -->$/q' "$CARD_HOME/$KQ.md" | cmp -s - "$TMP/kq.above"; echo $?)"
 check_eq "KQ AC3 ...and the card holds one route section, the second's" "1 1 0" \
-  "$(grep -c '^## route' "$KQCARD") $(grep -cxF -- "- unit: TOOL-zCardFixture-12 · spec $QS12" "$KQCARD") $(grep -c '^- unit: TOOL-zCardFixture-10 ' "$KQCARD")"
+  "$(grep -c '^## route' "$(read_card_copy "$CCLONE" "$KQ")") $(grep -cxF -- "- unit: TOOL-zCardFixture-12 · spec $QS12" "$(read_card_copy "$CCLONE" "$KQ")") $(grep -c '^- unit: TOOL-zCardFixture-10 ' "$(read_card_copy "$CCLONE" "$KQ")")"
 # TOOL-aRoutedQuill-12 AC19 — a heading with trailing whitespace is the route the write gate reads
 # after its trim, so it replaces the stored route rather than sitting beside it.
 print_route_body TOOL-zCardFixture-10 "$QS10" | sed '1s/$/ /' | run_route_append "$KQ"; got=$?
 check_eq "KQ AC19 a route whose heading carries a trailing space appends" "0" "$got"
 check_eq "KQ AC19 ...and the card holds one route heading, the new one's" "1 1" \
-  "$(grep -c '^[[:space:]]*## route[[:space:]]*$' "$KQCARD") $(grep -c '^- unit: TOOL-zCardFixture-10 ' "$KQCARD")"
+  "$(grep -c '^[[:space:]]*## route[[:space:]]*$' "$(read_card_copy "$CCLONE" "$KQ")") $(grep -c '^- unit: TOOL-zCardFixture-10 ' "$(read_card_copy "$CCLONE" "$KQ")")"
 
 # AC4 — each unresolved route line is refused by its rule, never annotated.
-cp "$KQCARD" "$TMP/$KQ.before"
+cp "$(read_card_copy "$CCLONE" "$KQ")" "$TMP/$KQ.before"
 print_route_body TOOL-zCardFixture-11 "$QS10" > "$TMP/qb"; check_route_refusal "KQ AC4 R3 an id no spec H1 defines is refused" "$KQ" 1 "route R3 REFUSED — line 3: - unit: TOOL-zCardFixture-11" < "$TMP/qb"
 print_route_body TOOL-zCardFixture-12 "$QS10" > "$TMP/qb"; check_route_refusal "KQ AC4 R4 an id paired with a spec whose H1 defines another is refused" "$KQ" 1 "carries no unfenced H1 whose first token is TOOL-zCardFixture-12" < "$TMP/qb"
 print_route_body TOOL-zCardFixture-10 "$QB/spec/2026-09-14-spec-untracked.md" > "$TMP/qb"; check_route_refusal "KQ AC4 R4 an untracked spec is refused" "$KQ" 1 "route R4 REFUSED — line 3:" < "$TMP/qb"
-grep -q 'is not a tracked file' "$CARD_OUT" && ! grep -q UNVERIFIED "$KQCARD" && { echo "ok   KQ AC4 ...naming the untracked file, never an UNVERIFIED annotation"; pass=$((pass+1)); } \
+grep -q 'is not a tracked file' "$CARD_OUT" && ! grep -q UNVERIFIED "$(read_card_copy "$CCLONE" "$KQ")" && { echo "ok   KQ AC4 ...naming the untracked file, never an UNVERIFIED annotation"; pass=$((pass+1)); } \
   || { echo "FAIL KQ AC4 ...naming the untracked file, never an UNVERIFIED annotation"; sed 's/^/    /' "$CARD_OUT"; fail=$((fail+1)); }
 print_route_body TOOL-zCardOther-1 "$QSO" > "$TMP/qb"; check_route_refusal "KQ AC4 R4 a spec outside the build's spec/ folder is refused" "$KQ" 1 "is outside $QB/spec/" < "$TMP/qb"
 print_route_body TOOL-zCardFixture-10 "$QS10" AGENTS.md > "$TMP/qb"; check_route_refusal "KQ AC4 R5 a brief outside the build folder is refused" "$KQ" 1 "route R5 REFUSED — line 4: - brief: AGENTS.md" < "$TMP/qb"
@@ -1986,7 +2030,7 @@ mv "$q_grammar.hid" "$q_grammar"
 # AC6 — a route on a card no kickoff has appended to.
 KQ6="$NONCE-kq6"
 run_card "KQ AC6 setup: a fresh card with the sentinel" "$CWT2" 0 - --card --write --session "$KQ6"
-cp "$CARD_HOME/$KQ6.md" "$TMP/$KQ6.before"
+cp "$(read_card_copy "$CCLONE" "$KQ6")" "$TMP/$KQ6.before"
 print_route_body TOOL-zCardFixture-10 "$QS10" > "$TMP/qb"; check_route_refusal "KQ AC6 R6 a route on a card still reading READY — none yet is refused" "$KQ6" 1 "route R6 REFUSED — the card still reads READY — none yet: no kickoff has appended to it" < "$TMP/qb"
 
 # ---- KICK-aOrientedCast-1: the eight task fields, graded at the append ---------------------------
@@ -2004,7 +2048,7 @@ check_eq "KC AC1 ...and prints eight field lines, in order" \
   "$(sed -n 's/^> - \*\*\([^*:]*\).*/\1/p' "$TMP/task.sk" | tr '\n' '|')"
 check_eq "KC AC1 ...spelling **To-do:** and **Reuse:** as interface 6 does" "1 1" \
   "$(grep -c '^> - \*\*To-do:\*\* ' "$TMP/task.sk") $(grep -c '^> - \*\*Reuse:\*\* ' "$TMP/task.sk")"
-KC="$NONCE-kc"; KCCARD="$CARD_HOME/$KC.md"
+KC="$NONCE-kc"
 run_card "KC setup: a card in worktree B" "$CWT2" 0 - --card --write --session "$KC"
 render_task_section >/dev/null; KC_TASK=${_render_task_section%$'\n'}
 KC_TAIL=$(printf '## read\n- `AGENTS.md:1`\n'; print_route_ready)
@@ -2012,7 +2056,7 @@ KC_TAIL=$(printf '## read\n- `AGENTS.md:1`\n'; print_route_ready)
 printf '%s\n%s\n' "$KC_TASK" "$KC_TAIL" | run_route_append "$KC"; got=$?
 check_eq "KC AC2 a body filling all eight fields appends" "0" "$got"
 check_eq "KC AC2 ...and the card carries the eight field lines" "8" \
-  "$(grep -cE '^- \*\*(Title|Goal \(1–2 sentences\)|IN scope|OUT / non-goals|To-do|Reuse|Acceptance check|Gates it must pass)[:*]' "$KCCARD")"
+  "$(grep -cE '^- \*\*(Title|Goal \(1–2 sentences\)|IN scope|OUT / non-goals|To-do|Reuse|Acceptance check|Gates it must pass)[:*]' "$(read_card_copy "$CCLONE" "$KC")")"
 # AC6 — the grammar's admitted variants land: `> ` prefixes with every qualifier kept and the
 # Acceptance qualifier across two lines; then no prefix and the OUT label closed `:**`.
 printf '## task\n> - **Title:** t\n> - **Goal (1–2 sentences):** refuse a kickoff whose task is unfilled\n> - **IN scope:** the append verb\n> - **OUT / non-goals** (explicit cut-line): the stored card\n> - **To-do:** (the steps in order, each naming what it changes) grade the fields, then store the body\n> - **Reuse:** (each seam this extends, by path) the presence refusal beside it\n> - **Acceptance check** (the observation that proves THIS change — a test it adds, a gate it\n>   moves, an observed behavior; *not* an unrelated green check): an arm sees it\n> - **Gates it must pass:** the checker self-test\n%s\n' "$KC_TAIL" \
@@ -2027,7 +2071,7 @@ check_eq "KC L1 an OUT label spaced before its colon appends a filled value" "0"
 # AC7 — a body with no READY line and no `## task`, on a card whose READY line is real, is not graded.
 printf '## open\n- parked: `AGENTS.md:2`\n' | run_route_append "$KC"; got=$?
 check_eq "KC AC7 a body with no READY line and no ## task still appends" "0" "$got"
-cp "$KCCARD" "$TMP/$KC.before"
+cp "$(read_card_copy "$CCLONE" "$KC")" "$TMP/$KC.before"
 KC_END="every field --task-skeleton prints is filled before a kickoff lands, and nothing was appended"
 # AC3 — the six fields the base skeleton names: one refusal naming both new ones. Its text is spelled
 # WHOLE, never through KC_END: the harness-arms leg reads assertion lines as written, and this is the
@@ -2200,7 +2244,7 @@ export CARD_CLAIMS_BOUND=120
 grep -q '^RUN_CLAIMS="on"$' "$CWT/.unattended.conf" || printf 'RUN_CLAIMS="on"\n' >> "$CWT/.unattended.conf"
 # The stored card's `claims —` cell, every numeric beat age masked: the clock moves between seed and read.
 # It ends at the `health —` line TOOL-aGraftedHelix-8 puts between it and `recent —`.
-read_claims_cell() { awk '/^claims — /{f=1} /^(health|recent) —/{exit} f' "$CARD_HOME/$1.md" | sed -E -e 's/ · beat [0-9]+s · / · beat Ns · /' -e 's/ · key [^ ]+$/ · key K/'; }
+read_claims_cell() { awk '/^claims — /{f=1} /^(health|recent) —/{exit} f' "$(read_card_copy "$CCLONE" "$1")" | sed -E -e 's/ · beat [0-9]+s · / · beat Ns · /' -e 's/ · key [^ ]+$/ · key K/'; }
 read_lines() { if [ -f "$1" ]; then awk 'END{print NR}' "$1"; else echo 0; fi; }   # 0 for an absent file
 
 # AC1, AC2, AC6 — seven claims: a fresh live one, a held one three days old, a live one two hours
@@ -2222,9 +2266,9 @@ check_eq "AGH2 AC1 the five kept claims in verdict order; the three-day stale an
 # The row is read through `--claims --with-key`, the one form printing the sixth field (TOOL-dDeclaredLoop-56 S9).
 cl_k=$(cd "$CWT" && bash "$CLDRV" --claims --with-key 2>/dev/null | awk -F'\t' '$1 == "zLive" { print NF " " $6 }' | tr -d '\r')
 check_eq "DL8 AC8 the driver's zLive row is six fields, the sixth a k1: key, and the card's row ends with its eight characters" \
-  "6 k1: · key ${cl_k:5:8}" "${cl_k:0:5} $(grep -m1 '^  zLive · ' "$CARD_HOME/$NONCE-c1.md" | sed -E 's/.*( · key [^ ]+)$/\1/' | sed 's/^ //')"
+  "6 k1: · key ${cl_k:5:8}" "${cl_k:0:5} $(grep -m1 '^  zLive · ' "$(read_card_copy "$CCLONE" "$NONCE-c1")" | sed -E 's/.*( · key [^ ]+)$/\1/' | sed 's/^ //')"
 check_eq "AGH2 AC2 the claims — head sits directly below live —, so the startup split files it before recent —" \
-  "claims — 7 on the remote · 5 shown · 2 hidden" "$(awk '/^live — /{getline; print; exit}' "$CARD_HOME/$NONCE-c1.md")"
+  "claims — 7 on the remote · 5 shown · 2 hidden" "$(awk '/^live — /{getline; print; exit}' "$(read_card_copy "$CCLONE" "$NONCE-c1")")"
 (cd "$CWT" && bash "$CHECK" --card --check --session "$NONCE-c1" </dev/null > "$CARD_OUT" 2>&1)
 check_eq "AGH2 AC2 --card --check grades no row of the cell UNVERIFIED" "0" "$(grep -c 'UNVERIFIED' "$CARD_OUT")"
 check_eq "AGH2 AC6 HEAD, every branch and every remote-tracking ref are unchanged by the read" \
@@ -2301,8 +2345,8 @@ run_card "AGH2 S7 a replay that finds no stored card writes one whose cell reads
 run_card "AGH2 AC4 a remote that names nothing reads skipped: and the driver's check 109" "$CWT" 0 \
   "claims — skipped: UNATTENDED check 109 FAILED" --card --write --session "$NONCE-c4"
 # The refusal is cut at 160 bytes after the `claims — skipped: ` prefix, and the driver's line is longer.
-cl_len=$(grep -m1 '^claims — skipped: ' "$CARD_HOME/$NONCE-c4.md" 2>/dev/null | LC_ALL=C awk '{ print length($0) - length("claims — skipped: ") }')
-[ -f "$CARD_HOME/$NONCE-c4.md" ] && ! grep -q 'none on the remote' "$CARD_HOME/$NONCE-c4.md" && [ "${cl_len:-999}" -le 160 ] \
+cl_len=$(grep -m1 '^claims — skipped: ' "$(read_card_copy "$CCLONE" "$NONCE-c4")" 2>/dev/null | LC_ALL=C awk '{ print length($0) - length("claims — skipped: ") }')
+[ -s "$(read_card_copy "$CCLONE" "$NONCE-c4")" ] && ! grep -q 'none on the remote' "$(read_card_copy "$CCLONE" "$NONCE-c4")" && [ "${cl_len:-999}" -le 160 ] \
   && { echo "ok   AGH2 AC4 the card is written, a failed read never reads none on the remote, and the refusal is cut to ${cl_len} of 160 bytes"; pass=$((pass+1)); } \
   || { echo "FAIL AGH2 AC4 the card is written, a failed read never reads none on the remote, and the refusal is cut to 160 bytes (${cl_len:-no line})"; fail=$((fail+1)); }
 git -C "$CCLONE" remote set-url origin "$CLB"
@@ -2344,7 +2388,7 @@ printf '%s\n' '#!/bin/sh' '[ "$1" = --claims ] || exit 0' "printf 'zFive\\tn1\\t
 run_card "DL56 AC5 --card --write over a driver printing five fields" "$CWT" 0 \
   "claims — 1 on the remote · 1 shown · 0 hidden" --card --write --session "$NONCE-c56"
 check_eq "DL56 AC5 the five-field row is placed and its key prints -" \
-  "  zFive · n1 · live · beat 60s · live · key -" "$(grep -m1 '^  zFive · ' "$CARD_HOME/$NONCE-c56.md" 2>/dev/null)"
+  "  zFive · n1 · live · beat 60s · live · key -" "$(grep -m1 '^  zFive · ' "$(read_card_copy "$CCLONE" "$NONCE-c56")" 2>/dev/null)"
 git -C "$CWT" checkout -q -- "$CLDRV_REL"
 
 # TOOL-dPlacedRequest-52 AC19 — the skip signal: a driver whose own `--claims` prints `FAILED: boom` and
@@ -2354,7 +2398,7 @@ git -C "$CWT" checkout -q -- "$CLDRV_REL"
 printf '%s\n' '#!/bin/sh' '[ "$1" = --claims ] || exit 0' 'echo "FAILED: boom"' 'exit 125' > "$CLDRV"
 run_card "DPR52 AC19 --card --write over a driver whose --claims exits 125" "$CWT" 0 - --card --write --session "$NONCE-c52"
 check_eq "DPR52 AC19 the driver's own 125 prints its first line, not a skip reason" \
-  "claims — skipped: FAILED: boom" "$(grep -m1 '^claims — ' "$CARD_HOME/$NONCE-c52.md" 2>/dev/null)"
+  "claims — skipped: FAILED: boom" "$(grep -m1 '^claims — ' "$(read_card_copy "$CCLONE" "$NONCE-c52")" 2>/dev/null)"
 git -C "$CWT" checkout -q -- "$CLDRV_REL"
 
 # AC11 — ten kept claims, nine terminal ones and a live one whose slug sorts last: exactly
@@ -2433,12 +2477,12 @@ printf '%s\tcheck-wiring\thookspath-set\tcore.hooksPath -> .githooks · mode ses
 run_card "AGH8 AC7 --card --write over a seeded health log" "$CWT" 0 - --card --write --session "$NONCE-h7"
 check_eq "AGH8 AC7 the health — line counts the window, names its kinds and the unreadable line, directly above the pockets section" \
   "health — 2 in the last 24h of 3 logged · check-wiring hookspath-set ×1 · run-gates retry-passed ×1 · 1 unreadable" \
-  "$(awk '/^(## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$CARD_HOME/$NONCE-h7.md")"
+  "$(awk '/^(## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$(read_card_copy "$CCLONE" "$NONCE-h7")")"
 rm -f "$HLOG"
 run_card "AGH8 AC8 --card --write with no health log" "$CWT" 0 - --card --write --session "$NONCE-h8"
 check_eq "AGH8 AC8 an absent log reads none recorded on the same line position, never a zero it did not read" \
   "health — none recorded: no health.log in the git common dir" \
-  "$(awk '/^(## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$CARD_HOME/$NONCE-h8.md")"
+  "$(awk '/^(## pockets$|pockets — skipped: |recent —)/{print prev; exit} {prev=$0}' "$(read_card_copy "$CCLONE" "$NONCE-h8")")"
 
 # C12 — the manifest carries no CR byte. Round 3's M1: the §B bullet ABOUT raw CR bytes had its own
 # CR eaten twice by text-mode rewrites, leaving a sentence that said a newline becomes a newline.

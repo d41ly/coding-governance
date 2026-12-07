@@ -108,7 +108,7 @@ second constant would be invisible to govkit rather than gated by it.
 
 **`scratch-guard.js` carries a SECOND check, and it rides the process that already spawns.**
 `TOOL-aReplayedCard-1`: after the scratch verdict, `checkOriented` refuses a main-loop `git commit`
-while the session's orientation card under `<git-common-dir>/orientation/` still holds the kickoff
+while the session's orientation card in its session binding under `<git-common-dir>/gov/session-bindings/` still holds the kickoff
 writer's sentinel `READY — none yet`, or names another tree than the commit targets. It is inside
 this file and not a third hook because a second file on the `Bash|PowerShell` matcher doubles
 every shell call's spawn cost (measured). The predicate has ONE

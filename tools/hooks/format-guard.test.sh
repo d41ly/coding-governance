@@ -275,13 +275,13 @@ cp "$HERE/format-guard.js" "$HERE/scratch-guard.js" "$HERE/render-message.js" "$
 HOOK="$TMP/kit/$HOOKS_HOME/format-guard.js"
 # The hook's card reader asks the kickoff checker where a session's card lives, resolved from the hook's
 # OWN install (TOOL-dPlacedRequest-2 S10), so the copy carries a stub checker where that probe looks: it
-# answers --card --path alone, with the orientation folder of the fixture's git common dir, and no arm
-# reads the real kickoff kit.
+# answers --card --path alone, with the session binding in the fixture's git common dir, the card's home
+# (TOOL-dWellOiledMachine-38), and no arm reads the real kickoff kit.
 case $HOOKS_HOME in */*) KICKOFF_HOME=${HOOKS_HOME%/*}/session-kickoff ;; *) KICKOFF_HOME=session-kickoff ;; esac
 mkdir -p "$TMP/kit/$KICKOFF_HOME"
 printf '%s\n' '[ "${1:-} ${2:-} ${3:-}" = "--card --path --session" ] || exit 2' \
   'd=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1' \
-  'echo "$d/orientation/$4.md"' > "$TMP/kit/$KICKOFF_HOME/manifest-check.sh"
+  'echo "$d/gov/session-bindings/$4.md"' > "$TMP/kit/$KICKOFF_HOME/manifest-check.sh"
 export GOV_PYTHON="$TESTPY"
 
 # The native spelling of a directory: node reads the payload's cwd as a Windows path on Windows, and
@@ -290,6 +290,12 @@ resolve_native() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 
 REPO="$TMP/repo"
 SID=tSession-1
+# seed_card <sid> <card view, a printf format> — the session binding holding that card after its marker line.
+seed_card() {
+  mkdir -p "$REPO/.git/gov/session-bindings"
+  { printf 'session: %s\nowner: yes\nbuild: none\n\n## delivery\ndelivered — startup · 1 · 2026-01-01T00:00:00Z\n<!-- card -->\n' "$1"
+    printf "$2"; } > "$REPO/.git/gov/session-bindings/$1.md"
+}
 seed_repo() { # charter-file -> a fresh fixture repository at $REPO with one commit
   rm -rf "$REPO"; mkdir -p "$REPO/memory"
   git -C "$REPO" init -q
@@ -298,8 +304,7 @@ seed_repo() { # charter-file -> a fresh fixture repository at $REPO with one com
   printf '| Build | Status |\n|---|---|\n| [tBuild](builds/tBuild/README.md) | INPROGRESS |\n' > "$REPO/memory/LIVE.md"
   git -C "$REPO" add -A
   git -C "$REPO" -c user.name=t -c user.email=t@t commit -q -m seed
-  mkdir -p "$REPO/.git/orientation"
-  printf '## task\n- t\n## route\n- build: tBuild\n- unit: TOOL-tBuild-1 · spec memory/builds/tBuild/spec/x.md\nREADY — tBuild · node a · main · base x · Tier-2 · gates none\n' > "$REPO/.git/orientation/$SID.md"
+  seed_card "$SID" '## task\n- t\n## route\n- build: tBuild\n- unit: TOOL-tBuild-1 · spec memory/builds/tBuild/spec/x.md\nREADY — tBuild · node a · main · base x · Tier-2 · gates none\n'
 }
 seed_fixture_commit() { # subject -> the new HEAD's sha
   printf '%s\n' "$1" >> "$REPO/memory/LIVE.md.note"
@@ -436,10 +441,10 @@ check_contains "TOOL-aHeardState-7 the reason names the chained commit" "$TMP/ou
 seed_repo "$TMP/charter.md"
 SID=tSession-2 run_stop "AC5 no card allows" allow "$TMP/none.md"
 check_empty "AC5 no card writes no witness" "$TMP/err"
-printf '## task\n- t\n' > "$REPO/.git/orientation/$SID.md"
+seed_card "$SID" '## task\n- t\n'
 run_stop "AC5 a card with no route allows" allow "$TMP/none.md"
 check_empty "AC5 a card with no route writes no witness" "$TMP/err"
-printf '## route\n- build: tOther\n' > "$REPO/.git/orientation/$SID.md"
+seed_card "$SID" '## route\n- build: tOther\n'
 run_stop "AC5 a route whose build LIVE.md does not list allows" allow "$TMP/none.md"
 check_empty "AC5 an unlisted build writes no witness" "$TMP/err"
 seed_repo "$TMP/charter.md"
@@ -475,11 +480,22 @@ run_stop "TOOL-aHeardState-8 a payload with no message allows" allow "$TMP/none.
 check_contains "TOOL-aHeardState-8 the witness names the missing message" "$TMP/err" "no last_assistant_message"
 # M7: a routed unit with no spec owes the BUILD line alone; the spec'd route owes SPEC too.
 write_message buildonly "Done." "" "- $B"
-printf '## route\n- build: tBuild\n- unit: TOOL-tBuild-1\n' > "$REPO/.git/orientation/$SID.md"
+seed_card "$SID" '## route\n- build: tBuild\n- unit: TOOL-tBuild-1\n'
 run_stop "TOOL-aHeardState-8 a spec-less route allows a lone BUILD line" allow "$TMP/buildonly.md"
 seed_repo "$TMP/charter.md"
 run_stop "TOOL-aHeardState-8 the spec'd route blocks the same lone BUILD line" block "$TMP/buildonly.md"
 check_contains "TOOL-aHeardState-8 the reason names the missing SPEC line" "$TMP/out" "no SPEC line"
+# TOOL-dWellOiledMachine-38 AC6: the Stop check reads its route from the binding's card view, and the retired
+# per-session card only where no binding holds one. The binding's spec-less route allows over a legacy card
+# whose spec'd route would block; with the binding gone, that legacy card is read and blocks.
+mkdir -p "$REPO/.git/orientation"
+printf '## route\n- build: tBuild\n- unit: TOOL-tBuild-1 · spec memory/builds/tBuild/spec/x.md\n' > "$REPO/.git/orientation/$SID.md"
+seed_card "$SID" '## route\n- build: tBuild\n- unit: TOOL-tBuild-1\n'
+run_stop "WOM38 AC6 the binding's card view is read and the legacy card is not" allow "$TMP/buildonly.md"
+rm -f "$REPO/.git/gov/session-bindings/$SID.md"
+run_stop "WOM38 AC6 with no binding the legacy card's spec'd route is read and blocks" block "$TMP/buildonly.md"
+check_contains "WOM38 AC6 the legacy card's reason names the missing SPEC line" "$TMP/out" "no SPEC line"
+rm -f "$REPO/.git/orientation/$SID.md"
 # L5: a sidecar sha that is not an ancestor of HEAD writes a witness and blocks nothing.
 seed_repo "$TMP/charter.md"
 seed_fixture_commit "six" >/dev/null

@@ -4,9 +4,12 @@
 THE RECORD is `<git-common-dir>/gov/session-bindings/<session id>.md`, node-local and never committed: a
 header of `key: value` lines in FIELDS' order (`session`, `owner` `yes`, `machine` or the act id, `build` a slug or
 `none`, `act` an act id or `none`, `node` the fleet tag, `started-utc`, `after` a session id or `none`,
-`source`, `transcript`, `bound-utc`), then any `## <name>` sections. A write that names no section keeps
-each section's bytes as they were; the header is re-rendered. The session id is refused unless it matches
-SID_RE and carries no `..`, the card's rule, so a refused id is never joined into a path.
+`source`, `transcript`, `bound-utc`), then any `## <name>` sections, then, where the session holds an
+orientation card, the line `<!-- card -->` and the card's bytes after it, unchanged (TOOL-dWellOiledMachine-38
+S1): the CARD VIEW is every byte after that line, and a record with no such line has none. A write that names
+no section keeps each section's bytes as they were and the card view as it was; the header is re-rendered.
+The session id is refused unless it matches SID_RE and carries no `..`, the card's rule, so a refused id is
+never joined into a path.
 
 THE ONE WRITER. Every write holds `<sid>.lock` beside the record through `locks.hold_lock` and replaces the
 record by a rename in its own directory, so two writers of one record, each its own process, never lose
@@ -15,8 +18,14 @@ each other's write.
     python session_binding.py bind                       the SessionStart hook: the payload JSON on stdin
     python session_binding.py set <sid> <key> <value>    one header field, held to its grammar
     python session_binding.py put-section <sid> <name>   the section's body on stdin, replacing the section
+    python session_binding.py put-card <sid>             the card view from stdin, replacing it
     python session_binding.py path <sid>                 the record's path
     python session_binding.py read <sid>                 the record; exit 2 where there is none
+    python session_binding.py read <sid> --card          the card view; exit 2 where there is none
+
+`read <sid> --card` reads, where the record holds no card view, the retired per-session card
+`<git-common-dir>/orientation/<sid>.md` as an upgrade step (S5), naming it `(legacy card)` on stderr; nothing
+here writes that file.
     python session_binding.py misses [--since <utc>]     one `card miss —` line per undelivered replay
     python session_binding.py precompact                 the PreCompact hook: the payload JSON on stdin
     python session_binding.py --fixture [--plant <case>] every case of PLANTS, or one
@@ -80,6 +89,9 @@ POSITION_BOUND = 30
 NONE = "none"
 MACHINE = "machine"
 SAY = "session-binding"
+#: The line after which the record holds the card view (TOOL-dWellOiledMachine-38 S1).
+CARD_MARK = "<!-- card -->"
+LEGACY_CARD = "(legacy card)"
 
 
 class Refused(Exception):
@@ -171,12 +183,18 @@ def parse_binding(text):
     return header, sections
 
 
-def render_binding(header, sections) -> str:
+def extract_card(text):
+    """(the record above the card marker, the card view or None): one partition, the card's bytes untouched."""
+    head, sep, card = text.partition(f"\n{CARD_MARK}\n")
+    return (head + "\n", card) if sep else (text, None)
+
+
+def render_binding(header, sections, card=None) -> str:
     keys = [k for k in FIELDS if k in header] + [k for k in header if k not in FIELDS]
     text = "".join(f"{k}: {header[k]}\n" for k in keys)
     for _name, lines in sections:
         text += "\n" + "\n".join(lines) + "\n"
-    return text
+    return text if card is None else f"{text}{CARD_MARK}\n{card}"
 
 
 def derive_node_tag(repo=None) -> str:
@@ -210,19 +228,21 @@ def write_binding_text(path, text) -> None:
     os.replace(tmp, path)
 
 
-def set_binding(sid, change, repo=None) -> pathlib.Path:
-    """Apply `change(header, sections)` to the record of `sid` under its lock, creating it where absent."""
+def set_binding(sid, change, repo=None, card=None) -> pathlib.Path:
+    """Apply `change(header, sections)` to the record of `sid` under its lock, creating it where absent; the
+    card view is kept as it was, or replaced by `card` where one is given."""
     path = resolve_binding_path(sid, repo)
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with hold_lock(path.with_name(f"{sid}.lock")):
             try:
-                header, sections = parse_binding(path.read_bytes().decode("utf-8", "replace"))
+                head, held = extract_card(path.read_bytes().decode("utf-8", "replace"))
+                header, sections = parse_binding(head)
             except FileNotFoundError:
-                header, sections = build_header(sid, repo), []
+                header, sections, held = build_header(sid, repo), [], None
             header["session"] = sid
             change(header, sections)
-            write_binding_text(path, render_binding(header, sections))
+            write_binding_text(path, render_binding(header, sections, held if card is None else card))
     except TimeoutError as exc:
         raise Refused(str(exc)) from None
     return path
@@ -230,11 +250,31 @@ def set_binding(sid, change, repo=None) -> pathlib.Path:
 
 def read_binding(sid, repo=None):
     """(header, sections) of the record of `sid`, or None where there is none."""
+    held = read_binding_card(sid, repo)
+    return None if held is None else held[:2]
+
+
+def read_binding_card(sid, repo=None):
+    """(header, sections, card view or None) of the record of `sid`, or None where there is none."""
     try:
         text = resolve_binding_path(sid, repo).read_bytes().decode("utf-8", "replace")
     except FileNotFoundError:
         return None
-    return parse_binding(text)
+    head, card = extract_card(text)
+    return (*parse_binding(head), card)
+
+
+def read_card_view(sid, repo=None):
+    """(the card view, `(legacy card)` or ''), the retired `<git-common-dir>/orientation/<sid>.md` read where
+    the record holds none (S5); None where neither holds a card."""
+    held = read_binding_card(sid, repo)
+    if held is not None and held[2] is not None:
+        return held[2], ""
+    legacy = resolve_bindings_dir(repo).parent.parent / "orientation" / f"{check_session_id(sid)}.md"
+    try:
+        return legacy.read_bytes().decode("utf-8", "replace"), LEGACY_CARD
+    except (FileNotFoundError, IsADirectoryError, PermissionError):
+        return None
 
 
 def read_section(sections, name) -> list:
@@ -326,6 +366,11 @@ def run_put_section(sid, name, body, repo=None) -> pathlib.Path:
     return set_binding(sid, lambda _h, sections: set_section(sections, name, lines), repo)
 
 
+def run_put_card(sid, card, repo=None) -> pathlib.Path:
+    """S1: the card view replaced by `card`, byte for byte, every byte above the marker kept."""
+    return set_binding(sid, lambda _h, _s: None, repo, card=card)
+
+
 def run_misses(since=None, repo=None) -> list:
     """S6: one `card miss —` line per undelivered replay, then `card misses — <n>`."""
     floor = None if since is None else parse_utc(since)
@@ -334,7 +379,7 @@ def run_misses(since=None, repo=None) -> list:
     folder = resolve_bindings_dir(repo)
     out = []
     for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
-        header, sections = parse_binding(path.read_bytes().decode("utf-8", "replace"))
+        header, sections = parse_binding(extract_card(path.read_bytes().decode("utf-8", "replace"))[0])
         bound = parse_utc(header.get("bound-utc"))
         if header.get("source") not in REPLAYED_SOURCES or header.get("owner") != "yes" or bound is None:
             continue
@@ -711,7 +756,7 @@ def check_plant_compact_card() -> tuple[bool, str]:
     bound = read_binding(sid, clone)[0].get("build")
     # The build card, advanced: the local-clone store a replay reads where no remote answers, written twice.
     common = pathlib.Path(run_git(clone, "rev-parse", "--path-format=absolute", "--git-common-dir").strip())
-    card = (common / "orientation" / f"{sid}.md").read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    card = (read_card_view(sid, clone) or ("", ""))[0].replace("\r\n", "\n").split("\n")
     startup = extract_card_startup(card[1:])
 
     # Its `## pointers` item line is what a session card holding a real READY line adopts from it, and a card
@@ -760,8 +805,7 @@ def check_plant_card_cap() -> tuple[bool, str]:
                             {"GOV_HARNESS_TABLES": str(tables)})
     sid2 = "s-unmeasured"
     rc_u, _said_u = run_card(clone, mc, ["--card", "--write"], render_payload(sid2, "startup", clone))
-    common = pathlib.Path(run_git(clone, "rev-parse", "--path-format=absolute", "--git-common-dir").strip())
-    cap = next((ln for ln in (common / "orientation" / f"{sid2}.md").read_text(encoding="utf-8").splitlines()
+    cap = next((ln for ln in (read_card_view(sid2, clone) or ("", ""))[0].splitlines()
                 if ln.startswith("cap — ")), "no cap — line")
     p = subprocess.run([sys.executable, str(HERE / "harness.py"), "--check"], capture_output=True, timeout=120)
     ok = (rc_w == 0 and rc_a == 2 and all(w in said_a for w in ("reattach-cap-bytes", "4096", "5000"))
@@ -811,11 +855,22 @@ def main(argv) -> int:
         if verb == "put-section" and len(argv) == 3:
             run_put_section(check_session_id(argv[1]), argv[2], sys.stdin.buffer.read().decode("utf-8", "replace"))
             return 0
+        if verb == "put-card" and len(argv) == 2:
+            run_put_card(check_session_id(argv[1]), sys.stdin.buffer.read().decode("utf-8", "replace"))
+            return 0
         if verb == "path" and len(argv) == 2:
             print(resolve_binding_path(argv[1]).as_posix())
             return 0
+        if verb == "read" and len(argv) == 3 and argv[2] == "--card":
+            view = read_card_view(check_session_id(argv[1]))
+            if view is None:
+                raise Refused(f"no card for session {argv[1]}: its binding holds no card view and no legacy card exists")
+            if view[1]:
+                print(f"{SAY}: {view[1]}", file=sys.stderr)
+            sys.stdout.write(view[0])
+            return 0
         if verb == "read" and len(argv) == 2:
-            held = read_binding(check_session_id(argv[1]))
+            held = read_binding_card(check_session_id(argv[1]))
             if held is None:
                 raise Refused(f"no binding for session {argv[1]}")
             sys.stdout.write(render_binding(*held))

@@ -51,8 +51,8 @@
  *
  * THE SECOND CHECK: ORIENTATION (TOOL-aReplayedCard-1). After the scratch verdict, a `git commit`
  * issued by the main loop is refused while this session's orientation card — written by the kickoff
- * kit's `manifest-check.sh --card --write` at session start, under `<git-common-dir>/orientation/`
- * — still holds the writer's sentinel `READY — none yet`, or names a different tree than the one
+ * kit's `manifest-check.sh --card --write` at session start into the session binding
+ * `<git-common-dir>/gov/session-bindings/<sid>.md`, after its `<!-- card -->` line — still holds the writer's sentinel `READY — none yet`, or names a different tree than the one
  * the commit targets. The remedy is in the reason: `/session-kickoff`, from the target tree when the
  * trees differ. `checkOriented` is the predicate and its comment is the ONE evaluation order.
  *
@@ -1085,6 +1085,26 @@ function resolveCommonDir(hit) {
 /** The one shape a session id must have before it is joined into a path: the card's and the grant file's. */
 const SESSION_ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 
+/** `shown`'s suffix where readCard read the retired per-session card (TOOL-dWellOiledMachine-38 S5). */
+const LEGACY_CARD = '(legacy card)'
+/** The session binding's line after which its card view stands, and an act id, its `owner` for an act session. */
+const CARD_MARK = '<!-- card -->'
+const ACT_ID_SHAPE = /^act-[0-9a-f]{12}$/
+
+/**
+ * A session binding's text as `{ owner, card }` (TOOL-dWellOiledMachine-38 S1, S3): `owner` the header's
+ * `owner:` value, '' where it has none, and `card` every byte after the `<!-- card -->` line, the split
+ * session_binding.py makes, or null where the record holds no such line. null where the text does not open
+ * with the binding's `session:` header line, so a card file read at the same path is never taken for one.
+ */
+function extractBindingCard(text) {
+  if (!/^session: /.test(text)) return null
+  const at = text.indexOf(`\n${CARD_MARK}\n`)
+  const head = at < 0 ? text : text.slice(0, at)
+  const owner = /^owner: (\S+)\s*$/m.exec(head.split(/\r?\n(?:\r?\n|## )/)[0])
+  return { owner: owner ? owner[1] : '', card: at < 0 ? null : text.slice(at + CARD_MARK.length + 2) }
+}
+
 /** The bound on the kickoff checker's `--card --path` answer, in milliseconds: on node a under bar load the answer measured 7.4 to 14.1 s (2026-11-28), and the hook's harness timeout is unset, so 60 s, and stays above it (TOOL-aIndexedAnchor-4, the owner's ask). */
 const CARD_PATH_BOUND_MS = 30000
 
@@ -1148,6 +1168,11 @@ function resolveCardBash(checker) {
  * resolves nowhere, no bash that can see it, or a checker that runs silent reads as no card, `shown`
  * naming why. `checker` overrides the resolved one, for the self-test's stub. A non-id-shaped
  * session id is never passed on.
+ * THE CARD'S HOME IS THE SESSION BINDING (TOOL-dWellOiledMachine-38 S3): where the file that path names
+ * opens with a binding header, `text` is its card view (extractBindingCard), `path` and `shown` the
+ * binding's, and `owner` the header's. Where it holds no card view, or does not exist, the retired
+ * `<common dir>/orientation/<sid>.md` is read as an upgrade step (S5), `shown` ending `(legacy card)`;
+ * with neither, a binding reads as an empty card (S4) and no binding as `text: null`, `shown` the path.
  */
 function readCard(commonDir, sessionId, checker) {
   const fs = require('fs')
@@ -1193,7 +1218,26 @@ function readCard(commonDir, sessionId, checker) {
     }
     card.path = native
     card.shown = buildComparablePath(card.path)
-    try { card.text = fs.readFileSync(card.path, 'utf8') } catch { /* absent */ }
+    let text = null
+    try { text = fs.readFileSync(card.path, 'utf8') } catch (e) {
+      if (e && e.code !== 'ENOENT') card.shown = `${card.shown} (unreadable: ${e.code || e}, read as absent)`
+    }
+    const binding = text === null ? null : extractBindingCard(text)
+    if (text !== null && !binding) { card.text = text; return card }
+    if (binding) {
+      card.owner = binding.owner
+      if (binding.card !== null) { card.text = binding.card; return card }
+    }
+    // S5, the upgrade step: the retired per-session card, read where no card view is stored, written by nothing.
+    const legacy = path.join(commonDir, 'orientation', `${sid}.md`)
+    try {
+      card.text = fs.readFileSync(legacy, 'utf8')
+      card.path = legacy
+      card.shown = `${buildComparablePath(legacy)} ${LEGACY_CARD}`
+      return card
+    } catch { /* none */ }
+    // S4: a binding is a card's presence, so one holding no card view reads as an empty card.
+    if (binding) card.text = ''
     return card
   }
   if (!why) why = r && r.error ? String(r.error.message || r.error) : `exit ${r ? r.status : '?'}: ${String((r && (r.stdout || r.stderr)) || '').trim().split(/\r?\n/)[0] || 'nothing printed'}`
@@ -1389,7 +1433,9 @@ function renderCardPreconditions(rows) {
  *  3. `session_id` or `cwd` missing → null, silently; `tool_use_id` is not read
  *  4. a `cd`/`-C` target that is not a literal path, does not exist, or — drive-folded — walks to
  *     no `.git` → witness (a walk from a missing start would land on an ancestor's `.git`)
- *  5. no card for this session, or a replay-written one → witness
+ *  5. a binding whose `owner` is an act id → the act-session witness; no binding and no card for this
+ *     session, or a replay-written card → witness. A binding holding no card view reads as an empty card
+ *     and goes on to step 6, so it is denied (TOOL-dWellOiledMachine-38 S4)
  *  6. a real READY line AND the card's tree equals the resolved toplevel → null, both read as the
  *     `ready` and `tree` rows of readCardPreconditions and no other row
  *  7. a NEW authorized README (checkAuthorizedReadme — the only step that spawns on an admit) → witness;
@@ -1414,6 +1460,8 @@ function checkOriented(cmd, data) {
   const common = resolveCommonDir(hit)
   if (!common) return { witness: `orientation not checked — ${hit.gitPath} names no gitdir` }
   const card = readCard(common, data.session_id)
+  // An act's work order carries its facts, so its session keeps no kickoff card (TOOL-dWellOiledMachine-38 S4).
+  if (ACT_ID_SHAPE.test(card.owner || '')) return { witness: `orientation exempt — act session ${card.owner}` }
   if (card.text === null) return { witness: `orientation card absent — ${card.shown}; the session started before the writer was wired, or is not a kickoff-kit session` }
   const lines = card.text.split(/\r?\n/)
   if (/--card --replay(\s|$)/.test(lines[0])) return { witness: `orientation card replay-written — ${card.shown}; the session started before the writer was wired` }

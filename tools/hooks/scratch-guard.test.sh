@@ -726,24 +726,64 @@ SG_CWD_FIX=$(cd "$SGFIX" && node -p 'process.cwd()')
 SG_CWD_WT=$(cd "$SGWT" && node -p 'process.cwd()')
 SG_TOP_FIX=$(unset GIT_DIR GIT_WORK_TREE; git -C "$SGFIX" rev-parse --show-toplevel)     # git's spelling — what the writer's `tree —` cell carries
 SG_TOP_WT=$(unset GIT_DIR GIT_WORK_TREE; git -C "$SGWT" rev-parse --show-toplevel)
-SG_CARDS="$SGFIX/.git/orientation"
+# The card's home is the session binding, its card view after the `<!-- card -->` line (TOOL-dWellOiledMachine-38);
+# SG_LEGACY is the retired per-session home, read only where no binding holds a card view.
+SG_CARDS="$SGFIX/.git/gov/session-bindings"
+SG_LEGACY="$SGFIX/.git/orientation"
 SG_READY='READY — sgtest · node a · sg-wt · base 0000000 · Tier-1 · gates none'
 # The hook's one comparable form, read from the hook rather than re-spelled here — a second fold in
 # the test would be the second normaliser the spec forbids in the hook, one file over.
 build_comparable() { node -e 'console.log(require(process.argv[1]).buildComparablePath(process.argv[2]))' "$HOOK" "$1"; }
-# write_card <sid> <tree-cell-toplevel> <writer-verb> <ready-line> — the writer's shape, by hand.
+# render_card <sid> <tree-cell-toplevel> <writer-verb> <ready-line> — the writer's card, by hand.
+render_card() {
+  printf 'orientation — %s · written 2026-09-14T00:00:00+0000 · by manifest-check.sh --card --%s\nnode — a · sgtest\ntree — %s · worktree · branch sg-wt · BASE 0000000 · clean\nworktrees — 2\nlive — skipped: no .memory-tree.conf in this tree\nrecent —\n%s\n' \
+    "$1" "$3" "$2" "$4"
+}
+# write_card <sid> <tree> <verb> <ready-line> — that card as the card view of an `owner: yes` binding.
 write_card() {
   mkdir -p "$SG_CARDS"
-  printf 'orientation — %s · written 2026-09-14T00:00:00+0000 · by manifest-check.sh --card --%s\nnode — a · sgtest\ntree — %s · worktree · branch sg-wt · BASE 0000000 · clean\nworktrees — 2\nlive — skipped: no .memory-tree.conf in this tree\nrecent —\n%s\n' \
-    "$1" "$3" "$2" "$4" > "$SG_CARDS/$1.md"
+  { printf 'session: %s\nowner: yes\nbuild: none\n\n## delivery\ndelivered — startup · 1 · 2026-09-14T00:00:00Z\n<!-- card -->\n' "$1"
+    render_card "$@"; } > "$SG_CARDS/$1.md"
 }
-SG_CARD_FIX=$(build_comparable "$SG_CWD_FIX")/.git/orientation   # the card path as the hook prints it
+SG_CARD_FIX=$(build_comparable "$SG_CWD_FIX")/.git/gov/session-bindings   # the card path as the hook prints it
+SG_LEGACY_FIX=$(build_comparable "$SG_CWD_FIX")/.git/orientation
+# The kickoff writer stores the card through the runtime kit's session_binding.py (S2), which it finds at
+# <tree>/<home> of the tree it runs in: write_card_store gives a fixture tree that writer and the modules it
+# imports, excluded from git so no status moves. The kit's path is derived from the index, never spelled.
+sg_rt=$(git -C "$ROOT" ls-files -- '*/session_binding.py' 2>/dev/null | head -1); sg_rt=${sg_rt%/*}
+write_card_store() { # <tree> -> 0 when the writer is in place
+  local m d="$1/${sg_rt##*/}" c
+  [ -n "$sg_rt" ] && c=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir) || return 1
+  mkdir -p "$d" "$c/info" && for m in session_binding journal launch locks; do cp "$ROOT/$sg_rt/$m.py" "$d/" || return 1; done
+  printf '/%s/\n' "${sg_rt##*/}" >> "$c/info/exclude"
+}
+if write_card_store "$SGWT"; then
+  echo "ok   the linked worktree holds the runtime kit's binding writer, the live writer's card store"; pass=$((pass+1))
+else
+  echo "FAIL the runtime kit's session_binding.py is not tracked here or could not be copied into $SGWT"; fail=$((fail+1))
+fi
 
 # ---- AC1: an absent card, with and without the directory, and a replay-written sentinel card -----
 rm -rf "$SG_CARDS"
-run_card "AC1 absent card, no orientation/ dir -> allow, one witness line" 0 "one;;absent;;$SG_CARD_FIX/sgtest-a1.md" 'git commit -m x' session_id=sgtest-a1 "cwd=$SG_CWD_WT"
+run_card "AC1 absent card, no session-bindings dir -> allow, one witness line" 0 "one;;absent;;$SG_CARD_FIX/sgtest-a1.md" 'git commit -m x' session_id=sgtest-a1 "cwd=$SG_CWD_WT"
 mkdir -p "$SG_CARDS"
-run_card "AC1 absent card, orientation/ dir present -> allow, one witness line" 0 "one;;absent;;sgtest-a1.md" 'git commit -m x' session_id=sgtest-a1 "cwd=$SG_CWD_WT"
+run_card "AC1 absent card, session-bindings dir present -> allow, one witness line" 0 "one;;absent;;sgtest-a1.md" 'git commit -m x' session_id=sgtest-a1 "cwd=$SG_CWD_WT"
+
+# ---- TOOL-dWellOiledMachine-38 AC3, AC5, AC6: a binding is a card's presence; the legacy card is an upgrade step ---
+# AC3: an `owner: yes` binding with no card view and no legacy card is no absent card: the commit is denied,
+# naming the binding. AC5: an act binding is exempt by name. AC6: the retired per-session card is read only
+# where no binding holds a card view, `(legacy card)` on its path, and never once one does.
+mkdir -p "$SG_CARDS"
+printf 'session: sgtest-wb1\nowner: yes\nbuild: none\n\n## delivery\ndelivered — startup · 1 · 2026-09-14T00:00:00Z\n' > "$SG_CARDS/sgtest-wb1.md"
+run_card "WOM38 AC3 an owner binding with no card view and no legacy card -> deny naming the binding" 2 "any;;$SG_CARD_FIX/sgtest-wb1.md;;/session-kickoff" 'git commit -m x' session_id=sgtest-wb1 "cwd=$SG_CWD_WT"
+printf 'session: sgtest-wb2\nowner: act-0123456789ab\nbuild: none\nact: act-0123456789ab\n' > "$SG_CARDS/sgtest-wb2.md"
+run_card "WOM38 AC5 an act binding -> allow, the act-session exemption line" 0 "one;;orientation exempt — act session act-0123456789ab" 'git commit -m x' session_id=sgtest-wb2 "cwd=$SG_CWD_WT"
+mkdir -p "$SG_LEGACY"
+render_card sgtest-wb3 "$SG_TOP_WT" write 'READY — none yet' > "$SG_LEGACY/sgtest-wb3.md"
+run_card "WOM38 AC6 the legacy card alone is read -> deny naming it as the legacy card" 2 "any;;$SG_LEGACY_FIX/sgtest-wb3.md (legacy card);;sentinel" 'git commit -m x' session_id=sgtest-wb3 "cwd=$SG_CWD_WT"
+write_card sgtest-wb3 "$SG_TOP_WT" write "$SG_READY"
+run_card "WOM38 AC6 a binding's card view outranks the legacy sentinel card -> allow, stderr EMPTY" 0 empty 'git commit -m x' session_id=sgtest-wb3 "cwd=$SG_CWD_WT"
+rm -f "$SG_LEGACY/sgtest-wb3.md"
 write_card sgtest-a2 "$SG_TOP_WT" replay 'READY — none yet'
 run_card "AC1 replay-written sentinel card -> allow, one witness line" 0 "one;;replay-written;;$SG_CARD_FIX/sgtest-a2.md" 'git commit -m x' session_id=sgtest-a2 "cwd=$SG_CWD_WT"
 
@@ -944,10 +984,11 @@ run_card "AC12 non-commit ls payload on a sentinel card -> allow, stderr EMPTY" 
 
 # ---- AC11: the shared common dir is clean, and the accepted modes are the driver's own -----------
 sg_common=$(git -C "$HERE" rev-parse --git-common-dir 2>/dev/null)
-if [ -n "$sg_common" ] && [ -z "$(ls "$sg_common/orientation" 2>/dev/null | grep '^sgtest-')" ]; then
-  echo "ok   AC11 this repository's common dir holds no orientation/sgtest-* card after the run"; pass=$((pass+1))
+sg_leaked=$(ls "$sg_common/gov/session-bindings" "$sg_common/orientation" 2>/dev/null | grep '^sgtest-' | tr '\n' ' ')
+if [ -n "$sg_common" ] && [ -z "$sg_leaked" ]; then
+  echo "ok   AC11 this repository's common dir holds no sgtest-* binding or legacy card after the run"; pass=$((pass+1))
 else
-  echo "FAIL AC11 a fixture card leaked into this repository's common dir: $(ls "$sg_common/orientation" 2>/dev/null | grep '^sgtest-' | tr '\n' ' ')"; fail=$((fail+1))
+  echo "FAIL AC11 a fixture card leaked into this repository's common dir: $sg_leaked"; fail=$((fail+1))
 fi
 # DERIVED, never spelled: the driver's path is a sibling kit's, which this file may not name by
 # literal; `git ls-files` answers where it lives in THIS tree, and an empty answer is a refusal.
@@ -2512,8 +2553,9 @@ else
   printf '%s\n' '```' '# TOOL-zHeadParity-14 — quoted' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f4.md"
   printf '%s\n' '    ```' '# TOOL-zHeadParity-5 — live' '' "$sgbr56_st" > "$SGBR56/$sgbr56_build/spec/f5.md"
   git init -q "$SGBR56" && $SGGIT -C "$SGBR56" add -A 2>/dev/null && $SGGIT -C "$SGBR56" commit -q -m fixture
+  write_card_store "$SGBR56"
   (cd "$SGBR56" && bash "$SG_WRITER" --card --write --session sgtest-br56 </dev/null >"$TMP/br56.out" 2>&1)
-  sed -i "s/^READY — none yet\$/$SG_READY/" "$SGBR56/.git/orientation/sgtest-br56.md"
+  sed -i "s/^READY — none yet\$/$SG_READY/" "$SGBR56/.git/gov/session-bindings/sgtest-br56.md"
   # Each of the three answers with one word per route asked: `admit`, `refuse` for a refusal by the H1
   # itself, or the refusal's own words, which match no expectation below.
   for sgbr56_row in \
@@ -3260,8 +3302,10 @@ n=$((pass+fail))
 # 897 = 889 + 8: TOOL-dWellOiledMachine-964's rows, the 4 of its DW964 arm (2 for AC4, 2 for AC5) and the 4 its
 # re-pointed matches split off (the D-AC3 count line, the two S-AC1 unit lines and the D-AC5 unit line), counted by
 # hand under the same rule.
+# 902 = 897 + 5: TOOL-dWellOiledMachine-38's rows, the linked worktree's copy of the binding writer and its four WOM38
+# arms (1 for AC3, 1 for AC5, 2 for AC6), counted by hand under the same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=897
+FLOOR_ASSERTIONS=902
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"
