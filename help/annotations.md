@@ -174,7 +174,7 @@ A finding whose row holds its count prints `legacy` and is not red. Every other 
 the row to the new count), and `unmeasured row` (delete the row). An anchor holds no line number, so a
 block that moves keeps its row. A touched block over 12 lines is red even where a row holds it.
 
-Seed both homes once, at the commit that installs the kit:
+Seed both homes once, at the commit that installs the kit: <!-- usage: script:tools/memory-tree/legacy_ledger.py#seed 5953611c -->
 
 ```bash
 python <prefix>/memory-tree/legacy_ledger.py seed --population annotation-resolve-legacy
@@ -186,7 +186,7 @@ the population as TAB rows, and writes them stamped with HEAD's sha. Until a hom
 no row, so every finding is red and one line names that seed command.
 
 After a rename the rows still name the old path, and `ratchet (rename)` reports each one left
-uncarried. In gov, `python tools/lib/legacy_ledger.py carry <population>`, gov's own verb, re-keys
+uncarried. In gov, `python tools/lib/legacy_ledger.py carry <population>`, gov's own verb, re-keys <!-- usage: script:tools/lib/legacy_ledger.py#carry 8b277905 -->
 them. In an adopter, whose copy `<prefix>/memory-tree/legacy_ledger.py` carries `seed` alone, edit the
 path field of each row `ratchet (rename)` names to the new path.
 

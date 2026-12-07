@@ -158,6 +158,20 @@ entry = "{prefix}/memory-tree/annotations.py"
 flags = ["--selftest"]
 
 [[usage]]
+id = "script:{prefix}/memory-tree/legacy_ledger.py#seed"
+shape = "verb"
+entry = "{prefix}/memory-tree/legacy_ledger.py"
+verb = "seed"
+flags = ["--all", "--population=", "--widen=", "--sha=", "--home=", "--copy="]
+
+[[usage]]
+id = "script:{prefix}/lib/legacy_ledger.py#carry"
+shape = "verb"
+entry = "{prefix}/lib/legacy_ledger.py"
+verb = "carry"
+flags = []
+
+[[usage]]
 id = "script:{prefix}/roles/render_agents.py"
 shape = "verb"
 entry = "{prefix}/roles/render_agents.py"
