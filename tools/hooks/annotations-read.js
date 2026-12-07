@@ -215,8 +215,8 @@ function main() {
   if (!paths.length) return
   const rows = runLookup(top, paths)
   if (!rows || !rows.length) return
-  const depth = (p) => p.split('/').length
-  rows.sort((a, b) => depth(a.path) - depth(b.path) || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) || a.line - b.line)
+  const measureDepth = (p) => p.split('/').length
+  rows.sort((a, b) => measureDepth(a.path) - measureDepth(b.path) || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) || a.line - b.line)
   let context = 'annotations · the code notes of what this call read:'
   const emitted = []
   for (const r of rows) {

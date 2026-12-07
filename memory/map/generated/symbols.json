@@ -13848,11 +13848,6 @@
       "file": "tools/govkit/govkit.py"
     },
     {
-      "id": "depth",
-      "kind": "function",
-      "file": "tools/hooks/annotations-read.js"
-    },
-    {
       "id": "deriveActClass",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -22938,6 +22933,11 @@
       "file": "tools/unattended/stop-guard.js"
     },
     {
+      "id": "measureDepth",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "measureLensSlots",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
@@ -29481,6 +29481,11 @@
       "id": "read_kit_descriptor",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "read_kit_dir",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "read_kit_home",
