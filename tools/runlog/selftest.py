@@ -8865,7 +8865,7 @@ def test_schema_acts_act_key():
     text = rl_record.render_record(m, "memory", acts=acts)
     lines = text.split("\n")
 
-    def grade(body, identity):
+    def check_record_findings(body, identity):
         return [(ln, rule) for ln, rule, _why in rl_record.check_record(rel, body.encode("utf-8"), FX_SLUG, own,
                                                                        "memory", identity)]
 
@@ -8879,36 +8879,36 @@ def test_schema_acts_act_key():
                f"| {act} | {FX_SID} | 512 | 7m47s |" in text
                and text.index("## Units") < text.index("| act | session | tokens | wall |") < text.index("## Decisions"),
                text[text.index("## Units"):text.index("## Decisions")][:600])
-    check("32 AC11: under trace.identity session the record grades clean", grade(text, "session"), [])
+    check("32 AC11: under trace.identity session the record grades clean", check_record_findings(text, "session"), [])
     row_ln, twin_ln = read_line_at(text, f"| {act} |"), read_line_at(text, f'["{act}"')
     for identity in ("act-only", "salted", None):
-        got = grade(text, identity)
+        got = check_record_findings(text, identity)
         check(f"32 AC7 AC11: under {identity} the session cell is refused by its class and the uuid rule, in "
               "the row and its twin", sorted(set(got)), sorted({(row_ln, "cell"), (row_ln, "uuid"),
                                                                 (twin_ln, "cell"), (twin_ln, "uuid")}))
     withheld = rl_record.render_record(m, "memory", acts=dict(acts, identity="act-only"))
     check_true("32 AC11: under act-only the renderer withholds the session id itself",
                FX_SID not in withheld and f"| {act} | - | 512 | 7m47s |" in withheld, withheld[-400:])
-    check("32 AC11: ...and that record grades clean under act-only", grade(withheld, "act-only"), [])
+    check("32 AC11: ...and that record grades clean under act-only", check_record_findings(withheld, "act-only"), [])
     other = FX_SID_B
     for case, body in (
             ("in the row's tokens cell", text.replace(f"| {FX_SID} | 512 |", f"| {FX_SID} | {other} |")),
             ("in the units fact", text.replace(lines[units - 1], lines[units - 1] + " " + other))):
         at = read_line_at(body, other)
         check_true(f"32 AC11: a UUID {case} is refused by the uuid rule at its line under session",
-                   (at, "uuid") in grade(body, "session"), grade(body, "session"))
+                   (at, "uuid") in check_record_findings(body, "session"), check_record_findings(body, "session"))
     short = text.replace(act, act[:-1])
     check_true("32 AC7: an act id of 11 hex digits is refused naming its class under session and act-only",
-               (row_ln, "cell") in grade(short, "session") and (row_ln, "cell") in grade(short, "act-only"),
-               (grade(short, "session"), grade(short, "act-only")))
+               (row_ln, "cell") in check_record_findings(short, "session") and (row_ln, "cell") in check_record_findings(short, "act-only"),
+               (check_record_findings(short, "session"), check_record_findings(short, "act-only")))
     moved = text.replace("- acts: 1 · shown 1\n", "").replace("## Coverage\n\n", "## Coverage\n\n- acts: 1 · shown 1\n")
     check_true("32 AC12: the acts fact under ## Coverage is refused",
-               (read_line_at(moved, "- acts: "), "cell") in grade(moved, "session"), grade(moved, "session"))
+               (read_line_at(moved, "- acts: "), "cell") in check_record_findings(moved, "session"), check_record_findings(moved, "session"))
     capped = rl_record.render_record(m, "memory", acts={"total": 57, "capped": True, "rows": [],
                                                         "identity": "session"})
     check_true("32 S10: past the find cap the fact names the total and no table renders, grading clean",
                "- acts: 57 · not rendered past the find cap" in capped and "| act | session |" not in capped
-               and grade(capped, "session") == [], grade(capped, "session"))
+               and check_record_findings(capped, "session") == [], check_record_findings(capped, "session"))
     check("32 AC12: the heading list is the base's eight, Data last", rl_record.RECORD_SCHEMA["headings"],
           ("Summary", "Timeline", "Units", "Decisions", "Conformance", "Anomalies", "Coverage", "Data"))
 

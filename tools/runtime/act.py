@@ -467,7 +467,7 @@ def run_fixture():
             rc3, _r = run_act(argv3, dict(aenv3, ACT_STUB="silent", GOV_ACT_START_SECONDS="2"), repo)
         took = time.monotonic() - t0
         time.sleep(1)
-        pid = int((top / "pid").read_text() or 0)
+        pid = int((top / "pid").read_text(encoding="utf-8") or 0)
         check("AC4 a silent stub fails the launch: the line, exit 3, no stub alive, state failed, nothing committed",
               rc3 == 3 and buf.getvalue().strip() == "act — launch failed · %s · no start event in 2s" % act3
               and took < 30 and not check_alive(pid) and (read_act(act3, repo) or {}).get("state") == "failed"
