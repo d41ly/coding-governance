@@ -4467,10 +4467,13 @@ def render_drift_offenders(over: list, dead: list, ratchets: list) -> list[str]:
 # NOT a signal: it costs a blame per fix and file, so it is never on the bar, never on the card,
 # and it prints no comparison between months — one repository's before and after is not evidence.
 
+# >>> kit_stamp_re -- canonical copy: kit_stamp_re.py in the gov lib dir (byte-identical; gated)
+KIT_STAMP_RES = (re.compile(r"gov:kit [A-Za-z0-9_.-]+@"), re.compile(r"\bKIT_[A-Z0-9_]+_VERSION\s*="))
+# <<< kit_stamp_re
+
 # A parent-side line matching one of these is a version or audit stamp, not code a fix repaired.
 ESCAPE_STAMP_PATTERNS = (
-    re.compile(r"gov:kit [A-Za-z0-9_.-]+@"),
-    re.compile(r"\bKIT_[A-Z0-9_]+_VERSION\s*="),
+    *KIT_STAMP_RES,
     re.compile(r'^\s*version\s*=\s*"'),
     re.compile(r"\blast-(?:audit|body-change):"),
 )

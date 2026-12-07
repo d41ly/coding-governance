@@ -8,6 +8,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-07-build-TOOL-dLinkedLibrary-107-acceptance-ledger.md](../build/2026-12-07-build-TOOL-dLinkedLibrary-107-acceptance-ledger.md) | journal | — |
+| [2026-12-07-build-TOOL-dLinkedLibrary-107-widen-20.md](../build/2026-12-07-build-TOOL-dLinkedLibrary-107-widen-20.md) | widen | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-2-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-107-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-107-3-prompt-writer.md) | log | — |

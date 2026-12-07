@@ -38,6 +38,10 @@ SEG = r"[a-z0-9][a-z0-9-]*"
 TAG_RE = re.compile(rf"{SEG}(?:\.{SEG})+")
 # <<< tag_re
 
+# >>> kit_stamp_re -- canonical copy: kit_stamp_re.py in the gov lib dir (byte-identical; gated)
+KIT_STAMP_RES = (re.compile(r"gov:kit [A-Za-z0-9_.-]+@"), re.compile(r"\bKIT_[A-Z0-9_]+_VERSION\s*="))
+# <<< kit_stamp_re
+
 
 def read_tracked_paths(root) -> list:
     """Every path git tracks at `root`, repo-relative; OSError naming the git call where it fails."""
@@ -383,22 +387,29 @@ def render_lookup_row(r) -> str:
 
 def derive_touched_blocks(root, base) -> list:
     """S6: `{path, line, block_end, headed}` for each comment block of a profiled file outside MEMORY_ROOT
-    that a hunk of `git diff base` touches, `headed` where its first line opens a note head. A hunk that
-    only deletes touches the two lines beside the cut."""
+    that a hunk of `git diff base` touches, `headed` where its first line opens a note head. A hunk touches
+    a block where it adds or rewrites one of its comment lines, a `+` line no KIT_STAMP_RES shape matches,
+    or only cuts, between two lines of the block (TOOL-dLinkedLibrary-107 S1)."""
     memroot = tree_lib.resolve_memory_root(read_conf(root))
     diff = read_git_text(root, "-c", "core.quotepath=false", "diff", "-U0", "--no-color", "--no-ext-diff", base,
                          "--", ".", f":(exclude){memroot}/")
-    touched, path = {}, None
+    added, cuts, path, at = {}, {}, None, 0
     for line in diff.splitlines():
         if line.startswith("+++ "):
             path = line[6:] if line.startswith("+++ b/") else None
         elif line.startswith("@@") and path:
             m = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
             if m:
-                start, count = int(m.group(1)), int(m.group(2) or 1)
-                touched.setdefault(path, set()).update(range(start, start + count) if count else (start, start + 1))
+                at, count = int(m.group(1)), int(m.group(2) or 1)
+                if not count:
+                    cuts.setdefault(path, set()).add(at)
+        elif line.startswith("+") and path:
+            if not any(p.search(line[1:]) for p in KIT_STAMP_RES):
+                added.setdefault(path, set()).add(at)
+            at += 1
     blocks = []
-    for rel, lines in sorted(touched.items()):
+    for rel in sorted(set(added) | set(cuts)):
+        lines, cut = added.get(rel, set()), cuts.get(rel, set())
         try:
             text = (pathlib.Path(root) / rel).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
         except OSError:
@@ -408,7 +419,7 @@ def derive_touched_blocks(root, base) -> list:
         for n, said in extract_code.extract_comment_spans(text, key) if key else ():
             firsts.setdefault(n, said)
         for first, last in derive_comment_blocks(list(firsts.items())):
-            if lines & set(range(first, last + 1)):
+            if lines & set(range(first, last + 1)) or any(first <= c < last for c in cut):
                 head = HEAD_RE.match(firsts[first])
                 blocks.append({"path": rel, "line": first, "block_end": last,
                                "headed": bool(head) and head.group(1) == "note"})
@@ -440,13 +451,17 @@ def derive_block_anchor(texts, at) -> str:
 def derive_long_blocks(root) -> dict:
     """TOOL-dLinkedLibrary-11 S3: `{(path, anchor): lines}` for every comment block of `scan_comment_lines`
     longer than BLOCK_MAX_LINES, touched or not, keyed by `derive_block_anchor`: the `untouched-long-blocks`
-    population the `budget` arm compares and its `--measure` prints."""
+    population the `budget` arm compares and its `--measure` prints. A block's anchor line is its first
+    comment line holding text and no KIT_STAMP_RES shape, else its first (TOOL-dLinkedLibrary-107 S3),
+    so a version mint re-keys no row and no row keys to the empty line's hash."""
     by_path, out = {}, {}
     for rel, n, text in scan_comment_lines(root):
         by_path.setdefault(rel, {}).setdefault(n, text)
     for rel, firsts in by_path.items():
         blocks = derive_comment_blocks(list(firsts.items()))
-        texts = [firsts[first] for first, _last in blocks]
+        texts = [next((firsts[n] for n in range(first, last + 1)
+                       if firsts[n].strip() and not any(p.search(firsts[n]) for p in KIT_STAMP_RES)), firsts[first])
+                 for first, last in blocks]
         for at, (first, last) in enumerate(blocks):
             if last - first + 1 > BLOCK_MAX_LINES:
                 out[(rel, derive_block_anchor(texts, at))] = last - first + 1
@@ -1197,8 +1212,16 @@ def derive_plants() -> dict:
         said = f"{g}note layer.memory — a long head → layer.memory refs="
         return f"# {said}{'x' * (size - len(said.encode('utf-8')))}\nx = 1\n"
 
+    def render_header(version=None, code=True, edited=False):   # TOOL-dLinkedLibrary-107 S4: a header at line 1
+        stamp = [f'KIT_ALPHA_VERSION = "{version}"  # {g}kit alpha@{version}', "#"] if version else []
+        lines = stamp + ["# the header opens"]
+        while len(lines) <= BLOCK_MAX_LINES:   # the fourth line reads `row` where edited
+            lines.append(f"# its {'row' if edited and len(lines) == 3 else 'line'} {len(lines) + 1}")
+        return "\n".join(lines) + ("\nx = 1" if code else "") + "\ny = 2\n"
+
     pin, blocked = design_lib.derive_pin_hash("the block opens"), "a comment block a hunk touches"
     held = (((("src/b.py", pin), BLOCK_MAX_LINES + 1),))
+    header = ((("src/k.py", design_lib.derive_pin_hash("the header opens")), BLOCK_MAX_LINES + 1),)
     cite, cited = "x = 1\n# see TOOL-dAlpha-7\n", ((("src/a.py", "TOOL-dAlpha-7"), 1),)
     twice = render_block(BLOCK_MAX_LINES + 1) + render_block(BLOCK_MAX_LINES + 1)
     renamed = {"src/b.py": None, "src/c.py": render_block(BLOCK_MAX_LINES + 1)}
@@ -1208,7 +1231,14 @@ def derive_plants() -> dict:
              {"src/b.py": render_block(BLOCK_MAX_LINES + 1, edited=True)}, "budget", 1,
              (site("src/b.py", 2) + f" · {blocked}", f"is {BLOCK_MAX_LINES + 1} lines", "undeclared site")),
             ("at-cap", {"src/b.py": render_block(BLOCK_MAX_LINES), **render_ledgers()}, None,
-             {"src/b.py": render_block(BLOCK_MAX_LINES, edited=True)}, "budget", 0, ("· 0 findings", "!" + blocked))],
+             {"src/b.py": render_block(BLOCK_MAX_LINES, edited=True)}, "budget", 0, ("· 0 findings", "!" + blocked)),
+            ("header-mint", {"src/k.py": render_header("1.0"), **render_ledgers(blocks=header)}, None,
+             {"src/k.py": render_header("1.1")}, "budget", 0,
+             ("· 0 findings", f"src/k.py · legacy · block {header[0][0][1]} · {BLOCK_MAX_LINES + 1} lines", "!" + blocked)),
+            ("header-code", {"src/k.py": render_header(), **render_ledgers(blocks=header)}, None,
+             {"src/k.py": render_header(code=False)}, "budget", 0, ("· 0 findings", "!" + blocked)),
+            ("header-edit", {"src/k.py": render_header("1.0"), **render_ledgers(blocks=header)}, None,
+             {"src/k.py": render_header("1.1", edited=True)}, "budget", 1, site("src/k.py", 1) + f" · {blocked}")],
         "budget-head": [
             ("over", {"src/h.py": render_head(HEAD_MAX_BYTES + 1), **render_ledgers()}, None, None, "budget", 1,
              site("src/h.py", 1) + f" · a note head line is {HEAD_MAX_BYTES + 1} bytes"),

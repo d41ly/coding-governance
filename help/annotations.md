@@ -106,11 +106,11 @@ policy key does not read exits 2 naming it; with no policy kit it reads the key'
 on stderr. The `check` verb is documented beside the marker namespace in [tags](tags.md).
 
 The merge bar runs every arm but `budget` as the `annotations` leg, `check --only
-markers,grammar,resolve,feature,span`. `budget` is held out of the leg until a repair unit redefines
-which comment blocks count as touched: a lander's version mint edits a header comment, so today every
-landing would red it. Until then run it by hand with `check --only budget`; the bar grades no touched
-block's length and no note head's bytes, and its plants still run red and green under the
-`annotations selftest` leg.
+markers,grammar,resolve,feature,span`. Run `budget` by hand with `check --only budget`. It stays out
+of the leg because the bar grades a landing against its merge-base, so the comment blocks the
+dLinkedLibrary build's own commits touched stay touched until that base moves past them. A follow-up
+then turns the arm on in the leg. Until it does, the bar grades no touched block's length and no note
+head's bytes, and the arm's plants still run red and green under the `annotations selftest` leg.
 
 - **`grammar`** — a head line the parser refuses (a bad tag, no `→`, a definition over 80
   characters, a bare `gov:feature` segment, a malformed `refs=`), a `MUST` or `NEVER` block with no
@@ -234,7 +234,10 @@ Two caps hold comment load, both constants of `annotations.py`:
 
 - **12 lines** for a comment block, a run of consecutive comment lines, that the change touches since
   the compare base. A longer one is red, naming its first line and its line count. A block no hunk
-  touches is never red for its length.
+  touches is never red for its length. A change touches a block where a hunk adds or rewrites one of
+  its own comment lines, or deletes lines inside it. A line holding a `gov:kit` marker or a
+  `KIT_<NAME>_VERSION` assignment is never counted, so a version mint and a code edit beside a block
+  touch nothing.
 - **160 bytes** for a `gov:note` head line, counted in UTF-8 after the comment marker. A longer one is
   red, naming its byte count.
 
@@ -247,7 +250,7 @@ What was already there when the checks arrived is held as two ledger populations
 | Population | Its home | A row is | Drains by |
 |---|---|---|---|
 | `annotation-resolve-legacy` | `memory/project/annotation-resolve-legacy.txt` | a path and a ref the `resolve` check finds dangling under `every-comment-ref`, its count the comment lines in that path citing it | key: the ref resolves or is no longer cited, and you delete the row |
-| `untouched-long-blocks` | `memory/project/untouched-long-blocks.txt` | a path and a block's anchor, the first eight hex digits of a hash of its first comment line with `#2`, `#3` for a repeat, its count the block's lines | hunk: a change touches the block and brings it to 12 lines or under, and you delete the row |
+| `untouched-long-blocks` | `memory/project/untouched-long-blocks.txt` | a path and a block's anchor, the first eight hex digits of a hash of its first comment line holding text and no kit stamp (its first line where none does) with `#2`, `#3` for a repeat, its count the block's lines | hunk: a change touches the block and brings it to 12 lines or under, and you delete the row |
 
 A finding whose row holds its count prints `legacy` and is not red. Every other difference is red,
 `annotations: <check>: <population> · <finding> · <key> · measured <n>, declared <m>`:
