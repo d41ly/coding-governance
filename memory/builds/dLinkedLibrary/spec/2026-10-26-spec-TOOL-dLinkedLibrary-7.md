@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-7 — the `annotations` leg, the lookup under `annotations.lookup`, the read hook on shell reads, and the follow-through test
 
-**Status:** CLOSED · rev-6 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 15 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-8 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 15 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0244@e14fc5fd whole
 **Carries:** node:policy-key.annotations.lookup
@@ -469,7 +469,7 @@ TOOL-dLinkedLibrary-11 seeded.
 
 ## 7. Gates
 
-`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `unattended-build self-test` · `runlog selftest` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `codebase-map gate coverage` · `python resolver (behaviour + inline parity + idiom ban)` · `docs` · `help page commands` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `scratch-guard self-test` · `spawn-guard self-test` · `format-guard self-test` · `annotations-read self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `unattended-build self-test` · `runlog selftest` · `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `codebase-map gate coverage` · `python resolver (behaviour + inline parity + idiom ban)` · `docs` · `help page commands` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 The new copies of the `resolve_python`, `refuse_wrong_shell` and `resolve_bash_js` blocks join their
 `tools/lib/resolve-python.test.sh` populations by that suite's own scan, so no arm of it moves.
@@ -635,6 +635,10 @@ New arm: tools/runlog/selftest.py · covers AC6 AC7 · `follow_through.py`'s pla
   becomes `**hands-off** `TOOL-dLinkedLibrary-107``, the id it was filed under, mirroring that unit's
   consumes-from edge, and F6's recommendation names the id; the status line is left to the pass, by
   the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief, item E1.
+- rev-8 · 2026-12-07 · section 7 · the leg line gains `annotations-read self-test`, whose guard names
+  `tools/memory-tree/annotations.py` from Files touched (the spec-token checker's guards join), and the
+  status line carries the rev the log reached, by the fix brief 2026-12-07-prompt-TOOL-dLinkedLibrary-7-fix-brief,
+  its main-loop item; the unit's code is unchanged.
 
 ## 10. Reuse audit
 

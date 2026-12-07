@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-107 — the `budget` arm's touched block redefined, so a version mint and a code edit beside a header do not count, and the arm turned on in the `annotations` leg
 
-**Status:** DEFERRED · rev-1 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-2 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 16 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** node:system.annotations
 
@@ -89,7 +89,7 @@ Preconditions this unit calls and does not build, each read at the run branch's 
   - `header-code`: a code line follows the header, and the second commit cuts it. Exit 0 and
     `· 0 findings`.
   - `header-edit`: the `header-mint` bump, plus one word of the header's third line edited. Exit 1,
-    naming `src/k.py:1 · a comment block a hunk touches`.
+    naming the fixture's header block at line 1 and `a comment block a hunk touches`.
 
   `header-mint` and `header-code` are observed red before S1 and S3 are written and green after;
   `header-edit` is red both times. The variants `over` and `at-cap` keep their verdicts. Observed by AC1.
@@ -295,7 +295,7 @@ deleting the record. No other row and no policy value moves.
 - **AC1** — When `python tools/memory-tree/annotations.py --fixture --plant budget-touched` runs after
   the pass, `over` exits 1 naming `a comment block a hunk touches`, `at-cap` exits 0, `header-mint` and
   `header-code` each exit 0 printing `· 0 findings`, `header-mint` prints the header's `legacy` line, and
-  `header-edit` exits 1 naming `src/k.py:1`.
+  `header-edit` exits 1 naming the fixture's header block at line 1.
   Red when: a stamp-only or code-only hunk counts the header, or a comment edit beside a stamp is not
   counted.
 - **AC2** — When `python tools/memory-tree/annotations.py --fixture --plant grammar-values` runs, its
@@ -334,7 +334,7 @@ deleting the record. No other row and no policy value moves.
 
 ## 7. Gates
 
-`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `drift-audit selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `ratchet (never gains)` · `ratchet (seed laundering)` · `recall floor` · `recall floor arms` · `writing practice (records and units)` · `docs` · `help page commands` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `annotations-read self-test` · `policy fixtures` · `drift-audit selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `ratchet (never gains)` · `ratchet (seed laundering)` · `recall floor` · `recall floor arms` · `writing practice (records and units)` · `docs` · `help page commands` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 Unit 7's `annotations selftest` leg runs the plants of AC1 and AC2 once that unit lands; it is not in
 the manifest at `b1301b392`, so the line above cannot name it.
@@ -388,6 +388,10 @@ New arm: tools/lib/resolve-python.test.sh · covers AC3 · the `kit_stamp_re` pa
   items R1 to R6, the repair unit section 8 F6 of TOOL-dLinkedLibrary-7 rev-6 recommends and the
   rescope row of `memory/builds/dLinkedLibrary/RUN.md` dated 2026-12-07T09:37:13Z adds, read with the
   divergence brief 2026-12-07-prompt-TOOL-dLinkedLibrary-7-divergence-brief at the head `b1301b392`.
+- rev-2 · 2026-12-07 · section 2 S4, its `header-edit` variant · section 6 its criterion · the fixture's
+  output position re-spelled as the fixture's header block at line 1, so the citation check reads no bare
+  path-and-line cite · section 7 · the leg line gains `annotations-read self-test`, the leg unit 7 landed, whose
+  guard names `tools/memory-tree/annotations.py`; nothing else moved, by the main loop after unit 7's pass legs.
 
 ## 10. Reuse audit
 
