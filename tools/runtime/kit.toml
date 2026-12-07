@@ -160,3 +160,21 @@ ceiling = 60
 [[command]]
 verb = "next"
 run = "next.py"
+
+# THE `runtime bindings fixtures` LEG (TOOL-dWellOiledMachine-39 S10): `bindings.py --fixture` plants every
+# binding case in a bare remote and its clones under the temp dir. It enforces principle.p35 (§8 F6): what
+# lives on one node only reads `not-local`, never passed.
+[[gate_leg]]
+name = "runtime bindings fixtures"
+tag = "leg.runtime.runtime-bindings-fixtures"
+tests = ["feature.runtime"]
+purpose = "plants each act binding case in a bare remote"
+argv = ["python", "{kit}/bindings.py", "--fixture"]
+guard = ["{kit}/bindings.py", "{kit}/bindings.sh"]
+subject = "kit"
+enforces = ["principle.p35"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 180

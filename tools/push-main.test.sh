@@ -988,6 +988,46 @@ else
   bad "23 no directory beside this lander holds the lexicon kit, so the merge-loss arm did not run"
 fi
 
+# 23b — TOOL-dWellOiledMachine-39 AC8: --carry grades the act bindings of R..HEAD after the carry lines.
+#      A `Gov-Act:` naming no act refuses, exit 1, printing the check's line for its commit; an act-made
+#      commit whose binding the remote holds passes, exit 0, `bound ref`. The runtime kit is the directory
+#      beside this lander holding bindings.py, and the playbook kit's edges.toml, which registers the
+#      `Gov-Act` key, sits beside it, each copied beside the fixture's lander under the same name. The
+#      binding is planted by plumbing in S1's shape: this arm grades the lander, not the writer. Staged
+#      red by a check_carry_bindings that returns 0. An install without either kit says so and skips.
+_cb_rt=$(cd "$HERE" && for d in */; do [ -f "$d/bindings.py" ] && { printf '%s' "${d%/}"; break; }; done)
+_cb_pb=$(cd "$HERE" && for d in */; do [ -f "$d/edges.toml" ] && { printf '%s' "${d%/}"; break; }; done)
+if [ -n "$_cb_rt" ] && [ -n "$_cb_pb" ]; then
+  git init -q --template= --bare "$tmp/remote7.git"
+  setup_repo "$tmp/work7" origin "$tmp/remote7.git"
+  cp -r "$HERE/$_cb_rt" "./$KIT_REL$_cb_rt"; rm -rf "./$KIT_REL$_cb_rt/__pycache__"
+  mkdir -p "./$KIT_REL$_cb_pb"; cp "$HERE/$_cb_pb/edges.toml" "./$KIT_REL$_cb_pb/edges.toml"
+  printf '__pycache__/\n' > .gitignore
+  git add -A; git commit -q -m "the runtime kit and the trailer table"
+  git push -q --no-verify origin main
+  git -C "$tmp/remote7.git" symbolic-ref HEAD refs/heads/main
+  git checkout -q -b feat7
+  git commit -q --allow-empty -m "TOOL-fx-1: names no act" -m "Gov-Act: not-an-act"
+  _cb_na=$(git rev-parse HEAD)
+  out23b=$(bash "$lander" --carry --slug fxFix 2>/dev/null); rc23b=$?
+  [ "$rc23b" = 1 ] && case "$out23b" in *"act — ${_cb_na:0:8} · no act · not-an-act"*"bindings — 0 bound · 0 not-local · 1 red"*) true ;; *) false ;; esac \
+    && ok "23b --carry over a Gov-Act: naming no act prints the bindings check's lines and exits 1" \
+    || bad "23b expected exit 1 naming ${_cb_na:0:8} no act, got rc $rc23b: $out23b"
+  _cb_act=act-3f9c0a1b2d4e
+  git checkout -q -B feat7b main
+  GIT_COMMITTER_NAME=gov-act GIT_COMMITTER_EMAIL="$_cb_act@gov-act.invalid" \
+    git commit -q --allow-empty -m "TOOL-fx-2: an act's work" -m "Gov-Act: $_cb_act"
+  _cb_b=$(git commit-tree "$(git mktree </dev/null)" -m "gov-binding $_cb_act" \
+    -m "act: $_cb_act"$'\n'"epoch: 1"$'\n'"node: a"$'\n'"task-sha: 9b1c44e0a2f7")
+  git push -q --no-verify origin "$_cb_b:refs/gov/bindings/$_cb_act"
+  out23c=$(bash "$lander" --carry --slug fxFix 2>/dev/null); rc23c=$?
+  [ "$rc23c" = 0 ] && case "$out23c" in *"· bound ref · $_cb_act"*"bindings — 1 bound · 0 not-local · 0 red"*) true ;; *) false ;; esac \
+    && ok "23b --carry over an act-made commit the remote holds a binding for prints bound ref and exits 0" \
+    || bad "23b expected exit 0 with $_cb_act bound ref, got rc $rc23c: $out23c"
+else
+  skipped=1; echo "  skip — 23b act bindings: no directory beside this lander holds the runtime kit's bindings.py and the playbook kit's edges.toml"
+fi
+
 # 24 — TOOL-aMendedFleet-65 AC1: --prepare MINTS the kit versions the landing owes INTO the prepared
 #      merge. A clone of this repository at its committed HEAD, pushed to a bare remote as main; a
 #      branch adds a comment line to the runlog kit's extract.py and is prepared. The merge's diff

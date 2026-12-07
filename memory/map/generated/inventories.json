@@ -194,6 +194,7 @@
       "runlog record schema",
       "runlog selftest",
       "runlog skill wiring",
+      "runtime bindings fixtures",
       "runtime next tails",
       "runtime points registry",
       "runtime selftest",

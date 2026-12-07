@@ -302,7 +302,7 @@ message with no such line is admitted. A charter with no fact line is admitted t
 prints `unattended: --check-commit did not check attribution:` with the reason, since no attribution
 was checked.
 Where no `edges.toml` is installed, or it holds no `[[trailer]]` row, the reader reads a closed floor of
-keys, `Pass`, `Decided`, `Gov-Transition`, `Gov-Policy`, `Red-fix` and `Commit-Checked`, refuses any other by name, and
+keys, `Pass`, `Decided`, `Gov-Transition`, `Gov-Policy`, `Red-fix`, `Commit-Checked` and `Gov-Act`, refuses any other by name, and
 says once on stderr that the check was skipped; a table with rows decides alone. A `serves` trailer is read as edges only when every comma-separated target is a well-formed address; a
 value of prose, or `none`, is counted unread and is neither an edge nor a red, and `--check` prints the
 count. A spec's `### Edges` block declares `consumes-from` and `hands-off` between unit ids, whose

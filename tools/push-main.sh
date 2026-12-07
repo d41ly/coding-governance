@@ -1372,6 +1372,28 @@ check_carry_set() {  # R -> 1 when a member belongs to another build
   return 0
 }
 
+# THE ACT BINDINGS OF THE LANDING (TOOL-dWellOiledMachine-39 S8): the runtime kit's `bindings.py --check`
+# over `R..HEAD`, R the tip `resolve_tip` has just read, so the range starts at the CURRENT default and
+# never at a frozen base. Its lines are printed after the carry lines, and any exit but 0 refuses: an
+# act-made commit whose binding neither this clone nor the remote holds, a `Gov-Act:` naming no act,
+# a half-marked commit, or a check that could not answer. Found the way the merge-loss check finds the
+# lexicon kit, from this script's own directory; no python or no runtime kit prints one line and
+# returns 0, because an install without the kit launches no act.
+check_carry_bindings() {  # R -> 1 when the act bindings check exits anything but 0
+  local got rc py dir out
+  got=$(resolve_lander_kit runtime bindings.py); rc=$?
+  if [ "$rc" != 0 ]; then
+    echo "push-main: the act bindings check did not run — $got." >&2
+    return 0
+  fi
+  py=${got%%$'\t'*} dir=${got#*$'\t'}
+  out=$("$py" "$top/$dir/bindings.py" --check --repo "$top" --default-tip "$1" 2>&1); rc=$?
+  printf '%s\n' "${out//$'\r'/}"
+  [ "$rc" = 0 ] && return 0
+  echo "push-main: REFUSING — the act bindings check over ${1:0:8}..HEAD exited $rc: an act-made commit this landing would publish is not bound, or the check could not answer." >&2
+  return 1
+}
+
 # ---- MERGE LOSS, before --prepare moves the branch — TOOL-aMendedFleet-3 ------------------------
 # The two resolvers below are the pre-push hook's, inlined byte-identically from the canonical copies
 # their marker lines name and gated by the resolve-python self-test's parity table. TOOL-aMendedFleet-65
@@ -2161,6 +2183,7 @@ cmd_land() {
       exit 1
     fi
     check_carry_set "$R" || exit 1
+    check_carry_bindings "$R" || exit 1
     check_landing_verdict "$(git rev-parse --verify HEAD)" || exit 1
     # THE FENCE READ, once per attempt and before the verdict files are cleared (TOOL-dPlacedRequest-15
     # S3): a refusal has printed its line and pushes nothing, and the case below exits 1 on it.
@@ -2234,6 +2257,7 @@ cmd_carry() {
     read_tip_object "$R" || exit 3
   fi
   check_carry_set "$R" || exit 1
+  check_carry_bindings "$R" || exit 1
   exit 0
 }
 

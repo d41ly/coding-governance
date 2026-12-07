@@ -249,6 +249,40 @@ its script and the script's header opens `<name> — <sentence>` within 120 byte
 `none hook.<name> · <what was found>`. `--write` writes each derived sentence and the pending form,
 naming `--ask`, on each `none` fragment, and refuses with a `none` fragment and no `--ask`.
 
+## The act bindings
+
+Every act publishes one binding to the remote, so a check on another node can read it the moment it
+is pushed (TOOL-dWellOiledMachine-39). `bindings.sh` writes it and names the identity an act commits
+under; `bindings.py` is the one reader:
+
+```bash
+bash <this kit>/bindings.sh write_binding <act> <epoch> <node> <task-sha> [<digest>]  # 0 written · 1 lost · 2 refused
+bash <this kit>/bindings.sh derive_act_identity <act>      # GIT_COMMITTER_NAME=gov-act, GIT_COMMITTER_EMAIL=<act>@gov-act.invalid
+python <this kit>/bindings.py --check [--repo <dir>] [--default-tip <sha>]   # 0 every act-made commit bound · 1 not · 2 refused
+python <this kit>/bindings.py --read <act> [--repo <dir>]                    # one act's binding and where it came from
+python <this kit>/bindings.py --fixture [--plant <case>]                     # every case in a bare remote and its clones
+```
+
+A binding is `refs/gov/bindings/<act>`: one parentless commit over the empty tree, written through the
+one governance-ref writer leased on an empty tip, so a second write for one act is lost and a written
+binding never changes. Its message is `gov-binding <act>`, a blank line, then `act:`, `epoch:`, `node:`,
+`task-sha:` and, only where `trace.identity` is `salted`, `digest:`. It holds no session id, host or
+path. Each field is validated before any commit is built: `act` is `act-<12 hex>`, `epoch` a positive
+integer, `node` a fleet tag, `task-sha` 12 to 64 lowercase hex, and `digest` 64 lowercase hex, required
+under `salted` and refused under any other value; a refusal exits 2 naming the field.
+
+`--check` grades the commits of `<current default>..HEAD`, read with `--no-merges`: the default is the
+commit `refs/remotes/<remote>/<branch>` names, from the remote ladder, or the tip a caller has just read
+and passes as `--default-tip`. A commit is act-made when it carries a `Gov-Act:` trailer or the act's
+committer identity, and both must name one act. It prints one `range —` line, one `act —` line per
+act-made commit, its verdict `bound local`, `bound ref` (after the run's one fetch of the namespace),
+`not-local`, `no act`, `unmarked` or `malformed`, and one `bindings — <k> bound · <j> not-local · <r> red`
+line. It exits 0 only when nothing reads `not-local` and nothing is red: a binding nobody can read is
+never passed. A commit with neither mark is an owner's own and is not graded.
+
+The lander runs the same check over the landing's `R..HEAD` at `--carry` and `--land`, after the carry
+lines, and refuses on any exit but 0. The `runtime bindings fixtures` leg runs `--fixture`.
+
 ## What it does not do
 
 It runs no launch: the supervisor that does is a later unit. It keeps no act record, mints no act id

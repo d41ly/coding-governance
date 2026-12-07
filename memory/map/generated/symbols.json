@@ -1020,6 +1020,11 @@
     {
       "id": "add_feed_event",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "add_feed_event",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -1055,7 +1060,17 @@
     {
       "id": "add_feed_sightings",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "add_feed_sightings",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "add_fixture_clone",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "add_fixture_commit",
@@ -1136,6 +1151,11 @@
       "id": "add_health_event",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "add_health_event",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "add_health_event",
@@ -1276,6 +1296,11 @@
       "id": "add_record_events",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "add_record_events",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "add_record_events",
@@ -3173,6 +3198,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "build_bindings_fixture",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "build_blanked",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -3570,6 +3600,11 @@
     {
       "id": "build_fixture",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -3621,6 +3656,11 @@
       "id": "build_fixture_env",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "build_fixture_env",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "build_fixture_index",
@@ -3761,6 +3801,11 @@
       "id": "build_gov_commit",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "build_gov_commit",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "build_gov_commit",
@@ -5051,6 +5096,11 @@
       "id": "build_scratch_dir",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "build_scratch_dir",
@@ -6690,6 +6740,11 @@
     {
       "id": "check_attribution_fixture",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "check_attribution_fixture",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -6788,9 +6843,19 @@
       "file": "tools/gate-lint/encoding_posture.py"
     },
     {
+      "id": "check_binding_fields",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
       "id": "check_bindings",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "check_bindings",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "check_blob_batch",
@@ -7011,6 +7076,11 @@
       "id": "check_carries_restored",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "check_carry_bindings",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "check_carry_forward",
@@ -7445,6 +7515,11 @@
     {
       "id": "check_decisions_fixture",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "check_decisions_fixture",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -7541,6 +7616,11 @@
       "id": "check_dir_lock_stale",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "check_dir_lock_stale",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "check_dir_lock_stale",
@@ -7886,6 +7966,11 @@
       "id": "check_feed",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "check_feed",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "check_feed",
@@ -9180,6 +9265,11 @@
     {
       "id": "check_message_attribution",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "check_message_attribution",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -9191,6 +9281,11 @@
       "id": "check_message_decisions",
       "kind": "function",
       "file": "tools/memory-tree/commit_trailers.py"
+    },
+    {
+      "id": "check_message_decisions",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "check_message_decisions",
@@ -10031,6 +10126,11 @@
       "id": "check_proc_gone",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "check_proc_gone",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "check_proc_gone",
@@ -14063,6 +14163,16 @@
       "file": "tools/runtime/act.py"
     },
     {
+      "id": "derive_act_identity",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "derive_act_range",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "derive_action",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -14206,6 +14316,11 @@
       "id": "derive_attribution",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "derive_attribution",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "derive_attribution",
@@ -15110,6 +15225,11 @@
     {
       "id": "derive_feed_events",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "derive_feed_events",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -15136,6 +15256,11 @@
       "id": "derive_feed_row",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "derive_feed_row",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "derive_feed_row",
@@ -15541,6 +15666,11 @@
       "id": "derive_health_log",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "derive_health_log",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "derive_health_log",
@@ -17085,6 +17215,11 @@
     {
       "id": "derive_record_events",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "derive_record_events",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -17146,6 +17281,11 @@
       "id": "derive_record_rows",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "derive_record_rows",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "derive_record_rows",
@@ -18365,6 +18505,11 @@
     {
       "id": "derive_temp_path",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "derive_temp_path",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -18426,6 +18571,11 @@
       "id": "derive_tokens",
       "kind": "function",
       "file": "tools/memory-tree/commit_trailers.py"
+    },
+    {
+      "id": "derive_tokens",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "derive_tokens",
@@ -19491,6 +19641,11 @@
       "id": "extract_message_lines",
       "kind": "function",
       "file": "tools/memory-tree/commit_trailers.py"
+    },
+    {
+      "id": "extract_message_lines",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "extract_message_lines",
@@ -22540,6 +22695,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/cadence.py"
     },
     {
@@ -25035,6 +25195,11 @@
     {
       "id": "print_feed",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "print_feed",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -26128,6 +26293,11 @@
       "file": "tools/runtime/act.py"
     },
     {
+      "id": "read_act_commits",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "read_act_policy",
       "kind": "function",
       "file": "tools/runtime/act.py"
@@ -26586,6 +26756,31 @@
       "id": "read_binary_version",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "read_binding",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "read_binding_context",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "read_binding_fields",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "read_binding_identity",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "read_binding_message",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "read_bindings",
@@ -27130,6 +27325,11 @@
     {
       "id": "read_charter_trailer",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "read_charter_trailer",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -27331,6 +27531,11 @@
       "id": "read_commits",
       "kind": "function",
       "file": "tools/memory-tree/commit_trailers.py"
+    },
+    {
+      "id": "read_commits",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "read_commits",
@@ -28220,12 +28425,22 @@
     {
       "id": "read_first_seen",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "read_first_seen",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_fixture",
       "kind": "function",
       "file": "tools/memory-recall/check-recall.py"
+    },
+    {
+      "id": "read_fixture_bindings",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "read_fixture_conf",
@@ -29215,6 +29430,11 @@
     {
       "id": "read_key_table",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "read_key_table",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -30066,6 +30286,11 @@
       "id": "read_message_ids",
       "kind": "function",
       "file": "tools/memory-tree/commit_trailers.py"
+    },
+    {
+      "id": "read_message_ids",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "read_message_ids",
@@ -31195,6 +31420,11 @@
     {
       "id": "read_proc_token",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "read_proc_token",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -31436,6 +31666,11 @@
       "id": "read_record_root",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "read_record_root",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "read_record_root",
@@ -33770,6 +34005,11 @@
     {
       "id": "read_unchecked_commits",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "read_unchecked_commits",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
     },
     {
@@ -34620,6 +34860,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/unattended/adopt-unattended.sh"
     },
     {
@@ -34880,6 +35125,11 @@
     {
       "id": "remove_dir_lock",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "remove_dir_lock",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -34931,6 +35181,11 @@
       "id": "remove_gov_ref",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "remove_gov_ref",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "remove_gov_ref",
@@ -35311,6 +35566,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "remove_tree",
@@ -38855,6 +39115,11 @@
     {
       "id": "resolve_health_log",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "resolve_health_log",
+      "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
@@ -39381,6 +39646,11 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/runtime/adopt-runtime.sh"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "resolve_kit_dir",
@@ -40341,6 +40611,11 @@
       "id": "resolve_python",
       "kind": "function",
       "file": "tools/runtime/adopt-runtime.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "resolve_python",
@@ -41708,6 +41983,26 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_binding_fetch",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_binding_remote",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "run_bindings_cli",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_bindings_fixture",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "run_blind_source",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -42810,6 +43105,11 @@
     {
       "id": "run_fixture_git",
       "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_fixture_git",
+      "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
     },
     {
@@ -42876,6 +43176,11 @@
       "id": "run_fixture_selection_rows",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "run_fixture_shell",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "run_fixtures_guard_census",
@@ -43191,6 +43496,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "run_git",
@@ -44363,9 +44673,19 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_fields",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "run_plant_flat_seed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_floor",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "run_plant_gain",
@@ -44408,9 +44728,19 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_merge_main",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "run_plant_new_population",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_no_act",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "run_plant_no_base_remedy",
@@ -44448,6 +44778,11 @@
       "file": "tools/playbook/adopt-playbook.sh"
     },
     {
+      "id": "run_plant_two_nodes",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "run_plant_unarmed_green",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -44458,6 +44793,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_unmarked",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "run_plant_untouched_quiet",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -44466,6 +44806,11 @@
       "id": "run_plant_untracked_conf",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_write",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "run_planted",
@@ -51963,6 +52308,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "write_binding",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
       "id": "write_block",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -52420,6 +52770,11 @@
     {
       "id": "write_dir_lock",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "write_dir_lock",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -52455,6 +52810,11 @@
     {
       "id": "write_dir_lock_pid",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "write_dir_lock_pid",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -52481,6 +52841,11 @@
       "id": "write_dir_lock_wait",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "write_dir_lock_wait",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "write_dir_lock_wait",
@@ -52635,6 +53000,11 @@
     {
       "id": "write_feed",
       "kind": "function",
+      "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "write_feed",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -52661,6 +53031,11 @@
       "id": "write_feed_lines",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "write_feed_lines",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "write_feed_lines",
@@ -52696,6 +53071,11 @@
       "id": "write_feed_success",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "write_feed_success",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "write_feed_success",
@@ -52818,6 +53198,11 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "write_fixture_commit",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
+    },
+    {
       "id": "write_fixture_file",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -52856,6 +53241,11 @@
       "id": "write_fixture_plant",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "write_fixture_policy",
+      "kind": "function",
+      "file": "tools/runtime/bindings.py"
     },
     {
       "id": "write_fixture_record",
@@ -53076,6 +53466,11 @@
       "id": "write_gov_ref",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
+    },
+    {
+      "id": "write_gov_ref",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "write_gov_ref",
@@ -55396,6 +55791,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/runtime/adopt-runtime.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/runtime/bindings.sh"
     },
     {
       "id": "wrong_shell_at",

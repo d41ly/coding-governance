@@ -567,8 +567,11 @@ node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
 # inline, both kits copy-installed, and part 2l below holds the canonical to its behaviour.
 # commit_trailers_py (TOOL-dDeclaredLoop-23 S4) is the one reader of a commit's trailers, its two
 # attribution views and its CLI; the memory-tree kit's and the unattended kit's commit_trailers.py are
-# each that block whole, beside a copy of resolve_kit_dir, through which the reader finds the key table,
-# and a copy of git_env_leaks_py, the names the reader's pinned runner drops (TOOL-dDeclaredLoop-39 S4).
+# each that block whole, and the runtime kit's bindings.py carries it to read the `Gov-Act` trailer
+# (TOOL-dWellOiledMachine-39 S9), each beside a copy of resolve_kit_dir, through which the reader finds
+# the key table, and a copy of git_env_leaks_py, the names the reader's pinned runner drops
+# (TOOL-dDeclaredLoop-39 S4); bindings.py also carries remove_tree_py, and no remote_ladder_py,
+# importing facts.py's instead.
 # needs_graph_py (TOOL-dDeclaredLoop-12 S5) is the order a needs graph allows and its cycles, extracted
 # at its third instance: govkit's install order, the backlog grader's hold cycles and the loop kit's
 # item programs each carry it inline.
@@ -602,7 +605,9 @@ node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
 # exactly the legs the runner holds.
 # gov_ref_sh (TOOL-dPlacedRequest-11 S1, S2) is the one compare-and-swap writer of a governance ref
 # and its parented commit: the unattended driver's claim write and post-merge's bar-red ref each carry
-# it inline, and part 2p below holds the canonical to its failed-build contract.
+# it inline, and part 2p below holds the canonical to its failed-build contract. The runtime kit's
+# bindings.sh carries it with the gov_feed_sh and health_log_sh blocks its success exit calls, and the
+# resolve_python and refuse_wrong_shell blocks, to write each act's binding (TOOL-dWellOiledMachine-39 S9).
 # launcher_owner_sh (TOOL-aTetheredBrood-5 S1) is a launcher's registration as an owner: the lander, the pre-push hook and post-merge each carry it inline.
 # extract_code (TOOL-dTotalRecall-13 S3) is the shared extraction primitive: the definition extractors,
 # their tokenizers, the state reader, the map's identifier lexer and the range extractor

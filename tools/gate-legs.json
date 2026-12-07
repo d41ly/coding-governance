@@ -1874,6 +1874,32 @@
     ]
   },
   {
+    "name": "runtime bindings fixtures",
+    "tag": "leg.runtime.runtime-bindings-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each act binding case in a bare remote",
+    "argv": [
+      "python",
+      "{prefix}/runtime/bindings.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/runtime/bindings.py",
+      "{prefix}/runtime/bindings.sh"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 180,
+    "enforces": [
+      "principle.p35"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [
