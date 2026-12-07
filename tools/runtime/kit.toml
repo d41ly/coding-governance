@@ -211,3 +211,28 @@ chunk = "selftests"
 ceiling = 600
 guard = ["{kit}/session_binding.py", "{kit}/locks.py", "{kit}/session-binding.sh", "{kit}/harness.py",
          "skills/session-kickoff/manifest-check.sh"]
+
+# THE `runtime workspace fixtures` LEG (TOOL-dWellOiledMachine-11 S10): `workspace.py --fixture` plants every
+# workspace case, the allocator under each `build.worktree` value, the commit queue, integration before release,
+# a second node and the sweep, in a bare remote and its clones under the temp dir. It enforces principle.p5
+# (§8 F5): concurrency by lease inside the flow, which the lease-bound sweep and integration before release are.
+[[gate_leg]]
+name = "runtime workspace fixtures"
+tag = "leg.runtime.runtime-workspace-fixtures"
+tests = ["feature.runtime"]
+purpose = "plants each workspace case in a bare remote and its clones"
+argv = ["python", "{kit}/workspace.py", "--fixture"]
+guard = [
+  "{kit}/workspace.py",
+  "{kit}/commit_queue.py",
+  "{kit}/locks.py",
+  "{kit}/bindings.py",
+  "{kit}/bindings.sh",
+]
+subject = "kit"
+enforces = ["principle.p5"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 180

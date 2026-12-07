@@ -200,6 +200,7 @@
       "runtime points registry",
       "runtime selftest",
       "runtime session-binding fixtures",
+      "runtime workspace fixtures",
       "scratch-guard self-test",
       "selftest harness self-test",
       "settings-merge selftest",

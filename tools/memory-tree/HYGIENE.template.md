@@ -853,7 +853,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-61 kinds · 29 purposes pending
+62 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -918,6 +918,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
 | `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
 | `act` | `record.act` | `memory/builds/*/build/*-act-*.md` | `gov_record.py new act` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one role act's identity, cost and duration, written once at its exit |
+| `workspace` | `record.workspace` | `<git-common-dir>/gov/workspaces/*/*.toml` | `workspace.py` | — | — | `runtime workspace fixtures` | one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep |
 
 <!-- /gen:record-kinds -->
 

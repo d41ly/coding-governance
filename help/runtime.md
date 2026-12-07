@@ -693,3 +693,59 @@ under root `CLAUDE.md`'s imports, made of the instruction units scoped `unit.com
 the harness re-reads that file after a compaction. With no such unit the pointer is its imports alone.
 The keep-list unit `unit.runtime.compact-keep-list` is proposed to the owner and is not yet in the
 runtime kit's manifest.
+
+## Workspaces: `build.worktree`, the commit queue and the sweep
+
+The runtime kit gives each unit of a build a **workspace**, a git worktree it allocates and records, and
+reclaims only what it allocated. Everything it makes sits under one gov-owned root, `<worktree root>/gov/`,
+so a worktree you made by hand beside it is never touched:
+
+```text
+<root>/gov/<build>/_build                    the build's one worktree, on the branch gov/<build>/_build
+<root>/gov/<build>/<unit>                    a unit's own worktree, on the branch gov/<build>/<unit>
+<root>/gov/<build>/<name>.scratch/<agent>/   one agent's scratch directory, outside every tree
+<git-common-dir>/gov/workspaces/<build>/<unit>.toml   the workspace record: build, unit, path, branch,
+                                                      lease, allocated-utc; node-local, never committed
+```
+
+The worktree root is the answer `render_playbook.py --target <primary tree> --answers worktree_root`
+prints, the `worktree_root` value under `[answers]` in `.governance/deploy.toml`. Where it prints
+`null`, every allocation is refused with `workspace — refused · worktree root unread · <why>`.
+
+`build.worktree` picks the shape:
+
+- `shared` (the default): every unit works in `_build`.
+- `per-unit`: each unit gets its own worktree, on a new branch started at the build branch's tip, never
+  at the default branch's.
+- `parallel-only`: `per-unit` for a unit that shares its `order` with another unit holding a live lease,
+  `shared` otherwise.
+
+```toml
+[build]
+worktree = "per-unit"
+```
+
+An allocation is refused, with one `workspace — refused · <why>` line, when the key cannot be read, when the
+workspace's `core.hooksPath` differs from the primary tree's, or when a fresh tree is not clean, line
+endings included: `workspace — refused · fresh tree dirty · <n> path(s)`, and that tree is removed.
+
+**One commit at a time.** `enqueue_commit` in `commit_queue.py` commits only the paths it is given, as
+`git commit --only`, under the act's committer (`gov-act`, `<act>@gov-act.invalid`). Calls for one build take
+turns in arrival order, a ticket each under `<git-common-dir>/gov/commit-queue/<build>.tickets/`, so two
+passes sharing `_build` never meet git's `index.lock`. The queue pushes nothing and never touches the
+lander's `push-main-active`.
+
+**Merged before release.** `integrate_unit` merges a unit branch into the build branch in `_build`,
+fetching it from the remote when another node pushed it. It is refused while a unit with a smaller `order`
+holds a finished branch not yet merged, and for a unit branch that changes a shared record: a
+`DECISIONS.md` or `BACKLOG.md`, a path under `.unattended.conf`'s `SHARED_RECORDS`, or a
+`GENERATED_INDEXES` index together with its generator. A lease release asks `check_unit_integrated` first,
+and is refused with `release — refused · <unit branch> holds <n> commit(s) <build branch> lacks` until the
+merge reaches the build branch it reads, the fetched one on another node.
+
+**The sweep.** `sweep_workspaces` reaps a directory under `gov/` that no record names, or whose records'
+leases read `released`, `stale` or `terminal`; a worktree only when it is also clean and merged into the
+build branch. It prints one `sweep — reaped <path> · <why>` or `sweep — kept <path> · <why>` line per
+candidate. branch-reconcile reports a worktree a workspace record names as `keep (a leased workspace)`.
+
+To see every case run, use `python workspace.py --fixture` from the runtime kit's folder.

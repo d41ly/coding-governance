@@ -169,7 +169,7 @@ def init_owned_tempdir() -> str:
 
 HERE = pathlib.Path(__file__).resolve().parent
 CLI = HERE / "branch_reconcile.py"
-ASSERTION_FLOOR = 96
+ASSERTION_FLOOR = 98
 PASS, FAIL, SKIPPED = [], [], []
 SCRATCH = []
 
@@ -939,6 +939,26 @@ def arm_unread():
         check("unread: AC1 --write leaves its untracked file", (wt / "notes.txt").exists(), True)
 
 
+def arm_leased_workspace():
+    """TOOL-dWellOiledMachine-11 AC7 — a merged worktree a runtime workspace record names is kept."""
+    base = build_dir()
+    repo = seed_repo(base)
+    key = lambda p: str(p).replace("\\", "/")
+    with seed_environ():
+        wt = base / "fx" / "leased"
+        run_git(repo, "worktree", "add", "-q", "-b", "leased-br", str(wt), "main")
+        rows = read_rows(run_cli(repo, "--fresh-hours", "0")[1])
+        check("leased: AC7 a merged worktree no record names reads remove worktree",
+              rows.get(("worktree/sibling", key(wt)), [""] * 8)[6], "remove worktree")
+        rec = pathlib.Path(run_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir"),
+                           "gov", "workspaces", "fx", "TOOL-fx-1.toml")
+        rec.parent.mkdir(parents=True)
+        rec.write_text(f'build = "fx"\nunit = "TOOL-fx-1"\npath = "{key(wt)}"\n', encoding="utf-8")
+        rows = read_rows(run_cli(repo, "--fresh-hours", "0")[1])
+        check("leased: AC7 the same worktree named by a workspace record reads keep (a leased workspace)",
+              rows.get(("worktree/sibling", key(wt)), [""] * 8)[6], "keep (a leased workspace)")
+
+
 def arm_foreign():
     """TOOL-dSweptBranches-8 — another repository at a registered worktree path survives --write."""
     base = build_dir()
@@ -1335,9 +1355,9 @@ def arm_old_render():
 
 
 ARMS = [arm_census, arm_patch, arm_landing, arm_records, arm_rotated, arm_noop, arm_lease,
-        arm_content, arm_stash, arm_remover, arm_write, arm_keeps, arm_unread, arm_foreign,
-        arm_patch_negative, arm_probe_negative, arm_row_edit, arm_default_names, arm_graded_sha,
-        arm_evil_merge, arm_submodule, arm_minor, arm_old_render]
+        arm_content, arm_stash, arm_remover, arm_write, arm_keeps, arm_unread, arm_leased_workspace,
+        arm_foreign, arm_patch_negative, arm_probe_negative, arm_row_edit, arm_default_names,
+        arm_graded_sha, arm_evil_merge, arm_submodule, arm_minor, arm_old_render]
 
 
 def main():

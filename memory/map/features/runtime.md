@@ -10,7 +10,7 @@ decisions = ["TOOL-dWellOiledMachine-1"]
 stage = ["step.build", "step.test"]
 
 [claims]
-gate-legs = ["runtime selftest", "runtime points registry", "runtime next tails", "runtime bindings fixtures", "runtime session-binding fixtures", "runtime hook-cap fixtures"]
+gate-legs = ["runtime selftest", "runtime points registry", "runtime next tails", "runtime bindings fixtures", "runtime session-binding fixtures", "runtime hook-cap fixtures", "runtime workspace fixtures"]
 kits = ["runtime"]
 git-hooks = []
 harness-hooks = ["SessionStart tools/runtime/session-binding.sh", "PreCompact tools/runtime/session-binding.sh"]

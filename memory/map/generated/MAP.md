@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 240 · kits: 21 · git-hooks: 4 · harness-hooks: 19 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 241 · kits: 21 · git-hooks: 4 · harness-hooks: 19 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -207,6 +207,7 @@ Inventories: gate-legs: 240 · kits: 21 · git-hooks: 4 · harness-hooks: 19 · 
 | `runtime points registry` | runtime |
 | `runtime selftest` | runtime |
 | `runtime session-binding fixtures` | runtime |
+| `runtime workspace fixtures` | runtime |
 | `scratch-guard self-test` | agent-cap |
 | `selftest harness self-test` | run-gates |
 | `settings-merge selftest` | baseline |

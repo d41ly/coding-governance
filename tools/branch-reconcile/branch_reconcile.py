@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime
+import json
 import os
 import pathlib
 import re
@@ -453,6 +454,24 @@ def read_stash(root):
     return stash
 
 
+WORKSPACE_PATH_RE = re.compile(r'^path\s*=\s*"((?:[^"\\]|\\.)*)"\s*$', re.M)
+
+
+def read_leased(root):
+    """The path keys the runtime kit's workspace records name, `<git-common-dir>/gov/workspaces/*/*.toml`, read as
+    files: this kit imports nothing of the runtime kit (TOOL-dWellOiledMachine-11 S9). An unreadable one names none."""
+    common = read_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    keys = set()
+    for f in pathlib.Path(common).glob("gov/workspaces/*/*.toml") if common else ():
+        try:
+            m = WORKSPACE_PATH_RE.search(f.read_text(encoding="utf-8"))
+            if m:
+                keys.add(derive_key(json.loads(f'"{m[1]}"')))
+        except (OSError, ValueError):
+            continue
+    return keys
+
+
 def read_inventory(root):
     """Every worktree, local branch, remote branch and stash entry, plus the default tip."""
     if run_git(root, "rev-parse", "--git-dir")[0] != 0:
@@ -463,7 +482,7 @@ def read_inventory(root):
     # EVERY NAME THE DEFAULT GOES BY is kept (TOOL-dSweptBranches-12): the branch the ladder chose
     # and the remote's own HEAD branch, which differ when GOV_DEFAULT_BRANCH overrides the remote.
     observed = resolve_remote(root)[2]
-    return {"root": str(root), "remote": remote, "branch": branch, "default_ref": ref,
+    return {"root": str(root), "remote": remote, "branch": branch, "default_ref": ref, "leased": read_leased(root),
             "default_names": sorted({branch, observed} - {""}),
             "default_tip": tip, "default_ct": read_commit_time(root, ref), "notes": notes,
             "primary": primary, "worktrees": worktrees, "refs": read_refs(root, remote),
@@ -999,6 +1018,9 @@ def derive_action(inv, row, kept_branches):
         return "keep (the default branch)"
     if kind == "worktree/primary":
         return "keep (the primary worktree)"
+    # TOOL-dWellOiledMachine-11 S9: a worktree a runtime workspace record names is the runtime's to sweep
+    if kind.startswith("worktree/") and derive_key(row["item"]["worktree"]["path"]) in inv.get("leased", ()):
+        return "keep (a leased workspace)"
     if verdict not in DELETABLE:
         return f"keep ({verdict})"
     if kind.startswith("worktree/"):

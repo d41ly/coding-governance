@@ -927,3 +927,17 @@ readers-none = "read by the runtime kit's spend and trace and the run log's Acts
 lifecycle = "frozen"
 check = "memory hygiene"
 purpose = { text = "one role act's identity, cost and duration, written once at its exit", source = "owner" }
+
+[[record-kind]]
+name = "workspace"
+tag = "record.workspace"
+layer = "layer.runtime"
+home = "<git-common-dir>/gov/workspaces/*/*.toml"
+id-rule = "<build>/<unit>.toml"
+schema = { form = "header", fields = ["build", "unit", "path", "branch", "lease", "allocated-utc"] }
+writer = "workspace.py"
+readers = []
+readers-none = "read by the runtime kit's sweep and allocator, never filled into a work order"
+lifecycle = "current-state"
+check = "runtime workspace fixtures"
+purpose = { text = "one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-11.md:74" }

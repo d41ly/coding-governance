@@ -1929,6 +1929,35 @@
     ]
   },
   {
+    "name": "runtime workspace fixtures",
+    "tag": "leg.runtime.runtime-workspace-fixtures",
+    "tests": [
+      "feature.runtime"
+    ],
+    "purpose": "plants each workspace case in a bare remote and its clones",
+    "argv": [
+      "python",
+      "{prefix}/runtime/workspace.py",
+      "--fixture"
+    ],
+    "guard": [
+      "{prefix}/runtime/workspace.py",
+      "{prefix}/runtime/commit_queue.py",
+      "{prefix}/runtime/locks.py",
+      "{prefix}/runtime/bindings.py",
+      "{prefix}/runtime/bindings.sh"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 180,
+    "enforces": [
+      "principle.p5"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [

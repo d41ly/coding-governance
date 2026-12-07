@@ -878,6 +878,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "WorkspaceRefused",
+      "kind": "class",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "a2tree",
       "kind": "function",
       "file": "tools/workflows/check-review-join.test.sh"
@@ -1076,6 +1081,11 @@
       "id": "add_fixture_clone",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "add_fixture_clone",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "add_fixture_commit",
@@ -1441,6 +1451,11 @@
       "id": "allnorm",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
+      "id": "allocate_workspace",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "anchor_at",
@@ -1899,6 +1914,11 @@
     },
     {
       "id": "arm_lease",
+      "kind": "function",
+      "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "arm_leased_workspace",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
     },
@@ -5653,6 +5673,16 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "build_workspace_fixture",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "build_worktree",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "build_worktree",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
@@ -8271,6 +8301,11 @@
       "id": "check_get",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "check_git",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "check_git_admitted",
@@ -11143,6 +11178,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_segment",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "check_selected",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
@@ -11928,6 +11968,11 @@
       "file": "tools/process-monitor/reap.py"
     },
     {
+      "id": "check_sweep_entry",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "check_symbols",
       "kind": "function",
       "file": "tools/playbook/positional.py"
@@ -12356,6 +12401,11 @@
       "id": "check_unit_deferred",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "check_unit_integrated",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "check_unit_lines",
@@ -14293,6 +14343,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "derive_agent_scratch",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "derive_alias_hit",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -14506,6 +14561,11 @@
       "id": "derive_budget_cut",
       "kind": "function",
       "file": "tools/codebase-map/reuse_lookup.py"
+    },
+    {
+      "id": "derive_build_branch",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "derive_build_counts",
@@ -16091,6 +16151,11 @@
       "id": "derive_key",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "derive_key",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "derive_key_fields",
@@ -19228,6 +19293,11 @@
       "file": "tools/memory-tree/transition-audit.test.sh"
     },
     {
+      "id": "enqueue_commit",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
       "id": "entry_members",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -20781,6 +20851,11 @@
       "id": "intConsts",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
+    },
+    {
+      "id": "integrate_unit",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "inventory_ids",
@@ -22911,6 +22986,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "main",
@@ -26463,6 +26543,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "read_act_identity",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
       "id": "read_act_policy",
       "kind": "function",
       "file": "tools/runtime/act.py"
@@ -27758,6 +27843,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "read_common_dir",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
       "id": "read_composed_items",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -28853,6 +28943,11 @@
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
+      "id": "read_fx_refusal",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "read_fx_section",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -29321,6 +29416,11 @@
       "id": "read_hooked_journal",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_hooks_path",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "read_host_calibration",
@@ -29936,6 +30036,16 @@
       "id": "read_lease_renewal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_lease_verdict",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "read_leased",
+      "kind": "function",
+      "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
       "id": "read_leaves",
@@ -34303,6 +34413,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "read_unit_spec",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "read_unit_tags",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
@@ -34608,6 +34723,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "read_workspace_records",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "read_worktree_blobs",
       "kind": "function",
       "file": "tools/codebase-map/extract_code.py"
@@ -34638,6 +34758,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "read_worktree_root",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "read_worktree_status",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -34651,6 +34776,11 @@
       "id": "read_worktrees",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_worktrees",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "read_writer_fns",
@@ -35396,6 +35526,11 @@
       "id": "remove_fenced",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "remove_fresh_workspace",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "remove_gate_runner",
@@ -39011,6 +39146,11 @@
       "id": "resolve_build_anchor",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "resolve_build_branch",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "resolve_build_card",
@@ -43850,6 +43990,11 @@
     {
       "id": "run_git",
       "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
       "file": "tools/runtime/secret_scan.py"
     },
     {
@@ -43861,6 +44006,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "run_git",
@@ -45073,6 +45223,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_integrate",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "run_plant_key_number",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45123,6 +45278,11 @@
       "file": "tools/playbook/tag_bundle.py"
     },
     {
+      "id": "run_plant_queue",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "run_plant_regrammared",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45136,6 +45296,16 @@
       "id": "run_plant_rows",
       "kind": "function",
       "file": "tools/playbook/adopt-playbook.sh"
+    },
+    {
+      "id": "run_plant_second_node",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "run_plant_sweep",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "run_plant_two_nodes",
@@ -45166,6 +45336,16 @@
       "id": "run_plant_untracked_conf",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_values",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "run_plant_workspace",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "run_plant_write",
@@ -45481,6 +45661,11 @@
       "id": "run_pw",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "run_queued",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
     },
     {
       "id": "run_quiet_leg",
@@ -46798,6 +46983,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "run_workspace_fixture",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "run_worktree_plant",
       "kind": "function",
       "file": "tools/loop/claims.py"
@@ -48078,6 +48268,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "scan_shared_records",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "scan_shell_keys",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -48988,6 +49183,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "set_fixture_policy",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "set_fold_conf",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -49366,6 +49566,11 @@
       "id": "surface_paths",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "sweep_workspaces",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "t1spec",
@@ -53623,6 +53828,11 @@
       "file": "tools/loop/claim.py"
     },
     {
+      "id": "write_fixture_closed",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "write_fixture_commit",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -53648,9 +53858,19 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "write_fixture_commit",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "write_fixture_file",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
+    },
+    {
+      "id": "write_fixture_file",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "write_fixture_files",
@@ -55816,6 +56036,11 @@
       "id": "write_workflow_roles",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "write_workspace_record",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "write_worktree_hooks_path",
