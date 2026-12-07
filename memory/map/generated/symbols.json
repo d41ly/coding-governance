@@ -44463,6 +44463,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "run_module_selftests",
+      "kind": "function",
+      "file": "tools/playbook/code_record.py"
+    },
+    {
       "id": "run_mp_bar",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -45361,6 +45366,11 @@
       "id": "run_recommend",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_record_arms",
+      "kind": "function",
+      "file": "tools/playbook/code_record.py"
     },
     {
       "id": "run_record_deviation",

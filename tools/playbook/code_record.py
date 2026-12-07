@@ -5,7 +5,7 @@
     python code_record.py --time [--tree <rev>]         derive cold, no cached row read: seconds, bytes, facts
     python code_record.py neighbourhood <path>...       the definitions, callers, callees and tests of those paths
     python code_record.py --fixture adopter             build the adopter-scale repository, then --time there
-    python code_record.py --selftest                    every fixture arm
+    python code_record.py --selftest                    every fixture arm, then gov_code.py's and code_enrich.py's selftests
 
 THE RECORD is one UTF-8 text per tree, LF-ended, paths sorted, TAB between cells. An ordinal is a line's
 place, from 0, among the `f` and `d` lines, so an `f` line's ordinal is its module's own:
@@ -1129,7 +1129,38 @@ ARM_FILES = {
 }
 
 
+#: The sibling modules whose selftests the aggregate runs after the record's own arms (TOOL-dLinkedLibrary-46 S1),
+#: serially and in this order, so the fan-out is bounded at two.
+SELFTEST_MODULES = ("gov_code.py", "code_enrich.py")
+
+
 def run_selftest() -> int:
+    """The aggregate the `playbook render selftest` leg reaches through `adopt-playbook.sh`'s last command: the
+    record's own arms, then each of SELFTEST_MODULES' selftests beside this file."""
+    began = time.monotonic()
+    own = run_record_arms()
+    return run_module_selftests(own, time.monotonic() - began, pathlib.Path(__file__).resolve().parent)
+
+
+def run_module_selftests(own: int, seconds: float, here: pathlib.Path, modules=SELFTEST_MODULES) -> int:
+    """One `code selftest` line for the record's own arms, then one per module run as `<module> --selftest` through
+    this interpreter. Exits 2 when a module file is absent, else 1 when any exit is non-zero, else 0."""
+    print(f"code selftest — code_record.py · exit {own} · {seconds:.1f}s", flush=True)
+    absent, failed = False, own != 0
+    for name in modules:
+        path = here / name
+        if not path.is_file():
+            print(f"code selftest — {name} · absent", flush=True)
+            absent = True
+            continue
+        began = time.monotonic()
+        rc = subprocess.run([sys.executable, str(path), "--selftest"], stdin=subprocess.DEVNULL).returncode
+        print(f"code selftest — {name} · exit {rc} · {time.monotonic() - began:.1f}s", flush=True)
+        failed = failed or rc != 0
+    return 2 if absent else 1 if failed else 0
+
+
+def run_record_arms() -> int:
     """Every fixture arm of TOOL-dTotalRecall-8 §6 but the adopter-scale one, each over its own scratch repository.
     `build_code_fixture` itself is built by AC1's `--fixture adopter`, a cold derivation too long for a suite;
     the bounds it plants are planted here at their own size."""
