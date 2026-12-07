@@ -60,7 +60,7 @@ def render_terminal_line(answer, reason):
 
 def render_act_line(item):
     """The engine's `act` line from its JSON `next` item, for `--json` alone: the line output carries the
-    engine's own line, and this is its shape, `tools/loop/position.py#render_position_lines`."""
+    engine's own line, and this is its shape, `<prefix>/loop/position.py#render_position_lines`."""
     return "next — %s · unit %s · actor %s · key %s" % (item["item"], item["unit"], item["actor"], item["key"])
 
 
