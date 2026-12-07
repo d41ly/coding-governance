@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-11 — the annotation resolve check's legacy and the untouched long comment blocks registered as ledger populations
 
-**Status:** INPROGRESS · rev-6 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-7 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 14 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0248@8c261008 whole
 
@@ -23,9 +23,12 @@
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-4-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-5-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-5-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-6-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-6-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-11-7-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-7-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-11-8-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-8-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-alignment-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-alignment-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-build-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-build-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-2-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-2-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-3-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-3-brief.md) | journal | — |
 | [2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief.md](../prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -153,7 +156,8 @@ calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first c
   the wording of `tools/memory-tree/ratchet.py#run_both_ways`: an `undeclared site` (a new dangling
   citation, a new long block), a `count rose`, a `count fell` (lower the row) and an `unmeasured row`
   (clear the row). An absent or unarmed home declares no row, so every finding is red, and one
-  line names the seed command. A refused registration or a malformed row exits 2, naming it through
+  line names the seed command, printed only where such a home leaves a finding. A population no
+  `[[ledger]]` table registers is graded as before S4 and holds no row. A refused registration or a malformed row exits 2, naming it through
   `render_malformed`. `check_resolve` under `every-comment-ref` compares `derive_resolve_sites`'
   sites; under `notes` it prints `annotation-resolve-legacy · not graded under notes` and grades its
   findings as it does today. `check_block_budget` compares `derive_long_blocks(root)`, and S1's cap
@@ -165,7 +169,7 @@ calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first c
   (`tools/lib/legacy_ledger.py#cmd_carry`), and in an adopter, whose kit copy has no carry verb, by
   editing the path field of each row `ratchet (rename)` names (section 8 F4); and `ratchet (rename)`, `tools/memory-tree/ratchet.py#run_rename`,
   reds one left uncarried. Observed by AC4 and AC5.
-- **S5** — The seed at the pass. Once S1 to S4 and S6 stand in the working tree,
+- **S5** — The seed at the pass. Once S1 to S4, S6, S9 and S10 stand in the working tree,
   `python tools/memory-tree/legacy_ledger.py seed --population annotation-resolve-legacy` and
   `--population untouched-long-blocks` write both homes, each opening with the header
   `render_header` renders and each row stamped with HEAD's sha and `seeded`; the row counts are
@@ -217,12 +221,43 @@ calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first c
   (`tools/memory-tree/annotations.py#derive_plants`, each plant's scratch tree holding a `kit.toml`
   with S3's two tables and the homes its case seeds): `budget-touched`, `budget-head`,
   `anchor-moves`, `legacy-held`, `legacy-gained`, `legacy-drained`, `blocks-held`, `blocks-touched`,
-  `legacy-renamed`. Observed by AC1, AC2, AC4 and AC5.
+  `legacy-renamed`. For `legacy-renamed`, `tools/memory-tree/annotations.py#run_plant` gains a `carry`
+  arm, which runs `carry_renames` and `write_rows` as gov's `carry` verb does and then the budget arm,
+  and a `then` file whose text is None is unlinked from the scratch tree, so the pair reads as a rename.
+  Observed by AC1, AC2, AC4 and AC5.
 - **S8** — `help/annotations.md` gains a section on the budget: the two caps, the two populations,
   the seed command an adopter runs, how a row drains, and what follows a rename: in gov,
   `python tools/lib/legacy_ledger.py carry <population>`, named as gov's own verb; in an adopter, whose
   copy `<prefix>/memory-tree/legacy_ledger.py` carries `seed` alone, the path field of each row
   `ratchet (rename)` names edited to the new path (section 8 F4). Observed by AC8.
+- **S9** — A registered ledger home is its population's input, never a citation. A home S3 seeds
+  holds dangling ids by design, and `memory/project/` is in the present-tense corpus
+  (`tools/memory-tree/corpus_ids.py#walk`, its `_present` list). In that function, the homes every
+  registration names, `{r.home for r in LL.read_registrations(root)}` with `LL` imported late as the
+  module's other ledger readers import it, are read once per walk and join the waiver in the test that
+  admits a present-tense file's ids to `cites`, by the rule the comment above that test states for the
+  waiver: a check's input is not a citation. A home's path tokens stay check 15's and its `missing:`
+  marks stay check 14's stale clause. In `tools/memory-tree/gen_build_index.py#collect`, the call of
+  `tools/memory-tree/gen_build_index.py#rosters` passes the tracked list less the same homes, so a
+  home's ids join no build's `ids:` roster; `rosters` itself is unchanged. In both modules a refused
+  registration raises the module's `Problem`, naming the first line of the factory's refusal as
+  `tools/memory-tree/gen_build_index.py#read_typed_derived_paths` spells it. Taking every registered
+  home out moves no roster and no orphan id at `9e014c1b2` (DERIVED there over the tracked list less
+  those homes). The generated `memory/builds/dUnstalledConvoy/README.md` is not rewritten by this
+  pass. Section 8 F6. Observed by AC9.
+- **S10** — The comment blocks the pass's own hunks touch stay inside S1's caps at the pass tip. Each
+  comment block a hunk of the pass touches, in any file, is at most `BLOCK_MAX_LINES` lines, and each
+  note head line in it at most `HEAD_MAX_BYTES` bytes, so the `budget` arm prints no finding over the
+  pass's diff. Two touched blocks are over the cap at the builder's tip (DERIVED at `9e014c1b2` with
+  its patch applied), and each is cut to the cap before S5's seed. The first is the block of
+  `tools/memory-tree/annotations.py` that its shebang and module docstring form, which S6's verb
+  deletion edits: it keeps its usage lines, `defined-ids` gone and `check` naming `--measure`, and one
+  sentence pointing at `help/annotations.md` and each arm's own docstring; a sentence it cuts that no
+  function docstring of that module and no section of `help/annotations.md` states moves to
+  `help/annotations.md`, its WHAT IT DOES NOT CHECK sentences among them. The second is the header
+  comment above `tools/drift-audit/drift_report.py#build_backlog_stragglers`, beside S6's cut, which
+  keeps its `IT DECIDES NOTHING` paragraph, section 4's Alternatives rejected citing it. Section 8 F7.
+  Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -237,7 +272,9 @@ calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first c
 - The `annotations` leg that runs both arms: TOOL-dLinkedLibrary-7's.
 - The budget's answer with no compare base, and a banner line in the anchor: TOOL-dLinkedLibrary-52's.
 - Draining either population. A pass that touches a long block drains its row by the hunk; nothing
-  here shortens a comment.
+  here shortens a comment its own hunks do not touch (S10).
+- Any other reader of the ids a ledger home cites: S9 takes the homes out of check 14's citations and
+  the roster read alone.
 - Every `KIT_*_VERSION` constant and `gov:kit` marker: the lander mints them at landing.
 - A ledger population per waiver word (`gov:conf-allow-*`, `gov:literal-*`): TOOL-dLinkedLibrary-12's
   marker members name their reading checks, and their populations are their checks' builds'.
@@ -271,6 +308,15 @@ calls `scan_comment_lines` at the head; `derive_long_blocks` (S3) is its first c
 - `tools/memory-tree/legacy_ledger.py#compare_counts` reports `count fell` under `shrink-only`, and
   its landed callers print it red until the row is lowered
   (`tools/memory-tree/check-arms.py#check_pins`, `tools/gate-lint/sh_hygiene.py`).
+- Check 14 grades `set(cites) - set(defs)`, where `cites` gains the ids of every file the present-tense
+  test admits except the waiver home (`tools/memory-tree/corpus_ids.py#walk`,
+  `tools/memory-tree/corpus_ids.py#checks`), and the waiver home holds the unarmed line and no row, so
+  every orphan reds. A seeded `annotation-resolve-legacy` row's ref is such an orphan.
+- `tools/memory-tree/gen_build_index.py#rosters` adds every id a tracked file outside `ledger/` and
+  `LIVE.md` cites to the roster of the slug it spells, `memory/project/` included.
+- `tools/memory-tree/annotations.py#derive_touched_blocks` reads `git diff -U0` and counts a hunk that
+  only deletes as touching the two lines beside the cut, and `extract_comment_spans` yields a module
+  docstring's every line, blank ones included, so a docstring is one block with the shebang above it.
 
 ### The two homes
 
@@ -335,9 +381,13 @@ constant is the lander's, which mints it at landing.
 - `tools/memory-tree/check-memory-hygiene.sh`: check 3's case list, S5
 - `.gitattributes`: two `merge=rows` lines, S5
 - `tools/drift-audit/drift_report.py`, `tools/drift-audit/README.md`, `tools/drift-audit/selftest.py`,
-  `memory/project/drift-pins.txt`: S6
+  `memory/project/drift-pins.txt`: S6; `tools/drift-audit/drift_report.py` also S10
 - `tools/memory-tree/ANNOTATION-STYLE.template.md`, `memory/guides/ANNOTATION-STYLE.md`: S6
-- `help/annotations.md`: S6 and S8
+- `help/annotations.md`: S6, S8 and S10
+- `tools/memory-tree/corpus_ids.py`, `tools/memory-tree/gen_build_index.py`: S9, each with its
+  self-test arm
+- Not touched: `memory/builds/dUnstalledConvoy/README.md`, whose generated `ids:` line S9 keeps as it
+  is, and `memory/project/id-orphan-waiver.txt`, which S9 leaves unarmed with no row
 
 ### Alternatives rejected
 
@@ -365,6 +415,9 @@ constant is the lander's, which mints it at landing.
 - risks — the long-block population may hold thousands of rows at the seed, DERIVED there; a row is
   one line, and the merge class resolves concurrent drains row by row. The seeding pass's own long
   blocks are seeded, so the pass that registers the population can grow a block into it unseen.
+  S9 narrows check 14: an id a registered home cites that no record defines is no longer its orphan,
+  and is graded only by that population's own compare, an `unmeasured row` once its arm stops
+  measuring it.
 - testing — S7's plants, red and green.
 - migration — S5's seed; S6's deletion is reversible by revert and a widened re-seed.
 - user docs — `help/annotations.md`, S8.
@@ -419,17 +472,33 @@ constant is the lander's, which mints it at landing.
   prints nothing.
   Red when: the page does not describe the budget, hands an adopter a carry verb its install lacks, or
   still names the deleted verb.
+- **AC9** — When `python tools/memory-tree/corpus_ids.py --report` runs at the pass with both homes
+  seeded and staged, its `orphan ids` line reads zero; and when
+  `python tools/memory-tree/gen_build_index.py --write` runs there,
+  `git diff --exit-code -- memory/builds/dUnstalledConvoy/README.md` exits 0.
+  Red when: a ref the resolve legacy holds is a check 14 orphan, or a home's cited id joins a build's
+  roster.
+- **AC10** — When `python tools/memory-tree/annotations.py check --only budget --base <the pass's base>`
+  runs at the pass tip, it exits 0 and its summary counts no finding; and the shebang and docstring
+  block of `tools/memory-tree/annotations.py` and the header comment above
+  the function `build_backlog_stragglers` in `tools/drift-audit/drift_report.py` are each at most
+  `BLOCK_MAX_LINES` lines.
+  Red when: a block the pass touches is over a cap at its tip.
 
 ## 7. Gates
 
-`drift-audit selftest` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
+`drift-audit selftest` · `recall floor` · `recall floor arms` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `corpus-ids selftest` · `build-index selftest` · `tier2-review self-test`
 
 `drift-audit records` runs `drift_report.py --check` unguarded on every bar and reads S6's change;
-the ratchet legs read every registration, S3's two among them; the `annotations` leg is
-TOOL-dLinkedLibrary-7's and does not exist at this spec's base.
+the ratchet legs read every registration, S3's two among them; `memory hygiene` runs check 14 over
+S9's citations; the `annotations` leg is TOOL-dLinkedLibrary-7's and does not exist at this spec's
+base, so AC10 is observed by the arm's own command. What S9's arms do not check: an id a registered
+home cites that no record defines, and any reader of a home's ids beyond check 14 and the roster.
 
 New arm: tools/memory-tree/annotations.py · covers AC1 AC2 AC4 AC5 · the S7 plants, each failing case staged by deleting the cap or the ledger compare from its arm · none
 New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm re-pointed at `shrink_only_lists_not_shrinking`, staged by the retired signal's name left in the list · none
+New arm: tools/memory-tree/corpus_ids.py · covers AC9 · a scratch tree whose `kit.toml` registers a home citing an id no record defines, with the waiver home present, prints no check 14 finding, staged by dropping the homes from the `cites` test in `walk` · none
+New arm: tools/memory-tree/gen_build_index.py · covers AC9 · a scratch tree whose registered home cites another build's id renders that build's roster without it, staged by passing `rosters` the unfiltered tracked list in `collect` · none
 
 ## 8. Open questions
 
@@ -482,6 +551,29 @@ New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm 
   most feature-rich survivor, meeting every criterion with no file beyond Files touched and the verb
   every arm of `tools/memory-tree/annotations.py#ARMS` already leads with.
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F6 — What keeps the seeded `annotation-resolve-legacy` home out of check 14's orphan ids?** Its rows
+  are keyed by dangling ids, and `memory/project/` is present-tense corpus. Options: (a) every
+  registered ledger home leaves check 14's citations and the roster read, S9; (b) re-seed
+  `memory/project/id-orphan-waiver.txt` with each orphan the home cites; (c) home the population
+  outside the present-tense corpus. (b) holds each dangling id in two homes that drain apart, the
+  waiver row going stale under check 14's stale clause the day its legacy row drains, and leaves the
+  roster symptom: the generated `ids:` line of `memory/builds/dUnstalledConvoy/README.md` read off a
+  dangling citation. (c) breaks the one placement every registration shares and S5's check 3 list.
+  (a) narrows check 14 by the ids registered homes cite, which each population's own compare grades,
+  and moves no roster and no orphan at `9e014c1b2` (DERIVED there). RESOLVED (agent, 2026-12-07, delegated): (a), rung 3, the most feature-rich survivor, one rule for the class
+  of homes rather than one population's instance, by the tie-break's reuse of the seam the waiver
+  test in `tools/memory-tree/corpus_ids.py#walk` already is.
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F7 — What does the pass do with the long comment blocks its own hunks touch?** Options: (a) cut
+  each to the cap, dropping what a function docstring or `help/annotations.md` already states and
+  moving the rest to `help/annotations.md`, S10; (b) split each into runs under the cap separated by
+  blank lines; (c) exempt a module docstring from S1; (d) keep the deleted verb's docstring lines
+  untouched. (b) keeps every byte the budget exists to bound, which the goal vetoes; (c) relaxes the
+  Budget bullet section 1 cites, an owner's move by
+  `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`; (d) leaves a usage
+  line for a verb that exits 2, which S6 and AC7 veto. RESOLVED (agent, 2026-12-07, delegated): (a), rung 3, the only survivor, the drain by
+  hunk section 3 already names, and one fact in one place for each arm's contract.
+  options: (a) > (b) > (c) > (d) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -526,6 +618,17 @@ New arm: tools/drift-audit/selftest.py · covers AC7 · its report-only pin arm 
   divergence at `518c96e70`. D4: S4's shared compare, which failed the naming lexicon on its `compare`
   verb, is renamed `check_ledger_rows` in S4, the Inventory and R12, F5, and the Inventory's lexicon
   cell for the minted functions reads as answered. Hand-offs: none.
+- rev-7 · 2026-12-07 · S4, S5, S7 · S9 and S10 added · section 3 Non-goals · section 4 Evidence, Files
+  touched · section 5 risks · section 6 AC9 and AC10 added · section 7 legs, New arm · section 8 F6 and
+  F7 added · section 10 · by the brief 2026-12-07-prompt-TOOL-dLinkedLibrary-11-divergence-3-brief,
+  folding its builder's divergence at `9e014c1b2`. D5: the seeded `annotation-resolve-legacy` home
+  redded check 14 and moved a generated roster; S9 takes every registered home out of check 14's
+  citations and out of the roster read, `tools/memory-tree/corpus_ids.py` and
+  `tools/memory-tree/gen_build_index.py` joining Files touched with a `New arm:` line each, and
+  `memory/builds/dUnstalledConvoy/README.md` not rewritten, F6. D6: the two touched blocks over the
+  cap, `tools/memory-tree/annotations.py`'s module docstring and the header comment above
+  `tools/drift-audit/drift_report.py#build_backlog_stragglers`, are cut to the cap by S10, F7. The
+  builder's silent-spec calls adopted in S4 and S7. Hand-offs: none.
 
 ## 10. Reuse audit
 
@@ -537,6 +640,11 @@ TOOL-dLinkedLibrary-4's `tools/memory-tree/annotations.py#check_resolve`,
 `tools/memory-tree/annotations.py#derive_touched_blocks` and
 `tools/memory-tree/extract_code.py#extract_comment_spans`; TOOL-dLinkedLibrary-44's
 `tools/memory-tree/annotations.py#scan_comment_lines`; and `tools/memory-tree/design_lib.py#derive_pin_hash` for the block key.
+S9 extends the waiver test of `tools/memory-tree/corpus_ids.py#walk`, the seam that already keeps one
+ledger home's ids out of `cites`, and filters the list `tools/memory-tree/gen_build_index.py#collect`
+hands `rosters`; the home set is one expression over `read_registrations`, as
+`tools/memory-tree/coverage_join.py` and `tools/memory-tree/ratchet.py` read it, so no helper is
+minted and the factory, a non-goal, is not touched.
 `python tools/codebase-map/reuse_lookup.py "shrink-only legacy population of dangling comment citations
 and long comment blocks"`, re-run at the run branch's head, ranked `population`
 (`tools/govkit/refusal_join.py`), `seed_population` (the factory's three copies),

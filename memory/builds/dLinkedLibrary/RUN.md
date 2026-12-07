@@ -311,3 +311,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T04:09:10Z draw · re-dispatch · TOOL-dLinkedLibrary-11 · 41/186 · 20261207T040910Z-c207f0
 
 2026-12-07T04:09:10Z dispatch · item db928d51 TOOL-dLinkedLibrary-11 · reason tools/memory-tree/annotations.py tools/memory-tree/kit.toml memory/project/annotation-resolve-legacy.txt memory/project/untouched-long-blocks.txt tools/memory-tree/check-memory-hygiene.sh .gitattributes tools/drift-audit/drift_report.py tools/drift-audit/README.md tools/drift-audit/selftest.py memory/project/drift-pins.txt tools/memory-tree/ANNOTATION-STYLE.template.md memory/guides/ANNOTATION-STYLE.md help/annotations.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-11.md memory/builds/dLinkedLibrary/build/2026-12-07-build-TOOL-dLinkedLibrary-11-acceptance-ledger.md memory/LIVE.md memory/backlog/TOOL.md
+
+2026-12-07T05:01:49Z brief · item TOOL-dLinkedLibrary-11 · reason 80352ed7e5bb memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-build-brief.md
