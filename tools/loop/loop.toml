@@ -108,8 +108,9 @@
 # One [[item]] row per item of a gov step's program (TOOL-dDeclaredLoop-12), after every table above:
 #   tag        the item's tag, `item.<step>.<name>`, a member of the `item` namespace
 #   step       the [[step]] tag its tag opens; "none" for a tag `item.review.<name>`, the breakpoint
-#              program's, `item.probe.<name>`, the probe program's, or `item.entry.<name>`, the entry
-#              program's, each sitting in no step (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, -3)
+#              program's, `item.probe.<name>`, the probe program's, `item.entry.<name>`, the entry
+#              program's, or `item.adopt.<name>`, the adopt program's, each sitting in no step
+#              (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, -3, TOOL-dLinkedLibrary-8)
 #   actor      `<kind>:<name>`, one actor of one kind: role, command, executor, hook or owner, or the
 #              bare `executor` or `owner`; a role's name is its role file's stem, such as gov-builder
 #   needs     the items it waits for: each entry a tag, or a list of tags any one of which meets it; []
@@ -123,7 +124,8 @@
 #   owner      the build that owns it
 #   routes     an inline table, one `<outcome> = "<target>"` per outcome: a declared item tag,
 #              "transition" for a cross-step move, or "stand-in:{prefix}/<home>/<file>", today's tool
-#              where the route reaches a later build. Inline, never an [item.routes] table, so the
+#              where the route reaches a later build; "end", on an `item.adopt.` row alone, ends the
+#              adopt program. Inline, never an [item.routes] table, so the
 #              tag index reads each row as one span.
 #   upstream   optional, the items whose returns' `## Establishes` rows it is handed and answers in its
 #              own `## Upstream`: one-line inline tables { item = "<tag>", gate = "record" | "measured" },
@@ -1188,6 +1190,16 @@ fields = "fb9eb079"
 kind = "record-kind.flake"
 version = 1
 fields = "414adfe6"
+
+[[record-version]]
+kind = "record-kind.census"
+version = 1
+fields = "198bbf54"
+
+[[record-version]]
+kind = "record-kind.ruling"
+version = 1
+fields = "1c8d2e1c"
 
 # The probe program's trigger causes (TOOL-dPlacedRequest-7 S3, I17): a point the policy key probe.points
 # names, the owner, an owner's observation at placement, a role's raised probe, and a patch build's red-first
@@ -2364,6 +2376,81 @@ outcomes = ["returned", "claimed", "unrunnable"]
 witness = { class = "history", by = "the probe record" }
 owner = "dTotalRecall"
 routes = { returned = "stand-in:{prefix}/loop/probe.py", claimed = "stand-in:{prefix}/unattended/unattended.sh", unrunnable = "stand-in:{prefix}/unattended/unattended.sh" }
+
+# ---- The adopt program (TOOL-dLinkedLibrary-8) -------------------------------------------------------
+# flow-steps' [adopt] table, run by the core's own `core.py adopt <verb>` where distribution is absent. Its
+# rows sit in no step; a terminal outcome routes to `end`, which an `item.adopt.` row alone may name. A census
+# and a practice ruling route to the seed's tool, the stand-in for item.test.seed while that row waits on
+# TOOL-dDeclaredLoop-118.
+
+[[item]]
+tag = "item.adopt.census"
+step = "none"
+actor = "command:adopt.census"
+needs = []
+inputs = ["layer.memory:the tracked tree at HEAD"]
+allowance = "records"
+returns = "record-kind.census@1"
+outcomes = ["taken"]
+witness = { class = "history", by = "record-kind.census@1" }
+owner = "dLinkedLibrary"
+routes = { taken = "stand-in:{prefix}/memory-tree/legacy_ledger.py" }
+
+[[item]]
+tag = "item.adopt.practices"
+step = "none"
+actor = "owner"
+needs = ["item.adopt.census"]
+inputs = ["layer.memory:record-kind.census@1"]
+allowance = "records"
+returns = "record-kind.ruling@1"
+outcomes = ["ruled", "pending", "defaulted"]
+witness = { class = "history", by = "record-kind.ruling@1" }
+owner = "dLinkedLibrary"
+routes = { ruled = "stand-in:{prefix}/memory-tree/legacy_ledger.py", pending = "item.adopt.practices", defaulted = "end" }
+waits = ["pending"]
+deadline = "policy.run.owner-deadline"
+on-deadline = "defaulted"
+
+[[item]]
+tag = "item.adopt.decisions"
+step = "none"
+actor = "role:gov-researcher"
+needs = ["item.adopt.census"]
+returns = "record-kind.research@1"
+outcomes = ["routed", "below-floor", "probe"]
+witness = { class = "history", by = "record-kind.research@1" }
+owner = "dLinkedLibrary"
+routes = { routed = "item.adopt.decisions-ratify", below-floor = "item.adopt.decisions", probe = "stand-in:{prefix}/loop/probe.py" }
+draws = { below-floor = "re-dispatch" }
+
+[[item]]
+tag = "item.adopt.decisions-ratify"
+step = "none"
+actor = "owner"
+needs = ["item.adopt.decisions"]
+inputs = ["layer.memory:record-kind.research@1"]
+allowance = "records"
+returns = "record-kind.ruling@1"
+outcomes = ["ratified", "declined", "defaulted"]
+witness = { class = "history", by = "record-kind.ruling@1" }
+owner = "dLinkedLibrary"
+routes = { ratified = "end", declined = "end", defaulted = "end" }
+deadline = "policy.run.owner-deadline"
+on-deadline = "defaulted"
+
+[[item]]
+tag = "item.adopt.reconstruct"
+step = "none"
+actor = "command:adopt.reconstruct"
+needs = ["item.adopt.census"]
+inputs = ["layer.memory:record-kind.census@1"]
+allowance = "records"
+returns = "record-kind.dossier@1"
+outcomes = ["done", "skipped"]
+witness = { class = "history", by = "record-kind.dossier@1" }
+owner = "dLinkedLibrary"
+routes = { done = "end", skipped = "end" }
 
 # One [[selects]] row per policy value that selects a component a layer point stands for
 # (TOOL-dDeclaredLoop-2 S8): `key` the policy key, `value` its value, `point` the layer point the value

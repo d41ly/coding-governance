@@ -7125,6 +7125,11 @@
     {
       "id": "check_census_plant",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "check_census_plant",
+      "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
     },
     {
@@ -7506,6 +7511,11 @@
       "id": "check_decline",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "check_decline_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "check_default",
@@ -8071,6 +8081,11 @@
       "id": "check_floor_off",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_floor_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "check_fold_refused",
@@ -8908,6 +8923,11 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "check_lease",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "check_lease_current",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -8946,6 +8966,11 @@
       "id": "check_ledger_header",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "check_ledger_homes",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "check_ledger_rows",
@@ -9553,6 +9578,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "check_origin_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "check_orphans",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -10008,6 +10038,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "check_practices_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "check_precommit_trigger",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -10346,6 +10381,11 @@
       "id": "check_recommendation_plant",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "check_reconstruct_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "check_record",
@@ -11403,6 +11443,11 @@
       "file": "tools/loop/splice.py"
     },
     {
+      "id": "check_split_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "check_ssh_keepalive",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -12016,6 +12061,11 @@
       "id": "check_trailer_parses",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "check_trailers_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "check_transition_channels",
@@ -14280,6 +14330,11 @@
     {
       "id": "derive_anchor",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "derive_anchor",
+      "kind": "function",
       "file": "tools/playbook/tag_index.py"
     },
     {
@@ -14536,6 +14591,16 @@
       "id": "derive_candidate",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "derive_candidate_id",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "derive_candidate_routes",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "derive_candidates",
@@ -17108,6 +17173,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "derive_practice_rank",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "derive_predictor_verdict",
       "kind": "function",
       "file": "tools/codebase-map/replay-phrases.py"
@@ -17268,6 +17338,11 @@
       "file": "tools/runlog/follow_through.py"
     },
     {
+      "id": "derive_ratify_listing",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "derive_reach",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
@@ -17409,6 +17484,11 @@
     },
     {
       "id": "derive_record_name",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "derive_record_origin",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
     },
@@ -18801,6 +18881,11 @@
       "id": "derive_tool_root",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "derive_tool_root",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "derive_tool_root",
@@ -22470,6 +22555,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/memory-tree/annotations.py"
     },
     {
@@ -25900,6 +25990,11 @@
     {
       "id": "print_written",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "print_written",
+      "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
     },
     {
@@ -26918,6 +27013,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_blob",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "read_blob_at",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
@@ -27143,6 +27243,11 @@
       "file": "tools/loop/probe.py"
     },
     {
+      "id": "read_build_records",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "read_build_refs",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -27216,6 +27321,16 @@
       "id": "read_calls",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
+    },
+    {
+      "id": "read_candidate_ids",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "read_candidates",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_canon_refusal",
@@ -27471,6 +27586,11 @@
       "id": "read_checks_mode",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "read_ci_jobs",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_cited_ids",
@@ -27916,6 +28036,11 @@
       "id": "read_decision_ids",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "read_decision_lifecycle",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_decision_ref",
@@ -29590,6 +29715,11 @@
     {
       "id": "read_key",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "read_key",
+      "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
     {
@@ -30375,6 +30505,11 @@
     {
       "id": "read_map_root",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "read_map_root",
+      "kind": "function",
       "file": "tools/memory-tree/annotations.py"
     },
     {
@@ -30446,6 +30581,11 @@
       "id": "read_memory_root",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "read_memory_root",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_memory_root",
@@ -30586,6 +30726,11 @@
       "id": "read_named_paths",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "read_named_records",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_named_specs",
@@ -32458,6 +32603,11 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "read_round",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "read_rounds_of",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -32476,6 +32626,11 @@
       "id": "read_routing",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_routing_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_routing_rows",
@@ -33401,6 +33556,11 @@
       "id": "read_stats",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "read_status",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_stderr_tail",
@@ -37616,6 +37776,11 @@
       "id": "render_path_spellings",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
+    },
+    {
+      "id": "render_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "render_pause_summary",
@@ -42008,6 +42173,11 @@
       "file": "tools/loop/adapt.py"
     },
     {
+      "id": "run_adopt",
+      "kind": "function",
+      "file": "tools/playbook/core.py"
+    },
+    {
       "id": "run_adopter",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -42233,6 +42403,11 @@
       "file": "tools/loop/breakpoints.py"
     },
     {
+      "id": "run_budget",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "run_budget_case",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -42411,6 +42586,11 @@
       "id": "run_census",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "run_census",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "run_census_adopter_receipt",
@@ -42731,6 +42911,11 @@
       "id": "run_deadline_patch",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "run_decisions",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "run_declaration_command",
@@ -43085,6 +43270,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/annotations.py"
     },
     {
@@ -43281,6 +43471,11 @@
       "id": "run_fixture_git",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "run_fixture_git",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "run_fixture_git",
@@ -43606,6 +43801,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/loop/review_bounds.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "run_git",
@@ -45075,6 +45275,11 @@
     {
       "id": "run_practices",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "run_practices",
+      "kind": "function",
       "file": "tools/playbook/core.py"
     },
     {
@@ -45366,6 +45571,11 @@
       "id": "run_recommend",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_reconstruct",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "run_record_arms",
@@ -45895,6 +46105,11 @@
     {
       "id": "run_selftest",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "run_selftest",
+      "kind": "function",
       "file": "tools/memory-tree/annotations.py"
     },
     {
@@ -46361,6 +46576,11 @@
       "id": "run_tick_over",
       "kind": "function",
       "file": "tools/unattended/resume-tick.test.sh"
+    },
+    {
+      "id": "run_tool",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "run_tool",
@@ -47776,6 +47996,11 @@
       "id": "scan_path_literal_file",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "scan_practices",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "scan_predicate_population",
@@ -53355,6 +53580,11 @@
     {
       "id": "write_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "write_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
     },
     {
@@ -53425,6 +53655,11 @@
     {
       "id": "write_fixture_files",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "write_fixture_files",
+      "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
     },
     {
@@ -53436,6 +53671,11 @@
       "id": "write_fixture_gov_ref",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "write_fixture_lease",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "write_fixture_lines",
@@ -53908,9 +54148,19 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "write_labels",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "write_landed_dependent",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_landed_dossier",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "write_landed_notices",
@@ -54936,6 +55186,11 @@
       "id": "write_routing",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "write_routing_record",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "write_row_order",

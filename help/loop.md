@@ -2131,6 +2131,29 @@ While the build waits, its lease is renewed under `leases.renewal: progress`: ea
 claim writes that finds no transition differing from the lease's `witness` renews on the oldest open
 question to the build and keeps that `witness`.
 
+## The adopt program and its `end` target
+
+A repository adopting gov over practices of its own runs the adopt program, `core.py adopt <verb>`, whose
+verbs, flags and policy keys are on [the adopt program's page](adopt.md). Its five items, tagged
+`item.adopt.<name>`, sit in no step, as the entry, review and probe programs' items do, and `--check`
+prints them as `loop: program adopt`.
+
+| Item | Actor | Needs | Returns |
+|---|---|---|---|
+| `item.adopt.census` | `command:adopt.census` | none | one `census` record per practice |
+| `item.adopt.practices` | `owner` | `item.adopt.census` | your `ruling` on one practice |
+| `item.adopt.decisions` | `role:gov-researcher` | `item.adopt.census` | the routing record, two raters' labels settled |
+| `item.adopt.decisions-ratify` | `owner` | `item.adopt.decisions` | your `ruling` on a `major` or `split` candidate |
+| `item.adopt.reconstruct` | `command:adopt.reconstruct` | `item.adopt.census` | the dossiers for the code no dossier claims |
+
+The program has no step and so no exit item, so its terminal outcomes route to `end`: a practice past
+your deadline, `defaulted`, a ratification and a reconstruction each end there. `end` is admitted on an
+`item.adopt.` row alone, and the check refuses it on any other row, naming the row. A census and a
+practice ruling route to the ledger seed's tool, `legacy_ledger.py`, which imports or translates each
+practice its ruling names. `item.adopt.practices` waits on you through its `pending` outcome, and
+`item.adopt.decisions` comes back to itself on `below-floor`, drawing `re-dispatch` on the build's
+rework budget each round.
+
 ## Testing outside Test: the probe program
 
 A probe is a test any item can ask for, outside the Test step: an owner's observation checked before it

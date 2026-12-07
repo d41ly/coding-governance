@@ -969,3 +969,49 @@ readers-none = "queried by tag through the annotation lookup the annotations.loo
 lifecycle = "generated"
 check = "codebase-map coverage + freshness"
 purpose = { text = "gov:note and gov:feature rows of tracked code, queried by tag and never loaded whole", source = "owner" }
+
+[[record-kind]]
+name = "census"
+tag = "record.census"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-build-*-census-*.md"
+id-rule = "<date>-build-<unit id>-census-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.census.required", fields = ["Class", "Practice", "Instances", "Paths", "Rank", "State", "Taken at", "Caused-by"] }
+writer = "gov_record.py new census"
+readers = []
+readers-none = "no work-order read key hands it; adopt_program.py reads it"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "one practice of an adopter's tree, written by adopt census", source = "owner" }
+cardinality = { caused-by = { per-source = "1", per-target = "many" } }
+unarmed = "no adoption in this tree; core.py adopt arms it"
+
+[[record-kind]]
+name = "ruling"
+tag = "record.ruling"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-build-*-ruling-*.md"
+id-rule = "<date>-build-<unit id>-ruling-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.ruling.required", fields = ["Subject", "Ruling", "Ruled by", "Reason", "Caused-by"] }
+writer = "gov_record.py new ruling"
+readers = []
+readers-none = "no work-order read key hands it; adopt_program.py reads it"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions", source = "owner" }
+cardinality = { caused-by = { per-source = "1", per-target = "many" } }
+unarmed = "no adoption in this tree; core.py adopt arms it"
+
+[[record-kind]]
+name = "baseline"
+tag = "record.baseline"
+layer = "layer.memory"
+home = "ledger"
+id-rule = ""
+schema = { form = "rows", fields = [] }
+writer = "legacy_ledger.py seed"
+readers = []
+readers-none = "no work-order read key hands it; adopt_program.py reads it"
+lifecycle = "current-state"
+check = "ledger"
+purpose = { text = "a ledger's population file, one row per kept key, written by legacy_ledger.py seed", source = "owner" }
