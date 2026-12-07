@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-12 — sessions bound on every source, a card never silently undelivered, and each compaction flushed, journaled and re-oriented
 
-**Status:** INPROGRESS · rev-8 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 17 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0290@b1905801 whole
 **Carries:** node:record-kind.session-binding
@@ -22,7 +22,10 @@
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
 | [2026-12-07-prompt-TOOL-dWellOiledMachine-12-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-1-prompt-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dWellOiledMachine-12-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-12-3-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-3-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-12-4-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-4-spec-writer.md) | log | — |
 | [2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback-brief.md) | journal | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback2-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback2-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -123,7 +126,11 @@ summary drops; and the card is held under the harness's re-attachment cap (night
   on one line. `tools/playbook/render_playbook.py#write_pointer_or_copy` writes after a claude pointer's
   imports a `# Compact instructions` heading and the lines
   `tools/playbook/render_playbook.py#render_unit_slots` expands for a `<!-- units:
-  unit.compact-instructions -->` slot, only when it selects a unit; and
+  unit.compact-instructions -->` slot, only when it selects a unit, leaving out of the section every
+  unit the slot reaches only through `reader.every`: at this base the overlay's level-0 adopter rules in
+  `.governance/instructions.toml` are scoped `reader.every`, and
+  `tools/playbook/instruction_units.py#derive_unit_selection` selects them for every selector, so with no
+  `unit.compact-instructions` row the slot selects them and the pointer still gains no section; and
   `tools/playbook/render_playbook.py#write_entry_file` reads a pointer as `pointer, current` only when its
   bytes equal that render, rewriting without `--force` one holding the scope's imports alone or with a
   prior section. `--check-render` does not check the section: the base `check_import_line` reads a pointer
@@ -298,6 +305,16 @@ Keep each decision with its condition, the options it rejected, and every open f
   `memory/map/generated/symbols.json` (re-rendered at the close for the new hooks and functions)
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
   closing this spec
+- `memory/map/features/runtime.md`: the runtime dossier claims the gate-legs key `runtime session-binding
+  fixtures` and the harness-hooks keys `PreCompact tools/runtime/session-binding.sh` and `SessionStart
+  tools/runtime/session-binding.sh`, which the commit hooks require of a new leg and new hooks
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's `last-audit` re-stamp, since the commit stages files
+  the manifest watches
+- `.lexicon.conf`: the verb-offender pin re-measured for three arrivals (PINNED 2026-12-07): `hold_lock`,
+  the name S2 and two siblings' hands-off rows fix, and `wrong_shell_at` and `refuse_wrong_shell` in the
+  inline `refuse_wrong_shell` block of `tools/runtime/session-binding.sh`
+- `tools/run-gates/selftest-budgets.txt` and `tools/govkit/subject-pins.tsv`: the budget row and the
+  subject pin of the new held leg `runtime session-binding fixtures`
 
 ### Alternatives rejected
 
@@ -367,8 +384,9 @@ The fixture is a scratch repository, a stub payload per source, a stub capabilit
   names handles, a decision's condition, rejected options and open forks, and `--check-render --scope
   entry-files` over that target exits 0; on the live tree `grep -F "item TOOL-dWellOiledMachine-12 · step
   S9" memory/builds/dWellOiledMachine/RUN.md` prints the proposal naming `unit.runtime.compact-keep-list`,
-  and `--check-render --scope entry-files` exits 0 with `CLAUDE.md` unchanged.
-  Red when: the fixture lacks a class, a check reds, the live pointer changes, or no proposal is filed.
+  and `--check-render --scope entry-files` exits 0 with `CLAUDE.md` unchanged, the `reader.every` units the
+  slot also selects left out of the section, so `grep -c "# Compact instructions" CLAUDE.md` prints 0.
+  Red when: a `reader.every` unit lands in the section, the fixture lacks a class, a check reds, the live pointer changes, or no proposal is filed.
 - **AC8** — When `python session_binding.py --fixture --plant card-cap` plants a measured
   `reattach-cap-bytes` row of 4096 in the stub table and a 5000-byte card body, `--card --append` exits
   2 naming `reattach-cap-bytes`, 4096 and 5000; with the row `unmeasured` the card's `cap —` line names
@@ -385,7 +403,7 @@ The fixture is a scratch repository, a stub payload per source, a stub capabilit
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `check-wiring self-test` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `install-prefix self-test` · `push-main self-test` · `settings-merge selftest` · `spec-tokens self-test` · `chain-packet self-test` · `dead-path carriers self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `kit-placeholders self-test` · `foreign-prefix parity (every self-test at three prefixes)` · `leak shapes (every leftover ends within its bound)` · `run-gates evidence` · `recall floor` · `recall floor arms` · `backlog migration selftest` · `build-index selftest` · `check-arms selftest` · `code record` · `corpus-ids selftest` · `gotchas selftest` · `govkit acceptance matrix` · `memory-recall kit selftest` · `playbook render selftest` · `routed-commits selftest` · `row-grammar selftest`
+`manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `policy fixtures` · `check-wiring self-test` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `install-prefix self-test` · `push-main self-test` · `settings-merge selftest` · `spec-tokens self-test` · `chain-packet self-test` · `dead-path carriers self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `kit-placeholders self-test` · `foreign-prefix parity (every self-test at three prefixes)` · `leak shapes (every leftover ends within its bound)` · `run-gates evidence` · `recall floor` · `recall floor arms` · `backlog migration selftest` · `build-index selftest` · `check-arms selftest` · `code record` · `corpus-ids selftest` · `gotchas selftest` · `govkit acceptance matrix` · `memory-recall kit selftest` · `playbook render selftest` · `routed-commits selftest` · `row-grammar selftest` · `straggler-guard arms` · `govkit selftest` · `govkit refusal join` · `runtime session-binding fixtures`
 
 New arm: tools/runtime/session_binding.py · covers AC1 AC3 AC4 AC5 AC6 AC8 AC9 · each plant staged against a writer with the lock, the exit-0 hook path and the checkpoint removed in turn · none
 New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC8 · a hook-run replay over an over-cap render, staged by the base `write_card`, which exits 2 · none
@@ -475,6 +493,11 @@ New arm: tools/playbook/render_playbook.py · covers AC7 · a claude pointer ren
 - rev-8 · 2026-12-07 · §2 S9 · §4 Inventory, Files touched · §5 · §6 AC7 · §7 · §8 F8 · S9's row filed as
   a proposal (F8), its tag valid, its renderer functions named; by the brief
   2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback-brief.
+- rev-9 · 2026-12-07 · §2 S9 · §4 Files touched · §6 AC7 · §7 · the leg S11 creates named on the leg line,
+  with `straggler-guard arms`, `govkit selftest` and `govkit refusal join`, whose guards the new paths trip;
+  Files touched declares the five paths the commit hooks required, each with its reason; S9 and AC7 leave
+  out of the pointer's section the units a slot reaches only through `reader.every`, as the saved pass
+  built it; by the brief 2026-12-07-prompt-TOOL-dWellOiledMachine-12-handback2-brief.
 
 ## 10. Reuse audit
 
