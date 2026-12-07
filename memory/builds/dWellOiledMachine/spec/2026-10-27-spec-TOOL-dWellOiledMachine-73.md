@@ -183,8 +183,9 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the 
   readers' own legacy fallback gives. (c) Leave `--path` printing the binding: `readCard` already
   falls back to the legacy file, but `tools/roles/handoff.py#resolve_card_path` refuses a printed
   path naming no file, so a no-kit install's handoff reads no card. Recommendation: (b), no spawn,
-  and AC1 and AC2 observe the same file under (a) and (b). RESOLVED (agent, 2026-12-07, delegated, `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`):
-  (b): (a) undoes 38's no-Python decision on every guarded write, (c) leaves a no-kit handoff with no card.
+  and AC1 and AC2 observe the same file under (a) and (b). RESOLVED (agent, 2026-12-07, delegated): (b), by
+  `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`: (a) undoes 38's no-Python
+  decision on every guarded write, (c) leaves a no-kit handoff with no card.
   widens: none · relaxes: none
   options: (b) > (a) > (c) · pick: (b) · admitted-by: principle.p18
 
