@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-77 — a session is bound as the owner only when no machine launcher started it
 
-**Status:** INPROGRESS · rev-4 · 2026-12-06 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-5 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 18 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,9 @@
 |---|---|---|
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-77-deviation-771.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-77-deviation-771.md) | deviation | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-77-1-prompt-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-1-prompt-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md) | log | — |
+| [2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md](../prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-79 |
 
 <!-- /gen:spec-records -->
@@ -27,10 +30,11 @@ session no machine launcher started.
 
 ## 2. Scope (IN)
 
-- **S1** — The bind rule. `bind` (`tools/runtime/session_binding.py`, 12 S3) sets `owner` to the act
-  id when the launch environment carries `GOV_ACT`; else to `machine`, with `act: none`, when it
-  carries `GOV_SESSION_KIND` of any value; else `owner: yes`. The record's `owner` field (12 S1) gains
-  the value `machine`. Observed by AC1, AC2.
+- **S1** — The bind rule. `bind` (`tools/runtime/session_binding.py#run_bind`, which 12 S3 built)
+  sets `owner` to the act id when the launch environment carries `GOV_ACT`; else to `machine`, with
+  `act: none`, when it carries `GOV_SESSION_KIND` of any value; else `owner: yes`. The record's `owner`
+  field (12 S1) gains the value `machine` in `tools/runtime/session_binding.py#FIELD_CHECKS`, whose
+  `owner` check admits only `yes` or an act id at this base. Observed by AC1, AC2.
   Every reader of `owner` compares it with `yes` or reads an act id, and none spells `machine`:
   `intake.py hook` (TOOL-dWellOiledMachine-4 S4)
   writes only for `yes`; the record door's owner path (TOOL-dWellOiledMachine-58 S5) admits only
@@ -39,18 +43,21 @@ session no machine launcher started.
 - **S2** — The tick's launch marked. The launcher script `resume-tick.sh` writes gains one statement
   before its `claude -p --resume` line (`tools/unattended/resume-tick.sh@7bafcaae:584`),
   `export GOV_SESSION_KIND=machine`, beside its `PATH` export, so the tick's headless resume binds
-  `machine` in the window before TOOL-dWellOiledMachine-6 S11 moves that launch onto `launch_act`.
-  Observed by AC2.
+  `machine` in the window before TOOL-dWellOiledMachine-6 S11 moves that launch onto `launch_act`. The
+  script's own comment above the launcher, `# THE LAUNCHER: four statements`
+  (`tools/unattended/resume-tick.sh@7bafcaae:570`), is re-counted to five. Observed by AC2.
 - **S3** — The launcher's marker kept. `launch_act` already returns its environment copy with
   `GOV_SESSION_KIND=act` (`tools/runtime/launch.py#launch_act`, TOOL-dWellOiledMachine-10 S7);
   TOOL-dWellOiledMachine-37's environment allowlist must keep it after its filter, which this unit
   hands to that unit (§3 Edges). Observed by AC3.
-- **S4** — The security line corrected. 12 §5 prices only `GOV_ACT`; spec 12 takes a rev bump at this
-  unit's pass stating S1's rule and its limit, its §9 line naming this unit and finding 63. The limit:
-  a headless session a person starts by hand, outside every launcher, binds `owner: yes`, since that
-  person is the owner. Observed by AC4.
-- **S5** — The page. `help/runtime.md`'s session-binding section, which TOOL-dWellOiledMachine-12
-  writes, names the `machine` value and the marker that selects it. Observed by AC5.
+- **S4** — The security line stated. 12 §5 prices only `GOV_ACT`, and spec 12 is CLOSED and frozen
+  (BUILD-METHOD M4), so S1's rule and its limit are stated in this spec's own §5 risks line and on S5's
+  page, beside the `machine` value. The limit: a headless session a person starts by hand, outside
+  every launcher, binds `owner: yes`, since that person is the owner. Finding 63 closes with this
+  unit's own pass. Observed by AC4.
+- **S5** — The page. `help/runtime.md`'s section `## Session bindings: every start, the card's
+  delivery and each compaction`, which TOOL-dWellOiledMachine-12 wrote, names the `machine` value, the
+  marker that selects it, and S4's limit beside them. Observed by AC4, AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -72,15 +79,21 @@ session no machine launcher started.
 
 ### Evidence
 
-- 12 S3 sets `owner: yes` and `act: none` whenever `GOV_ACT` is absent (spec 12 §2 S3).
-- The tick's launcher script is four statements, a `PATH` export, a
+- 12 S3 sets `owner: yes` and `act: none` whenever `GOV_ACT` is absent
+  (`tools/runtime/session_binding.py#run_bind`).
+- The tick's launcher script is four statements (PINNED 2026-12-07), a `PATH` export, a
   `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` export, a `cd` and the
   `claude -p --resume %q --dangerously-skip-permissions --max-turns %q %q` line
-  (`tools/unattended/resume-tick.sh@7bafcaae:584`), with no `GOV_ACT` and no other marker.
+  (`tools/unattended/resume-tick.sh@7bafcaae:584`), with no `GOV_ACT` and no other marker; S2 makes it
+  five, and re-counts the script's comment that names four (`tools/unattended/resume-tick.sh@7bafcaae:570`).
 - The population of headless launches at this base, DERIVED by
   `git grep -n "claude -p" -- tools skills .githooks` and `git grep -n "launch_act(" -- tools skills`:
-  the tick's launcher line, and `launch_act`, which the conformance fixture's `run_probe`
-  (`tools/runtime/conformance.py#run_probe`) and the spike call. `run_live`
+  the tick's launcher line, and `launch_act`, which `tools/runtime/act.py#build_act_launch`, the
+  conformance fixture's `run_probe` (`tools/runtime/conformance.py#run_probe`) and the spike's
+  `run_case` (`tools/runtime/spike.py#run_case`) call. `build_act_launch` adds `GOV_ACT` to the
+  environment `launch_act` returns, so its sessions bind the act id under S1 as under 12 S3, and the
+  verdict is unchanged. The runtime selftest's `PROBE` (`tools/runtime/selftest.py#PROBE`) calls
+  `launch_act` too, and is a test. `run_live`
   (`tools/policy/check_policy.py#run_live`) launches headless sessions too, through `launch.py argv`,
   inside a scratch repository it builds, so its sessions bind in that repository's common directory,
   never in this one's; it is a fixture, outside the population as every test is.
@@ -93,8 +106,8 @@ session no machine launcher started.
 
 - `tools/runtime/session_binding.py`: S1, its fixture plant
 - `tools/unattended/resume-tick.sh`: S2
-- `help/runtime.md`: S5
-- `memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md`: S4's rev bump
+- `help/runtime.md`: S4's limit, S5
+- `memory/map/generated/symbols.json`: the `gen_map` re-render, since S1's fixture plant adds a symbol
 - `memory/LIVE.md`, `memory/backlog/TOOL.md` and `memory/builds/dWellOiledMachine/README.md`: moved by
   closing this spec
 
@@ -110,7 +123,10 @@ session no machine launcher started.
 - perf / scale — none.
 - error / empty / loading states — an empty `GOV_SESSION_KIND` still marks a machine launch.
 - observability — the binding names `owner: machine`.
-- risks — a new launcher added without the marker binds `owner: yes`; S4 states the population, and
+- risks — the rule (S1): `GOV_ACT` binds the act id, `GOV_SESSION_KIND` of any value binds `machine`,
+  and only a session carrying neither binds `owner: yes`. Its limit (S4): a headless session a person
+  starts by hand, outside every launcher, binds `owner: yes`, since that person is the owner; and a new
+  launcher added without the marker binds `owner: yes` too. §4 Evidence states the population, and
   `launch_act` is the one route TOOL-dWellOiledMachine-6 S11 and -28 move the rest onto.
 - testing — AC1 to AC5 and the arm in §7.
 - migration — none: existing bindings keep their value until the session rebinds.
@@ -129,10 +145,9 @@ session no machine launcher started.
   `python -c "import sys; sys.path.insert(0, 'tools/runtime'); import launch; print(launch.launch_act('item.x', {'fan': 2, 'role': 'r', 'text': 't'}, 'claude-code', {})[1]['GOV_SESSION_KIND'])"`
   runs, it prints `act`.
   Red when: an act launch carries no marker.
-- **AC4** — When
-  `grep -n "TOOL-dWellOiledMachine-77" memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md`
-  runs, its §9 carries the rev line and its §5 states the rule and its limit.
-  Red when: spec 12 still prices only `GOV_ACT`.
+- **AC4** — When `grep -n "by hand, outside every launcher" help/runtime.md` runs, it prints the
+  session-binding section's line stating that such a headless session binds `owner: yes`.
+  Red when: the page names no limit, as it names none at this base.
 - **AC5** — When `grep -n "owner: machine" help/runtime.md` runs, it prints the session-binding
   section's line naming `GOV_SESSION_KIND`.
   Red when: the page names no `machine` owner.
@@ -169,6 +184,11 @@ New arm: tools/runtime/session_binding.py · covers AC1 AC2 · the tick-environm
   `help/runtime.md` section §5 already named; Files touched names it and the close's index files; §7
   is re-derived by `--legs-for` over those paths; every bare line citation is re-cited by section,
   symbol or blob-pinned line; by the brief 2026-12-06-prompt-TOOL-dWellOiledMachine-82-alignment-brief.
+- rev-5 · 2026-12-07 · §2 S1, S2, S4, S5 · §4 Evidence, Files touched · §5 risks · AC4 · S4's security
+  line moved off CLOSED spec 12 into this spec's §5 and S5's `help/runtime.md` section, and AC4
+  re-pointed to that page; S1 names `FIELD_CHECKS` and `run_bind`; the launcher re-counted and
+  `build_act_launch` added to the population; Files touched drops spec 12 and adds the symbol map; by the
+  brief 2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.
 
 ## 10. Reuse audit
 

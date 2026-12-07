@@ -370,3 +370,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T07:43:22Z dispatch · item 2d040ff4 TOOL-dWellOiledMachine-12 · reason memory/map/generated/CARDS.md
 
 2026-12-07T08:08:28Z dispatch · item a0480181 TOOL-dWellOiledMachine-77 · reason help/runtime.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-12.md tools/runtime/session_binding.py tools/unattended/resume-tick.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-77-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-77.md
+
+2026-12-07T08:15:17Z brief · item TOOL-dWellOiledMachine-77 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-07T08:30:51Z draw · re-dispatch · TOOL-dWellOiledMachine-77 · 56/258 · 20261207T083051Z-2d4aa8
+
+2026-12-07T08:30:51Z dispatch · item 88402452 TOOL-dWellOiledMachine-77 · reason memory/map/generated/symbols.json
