@@ -182,7 +182,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-11 — workspaces by `build.worktree`: the allocator, the commit queue, integration before release, and a sweep that reaps only what it allocated](spec/2026-10-26-spec-TOOL-dWellOiledMachine-11.md) | 20 | 2 | CLOSED | rev-8 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-33 — the `Gov-*` trailers written from the binding at every commit site, and the commit-key check at the push and in `commit-msg`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-33.md) | 21 | 2 | CLOSED | rev-10 | 2026-12-07 |
 | [TOOL-dWellOiledMachine-35 — the session node derived from bindings: `runs-in` and `after`, acts and sessions as native-id classes, the live inbox and the card's session list](spec/2026-10-26-spec-TOOL-dWellOiledMachine-35.md) | 22 | 2 | CLOSED | rev-8 | 2026-12-08 |
-| [TOOL-dWellOiledMachine-40 — the commit queue pushes the build's branch as `build.push` says, taking no lander lock and running no bar but a declared branch bar](spec/2026-10-26-spec-TOOL-dWellOiledMachine-40.md) | 23 | 2 | DEFERRED | rev-4 | 2026-12-06 |
+| [TOOL-dWellOiledMachine-40 — the commit queue pushes the build's branch as `build.push` says, taking no lander lock and running no bar but a declared branch bar](spec/2026-10-26-spec-TOOL-dWellOiledMachine-40.md) | 23 | 2 | CLOSED | rev-4 | 2026-12-08 |
 | [TOOL-dWellOiledMachine-55 — the transport points in Runtime's `[extend]`: a lease store with git refs its only adapter and its conformance probes, a doorbell, and an offer source](spec/2026-10-26-spec-TOOL-dWellOiledMachine-55.md) | 24 | 2 | DEFERRED | rev-6 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-60 — the landing, its lease beat and its `landed` notice in one atomic push, and the commit queue's push through the same fence](spec/2026-10-26-spec-TOOL-dWellOiledMachine-60.md) | 25 | 2 | DEFERRED | rev-5 | 2026-12-06 |
 | [TOOL-dWellOiledMachine-58 — the record door: every coordination write bound to its writer's session binding, and the two closing items it admits](spec/2026-10-26-spec-TOOL-dWellOiledMachine-58.md) | 26 | 2 | DEFERRED | rev-8 | 2026-11-02 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 529 bound to this build, across 4 record folder(s).
+Records: 530 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -456,7 +456,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-08-build-TOOL-dWellOiledMachine-35-widen-28.md`, `2026-12-07-build-TOOL-dWellOiledMachine-77-widen-25.md` and 26 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-967-acceptance-ledger.md` and 41 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-967-acceptance-ledger.md` and 42 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

@@ -66,6 +66,13 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   whose `live-inbox` row reads `yes` then `no`; `build_index` over that clone; the `act` and `session` native
   rows through `read_native_classes`; and their two `record_causes.py --print-*` resolvers there and in a
   clone holding no binding (TOOL-dWellOiledMachine-35 AC1-AC5, AC8).
+- the commit queue's build push over a bare remote and two clones pushing through a copy of the repository's
+  pre-push hook, a build of five units planted: one event sequence under each `build.push` value, its
+  `build push —` lines against S1's table and `ls-remote` at the last pushed commit; units 1-3's returns made
+  by a child that is then killed, and the other clone's `next.py` naming unit 4 from the fetched branch; a
+  push from that clone while the first holds `push-main-active` and a landing's 60-second stub bar, its
+  `pushes.log` end reading `skip-nondefault`, then `branch-gated` under a declared branch bar; and a push
+  from the lander's git dir leaving its three verdict files byte-equal (TOOL-dWellOiledMachine-40 AC1-AC4).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -1426,6 +1433,221 @@ def test_session_node():
         shutil.rmtree(top, onexc=set_writable)
 
 
+BP_IDS = [f"TOOL-tFx-{n}" for n in range(1, 6)]
+# S1's table, spelled here and not read from commit_queue.PUSH_DUE, so a moved row in the module reds.
+BP_TABLE = {"every-item": ["item-witness", "pass-commit", "landing"], "every-pass": ["pass-commit", "landing"],
+            "every-transition": ["transition", "landing"], "at-landing": ["landing"]}
+BP_STATES = "bound\t5400\n" + "".join(f"unit\t{u}\tREADY\n" for u in BP_IDS)
+
+
+def write_bp_act(clone, n):
+    """An act pending record bound to unit `TOOL-tFx-<n>`'s pass item, as `build_act_launch` writes one; -> its id."""
+    import act
+    act_id = f"act-{n:012x}"
+    key = f"item.build.unit-pass@TOOL-tFx-{n}#0a1b2c3d"
+    act.write_act_pending({"act": act_id, "item": "item.build.unit-pass", "work-order": f"{key}·task-sha 9b1c44e0a2f7",
+                           "harness": "claude-code", "session": f"6c1f0b8e-2a7d-4f43-9e0b-{n:012x}", "node": "a",
+                           "cause": key, "epoch": "1", "transcript": "claude-code:-", "state": "running"}, clone)
+    return act_id
+
+
+def run_bp_queue(cwd, call, env):
+    """-> (exit, stdout lines, stderr) of `commit_queue.<call>` run as a child in `cwd` under `env`."""
+    code = f"import sys; sys.path.insert(0, {str(HERE)!r}); import commit_queue as q; q.{call}"
+    p = subprocess.run([sys.executable, "-c", code], cwd=cwd, env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=600)
+    return p.returncode, p.stdout.replace("\r", "").splitlines(), p.stderr.strip()
+
+
+def write_bp_returns(clone, acts):
+    """AC2's child: each act's unit return committed at `pass-commit`, its work file and then the acceptance record
+    naming that commit, which the position engine reads a unit `built` by; then `returns made`, and a sleep for its
+    killer. A record names a sha, so it cannot ride in the commit it names."""
+    import commit_queue
+    sys.path.append(str(launch.resolve_kit_dir("memory-tree", "build_records.py", HERE)))
+    from build_records import write_acceptance
+    for n, act_id in acts.items():
+        (clone / f"ret-{n}.txt").write_text(f"unit {n}'s return\n", encoding="utf-8")
+        sha = commit_queue.write_return_commit(clone, "tFx", clone, act_id, [f"ret-{n}.txt"], "pass-commit")
+        rec = write_acceptance(clone, "tFx", f"TOOL-tFx-{n}", sha, "stand-in", [("true", 0, "0" * 12)], today="2026-01-01")
+        commit_queue.write_return_commit(clone, "tFx", clone, act_id, [rec], "pass-commit")
+    print("returns made", flush=True)
+    time.sleep(600)
+
+
+def write_bp_policy(clone, value):
+    """`build.push = <value>` beside `trace.identity`, committed on main and pushed, the revision the policy kit reads."""
+    import bindings
+    bindings.run_fixture_git(clone, "checkout", "-q", "main")
+    (clone / ".governance" / "policy.toml").write_text(f'[trace]\nidentity = "session"\n\n[build]\npush = "{value}"\n',
+                                                        encoding="utf-8", newline="\n")
+    bindings.run_fixture_git(clone, "commit", "-q", "--no-verify", "--allow-empty", "-am", f"policy {value}")
+    bindings.run_fixture_git(clone, "push", "-q", "--no-verify", "origin", "main")
+
+
+def read_push_end(clone):
+    """The `decision=` of the last `ev=end` line of the clone's `runlog/pushes.log`, or None."""
+    import bindings
+    log = pathlib.Path(bindings.run_fixture_git(clone, "rev-parse", "--path-format=absolute", "--git-common-dir"),
+                       "runlog", "pushes.log")
+    ends = [ln for ln in (log.read_text(encoding="utf-8").splitlines() if log.is_file() else []) if "\tev=end" in ln]
+    fields = dict(f.partition("=")[::2] for f in ends[-1].split("\t")) if ends else {}
+    return fields.get("decision")
+
+
+def test_build_push():
+    """TOOL-dWellOiledMachine-40 AC1-AC4: a bare remote and two clones `na` and `nb` under the temp dir, each pushing
+    through a copy of the repository's pre-push hook, the build `tFx` of five units planted on main. AC1 replays one
+    event sequence under each `build.push` value; AC2 commits units 1-3's returns in a child that is then killed,
+    and `nb` reads the pushed branch; AC3 pushes from `nb` while `na` holds `push-main-active` and a landing whose
+    stub bar sleeps 60 s; AC4 pushes from `na`'s git dir over its planted verdict files."""
+    import bindings
+    import spike
+    pos = launch.resolve_kit_dir("loop", "position.py", HERE)
+    sys.path.append(str(pos))
+    import position
+    root = pathlib.Path(subprocess.run(["git", "-C", str(HERE), "rev-parse", "--show-toplevel"], capture_output=True,
+                                       text=True, encoding="utf-8", timeout=60).stdout.strip())
+    top = pathlib.Path(tempfile.mkdtemp(prefix="bp"))
+    landing = None
+    try:
+        hooks = top / "hooks"
+        hooks.mkdir()
+        shutil.copyfile(root / ".githooks" / "pre-push", hooks / "pre-push")
+        na = bindings.build_bindings_fixture(top)
+        nb = bindings.add_fixture_clone(top, "nb")
+        for clone in (na, nb):
+            bindings.run_fixture_git(clone, "config", "core.hooksPath", hooks.as_posix())
+        files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tool:TOOL"\n',
+                 "memory/builds/tFx/README.md":
+                     "---\nslug: tFx\nnode: a\nopened: 2026-01-01\nstreams: tooling\nroster: TOOL\nids: %s\n---\n\n# tFx\n\n"
+                     "<!-- gen:build-index -->\n**Build status:** OPEN · 5 unit(s)\n\n<!-- gen:build-units -->\n"
+                     "| Unit | Status | Rev | Last change |\n|---|---|---|---|\n%s<!-- /gen:build-units -->\n"
+                     "<!-- /gen:build-index -->\n" % (" ".join(BP_IDS), "".join(
+                         f"| [{u} — u](spec/2026-01-01-spec-{u}.md) | INPROGRESS | rev-1 | 2026-01-01 |\n" for u in BP_IDS)),
+                 "memory/builds/tFx/RUN.md": "# tFx run\n\n## Run facts\nphase: BUILDING\nbase: %s\nwitness: %s\nmode: slug\n"
+                                            % ("0" * 40, "0" * 40)}
+        files.update({f"memory/builds/tFx/spec/2026-01-01-spec-{u}.md": position.render_spec(u, "INPROGRESS") for u in BP_IDS})
+        for rel, text in files.items():
+            (na / rel).parent.mkdir(parents=True, exist_ok=True)
+            (na / rel).write_text(text, encoding="utf-8", newline="\n")
+        bindings.run_fixture_git(na, "add", "-A")
+        bindings.run_fixture_git(na, "commit", "-q", "--no-verify", "-m", "the build tFx")
+        env = bindings.build_fixture_env() | {"GOV_POSITION_STATES": BP_STATES, "PYTHONIOENCODING": "utf-8"}
+        env = {k: v for k, v in env.items() if not k.startswith("GOV_") or k == "GOV_POSITION_STATES"}
+        acts = {n: write_bp_act(na, n) for n in range(1, 4)}
+
+        # AC1: one sequence of the four events under each value, a return committed at each. Its queue is `tAc1`,
+        # a build with no README, so each return's `next —` line is the engine's quick invalid-input, not a full read.
+        for value, want in BP_TABLE.items():
+            write_bp_policy(na, value)
+            branch = f"build/fx-{value}"
+            bindings.run_fixture_git(na, "checkout", "-q", "-b", branch)
+            pushed, last = [], None
+            for i, event in enumerate(("item-witness", "pass-commit", "transition", "landing")):
+                (na / f"r-{value}-{i}.txt").write_text(f"{value} {event}\n", encoding="utf-8")
+                rc, out, err = run_bp_queue(na, f"write_return_commit({str(na)!r}, 'tAc1', {str(na)!r}, {acts[1]!r}, "
+                                                f"[{f'r-{value}-{i}.txt'!r}], {event!r})", env)
+                said = [ln for ln in out if ln.startswith("build push — ")]
+                if rc or (said and said[0].startswith("build push — not pushed")) or not (out or [""])[-1].startswith("next — "):
+                    pushed.append(f"{event}: exit {rc} {out[-3:]} {err[-300:]}")
+                elif said:
+                    pushed.append(event)
+                    last = bindings.run_fixture_git(na, "rev-parse", "HEAD")
+            remote_tip = bindings.run_fixture_git(na, "ls-remote", "origin", f"refs/heads/{branch}").split("\t")[0]
+            check(f"40 AC1 build.push {value} pushes at {' '.join(want)} alone, ls-remote at the last pushed commit",
+                  pushed == want and remote_tip == last, (pushed, remote_tip[:8], (last or "")[:8]))
+
+        # AC2: units 1-3's returns under every-pass in a child killed once it has made them.
+        write_bp_policy(na, "every-pass")
+        bindings.run_fixture_git(na, "checkout", "-q", "-b", "build/fx")
+        base = bindings.run_fixture_git(na, "rev-parse", "HEAD")
+        code = (f"import pathlib, sys; sys.path.insert(0, {str(HERE)!r}); import selftest; "
+                f"selftest.write_bp_returns(pathlib.Path({str(na)!r}), {acts!r})")
+        child = subprocess.Popen([sys.executable, "-c", code], cwd=na, env=env, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+        seen = []
+        try:
+            deadline = time.monotonic() + 600
+            while time.monotonic() < deadline:
+                ln = child.stdout.readline()
+                if not ln or ln.startswith("returns made"):
+                    break
+                seen.append(ln.rstrip())
+        finally:
+            spike.run_tree_kill(child)
+        bindings.run_fixture_git(nb, "fetch", "-q", "origin")
+        bindings.run_fixture_git(nb, "checkout", "-q", "-b", "build/fx", "origin/build/fx")
+        p = subprocess.run([sys.executable, str(HERE / "next.py"), "tFx"], cwd=nb, env=env, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=600)
+        nxt = (p.stdout.replace("\r", "").splitlines() or [""])[-1]
+        names = bindings.run_fixture_git(nb, "diff", "--name-only", f"{base}..origin/build/fx").split()
+        records = [n for n in names if n.startswith("memory/builds/tFx/build/") and "-TOOL-tFx-" in n]
+        check("40 AC2 after the killed child, nb's next — line names unit 4 and base..origin/build/fx holds the returns",
+              " · unit TOOL-tFx-4 · " in nxt and sorted(set(names) - set(records)) == ["ret-1.txt", "ret-2.txt", "ret-3.txt"]
+              and len(records) == 3,
+              (nxt, names, seen[-6:], p.stderr[-300:]))
+
+        # AC3: a landing holds na; nb's pass push neither waits on it nor runs the full bar.
+        bar = top / "slow-bar.sh"
+        ready = top / "bar-ready"
+        # 60 s unless the arm releases it, so no bar outlives the arm where a tree kill misses an MSYS child.
+        bar.write_text(f"#!/usr/bin/env bash\n: > '{ready.as_posix()}'\nfor _ in $(seq 600); do\n"
+                       f"  [ -e '{(top / 'bar-release').as_posix()}' ] && exit 0\n  sleep 0.1\ndone\n",
+                       encoding="utf-8", newline="\n")
+        na_git = pathlib.Path(bindings.run_fixture_git(na, "rev-parse", "--path-format=absolute", "--git-dir"))
+        (na_git / "push-main-active").write_text("lander\n", encoding="utf-8")
+        bindings.run_fixture_git(na, "checkout", "-q", "main")
+        bindings.run_fixture_git(na, "commit", "-q", "--no-verify", "--allow-empty", "-m", "the landing")
+        landing = subprocess.Popen(["git", "push", "-q", "origin", "main"], cwd=na, stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL, env=env | {"GOV_GATE_CMD_TEST": "1",
+                                                                         "GOV_GATE_CMD": f"bash {bar.as_posix()}"})
+        deadline = time.monotonic() + 60
+        while not ready.exists() and time.monotonic() < deadline and landing.poll() is None:
+            time.sleep(0.1)
+        (nb / "pass-1.txt").write_text("a pass\n", encoding="utf-8")
+        bindings.run_fixture_git(nb, "add", "pass-1.txt")
+        bindings.run_fixture_git(nb, "commit", "-q", "--no-verify", "-m", "a pass")
+        t0 = time.monotonic()
+        rc, out, err = run_bp_queue(nb, f"run_build_push({str(nb)!r}, 'build/fx', 'pass-commit')", env)
+        took = time.monotonic() - t0
+        undeclared = read_push_end(nb)
+        check("40 AC3 nb's pass push during na's landing finishes under 10 s, its pushes.log end reading skip-nondefault",
+              ready.exists() and landing.poll() is None and rc == 0 and took < 10
+              and out[-1:] == [f"build push — build/fx {bindings.run_fixture_git(nb, 'rev-parse', 'HEAD')[:8]} · pass-commit"]
+              and undeclared == "skip-nondefault", (ready.exists(), landing.poll(), rc, round(took, 1), out, undeclared,
+                                                    err[-300:]))
+        (nb / ".githooks").mkdir()
+        (nb / ".githooks" / "gate-env.sh").write_text('GOV_BRANCH_GATE_CMD="bash tracked-bar.sh"\n', encoding="utf-8",
+                                                      newline="\n")
+        (nb / "tracked-bar.sh").write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8", newline="\n")
+        bindings.run_fixture_git(nb, "add", ".githooks/gate-env.sh", "tracked-bar.sh")
+        bindings.run_fixture_git(nb, "commit", "-q", "--no-verify", "-m", "a branch bar")
+        rc, out, err = run_bp_queue(nb, f"run_build_push({str(nb)!r}, 'build/fx', 'pass-commit')", env)
+        declared = read_push_end(nb)
+        check("40 AC3 with GOV_BRANCH_GATE_CMD declared, the push's end line reads branch-gated",
+              rc == 0 and declared == "branch-gated", (rc, out, declared, err[-300:]))
+
+        # AC4: a build-branch push from the lander's own git dir leaves its three verdict files byte-equal.
+        planted = {name: f"{name} planted\n".encode() for name in ("pre-push-refusal", "pre-push-bar", "pre-push-allow")}
+        for name, body in planted.items():
+            (na_git / name).write_bytes(body)
+        bindings.run_fixture_git(na, "checkout", "-q", "build/fx")
+        rc, out, err = run_bp_queue(na, f"run_build_push({str(na)!r}, 'build/fx-lander', 'pass-commit')", env)
+        after = {name: (na_git / name).read_bytes() if (na_git / name).is_file() else None for name in planted}
+        check("40 AC4 a build-branch push from the lander's git dir leaves the three verdict files byte-equal",
+              rc == 0 and (out or [""])[-1].startswith("build push — build/fx-lander ") and after == planted,
+              (rc, out, after, err[-300:]))
+    finally:
+        if landing is not None:
+            (top / "bar-release").write_bytes(b"")
+            try:
+                landing.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                spike.run_tree_kill(landing)
+        shutil.rmtree(top, onexc=set_writable)
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -1440,7 +1662,7 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next, test_act, test_session_node):
+                test_conformance, test_next, test_act, test_session_node, test_build_push):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

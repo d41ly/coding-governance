@@ -302,6 +302,18 @@ the `[inbox] argv` of each bound session's harness whose `live-inbox` row reads 
 the `[sessions] argv` listing of each session's harness, an id-to-status map. The `act` and `session`
 native-id classes are the memory-tree kit's `record_causes.py --print-act-ids` and `--print-session-ids`.
 
+## The build push
+
+`commit_queue.py` pushes the build's branch as `build.push` says (TOOL-dWellOiledMachine-40).
+`write_return_commit(repo, build, workspace, act, paths, event)` commits a role return through `enqueue_commit`,
+`Pass: <unit>` at a `pass-commit` event and `Pass: none` at any other, and pushes where
+`derive_push_due(value, event)` answers true: each value on its own event (`item-witness`, `pass-commit`,
+`transition`) and every value on `landing`. `run_build_push(repo, branch, event)` is one
+`git push <remote> HEAD:refs/heads/<branch>`, the remote the ladder `facts.resolve_remote` carries, printing
+`build push — <branch> <sha8> · <event>` or `build push — not pushed: <why>`. It reads no lander file and
+waits on no lock; the hook runs a declared branch bar or none. Who calls it at each witness is the
+supervisor's act loop.
+
 ## What it does not do
 
 It runs no launch: the supervisor that does is a later unit. It keeps no act record, mints no act id

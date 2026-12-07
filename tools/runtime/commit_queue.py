@@ -11,18 +11,33 @@ are read. A call runs when its ticket is the oldest, and its ticket stands until
 index one at a time, in arrival order, and neither meets `index.lock` (gap-conc-03).
 
 Paths are read literally (`--literal-pathspecs`), so a pathspec's magic never stages a path the caller did
-not name. The queue takes no lock and no marker of the lander's (`push-main-active` among them) and pushes
-nothing: pushing is TOOL-dWellOiledMachine-40's under `build.push`. Every commit it makes carries the act's
-`Gov-*` trailers, `commit_keys.derive_gov_trailers` over the act's binding, joined to `message`'s trailer block
-before its attribution trailer (TOOL-dWellOiledMachine-33 S2).
+not name. The queue takes no lock and no marker of the lander's (`push-main-active` among them). Every commit it
+makes carries the act's `Gov-*` trailers, `commit_keys.derive_gov_trailers` over the act's binding, joined to
+`message`'s trailer block before its attribution trailer (TOOL-dWellOiledMachine-33 S2).
+
+THE BUILD PUSH (TOOL-dWellOiledMachine-40). `write_return_commit(repo, build, workspace, act, paths, event)` is
+the commit at a role return's item witness: it reads `build.push` once through the policy kit's `policy.py get`
+as a process (a refusal takes the catalogue default with one `build.push — NOTE` line), commits the return's
+paths through `enqueue_commit`, one commit per return, pushes where `derive_push_due(value, event)` says the
+event is due, and ends with the `next —` line `next.py --tail <build>` prints. `event` is one of `PUSH_EVENTS`;
+each value pushes on its own events and on `landing`, `every-item` on `pass-commit` too, a pass commit being an
+item's witness; the branch pushed is the one the workspace has checked out, the build branch in `_build`.
+`run_build_push(repo, branch, event)` is one `git push <remote> HEAD:refs/heads/<branch>` in `repo`, the remote
+the ladder `facts.resolve_remote` answers, printing `build push — <branch> <sha8> · <event>` or `build push —
+not pushed: <why>`. It reads and writes no file of the lander's and waits on none; its bar is whatever the
+pre-push hook runs on a non-default push, a declared branch bar or none. A failed push leaves the commit in
+place, and the next due push carries it.
 
 WHAT IT DOES NOT CHECK: a ticket left by a process that died holds the queue until it is TICKET_STALE_S old,
 after which it is dropped; a turn held longer than that by a live call is not serialised against the next.
+Who calls `write_return_commit` at each witness, and with which event, is the supervisor's act loop's
+(TOOL-dWellOiledMachine-6); the `transition` and `landing` pushes are its callers' too.
 """
 from __future__ import annotations
 
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import threading
@@ -33,11 +48,18 @@ sys.path.insert(0, str(HERE))
 import hosts  # noqa: E402 - the kit's one bash rule, for bindings.sh
 from bindings import BINDINGS_SH, GIT_ENV_LEAKS  # noqa: E402 - the act identity's one writer and the hook leaks
 import commit_keys  # noqa: E402 - the one Gov-* trailer writer
+import conformance  # noqa: E402 - the one `policy.py get` reader with the catalogue default
+import facts  # noqa: E402 - the remote ladder, under the remote_ladder_py parity row
 from locks import hold_lock  # noqa: E402
 
 QUEUE_WAIT_S = 600   # seconds a call waits for its turn before it is refused
 TICKET_STALE_S = 900  # a ticket older than this is a dead caller's and is dropped
 GIT_BOUND = 300      # seconds one git call may take, a commit's hooks included
+NEXT_BOUND = 660     # seconds `next.py --tail` may take, its engine bound and a margin
+# S1's table: the events each `build.push` value pushes on besides `landing`, which every value pushes on.
+PUSH_DUE = {"every-item": ("item-witness", "pass-commit"), "every-pass": ("pass-commit",),
+            "every-transition": ("transition",), "at-landing": ()}
+PUSH_EVENTS = ("item-witness", "pass-commit", "transition", "landing")
 
 
 def run_git(cwd, *args, env=None):
@@ -119,3 +141,61 @@ def enqueue_commit(repo, build, workspace, paths, message, act) -> str:
         return run_git(workspace, "rev-parse", "HEAD")[1]
 
     return run_queued(repo, build, run_commit)
+
+
+def derive_push_due(value, event) -> bool:
+    """S1: does `event` push under `build.push` `value`? ValueError for a value or an event the table lacks."""
+    if value not in PUSH_DUE or event not in PUSH_EVENTS:
+        raise ValueError(f"build push — refused · {value!r} · {event!r} is not a build.push value and a queue event")
+    return event == "landing" or event in PUSH_DUE[value]
+
+
+def run_build_push(repo, branch, event) -> tuple:
+    """S3: HEAD's sha pushed to `refs/heads/<branch>` of the ladder's remote; -> (pushed, its one line, printed).
+    No lander file is read or written, and nothing is waited on but the push and the hook git runs for it."""
+    rc, sha, err = run_git(repo, "rev-parse", "--verify", "-q", "HEAD")
+    remote, _branch, _observed, refusal = facts.resolve_remote(repo)
+    if rc:
+        why = f"no commit at HEAD: {err or '-'}"
+    elif not remote:
+        why = refusal or "no remote"
+    else:
+        try:
+            rc, _out, err = run_git(repo, "push", "-q", remote, f"HEAD:refs/heads/{branch}")
+        except subprocess.TimeoutExpired:
+            rc, err = 1, f"error: no exit within {GIT_BOUND}s, its hook's bar included"
+        said = err.splitlines() or ["-"]
+        said = next((ln for ln in said if ln.startswith(("fatal:", "error:"))), said[-1])
+        said = re.sub(r"://[^/@\s]+@", "://", said)   # a URL's user part, a credential among them, is never printed
+        why = f"git push exited {rc}: {said}" if rc else ""
+    line = f"build push — not pushed: {why}" if why else f"build push — {branch} {sha[:8]} · {event}"
+    print(line)
+    return not why, line
+
+
+def write_return_commit(repo, build, workspace, act, paths, event) -> str:
+    """S2: a role return's `paths` committed in the build's turn at its item witness, pushed where `build.push`
+    makes `event` due, then the `next —` line printed; -> the commit's sha. Refuses as `enqueue_commit` does,
+    and with ValueError for an event the table lacks, before anything is committed."""
+    value = conformance.read_key_value("build.push", "build.push", cwd=str(workspace))
+    due = derive_push_due(value, event)
+    unit = commit_keys.read_commit_binding(workspace, act).get("unit")
+    # A return at its pass commit is that unit's pass; every other return names it and is none.
+    trailer = f"\n\nPass: {unit if event == 'pass-commit' else 'none'}" if unit else ""
+    sha = enqueue_commit(repo, build, workspace, paths, f"{unit or build}: the return of {act} · {event}{trailer}",
+                         act)
+    if due:
+        rc, branch, _err = run_git(workspace, "symbolic-ref", "-q", "--short", "HEAD")
+        if rc:
+            print(f"build push — not pushed: {pathlib.Path(workspace).as_posix()} is on no branch")
+        else:
+            run_build_push(workspace, branch, event)
+    try:
+        p = subprocess.run([sys.executable, str(HERE / "next.py"), "--tail", build], cwd=str(workspace),
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=NEXT_BOUND)
+        tail = (p.stdout.strip().splitlines() or [f"next — none · unread · next.py --tail exited {p.returncode}"])[-1]
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        tail = f"next — none · unread · next.py --tail did not finish: {exc}"
+    print(tail)
+    return sha

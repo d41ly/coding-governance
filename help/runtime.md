@@ -780,8 +780,8 @@ endings included: `workspace — refused · fresh tree dirty · <n> path(s)`, an
 **One commit at a time.** `enqueue_commit` in `commit_queue.py` commits only the paths it is given, as
 `git commit --only`, under the act's committer (`gov-act`, `<act>@gov-act.invalid`). Calls for one build take
 turns in arrival order, a ticket each under `<git-common-dir>/gov/commit-queue/<build>.tickets/`, so two
-passes sharing `_build` never meet git's `index.lock`. The queue pushes nothing and never touches the
-lander's `push-main-active`.
+passes sharing `_build` never meet git's `index.lock`. The queue never touches the lander's
+`push-main-active`; when it pushes is `build.push`'s, below.
 
 **Merged before release.** `integrate_unit` merges a unit branch into the build branch in `_build`,
 fetching it from the remote when another node pushed it. It is refused while a unit with a smaller `order`
@@ -797,6 +797,48 @@ build branch. It prints one `sweep — reaped <path> · <why>` or `sweep — kep
 candidate. branch-reconcile reports a worktree a workspace record names as `keep (a leased workspace)`.
 
 To see every case run, use `python workspace.py --fixture` from the runtime kit's folder.
+
+## The build push: `build.push`
+
+The commit queue pushes the build's branch before the landing, so a session taking the build over on another
+node reads the returns already made. `write_return_commit` in `commit_queue.py` commits a role return's paths
+at its item witness, one commit per return, pushes when `build.push` says the event is due, and ends with the
+`next —` line. `build.push` takes one of four values:
+
+| `build.push` | item witness | pass commit | transition | landing |
+|---|---|---|---|---|
+| `every-item` | push | push | no | push |
+| `every-pass` (the default, in every preset) | no | push | no | push |
+| `every-transition` | no | no | push | push |
+| `at-landing` | no | no | no | push |
+
+```toml
+[build]
+push = "every-item"
+```
+
+Every value pushes at the landing, so the branch is on the remote before the lander reads it. A pass commit
+is an item's witness, which is why `every-item` pushes there too. Where the key cannot be read, the default
+applies and one `build.push — NOTE · <why>` line says so.
+
+Each push prints `build push — <branch> <sha8> · <event>`, or `build push — not pushed: <why>`. It pushes the
+branch the workspace has checked out, the build branch in `_build`, to the remote your
+`GOV_REMOTE`/branch/only-remote ladder names.
+
+**No lander lock is taken.** The push reads and writes nothing of the lander's: not `push-main-active`, not
+any lock, and it waits on none, so a pass push finishes while a landing on another node runs its bar.
+
+**Which bar runs.** The pre-push hook's non-default path, never the full merge bar: the branch bar
+`GOV_BRANCH_GATE_CMD` where your `.githooks/gate-env.sh` declares one (its `pushes.log` line reads
+`decision=branch-gated`), else none (`decision=skip-nondefault`). The hook clears its `pre-push-refusal`,
+`pre-push-bar` and `pre-push-allow` verdict files only on a push carrying the default branch, so a build push
+from the lander's own clone leaves them as they were.
+
+A failed push leaves the commit where it is; the next due push carries it.
+
+**What a successor reads.** On another node, fetch `refs/heads/<branch>`: `next.py` and the card's
+`## pointers` are derived from that branch's commits, so the `next —` line names the first unit with no
+witness on it, and the closing review over `<base>..<branch>` sees every pushed return.
 
 ## Commit keys: the `Gov-*` trailers, `trace.identity` and `commits.edge-check`
 

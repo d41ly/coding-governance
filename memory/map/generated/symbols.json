@@ -17268,6 +17268,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "derive_push_due",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
       "id": "derive_push_failure",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -31958,6 +31963,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_push_end",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "read_py_assigns",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -42718,6 +42728,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_bp_queue",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "run_breakpoint_plant",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
@@ -42761,6 +42776,11 @@
       "id": "run_build",
       "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
+    },
+    {
+      "id": "run_build_push",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
     },
     {
       "id": "run_build_readme",
@@ -50218,6 +50238,11 @@
       "file": "tools/codebase-map/selftest.py"
     },
     {
+      "id": "test_build_push",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_build_qid_cutoff_is_read_from_conf",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -53223,6 +53248,21 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "write_bp_act",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "write_bp_policy",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "write_bp_returns",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "write_br_build",
       "kind": "function",
       "file": "tools/unattended/check-brief-recorded.test.sh"
@@ -55646,6 +55686,11 @@
       "id": "write_retained_lines",
       "kind": "function",
       "file": "tools/runtime/journal.py"
+    },
+    {
+      "id": "write_return_commit",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
     },
     {
       "id": "write_return_record",
