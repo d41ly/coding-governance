@@ -47,7 +47,9 @@
 #     The card verbs run NO manifest check: the session id comes from the SessionStart hook's JSON
 #     on stdin, else --session (--append: --session alone, stdin is the body); the card lives in the
 #     session binding <git-common-dir>/gov/session-bindings/<sid>.md after its `<!-- card -->` line,
-#     stored by the runtime kit's session_binding.py, shared by every worktree, and --write, --replay and
+#     stored by the runtime kit's session_binding.py, shared by every worktree — where that kit does not
+#     resolve, at its legacy home <git-common-dir>/orientation/<sid>.md, and the first write in a run says
+#     `card — legacy home · runtime kit not installed` (TOOL-dWellOiledMachine-73) — and --write, --replay and
 #     --append re-render it, enveloped, into the session tree's ignored .claude/orientation-card.md
 #     (PLAY-dOrderedCharter-8: the payload `cwd`'s toplevel, else this tree); the `node —` cell resolves
 #     through the manifest audit block's `registry:` key. The append and the check do NOT judge
@@ -1082,7 +1084,14 @@ if [ -n "$CARD" ]; then
   # answers with no Python. CARD_FILE names this run's copy of the card view, which `read_card_view` writes
   # before a verb runs and the door rewrites after each store, so every read of it is a read of the stored card.
   CARD_BINDING="${CARD_DIR%/orientation}/gov/session-bindings/$CARD_SID.md"
-  [ "$CARD_VERB" = path ] && { printf '%s\n' "$CARD_BINDING"; exit 0; }
+  # The card's legacy home, where it lives when the runtime kit does not resolve (TOOL-dWellOiledMachine-73 S2).
+  # `--path` decides by presence, still with no Python (§8 F2): the binding where it exists, else the legacy
+  # file where it exists, else the binding.
+  CARD_LEGACY="$CARD_DIR/$CARD_SID.md"
+  if [ "$CARD_VERB" = path ]; then
+    [ -f "$CARD_BINDING" ] || [ ! -f "$CARD_LEGACY" ] || CARD_BINDING=$CARD_LEGACY
+    printf '%s\n' "$CARD_BINDING"; exit 0
+  fi
   CARD_VIEW_DIR=$(mktemp -d "${TMPDIR:-/tmp}/mfview.XXXXXX") \
     || { echo "MANIFEST env ERROR — cannot create a scratch dir under ${TMPDIR:-/tmp} for the card view"; exit 2; }
   trap 'rm -rf "$CARD_VIEW_DIR"' EXIT
@@ -1583,11 +1592,16 @@ print_card_undelivered() { # why -> the three lines; exit 0
 # The session binding's verbs (TOOL-dWellOiledMachine-12 S2), through the runtime kit's `session_binding.py`,
 # found as every sibling is by `resolve_kit_file`; 1 where no kit or no python resolves, and nothing said.
 # The writer's path is resolved once per run: a run reads and stores the card besides its delivery line.
-SB_FILE=
+# SB_FILE still empty after that one resolve is the no-kit signal, which puts the card at its legacy home
+# (TOOL-dWellOiledMachine-73 S1); a kit found with no Python to run it is unit 90's case, not that one.
+SB_FILE=; SB_LOOKED=
+resolve_session_binding() { # -> 0 where the runtime kit's writer resolves, SB_FILE naming it; 1 where none does
+  [ -n "$SB_LOOKED" ] || { SB_FILE=$(resolve_kit_file runtime session_binding.py); SB_LOOKED=1; }
+  [ -n "$SB_FILE" ]
+}
 run_session_binding() { # verb args... -> its exit, stdin passed through
   local py
-  [ -n "$SB_FILE" ] || SB_FILE=$(resolve_kit_file runtime session_binding.py)
-  [ -n "$SB_FILE" ] || return 1
+  resolve_session_binding || return 1
   py=$(resolve_python 2>/dev/null) || return 1
   "$py" "$SB_FILE" "$@"
 }
@@ -1599,10 +1613,15 @@ write_card_delivery() { # line -> 0
 }
 # The stored card's view, `session_binding.py read <sid> --card`, into this run's copy CARD_FILE, which is absent
 # where no card is stored or no runtime kit answers (TOOL-dWellOiledMachine-38 S2); that verb reads the retired
-# `<git-common-dir>/orientation/<sid>.md` where the binding holds no card view (S5).
+# `<git-common-dir>/orientation/<sid>.md` where the binding holds no card view (S5). Where no runtime kit
+# resolves, that file is the card's home and is copied instead (TOOL-dWellOiledMachine-73 S2).
 read_card_view() { # -> 0 always
   rm -f "$CARD_FILE" "$CARD_FILE.x"
   [ -n "$CARD_SID" ] || return 0
+  if ! resolve_session_binding; then
+    [ ! -f "$CARD_LEGACY" ] || cp -f "$CARD_LEGACY" "$CARD_FILE" 2>/dev/null
+    return 0
+  fi
   run_session_binding read "$CARD_SID" --card </dev/null > "$CARD_FILE.x" 2>/dev/null && mv -f "$CARD_FILE.x" "$CARD_FILE"
   rm -f "$CARD_FILE.x"
   return 0
@@ -2149,13 +2168,22 @@ write_session_card() { # startup file, or - for the stored card's · mode · [ar
     bytes=$(wc -c < "$t/door.new" | tr -d '[:space:]')
     [ "$bytes" -le "$CARD_CAP_BYTES" ] || { CARD_DOOR_WHY="cap $bytes"; break; }
     # Stored in the binding by `put-card`, which keeps every byte above its card marker; this run's copy follows.
-    tmp="$t/door.store"
-    { cat "$t/door.new" "$t/door.breach" > "$tmp" && run_session_binding put-card "$CARD_SID" < "$tmp" >/dev/null \
-        && mv -f "$tmp" "$CARD_FILE"; } 2>/dev/null \
-      || { rm -f "$tmp" 2>/dev/null; CARD_DOOR_WHY="write $CARD_BINDING"; }
+    if resolve_session_binding; then
+      tmp="$t/door.store"
+      { cat "$t/door.new" "$t/door.breach" > "$tmp" && run_session_binding put-card "$CARD_SID" < "$tmp" >/dev/null \
+          && mv -f "$tmp" "$CARD_FILE"; } 2>/dev/null \
+        || { rm -f "$tmp" 2>/dev/null; CARD_DOOR_WHY="write $CARD_BINDING"; }
+      break
+    fi
+    # No runtime kit: a temp in CARD_DIR renamed into the legacy home, as before TOOL-dWellOiledMachine-38 (73 S2).
+    tmp=""
+    { tmp=$(mktemp "$CARD_DIR/.session.XXXXXX") && cat "$t/door.new" "$t/door.breach" > "$tmp" \
+        && mv -f "$tmp" "$CARD_LEGACY" && cp -f "$CARD_LEGACY" "$CARD_FILE"; } 2>/dev/null \
+      || { [ -z "$tmp" ] || rm -f "$tmp" 2>/dev/null; CARD_DOOR_WHY="write $CARD_BINDING"; }
+    [ -n "$CARD_DOOR_WHY" ] || printf 'card — legacy home · runtime kit not installed\n' > "$t/door.home"
     break
   done
-  [ -n "$CARD_DOOR_WHY" ] || write_card_file > "$t/door.now"
+  [ -n "$CARD_DOOR_WHY" ] || { cat "$t/door.home" 2>/dev/null; write_card_file; } > "$t/door.now"
   remove_dir_lock "$CARD_LOCK_DIR" "$CARD_LOCK_TOKEN"; CARD_LOCK_TOKEN=""
   [ -z "$CARD_DOOR_WHY" ] || return 1
   # `door.said` gains each line this render printed that it does not hold yet, and nothing empties it.
@@ -3802,6 +3830,8 @@ run_mail_interrupts() { # slug · [--local] -> the interrupt — mailbox lines o
 if [ -n "$CARD" ]; then
   # A hook run whose session id was refused delivers nothing, and says so (TOOL-dWellOiledMachine-12 S5).
   [ -z "$CARD_UNDELIVERED" ] || print_card_undelivered "$CARD_UNDELIVERED"
+  # Where no runtime kit resolves, the card's messages name its legacy home (TOOL-dWellOiledMachine-73 S2).
+  resolve_session_binding || CARD_BINDING=$CARD_LEGACY
   # This run's copy of the stored card, read once before any verb (TOOL-dWellOiledMachine-38 S2).
   read_card_view
   case "$CARD_VERB" in

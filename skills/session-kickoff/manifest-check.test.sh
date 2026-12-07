@@ -1388,6 +1388,47 @@ run_card "WOM38 AC6 --card --check reads the legacy card where no binding holds 
 rm -f "$CCLONE/.git/orientation/$NONCE-tL.md"
 run_card "WOM38 AC6 ...and with the legacy card gone the session has none" "$CWT" 2 "no card for session $NONCE-tL at " --card --check --session "$NONCE-tL"
 
+# TOOL-dWellOiledMachine-73 — the card with no runtime kit: a base repo with its runtime copy removed, so no
+# session_binding.py resolves, stores the card at its legacy home <common-dir>/orientation/<sid>.md and says so
+# once, `--card --path` prints that file, and the write gate admits a routed write on that card as it does on a
+# binding's. Staged red by a door that stores through `put-card` unconditionally, which leaves no card here.
+# WHAT THIS DOES NOT CHECK: a kit found with no Python to run it (unit 90's), and the gate's other rows.
+mkrepo nokit; NK=$R; rm -rf "${NK:?}/${MC_RT##*/}"
+run_card "WOM73 AC1 --card --write with no runtime kit says the legacy home" "$NK" 0 "card — legacy home · runtime kit not installed" --card --write --session "$NONCE-n1"
+check_eq "WOM73 AC1 the card is at the legacy home, no binding is written, and the line prints once" "present|absent|1" \
+  "$([ -s "$NK/.git/orientation/$NONCE-n1.md" ] && echo present || echo absent)|$([ -e "$NK/.git/gov/session-bindings/$NONCE-n1.md" ] && echo present || echo absent)|$(grep -c '^card — legacy home' "$CARD_OUT")"
+if extract_card_lines "$CARD_OUT" | grep -v '^card — legacy home' | cmp -s - "$NK/.git/orientation/$NONCE-n1.md"; then echo "ok   WOM73 AC1 stdout is the legacy card's bytes, then the home line"; pass=$((pass+1)); else
+  echo "FAIL WOM73 AC1 stdout is the legacy card's bytes, then the home line"; extract_card_lines "$CARD_OUT" | diff - "$NK/.git/orientation/$NONCE-n1.md" | sed 's/^/    /'; fail=$((fail+1)); fi
+run_card "WOM73 AC1 --card --path prints the legacy file" "$NK" 0 "/orientation/$NONCE-n1.md" --card --path --session "$NONCE-n1"
+# AC2: each repo routes one buildable unit on its card, the no-kit one in its legacy file and the kit one in its
+# binding, and the gate decides a product write in each; a session with no card is refused, the arm's liveness.
+mkrepo kitroute; KR=$R
+run_card "WOM73 AC2 --card --write with the runtime kit" "$KR" 0 - --card --write --session "$NONCE-n2"
+wom73_sg=$(ROOT="$GOVROOT" MC_DIR="${CHECK%/*}" resolve_kit_file hooks scratch-guard.js)
+if ! command -v node >/dev/null 2>&1 || [ -z "$wom73_sg" ]; then
+  echo "skip WOM73 AC2 the write gate on a no-kit card: no node, or no scratch-guard.js resolves beside this checker"
+else
+  wom73_spec=memory/builds/zNoKit/spec/2026-12-07-spec-TOOL-zNoKit-1.md
+  wom73_route=$(printf '## route\n- build: zNoKit\n- unit: TOOL-zNoKit-1 · spec %s' "$wom73_spec")
+  for r in "$NK" "$KR"; do
+    mkdir -p "$r/${wom73_spec%/*}" "$r/src"
+    printf 'MEMORY_ROOT=memory\nROUTED_PATHS=src/\n' > "$r/.memory-tree.conf"
+    printf '# TOOL-zNoKit-1 — a fixture unit\n\n**Status:** INPROGRESS · rev-1 · 2026-12-07 · node z · Tier-1\n' > "$r/$wom73_spec"
+    commit_all "$r" "a routed unit"
+  done
+  awk -v r="$wom73_route" '/^READY — /{ print r } { print }' "$NK/.git/orientation/$NONCE-n1.md" > "$TMP/wom73.card" \
+    && cp "$TMP/wom73.card" "$NK/.git/orientation/$NONCE-n1.md"
+  awk -v r="$wom73_route" '/^READY — /{ print r } { print }' "$(read_card_copy "$KR" "$NONCE-n2")" | write_card_view "$KR" "$NONCE-n2" >/dev/null 2>&1
+  # read_route_verdict <tree> <sid> — the gate's answer to a Write under src/: allow, deny or witness.
+  read_route_verdict() {
+    (cd "$1" && node -e "const g = require(process.argv[1]); const W = process.cwd();
+      const v = g.checkRouted({ tool_name: 'Write', tool_input: { file_path: W + '/src/a.txt' }, cwd: W, session_id: process.argv[2] }, { CLAUDE_PROJECT_DIR: W });
+      console.log(v === null ? 'allow' : v.deny ? 'deny' : 'witness')" "$wom73_sg" "$2" 2>&1)
+  }
+  check_eq "WOM73 AC2 the gate admits the routed write on the legacy card and on the binding, and refuses a session with none" \
+    "allow|allow|deny" "$(read_route_verdict "$NK" "$NONCE-n1")|$(read_route_verdict "$KR" "$NONCE-n2")|$(read_route_verdict "$NK" "$NONCE-n0")"
+fi
+
 # AC7 — the cap forced under the startup card's size: a refusal naming cap and overage, no file.
 (cd "$CWT" && CARD_CAP_BYTES=100 bash "$CHECK" --card --write --session "$NONCE-t7" </dev/null > "$CARD_OUT" 2>&1); got=$?
 [ "$got" = 2 ] && grep -q "over the 100-byte cap" "$CARD_OUT" && [ ! -s "$(read_card_copy "$CCLONE" "$NONCE-t7")" ] \

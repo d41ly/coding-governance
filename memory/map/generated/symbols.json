@@ -32478,6 +32478,11 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "read_route_verdict",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "read_routed_cell",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -41431,6 +41436,11 @@
       "id": "resolve_selftest_bash",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "resolve_session_binding",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "resolve_session_file",
