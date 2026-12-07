@@ -39,8 +39,9 @@ every `refs=` path git does not track; under `every-comment-ref` also every id i
 line whose slug some record anchors and no record defines, and every MEMORY_ROOT path such a line
 cites that git does not track. `feature`: each anchor joined both ways with the reuse entries
 (`reuse_entries.py`'s `read_reuse_entries`) through the join factory: an anchor no entry of its tag
-names, an accepted or proposed entry's anchor string no line carries, a second anchor of one tag, and
-an anchor in a file no lexer profile reads.
+names, an accepted entry's anchor string no line carries, a second anchor of one tag, and an anchor
+in a file no lexer profile reads; a proposed entry whose anchor no line carries is listed, not red, and
+its summary adds `<p> proposed awaiting an anchor`.
 WHAT THESE DO NOT CHECK: a convention entry's anchors; that
 a feature node has a dossier; a ref fitting the tag grammar with no slash, which the edge check
 resolves, so a dangling root-level path spelled like a tag reads as a tag; a triple-quoted string
@@ -609,9 +610,11 @@ def check_resolve(root, conf) -> tuple:
 def check_feature_anchors(root, conf) -> tuple:
     """S8, the `feature` arm: `(exit, lines)`. Each anchor row joined both ways with the reuse entries
     through `compute_coverage`: an anchor no entry whose `reuse.tag` is its tag names among its anchors,
-    in any state; an accepted or proposed entry's anchor string opening the anchor head that no row of
-    its tag carries; a second row for one tag; an anchor in a file no lexer profile reads. Held whatever
-    `annotations.grammar` says. A convention entry's anchors are not graded."""
+    in any state; an accepted entry's anchor string opening the anchor head that no row of its tag
+    carries; a second row for one tag; an anchor in a file no lexer profile reads. A proposed entry in
+    that state is listed, `proposed <name> · anchor ... not yet in the tree`, and counted on the summary
+    line, never red (TOOL-dLinkedLibrary-39). Held whatever `annotations.grammar` says. A convention
+    entry's anchors are not graded."""
     say = "annotations: feature: "
     import coverage_join   # noqa: E402  the join factory, this kit's
     import reuse_entries   # noqa: E402  the reuse entries' one reader, this kit's
@@ -651,13 +654,18 @@ def check_feature_anchors(root, conf) -> tuple:
                 out.append(f"{say}{r['path']}:{r['line']} · the anchor {tag} is named in the anchors of no reuse "
                            f"entry whose reuse.tag is {tag}")
     live = {e["path"]: {"feature": derive_claims(e, False)} for e in entries if e["state"] in ("accepted", "proposed")}
+    waiting = []   # TOOL-dLinkedLibrary-39 S1: a proposal is listed and counted, never red
     for stale in coverage_join.compute_coverage(inventory, live, {}).stale_claims.get("feature", ()):
         rel, _s, tag = stale.partition(": ")
         entry = next(e for e in entries if e["path"] == rel)
+        if entry["state"] == "proposed":
+            waiting.append(f"{say}{rel}:0 · proposed {entry['name']} · anchor {ANCHOR_PREFIX}{tag} not yet in the tree")
+            continue
         out.append(f"{say}{rel}:{read_anchor_line(entry, tag)} · its {entry['state']} anchor {ANCHOR_PREFIX}{tag} is carried "
                    "by no line")
     out += [f"{say}{rel}:{n} · an anchor in a file no lexer profile reads" for rel, n in loose]
-    return (1 if out else 0), out + [f"{say}{population} rows · {len(out)} findings"]
+    return (1 if out else 0), out + waiting + [f"{say}{population} rows · {len(out)} findings · {len(waiting)} proposed "
+                                               "awaiting an anchor"]
 
 
 # ------------------------------------------------------------------------------ the span (TOOL-dLinkedLibrary-17)
@@ -1018,12 +1026,18 @@ def derive_plants() -> dict:
     block, edited = "x = 1\n# a plain block\n# its second line\n", "x = 1\n# a plain block, edited\n# its second line\n"
     scope = f"{render_note('layer.memory')}\nx = 1\n# see TOOL-dAlpha-7 and TOOL-zFix-3\n"
 
-    def build_part(tag, anchors):
-        return ('[[unit]]\ntag = "unit.reuse.x"\nlevel = 3\ntype = "directive"\ntext = "MUST reuse it"\n\n'
+    def build_part(tag, anchors, name="x"):
+        return (f'[[unit]]\ntag = "unit.reuse.{name}"\nlevel = 3\ntype = "directive"\ntext = "MUST reuse it"\n\n'
                 f'[unit.reuse]\ntag = "{tag}"\nanchors = {json.dumps(anchors)}\n')
 
     anchor, entry = f"# {g}feature feature.alpha\n", build_part("feature.alpha", [f"{g}feature feature.alpha"])
     features = "memory/map/features/"
+    # TOOL-dLinkedLibrary-39 AC1, AC2: one part `alpha.1` with no anchor row, proposed then accepted
+    import reuse_entries   # noqa: E402  the proposal record's one writer, this kit's
+    part = build_part("feature.alpha", [f"{g}feature feature.alpha"], "alpha.1")
+    proposal = "memory/builds/dAlpha/build/2026-01-01-build-TOOL-dAlpha-1-reuse-proposal-alpha-1.md"
+    proposed = reuse_entries.render_proposal_record("TOOL-dAlpha-1", "alpha.1", features + "alpha.1.reuse.toml", part,
+                                                    "true")
     # TOOL-dLinkedLibrary-17 S7: the span plants, each printing its spans (`spans`, the verb run in the plant's
     # repository) or the span arm's verdict, and the share plant over a planted map
     alpha, beta = f"# {g}note feature.alpha — a fixture span → layer.memory", f"# {g}note feature.beta — an inner span → layer.memory"
@@ -1103,6 +1117,12 @@ def derive_plants() -> dict:
                                        "memory/map/conventions/one-reader.reuse.toml":
                                            build_part("convention.one-reader", ["src/a.py"])},
                             None, None, "feature", 0, "feature: 3 rows · 0 findings")],
+        "proposed-unanchored": [("proposed", {proposal: proposed}, None, None, "feature", 0,
+                                 (site(proposal, 0) + f" · proposed alpha.1 · anchor {g}feature feature.alpha not yet in the tree",
+                                  "· 0 findings · 1 proposed awaiting an anchor"))],
+        "accepted-unanchored": [("accepted", {features + "alpha.1.reuse.toml": part}, None, None, "feature", 1,
+                                 (f"{features}alpha.1.reuse.toml:", "its accepted anchor",
+                                  "· 1 findings · 0 proposed awaiting an anchor"))],
     }
 
 
