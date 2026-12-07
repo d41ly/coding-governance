@@ -37,6 +37,11 @@ binary keeps the last, and a scratch or untrusted workspace ignores the permissi
 `GOV_SESSION_KIND=act`, so the dispatcher below denies any gated call no pack approves. A launch never
 carries `--dangerously-skip-permissions` or `--permission-mode`.
 
+An act is launched only where its harness's session id can be known: `preset-session-id` reads `yes`,
+or `returned` beside a measured `start-event` row. Otherwise the launch is refused before anything
+starts, `launch — refused · preset-session-id <value> · the act's session cannot be known` (or
+`start-event <value>` where only that row is missing), until a conformance run measures the rows.
+
 ## What the spike recorded
 
 `harnesses/claude-code.toml` holds one `[[capability]]` row per measurement, with the day it was
@@ -135,6 +140,7 @@ The rows, each one `[[capability]]` name:
 |---|---|
 | `program-launch` | a session launched by a program returned a result |
 | `preset-session-id` | `yes` the session id can be set in advance, `returned` the start event names it, `no` neither |
+| `start-event` | the stream line that names the session id, `<JSON object type>:<field>`: `system:session_id` or `thread.started:thread_id` |
 | `resume`, `headless-fork` | a session resumes, and forks into a new id, headlessly |
 | `schema-return` | the result carries the schema's structured output |
 | `hook-events` | each event the packs hook fired, with the payload fields they read (`fired`, `missing`) |
@@ -583,10 +589,11 @@ launch time. `build_act_launch` in `act.py` wraps `launch_act`, writes the act's
 `.git/gov/acts/<act>.md` on this node (never committed) and hands the act its id as `GOV_ACT`.
 
 The record also needs the harness's own session id, and how it arrives is a row of the harness's
-capability table. Where `preset-session-id` reads `true`, the launch passes `--session-id <uuid>` and the
-record holds that id at once. Where it reads `false`, the record holds `session: pending` until the
+capability table. Where `preset-session-id` reads `yes`, the launch passes `--session-id <uuid>` and the
+record holds that id at once. Where it reads `returned`, the record holds `session: pending` until the
 harness prints the event its `start-event` row names, `<JSON object type>:<field>`. A harness whose rows
-say neither is refused before anything starts, `launch — refused · <harness> · no session id it can key`.
+say neither is refused before anything starts, as "What a launch is granted" above shows.
+`python act.py --fixture --case shipped-table` prints which branch the shipped claude-code table selects.
 
 Nothing is committed for an act while its record reads `session: pending`: `act.py ready <act>` exits 0
 once the id is there and 1 while it is pending, and `act.py read <act>` prints the record. A start event

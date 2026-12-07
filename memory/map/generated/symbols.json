@@ -45538,6 +45538,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "run_shipped_table",
+      "kind": "function",
+      "file": "tools/runtime/act.py"
+    },
+    {
       "id": "run_ships_join",
       "kind": "function",
       "file": "tools/policy/check_policy.py"

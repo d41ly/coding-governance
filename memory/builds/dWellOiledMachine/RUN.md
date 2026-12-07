@@ -348,3 +348,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T04:17:34Z draw · re-dispatch · TOOL-dWellOiledMachine-67 · 51/258 · 20261207T041734Z-bd8c4c
 
 2026-12-07T04:17:34Z dispatch · item d7229eaf TOOL-dWellOiledMachine-67 · reason help/runtime.md memory/LIVE.md memory/backlog/TOOL.md memory/map/generated/symbols.json tools/runtime/act.py tools/runtime/conformance.py tools/runtime/harnesses/claude-code.toml tools/runtime/harnesses/codex.toml tools/runtime/selftest.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-67-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-67.md
+
+2026-12-07T04:24:36Z brief · item TOOL-dWellOiledMachine-67 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

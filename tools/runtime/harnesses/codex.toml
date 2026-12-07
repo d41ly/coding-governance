@@ -27,6 +27,10 @@ name = "preset-session-id"
 value = "unmeasured"
 
 [[capability]]
+name = "start-event"
+value = "unmeasured"
+
+[[capability]]
 name = "headless-fork"
 value = "unmeasured"
 

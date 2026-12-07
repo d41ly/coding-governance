@@ -47,7 +47,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   with no sed; `binary` and `resolve_binary` over scratch facts; `resolve_owner_harness` over a scratch
   policy; `preflight` under `runtime.journal` "all"; `--check-toolchain` over the tree and a planted tool
   root; a conformance write then a spike write over a scratch table; the source's flags
-  (TOOL-dWellOiledMachine-36 AC1, AC3-AC9, AC11, AC13).
+  (TOOL-dWellOiledMachine-36 AC1, AC3-AC9, AC11, AC13); a copy whose main stream gains a `system` `init`
+  line, read as the `start-event` row, and `harness.py --check` over the shipped tables
+  (TOOL-dWellOiledMachine-67 AC3).
 - `next.py --fixture --plant` over the engine's `steps`, `terminal` and `bad-transition` plants, and with
   `--tail`; `next.py --tail` with no slug; and `next.py --check-commands` over a scratch repository of this
   kit's copy, the policy kit's `policy.py`, the factory's copy and a kit `fx` of a tail row, a terminal row
@@ -57,7 +59,8 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
 - `act.py --fixture`: the act id twice and once more, a preset and a start-event adapter table planted under
   `GOV_HARNESS_TABLES`, stubs that print a result, print a start event late and never print one, and the act
   record written through the record door under each `trace.cost` and `trace.identity` value
-  (TOOL-dWellOiledMachine-32 AC1-AC6).
+  (TOOL-dWellOiledMachine-32 AC1-AC6); `unmeasured`, `no` and an eventless `returned` table refused, and
+  `--case shipped-table` (TOOL-dWellOiledMachine-67 AC1, AC2).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -1018,6 +1021,19 @@ def test_conformance():
         rc, out = run_conf("run", "--replay", str(cc))
         check("36 AC1 with structured_output removed, as red-no-structured plants, schema-return reads no, exit 1",
               rc == 1 and "schema-return · no" in out and "differs · claude-code 2.1.332 · schema-return" in out, (rc, out))
+        ce = pathlib.Path(tmp, "ce", claude.name)
+        shutil.copytree(claude, ce)
+        stream = ce / "main" / "stream.jsonl"
+        stream.write_bytes(b'{"type": "system", "subtype": "init", "session_id": "s-1"}\n' + stream.read_bytes())
+        rc, planted = run_conf("run", "--replay", str(ce))
+        shipped = run_conf("run", "--replay", str(claude))
+        chk = subprocess.run([sys.executable, str(HERE / "harness.py"), "--check"], env=SCRATCH_ENV,
+                             capture_output=True, timeout=120)
+        check("67 AC3 a planted system init line derives start-event system:session_id, the shipped record reads "
+              "it unmeasured, exit 0, and both shipped tables check clean",
+              "conformance — claude-code 2.1.332 · start-event · system:session_id" in planted
+              and shipped[0] == 0 and "start-event · unmeasured" in shipped[1] and chk.returncode == 0,
+              (planted, shipped, chk.returncode))
         gated = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "Bash",
                                                                "input": {"command": "echo conformance-gated"}}]}}
         (cc / "on-failure").mkdir()
@@ -1248,13 +1264,14 @@ def test_next():
 
 
 def test_act():
-    """TOOL-dWellOiledMachine-32 AC1-AC6: `act.py --fixture`, its two planted adapter tables and three stub
-    binaries over a scratch repository, every case held."""
+    """TOOL-dWellOiledMachine-32 AC1-AC6 and -67 AC1-AC2: `act.py --fixture`, its planted adapter tables
+    (`yes`, `returned`, `unmeasured`, `no`, `returned` with no start-event row), its `--case shipped-table` run
+    and three stub binaries over a scratch repository, every case held."""
     p = subprocess.run([sys.executable, str(HERE / "act.py"), "--fixture"], cwd=HERE, env=SCRATCH_ENV,
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     out = p.stdout.replace("\r", "")
-    check("32 AC1-AC6 act.py --fixture holds every case, exit 0",
-          p.returncode == 0 and "act: PASS — 14 case(s) · 0 failed" in out and "act: FAIL" not in out,
+    check("32 AC1-AC6 67 AC1-AC2 act.py --fixture holds every case, exit 0",
+          p.returncode == 0 and "act: PASS — 18 case(s) · 0 failed" in out and "act: FAIL" not in out,
           (p.returncode, out[-1200:], p.stderr[-400:]))
 
 

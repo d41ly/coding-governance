@@ -5,12 +5,14 @@ session id arrives, and recorded once at its exit with its cost and duration.
 An act's id is `derive_act_id(node, instance key, launch UTC)`: `act-` and the first 12 hex digits of the
 SHA-256 of the three joined by NUL, the node the fleet tag `profile.resolve_repo_fleet_tag` answers and the
 instance key the work order's `key`. `build_act_launch(item, work_order, harness, env)` wraps
-`launch.launch_act`, which builds and starts nothing: it reads the adapter's `preset-session-id` row
-(`harness.read_capability`). `true` (or `yes`) appends `--session-id <uuid4>` to the argv and writes that id
-into the pending record; `false` (or `no`) with a measured `start-event` row, `<JSON object type>:<field>`,
-leaves `session: pending` for `run_act` to fill from the harness's output stream. Any other reading, an
-unmeasured row included, is refused before anything starts: `launch — refused · <harness> · no session id it
-can key`. It returns `(argv, env, backend, act)`, the env copy carrying `GOV_ACT=<act>`.
+`launch.launch_act`, which builds and starts nothing: it reads the adapter's newest measured
+`preset-session-id` row (`harness.read_capability`) by its value, as the conformance fixture measures it
+(TOOL-dWellOiledMachine-67). `yes` appends `--session-id <uuid4>` to the argv and writes that id into the
+pending record; `returned` with a measured `start-event` row, `<JSON object type>:<field>`, leaves
+`session: pending` for `run_act` to fill from the harness's output stream. `no`, an unmeasured row or any other
+value is refused before anything starts, `launch — refused · preset-session-id <value> · the act's session
+cannot be known`, and `returned` with no such `start-event` row the same way, naming `start-event`. It returns
+`(argv, env, backend, act)`, the env copy carrying `GOV_ACT=<act>`.
 
 THE PENDING RECORD is `<git-common-dir>/gov/acts/<act>.md`, node-local and never committed, one `key: value`
 line per field: `act`, `item`, `work-order` (the work order's key and `task-sha`), `harness`, `session`,
@@ -40,6 +42,8 @@ and says so. `trace.identity` `session` writes `Session` and `Transcript`; `act-
                                                    the act record through the door, `--build` defaulting to
                                                    GOV_BUILD; the door's exit, 2 a refusal here
     python act.py --fixture                        AC1 to AC6 over a scratch repository and stub binaries
+    python act.py --fixture --case shipped-table   the branch the shipped claude-code table selects, or its
+                                                   refusal, launched in a scratch repository
 
 WHAT IT DOES NOT CHECK: that a measured row is true of the binary, which the conformance fixture measures; that
 the start event's id is the session's; and the salted digest, which TOOL-dWellOiledMachine-33 supplies.
@@ -69,7 +73,7 @@ ACT_START_SECONDS = 60
 ACT_RE = re.compile(r"act-[0-9a-f]{12}")
 PENDING = "pending"
 WITHHELD = "withheld"
-PRESET = {"true": True, "yes": True, "false": False, "no": False}
+REFUSED = "launch — refused · %s %s · the act's session cannot be known"
 FIELDS = ("act", "item", "work-order", "harness", "session", "node", "cause", "epoch", "transcript", "state")
 
 
@@ -157,12 +161,16 @@ def write_act_session(act, session, state, repo=None):
 
 def build_act_launch(item, work_order, harness_name, env, repo=None):
     """One act's launch, minted (S3): `(argv, env, backend, act)`. The act id is derived and its pending record
-    written before anything starts; `launch.LaunchRefused` where the adapter's rows key no session id."""
+    written before anything starts; `launch.LaunchRefused` where the adapter's rows key no session id (67 S1)."""
     row = harness.read_capability(harness_name, "preset-session-id")
-    preset = PRESET.get(str(row.get("value")).lower()) if row else None
-    event = harness.read_capability(harness_name, "start-event") if preset is False else None
-    if preset is None or (preset is False and not (event and ":" in str(event.get("value")))):
-        raise launch.LaunchRefused("launch — refused · %s · no session id it can key" % harness_name)
+    value = str(row["value"]) if row else harness.UNMEASURED
+    if value == "returned":
+        event = harness.read_capability(harness_name, "start-event")
+        if not (event and ":" in str(event["value"])):
+            raise launch.LaunchRefused(REFUSED % ("start-event", event["value"] if event else harness.UNMEASURED))
+    elif value != "yes":
+        raise launch.LaunchRefused(REFUSED % ("preset-session-id", value))
+    preset = value == "yes"
     argv, env, backend = launch.launch_act(item, work_order, harness_name, env)
     launch_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     node = profile.resolve_repo_fleet_tag(repo or os.getcwd()) or "none"
@@ -340,6 +348,9 @@ print(json.dumps(result), flush=True)
 TABLE = ('[install]\nskill = ".claude/skills"\n\n[[capability]]\nname = "preset-session-id"\nvalue = "%s"\n'
          'measured-on = "2026-12-07"\nbinary-version = "9.9.9"\n')
 EVENT = '\n[[capability]]\nname = "start-event"\nvalue = "system:session_id"\nmeasured-on = "2026-12-07"\nbinary-version = "9.9.9"\n'
+ORDER = {"role": "fx", "fan": 2, "script": "fx.js", "text": "x", "key": "item.fx.unit@pass-1#0a1b2c3d",
+         "task-sha": "7c2a91b04e13", "epoch": "4"}
+SHIPPED_RE = re.compile(r"launch — (branch preset|branch returned|refused) · preset-session-id \S+( · .+)?")
 
 
 def check_alive(pid):
@@ -406,7 +417,7 @@ def run_fixture():
         subprocess.run(["git", "symbolic-ref", "HEAD", "refs/heads/main"], cwd=top / "o.git", capture_output=True,
                        timeout=60)
         run_git("fetch", "-q", "origin")
-        bin_dir, tables = top / "bin", {"claude-shaped": "true", "codex-shaped": "false"}
+        bin_dir, tables = top / "bin", {"claude-shaped": "yes", "codex-shaped": "returned"}
         bin_dir.mkdir()
         (top / "stub.py").write_text(STUB, encoding="utf-8")
         if os.name == "nt":
@@ -416,10 +427,9 @@ def run_fixture():
             (bin_dir / "claude").chmod(0o755)
         for name, value in tables.items():
             (top / name).mkdir()
-            (top / name / "claude-code.toml").write_text(TABLE % value + (EVENT if value == "false" else ""), encoding="utf-8")
+            (top / name / "claude-code.toml").write_text(TABLE % value + (EVENT if value == "returned" else ""), encoding="utf-8")
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""), ACT_STUB_PID=str(top / "pid"))
-        order = {"role": "fx", "fan": 2, "script": "fx.js", "text": "x", "key": "item.fx.unit@pass-1#0a1b2c3d",
-                 "task-sha": "7c2a91b04e13", "epoch": "4"}
+        order = ORDER
         os.environ["GOV_HARNESS_TABLES"] = str(top / "claude-shaped")
         argv, aenv, _backend, act = build_act_launch("item.fx.unit", order, "claude-code", env, repo)
         rec = read_act(act, repo) or {}
@@ -437,8 +447,30 @@ def run_fixture():
             refused = ""
         except launch.LaunchRefused as exc:
             refused = str(exc)
-        check("AC2 the shipped unmeasured row is refused naming the harness",
-              refused == "launch — refused · claude-code · no session id it can key", refused)
+        check("AC2 the shipped unmeasured row is refused naming the row and its value",
+              refused == REFUSED % ("preset-session-id", "unmeasured"), refused)
+        p = subprocess.run([sys.executable, str(HERE / "act.py"), "--fixture", "--case", "shipped-table"], cwd=repo,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        row = harness.read_capability("claude-code", "preset-session-id")
+        shown = p.stdout.strip()
+        check("67 AC1 --case shipped-table prints the branch the shipped table selects, naming its value",
+              p.returncode == 0 and bool(SHIPPED_RE.fullmatch(shown))
+              and " preset-session-id %s" % (row["value"] if row else "unmeasured") in shown, (p.returncode, shown, p.stderr[-300:]))
+        for name, value, event, want in (("unmeasured-shaped", "unmeasured", "", ("preset-session-id", "unmeasured")),
+                                         ("no-shaped", "no", EVENT, ("preset-session-id", "no")),
+                                         ("eventless-shaped", "returned", "", ("start-event", "unmeasured"))):
+            (top / name).mkdir()
+            (top / name / "claude-code.toml").write_text(TABLE % value + event, encoding="utf-8")
+            os.environ["GOV_HARNESS_TABLES"] = str(top / name)
+            try:
+                build_act_launch("item.fx.unit", order, "claude-code", env, repo)
+                refused = ""
+            except launch.LaunchRefused as exc:
+                refused = str(exc)
+            check("67 AC2 a planted %s preset-session-id row%s is refused before anything starts"
+                  % (value, "" if event or value != "returned" else " with no start-event row"),
+                  refused == REFUSED % want, refused)
+        del os.environ["GOV_HARNESS_TABLES"]
         os.environ["GOV_HARNESS_TABLES"] = str(top / "codex-shaped")
         argv2, aenv2, _b, act2 = build_act_launch("item.fx.unit", order, "claude-code", env, repo)
         want = str(uuid.uuid4())
@@ -515,11 +547,31 @@ def run_fixture():
     return 1 if bad else 0
 
 
+def run_shipped_table():
+    """`--case shipped-table` (67 S4): `build_act_launch` against the shipped claude-code table in a scratch
+    repository under the host temp directory, printing the branch it took and the row's value, or its refusal."""
+    import tempfile
+    os.environ.pop("GOV_HARNESS_TABLES", None)
+    repo = pathlib.Path(tempfile.mkdtemp(prefix="act-"))
+    try:
+        subprocess.run(["git", "init", "-q", "--template=", str(repo)], capture_output=True, timeout=60)
+        argv, _env, _backend, _act = build_act_launch("item.fx.unit", ORDER, "claude-code", dict(os.environ), repo)
+        print("launch — branch %s · preset-session-id %s" % (("preset", "yes") if "--session-id" in argv
+                                                             else ("returned", "returned")))
+    except launch.LaunchRefused as exc:
+        print(exc)
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+    return 0
+
+
 def main(argv):
     import argparse
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if argv == ["--fixture"]:
         return run_fixture()
+    if argv == ["--fixture", "--case", "shipped-table"]:
+        return run_shipped_table()
     ap = argparse.ArgumentParser(prog="act.py")
     sub = ap.add_subparsers(dest="verb", required=True)
     for verb in ("read", "ready"):

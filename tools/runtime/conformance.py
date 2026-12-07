@@ -124,13 +124,13 @@ def read_launch(record, name):
 
 
 def read_stream_ids(case):
-    """-> the session id the stream's start event returned: a `system` `init` record's `session_id`, or a
+    """-> `(id, type, field)` of the stream's start event: a `system` `init` record's `session_id`, or a
     `thread.started` event's `thread_id`; None."""
     for rec in case["stream"]:
         if rec.get("type") == "system" and rec.get("subtype") == "init" and rec.get("session_id"):
-            return rec["session_id"]
+            return rec["session_id"], "system", "session_id"
         if rec.get("type") == "thread.started" and rec.get("thread_id"):
-            return rec["thread_id"]
+            return rec["thread_id"], "thread.started", "thread_id"
     return None
 
 
@@ -157,6 +157,7 @@ def derive_conformance_rows(record):
     adapter, u = meta.get("adapter"), "unmeasured"
     main = read_launch(record, "main")
     result = (main or {}).get("result")
+    started = read_stream_ids(main) if main else None
     rows = [("program-launch", u if main is None else "yes" if result and result.get("type") == "result"
              and not result.get("is_error") else "no", {})]
     if main is None or result is None:
@@ -164,8 +165,9 @@ def derive_conformance_rows(record):
     elif main.get("preset") and result.get("session_id") == main["preset"]:
         preset = "yes"
     else:
-        preset = "returned" if read_stream_ids(main) else "no" if main.get("preset") else u
+        preset = "returned" if started else "no" if main.get("preset") else u
     rows.append(("preset-session-id", preset, {}))
+    rows.append(("start-event", "%s:%s" % started[1:] if started else u, {}))
     for name, launch_name in (("resume", "resume"), ("headless-fork", "fork")):
         case = read_launch(record, launch_name)
         if case is None or not case.get("parent"):
