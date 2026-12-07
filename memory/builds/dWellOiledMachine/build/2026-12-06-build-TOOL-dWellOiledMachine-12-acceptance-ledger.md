@@ -16,11 +16,11 @@ lists, are owed to the main loop at the close.
   fragment's matcher reads `startup|resume|clear|compact|fork`; `settings-merge.py .claude/settings.json
   --check` with each of the two new fragments and the replay fragment printed `already wired`, exit 0.
 - AC3 — `--plant silent-replay` exit 0: the hook run exit 0 printing `card — not delivered · the startup
-  card is 1465 bytes, 1365 over the 100-byte cap (CARD_CAP_BYTES); …` and a `now —` line, the binding's
+  card is 1465 bytes, 1365 over the 100-byte cap (CARD_CAP_BYTES, PINNED 2026-12-07); …` and a `now —` line, the binding's
   `## delivery` holding that `not delivered — …` line, and the same replay by hand with `--session`
   exit 2 (figures PINNED 2026-12-07).
 - AC4 — `--plant miss` exit 0: `card miss — s-missed · resume · <bound-utc> · hook never ran |
-  card misses — 1`; the compaction delivered 5 s after its binding is not listed.
+  card misses — 1`; the compaction delivered 5 s (PINNED 2026-12-07) after its binding is not listed.
 - AC5 — `--plant compact-card` exit 0: `binding build fx · the route's replay prints step two and its
   card — line · the binding's build replays it for a card holding no route`.
 - AC6 — `--plant precompact` exit 0: `1 compaction line(s) · ref <sha12> · tree unmoved True ·
@@ -39,7 +39,7 @@ lists, are owed to the main loop at the close.
   printed the proposal whose `apply with:` command adds `unit.runtime.compact-keep-list`, filed by
   `unattended.sh --propose`. The slot's `reader.every` units are left out of the section (M3 fold below).
 - AC8 — `--plant card-cap` exit 0: `append exit 2: … over the 4096-byte cap (reattach-cap-bytes), with a
-  5000-byte body …`; unmeasured, `cap — 8192 bytes · CARD_CAP_BYTES alone: reattach-cap-bytes is
+  5000-byte body …`; unmeasured, `cap — 8192 bytes · CARD_CAP_BYTES alone: reattach-cap-bytes is (PINNED 2026-12-07)
   unmeasured`; `harness.py --check` exit 0 over the shipped table.
 - AC9 — `--plant race` exit 0: `locked: 20 of 20 kept both writes · unlocked control: 6 of 20 lost one`
   (PINNED 2026-12-07; the control is said, never graded).
