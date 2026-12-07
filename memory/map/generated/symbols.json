@@ -9403,6 +9403,11 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "check_note_spans",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "check_number",
       "kind": "function",
       "file": "tools/policy/presets.py"
@@ -12953,6 +12958,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "cmd_front_matter",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "cmd_frozen",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -14933,6 +14943,11 @@
       "file": "tools/playbook/check_layers.py"
     },
     {
+      "id": "derive_edges_files",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
       "id": "derive_edit_command",
       "kind": "function",
       "file": "tools/playbook/pins.py"
@@ -16333,6 +16348,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "derive_map_files",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "derive_map_verdict",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -16541,6 +16561,11 @@
       "id": "derive_node_tag",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "derive_note_span",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_number",
@@ -18151,6 +18176,11 @@
       "id": "derive_span",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
+    },
+    {
+      "id": "derive_span_share",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_spawn_words",
@@ -25443,6 +25473,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_span_share",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "print_spawn_populations",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -26236,6 +26271,11 @@
       "id": "read_anchor_value",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_annotation_edges",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
     },
     {
       "id": "read_answered_work_order",
@@ -27183,6 +27223,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "read_class_edges",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
+    },
+    {
       "id": "read_class_population",
       "kind": "function",
       "file": "tools/gate-lint/eol_class.py"
@@ -27261,6 +27306,11 @@
       "id": "read_code_paths",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_code_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "read_code_slot",
@@ -27521,6 +27571,11 @@
       "id": "read_debt_gloss",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "read_decision_edges",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
     },
     {
       "id": "read_decision_ids",
@@ -27811,6 +27866,11 @@
       "id": "read_doors",
       "kind": "function",
       "file": "tools/playbook/writing_practice.py"
+    },
+    {
+      "id": "read_dossier_edges",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
     },
     {
       "id": "read_dossiers",
@@ -28136,6 +28196,11 @@
       "id": "read_file_line_rows",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "read_file_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "read_file_members",
@@ -29936,6 +30001,11 @@
       "id": "read_map_files",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "read_map_ids",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
     },
     {
       "id": "read_map_known",
@@ -32688,6 +32758,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "read_span_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
       "id": "read_spawn_floor",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -33951,6 +34026,11 @@
       "id": "read_verb_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "read_verb_rows",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
     },
     {
       "id": "read_verb_usage",
@@ -39638,6 +39718,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "resolve_memory_tree_kit",
+      "kind": "function",
+      "file": "tools/playbook/edge_grammar.py"
+    },
+    {
       "id": "resolve_model_sources",
       "kind": "function",
       "file": "tools/runlog/runlog.py"
@@ -42321,6 +42406,11 @@
       "id": "run_edge_arm",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
+    },
+    {
+      "id": "run_edges_plant",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
     },
     {
       "id": "run_edit",

@@ -32,7 +32,13 @@ a key given twice refused), a record's section (`**Edges:**`), an instruction un
 `scope`, `required-by`, `enforced-by`, read through the registry's `parse_unit_rows`), a leg row of the leg manifest
 (`gate-legs.json`: its `tests` and `enforces` lists, sourced at its `tag`, TOOL-dWitnessedBar-22), code (a note's `refs=`, from the
 `refs` field of the rows the memory-tree kit's `annotations.py index` prints, run as a process, its one parser of a note line,
-TOOL-dLinkedLibrary-4 S10), a commit's trailers
+TOOL-dLinkedLibrary-4 S10), four sites each read as JSON from a kit verb run as a process at the repository
+root, never imported (TOOL-dLinkedLibrary-17): `annotation` (`annotations.py spans`: a note's span as
+`part-of` to its tags, with its `end_line`, and a `gov:feature` anchor as `implements`), `class`
+(`gotchas.py --front-matter`: a bug class's `from:` as one `found-by` edge to its review record stems),
+`dossier` (codebase-map's `gen_map.py --dossiers`: each claimed key and attributed path as `part-of` its
+feature; none where no codebase-map kit resolves) and `decision` (`row_grammar.py --decisions --json`: a
+log row as `decides`), a verb exiting other than 0 or 1 an EdgeError, a commit's trailers
 (the `[[trailer]]` table; a `serves` value is edges only when every target passes the grammar, and a
 prose or `none` value is counted unread, never an edge and never a refusal), a work order's `gov:handoff` marker (`unit=` and `build=`) and a spec's
 `**Carries:**` line (through `design_lib.parse_binding_lines`, its one parser).
@@ -60,8 +66,6 @@ reds, so `--check` counts it as unresolved and adds no second verdict; and two l
 holds, until its build registers it, and an `enforces` target of the rule-member form
 `practice.<practice>.<rule>`, which the tag index holds no row for and `core meta-check` grades.
 """
-from __future__ import annotations
-
 import argparse
 import importlib
 import json
@@ -489,6 +493,106 @@ def read_index_rows(root) -> list[dict]:
     return rows
 
 
+def read_verb_rows(root, kit, argv, env=None) -> list:
+    """The JSON one kit verb prints, run as a process at `root` from `kit` and never imported: a list where
+    its stdout opens one, else one object per line (TOOL-dLinkedLibrary-17). Read at exit 0 or 1; any other
+    exit is an EdgeError naming the verb, and stdout at 0 or 1 that does not parse an EdgeRefusal naming it."""
+    verb = " ".join(argv)
+    p = subprocess.run([sys.executable, str(pathlib.Path(kit) / argv[0]), *argv[1:]], cwd=str(root),
+                       capture_output=True, stdin=subprocess.DEVNULL, env=env)
+    out = p.stdout.decode("utf-8", "replace")
+    said = (p.stderr.decode("utf-8", "replace").strip() or out.strip()).splitlines()
+    if p.returncode not in (0, 1):
+        raise EdgeError(f"{verb} exited {p.returncode}: {said[-1] if said else 'no message'}")
+    try:
+        rows = json.loads(out) if out.lstrip().startswith("[") else [json.loads(ln) for ln in out.splitlines() if ln.strip()]
+    except ValueError:
+        rows = None
+    if not isinstance(rows, list):
+        raise EdgeRefusal(f"edges: {verb}: 1 verb output refused:\n  {verb} exited {p.returncode} and printed no JSON rows: "
+                          f"{said[0] if said else 'nothing'}")
+    return rows
+
+
+def resolve_memory_tree_kit(anchor, site) -> pathlib.Path:
+    """The memory-tree kit's directory holding `anchor`, found through the inline resolver; EdgeError naming
+    the `site` that reads it where it does not resolve."""
+    from policy_value import resolve_kit_dir
+    try:
+        return resolve_kit_dir("memory-tree", anchor, KIT_DIR)
+    except LookupError as exc:
+        raise EdgeError(f"the {site} site reads the memory-tree kit's {anchor}: {exc}") from None
+
+
+def read_annotation_edges(root) -> list[dict]:
+    """S1, the `annotation` site, over the rows memory-tree's `annotations.py spans` prints: each note with a
+    span one `part-of` edge to its tags at the span's `line`, with its `end_line`; each `gov:feature`
+    anchor one `implements` edge to its tag at its line, sourced at the definition it heads, else its path.
+    A note with no span yields none, the span arm's red."""
+    rows = read_verb_rows(root, resolve_memory_tree_kit("annotations.py", "annotation"), ["annotations.py", "spans"])
+    edges = []
+    for r in rows:
+        if r["word"] == "note" and r["span"]:
+            edges.append({"path": r["path"], "line": r["span"][0], "end_line": r["span"][1], "type": "part-of",
+                          "targets": list(r["tags"]), "site": "annotation"})
+        elif r["word"] == "feature":
+            edges.append({"path": r["path"], "line": r["line"], "type": "implements", "targets": list(r["tags"]),
+                          "site": "annotation", "source": r["key"] or r["path"]})
+    return check_site_targets(edges, "annotations.py spans")
+
+
+def read_class_edges(root) -> list[dict]:
+    """S2, the `class` site, over the objects memory-tree's `gotchas.py --front-matter` prints: a class whose
+    `from:` names review items one `found-by` edge at its `from:` line, sourced at `class.<name>`, its
+    targets each distinct review record stem of its items in order, the finding id never a target; a
+    `from:` reading `none — <reason>`, or none, yields none."""
+    rows = read_verb_rows(root, resolve_memory_tree_kit("gotchas.py", "class"), ["gotchas.py", "--front-matter"])
+    edges = []
+    for r in rows:
+        said = (r["from"] or "").strip()
+        if not said or said.startswith("none"):
+            continue
+        stems = list(dict.fromkeys(s.strip().partition("#")[0] for s in said.split(",")))
+        edges.append({"path": r["path"], "line": r["line"], "type": "found-by", "targets": stems, "site": "class",
+                      "source": f"class.{r['name']}"})
+    return check_site_targets(edges, "gotchas.py --front-matter")
+
+
+def read_dossier_edges(root) -> list[dict]:
+    """S3, the `dossier` site, over the objects codebase-map's `gen_map.py --dossiers` prints with
+    `CODEBASE_MAP_ROOT` at `root`: each claimed key one `part-of` edge to `feature.<feature>` at the
+    dossier's path, line 1, sourced at the key, and each attributed path one at that path, line 1. Its
+    `decisions` yield none, since `decided-by` is a derived inverse. No codebase-map kit reads no dossier."""
+    from policy_value import resolve_kit_dir
+    try:
+        kit = resolve_kit_dir("codebase-map", "gen_map.py", KIT_DIR)
+    except LookupError:
+        return []
+    rows = read_verb_rows(root, kit, ["gen_map.py", "--dossiers"], env={**os.environ, "CODEBASE_MAP_ROOT": str(root)})
+    edges = []
+    for d in rows:
+        at = {"type": "part-of", "targets": [f"feature.{d['feature']}"], "site": "dossier", "line": 1}
+        edges += [{**at, "path": d["path"], "source": key} for keys in d["claims"].values() for key in keys]
+        edges += [{**at, "path": path} for path in d["paths"]]
+    return check_site_targets(edges, "gen_map.py --dossiers")
+
+
+def read_decision_edges(root) -> list[dict]:
+    """S3, the `decision` site, over the list memory-tree's `row_grammar.py --decisions --json` prints: each
+    `log` row one `decides` edge at its path and line, sourced at its id, its targets its `decides` list.
+    A refused target is that verb's red, never an edge; a `trailer` row is `read_trailer_edges`' own."""
+    rows = read_verb_rows(root, resolve_memory_tree_kit("row_grammar.py", "decision"),
+                          ["row_grammar.py", "--decisions", "--json"])
+    return check_site_targets([{"path": r["path"], "line": r["line"], "type": "decides", "targets": list(r["decides"]),
+                                "site": "decision", "source": r["id"]}
+                               for r in rows if r.get("source") == "log" and r["decides"]],
+                              "row_grammar.py --decisions --json")
+
+
+#: TOOL-dLinkedLibrary-17: the four sites read over a kit verb, each `(root) -> edges`
+VERB_SITES = (read_annotation_edges, read_class_edges, read_dossier_edges, read_decision_edges)
+
+
 def read_note_refs(rows, path) -> list[dict]:
     """Each note's `refs=` at `path`, from the `refs` field of the index `rows`, its targets in the
     edge-target form graded by `derive_target_fault`, as the derived `cites` edges a note's references
@@ -769,7 +873,9 @@ def read_tree_edges(root, base) -> tuple[list, list]:
     Markdown under MEMORY_ROOT is read for headers, sections, carries, markers and a change record's field;
     every unit manifest
     `derive_manifest_kind` names for units; the leg manifest `derive_tool_rel` names for its rows; every
-    non-Markdown file naming a note for its refs; and the trailers of `base..HEAD`."""
+    non-Markdown file naming a note for its refs; each `VERB_SITES` reader, a note's span and anchor, a
+    bug class's `from:`, a dossier's claims and paths and a decision row (TOOL-dLinkedLibrary-17); and the
+    trailers of `base..HEAD`."""
     from instruction_units import CHANGE_RECORD_RE, derive_kit_prefix, derive_manifest_kind, derive_tool_rel
     tree_lib, _ = ti.load_memory_tree()
     import design_lib
@@ -809,6 +915,11 @@ def read_tree_edges(root, base) -> tuple[list, list]:
             else:
                 edges += read_note_refs(index, rel)
         except (EdgeRefusal, design_lib.DesignRefusal) as exc:
+            bad += [ln.strip() for ln in str(exc).splitlines()[1:]]
+    for site in VERB_SITES:
+        try:
+            edges += site(root)
+        except EdgeRefusal as exc:
             bad += [ln.strip() for ln in str(exc).splitlines()[1:]]
     if base:
         edges += read_trailer_edges(root, base, read_trailer_keys(read_edge_types()))[0]

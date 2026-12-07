@@ -7,6 +7,7 @@
     python <prefix>/memory-tree/gotchas.py --for-diff <base>..<head>   # STDOUT IS THE CHECKLIST
     python <prefix>/memory-tree/gotchas.py --for-paths [--base <rev>] <path>...   # the same checklist, no diff yet
     python <prefix>/memory-tree/gotchas.py --observe <class>|--all  # run a class's leg clean and planted, write `observed:`
+    python <prefix>/memory-tree/gotchas.py --front-matter          # each class record's from: and its line, JSON
     python <prefix>/memory-tree/gotchas.py --selftest
 
 A CLASS'S GATE STATUS IS DERIVED, NEVER DECLARED (TOOL-dLinkedLibrary-24). A class is `gated` only
@@ -322,7 +323,9 @@ def build_record(rel: str, text: str) -> dict:
     }
 
 
-def records(root: str, m: str) -> list:
+def records(root: str, m: str, unparsed: list | None = None) -> list:
+    """Every record of the catalogue, by file name. A record that does not parse raises `Problem`, or, given
+    `unparsed`, is appended to it and passed over (TOOL-dLinkedLibrary-17 S2)."""
     d = os.path.join(root, m, "gotchas")
     out = []
     if not os.path.isdir(d):
@@ -330,8 +333,30 @@ def records(root: str, m: str) -> list:
     for name in sorted(os.listdir(d)):
         if not name.endswith(".md") or name == "INDEX.md":
             continue
-        out.append(build_record(f"{m}/gotchas/{name}", read(os.path.join(d, name))))
+        try:
+            out.append(build_record(f"{m}/gotchas/{name}", read(os.path.join(d, name))))
+        except Problem as exc:
+            if unparsed is None:
+                raise
+            unparsed.append(exc)
     return out
+
+
+def cmd_front_matter(root: str, conf: dict) -> int:
+    """`--front-matter` (TOOL-dLinkedLibrary-17 S2): one JSON object per class record `records` reads, its
+    `path`, `name`, `from` and `line`, the 1-based line of its `from:` key, `from` and `line` None where it
+    writes none. Every record that parses is printed; each that does not is named on stderr, exit 1."""
+    import json
+    unparsed = []
+    for r in records(root, conf["MEMORY_ROOT"], unparsed):
+        if r["kind"] != "class":
+            continue
+        head = FM_RE.match(r["text"]).group(1).split("\n")
+        line = next((n for n, ln in enumerate(head, 2) if ln.partition(":")[0].strip() == "from"), None)
+        print(json.dumps({"path": r["path"], "name": r["name"], "from": r["from"], "line": line}, ensure_ascii=False))
+    for exc in unparsed:
+        print(f"gotchas: --front-matter: {exc}", file=sys.stderr)
+    return 1 if unparsed else 0
 
 
 def load_records_at(root: str, m: str, sha: str) -> tuple:
@@ -2158,8 +2183,10 @@ def main(argv: list) -> int:
             return cmd_for_paths(root, conf, args, base=base)
         if mode == "--observe" and len(argv) == 3:
             return cmd_observe(root, conf, argv[2])
+        if mode == "--front-matter" and len(argv) == 2:
+            return cmd_front_matter(root, conf)
         print("usage: gotchas.py [--check|--check-with-ids|--write|--report|--for-diff <range>|"
-              "--for-paths [--base <rev>] <path>...|--observe <class|--all>|--selftest]")
+              "--for-paths [--base <rev>] <path>...|--observe <class|--all>|--front-matter|--selftest]")
         return 2
     except Problem as exc:
         print(f"HYGIENE {exc}")

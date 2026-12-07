@@ -9,6 +9,7 @@ Run from the ADOPTING repo's root (`<kit>` is this kit's install prefix; --help 
     python <kit>/gen_map.py --seed-affordance-baseline [--out <path>]  # grace today's dossiers (adopt)
     python <kit>/gen_map.py --seed-affordances --top 10 # worklist: undeclared hot seams
     python <kit>/gen_map.py --feature-nodes [-]  # each dossier header as its feature.<name> node, JSON
+    python <kit>/gen_map.py --dossiers        # each dossier, its claims and attributed paths, JSON
 
 Requires a filled <kit>/map_extractors.py (the template refuses an empty EXTRACTORS).
 """
@@ -274,6 +275,31 @@ def _print_feature_nodes(stdin: bool) -> int:
     return 0
 
 
+def _print_dossiers() -> int:
+    """TOOL-dLinkedLibrary-17 S3: one JSON object per dossier `load_map_tree` parses, its repository `path`,
+    `feature`, `decisions`, `claims`, `globs` and `paths`, the tracked paths `attribute_paths` attributes to
+    it, the project's keyed attributors first. A tree that does not parse, or a listing git refuses, exits 1
+    naming why, printing none, as `--feature-nodes` does."""
+    import subprocess
+    root = m.repo_root()
+    try:
+        tree = m.load_map_tree(IDS, decision_id_re=ID_RE)
+        listing = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True)
+        if listing.returncode != 0:
+            raise m.MapError(f"git ls-files exited {listing.returncode} at {root}")
+        tracked = [p for p in listing.stdout.decode("utf-8").split("\0") if p]
+    except (m.MapError, UnicodeDecodeError, OSError) as exc:
+        print(f"gen_map: --dossiers: {exc}", file=sys.stderr)
+        return 1
+    owned = m.attribute_paths(tracked, tree, keyed_attributors=getattr(ext, "KEYED_ATTRIBUTORS", ()))
+    features = (m.map_root() / "features").relative_to(root).as_posix()
+    for d in tree.dossiers:
+        print(json.dumps({"path": f"{features}/{d.feature}.md", "feature": d.feature, "decisions": list(d.decisions),
+                          "claims": {k: list(v) for k, v in d.claims.items()}, "globs": list(d.globs),
+                          "paths": owned.get(d.feature, [])}, ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=_usage())
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -282,6 +308,8 @@ def main() -> int:
         mode.add_argument(flag, action="store_true")
     mode.add_argument("--feature-nodes", nargs="?", const="", metavar="-",
                       help="one JSON object per dossier header node; `-` reads one dossier from stdin")
+    mode.add_argument("--dossiers", action="store_true",
+                      help="one JSON object per dossier: its path, feature, decisions, claims, globs and attributed paths")
     parser.add_argument("--top", type=int, default=10, help="--seed-affordances: worklist size (default 10)")
     parser.add_argument("--out", help="--seed-affordance-baseline: write the list here, the path "
                         "legacy_ledger.py seed --home hands it")
@@ -293,6 +321,8 @@ def main() -> int:
 
     if args.feature_nodes is not None:
         return _print_feature_nodes(args.feature_nodes == "-")
+    if args.dossiers:
+        return _print_dossiers()
 
     if args.scaffold:
         map_dir = m.map_root()
