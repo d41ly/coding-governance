@@ -174,3 +174,4 @@ tools/push-main.sh	exit	check_landing_verdict "$(git rev-parse --verify "refs/he
 tools/push-main.sh	exit	push-main: could not stage gov's receipt of the upgrade steps. Aborted (no push).	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 tools/push-main.sh	exit	push-main: could not stage the minted versions. Aborted (no push).	1	c2a407b0390f3d57a118b58e376c326aeb207c13	seeded
 tools/playbook/adopt-playbook.sh	exit	role and field namespace arm(s) failed	1	09e06346622e0341193272288a28ab45d245bfdd	widened:2026-11-22-build-TOOL-dBoundRoles-14-widen-3
+tools/playbook/adopt-playbook.sh	exit	typed-edge site arm(s) failed	1	6eceed2a860334f04cd2eb320a9c06e6d9f02a4f	widened:2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14

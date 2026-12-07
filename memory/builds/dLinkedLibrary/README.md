@@ -196,7 +196,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 431 bound to this build, across 4 record folder(s).
+Records: 433 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -306,7 +306,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md`, `2026-12-05-build-TOOL-dLinkedLibrary-43-deviation-432.md` and 120 more under build/ |
 | red-fix | `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-10.md` and 13 more under build/ |
-| widen | `2026-12-06-build-TOOL-dLinkedLibrary-44-widen-9.md`, `2026-12-06-build-TOOL-dLinkedLibrary-4-widen-7.md` and 10 more under build/ |
+| widen | `2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14.md`, `2026-12-07-build-TOOL-dLinkedLibrary-17-widen-13.md` and 12 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
 | logs | `2026-12-07-build-TOOL-dLinkedLibrary-17-acceptance-ledger.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-acceptance-ledger.md` and 36 more under build/ |
 | open asks | `BACKLOG.md`, 5 open |

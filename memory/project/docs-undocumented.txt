@@ -68,9 +68,7 @@ hook:scratch-guard-subagent	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:stall-recorder	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:stop-guard	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:annotations.delivery	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:annotations.grammar	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:annotations.lookup	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:annotations.resolve-scope	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:attendance.scope	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:autonomy	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:build.closes	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
