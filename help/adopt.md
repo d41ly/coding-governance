@@ -33,7 +33,7 @@ ranking lands.
 | Class | Found by |
 |---|---|
 | `lint-config` | a tracked `.eslintrc*`, `.prettierrc*`, `.editorconfig`, `.flake8`, `.pylintrc`, `.shellcheckrc`, `.golangci.yml`, or a `[tool.<linter>]` table of `pyproject.toml`, one practice per tool |
-| `ci-job` | each job of `.github/workflows/*.yml`, `.gitlab-ci.yml` and `azure-pipelines.yml`, its own practice; `refused: <pattern>` when a line of the job names `git push`, `npm publish`, `twine upload`, `docker push`, `gh release` or `deploy` |
+| `ci-job` | each job of `.github/workflows/*.yml`, `.github/workflows/*.yaml`, `.gitlab-ci.yml` and `azure-pipelines.yml`, its own practice; `refused: <pattern>` when a line of the job names a publish, push, deploy or apply verb of `CI_REFUSE_PATTERNS` in `adopt_program.py`, read after git's `-C <dir>`, `-c <key>=<value>` and `--<name>=<value>` options and a leading `npx`, `pnpm dlx` or `yarn dlx` are folded away; else, in a GitHub workflow, `refused: write-all` or `refused: <scope>: write` when the job or its workflow grants write under `permissions:`, else `refused: secrets.<name>` when the job reads a secret other than `secrets.GITHUB_TOKEN` |
 | `decision-doc` | each directory named `adr` or `decisions`, and each tracked `DECISIONS.md` outside the memory root |
 | `codeowners` | `CODEOWNERS`, `.github/CODEOWNERS` or `docs/CODEOWNERS` |
 | `comment-convention` | `TODO(`, `FIXME` and `XXX` markers, one practice per marker, counted by `git grep -c` |
