@@ -3,7 +3,7 @@
 
 # gov-session handoff — TOOL-dLinkedLibrary-1
 
-<!-- gov:handoff role=gov-session build=dLinkedLibrary unit=- item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-26-takeover-handoff.md role-sha=bcbcced4fcc3 task-sha=62e8e2b03067 -->
+<!-- gov:handoff role=gov-session build=dLinkedLibrary unit=- item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-26-takeover-handoff.md role-sha=bcbcced4fcc3 task-sha=4453ac35cdb5 -->
 
 ## Role
 
@@ -65,7 +65,7 @@ Take over the HELD unattended run of dLinkedLibrary on this node: resume it from
 
 ### task:todo
 
-<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@0111d9d6eb08 class=claimed -->
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@8f2e24ee57f1 class=claimed -->
 
 ```
 resolve the 23 open forks across 17 specs via spec-writer passes; (2) build each unit in order via unattended-unit.js; (3) closing review over BASE..HEAD; (4) VERIFYING, departures report, close, land, mark landed.
@@ -73,7 +73,7 @@ resolve the 23 open forks across 17 specs via spec-writer passes; (2) build each
 
 ### card:route
 
-<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@0111d9d6eb08 class=claimed -->
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@8f2e24ee57f1 class=claimed -->
 
 ```
 - build: dLinkedLibrary

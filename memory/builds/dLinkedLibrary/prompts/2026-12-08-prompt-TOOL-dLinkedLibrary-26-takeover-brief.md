@@ -24,7 +24,7 @@ builds, so specs are ready when a builder frees up."
 
 ### Where the run stands
 
-- Run branch `branch/nifty-jennings-f8bf80`, pushed to `origin`; the hold commit is its tip. The work is
+- Run branch `branch/nifty-jennings-f8bf80`, pushed to `origin`; the hold commit and the records after it are its tip. The work is
   NOT on `main`: a build lands once, after its last unit, its closing review and the bar (the
   `land-once-done` directive). "Merge to remote" was carried out as every pass merged into the run
   branch and the branch pushed.
@@ -35,6 +35,15 @@ builds, so specs are ready when a builder frees up."
   of 94 terminal (52 CLOSED, 4 WONTDO) and 38 `DEFERRED`, every one `READY`. Their order, the plan's own:
   23 42 83 84 85 40 57 58 89 52 53 69 70 59 64 68 74 75 79 80 81 82 86 87 88 90 94 91 92 93 99 95 96 100
   101 97 98 102.
+- Main has moved: `origin/main` at `c9e179d51` carries dClosedLoop's ask fold (`ca279c19a`), which revised
+  this build's specs for units 1, 3, 4, 8, 13, 20, 22, 23, 24 and 53 against the BASE text. Merging it into
+  the run branch conflicts in those specs (save 53), this build's README, `memory/DECISIONS.md` and the
+  chain packet prompt; DERIVED by `git merge --no-commit origin/main` at `6c1b71ccd`, then aborted. Units
+  1, 3, 4, 8, 13, 20, 22 and 24 were built and CLOSED from their earlier text, so the fold's added scope
+  for them stays owed on the open ask rows TOOL-dLinkedLibrary-27, -30, -31, -32, -34, -35 and -36. The
+  owner said "Yes, land on main" (override record `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1`)
+  and then, shown the conflict, "leave it on branch": the reconcile and the landing wait for this
+  run's close.
 - Last built this session: TOOL-dLinkedLibrary-77 (`078ba88ad`, merged `d6c870e0a`) and
   TOOL-dLinkedLibrary-78 (`ee5f7c617`, merged by the commit before the hold). Unit 23's spec was
   re-aligned to rev-6 (`43ee97fd2`) and is next to build.
