@@ -16395,15 +16395,17 @@ $_bcopen"
       #    S6), one `<record> TAB <ids> TAB <index sha>` line per tracked record. No query log is read:
       #    a log lives in the common dir, untracked, and counted a probe whether or not anyone read
       #    its answer. WHAT IT DOES NOT OBSERVE: that a record's matches are right, or were read.
-      local _rs_py _rs_gen _rs_rows _rs_ids _rs_n _rs_k _rs_m
+      local _rs_py _rs_gen _rs_rows _rs_ids _rs_n _rs_k _rs_m _rs_rc
       if ! _rs_py=$(resolve_python 2>/dev/null) || [ -z "$_rs_py" ] || ! _rs_gen=$(resolve_index_generator) || [ ! -f "$_rs_gen" ]; then
         DOD_OUT="no memory-tree generator resolves beside this kit, so build $slug's reuse scout records cannot be read — repair: $(derive_index_repair)"
         return 1
       fi
-      if ! _rs_rows=$("$_rs_py" "$_rs_gen" --reuse-scouts "$slug" 2>&1); then
-        DOD_OUT="the generator refused to list build $slug's reuse scout records: ${_rs_rows//$'\n'/ }"
+      RB_BOUND=60 run_bounded "$_rs_py" -B "$_rs_gen" --reuse-scouts "$slug"; _rs_rc=$?
+      if [ "$_rs_rc" -ne 0 ]; then
+        DOD_OUT="the generator refused, or outran its 60 s bound, listing build $slug's reuse scout records (exit $_rs_rc): ${RB_ERR//$'\n'/ }"
         return 1
       fi
+      _rs_rows=$RB_STDOUT
       _rs_ids=$(unit_ids_of "$slug")
       _rs_m=$(printf '%s\n' "$_rs_ids" | grep -c . || true)
       # A record counts where it names a unit of THIS build; k is the distinct units so named.
