@@ -115,7 +115,7 @@ def read_pid_image(pid):
                                text=True, encoding="utf-8", errors="replace", timeout=60)
             row = next((ln for ln in p.stdout.splitlines() if f'"{pid}"' in ln), "")
             return row.split('","')[0].strip('"') or None
-        p = subprocess.run(["ps", "-o", "comm=", "-p", str(pid)], capture_output=True, text=True, timeout=60)
+        p = subprocess.run(["ps", "-o", "comm=", "-p", str(pid)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         return p.stdout.strip() or None
     except (OSError, subprocess.SubprocessError):
         return None
@@ -437,8 +437,9 @@ class Supervisor:
     def check_limit_hold(self) -> bool:
         """S9: True while the newest stall line naming a rejected limit resets ahead of now."""
         rc, git_dir = run_git(self.repo, "rev-parse", "--absolute-git-dir")
+        git_dir_path = pathlib.Path(git_dir)  # the git dir's unattended/ sidecar, not a kit path
         try:
-            lines = (pathlib.Path(git_dir) / "unattended" / f"stall.{self.slug}.log").read_text(
+            lines = (git_dir_path / "unattended" / f"stall.{self.slug}.log").read_text(
                 encoding="utf-8", errors="replace").splitlines() if not rc else []
         except OSError:
             lines = []
@@ -553,7 +554,8 @@ class Supervisor:
 
     def write_ledger_row(self, pid, act_id):
         """`write_proc_record`'s line: pid, token, driver pid, driver token, keepalive, utc and three argv words."""
-        path = resolve_common_dir(self.repo) / "unattended" / f"{self.slug}.procs"
+        common_git_dir = resolve_common_dir(self.repo)  # the git dir's unattended/ sidecar, not a kit path
+        path = common_git_dir / "unattended" / f"{self.slug}.procs"
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8", newline="\n") as fh:
             fh.write(f"{pid} - {os.getpid()} - - {read_utc_now()} claude act {act_id}\n")
@@ -756,7 +758,7 @@ class Fixture:
                   ("playbook", "render_playbook.py"))}
         self.unattended, self.loop, self.policy = (tools / names[h] for h in ("unattended", "loop", "policy"))
         playbook = tools / names["playbook"]
-        run = lambda *a, cwd=None: subprocess.run(a, cwd=cwd, capture_output=True, text=True, timeout=BOUND)  # noqa: E731
+        run = lambda *a, cwd=None: subprocess.run(a, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=BOUND)  # noqa: E731
         run("git", "init", "-q", "--bare", "--template=", str(self.top / "o.git"))
         run("git", "init", "-q", "--template=", str(self.clone))
         shutil.copytree(HERE, self.runtime, ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
@@ -895,7 +897,7 @@ def run_stub_wait(fx, n, bound=60):
 def run_plant_start(fx):
     """AC1: two ticks; the first starts the supervisor, the second reads it live."""
     fx.set_position({"answer": "awaiting"})
-    (fx.top / "registered").write_text("")
+    (fx.top / "registered").write_text("", encoding="utf-8")
     one, two = fx.run_tick(), fx.run_tick()
     return [("AC1 the first tick starts the supervisor", f"{SAY} — fx · started · adopted 0 · killed 0" in one, one[-600:]),
             ("AC1 the second tick reads it live", f"{SAY} — fx · live" in two and "started" not in two, two[-600:])]
@@ -908,7 +910,7 @@ def run_plant_host_unregistered(fx):
     one = fx.run_tick()
     nopid = fx.read_pid_file() is None
     fx.set_policy()
-    (fx.top / "registered").write_text("")
+    (fx.top / "registered").write_text("", encoding="utf-8")
     two = fx.run_tick()
     return [("AC2 an unregistered host starts nothing, named", "not started: run.host os-scheduler not registered" in one
              and nopid, one[-600:]),
@@ -974,7 +976,8 @@ def run_plant_limit(fx):
     """AC4: a stall line whose payload's quotaLimits reads rejected, resetting in an hour, holds the beat."""
     fx.set_stub("hold")
     rc, git_dir = run_git(fx.clone, "rev-parse", "--absolute-git-dir")
-    stall = pathlib.Path(git_dir) / "unattended" / f"stall.{FX_SLUG}.log"
+    git_dir_path = pathlib.Path(git_dir)  # the git dir's unattended/ sidecar, not a kit path
+    stall = git_dir_path / "unattended" / f"stall.{FX_SLUG}.log"
     stall.parent.mkdir(parents=True, exist_ok=True)
     payload = {"quotaLimits": {"status": "rejected", "rateLimitType": "five_hour", "resetsAt": int(time.time()) + 3600}}
     stall.write_text(f"{read_utc_now()} s-1 StopFailure {json.dumps(payload)}\n", encoding="utf-8")
@@ -1003,7 +1006,7 @@ def run_plant_takeover(fx):
 def run_plant_kill_restart(fx):
     """AC6: the supervisor dies while its act runs; the tick adopts the act, and kills a candidate of an older epoch."""
     fx.set_stub("hold")
-    (fx.top / "registered").write_text("")
+    (fx.top / "registered").write_text("", encoding="utf-8")
     fx.add_candidate(4, FX_KEY)   # the act a killed supervisor launched: no pid file names a live supervisor
     run_stub_wait(fx, 1)
     one = fx.run_tick()
