@@ -153,8 +153,8 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-71 — the CI census refuses a GitLab job whose text arrives by inheritance or include](spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md) | 23 | 2 | DEFERRED | rev-5 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-72 — the CI census refuses an Azure job a template supplies at any level](spec/2026-10-27-spec-TOOL-dLinkedLibrary-72.md) | 23 | 2 | DEFERRED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-73 — the CI census reads a block scalar across blank lines and as a list item](spec/2026-10-27-spec-TOOL-dLinkedLibrary-73.md) | 23 | 2 | DEFERRED | rev-3 | 2026-12-08 |
-| [TOOL-dLinkedLibrary-3 — `reuse_lookup.py` and its agent retired, every reader rewritten by name and by value, with its upgrade step, and memory-recall narrowed to its why-search](spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md) | 24 | 2 | DEFERRED | rev-5 | 2026-10-28 |
-| [TOOL-dLinkedLibrary-76 — the CI census refuses a GitLab indirection key under `default:`, which reaches every job](spec/2026-10-27-spec-TOOL-dLinkedLibrary-76.md) | 24 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-3 — `reuse_lookup.py` and its agent retired, every reader rewritten by name and by value, with its upgrade step, and memory-recall narrowed to its why-search](spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md) | 24 | 2 | DEFERRED | rev-6 | 2026-12-08 |
+| [TOOL-dLinkedLibrary-76 — the CI census refuses a GitLab indirection key under `default:`, which reaches every job](spec/2026-10-27-spec-TOOL-dLinkedLibrary-76.md) | 24 | 2 | DEFERRED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-77 — the CI census reads a block-scalar header that carries node properties or a comment](spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md) | 24 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-78 — the CI census folds a `>` block as YAML folds it and joins a continued command before matching](spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md) | 24 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-23 — `adopt.instructions`: an adopter's own instruction files kept verbatim as a legacy block, every harness file wired at once, each paragraph ruled once](spec/2026-10-26-spec-TOOL-dLinkedLibrary-23.md) | 25 | 2 | DEFERRED | rev-5 | 2026-10-28 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 578 bound to this build, across 4 record folder(s).
+Records: 584 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -303,7 +303,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief.md`, `2026-12-08-prompt-TOOL-dLinkedLibrary-9-build-brief.md` and 305 more under prompts/ |
+| briefs | `2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief.md`, `2026-12-08-prompt-TOOL-dLinkedLibrary-9-build-brief.md` and 311 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | red-fix | `2026-12-07-build-TOOL-dLinkedLibrary-11-red-fix-16.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md` and 14 more under build/ |
