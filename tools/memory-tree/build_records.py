@@ -1110,11 +1110,11 @@ def read_host_name():
     return (os.environ.get("COMPUTERNAME") or socket.gethostname() or "").strip().lower()
 
 
-def read_run_session(root, build):
-    """The `session:` fact under `## Run facts` of `<memory root>/builds/<build>/RUN.md`, its build run's session,
-    or None where the file or the fact is absent (TOOL-dWellOiledMachine-32 S12), and None where the file's `host:`
-    fact is not this host's `read_host_name`, since the file is tracked and another host's run reaches this clone
-    (TOOL-dWellOiledMachine-63 S2): both node-writer arms read the hosted run alone."""
+def read_run_facts(root, build):
+    """The `## Run facts` keys `session`, `prior-session` and `keepalive` of `<memory root>/builds/<build>/RUN.md`,
+    those it carries, of the run this host holds (TOOL-dWellOiledMachine-87 S1); None where the file does not read
+    or its `host:` fact is not this host's `read_host_name`, since the file is tracked and another host's run
+    reaches this clone (TOOL-dWellOiledMachine-63 S2): both node-writer arms read the hosted run alone."""
     memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
     path = pathlib.Path(root, memory_root, "builds", build, "RUN.md")
     try:
@@ -1127,12 +1127,18 @@ def read_run_session(root, build):
             on = line.rstrip() == "## Run facts"
         elif on:
             key, sep, value = line.partition(":")
-            if sep and key in ("session", "host") and key not in facts:
+            if sep and key in ("session", "host", "prior-session", "keepalive") and key not in facts:
                 facts[key] = value.strip()
     me = read_host_name()
-    if not me or facts.get("host", "").lower() != me:
+    if not me or facts.pop("host", "").lower() != me:
         return None
-    return facts.get("session") or None
+    return facts
+
+
+def read_run_session(root, build):
+    """The `session:` fact `read_run_facts` answers, its build run's session, or None where the file or the fact is
+    absent (TOOL-dWellOiledMachine-32 S12) or the run is not this host's."""
+    return (read_run_facts(root, build) or {}).get("session") or None
 
 
 def read_mint_authority(root, build):

@@ -500,13 +500,17 @@ def read_build_holder(root, slug, sessions=None):
 
 
 def read_node_writer(root, ref, node):
-    """THE NODE WRITER (TOOL-dWellOiledMachine-63 S2): the writer `(sessions, node)` of a coordination write made
-    with no `CLAUDE_CODE_SESSION_ID`, `node` the door's `--node` tag, this node's `resolve_fleet_tag`, and
-    `sessions` the literal `absent` plus, where `ref` names a build slug (a build or unit lease, a legacy run
-    record, a mail ref), the session `build_records.read_run_session` answers for it, the run this host holds.
+    """THE NODE WRITER (TOOL-dWellOiledMachine-63 S2): the writer `(sessions, node, prior, keepalive)` of a
+    coordination write made with no `CLAUDE_CODE_SESSION_ID`, `node` the door's `--node` tag, this node's
+    `resolve_fleet_tag`, and `sessions` the literal `absent` plus, where `ref` names a build slug (a build or unit
+    lease, a legacy run record, a mail ref), the session `build_records.read_run_facts` answers for it, the run this
+    host holds. TOOL-dWellOiledMachine-87 S1, S2: `prior` that run's `prior-session` members, split on single spaces,
+    an empty value or a missing line the empty set, and `keepalive` its `keepalive:` fact, a missing line the empty
+    value, as `unattended.sh#check_claim_writable` reads both.
     None where `node` is no fleet tag, one lower-case letter, so the door refuses `no-session` as with no `--node`.
     THE LIMIT: a process on this host that unsets its session id writes as this writer, for this node's records
-    and the hosted run's session only, the reach `check_claim_writable`'s `mine` row grants the tick."""
+    and the hosted run's sessions under its keepalive only, the reach `check_claim_writable`'s `mine` row grants
+    the tick, `door_fixture.py --case node-parity` pinning the two."""
     if len(node or "") != 1 or not "a" <= node <= "z":
         return None
     parts = ref.split("/")
@@ -516,8 +520,18 @@ def read_node_writer(root, ref, node):
         slug = parts[3]
     else:
         slug = None
-    run = build_records.read_run_session(root, slug) if slug and build_records.SLUG.match(slug) else None
-    return ("absent",) + ((run,) if run and run != "absent" else ()), node
+    facts = (build_records.read_run_facts(root, slug) if slug and build_records.SLUG.match(slug) else None) or {}
+    run = facts.get("session")
+    prior = tuple(s for s in facts.get("prior-session", "").split(" ") if s)
+    return ("absent",) + ((run,) if run and run != "absent" else ()), node, prior, facts.get("keepalive", "")
+
+
+def check_node_keepalive(rec, keepalive):
+    """TOOL-dWellOiledMachine-87 S2: True where the node writer's record or tip `rec` passes the run's keepalive bound:
+    its `session` a run session, never `absent`, and its `keepalive` key carried, that key must equal `keepalive`,
+    the hosted run's fact; a record carrying no `keepalive` key, or under `session: absent`, is judged by its
+    `fleet-tag` and `session` alone. The caller has already found `rec`'s session among the writer's sessions."""
+    return rec.get("session", "absent") == "absent" or "keepalive" not in rec or rec["keepalive"] == keepalive
 
 
 def read_build_files(root, slug, kind):
@@ -562,7 +576,10 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
     `read_node_writer` reads, `(sessions, node)`, judged by the rules below with a session of `sessions` standing
     wherever they name the writer's session: its mail ref's segment and sender, its record's `session`, its
     tombstone's tip, which must also carry `fleet-tag` `node`, and its holder clause; its closing build is the
-    ref's own, and it has no owner path. With no `node` and no binding, `no-binding`.
+    ref's own, and it has no owner path. With no `node` and no binding, `no-binding`. TOOL-dWellOiledMachine-87 S1 to
+    S3: its record's `session` and its tombstone's tip may also name a prior-session member, outside
+    `lease.take-over`, and either under a run session carrying a `keepalive` must carry the run's
+    (`check_node_keepalive`), else `cross-session` and `forged-tombstone` as before.
     S3, THE WRITE RULE: each first-parent commit of `<expected>..<src>` is judged, and on a create the chain down
     to its root, except under `refs/gov/leases/` and `refs/gov/runs/`, whose create is parented on the feed's or
     the legacy tip, so `src` alone is judged there. A mail write is admitted only on
@@ -590,14 +607,19 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
         return "no-binding"
     root = pathlib.Path(run_door_git(["rev-parse", "--show-toplevel"]).strip())
     held = None   # the holder clause's sessions: None is this session's own
+    keepalive = None   # the node writer's run keepalive (TOOL-dWellOiledMachine-87 S2): None binds none
     if binding is None:
         writer = read_node_writer(root, ref, node)
         if writer is None:
             return "no-session"
-        sessions, node = writer
+        sessions, node, prior, keepalive = writer
         held = sessions
     else:
-        sessions, node = (binding.get("session", ""),), binding.get("node", "")
+        sessions, node, prior = (binding.get("session", ""),), binding.get("node", ""), ()
+    # TOOL-dWellOiledMachine-87 S1, S3: the write rule and tombstone rule (a) read the prior-session members too,
+    # never under a take-over, as the `mine` row reads one only outside `take-over` mode; the holder clause and a
+    # mail ref's segment keep `sessions` alone.
+    judged = sessions + (prior if verb != "lease.take-over" else ())
     if not src:
         if ref.startswith("refs/gov/mail/"):
             slug = ref[len("refs/gov/mail/"):].split("/")[0]
@@ -635,11 +657,13 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
         return check_payload_shape(ref, commits, verb)
     for c in commits:
         rec = read_door_record(c)
-        if "session" in rec and rec["session"] not in sessions or rec.get("fleet-tag", node) != node:
+        if "session" in rec and rec["session"] not in judged or rec.get("fleet-tag", node) != node or (
+                keepalive is not None and not check_node_keepalive(rec, keepalive)):
             return "cross-session"
         if ref.startswith("refs/gov/leases/") and rec.get("status") in ("landed", "withdrawn"):
             tip = read_door_record(expected) if expected else {}
-            if tip.get("session") in sessions and tip.get("fleet-tag", node if held is None else None) == node:
+            if tip.get("session") in judged and tip.get("fleet-tag", node if held is None else None) == node and (
+                    keepalive is None or check_node_keepalive(tip, keepalive)):
                 continue
             if verb == "lease.take-over":
                 continue

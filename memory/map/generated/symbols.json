@@ -9628,6 +9628,11 @@
       "file": "tools/runtime/facts.py"
     },
     {
+      "id": "check_node_keepalive",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "check_node_merge_arm",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -9901,6 +9906,11 @@
       "id": "check_parity",
       "kind": "function",
       "file": "tools/workflows/check_by_design_parity.py"
+    },
+    {
+      "id": "check_parity_case",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "check_pass",
@@ -33196,6 +33206,11 @@
       "id": "read_run_fact",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_run_facts",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "read_run_file",

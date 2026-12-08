@@ -26,7 +26,11 @@ removed and the user `fleet.toml` gives tag `a`, beside a run-state file of `fxF
 `node-unregistered` runs as a user no row names, the registry's empty answer, and `node-foreign-host` names
 another host. A write the claim table refuses before the door (a renewal of tag `b`'s lease, a tombstone of a lease
 another session holds, a renewal of another host's run, which `--beat` skips on its own host check) is run in
-process past it, so the door alone judges it.
+process past it, so the door alone judges it. TOOL-dWellOiledMachine-87 S4: `node-prior-session`,
+`node-foreign-keepalive` and `node-parity` name `s2` the run's session and `s1` its `prior-session` member, the
+first two under the run keepalive `absent` and `k2`; `node-parity` plants the build lease raw under each of three
+sessions by two keepalives and, per mode `beat` and `take-over`, prints whether `check_claim_writable` reads it
+`mine` and whether the door admits a renewal carrying the same, a row where the two differ missing.
 
 THE TOKEN CASES (TOOL-dWellOiledMachine-57 S7, `token-*` and `forged-request-*`) plant a `github-token`-class value
 built at run time, so no file of this kit carries one: in a lease record's `witness` key, pushed raw past the
@@ -68,7 +72,7 @@ FX, FY, UNIT = "fxFix", "fyFix", "TOOL-fxFix-1"
 SESSIONS = {"s1": ("a", "daily-agent"), "s2": ("b", "agent5")}
 #: The node writer's cases (TOOL-dWellOiledMachine-63 S6), each verb run in clone `a` with no session id.
 NODE_CASES = ("node-beat", "node-acquire-run", "node-cross-tag", "node-foreign-tombstone", "node-prune",
-              "node-unregistered", "node-foreign-host")
+              "node-unregistered", "node-foreign-host", "node-prior-session", "node-foreign-keepalive", "node-parity")
 #: The token-shape and request-proof cases (TOOL-dWellOiledMachine-57 S7).
 TOKEN_CASES = ("token-lease", "token-mail", "token-beat", "token-mirror", "token-adapter", "token-request",
                "forged-request-act", "forged-request-raw")
@@ -202,14 +206,15 @@ class World:
         if p.returncode != 0:
             raise OSError(f"the binding of {sid} did not take {key}={value}: {p.stdout.strip()}")
 
-    def write_run_state(self, host):
-        """Clone `a`'s run-state file of `fxFix` (TOOL-dWellOiledMachine-63 S6): a run of session `s1` leased on
-        `host`, its keepalive `absent` as a lease verb's claim carries it, and a `lease-utc` no claim carries, so
-        the beat is due at once."""
+    def write_run_state(self, host, session="s1", keepalive="absent", prior=None):
+        """Clone `a`'s run-state file of `fxFix` (TOOL-dWellOiledMachine-63 S6): a run of `session` leased on
+        `host`, its keepalive `absent` as a lease verb's claim carries it unless the case names another, a
+        `prior-session` line only where `prior` is given (TOOL-dWellOiledMachine-87 S4), and a `lease-utc` no claim
+        carries, so the beat is due at once."""
         path = self.clones["a"] / "memory" / "builds" / FX / "RUN.md"
         path.write_bytes((f"# {FX} - run state\n\n## Run facts\nphase: RUNNING\nmode: slug\nlease-utc: "
-                          f"2026-01-01T00:00:00Z\nhost: {host}\npid: absent\nsession: s1\nkeepalive: absent\n")
-                         .encode("utf-8"))
+                          f"2026-01-01T00:00:00Z\nhost: {host}\npid: absent\nsession: {session}\nkeepalive: {keepalive}\n"
+                          + (f"prior-session: {prior}\n" if prior is not None else "")).encode("utf-8"))
 
     def run_driver(self, sid, *argv, clone=None, env=None):
         """`(exit, output)` of the driver run as a process in `sid`'s clone, as `sid`, or in `clone` under `env`."""
@@ -315,6 +320,12 @@ RENEW_BODY = """read_claims quiet || { echo "no claims read: $CL_WHY"; exit 2; }
 check_claim_writable "$SLUG" beat absent s1 absent "$REL"; echo "check_claim_writable exit $? · $CW_CLS"
 write_claim "$SLUG" live absent quiet "$REL"; rc=$?
 echo "write_claim exit $rc · ${WC_WHY:-written}"; exit $rc"""
+#: The in-process class read (TOOL-dWellOiledMachine-87 S4): `check_claim_writable` in `$MODE`, handed the run-state
+#: file's keepalive and session as `--beat` hands them, its class printed.
+CLASS_BODY = """read_claims quiet || { echo "no claims read: $CL_WHY"; exit 2; }
+fact "$REL" session >/dev/null; sid=$_fact; fact "$REL" keepalive >/dev/null
+check_claim_writable "$SLUG" "$MODE" "$_fact" "$sid" "$_fact" "$REL"
+echo "check_claim_writable class $CW_CLS"; exit 0"""
 
 
 def run_remove(w, sid, ref, verb, closing="", **where):
@@ -394,6 +405,53 @@ def check_node_case(w, case, check_run, check_fact):
         check_run("the sessionless remove_gov_ref under life.unlease, no lease held",
                   *run_remove(w, None, mail_b, "life.unlease", **node), 2, f"door — refused · {mail_b} · not-holder")
         check_fact("s2's mail ref stays", bool(before) and w.read_remote_ref(mail_b) == before)
+    elif case in ("node-prior-session", "node-foreign-keepalive"):
+        check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+        check_run("s1 acquires the unit lease", *w.run_driver("s1", "--lease", "acquire", "unit", FX, UNIT), 0)
+        prior = case == "node-prior-session"
+        w.write_run_state(build_records.read_host_name(), "s2", "absent" if prior else "k2", "s1")
+        before = w.read_remote_ref(f"refs/gov/leases/{build_tail}")
+        if prior:
+            check_run("--beat with no session, the lease under the prior session",
+                      *w.run_driver(None, "--beat", FX, **node), 0, f"beat — {FX} · renewed")
+            check_fact("the remote's build lease moved", w.read_remote_ref(f"refs/gov/leases/{build_tail}") != before)
+        else:
+            check_run("the beat's renewal under keepalive absent, the run's k2",
+                      *w.run_inproc(None, RENEW_BODY, SLUG=FX, REL=f"memory/builds/{FX}/RUN.md", **node), 2,
+                      f"door — refused · refs/gov/leases/{build_tail} · cross-session")
+            check_fact("the build lease is unchanged", w.read_remote_ref(f"refs/gov/leases/{build_tail}") == before)
+        check_run("the sessionless write_lease_tombstone of the prior session's unit lease",
+                  *w.run_inproc(None, TOMBSTONE_BODY, VERB="lease.release", SLUG=FX, UNIT_ID=UNIT, **node),
+                  *((0, f"lease — {unit_tail} · released withdrawn") if prior else
+                    (2, f"door — refused · refs/gov/leases/{unit_tail} · forged-tombstone")))
+        want = "withdrawn" if prior else "live"
+        check_fact(f"s1's unit lease reads {want}", w.read_lease_status(unit_tail) == want)
+    elif case == "node-parity":
+        check_parity_case(w, node, check_run, check_fact)
+
+
+def check_parity_case(w, node, check_run, check_fact):
+    """`node-parity` (TOOL-dWellOiledMachine-87 AC3): the build lease of `fxFix` planted raw under each row's session
+    and keepalive, then read by `check_claim_writable` in the row's mode and renewed past the claim table through
+    `FORGE_BODY` under `lease.<mode>`, one line per row; a row where `mine` and the door's admission differ misses."""
+    check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+    w.write_run_state(build_records.read_host_name(), "s2", "absent", "s1")
+    ref, seen = f"refs/gov/leases/{FX}/build", set()
+    for sid in ("s2", "s1", "s3"):
+        for ka in ("absent", "k2"):
+            for mode in ("beat", "take-over"):
+                tip = w.read_remote_ref(ref)
+                msg = w.run_git(w.top, "--git-dir", str(w.origin), "log", "-1", "--format=%B", tip)
+                msg = re.sub(r"(?m)^keepalive: .*$", f"keepalive: {ka}", re.sub(r"(?m)^session: .*$", f"session: {sid}", msg))
+                tip = write_raw_commit(w, ref, msg, tip)
+                out = w.run_inproc(None, CLASS_BODY, SLUG=FX, REL=f"memory/builds/{FX}/RUN.md", MODE=mode, **node)[1]
+                cls = (re.findall(r"check_claim_writable class (\S*)", out) or ["unread"])[-1]
+                rc, out = w.run_inproc(None, FORGE_BODY, REF=ref, TIP=tip, MSG=msg, VERB=f"lease.{mode}", **node)
+                door = "admits" if rc == 0 else "refuses" if "door — refused" in out else "unread"
+                seen.add((cls == "mine", door))
+                check_fact(f"row {sid} {ka} {mode} · claim {cls} · door {door}",
+                           cls != "unread" and door != "unread" and (cls == "mine") == (door == "admits"))
+    check_fact("the matrix holds a row both admit and one both refuse", {(True, "admits"), (False, "refuses")} <= seen)
 
 
 def derive_token():
