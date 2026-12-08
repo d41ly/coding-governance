@@ -2187,6 +2187,7 @@ tools/memory-tree/adopt_program.py::check_origin_plant.write_census	none	1	ec86f
 tools/memory-tree/adopt_program.py::main	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
 tools/memory-tree/adopt_program.py::read_ci_jobs.read_block	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
 tools/memory-tree/adopt_program.py::read_ci_jobs.read_indent	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
+tools/memory-tree/adopt_program.py::read_ci_jobs.read_job_refusal	none	1	0c6b376e9fb2e1a924a52670132ba469341862dd	seeded
 tools/memory-tree/adopt_program.py::run_fixture.check	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
 tools/memory-tree/adopt_program.py::run_practices.derive_identity	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
 tools/memory-tree/adopt_program.py::scan_practices.check_outside	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded

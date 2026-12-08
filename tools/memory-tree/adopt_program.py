@@ -18,8 +18,12 @@ record is minted under `--build` and `--unit`, the build the owner opened for th
 the record door `build_records.write_new_record`, which derives each record's origin.
 
 THE CENSUS. `scan_practices(root, sha)` reads the tree at `sha` and never runs anything in it, over the classes
-of `CLASSES`: `lint-config`, one practice per tool; `ci-job`, each job of a workflow file its own practice, read
-by indentation, `refused: <pattern>` where a line of the job matches `CI_REFUSE_PATTERNS`; `decision-doc`, one
+of `CLASSES`: `lint-config`, one practice per tool; `ci-job`, each job of a `CI_WORKFLOWS` file, both GitHub
+globs `.github/workflows/*.yml` and `.github/workflows/*.yaml` among them, its own practice, read by indentation,
+`refused: <pattern>` where a line of the job, git's `-c <value>` and `--<name>=<value>` options and a leading
+`npx`, `pnpm dlx` or `yarn dlx` folded first, matches `CI_REFUSE_PATTERNS`, and in a GitHub workflow else
+`refused: write-all` or `refused: <scope>: write` for a job-level or workflow-level `permissions:` write grant,
+else `refused: secrets.<name>` for a secret the job reads other than `secrets.GITHUB_TOKEN`; `decision-doc`, one
 practice per `adr` or `decisions` directory and per tracked `DECISIONS.md`; `codeowners`; `comment-convention`,
 one practice per marker, counted by `git grep -c`; and `instruction-file`. The memory root and the kits' own tool
 root are outside every class. `census` writes one `census` record per practice caused by the unit, ranked by
@@ -78,12 +82,14 @@ SAY = "adopt"
 VERBS = ("census", "practices", "decisions", "reconstruct")
 CLASSES = ("lint-config", "ci-job", "decision-doc", "codeowners", "comment-convention", "instruction-file")
 #: a CI job one of whose lines holds one of these deploys, publishes or pushes, and is refused at the census
-CI_REFUSE_PATTERNS = ("git push", "npm publish", "twine upload", "docker push", "gh release", "deploy")
+CI_REFUSE_PATTERNS = ("git push", "npm publish", "twine upload", "docker push", "gh release", "deploy",
+                      "yarn publish", "cargo publish", "gem push", "poetry publish", "gradle publish", "helm push",
+                      "terraform apply", "pulumi up", "kubectl apply", "aws s3 cp", "aws s3 sync")
 LINT_FILES = ((".eslintrc*", "eslint"), (".prettierrc*", "prettier"), (".editorconfig", "editorconfig"),
               (".flake8", "flake8"), (".pylintrc", "pylint"), (".shellcheckrc", "shellcheck"),
               (".golangci.yml", "golangci-lint"))
 PYPROJECT_LINTERS = ("ruff", "black", "isort", "flake8", "pylint", "mypy", "pyright", "pydocstyle", "bandit")
-CI_WORKFLOWS = (".github/workflows/*.yml", ".gitlab-ci.yml", "azure-pipelines.yml")
+CI_WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml", "azure-pipelines.yml")
 GITLAB_KEYS = ("stages", "variables", "image", "default", "include", "workflow", "before_script", "after_script",
                "services", "cache")
 DECISION_DIRS = ("adr", "decisions")
@@ -156,11 +162,37 @@ def read_key(read, key, default):
         return default
 
 
+def derive_ci_line(ln) -> str:
+    """One lowercased job line folded before `CI_REFUSE_PATTERNS` is matched (TOOL-dLinkedLibrary-51 S3): after
+    `git`, each `-c <value>` and `--<name>=<value>` token skipped, so `git -c <dir> push` reads `git push`; a
+    leading `npx`, `pnpm dlx` or `yarn dlx` stripped. A spaced long flag, `--git-dir <d>`, is not folded."""
+    ln = re.sub(r"(?<![\w.-])git(?:\s+(?:-c\s+\S+|--[\w-]+=\S+))+(?=\s|$)", "git", ln)
+    return re.sub(r"(?<![\w.-])(?:npx|pnpm\s+dlx|yarn\s+dlx)\s+", "", ln)
+
+
+def read_ci_grant(block) -> str | None:
+    """The write grant the `permissions:` key of `block`, lowercased lines, holds: `write-all`, else the first
+    `<scope>: write` under it; None where it grants neither (TOOL-dLinkedLibrary-51 S5)."""
+    for n, ln in enumerate(block):
+        if not (m := re.match(r"^(\s*)permissions:\s*(\S*)", ln)):
+            continue
+        if m.group(2) == "write-all":
+            return "write-all"
+        for sub in block[n + 1:]:
+            if sub.strip() and len(sub) - len(sub.lstrip(" ")) <= len(m.group(1)):
+                break
+            if s := re.match(r"^\s*([\w-]+):\s*write\s*(?:#.*)?$", sub):
+                return f"{s.group(1)}: write"
+    return None
+
+
 def read_ci_jobs(text, path) -> list:
-    """`[(job, refusing pattern or None)]` of one CI file, read by indentation without a YAML library: a GitHub
+    """`[(job, refusing reason or None)]` of one CI file, read by indentation without a YAML library: a GitHub
     workflow's `jobs:` children, a GitLab file's top-level keys but its reserved ones and `.hidden` ones, and an
     Azure file's `- job:` and `- deployment:` entries. A job's block is its head and every line under it
-    indented past it."""
+    indented past it, each line folded by `derive_ci_line`; the reason is the first `CI_REFUSE_PATTERNS` entry a
+    line holds, else, in a GitHub workflow, the job's or its workflow's write grant by `read_ci_grant`, else the
+    first `secrets.<name>` the job reads other than `secrets.github_token` (TOOL-dLinkedLibrary-51)."""
     lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
 
     def read_indent(ln):
@@ -174,7 +206,7 @@ def read_ci_jobs(text, path) -> list:
             out.append(ln.lower())
         return out
 
-    heads = []
+    heads, github = [], False
     if path.endswith("azure-pipelines.yml"):
         heads = [(i, m.group(2)) for i, ln in enumerate(lines)
                  if (m := re.match(r"^\s*- (job|deployment):\s*['\"]?([\w.-]+)", ln))]
@@ -182,6 +214,7 @@ def read_ci_jobs(text, path) -> list:
         heads = [(i, m.group(1)) for i, ln in enumerate(lines) if (m := re.match(r"^([\w][\w .-]*):\s*$", ln))
                  and m.group(1) not in GITLAB_KEYS]
     else:
+        github = True
         at = next((i for i, ln in enumerate(lines) if re.match(r"^jobs:\s*$", ln)), None)
         if at is not None:
             body = [(i, ln) for i, ln in enumerate(lines[at + 1:], at + 1) if ln.strip() and not ln.lstrip().startswith("#")]
@@ -190,8 +223,21 @@ def read_ci_jobs(text, path) -> list:
             least = min((read_indent(ln) for _i, ln in inner), default=0)
             heads = [(i, m.group(1)) for i, ln in inner
                      if read_indent(ln) == least and (m := re.match(r"^\s*([\w.-]+):", ln))]
-    return [(job, next((p for p in CI_REFUSE_PATTERNS if any(p in ln for ln in read_block(i))), None))
-            for i, job in heads]
+    top = next((i for i, ln in enumerate(lines) if re.match(r"^permissions:", ln)), None)
+    workflow_grant = read_ci_grant(read_block(top)) if github and top is not None else None
+
+    def read_job_refusal(i):
+        block = [derive_ci_line(ln) for ln in read_block(i)]
+        hit = next((p for p in CI_REFUSE_PATTERNS if any(p in ln for ln in block)), None)
+        if hit or not github:
+            return hit
+        grants = [g for g in (read_ci_grant(block), workflow_grant) if g]
+        if grants:
+            return "write-all" if "write-all" in grants else grants[0]
+        return next((f"secrets.{m.group(1)}" for ln in block for m in re.finditer(r"secrets\.([\w-]+)", ln)
+                     if m.group(1) != "github_token"), None)
+
+    return [(job, read_job_refusal(i)) for i, job in heads]
 
 
 def scan_practices(root, sha) -> list:
@@ -218,7 +264,7 @@ def scan_practices(root, sha) -> list:
                 tools.setdefault(linter, []).append(p)
     found += [("lint-config", n, ps, None) for n, ps in sorted(tools.items())]
     for p in paths:
-        if fnmatch.fnmatchcase(p, CI_WORKFLOWS[0]) and p.count("/") == 2 or p in CI_WORKFLOWS[1:]:
+        if any(fnmatch.fnmatchcase(p, g) and p.count("/") == g.count("/") for g in CI_WORKFLOWS):
             found += [("ci-job", f"{p}#{job}", [p], refused) for job, refused in read_ci_jobs(read_blob(root, sha, p), p)]
     docs = {}
     for p in paths:
@@ -691,7 +737,34 @@ def main(argv) -> int:
 FX_BUILD = "dAdoption"
 FX_UNIT = "TOOL-dAdoption-1"
 FX_SESSION = "s-adopt"
-PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "reconstruct", "origin")
+PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "reconstruct", "origin", "ci-census")
+#: the `ci-census` plant's tree, GitHub workflows only and no other practice (TOOL-dLinkedLibrary-51 S6)
+FX_CI_TREE = {
+    ".github/workflows/release.yaml": "on: push\njobs:\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                      "      - run: npm publish\n",
+    ".github/workflows/ci.yml": "on: push\njobs:\n"
+                                "  block:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                "      - run: |\n          npm ci\n          npm test\n          npm publish\n"
+                                "  yarn:\n    runs-on: ubuntu-latest\n    steps:\n      - run: yarn publish\n"
+                                "  push:\n    runs-on: ubuntu-latest\n    steps:\n      - run: git -C x push\n"
+                                "  granted:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n"
+                                "    steps:\n      - run: make\n"
+                                "  secret:\n    runs-on: ubuntu-latest\n    steps:\n      - run: make\n"
+                                "        env:\n          TOKEN: ${{ secrets.NPM_TOKEN }}\n"
+                                "  test:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n"
+                                "    steps:\n      - uses: actions/checkout@v4\n      - run: pytest\n"
+                                "        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n",
+    ".github/workflows/pkg.yml": "on: push\npermissions:\n  packages: write\njobs:\n  build:\n"
+                                "    runs-on: ubuntu-latest\n    steps:\n      - run: make\n"}
+#: each `ci-census` practice and the `State` its census record reads, by criterion of TOOL-dLinkedLibrary-51
+FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm publish"},
+                "AC2": {".github/workflows/ci.yml#block": "refused: npm publish"},
+                "AC3": {".github/workflows/ci.yml#yarn": "refused: yarn publish",
+                        ".github/workflows/ci.yml#push": "refused: git push"},
+                "AC4": {".github/workflows/ci.yml#granted": "refused: contents: write",
+                        ".github/workflows/pkg.yml#build": "refused: packages: write",
+                        ".github/workflows/ci.yml#secret": "refused: secrets.npm_token"},
+                "AC5": {".github/workflows/ci.yml#test": "importable"}}
 FX_TREE = {".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
                                        "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
@@ -818,6 +891,8 @@ def run_fixture(plant) -> int:
             tree = {f"docs/adr/000{i}-d{i}.md": f"# Decision {i}\n\nText {i}.\n" for i in range(1, n + 1)}
         if plant == "trailers":
             tree = {"docs/adr/0001-d1.md": "# Decision 1\n"}
+        if plant == "ci-census":
+            tree = dict(FX_CI_TREE)
         a = write_fixture(top, tree)
         fx = globals()[f"check_{plant.replace('-', '_')}_plant"]
         fx(a, top, core, me, budget, unit, check)
@@ -854,6 +929,17 @@ def check_census_plant(a, top, core, me, budget, unit, check):
     check("a second run writes nothing", rc == 0 and "adopt: wrote" not in out and out.count("adopt: exists") == 7, out)
     rc, out = run_tool(a, core, "adopt", "census", "--unit", FX_UNIT)
     check("no --build", rc == 2 and "--build" in out, out)
+
+
+def check_ci_census_plant(a, top, core, me, budget, unit, check):
+    """TOOL-dLinkedLibrary-51 AC1 to AC5: `core.py adopt census` over GitHub workflows alone, each job's `State`
+    as `FX_CI_STATES` names it, read back through `read_build_records`."""
+    rc, out = run_tool(a, core, "adopt", "census", *unit)
+    by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
+    want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
+    check("one record per job", rc == 0 and set(by) == set(want), out + str(by))
+    for ac, states in FX_CI_STATES.items():
+        check(ac, all(by.get(k) == v for k, v in states.items()), str({k: by.get(k) for k in states}))
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):

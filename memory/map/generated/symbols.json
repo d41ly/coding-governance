@@ -7208,6 +7208,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "check_ci_census_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "check_claim_args",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
@@ -14736,6 +14741,11 @@
       "id": "derive_ci_file",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "derive_ci_line",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "derive_cite",
@@ -27586,6 +27596,11 @@
       "id": "read_checks_mode",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "read_ci_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
     },
     {
       "id": "read_ci_jobs",
