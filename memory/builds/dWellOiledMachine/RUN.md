@@ -13,17 +13,17 @@ keepalive-reaped: yes
 asks-at-landing: TOOL-dWellOiledMachine-62=DEFERRED TOOL-dWellOiledMachine-128=OPEN TOOL-dWellOiledMachine-129=OPEN TOOL-dWellOiledMachine-130=OPEN TOOL-dWellOiledMachine-131=OPEN TOOL-dWellOiledMachine-961=OPEN
 units-at-landing: TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127
 hold-run: 
-hold-streak: 1 · at 6c21f658
+hold-streak: 1 · at 3cc56498
 resume-owed: none · owner
-held-at: 2026-12-04T18:20:24Z
-hold-reason: two parked forks with no survivor under M3 hold the loop: TOOL-dWellOiledMachine-32 F7 (which process writes the act record at the act's exit) and TOOL-dWellOiledMachine-48 F8 (which slug the mailbox posts an item's ack and answer as). On resume: add the AMEND unit batch 39 returned (the shape-run kind's act form, consumed by 19 S6 and 30 S5) and file the five asks batches 43 and 16 returned (dBoundRoles stage-rows order and TOOL-dBoundRoles-75 breaker/count; dKeptSession policy.py lists population verb and per-post deadline; dTotalRecall uncapped record find mode)
+held-at: 2026-12-08T11:44:14Z
+hold-reason: the owner paused the run after unit 37's pass, for a take-over on another node or a later resume; the resume handoff is prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-1-resume-handoff.md
 hold-until: owner
-hold-code: owner-decision
+hold-code: host-owner-action
 held-from: RUNNING
 refreshed-at: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 505723791f648d325993bae7dda08c7ded40a2e4
-phase: RUNNING
+witness: 3cc5649867196fcb044535cbf15016be04b29553
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
@@ -484,3 +484,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T11:23:05Z dispatch · item 8bd322b3 TOOL-dWellOiledMachine-37 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/policy/README.md tools/policy/catalogue.toml tools/policy/policy.py tools/runtime/harness.py tools/runtime/harnesses/codex.toml tools/runtime/launch.py tools/runtime/preflight.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-37-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-37.md
 
 2026-12-08T11:31:44Z brief · item TOOL-dWellOiledMachine-37 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-08T11:44:20Z hold · item host-owner-action · reason until owner · reaped ab128690 · resume none(owner)
