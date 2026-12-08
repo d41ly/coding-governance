@@ -283,7 +283,8 @@ fail=0
 # suite ran in the pass. The two counts met at the reconcile merge of origin/main.
 # 115 = 113 + TOOL-dWellOiledMachine-33's two rows of 58, the owner's landing and the act's, counted off the
 # block; no suite ran in the pass.
-FLOOR_ASSERTIONS=115
+# 120 = 115 + TOOL-dWellOiledMachine-60's five rows, 59 to 63, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=120
 n=0; skipped=0
 ok()  { echo "  ok   — $1"; n=$((n + 1)); }
 bad() { echo "  FAIL — $1"; fail=1; }
@@ -2241,6 +2242,84 @@ exec bash \"$FX/real-driver\" \"\$@\""
     done
   else
     bad "54 the fenced-push fixture could not be made a third time: ${fx_line//$'\n'/ · }"
+  fi
+  # 59-63 — TOOL-dWellOiledMachine-60: THE LANDING'S `landed` NOTICE IN THE ONE ATOMIC PUSH. The fenced-push
+  #      fixture made a fourth time, clone A's README of fxFix carrying the `gen:build-edges` region the
+  #      memory-tree kit's `render_edges` returns for one dependent, fyDep, so the driver's `--mail landing`
+  #      builds one `landed` message on clone A's mail ref, refs/gov/mail/fxFix/a/sA. 59 (AC2): the
+  #      remote's planted pre-receive refuses every mail ref, and the landing exits 1 `unfenced` naming
+  #      the three refspecs, the branch, the lease and the mail ref each where it was. 60 (AC1): the hook
+  #      gone, ONE push moves all three, the mail ref a `landed` message to build:fyDep whose body is the
+  #      landed sha, and clone A's cache ref names it. 61 (AC4): the same landing again prints `already
+  #      held`, pushes nothing, and the mail ref holds one `landed` message for the sha. 62 (AC3): the
+  #      lease after 60 reads `live` at the epoch it read before, and a stub driver's fence line naming a
+  #      beat whose record reads `status: released` is refused before the push. 63 (AC6): clone B takes
+  #      the lease over inside A's hook, after A's fence read, and A exits 1 `fenced`, the branch
+  #      unmoved; the stub lander, a plain push of the same prepared merge, then lands that stale write,
+  #      which shows the case live. Staged against TOOL-dPlacedRequest-15's two-refspec lander: 59 and 60
+  #      push no mail ref, 61 exits 1 at its prepared-merge check, 62 pushes the released beat.
+  #      WHAT THIS DOES NOT CHECK: the commit queue's push through the fence, the runtime kit's arm.
+  _fn_mt=$(cd "$HERE" && for d in */; do [ -f "$d/gen_build_index.py" ] && { printf '%s' "${d%/}"; break; }; done)
+  if [ -z "$_fn_mt" ]; then
+    skipped=1; echo "  skip — 59-63 no memory-tree kit holding gen_build_index.py beside this lander, so the dependent's region cannot be rendered"
+  elif write_fence_fixture && "$_py_arms" -c 'import sys; sys.path.insert(0, sys.argv[1]); from gen_build_index import render_edges
+print("\n" + render_edges({"parents": [], "children": ["fyDep"], "relations": [], "relation_types": []}))' "$HERE/$_fn_mt" >> "$FX/a/memory/builds/fxFix/README.md" \
+      && git -C "$FX/a" commit -qam "fxFix: the dependent fyDep" && git -C "$FX/a" push -q --no-verify origin main; then
+    mr59=refs/gov/mail/fxFix/a/sA
+    read_notice_tips() { echo "$(read_fence_tips) mail $(git --git-dir="$FX/o.git" rev-parse -q --verify "$mr59")"; }
+    git -C "$FX/a" checkout -q -b feat && git -C "$FX/a" commit -q --allow-empty -m "TOOL-fxFix-1: work"
+    ( cd "$FX/a" && bash "$lander" --prepare --slug fxFix >/dev/null 2>&1 )
+    mkdir -p "$FX/o-hooks"
+    printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/gov/mail/*) echo "no mail ref"; exit 1 ;; esac; done\nexit 0\n' > "$FX/o-hooks/pre-receive"
+    chmod +x "$FX/o-hooks/pre-receive"; git --git-dir="$FX/o.git" config core.hooksPath "$FX/o-hooks"
+    t59=$(read_notice_tips); out59=$(run_fence_land --land --slug fxFix); rc59=$?
+    git --git-dir="$FX/o.git" config --unset core.hooksPath
+    case "$rc59 $([ "$(read_notice_tips)" = "$t59" ] && echo unchanged)|$out59" in
+      "1 unchanged|"*"push-main: unfenced — the remote refused the atomic push of HEAD:refs/heads/main "*":refs/gov/leases/fxFix/build "*":$mr59 while"*)
+        ok "59 WOM60 AC2 a refused notice lands nothing of the three: exit 1, unfenced naming the three refspecs, the branch, the lease and the mail ref unmoved" ;;
+      *) bad "59 WOM60 AC2 a refused notice did not refuse the whole landing as unfenced with nothing moved: [$t59] $out59" ;;
+    esac
+    l59=$(git --git-dir="$FX/o.git" rev-parse refs/gov/leases/fxFix/build)
+    e59=$(git --git-dir="$FX/o.git" log -1 --format=%B "$l59" | sed -n 's/^epoch: //p')
+    out60=$(run_fence_land --land --slug fxFix); rc60=$?
+    h60=$(git -C "$FX/a" rev-parse HEAD); b60=$(git --git-dir="$FX/o.git" rev-parse refs/gov/leases/fxFix/build)
+    n60=$(git --git-dir="$FX/o.git" rev-parse -q --verify "$mr59"); m60=$(git --git-dir="$FX/o.git" log -1 --format=%B "$n60" 2>/dev/null)
+    g60="$rc60 $([ "$(git --git-dir="$FX/o.git" rev-parse main)" = "$h60" ] && echo main) $([ "$(git --git-dir="$FX/o.git" rev-parse "$b60^")" = "$l59" ] && echo beat) $(sed -n '1s/^gov-mail fxFix\/[0-9a-f]\{12\}$/subject/p; s/^kind: //p; s/^to: //p' <<<"$m60" | tr '\n' ' ')$(grep -cx "$h60" <<<"$m60") $(grep -c 'gating + pushing' <<<"$out60") $([ "$(git -C "$FX/a" rev-parse -q --verify refs/gov/remote/mail/fxFix/a/sA)" = "$n60" ] && echo cache)"
+    case "$g60|$out60" in
+      "0 main beat subject build:fyDep landed 1 1 cache|"*"push-main: notice — $mr59 0 $n60"*) ok "60 WOM60 AC1 one push moves the branch, the lease to a beat on the tip read and the mail ref to a landed notice to build:fyDep" ;;
+      *) bad "60 WOM60 AC1 the landing did not carry the branch, the beat and the notice in one push: [$g60] $out60" ;;
+    esac
+    t61=$(read_notice_tips); out61=$(run_fence_land --land --slug fxFix); rc61=$?
+    k61=$(git --git-dir="$FX/o.git" log --format=%B "$mr59" 2>/dev/null | grep -c "^pass: ${h60:0:8}$")
+    case "$rc61 $([ "$(read_notice_tips)" = "$t61" ] && echo unchanged) $k61|$out61" in
+      *"fence —"*|*"notice —"*|*"gating + pushing"*) bad "61 WOM60 AC4 a re-run landing read a fence or a notice, or pushed: $out61" ;;
+      "0 unchanged 1|"*"already held ${h60:0:8}"*) ok "61 WOM60 AC4 a re-run landing prints already held, pushes nothing, and the mail ref holds one landed notice for the sha" ;;
+      *) bad "61 WOM60 AC4 a re-run landing did not stop at already held with one notice: [$rc61 $k61] $out61" ;;
+    esac
+    cp "$FX/a/${KIT_REL}$_fn_k/unattended.sh" "$FX/real-driver"
+    git -C "$FX/a" commit -q --allow-empty -m "TOOL-fxFix-2: more"
+    write_fence_stub 'git fetch -q origin +refs/gov/leases/fxFix/build:refs/plant/tip || exit 1
+t=$(git rev-parse refs/plant/tip); b=$(git log -1 --format=%B "$t" | sed "s/^status: .*/status: released/" | git commit-tree "$t^{tree}" -p "$t")
+echo "fence — refs/gov/leases/fxFix/build $t $b"'
+    t62=$(read_notice_tips); out62=$(run_fence_land --land --slug fxFix); rc62=$?
+    s62="$(git --git-dir="$FX/o.git" log -1 --format=%B "$b60" | sed -n 's/^status: //p') $(git --git-dir="$FX/o.git" log -1 --format=%B "$b60" | sed -n 's/^epoch: //p')"
+    case "$rc62 $([ "$(read_notice_tips)" = "$t62" ] && echo unchanged) $s62|$out62" in
+      "1 unchanged live $e59|"*"push-main: the landing beat must release nothing (status)"*)
+        ok "62 WOM60 AC3 the landed lease reads live at its epoch, and a released beat is refused before the push" ;;
+      *) bad "62 WOM60 AC3 the lease did not live on, or a released beat was not refused before the push: [$rc62 $s62, epoch $e59] $out62" ;;
+    esac
+    write_fence_stub "exec bash \"$FX/real-driver\" \"\$@\""
+    m63=$(git --git-dir="$FX/o.git" rev-parse main); : > "$FX/take-once"
+    out63=$(run_fence_land --land --slug fxFix); rc63=$?
+    g63="$rc63 $([ "$(git --git-dir="$FX/o.git" rev-parse main)" = "$m63" ] && echo unchanged)"
+    git -C "$FX/a" push -q --no-verify origin HEAD:refs/heads/main 2>/dev/null
+    g63="$g63 $([ "$(git --git-dir="$FX/o.git" rev-parse main)" = "$(git -C "$FX/a" rev-parse HEAD)" ] && echo stale-landed)"
+    case "$g63|$out63" in
+      "1 unchanged stale-landed|"*"push-main: fenced — the lease"*) ok "63 WOM60 AC6 after clone B's take-over the lander exits 1 fenced, the branch unmoved, where a plain push of the same write lands" ;;
+      *) bad "63 WOM60 AC6 the take-over was not fenced, or the plain push did not show the case live: [$g63] $out63" ;;
+    esac
+  else
+    bad "59-63 the fenced-push fixture with its dependent could not be made: ${fx_line//$'\n'/ · }"
   fi
 fi
 unset GOV_RUNLOG; export USERNAME="$_fn_u" CLAUDE_CODE_SESSION_ID="$_fn_sid"

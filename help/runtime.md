@@ -893,6 +893,14 @@ Each push prints `build push — <branch> <sha8> · <event>`, or `build push —
 branch the workspace has checked out, the build branch in `_build`, to the remote your
 `GOV_REMOTE`/branch/only-remote ladder names.
 
+**The push goes through the build's fence.** Where your project declares `.unattended.conf`, each push first
+asks the unattended driver for the fence, `--lease fence build <build>`, once. A fence line sends the branch and
+the lease beat in one `git push --atomic` under `--force-with-lease=<lease ref>:<tip read>`, so a session whose
+lease another took over since that read lands nothing. `fence — none` (leases off, or no lease on the remote)
+pushes the branch alone, as does a project with no `.unattended.conf`. Any other answer pushes nothing and
+prints `build push — not pushed: lease refused · <the driver's line>`. The lander fences its landing the same
+way, and carries the `landed` notice to each dependent build in that same atomic push.
+
 **No lander lock is taken.** The push reads and writes nothing of the lander's: not `push-main-active`, not
 any lock, and it waits on none, so a pass push finishes while a landing on another node runs its bar.
 

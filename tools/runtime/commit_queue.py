@@ -46,6 +46,7 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hosts  # noqa: E402 - the kit's one bash rule, for bindings.sh
+import launch  # noqa: E402 - the unattended driver beside this kit, for the fence read
 from bindings import BINDINGS_SH, GIT_ENV_LEAKS  # noqa: E402 - the act identity's one writer and the hook leaks
 import commit_keys  # noqa: E402 - the one Gov-* trailer writer
 import conformance  # noqa: E402 - the one `policy.py get` reader with the catalogue default
@@ -150,18 +151,55 @@ def derive_push_due(value, event) -> bool:
     return event == "landing" or event in PUSH_DUE[value]
 
 
-def run_build_push(repo, branch, event) -> tuple:
+def read_build_fence(repo, build):
+    """TOOL-dWellOiledMachine-60 S7: the driver's `--lease fence build <build>` run once in `repo`; -> (lease ref,
+    tip, beat) for a fence line, None for `fence — none` and for a project declaring no `.unattended.conf`, whose
+    leases are off, or the str `lease refused · <the driver's line>` for every other answer."""
+    rc, top, _err = run_git(repo, "rev-parse", "--show-toplevel")
+    if rc or not (pathlib.Path(top) / ".unattended.conf").is_file():
+        return None
+    try:
+        sh = launch.resolve_kit_dir("unattended", "unattended.sh", HERE) / "unattended.sh"
+        p = subprocess.run([hosts.resolve_bash(sh), str(sh), "--lease", "fence", "build", build], cwd=str(repo),
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=GIT_BOUND,
+                           env={k: v for k, v in os.environ.items() if k not in GIT_ENV_LEAKS})
+    except (OSError, LookupError, subprocess.TimeoutExpired) as exc:
+        return f"lease refused · the fence read did not run: {exc}"
+    lines = [ln for ln in p.stdout.replace("\r", "").split("\n") if ln]
+    said = lines[0] if len(lines) == 1 else f"exit {p.returncode} · {(lines or ['(empty)'])[0]}"
+    m = re.fullmatch(r"fence — (\S+) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?)", said)
+    if p.returncode == 0 and said.startswith("fence — none · "):
+        return None
+    if p.returncode == 0 and m and m[1] == f"refs/gov/leases/{build}/build" and m[2] != m[3]:
+        return m[1], m[2], m[3]
+    return f"lease refused · {said}"
+
+
+def run_build_push(repo, branch, event, build=None) -> tuple:
     """S3: HEAD's sha pushed to `refs/heads/<branch>` of the ladder's remote; -> (pushed, its one line, printed).
-    No lander file is read or written, and nothing is waited on but the push and the hook git runs for it."""
+    No lander file is read or written, and nothing is waited on but the push and the hook git runs for it.
+    THROUGH THE FENCE (TOOL-dWellOiledMachine-60 S7): given `build`, `read_build_fence` runs once per push; a
+    fence line pushes the branch and the beat in ONE `git push --atomic` under `--force-with-lease=<lease>:<tip>`,
+    so a lease taken over since the read lands nothing; `fence — none` pushes the branch alone; a refusal
+    pushes nothing."""
     rc, sha, err = run_git(repo, "rev-parse", "--verify", "-q", "HEAD")
     remote, _branch, _observed, refusal = facts.resolve_remote(repo)
+    fence = read_build_fence(repo, build) if build and not rc and remote else None
     if rc:
         why = f"no commit at HEAD: {err or '-'}"
     elif not remote:
         why = refusal or "no remote"
+    elif isinstance(fence, str):
+        why = fence
     else:
+        argv = ["push", "-q", remote, f"HEAD:refs/heads/{branch}"]
+        if fence:
+            lease, tip, beat = fence
+            argv = ["push", "-q", "--atomic", f"--force-with-lease={lease}:{tip}", remote, f"HEAD:refs/heads/{branch}",
+                    f"{beat}:{lease}"]
         try:
-            rc, _out, err = run_git(repo, "push", "-q", remote, f"HEAD:refs/heads/{branch}")
+            rc, _out, err = run_git(repo, *argv)
         except subprocess.TimeoutExpired:
             rc, err = 1, f"error: no exit within {GIT_BOUND}s, its hook's bar included"
         said = err.splitlines() or ["-"]
@@ -189,7 +227,7 @@ def write_return_commit(repo, build, workspace, act, paths, event) -> str:
         if rc:
             print(f"build push — not pushed: {pathlib.Path(workspace).as_posix()} is on no branch")
         else:
-            run_build_push(workspace, branch, event)
+            run_build_push(workspace, branch, event, build)
     try:
         p = subprocess.run([sys.executable, str(HERE / "next.py"), "--tail", build], cwd=str(workspace),
                            stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",

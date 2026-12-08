@@ -603,7 +603,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `register — not written · <why>`, `register — refused <subject|decision key> over <n> bytes
   encoded` or `register — off` (exit 2). Dark behind `RUN_CLAIMS` like every claim; no entry is
   ever deleted or rewritten. It takes no slug.
-- `--mail` — the mailbox per build, five verbs. `--mail post <slug> --to <recipient> --kind <kind>
+- `--mail` — the mailbox per build, six verbs. `--mail post <slug> --to <recipient> --kind <kind>
   --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>]
   [--default <text>] <body file>` appends ONE message to this session's own ref,
   `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
@@ -730,7 +730,17 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   digits, else `mail — not read · --ring takes a mail ref and a twelve-hex-digit id` (exit 2); then
   the notice runs and reads the mailbox, never the ring. A refused read exits 2. Only `read` and
   `notice` take `--local`, only `notice` takes `--ring`, and a notice with any other flag, or other
-  than one word, prints its form. A build's transition is refused while a
+  than one word, prints its form. `--mail landing <slug> <landed sha>` builds, and never pushes,
+  the `landed` notice the lander carries in its one atomic push beside the default branch and the
+  lease beat (TOOL-dWellOiledMachine-60): one message per dependent `loop_transition.py dependents`
+  lists, each to `build:<dependent>`, kind `landed`, subject `landing <slug>`, `pass` the sha's
+  first eight hex digits and its body the sha, the id and the keys the post's, after one bounded
+  fetch of the build's mail refs, chained on this session's mail ref tip read and written to no
+  ref; a message whose id is already held is not built again. It prints ONE line: `notice — <mail
+  ref> <tip read or 0> <chain tip>` (exit 0), which `push-main.sh` pushes as a third refspec under
+  its own `--force-with-lease`; `notice — none · <why>` (exit 0) with `RUN_CLAIMS` off, no session
+  id, no dependent or every notice held; or `notice — not built · <why>` (exit 2), on which the
+  lander pushes nothing. A build's transition is refused while a
   message addressed to it reads `open`, and the move disposes each answered, acknowledged or expired
   message once (the loop kit's `loop_transition.py`). Dark behind `RUN_CLAIMS`: a post, an ack or an
   answer prints `mail — off` and exits 2, a read or a notice prints it and exits 0.

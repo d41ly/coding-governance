@@ -449,3 +449,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T00:44:04Z draw · re-dispatch · TOOL-dWellOiledMachine-55 · 70/258 · 20261208T004404Z-b28935
 
 2026-12-08T00:44:04Z dispatch · item 8b708581 TOOL-dWellOiledMachine-55 · reason help/loop.md
+
+2026-12-08T01:25:01Z dispatch · item eeea65e9 TOOL-dWellOiledMachine-60 · reason help/runtime.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/guides/SESSION-KICKOFF.md memory/guides/UNATTENDED-VERBS.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json tools/gate-legs.json tools/govkit/registry.toml tools/push-main.sh tools/push-main.test.sh tools/run-gates/selftest-budgets.txt tools/runtime/commit_queue.py tools/runtime/selftest.py tools/unattended/VERBS.template.md tools/unattended/unattended.sh tools/unattended/unattended.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-60-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-60.md
+
+2026-12-08T01:30:26Z brief · item TOOL-dWellOiledMachine-60 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

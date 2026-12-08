@@ -3989,19 +3989,30 @@ derive_mail_ref() { # slug · tag · session -> the ref on stdout and in MAIL_RE
 # Message k's `seq` is its caller's to derive, that tip's first-parent count plus k, chain commit k-1
 # being message k's tip read (KICK-dKeptSession-63 S12). THE CHAIN'S FEED LINES (S16): the commits
 # below the last are named to `write_gov_ref`, oldest first, whose success exit appends one feed line
-# per landed commit, the last's after them; this writer appends none of its own.
-write_mail_ref() { # ref · tip read or empty · message [message ...] -> 0 written, 1 lost, 2 not completed with GOVREF_WHY
-  local c="${2:-}" m
-  local -a msgs=("${@:3}") made=()
-  GOVREF_WHY=""
+# per landed commit, the last's after them; this writer appends none of its own. THE CHAIN ITSELF is
+# `build_mail_chain`'s (TOOL-dWellOiledMachine-60 S1), cut from here at its second caller, the landing
+# notice, which hands its chain to the lander's push rather than to `write_gov_ref`.
+# `build_mail_chain` builds one commit per message through `build_gov_commit`, the first on the tip
+# read and each later one on the commit before it, prints every commit oldest first, one per line, and
+# writes no ref; no message builds one commit of an empty message, as this writer always did.
+build_mail_chain() { # tip read or empty · message [message ...] -> 0 printing each commit, oldest first; 1 when one cannot be built
+  local c="${1:-}" m
+  local -a msgs=("${@:2}")
   [ "${#msgs[@]}" -gt 0 ] || msgs=("")
   for m in "${msgs[@]}"; do
-    c=$(build_gov_commit "$c" "$m") || { GOVREF_WHY="the commit could not be built in this clone"; return 2; }
-    made+=("$c")
+    c=$(build_gov_commit "$c" "$m") || return 1
+    printf '%s\n' "$c"
   done
+}
+write_mail_ref() { # ref · tip read or empty · message [message ...] -> 0 written, 1 lost, 2 not completed with GOVREF_WHY
+  local out
+  local -a made=()
+  GOVREF_WHY=""
+  out=$(build_mail_chain "${2:-}" "${@:3}") || { GOVREF_WHY="the commit could not be built in this clone"; return 2; }
+  mapfile -t made <<<"${out//$'\r'/}"
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
   GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
-  write_gov_ref "${1:-}" "${2:-}" "$c" "${made[@]:0:${#made[@]}-1}"
+  write_gov_ref "${1:-}" "${2:-}" "${made[${#made[@]}-1]}" "${made[@]:0:${#made[@]}-1}"
 }
 
 # The loop kit's closed `[mail]` kind set, as its `--mail-kinds` prints it (KICK-dKeptSession-79 S1): one
@@ -4058,7 +4069,7 @@ read_mail_kinds() { # -> 0 with one kind per line; 2 with the cause
 # WHAT THIS DOES NOT CHECK: the body for secrets (gap-rt-44); that the recipient exists.
 write_mail_post() { # slug · to · kind · subject · item · pass · answers · body file · interface file or none · [default] · [to · subject · answers]... -> 0 posted, 1 duplicate or lost, 2 not written
   local slug="${1:-}" to="${2:-}" kind="${3:-}" sub="${4:-}" it="${5:-none}" ps="${6:-none}" an="${7:-none}" f="${8:-}" ifc="${9:-none}"
-  local sid="${CLAUDE_CODE_SESSION_ID:-}" tag d kinds n v id tip rc ref ck=none seq=1 aft=none t dl df=ack k
+  local sid="${CLAUDE_CODE_SESSION_ID:-}" tag d kinds n v id tip rc ref ck=none seq=1 aft=none dl df=ack k
   local forged='^[[:space:]]*[*][*][A-Za-z][A-Za-z-]*( [a-z]+)?:[*][*]'
   local -a tos=("$to") subs=("$sub") ans=("$an") ids=() msgs=()
   MAIL_DUPLICATE=""
@@ -4118,25 +4129,8 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
     esac
     ids+=("$id")
   done
-  tip=$(GIT rev-parse --verify -q "refs/gov/remote/${ref#refs/gov/}^{commit}" 2>/dev/null) || tip=""; tip=${tip%$'\r'}
-  if [ -n "$tip" ]; then
-    seq=$(GIT rev-list --first-parent --count "$tip" 2>/dev/null) && seq=${seq%$'\r'} && [[ $seq =~ ^[0-9]+$ ]] \
-      || { echo "mail — not written · the mail cache could not be read, so the message's sequence number cannot be derived"; return 2; }
-    seq=$((seq + 1))
-  else
-    t=$(GIT for-each-ref --format='%(refname)%09%(objectname)%09%(subject)' "refs/gov/remote/mail/$slug/" 2>/dev/null) \
-      || { echo "mail — not written · the mail cache could not be read, so the session's predecessor cannot be named"; return 2; }
-    t=$(MP_OWN="refs/gov/remote/${ref#refs/gov/}" MP_HDR="gov-mail $slug/" awk -F'\t' -v pre="refs/gov/remote/" '
-      { sub(/\r$/, ""); h = ENVIRON["MP_HDR"]; x = substr($3, length(h) + 1) }
-      $1 != ENVIRON["MP_OWN"] && substr($3, 1, length(h)) == h && length(x) == 12 && x ~ /^[0-9a-f]+$/ {
-        print "refs/gov/" substr($1, length(pre) + 1) "\t" $2 "\t" x }' <<<"$t")
-    # read_first_seen keys on the first two fields of each line, so the id rides along as the third.
-    [ -z "$t" ] || aft=$(MP_SEEN=$(read_first_seen <<<"$t") awk -F'\t' '
-      BEGIN { split(ENVIRON["MP_SEEN"], s, "\n") }
-      { n++; k = s[n]; sub(/\r$/, "", k); if (k == "" || k == "-") k = "~"
-        if (b == "" || k > bk || (k == bk && $1 < br)) { b = $3; bk = k; br = $1 } }
-      END { print (b == "" ? "none" : b) }' <<<"$t")
-  fi
+  read_mail_order "$slug" "$ref" || { echo "mail — not written · $MO_WHY"; return 2; }
+  tip=$MO_TIP; seq=$MO_SEQ; aft=$MO_AFTER
   for k in "${!tos[@]}"; do
     id=${ids[$k]}
     build_gov_message "gov-mail $slug/$id" "$f" id "$id" build "$slug" from-tag "$tag" from-session "$sid" to "${tos[$k]}" \
@@ -4153,6 +4147,100 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
     esac
   done
   case "$rc" in 0|1) return "$rc" ;; *) return 2 ;; esac
+}
+
+# THE ORDER OF A SESSION'S NEXT POST (KICK-dKeptSession-5 S1, S2), cut from `write_mail_post` at its
+# second caller, the landing notice (TOOL-dWellOiledMachine-60 S2): the tip read from this session's
+# cache ref; `seq` 1 where that tip is empty, else its first-parent count plus one; and on `seq` 1
+# `after` the id of the tip of the build's other cached ref first sighted last, an unsighted tip newest,
+# ties to the lesser ref, or `none`. Its caller has fetched. Sets MO_TIP, MO_SEQ and MO_AFTER; rc 2 with
+# MO_WHY, the cache unread.
+read_mail_order() { # slug · mail ref -> 0 with MO_TIP, MO_SEQ and MO_AFTER; 2 with MO_WHY
+  local slug="${1:-}" ref="${2:-}" t
+  MO_TIP=""; MO_SEQ=1; MO_AFTER=none; MO_WHY=""
+  MO_TIP=$(GIT rev-parse --verify -q "refs/gov/remote/${ref#refs/gov/}^{commit}" 2>/dev/null) || MO_TIP=""; MO_TIP=${MO_TIP%$'\r'}
+  if [ -n "$MO_TIP" ]; then
+    MO_SEQ=$(GIT rev-list --first-parent --count "$MO_TIP" 2>/dev/null) && MO_SEQ=${MO_SEQ%$'\r'} && [[ $MO_SEQ =~ ^[0-9]+$ ]] \
+      || { MO_WHY="the mail cache could not be read, so the message's sequence number cannot be derived"; return 2; }
+    MO_SEQ=$((MO_SEQ + 1))
+  else
+    t=$(GIT for-each-ref --format='%(refname)%09%(objectname)%09%(subject)' "refs/gov/remote/mail/$slug/" 2>/dev/null) \
+      || { MO_WHY="the mail cache could not be read, so the session's predecessor cannot be named"; return 2; }
+    t=$(MP_OWN="refs/gov/remote/${ref#refs/gov/}" MP_HDR="gov-mail $slug/" awk -F'\t' -v pre="refs/gov/remote/" '
+      { sub(/\r$/, ""); h = ENVIRON["MP_HDR"]; x = substr($3, length(h) + 1) }
+      $1 != ENVIRON["MP_OWN"] && substr($3, 1, length(h)) == h && length(x) == 12 && x ~ /^[0-9a-f]+$/ {
+        print "refs/gov/" substr($1, length(pre) + 1) "\t" $2 "\t" x }' <<<"$t")
+    # read_first_seen keys on the first two fields of each line, so the id rides along as the third.
+    [ -z "$t" ] || MO_AFTER=$(MP_SEEN=$(read_first_seen <<<"$t") awk -F'\t' '
+      BEGIN { split(ENVIRON["MP_SEEN"], s, "\n") }
+      { n++; k = s[n]; sub(/\r$/, "", k); if (k == "" || k == "-") k = "~"
+        if (b == "" || k > bk || (k == bk && $1 < br)) { b = $3; bk = k; br = $1 } }
+      END { print (b == "" ? "none" : b) }' <<<"$t")
+  fi
+  return 0
+}
+
+# --mail landing <slug> <landed sha>, THE LANDING'S NOTICE, BUILT AND NEVER PUSHED (TOOL-dWellOiledMachine-60
+# S2): the `landed` messages `write_landed_notices` posts after a landing, built before it, so the lander
+# carries them in its one atomic push beside the branch and the lease beat (P5's orphan closed). One
+# message per dependent `loop_transition.py dependents` lists, read through `run_loop_verb` as that
+# function reads them, each to `build:<dependent>`, kind `landed`, subject `landing <slug>`, `pass` the
+# sha's first eight hex digits and its body the sha, so its id is `derive_message_id` over the eight
+# fields that post's is and its record carries `write_mail_post`'s keys, built by `build_gov_message`.
+# One bounded, pruned fetch of the build's mail refs into this node's cache, as the post's; a message
+# whose id a cached ref already holds is not built again; the rest are chained by `build_mail_chain` on
+# this session's mail ref tip read. It pushes nothing and writes no ref. ONE LINE: `notice — <mail ref>
+# <tip read or 0> <chain tip>` exit 0; `notice — none · <why>` exit 0 for RUN_CLAIMS off, no session
+# id, no dependent, a dependents read that did not answer (where `write_landed_notices` posts nothing
+# either) or every message already held; `notice — not built · <why>` exit 2 for a refused message or a
+# read that did not answer, on which the lander pushes nothing.
+build_landing_notice() { # slug · landed sha -> 0 with one `notice —` line; 2 with `notice — not built · <why>`
+  local slug="${1:-}" sha="${2:-}" sid="${CLAUDE_CODE_SESSION_ID:-}" tag ref d rc dep id dl out f ps k=0
+  local -a deps=() msgs=()
+  [ "$RUN_CLAIMS" = on ] || { echo "notice — none · leases are off"; return 0; }
+  check_slug_shape "$slug" || { echo "notice — not built · the build is no build-folder name: $slug"; return 2; }
+  [[ $sha =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || { echo "notice — not built · the landed sha is no full sha: $sha"; return 2; }
+  ps=${sha:0:8}
+  [ -n "$sid" ] || { echo "notice — none · no session id"; return 0; }
+  if ! run_loop_verb loop_transition.py dependents "--build=$slug" || [ "$_bd_rc" != 0 ]; then
+    echo "notice — none · the dependents did not read: $_bd_why"; return 0
+  fi
+  for dep in ${_bd_out//$'\r'/}; do deps+=("$dep"); done
+  [ "${#deps[@]}" -gt 0 ] || { echo "notice — none · no dependent"; return 0; }
+  tag=$(resolve_fleet_tag) || { echo "notice — not built · $tag"; return 2; }
+  derive_mail_ref "$slug" "$tag" "$sid" >/dev/null || { echo "notice — not built · $MAIL_WHY"; return 2; }
+  ref=$MAIL_REF
+  read_lease_policy flow.wait-ceiling >/dev/null || { echo "notice — not built · $LP_VALUE"; return 2; }
+  dl=$LP_VALUE
+  resolve_claim_remote || { echo "notice — not built · the clone does not declare exactly one remote, check 24"; return 2; }
+  d=$(mktemp -d) || { echo "notice — not built · no scratch directory to bound the read in"; return 2; }
+  observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/$slug/*:refs/gov/remote/mail/$slug/*" && rc=0 || rc=$?
+  rm -rf "$d"
+  [ "$rc" = 0 ] || { echo "notice — not built · the remote did not answer, git fetch exited $rc: $CR_URL"; return 2; }
+  add_feed_sightings refs/gov/remote/
+  read_mail_order "$slug" "$ref" || { echo "notice — not built · $MO_WHY"; return 2; }
+  f=$(mktemp) || { echo "notice — not built · no scratch file for the body"; return 2; }
+  printf '%s\n' "$sha" > "$f"
+  for dep in "${deps[@]}"; do
+    check_mail_recipient "build:$dep" || { rm -f "$f"; echo "notice — not built · the recipient build:$dep is refused"; return 2; }
+    id=$(derive_message_id "$slug" none "$ps" landed "landing $slug" none "build:$dep" none) \
+      || { rm -f "$f"; echo "notice — not built · the message id did not derive"; return 2; }
+    check_mail_duplicate "$slug" "$id" >/dev/null; rc=$?
+    case "$rc" in
+      0) ;;
+      1) continue ;;
+      *) rm -f "$f"; echo "notice — not built · the mail cache could not be read, so a held notice cannot be told apart"; return 2 ;;
+    esac
+    build_gov_message "gov-mail $slug/$id" "$f" id "$id" build "$slug" from-tag "$tag" from-session "$sid" to "build:$dep" \
+      kind landed item none pass "$ps" subject "landing $slug" answers none seq "$((MO_SEQ + k))" after "$MO_AFTER" \
+      content-key none deadline "$dl" default ack || { rm -f "$f"; echo "notice — not built · $GOVMSG_WHY"; return 2; }
+    msgs+=("$GOVMSG"); MO_AFTER=none; k=$((k + 1))
+  done
+  rm -f "$f"
+  [ "${#msgs[@]}" -gt 0 ] || { echo "notice — none · every dependent already holds this landing's notice"; return 0; }
+  out=$(build_mail_chain "$MO_TIP" "${msgs[@]}") || { echo "notice — not built · the commit could not be built in this clone"; return 2; }
+  out=${out//$'\r'/}
+  echo "notice — $ref ${MO_TIP:-0} ${out##*$'\n'}"
 }
 
 # THE RING POINT (KICK-dKeptSession-6 S1 to S4, coordination item 7): live delivery after the mailbox.
@@ -20854,7 +20942,8 @@ while [ $# -gt 0 ]; do
     # KICK-dKeptSession-5 - the mailbox: a post on this session's own mail ref, a read of a build's or a
     # recipient's messages, or with `--sent` of the messages one build wrote (KICK-dKeptSession-61), an
     # ack, an answer to a question (KICK-dKeptSession-25), the notice of a build's unread mail
-    # (KICK-dKeptSession-21); no slug verb, because `post`, `read`, `ack`, `answer` or `notice` comes first.
+    # (KICK-dKeptSession-21), the landing's notice built for the lander (TOOL-dWellOiledMachine-60); no
+    # slug verb, because `post`, `read`, `ack`, `answer`, `notice` or `landing` comes first.
     --mail)         refuse_waive_unless_preflight --mail
                     shift; MV_ACT=${1:-}; [ $# -eq 0 ] || shift
                     MV_POS=(); MV_TO=""; MV_KIND=""; MV_SUB=""; MV_ITEM=""; MV_PASS=""; MV_ANS=""; MV_IFC=""; MV_DEF=(); MV_CITE=(); MV_RING=(); MV_OPEN=0; MV_IDS=0; MV_LOCAL=0; MV_SENT=""; MV_FLAGS=""; _rl_rc=""
@@ -20903,8 +20992,13 @@ while [ $# -gt 0 ]; do
                       if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_PASS$MV_ANS$MV_IFC" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "$MV_OPEN$MV_IDS$MV_SENT" != 00 ]; then
                         echo "mail — not read · the form is --mail notice <slug> [--item <instance key>] [--local] [--ring <ref> <id>]"; _rl_rc=2
                       else print_mail_notice "${MV_POS[0]}" "$MV_ITEM" "$MV_LOCAL" "${MV_RING[0]:-}" "${MV_RING[1]:-}"; _rl_rc=$?; fi
+                    elif [ "$MV_ACT" = landing ]; then
+                      # TOOL-dWellOiledMachine-60 S2: the landing's notice, built for the lander's one push
+                      if [ "${#MV_POS[@]}" != 2 ] || [ -n "${MV_FLAGS// /}" ]; then
+                        echo "notice — not built · the form is --mail landing <slug> <landed sha>"; _rl_rc=2
+                      else build_landing_notice "${MV_POS[0]}" "${MV_POS[1]}"; _rl_rc=$?; fi
                     else
-                      echo "mail — not written · --mail takes post, read, ack, answer or notice, not ${MV_ACT:-nothing}"; _rl_rc=2
+                      echo "mail — not written · --mail takes post, read, ack, answer, notice or landing, not ${MV_ACT:-nothing}"; _rl_rc=2
                     fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-33 - the build card's remote ref, written for the kickoff engine; no slug

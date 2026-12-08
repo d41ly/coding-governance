@@ -18398,6 +18398,43 @@ fi   # ---- region 8 continues below, past a seam of its own for the block above
 if in_shard 8; then
 
 # ==================================================================================================
+# TOOL-dWellOiledMachine-60 AC5 — THE LANDING'S NOTICE IS BUILT, NEVER PUSHED, AND THE POST'S BYTES
+# STAND. The claim block's LANDING fixture of tRun beside tDep, tRun's README carrying the
+# `gen:build-edges` region the memory-tree kit's `render_edges` returns for tDep, committed and pushed.
+# `--mail landing tRun <sha>` as USERNAME daily-agent exits 0 printing ONE line, `notice —
+# refs/gov/mail/tRun/a/fixture-session 0 <chain tip>`, and the origin's refs are what they were. Then
+# `--mail post` of one message under pinned author and committer dates writes the commit
+# `build_gov_commit` builds over that record, `git commit-tree` of the empty tree under the gov-claim
+# identity, byte for byte, the bytes the post wrote before `build_mail_chain` was cut from
+# `write_mail_ref`. STAGED: a scratch copy of the driver whose `write_mail_ref` builds its own chain
+# and whose `--mail landing` is absent, which prints the `--mail` refusal; and one whose
+# `build_mail_chain` drops its first parent, which moves the post's bytes. RED, observed at the close.
+# ==================================================================================================
+build_claim_landing
+mkdir -p memory/builds/tDep
+printf -- '---\nslug: tDep\nnode: a\nopened: 2026-08-01\nstreams: architecture\nroster: ARCH\nids:\nparents: tRun\n---\n\n# tDep\n' > memory/builds/tDep/README.md
+"$_rkd_py" -c 'import sys; sys.path.insert(0, sys.argv[1]); from gen_build_index import render_edges
+print("\n" + render_edges({"parents": [], "children": ["tDep"], "relations": [], "relation_types": []}))' "$HERE/../$MT_KIT" >> memory/builds/tRun/README.md
+fixture; git push -q -f origin HEAD:main
+wm60_sha=$(git rev-parse HEAD); wm60_refs=$(git --git-dir="$ORIGIN" for-each-ref)
+wm60_out=$(USERNAME=daily-agent bash "$SCRIPT" --mail landing tRun "$wm60_sha" 2>/dev/null); wm60_rc=$?
+same "WOM60 AC5 --mail landing exits 0, prints one notice line naming the session's mail ref, and the origin gains no ref" \
+  "$wm60_rc $(grep -c . <<<"$wm60_out") $(grep -c '^notice — refs/gov/mail/tRun/a/fixture-session 0 [0-9a-f]\{40\}$' <<<"$wm60_out") $([ "$(git --git-dir="$ORIGIN" for-each-ref)" = "$wm60_refs" ] && echo unmoved)" \
+  "0 1 1 unmoved"
+wm60_f=$(mktemp); echo "a fixed body" > "$wm60_f"
+wm60_d="2026-01-01T00:00:00Z"
+USERNAME=daily-agent GIT_AUTHOR_DATE=$wm60_d GIT_COMMITTER_DATE=$wm60_d bash "$SCRIPT" --mail post tRun --to build:tDep --kind landed --subject "a fixed post" --pass p60 "$wm60_f" >/dev/null 2>&1
+wm60_c=$(git --git-dir="$ORIGIN" rev-parse -q --verify refs/gov/mail/tRun/a/fixture-session)
+wm60_want=$(git --git-dir="$ORIGIN" log -1 --format=%B "$wm60_c" 2>/dev/null | { m=$(cat); GIT_AUTHOR_NAME=gov-claim GIT_AUTHOR_EMAIL=gov-claim@invalid GIT_COMMITTER_NAME=gov-claim GIT_COMMITTER_EMAIL=gov-claim@invalid \
+  GIT_AUTHOR_DATE=$wm60_d GIT_COMMITTER_DATE=$wm60_d git --git-dir="$ORIGIN" commit-tree "$(git --git-dir="$ORIGIN" mktree </dev/null)" -m "$m"; })
+same "WOM60 AC5 --mail post writes, byte for byte, the parentless gov-claim commit over its record" \
+  "${wm60_c:-none} $(git --git-dir="$ORIGIN" rev-list --count "$wm60_c" 2>/dev/null)" "$wm60_want 1"
+rm -f "$wm60_f"; remove_claim_landing; remove_claim_refs; git remote set-url origin "$ORIGIN"; reset_tree
+
+fi   # ---- region 8 continues below, past a seam of its own for the block above
+if in_shard 8; then
+
+# ==================================================================================================
 # KICK-dKeptSession-11 AC3 — PROGRESS AT A PARK AND A LANDING, AS `notify.owner` SELECTS. tRun's
 # fixture commits `[notify]` `owner = "park-only"`: `--park tRun --item q --reason r` prints
 # `progress — tRun · park · item q` after its `decision parked — q` line, and the same park again

@@ -4123,6 +4123,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "build_landing_notice",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "build_lang_mode_findings",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -4241,6 +4246,11 @@
       "id": "build_ln_inherited",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "build_mail_chain",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "build_mail_commit",
@@ -27388,6 +27398,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_build_fence",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
       "id": "read_build_headers",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -30603,6 +30618,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_mail_order",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_mail_refs",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -31001,6 +31021,16 @@
       "id": "read_note_refs",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_notice_line",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "read_notice_tips",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "read_now_ms",
@@ -51771,6 +51801,11 @@
       "id": "test_query_without_playbook_kit_refuses",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_queue_fence",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_ratchet_guard",

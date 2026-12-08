@@ -1786,6 +1786,88 @@ def test_lease_store():
         shutil.rmtree(top, onexc=set_writable)
 
 
+def test_queue_fence():
+    """TOOL-dWellOiledMachine-60 AC6, the commit queue's half (S7): a bare remote and two clones `na` and `nb` under
+    the temp dir, each carrying copies of this kit and the unattended, policy, loop, memory-tree and playbook kits, the
+    playbook's `fleet.toml` planted with tags `a` and `b` and no host, leases on. `na`'s session `sq` acquires the
+    build lease `fxQueue`; its queue push of a commit to `build/fxQueue` lands the branch and a beat parented on the
+    lease tip, which shows the fence passes its holder. `nb`, tag `b` and the same session, takes the lease over;
+    `na`'s next queue push prints `build push — not pushed: lease refused` and the branch stays where it was. Red
+    against `run_build_push`'s unfenced push, which lands the branch after the take-over and moves no lease."""
+    top = pathlib.Path(tempfile.mkdtemp(prefix="qf"))
+    try:
+        def run_git(*args, cwd=top):
+            return subprocess.run(["git", *args], cwd=cwd, env=SCRATCH_ENV, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=120)
+        origin, na, nb = top / "o.git", top / "na", top / "nb"
+        run_git("init", "-q", "--bare", "-b", "main", str(origin))
+        run_git("init", "-q", "-b", "main", "na")
+        for kv in (("user.email", "t@t"), ("user.name", "t"), ("core.autocrlf", "false")):
+            run_git("config", *kv, cwd=na)
+        unatt = launch.resolve_kit_dir("unattended", "unattended.sh", HERE)
+        play = launch.resolve_kit_dir("playbook", "render_playbook.py", HERE)
+        kits = [HERE, POLICY, unatt, play]
+        for home, anchor in (("loop", "loop_lib.py"), ("memory-tree", "gen_build_index.py")):
+            try:
+                kits.append(launch.resolve_kit_dir(home, anchor, HERE))
+            except LookupError:
+                pass
+        for kit in kits:
+            shutil.copytree(kit, na / HERE.parent.name / kit.name,
+                            ignore=shutil.ignore_patterns("__pycache__", "fixtures", "*.test.sh"))
+        (na / HERE.parent.name / play.name / "fleet.toml").write_text("".join(
+            f'[[node]]\ntag = "{t}"\nuser = "{u}"\nhost = ""\nprojects_root = "{top.as_posix()}"\nvariances = ""\n\n'
+            for t, u in (("a", "daily-agent"), ("b", "agent5"))), encoding="utf-8", newline="\n")
+        (na / ".unattended.conf").write_text('MEMORY_ROOT=memory\nRUN_CLAIMS="on"\n', encoding="utf-8", newline="\n")
+        run_git("add", "-A", cwd=na)
+        run_git("commit", "-q", "--no-verify", "-m", "base", cwd=na)
+        run_git("remote", "add", "origin", origin.as_posix(), cwd=na)
+        run_git("push", "-q", "origin", "main", cwd=na)
+        run_git("remote", "set-head", "origin", "-a", cwd=na)
+        run_git("clone", "-q", origin.as_posix(), "nb")
+        env = {**SCRATCH_ENV, "GOV_NODE_HOME": str(top / "home"), "USERNAME": "daily-agent", "USER": "daily-agent",
+               "GOV_RUNLOG": "0", "CLAUDE_CODE_SESSION_ID": "sq", "PYTHONIOENCODING": "utf-8"}
+
+        def run_driver(clone, *args, user="daily-agent"):
+            p = subprocess.run(["bash", str(clone / HERE.parent.name / unatt.name / "unattended.sh"), *args], cwd=clone,
+                               env={**env, "USERNAME": user, "USER": user}, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=600)
+            return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+        def run_queue_push(n):
+            run_git("commit", "-q", "--no-verify", "--allow-empty", "-m", f"a pass {n}", cwd=na)
+            code = (f"import sys; sys.path.insert(0, {str(na / KIT_REL)!r}); import commit_queue as q; "
+                    f"q.run_build_push({str(na)!r}, 'build/fxQueue', 'pass-commit', 'fxQueue')")
+            p = subprocess.run([sys.executable, "-c", code], cwd=na, env=env, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=600)
+            return p.returncode, p.stdout.replace("\r", "").splitlines(), p.stderr.strip()[-300:]
+
+        def read_tips():
+            out = run_git("--git-dir", origin.as_posix(), "for-each-ref", "--format=%(refname) %(objectname)").stdout
+            return dict(ln.split(" ", 1) for ln in out.splitlines() if " " in ln)
+        run_git("checkout", "-q", "-b", "build/fxQueue", cwd=na)
+        acq = run_driver(na, "--lease", "acquire", "build", "fxQueue")
+        lease = "refs/gov/leases/fxQueue/build"
+        tip = read_tips().get(lease, "")
+        rc, out, err = run_queue_push(1)
+        after = read_tips()
+        beat = after.get(lease, "")
+        parent = run_git("--git-dir", origin.as_posix(), "rev-parse", "-q", "--verify", f"{beat}^").stdout.strip()
+        check("60 AC6 the holder's queue push lands the branch and a beat parented on the lease tip in one fenced push",
+              bool(tip and after.get("refs/heads/build/fxQueue") == run_git("rev-parse", "HEAD", cwd=na).stdout.strip()
+              and beat != tip and parent == tip and out[-1:] and out[-1].startswith("build push — build/fxQueue ")),
+              (acq, rc, out, err, tip[:8], beat[:8], parent[:8]))
+        took = run_driver(nb, "--lease", "take-over", "build", "fxQueue", user="agent5")
+        before = read_tips()
+        rc, out, err = run_queue_push(2)
+        check("60 AC6 after nb's take-over, na's queue push prints `lease refused` and lands nothing",
+              bool(took[0] == 0 and before.get(lease) != beat and out[-1:] and
+                   out[-1].startswith("build push — not pushed: lease refused") and read_tips() == before),
+              (took, rc, out, err))
+    finally:
+        shutil.rmtree(top, onexc=set_writable)
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -1800,7 +1882,8 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next, test_act, test_session_node, test_build_push, test_lease_store):
+                test_conformance, test_next, test_act, test_session_node, test_build_push, test_lease_store,
+                test_queue_fence):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

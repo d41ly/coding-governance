@@ -71,6 +71,15 @@
 # the same attempt bound and without re-preparing, the next attempt's fence read fencing on the new
 # tip; only a refusal, a later epoch or another holder, is `fenced`. A re-fence read that does not
 # answer, `lease refused — offline`, is `unreachable`, exit 1 with no abort remedy (TOOL-dPlacedRequest-43).
+# THE `landed` NOTICE RIDES THE SAME PUSH (TOOL-dWellOiledMachine-60). After a fence line, each attempt
+# asks the driver for the notice of the sha it will push, `--mail landing <slug> <sha>`: a `notice —
+# <mail ref> <tip> <chain tip>` line adds the chain as a third refspec under its own
+# `--force-with-lease`, so the branch, the beat and the notice land together or not at all, and an
+# `unfenced` line names all three refspecs; `notice — none` (no dependent, leases off) pushes the two;
+# a refused or unparsed notice refuses the landing, nothing pushed. The beat must release nothing: one
+# whose `status` differs from the tip's or whose `renews` is not `no` is refused before the push, so
+# the lease lives on after the landing. A re-run whose sha the remote already holds says `already
+# held` and pushes nothing, no beat and no notice.
 #
 # WHY THE FLAGS EXIST — TOOL-dDerivedDocket-2. The attended path lands only from the primary tree
 # with the default branch checked out, and it pushes that branch, which every build on the node
@@ -363,7 +372,7 @@ derive_push_failure() {  # -> refused | unreachable | unchanged | refenced | fen
       echo "push-main: fenced — the lease $fr was taken after the fence read it at ${ft:0:8} and is now ${lt:-deleted}, so the atomic push landed nothing; end the run with --abort $SLUG --code claim-lost." >&2
       echo fenced; return 0
     fi
-    echo "push-main: unfenced — the remote refused the atomic push while the lease $FENCE_REF still reads ${FENCE_TIP:0:8}, so nothing landed; a remote without atomic pushes cannot fence a landing, and leases stay off there: RUN_CLAIMS=\"off\" in .unattended.conf lands unfenced again." >&2
+    echo "push-main: unfenced — the remote refused the atomic push of $PUSH_REFSPECS while the lease $FENCE_REF still reads ${FENCE_TIP:0:8}, so nothing landed; a remote without atomic pushes cannot fence a landing, and leases stay off there: RUN_CLAIMS=\"off\" in .unattended.conf lands unfenced again." >&2
     echo unfenced; return 0
   fi
   echo race
@@ -567,15 +576,30 @@ FENCE_REF=""; FENCE_TIP=""; FENCE_BEAT=""
 # `check_fence_beat <tip> <beat>` holds the beat to the one shape the remote checks: a commit other
 # than the tip whose first parent is the tip. A beat equal to the tip re-pushes an unchanged lease
 # ref, for which git sends no command, so nothing would compare it; it is refused before any push.
-check_fence_beat() {  # tip · beat -> 0 when the beat is parented on the tip and is not it; else its line and 1
-  local p
+# THE LANDING RELEASES NOTHING (TOOL-dWellOiledMachine-60 S4): a beat whose record's `status` differs
+# from the tip's, or whose `renews` is not `no`, is refused too, so the lease lives on after the landing
+# for the Deploy items after it, and a build dying between its landing and its close keeps a lease that
+# expires or hands over by the lease rules.
+check_fence_beat() {  # tip · beat -> 0 when the beat is parented on the tip, is not it and releases nothing; else its line and 1
+  local p a b
   if [ "$1" = "$2" ]; then
     echo "push-main: the fence beat ${2:0:8} IS the lease tip, an unchanged lease ref the remote never checks, so the landing would carry no fence; nothing was pushed." >&2
     return 1
   fi
   p=$(git rev-parse --verify --quiet "$2^" 2>/dev/null) || p=""
-  [ "$p" = "$1" ] && return 0
-  echo "push-main: the fence beat ${2:0:8} has ${p:-no parent here} as its first parent, not the lease tip ${1:0:8}, so it does not stand on the tip the fence read; nothing was pushed." >&2
+  if [ "$p" != "$1" ]; then
+    echo "push-main: the fence beat ${2:0:8} has ${p:-no parent here} as its first parent, not the lease tip ${1:0:8}, so it does not stand on the tip the fence read; nothing was pushed." >&2
+    return 1
+  fi
+  a=$(git log -1 --format=%B "$1" 2>/dev/null | tr -d '\r' | sed -n 's/^status: //p' | head -n 1)
+  b=$(git log -1 --format=%B "$2" 2>/dev/null | tr -d '\r' | sed -n 's/^status: //p' | head -n 1)
+  if [ -z "$b" ] || [ "$a" != "$b" ]; then
+    echo "push-main: the landing beat must release nothing (status) — the beat ${2:0:8} reads '${b:-none}' where the lease tip reads '${a:-none}'; nothing was pushed." >&2
+    return 1
+  fi
+  b=$(git log -1 --format=%B "$2" 2>/dev/null | tr -d '\r' | sed -n 's/^renews: //p' | head -n 1)
+  [ "$b" = no ] && return 0
+  echo "push-main: the landing beat must release nothing (renews) — the beat ${2:0:8} reads '${b:-none}', not 'no'; nothing was pushed." >&2
   return 1
 }
 
@@ -642,19 +666,78 @@ read_fence_line() {  # [tip a failed push fenced on] -> 0 with FENCE_REF, FENCE_
   return 4
 }
 
+# THE LANDING'S NOTICE (TOOL-dWellOiledMachine-60 S2, S3): the mail ref, the tip the driver read, empty
+# for a ref the remote lacks, and the chain tip, or all three empty for none. Set by `read_notice_line`.
+NOTICE_REF=""; NOTICE_TIP=""; NOTICE_CHAIN=""
+# The refspecs the landing's push sent, for `derive_push_failure`'s `unfenced` line (S5).
+PUSH_REFSPECS=""
+
+# `read_notice_line <sha>` asks the driver beside this lander for the `landed` notice of the sha it will
+# push, `--mail landing <slug> <sha>`, once per fenced attempt after the fence read, so a `refenced`
+# retry reads the mail tip afresh; with no fence it reads nothing, and the push is the single ref.
+# One `notice — <mail ref> <tip or 0> <chain tip>` line is a notice, each field checked; one `notice —
+# none · …` line is none, the push carrying the branch and the beat; anything else, the driver's exit-2
+# refusal of a message included, refuses the landing, exit 1, nothing pushed.
+read_notice_line() {  # sha to push -> 0 with NOTICE_REF, NOTICE_TIP and NOTICE_CHAIN set, or all empty for none; 1 refused; its line printed
+  local got out rc rest nr nt nc kit=unattended anchor=unattended.sh
+  NOTICE_REF=""; NOTICE_TIP=""; NOTICE_CHAIN=""
+  [ -n "$FENCE_REF" ] || return 0
+  if ! got=$(resolve_lander_kit "$kit" "$anchor"); then
+    echo "push-main: the landing notice of '$SLUG' was not built — the driver that fenced it no longer resolves; nothing was pushed." >&2
+    return 1
+  fi
+  out=$("${BASH:-bash}" "$top/${got#*$'\t'}/$anchor" --mail landing "$SLUG" "$1"); rc=$?
+  out=${out//$'\r'/}
+  case "$rc:$out" in
+    *$'\n'*) ;;
+    "0:notice — none · "?*)
+      echo "push-main: $out" >&2
+      return 0 ;;
+    "0:notice — "*)
+      rest=${out#"notice — "}; nr=${rest%% *}; rest=${rest#* }; nt=${rest%% *}; nc=${rest#* }
+      if [[ $nr == refs/gov/mail/"$SLUG"/?*/?* ]] && [[ $nt =~ ^(0|[0-9a-f]{40}([0-9a-f]{24})?)$ ]] && [[ $nc =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]; then
+        echo "push-main: $out" >&2
+        [ "$nt" != 0 ] || nt=""
+        NOTICE_REF=$nr; NOTICE_TIP=$nt; NOTICE_CHAIN=$nc
+        return 0
+      fi ;;
+    "2:notice — not built · "?*)
+      echo "push-main: the landing notice of '$SLUG' was refused, so nothing was pushed — $out" >&2
+      return 1 ;;
+  esac
+  echo "push-main: notice read unparsed, so nothing was pushed — exit $rc · ${out%%$'\n'*}" >&2
+  return 1
+}
+
 # `write_effect_push <refspec>` is the landing's one push. With no fence it is the single-ref push
 # both paths always made; with one, the refspec and the beat go in ONE `--atomic` push whose lease is
 # the fence's tip, and once it lands the beat joins this node's change feed (TOOL-dPlacedRequest-13).
+# With a notice (TOOL-dWellOiledMachine-60 S3) the chain tip rides as a third refspec under its own
+# `--force-with-lease=<mail ref>:<mail tip>`, a ref the remote lacks expected absent, and once it lands
+# each chain commit joins the feed oldest first, as the beat does.
 # Its output is SHOWN and never read (S2); a failure is classified by `derive_push_failure`.
 write_effect_push() {  # refspec -> git's exit
-  local rc
+  local rc c
+  local -a leases specs
+  PUSH_REFSPECS=$1
   if [ -z "$FENCE_REF" ]; then
     git push "$remote" "$1" >&2
     return
   fi
-  git push --atomic "--force-with-lease=$FENCE_REF:$FENCE_TIP" "$remote" "$1" "$FENCE_BEAT:$FENCE_REF" >&2 && rc=0 || rc=$?
-  [ "$rc" != 0 ] || write_feed_success "$FENCE_REF" "$FENCE_BEAT"   # the cache names the landed beat (TOOL-dPlacedRequest-34 S6)
-  return "$rc"
+  leases=("--force-with-lease=$FENCE_REF:$FENCE_TIP"); specs=("$1" "$FENCE_BEAT:$FENCE_REF")
+  if [ -n "$NOTICE_REF" ]; then
+    leases+=("--force-with-lease=$NOTICE_REF:$NOTICE_TIP"); specs+=("$NOTICE_CHAIN:$NOTICE_REF")
+  fi
+  PUSH_REFSPECS="${specs[*]}"
+  git push --atomic "${leases[@]}" "$remote" "${specs[@]}" >&2 && rc=0 || rc=$?
+  [ "$rc" = 0 ] || return "$rc"
+  write_feed_success "$FENCE_REF" "$FENCE_BEAT"   # the cache names the landed beat (TOOL-dPlacedRequest-34 S6)
+  if [ -n "$NOTICE_REF" ]; then
+    for c in $(git rev-list --reverse --first-parent "$NOTICE_CHAIN" ${NOTICE_TIP:+"^$NOTICE_TIP"} 2>/dev/null); do
+      write_feed_success "$NOTICE_REF" "$c"
+    done
+  fi
+  return 0
 }
 
 # The change feed's appender and the health log's, inlined byte-identical from the lib dir's
@@ -2202,6 +2285,12 @@ cmd_land() {
   while [ "$attempt" -le "$max" ]; do
     R=$(resolve_tip) || exit 3
     read_tip_object "$R" || exit 3
+    # A RE-RUN LANDING FINDS ITS SHA ALREADY HELD (TOOL-dWellOiledMachine-60 S6), before any fence or
+    # notice is read: no beat, no notice and no push, so the first landing's notice is the only one.
+    if [ "$(git rev-parse --verify HEAD)" = "$R" ]; then
+      check_push_allow "$R" "$R"
+      exit 0
+    fi
     if [ "$VERDICT_TREE" = build-tip ] && ! check_prepared_merge "$R" >/dev/null 2>&1; then
       echo "push-main: verdict.tree is build-tip and HEAD carries no merge onto ${R:0:8}, so the landing merge is made now" >&2
       branch=$(check_run_branch) || exit 1
@@ -2216,8 +2305,9 @@ cmd_land() {
     check_carry_bindings "$R" || exit 1
     check_landing_verdict "$(git rev-parse --verify HEAD)" || exit 1
     # THE FENCE READ, once per attempt and before the verdict files are cleared (TOOL-dPlacedRequest-15
-    # S3): a refusal has printed its line and pushes nothing, and the case below exits 1 on it.
-    if ! read_fence_line; then
+    # S3): a refusal has printed its line and pushes nothing, and the case below exits 1 on it. Then
+    # the landing's notice for the sha it will push, beside the fence (TOOL-dWellOiledMachine-60 S3).
+    if ! read_fence_line || ! read_notice_line "$(git rev-parse --verify HEAD)"; then
       cls=refused
     else
       # IN THIS WORKTREE'S OWN GIT DIR, which is the one the pre-push hook reads when the push is
@@ -2467,10 +2557,18 @@ while [ "$attempt" -le "$max" ]; do
     fi
   fi
 
+  # A RE-RUN LANDING FINDS ITS SHA ALREADY HELD (TOOL-dWellOiledMachine-60 S6), before the fence read:
+  # no beat, no notice and no push.
+  was=$(git rev-parse -q --verify "refs/remotes/$remote/$def") || was=""
+  if [ "$(git rev-parse --verify "refs/heads/$def")" = "$was" ]; then
+    check_push_allow "$was" "$was"
+    exit 0
+  fi
   check_landing_verdict "$(git rev-parse --verify "refs/heads/$def")" || exit 1
   # THE FENCE READ under `--slug`, once per attempt and before the clear (TOOL-dPlacedRequest-15 S3,
-  # S6); with no slug it reads nothing and the push below is today's. A refusal pushes nothing.
-  if ! read_fence_line; then
+  # S6); with no slug it reads nothing and the push below is today's. A refusal pushes nothing. Then
+  # the landing's notice, beside the fence (TOOL-dWellOiledMachine-60 S3).
+  if ! read_fence_line || ! read_notice_line "$(git rev-parse --verify "refs/heads/$def")"; then
     cls=refused
   else
     # The marker first, then the clear; the marker stays until the verdict files have been read. No
