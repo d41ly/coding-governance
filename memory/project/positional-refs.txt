@@ -36021,10 +36021,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-83.m
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-83.md	tools/unattended/unattended.test.sh:16163-16281	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-86.md	tools/runlog/record.py:1260-1307	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-86.md	tools/runlog/record.py:1296-1299	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-87.md	tools/unattended/lib-unattended.sh:2057	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-87.md	tools/unattended/unattended.sh:2234-2240	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-87.md	tools/unattended/unattended.sh:2234-2261	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-87.md	tools/unattended/unattended.sh:2260-2261	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md	caps.toml:83	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md	gate-guard.js:710	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

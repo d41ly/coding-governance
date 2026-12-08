@@ -189,7 +189,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-57 — the secret scan over coordination payloads and adapter boundaries, the door's token-shape refusal, and the request record bound to its intake](spec/2026-10-26-spec-TOOL-dWellOiledMachine-57.md) | 27 | 2 | CLOSED | rev-5 | 2026-12-08 |
 | [TOOL-dWellOiledMachine-63 — the record door's node writer: a sessionless coordination write admitted for this node's own records](spec/2026-10-27-spec-TOOL-dWellOiledMachine-63.md) | 27 | 2 | CLOSED | rev-4 | 2026-12-08 |
 | [TOOL-dWellOiledMachine-6 — the supervisor: `resume-tick.sh` grown into the executor's seam, one act session per role act, relaunch by policy, and a reconcile before the first beat](spec/2026-10-26-spec-TOOL-dWellOiledMachine-6.md) | 28 | 2 | CLOSED | rev-9 | 2026-12-08 |
-| [TOOL-dWellOiledMachine-87 — the record door's node writer admits the sessions and keepalive the `mine` row admits, prior sessions included](spec/2026-10-27-spec-TOOL-dWellOiledMachine-87.md) | 28 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-87 — the record door's node writer admits the sessions and keepalive the `mine` row admits, prior sessions included](spec/2026-10-27-spec-TOOL-dWellOiledMachine-87.md) | 28 | 2 | DEFERRED | rev-3 | 2026-12-08 |
 | [TOOL-dWellOiledMachine-37 — the launch preflight: no hook- or permission-skipping launch, trusted hooks by hash, an allowlisted environment, the credential order, and relative worktree pointers](spec/2026-10-26-spec-TOOL-dWellOiledMachine-37.md) | 29 | 2 | DEFERRED | rev-4 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-78 — one supervisor per build: the tick's liveness read with the recorded image and stamp, `unknown` held as live, and the start claimed exclusively](spec/2026-10-27-spec-TOOL-dWellOiledMachine-78.md) | 29 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-56 — the act's harness and credential resolved per role through Roles' resolver, a harness row for how it reads the credential, and the launch pinned out of bare mode](spec/2026-10-26-spec-TOOL-dWellOiledMachine-56.md) | 30 | 2 | DEFERRED | rev-5 | 2026-10-28 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 557 bound to this build, across 4 record folder(s).
+Records: 560 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -449,7 +449,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-08-prompt-TOOL-dWellOiledMachine-6-handback-brief.md`, `2026-12-08-prompt-TOOL-dWellOiledMachine-6-2-spec-writer.md` and 205 more under prompts/ |
+| briefs | `2026-12-08-prompt-TOOL-dWellOiledMachine-87-alignment-brief.md`, `2026-12-08-prompt-TOOL-dWellOiledMachine-87-2-spec-writer.md` and 208 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
