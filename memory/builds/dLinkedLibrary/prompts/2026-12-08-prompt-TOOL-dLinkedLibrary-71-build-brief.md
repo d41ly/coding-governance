@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-71` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md` (rev-5) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-71` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md` (rev-6) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -52,6 +52,7 @@ Build `TOOL-dLinkedLibrary-71` from its spec `memory/builds/dLinkedLibrary/spec/
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
+- Rev-6 revised this spec on 2026-12-08 at `686fc820c` for the divergence the first pass (run `wf_5dd1d7ad-898`) returned: fork F2 re-stages AC3 with the PINNED head pattern section 6 spells, which gives `.publish: &publish` a row, so the `New arm:` line's AC3 half can go red; S4's plant is unchanged. That pass confirmed every other symbol the spec cites.
 - Rev-5 re-aligned this spec at `0161a1dbd`: S1 to S4 extend `tools/memory-tree/adopt_program.py` as
   TOOL-dLinkedLibrary-47 built it, and the file-wide refusal is named `derive_ci_file_refusal`, the name units 76, 93,
   96 and 102 consume, so mint it as the spec spells it. Since `0161a1dbd` only `tools/run-gates/selftest-budgets.txt`

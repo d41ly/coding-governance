@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-2` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md` (rev-5) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-2` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md` (rev-6) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -52,6 +52,7 @@ Build `TOOL-dLinkedLibrary-2` from its spec `memory/builds/dLinkedLibrary/spec/2
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
+- Rev-6 revised this spec on 2026-12-08 at `686fc820c` for the divergence the first pass (run `wf_24ffec33-b52`) returned: Files touched now holds `memory/map/features/codebase-map.md` (claiming `reuse-bench.js`), `help/reference/policy.md` (re-rendered by `render_playbook.py --reference`) and `memory/project/docs-undocumented.txt` (the `policy:reuse.delivery` row leaves); fork F4 closes the unit at the pass on AC1 to AC9 and AC11, with AC10 owed to the close; S5 and AC4 hold a 1536-byte body bound beside the role's front-matter `budget`. That pass confirmed every other symbol the spec cites.
 - Rev-5 re-aligned this spec on 2026-12-08 (`ebc836b25`). Since then two units landed on your Files touched
   (DERIVED, `git log ebc836b25..HEAD` over them): TOOL-dLinkedLibrary-9 (`b8e797541`), whose origin check added
   `tools/memory-tree/tree_lib.py#read_header_origin` and a `help/README.md` line for `help/record-origin.md`, and

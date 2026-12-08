@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-71 — the CI census refuses a GitLab job whose text arrives by inheritance or include
 
-**Status:** INPROGRESS · rev-5 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-6 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,8 +13,11 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-71-deviation-712.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-71-deviation-712.md) | deviation | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-71-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-71-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-71-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-71-2-spec-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-71-3-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-71-3-prompt-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-71-4-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-71-4-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-71-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-71-alignment-brief.md) | journal | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-71-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-71-build-brief.md) | journal | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-71-rev6-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-71-rev6-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-74 |
 
 <!-- /gen:spec-records -->
@@ -217,7 +220,7 @@ lander's, and no generated map output is listed, the pass running its generator.
 - risks — a plain test job built with `extends:` or an anchor is refused, and
   `tools/memory-tree/adopt_program.py#run_practices` refuses an `import` of a refused job, so the owner
   rules it `translate`, `alongside` or `retire`. A job head carrying an anchor, `name: &x`, is no head at
-  all and yields no row.
+  all and yields no row; AC3's staged pattern admits one only to observe it (F2).
 - testing — S4's plants under `adopt_program.py --fixture --plant ci-census`.
 - migration — none: a census record already written keeps its state; a re-run at a new SHA re-reads.
 - user docs — `help/adopt.md`'s `ci-job` row, S5.
@@ -239,7 +242,8 @@ lander's, and no generated map output is listed, the pass running its generator.
   GitLab `test` job reading `importable`, and its `one record per job` case prints `held`, so the hidden
   `.publish` has no census row.
   Red when: the refusal reaches a job using no indirection, or a hidden job is graded; staged by the
-  GitLab head pattern patched in process to admit a key opening `.`, which gives `.publish` a row.
+  GitLab head pattern of `read_ci_jobs` patched in process to PINNED `^(\.?[\w][\w .-]*):(?:\s+&[\w-]+)?\s*$`,
+  which admits a `.`-led key and a trailing anchor, so `.publish: &publish` gains a row (F2).
 - **AC4** — When `grep -nF '!reference' help/adopt.md tools/memory-tree/adopt_program.py` runs, it prints
   the `ci-job` row of `help/adopt.md` and a line of the module docstring's census paragraph.
   Red when: the page states the in-job keys alone; at the head the grep prints nothing.
@@ -254,7 +258,7 @@ The line names the legs the change reads: the lexicon for `derive_ci_file_refusa
 constant, the docs leg for `help/adopt.md`, the kit epoch for the kit's shipped bytes, unit 47's leg,
 which runs the `ci-census` plant, and the budget leg for the re-priced row.
 
-New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 · the `ci-census` plant's four GitLab indirection jobs and its in-process `include:` text; AC1 and AC2 are red at the head's reader, AC3 is staged by a head pattern patched to admit a `.`-led key · none
+New arm: tools/memory-tree/adopt_program.py · covers AC1 AC2 AC3 · the `ci-census` plant's four GitLab indirection jobs and its in-process `include:` text; AC1 and AC2 are red at the head's reader, AC3 is staged by AC3's PINNED head pattern, admitting a `.`-led key and a trailing anchor · none
 
 What the arm does not check: the plant holds the forms S4 names alone, so an indirection in flow style,
 under `default:`, or behind a job head carrying an anchor is not observed here (units 83 and 76, and
@@ -267,6 +271,12 @@ it would write.
   naming `PLAY-dClosedLoop-2`; (b) a `part k/n` carry of the repaired unit's clause. (b) splits a clause
   unit 8 carries whole; veto 1 discards it. RESOLVED (agent, 2026-10-27, delegated): (a), rung 3, the
   precedent `TOOL-dTotalRecall-40` set for this chain. widens: none · relaxes: none
+- **F2 — What makes AC3's staged break red?** S4's hidden job is `.publish: &publish`, and a head
+  pattern admitting a `.`-led key alone ends `\s*$`, which refuses the trailing anchor and gives no row
+  (DERIVED by run `wf_5dd1d7ad-898`, re-probed at `686fc820c`). Options: (a) AC3's staged pattern also
+  admits a trailing anchor; (c) both (a) and an un-anchored hidden job in S4; (b) S4 alone gains that
+  job. (a) moves no plant and stages the anchored form a GitLab hidden job takes; (c) and (b) add a job
+  only the staging reads. RESOLVED (agent, 2026-12-08, delegated): options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -303,6 +313,13 @@ it would write.
   No new fork. Hand-offs: units 76, 80, 93, 96 and 102 keep their payloads; 93, 96 and 102's "one
   file-wide function" is now named `derive_ci_file_refusal`, and 76 and 96 read the plant's `include:`
   case as an in-process text, not a scratch tree; no Edges mirror moves.
+- rev-6 · 2026-12-08 · section 5 risks · section 6 AC3 · section 7 `New arm:` · section 8 F2 · by the
+  brief 2026-12-08-prompt-TOOL-dLinkedLibrary-71-rev6-brief, items D1 and D2, after run
+  `wf_5dd1d7ad-898` returned a divergence. D1: AC3's staged head pattern is the PINNED literal of AC3,
+  admitting a `.`-led key and a trailing anchor, since a `.`-led key alone misses `.publish: &publish`
+  (F2, re-probed at `686fc820c`); S4's plant is unchanged. D2: every cited symbol, the leg, its budget
+  row, the `ci-job` row and the probe of section 2 re-confirmed at `686fc820c`; nothing else moved. No
+  rename; no Edges mirror moves.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-2 — the reuse scout's house index, delivered through the task card's `**Reuse:**` field and accepted on aScoutedSeam's benchmark
 
-**Status:** INPROGRESS · rev-5 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-6 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0239@36d4c1c8 whole
 **Carries:** node:policy-key.reuse.delivery
@@ -18,6 +18,7 @@
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-74 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-2-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-2-1-spec-writer.md) | journal | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-2-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-2-1-prompt-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-2-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-2-2-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-2-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-2-build-brief.md) | journal | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-2-rev6-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-2-rev6-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
@@ -47,9 +48,9 @@ manifest (TOOL-dFairHearing-12 S4, -14 S1); and the policy kit's `get` verb (TOO
 S7), which S9's adapter runs to PLAY-dOrderedCharter-7 §4 "The policy reads".
 
 - **S1** — The corpus readers move first. `load_corpus` and `seed_affordances`
-  (`tools/codebase-map/reuse_lookup.py:193`, :375), with the private helpers they call, move into
-  `tools/codebase-map/map_lib.py`; `gen_map.py` (:36, :194, :199) and `reuse_lookup.py` import them
-  from there. `gen_map.py --seed-affordances` prints the same bytes before and after. Observed by AC1.
+  (`tools/codebase-map/reuse_lookup.py#load_corpus`, `#seed_affordances`), with the private helpers
+  they call, move into `tools/codebase-map/map_lib.py`; `tools/codebase-map/gen_map.py#_seed_affordances`
+  and `reuse_lookup.py` import them from there. `gen_map.py --seed-affordances` prints the same bytes before and after. Observed by AC1.
 - **S2** — The house index, `tools/codebase-map/house_index.py`, `render_house_index(root, label)`
   ported from M1c's `render_house_index`
   (`memory/builds/aScoutedSeam/build/2026-10-11-build-TOOL-aScoutedSeam-1-4-bench.py:493-552`), a build
@@ -65,32 +66,36 @@ S7), which S9's adapter runs to PLAY-dOrderedCharter-7 §4 "The policy reads".
   tabulated, the majority bound), from the M1c arm's checklist steps 2, 3b and 4
   (`memory/builds/aScoutedSeam/build/2026-10-11-build-TOOL-aScoutedSeam-1-6-m1c-sketch-scout.js:49-54`).
   Observed by AC2.
-- **S4** — The ranking and the cap. Symbols rank by `map_lib.fan_in` (:960) at or above
-  `seam_fanin_threshold` (:984), as M1c ranked them; dossier seams and reuse entries rank by
+- **S4** — The ranking and the cap. Symbols rank by `tools/codebase-map/map_lib.py#fan_in` at or above
+  `tools/codebase-map/map_lib.py#seam_fanin_threshold`, as M1c ranked them; dossier seams and reuse entries rank by
   `derive_origin_rank` (one `record_origin.py --of` call), `reconstructed` last, then by fan-in. The whole
   document stays under `HOUSE_INDEX_MAX_BYTES = 34816`, the M1c trial's largest index (33 KB) rounded
   to 34 KiB; past it, each section cuts its lowest-ranked lines first and prints `… <n> more`.
   Observed by AC3.
-- **S5** — The reuse scout reads it. `tools/roles/agents/gov-reuse-scout.agent.md`'s body, under its
-  1536-byte ceiling (`tools/roles/check_roles.py:88`), says to run `house_index.py` and read its output
-  whole before any search, to follow its `## Steps`, and to return a `## Matches` section, one
-  `- <seam path or entry tag> — <need> — <how>` line per match or the single word `none`, with the
-  index's `**Index:** <sha8>` line; its `returns:` line says so, and the pointer to
-  `reuse-lookup.agent.md` leaves the body. `.claude/agents/gov-reuse-scout.md` and the roles index in
-  `tools/roles/README.md` re-render from it. Observed by AC4.
+- **S5** — The reuse scout reads it. `tools/roles/agents/gov-reuse-scout.agent.md`'s body says to run
+  `house_index.py` and read its output whole before any search, to follow its `## Steps`, and to
+  return a `## Matches` section, one `- <seam path or entry tag> — <need> — <how>` line per match or
+  the single word `none`, with the index's `**Index:** <sha8>` line; its `return:` line says so, and
+  the pointer to `reuse-lookup.agent.md` leaves the body. Two bounds hold. The body stays at or under
+  1536 bytes, a bound this spec owns (PINNED) so M1c's steps stay in the index (§8 F2). The whole
+  static block stays within the role's front-matter `budget`, read by
+  `tools/roles/roles_lib.py#read_role_budget` and graded by the `roles catalogue` leg; where the new
+  body outgrows it, the same edit raises `budget` (4329 at `2897f7a46`, DERIVED by run
+  `wf_24ffec33-b52`) to the block's rendered size. `.claude/agents/gov-reuse-scout.md` and the roles
+  index in `tools/roles/README.md` re-render from it. Observed by AC4.
 - **S6** — The scout's record, I24: `<date>-build-<unit id>-reuse-scout[-<x>].md` under the build's
   `build/` folder, bound `**Serves:** research <ids>`, holding the scout's return. One reader,
-  `read_reuse_scouts(root, slug)` in `tools/memory-tree/tree_lib.py`, over `read_bindings` (:471),
+  `read_reuse_scouts(root, slug)` in `tools/memory-tree/tree_lib.py`, over `tools/memory-tree/tree_lib.py#read_bindings`,
   and its CLI `python gen_build_index.py --reuse-scouts <slug>`, printing `<path> TAB <ids> TAB
   <index sha8|->` per record, newest first. Observed by AC5.
 - **S7** — The slot, `python house_index.py --slot <slug> <unit> --role <role>`, per §4 "The slot":
   the `task:reuse` block from the newest record S6 finds naming `<unit>`, in one of three states,
   `matched`, `searched` or `not searched`, each rendered distinctly. Under `reuse.delivery` =
   `rendered` it prints the block for every role but `gov-reuse-scout`; under `on-demand` only for a
-  role whose `reads` names `task:reuse`, and nothing otherwise. Observed by AC6 and AC7.
-- **S8** — The delivery. `render_handoff` (`tools/roles/handoff.py:312`), when it renders a work
+  role whose `reads` names `field.task.reuse`, and nothing otherwise. Observed by AC6 and AC7.
+- **S8** — The delivery. `tools/roles/handoff.py#render_handoff`, when it renders a work
   order for a named unit, runs S7 as a subprocess found by `resolve_kit_dir("codebase-map",
-  "house_index.py", here)` under `CHECKER_BOUND_S` (:102), and a non-empty answer is the work
+  "house_index.py", here)` under `tools/roles/handoff.py#CHECKER_BOUND_S`, and a non-empty answer is the work
   order's `### task:reuse` block; a card `**Reuse:**` value that is not a placeholder follows it as
   `authored: <value>`. No resolver, or a run past the bound, renders `not searched — <why>` under
   `rendered` and nothing under `on-demand`. Observed by AC7.
@@ -98,15 +103,20 @@ S7), which S9's adapter runs to PLAY-dOrderedCharter-7 §4 "The policy reads".
   by `read_policy_value("reuse.delivery", root)`, a function of `house_index.py` built to
   PLAY-dOrderedCharter-7 §4 "The policy reads": a kit imports no sibling kit (TOOL-dGroundRules-1 §4),
   and the playbook kit's `read_policy_value` is that kit's alone (PLAY-dOrderedCharter-7:197-198,
-  :211-212). The module carries the inline `resolve_kit_dir` block under its parity row
-  (`tools/lib/resolve-python.test.sh:172`), as `tools/codebase-map/map_extractors.py:45-82` does, finds
+  :211-212). The module carries the inline copy of `tools/lib/resolve_kit_dir.py`, as
+  `tools/codebase-map/map_extractors.py#resolve_kit_dir` does, finds
   `policy.py` with it, and runs `<sys.executable> <kit>/policy.py get reuse.delivery --explain` with
   `root` as its working directory. On exit 2, or with no policy kit found, the slot exits 2 naming the
-  key and the reader's stderr line, which S8 renders as it renders a run past the bound. Its catalogue row (`tools/policy/catalogue.toml:333-337`,
-  owner dLinkedLibrary) gains its `summary` and a `usage` line (`reuse.delivery = "on-demand"`), the
+  key and the reader's stderr line, which S8 renders as it renders a run past the bound. Its
+  `tools/policy/catalogue.toml` row `name = "reuse.delivery"` (owner dLinkedLibrary) gains its
+  `summary` and a `usage` line (`reuse.delivery = "on-demand"`), the
   name leaves `tools/policy/unsummarised-keys.txt` through `python policy.py lists --write`, and
-  `.governance/policy.json` is regenerated by `policy.py mirror --write` in a second commit. Observed
-  by AC6 and AC8.
+  `.governance/policy.json` is regenerated by `policy.py mirror --write` in a second commit. The same
+  pass re-renders `help/reference/policy.md`, which
+  `tools/playbook/render_playbook.py#read_policy_reference_rows` renders from the catalogue, by `python
+  tools/playbook/render_playbook.py --reference`; the page then anchors `policy:reuse.delivery`, so
+  that row leaves `memory/project/docs-undocumented.txt` in the same pass, which
+  `tools/govkit/docs_leg.py` otherwise reports DRAINED. Observed by AC6 and AC8.
 - **S10** — The benchmark trees. `python house_index.py --bench <cases> --src-root <dir> --out <dir>
   [--only <ids>]` checks that every repository a case names has a clone at `<src-root>/<repo>` before
   building any tree, and exits 2 naming each missing clone; then builds each case's tree at its `sha`
@@ -118,11 +128,14 @@ S7), which S9's adapter runs to PLAY-dOrderedCharter-7 §4 "The policy reads".
   `scouted-seam` shape (TOOL-dFairHearing-12 S4: a `seams` list per case). The run's manifest and
   results are committed as `<date>-build-TOOL-dLinkedLibrary-2-reuse-bench.json` and
   `-reuse-bench-results.json` and scored by `python replay_scorer.py --experiment <manifest>`
-  (TOOL-dFairHearing-14 S1), naming the 30 benchmark cases and the 12 held-out cases. Observed by
-  AC10.
+  (TOOL-dFairHearing-14 S1), naming the 30 benchmark cases and the 12 held-out cases. The new script is
+  a `workflow-scripts` key (`tools/codebase-map/map_extractors.py#EXTRACTORS` globs the workflows kit's
+  `*.js`): `memory/map/features/codebase-map.md` claims `reuse-bench.js`, and `python
+  tools/codebase-map/gen_map.py --write` re-renders `memory/map/generated/`. Observed by AC10.
 - **S12** — The docs: a new page `help/reuse.md` (the index, the scout, the three slot states, the key
   and the benchmark bar) with its line in `help/README.md`, and `tools/codebase-map/README.md` naming
-  `house_index.py`. Observed by AC11.
+  `house_index.py`. The page links the key's entry on `help/reference/policy.md` and carries no usage
+  anchor for `policy:reuse.delivery` itself, which the docs leg reads as TWICE. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -152,16 +165,17 @@ S7), which S9's adapter runs to PLAY-dOrderedCharter-7 §4 "The policy reads".
 
 ### Evidence
 
-- `TASK_FIELDS` already holds `reuse` (`tools/roles/handoff.py:97`), and the card label is
-  `**Reuse:**` (`skills/session-kickoff/MANIFEST-TEMPLATE.md:59`); no tool writes it (scout A row 2).
-- `render_handoff` (`tools/roles/handoff.py:312-424`) renders only the keys a role's `reads` names;
-  `gov-spec-writer` reads `task:reuse?` and `gov-builder` does not
-  (`tools/roles/agents/*.agent.md:7`).
-- `gov-reuse-scout.agent.md:18` points at `reuse-lookup.agent.md`, and its body is 1057 bytes
-  against a 1536-byte ceiling (`tools/roles/check_roles.py:88`). M1c's checklist is several KB, so
-  its steps cannot sit in the role body (§8 F2).
-- `gen_map.py` imports `reuse_lookup` as `rl` (:36) and calls `rl.load_corpus` (:194) and
-  `rl.seed_affordances` (:199).
+- `tools/roles/handoff.py#TASK_FIELDS` already holds `reuse`, and the card label is
+  `**Reuse:**` (`skills/session-kickoff/MANIFEST-TEMPLATE.md`); no tool writes it (scout A row 2).
+- `tools/roles/handoff.py#render_handoff` renders only the keys a role's `reads` names;
+  `gov-spec-writer` reads `field.task.reuse?` and `gov-builder` does not (their `reads:` lines in
+  `tools/roles/agents/`).
+- `tools/roles/agents/gov-reuse-scout.agent.md` points at `reuse-lookup.agent.md`, and its front
+  matter declares the `budget` R5 holds its whole static block to
+  (`tools/roles/roles_lib.py#read_role_budget`). M1c's checklist is several KB, so its steps cannot
+  sit in the role body (§8 F2).
+- `tools/codebase-map/gen_map.py#_seed_affordances` calls `rl.load_corpus` and `rl.seed_affordances`,
+  `reuse_lookup` imported as `rl`.
 - The held-out file holds 12 cases: five `gov`, four `incms`, three `nicocares`; the benchmark holds
   30, 24 positives and 6 controls (read from both files at base). `bench.py`'s `cmd_trees` builds a
   case tree from `<src_root>/<repo>` (:125-146).
@@ -220,8 +234,9 @@ true.
 
 ### Rollout
 
-The index, slot and delivery land live. The unit closes only on S11's figures at the bar; below
-it, the run's departure rule applies (README rule 4) and the unit stays open.
+The index, slot and delivery land live. The pass closes the unit on AC1 to AC9 and AC11; AC10 is
+owed to the close (§8 F4), where the main loop runs the bench, and a figure below M1c's bar reopens
+the unit through a fix pass, or, where none lifts it, joins the run's departures (README rule 4).
 
 ### Files touched (estimate)
 
@@ -233,13 +248,15 @@ it, the run's departure rule applies (README rule 4) and the unit stays open.
 - `tools/roles/handoff.py`: S8
 - `tools/memory-tree/tree_lib.py`, `tools/memory-tree/gen_build_index.py`: S6
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.json`: S9
+- `help/reference/policy.md` (re-rendered), `memory/project/docs-undocumented.txt` (its row leaves): S9
 - `tools/workflows/reuse-bench.js` (new), `tools/workflows/kit.toml`: S11
+- `memory/map/features/codebase-map.md`, and the re-rendered `memory/map/generated/` files: S11
 - `help/reuse.md` (new), `help/README.md`: S12
 
 ### Alternatives rejected
 
-- **The steps in the role body.** Over the 1536-byte ceiling several times; raising a ceiling the
-  roles kit prices per role moves a guarded constant for one role (§8 F2).
+- **The steps in the role body.** Several times this spec's 1536-byte body bound; the role's
+  `budget` would grow by the whole checklist for one role (§8 F2).
 - **The scout writing the card.** The card is per session and the work order per unit; a record is
   durable and one reader derives the slot from it.
 - **A ranking list in the work order.** layer-memory:722-723 hands the scout an index, never a
@@ -277,9 +294,11 @@ it, the run's departure rule applies (README rule 4) and the unit stays open.
   Red when: a `reconstructed` seam ranks first or the cap is exceeded.
 - **AC4** — When `grep -n "house_index.py" gov-reuse-scout.agent.md` and `grep -c
   "reuse-lookup.agent.md" gov-reuse-scout.agent.md` run over the role source, they print a hit and
-  `0`, and a `python -c` byte count of its body after the front matter, CR stripped, reads at most
-  1536.
-  Red when: the body still points at the lookup or exceeds 1536 bytes.
+  `0`, `grep -in "^return:.*matches" gov-reuse-scout.agent.md` prints its `return:` line, and a
+  `python -c` byte count of its body after the front matter, CR stripped, reads at most 1536, the
+  bound S5 owns; the `budget` half is the `roles catalogue` leg's R5.
+  Red when: the body still points at the lookup, its `return:` line names no matches, or the body
+  exceeds 1536 bytes.
 - **AC5** — When `python gen_build_index.py --reuse-scouts dLinkedLibrary` runs, it prints the four
   scout records of this build, each with its served ids and `-` for the index sha.
   Red when: a record is missed or a non-scout record is listed.
@@ -306,9 +325,10 @@ it, the run's departure rule applies (README rule 4) and the unit stays open.
   and `python replay_scorer.py --experiment <manifest>` scores the committed results, the figure
   lines read at least 16 of 24 positives solved on the benchmark and at least 8 of 12 on the held-out
   cases.
-  Red when: either figure falls below M1c's bar.
+  Red when: either figure falls below M1c's bar, which reopens the CLOSED unit through a fix pass.
   cost: one agent per case, 42, and the trees' clones.
-  permission: a Workflow run, the main loop's, at the close.
+  permission: a Workflow run, the main loop's, at the close, owed there and not to the pass that
+  closes the unit (§8 F4).
   fixture: clones of `incms` and `nicocares` under `%TEMP%`; machine-local, not in the tree.
   figure: 16 and 8 are PINNED by the clause; the solved counts are DERIVED by the scorer.
 - **AC11** — When `grep -n "on-demand" reuse.md` runs over the help page, it finds the section
@@ -317,7 +337,7 @@ it, the run's departure rule applies (README rule 4) and the unit stays open.
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `check-wiring self-test` · `review-join self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `roles catalogue` · `roles render wiring` · `roles render selftest` · `policy check` · `policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `workflow script syntax` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `drift-audit selftest` · `scratch-guard self-test` · `spawn-guard self-test`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `check-wiring self-test` · `review-join self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `roles catalogue` · `roles render wiring` · `roles render selftest` · `policy check` · `policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `workflow script syntax` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `drift-audit selftest` · `scratch-guard self-test` · `spawn-guard self-test` · `docs` · `recall floor` · `recall floor arms`
 
 New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 AC6 AC9 · the corpus move, the index sections, the ranking and cap, the slot states and the missing-clone refusal over scratch trees, the failing case a `reconstructed` seam ranked first, staged by dropping the `--of` sort · none
 
@@ -332,7 +352,7 @@ New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 AC6 AC9 · the cor
   carried by TOOL-dLinkedLibrary-2's `house_index.py`" · accept S10 re-pointed to call
   `house_index.py`, or retired, before aScoutedSeam builds. widens: none · relaxes: none
 - **F2 — Where do M1c's sketch and census steps live?** Options: (a) in the index under `## Steps`;
-  (b) in the role body, raising `gov-reuse-scout`'s 1536-byte ceiling; (c) an instruction unit the
+  (b) in the role body, raising `gov-reuse-scout`'s `budget` by the checklist; (c) an instruction unit the
   role names (TOOL-dBoundRoles-16 S6's `checklist`), not built before this unit. RESOLVED (agent,
   2026-10-26, delegated): (a), rung 3: the clause's "with the sketch and census steps" describes the
   digest, and it moves no guarded ceiling. widens: none · relaxes: none
@@ -341,6 +361,12 @@ New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 AC6 AC9 · the cor
   line; (c) the spec writer copies it. (b) is session-scoped and lost to a fresh session; (c) is a
   typed copy. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, by the tie-break: reuse of
   `render_handoff`'s field render and one derived source. widens: none · relaxes: none
+- **F4 — When does the unit close, given AC10 runs only at the close?** Options: (a) the pass closes
+  the unit on AC1 to AC9 and AC11, AC10 owed to the close, a figure below M1c's bar there reopening
+  the unit through a fix pass; (b) the pass leaves the status INPROGRESS and the close flips it after
+  AC10. (b) fails the driver: the status header is the only fact `--plan` reads to call a unit
+  finished (`tools/workflows/unattended-unit.js#PROMPT`), so an INPROGRESS pass names the unit again.
+  RESOLVED (agent, 2026-12-08, delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -358,13 +384,23 @@ New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 AC6 AC9 · the cor
   spelled `derive_origin_rank`, as TOOL-dLinkedLibrary-9's rev-6 S6 names it, since the lexicon
   refuses `origin` as a verb; the order and the `record_origin.py --of` call are unchanged; by the
   brief 2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief, item D2.
+- rev-6 · 2026-12-08 · S1, S4 to S9, S11, S12 · section 4 Evidence, Rollout, Files touched,
+  Alternatives · AC4, AC10 · section 7 gains `docs`, `recall floor` and `recall floor arms` · F2, F4 ·
+  section 10 · by the brief
+  2026-12-08-prompt-TOOL-dLinkedLibrary-2-rev6-brief, for run `wf_24ffec33-b52`'s divergence: D1,
+  the three paths the legs demand (the `codebase-map.md` dossier claim with the map re-render, the
+  re-rendered `help/reference/policy.md`, the `docs-undocumented.txt` row's exit); D2, new fork F4,
+  the pass closing the unit with AC10 owed to the close; D3, S5 and AC4 against the role's `budget`
+  and a 1536-byte body bound this spec owns, `return:` for `returns:`, `field.task.reuse` for
+  `task:reuse`, and each line citation re-cited as `path#symbol`. No name renamed; no Edges mirror
+  moved.
 
 ## 10. Reuse audit
 
-The seams extended are M1c's `render_house_index` (ported, `…-1-4-bench.py:493`), `map_lib.fan_in`,
-`seam_fanin_threshold` and `parse_affordance` (`tools/codebase-map/map_lib.py:960`, :984, :1290),
-the corpus readers moved from `reuse_lookup.py:193` and :375, `TASK_FIELDS` and `render_handoff`
-(`tools/roles/handoff.py:97`, :312), `read_bindings` (`tools/memory-tree/tree_lib.py:471`), and the
+The seams extended are M1c's `render_house_index` (ported, `…-1-4-bench.py:493`),
+`tools/codebase-map/map_lib.py#fan_in`, `#seam_fanin_threshold` and `#parse_affordance`, the corpus
+readers moved from `tools/codebase-map/reuse_lookup.py#load_corpus` and `#seed_affordances`,
+`tools/roles/handoff.py#TASK_FIELDS` and `#render_handoff`, `tools/memory-tree/tree_lib.py#read_bindings`, and the
 `scouted-seam` scorer (TOOL-dFairHearing-12 S4), each line verified at base. `python
 tools/codebase-map/reuse_lookup.py "generate a digest of symbols callers dossiers and reuse entries
 for a scout to read first"` ranked name stems (`read`, `read_text`, `digest`, `read_conf`); none
@@ -372,12 +408,12 @@ generates a digest, which is gap-mem-03's 0-of-24 failure, so no existing seam f
 outside the M1c record and S2 ports it. Scout A cited `gotchas.load_leg_names` for the legs and
 `gotchas.records` for the classes; both are memory-tree functions a codebase-map module may not
 import, so the index reads `LEG_MANIFEST` and lists the class stems, as M1c did. Scout A cited
-`reuse_lookup.py:193` and :375 correctly at base. The policy read extends PLAY-dOrderedCharter-7 §4's
+both corpus readers correctly at base. The policy read extends PLAY-dOrderedCharter-7 §4's
 contract with the codebase-map kit's own adapter, the shape memory-tree's one policy read has at HEAD,
 `tools/memory-tree/tree_lib.py#read_policy_value`, which TOOL-aNimbleMend-8 landed: `policy.py get`
 run as a process, `LookupError` where no policy kit resolves. TOOL-dTotalRecall-8 S10 reads the
 playbook kit's reader and gives memory-tree none;
 no codebase-map module reads a policy key at base (`grep -n policy tools/codebase-map/*.py` finds one
-heading, `gen_map.py:85`).
+heading, `## Claim policy` in `tools/codebase-map/gen_map.py#_usage`).
 
 Recall terms used: `python tools/memory-recall/query.py "how does the reuse scout get a house index and fill the task card's reuse field" --terms "house index reuse scout M1c sketch census digest Reuse field reuse.delivery benchmark held-out"`
