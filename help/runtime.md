@@ -224,6 +224,69 @@ one line:
 The witness is read before the lease is taken and again after, so two nodes waking together run the
 period once.
 
+## The transport points: lease stores, doorbells and offer sources
+
+Three more points in `points.toml` say how coordination travels between nodes:
+
+- `point.lease-stores`: where a lease lives and how it is fenced. Its one adapter is `git-refs`, the
+  unattended kit's lease verbs writing `refs/gov/leases/*` on your remote. Its tenancy is `project`, its
+  retention `forever` (a tombstone is pruned only by `--lease prune`) and its region `remote`.
+- `point.doorbells`: a live channel a mail post rings once its message is in the mailbox. A ring carries
+  only the message's mail ref and id. No doorbell adapter ships; `deps.messaging` admits a doorbell's name
+  once an `[[adapter]]` row at `point.doorbells` registers it, and refuses any other name.
+- `point.offer-sources`: where a node finds the units it may claim. Its one adapter is `node-pick`, the
+  node's own pick.
+
+Every host row at `point.host-adapters` also declares whether its remote takes custom refs:
+
+```toml
+[[adapter]]
+point = "point.host-adapters"
+name = "requesting-node"
+tick = "gov-resume-tick"
+remote-time = "http-date"
+custom-refs = true          # can this host push a refs/gov/ ref?
+auth-class = "ambient"      # the remote's credential: ambient, token or oauth
+# fallback = "branch"       # only with custom-refs = false: branch or none
+```
+
+`custom-refs` and `auth-class` are required, and `fallback` is required when `custom-refs` is `false`;
+`python hosts.py --check` refuses a row missing one, naming the field. Both shipped hosts declare
+`custom-refs = true` and `auth-class = "ambient"`, which is how they behaved before the fields existed.
+
+The fallback applies to the host your `run.host` policy key names. With `fallback = "branch"`, every lease
+the unattended driver writes or reads moves to `refs/heads/gov/leases/<rest>`: `--lease acquire build fx`
+writes `refs/heads/gov/leases/fx/build`. Mail and binding refs do not move. With `fallback = "none"`,
+every `--lease` act prints `lease — not acquired · host <name> writes no refs`, exits 2 and writes
+nothing.
+
+To learn whether your remote can hold the lease store, run its conformance probes from the runtime kit's
+directory against a remote it may write scratch refs to:
+
+<!-- run: no — writes scratch refs to a remote you name, and carries placeholders the shell reads as redirects -->
+```bash
+python lease_store.py conform --remote <url> [--host <name>]
+```
+
+It prints one line per probe, `<probe> — pass` or `<probe> — fail · <why>`, and exits 1 if any probe
+failed:
+
+- `fence`: a holder whose lease was taken over cannot land a branch and a beat on the old lease tip, and
+  the lander refuses a fence beat that is the lease tip itself.
+- `tombstone`: a claim queued against an absent lease loses to another holder's claim, and to that
+  holder's `landed` tombstone, which stays on the remote after the release. A store that prunes the
+  tombstone fails, naming the queued claim that won.
+- `atomic-landing`: one atomic push of a branch, a lease beat with `renews: no` and a mail ref writes all
+  three, and the lease still reads `live`. A remote that refuses any of them leaves the branch and the lease
+  unmoved.
+- `host`, with `--host <name>`: a host declaring `custom-refs = true` must be able to push a scratch
+  `refs/gov/` ref, else `host — fail · <name> declares custom-refs and the remote refused <ref>`; one
+  declaring `fallback = "branch"` must be able to push a scratch branch.
+
+The probes write only under `refs/gov/conform/` (and `refs/heads/gov/conform/` for a branch fallback) and
+delete what they wrote. A remote that does not accept `git push --atomic` fails `fence` and
+`atomic-landing`; set `fallback` on the host that uses it.
+
 ## The node profile
 
 Each machine has one profile describing it, kept outside every repository in the node home: the

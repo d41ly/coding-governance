@@ -5,7 +5,9 @@ A host is an `[[adapter]]` row of `points.toml` at `point.host-adapters`: `os-sc
 `requesting-node`, both the node tick. A row carries `tick`, the task name the tick is registered under,
 and `remote-time`, how a node reads the remote host's clock through it, one of REMOTE_TIME_READERS.
 `check_host_row(row)` returns why it refuses the row, or None: no `tick`, a `remote-time` outside the
-list, or a string field anywhere in the row in which the redaction table finds a secret value.
+list, or a string field anywhere in the row in which the redaction table finds a secret value; then
+(TOOL-dWellOiledMachine-55 S3) no `custom-refs` boolean, no `auth-class` of AUTH_CLASSES, or, where
+`custom-refs` is false, no `fallback` of FALLBACKS, each reason naming its field.
 
     python hosts.py --check [<points file>]   every host row through check_host_row and the grant check;
                                               exit 0 every row holds · 1 a refused row, each printed · 2 unreadable
@@ -15,8 +17,9 @@ list, or a string field anywhere in the row in which the redaction table finds a
                                               `· could not ask · <why>` exit 2; a name with no row exits 2
 
 WHAT IT DOES NOT CHECK: that `tick` names the task the probe asks for, which is `gov-resume-tick` for both
-rows today; whether a host can write custom refs or which auth class it needs (TOOL-dWellOiledMachine-55);
-and the `http-date` reader itself (TOOL-dWellOiledMachine-15). A refusal never echoes the value it found.
+rows today; that a host declaring `custom-refs` can push one, which `lease_store.py conform --host` probes
+(TOOL-dWellOiledMachine-55 S5); and the `http-date` reader itself (TOOL-dWellOiledMachine-15). A refusal
+never echoes the value it found.
 """
 from __future__ import annotations
 
@@ -37,6 +40,10 @@ POINT = "point.host-adapters"
 # The closed list of remote-time readers (S2): `http-date` reads the remote's `Date` header, `none` reads
 # no remote clock. TOOL-dWellOiledMachine-15 implements the reader; a new one is added here by its unit.
 REMOTE_TIME_READERS = ("http-date", "none")
+# The transport fields' sets (TOOL-dWellOiledMachine-55 S3): the remote's credential class, and what a host
+# that cannot push a `refs/gov/` ref does with a lease, `branch` mapping it under `refs/heads/gov/leases/`.
+AUTH_CLASSES = ("ambient", "token", "oauth")
+FALLBACKS = ("branch", "none")
 PROBE_BOUND = 60  # seconds the tick probe may take before it could not ask
 
 # The one bash rule, the `resolve_bash_py` block inlined from its canonical, and `resolve_bash`, this
@@ -167,6 +174,19 @@ def check_host_row(row) -> str | None:
         return "no tick: a host names the task its node tick is registered under"
     if row.get("remote-time") not in REMOTE_TIME_READERS:
         return f"remote-time {row.get('remote-time')!r} is not one of {', '.join(REMOTE_TIME_READERS)}"
+    # The transport fields (TOOL-dWellOiledMachine-55 S3), after the refusals above so each keeps its reason.
+    if "custom-refs" not in row:
+        return "no custom-refs: a host declares whether it can push a refs/gov/ ref, true or false"
+    if not isinstance(row["custom-refs"], bool):
+        return f"custom-refs {row['custom-refs']!r} is not true or false"
+    if "auth-class" not in row:
+        return f"no auth-class: a host declares the remote's credential class, one of {', '.join(AUTH_CLASSES)}"
+    if row["auth-class"] not in AUTH_CLASSES:
+        return f"auth-class {row['auth-class']!r} is not one of {', '.join(AUTH_CLASSES)}"
+    if "fallback" not in row and row["custom-refs"] is False:
+        return f"no fallback: a host without custom refs declares one of {', '.join(FALLBACKS)}"
+    if "fallback" in row and row["fallback"] not in FALLBACKS:
+        return f"fallback {row['fallback']!r} is not one of {', '.join(FALLBACKS)}"
     return None
 
 

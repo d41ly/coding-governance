@@ -1388,6 +1388,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "add_store_refs",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
       "id": "add_substring_kit",
       "kind": "function",
       "file": "tools/check-playbook-parity.test.sh"
@@ -4138,6 +4143,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "build_lease_record",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
       "id": "build_ledger_plane",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -5421,6 +5431,11 @@
       "id": "build_steps_gov",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "build_store_commit",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
     },
     {
       "id": "build_stub",
@@ -11658,9 +11673,29 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_store_fence",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
+      "id": "check_store_host",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
+      "id": "check_store_landing",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
       "id": "check_store_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "check_store_tombstone",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
     },
     {
       "id": "check_stream_plan",
@@ -18593,6 +18628,11 @@
       "file": "tools/loop/scenario.py"
     },
     {
+      "id": "derive_store_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "derive_stream_verdict",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -23021,6 +23061,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/launch.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
     },
     {
       "id": "main",
@@ -30028,6 +30073,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_lander_check",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
       "id": "read_landing_commit",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -31561,6 +31611,11 @@
       "id": "read_pm_sums",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_point_names",
+      "kind": "function",
+      "file": "tools/policy/policy.py"
     },
     {
       "id": "read_pointer",
@@ -33738,6 +33793,16 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_store_mode",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
+      "id": "read_store_tips",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
       "id": "read_stored_tree_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -35906,6 +35971,11 @@
       "id": "remove_stale_signer_temps",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "remove_store_refs",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
     },
     {
       "id": "remove_stubs",
@@ -43213,6 +43283,11 @@
       "file": "tools/run-gates/leg_factory.py"
     },
     {
+      "id": "run_conform",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
       "id": "run_conform_adopter",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -46083,6 +46158,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_registry_arm",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "run_rel27_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -46926,6 +47006,16 @@
       "id": "run_stop",
       "kind": "function",
       "file": "tools/hooks/format-guard.test.sh"
+    },
+    {
+      "id": "run_store_git",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
+      "id": "run_store_remote",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "run_strict_fa3",
@@ -51076,6 +51166,11 @@
       "id": "test_launch_failure",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "test_lease_store",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_leaves_are_killed_first",

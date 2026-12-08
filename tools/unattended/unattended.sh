@@ -2537,7 +2537,9 @@ read_claims() { # strict|soft|quiet|cached -> 0 with CLAIM_ROWS, or 1 with CL_WH
   elif ! d=$(mktemp -d); then
     CL_WHY="cannot create a scratch directory to bound the claim read in"
   elif [ "$pol" != cached ]; then
-    observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+$CLAIM_NS/*:$CLAIM_CACHE/*" "+$LEASE_NS/*:$LEASE_CACHE/*" && rc=0 || rc=$?
+    # TOOL-dWellOiledMachine-55 S6: the lease half of the fetch reads where `derive_store_ref` writes.
+    derive_store_ref "$LEASE_NS/*" >/dev/null
+    observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+$CLAIM_NS/*:$CLAIM_CACHE/*" "+$STORE_REF:$LEASE_CACHE/*" && rc=0 || rc=$?
     case "$rc" in
       0) ;;
       124) CL_WHY="the read was killed by this kit's own ${REMOTE_BOUND}s bound, so nothing was learned: $CR_URL"; CL_OFFLINE=1 ;;
@@ -3768,7 +3770,7 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
         *) WC_WHY="the offline queue could not be written"; rc=2 ;;
       esac
     else
-      GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+      GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
       write_gov_ref "$ref" "$exp" "$c" && rc=0 || rc=$?
       WC_WHY=$GOVREF_WHY
     fi
@@ -4676,6 +4678,54 @@ derive_lease_ref() { # build <slug> | unit <slug> <id> | run <cadence> <period> 
   printf '%s\n' "$LEASE_REF"
 }
 
+# THE STORE REF (TOOL-dWellOiledMachine-55 S6): where the lease store writes a lease ref on the host
+# `run.host` names. The runtime kit's `lease_store.py mode` answers once per process, `refs`, `branch`
+# or `none`, from that host's row at `point.host-adapters`: `branch` maps `refs/gov/leases/<rest>` to
+# `refs/heads/gov/leases/<rest>` for a remote that refuses custom refs, and `refs` and `none` map
+# nothing. Where python, the runtime kit, `run.host` or the row does not answer, it is `refs`, this
+# driver's behaviour before the point existed. Sets STORE_REF, STORE_MODE and STORE_HOST, and prints
+# STORE_REF. The ref writer and the claim fetch apply it through `run_store_remote` and `read_claims`;
+# the cache and the feed keep the canonical name. WHAT THIS DOES NOT MAP: mail and binding refs, and
+# the lander's fenced landing push, which pushes the lease ref its fence line names.
+STORE_MODE=""; STORE_HOST=""; STORE_REF=""
+derive_store_ref() { # ref -> STORE_REF on stdout, mapped by the run host's fallback
+  local out
+  # ponytail: one runtime-kit read per process, about 1 s (PINNED 2026-12-08), paid only where leases are on.
+  if [ -z "$STORE_MODE" ]; then
+    out=$(run_runtime_tool lease_store.py mode) || out=""
+    out=${out%$'\r'}
+    case "$out" in
+      *$'\t'refs|*$'\t'branch|*$'\t'none) STORE_HOST=${out%%$'\t'*}; STORE_MODE=${out##*$'\t'} ;;
+      *) STORE_MODE=refs ;;
+    esac
+  fi
+  STORE_REF=$1
+  case "$STORE_MODE:$1" in branch:"$LEASE_NS"/*) STORE_REF="refs/heads/gov/leases/${1#"$LEASE_NS"/}" ;; esac
+  printf '%s\n' "$STORE_REF"
+}
+
+# THE STORE'S PUSH (S6): the GOVREF_RUNNER of every lease write. Under `branch` each argument naming a
+# lease ref has it mapped by `derive_store_ref`, and the push's porcelain output is mapped back, so
+# `write_gov_ref` reads its own ref's status line; under `none` a push naming a lease ref is not run,
+# returning 1 with an empty output, which `write_gov_ref` reads as not completed. Any other push is
+# `observe_remote`'s, unchanged.
+run_store_remote() { # <outfile> · <git args…> -> observe_remote's rc (124 = the bound fired)
+  local out="$1" a rc lr
+  local -a args=()
+  shift
+  derive_store_ref "$LEASE_NS/" >/dev/null
+  case "$STORE_MODE" in
+    branch) lr=$STORE_REF ;;
+    none) for a in "$@"; do case "$a" in *"$LEASE_NS/"*) : >"$out"; return 1 ;; esac; done
+          observe_remote "$out" "$@"; return ;;
+    *) observe_remote "$out" "$@"; return ;;
+  esac
+  for a in "$@"; do args+=("${a//"$LEASE_NS/"/"$lr"}"); done
+  observe_remote "$out" "${args[@]}" && rc=0 || rc=$?
+  sed -i "s#$lr#$LEASE_NS/#g" "$out" 2>/dev/null || :
+  return "$rc"
+}
+
 # THE FIVE LEASE KEYS (S12), read once per process each, on `read_spec_audit_switch`'s pattern: the
 # policy kit found by `resolve_kit_dir`, a closed `case`, and one literal `get` line per key, which the
 # policy kit's reader coverage counts. Only an unresolved policy kit reads the catalogue default, with
@@ -5073,7 +5123,7 @@ write_gov_queue() { # -> one line per queued write; 0 the queue is empty after, 
       GQ_PUSHED=1; echo "lease refused — epoch-fence · ${ref#"$LEASE_NS"/} · queued with last fetch ${lf:--}, older than leases.queued-claim-days or none"
       n=${rs["$l"]:-0}; rs["$l"]=$((n + 1)); continue
     fi
-    GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+    GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
     write_gov_ref "$ref" "$tip" "$c" && rc=0 || rc=$?
     case "$rc" in
       0) GQ_PUSHED=1; echo "lease — ${ref#"$LEASE_NS"/} · flushed · epoch ${ep:--}" ;;
@@ -5143,6 +5193,10 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
     tail=$act; ! derive_lease_ref "$kind" "$name" "$sub" >/dev/null 2>&1 || tail=${LEASE_REF#"$LEASE_NS"/}
     echo "lease — off · $tail"; return 0
   fi
+  # A HOST THAT WRITES NO REFS (TOOL-dWellOiledMachine-55 S6): `fallback = "none"` acquires nothing, and
+  # every act of this verb prints its line and exits 2 before any read or write.
+  derive_store_ref "$LEASE_NS/" >/dev/null
+  [ "$STORE_MODE" != none ] || { echo "lease — not acquired · host $STORE_HOST writes no refs"; return 2; }
   case "$act" in
     prune|flush|fence|status) ;;
     acquire|take-over|renew|release|offer|*)
@@ -5399,7 +5453,7 @@ write_lease_prune() { # [<kind> <name> [<sub>]] -> one line per prune; 0, 1 refu
   mapfile -t cand < <(printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v lns="$LEASE_NS/" -v rns="$CLAIM_NS/" -v want="$want" '
     { sub(/\r$/, "") }
     $5 == "terminal" && ($13 == "run" || $13 == "-") { r = ($13 == "run" ? lns : rns) $1; if (want == "" || r == want) print r "\t" $6 }')
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   for l in "${cand[@]}"; do
     [ -n "$l" ] || continue
     ref=${l%%$'\t'*}; sha=${l#*$'\t'}

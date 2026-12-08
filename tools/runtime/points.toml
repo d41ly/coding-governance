@@ -123,16 +123,21 @@ contract = "a fragment carries name, event, matcher, marker and hook_path, and o
 # The host adapters (TOOL-dWellOiledMachine-13 S1, S2): both are the node tick. `tick` names the task the
 # tick is registered under and `remote-time` the reader of the remote host's clock, one of hosts.py's
 # REMOTE_TIME_READERS. `python hosts.py --check` grades each row; `python hosts.py ready <name>` asks the tick.
+# TOOL-dWellOiledMachine-55 S3: each host declares `custom-refs` (can it push a `refs/gov/` ref), `auth-class`
+# (ambient, token or oauth, the remote's credential) and, where `custom-refs` is false, `fallback`: `branch`
+# maps each lease ref under `refs/heads/gov/leases/`, `none` acquires nothing.
 [[point]]
 name = "point.host-adapters"
 purpose = "where the supervisor and its sessions run"
-contract = "a host row names its tick and a remote-time reader, and passes check_host_row and the grant check (TOOL-dWellOiledMachine-13 S2, S3)"
+contract = "a host row names its tick, a remote-time reader, custom-refs, auth-class and, without custom refs, a fallback, and passes check_host_row and the grant check (TOOL-dWellOiledMachine-13 S2, S3; TOOL-dWellOiledMachine-55 S3)"
 
 [[adapter]]
 point = "point.host-adapters"
 name = "os-scheduler"
 tick = "gov-resume-tick"
 remote-time = "http-date"
+custom-refs = true
+auth-class = "ambient"
 tenancy = "local"
 retention = "none"
 region = "local"
@@ -143,7 +148,43 @@ point = "point.host-adapters"
 name = "requesting-node"
 tick = "gov-resume-tick"
 remote-time = "http-date"
+custom-refs = true
+auth-class = "ambient"
 tenancy = "local"
 retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The transport points (TOOL-dWellOiledMachine-55 S1, S2). A lease store's adapter is graded by
+# `python lease_store.py conform --remote <url> [--host <name>]`; no doorbell adapter is built, so
+# `deps.messaging` admits a registered name once a row here registers it (the policy kit's registry arm).
+[[point]]
+name = "point.lease-stores"
+purpose = "where a lease lives, and how it is fenced"
+contract = "acquire, renew, release, take-over, read and fence; the epoch rule (TOOL-dPlacedRequest-1 S3); conform: fence, tombstone, atomic-landing (TOOL-dWellOiledMachine-55 S4)"
+
+[[point]]
+name = "point.doorbells"
+purpose = "a live channel a mail post rings after its message is in the mailbox"
+contract = "a ring carries only `<ref> <id>`, the message's mail ref and id (KICK-dKeptSession-21's payload rule)"
+
+[[point]]
+name = "point.offer-sources"
+purpose = "where a node finds the units it may claim"
+contract = "an ordered list of claimable units for one project (TOOL-dWellOiledMachine-54)"
+
+[[adapter]]
+point = "point.lease-stores"
+name = "git-refs"
+grant = { service = "local", scopes = [], secret = "anonymous" }   # the remote's credential is the host's auth-class
+tenancy = "project"
+retention = "forever"        # a tombstone is pruned only by --lease prune, past leases.queued-claim-days
+region = "remote"
+
+[[adapter]]
+point = "point.offer-sources"
+name = "node-pick"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+tenancy = "local"
+retention = "none"
+region = "local"

@@ -234,6 +234,17 @@ The `runtime points registry` leg runs `check` over the tree's registry and ship
 point's `purpose` is a string of one line and at most 120 bytes (TOOL-dWellOiledMachine-22 S2); the
 check does not grade whether it is true of the point, nor an adapter's `grant`.
 
+The transport points (TOOL-dWellOiledMachine-55): `point.lease-stores`, its one adapter `git-refs`, the
+unattended kit's lease verbs and their one ref writer; `point.doorbells`, with no adapter, whose names the
+policy kit's `check_value` admits for `deps.messaging` once a row registers one; and `point.offer-sources`,
+its adapter `node-pick`. Each host row declares `custom-refs`, `auth-class` and, without custom refs,
+`fallback`, which `hosts.py`'s `check_host_row` refuses a row missing. `lease_store.py` grades a remote:
+
+```bash
+python <this kit>/lease_store.py conform --remote <url> [--host <name>]   # fence, tombstone, atomic-landing[, host]
+python <this kit>/lease_store.py mode     # <run.host> TAB refs|branch|none, read by the driver's derive_store_ref
+```
+
 ## Hook purposes
 
 A hook's fragment may carry `purpose`, a string of one line and at most 120 bytes or
@@ -328,5 +339,6 @@ catalogue copy with a moved default, the policy kit's live launcher under a reco
 writer, prune and tick in scratch repositories, the two redaction tables' parity, the node
 profile's `show` and `set` under a scratch `GOV_NODE_HOME`, `points.py check` over the point
 registry and copies holding a dangling adapter, a duplicate point, each malformed adapter field and each
-malformed point `purpose`, and `purposes.py review` over a scratch repository of fixture fragments. It is
+malformed point `purpose`, `purposes.py review` over a scratch repository of fixture fragments, and
+`lease_store.py conform` against five planted bare remotes with the driver's lease fallback. It is
 withheld from adopters (`project-owned`), and runs on gov's bar as the `runtime selftest` leg.

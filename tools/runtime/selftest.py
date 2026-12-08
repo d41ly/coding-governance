@@ -73,6 +73,11 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   push from that clone while the first holds `push-main-active` and a landing's 60-second stub bar, its
   `pushes.log` end reading `skip-nondefault`, then `branch-gated` under a declared branch bar; and a push
   from the lander's git dir leaving its three verdict files byte-equal (TOOL-dWellOiledMachine-40 AC1-AC4).
+- the transport points: the registry's three points and two adapters, a host row with no `custom-refs`
+  refused; `lease_store.py conform` against a plain bare remote, one refusing `refs/gov/`, one with no atomic
+  push, one pruning a tombstone and one refusing a mail ref, and `--host` over stubbed host rows; and the
+  driver of a scratch repository carrying the three kits' copies under `fallback = "branch"` and `"none"`
+  (TOOL-dWellOiledMachine-55 AC1-AC5).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -1648,6 +1653,136 @@ def test_build_push():
         shutil.rmtree(top, onexc=set_writable)
 
 
+LS_REFUSE_GOV = '#!/bin/sh\nwhile read o n r; do case "$r" in refs/gov/*) echo "no refs/gov/ ref"; exit 1 ;; esac; done\nexit 0\n'
+LS_REFUSE_MAIL = '#!/bin/sh\nwhile read o n r; do case "$r" in */mail) echo "no mail ref"; exit 1 ;; esac; done\nexit 0\n'
+LS_PRUNE = ('#!/bin/sh\nwhile read o n r; do\n  if [ "$n" != 0000000000000000000000000000000000000000 ] && '
+            'git cat-file commit "$n" | grep -q "^status: landed"; then git update-ref -d "$r"; fi\ndone\n')
+LS_HOST_STUB = ("import sys\nsys.path.insert(0, sys.argv[1])\nimport hosts, lease_store\n"
+                "hosts.read_host_rows = lambda path=None: [{'name': 'fx-host', 'tick': 't', 'remote-time': 'none', "
+                "'custom-refs': True, 'auth-class': 'token'}]\nsys.exit(lease_store.main(sys.argv[2:]))\n")
+
+
+def test_lease_store():
+    """TOOL-dWellOiledMachine-55 AC1-AC5. AC1: the three transport points and the `git-refs` and `node-pick` rows in
+    `points.toml`, `check_points` over it finding nothing, and `hosts.py --check` over a scratch registry whose host
+    row lacks `custom-refs`. AC2-AC4: `lease_store.py conform` against five bare remotes under the temp dir: a plain
+    one, one whose `pre-receive` refuses every `refs/gov/` ref, one with `receive.advertiseAtomic false`, one whose
+    `post-receive` prunes a `landed` tombstone, and one whose `pre-receive` refuses a mail ref. AC5: `--host fx-host`
+    against the refusing remote, the host rows stubbed; then the driver of a scratch repository holding copies of
+    the unattended, policy, runtime and playbook kits, `run.host`'s default host planted `custom-refs = false` with
+    `fallback = "branch"`, then `"none"`. Red against a `check_host_row` that reads no transport field, where the
+    planted row registers; and against a `derive_store_ref` mapping nothing, where the branch host's lease lands
+    under `refs/gov/`."""
+    import points
+    text = (HERE / "points.toml").read_text(encoding="utf-8")
+    pts, ads = points.read_points()
+    named = {(a.get("point"), a.get("name")) for a in ads}
+    check("55 AC1 the three transport points and the git-refs and node-pick rows, the registry finding nothing",
+          all(f'name = "point.{p}"' in text for p in ("lease-stores", "doorbells", "offer-sources"))
+          and {("point.lease-stores", "git-refs"), ("point.offer-sources", "node-pick")} <= named
+          and points.check_points(pts, ads) == [], points.check_points(pts, ads))
+    head = '[[point]]\nname = "point.host-adapters"\npurpose = "a fixture point"\ncontract = "none"\n'
+    row = ('\n[[adapter]]\npoint = "point.host-adapters"\nname = "norefs"\ntick = "t"\nremote-time = "none"\n'
+           'auth-class = "ambient"\ntenancy = "local"\nretention = "none"\nregion = "local"\n'
+           'grant = { service = "local", scopes = [], secret = "anonymous" }\n')
+    with tempfile.TemporaryDirectory() as tmp:
+        reg = pathlib.Path(tmp, "points.toml")
+        reg.write_text(head + row, encoding="utf-8", newline="\n")
+        p = subprocess.run([sys.executable, str(HERE / "hosts.py"), "--check", str(reg)], env=SCRATCH_ENV,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    check("55 AC1 a host row with no custom-refs is refused, naming the row and the field",
+          p.returncode == 1 and "point.host-adapters/norefs · no custom-refs" in p.stdout, (p.returncode, p.stdout))
+    top = pathlib.Path(tempfile.mkdtemp(prefix="ls"))
+    try:
+        def run_git(*args, cwd=top):
+            return subprocess.run(["git", *args], cwd=cwd, env=SCRATCH_ENV, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=120)
+        remotes = {}
+        for name, hook, body in (("plain", None, None), ("nogov", "pre-receive", LS_REFUSE_GOV),
+                                 ("noatomic", None, None), ("prune", "post-receive", LS_PRUNE),
+                                 ("nomail", "pre-receive", LS_REFUSE_MAIL)):
+            r = top / f"{name}.git"
+            run_git("init", "-q", "--bare", str(r))
+            if hook:
+                (r / "hooks" / hook).write_text(body, encoding="utf-8", newline="\n")
+                os.chmod(r / "hooks" / hook, 0o755)
+            remotes[name] = r.as_posix()
+        run_git("--git-dir", remotes["noatomic"], "config", "receive.advertiseAtomic", "false")
+
+        def run_conform(remote, *extra, prog=None):
+            argv = [sys.executable, *(["-c", prog, str(HERE)] if prog else [str(HERE / "lease_store.py")]),
+                    "conform", "--remote", remote, *extra]
+            p = subprocess.run(argv, env=SCRATCH_ENV, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=600)
+            return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+        rc, out = run_conform(remotes["plain"])
+        left = run_git("--git-dir", remotes["plain"], "for-each-ref").stdout
+        check("55 AC2-AC4 the plain remote: fence, tombstone and atomic-landing pass, exit 0, no scratch ref left",
+              rc == 0 and all(f"{p} — pass" in out for p in ("fence", "tombstone", "atomic-landing")) and not left,
+              (rc, out, left))
+        rc, out = run_conform(remotes["noatomic"])
+        check("55 AC2 a remote with no atomic push: fence — fail naming the refused atomic push, exit 1",
+              rc == 1 and "fence — fail · the remote refused the atomic push" in out, (rc, out))
+        rc, out = run_conform(remotes["prune"])
+        check("55 AC3 a store pruning the released lease: tombstone — fail naming the queued claim that won",
+              rc == 1 and "tombstone — fail · the queued claim " in out and "fence — pass" in out, (rc, out))
+        rc, out = run_conform(remotes["nomail"])
+        check("55 AC4 a pre-receive refusing the mail ref: atomic-landing — fail, the branch and the lease unmoved",
+              rc == 1 and "atomic-landing — fail · the remote refused the landing push" in out
+              and "the branch and the lease unmoved" in out, (rc, out))
+        rc, out = run_conform(remotes["nogov"], "--host", "fx-host", prog=LS_HOST_STUB)
+        check("55 AC5 fx-host declaring custom-refs against a remote refusing refs/gov/: host — fail, exit 1",
+              rc == 1 and "host — fail · fx-host declares custom-refs and the remote refused refs/gov/conform/" in out,
+              (rc, out))
+
+        # AC5's fallback: the driver of a scratch repository carrying copies of the three kits, the default host's
+        # row planted without custom refs. Each kit's place is read from this file's, never spelled.
+        repo, origin = top / "a", remotes["plain"]
+        run_git("init", "-q", "-b", "main", "a")
+        for kv in (("user.email", "t@t"), ("user.name", "t"), ("core.autocrlf", "false")):
+            run_git("config", *kv, cwd=repo)
+        unatt = launch.resolve_kit_dir("unattended", "unattended.sh", HERE)
+        play = launch.resolve_kit_dir("playbook", "render_playbook.py", HERE)   # its fleet.toml names this node
+        for kit in (HERE, POLICY, unatt, play):
+            shutil.copytree(kit, repo / HERE.parent.name / kit.name,
+                            ignore=shutil.ignore_patterns("__pycache__", "fixtures", "*.test.sh"))
+        (repo / ".unattended.conf").write_text('MEMORY_ROOT=memory\nRUN_CLAIMS="on"\n', encoding="utf-8", newline="\n")
+        run_git("add", "-A", cwd=repo)
+        run_git("commit", "-q", "--no-verify", "-m", "base", cwd=repo)
+        run_git("remote", "add", "origin", origin, cwd=repo)
+        run_git("push", "-q", "origin", "main", cwd=repo)
+        run_git("remote", "set-head", "origin", "-a", cwd=repo)
+        registry = repo / KIT_REL / "points.toml"
+        shipped = registry.read_text(encoding="utf-8")
+        host = 'name = "requesting-node"\ntick = "gov-resume-tick"\nremote-time = "http-date"\ncustom-refs = true\n'
+        drv_env = {**SCRATCH_ENV, "GOV_NODE_HOME": str(top / "home"), "USERNAME": "daily-agent", "USER": "daily-agent",
+                   "GOV_RUNLOG": "0", "CLAUDE_CODE_SESSION_ID": "slease"}
+
+        def run_driver(*args):
+            p = subprocess.run(["bash", str(repo / HERE.parent.name / unatt.name / "unattended.sh"), *args], cwd=repo,
+                               env=drv_env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=600)
+            return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+        registry.write_text(shipped.replace(host, host.replace("true", 'false\nfallback = "branch"')), encoding="utf-8",
+                            newline="\n")
+        r1 = run_driver("--lease", "acquire", "build", "fx")
+        r2 = run_driver("--lease", "release", "build", "fx")
+        refs = run_git("--git-dir", origin, "for-each-ref", "--format=%(refname)").stdout.split()
+        check("55 AC5 fallback = branch: the acquisition writes refs/heads/gov/leases/fx/build and nothing under "
+              "refs/gov/, and the release reads it back", "refs/heads/gov/leases/fx/build" in refs
+              and not any(r.startswith("refs/gov/") for r in refs) and r1[0] == 0
+              and "lease — fx/build · released · epoch 1" in r2[1], (r1, r2, refs))
+        registry.write_text(shipped.replace(host, host.replace("true", 'false\nfallback = "none"')), encoding="utf-8",
+                            newline="\n")
+        before = run_git("--git-dir", origin, "for-each-ref").stdout
+        rc, out = run_driver("--lease", "acquire", "build", "fy")
+        check("55 AC5 fallback = none: `lease — not acquired`, exit 2, the remote unchanged",
+              rc == 2 and "lease — not acquired · host requesting-node writes no refs" in out
+              and run_git("--git-dir", origin, "for-each-ref").stdout == before, (rc, out))
+    finally:
+        shutil.rmtree(top, onexc=set_writable)
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -1662,7 +1797,7 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next, test_act, test_session_node, test_build_push):
+                test_conformance, test_next, test_act, test_session_node, test_build_push, test_lease_store):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

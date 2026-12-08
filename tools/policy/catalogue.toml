@@ -192,7 +192,7 @@ owner = "dKeptSession"
 
 [[key]]
 name = "deps.messaging"
-allowed = { type = "enum", of = ["live-and-mailbox", "live-only", "mailbox-only"], registry = "a registered doorbell" }
+allowed = { type = "enum", of = ["live-and-mailbox", "live-only", "mailbox-only"], registry = "point.doorbells" }
 default = "live-and-mailbox"
 summary = "Which live channels a mail post rings once its message is written to the mailbox, read by the unattended driver's post, ack and answer: under live-and-mailbox and live-only each live channel the harness offers, none in this one until dWellOiledMachine's doorbell point, carrying only the message's mail ref and id; under mailbox-only none. The mailbox is written first under every value, live-only included."
 usage = 'deps.messaging = "mailbox-only"'
@@ -1782,7 +1782,7 @@ owner = "dWellOiledMachine"
 
 [[key]]
 name = "runtime.owner-harness"
-allowed = { type = "enum", of = ["auto"], registry = "a registered harness adapter" }
+allowed = { type = "enum", of = ["auto"], registry = "point.harness-adapters" }
 default = "auto"
 owner = "dWellOiledMachine"
 

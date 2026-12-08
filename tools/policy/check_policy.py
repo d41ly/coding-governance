@@ -6150,6 +6150,46 @@ def run_budget_home(name):
     return print_checks(name, checks)
 
 
+REGISTRY_ROWS = ('[[point]]\nname = "point.doorbells"\npurpose = "p"\ncontract = "c"\n\n'
+                 '[[point]]\nname = "point.harness-adapters"\npurpose = "p"\ncontract = "c"\n\n'
+                 '[[adapter]]\npoint = "point.harness-adapters"\nname = "codex"\n')
+REGISTRY_BELL = '\n[[adapter]]\npoint = "point.doorbells"\nname = "stub-bell"\n'
+
+
+def run_registry_arm(name):
+    """`registry-arm` (TOOL-dWellOiledMachine-55 AC6): `check_value`'s registry arm, end to end through
+    `policy.py get` in a case repository holding this kit's copy and a planted runtime point registry beside
+    it, its policy file setting `deps.messaging = "stub-bell"` and `runtime.owner-harness = "codex"`. With
+    no `[[adapter]]` at `point.doorbells` the bell is refused, exit non-zero, naming the point; with a row
+    registering it there, it is admitted; `codex`, registered at `point.harness-adapters`, prints and exits
+    0. Red against an arm admitting any name: the unregistered bell reads back."""
+    t, checks = Path(tempfile.mkdtemp(prefix="pol-")), []
+    try:
+        kit_rel = budgets.derive_kit_rel()
+        # the runtime kit's directory name, derived from this install, never spelled as a path segment
+        rt = posixpath.join(budgets.derive_tool_root(), resolve_kit_dir("runtime", policy.POINTS_FILE, KIT).name,
+                            policy.POINTS_FILE)
+        r = build_cap_repo(t / "r", {rt: REGISTRY_ROWS}, "warn",
+                           extra='\n[deps]\nmessaging = "stub-bell"\n\n[runtime]\nowner-harness = "codex"\n',
+                           copies=(kit_rel,))
+        get = [sys.executable, Path(r, kit_rel, "policy.py"), "get"]
+        rc, out = run_case_argv(r, [*get, "deps.messaging"])
+        checks.append(("no adapter row at point.doorbells", "stub-bell refused, naming the point",
+                       rc != 0 and "point.doorbells" in out and out.strip() != "stub-bell", f"exit {rc} · {render_said(out, 'stub-bell')}"))
+        write_case_file(r, rt, REGISTRY_ROWS + REGISTRY_BELL)
+        rc, out = run_case_argv(r, [*get, "deps.messaging"])
+        checks.append(("a planted row registering stub-bell at point.doorbells", "stub-bell admitted, exit 0",
+                       rc == 0 and out.strip() == "stub-bell", f"exit {rc} · {render_said(out, 'stub-bell')}"))
+        rc, out = run_case_argv(r, [*get, "runtime.owner-harness"])
+        checks.append(("codex registered at point.harness-adapters", "codex printed, exit 0",
+                       rc == 0 and out.strip() == "codex", f"exit {rc} · {render_said(out, 'codex')}"))
+    except (subprocess.CalledProcessError, OSError, LookupError, policy.Refusal) as exc:
+        checks.append((name, "the fixture", False, f"{type(exc).__name__}: {getattr(exc, 'stderr', '') or exc}"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
 BUDGET_CASES = ("budgets-pinned-warn", "budgets-two-homes", "budgets-limits-reader", "budgets-census-join",
                 "budgets-switch-refuse", "budgets-no-kit", "budgets-correctness-kept", "budgets-zero-cap",
                 "budgets-reader-refused", "limits-reader-docstring", "budgets-unset-derived")
@@ -7811,6 +7851,7 @@ CASES = [
     *((c, None, run_budget_case) for c in BUDGET_CASES),  # outcome cases: the size switch
     ("budgets-ships-join", None, run_ships_join),  # the census's ships flags against the registry's exemptions
     ("budgets-home", None, run_budget_home),  # the home verb over a planted constant: home, and over one assigning nothing
+    ("registry-arm", None, run_registry_arm),  # check_value's point-tag registry arm through `get` (TOOL-dWellOiledMachine-55 AC6)
     ("fixtures-guard-census", None, run_fixtures_guard_census),  # the census's enforcers inside this leg's guard
     ("census-adopter-receipt", None, run_census_adopter_receipt),  # the census graded at each row's installed path
     ("census-receiptless-target", None, run_budget_case),  # no receipt and no registry: every row announced

@@ -442,3 +442,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-07T23:03:49Z dispatch · item 0ace2ea4 TOOL-dWellOiledMachine-40 · reason help/runtime.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json tools/runtime/README.md tools/runtime/commit_queue.py tools/runtime/selftest.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-40-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-40.md
 
 2026-12-07T23:07:30Z brief · item TOOL-dWellOiledMachine-40 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-08T00:14:37Z dispatch · item 8b708581 TOOL-dWellOiledMachine-55 · reason help/runtime.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/README.md memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/symbols.json tools/policy/catalogue.toml tools/policy/check_policy.py tools/policy/policy.py tools/run-gates/selftest-budgets.txt tools/runtime/README.md tools/runtime/hosts.py tools/runtime/lease_store.py tools/runtime/points.toml tools/runtime/selftest.py tools/unattended/unattended.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-55-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-55.md
+
+2026-12-08T00:20:53Z brief · item TOOL-dWellOiledMachine-55 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-08T00:44:04Z draw · re-dispatch · TOOL-dWellOiledMachine-55 · 70/258 · 20261208T004404Z-b28935
+
+2026-12-08T00:44:04Z dispatch · item 8b708581 TOOL-dWellOiledMachine-55 · reason help/loop.md

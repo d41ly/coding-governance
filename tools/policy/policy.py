@@ -69,6 +69,7 @@ in the settings file in force, `GOV_SETTINGS_JSON` else `.claude/settings.json`,
 Exit 0 green, 1 red, 2 usage or a refused read.
 """
 import contextlib
+import functools
 import json
 import os
 import posixpath
@@ -175,9 +176,30 @@ def render_dotted(segs):
     return ".".join(s if BARE.fullmatch(s) else render_json(s) for s in segs)
 
 
+POINT_TAG = re.compile(r"point(?:\.[a-z0-9][a-z0-9-]*)+")
+POINTS_FILE = "points.toml"  # the runtime kit's point registry (I4, TOOL-dWellOiledMachine-20)
+
+
+@functools.lru_cache(maxsize=None)
+def read_point_names(point):
+    """The `name` of every `[[adapter]]` row at `point` in the installed runtime kit's point registry,
+    found by the inline `resolve_kit_dir` and read as TOML data, never imported -> a frozenset, empty
+    where no runtime kit resolves or its registry does not read (TOOL-dWellOiledMachine-55 S7)."""
+    try:
+        doc = tomllib.loads((resolve_kit_dir("runtime", POINTS_FILE, Path(__file__).parent) / POINTS_FILE)
+                            .read_text(encoding="utf-8"))
+    except (LookupError, OSError, ValueError):
+        return frozenset()
+    return frozenset(a["name"] for a in doc.get("adapter") or []
+                     if isinstance(a, dict) and a.get("point") == point and isinstance(a.get("name"), str))
+
+
 def check_value(row, value):
     """A reason `row` refuses `value`, or None when it admits it. Deny by default: a member outside
-    a closed list is refused even where the row's `registry` names members a registry will add."""
+    a closed list is refused even where the row's `registry` names members a registry will add.
+    THE REGISTRY ARM (TOOL-dWellOiledMachine-55 S7): an `enum` row whose `registry` is a point tag,
+    `point.doorbells` say, admits a name outside `of` that an `[[adapter]]` row at that point of the
+    installed runtime kit's `points.toml` registers; with no runtime kit, or no such row, it is refused."""
     allowed = row.get("allowed")
     if isinstance(allowed, list):
         return None if check_member(value, allowed) else f"{render_json(value)} is not one of {render_json(allowed)}"
@@ -190,6 +212,11 @@ def check_value(row, value):
         of = allowed.get("of", [])
         if check_member(value, of):
             return None
+        reg = allowed.get("registry")
+        if isinstance(reg, str) and POINT_TAG.fullmatch(reg):
+            if isinstance(value, str) and value in read_point_names(reg):
+                return None
+            return f"{render_json(value)} is not one of {render_json(of)}, and no [[adapter]] row at {reg} registers it"
         reg = f"; {allowed['registry']} is admitted once a registry adds it" if "registry" in allowed else ""
         return f"{render_json(value)} is not one of {render_json(of)}{reg}"
     if t in SET_TYPES:
