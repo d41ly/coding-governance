@@ -1623,6 +1623,28 @@
     ]
   },
   {
+    "name": "retrofit progress selftest",
+    "tag": "leg.memory-tree.retrofit-progress-selftest",
+    "tests": [
+      "feature.memory-tree-hygiene"
+    ],
+    "purpose": "self-tests the retrofit progress derivation",
+    "argv": [
+      "python3",
+      "{prefix}/memory-tree/retrofit_progress.py",
+      "--selftest"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 120,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "playbook render wiring",
     "pass_leg": true,
     "tag": "leg.playbook-render.playbook-render-wiring",

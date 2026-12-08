@@ -301,6 +301,12 @@ CARD_CLI_BOUND=${CARD_CLI_BOUND:-5}
 # The `memory —` cell's bound on the playbook kit's index measure, in seconds (PLAY-dOrderedCharter-14);
 # the env override exists for the self-test's slow-stub arm and is not an adopter knob.
 CARD_MEMORY_BOUND=${CARD_MEMORY_BOUND:-5}
+# The `retrofit —` cell's two constants (TOOL-dLinkedLibrary-10): the bound on the memory-tree kit's
+# `retrofit_progress.py`, in seconds, PINNED 2026-12-08 at CARD_OVERLAP_BOUND's figure, not measured, and
+# the row cap, PINNED 2026-12-08 at CARD_OVERLAP_ROWS's figure. The bound's env override exists for the
+# self-test's slow-stub arm and is not an adopter knob.
+CARD_RETROFIT_BOUND=${CARD_RETROFIT_BOUND:-10}
+CARD_RETROFIT_ROWS=5
 # The `## pointers` section's two bounds, in seconds (KICK-dKeptSession-13): the loop kit's item boundary,
 # `position.py --boundary`, PINNED 2026-11-21 at KICK-dKeptSession-15's figure for the same read, above the
 # 7.3 s measured over dKeptSession; and the records reader, `gen_build_index.py --latest-records`. The env
@@ -1232,7 +1238,8 @@ derive_drift_line() {
 # `drift —` cell and before `live —`, is `derive_overlaps_line`: the unattended driver's
 # `--overlaps`, which reads local remote-tracking refs and never the network. The `claims —` cell,
 # after `live —`, is `derive_claims_line`, and the `health —` cell after it, above `recent —`, is
-# `render_health_cell`. The `memory —` cell, between `live —` and `claims —`, is `derive_memory_line`.
+# `render_health_cell`. The `retrofit —` cell, between `health —` and `recent —`, is
+# `derive_retrofit_line`. The `memory —` cell, between `live —` and `claims —`, is `derive_memory_line`.
 derive_head_state() {   # → HEAD_BRANCH HEAD_SHA HEAD_DIRTY, read once by the card and once by the `now —` line
   local n
   HEAD_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || HEAD_BRANCH=HEAD
@@ -1283,6 +1290,7 @@ render_card() {
   below=$(
     derive_claims_line "$verb"
     render_health_cell
+    derive_retrofit_line
     printf 'recent —\n'
     git log --oneline -5 2>/dev/null
     printf 'READY — none yet\n'
@@ -1355,37 +1363,85 @@ derive_overlaps_line() {
   return 0
 }
 
+# The bounded read of a sibling kit's Python module (TOOL-dLinkedLibrary-10 S8), extracted from the
+# `memory —` cell, its one byte-twin: `read_kit_bounded <word> <noun> <bound> <home> <module> <args>…`.
+# The module is found as every sibling is, by `resolve_kit_file`, and bounded as the `overlaps —` cell
+# bounds its read: a kill into scratch files under the card dir, stdout and stderr each its own, never a
+# `$( )` capture of the spawn, stdin /dev/null. On exit 0 it prints the module's stdout, carriage
+# returns stripped, and returns 0. Otherwise it prints one `<word> — skipped:` line and returns 1: no
+# module, no Python, no working `timeout -k`, no scratch file, the bound passed, or the first non-empty
+# line of the module's stdout, else of its stderr, cut at 160 bytes. It leaves no scratch file behind.
+read_kit_bounded() {
+  local word=$1 noun=$2 bound=$3 home=$4 module=$5 mf py sf ef rc
+  shift 5
+  mf=$(resolve_kit_file "$home" "$module")
+  [ -n "$mf" ] || { printf '%s — skipped: no %s %s resolves in this tree\n' "$word" "$home" "$module"; return 1; }
+  py=$(resolve_python 2>/dev/null) || { printf '%s — skipped: no Python resolves on this node\n' "$word"; return 1; }
+  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
+    || { printf '%s — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n' "$word"; return 1; }
+  sf=$(mkdir -p "$CARD_DIR" && mktemp "$CARD_DIR/.$word.XXXXXX") \
+    || { printf '%s — skipped: no scratch file under %s to capture %s in\n' "$word" "$CARD_DIR" "$noun"; return 1; }
+  ef=$(mktemp "$CARD_DIR/.$word.XXXXXX") \
+    || { rm -f "$sf" 2>/dev/null; printf '%s — skipped: no scratch file under %s to capture %s in\n' "$word" "$CARD_DIR" "$noun"; return 1; }
+  timeout -k 2 "$bound" "$py" "$mf" "$@" </dev/null >"$sf" 2>"$ef"; rc=$?
+  case "$rc" in
+    0) tr -d '\r' < "$sf" ;;
+    124|137) printf '%s — skipped: %s did not answer within %ss\n' "$word" "$noun" "$bound" ;;
+    *)
+      LC_ALL=C awk -v rc="$rc" -v word="$word" -v noun="$noun" '{ sub(/\r$/, "") }
+        NF && f == "" { f = $0 }
+        END { if (f == "") f = noun " exited " rc " and printed nothing"
+              if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
+              print word " — skipped: " f }' "$sf" "$ef" ;;
+  esac
+  rm -f "$sf" "$ef" 2>/dev/null
+  [ "$rc" = 0 ]
+}
+
 # The `memory —` cell (PLAY-dOrderedCharter-14): the harness's auto-memory index measured against
 # `memory.load-budget` and its standing directives counted, by the playbook kit's `memory_index.py
-# measure`, found as every sibling is by `resolve_kit_file` and bounded as the `overlaps —` cell bounds
-# its read: a kill into a scratch file under the card dir, never a `$( )` capture, stdin /dev/null. The
-# measure derives the index's place itself, so this script spells no second project key; `--home` hands
-# it this shell's `~`; `$1`, the byte count of the card's other cells, is handed as `--card-bytes`, so the
-# cell names the card and the index each against the budget (TOOL-dTotalRecall-9 S9). Its first line
-# prints on exit 0, and every failure is one `memory — skipped:` line.
+# measure`, read through `read_kit_bounded`. The measure derives the index's place itself, so this script
+# spells no second project key; `--home` hands it this shell's `~`; `$1`, the byte count of the card's
+# other cells, is handed as `--card-bytes`, so the cell names the card and the index each against the
+# budget (TOOL-dTotalRecall-9 S9). Its first line prints on exit 0, and every failure is one `memory —
+# skipped:` line.
 # WHAT THIS DOES NOT CHECK: the line's figures, which are the measure's to derive and bound.
 derive_memory_line() {
-  local mi py sf rc
-  mi=$(resolve_kit_file playbook memory_index.py)
-  [ -n "$mi" ] || { printf 'memory — skipped: no playbook memory_index.py resolves in this tree\n'; return 0; }
-  py=$(resolve_python 2>/dev/null) || { printf 'memory — skipped: no Python resolves on this node\n'; return 0; }
-  timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
-    || { printf 'memory — skipped: this node has no working timeout -k, so the read would be unbounded and none ran\n'; return 0; }
-  sf=$(mkdir -p "$CARD_DIR" && mktemp "$CARD_DIR/.memory.XXXXXX") \
-    || { printf 'memory — skipped: no scratch file under %s to capture the measure in\n' "$CARD_DIR"; return 0; }
-  timeout -k 2 "$CARD_MEMORY_BOUND" "$py" "$mi" measure ${HOME:+--home "$HOME"} ${1:+--card-bytes "$1"} </dev/null >"$sf" 2>/dev/null; rc=$?
-  case "$rc" in
-    0) LC_ALL=C awk '{ sub(/\r$/, "") } NR == 1 { print; f = 1 }
-         END { if (!f) print "memory — skipped: the measure exited 0 and printed nothing" }' "$sf" ;;
-    124|137) printf 'memory — skipped: the measure did not answer within %ss\n' "$CARD_MEMORY_BOUND" ;;
-    *)
-      LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
-        NF && f == "" { f = $0 }
-        END { if (f == "") f = "the measure exited " rc " and printed nothing"
-              if (length(f) > 160) { f = substr(f, 1, 160); sub(/[\200-\377]+$/, "", f) }
-              print "memory — skipped: " f }' "$sf" ;;
-  esac
-  rm -f "$sf" 2>/dev/null
+  local out
+  out=$(read_kit_bounded memory 'the measure' "$CARD_MEMORY_BOUND" playbook memory_index.py \
+    measure ${HOME:+--home "$HOME"} ${1:+--card-bytes "$1"}) || { printf '%s\n' "$out"; return 0; }
+  printf '%s' "$out" | LC_ALL=C awk 'NR == 1 { print; f = 1 }
+    END { if (!f) print "memory — skipped: the measure exited 0 and printed nothing" }'
+  return 0
+}
+
+# The `retrofit —` cell (TOOL-dLinkedLibrary-10): the memory-tree kit's `retrofit_progress.py`, one
+# `<population> <state> <seeded> <now> <drained>` line per ledger population, read through
+# `read_kit_bounded`. The head line sums the armed populations, `retrofit — <k> populations ·
+# <seeded>→<now> · drained <d> this period`, adds `<r> regrammared` where any line reads so, and ends
+# `reads not installed` until dTendedCadence's `maintain.retrofit-heat` reading exists; one indented row
+# per armed or regrammared population follows, largest count now first, then by name, at most
+# CARD_RETROFIT_ROWS and `  … <n> more` past them. Every line `absent` or `unarmed` is `not seeded`, no
+# line at all is `skipped: no ledger population is registered`, and a failed read is its `skipped:` line.
+# It sits ABOVE `recent —` for the reason the `health —` cell does.
+# WHAT THIS DOES NOT CHECK: the module's figures, which are its own to derive.
+derive_retrofit_line() {
+  local out
+  out=$(read_kit_bounded retrofit 'the progress read' "$CARD_RETROFIT_BOUND" memory-tree retrofit_progress.py) \
+    || { printf '%s\n' "$out"; return 0; }
+  printf '%s\n' "$out" | LC_ALL=C sort -t "$(printf '\t')" -k4,4nr -k1,1 | LC_ALL=C awk -F '\t' -v cap="$CARD_RETROFIT_ROWS" '
+    NF == 0 { next }
+    { n++ }
+    $2 == "armed" { k++; s += $3; w += $4; d += $5; row[++m] = "  " $1 " " $3 "→" $4 " · drained " $5 }
+    $2 == "regrammared" { r++; row[++m] = "  " $1 " regrammared · " $4 " now · drained " $5 }
+    END {
+      if (n == 0) { print "retrofit — skipped: no ledger population is registered"; exit }
+      if (m == 0) { print "retrofit — not seeded: " n " populations registered, none armed"; exit }
+      # Joined, never `%d`: a count past 2^31 prints whole where an awk without 64-bit `%d` would wrap.
+      print "retrofit — " (k + 0) " populations · " (s + 0) "→" (w + 0) " · drained " (d + 0) " this period · " (r ? r " regrammared · " : "") "reads not installed"
+      for (i = 1; i <= m && i <= cap; i++) print row[i]
+      if (m > cap) printf "  … %d more\n", m - cap
+    }'
   return 0
 }
 

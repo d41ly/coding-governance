@@ -183,6 +183,7 @@ record origin selftest	kit	selftests
 record-kinds	repo	records
 remote literals (kit code names no remote)	repo	declarations
 remote literals self-test	kit	selftests
+retrofit progress selftest	kit	selftests
 review-join ban (no ref-keyed join)	repo	declarations
 review-join self-test	kit	selftests
 review-protocol parity (kit vs dogfood)	repo	declarations

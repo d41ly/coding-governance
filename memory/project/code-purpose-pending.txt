@@ -740,6 +740,7 @@ skills/session-kickoff/manifest-check.test.sh::read_drift_cell	none	1	a052fc6b1c
 skills/session-kickoff/manifest-check.test.sh::read_lines	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::read_next_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::read_owner_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+skills/session-kickoff/manifest-check.test.sh::read_retro_cell	none	1	74ccc130abc28d58676cb5f9291cbf29310f6f90	seeded
 skills/session-kickoff/manifest-check.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::remove_claims	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.test.sh::render_big_body	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2750,6 +2751,8 @@ tools/memory-tree/record_origin.py::build_fixture.write_file	none	1	3cd186f0354e
 tools/memory-tree/record_origin.py::main	none	1	3cd186f0354efc66ea29048280381ef18b361f4f	seeded
 tools/memory-tree/research_returns.py::check_host_plant.run_gen	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/research_returns.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/retrofit_progress.py::main	none	1	74ccc130abc28d58676cb5f9291cbf29310f6f90	seeded
+tools/memory-tree/retrofit_progress.py::remove_tree.set_writable	none	1	74ccc130abc28d58676cb5f9291cbf29310f6f90	seeded
 tools/memory-tree/reuse_entries.py::build_parser	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/reuse_entries.py::check_seam_plant.run_call	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/reuse_entries.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

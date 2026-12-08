@@ -4473,6 +4473,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "build_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
       "id": "build_plant_calls",
       "kind": "function",
       "file": "tools/runlog/follow_through.py"
@@ -5016,6 +5021,11 @@
       "id": "build_scratch_dir",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "build_scratch_dir",
@@ -15153,6 +15163,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "derive_drained",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
       "id": "derive_drift",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -17283,6 +17298,11 @@
       "file": "tools/run-gates/product_tests.py"
     },
     {
+      "id": "derive_progress",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
       "id": "derive_project_dirs",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -17801,6 +17821,11 @@
       "id": "derive_retries_join",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_retrofit_line",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
       "id": "derive_rev_prefix",
@@ -20850,6 +20875,11 @@
     {
       "id": "init_owned_tempdir",
       "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
+      "id": "init_owned_tempdir",
+      "kind": "function",
       "file": "tools/policy/check_policy.py"
     },
     {
@@ -22721,6 +22751,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "main",
@@ -24731,6 +24766,11 @@
       "id": "parse_known_set",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "parse_ledger_blob",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "parse_leg_names",
@@ -29868,6 +29908,11 @@
       "file": "tools/lib/resolve-python.test.sh"
     },
     {
+      "id": "read_kit_bounded",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "read_kit_conf",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -31178,6 +31223,11 @@
       "file": "tools/loop/adapt.py"
     },
     {
+      "id": "read_period_start",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
       "id": "read_pf_at",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -31276,6 +31326,11 @@
       "id": "read_pid_alive",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "read_pid_alive",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "read_pid_alive",
@@ -32466,6 +32521,11 @@
       "id": "read_retired_rows",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "read_retro_cell",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
       "id": "read_return_bounds",
@@ -35960,6 +36020,11 @@
     {
       "id": "remove_tree",
       "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
       "file": "tools/playbook/check_layers.py"
     },
     {
@@ -37570,6 +37635,11 @@
     {
       "id": "render_ledger",
       "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
+      "id": "render_ledger",
+      "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
     },
     {
@@ -38536,6 +38606,11 @@
       "id": "render_table",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "render_table",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "render_target",
@@ -40541,6 +40616,11 @@
       "id": "resolve_owned_work",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "resolve_owned_work",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "resolve_owned_work",
@@ -43390,6 +43470,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
@@ -43996,6 +44081,11 @@
       "id": "run_git_in",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_git_in",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "run_git_in",
@@ -45473,6 +45563,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "run_progress",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
       "id": "run_promote",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -46211,6 +46306,11 @@
       "id": "run_selftest",
       "kind": "function",
       "file": "tools/memory-tree/record_origin.py"
+    },
+    {
+      "id": "run_selftest",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "run_selftest",
@@ -47616,6 +47716,11 @@
       "id": "scan_dead_scratch",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "scan_dead_scratch",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "scan_dead_scratch",
@@ -53626,6 +53731,11 @@
       "id": "write_files",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "write_files",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
       "id": "write_files",

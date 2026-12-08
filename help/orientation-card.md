@@ -2,14 +2,59 @@
 
 **What it is.** Every session start writes an orientation card: one file per session under the git
 common directory's `orientation/` folder, written by the kickoff engine `manifest-check.sh --card`.
-Its cells say where the session stands, the tree, the worktrees, the drift, the overlaps, the claims
-and the health log, then `recent —`, the last commits, and the kickoff's `READY` line once one is
-appended. A resumed or compacted session reads it back through the replay. Every cell is derived;
+Its cells say where the session stands, the tree, the worktrees, the drift, the overlaps, the claims,
+the health log and the retrofit's progress, then `recent —`, the last commits, and the kickoff's
+`READY` line once one is appended. A resumed or compacted session reads it back through the replay. Every cell is derived;
 nothing on the card is typed by hand.
 
 The `node —` cell names your machine's row of the node registry: the row whose tag `GOV_NODE` names
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is
 yours; a `GOV_NODE` that names no row reads `node — UNKNOWN:` with the reason.
+
+## The retrofit cell
+
+The `retrofit —` cell, directly below `health —`, shows how much legacy each ledger population still
+carries and whether it is draining. A population is one `[[ledger]]` registration: the rows a check
+still tolerates, kept in the population's home file. The memory-tree kit's `retrofit_progress.py`
+reads every registration and its home's history, and the cell totals what it prints:
+
+```text
+health — 3 in the last 24h of 41 logged · …
+retrofit — 2 populations · 262→248 · drained 6 this period · 1 regrammared · reads not installed
+  sh-substitution-loops 210→201 · drained 6
+  positional-refs regrammared · 140 now · drained 3
+  instructions-legacy 52→47 · drained 0
+recent —
+```
+
+The figures are illustrative. The head line counts the armed populations: their rows when each
+was seeded, then their rows now, and their drain this period. One row per armed or regrammared
+population follows, the largest count now first, at most `CARD_RETROFIT_ROWS`, 5 (PINNED: that
+constant's value), then a `… <n> more` line counting the rest. Each population's state is one of:
+
+- `armed`: its home holds rows, and the row reads `<seeded>→<now> · drained <d>`. A home written
+  and not yet committed reads its count now as its seeded count, with nothing drained.
+- `regrammared`: its home was first committed in an older grammar or under another field set, so its
+  seeded count is never shown. Its row reads `regrammared · <now> now · drained <d>`, and the head
+  line counts it apart, never in the sums. Its drain reads `-` until the period start is newer than
+  the commit that rewrote it in the ledger grammar.
+- `unarmed` or `absent`: its home declares it unarmed, or does not exist yet. When every population
+  is one of these, the cell reads `retrofit — not seeded: <k> populations registered, none armed`.
+
+**The period** is the last 30 days (PINNED: `RETROFIT_PERIOD_DAYS` in `retrofit_progress.py`), the window the
+seed measures an adopter's drain load over. The drain counts, over each row the home held at the
+period start, how far that row's count has fallen since, a row gone counting whole; where the home
+did not exist at the period start, its seed stands in. `reads not installed` holds the place of the
+read share, which no installed reading measures yet.
+
+When the progress read cannot answer, the cell is one `retrofit — skipped:` line and the card still
+writes: `no ledger population is registered`, `no memory-tree retrofit_progress.py resolves in this
+tree`, `the progress read did not answer within 10s` (`CARD_RETROFIT_BOUND`, PINNED: that
+constant's default), or the read's own refusal, such as a malformed row naming its home.
+
+What the cell does not show: a population's home renamed without its rows being carried reads its
+seeded count from the new path's first commit; a row whose key was renamed inside the period counts
+as drained; and a widened row raises the count now, never reading as a drain.
 
 ## The `## pockets` section
 
