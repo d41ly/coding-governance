@@ -38,7 +38,6 @@ except (AttributeError, ValueError):
 import map_extractors as ext  # noqa: E402
 import map_lib as m  # noqa: E402
 import coverage_join as cj  # noqa: E402 - memory-tree's, on the path map_lib's import appends
-import reuse_lookup as rl  # noqa: E402
 
 IDS = ext.inventory_ids()
 ID_RE = getattr(ext, "DECISION_ID_RE", m.DEFAULT_DECISION_ID_RE)
@@ -238,14 +237,15 @@ def _seed_affordance_baseline(out: str | None = None) -> None:
 
 def _seed_affordances(top: int) -> None:
     """S4b: list the ``top`` highest-fan-in seams no dossier yet declares — the convergence
-    worklist. Reads the committed recall corpus (symbols.json + dossiers) via reuse_lookup, so it
-    needs no live re-extraction; fan-in is computed on demand over the covered-layer source."""
-    corpus = rl.load_corpus()
+    worklist. Reads the committed recall corpus (symbols.json + dossiers) via map_lib's corpus reader
+    (TOOL-dLinkedLibrary-2 S1), so it needs no live re-extraction; fan-in is computed on demand over the
+    covered-layer source."""
+    corpus = m.load_corpus()
     if not corpus.has_symbols:
         print("no generated/symbols.json — the SYMBOL recall tier is not adopted; nothing to seed.")
         return
     ref_index = m.build_reference_index(corpus.symbol_files) if corpus.symbol_files else {}
-    worklist = rl.seed_affordances(corpus, ref_index, top)
+    worklist = m.seed_affordances(corpus, ref_index, top)
     print(f"# seed-affordances: top {top} undeclared seams (fan-in + installs >= {corpus.threshold})")
     if not worklist:
         print("(none — every seam at/above the threshold already declares a ## Reuse affordance)")

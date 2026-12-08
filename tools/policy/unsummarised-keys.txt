@@ -133,7 +133,6 @@ retrofit.drain-cap
 retrofit.slot-bytes
 retrofit.unseeded
 retrofit.widen
-reuse.delivery
 review.<stage>
 review.<stage>.effort
 review.blocks

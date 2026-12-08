@@ -95,6 +95,18 @@ project specifics live in exactly two files the adopting repo owns.
   tracked files carrying a `# >>> <name>` canonical-copy marker, the source the marker names left
   out. A symbol is a SEAM when fan-in plus installs reaches `SEAM_FANIN_THRESHOLD`, here and in
   `gen_map.py --seed-affordances` alike; installs never move the ranking order.
+  The corpus it ranks over, `load_corpus` and `seed_affordances`, lives in `map_lib.py`
+  (TOOL-dLinkedLibrary-2 S1), read there by `gen_map.py` and `house_index.py` too.
+- `house_index.py` — the house index a reuse scout reads before any search (TOOL-dLinkedLibrary-2).
+  One markdown document per tree, deterministic and run by no agent: `## Steps` (sketch, census,
+  search every piece), then shared libraries, canonical copies, symbols at or above the seam
+  threshold with their callers, gate legs, bug classes, dossier seams and reuse entries ranked by
+  record origin, and the `HOUSE_INDEX_DIRS` / `HOUSE_INDEX_KINDS` listings; an absent source prints
+  `absent — <why>`, and the whole stays under `HOUSE_INDEX_MAX_BYTES`. `--slot <slug> <unit> --role
+  <role>` prints a unit's `task:reuse` block from its newest scout record, as `reuse.delivery`
+  routes it, which `handoff.py render` hands each work order; `--bench` builds aScoutedSeam's case
+  trees and their indexes for the workflows kit's `reuse-bench.js`; `--fixture --plant <case>` runs the
+  cases `selftest.py` runs. The user page is `help/reuse.md`.
 - `dossier_move.py` — where a dossier's prose goes (TOOL-dLinkedLibrary-19, TOOL-dLinkedLibrary-50).
   `plan --build <slug> --unit <id>` prints each part still to move and each seam with no proposal
   record of that unit as `to propose`, and writes nothing. `apply --build <slug> --unit <id>` moves

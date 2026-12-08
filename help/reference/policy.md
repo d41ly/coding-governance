@@ -81,6 +81,14 @@ The model one role's agent runs on one harness, keyed by the harness so a key fo
 roles.model.gov-builder.claude-code = "opus"
 ```
 
+## `reuse.delivery`
+<!-- usage: policy:reuse.delivery 1a9f0e2d -->
+How a work order receives its unit's reuse slot, the scout record's matches read by the codebase-map kit's house_index.py --slot: rendered into every role's work order but the reuse scout's, or only into the work order of a role whose reads names field.task.reuse.
+
+```text
+reuse.delivery = "on-demand"
+```
+
 ## `reuse.propose`
 <!-- usage: policy:reuse.propose a0274306 -->
 Which units of a build owe a reuse entry when they close: each unit whose reuse audit found no existing seam fits, every unit of the roster, or none, the owner naming the features to enter.
@@ -527,7 +535,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (192)
+## Not yet summarised (191)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -567,7 +575,6 @@ tests.fixture-templates = "per-case"
 - `roles.on-contradiction`
 - `roles.harness.<role>`
 - `roles.auth.<role>`
-- `reuse.delivery`
 - `builds.agent-root`
 - `lexicon.pin`
 - `lexicon.forced`

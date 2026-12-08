@@ -197,7 +197,6 @@ policy:retrofit.drain-cap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.slot-bytes	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.unseeded	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.widen	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:reuse.delivery	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:review.<stage>	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:review.<stage>.effort	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:review.blocks	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

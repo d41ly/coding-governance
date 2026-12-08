@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 241 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 241 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · workflow-scripts: 16 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -321,6 +321,7 @@ Inventories: gate-legs: 241 · kits: 20 · git-hooks: 4 · harness-hooks: 18 · 
 | `drift-audit-state.js` | review-harnesses |
 | `drift-audit-state.template.js` | review-harnesses |
 | `orient-counterfactual.js` | review-harnesses |
+| `reuse-bench.js` | codebase-map |
 | `script-views.js` | review-harnesses |
 | `spec-audit-optin.js` | review-harnesses |
 | `tier2-review.js` | review-harnesses |
