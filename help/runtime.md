@@ -476,7 +476,7 @@ tag. A node that claims the request (`--lease acquire request <key>`) checks tha
 unproven request with `request — <key> · unproven: <reason>`, such as `no text` for a request recorded before
 this check, which stays unclaimable until its typing session runs `--request-publish`. The limit is the
 door's own: a process outside the door that holds push rights to the remote and computes the proof is not
-stopped.
+stopped. <!-- usage: verb:unattended.sh:--request-publish ee8ebc41 -->
 
 ## Hook packs: one dispatcher entry per event, `runtime.hook-failure` and `runtime.attended-judge`
 
