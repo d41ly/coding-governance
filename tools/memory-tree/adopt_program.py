@@ -28,7 +28,10 @@ Azure job else `refused: opaque step <key> <value>` for a line keyed `trigger:`,
 (GitLab), `task:` or `template:` (Azure), or, in GitLab, whose value is a `!reference` tag or an alias, read as
 `refused: opaque step !reference <value>` and `refused: opaque step alias *<name>`, every job of a GitLab file
 with a top-level `include:` reading `refused: opaque step include <value>`, since the census holds none of that
-text, else `refused: unreadable credentials <name>` for a `$name`, `${name}`, `$(name)`,
+text, an Azure stage template or job template, a `- template:` item under `stages:` or `jobs:`, a census row of
+its own reading `refused: opaque step template <value>`, and every row of an Azure file holding a top-level
+`extends:` template reading `refused: opaque step extends <value>`, else `refused: unreadable credentials <name>`
+for a `$name`, `${name}`, `$(name)`,
 `$env:name` or `%name%` reference whose name holds `token`, `secret`, `password`, `passwd`, `key`, `credential`
 or `auth`, a GitLab job read with the lines of `default:`'s `before_script`, `script` and `after_script`, which
 run in every job; `decision-doc`, one
@@ -221,7 +224,11 @@ def read_ci_jobs(text, path) -> list:
     opens with a `!reference` tag, `opaque step !reference <value>`, or is an alias, `opaque step alias *<name>`,
     else the first variable reference whose name holds a `CI_CREDENTIAL_WORDS` word, `unreadable credentials
     <name>` (TOOL-dLinkedLibrary-63, TOOL-dLinkedLibrary-71 S1). A GitLab file with a top-level `include:` gives
-    every job `opaque step include <value>` through `derive_ci_file_refusal` (TOOL-dLinkedLibrary-71 S2)."""
+    every job `opaque step include <value>` through `derive_ci_file_refusal` (TOOL-dLinkedLibrary-71 S2). An Azure
+    stage template or job template, a `- template: <value>` item whose parent key is `stages:` or `jobs:`, is a row
+    of its own, `template <value>`, always `opaque step template <value>`; an Azure file with a top-level `extends:`
+    template gives every row `opaque step extends <value>` through `derive_ci_file_refusal`, `<value>` its block's
+    first `template:` (TOOL-dLinkedLibrary-72)."""
     lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
 
     def read_indent(ln):
@@ -235,11 +242,28 @@ def read_ci_jobs(text, path) -> list:
             out.append(ln.lower())
         return out
 
-    heads, github, opaque, joined, tagged, include = [], False, (), [], None, None
+    def read_parent_key(i):   # the key the list item at `i` sits under (TOOL-dLinkedLibrary-72 S1)
+        for ln in reversed(lines[:i]):
+            if not ln.strip() or ln.lstrip().startswith("#"):
+                continue
+            if read_indent(ln) < read_indent(lines[i]) or (read_indent(ln) == read_indent(lines[i])
+                                                           and not ln.lstrip().startswith("-")):
+                return m.group(1) if (m := re.match(r"^\s*(?:-\s+)?([\w.-]+):", ln)) else None
+        return None
+
+    heads, github, opaque, joined, tagged, include, extends, templates = [], False, (), [], None, None, None, {}
     if path.endswith("azure-pipelines.yml"):
         opaque = CI_OPAQUE_KEYS["azure"]
         heads = [(i, m.group(2)) for i, ln in enumerate(lines)
                  if (m := re.match(r"^\s*- (job|deployment):\s*['\"]?([\w.-]+)", ln))]
+        templates = {i: m.group(1).strip() for i, ln in enumerate(lines)   # a stage or job template, a row of its own
+                     if (m := re.match(r"^\s*- template:(?=\s|$)(.*)$", ln))
+                     and read_parent_key(i) in ("stages", "jobs")}
+        heads = sorted(heads + [(i, f"template {v}".rstrip()) for i, v in templates.items()])
+        at = next((i for i, ln in enumerate(lines) if re.match(r"^extends:(?=\s|$)", ln)), None)
+        if at is not None:
+            extends = next((m.group(1).strip() for ln in read_block(at)[1:]
+                            if (m := re.match(r"^\s*template:(?=\s|$)(.*)$", ln))), "")
     elif path.endswith(".gitlab-ci.yml"):
         opaque = CI_OPAQUE_KEYS["gitlab"]
         tagged = r"^\s*(?:-\s+)?(?:[\w.-]+:\s+)?(?:(!reference(?:\s.*)?)|\*([\w-]+))\s*$"
@@ -296,7 +320,10 @@ def read_ci_jobs(text, path) -> list:
 
     if include is not None:   # an included file may define or override any job by name
         return derive_ci_file_refusal([job for _i, job in heads], f"opaque step include {include}".rstrip())
-    return [(job, read_job_refusal(i)) for i, job in heads]
+    if extends is not None:   # the extended template supplies the whole pipeline
+        return derive_ci_file_refusal([job for _i, job in heads], f"opaque step extends {extends}".rstrip())
+    return [(job, f"opaque step template {templates[i].lower()}".rstrip() if i in templates else read_job_refusal(i))
+            for i, job in heads]
 
 
 def scan_practices(root, sha) -> list:
@@ -799,7 +826,8 @@ FX_SESSION = "s-adopt"
 PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "reconstruct", "origin", "ci-census")
 #: the `ci-census` plant's tree, CI files of the three dialects and no other practice (TOOL-dLinkedLibrary-51 S6,
 #: TOOL-dLinkedLibrary-63 S4); its GitLab file's hidden `.publish` and the four jobs taking their text from it,
-#: `release`, `spliced`, `merged` and `aliased`, are TOOL-dLinkedLibrary-71's AC1 and AC3
+#: `release`, `spliced`, `merged` and `aliased`, are TOOL-dLinkedLibrary-71's AC1 and AC3; its Azure file's job
+#: template `publish-job.yml` is TOOL-dLinkedLibrary-72's AC1
 FX_CI_TREE = {
     ".gitlab-ci.yml": "default:\n  before_script:\n    - npm ci\n"
                       "publish:\n  script:\n    - npm ci\n    - npm publish\n"
@@ -814,7 +842,8 @@ FX_CI_TREE = {
     "azure-pipelines.yml": "jobs:\n"
                            "- job: crates\n  steps:\n  - bash: |\n      cargo build\n      cargo publish\n"
                            "- job: nuget\n  steps:\n  - task: NuGetCommand@2\n"
-                           "- job: feed\n  steps:\n  - pwsh: ./push.ps1 -ApiKey $(NUGET_API_KEY)\n",
+                           "- job: feed\n  steps:\n  - pwsh: ./push.ps1 -ApiKey $(NUGET_API_KEY)\n"
+                           "- template: publish-job.yml\n",
     ".github/workflows/release.yaml": "on: push\njobs:\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
                                       "      - run: npm publish\n",
     ".github/workflows/ci.yml": "on: push\njobs:\n"
@@ -834,7 +863,8 @@ FX_CI_TREE = {
 #: each `ci-census` practice and the `State` its census record reads, by criterion of TOOL-dLinkedLibrary-51 and
 #: of TOOL-dLinkedLibrary-63; that unit's AC3 is `FX_CI_DEFAULT`, graded in process, and its AC7 is the page's;
 #: and of TOOL-dLinkedLibrary-71, whose AC2 is `FX_CI_INCLUDE`, graded in process, and whose AC3 is 63's AC6 and the
-#: `one record per job` case, which no row of the hidden `.publish` passes
+#: `one record per job` case, which no row of the hidden `.publish` passes; and of TOOL-dLinkedLibrary-72, whose
+#: AC2 and stage rows are `FX_CI_AZURE_TEMPLATES`, graded in process
 FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm publish"},
                 "AC2": {".github/workflows/ci.yml#block": "refused: npm publish"},
                 "AC3": {".github/workflows/ci.yml#yarn": "refused: yarn publish",
@@ -855,7 +885,9 @@ FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm 
                                                ".gitlab-ci.yml#spliced":
                                                    "refused: opaque step !reference [.publish, script]",
                                                ".gitlab-ci.yml#merged": "refused: opaque step << *publish",
-                                               ".gitlab-ci.yml#aliased": "refused: opaque step alias *publish_script"}}
+                                               ".gitlab-ci.yml#aliased": "refused: opaque step alias *publish_script"},
+                "TOOL-dLinkedLibrary-72 AC1": {
+                    "azure-pipelines.yml#template publish-job.yml": "refused: opaque step template publish-job.yml"}}
 #: a `default:` whose `before_script:` publishes refuses every GitLab job, so it is a text of its own, read in
 #: process by `read_ci_jobs`, and the reasons it gives (TOOL-dLinkedLibrary-63 AC3)
 FX_CI_DEFAULT = ("default:\n  before_script:\n    - npm publish\ntest:\n  script:\n    - npm test\n",
@@ -864,6 +896,17 @@ FX_CI_DEFAULT = ("default:\n  before_script:\n    - npm publish\ntest:\n  script
 #: `read_ci_jobs`, and the reasons it gives (TOOL-dLinkedLibrary-71 AC2)
 FX_CI_INCLUDE = ("include:\n  local: ci/shared.yml\ntest:\n  script:\n    - npm test\n",
                  [("test", "opaque step include")])
+#: an Azure stage template beside a stage's jobs, and a top-level `extends:` template, each a text of its own, read
+#: in process by `read_ci_jobs`, and the rows it gives, by case name (TOOL-dLinkedLibrary-72 AC1 to AC3)
+FX_CI_AZURE_TEMPLATES = {
+    "TOOL-dLinkedLibrary-72 stages": (
+        "stages:\n- template: release-stage.yml\n- stage: test\n  jobs:\n  - job: unit\n    steps:\n"
+        "    - script: npm test\n  - job: lint\n    steps:\n    - template: lint-steps.yml\n",
+        [("template release-stage.yml", "opaque step template release-stage.yml"), ("unit", None),
+         ("lint", "opaque step template lint-steps.yml")]),
+    "TOOL-dLinkedLibrary-72 extends": (
+        "extends:\n  template: base.yml\njobs:\n- job: unit\n  steps:\n  - script: npm test\n",
+        [("unit", "opaque step extends base.yml")])}
 FX_TREE = {".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
                                        "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
@@ -1031,10 +1074,11 @@ def check_census_plant(a, top, core, me, budget, unit, check):
 
 
 def check_ci_census_plant(a, top, core, me, budget, unit, check):
-    """TOOL-dLinkedLibrary-51 AC1 to AC5, TOOL-dLinkedLibrary-63 AC1 to AC6 and TOOL-dLinkedLibrary-71 AC1 to AC3:
-    `core.py adopt census` over GitHub workflows, a `.gitlab-ci.yml` and an `azure-pipelines.yml`, each job's
-    `State` as `FX_CI_STATES` names it, read back through `read_build_records`, no row for the hidden `.publish`;
-    and `FX_CI_DEFAULT` and `FX_CI_INCLUDE` read in process."""
+    """TOOL-dLinkedLibrary-51 AC1 to AC5, TOOL-dLinkedLibrary-63 AC1 to AC6, TOOL-dLinkedLibrary-71 AC1 to AC3 and
+    TOOL-dLinkedLibrary-72 AC1 to AC3: `core.py adopt census` over GitHub workflows, a `.gitlab-ci.yml` and an
+    `azure-pipelines.yml`, each job's and job template's `State` as `FX_CI_STATES` names it, read back through
+    `read_build_records`, no row for the hidden `.publish`; and `FX_CI_DEFAULT`, `FX_CI_INCLUDE` and each case of
+    `FX_CI_AZURE_TEMPLATES` read in process."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
@@ -1047,6 +1091,9 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     text, reasons = FX_CI_INCLUDE
     said = read_ci_jobs(text, ".gitlab-ci.yml")
     check("TOOL-dLinkedLibrary-71 AC2", said == reasons, str(said))
+    for case, (text, rows) in FX_CI_AZURE_TEMPLATES.items():
+        said = read_ci_jobs(text, "azure-pipelines.yml")
+        check(case, said == rows, str(said))
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):
