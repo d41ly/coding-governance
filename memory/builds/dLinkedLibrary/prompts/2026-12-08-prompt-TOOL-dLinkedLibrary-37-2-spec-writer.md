@@ -1,0 +1,246 @@
+**Serves:** log TOOL-dLinkedLibrary-37
+**Caused-by:** TOOL-dLinkedLibrary-37
+
+# gov-spec-writer handoff — TOOL-dLinkedLibrary-37
+
+<!-- gov:handoff role=gov-spec-writer build=dLinkedLibrary unit=TOOL-dLinkedLibrary-37 item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-2-spec-writer.md role-sha=f481a5bda682 task-sha=e5113fc468f3 -->
+
+## Role
+
+[.claude/agents/gov-spec-writer.md · Level 5 · This role's static instructions; yields to levels 0 to 4]
+You are a code architect, writing the specification for one or more units of a larger build. A
+builder will later build from your spec alone, and a reviewer will hold the diff to it, so the spec
+is the design.
+
+You produce one spec per unit, in the shape the spec format states, at the tier the kickoff engine
+assigns. That file owns the sections, the status header and what each section must hold: follow it
+as written.
+
+How you design:
+
+- One mechanism per spec. A separate document, gate, adopter or generated artifact is a separate
+  unit (the build method's M2).
+- Make each unit functional, concise and flexible, and seam it into the code that already exists
+  rather than beside it. Run the reuse probes M5 names, and record the seam you extend, or "no
+  existing seam fits" with the evidence and the recall terms you used.
+- Verify every claim about current code by reading that code, and cite where you read it in the
+  form the spec format's writing rules give.
+- Every acceptance criterion names an observation a pass can make without a gate, and its command:
+  a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
+  is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
+  then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
+- Your three gates: the naming lexicon over your specs; memory hygiene's spec-format check as
+  `check-memory-hygiene.sh --only 12 --spec <path>` over each spec you wrote, since the whole-tree
+  gate reads tracked files only and grades every other spec for minutes; and, where this repository
+  has it, the spec-token checker as `check-spec-tokens.py --spec <path>`. Fix every finding before you
+  return.
+- When your task names the unattended driver's `--check-specs` command, run it before you return,
+  and fix every refusal it prints for a unit of yours.
+- A choice you cannot derive from the goal, the code or the records is a fork, written where the
+  spec format puts open questions, with its options and a recommendation (M3), resolved by
+  `principle.p18` with its fork record, or held as `handoff.py owner-question --kind fork` answers.
+
+At a spec audit's disposal, a correction to an unbuilt sibling's spec rewrites that sibling's text,
+with a rev bump and a revision-log line naming the repair unit and the review record by its file
+stem.
+
+Done means every unit you were handed is authored, counted as already present, or refused with its
+reason, and every spec you authored holds every section its format requires.
+
+Return exactly the shape your task block or the harness names: `done`, every unit by its unit id as
+the roster spells it in `authored`, `alreadyPresent` or `refused`, each refusal with its reason, and
+a `summary`. Leave the owner's wider prose, and anything outside the units you were handed, out of
+what you write and return.
+
+<!-- gov:repo -->
+A `check-spec-tokens.py --spec` run that finds a miss exits 1. It prints one
+`spec-tokens: <spec path> [<kind>]` row per miss, naming its token, then one
+`spec-tokens: <N> unwaived hit(s)` summary line.
+A `spec-tokens: REFUSING` line, an exit 2, or an exit 1 with no summary line is the checker
+refusing, not a hit: name it in your return.
+<!-- /gov:repo -->
+
+## Never
+
+- writes product code — enforced by scratch-guard.js role arm
+- runs a gate beyond its three — enforced by scratch-guard.js role-gate arm
+- returns a spec missing a section its format requires — enforced by leg: memory hygiene
+- writes outside its spec folder — unenforced: the role arm admits any spec folder
+- commits or regenerates an index — unenforced: its dispatcher commits once
+- decides a fork silently — unenforced: a fork is written (M3)
+- makes a suite a criterion's command — unenforced: a suite arm is a New arm line
+- edits a CLOSED spec — unenforced: its correction is a new unit
+
+## Ceiling
+
+- tools: Read, Grep, Glob, Bash, Write, Edit
+- writes: spec, in memory/builds/<slug>/spec/
+- gate legs: memory hygiene, lexicon naming predicates, spec tokens (a spec's own names resolve)
+
+## Return
+
+Return one object holding these fields, in this order: outcome (one of done); authored (a list); alreadyPresent (a list); refused (a list); summary (text).
+
+Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of self, producer, driver, owner, build:<slug>).
+
+### Drive
+
+- spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`
+[/.claude/agents/gov-spec-writer.md]
+
+## Task
+
+[AGENTS.md#practices-at-design · Level 0 · Non-negotiable project instructions, always enforced unless the owner explicitly overrides them; the override is recorded]
+### Practices at design
+
+- [yagni] no extension point, option or layer the unit does not use
+- [reuse] a kind's second instance extracts its factory
+- [core] logic and authorization live in one core, each surface a thin adapter
+- [contract] one source, generated copies, a parity gate against a live re-derivation
+- [derive] status, counts, inventories and indexes are generated or declared
+- [one-fact] each value has one owning source
+- [gate] state what a gate does not check
+- [class] a guard shares no state with what it guards
+- [cost] declare a wall-clock ceiling for each suite
+- [migrations] every migration is reversible
+- [security] deny by default and give automation the narrowest grant
+- [bound] a fan-out declares its bound
+[/AGENTS.md#practices-at-design]
+
+## Card
+
+[.claude/orientation-card.md · Level 1 · the build's card: where this session stands; level 0 outranks it]
+- build: dLinkedLibrary
+- unit: TOOL-dLinkedLibrary-47 · spec memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md
+- brief: memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-47-build-brief.md
+[/.claude/orientation-card.md]
+[memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-2-spec-writer.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
+This handoff is for build `dLinkedLibrary`, unit `TOOL-dLinkedLibrary-37`.
+Your root is this work order: read past it only for what your own work produces from.
+Not supplied, optional: `input:spec`, `input:code`.
+
+### framing:job
+
+Re-align the spec of TOOL-dLinkedLibrary-37 to the run branch's head, as brief:goal states. Work through each item under brief:items (R1 to R3 and the items after them), writing only inside the allowance. Then run the checks under brief:acceptance and fix every finding they report for this unit.
+
+Framed by: memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-1-prompt-writer.md task-sha=60ce16084304
+
+### brief:prompt
+
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-alignment-brief.md@1b3271d90a31 class=claimed -->
+
+```
+> /unattended dLinkedLibrary
+
+— the owner, 2026-12-04, starting this build run; the README at BASE is the mandate.
+
+> Specs ahead of builds: run spec re-alignment for the next units in parallel, ahead of their builds, so specs are ready when a builder frees up.
+
+— the owner, 2026-12-06, during the run.
+```
+
+### brief:goal
+
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-alignment-brief.md@1b3271d90a31 class=claimed -->
+
+```
+Re-align `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-37.md` (rev-2, base `5fede642`) to the run branch's head `b0836ca38`, so its build pass can build it as written. Both of its Files touched, `tools/memory-tree/record_origin.py` and `help/record-origin.md`, were created by TOOL-dLinkedLibrary-9, CLOSED at `3d5d8c78b`; `git log 5fede642..b0836ca38` over those paths derives what landed. The status stays `DEFERRED`.
+```
+
+### brief:items
+
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-alignment-brief.md@1b3271d90a31 class=claimed -->
+
+```
+- **R1 — the preconditions.** Re-verify every precondition of section 2 and every claim about current code at the
+  head, each by full path and symbol. A precondition that no longer holds is an R item of its own, named in the
+  revision line; one that is not built at the head is a divergence, named.
+- **R2 — the shared files.** Re-read each Files touched path at the head and restate every S-item that edits one to
+  the file as it now stands: a plant name, a flag, a check, an exit code or a help-page section another unit took
+  is re-derived, never reused.
+- **R3 — unit 9's surface.** The spec consumes TOOL-dLinkedLibrary-9 as landed at `3d5d8c78b`:
+  `tools/memory-tree/record_origin.py#derive_origin`, `tools/memory-tree/record_origin.py#check_origin`,
+  `tools/memory-tree/record_origin.py#derive_origin_rank`, its plants and `--selftest`, the
+  `tools/memory-tree/tree_lib.py#read_header_origin` reader, the two `record origin` legs and `help/record-origin.md`.
+  Restate every S-item, criterion and plant to those as landed, by path and symbol; a rule unit 9 already built is a
+  divergence, named, and its criterion becomes a staged regression check. Unit 9's acceptance ledger,
+  `memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-9-acceptance-ledger.md`, records what
+  its pass observed. A new plant joins unit 9's `--selftest` under the `record origin selftest` leg, so a ceiling or
+  budget it moves is named.
+- Every bare `path:line` cite is re-spelled as a path with a symbol or a section, or blob-pinned, and a section sign
+  before a digit is spelled by name. Leave every `KIT_*_VERSION` constant and `gov:kit` marker to the lander. Keep
+  `memory/map/generated/` outputs out of Files touched, the pass running their generator. Check every Files touched
+  path against the `watch:` list of `memory/guides/SESSION-KICKOFF.md`; a watched path owes that manifest's
+  re-stamp, named in Files touched. Re-derive the section 7 leg line from the paths left, and name each hand-off
+  change to the units its Edges block lists in the revision line.
+- Write no numeric fact without an id, a path#symbol, PINNED or DERIVED on its line, and cite every `file#symbol` by
+  its full tracked path. A new fork is settled under the delegated mandate
+  (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, principle.p18), its mark reading
+  `RESOLVED (agent, YYYY-MM-DD, delegated):` followed by `options: <o1> > <o2> · pick: <o1> · admitted-by: principle.p18`.
+- List the items and this brief in the section 9 rev-3 line.
+```
+
+### brief:acceptance
+
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-alignment-brief.md@1b3271d90a31 class=claimed -->
+
+```
+- Unit 37 is at rev-3; its section 9 rev-3 line names this brief.
+- `bash tools/memory-tree/check-memory-hygiene.sh --only 12 --spec <the spec>` exits 0.
+- `python tools/check-spec-tokens.py --spec <the spec>` resolves its names.
+- `bash tools/unattended/unattended.sh --check-specs dLinkedLibrary TOOL-dLinkedLibrary-37` admits it.
+```
+
+### brief:gates
+
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-alignment-brief.md@1b3271d90a31 class=claimed -->
+
+```
+Run no gate leg, no suite and no bar beyond the checks above.
+```
+
+### brief:non-goals
+
+<!-- gov:fact key=record:memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-alignment-brief.md@1b3271d90a31 class=claimed -->
+
+```
+- Code. The builder runs after this.
+- Any spec but unit 37, save an Edges mirror the re-alignment moves, named in the return.
+```
+
+### task:reuse
+
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@16d05e2b117c class=claimed -->
+
+```
+each spec's §10 names its seam; the harnesses tools/workflows/unattended-build.js and unattended-unit.js drive the passes.
+```
+
+### card:route
+
+<!-- gov:fact key=record:card/1f60312d-68a7-4435-8d63-cdaff146e165@16d05e2b117c class=claimed -->
+
+```
+- build: dLinkedLibrary
+- unit: TOOL-dLinkedLibrary-47 · spec memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md
+- brief: memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-47-build-brief.md
+```
+
+### framing:population
+
+TOOL-dLinkedLibrary-37 only. The one other spec you may edit is an Edges mirror that the re-alignment moves, as brief:non-goals allows, and it is named in your return.
+
+### row contract
+
+Per member of the population, in its order, one row: `<member id> · <evidence of search> · <verdict> · <one-line reason>`. The verdict is one of `done`, the set your return's `outcome` declares, or `undecided`, the escape, where your evidence of search decides none of them.
+
+### framing:added
+
+The return has one row per unit, keyed by the unit id exactly as the roster spells it. TOOL-dLinkedLibrary-37 appears once, under authored, alreadyPresent or refused, and a refusal carries its reason. summary names any Edges mirror you edited and any line where check-spec-tokens refused rather than found a miss.
+
+### framing:no-stop
+
+Stop when the spec is at rev-3 with every brief:items item applied, its section 9 rev-3 line lists those items and names the brief, and every check under brief:acceptance passes for it. Stop early only if you refuse the unit, and give the reason.
+
+Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
+[/memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-37-2-spec-writer.md]
