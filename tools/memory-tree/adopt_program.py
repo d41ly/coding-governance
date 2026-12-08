@@ -23,7 +23,12 @@ globs `.github/workflows/*.yml` and `.github/workflows/*.yaml` among them, its o
 `refused: <pattern>` where a line of the job, git's `-c <value>` and `--<name>=<value>` options and a leading
 `npx`, `pnpm dlx` or `yarn dlx` folded first, matches `CI_REFUSE_PATTERNS`, and in a GitHub workflow else
 `refused: write-all` or `refused: <scope>: write` for a job-level or workflow-level `permissions:` write grant,
-else `refused: secrets.<name>` for a secret the job reads other than `secrets.GITHUB_TOKEN`; `decision-doc`, one
+else `refused: secrets.<name>` for a secret the job reads other than `secrets.GITHUB_TOKEN`, and in a GitLab or
+Azure job else `refused: opaque step <key> <value>` for a line keyed `trigger:` or `include:` (GitLab), `task:` or
+`template:` (Azure), else `refused: unreadable credentials <name>` for a `$name`, `${name}`, `$(name)`,
+`$env:name` or `%name%` reference whose name holds `token`, `secret`, `password`, `passwd`, `key`, `credential`
+or `auth`, a GitLab job read with the lines of `default:`'s `before_script`, `script` and `after_script`, which
+run in every job; `decision-doc`, one
 practice per `adr` or `decisions` directory and per tracked `DECISIONS.md`; `codeowners`; `comment-convention`,
 one practice per marker, counted by `git grep -c`; and `instruction-file`. The memory root and the kits' own tool
 root are outside every class. `census` writes one `census` record per practice caused by the unit, ranked by
@@ -92,6 +97,14 @@ PYPROJECT_LINTERS = ("ruff", "black", "isort", "flake8", "pylint", "mypy", "pyri
 CI_WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml", "azure-pipelines.yml")
 GITLAB_KEYS = ("stages", "variables", "image", "default", "include", "workflow", "before_script", "after_script",
                "services", "cache")
+#: the children of a GitLab `default:` whose lines join every job (TOOL-dLinkedLibrary-63 S1)
+GITLAB_DEFAULT_KEYS = ("before_script", "script", "after_script")
+#: a GitLab or Azure job's keys that run text the census does not hold, so the job is refused (TOOL-dLinkedLibrary-63 S2)
+CI_OPAQUE_KEYS = {"gitlab": ("trigger", "include"), "azure": ("task", "template")}
+#: a GitLab or Azure job referencing a variable whose name holds one of these is refused (TOOL-dLinkedLibrary-63 S3)
+CI_CREDENTIAL_WORDS = ("token", "secret", "password", "passwd", "key", "credential", "auth")
+#: a variable reference, `$env:name` tried before a bare `$name`
+CI_VARIABLE_RE = re.compile(r"\$env:([\w.]+)|\$\{([\w.]+)\}|\$\(([\w.]+)\)|%([\w.]+)%|\$([\w.]+)")
 DECISION_DIRS = ("adr", "decisions")
 CODEOWNERS = ("CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS")
 MARKERS = ("TODO(", "FIXME", "XXX")
@@ -190,9 +203,12 @@ def read_ci_jobs(text, path) -> list:
     """`[(job, refusing reason or None)]` of one CI file, read by indentation without a YAML library: a GitHub
     workflow's `jobs:` children, a GitLab file's top-level keys but its reserved ones and `.hidden` ones, and an
     Azure file's `- job:` and `- deployment:` entries. A job's block is its head and every line under it
-    indented past it, each line folded by `derive_ci_line`; the reason is the first `CI_REFUSE_PATTERNS` entry a
-    line holds, else, in a GitHub workflow, the job's or its workflow's write grant by `read_ci_grant`, else the
-    first `secrets.<name>` the job reads other than `secrets.github_token` (TOOL-dLinkedLibrary-51)."""
+    indented past it, a GitLab job's joined by the lines of `default:`'s `GITLAB_DEFAULT_KEYS` children, each
+    line folded by `derive_ci_line`; the reason is the first `CI_REFUSE_PATTERNS` entry a line holds, else, in a
+    GitHub workflow, the job's or its workflow's write grant by `read_ci_grant`, else the first `secrets.<name>`
+    the job reads other than `secrets.github_token` (TOOL-dLinkedLibrary-51); else, in a GitLab or Azure job, the
+    first line keyed by a `CI_OPAQUE_KEYS` key, `opaque step <key> <value>`, else the first variable reference
+    whose name holds a `CI_CREDENTIAL_WORDS` word, `unreadable credentials <name>` (TOOL-dLinkedLibrary-63)."""
     lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
 
     def read_indent(ln):
@@ -206,13 +222,22 @@ def read_ci_jobs(text, path) -> list:
             out.append(ln.lower())
         return out
 
-    heads, github = [], False
+    heads, github, opaque, joined = [], False, (), []
     if path.endswith("azure-pipelines.yml"):
+        opaque = CI_OPAQUE_KEYS["azure"]
         heads = [(i, m.group(2)) for i, ln in enumerate(lines)
                  if (m := re.match(r"^\s*- (job|deployment):\s*['\"]?([\w.-]+)", ln))]
     elif path.endswith(".gitlab-ci.yml"):
+        opaque = CI_OPAQUE_KEYS["gitlab"]
         heads = [(i, m.group(1)) for i, ln in enumerate(lines) if (m := re.match(r"^([\w][\w .-]*):\s*$", ln))
                  and m.group(1) not in GITLAB_KEYS]
+        at = next((i for i, ln in enumerate(lines) if re.match(r"^default:\s*$", ln)), None)
+        if at is not None:
+            kids = [i for i in range(at + 1, at + len(read_block(at)))
+                    if lines[i].strip() and not lines[i].lstrip().startswith("#")]
+            least = min((read_indent(lines[i]) for i in kids), default=0)
+            joined = [ln for i in kids if read_indent(lines[i]) == least
+                      and re.match(rf"^\s*(?:{'|'.join(GITLAB_DEFAULT_KEYS)}):", lines[i]) for ln in read_block(i)]
     else:
         github = True
         at = next((i for i, ln in enumerate(lines) if re.match(r"^jobs:\s*$", ln)), None)
@@ -227,10 +252,18 @@ def read_ci_jobs(text, path) -> list:
     workflow_grant = read_ci_grant(read_block(top)) if github and top is not None else None
 
     def read_job_refusal(i):
-        block = [derive_ci_line(ln) for ln in read_block(i)]
+        block = [derive_ci_line(ln) for ln in read_block(i) + joined]
         hit = next((p for p in CI_REFUSE_PATTERNS if any(p in ln for ln in block)), None)
-        if hit or not github:
+        if hit:
             return hit
+        if not github:
+            key = rf"^\s*(?:-\s+)?({'|'.join(opaque)}):(?=\s|$)\s*(.*)$"
+            step = next((m for ln in block[1:] if (m := re.match(key, ln))), None)
+            if step:
+                return f"opaque step {step.group(1)} {step.group(2)}".rstrip()
+            names = (next(g for g in m.groups() if g) for ln in block for m in CI_VARIABLE_RE.finditer(ln))
+            return next((f"unreadable credentials {n}" for n in names if any(w in n for w in CI_CREDENTIAL_WORDS)),
+                        None)
         grants = [g for g in (read_ci_grant(block), workflow_grant) if g]
         if grants:
             return "write-all" if "write-all" in grants else grants[0]
@@ -738,8 +771,18 @@ FX_BUILD = "dAdoption"
 FX_UNIT = "TOOL-dAdoption-1"
 FX_SESSION = "s-adopt"
 PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "reconstruct", "origin", "ci-census")
-#: the `ci-census` plant's tree, GitHub workflows only and no other practice (TOOL-dLinkedLibrary-51 S6)
+#: the `ci-census` plant's tree, CI files of the three dialects and no other practice (TOOL-dLinkedLibrary-51 S6,
+#: TOOL-dLinkedLibrary-63 S4)
 FX_CI_TREE = {
+    ".gitlab-ci.yml": "default:\n  before_script:\n    - npm ci\n"
+                      "publish:\n  script:\n    - npm ci\n    - npm publish\n"
+                      "ship:\n  script: ./release.sh \"$CI_RELEASE_TOKEN\"\n"
+                      "child:\n  trigger: group/downstream\n"
+                      "test:\n  script:\n    - npm ci\n    - npm test -- --ref \"$CI_COMMIT_SHA\"\n",
+    "azure-pipelines.yml": "jobs:\n"
+                           "- job: crates\n  steps:\n  - bash: |\n      cargo build\n      cargo publish\n"
+                           "- job: nuget\n  steps:\n  - task: NuGetCommand@2\n"
+                           "- job: feed\n  steps:\n  - pwsh: ./push.ps1 -ApiKey $(NUGET_API_KEY)\n",
     ".github/workflows/release.yaml": "on: push\njobs:\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
                                       "      - run: npm publish\n",
     ".github/workflows/ci.yml": "on: push\njobs:\n"
@@ -756,7 +799,8 @@ FX_CI_TREE = {
                                 "        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n",
     ".github/workflows/pkg.yml": "on: push\npermissions:\n  packages: write\njobs:\n  build:\n"
                                 "    runs-on: ubuntu-latest\n    steps:\n      - run: make\n"}
-#: each `ci-census` practice and the `State` its census record reads, by criterion of TOOL-dLinkedLibrary-51
+#: each `ci-census` practice and the `State` its census record reads, by criterion of TOOL-dLinkedLibrary-51 and
+#: of TOOL-dLinkedLibrary-63; that unit's AC3 is `FX_CI_DEFAULT`, graded in process, and its AC7 is the page's
 FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm publish"},
                 "AC2": {".github/workflows/ci.yml#block": "refused: npm publish"},
                 "AC3": {".github/workflows/ci.yml#yarn": "refused: yarn publish",
@@ -764,7 +808,19 @@ FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm 
                 "AC4": {".github/workflows/ci.yml#granted": "refused: contents: write",
                         ".github/workflows/pkg.yml#build": "refused: packages: write",
                         ".github/workflows/ci.yml#secret": "refused: secrets.npm_token"},
-                "AC5": {".github/workflows/ci.yml#test": "importable"}}
+                "AC5": {".github/workflows/ci.yml#test": "importable"},
+                "TOOL-dLinkedLibrary-63 AC1": {".gitlab-ci.yml#publish": "refused: npm publish"},
+                "TOOL-dLinkedLibrary-63 AC2": {"azure-pipelines.yml#crates": "refused: cargo publish"},
+                "TOOL-dLinkedLibrary-63 AC4": {".gitlab-ci.yml#child": "refused: opaque step trigger group/downstream",
+                                               "azure-pipelines.yml#nuget": "refused: opaque step task nugetcommand@2"},
+                "TOOL-dLinkedLibrary-63 AC5": {
+                    ".gitlab-ci.yml#ship": "refused: unreadable credentials ci_release_token",
+                    "azure-pipelines.yml#feed": "refused: unreadable credentials nuget_api_key"},
+                "TOOL-dLinkedLibrary-63 AC6": {".gitlab-ci.yml#test": "importable"}}
+#: a `default:` whose `before_script:` publishes refuses every GitLab job, so it is a text of its own, read in
+#: process by `read_ci_jobs`, and the reasons it gives (TOOL-dLinkedLibrary-63 AC3)
+FX_CI_DEFAULT = ("default:\n  before_script:\n    - npm publish\ntest:\n  script:\n    - npm test\n",
+                 [("test", "npm publish")])
 FX_TREE = {".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
                                        "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
@@ -932,14 +988,18 @@ def check_census_plant(a, top, core, me, budget, unit, check):
 
 
 def check_ci_census_plant(a, top, core, me, budget, unit, check):
-    """TOOL-dLinkedLibrary-51 AC1 to AC5: `core.py adopt census` over GitHub workflows alone, each job's `State`
-    as `FX_CI_STATES` names it, read back through `read_build_records`."""
+    """TOOL-dLinkedLibrary-51 AC1 to AC5 and TOOL-dLinkedLibrary-63 AC1 to AC6: `core.py adopt census` over GitHub
+    workflows, a `.gitlab-ci.yml` and an `azure-pipelines.yml`, each job's `State` as `FX_CI_STATES` names it,
+    read back through `read_build_records`; and `FX_CI_DEFAULT` read in process."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
     check("one record per job", rc == 0 and set(by) == set(want), out + str(by))
     for ac, states in FX_CI_STATES.items():
         check(ac, all(by.get(k) == v for k, v in states.items()), str({k: by.get(k) for k in states}))
+    text, reasons = FX_CI_DEFAULT
+    said = read_ci_jobs(text, ".gitlab-ci.yml")
+    check("TOOL-dLinkedLibrary-63 AC3", said == reasons, str(said))
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):
