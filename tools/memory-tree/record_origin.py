@@ -23,11 +23,12 @@ first-parent line whose attribution, the union of its subject's ids and its `Pas
 (`routed_commits.extract_unit_ids`), names a served id, from one `routed_commits.read_routed_commits` pass;
 that commit's build, the slug of the id it names. The answer is `written` where no such commit exists or
 its build is the landing build, else `not-written`. Stored `written` is green on `written`, and red with
-no served id at all; `reconstructed@<sha8> <sources>` on `not-written` where `<sha8>` is L or an ancestor
-of it and each source is a blob at `<sha8>`; `imported:<path>` on `not-written` where `<path>` is a blob
-at L's first parent and lies outside the memory root, `MEMORY_ROOT` read as the door reads it; any other
-value never. One red line per record names its path, the stored value, the derived answer and the commit
-and build that decided it.
+no served id at all. A stored `reconstructed` or `imported` value is graded on its provenance alone, in
+any build folder and whatever the derived answer (TOOL-dLinkedLibrary-37 S1): `reconstructed@<sha8>
+<sources>` where `<sha8>` is L or an ancestor of it and each source is a blob at `<sha8>`;
+`imported:<path>` where `<path>` is a blob at L's first parent and lies outside the memory root,
+`MEMORY_ROOT` read as the door reads it; any other value never. One red line per record names its path,
+the stored value, the derived answer and the commit and build that decided it.
 
 THE RANK (`derive_origin_rank`, S6). The one order of the values: `written` and `unrecorded` 0,
 `imported:<path>` 1, `reconstructed@<sha8> <sources>` 2, any other value refused. `--rank` prints its
@@ -94,8 +95,10 @@ def derive_origin(root, record, landing, history) -> dict:
     """S2: `{derived, commit, build, why}` for `record` (`{path, ids, build, origin}`) landed by `landing`:
     `derived` `written` or `not-written`, `commit` and `build` what decided it, `why` None where the stored
     origin holds, else why it does not. `history` holds `commits` (`{sha: commit}` of the one log pass),
-    `id_re`, `blobs` (the one `read_blobs_at` batch) and `memory_root`. One `git merge-base --is-ancestor`
-    per `reconstructed@` value."""
+    `id_re`, `blobs` (the one `read_blobs_at` batch) and `memory_root`. A stored `written` is graded by
+    `derived`; a `reconstructed@` or `imported:` value on its provenance alone, never reading `derived`
+    (TOOL-dLinkedLibrary-37 S1). One `git merge-base --is-ancestor` per `reconstructed@` value, whatever
+    the derived answer."""
     commits, served, origin = history["commits"], set(record["ids"]), record["origin"]
     at = commits[landing]
     parent, decided, named = (at["parents"] or [None])[0], None, set()
@@ -116,19 +119,17 @@ def derive_origin(root, record, landing, history) -> dict:
             out["why"] = "written with no subject to derive from"
         elif derived != "written":
             out["why"] = differs
-    elif rec:
+    elif rec:   # TOOL-dLinkedLibrary-37 S1: provenance alone, whatever the derived answer
         sha8 = rec["sha"]
-        got = run_git(root, "merge-base", "--is-ancestor", sha8, landing).returncode if derived != "written" else None
+        got = run_git(root, "merge-base", "--is-ancestor", sha8, landing).returncode
         missing = [s for s in rec["sources"].split() if history["blobs"].get((sha8, s)) is None]
-        out["why"] = (differs if derived == "written"
-                      else f"reconstructed@{sha8} names no commit" if got not in (0, 1)
+        out["why"] = (f"reconstructed@{sha8} names no commit" if got not in (0, 1)
                       else f"{sha8} is no ancestor of the landing commit {landing[:8]}" if got == 1
                       else f"{', '.join(missing)} is no file at {sha8}" if missing else None)
-    elif imp:
+    elif imp:   # TOOL-dLinkedLibrary-37 S1: provenance alone, whatever the derived answer
         path, first = imp["path"].strip(), (at["parents"] or [None])[0]
         mr = history["memory_root"]
-        out["why"] = (differs if derived == "written"
-                      else f"{path} is under the memory root {mr}/, and a gov record is never an import"
+        out["why"] = (f"{path} is under the memory root {mr}/, and a gov record is never an import"
                       if path == mr or path.startswith(mr + "/")
                       else f"{path} is no file at the landing commit's first parent"
                       if first is None or history["blobs"].get((first, path)) is None else None)
@@ -233,7 +234,8 @@ def run_of(base, paths) -> tuple:
 
 # ---------------------------------------------------------------------------------- the fixture
 #: case -> (the subject's unit, the file its change adds, the stored origin, `{sha8}` its commit's, or
-#: None for no line; the exit expected; a line the output must hold)
+#: None for no line; the exit expected; a line the output must hold); an `adopt-` case's file and origin are
+#: None, its record the one the real program writes (`build_adopt_fixture`, TOOL-dLinkedLibrary-37 S3)
 PLANTS = {
     "written-predates": ("TOOL-dOld-1", "src/a.txt", "written", 1, "stored written · derived not-written"),
     "written-same-build": ("TOOL-dNew-1", "src/a.txt", "written", 0, "1 of 1 records carry an origin line: 0 red"),
@@ -243,8 +245,12 @@ PLANTS = {
     "imported-ok": ("TOOL-dOld-1", "adr-1.md", "imported:adr-1.md", 0, ": 0 red"),
     "imported-memory": ("TOOL-dOld-1", "memory/DECISIONS.md", "imported:memory/DECISIONS.md", 1,
                         "memory/DECISIONS.md is under the memory root"),
-    "reconstructed-but-written": ("TOOL-dNew-1", "notes.md", "reconstructed@{sha8} notes.md", 1,
-                                  "derived written · the stored value differs"),
+    "reconstructed-in-landing-build": ("TOOL-dNew-1", "notes.md", "reconstructed@{sha8} notes.md", 0, ": 0 red"),
+    "imported-in-landing-build": ("TOOL-dNew-1", "adr-1.md", "imported:adr-1.md", 0, ": 0 red"),
+    "reconstructed-source-absent": ("TOOL-dNew-1", "notes.md", "reconstructed@{sha8} absent.md", 1,
+                                    "absent.md is no file at"),
+    "adopt-routing": ("TOOL-dAdoption-1", None, None, 0, ": 0 red"),
+    "adopt-ruling": ("TOOL-dAdoption-1", None, None, 0, ": 0 red"),
     "unarmed": ("TOOL-dNew-1", "src/a.txt", None, 0, "origin — unarmed: 0 of 1 records carry an origin line"),
     "of": ("TOOL-dOld-1", "notes.md", "reconstructed@{sha8} notes.md", 0, "\tunrecorded\t0"),
 }
@@ -287,9 +293,41 @@ def build_fixture(top, plant) -> pathlib.Path:
     return root
 
 
+def build_adopt_fixture(top, plant) -> tuple:
+    """S3: the scratch adopter `adopt_program.write_fixture` builds under `top` over `FX_TREE`, one record the
+    real program writes in the adoption build's own folder, committed under a subject naming its unit:
+    `adopt-routing` the routing record `decisions --rate` writes over two labels files agreeing on every
+    candidate, `adopt-ruling` the ruling `gov_record.py new ruling --imported-from CLAUDE.md` writes.
+    -> `(clone, the program's output)`; ValueError where the program refuses, and
+    `subprocess.CalledProcessError` where git does."""
+    import adopt_program  # noqa: E402  the scratch adopter, the program's runner and its labels writer
+    clone, unit = adopt_program.write_fixture(top, dict(adopt_program.FX_TREE)), adopt_program.FX_UNIT
+    scope = ["--build", adopt_program.FX_BUILD, "--unit", unit]
+    if plant == "adopt-routing":
+        me = KIT / "adopt_program.py"
+        rc, said = adopt_program.run_tool(clone, me, "decisions", *scope, "--candidates")
+        ids = [ln.split("\t", 1)[0] for ln in said.splitlines() if "\t" in ln]
+        if rc or not ids:
+            raise ValueError(f"decisions --candidates exited {rc} with {len(ids)} candidates: {said[-400:]}")
+        labels = [(i, "minor") for i in ids]
+        rc, said = adopt_program.run_tool(clone, me, "decisions", *scope, "--rate",
+                                          adopt_program.write_labels(top / "a.md", labels),
+                                          adopt_program.write_labels(top / "b.md", labels))
+    else:
+        fields = (("Subject", "CLAUDE.md"), ("Ruling", "import"), ("Ruled by", "owner"), ("Reason", "planted"))
+        rc, said = adopt_program.run_tool(clone, KIT / "gov_record.py", "new", "ruling", *scope, "--title",
+                                          "CLAUDE.md", "--caused-by", unit, "--imported-from", "CLAUDE.md",
+                                          *(t for k, v in fields for t in ("--field", f"{k}={v}")))
+    if rc:
+        raise ValueError(f"the program exited {rc}: {said[-400:]}")
+    adopt_program.run_fixture_git(clone, "commit", "-qm", f"records: {unit} — the program's record")
+    return clone, said
+
+
 def run_fixture(plant) -> tuple:
     """`--fixture --plant <case>`: `(lines, exit)`, the plant's repository under the system temp directory as
-    `ro-<case>-*`, `--check` run there, or `--of` over both records for `of`, its lines, then
+    `ro-<case>-*`, built by `build_adopt_fixture` for a case opening `adopt-`, else by `build_fixture`;
+    `--check` run there, or `--of` over both records for `of`; the program's output, then its lines, then
     `record-origin: fixture <case> · exit <n>`."""
     if plant not in PLANTS:
         return [f"{SAY} — refused: no plant {plant!r}: the plants are {', '.join(PLANTS)}"], 2
@@ -297,9 +335,11 @@ def run_fixture(plant) -> tuple:
     top = pathlib.Path(tempfile.mkdtemp(prefix=f"ro-{plant}-"))
     try:
         with set_fixture_env():
-            root = build_fixture(top, plant)
+            root, said = (build_adopt_fixture(top, plant) if plant.startswith("adopt-")
+                          else (build_fixture(top, plant), ""))
             lines, rc = run_of(root, [FIXTURE_RECORD, FIXTURE_BARE]) if plant == "of" else check_origin(root)
-    except (ValueError, OSError) as exc:
+            lines = said.splitlines() + lines
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         lines, rc = [f"{SAY} — fixture {plant} could not be built: {exc}"], 2
     finally:
         remove_tree(top)

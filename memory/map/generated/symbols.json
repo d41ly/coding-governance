@@ -3098,6 +3098,11 @@
       "file": "tools/loop/adapt.py"
     },
     {
+      "id": "build_adopt_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
+    },
+    {
       "id": "build_age_fixture",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
