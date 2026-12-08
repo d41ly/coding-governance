@@ -417,3 +417,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T06:30:07Z dispatch · item 46070c7d TOOL-dLinkedLibrary-71 · reason tools/memory-tree/adopt_program.py help/adopt.md tools/run-gates/selftest-budgets.txt memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-71-acceptance-ledger.md
 
 2026-12-08T06:59:19Z dispatch · item b2a91630 TOOL-dLinkedLibrary-72 · reason tools/memory-tree/adopt_program.py help/adopt.md tools/run-gates/selftest-budgets.txt memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-72.md memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-72-acceptance-ledger.md
+
+2026-12-08T07:38:27Z dispatch · item 909e4fa4 TOOL-dLinkedLibrary-73 · reason tools/memory-tree/adopt_program.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-73.md memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-73-acceptance-ledger.md
