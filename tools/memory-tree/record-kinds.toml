@@ -1015,3 +1015,17 @@ readers-none = "no work-order read key hands it; adopt_program.py reads it"
 lifecycle = "current-state"
 check = "ledger"
 purpose = { text = "a ledger's population file, one row per kept key, written by legacy_ledger.py seed", source = "owner" }
+
+[[record-kind]]
+name = "recall-index"
+tag = "record.recall-index"
+layer = "layer.memory.recall"
+home = "<git-common-dir>/gov/index-s*.db"
+id-rule = ""
+schema = { form = "generated", fields = [] }
+writer = "generator:{prefix}/memory-recall/query.py"
+readers = []
+readers-none = "no work-order read key hands the tables; record find and query.py read them"
+lifecycle = "generated"
+check = "recall floor"
+purpose = { text = "the FTS tables record find ranks for recall's why-search", source = "owner" }

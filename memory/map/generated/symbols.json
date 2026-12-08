@@ -493,11 +493,6 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
-      "id": "Ranked",
-      "kind": "class",
-      "file": "tools/codebase-map/reuse_lookup.py"
-    },
-    {
       "id": "ReadRefused",
       "kind": "class",
       "file": "tools/roles/handoff.py"
@@ -766,11 +761,6 @@
       "id": "SessionTree",
       "kind": "class",
       "file": "tools/runlog/extract.py"
-    },
-    {
-      "id": "Shortlist",
-      "kind": "class",
-      "file": "tools/codebase-map/reuse_lookup.py"
     },
     {
       "id": "Skipped",
@@ -2626,11 +2616,6 @@
       "id": "asksetup",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
-    },
-    {
-      "id": "assemble_shortlist",
-      "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
     },
     {
       "id": "at_line",
@@ -9850,11 +9835,6 @@
     {
       "id": "check_path_match",
       "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
-      "id": "check_path_match",
-      "kind": "function",
       "file": "tools/playbook/instruction_units.py"
     },
     {
@@ -12193,11 +12173,6 @@
       "file": "tools/runlog/selftest.py"
     },
     {
-      "id": "check_truth_reachable",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "check_ts_arrow",
       "kind": "function",
       "file": "tools/codebase-map/extract_code.py"
@@ -13140,6 +13115,11 @@
     {
       "id": "cmd_down",
       "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
+    },
+    {
+      "id": "cmd_down",
+      "kind": "function",
       "file": "tools/govkit/steps/review_rounds.py"
     },
     {
@@ -13595,6 +13575,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/review_rounds.py"
     },
     {
@@ -13666,6 +13651,11 @@
       "id": "cmd_witness",
       "kind": "function",
       "file": "tools/govkit/steps/registry_to_ledger.py"
+    },
+    {
+      "id": "cmd_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
     },
     {
       "id": "cmd_witness",
@@ -14503,11 +14493,6 @@
       "file": "tools/unattended/commit_trailers.py"
     },
     {
-      "id": "derive_auc",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "derive_audit_writers",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -14596,11 +14581,6 @@
       "id": "derive_breakpoints",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
-    },
-    {
-      "id": "derive_budget_cut",
-      "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
     },
     {
       "id": "derive_build_counts",
@@ -15623,11 +15603,6 @@
       "file": "tools/playbook/gov_code.py"
     },
     {
-      "id": "derive_floor_breaches",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "derive_floor_report",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -16318,6 +16293,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "derive_kit_dirs",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
+    },
+    {
       "id": "derive_kit_file",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -16441,11 +16421,6 @@
       "id": "derive_last_record",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
-    },
-    {
-      "id": "derive_layer_verdict",
-      "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
     },
     {
       "id": "derive_layout",
@@ -16611,11 +16586,6 @@
       "id": "derive_literal",
       "kind": "function",
       "file": "tools/policy/presets.py"
-    },
-    {
-      "id": "derive_live_rows",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
     },
     {
       "id": "derive_liveness",
@@ -17143,6 +17113,11 @@
       "file": "tools/codebase-map/dossier_move.py"
     },
     {
+      "id": "derive_paths",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
+    },
+    {
       "id": "derive_paths_digest",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -17281,11 +17256,6 @@
       "id": "derive_practice_rank",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
-    },
-    {
-      "id": "derive_predictor_verdict",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
     },
     {
       "id": "derive_preorder",
@@ -17541,11 +17511,6 @@
       "id": "derive_record_commits",
       "kind": "function",
       "file": "tools/runlog/model.py"
-    },
-    {
-      "id": "derive_record_date",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
     },
     {
       "id": "derive_record_events",
@@ -18578,11 +18543,6 @@
       "file": "tools/runlog/runlog_lib.py"
     },
     {
-      "id": "derive_source_paths",
-      "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
-    },
-    {
       "id": "derive_source_purpose",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
@@ -18841,11 +18801,6 @@
       "id": "derive_target_runner",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
-    },
-    {
-      "id": "derive_targets",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
     },
     {
       "id": "derive_targets",
@@ -20088,11 +20043,6 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
-      "id": "extract_phrases",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "extract_plan_writes",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -21238,6 +21188,11 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "lc_spec",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "leading_verb",
       "kind": "function",
       "file": "tools/lexicon/subtokens.py"
@@ -21903,11 +21858,6 @@
       "file": "tools/run-gates/keep_tails.py"
     },
     {
-      "id": "load_scenarios",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
-    },
-    {
       "id": "load_served",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -22011,6 +21961,11 @@
       "id": "load_steps",
       "kind": "function",
       "file": "tools/govkit/steps/registry_to_ledger.py"
+    },
+    {
+      "id": "load_steps",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
     },
     {
       "id": "load_steps",
@@ -22240,21 +22195,6 @@
     {
       "id": "main",
       "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
-    },
-    {
-      "id": "main",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
-      "id": "main",
-      "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
-    },
-    {
-      "id": "main",
-      "kind": "function",
       "file": "tools/codebase-map/selftest.py"
     },
     {
@@ -22411,6 +22351,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/registry_to_ledger.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
     },
     {
       "id": "main",
@@ -23418,11 +23363,6 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
-      "id": "measure_corpus_symbols",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "measure_coverage",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -23703,29 +23643,14 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
-      "id": "measure_phrase",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "measure_plan_marks",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
     {
-      "id": "measure_population",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "measure_population_entries",
       "kind": "function",
       "file": "tools/roles/handoff.py"
-    },
-    {
-      "id": "measure_predictors",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
     },
     {
       "id": "measure_prose",
@@ -23736,11 +23661,6 @@
       "id": "measure_python_execs",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
-    },
-    {
-      "id": "measure_ranks",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
     },
     {
       "id": "measure_raw37",
@@ -23756,11 +23676,6 @@
       "id": "measure_ready_tree",
       "kind": "function",
       "file": "tools/runlog/extract.py"
-    },
-    {
-      "id": "measure_recall",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
     },
     {
       "id": "measure_recall",
@@ -23866,11 +23781,6 @@
       "id": "measure_served",
       "kind": "function",
       "file": "tools/memory-recall/check-recall.py"
-    },
-    {
-      "id": "measure_shuffle_band",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
     },
     {
       "id": "measure_slot_sizes",
@@ -24876,6 +24786,11 @@
       "id": "parse_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "parse_lookup_cli",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
     },
     {
       "id": "parse_msys_identities",
@@ -30601,6 +30516,11 @@
       "id": "read_log_rows",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "read_lookup_clis",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
     },
     {
       "id": "read_loop_guard",
@@ -36350,11 +36270,6 @@
     {
       "id": "render",
       "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
-    },
-    {
-      "id": "render",
-      "kind": "function",
       "file": "tools/drift-audit/adopt-drift-audit.sh"
     },
     {
@@ -37285,6 +37200,11 @@
     {
       "id": "render_conf",
       "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
+    },
+    {
+      "id": "render_conf",
+      "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
@@ -37801,11 +37721,6 @@
       "id": "render_landingline",
       "kind": "function",
       "file": "tools/unattended/stop-guard.test.sh"
-    },
-    {
-      "id": "render_layer_refusal",
-      "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
     },
     {
       "id": "render_lead_notice",
@@ -38376,11 +38291,6 @@
       "id": "render_report",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
-    },
-    {
-      "id": "render_report",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
     },
     {
       "id": "render_report",
@@ -40925,11 +40835,6 @@
     {
       "id": "resolve_prefix_token",
       "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
-    },
-    {
-      "id": "resolve_prefix_token",
-      "kind": "function",
       "file": "tools/gate-lint/coverage_join.py"
     },
     {
@@ -43211,11 +43116,6 @@
       "id": "run_consent_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
-    },
-    {
-      "id": "run_constant_control",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
     },
     {
       "id": "run_cont28_gate",
@@ -46693,11 +46593,6 @@
       "file": "tools/playbook/positional.py"
     },
     {
-      "id": "run_shuffle_control",
-      "kind": "function",
-      "file": "tools/codebase-map/rank_harness.py"
-    },
-    {
       "id": "run_site_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -48828,11 +48723,6 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
-      "id": "scan_tracked_specs",
-      "kind": "function",
-      "file": "tools/codebase-map/replay-phrases.py"
-    },
-    {
       "id": "scan_tree",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
@@ -50313,11 +50203,6 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
-      "id": "test_budget_cut_shows_first_and_names_the_rest",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
-    },
-    {
       "id": "test_build_qid_cutoff_is_read_from_conf",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -50481,11 +50366,6 @@
       "id": "test_declared_empty",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
-    },
-    {
-      "id": "test_declared_layer_is_named_dark_in_the_banner",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_declared_root_admits_and_names_it",
@@ -51123,11 +51003,6 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
-      "id": "test_legacy_language_name_refuses_and_names_the_extension",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
-    },
-    {
       "id": "test_legs_retried_after_timeout",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -51186,11 +51061,6 @@
       "id": "test_long_script",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
-    },
-    {
-      "id": "test_lookup_row_carries_sources",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_malformed_pin_reds",
@@ -51261,11 +51131,6 @@
       "id": "test_memory_dtr53_paths",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
-    },
-    {
-      "id": "test_miss_predictor_verdict_needs_enough_misses",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_mixed_namespace_tree_dies_completely",
@@ -51438,16 +51303,6 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
-      "id": "test_neighbour_cap_ranks_before_truncating",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
-    },
-    {
-      "id": "test_neighbour_predicate_is_directory_scoped",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
-    },
-    {
       "id": "test_no_backend_refuses",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -51481,11 +51336,6 @@
       "id": "test_no_other_variable_leaves_an_environment",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
-    },
-    {
-      "id": "test_no_scan_is_not_an_empty_corpus",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_no_signal_hardcodes_live",
@@ -51636,11 +51486,6 @@
       "id": "test_prefix_is_separator_anchored",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
-    },
-    {
-      "id": "test_present_layers_see_outside_the_symbol_roots",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_printed_invocations_resolve",
@@ -51998,11 +51843,6 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
-      "id": "test_reuse_lookup",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
-    },
-    {
       "id": "test_reuse_shared_primitives",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -52056,11 +51896,6 @@
       "id": "test_scaffold_converges",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
-    },
-    {
-      "id": "test_scan_coverage_line_cannot_go_quiet",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_schema_ac1_render_then_grade",
@@ -52318,11 +52153,6 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
-      "id": "test_stale_declaration_is_reported_not_honoured",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
-    },
-    {
       "id": "test_stale_dossiers",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -52493,11 +52323,6 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
-      "id": "test_the_control_and_the_measurement_share_a_denominator",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
-    },
-    {
       "id": "test_the_gate_and_its_template_are_byte_identical",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -52581,11 +52406,6 @@
       "id": "test_undeclared_file_stays_out",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
-    },
-    {
-      "id": "test_undeclared_layer_refuses_with_both_remedies",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_unheld_anchor_exits_one",
@@ -54781,11 +54601,6 @@
       "id": "write_lock_row",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
-    },
-    {
-      "id": "write_lookup",
-      "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
     },
     {
       "id": "write_loop_order",

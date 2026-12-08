@@ -343,7 +343,7 @@ print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 }
 # PLAY-dOrderedCharter-17 S10: the codebase map is a declared slot. Where it does not resolve, the map
 # arms below skip with the slot line, their assertions counted, where this suite used to exit 2.
-CODEBASE_MAP_DIR=$(resolve_kit_dir "$_PY" codebase-map reuse_lookup.py "$HERE" 2>/dev/null) || CODEBASE_MAP_DIR=""
+CODEBASE_MAP_DIR=$(resolve_kit_dir "$_PY" codebase-map gen_map.py "$HERE" 2>/dev/null) || CODEBASE_MAP_DIR=""
 CODEBASE_MAP="${CODEBASE_MAP_DIR##*/}"
 # Fixture identity and line endings for every git below, through the environment and not per repo
 # (TOOL-aSparedSpawn-9 S1): no spawn, and command scope outranks a node's global autocrlf=true.
@@ -529,8 +529,11 @@ derive_ev_skeleton()  { sed 's|^No existing seam fits\.$|REPLACE both bullets. D
 # Built by DELETING the one-line finding and APPENDING two lines, rather than by a sed whose
 # replacement carries an embedded newline: that spelling is fragile across sed builds, and authoring
 # it through a shell heredoc silently turned the escape into a real byte twice in one session.
+# The continuation's token is `no seam fits`, which counts on either side of the lookup cutoff: this
+# fixture tree never held the lookup, so every spec here is past that cutoff and the lookup's own
+# name would red the spec whatever the cut did (TOOL-dLinkedLibrary-3 S2).
 derive_ev_wrapped()  { sed 's|^No existing seam fits\.$||'
-            printf 'Recall terms used: alpha beta gamma delta epsilon zeta\nreuse_lookup eta theta iota.\n'; }
+            printf 'Recall terms used: alpha beta gamma delta epsilon zeta\nno seam fits eta theta iota.\n'; }
 
 build_ev_spec | derive_ev_only_terms > "$D/spec/2026-08-25-spec-tFixture-80.md"  # post-cutoff, terms only, no probe -> red
 build_ev_spec           > "$D/spec/2026-08-25-spec-tFixture-81.md"  # post-cutoff, probe only, no terms -> red
@@ -4862,8 +4865,8 @@ _fl=$(mktemp -d)
   cp "$HERE"/*.template.md "$HERE/adopt-memory-tree.sh" scripts/
   # The second row RE-HOMES one sibling, as a `kit.codebase-map.prefix` override records it: only
   # per row. Closing review round 1 L4 — a top-level `prefix` read renders it at `scripts/` anyway.
-  mkdir -p lib/cm; : > lib/cm/reuse_lookup.py
-  printf '{\n  "schema": 3,\n  "prefix": "scripts",\n  "files": [{"prefix": "decoy"}, {"path": "lib/cm/reuse_lookup.py", "source": "%s/%s/reuse_lookup.py", "kit": "codebase-map"}]\n}\n' gov "$CODEBASE_MAP" > .governance/install.json
+  mkdir -p lib/cm; : > lib/cm/house_index.py
+  printf '{\n  "schema": 3,\n  "prefix": "scripts",\n  "files": [{"prefix": "decoy"}, {"path": "lib/cm/house_index.py", "source": "%s/%s/house_index.py", "kit": "codebase-map"}]\n}\n' gov "$CODEBASE_MAP" > .governance/install.json
   printf 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\nREADINESS_ROWS="security|risks"\nINDEX_CAP_LINES="500"\nENTRY_CAP_UNIT="bytes"\n' > .memory-tree.conf
   printf '<!-- gov:kit memory-tree@0 -->\n' > memory/HYGIENE.md
   git add -A && git -c commit.gpgsign=false commit -q -m flat --no-verify
@@ -4888,13 +4891,46 @@ else
   echo "FAIL a flat install with a receipt prefix of scripts did not render the codebase-map generator under scripts/ — TOOL_ROOT is still the empty parent"; st=1
 fi
 n=$((n+1))
-if grep -qF '`lib/cm/reuse_lookup.py`' "$_fl/memory/TEMPLATE-SPEC.md" 2>/dev/null; then
+if grep -qF '`lib/cm/house_index.py`' "$_fl/memory/TEMPLATE-SPEC.md" 2>/dev/null; then
   echo "ok   a sibling file the receipt re-homes renders at its row's path, not at the top-level prefix"
 else
-  echo "FAIL the receipt row re-homing the codebase-map lookup to lib/cm/ was ignored — the render read the top-level prefix only"; st=1
+  echo "FAIL the receipt row re-homing the codebase-map house index to lib/cm/ was ignored — the render read the top-level prefix only"; st=1
 fi
 fi
 rm -rf "$_fl"
+
+# ---- TOOL-dLinkedLibrary-3 S2, AC2 and AC3: THE LOOKUP CUTOFF. A fixture whose history deletes the
+# ---- lookup on 2026-09-01: a spec dated that day whose section 10 cites only the lookup is named with
+# ---- the scout-record message; its twin dated the day before, and a same-day spec citing a reuse scout
+# ---- record, are silent. A `--depth 1` clone of it announces the skipped derivation and grades the
+# ---- same-day lookup spec as before. Staged red by restoring `reuse_lookup` to `hasP` past the cutoff.
+_lc=$(mktemp -d)
+(
+  cd "$_lc" || exit 1
+  git init -q --template= -b main .
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_CUTOFF="2026-08-04"\nSPEC10_EVIDENCE_CUTOFF="2026-08-24"\n' > .memory-tree.conf
+  mkdir -p tools/codebase-map "$D/spec"
+  : > tools/codebase-map/reuse_lookup.py
+  printf 'sentinel\n' > memory/HYGIENE.md
+  git add -A && GIT_COMMITTER_DATE=2026-08-20T00:00:00 git -c commit.gpgsign=false commit -q -m base --no-verify
+  git rm -q tools/codebase-map/reuse_lookup.py
+  GIT_COMMITTER_DATE=2026-09-01T00:00:00 git -c commit.gpgsign=false commit -q -m "the lookup deleted" --no-verify
+  lc_spec() { good10 | sed "s/tFixture-1/tFixture-$2/; s/2026-08-10/$1/g; s/base 0123abcd/base 0123abcd · streams architecture/" \
+    | sed "s|^No existing seam fits\.\$|$3 Recall terms used: alpha beta gamma delta.|"; }
+  lc_spec 2026-09-01 61 'The seam is `tools/codebase-map/reuse_lookup.py`.' > "$D/spec/2026-09-01-spec-tFixture-61.md"
+  lc_spec 2026-08-31 62 'The seam is `tools/codebase-map/reuse_lookup.py`.' > "$D/spec/2026-08-31-spec-tFixture-62.md"
+  lc_spec 2026-09-01 63 'The seam is in `2026-09-01-build-ARCH-tFixture-63-reuse-scout-a.md`.' > "$D/spec/2026-09-01-spec-tFixture-63.md"
+  git add -A && git -c commit.gpgsign=false commit -q -m specs --no-verify
+  git clone -q --depth 1 "file://$_lc" shallow
+) >/dev/null 2>&1
+out=$(cd "$_lc" && bash "$SCRIPT" --only 12 2>&1)
+hit  'tFixture-61.md (§10 Reuse audit does not record the probe result (a reuse scout record citation'
+miss 'tFixture-62.md (§10 Reuse audit'          # dated before the deletion: the lookup still counts
+miss 'tFixture-63.md (§10 Reuse audit'          # past it, a reuse scout record counts
+out=$(cd "$_lc/shallow" && bash "$SCRIPT" --only 12 2>&1)
+hit  'the §10 lookup cutoff is SKIPPED — this is a shallow repository'
+miss 'tFixture-61.md (§10 Reuse audit'          # graded as before the deletion
+rm -rf "$_lc"
 
 # ---- TOOL-aRepatriatedFork-42: every adopter path in the renders comes from the adopter's own
 # ---- declarations. A flat install at `scripts/`, memory root `notes`, a gate runner that is not

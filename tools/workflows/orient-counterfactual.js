@@ -105,7 +105,7 @@ function renderPrompt(i) {
       : ' If you hold no Skill tool, you cannot run this arm: return refusedStep naming `Skill`.') +
     '\n\n' +
     'Probe set for this arm: the memory-recall probe is ' + (arm.recall ? 'IN — run it where the engine asks' : 'OUT — skip it and say so in the card') +
-    '; the reuse-lookup probe is ' + (arm.reuse ? 'IN — run it where the engine asks' : 'OUT — skip it and say so in the card') + '.\n\n' +
+    '; the reuse probe, the house index house_index.py writes, is ' + (arm.reuse ? 'IN — run it where the engine asks' : 'OUT — skip it and say so in the card') + '.\n\n' +
     'Rules: never mint a session slug; write NO file and run NO command that mutates the tree; every ' +
     'question the engine would put to a user becomes a line under `open` in the card instead of an ask. ' +
     'Cite code by `path#symbol` or the blob-pinned line `<path>@<oid>:<n>`, never ingest a file into the card.\n\n' +

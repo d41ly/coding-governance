@@ -16366,21 +16366,14 @@ $_bcopen"
       fi
       return 0 ;;
     reuse-probed)
-      # TOOL-aProvenReuse-2. The LIVENESS half of the `reuse-first` directive. Its sibling
-      # TOOL-aProvenReuse-1 makes a spec RECORD its reuse audit; nothing tracked can tell a recorded
-      # audit from a typed one, so this observes that a recall probe actually RAN in this tree.
-      #
-      # WHY IT IS HERE AND NOT ON THE BAR. The evidence is the declared recall CLI's query
-      # log, which lives in the git COMMON DIR and is neither tracked nor pushed. A leg in
-      # check-unattended.sh could only ever report DEAD PROBE on it in a fresh clone, and a check
-      # that cannot run where the bar runs does not belong on the bar.
+      # TOOL-aProvenReuse-2, re-pointed by TOOL-dLinkedLibrary-3 S4. The LIVENESS half of the
+      # `reuse-first` directive. Its sibling TOOL-aProvenReuse-1 makes a spec RECORD its reuse audit;
+      # nothing tracked can tell a recorded audit from a typed one, so this observes that a reuse scout
+      # read the house index for a unit of THIS build and left its record under the build's folder.
       #
       # WHAT IT DOES NOT OBSERVE, stated here because a gate that does not declare its blind spots
-      # sells false confidence: that the probe was run FOR THIS BUILD rather than earlier in the same
-      # worktree, that its question was relevant, or that its answer was read. A worktree reused
-      # across two builds carries the earlier one's rows. The alternative -- a window anchored on the
-      # pinned BASE -- is WORSE, because the prompt path runs its orientation probes BEFORE the build
-      # folder exists and a BASE-anchored window would miss exactly the probes this item is about.
+      # sells false confidence: that the scout's question was relevant, that its matches are right, or
+      # that its answer was read. One record naming one unit meets the item for the whole build.
       DOD_OUT=""
       # 1. WAIVED, and this arm is the whole reason the waiver stopped being silent. It comes first:
       #    a run that was granted the waiver is not asked for the evidence.
@@ -16389,87 +16382,40 @@ $_bcopen"
         DOD_OUT="skipped — the reuse-first directive was waived at preflight, so no probe is owed: ${_rw:-<no reason recorded>}"
         return 0
       fi
-      # 2. THE RECALL CLI IS NOT ADOPTED. Checked BEFORE the log, and the two are different facts:
-      #    no CLI means nothing could ever have written a log, while no log in a project that HAS one
-      #    means the probe was not run. Without this arm a CORE item is structurally unmeetable for
-      #    every adopter who took this kit and not the recall one, and every --close there needs an
-      #    override. MET, and it ANNOUNCES the skip -- a skip that looks like a pass is
-      #    indistinguishable from coverage.
-      #
-      #    A DECLARATION, not a probe of two guessed paths, and the first cut got that wrong three
-      #    ways: it broke this kit's own declarations-not-constants rule, it raised the carried-prefix
-      #    ratchet (a literal kit path arrives verbatim in an adopter installed at another prefix and
-      #    resolves to nothing there), and it was unreachable by the self-test, which runs this driver
-      #    from OUTSIDE the tree under test so the probe always found the real repo's copy.
-      #    TWO CLIs, and the same reasoning applies to each. `MAP_CLI` is the codebase-map probe,
-      #    the OTHER half of the build method's M5 pair, and its log was a write-only surface until
-      #    this arm read it: the closed unit that specced this reader shipped the logger and not the
-      #    reader, and its acceptance ledger asserted a gate had accepted a declaration that did not
-      #    exist anywhere in the product.
-      _probe_kits=0
-      [ -n "$RECALL_CLI" ] && [ -f "$ROOT/$RECALL_CLI" ] && _probe_kits=$((_probe_kits + 1))
-      [ -n "$MAP_CLI" ] && [ -f "$ROOT/$MAP_CLI" ] && _probe_kits=$((_probe_kits + 1))
-      if [ "$_probe_kits" -eq 0 ]; then
-        DOD_OUT="skipped — this project declares no readable RECALL_CLI or MAP_CLI in its .unattended.conf, so no probe log can exist and there is nothing this item could observe${RECALL_CLI:+ (RECALL_CLI declared: $RECALL_CLI)}${MAP_CLI:+ (MAP_CLI declared: $MAP_CLI)}"
+      # 2. THE MAP IS NOT ADOPTED. `MAP_CLI` is the declaration that it is (TOOL-dLinkedLibrary-3 S4):
+      #    blank or naming no file, nothing could have written a scout record against a house index,
+      #    so the item is MET and ANNOUNCES the skip -- a skip that looks like a pass is
+      #    indistinguishable from coverage. A declaration, never a probe of a guessed path: a
+      #    `tools/<kit>/` literal arrives verbatim in an adopter installed at another prefix.
+      if [ -z "$MAP_CLI" ] || [ ! -f "$ROOT/$MAP_CLI" ]; then
+        DOD_OUT="skipped — this project declares no readable MAP_CLI in its .unattended.conf, so the codebase map is not adopted and no reuse scout record can be asked for${MAP_CLI:+ (MAP_CLI declared: $MAP_CLI)}"
         return 0
       fi
-      # 3. THE LOG. Located the way its two existing readers locate it -- query.py's own log_path()
-      #    and recall-opened.js -- never as a path literal.
-      _cd="$(cd "$(GIT rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)"
-      _rl="$_cd/recall/queries.jsonl"
-      _ml="$_cd/codebase-map/lookups.jsonl"
-      # A log counts only where its CLI is declared: an undeclared kit's stray log is not evidence
-      # that this project's probe ran. The two facts stay apart in the message, because "absent"
-      # and "not adopted" are different states and an operator who confuses them hunts the wrong bug.
-      _want=""; _have=""
-      if [ -n "$RECALL_CLI" ] && [ -f "$ROOT/$RECALL_CLI" ]; then
-        _want="$_want $_rl"
-        [ -f "$_rl" ] && _have="$_have $_rl"
-      fi
-      if [ -n "$MAP_CLI" ] && [ -f "$ROOT/$MAP_CLI" ]; then
-        _want="$_want $_ml"
-        [ -f "$_ml" ] && _have="$_have $_ml"
-      fi
-      if [ -z "${_have//[[:space:]]/}" ]; then
-        DOD_OUT="every declared probe log is ABSENT, so this item cannot answer its question rather than answering it with a zero — looked for:$_want. Run a declared probe, or override with a reason"
+      # 3. THE SCOUT'S RECORDS, read by the memory-tree generator's `--reuse-scouts` (TOOL-dLinkedLibrary-2
+      #    S6), one `<record> TAB <ids> TAB <index sha>` line per tracked record. No query log is read:
+      #    a log lives in the common dir, untracked, and counted a probe whether or not anyone read
+      #    its answer. WHAT IT DOES NOT OBSERVE: that a record's matches are right, or were read.
+      local _rs_py _rs_gen _rs_rows _rs_ids _rs_n _rs_k _rs_m
+      if ! _rs_py=$(resolve_python 2>/dev/null) || [ -z "$_rs_py" ] || ! _rs_gen=$(resolve_index_generator) || [ ! -f "$_rs_gen" ]; then
+        DOD_OUT="no memory-tree generator resolves beside this kit, so build $slug's reuse scout records cannot be read — repair: $(derive_index_repair)"
         return 1
       fi
-      # 4. THE JOIN, and every step of it was a review blocker.
-      #    The log is JSONL, so `worktree` is JSON-ESCAPED: the bytes on disk carry TWO backslashes
-      #    per separator. Folding a single backslash yields C://projects//... and matches nothing --
-      #    measured, that returned 0 on a tree holding three real rows. So fold every backslash byte
-      #    to a slash and SQUEEZE the doubles. Octal \134 rather than a quoted backslash, because the
-      #    literal spelling makes GNU tr warn on every run and a gate that cries wolf gets ignored.
-      #    The compare is EXACT (`grep -xF`) on the extracted value, not a substring: every worktree
-      #    here lives under the primary tree's path, so the primary's own logged value is a strict
-      #    PREFIX of every linked worktree's and a substring test counts another tree's probes.
-      #    The operand is `--show-toplevel`, NOT `pwd`: under Git-Bash pwd gives the MSYS spelling
-      #    /c/projects/... while the recall CLI records a Windows path, and that mismatch returns
-      #    correct run.
-      # $ROOT already holds --show-toplevel (set at :274). Re-deriving it here would be a second
-      # reader of one value, which is the class this repo files as two-readers-of-one-config.
-      _rt=$(printf '%s' "$ROOT" | tr -s '/')
-      # ONE counter, two logs. The map logger emits the same row grammar the recall one does --
-      # `type`, `at`, `query`, `worktree` -- which is why this is a second PATH to count and not a
-      # second parser. That compatibility is recorded in the closed unit's own spec, and it is what
-      # makes the reader a few lines rather than a rewrite.
-      _read_rows() {  # $1 = log path, $2 = the row `type` that log writes
-        [ -f "$1" ] || { printf '0'; return; }
-        grep "\"type\": \"$2\"" "$1" 2>/dev/null \
-          | grep -o '"worktree": "[^"]*"' \
-          | sed 's/^"worktree": "//; s/"$//' \
-          | tr '\134' '/' | tr -s '/' \
-          | grep -cxF "$_rt" || true
-      }
-      _rn=0; _mn=0
-      if [ -n "$RECALL_CLI" ] && [ -f "$ROOT/$RECALL_CLI" ]; then _rn=$(_read_rows "$_rl" query); fi
-      if [ -n "$MAP_CLI" ] && [ -f "$ROOT/$MAP_CLI" ]; then _mn=$(_read_rows "$_ml" lookup); fi
-      _tn=$(( ${_rn:-0} + ${_mn:-0} ))
-      if [ "$_tn" -lt 1 ]; then
-        DOD_OUT="no declared probe log holds a row for this tree ($_rt), so no reuse probe is recorded as having run — run a declared probe (${RECALL_CLI:-<no RECALL_CLI>}${MAP_CLI:+, $MAP_CLI}), or override with a reason"
+      if ! _rs_rows=$("$_rs_py" "$_rs_gen" --reuse-scouts "$slug" 2>&1); then
+        DOD_OUT="the generator refused to list build $slug's reuse scout records: ${_rs_rows//$'\n'/ }"
         return 1
       fi
-      DOD_OUT="$_tn probe row(s) recorded for this tree: ${_rn:-0} recall, ${_mn:-0} map"
+      _rs_ids=$(unit_ids_of "$slug")
+      _rs_m=$(printf '%s\n' "$_rs_ids" | grep -c . || true)
+      # A record counts where it names a unit of THIS build; k is the distinct units so named.
+      read -r _rs_n _rs_k < <(printf '%s\n' "$_rs_rows" | tr -d '\r' | awk -F'\t' -v ids="$(printf '%s\n' "$_rs_ids" | tr '\n' ' ')" '
+        BEGIN { n = split(ids, a, " "); for (i = 1; i <= n; i++) if (a[i] != "") u[a[i]] = 1 }
+        NF >= 2 { hit = 0; c = split($2, s, " "); for (i = 1; i <= c; i++) if (s[i] in u) { hit = 1; seen[s[i]] = 1 }; recs += hit }
+        END { k = 0; for (x in seen) k++; print recs + 0, k }')
+      if [ "${_rs_n:-0}" -lt 1 ]; then
+        DOD_OUT="no reuse scout record names a unit of build $slug (${_rs_m:-0} unit(s)), so no reuse probe is recorded as having run for it — dispatch the reuse scout for a unit, or override with a reason"
+        return 1
+      fi
+      DOD_OUT="$_rs_n reuse scout record(s) name $_rs_k of $_rs_m unit(s)"
       return 0 ;;
     asks-disposed)
       # TOOL-dDerivedDocket-17. THE THIRTEENTH ITEM, and the only one that asks whether the run

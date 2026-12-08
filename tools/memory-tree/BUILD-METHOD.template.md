@@ -155,15 +155,15 @@ refuses the round and names this route.
 ## M5 — Recall and reuse
 
 The obligation is `reuse-first`, written as `{{MEMORY_ROOT}}/TEMPLATE-SPEC.md` §10 and machine-checked there. Satisfy it once for the SET, not per
-spec, in this order — map dossier first, decision records second:
+spec: the reuse half is the gov-reuse-scout's record, the why half a recall query:
 
 ```bash
-python {{TOOL_ROOT}}codebase-map/reuse_lookup.py "<behaviour phrase, not a symbol name>"
+python {{TOOL_ROOT}}codebase-map/house_index.py  # the index the scout reads; its record: <date>-build-<id>-reuse-scout-<x>.md
 python {{TOOL_ROOT}}memory-recall/query.py "<question in plain English>" --terms "<8-14 words in this corpus's jargon>"
 ```
 
 The recall CLI is offline and cannot coin terms — you write them, 8–14, or it exits 2 saying so. **Write into the
-spec's §10** the seam you will extend, cited by path, or an explicit "no existing seam fits" with the evidence —
+spec's §10** the seam you will extend, cited by its scout record or path, or an explicit "no existing seam fits" with the evidence —
 **and the recall terms you used**, because composing them is the expensive half and M7 re-runs the query.
 
 **The context for a path set** — kickoff's entrypoints, a spec's Files touched — is two more

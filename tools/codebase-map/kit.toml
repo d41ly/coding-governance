@@ -17,8 +17,7 @@ role = "engine"
 # the kit and never edits it. That is the 2026-08-23 owner ruling, applied to what SHIPS rather than
 # only to what runs.
 #
-# WITHHELD BY CLAIMING THE DESTINATION, the mechanism `<prefix>/codebase-map/kit.toml` already uses and
-# explains: govkit has no `exclude` key, a `**` rule's pool drops only what another rule owns, and
+# WITHHELD BY CLAIMING THE DESTINATION: govkit has no `exclude` key, a `**` rule's pool drops only what another rule owns, and
 # `project-owned` is absent from LANDABLE_ROLES so `apply` never writes it.
 #
 # AND THE LEG GOES WITH THE FILE, through machinery that already exists: `silenced_legs` refuses to
@@ -35,27 +34,6 @@ role = "project-owned"
 
 [[files]]
 include = ["map_extractors.py"]
-role = "project-owned"
-
-# The replay harness is GOV-ONLY. It parses THIS repo's build records for probe phrases and their
-# section-10 ground truth, so in an adopter's tree it grades a corpus that does not exist — the
-# `pin-copied-from-another-corpus` shape by another route. Withheld by CLAIMING its destination,
-# exactly as `map_extractors.py` above: govkit has no `exclude` key, a `**` rule's pool drops only
-# what another rule owns, and `project-owned` is absent from LANDABLE_ROLES so `apply` never writes
-# it. NOTE THE SCOPE, and it is the half a reader misses: this withholds it from `govkit apply`
-# ONLY. The copy-install path WIRE-INTO-PROJECT.md documents is a plain `cp -r` of the kit dir and
-# does not read this file, so that runbook removes it separately.
-[[files]]
-include = ["replay-phrases.py"]
-role = "project-owned"
-
-# The ranking harness and its scenario set, withheld for the same reason and by the same mechanism.
-# `scen-adversarial.json`'s 28 rows are seams established by reading THIS repo's code, so an adopter
-# receives a set that grades a corpus they do not have; `rank_harness.py` without it grades nothing.
-# `TOOL-dTracedLattice-1` S8/AC13. Same scope caveat as above: this withholds them from `govkit
-# apply` ONLY, and the copy-install path in WIRE-INTO-PROJECT.md removes them separately.
-[[files]]
-include = ["rank_harness.py", "scen-adversarial.json"]
 role = "project-owned"
 
 [[files]]
@@ -189,7 +167,7 @@ stage = 3
 [[drive]]
 stage = "reuse"
 role = "gov-reuse-scout"
-command = 'python <prefix>/codebase-map/reuse_lookup.py "<behaviour>"'
+command = 'python <prefix>/codebase-map/house_index.py'
 when = "a new behaviour about to be designed"
 
 # THE CONVERTED REGISTRIES (TOOL-dWitnessedBar-16): each list a check of this kit reads, converted in place
@@ -255,4 +233,15 @@ up = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "up", "{target}", "
 down = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "down", "{target}", "--key", "DOSSIER_DECISIONS_EMPTY_PIN"]
 witness = ["python", "{gov}/govkit/steps/conf_pins_to_ledger.py", "witness", "{target}", "--key", "DOSSIER_DECISIONS_EMPTY_PIN"]
 surfaces = ["conf-key:.codebase-map.conf#DOSSIER_DECISIONS_EMPTY_PIN", "file:memory/project/conf-scalar-pins.txt", "file:memory/project/dossier-decisions-empty.txt"]
+needs-target = false
+
+# The behaviour-to-seam lookup and its agent file leave the adopter, and a `MAP_CLI` naming the lookup is
+# re-pointed at the house index beside it (TOOL-dLinkedLibrary-3 S6); the registry's `[[retired]]` row
+# `codebase-map/reuse-lookup` records the part retired.
+[[upgrade]]
+id = "codebase-map/retire-reuse-lookup"
+up = ["python", "{gov}/govkit/steps/retire_reuse_lookup.py", "up", "{target}"]
+down = ["python", "{gov}/govkit/steps/retire_reuse_lookup.py", "down", "{target}"]
+witness = ["python", "{gov}/govkit/steps/retire_reuse_lookup.py", "witness", "{target}"]
+surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md", "conf-key:.unattended.conf#MAP_CLI"]
 needs-target = false

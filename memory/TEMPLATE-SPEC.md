@@ -304,9 +304,11 @@ Required on a Tier-2 spec whose FILENAME date is on or after `SPEC10_EVIDENCE_CU
 It lives HERE rather than in the skeleton because the skeleton is COPIED, and a body explaining the
 predicate necessarily contains the words that satisfy it.
 
-- **The probe result** — one of: a `tools/codebase-map/reuse_lookup.py` citation naming the
-  seam this unit extends; the phrase "no existing seam fits" with the evidence; or a named
-  `reuse-first` waiver, where a run was granted one.
+- **The probe result** — one of: a citation of the reuse scout's record,
+  `<date>-build-<id>-reuse-scout-<x>.md`, which the scout writes from the house index
+  `tools/codebase-map/house_index.py`, naming the seam this unit extends; the phrase "no existing
+  seam fits" with the evidence; or a named `reuse-first` waiver, where a run was granted one. The
+  retired lookup's name counts only on a spec dated before the commit that deleted it.
 - **The recall terms you used**, on a line naming them (`Recall terms used: ...`, or the `--terms`
   invocation). Composing 8-14 terms in this corpus's own jargon is the expensive half of the probe,
   and BUILD-METHOD M7's regrounding step 5 re-runs the query FROM that line — a §10 without it makes
@@ -318,7 +320,7 @@ that marker is not seen. The ordinary one-line form — the finding, then the te
 and so does a finding paragraph followed by a terms line.
 
 Why the truncation exists: a terms list is 8-14 words of this corpus's own jargon and those words
-routinely include `reuse-first` or `reuse_lookup`, so scanning the whole section let a terms line
+routinely include `reuse-first` or a seam's name, so scanning the whole section let a terms line
 alone satisfy BOTH arms and the probe half could not fail. Cutting only to end-of-LINE was tried and
 leaked, because a terms list that WRAPS puts its tail on a line carrying no marker.
 

@@ -1597,123 +1597,83 @@ ALIEN=$(git commit-tree "$(git rev-parse HEAD^{tree})" -m alien </dev/null)
 sed -i "s/^base: .*/base: $ALIEN/" memory/builds/tRun/RUN.md
 hit "$(run --close tRun)" "the BASE recorded in the run-state file is not an ancestor of the base this history derives"
 
-# ---- reuse-probed, all five outcomes (TOOL-aProvenReuse-2). The fixture conf declares no
-# ---- RECALL_CLI, so EVERY other close arm in this suite meets this item through the not-adopted
-# ---- skip and none of them changes. These five arms are what make the other four outcomes
-# ---- reachable at all.
+# ---- reuse-probed (TOOL-aProvenReuse-2, re-pointed by TOOL-dLinkedLibrary-3 S4). It reads the build's
+# ---- reuse scout records through the memory-tree generator's `--reuse-scouts <slug>`, never a query
+# ---- log. The fixture conf declares no MAP_CLI, so EVERY other close arm in this suite meets this
+# ---- item through the not-adopted skip and none of them changes.
 # ----
-# ---- THE CLI IS A DECLARATION, and that is what makes this testable. The first cut probed two
-# ---- hardcoded kit paths under $ROOT; this suite runs the driver from OUTSIDE the scratch tree, so
-# ---- KIT_DIR was always the real repo and the probe always found the real repo's recall kit --
-# ---- the not-adopted branch could not be reached from here at all. A conf key can be set to a
-# ---- scratch path, so all five outcomes are exercised and none of them needs a kit literal.
+# ---- THE CLI IS A DECLARATION, and that is what makes this testable: a conf key can be set to a
+# ---- scratch path, so every outcome is reachable and none of them needs a kit literal.
 # ----
-# ---- THE `met` FIXTURE REPRODUCES A REAL ROW'S ESCAPING rather than copying a real row: the
-# ---- worktree here is a mktemp path, so a copied row names a tree this is not and could only ever
-# ---- produce the `zero` outcome. What must be copied is the DOUBLED BACKSLASH, because that is
-# ---- where the bug was -- a fixture authored from the same wrong rule as the code agrees with it.
+# ---- THE GENERATOR IS A STUB AT THE PATH THE LIBRARY RESOLVER ANSWERS. The driver reads that path
+# ---- repo-relative from the tree under test, so the stub sits there in this scratch tree and lists
+# ---- each `*-reuse-scout*.md` under the build's `build/` folder with the ids its first line names,
+# ---- in the generator's own `<record> TAB <ids> TAB <sha>` row; the real reader's grammar is the
+# ---- memory-tree kit's suites'. What this grades is the item's count over those rows.
 _rp_close() { run --close tRun --override closing-review-recorded --reason r --override build-complete --reason r; }
-_rp_log()   { printf '%s/recall/queries.jsonl' "$(cd "$(git rev-parse --git-common-dir)" && pwd)"; }
-# Windows-escape a forward-slashed path the way json.dumps writes it: / -> \\ , doubled.
-_rp_esc()   { printf '%s' "$1" | sed 's|/|\\\\|g'; }
+_rp_gen=$(resolve_index_generator) || _rp_gen=""
+_rp_rec=memory/builds/tRun/build/2026-08-01-build-ARCH-tRun-1-reuse-scout-a.md
 
 reset_tree; git push -q -f origin unit:main
 run --preflight tRun --keepalive-id k1 >/dev/null
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes\n')"
 fixture; git push -q -f origin HEAD:main
 
-# 1. NOT ADOPTED — the fixture conf declares no RECALL_CLI. MET, and it names the key.
-hit "$(_rp_close)" "declares no readable RECALL_CLI"
+# 1. NOT ADOPTED — the fixture conf declares no MAP_CLI. MET, and it names the key.
+hit "$(_rp_close)" "declares no readable MAP_CLI"
 
 # 1b. DECLARED BUT UNREADABLE is the SAME outcome, and it must be, or a typo'd path would fall
-#     through to the log arms and report a missing PROBE when the real fault is a missing FILE.
-printf 'RECALL_CLI="no/such/cli.py"\n' >> .unattended.conf
+#     through to the record arm and report a missing PROBE when the real fault is a missing FILE.
+printf 'MAP_CLI="no/such/cli.py"\n' >> .unattended.conf
 out=$(_rp_close)
-hit "$out" "declares no readable RECALL_CLI"
+hit "$out" "declares no readable MAP_CLI"
 hit "$out" "no/such/cli.py"
 
-# From here the declared CLI exists, so the log outcomes become reachable. The path is the scratch
-# tree's own -- no kit literal, because a kit literal in shipped bytes is what the carried-prefix
-# ratchet exists to refuse.
-sed -i 's|^RECALL_CLI=.*|RECALL_CLI="fake-recall-cli.py"|' .unattended.conf
-: > fake-recall-cli.py
+# From here the map is adopted: MAP_CLI names a file in the scratch tree, the build has TWO units,
+# and the generator stub stands where the resolver points.
+sed -i 's|^MAP_CLI=.*|MAP_CLI="mapkit/house_index.py"|' .unattended.conf
+mkdir -p mapkit; : > mapkit/house_index.py
+sed -i 's#^| \[ARCH-tRun-1 — the unit\](spec/one.md) | OPEN | rev-1 | 2026-08-01 |$#&\n| [ARCH-tRun-2 — two](spec/two.md) | OPEN | rev-1 | 2026-08-01 |#' memory/builds/tRun/README.md
+n=$((n+1))
+if [ -z "$_rp_gen" ]; then
+  echo "FAIL reuse-probed: no memory-tree generator path resolves beside the driver, so the stub has no place to stand"; st=1
+else
+  mkdir -p "$(dirname "$_rp_gen")"
+  printf '%s\n' 'import glob, re, sys' \
+    'if sys.argv[1:2] != ["--reuse-scouts"]: sys.exit(0)' \
+    'for p in sorted(glob.glob("memory/builds/%s/build/*-reuse-scout*.md" % sys.argv[2]), reverse=True):' \
+    '    head = open(p, encoding="utf-8").read().split("\n", 1)[0]' \
+    '    print(p.replace("\\", "/") + "\t" + " ".join(re.findall(r"[A-Z]+-[A-Za-z0-9]+-[0-9]+", head)) + "\t-")' \
+    > "$_rp_gen"
+fi
+mkdir -p "$(dirname "$_rp_rec")"
+printf '**Serves:** research ARCH-tRun-1\n\n## Matches\n\nnone\n' > "$_rp_rec"
+fixture
 
-# 2. LOG ABSENT — the kit is installed and nothing has ever written a log. UNMET, and the word is
-#    ABSENT, not zero: an operator who confuses "cannot answer" with "answered no" repairs the wrong
-#    thing.
-rm -f "$(_rp_log)"
+# 2. MET — one record naming one of the two units. The counts ride the message.
 out=$(_rp_close)
-hit "$out" "every declared probe log is ABSENT"
-miss "$out" "holds a row for this tree"
+hit "$out" "1 reuse scout record(s) name 1 of 2 unit(s)"
+miss "$out" "no reuse scout record names"
 
-# 3. ZERO — a log that exists and names only ANOTHER tree. UNMET, and it names the remedy.
-mkdir -p "$(dirname "$(_rp_log)")"
-printf '{"qid": 1, "type": "query", "query": "q", "worktree": "%s"}\n' "$(_rp_esc /c/somewhere/else)" > "$(_rp_log)"
+# 3. THE RECORD REMOVED — UNMET, naming the build. A query log is no evidence: one naming THIS tree
+#    is planted where the retired reader looked, and the item still reads no probe (the failing case
+#    this arm stages: a log's row counted as a probe).
+git rm -q "$_rp_rec"; fixture
+_rp_cd=$(cd "$(git rev-parse --git-common-dir)" && pwd)
+mkdir -p "$_rp_cd/codebase-map" "$_rp_cd/recall"
+printf '{"type": "lookup", "query": "q", "worktree": "%s"}\n' "$(git rev-parse --show-toplevel)" > "$_rp_cd/codebase-map/lookups.jsonl"
+printf '{"type": "query", "query": "q", "worktree": "%s"}\n' "$(git rev-parse --show-toplevel)" > "$_rp_cd/recall/queries.jsonl"
 out=$(_rp_close)
-hit "$out" "no declared probe log holds a row for this tree"
-miss "$out" "is ABSENT"
+hit "$out" "no reuse scout record names a unit of build tRun (2 unit(s))"
+miss "$out" "reuse scout record(s) name"
+rm -f "$_rp_cd/codebase-map/lookups.jsonl" "$_rp_cd/recall/queries.jsonl"
 
-# 4. MET — one row naming THIS tree, escaped as json.dumps writes it. The count rides the message.
-printf '{"qid": 2, "type": "query", "query": "q", "worktree": "%s"}\n' "$(_rp_esc "$(git rev-parse --show-toplevel)")" >> "$(_rp_log)"
-out=$(_rp_close)
-hit "$out" "1 probe row(s) recorded for this tree: 1 recall, 0 map"
-# ...and the PREFIX arm, which is the whole reason the compare is `grep -xF` and not a substring.
-# THE EXTRA ROW IS A CHILD OF THIS TREE, NOT ITS PARENT, and the direction is the entire arm. A
-# parent row is SHORTER than this tree's path, so a substring test does not match it either and the
-# count reads 1 with or without `-x` — the first cut staged it that way and pinned nothing, caught
-# by this build's own closing diff review. A CHILD row CONTAINS this tree's path, so dropping `-x`
-# makes the count read 2 and the arm reds. Measured both ways before this was rewritten.
-printf '{"qid": 3, "type": "query", "query": "q", "worktree": "%s"}\n' "$(_rp_esc "$(git rev-parse --show-toplevel)/nested-worktree")" >> "$(_rp_log)"
-out=$(_rp_close)
-hit "$out" "1 probe row(s) recorded for this tree: 1 recall, 0 map"
-miss "$out" "2 probe row(s)"
-
-# ---- MAP_CLI: the three outcomes the closed unit specced and never shipped a reader for.
-# ---- Its acceptance ledger asserted a merge-bar run had accepted this declaration, and the key
-# ---- appeared nowhere in the product -- so these arms are the evidence that claim needed.
-_rp_maplog() { printf '%s/codebase-map/lookups.jsonl' "$(cd "$(git rev-parse --git-common-dir)" && pwd)"; }
-
-# 4c. NOT DECLARED — MAP_CLI blank while RECALL_CLI is adopted. The map half contributes nothing
-#     and says so with a zero, rather than being silently absent from the count.
-rm -f "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "0 map"
-
-# 4d. ADOPTED AND EMPTY — the state that silently passed before. MAP_CLI declared and readable, its
-#     log absent, and the recall log absent too: UNMET, and the message NAMES BOTH logs it looked
-#     for, so an unmet item is diagnosable rather than merely red.
-sed -i 's|^MAP_CLI=.*||' .unattended.conf
-printf 'MAP_CLI="fake-map-cli.py"\n' >> .unattended.conf
-: > fake-map-cli.py
-rm -f "$(_rp_log)" "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "every declared probe log is ABSENT"
-hit "$out" "recall/queries.jsonl"
-hit "$out" "${ROOTPFX}codebase-map/lookups.jsonl"   # expected-output substring from a fixture probe log
-
-# 4e. ADOPTED AND PRESENT — a map log naming THIS tree, and NO recall log. MET on the map half
-#     alone, which is the arm the closed unit claimed and never had: before this reader existed the
-#     map log was a write-only surface and this state was UNMET.
-mkdir -p "$(dirname "$(_rp_maplog)")"
-printf '{"type": "lookup", "query": "q", "n_shown": 3, "worktree": "%s"}\n' "$(_rp_esc "$(git rev-parse --show-toplevel)")" > "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "1 probe row(s) recorded for this tree: 0 recall, 1 map"
-miss "$out" "ABSENT"
-
-# ...and a map row naming ANOTHER tree does not count, on the same exact-compare rule the recall
-# half uses. Without this the map arm would be the one place a foreign row leaked into the count.
-printf '{"type": "lookup", "query": "q", "n_shown": 3, "worktree": "%s"}\n' "$(_rp_esc /c/somewhere/else)" > "$(_rp_maplog)"
-out=$(_rp_close)
-hit "$out" "no declared probe log holds a row for this tree"
-
-# Restore the single-CLI shape the waived arm below was written against.
+# Restore the not-adopted shape the waived arm below was written against.
 sed -i 's|^MAP_CLI=.*|MAP_CLI=""|' .unattended.conf
-rm -f "$(_rp_maplog)"
 
 
-# 5. WAIVED — short-circuits every arm above, INCLUDING a log that would have said zero. This is the
-#    arm that ends the silent waiver, so it asserts the reason reaches the message.
-rm -f "$(_rp_log)"
+# 4. WAIVED — short-circuits every arm above, INCLUDING a build no record names. This is the arm
+#    that ends the silent waiver, so it asserts the reason reaches the message.
 printf '\n2026-08-31T00:00:00Z waiver · item reuse-first · reason the owner said so\n' >> memory/builds/tRun/RUN.md
 out=$(_rp_close)
 hit "$out" "the reuse-first directive was waived at preflight"
@@ -14729,7 +14689,7 @@ ipreset
 iprun --preflight tRun --keepalive-id k1 >/dev/null
 ipgit add -A >/dev/null && ipgit commit -q -m fixture --no-verify
 mkdir -p "$ip_dir/mapkit"
-: > "$ip_dir/mapkit/reuse_lookup.py"
+: > "$ip_dir/mapkit/house_index.py"
 cat > "$ip_dir/mapkit/map_diff.py" <<'IPM'
 import json, subprocess, sys
 rng = sys.argv[1]
@@ -14740,7 +14700,7 @@ print(json.dumps({"scope": rng, "of": 1, "stale": int(stale), "live": True, "not
                   "dossiers": [{"feature": "thing", "dossier": "dossiers/thing.md", "refreshed": "0" * 40,
                                 "stale": stale, "behind": 1, "newest": "ab" * 20}]}))
 IPM
-printf 'MAP_CLI="mapkit/reuse_lookup.py"\n' >> "$ip_dir/.unattended.conf"
+printf 'MAP_CLI="mapkit/house_index.py"\n' >> "$ip_dir/.unattended.conf"
 date +%s%N > "$ip_dir/kitsurface/thing.txt"
 ipgit add -A >/dev/null && ipgit commit -q -m touch --no-verify
 out=$(iprun --phase tRun VERIFYING --witness "$(ipgit rev-parse HEAD)")

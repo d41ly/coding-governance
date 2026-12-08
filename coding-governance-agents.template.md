@@ -86,7 +86,7 @@
 - `/session-kickoff` opens every unit: it orients, loads this repository's kickoff manifest and derives a closed scope.
 <!-- /kit:kickoff-manifest -->
 <!-- kit:codebase-map -->
-- Read a feature's codebase-map dossier first, and run `reuse_lookup.py "<behaviour>"` before building anything new.
+- Read a feature's codebase-map dossier first, and have the reuse scout read `house_index.py` before building anything new.
 <!-- /kit:codebase-map -->
 <!-- kit:memory-recall -->
 - `/memory-recall` answers why a thing is the way it is from the decision records; a symbol, caller or filename is still a grep.

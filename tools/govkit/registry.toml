@@ -250,6 +250,14 @@ id = "memory-tree/record-kind-journal"
 successor = "none"
 surfaces = ["record-kind-schema:journal.Serves"]
 
+# TOOL-dLinkedLibrary-3 S7: the codebase map's behaviour-to-seam lookup and its agent file, a retired part
+# of the live `codebase-map` entry. A reuse scout reading the house index stands where it stood, and the
+# kit's `codebase-map/retire-reuse-lookup` step takes the two files out of an adopter.
+[[retired]]
+id = "codebase-map/reuse-lookup"
+successor = "none"
+surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md"]
+
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
 # a stale exemption cannot quietly widen the surface.

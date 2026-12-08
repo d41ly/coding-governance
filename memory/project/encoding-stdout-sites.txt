@@ -1,8 +1,6 @@
 # ledger · encoding-stdout-sites · key site path,class · direction shrink-only · drain hunk
 tools/check-kit-placeholders.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/check_gate_coverage.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/codebase-map/rank_harness.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/codebase-map/replay-phrases.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/selftest.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/test_codebase_map.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/test_codebase_map.template.py	stdout	1	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
