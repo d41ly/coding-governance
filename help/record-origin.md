@@ -39,10 +39,13 @@ that carries one, the check reads history, never the door that wrote it:
 5. The answer: `written` where no such commit exists or its build is the landing build, else
    `not-written`.
 
-A stored `written` holds on `written`. A stored `reconstructed@<sha8> <sources>` holds on `not-written`
-where the commit is the landing commit or an ancestor of it and holds each source. A stored
-`imported:<path>` holds on `not-written` where the path was a file at the landing commit's parent and
-lies outside the memory root. Anything else is red. A red record prints one line naming its path, the
+A stored `written` holds on `written`.
+A stored `reconstructed` or `imported` value is graded on its provenance alone, in any build folder,
+whatever the answer: a `reconstructed@<sha8> <sources>` value holds where the commit is the landing
+commit or an ancestor of it and holds each source, and an `imported:<path>` value holds where the path
+was a file at the landing commit's parent and lies outside the memory root.
+So the adopt program's routing record and each ruling the record door imports read green in the
+adoption build's own folder. Anything else is red. A red record prints one line naming its path, the
 stored value, the derived answer and the commit and build that decided it, and the check exits 1.
 
 When no record carries an origin, the check prints `origin — unarmed: 0 of <n> records carry an origin
@@ -51,7 +54,8 @@ twice or behind another comment prefix than its Serves line's exits 2 naming it.
 
 Two gate legs run it. `record origin (stored origin against history)` runs `--check` over the repository.
 `record origin selftest` builds a scratch repository per planted case, a `written` record whose subject
-an earlier build changed among them, and checks each one reds or passes as it should.
+an earlier build changed among them, and the routing record and the ruling the real adopt program writes
+in a scratch adopter's adoption build, and checks each one reds or passes as it should.
 
 ## The rank
 
@@ -64,6 +68,8 @@ ranks records with one call. The reuse digest sorts by this rank, a reconstructe
 ## What the check does not check
 
 - Whether a reconstructed record's sources support what it says. The check reads provenance, never content.
+- Whether a record stored `reconstructed` or `imported` could have been `written`. A writer that
+  under-claims ranks its record lower, which harms nothing.
 - A codebase-map dossier `adopt reconstruct --land` writes, which carries an origin line but no Serves
   line, so no binding reads it.
 - A record no commit adds yet. It is named `uncommitted` and not graded.
