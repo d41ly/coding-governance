@@ -170,6 +170,8 @@
       "recall floor arms",
       "receipt sync (installed files match the receipt)",
       "record causes (causes and orphans over the legacy population)",
+      "record origin (stored origin against history)",
+      "record origin selftest",
       "record-kinds",
       "remote literals (kit code names no remote)",
       "remote literals self-test",

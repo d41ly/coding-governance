@@ -3615,6 +3615,11 @@
     {
       "id": "build_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
@@ -9581,6 +9586,11 @@
       "id": "check_order_fa12",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "check_origin",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
     },
     {
       "id": "check_origin_plant",
@@ -15973,6 +15983,11 @@
       "file": "tools/memory-tree/corpus_ids.py"
     },
     {
+      "id": "derive_id_slug",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
+    },
+    {
       "id": "derive_idle_gaps",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -16876,6 +16891,16 @@
       "id": "derive_orient_stage",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "derive_origin",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
+    },
+    {
+      "id": "derive_origin_rank",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
     },
     {
       "id": "derive_origin_sha",
@@ -22686,6 +22711,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
     },
     {
       "id": "main",
@@ -29293,6 +29323,11 @@
       "file": "tools/run-gates/run-gates.runlog.test.sh"
     },
     {
+      "id": "read_header_origin",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
       "id": "read_header_rev",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -31971,6 +32006,11 @@
       "id": "read_record_kinds",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_record_origin",
+      "kind": "function",
+      "file": "tools/memory-tree/record_find.py"
     },
     {
       "id": "read_record_paths",
@@ -43340,6 +43380,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
     },
     {
@@ -43851,6 +43896,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
     },
     {
       "id": "run_git",
@@ -44763,6 +44813,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "run_of",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
+    },
+    {
       "id": "run_off_node",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
@@ -45503,6 +45558,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "run_rank",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
+    },
+    {
       "id": "run_raw",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
@@ -46146,6 +46206,11 @@
       "id": "run_selftest",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "run_selftest",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
     },
     {
       "id": "run_selftest",
@@ -47781,6 +47846,11 @@
       "id": "scan_handoffs",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "scan_head_fields",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "scan_head_spellings",

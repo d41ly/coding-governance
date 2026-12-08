@@ -1240,3 +1240,29 @@ stage = ["step.test"]
 [gate_leg.gov]
 chunk = "selftests"
 ceiling = 600
+
+[[gate_leg]]
+name = "record origin (stored origin against history)"
+tag = "leg.memory-tree.record-origin-stored-origin-against-history"
+purpose = "requires each record's stored origin to match its history"
+argv = ["python", "{kit}/record_origin.py", "--check"]
+subject = "repo"
+enforces = ["practice.derive"]
+
+[gate_leg.gov]
+reads = { history = "it derives each stored origin from the commit that added its record and the first-parent line before it, so two commits with one tree grade differently (TOOL-dLinkedLibrary-9 S2)." }
+chunk = "records"
+ceiling = 180
+
+[[gate_leg]]
+name = "record origin selftest"
+tag = "leg.memory-tree.record-origin-selftest"
+purpose = "self-tests the origin check over planted histories"
+argv = ["python", "{kit}/record_origin.py", "--selftest"]
+guard = ["{kit}/"]
+subject = "kit"
+enforces = ["practice.gate"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 600

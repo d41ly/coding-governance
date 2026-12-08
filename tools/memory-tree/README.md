@@ -424,12 +424,14 @@ Three read verbs over the one tag index, held in `record_find.py` beside the doo
 the tree. A record is keyed by its id (an id-anchored entry, a spec's defining H1 among them) or, for a
 file under a build's `build`, `reviews` or `prompts` folder, by its file stem; the playbook-render kit's
 `record` and `section` namespaces index them, `memory/archive/` included. `find` lists at most 40 records,
-`key · kind · build · bytes · path:line`, by build then key, never their content and never a superseded
-one; past 40 its last line names the total and the three narrowing flags. A question ranks by the fusion
+`key · kind · build · origin · bytes · path:line`, by build then key, never their content and never a superseded
+one; past 40 its last line names the total and the three narrowing flags. The origin is the stored one
+`tree_lib.read_header_origin` reads from the record's file, or `unrecorded` where its head carries none, a
+spec's id among them (TOOL-dLinkedLibrary-9 S5). A question ranks by the fusion
 memory-recall's `query.py` used to hold, now `record_find.py`'s and imported back there, over that kit's
-FTS tables. `show` prints one record, or with `#<tag>` one section inside that record's own lines,
+FTS tables. `show` prints `origin <value>`, read the same way, then one record, or with `#<tag>` one section inside that record's own lines,
 `TOOL-dTotalRecall-9#section.goal` say; `@<blob>` reads that blob, one no live tree holds sectioned from git. `budget` sums each key's
-`show` slice against the role's `memory.item-budget` and answers as `memory.over-budget` says, a key the
+`show` slice, its origin line out, against the role's `memory.item-budget` and answers as `memory.over-budget` says, a key the
 supersession map names superseded refused or marked as `memory.superseded-slices` says; `handoff.py
 render --read <key>` runs it before rendering a work order. A spec's required sections are the
 `sections` column of `record-kinds.toml`, `record_kinds.py`'s `read_sections`, and `new spec` refuses a
@@ -437,6 +439,34 @@ skeleton lacking one by its tag, nothing written. Exit: 0 an answer; 2 `refused 
 the key, tag, blob, policy key or kit that refused. `record_find.py --fixture --plant <case>` runs one
 plant in a scratch repository, its kits copy-installed. WHAT IT DOES NOT CHECK: a per-role
 `memory.item-budget` value, which the catalogue's values cannot spell.
+
+### The origin check — `record_origin.py` (TOOL-dLinkedLibrary-9)
+
+```
+python <prefix>/memory-tree/record_origin.py --check
+python <prefix>/memory-tree/record_origin.py --rank <value>...
+python <prefix>/memory-tree/record_origin.py --of <path>...
+```
+
+`--check` re-derives each record's stored origin from history, independently of the door that wrote it,
+and calls none of the door's checks. Its population is the tracked records `tree_lib.read_bindings` returns;
+each one whose `tree_lib.read_header_origin` answers a value is graded, and the rest are counted as
+`unrecorded`, never red. `derive_origin` reads the record's landing commit (`tree_lib.read_adding_commits`),
+its landing build (the build folder it sits in), its subject (its Serves ids), and the newest commit before
+the landing one on its first-parent line whose subject or `Pass:` trailer names a served id, from one
+`routed_commits.read_routed_commits` pass: `written` where none does or its build is the landing build, else
+`not-written`. A stored `reconstructed@<sha8> <sources>` also needs the sha to be the landing commit or an
+ancestor holding each source, and `imported:<path>` a path outside the memory root present at the landing
+commit's first parent. One red line per record names the path, the stored value, the derived answer, and
+the commit and build that decided it. With no record graded it prints `origin — unarmed: 0 of <n> records
+carry an origin line`, exit 0. Two legs run it: `record origin (stored origin against history)`, the check,
+and `record origin selftest`, every `--fixture --plant <case>` red and green. `derive_origin_rank` is the
+one order of the values, `written` and `unrecorded` 0, `imported:` 1, `reconstructed@` 2; `--rank` prints
+values in that order and `--of` prints `<path> TAB <origin> TAB <rank>` per path, so another kit ranks
+records with one call. Exit: 0 green, unarmed or an answer; 1 a red; 2 a refusal naming it (a shallow
+clone, a failed git call, an origin given twice or behind another prefix, an unknown value). WHAT IT DOES
+NOT CHECK: whether a reconstructed record's sources support its text; a codebase-map dossier, which no
+binding reads; a record no commit adds yet, named `uncommitted`; a subject change on a merge's second parent.
 
 ### The `gov` marker words — `marker-words.toml` and `annotations.py check` (TOOL-dLinkedLibrary-12)
 

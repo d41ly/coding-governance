@@ -867,6 +867,9 @@ RECORD_KEY_RE = re.compile(r"\d{4}-\d{2}-\d{2}-(?:build|review|prompt)-[A-Za-z0-
 # TOOL-dTotalRecall-19 S1, TOOL-dTotalRecall-51 S1: an untyped record's header edge lines in its head, behind
 # the prefix its Serves line wears
 HEAD_EDGE_RE = re.compile(BIND_PREFIX + r"\*\*(?P<key>Made-by|Caused-by):\*\*[ \t]+(?P<rest>.*\S)[ \t]*$")
+# TOOL-dLinkedLibrary-9 S1: an untyped record's origin line, the door's `**Origin:** <value>`
+# (TOOL-dLinkedLibrary-8 S2), read in the same head behind the same prefix; a value, never an edge
+ORIGIN_RE = re.compile(BIND_PREFIX + r"\*\*(?P<key>Origin):\*\*[ \t]+(?P<rest>.*\S)[ \t]*$")
 # TOOL-dLinkedLibrary-13 S1: a record's declared kind, a line holding exactly `kind: <name>` at column 0
 # within the head `read_bindings` reads, the discriminator the research-return kind is selected by
 KIND_LINE_RE = re.compile(r"^kind: (?P<name>[a-z][a-z0-9-]*)\r?$")
@@ -981,44 +984,67 @@ def read_header_edges(text: str, path: str, binding=None) -> list:
     (`build_records.derive_record_name`) as its `- **Made-by:**` and `- **Caused-by:**` fields wherever they
     sit, read with `build_records.FIELD`. ValueError naming both lines where one key is given twice, or
     where an edge line's prefix differs from its Serves line's, whitespace ignored (TOOL-dTotalRecall-51 S2)."""
-    import build_records   # noqa: E402  the factory's name grammar and field grammar; at call time, no cycle
-    lines = text.replace("\r\n", "\n").split("\n")
-    typed = any(build_records.derive_record_name(k).search(path) for k in TYPED_RECORD_KINDS)
-    edges, seen, serves = [], {}, None
-    head = [(n, ln) for n, ln in unfenced_lines("\n".join(lines))][:BIND_HEAD_LINES]
-    for n, line in head:
+    edges = []
+    for n, line in [(n, ln) for n, ln in unfenced_lines(text.replace("\r\n", "\n"))][:BIND_HEAD_LINES]:
         if line is None:
             break
         mb = BIND_RE.match(line)
-        if mb and mb.group("key") == "Serves" and serves is None:
-            serves = (n, line, mb.group("prefix") or "")
         if binding and binding.get("ids") and mb and mb.group("key") == "Serves":
             edges.append({"path": path, "line": n, "type": "serves", "targets": list(binding["ids"]),
                           "site": "header", "kind": binding.get("kind")})
             binding = None
-    found = []
-    if typed:
+    for n, key, target in scan_head_fields(text, path, ("Made-by", "Caused-by"), HEAD_EDGE_RE):
+        edges.append({"path": path, "line": n, "type": key.lower(), "targets": [target.strip("`")], "site": "header"})
+    return edges
+
+
+def scan_head_fields(text: str, path: str, keys: tuple, line_re) -> list:
+    """`[(line, key, value)]`, each header field of `keys` `text` carries, in line order: a record whose name
+    a typed kind's grammar matches (`build_records.derive_record_name`) as its `- **<key>:**` fields wherever
+    they sit, read with `build_records.FIELD`; any other as `line_re` lines in its first `BIND_HEAD_LINES`
+    unfenced lines, behind the comment prefix its first Serves line wears, bare where that line is bare or
+    absent. ValueError naming both lines where one key is given twice, or naming the line whose prefix
+    differs from the Serves line's. The one head walk `read_header_edges` and `read_header_origin` share."""
+    import build_records   # noqa: E402  the factory's name grammar and field grammar; at call time, no cycle
+    lines = text.replace("\r\n", "\n").split("\n")
+    found, seen, serves = [], {}, None
+    if any(build_records.derive_record_name(k).search(path) for k in TYPED_RECORD_KINDS):
         for n, line in enumerate(lines, 1):
             m = build_records.FIELD.match(line)
-            if m and m.group(1) in ("Made-by", "Caused-by"):
+            if m and m.group(1) in keys:
                 found.append((n, m.group(1), m.group(2).strip()))
     else:
+        head = [(n, ln) for n, ln in unfenced_lines("\n".join(lines))][:BIND_HEAD_LINES]
         for n, line in head:
             if line is None:
                 break
-            m = HEAD_EDGE_RE.match(line)
-            if not m:
+            mb = BIND_RE.match(line)
+            if mb and mb.group("key") == "Serves" and serves is None:
+                serves = (n, line, mb.group("prefix") or "")
+        for n, line in head:
+            if line is None:
+                break
+            m = line_re.match(line)
+            if not m or m.group("key") not in keys:
                 continue
             if (m.group("prefix") or "") != (serves[2] if serves else ""):
                 said = f"its Serves line {serves[0]} `{serves[1].strip()}`" if serves else "no Serves line, so the bare form"
                 raise ValueError(f"{path}: {m.group('key')} line {n} `{line.strip()}` wears a prefix other than {said}")
             found.append((n, m.group("key"), m.group("rest")))
-    for n, key, target in found:
+    for n, key, _value in found:
         if key in seen:
             raise ValueError(f"{path}: {key} is given twice, at lines {seen[key]} and {n}")
         seen[key] = n
-        edges.append({"path": path, "line": n, "type": key.lower(), "targets": [target.strip("`")], "site": "header"})
-    return edges
+    return found
+
+
+def read_header_origin(text: str, path: str):
+    """The stored origin of the record `text` at `path` (TOOL-dLinkedLibrary-9 S1), or None where it carries
+    none: a typed kind's `- **Origin:**` field, an untyped record's `**Origin:**` line read by `ORIGIN_RE` in
+    its head, both through `scan_head_fields`, where `read_header_edges` reads `Made-by`. ValueError naming
+    both lines where the origin is given twice, or the line whose prefix differs from the Serves line's."""
+    found = scan_head_fields(text, path, ("Origin",), ORIGIN_RE)
+    return found[0][2].strip() if found else None
 
 
 def read_evidence_lines(text: str) -> list:
