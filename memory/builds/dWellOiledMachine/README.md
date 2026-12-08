@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 533 bound to this build, across 4 record folder(s).
+Records: 536 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -452,9 +452,9 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | briefs | `2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md`, `2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md` and 196 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
-| red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-40-red-fix-46.md`, `2026-12-07-build-TOOL-dWellOiledMachine-966-red-fix-30.md` and 44 more under build/ |
+| red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-55-red-fix-48.md`, `2026-12-08-build-TOOL-dWellOiledMachine-55-red-fix-47.md` and 46 more under build/ |
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
-| widen | `2026-12-08-build-TOOL-dWellOiledMachine-40-widen-29.md`, `2026-12-08-build-TOOL-dWellOiledMachine-35-widen-28.md` and 27 more under build/ |
+| widen | `2026-12-08-build-TOOL-dWellOiledMachine-55-widen-30.md`, `2026-12-08-build-TOOL-dWellOiledMachine-40-widen-29.md` and 28 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
 | logs | `2026-12-06-build-TOOL-dWellOiledMachine-974-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-967-acceptance-ledger.md` and 43 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
