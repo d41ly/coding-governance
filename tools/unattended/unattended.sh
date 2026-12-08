@@ -3983,15 +3983,18 @@ check_mail_duplicate() { # build · id -> 0 no cached ref holds it, 1 printing `
 # <expected> <src>` before every coordination write, and this sets the array once per shell, beside each
 # writer's GOVREF_ names: the memory-tree kit's `gov_record.py door`, found by `resolve_kit_dir`, or an empty
 # array where no python or no kit resolves, which refuses every coordination write `door — not wired`. An
-# array already declared, an empty one included, is kept, so a fixture's plant stands.
+# array already declared, an empty one included, is kept, so a fixture's plant stands. THE NODE
+# (TOOL-dWellOiledMachine-63 S1): `--node <tag>`, this node's `resolve_fleet_tag`, follows `door`, so a write
+# with no session id is judged as the node writer's; a node with no fleet row gets no `--node`.
 resolve_gov_door() { # -> GOVREF_DOOR set once
-  local py d
+  local py d t
   declare -p GOVREF_DOOR >/dev/null 2>&1 && return 0
   GOVREF_DOOR=()
   py=$(resolve_python 2>/dev/null) || py=""
   [ -n "$py" ] && d=$(resolve_kit_dir "$py" memory-tree gov_record.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 0
   [ -f "$d/gov_record.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
   GOVREF_DOOR=("$py" "$d/gov_record.py" door)
+  t=$(resolve_fleet_tag 2>/dev/null) && [ -n "$t" ] && GOVREF_DOOR+=(--node "$t") || :
 }
 
 # A MAIL REF (KICK-dKeptSession-5 S1, I16), one per writing session, so writers never contend:

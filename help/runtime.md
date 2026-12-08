@@ -920,6 +920,14 @@ the same way, under `land`. The door's limit: a process outside the door that ho
 is not stopped, and the verb and the binding file are your node's to forge; the git server is the floor.
 The verbs guide's door section lists the reasons.
 
+**The node writer: a write with no session.** The resume tick's `--beat` and the supervisor run with no
+`CLAUDE_CODE_SESSION_ID`. The door judges such a write as the node writer's: the driver hands it `--node <tag>`,
+your node's fleet tag, and the door admits the write only for records naming that tag and either no session or
+the session of the run this host holds, read from the build's `RUN.md` where its `host:` is this host. A node with
+no fleet row gets no `--node`, and its sessionless write is refused `no-session`. The limit: a process on this host
+that unsets its session id writes as the node writer, for this node's records and the hosted run's session only,
+the reach the claim table's `mine` row already grants the tick.
+
 **Closing a build's leases: `--quiesce`, then `--unlease`.** `unattended.sh --quiesce <slug>` is the build-lease
 holder's wait before a close: it asks each live unit lease's holder to stop, waits for each answer or the act
 ceiling, and writes one `quiesce` record naming the unit leases it judged. It exits 3 while any holder is still

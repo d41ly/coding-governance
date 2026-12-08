@@ -1103,22 +1103,36 @@ def check_mint_authority(root, build):
     return read_mint_authority(root, build)[0]
 
 
+def read_host_name():
+    """This node's name as `lib-unattended.sh#read_host_name` spells it: `COMPUTERNAME`, else the host name,
+    lowercased; '' where neither answers."""
+    import socket
+    return (os.environ.get("COMPUTERNAME") or socket.gethostname() or "").strip().lower()
+
+
 def read_run_session(root, build):
     """The `session:` fact under `## Run facts` of `<memory root>/builds/<build>/RUN.md`, its build run's session,
-    or None where the file or the fact is absent (TOOL-dWellOiledMachine-32 S12)."""
+    or None where the file or the fact is absent (TOOL-dWellOiledMachine-32 S12), and None where the file's `host:`
+    fact is not this host's `read_host_name`, since the file is tracked and another host's run reaches this clone
+    (TOOL-dWellOiledMachine-63 S2): both node-writer arms read the hosted run alone."""
     memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
     path = pathlib.Path(root, memory_root, "builds", build, "RUN.md")
     try:
         lines = path.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
     except OSError:
         return None
-    on = False
+    on, facts = False, {}
     for line in lines:
         if line.startswith("## "):
             on = line.rstrip() == "## Run facts"
-        elif on and line.startswith("session:"):
-            return line[len("session:"):].strip() or None
-    return None
+        elif on:
+            key, sep, value = line.partition(":")
+            if sep and key in ("session", "host") and key not in facts:
+                facts[key] = value.strip()
+    me = read_host_name()
+    if not me or facts.get("host", "").lower() != me:
+        return None
+    return facts.get("session") or None
 
 
 def read_mint_authority(root, build):
@@ -1131,7 +1145,7 @@ def read_mint_authority(root, build):
     claim naming no session, the charter's per-session rule, named: an unnamed holder is never read as this
     session, and a named one refuses a session that has no id of its own (TOOL-dTotalRecall-121 S2).
     THE NODE WRITER (TOOL-dWellOiledMachine-32 S12): a process with `CLAUDE_CODE_SESSION_ID` unset or empty
-    has the lease classed against `read_run_session`, the session its build's run names, so it mints under
+    has the lease classed against `read_run_session`, the session its build's run on this host names, so it mints under
     `lease-<build>` where that run holds the lease live under this node's fleet tag, and under no other lease;
     with no run session it reads as before, and the claim arm is unchanged.
     ValueError naming the holder or the fact (S6, §4 "Minting")."""
@@ -1666,7 +1680,8 @@ FOREIGN_LINE = "- EXMP-tDoor-99 · filed 2026-01-01 · another writer's ask"
 
 def check_node_writer_plant():
     """`--fixture --plant node-writer` (TOOL-dWellOiledMachine-32 AC10): the record door's node writer in a clone of
-    a seed holding this kit's registry and a build `xLeased` whose `RUN.md` names `session: s-run`, over a bare
+    a seed holding this kit's registry and a build `xLeased` whose `RUN.md` names `session: s-run` and this host's
+    `host:` (TOOL-dWellOiledMachine-63 §8 F2), over a bare
     remote, each call a `new deviation` with `CLAUDE_CODE_SESSION_ID` removed unless the case sets it: under a
     live build lease held by this node's fleet tag and `s-run` it writes, its `Made-by` `lease-xLeased`; under one
     held by `s-other`, or by another fleet tag, it is refused exit 2 naming the holder; and with
@@ -1713,7 +1728,8 @@ def check_node_writer_plant():
         seed = top / "seed"
         files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', ".unattended.conf": 'RUN_CLAIMS="on"\n',
                  "memory/builds/xLeased/README.md": "---\nslug: xLeased\n---\n\n# xLeased\n",
-                 "memory/builds/xLeased/RUN.md": "# xLeased - run state\n\n## Run facts\nphase: RUNNING\nsession: s-run\n",
+                 "memory/builds/xLeased/RUN.md": "# xLeased - run state\n\n## Run facts\nphase: RUNNING\nsession: s-run\n"
+                                                 f"host: {read_host_name()}\n",
                  f"memory/builds/xLeased/spec/2026-09-01-spec-{unit}.md":
                      f"# {unit} — the leased unit\n\n**Status:** INPROGRESS · rev-1 · 2026-09-01 · node d · Tier-2 · base 0123abcd\n",
                  f"{record_kinds.derive_kit_rel()}/{record_kinds.REGISTRY}": (KIT / record_kinds.REGISTRY).read_bytes().decode("utf-8")}

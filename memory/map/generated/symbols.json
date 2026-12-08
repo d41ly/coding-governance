@@ -9583,6 +9583,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "check_node_case",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
       "id": "check_node_facts_due",
       "kind": "function",
       "file": "tools/runtime/facts.py"
@@ -16921,6 +16926,11 @@
       "id": "derive_next_lines",
       "kind": "function",
       "file": "tools/runtime/next.py"
+    },
+    {
+      "id": "derive_node_env",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "derive_node_table",
@@ -29685,6 +29695,11 @@
     {
       "id": "read_host_name",
       "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_host_name",
+      "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
@@ -31091,6 +31106,11 @@
       "id": "read_node_tag",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "read_node_writer",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "read_not_record_globs",

@@ -607,8 +607,13 @@ fleet tag; a `landed` or `withdrawn` lease is the tip's holder's, or a take-over
 holder's under a closing verb; a delete is a closing verb's over its own build's copied mail, or
 `lease.prune`'s. A refusal is `door — refused · <ref> · <reason>`, the reason one of `no-session`,
 `no-binding`, `cross-session`, `forged-tombstone`, `not-closing-verb`, `not-copied`, `not-holder` and
-`delete-refused`; `door — not wired` where no door resolves. Its limit: a process outside the door that
-holds push rights to the remote is not stopped; the git server is the floor.
+`delete-refused`; `door — not wired` where no door resolves. A write with no session id, the tick's
+`--beat` among them, is the node writer's: the door's argv carries `--node <tag>`, this node's fleet tag,
+and admits it for this node's records naming no session or the session of the run this host holds; a node
+with no fleet row gets no `--node` and is refused `no-session`. Its limit: a process outside the door that
+holds push rights to the remote is not stopped; the git server is the floor; and a process on this host
+that unsets its session id writes as the node writer, for this node's records and the hosted run's session
+only, the reach `check_claim_writable`'s `mine` row grants.
 - `--register` — two create-only registers on the remote, each entry ONE parentless commit written
   by compare-and-swap with an empty expected sha, so a second write of one ref is refused, never
   written beside the first. `--register decision <build> <item> <fork> <file>` writes

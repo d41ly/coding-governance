@@ -12,7 +12,7 @@
     python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>]
     python <prefix>/memory-tree/gov_record.py show <key>[#<tag>][@<blob>]
     python <prefix>/memory-tree/gov_record.py budget --role <role> <key>...
-    python <prefix>/memory-tree/gov_record.py door <ref> <expected sha or empty> <src or empty>
+    python <prefix>/memory-tree/gov_record.py door [--node <tag>] <ref> <expected sha or empty> <src or empty>
 
 It stands in for `gov record` the way `gov_tag.py` stands in for `gov tag`, and runs in the repository at
 the current directory. A kind is written here only where its `[[record-kind]]` row in `record-kinds.toml`
@@ -50,8 +50,12 @@ their content, `show` prints one record or one section of it, and `budget` sums 
 `memory.item-budget`; `record_find.py` beside this door holds all three and says what each prints.
 `door` is the coordination write's door (TOOL-dWellOiledMachine-58), `check_writer_binding`: exit 0 admitted, 1
 `door — refused · <ref> · <reason>`, 2 `door — unread · <ref> · <why>` where git cannot say what the write is.
+A write with no session id is the node writer's (TOOL-dWellOiledMachine-63), admitted under `--node <tag>` for
+this node's records naming no session or the session of the run this host holds, and refused `no-session`
+with no `--node`.
 THE LIMIT: a process outside the door that holds push rights to the remote is not stopped; under Codex the git
-boundary is the floor.
+boundary is the floor. A process on this host that unsets its session id writes as the node writer, for this
+node's records and the hosted run's session only, the reach the `mine` row of `check_claim_writable` grants.
 WHAT IT DOES NOT CHECK: whether a cause is reached
 from a root, which `record_causes.py --check` grades; whether a record written by hand in a spelling the door
 does not render says what a call says, since it keys as another record.
@@ -477,9 +481,10 @@ def read_writer_binding(sid):
     return header
 
 
-def read_build_holder(root, slug):
+def read_build_holder(root, slug, sessions=None):
     """True where this session holds the build lease of `slug`: `placement.read_lease_class` reads it `mine`, as
-    `build_records.read_mint_authority` reads it; `free` or any fact is no holder."""
+    `build_records.read_mint_authority` reads it; `free` or any fact is no holder. `sessions`, the node writer's,
+    is compared in place of this session: a holder where any of them reads `mine`, `absent` never one."""
     from backlog import resolve_kit_dir   # noqa: E402
     try:
         loop = resolve_kit_dir("loop", "placement.py", KIT)
@@ -488,7 +493,30 @@ def read_build_holder(root, slug):
     if str(loop) not in sys.path:
         sys.path.insert(0, str(loop))
     import placement  # noqa: E402  the loop kit's lease comparison, kept one
-    return placement.read_lease_class(root, slug) == "mine"
+    if sessions is None:
+        return placement.read_lease_class(root, slug) == "mine"
+    return any(placement.read_lease_class(root, slug, s) == "mine" for s in sessions if s != "absent")
+
+
+def read_node_writer(root, ref, node):
+    """THE NODE WRITER (TOOL-dWellOiledMachine-63 S2): the writer `(sessions, node)` of a coordination write made
+    with no `CLAUDE_CODE_SESSION_ID`, `node` the door's `--node` tag, this node's `resolve_fleet_tag`, and
+    `sessions` the literal `absent` plus, where `ref` names a build slug (a build or unit lease, a legacy run
+    record, a mail ref), the session `build_records.read_run_session` answers for it, the run this host holds.
+    None where `node` is no fleet tag, one lower-case letter, so the door refuses `no-session` as with no `--node`.
+    THE LIMIT: a process on this host that unsets its session id writes as this writer, for this node's records
+    and the hosted run's session only, the reach `check_claim_writable`'s `mine` row grants the tick."""
+    if len(node or "") != 1 or not "a" <= node <= "z":
+        return None
+    parts = ref.split("/")
+    if ref.startswith("refs/gov/leases/"):
+        slug = read_lease_slug(ref)
+    elif ref.startswith(("refs/gov/mail/", "refs/gov/runs/")) and len(parts) > 3:
+        slug = parts[3]
+    else:
+        slug = None
+    run = build_records.read_run_session(root, slug) if slug and build_records.SLUG.match(slug) else None
+    return ("absent",) + ((run,) if run and run != "absent" else ()), node
 
 
 def read_build_files(root, slug, kind):
@@ -525,10 +553,15 @@ def check_quiesce_names(root, slug, ref):
     return False
 
 
-def check_writer_binding(ref, expected, src, binding, verb):
+def check_writer_binding(ref, expected, src, binding, verb, node=""):
     """THE DOOR (TOOL-dWellOiledMachine-58 S1, I32): None where the write of `ref` from `expected` (the tip read,
     empty for a create) to `src` (empty for a delete) is admitted to the writer whose session binding header is
     `binding`, under `GOV_DOOR_VERB` `verb`; else the one reason word. DoorUnread where git cannot say.
+    THE NODE WRITER (TOOL-dWellOiledMachine-63 S3, S4): `binding` None with a `node` tag is the sessionless writer
+    `read_node_writer` reads, `(sessions, node)`, judged by the rules below with a session of `sessions` standing
+    wherever they name the writer's session: its mail ref's segment and sender, its record's `session`, its
+    tombstone's tip, which must also carry `fleet-tag` `node`, and its holder clause; its closing build is the
+    ref's own, and it has no owner path. With no `node` and no binding, `no-binding`.
     S3, THE WRITE RULE: each first-parent commit of `<expected>..<src>` is judged, and on a create the chain down
     to its root, except under `refs/gov/leases/` and `refs/gov/runs/`, whose create is parented on the feed's or
     the legacy tip, so `src` alone is judged there. A mail write is admitted only on
@@ -551,14 +584,22 @@ def check_writer_binding(ref, expected, src, binding, verb):
     `GOV_DOOR_VERB` and the binding file are this node's to forge; the git boundary is the floor.
     WHAT IT DOES NOT CHECK: a secret in the write (TOOL-dWellOiledMachine-57); an act binding
     (TOOL-dWellOiledMachine-7)."""
-    if binding is None:
+    if binding is None and not node:
         return "no-binding"
-    sid, node = binding.get("session", ""), binding.get("node", "")
     root = pathlib.Path(run_door_git(["rev-parse", "--show-toplevel"]).strip())
+    held = None   # the holder clause's sessions: None is this session's own
+    if binding is None:
+        writer = read_node_writer(root, ref, node)
+        if writer is None:
+            return "no-session"
+        sessions, node = writer
+        held = sessions
+    else:
+        sessions, node = (binding.get("session", ""),), binding.get("node", "")
     if not src:
         if ref.startswith("refs/gov/mail/"):
             slug = ref[len("refs/gov/mail/"):].split("/")[0]
-            if slug != binding.get("build"):
+            if binding is not None and slug != binding.get("build"):
                 return "delete-refused"
             if verb not in DOOR_CLOSING_VERBS:
                 return "not-closing-verb"
@@ -567,8 +608,8 @@ def check_writer_binding(ref, expected, src, binding, verb):
             copied = {i for t in read_build_files(root, slug, "mailbox-message") for i in read_field_lines(t, "Id")}
             if not ids <= copied:
                 return "not-copied"
-            owner = binding.get("owner") == "yes" and sys.stderr.isatty()
-            return None if owner or read_build_holder(root, slug) else "not-holder"
+            owner = binding is not None and binding.get("owner") == "yes" and sys.stderr.isatty()
+            return None if owner or read_build_holder(root, slug, held) else "not-holder"
         if verb == "lease.prune" and ref.startswith(("refs/gov/leases/run/", "refs/gov/runs/")):
             return None
         return "delete-refused"
@@ -581,8 +622,10 @@ def check_writer_binding(ref, expected, src, binding, verb):
     commits = run_door_git(["rev-list", "--first-parent", *span]).split()
     if ref.startswith("refs/gov/mail/"):
         parts = ref.split("/")
-        if len(parts) != 6 or parts[4] != node or parts[5] != derive_ref_segment(sid):
+        segments = {derive_ref_segment(s): s for s in sessions}
+        if len(parts) != 6 or parts[4] != node or parts[5] not in segments:
             return "cross-session"
+        sid = segments[parts[5]]
         for c in commits:
             rec = read_door_record(c)
             if rec.get("from-tag", node) != node or rec.get("from-session", sid) != sid:
@@ -590,16 +633,16 @@ def check_writer_binding(ref, expected, src, binding, verb):
         return None
     for c in commits:
         rec = read_door_record(c)
-        if rec.get("session", sid) != sid or rec.get("fleet-tag", node) != node:
+        if "session" in rec and rec["session"] not in sessions or rec.get("fleet-tag", node) != node:
             return "cross-session"
         if ref.startswith("refs/gov/leases/") and rec.get("status") in ("landed", "withdrawn"):
             tip = read_door_record(expected) if expected else {}
-            if tip.get("session") == sid and tip.get("fleet-tag", node) == node:
+            if tip.get("session") in sessions and tip.get("fleet-tag", node if held is None else None) == node:
                 continue
             if verb == "lease.take-over":
                 continue
             slug = read_lease_slug(ref)
-            if verb in DOOR_CLOSING_VERBS and slug and read_build_holder(root, slug) and (
+            if verb in DOOR_CLOSING_VERBS and slug and read_build_holder(root, slug, held) and (
                     ref.endswith("/build") or check_quiesce_names(root, slug, ref)):
                 continue
             return "forged-tombstone"
@@ -607,22 +650,29 @@ def check_writer_binding(ref, expected, src, binding, verb):
 
 
 def run_door(argv):
-    """`door <ref> <expected or empty> <src or empty>`: the writer `CLAUDE_CODE_SESSION_ID`, its binding read
-    through `read_writer_binding`, the verb `GOV_DOOR_VERB`; exit 0 admitted, 1 refused, 2 unread."""
+    """`door [--node <tag>] <ref> <expected or empty> <src or empty>`: the writer `CLAUDE_CODE_SESSION_ID`, its
+    binding read through `read_writer_binding`, the verb `GOV_DOOR_VERB`; exit 0 admitted, 1 refused, 2 unread.
+    With that id unset, empty or `absent`, the writer is the node writer of `--node`, this node's fleet tag
+    (TOOL-dWellOiledMachine-63 S1), and with no `--node` the write is refused `no-session`."""
     import os
+    node = ""
+    if argv[:1] == ["--node"] and len(argv) >= 2:
+        node, argv = argv[1], argv[2:]
     if len(argv) != 3:
-        print("door — unread · the form is door <ref> <expected sha or empty> <src or empty>")
+        print("door — unread · the form is door [--node <tag>] <ref> <expected sha or empty> <src or empty>")
         return 2
     ref, expected, src = argv
     if not ref.startswith(DOOR_NAMESPACES):
         return 0
     sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    verb = os.environ.get("GOV_DOOR_VERB", "")
     try:
-        if not sid or sid == "absent":
-            why = "no-session"
-        else:
-            verb = os.environ.get("GOV_DOOR_VERB", "")
+        if sid and sid != "absent":
             why = check_writer_binding(ref, expected, src, read_writer_binding(sid), verb)
+        elif node:
+            why = check_writer_binding(ref, expected, src, None, verb, node)
+        else:
+            why = "no-session"
     except DoorUnread as exc:
         print(f"door — unread · {ref} · {exc}")
         return 2
