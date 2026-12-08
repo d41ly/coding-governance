@@ -70,9 +70,18 @@ build_tick_without_conf_block() {
   check_same "BLOCK copy holds no source line" "$(grep -c '^\. "\$CONF"$' "$2")" "0"
 }
 
-# THE KIT COPY: the tick, the library it sources and the driver it calls, nothing else.
-KIT="$TMP/kit"; mkdir -p "$KIT"
+# THE KIT COPY: the tick, the library it sources and the driver it calls, inside a scratch repository
+# that also holds a copy of the runtime and policy kits, found beside this kit by their anchors: the
+# resume argv is the runtime kit's `build_act_launch` (TOOL-dWellOiledMachine-6 S11), and the tick
+# finds that kit through `resolve_kit_dir` from its own directory and git's top level. With the kit
+# found, the journal prune's `journal —` line rides stdout too, so a line count counts the tick's
+# `resume-tick: ` decision lines.
+KIT_TOP="$TMP/kit"; KIT="$KIT_TOP/${HERE##*/}"; mkdir -p "$KIT"
+git init -q "$KIT_TOP" || { echo "resume-tick.test: git init failed under $KIT_TOP"; exit 2; }
 cp "$HERE/resume-tick.sh" "$HERE/lib-unattended.sh" "$HERE/unattended.sh" "$KIT/"
+for _k in "$HERE"/../*/; do
+  { [ -f "$_k/launch.py" ] || [ -f "$_k/policy.py" ]; } && cp -r "${_k%/}" "$KIT_TOP/"
+done
 TICK="$KIT/resume-tick.sh"
 # The library is sourced HERE too, for `check_pid_alive` and `read_host_name`: the arms that grade a
 # launched pid's aliveness and a foreign host read them through the kit's own probe rather than a
@@ -352,7 +361,7 @@ fi
 CONF_EXTRA='RESUME_STALE_BOUND="1800"' build_fixture 999999999
 run_tick_over "$TICK"
 check_same "AC1 exits 0" "$RC" "0"
-check_same "AC1 one decision line" "$(printf '%s\n' "$OUT" | grep -c '')" "1"
+check_same "AC1 one decision line" "$(printf '%s\n' "$OUT" | grep -c '^resume-tick: ')" "1"
 check_hit "$OUT" "resume-tick: tRun · $FX · resumed · attempt 1 · out $SIDECAR/resume.tRun." "AC1 the resumed decision line"
 LOG=$(read_stub_log)
 # The sleeper is the detachment signal: a tick that waited on its launch returns after the hold, when
@@ -364,7 +373,12 @@ if [ -n "$SLEEPER_W" ]; then
 else
   print_bad "AC1 fixture: no pid derives from the stub log's sleeper line [$SLEEPER], which the process table no longer lists or the log never carried, so the detachment arm would probe an empty value and prove nothing"
 fi
-check_hit "$LOG" "argv -p --resume $SID --dangerously-skip-permissions --max-turns 40 " "AC1 the stub was launched with the session, the flag and the turns"
+# TOOL-dWellOiledMachine-6 S11: the argv is `build_act_launch`'s, so it carries the session through
+# `--resume`, the one `--settings` grant, and neither a permission-skipping flag nor `--session-id`.
+check_hit "$LOG" " --resume $SID --max-turns 40" "AC1 the stub was launched with the session and the turns, in build_act_launch's argv"
+check_hit "$LOG" " --settings " "AC1 ...under the one --settings grant"
+check_miss "$LOG" "--dangerously-skip-permissions" "AC1 ...and no permission-skipping flag"
+check_miss "$LOG" "--session-id" "AC1 ...and no --session-id beside --resume"
 check_miss "$LOG" "done" "AC1 the stub is still running when the tick has returned"
 check_hit "$LOG" "--keepalive-id" "AC1 the payload carries its first instruction"
 check_hit "$LOG" "/unattended.sh --resume tRun --keepalive-id" "AC1 the payload names the driver beside the tick — absolute here, because the scratch kit is outside the fixture root"
@@ -381,7 +395,7 @@ check_same "AC1 one sidecar line" "$(grep -c '' "$SIDECAR/resume.tRun.log")" "1"
 check_same "AC1 the sidecar line starts with a UTC stamp" "$(grep -cE "$UTC_RE" "$SIDECAR/resume.tRun.log")" "1"
 check_hit "$(cat "$SIDECAR/resume.tRun.log")" " attempt 1 session $SID pid 999999999 pid-alive no out $SIDECAR/resume.tRun." "AC1 the sidecar line's fields"
 check_same "AC1 the launcher exists beside the log" "$(ls "$SIDECAR"/resume.tRun.*.sh 2>/dev/null | grep -c '')" "1"
-check_same "AC1 the launcher records the argv" "$(grep -c -- '--dangerously-skip-permissions --max-turns 40' "$SIDECAR"/resume.tRun.*.sh)" "1"
+check_same "AC1 the launcher records the argv" "$(grep -c -- "--resume $SID --max-turns 40" "$SIDECAR"/resume.tRun.*.sh)" "1"
 # TOOL-aGraftedHelix-8: the relaunch IS the self-heal, so the fixture's health log (I3, under its git
 # common dir) holds ONE run-resumed line naming the slug, the attempt, the session and the kill —
 # `none`, because the recorded pid is dead and nothing was killed.
@@ -612,7 +626,7 @@ check_same "AC14 an untracked record exits 0" "$RC" "0"
 check_hit "$OUT" "resume-tick: tDrop · $FX · skip · RUN.md is not tracked, and the tick launches only on a lease the index holds" "AC14 the untracked record is announced and skipped"
 check_same "AC14 the untracked record invokes nothing" "$([ -f "$STUB_LOG" ] && echo invoked || echo nothing)" "nothing"
 check_same "AC14 the untracked record writes no attempt line and no launcher" "$([ -s "$SIDECAR/resume.tDrop.log" ] && echo written || echo none) · $(ls "$SIDECAR"/resume.tDrop.*.sh 2>/dev/null | grep -c '')" "none · 0"
-check_same "AC14 one line, the skip, and no bound-run line for the tracked absent record" "$(printf '%s\n' "$OUT" | grep -c '')" "1"
+check_same "AC14 one line, the skip, and no bound-run line for the tracked absent record" "$(printf '%s\n' "$OUT" | grep -c '^resume-tick: ')" "1"
 ( cd "$FX" && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git add memory/builds/tDrop )
 run_tick_over "$TICK"
 check_hit "$OUT" "resume-tick: tDrop · $FX · resumed · attempt 1 · out " "AC14 the same record staged is launched by the same tick"
@@ -941,7 +955,7 @@ run_tick_over "$TICK" --dry-run
 check_same "AC12 a conf-less tree exits 0" "$RC" "0"
 check_hit "$OUT" "resume-tick: $WT2 · skipped: no .unattended.conf in this worktree" "AC12 the conf-less tree is skipped by name"
 check_hit "$OUT" "resume-tick: tRun · $FX · resumed · attempt 1" "AC12 the first tree's run still gets its decision line"
-check_same "AC12 two lines, one per tree" "$(printf '%s\n' "$OUT" | grep -c '')" "2"
+check_same "AC12 two lines, one per tree" "$(printf '%s\n' "$OUT" | grep -c '^resume-tick: ')" "2"
 ( cd "$FX" && git worktree remove --force "$WT2" ) >/dev/null 2>&1; rm -rf "$WT2"
 
 # ---- U13 (TOOL-aWokenSentinel-13): the tick sources the ROOT conf into its own shell before its
@@ -1008,7 +1022,7 @@ seed_log 2 "$NOW_UTC" tWt "$SIDECAR4"
 run_tick_over "$TICK"
 check_same "U13 the two-worktree walk exits 0" "$RC" "0"
 check_hit "$OUT" "resume-tick: tWt · $WT4 · skip · ATTEMPTS EXHAUSTED · last $NOW_UTC · out $SIDECAR4/resume.tWt.2.out" "U13 the worktree's record is walked under mem2 and capped by the root's 2"
-check_same "U13 one decision line, the worktree's" "$(printf '%s\n' "$OUT" | grep -c '')" "1"
+check_same "U13 one decision line, the worktree's" "$(printf '%s\n' "$OUT" | grep -c '^resume-tick: ')" "1"
 check_same "U13 the worktree's 6 wrote no launcher" "$(ls "$SIDECAR4"/resume.tWt.*.sh 2>/dev/null | grep -c '')" "0"
 check_miss "$ERR" "declares no RESUME_ATTEMPTS" "U13 the root's declaration is the one read"
 ( cd "$FX" && git worktree remove --force "$WT4" ) >/dev/null 2>&1; rm -rf "$WT4"

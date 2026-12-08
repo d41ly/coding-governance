@@ -724,6 +724,77 @@ A run's record lists its acts under `## Units`: an `acts` count and one `act | s
 row per act record added during the run. The run log's schema check admits a session id in that
 `session` cell only, and only under `trace.identity = "session"`.
 
+## The supervisor: its start, `run.host`, `runtime.relaunch`, the reconcile and the fence
+
+Each build lease this node holds gets one **supervisor**, `supervise.py run <slug> --epoch <n>`, a
+process that launches the build's acts and watches them. Nobody starts it by hand: the node tick,
+`resume-tick.sh`, starts it after its worktree scan, for each build lease whose fleet tag is this
+node's and whose status is `live` or `held`, and restarts it when it has died. Each start prints one
+line:
+
+```
+supervisor — <slug> · started · adopted <n> · killed <m>
+supervisor — <slug> · live
+supervisor — <slug> · not started: run.host os-scheduler not registered
+```
+
+`live` means the pid file `.git/gov/supervisors/<slug>.pid` names a supervisor that is still running.
+`--dry-run` names the row and starts nothing.
+
+**Where it may run: `run.host`.** The tick starts a supervisor only where the host `run.host` names is
+ready, as `hosts.py ready <name>` answers. `requesting-node` (the default) and `os-scheduler` are both
+the node tick itself, so each needs the tick registered on this node; a host with no row in the host
+adapters prints `no host adapter <name>`, and nothing starts.
+
+```toml
+[run]
+host = "requesting-node"
+```
+
+**The reconcile.** Before it starts a supervisor, the tick reads the runtime journal for every act the
+build launched that has not ended. An act whose session is still alive, whose pid is in the build's
+process ledger, and which was launched under the lease's current epoch is **adopted**: the new
+supervisor takes it over, and it is journaled `act-adopt`. Every other live act session is killed and
+journaled `act-killed`. So a supervisor that dies while an act runs leaves exactly one session on the
+item once the tick has restarted it.
+
+**One act session per act.** Every beat, once a minute, the supervisor asks the loop kit's position
+engine what runs next. An act for a role launches one session through `build_act_launch`, under the
+one `--settings` grant every act carries, never a permission-skipping flag or `--permission-mode`,
+with `--max-turns` from `RESUME_TURNS`. A second launch on an item whose session is alive is refused
+and journaled. When a session ends, the supervisor journals `act-exit`, with `witness=missing` where a
+commit the act made never passed the `commit-msg` hook, and writes the act record. Decision, backlog
+and run-record rows an act returns are committed by the supervisor alone, with `Pass: none`.
+
+**Relaunch: `runtime.relaunch`.** A session that exits non-zero, ends on an error or runs out of turns
+is launched again: `fresh` (the default) starts a new act, `resume` resumes the dead session with
+`--resume <id>`. Relaunches of one item stop at `RESUME_ATTEMPTS`, journaled `relaunch` with `cap
+reached`, and that item launches nothing more.
+
+```toml
+[runtime]
+relaunch = "resume"
+```
+
+**Limit holds.** When a session stops on a usage limit with a reset time, the supervisor launches
+nothing until that time and journals `limit-hold`; its beat goes on.
+
+**The fence.** Each beat re-reads the build lease from the remote. If another node took it over, its
+epoch moved, so the supervisor kills every act session it launched, journals `act-killed` with
+`reason=fenced` and exits 3.
+
+**Command adapters.** An item run by a command rather than a role runs only through its row at
+`point.command-adapters` in `points.toml`. A row names the commands it serves, `run` and its `class`:
+`idempotent`, safe to run twice, or `reconcile`, which adds a `probe` that exits 0 when the effect has
+already landed. The lander (`push-main.sh`) is `reconcile`, probing whether the remote already holds
+the commit, so a landing that already happened is recorded and never pushed twice; the record door
+and the bar are `idempotent`. `python supervise.py --check-adapters` refuses a row with no class,
+another class, or a `reconcile` row with no probe, and exits 1 naming each.
+
+The journal lines are `act-launch`, `act-adopt`, `act-killed`, `act-exit`, `relaunch` and
+`limit-hold`, each keyed by `act=`. `python supervise.py --fixture` runs every case over a scratch
+install.
+
 ## Session bindings: every start, the card's delivery and each compaction
 
 Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,

@@ -188,3 +188,51 @@ grant = { service = "local", scopes = [], secret = "anonymous" }
 tenancy = "local"
 retention = "none"
 region = "local"
+
+# The command adapters (TOOL-dWellOiledMachine-6 S8): the supervisor runs a command item only through its row here.
+# `commands` names the `command:<name>` actors the row serves; `run` and `probe` are argvs in which `{python}` is
+# the supervisor's interpreter, `{prefix}` the tool root this kit sits in and `{tool}` the file `anchor` of the kit
+# homed at `kit`, found by resolve_kit_dir; the item's own `args` follow `run`. `python supervise.py
+# --check-adapters` grades each row through `check_command_adapter_row`.
+[[point]]
+name = "point.command-adapters"
+purpose = "a command item's runner: the lander, the record door and the bar"
+contract = "a row declares commands, run (an argv) and class, idempotent or reconcile; a reconcile row adds probe, an argv exiting 0 where the effect has already landed (TOOL-dWellOiledMachine-6 S8)"
+
+[[adapter]]
+point = "point.command-adapters"
+name = "lander"
+commands = ["deploy.land"]
+class = "reconcile"
+run = ["bash", "{prefix}/push-main.sh"]
+probe = ["git", "merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/HEAD"]   # origin already holds the expected sha
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "record-door"
+commands = ["deploy.record"]
+class = "idempotent"         # content-addressed: a second write of one record is `exists`
+kit = "memory-tree"
+anchor = "gov_record.py"
+run = ["{python}", "{tool}"]
+tenancy = "project"
+retention = "forever"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "bar"
+commands = ["test.verdict"]
+class = "idempotent"         # re-runnable: the bar writes nothing a second run would double
+kit = "run-gates"
+anchor = "run-gates.sh"
+run = ["bash", "{tool}"]
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }

@@ -12,7 +12,8 @@ pending record; `returned` with a measured `start-event` row, `<JSON object type
 `session: pending` for `run_act` to fill from the harness's output stream. `no`, an unmeasured row or any other
 value is refused before anything starts, `launch — refused · preset-session-id <value> · the act's session
 cannot be known`, and `returned` with no such `start-event` row the same way, naming `start-event`. It returns
-`(argv, env, backend, act)`, the env copy carrying `GOV_ACT=<act>`.
+`(argv, env, backend, act)`, the env copy carrying `GOV_ACT=<act>`. Its `resume=<id>` form (TOOL-dWellOiledMachine-6
+§8 F6) appends `--resume <id>` and no `--session-id`, and records `session: <id>`.
 
 THE PENDING RECORD is `<git-common-dir>/gov/acts/<act>.md`, node-local and never committed, one `key: value`
 line per field: `act`, `item`, `work-order` (the work order's key and `task-sha`), `harness`, `session`,
@@ -74,6 +75,7 @@ import spike  # noqa: E402
 
 ACT_START_SECONDS = 60
 ACT_RE = re.compile(r"act-[0-9a-f]{12}")
+SESSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}")
 PENDING = "pending"
 WITHHELD = "withheld"
 REFUSED = "launch — refused · %s %s · the act's session cannot be known"
@@ -162,25 +164,34 @@ def write_act_session(act, session, state, repo=None):
     write_act_pending(rec, repo)
 
 
-def build_act_launch(item, work_order, harness_name, env, repo=None):
+def build_act_launch(item, work_order, harness_name, env, repo=None, resume=None):
     """One act's launch, minted (S3): `(argv, env, backend, act)`. The act id is derived and its pending record
-    written before anything starts; `launch.LaunchRefused` where the adapter's rows key no session id (67 S1)."""
-    row = harness.read_capability(harness_name, "preset-session-id")
-    value = str(row["value"]) if row else harness.UNMEASURED
-    if value == "returned":
-        event = harness.read_capability(harness_name, "start-event")
-        if not (event and ":" in str(event["value"])):
-            raise launch.LaunchRefused(REFUSED % ("start-event", event["value"] if event else harness.UNMEASURED))
-    elif value != "yes":
-        raise launch.LaunchRefused(REFUSED % ("preset-session-id", value))
-    preset = value == "yes"
+    written before anything starts; `launch.LaunchRefused` where the adapter's rows key no session id (67 S1).
+    Given `resume`, a harness session id, the launch resumes that session (TOOL-dWellOiledMachine-6 §8 F6):
+    `--resume <id>` and no `--session-id`, the preset branch and its refusal skipped, the record's `session`
+    reading `<id>`, since a resumed session keeps its parent's id."""
+    preset = False
+    if resume is not None and not SESSION_RE.fullmatch(str(resume)):   # never a flag riding in as the id
+        raise launch.LaunchRefused("launch — refused · resume %r is not a session id" % str(resume)[:40])
+    if resume is None:
+        row = harness.read_capability(harness_name, "preset-session-id")
+        value = str(row["value"]) if row else harness.UNMEASURED
+        if value == "returned":
+            event = harness.read_capability(harness_name, "start-event")
+            if not (event and ":" in str(event["value"])):
+                raise launch.LaunchRefused(REFUSED % ("start-event", event["value"] if event else harness.UNMEASURED))
+        elif value != "yes":
+            raise launch.LaunchRefused(REFUSED % ("preset-session-id", value))
+        preset = value == "yes"
     argv, env, backend = launch.launch_act(item, work_order, harness_name, env)
     launch_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     node = profile.resolve_repo_fleet_tag(repo or os.getcwd()) or "none"
     key = str(work_order.get("key") or "none")
     act = derive_act_id(node, key, launch_utc)
-    session = str(uuid.uuid4()) if preset else PENDING
-    if preset:
+    session = str(resume) if resume is not None else str(uuid.uuid4()) if preset else PENDING
+    if resume is not None:
+        argv = argv + ["--resume", session]
+    elif preset:
         argv = argv + ["--session-id", session]
     write_act_pending({"act": act, "item": item, "work-order": "%s·task-sha %s" % (key, work_order.get("task-sha") or "none"),
                        "harness": harness_name, "session": session, "node": node, "cause": key,

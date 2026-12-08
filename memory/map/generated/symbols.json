@@ -238,6 +238,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "Fixture",
+      "kind": "class",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "GIT",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -796,6 +801,11 @@
       "id": "StructureDrift",
       "kind": "class",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "Supervisor",
+      "kind": "class",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "TableConflict",
@@ -6648,6 +6658,11 @@
       "file": "tools/runtime/grants.py"
     },
     {
+      "id": "check_adapters",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "check_admit",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -6696,6 +6711,11 @@
       "id": "check_alive",
       "kind": "function",
       "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "check_alive_count",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "check_all",
@@ -6751,6 +6771,11 @@
       "id": "check_argv",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "check_argv",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "check_argv_of",
@@ -7423,6 +7448,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "check_command_adapter_row",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "check_commands",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -7441,6 +7471,11 @@
       "id": "check_commit_message",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_commit_witnessed",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "check_commitment",
@@ -10788,6 +10823,11 @@
       "file": "tools/memory-tree/row_grammar.py"
     },
     {
+      "id": "check_relaunch_due",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "check_release_pin",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -11156,6 +11196,11 @@
       "id": "check_run_call",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "check_run_host",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "check_run_mandate",
@@ -23230,6 +23275,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/workspace.py"
     },
     {
@@ -26843,6 +26893,11 @@
       "file": "tools/runtime/harness.py"
     },
     {
+      "id": "read_adapter_rows",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "read_adapter_table",
       "kind": "function",
       "file": "tools/runtime/harness.py"
@@ -27531,6 +27586,11 @@
       "id": "read_build_lease",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "read_build_lease",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "read_build_records",
@@ -29958,6 +30018,11 @@
       "file": "tools/runtime/journal.py"
     },
     {
+      "id": "read_journal_fields",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "read_journal_linenos",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -30236,6 +30301,11 @@
       "id": "read_lang_modes",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_last_result",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "read_last_seconds",
@@ -31630,6 +31700,11 @@
     {
       "id": "read_pid_image",
       "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "read_pid_image",
+      "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
@@ -32751,6 +32826,11 @@
       "id": "read_result_fa5",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "read_resume_argv",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "read_retag_plan",
@@ -33883,6 +33963,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_stall_reset",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "read_stand_ins",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
@@ -34926,6 +35011,11 @@
       "id": "read_utc_now",
       "kind": "function",
       "file": "tools/runtime/facts.py"
+    },
+    {
+      "id": "read_utc_now",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "read_utc_now",
@@ -37171,6 +37261,11 @@
       "id": "render_act_line",
       "kind": "function",
       "file": "tools/runtime/next.py"
+    },
+    {
+      "id": "render_adapter_argv",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "render_affordance_exempt",
@@ -39743,6 +39838,11 @@
       "file": "tools/workflows/review_replay.py"
     },
     {
+      "id": "resolve_common_dir",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "resolve_compare_base",
       "kind": "function",
       "file": "tools/gate-lint/coverage_join.py"
@@ -41061,6 +41161,11 @@
       "id": "resolve_pattern_sets",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "resolve_pid_path",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "resolve_placeholder_raw",
@@ -43443,6 +43548,11 @@
       "file": "tools/run-gates/regen.py"
     },
     {
+      "id": "run_command_item",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_commit",
       "kind": "function",
       "file": "tools/govkit/shims.py"
@@ -43783,6 +43893,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_exit_wait",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_expand",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -44021,6 +44136,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_fixture",
@@ -44540,6 +44660,11 @@
     {
       "id": "run_git",
       "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
       "file": "tools/runtime/workspace.py"
     },
     {
@@ -44936,6 +45061,11 @@
       "id": "run_kit_check",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "run_kit_tool",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_kit_verb",
@@ -45663,6 +45793,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "run_plant_adapters",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_append_edited",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45773,6 +45908,11 @@
       "file": "tools/runtime/commit_keys.py"
     },
     {
+      "id": "run_plant_host_unregistered",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_ignored_conf",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45788,9 +45928,19 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_kill_restart",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_laundering",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_limit",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_plant_merge",
@@ -45823,6 +45973,11 @@
       "file": "tools/runtime/commit_keys.py"
     },
     {
+      "id": "run_plant_one_act",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_populated_empty_armed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45853,6 +46008,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_relaunch",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_rename",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45873,9 +46033,24 @@
       "file": "tools/runtime/commit_keys.py"
     },
     {
+      "id": "run_plant_shared_row",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_start",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_sweep",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "run_plant_takeover",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_plant_two_nodes",
@@ -46351,6 +46526,11 @@
       "id": "run_recommend",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_reconcile",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "run_record_deviation",
@@ -47278,6 +47458,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_stub_wait",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_su",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -47311,6 +47496,11 @@
       "id": "run_suggest_tag",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "run_supervisors",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "run_sweep",
@@ -47466,6 +47656,11 @@
       "id": "run_tree_kill",
       "kind": "function",
       "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_trigger",
@@ -53593,6 +53788,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_binding_sh",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "write_binding_text",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
@@ -56061,6 +56261,11 @@
       "id": "write_responses",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "write_resume_argv",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "write_retained_lines",

@@ -12,8 +12,10 @@
 # idle-on-error, hung, locked out or dead gets nothing from them. This script does not share the
 # session's process: every ten minutes it walks every worktree of the repo, asks the driver beside
 # it `--liveness` about every run whose lease names a session, and on `STALE` kills the recorded
-# pid's tree, appends an attempt line and launches `claude -p --resume <session>` DETACHED with a
-# payload that forbids re-parking. Everything it decides from is `--liveness`'s output: it never
+# pid's tree, appends an attempt line and launches the session resumed DETACHED with a payload that
+# forbids re-parking, its argv the runtime kit's `build_act_launch` builds (TOOL-dWellOiledMachine-6
+# S11). Then it starts the supervisor of each build lease this node holds (S2, below). Everything it
+# decides from is `--liveness`'s output: it never
 # re-derives `stale`, `pid-alive` or the terminal predicate, because a second spelling of any of
 # them is the two-answers class the driver's `--liveness` exists to remove.
 #
@@ -39,7 +41,8 @@
 #     alive                                  or past the stale bound (a resumed session that hung), and the
 #                                            recorded pid's with it — then the row below
 #   STALE, under the cap, logged in       -> append the attempt line, launch detached, resumed · attempt <n> · out <path>
-#   ...and the launch reported no pid     -> launch failed: <the launcher's first line> (the line stays and counts)
+#   ...and the argv was refused, or the   -> launch failed: <the refusal or the launcher's first line> (the line
+#     launch reported no pid                 stays and counts)
 # The login row PRECEDES the kill row and the order is the point: a kill is useful only where a
 # launch will follow, so the probe that decides whether one can happen runs first, and
 # a logged-out node kills nothing (TOOL-aWokenSentinel-12 owns that ordering's proof). `--dry-run`
@@ -56,8 +59,9 @@
 # resumer re-records the lease's pid as its own child, so that pair is still killed and relaunched.
 #
 # THE MANDATE IS THE INDEX, NOT THE FILESYSTEM (the closing review's id 1). This script hands a
-# session id to `claude -p --dangerously-skip-permissions`, and the record it reads that id from
-# must be one the owner's act put in the index — `stage_or_fail` writes it there at --preflight and
+# session id to a headless `claude -p --resume`, launched under the one `--settings` grant the runtime
+# kit's `build_act_launch` carries and never a permission-skipping flag (TOOL-dWellOiledMachine-6 S11),
+# and the record it reads that id from must be one the owner's act put in the index — `stage_or_fail` writes it there at --preflight and
 # at --resume --keepalive-id — never a file an `acceptEdits` session, a sub-agent or an injected edit
 # dropped under a worktree. So the lease is read from the INDEX BLOB (`git grep --cached`), an
 # untracked RUN.md is announced and skipped, and a tracked one whose working copy differs from its
@@ -79,7 +83,7 @@
 # later process took is not the launch, whatever its image, because it started after the stamp
 # (round 2, defect A). Alive with the tree unmoved since the launch and the line inside
 # `--liveness`'s `stale-bound`, the resumer has not produced its first turn yet — throttled, or
-# still starting — and a second launch would put two skip-permissions agents on one tree, so the
+# still starting — and a second launch would put two resumed agents on one tree, so the
 # tick skips; alive with the tree moved since, the resumed session ran and then hung; alive with the
 # line past the bound and the tree still unmoved, it hung before its first turn. Both hung cases are
 # what the tree kill exists for, so its tree is killed beside the recorded pid's, the run is
@@ -471,6 +475,26 @@ measure_node_due() {
   "$RK_PY" "$RK_DIR/facts.py" measure-node --due --repo "$ROOT" </dev/null >&2 || :
 }
 
+# THE RESUME ARGV (TOOL-dWellOiledMachine-6 S11, its M3 fold): the runtime kit's `supervise.py
+# resume-argv <slug> <session> <payload file>`, run in the worktree with the python the inline block
+# resolves, writes the words `build_act_launch` built, NUL-separated, to `<stem>.argv`, and the payload
+# rides `<stem>.payload`. -> 0 with RA_ARGV, or 1 with RA_WHY, the refusal's last line.
+RA_ARGV=(); RA_WHY=""
+read_resume_argv() { # worktree · slug · session · payload · file stem
+  local w rc
+  RA_ARGV=(); RA_WHY=""
+  resolve_runtime_kit supervise.py || { RA_WHY=$RK_WHY; return 1; }
+  printf '%s' "$4" > "$5.payload" || { RA_WHY="the payload file cannot be written: $5.payload"; return 1; }
+  (cd "$1" && "$RK_PY" "$RK_DIR/supervise.py" resume-argv "$2" "$3" "$5.payload" </dev/null >"$5.argv" 2>"$5.err"); rc=$?
+  if [ "$rc" != 0 ]; then
+    RA_WHY=$(tail -n 1 -- "$5.err" 2>/dev/null | tr -d '\r'); RA_WHY=${RA_WHY:-resume-argv exited $rc}
+    rm -f -- "$5.payload" "$5.argv" "$5.err"; return 1
+  fi
+  while IFS= read -r -d '' w; do RA_ARGV+=("$w"); done < "$5.argv"
+  rm -f -- "$5.payload" "$5.argv" "$5.err"
+  [ "${#RA_ARGV[@]}" -gt 0 ] || { RA_WHY="resume-argv printed no argv"; return 1; }
+}
+
 # ONE BOUND RUN, the decision table above. The sidecar root is the library's one derivation, called
 # with cwd in the worktree so it answers THAT tree's git dir, made absolute because the main
 # worktree's answer is the relative `.git`.
@@ -567,6 +591,16 @@ run_tick() { # worktree · slug · session · host
   # THE ATTEMPT LINE, appended BEFORE the launch, so a tick that dies mid-launch still counts; the
   # launched pid is written onto it AFTER, because it exists only then.
   printf '%s attempt %s session %s pid %s pid-alive %s out %s\n' "$utc" "$n" "$sid" "$RL_PID" "$RL_ALIVE" "$out" >> "$log"
+  TICK_HEALTH_LOG=${TICK_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
+  # THE ARGV IS THE RUNTIME KIT'S (TOOL-dWellOiledMachine-6 S11): `supervise.py resume-argv` runs
+  # `build_act_launch` with `resume=<session>` in the worktree, so the resume carries the one
+  # `--settings` grant, `--resume <session>` and no `--session-id`, and no hand-built argv remains
+  # here. The words arrive NUL-separated in a file, never through `$( )`. A refusal, or a kit that
+  # does not resolve, is a failed launch whose attempt line stays and counts.
+  if ! read_resume_argv "$wt" "$slug" "$sid" "$payload" "$sidecar/resume.$slug.$stamp"; then
+    add_health_event "$TICK_HEALTH_LOG" resume-tick resume-failed "$slug attempt $n $RA_WHY"
+    print_decision "$slug" "$wt" "launch failed: $RA_WHY"; return 0
+  fi
   # THE LAUNCHER: five statements, and the record of what was launched, argv included. The
   # GOV_SESSION_KIND export marks the resume a machine launch, so its session binding reads
   # `owner: machine` and never `yes` (TOOL-dWellOiledMachine-77). The PATH
@@ -584,14 +618,14 @@ run_tick() { # worktree · slug · session · host
     printf 'export GOV_SESSION_KIND=machine\n'
     printf 'export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0\n'
     printf 'cd %q || exit 2\n' "$wt"
-    printf 'claude -p --resume %q --dangerously-skip-permissions --max-turns %q %q </dev/null >%q 2>&1\n' "$sid" "$RESUME_TURNS" "$payload" "$out"
+    printf '%q ' "${RA_ARGV[@]}"
+    printf -- '--max-turns %q </dev/null >%q 2>&1\n' "$RESUME_TURNS" "$out"
   } > "$launcher"
   run_detached "$launcher" "$sidecar/resume.$slug.$stamp.pid"
   # A launch that reported no pid is announced as a failure, never as `resumed`; its line stays and
   # counts, because the cap is what ends a launch that fails every time (round 2, defect C).
   # BOTH OUTCOMES ARE LOGGED (I3, TOOL-aGraftedHelix-8), each beside the line it already prints:
   # a relaunch is the self-heal, and a relaunch that failed is the heal the card must not miss.
-  TICK_HEALTH_LOG=${TICK_HEALTH_LOG:-$(resolve_health_log "$ROOT")}
   if [ -z "$RD_PID" ]; then
     add_health_event "$TICK_HEALTH_LOG" resume-tick resume-failed "$slug attempt $n $RD_FIRST"
     print_decision "$slug" "$wt" "launch failed: $RD_FIRST"; return 0
@@ -710,6 +744,130 @@ run_journal_prune() {
   return 0
 }
 
+# THE SUPERVISORS (TOOL-dWellOiledMachine-6 S2, S3, S6), once per tick after the worktree scan: for
+# each build lease `--claims` lists (a row whose name holds no `/`) whose fleet tag is this node's,
+# the library's `resolve_fleet_tag`, and whose status is `live` or `held`, a pid file
+# `<git-common-dir>/gov/supervisors/<slug>.pid` naming a pid `check_pid_alive` reads `yes`, under its
+# image and stamp, prints `supervisor — <slug> · live`. Otherwise `run.host`, through the policy
+# kit's `policy-shim.sh get`, names the host `hosts.py ready` asks of; the reconcile below runs; and
+# `run_detached` starts `supervise.py run <slug> --epoch <n> [--adopt <act>]...` with the two knobs
+# this tick read, printing `supervisor — <slug> · started · adopted <n> · killed <m>`. The tick writes
+# the pid file first, with the launcher's pid, so a tick inside the supervisor's start reads it live.
+# `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
+# lease prints none. How many restarts an hour allows is TOOL-dWellOiledMachine-47's.
+RS_COMMON=""
+run_supervisors() {
+  local claimsf leasef me="" name fleet status _rest pidf spid sutc simg epoch launcher log
+  resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
+  RS_COMMON=$(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || RS_COMMON=""
+  [ -n "$RS_COMMON" ] || { echo "resume-tick: supervisor — not checked · the git common dir is unread" >&2; return 0; }
+  claimsf=$(mktemp) && leasef=$(mktemp) || { echo "resume-tick: supervisor — not checked · no scratch file" >&2; return 0; }
+  if ! (cd "$ROOT" && bash "$DRIVER" --claims </dev/null >"$claimsf" 2>/dev/null); then
+    echo "resume-tick: supervisor — not checked · --claims did not answer" >&2; rm -f "$claimsf" "$leasef"; return 0
+  fi
+  while IFS=$'\t' read -r -u 7 name fleet status _rest; do
+    name=${name%$'\r'}; status=${status%$'\r'}
+    case "$name" in ""|*/*|*:*|*" "*) continue ;; esac
+    case "$status" in live|held) ;; *) continue ;; esac
+    if [ -z "$me" ]; then
+      me=$(resolve_fleet_tag) || { echo "supervisor — $name · not started: this node's fleet tag is unread · $me"; me=""; continue; }
+    fi
+    [ "$fleet" = "$me" ] || continue
+    pidf="$RS_COMMON/gov/supervisors/$name.pid"; spid=""; sutc=""; simg=""
+    [ -f "$pidf" ] && IFS=' ' read -r spid sutc simg < "$pidf"
+    simg=${simg%$'\r'}
+    if [ -n "$spid" ] && [ "$(check_pid_alive "$spid" "$simg" "$sutc")" = yes ]; then
+      echo "supervisor — $name · live"; continue
+    fi
+    if [ "$DRY_RUN" = 1 ]; then echo "supervisor — $name · would start (dry-run)"; continue; fi
+    check_run_host "$name" || continue
+    (cd "$ROOT" && bash "$DRIVER" --lease status build "$name" </dev/null >"$leasef" 2>/dev/null)
+    epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$leasef" | tr -d '\r')
+    case "$epoch" in ""|*[!0-9]*) echo "supervisor — $name · not started: the lease's epoch is unread"; continue ;; esac
+    run_reconcile "$name" "$epoch"
+    mkdir -p "${pidf%/*}" || { echo "supervisor — $name · not started: ${pidf%/*} cannot be created"; continue; }
+    launcher="${pidf%.pid}.sh"; log="${pidf%.pid}.log"
+    {
+      printf 'export PATH=%q\n' "$PATH"
+      printf 'export RESUME_ATTEMPTS=%q RESUME_TURNS=%q\n' "$RESUME_ATTEMPTS" "$RESUME_TURNS"
+      printf 'cd %q || exit 2\n' "$ROOT"
+      printf '%q %q run %q --epoch %q' "$RK_PY" "$RK_DIR/supervise.py" "$name" "$epoch"
+      [ "${#RC_ADOPT[@]}" -eq 0 ] || printf ' %q' "${RC_ADOPT[@]}"
+      printf ' </dev/null >>%q 2>&1\n' "$log"
+    } > "$launcher"
+    run_detached "$launcher" "${pidf%.pid}.started"
+    [ -n "$RD_PID" ] || { echo "supervisor — $name · start failed: $RD_FIRST"; continue; }
+    printf '%s %s %s\n' "$RD_PID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(read_pid_image "$RD_PID" || echo absent)" > "$pidf"
+    echo "supervisor — $name · started · adopted $(( ${#RC_ADOPT[@]} / 2 )) · killed $RC_NKILLED"
+  done 7<"$claimsf"
+  rm -f "$claimsf" "$leasef"
+  return 0
+}
+
+# RUN.HOST (S3): the policy kit's `policy-shim.sh get run.host`, its `"value"` read off the JSON, asked
+# of `hosts.py ready <name>`: exit 0 starts, since `requesting-node` and `os-scheduler` are both this
+# tick; 1 is not registered; 2 is no such host, or could not ask. -> 0 to start, else 1 having printed
+# the one `supervisor — <slug> · not started: ...` line.
+check_run_host() { # slug
+  local d top shim out host hout hrc
+  d=$(resolve_kit_dir "$RK_PY" policy policy-shim.sh "$KIT_DIR" 2>/dev/null) || d=""
+  top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null) || top=""
+  shim="$top/$d/policy-shim.sh"
+  { [ -n "$d" ] && [ -f "$shim" ]; } || { echo "supervisor — $1 · not started: could not ask · no policy kit holding policy-shim.sh"; return 1; }
+  if ! out=$(cd "$ROOT" && bash "$shim" get run.host </dev/null 2>&1); then
+    echo "supervisor — $1 · not started: could not ask · run.host is unread: $(printf '%s\n' "$out" | tail -n 1 | tr -d '\r')"; return 1
+  fi
+  host=${out##*'"value": "'}; host=${host%%'"'*}
+  hout=$(cd "$ROOT" && "$RK_PY" "$RK_DIR/hosts.py" ready "$host" </dev/null 2>&1); hrc=$?
+  hout=$(printf '%s\n' "$hout" | tail -n 1 | tr -d '\r')
+  case "$hrc:$hout" in
+    0:*) return 0 ;;
+    1:*) echo "supervisor — $1 · not started: run.host $host not registered" ;;
+    *"· no such host ·"*) echo "supervisor — $1 · not started: no host adapter $host" ;;
+    *) echo "supervisor — $1 · not started: could not ask · ${hout#*could not ask · }" ;;
+  esac
+  return 1
+}
+
+# THE RECONCILE BEFORE THE FIRST BEAT (S6, §8 F2: here, with this tick's own liveness probe and tree
+# kill, never a second spelling in Python). Every `act-launch` line of the slug in the runtime journal
+# with no `act-exit` or `act-killed` after it is a candidate. One whose pid has a ledger row in
+# `<git-common-dir>/unattended/<slug>.procs`, reads `yes` to `check_pid_alive` under its image and
+# stamp, and was launched under the lease's current epoch is adopted, journaled `act-adopt` and passed
+# on as `--adopt <act>`; every other live candidate has its tree killed and is journaled `act-killed`.
+# A dead one is left to the process monitor's sweep. The slot reservation an adoption rebuilds is
+# TOOL-dWellOiledMachine-9's to add here. -> RC_ADOPT, `--adopt <act>` pairs, and RC_NKILLED.
+RC_ADOPT=(); RC_NKILLED=0
+run_reconcile() { # slug · epoch
+  local jf ledger candf a pid ep img utc key alive
+  RC_ADOPT=(); RC_NKILLED=0
+  jf="$RS_COMMON/runlog/runtime.log"; ledger="$RS_COMMON/unattended/$1.procs"
+  [ -f "$jf" ] || return 0
+  candf=$(mktemp) || return 0
+  awk -F'\t' -v s="$1" '
+    { split("", f); for (i = 1; i <= NF; i++) { k = $i; sub(/=.*/, "", k); f[k] = substr($i, length(k) + 2) } }
+    f["slug"] != s { next }
+    f["class"] == "act-launch" { if (!(f["act"] in row)) order[++n] = f["act"]
+                                 row[f["act"]] = f["pid"] "\t" f["epoch"] "\t" f["image"] "\t" f["utc"] "\t" f["key"]; done[f["act"]] = 0 }
+    f["class"] == "act-exit" || f["class"] == "act-killed" { done[f["act"]] = 1 }
+    END { for (i = 1; i <= n; i++) if (!done[order[i]]) print order[i] "\t" row[order[i]] }' "$jf" > "$candf"
+  while IFS=$'\t' read -r -u 6 a pid ep img utc key; do
+    case "$pid" in ""|*[!0-9]*) continue ;; esac
+    alive=$(check_pid_alive "$pid" "$img" "$utc")
+    [ "$alive" = yes ] || continue
+    if [ "$ep" = "$2" ] && grep -q "^$pid " "$ledger" 2>/dev/null; then
+      RC_ADOPT+=(--adopt "$a")
+      (cd "$ROOT" && "$RK_PY" "$RK_DIR/journal.py" write act-adopt "act=$a" "slug=$1" "key=$key" "epoch=$2" "pid=$pid" </dev/null >/dev/null 2>&1)
+    else
+      run_kill_tree "$pid"; RC_NKILLED=$((RC_NKILLED + 1))
+      (cd "$ROOT" && "$RK_PY" "$RK_DIR/journal.py" write act-killed "act=$a" "slug=$1" "key=$key" "epoch=$ep" "pid=$pid" reason=reconcile </dev/null >/dev/null 2>&1)
+    fi
+  done 6<"$candf"
+  rm -f "$candf"
+  return 0
+}
+
 scan_worktrees
+run_supervisors
 run_journal_prune
 exit 0

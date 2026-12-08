@@ -1,0 +1,1113 @@
+#!/usr/bin/env python3
+"""supervise.py — the supervisor (I21, TOOL-dWellOiledMachine-6): one process per build lease this node holds,
+started and restarted by the node tick (`resume-tick.sh`'s `run_supervisors`), launching one act session per role
+act and running command items only through their adapter rows.
+
+    python supervise.py run <slug> --epoch <n> [--adopt <act>]...   the supervisor, beating until its fence moves (exit 3)
+                                                                     or its lease ends (exit 0)
+    python supervise.py --check-adapters [<points file>]             every point.command-adapters row through
+                                                                     check_command_adapter_row: 0 · 1 a refused row · 2 unread
+    python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
+    python supervise.py --fixture [--plant <case>]                   AC1 to AC8 over a scratch install
+
+THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
+tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
+supervisor's start reads it live; the supervisor rewrites it with its own at start and removes it at its exit.
+
+A BEAT, every SUPERVISOR_BEAT_SECONDS, in order (S1): the fence (S7), the build lease re-read from the remote, its
+fleet tag and status through the unattended kit's `--claims` and its epoch as the sixth TAB field of `--lease
+status build <slug>`; an epoch past the one this process was started with, or a fleet tag other than the one its
+first read saw, kills every act session it launched through `reap.py --kill`, journals `act-killed` with
+`reason=fenced`, removes the pid file and exits 3. Then each act session that ended: `act-exit` with
+`witness=missing` where a commit it made has no `commit-msg` line in `<git-common-dir>/gov/commit-witness.log`, its
+act record through `act.write_act_record`, the `shared_rows` its JSON result returns committed alone (S10), and a
+relaunch where it exited non-zero, as an error or at `--max-turns` (S5). Then the owner's controls: a `held` lease
+launches nothing; neither does a limit hold (S9), the newest stall line whose payload's `quotaLimits` reads
+`rejected` with a `resetsAt` still ahead, journaled `limit-hold` once per reset. Then the pending relaunches and
+the position engine's answer, `position.py <slug> --json` of the loop kit: an `act` whose actor is `role:<name>`
+launches one act session (S4), `command:<name>` runs through its adapter row (S8). Last, `unattended.sh --beat
+<slug>`, the lease's liveness. Every sibling kit is a process found by `launch.resolve_kit_dir` from this kit's
+directory, since a kit imports no sibling kit.
+
+A LAUNCH (S4): the instance key live already is refused and journaled; else the workspace from
+`workspace.allocate_workspace`, the argv and env from `act.build_act_launch` (the work order's `epoch` the lease
+epoch), the binding through `bindings.sh write_binding`, `--max-turns` from RESUME_TURNS appended, the session
+started detached in the workspace, its pid appended to the slug's process ledger `<git-common-dir>/unattended/
+<slug>.procs` in `write_proc_record`'s line shape, and `act-launch` journaled with `act`, `key`, `epoch`, `pid`
+and `image`. A refused launch journals `refusal`, `act=none` where no act was minted.
+
+A RELAUNCH (S5) reads `runtime.relaunch` through the policy kit's `get`: `fresh` a new act, `resume`
+`build_act_launch(..., resume=<the dead act's session>)`; `get`'s exit 2 journals `relaunch` with
+`refused · runtime.relaunch` and its stderr line. Relaunches of one instance key stop at RESUME_ATTEMPTS, counted
+over its `relaunch · launched` lines: past it `cap reached`. A key whose relaunch was refused or capped launches
+nothing more. RESUME_ATTEMPTS and RESUME_TURNS ride the environment the tick starts this process with, the values
+its `read_bound_key` read, else the tick's kit defaults.
+
+WHAT IT DOES NOT CHECK: the work order's text, a fixed sentence naming the item until dBoundRoles' renderer lands;
+slot reservations (TOOL-dWellOiledMachine-9); the hold's ceiling and lifetime relaunch counting
+(TOOL-dWellOiledMachine-47, -46); that an adopted act's exit code is known: an adopted session's exit reads its
+result line alone. A command item runs inline, so a beat waits on it at most COMMAND_BOUND seconds. The fixture's
+binding write and workspace are recorded stand-ins: `bindings.py` and `workspace.py` grade those writers.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import act  # noqa: E402
+import hosts  # noqa: E402
+import journal  # noqa: E402
+import launch  # noqa: E402
+import points  # noqa: E402
+
+SAY = "supervisor"
+SUPERVISOR_BEAT_SECONDS = 60   # a sixth of the tick's ten-minute period, so a moved fence is read within a minute
+BOUND = 120                    # seconds a sibling kit's verb may take
+COMMAND_BOUND = 3600           # seconds a command item may take; the bar is the longest
+POINT = "point.command-adapters"
+ADAPTER_CLASSES = ("idempotent", "reconcile")
+LIVE_STATUSES = ("live", "held")
+HARNESS = "claude-code"
+RESUME_ATTEMPTS_DEFAULT = 6    # resume-tick.sh's kit defaults
+RESUME_TURNS_DEFAULT = 40
+LAUNCHED = "launched"
+
+
+# ------------------------------------------------------------------------------------------ small reads
+def read_utc_now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def run_git(cwd, *args):
+    """-> (rc, stdout stripped) of git in `cwd`."""
+    p = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", stdin=subprocess.DEVNULL, timeout=BOUND)
+    return p.returncode, p.stdout.strip()
+
+
+def resolve_common_dir(repo) -> pathlib.Path:
+    rc, out = run_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if rc or not out:
+        raise ValueError(f"{SAY} — refused · {repo} is not a git repository")
+    return pathlib.Path(out)
+
+
+def resolve_pid_path(repo, slug) -> pathlib.Path:
+    return resolve_common_dir(repo) / "gov" / "supervisors" / f"{slug}.pid"
+
+
+def read_pid_image(pid):
+    """The image holding `pid`, as the unattended library's `read_pid_image` reads it; None where none."""
+    try:
+        if os.name == "nt":
+            p = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=60)
+            row = next((ln for ln in p.stdout.splitlines() if f'"{pid}"' in ln), "")
+            return row.split('","')[0].strip('"') or None
+        p = subprocess.run(["ps", "-o", "comm=", "-p", str(pid)], capture_output=True, text=True, timeout=60)
+        return p.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def run_tree_kill(pid):
+    """Kill `pid`'s tree: `taskkill /T` on Windows, its process group elsewhere; best-effort."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=60)
+        else:
+            import signal
+            try:
+                os.killpg(int(pid), signal.SIGKILL)
+            except OSError:
+                os.kill(int(pid), signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+
+
+def read_stall_reset(line):
+    """S9: the reset of a stall line `<utc> <session> <error class> <payload JSON>` as a UTC instant, where the
+    payload's `quotaLimits.status` reads `rejected` and its `resetsAt` is epoch seconds (the shape
+    `extract.py#_scan_assistant` reads); else None, which holds nothing."""
+    parts = str(line).rstrip("\r\n").split(" ", 3)
+    if len(parts) < 4:
+        return None
+    try:
+        payload = json.loads(parts[3])
+    except ValueError:
+        return None
+    quota = payload.get("quotaLimits") if isinstance(payload, dict) else None
+    if not (isinstance(quota, dict) and quota.get("status") == "rejected"):
+        return None
+    at = quota.get("resetsAt")
+    if isinstance(at, bool) or not isinstance(at, (int, float)):
+        return None
+    try:
+        return datetime.datetime.fromtimestamp(at, datetime.timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
+# ------------------------------------------------------------------------------------------ command adapters
+def check_argv(value) -> bool:
+    return isinstance(value, list) and bool(value) and all(isinstance(w, str) and w for w in value)
+
+
+def check_command_adapter_row(row):
+    """S8: why `row` is refused, or None: no `class`, another class, a `reconcile` row with no `probe`, a `run`
+    or `probe` that is no argv, or `commands` that is no list of names."""
+    cls = row.get("class")
+    if cls is None:
+        return "no class"
+    if cls not in ADAPTER_CLASSES:
+        return f"class {cls!r} is none of {', '.join(ADAPTER_CLASSES)}"
+    if not check_argv(row.get("run")):
+        return "run is not an argv"
+    if cls == "reconcile" and "probe" not in row:
+        return "a reconcile row with no probe"
+    if "probe" in row and not check_argv(row["probe"]):
+        return "probe is not an argv"
+    if not check_argv(row.get("commands")):
+        return "commands is not a list of command names"
+    if any("{tool}" in w for w in row["run"] + row.get("probe", [])) and not (row.get("kit") and row.get("anchor")):
+        return "{tool} with no kit and anchor"
+    return None
+
+
+def read_adapter_rows(path=None) -> list:
+    """The `[[adapter]]` rows at point.command-adapters; OSError or TOMLDecodeError where unreadable."""
+    return [a for a in points.read_points(path)[1] if a.get("point") == POINT]
+
+
+def check_adapters(path) -> int:
+    shown = pathlib.Path(path).as_posix()
+    try:
+        rows = read_adapter_rows(path)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        print(f"{SAY}: {shown} is unreadable: {exc}", file=sys.stderr)
+        return 2
+    if not rows:   # an empty population is no pass
+        print(f"{SAY}: {shown} holds no [[adapter]] at {POINT}", file=sys.stderr)
+        return 2
+    refused = 0
+    for row in rows:
+        why = check_command_adapter_row(row)
+        if why:
+            refused += 1
+            print(f"{SAY}: {shown} · {POINT}/{row.get('name')} · {why}")
+    print(f"{SAY}: {len(rows)} command adapter row(s), {refused} refused")
+    return 1 if refused else 0
+
+
+def render_adapter_argv(argv, row, here):
+    """`argv` with `{python}`, `{prefix}` and `{tool}` filled; LookupError where `{tool}`'s kit does not resolve."""
+    subs = {"{python}": sys.executable, "{prefix}": str(pathlib.Path(here).parent)}
+    if any("{tool}" in w for w in argv):
+        subs["{tool}"] = str(launch.resolve_kit_dir(row["kit"], row["anchor"], here) / row["anchor"])
+    out = []
+    for word in argv:
+        for k, v in subs.items():
+            word = word.replace(k, v)
+        out.append(word)
+    return out
+
+
+def run_command_item(row, here, repo, args=()):
+    """S8: one command item through its row -> (`witnessed` or `ran`, exit). A `reconcile` row's probe runs first,
+    and its exit 0 is the landed effect, recorded as the item's witness and not run again."""
+    if check_command_adapter_row(row):
+        raise ValueError(f"{SAY} — refused · {POINT}/{row.get('name')} · {check_command_adapter_row(row)}")
+    if row["class"] == "reconcile":
+        p = subprocess.run(render_adapter_argv(row["probe"], row, here), cwd=str(repo), stdin=subprocess.DEVNULL,
+                           capture_output=True, timeout=BOUND)
+        if p.returncode == 0:
+            return "witnessed", 0
+    argv = render_adapter_argv(row["run"], row, here) + [str(a) for a in args]
+    if argv[0] == "bash":
+        argv[0] = hosts.resolve_bash(argv[1] if len(argv) > 1 else "")
+    p = subprocess.run(argv, cwd=str(repo), stdin=subprocess.DEVNULL, capture_output=True, timeout=COMMAND_BOUND)
+    return "ran", p.returncode
+
+
+# ------------------------------------------------------------------------------------------ sibling kits
+def run_kit_tool(here, home, anchor, args, cwd, env=None):
+    """A sibling kit's verb as a bounded process -> (rc, stdout, stderr); rc 2 naming why where it cannot run."""
+    try:
+        path = launch.resolve_kit_dir(home, anchor, here) / anchor
+    except LookupError as exc:
+        return 2, "", str(exc)
+    head = [hosts.resolve_bash(str(path)), str(path)] if anchor.endswith(".sh") else [sys.executable, str(path)]
+    try:
+        p = subprocess.run(head + [str(a) for a in args], cwd=str(cwd), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=BOUND, env=env)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 2, "", f"{type(exc).__name__}: {exc}"
+    return p.returncode, p.stdout, p.stderr
+
+
+def read_build_lease(here, repo, slug):
+    """S7: {"fleet", "status", "epoch"} of the build lease of `slug`; {} where the remote holds none; None unread."""
+    rc, out, _err = run_kit_tool(here, "unattended", "unattended.sh", ["--claims"], repo)
+    if rc:
+        return None
+    row = next((ln.split("\t") for ln in out.splitlines() if ln.split("\t")[0] == slug), None)
+    if row is None or len(row) < 3:
+        return {}
+    rc, out, _err = run_kit_tool(here, "unattended", "unattended.sh", ["--lease", "status", "build", slug], repo)
+    fields = out.strip().split("\t")
+    if rc or len(fields) < 6 or not fields[5].isdigit():
+        return None
+    return {"fleet": row[1], "status": row[2], "epoch": int(fields[5])}
+
+
+def read_last_result(path):
+    """The last stdout line of an act session that parses as a JSON object, or None."""
+    try:
+        text = pathlib.Path(path).read_bytes().decode("utf-8", "replace")
+    except OSError:
+        return None
+    for line in reversed(text.splitlines()):
+        try:
+            obj = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            return obj
+    return None
+
+
+def check_relaunch_due(rc, result) -> bool:
+    """S5: an act that exited non-zero, as an error, or at `--max-turns`; an adopted act, whose exit is unknown,
+    when it left no result."""
+    if isinstance(result, dict) and (result.get("is_error") is True or result.get("subtype") == "error_max_turns"):
+        return True
+    if rc is None:
+        return not isinstance(result, dict)
+    return rc != 0
+
+
+def check_commit_witnessed(repo, sha) -> bool:
+    """A commit is witnessed where `commit-witness.log` holds a `commit-msg` line naming its tree's first 8 digits."""
+    rc, tree = run_git(repo, "rev-parse", f"{sha}^{{tree}}")
+    try:
+        log = (resolve_common_dir(repo) / "gov" / "commit-witness.log").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return not rc and any(ln.split()[1:3] == ["commit-msg", tree[:8]] for ln in log.splitlines() if len(ln.split()) >= 3)
+
+
+def read_journal_fields(repo, slug, cls):
+    """The fields of every runtime journal line of class `cls` naming `slug`, in file order."""
+    path = journal.resolve_journal_root(repo) / journal.PRODUCER_FILES["runtime"]
+    return [ln.fields for ln in journal.read_journal(path).lines
+            if ln.fields.get("class") == cls and ln.fields.get("slug") == slug]
+
+
+def write_binding_sh(here, cwd, act_id, epoch, node, task, digest=""):
+    """The act's binding through this kit's `bindings.sh write_binding` -> (rc, its line)."""
+    sh = pathlib.Path(here) / "bindings.sh"
+    args = [str(act_id), str(epoch), str(node), str(task)] + ([digest] if digest else [])
+    try:
+        p = subprocess.run([hosts.resolve_bash(str(sh)), str(sh), "write_binding", *args], cwd=str(cwd),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=BOUND)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 2, f"{type(exc).__name__}: {exc}"
+    return p.returncode, (p.stdout.strip().splitlines() or [p.stderr.strip()[-200:]])[-1]
+
+
+# ------------------------------------------------------------------------------------------ the supervisor
+class Supervisor:
+    """One build lease's supervisor. `run_beat()` is one beat: None to go on, 0 the lease ended, 3 fenced."""
+
+    def __init__(self, repo, slug, epoch, adopt=(), here=HERE):
+        self.repo, self.slug, self.epoch, self.here = pathlib.Path(repo), slug, int(epoch), pathlib.Path(here)
+        self.acts, self.pending, self.fleet, self.held_reset = {}, [], None, None
+        self.attempts = int(os.environ.get("RESUME_ATTEMPTS") or RESUME_ATTEMPTS_DEFAULT)
+        self.turns = int(os.environ.get("RESUME_TURNS") or RESUME_TURNS_DEFAULT)
+        self.allocate = None          # the fixture's stand-in, else workspace.allocate_workspace
+        self.write_binding = None     # the fixture's stand-in, else write_binding_sh
+        launches = {f.get("act"): f for f in self.read_journal_fields("act-launch")}
+        for a in adopt:
+            f = launches.get(a)
+            if f and str(f.get("pid", "")).isdigit():
+                self.acts[a] = {"key": f.get("key"), "item": f.get("item"), "unit": f.get("unit"),
+                                "actor": f.get("actor"), "pid": int(f["pid"]), "proc": None, "out": f.get("out"),
+                                "head": f.get("head"), "ws": pathlib.Path(f.get("workspace") or self.repo),
+                                "epoch": int(f.get("epoch") or self.epoch)}
+
+    # -- the journal
+    def write_line(self, cls, **fields):
+        fields = {"act": fields.pop("act", None) or "none", "slug": self.slug, **fields}
+        try:
+            journal.write_journal_line(cls, {k: str(v) for k, v in fields.items()}, root=self.repo)
+        except (OSError, ValueError) as exc:
+            print(f"{SAY} — {self.slug} · journal refused · {cls} · {exc}", flush=True)
+
+    def read_journal_fields(self, cls):
+        return read_journal_fields(self.repo, self.slug, cls)
+
+    def read_blocked_keys(self):
+        return {f.get("key") for f in self.read_journal_fields("relaunch") if f.get("outcome") != LAUNCHED}
+
+    # -- process state
+    def check_live(self, a) -> bool:
+        if a.get("proc") is not None:
+            return a["proc"].poll() is None
+        return act.check_alive(a["pid"])
+
+    def read_live_act(self, key):
+        return next((n for n, a in self.acts.items() if a["key"] == key and self.check_live(a)), None)
+
+    def read_policy(self, key):
+        rc, out, err = run_kit_tool(self.here, "policy", "policy.py", ["get", key], self.repo)
+        return rc, out.strip(), (err.strip().splitlines() or [f"exit {rc}"])[-1]
+
+    def run_act_kill(self, pid):
+        """`reap.py --kill <pid>`, the tree killed and each member proved dead; a refusal there, a missing kit
+        included, falls to the tree kill, since a fenced act must not outlive the beat."""
+        rc, _out, _err = run_kit_tool(self.here, "process-monitor", "reap.py", ["--kill", pid], self.repo,
+                                      env=dict(os.environ, PROCMON_ROOT=str(self.repo)))
+        if rc != 0:
+            run_tree_kill(pid)
+
+    # -- the pid file
+    def write_pid_file(self):
+        path = resolve_pid_path(self.repo, self.slug)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        image = read_pid_image(os.getpid()) or pathlib.Path(sys.executable).name
+        path.write_text(f"{os.getpid()} {read_utc_now()} {image}\n", encoding="utf-8", newline="\n")
+
+    def remove_pid_file(self):
+        try:
+            resolve_pid_path(self.repo, self.slug).unlink(missing_ok=True)
+        except (OSError, ValueError):
+            pass
+
+    # -- one beat
+    def run_beat(self):
+        lease = read_build_lease(self.here, self.repo, self.slug)
+        if lease is None:
+            print(f"{SAY} — {self.slug} · fence unread · nothing launched this beat", flush=True)
+            return None
+        if not lease or lease["status"] not in LIVE_STATUSES:
+            print(f"{SAY} — {self.slug} · lease ended · exit", flush=True)
+            self.remove_pid_file()
+            return 0
+        self.fleet = self.fleet or lease["fleet"]
+        if lease["epoch"] > self.epoch or lease["fleet"] != self.fleet:
+            return self.run_fence(lease)
+        self.run_exits()
+        if lease["status"] == "held":
+            print(f"{SAY} — {self.slug} · held · nothing launched", flush=True)
+        elif not self.check_limit_hold():
+            relaunched = set()
+            for a in self.pending[:]:
+                self.pending.remove(a)
+                self.run_relaunch(a)
+                relaunched.add(a["key"])
+            self.run_position(skip=relaunched)
+        rc, out, _err = run_kit_tool(self.here, "unattended", "unattended.sh", ["--beat", self.slug], self.repo)
+        line = next((ln for ln in out.splitlines() if ln.startswith("unattended: beat — ")), f"no beat line, exit {rc}")
+        print(f"{SAY} — {self.slug} · beat · {line}", flush=True)
+        return None
+
+    def run_fence(self, lease):
+        for name, a in list(self.acts.items()):
+            if self.check_live(a):
+                self.run_act_kill(a["pid"])
+                self.write_line("act-killed", act=name, key=a["key"], pid=a["pid"], reason="fenced",
+                                epoch=self.epoch, moved=lease["epoch"])
+        self.remove_pid_file()
+        print(f"{SAY} — {self.slug} · fenced · epoch {self.epoch} → {lease['epoch']} · fleet {lease['fleet']}", flush=True)
+        return 3
+
+    def check_limit_hold(self) -> bool:
+        """S9: True while the newest stall line naming a rejected limit resets ahead of now."""
+        rc, git_dir = run_git(self.repo, "rev-parse", "--absolute-git-dir")
+        try:
+            lines = (pathlib.Path(git_dir) / "unattended" / f"stall.{self.slug}.log").read_text(
+                encoding="utf-8", errors="replace").splitlines() if not rc else []
+        except OSError:
+            lines = []
+        now = datetime.datetime.now(datetime.timezone.utc)
+        for line in reversed(lines):
+            reset = read_stall_reset(line)
+            if reset is None:
+                continue
+            if reset <= now:
+                return False
+            if reset != self.held_reset:
+                self.held_reset = reset
+                session = line.split(" ")[1] if len(line.split(" ")) > 1 else ""
+                owner = next((n for n, a in self.acts.items()
+                              if (act.read_act(n, a["ws"]) or {}).get("session") == session), None)
+                self.write_line("limit-hold", act=owner, session=session, reset=reset.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            print(f"{SAY} — {self.slug} · limit hold until {reset:%Y-%m-%dT%H:%M:%SZ} · nothing launched", flush=True)
+            return True
+        return False
+
+    def run_position(self, skip=()):
+        """The position engine's answer, acted on; a key this beat's relaunch took, or tried, is not launched again."""
+        rc, out, err = run_kit_tool(self.here, "loop", "position.py", [self.slug, "--json"], self.repo)
+        try:
+            pos = json.loads(out) if not rc else None
+        except ValueError:
+            pos = None
+        if not isinstance(pos, dict):
+            print(f"{SAY} — {self.slug} · position unread · {(err.strip() or f'exit {rc}')[-200:]}", flush=True)
+            return
+        nxt = pos.get("next") if pos.get("answer") == "act" else None
+        if not isinstance(nxt, dict) or not nxt.get("key") or nxt["key"] in skip:
+            return
+        actor = str(nxt.get("actor") or "")
+        if actor.startswith("role:"):
+            self.run_launch(nxt)
+        elif actor.startswith("command:"):
+            self.run_command(nxt, actor[len("command:"):])
+
+    def run_command(self, nxt, name):
+        try:
+            row = next((r for r in read_adapter_rows(self.here / "points.toml") if name in (r.get("commands") or [])), None)
+        except (OSError, tomllib.TOMLDecodeError) as exc:
+            row, name = None, f"{name} · {exc}"
+        if row is None:
+            print(f"{SAY} — {self.slug} · command {name} · refused · no row at {POINT} serves it", flush=True)
+            return None
+        try:
+            how, rc = run_command_item(row, self.here, self.repo, nxt.get("args") or ())
+        except (ValueError, LookupError, OSError, subprocess.SubprocessError) as exc:
+            print(f"{SAY} — {self.slug} · command {name} · refused · {exc}", flush=True)
+            return None
+        said = "witnessed by its probe, not run" if how == "witnessed" else f"ran · exit {rc}"
+        print(f"{SAY} — {self.slug} · command {name} · {row['name']} · {said} · {nxt.get('item')}", flush=True)
+        return how, rc
+
+    def run_launch(self, nxt, resume=None):
+        """S4: one act session for `nxt`, the position's next item -> the act id, or None where refused."""
+        key = nxt["key"]
+        live = self.read_live_act(key)
+        if live or key in self.read_blocked_keys():
+            self.write_line("refusal", act=live, key=key,
+                            reason="a live act session holds the instance key" if live else "its relaunch was refused or capped")
+            return None
+        unit, item = nxt.get("unit") or "none", nxt.get("item") or "none"
+        role = str(nxt.get("actor") or "")[len("role:"):]
+        lease_ref = f"refs/gov/leases/{self.slug}/build"
+        try:
+            if self.allocate is None:
+                import workspace
+                ws = pathlib.Path(workspace.allocate_workspace(self.repo, self.slug, unit, lease_ref, False))
+            else:
+                ws = pathlib.Path(self.allocate(self.repo, self.slug, unit, lease_ref, False))
+            text = f"Act on {item} of build {self.slug} for unit {unit}, as the role {role}."
+            task = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+            order = {"role": role, "fan": 1, "text": text, "key": key, "task-sha": task, "epoch": str(self.epoch)}
+            argv, env, _backend, act_id = act.build_act_launch(item, order, HARNESS, dict(os.environ), repo=ws,
+                                                               resume=resume)
+        except Exception as exc:  # noqa: BLE001 — every refusal is journaled, and the beat goes on
+            self.write_line("refusal", key=key, reason=f"launch refused · {type(exc).__name__}: {exc}"[:400])
+            return None
+        rec = act.read_act(act_id, ws) or {}
+        digest = ""
+        if self.read_policy("trace.identity")[1] == "salted":
+            import commit_keys
+            try:
+                digest = commit_keys.derive_session_digest(rec.get("session"), ws)
+            except LookupError:
+                digest = ""
+        writer = self.write_binding or (lambda *a: write_binding_sh(self.here, ws, *a))
+        brc, bline = writer(act_id, self.epoch, rec.get("node") or "none", task, digest)
+        if brc != 0:
+            self.write_line("refusal", act=act_id, key=key, reason=f"binding not written · {bline}"[:400])
+            return None
+        argv = argv + ["--max-turns", str(self.turns)]
+        out = act.resolve_acts_dir(ws) / f"{act_id}.out"
+        _rc, head = run_git(ws, "rev-parse", "HEAD")
+        exe = shutil.which(argv[0], path=env.get("PATH")) or argv[0]   # a `.cmd` shim resolves through PATHEXT
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
+        with open(out, "wb") as fh:
+            proc = subprocess.Popen([exe, *argv[1:]], cwd=str(ws), env=env, stdin=subprocess.DEVNULL, stdout=fh,
+                                    stderr=subprocess.STDOUT, start_new_session=os.name != "nt", creationflags=flags)
+        utc, image = read_utc_now(), read_pid_image(proc.pid) or pathlib.Path(exe).name
+        self.write_ledger_row(proc.pid, act_id)
+        self.acts[act_id] = {"key": key, "item": item, "unit": unit, "actor": nxt.get("actor"), "pid": proc.pid,
+                             "proc": proc, "out": str(out), "head": head, "ws": ws, "epoch": self.epoch}
+        self.write_line("act-launch", act=act_id, key=key, epoch=self.epoch, pid=proc.pid, image=image, utc=utc,
+                        item=item, unit=unit, actor=nxt.get("actor"), head=head, workspace=ws.as_posix(),
+                        out=pathlib.Path(out).as_posix())
+        print(f"{SAY} — {self.slug} · act-launch · {act_id} · {key} · pid {proc.pid}", flush=True)
+        return act_id
+
+    def write_ledger_row(self, pid, act_id):
+        """`write_proc_record`'s line: pid, token, driver pid, driver token, keepalive, utc and three argv words."""
+        path = resolve_common_dir(self.repo) / "unattended" / f"{self.slug}.procs"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"{pid} - {os.getpid()} - - {read_utc_now()} claude act {act_id}\n")
+
+    def run_exits(self):
+        for name, a in list(self.acts.items()):
+            if self.check_live(a):
+                continue
+            del self.acts[name]
+            rc = a["proc"].returncode if a.get("proc") is not None else None
+            result = read_last_result(a["out"]) if a.get("out") else None
+            res_path = pathlib.Path(a["out"] or name).with_suffix(".result.json")
+            try:
+                res_path.write_text(json.dumps(result or {}), encoding="utf-8")
+                rrc, _lines = act.write_act_record(name, str(res_path), self.slug, str(a["ws"]))
+                record = "written" if rrc == 0 else f"exit {rrc}"
+            except (OSError, ValueError, subprocess.SubprocessError, LookupError) as exc:
+                record = f"refused · {exc}"[:200]
+            witness = self.read_exit_witness(a)
+            self.write_line("act-exit", act=name, key=a["key"], rc="gone" if rc is None else rc, witness=witness,
+                            record=record)
+            self.write_shared_rows(name, a, result)
+            if check_relaunch_due(rc, result):
+                self.pending.append(dict(a, act=name))
+
+    def read_exit_witness(self, a):
+        """`missing` where a commit the act made since its launch has no commit-msg witness; `ok`; `none`."""
+        if not a.get("head"):
+            return "none"
+        rc, out = run_git(a["ws"], "rev-list", f"{a['head']}..HEAD")
+        shas = out.split() if not rc else []
+        if not shas:
+            return "none"
+        return "ok" if all(check_commit_witnessed(a["ws"], s) for s in shas) else "missing"
+
+    def write_shared_rows(self, name, a, result):
+        """S10: each `shared_rows` entry, `{"path", "row"}`, appended under its path where that path is a shared
+        record, and the paths committed alone through `enqueue_commit` with `Pass: none`."""
+        rows = result.get("shared_rows") if isinstance(result, dict) else None
+        if not isinstance(rows, list) or not rows:
+            return None
+        import commit_queue
+        import workspace
+        ws = pathlib.Path(a["ws"])
+        try:
+            conf = (ws / ".unattended.conf").read_text(encoding="utf-8")
+        except OSError:
+            conf = ""
+        paths = []
+        for r in rows:
+            rel = str(r.get("path") or "") if isinstance(r, dict) else ""
+            text = str(r.get("row") or "") if isinstance(r, dict) else ""
+            parts = pathlib.PurePosixPath(rel).parts
+            if (not rel or rel.startswith("/") or ":" in rel or ".." in parts or not text or "\n" in text
+                    or not workspace.scan_shared_records([rel], conf)):
+                print(f"{SAY} — {self.slug} · shared row refused · {rel[:80] or 'no path'} · not a shared record row", flush=True)
+                continue
+            target = ws / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with open(target, "a", encoding="utf-8", newline="\n") as fh:
+                fh.write(text + "\n")
+            paths.append(rel)
+        if not paths:
+            return None
+        message = f"records({self.slug}): the shared rows {name} returned\n\nPass: none\n"
+        try:
+            sha = commit_queue.enqueue_commit(self.repo, self.slug, ws, sorted(set(paths)), message, name)
+        except (OSError, ValueError, LookupError, TimeoutError) as exc:
+            print(f"{SAY} — {self.slug} · shared rows not committed · {exc}", flush=True)
+            return None
+        print(f"{SAY} — {self.slug} · shared rows committed · {sha[:12]} · {' '.join(sorted(set(paths)))}", flush=True)
+        return sha
+
+    def run_relaunch(self, a):
+        """S5: relaunch `a`, an ended act needing it, as `runtime.relaunch` says, under the RESUME_ATTEMPTS cap."""
+        key = a["key"]
+        done = sum(1 for f in self.read_journal_fields("relaunch") if f.get("key") == key and f.get("outcome") == LAUNCHED)
+        if done >= self.attempts:
+            self.write_line("relaunch", act=a["act"], key=key, outcome="cap reached", attempts=self.attempts)
+            return None
+        rc, value, why = self.read_policy("runtime.relaunch")
+        if rc != 0 or value not in ("fresh", "resume"):
+            self.write_line("relaunch", act=a["act"], key=key, outcome="refused · runtime.relaunch",
+                            reason=why if rc else f"reads {value!r}")
+            return None
+        resume = None
+        if value == "resume":
+            resume = (act.read_act(a["act"], a["ws"]) or {}).get("session")
+            if not resume or resume == act.PENDING:
+                self.write_line("relaunch", act=a["act"], key=key, outcome="refused · no session to resume")
+                return None
+        new = self.run_launch({"key": key, "item": a.get("item"), "unit": a.get("unit"), "actor": a.get("actor")},
+                              resume=resume)
+        if new:
+            self.write_line("relaunch", act=new, prior=a["act"], key=key, outcome=LAUNCHED, value=value)
+        return new
+
+    def run(self):
+        self.write_pid_file()
+        print(f"{SAY} — {self.slug} · running · epoch {self.epoch} · adopted {len(self.acts)}", flush=True)
+        try:
+            while True:
+                rc = self.run_beat()
+                if rc is not None:
+                    return rc
+                time.sleep(SUPERVISOR_BEAT_SECONDS)
+        finally:
+            if self.read_pid_owner() == os.getpid():
+                self.remove_pid_file()
+
+    def read_pid_owner(self):
+        try:
+            return int(resolve_pid_path(self.repo, self.slug).read_text(encoding="utf-8").split()[0])
+        except (OSError, ValueError, IndexError):
+            return None
+
+
+# ------------------------------------------------------------------------------------------ the tick's resume
+def write_resume_argv(slug, session, payload_file) -> int:
+    """S11: the stalled-run resume's argv, `build_act_launch` with `resume=<session>` in the working directory's
+    repository, NUL-separated on stdout. Exit 2 naming why where it is refused: a backend other than `headless`
+    builds a Workflow act, not a resume."""
+    try:
+        text = pathlib.Path(payload_file).read_text(encoding="utf-8")
+        order = {"role": "", "fan": 1, "text": text, "key": f"resume.{slug}", "epoch": "none"}
+        argv, _env, backend, _act = act.build_act_launch("item.resume." + slug, order, HARNESS, dict(os.environ),
+                                                         repo=os.getcwd(), resume=session)
+    except (OSError, ValueError, launch.LaunchRefused) as exc:
+        print(f"resume — refused · {exc}", file=sys.stderr)
+        return 2
+    if backend != "headless":
+        print(f"resume — refused · runtime.spawn-backend {backend} builds a Workflow act, not a resume", file=sys.stderr)
+        return 2
+    sys.stdout.buffer.write(b"".join(w.encode("utf-8") + b"\0" for w in argv))
+    return 0
+
+
+# ------------------------------------------------------------------------------------------ the fixture
+FX_SLUG, FX_KEY = "fx", "item.build.unit@TOOL-fx-1#0a1b2c3d"
+FX_POSITION = {"answer": "act", "next": {"item": "item.build.unit", "unit": "TOOL-fx-1", "actor": "role:gov-builder",
+                                         "key": FX_KEY}}
+FX_POLICY = {"run.host": "requesting-node", "runtime.relaunch": "fresh", "runtime.spawn-backend": "headless",
+             "trace.identity": "session", "trace.cost": "tokens+wall", "runtime.journal": "60",
+             "build.worktree": "shared"}
+FX_STUB = r'''import json, os, pathlib, subprocess, sys, time
+top = pathlib.Path(__file__).parent
+with open(top / "stub.log", "a", encoding="utf-8") as fh:
+    fh.write(json.dumps({"pid": os.getpid(), "argv": sys.argv[1:]}) + "\n")
+mode = (top / "stub.mode").read_text().strip() if (top / "stub.mode").exists() else "hold"
+ok = {"type": "result", "subtype": "success", "is_error": False, "duration_ms": 1000,
+      "usage": {"input_tokens": 1, "output_tokens": 1}}
+if mode == "hold":
+    time.sleep(300)
+elif mode == "exit1":
+    print(json.dumps(dict(ok, subtype="error_during_execution", is_error=True)), flush=True)
+    sys.exit(1)
+elif mode == "commit":
+    pathlib.Path("act.txt").write_text("act\n")
+    subprocess.run(["git", "add", "act.txt"], capture_output=True)
+    subprocess.run(["git", "-c", "user.name=act", "-c", "user.email=act@example.invalid", "commit", "-q",
+                    "--no-verify", "-m", "the act's commit"], capture_output=True)
+elif mode == "shared":
+    ok["shared_rows"] = [{"path": "memory/DECISIONS.md", "row": "| D-fx-1 | a decision the act returned |"}]
+print(json.dumps(ok), flush=True)
+'''
+FX_DRIVER = '''#!/usr/bin/env bash
+# the fixture's driver: --claims, --lease status and --beat answered from files beside it
+D=$(cd "$(dirname "$0")" && pwd)
+case "$1" in
+  --claims) cat "$D/claims.tsv" ;;
+  --lease) cat "$D/lease.tsv" ;;
+  --beat) echo "unattended: beat — $2 · renewed (fixture)" ;;
+  *) echo "fixture driver: $*" >&2; exit 2 ;;
+esac
+'''
+FX_POLICY_PY = r'''import json, pathlib, sys
+vals = json.loads((pathlib.Path(__file__).parent / "policy.json").read_text())
+if sys.argv[1:2] != ["get"] or len(sys.argv) < 3 or sys.argv[2] in vals.get("refuse", []) or sys.argv[2] not in vals:
+    print("policy: refused · %s · the fixture's policy" % sys.argv[2:3], file=sys.stderr)
+    sys.exit(2)
+v = vals[sys.argv[2]]
+print(json.dumps({"key": sys.argv[2], "value": v}) if "--json" in sys.argv else v)
+'''
+FX_TABLE = ('[install]\nskill = ".claude/skills"\n\n[[capability]]\nname = "preset-session-id"\nvalue = "yes"\n'
+            'measured-on = "2026-12-08"\nbinary-version = "9.9.9"\n')
+
+
+class Fixture:
+    """A scratch install under the host temp directory: a bare remote, a clone holding a copy of this kit, the
+    tick and its library, and stand-ins for the driver, the loop, policy and playbook kits, a stub `claude`,
+    `schtasks` and `crontab` first on PATH, and a build lease of `fx` held by node `a` at epoch 4."""
+
+    def __init__(self):
+        self.top = pathlib.Path(tempfile.mkdtemp(prefix="sv-"))
+        self.clone, self.bin = self.top / "c", self.top / "bin"
+        tools = self.clone / HERE.parent.name
+        self.runtime = tools / HERE.name
+        names = {home: launch.resolve_kit_dir(home, anchor, HERE).name for home, anchor in
+                 (("unattended", "resume-tick.sh"), ("loop", "position.py"), ("policy", "policy.py"),
+                  ("playbook", "render_playbook.py"))}
+        self.unattended, self.loop, self.policy = (tools / names[h] for h in ("unattended", "loop", "policy"))
+        playbook = tools / names["playbook"]
+        run = lambda *a, cwd=None: subprocess.run(a, cwd=cwd, capture_output=True, text=True, timeout=BOUND)  # noqa: E731
+        run("git", "init", "-q", "--bare", "--template=", str(self.top / "o.git"))
+        run("git", "init", "-q", "--template=", str(self.clone))
+        shutil.copytree(HERE, self.runtime, ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
+        real = launch.resolve_kit_dir("unattended", "resume-tick.sh", HERE)
+        for d in (self.unattended, self.loop, self.policy, playbook, self.bin):
+            d.mkdir(parents=True, exist_ok=True)
+        for f in ("resume-tick.sh", "lib-unattended.sh"):
+            shutil.copy2(real / f, self.unattended / f)
+        files = {self.unattended / "unattended.sh": FX_DRIVER, self.loop / "position.py": "import pathlib\nprint((pathlib.Path(__file__).parent / 'position.json').read_text())\n",
+                 self.policy / "policy.py": FX_POLICY_PY,
+                 self.policy / "policy-shim.sh": f'#!/usr/bin/env bash\nexec "{pathlib.Path(sys.executable).as_posix()}" "$(dirname "$0")/policy.py" "$1" "$2" --json\n',
+                 playbook / "render_playbook.py": "print('a')\n", self.top / "stub.py": FX_STUB,
+                 self.top / "tables" / "claude-code.toml": FX_TABLE,
+                 self.clone / ".unattended.conf": 'MEMORY_ROOT=memory\nRUN_CLAIMS="on"\n',
+                 self.clone / ".gitignore": "/" + HERE.parent.name + "/\n",
+                 self.clone / "memory" / "DECISIONS.md": "# Decisions\n",
+                 self.bin / "schtasks": f'#!/bin/sh\n[ -f "{self.top.as_posix()}/registered" ]\n',
+                 self.bin / "crontab": f'#!/bin/sh\n[ -f "{self.top.as_posix()}/registered" ] && echo resume-tick\n'}
+        if os.name == "nt":
+            files[self.bin / "claude.cmd"] = f'@"{sys.executable}" "{self.top / "stub.py"}" %*\r\n'
+        else:
+            files[self.bin / "claude"] = f'#!/bin/sh\nexec "{sys.executable}" "{self.top / "stub.py"}" "$@"\n'
+        for path, text in files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(text.encode("utf-8"))
+            if path.parent == self.bin or path.suffix == ".sh":
+                path.chmod(0o755)
+        self.set_lease(4)
+        self.set_position(FX_POSITION)
+        self.set_policy()
+        git = ("git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid")
+        run(*git, "symbolic-ref", "HEAD", "refs/heads/main", cwd=self.clone)
+        run(*git, "remote", "add", "origin", (self.top / "o.git").as_posix(), cwd=self.clone)
+        run(*git, "add", "-A", cwd=self.clone)
+        run(*git, "commit", "-q", "--no-verify", "-m", "fixture", cwd=self.clone)
+        run(*git, "push", "-q", "origin", "HEAD:refs/heads/main", cwd=self.clone)
+        run(*git, "fetch", "-q", "origin", cwd=self.clone)
+        run(*git, "remote", "set-head", "origin", "main", cwd=self.clone)
+        self.env = {"PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
+                    "GOV_HARNESS_TABLES": str(self.top / "tables"), "GOV_DEFAULT_BRANCH": "main"}
+        self.saved = {k: os.environ.get(k) for k in self.env}
+        os.environ.update(self.env)
+
+    def set_lease(self, epoch, fleet="a", status="live"):
+        (self.unattended / "claims.tsv").write_text(f"{FX_SLUG}\t{fleet}\t{status}\t5\tLIVE\n", encoding="utf-8", newline="\n")
+        (self.unattended / "lease.tsv").write_text(f"{FX_SLUG}/build\t{fleet}\t-\t{status}\tLIVE\t{epoch}\n",
+                                                   encoding="utf-8", newline="\n")
+
+    def set_position(self, pos):
+        (self.loop / "position.json").write_text(json.dumps(pos), encoding="utf-8")
+
+    def set_policy(self, **over):
+        (self.policy / "policy.json").write_text(json.dumps({**FX_POLICY, **over}), encoding="utf-8")
+
+    def set_stub(self, mode):
+        (self.top / "stub.mode").write_text(mode, encoding="utf-8")
+
+    def read_stub_log(self):
+        try:
+            return [json.loads(ln) for ln in (self.top / "stub.log").read_text(encoding="utf-8").splitlines() if ln]
+        except OSError:
+            return []
+
+    def build_supervisor(self, epoch=4):
+        sup = Supervisor(self.clone, FX_SLUG, epoch, here=self.runtime)
+        sup.allocate = lambda repo, *_a: repo
+        sup.bindings = []
+        sup.write_binding = lambda *a: (sup.bindings.append(a), (0, "written (fixture)"))[1]
+        return sup
+
+    def run_tick(self):
+        tick = self.unattended / "resume-tick.sh"
+        p = subprocess.run([hosts.resolve_bash(str(tick)), str(tick), "--repo", str(self.clone)], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=600)
+        return p.stdout + p.stderr
+
+    def read_journal(self, cls):
+        return read_journal_fields(self.clone, FX_SLUG, cls)
+
+    def add_candidate(self, epoch, key):
+        """A live stub session journaled `act-launch` under `epoch` with its ledger row, as a supervisor would."""
+        exe = shutil.which("claude", path=os.environ["PATH"])
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
+        proc = subprocess.Popen([exe, "-p", "planted"], cwd=str(self.clone), stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags,
+                                start_new_session=os.name != "nt")
+        sup, utc = self.build_supervisor(epoch), read_utc_now()
+        act_id = act.derive_act_id("a", key, utc)
+        sup.write_ledger_row(proc.pid, act_id)
+        sup.write_line("act-launch", act=act_id, key=key, epoch=epoch, pid=proc.pid, utc=utc,
+                       image=read_pid_image(proc.pid) or pathlib.Path(exe).name, workspace=self.clone.as_posix())
+        return proc
+
+    def read_pid_file(self):
+        try:
+            return int(resolve_pid_path(self.clone, FX_SLUG).read_text(encoding="utf-8").split()[0])
+        except (OSError, ValueError, IndexError):
+            return None
+
+    def remove(self):
+        pid = self.read_pid_file()
+        if pid:
+            run_tree_kill(pid)
+        for row in self.read_stub_log():
+            run_tree_kill(row["pid"])
+        for k, v in self.saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+        def remove_readonly(func, path, _exc):   # git writes its objects read-only on Windows
+            os.chmod(path, 0o700)
+            func(path)
+        time.sleep(1)
+        shutil.rmtree(self.top, onexc=remove_readonly)
+
+
+def run_exit_wait(sup, bound=60):
+    end = time.monotonic() + bound
+    while any(sup.check_live(a) for a in sup.acts.values()) and time.monotonic() < end:
+        time.sleep(0.3)
+
+
+def check_alive_count(fx):
+    return sum(1 for r in fx.read_stub_log() if act.check_alive(r["pid"]))
+
+
+def run_stub_wait(fx, n, bound=60):
+    """Until the stub log holds `n` sessions, since a planted session starts after its spawn returned."""
+    end = time.monotonic() + bound
+    while len(fx.read_stub_log()) < n and time.monotonic() < end:
+        time.sleep(0.3)
+
+
+def run_plant_start(fx):
+    """AC1: two ticks; the first starts the supervisor, the second reads it live."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("")
+    one, two = fx.run_tick(), fx.run_tick()
+    return [("AC1 the first tick starts the supervisor", f"{SAY} — fx · started · adopted 0 · killed 0" in one, one[-600:]),
+            ("AC1 the second tick reads it live", f"{SAY} — fx · live" in two and "started" not in two, two[-600:])]
+
+
+def run_plant_host_unregistered(fx):
+    """AC2: run.host os-scheduler with the probe answering not registered starts nothing; requesting-node, registered, starts."""
+    fx.set_position({"answer": "awaiting"})
+    fx.set_policy(**{"run.host": "os-scheduler"})
+    one = fx.run_tick()
+    nopid = fx.read_pid_file() is None
+    fx.set_policy()
+    (fx.top / "registered").write_text("")
+    two = fx.run_tick()
+    return [("AC2 an unregistered host starts nothing, named", "not started: run.host os-scheduler not registered" in one
+             and nopid, one[-600:]),
+            ("AC2 requesting-node, registered, starts", f"{SAY} — fx · started" in two, two[-600:])]
+
+
+def run_plant_one_act(fx):
+    """AC3: two beats over one role act launch one session, unit 1's one grant, no skip flag; an unwitnessed commit."""
+    fx.set_stub("hold")
+    sup = fx.build_supervisor()
+    sup.run_beat()
+    sup.run_beat()
+    log = fx.read_stub_log()
+    argv = log[0]["argv"] if log else []
+    launches = [f for f in fx.read_journal("act-launch") if f.get("key") == FX_KEY]
+    out = [("AC3 two beats launch exactly one session, one act-launch line", len(log) == 1 and len(launches) == 1,
+            (len(log), len(launches))),
+           ("AC3 the argv carries one --settings and no skip flag or --permission-mode",
+            argv.count("--settings") == 1 and not any(b in argv for b in ("--dangerously-skip-permissions",
+                                                                         "--allow-dangerously-skip-permissions",
+                                                                         "--permission-mode")), argv)]
+    for a in list(sup.acts.values()):
+        run_tree_kill(a["pid"])
+    run_exit_wait(sup)
+    sup = fx.build_supervisor()   # a fresh one, so the killed act's relaunch does not race the act below
+    fx.set_position(dict(FX_POSITION, next=dict(FX_POSITION["next"], key=FX_KEY + "-c")))
+    fx.set_stub("commit")
+    sup.run_beat()
+    run_exit_wait(sup)
+    fx.set_position({"answer": "awaiting"})
+    sup.run_beat()
+    exits = [f for f in fx.read_journal("act-exit") if f.get("key") == FX_KEY + "-c"]
+    out.append(("AC3 an act's commit with no commit-msg witness exits witness=missing",
+                len(exits) == 1 and exits[0].get("witness") == "missing", exits))
+    return out
+
+
+def run_plant_relaunch(fx, value):
+    """AC4: a stub exiting 1 is relaunched as runtime.relaunch says, and the third death at RESUME_ATTEMPTS=2 is capped."""
+    fx.set_stub("exit1")
+    fx.set_policy(**{"runtime.relaunch": value})
+    sup = fx.build_supervisor()
+    sup.attempts = 2
+    for _ in range(4):
+        sup.run_beat()
+        run_exit_wait(sup)
+    log = fx.read_stub_log()
+    second = log[1]["argv"] if len(log) > 1 else []
+    first_act = next((f.get("act") for f in fx.read_journal("act-launch")), None)
+    session = (act.read_act(first_act, fx.clone) or {}).get("session") if first_act else None
+    if value == "fresh":
+        shape = "--resume" not in second
+    else:
+        shape = second[second.index("--resume") + 1:second.index("--resume") + 2] == [session] \
+            and "--session-id" not in second if "--resume" in second else False
+    caps = [f for f in fx.read_journal("relaunch") if f.get("outcome") == "cap reached"]
+    return [(f"AC4 {value}: the second launch's argv", shape, second),
+            (f"AC4 {value}: the third death journals cap reached and three launches stand", len(caps) >= 1 and len(log) == 3,
+             (len(caps), len(log)))]
+
+
+def run_plant_limit(fx):
+    """AC4: a stall line whose payload's quotaLimits reads rejected, resetting in an hour, holds the beat."""
+    fx.set_stub("hold")
+    rc, git_dir = run_git(fx.clone, "rev-parse", "--absolute-git-dir")
+    stall = pathlib.Path(git_dir) / "unattended" / f"stall.{FX_SLUG}.log"
+    stall.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"quotaLimits": {"status": "rejected", "rateLimitType": "five_hour", "resetsAt": int(time.time()) + 3600}}
+    stall.write_text(f"{read_utc_now()} s-1 StopFailure {json.dumps(payload)}\n", encoding="utf-8")
+    sup = fx.build_supervisor()
+    sup.run_beat()
+    holds = fx.read_journal("limit-hold")
+    return [("AC4 limit: limit-hold journaled and nothing launched", len(holds) == 1 and not fx.read_stub_log(),
+             (holds, fx.read_stub_log()))]
+
+
+def run_plant_takeover(fx):
+    """AC5: the lease's epoch moves while an act runs; the next beat kills it, journals reason=fenced, exits 3."""
+    fx.set_stub("hold")
+    sup = fx.build_supervisor()
+    sup.run_beat()
+    pid = next((a["pid"] for a in sup.acts.values()), None)
+    fx.set_lease(5)
+    rc = sup.run_beat()
+    time.sleep(1)
+    killed = [f for f in fx.read_journal("act-killed") if f.get("reason") == "fenced"]
+    return [("AC5 the fenced beat exits 3, kills the act's tree and journals reason=fenced",
+             rc == 3 and pid is not None and not act.check_alive(pid) and check_alive_count(fx) == 0 and len(killed) == 1,
+             (rc, pid, killed))]
+
+
+def run_plant_kill_restart(fx):
+    """AC6: the supervisor dies while its act runs; the tick adopts the act, and kills a candidate of an older epoch."""
+    fx.set_stub("hold")
+    (fx.top / "registered").write_text("")
+    fx.add_candidate(4, FX_KEY)   # the act a killed supervisor launched: no pid file names a live supervisor
+    run_stub_wait(fx, 1)
+    one = fx.run_tick()
+    first = check_alive_count(fx)
+    pid = fx.read_pid_file()
+    if pid:   # the restarted supervisor dies too, and a candidate of an older epoch is planted beside the act
+        run_tree_kill(pid)
+    fx.add_candidate(3, FX_KEY + "-old")
+    run_stub_wait(fx, 2)
+    two = fx.run_tick()
+    end = time.monotonic() + 30   # a tree kill settles after taskkill returns
+    while check_alive_count(fx) > 1 and time.monotonic() < end:
+        time.sleep(0.5)
+    return [("AC6 the restart adopts the act: adopted 1 · killed 0, one session on the item",
+             "adopted 1 · killed 0" in one and first == 1, (one[-600:], first)),
+            ("AC6 a live candidate of an older epoch is killed: killed 1, one session remains",
+             "killed 1" in two and check_alive_count(fx) == 1, (two[-600:], check_alive_count(fx)))]
+
+
+def run_plant_adapters(fx):
+    """AC7: --check-adapters names a row with no class and a reconcile row with no probe; the lander's probe
+    finding the sha held records the item witnessed and runs nothing."""
+    planted = fx.top / "points.toml"
+    planted.write_text(f'[[point]]\nname = "{POINT}"\npurpose = "p"\ncontract = "c"\n\n'
+                       f'[[adapter]]\npoint = "{POINT}"\nname = "noclass"\ncommands = ["x.y"]\nrun = ["true"]\n\n'
+                       f'[[adapter]]\npoint = "{POINT}"\nname = "noprobe"\ncommands = ["x.z"]\nclass = "reconcile"\n'
+                       f'run = ["true"]\n', encoding="utf-8")
+    p = subprocess.run([sys.executable, str(HERE / "supervise.py"), "--check-adapters", str(planted)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=BOUND)
+    marker = fx.top / "landed-twice"
+    (fx.runtime.parent / "push-main.sh").write_text(f'#!/bin/sh\necho ran > "{marker.as_posix()}"\n', encoding="utf-8")
+    sup = fx.build_supervisor()
+    got = sup.run_command({"item": "item.deploy.land", "key": "k"}, "deploy.land")
+    return [("AC7 a row with no class and a reconcile row with no probe exit 1, naming both",
+             p.returncode == 1 and "noclass · no class" in p.stdout and "noprobe · a reconcile row with no probe" in p.stdout,
+             p.stdout),
+            ("AC7 the lander whose probe finds the sha held is witnessed and push-main.sh is not run",
+             got == ("witnessed", 0) and not marker.exists(), got)]
+
+
+def run_plant_shared_row(fx):
+    """AC8: a decision row an act returns is committed by the supervisor alone, with Pass: none."""
+    fx.set_stub("shared")
+    sup = fx.build_supervisor()
+    sup.run_beat()
+    run_exit_wait(sup)
+    fx.set_position({"answer": "awaiting"})
+    sup.run_beat()
+    _rc, names = run_git(fx.clone, "show", "--name-only", "--format=", "HEAD")
+    _rc, body = run_git(fx.clone, "log", "-1", "--format=%B")
+    return [("AC8 the supervisor's commit touches memory/DECISIONS.md alone and carries Pass: none",
+             names.split() == ["memory/DECISIONS.md"] and "Pass: none" in body, (names, body))]
+
+
+PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
+          "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
+          "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
+          "takeover": run_plant_takeover, "kill-restart": run_plant_kill_restart, "adapters": run_plant_adapters,
+          "shared-row": run_plant_shared_row}
+
+
+def run_fixture(plant=None) -> int:
+    """Each plant over a fresh scratch install: one `supervise: ok|FAIL · <case>` line per check, exit 0 or 1."""
+    bad = 0
+    for name in [plant] if plant else list(PLANTS):
+        fx = None
+        try:
+            fx = Fixture()
+            results = PLANTS[name](fx)
+        except Exception as exc:  # noqa: BLE001 — a fixture that raised is a failed case, named
+            results = [(f"{name} ran", False, f"{type(exc).__name__}: {exc}")]
+        finally:
+            if fx is not None:
+                fx.remove()
+        for case, ok, got in results:
+            bad += not ok
+            print(f"supervise: {'ok' if ok else 'FAIL'} · {name} · {case}{'' if ok else ' · %s' % (got,)}", flush=True)
+    print(f"supervise: {'FAIL' if bad else 'PASS'} — {bad} failed")
+    return 1 if bad else 0
+
+
+def main(argv) -> int:
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if argv[:1] == ["--fixture"] and (len(argv) == 1 or (len(argv) == 3 and argv[1] == "--plant" and argv[2] in PLANTS)):
+        return run_fixture(argv[2] if len(argv) == 3 else None)
+    if argv[:1] == ["--check-adapters"] and len(argv) <= 2:
+        return check_adapters(pathlib.Path(argv[1]) if len(argv) == 2 else HERE / "points.toml")
+    if argv[:1] == ["resume-argv"] and len(argv) == 4:
+        return write_resume_argv(*argv[1:])
+    if argv[:1] == ["run"] and len(argv) >= 4 and argv[2] == "--epoch" and argv[3].isdigit():
+        rest, adopt = argv[4:], []
+        while rest[:1] == ["--adopt"] and len(rest) >= 2 and act.ACT_RE.fullmatch(rest[1]):
+            adopt.append(rest[1])
+            rest = rest[2:]
+        if not rest:
+            try:
+                return Supervisor(os.getcwd(), argv[1], int(argv[3]), adopt).run()
+            except ValueError as exc:
+                print(str(exc), file=sys.stderr)
+                return 2
+    print("usage: python supervise.py run <slug> --epoch <n> [--adopt <act>]... | --check-adapters [<points file>]"
+          " | resume-argv <slug> <session> <payload file> | --fixture [--plant <case>]", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
