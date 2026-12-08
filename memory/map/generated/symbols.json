@@ -14768,6 +14768,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "derive_ci_file_refusal",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "derive_ci_line",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
