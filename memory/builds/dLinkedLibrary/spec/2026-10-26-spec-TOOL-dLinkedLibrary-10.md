@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-10 — the progress cell: the retrofit's populations, seeded, now and drained, on the orientation card
 
-**Status:** DEFERRED · rev-3 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 22 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-4 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 22 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0247@87bb7e47 whole
 
@@ -15,76 +15,141 @@
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-74 |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-10-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-1-prompt-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-10-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-2-spec-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-10-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-alignment-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
-No cell shows the retrofit's progress (gap-mem-24,
-`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md:207`). A
-session starts without knowing how much legacy each check still carries or whether it is draining.
-This unit derives, from the ledger's own files and their history, each population's count when
-seeded, its count now and its drain over the period, and renders them as the orientation card's
-`retrofit —` cell (retrofit.md `[progress]`,
-`memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md:516-521`).
+No cell shows the retrofit's progress (gap-mem-24, the "Register" table of
+`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md`). A session
+starts without knowing how much legacy each check still carries or whether it is draining. This unit
+derives, from the ledger's own files and their history, each population's count when seeded, its
+count now and its drain over the period, and renders them as the orientation card's `retrofit —` cell
+(section `[progress]` of `memory/builds/dClosedLoop/build/2026-10-17-build-PLAY-dClosedLoop-1-retrofit.md`).
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build, each specced and DEFERRED at base: the
-ledger factory, its `[[ledger]]` registrations, `read_registrations`, `read_rows` and the memory-tree
-kit's inline copy `tools/memory-tree/legacy_ledger.py` (TOOL-dWitnessedBar-13 S1, S2, S8); the seed
-and its `armed` and `unarmed` states (TOOL-dWitnessedBar-15 S1, S2); and the `baseline` kind, which
-declares the ledger's files as records (TOOL-dLinkedLibrary-8).
+Preconditions this unit calls and does not build, each re-read at the run branch's head `3998d5c99`.
+The ledger factory, as the memory-tree kit carries it inline: `tools/memory-tree/legacy_ledger.py#read_registrations`,
+`tools/memory-tree/legacy_ledger.py#read_ledger` over `tools/memory-tree/legacy_ledger.py#read_rows`,
+the blob-lines parser `tools/memory-tree/legacy_ledger.py#_parse_rows` and its finding text
+`tools/memory-tree/legacy_ledger.py#render_malformed` (TOOL-dWitnessedBar-13 S1, S2, S8). The seed's
+three home states, `absent`, `unarmed` and `armed`, read by `tools/memory-tree/legacy_ledger.py#read_home_state`
+against `tools/memory-tree/legacy_ledger.py#UNARMED_LEAD` (TOOL-dWitnessedBar-15 S2). The kit's history
+readers `tools/memory-tree/tree_lib.py#read_adding_commits`, `tools/memory-tree/tree_lib.py#read_blobs_at`
+and `tools/memory-tree/tree_lib.py#read_git_output`. The `baseline` kind, CLOSED (TOOL-dLinkedLibrary-8
+S1): the row `name = "baseline"` of `tools/memory-tree/record-kinds.toml`, form `rows`, its `home` and
+`check` the sentinel `tools/memory-tree/record_kinds.py#LEDGER_HOME`, meaning each `[[ledger]]`
+registration's own `home` and `leg` as `read_registrations` returns them, graded by
+`tools/memory-tree/record_kinds.py#check_ledger_homes`. The leg factory `tools/run-gates/leg_factory.py#run_new`
+(TOOL-dWitnessedBar-11), CLOSED. Divergences at the head, each restated below: the seed's states are
+one reader, `read_home_state`, where rev-3 derived them from `git` tracking; the card's bounded reads of a
+kit module are inline copies, `derive_memory_line` and its siblings, and no factory exists (section 8
+F4); TOOL-dWitnessedBar-51 S12 gives no self-test tag, so S7's `enforces` is re-derived; and
+`help/orientation-card.md`, absent at base, now documents the card's cells, so S6 extends it.
 
 - **S1** — The derivation, `derive_progress(root, days)` in a new
-  `tools/memory-tree/retrofit_progress.py`, per §4 "The derivation": for each registration
-  `read_registrations(root)` returns, its state (`armed`, `unarmed` or `absent`), its count when
-  seeded, its count now and its drain over the last `days` days. The CLI `python
-  retrofit_progress.py [--days <n>]` prints one TAB-separated line per population, `<population>
-  <state> <seeded> <now> <drained>`, `-` for a count an `absent` or `unarmed` population cannot have,
-  exit 0; exit 2 on a refusal, naming it. Observed by AC1 and AC2.
-- **S2** — The period, `RETROFIT_PERIOD_DAYS = 30` in `retrofit_progress.py`, the window
-  `test.seed` already measures an adopter's drain load over (retrofit.md:341-343); `--days` overrides
-  it for a caller and a fixture. Observed by AC1.
-- **S3** — The cell, `derive_retrofit_line` in `skills/session-kickoff/manifest-check.sh`, called by
-  `render_card` (:517) after `render_health_cell` and directly above `recent —`. It resolves the
-  module with `resolve_kit_file memory-tree retrofit_progress.py` (:854), runs it under a kill bound
-  into a scratch file as `derive_overlaps_line` (:555) does, and prints I22's form:
+  `tools/memory-tree/retrofit_progress.py`, per section 4 "The derivation": for each registration
+  `read_registrations(root)` returns, its state, its count when seeded, its count now and its drain
+  over the last `days` days. The CLI `python retrofit_progress.py [--days <n>]` prints one
+  TAB-separated line per population, `<population> <state> <seeded> <now> <drained>`, `-` for each
+  count an `absent` or `unarmed` population cannot have, and exits 0; it prints nothing and exits 0
+  where no population is registered. It exits 2 on a refusal, one stderr line naming it: registrations
+  that do not read (the `ValueError` text's first line), a git read that fails (the `OSError` text), or
+  a malformed row in any home or blob it reads (`<home>` and `render_malformed`'s text). An armed home
+  with no adding commit, written and not yet committed, reads its seeded count as its count now and
+  its drain as 0. The module imports `legacy_ledger` and `tree_lib` beside it, as
+  `tools/memory-tree/ratchet.py` does, and mints no row parser. Observed by AC1 and AC2.
+- **S2** — The period, `RETROFIT_PERIOD_DAYS = 30` in `retrofit_progress.py`, the window over which
+  `test.seed` measures an adopter's drain load (section `[seed]`, "The adopter's own drain load", of the
+  retrofit record); `--days` overrides it for a caller and a fixture. Observed by AC1.
+- **S3** — The cell, `derive_retrofit_line` in `skills/session-kickoff/manifest-check.sh`, called in
+  `skills/session-kickoff/manifest-check.sh#render_card`'s `below` block after `render_health_cell` and
+  before `printf 'recent —\n'`. There `derive_memory_line` counts its bytes with every other cell, and
+  `skills/session-kickoff/manifest-check.sh#derive_pockets_block` puts its section between this cell
+  and `recent —`. It reads the module through S8's `read_kit_bounded`, word `retrofit`, home
+  `memory-tree`, module `retrofit_progress.py`, noun `the progress read`, bound `CARD_RETROFIT_BOUND`,
+  and on exit 0 prints I22's form:
   `retrofit — <k> populations · <seeded>→<now> · drained <d> this period · reads not installed`, the
-  sums over the armed populations, then one indented row per armed population,
-  `  <population> <seeded>→<now> · drained <d>`, largest count now first, at most
-  `CARD_RETROFIT_ROWS=5`, and `  … <n> more` past them. Observed by AC3 and AC5.
-- **S4** — The cell's other states, each its own line, the card written either way: `retrofit — not
-  seeded: <k> populations registered, none armed`; `retrofit — skipped: no ledger population is
-  registered`; `retrofit — skipped: no retrofit_progress.py resolves in this tree`; `retrofit —
-  skipped: the progress read did not answer within <n>s`, the bound `CARD_RETROFIT_BOUND=10`; and
-  `retrofit — skipped: <the module's first stderr line>` on exit 2. Observed by AC4.
+  sums over the armed populations. One indented row per armed population follows,
+  `  <population> <seeded>→<now> · drained <d>`, largest count now first and then by name, at most
+  `CARD_RETROFIT_ROWS` rows, and `  … <n> more` past them. `CARD_RETROFIT_BOUND=${CARD_RETROFIT_BOUND:-10}`
+  (PINNED 2026-12-08, `CARD_OVERLAP_BOUND`'s figure, not measured) and `CARD_RETROFIT_ROWS=5` (PINNED
+  2026-12-08, `CARD_OVERLAP_ROWS`'s figure) sit beside the card's other bounds, the bound's env override
+  for the self-test's slow-stub arm alone. Observed by AC3 and AC5.
+- **S4** — The cell's other states, each one line, the card written either way:
+  `retrofit — not seeded: <k> populations registered, none armed` where every line is `absent` or
+  `unarmed`; `retrofit — skipped: no ledger population is registered` where the module prints nothing
+  at exit 0; and every `retrofit — skipped:` form S8 prints, `no memory-tree retrofit_progress.py
+  resolves in this tree` and `the progress read did not answer within <n>s` among them, and the
+  module's first output line on a non-zero exit, its stderr refusal on exit 2. Observed by AC4.
 - **S5** — The read share. The fourth segment reads `reads not installed` until dTendedCadence's
-  `maintain.retrofit-heat` reading exists (retrofit.md:531), which owns the share and the segment's
-  other form, `reads <share>`. Observed by AC3.
-- **S6** — The docs: a new page `help/retrofit.md` describing the cell, each state, the period and
-  what the cell does not show, with its line in `help/README.md`; the cell list in the comment above
-  `derive_head_state` (`manifest-check.sh:485-498`) names the `retrofit —` cell; and
-  `KIT_MANIFEST_VERSION` (:46) moves. Observed by AC6.
-- **S7** — The leg `retrofit progress selftest`, argv `python
-  {prefix}/memory-tree/retrofit_progress.py --selftest`, chunk `selftests`, subject `kit`, declared once
-  by `python tools/run-gates/leg_factory.py new` as a `[[gate_leg]]` row of `tools/memory-tree/kit.toml`,
-  the kit that ships `retrofit_progress.py`, and rendered into `tools/gate-legs.json` by its `--write`
-  (TOOL-dWitnessedBar-11 S1 to S3). It holds every manifest key the factory's gate grades, a `ceiling`
-  measured at its first clean run and a `purpose` among them, and `enforces = ["practice.verify"]`, the
-  tag TOOL-dWitnessedBar-51 S12 gives a self-test leg, since this unit's clause is in no v2
-  `[enforcement]` row and PLAY-dOrderedCharter-7 S3's meta-check reds a leg with no `enforces`.
-  Observed by AC7.
+  `maintain.retrofit-heat` reading exists, which owns the share and the segment's other form,
+  `reads <share>`; no `tools/` or `skills/` file implements that reading at `3998d5c99` (DERIVED,
+  `git grep -n "retrofit-heat" -- tools skills` names only `tools/memory-tree/adopt_program.py`'s
+  `not installed` line). Observed by AC3.
+- **S6** — The docs: a section `## The retrofit cell` of `help/orientation-card.md`, describing the
+  cell, each state, the period and what the cell does not show, and that page's line in
+  `help/README.md` naming the retrofit cell; the cell list in the comment above
+  `skills/session-kickoff/manifest-check.sh#derive_head_state` names the `retrofit —` cell between
+  `health —` and `recent —`. Observed by AC6.
+- **S7** — The leg `retrofit progress selftest`, declared once by
+  `python tools/run-gates/leg_factory.py new "retrofit progress selftest" --kit memory-tree` with argv
+  `["python3", "{kit}/retrofit_progress.py", "--selftest"]`, `--subject kit`, `--chunk selftests`,
+  `--stage step.test`, `--tests feature.memory-tree-hygiene`, `--enforces practice.gate`, a
+  `--purpose` of at most `tools/run-gates/leg_factory.py#PURPOSE_MAX_CHARS` characters,
+  `self-tests the retrofit progress derivation`, and a `--ceiling` measured at its first clean run.
+  `tools/run-gates/leg_factory.py#run_new` appends the `[[gate_leg]]` row to
+  `tools/memory-tree/kit.toml`, the kit that ships `retrofit_progress.py`, and renders
+  `tools/gate-legs.json` itself; nothing is hand-written there. The row adds beside the rows
+  TOOL-dLinkedLibrary-9 (`record origin (stored origin against history)`, `record origin selftest`)
+  and TOOL-dLinkedLibrary-47 (`adopt program selftest`) declare in the same file, and `run_new` refuses a
+  name or purpose another declaration holds. The tag comes by step 2 of TOOL-dWitnessedBar-11's
+  enforces rule: a red of a self-test is a check whose failing case no longer reds, `practice.gate`,
+  the tag the manifest's self-test legs carry (`ratchet selftest` and `annotations selftest` among
+  them, DERIVED from `tools/gate-legs.json`'s `enforces` at `3998d5c99`).
+  `tools/run-gates/leg_factory.py#check_enforces` reds a leg with none. The leg's meta rows land with
+  it, as TOOL-dLinkedLibrary-7's did: `tools/govkit/subject-pins.tsv` regenerated by
+  `python tools/govkit/govkit.py selfcheck --write`, a row in `tools/run-gates/selftest-budgets.txt`
+  (whose header refuses a held leg with none), and the name in the `gate-legs` list of
+  `memory/map/features/memory-tree-hygiene.md`, beside `ratchet selftest`; `tools/run-gates/owed_rows.py`
+  owes the first and the last for every added leg. Observed by AC7.
+- **S8** — The bounded kit read, `read_kit_bounded <word> <noun> <bound> <home> <module> <args>…` in
+  `skills/session-kickoff/manifest-check.sh`, extracted from `derive_memory_line`, its one byte-twin
+  (section 8 F4). It resolves `<module>` by `resolve_kit_file <home> <module>`, then a Python, then a
+  working `timeout -k`, then a scratch file under `CARD_DIR`, and runs
+  `timeout -k 2 <bound> <python> <module> <args>…` with stdin `/dev/null`, stdout and stderr each into
+  its own scratch file, never a `$( )` capture of the spawn. On exit 0 it prints the module's stdout,
+  carriage returns stripped, and returns 0. Otherwise it prints one line and returns 1:
+  `<word> — skipped: no <home> <module> resolves in this tree`, `no Python resolves on this node`,
+  `this node has no working timeout -k, so the read would be unbounded and none ran`,
+  `no scratch file under <CARD_DIR> to capture <noun> in`, `<noun> did not answer within <bound>s`, or
+  the first non-empty line of the module's stdout, else of its stderr, cut as `derive_memory_line` cuts it, else
+  `<noun> exited <rc> and printed nothing`. It leaves no scratch file behind.
+  `derive_memory_line` calls it with word `memory`, home `playbook`, module `memory_index.py`, noun
+  `the measure` and bound `CARD_MEMORY_BOUND`, keeping its own first-line print and its
+  `the measure exited 0 and printed nothing` line, so every line it printed before prints the same.
+  Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
 - The ledger factory, its registrations and the seed: dWitnessedBar's, read here.
+- The `baseline` kind's row and its check: TOOL-dLinkedLibrary-8's, read here. Its `readers-none`
+  text names `adopt_program.py`, and is not edited.
+- A drain that re-keys a renamed site key: TOOL-dLinkedLibrary-52 S53 derives `drained` after
+  `carry_renames`; before it lands, a key renamed inside the period counts as drained.
 - The read share's measurement: dTendedCadence's `maintain.retrofit-heat`; this unit prints the
   `not installed` form only.
+- The card's other bounded reads, `derive_map_block`, `derive_pockets_block` and the `## pointers`
+  and `context —` reads: each differs from `derive_memory_line` in its working directory, its stderr
+  or its arguments, and stays as it is (section 8 F4).
 - A cell registry or "cell point": none exists, and the card's cells are calls in `render_card`
-  (§8 F1). When dFurnishedOrders' orientation scout composes the card (`cl-dClosedLoop-0192`), the
-  cell moves with the rest.
+  (section 8 F1). When dFurnishedOrders' orientation scout composes the card (`cl-dClosedLoop-0192`),
+  the cell moves with the rest.
 - Any write to a ledger file: the cell and the module read only.
 
 ### Edges
@@ -99,18 +164,28 @@ declares the ledger's files as records (TOOL-dLinkedLibrary-8).
 
 ### Evidence
 
-- `render_card` (`skills/session-kickoff/manifest-check.sh:517-546`) prints the cells as hard-wired
-  calls, `render_health_cell` last before `printf 'recent —\n'` (:542). Everything after the
-  `recent —` block is the tail an append replaces (:596-597), so a cell sits above it.
-- `derive_overlaps_line` (:555-589) is the bounded-read pattern: a kill bound into a `mktemp` file
-  under `CARD_DIR`, stdin from `/dev/null`, every failure its own `skipped:` line.
-- `resolve_kit_file <home> <anchor>` (:854-866) finds a sibling kit's file in this repository.
-- `read_adding_commits` and `read_blobs_at` (`tools/memory-tree/tree_lib.py:302`, :328) read a
-  path's adding commit and `<rev>:<path>` bytes in one call each.
-- A ledger row is `<fields> TAB <count> TAB <sha> TAB <disposition>` under a `# ledger · …` header,
-  and an unarmed home holds the header and one `# unarmed · <reason> · <sha>` line
-  (TOOL-dWitnessedBar-13 §4 "The ledger file", -15 S2).
-- No "cell point" exists: `git grep -n "cell point"` finds only retrofit.md:520 (scout D row 10).
+- `skills/session-kickoff/manifest-check.sh#render_card` composes `head`, `above` and `below`, then
+  derives the `memory —` cell last over their byte count; `below` is `derive_claims_line`,
+  `render_health_cell`, `printf 'recent —\n'`, the log and `READY — none yet`. Everything after the
+  `recent —` block is the tail an append replaces (`skills/session-kickoff/manifest-check.sh#CARD_PARTS_AWK`),
+  so a cell sits above it.
+- `skills/session-kickoff/manifest-check.sh#derive_memory_line` is the bounded read of a kit's Python
+  module: `resolve_kit_file`, `resolve_python`, a `timeout -k` probe, a `mktemp` file under `CARD_DIR`,
+  then `timeout -k 2` into it, stdin `/dev/null`, every failure one `skipped:` line. Its siblings,
+  `derive_map_block` and `derive_pockets_block` among them, spawn `timeout -k 2 "$CARD_…_BOUND" "$py"` inline; `derive_overlaps_line` reads the driver through
+  `skills/session-kickoff/manifest-check.sh#run_driver_bounded`, a bash verb, not a module.
+- `skills/session-kickoff/manifest-check.sh#resolve_kit_file` finds a sibling kit's file by
+  `resolve_kit_dir`, else one tracked path of that name.
+- `tools/memory-tree/tree_lib.py#read_adding_commits` reads every adding commit under ONE pathspec in
+  one `git log`; `tools/memory-tree/deviation_join.py#read_population` calls it once per glob
+  directory. The 55 registered homes at gov sit in two directories, `memory/project/` and
+  `memory/map/` (DERIVED, `read_registrations` at `3998d5c99`), so two calls read every seed.
+- `tools/memory-tree/tree_lib.py#read_blobs_at` answers every `(rev, path)` pair in one
+  `git cat-file --batch`, None for a path the rev does not hold.
+- `tools/memory-tree/ratchet.py#read_base_rows` parses a ledger blob's text through `_parse_rows`
+  with the tail `("sha", "disposition")` and the registration's verbatim positions; S1 parses each
+  blob the same way.
+- No "cell point" exists: `git grep -n "cell point" -- tools skills` prints nothing at `3998d5c99`.
 
 ### The derivation
 
@@ -118,13 +193,14 @@ For each registration `R` with home `H`:
 
 | Quantity | Derived from |
 |---|---|
-| state | `absent` when `H` is not tracked; `unarmed` when `H` holds an `# unarmed` line; `armed` otherwise |
-| seeded | the sum of row counts in `H`'s blob at its adding commit, `read_adding_commits(root, H, {H})` then `read_blobs_at` |
-| now | the sum of row counts `read_rows(H, …)` returns for the working file |
-| drained | the sum, over each key, of the count at the period start less the count now when positive; a key gone now counts its whole period-start count |
-| period start | `git rev-list -1 --first-parent --before=<now − days> HEAD`; with no such commit, or one older than the seed, the seed commit |
+| state | `read_home_state(<root>/H)`: `absent`, `unarmed` or `armed` |
+| seed commit | `read_adding_commits(root, ":(glob)<dir>/*", <the homes in dir>)`, one call per distinct parent directory of the homes |
+| seeded | the sum of row counts in `H`'s blob at its seed commit |
+| now | the sum of row counts `read_ledger(root, R)` returns for the working file |
+| period start | `git rev-list -1 --first-parent --before=<now − days> HEAD` through `read_git_output`, one call |
+| drained | over each key of `H`'s blob at the period start, that count less the key's count now where positive, a key gone now counting its whole count; where the period start holds no `H`, the seed blob stands in |
 
-All period-start and seed blobs are read in one `read_blobs_at` batch. A widened key (`widened:<record>`)
+Every seed and period-start blob is read in one `read_blobs_at` batch. A widened key (`widened:<record>`)
 raises `now`; the cell shows the rise as it is and never reads it as a drain.
 
 ### The card
@@ -138,6 +214,22 @@ retrofit — 3 populations · 412→388 · drained 9 this period · reads not in
 recent —
 ```
 
+The figures are illustrative.
+
+### The fixture plants
+
+`retrofit_progress.py --fixture --plant <case>` builds a scratch repository under the owned temp root
+`init_owned_tempdir()` returns, carrying the `remove_tree_py`, `owned_work_py` and `owned_tempdir_py`
+blocks inline from `tools/lib/owned_scratch.py`, as `tools/memory-tree/ratchet.py` does; `--selftest`
+runs every plant red and green. Every figure in the table is PINNED, a literal of its plant.
+
+| Plant | The tree | It prints |
+|---|---|---|
+| `two-populations` | `pa` seeded 40 days back with rows summing 9, 7 at a commit 31 days back, 5 now; `pb` registered with no home | `pa armed 9 5 2` and `pb absent - - -`; with `--days 45`, `pa armed 9 5 4` |
+| `unarmed` | `pu`'s home holds the header and one `# unarmed` line | `pu unarmed - - -` |
+| `uncommitted` | `pc`'s home holds rows summing 3, written and never committed | `pc armed 3 3 0` |
+| `malformed` | `pm`'s home holds a row whose count is `0` | exit 2, one stderr line naming `pm`'s home and `the count is not a positive integer` |
+
 ### Inventory
 
 | Minted | Kind | Lexicon cell |
@@ -145,10 +237,11 @@ recent —
 | `retrofit_progress.py` | file, `tools/memory-tree/` | none |
 | `derive_progress`, `RETROFIT_PERIOD_DAYS` | function and constant | `py.function`, asked at the pass |
 | `--days`, `--fixture --plant`, `--selftest` | flags of `retrofit_progress.py` | `cli.flag`, asked at the pass |
-| `derive_retrofit_line`, `CARD_RETROFIT_ROWS`, `CARD_RETROFIT_BOUND` | shell function and constants, `manifest-check.sh` | `sh.function`, asked at the pass |
+| `two-populations`, `unarmed`, `uncommitted`, `malformed` | plants | none |
+| `derive_retrofit_line`, `read_kit_bounded`, `CARD_RETROFIT_ROWS`, `CARD_RETROFIT_BOUND` | shell functions and constants, `manifest-check.sh` | `sh.function`, asked at the pass |
 | `retrofit —` | card cell | none |
 | `retrofit progress selftest` | leg | none |
-| `help/retrofit.md` | help page | none |
+| `## The retrofit cell` | section of `help/orientation-card.md` | none |
 
 ### Migration
 
@@ -161,125 +254,198 @@ Live at landing for every card; the module's selftest leg holds the derivation's
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/retrofit_progress.py` (new): S1, S2, its plants
-- `skills/session-kickoff/manifest-check.sh`: S3, S4, the comment and `KIT_MANIFEST_VERSION`
-- `skills/session-kickoff/manifest-check.test.sh`: the arm the §7 line declares
+- `tools/memory-tree/retrofit_progress.py` (new): S1, S2, the plants
+- `skills/session-kickoff/manifest-check.sh`: S3, S4, S8, the comment of S6
+- `skills/session-kickoff/manifest-check.test.sh`: the arm the section 7 line declares
 - `tools/memory-tree/kit.toml`: S7's `[[gate_leg]]` declaration
-- `tools/gate-legs.json`: rendered by `leg_factory.py --write`
-- `help/retrofit.md` (new) and `help/README.md`: S6
+- `tools/gate-legs.json`: rendered by `leg_factory.py new`
+- `tools/govkit/subject-pins.tsv`, regenerated by `govkit.py selfcheck --write`, and
+  `tools/run-gates/selftest-budgets.txt`: S7's meta rows
+- `memory/map/features/memory-tree-hygiene.md`: its `gate-legs` list, S7
+- `memory/guides/SESSION-KICKOFF.md`: the manifest's `last-audit` re-stamp, since its `watch:` line
+  lists `tools/gate-legs.json` and `skills/session-kickoff/manifest-check.sh`
+- `help/orientation-card.md` and `help/README.md`: S6
+
+`KIT_MANIFEST_VERSION` and every `gov:kit` marker are the lander's.
 
 ### Alternatives rejected
 
-- **A new verb on the ledger factory.** The factory is a `tools/lib/` block with two inline copies
-  under `PARITY_ROWS`; a history read there would add git calls to every copy-installed kit that
-  carries it, where the memory-tree kit already holds the history readers.
+- **A new verb on the ledger factory.** The factory is a `tools/lib/` block with inline copies held
+  byte-identical by `tools/lib/resolve-python.test.sh`; a history read there would add git calls to
+  every copy-installed kit that carries it, where the memory-tree kit already holds the history readers.
 - **Parsing the ledger files in the card's shell.** A second reader of the row grammar beside
   `read_rows`.
-- **A cell per population with no head line.** Twenty-seven populations at gov would cost the card
-  most of `CARD_CAP_BYTES` (:216); the head line totals them and the rows are capped (§8 F3).
+- **One `read_adding_commits` call per home.** One `git log` per home walks the history 55 times
+  (DERIVED, `read_registrations` at `3998d5c99`) inside a 10-second bound (S3's `CARD_RETROFIT_BOUND`);
+  one call per parent directory walks it twice.
+- **A new page `help/retrofit.md`.** `help/orientation-card.md` documents the card's cells; a second
+  page would split one surface.
+- **A cell per population with no head line.** The 55 populations registered at gov (DERIVED, as
+  above) would cost the card most of `skills/session-kickoff/manifest-check.sh#CARD_CAP_BYTES`; the head
+  line totals them and the rows are capped (section 8 F3).
 
 ## 5. Production-readiness checklist
 
-- security — read-only: git reads with argv lists over registered homes; the card's read runs with
-  stdin closed and `GOV_RUNLOG=0`, as the `overlaps —` read does.
-- perf / scale — one adding-commit read per registration, one `rev-list` and one blob batch per
-  card; bounded by `CARD_RETROFIT_BOUND`.
-- error / empty / loading states — S4's four `skipped:` forms and `not seeded`; never a zero line for
-  an unread population.
+- security — read-only: git reads with argv lists over registered homes, a constant pathspec per
+  directory; the card's read runs with stdin closed under S8's kill bound.
+- perf / scale — two adding-commit reads at gov, one `rev-list` and one blob batch per card; bounded by
+  `CARD_RETROFIT_BOUND`.
+- error / empty / loading states — S4's `skipped:` forms and `not seeded`; never a zero line for an
+  unread population.
 - observability — the cell itself; a refusal prints the module's own first stderr line.
 - risks — a registration whose home moved without a rename carry reads its seed from the new path's
-  first add, so its seeded count is the count at the move; the help page says so.
+  first add, so its seeded count is the count at the move; the help section says so. S8 re-points
+  `derive_memory_line`, whose arms in `skills/session-kickoff/manifest-check.test.sh` hold its lines.
 - testing — the module's plants and the card arm, red and green.
 - migration — none.
-- user docs — `help/retrofit.md`, S6.
+- user docs — `help/orientation-card.md`'s `## The retrofit cell`, S6.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python retrofit_progress.py --fixture --plant two-populations` builds a scratch
-  repository under `%TEMP%/rp` whose population `pa` was seeded 40 days back with rows summing 9, held
-  7 thirty days back and holds 5 now, and whose population `pb` is registered with no home, it prints
-  `pa armed 9 5 2` and `pb absent - - -`, and `--days 45` prints `pa armed 9 5 4`.
+- **AC1** — When `python retrofit_progress.py --fixture --plant two-populations` runs from the
+  memory-tree kit's directory, it prints `pa armed 9 5 2` and `pb absent - - -`, and with `--days 45` it prints
+  `pa armed 9 5 4`.
   Red when: the drain is read from the seed instead of the period start, or an absent home prints a
   zero.
-- **AC2** — When `--plant unarmed` runs over a population whose home holds only the header and an
-  `# unarmed` line, it prints `<population> unarmed - - -`.
-  Red when: an unarmed population prints counts.
-- **AC3** — When `bash manifest-check.sh --card --write --session <sid>` runs in a fixture
-  repository whose tracked stub `retrofit_progress.py` prints the AC1 lines, the card holds
+  figure: PINNED, the `two-populations` plant's literals in section 4 "The fixture plants".
+- **AC2** — When `--plant unarmed` runs it prints `pu unarmed - - -`; when `--plant uncommitted` runs
+  it prints `pc armed 3 3 0`; when `--plant malformed` runs it exits 2 with one stderr line naming the
+  home and `the count is not a positive integer`.
+  Red when: an unarmed population prints counts, an uncommitted home is a refusal, or a malformed row
+  is summed.
+  figure: PINNED, the plants' literals in section 4 "The fixture plants".
+- **AC3** — When `bash skills/session-kickoff/manifest-check.sh --card --write --session <sid>` runs in
+  a fixture repository whose tracked stub `retrofit_progress.py` prints the AC1 lines, the card holds
   `retrofit — 1 populations · 9→5 · drained 2 this period · reads not installed`, then
-  `  pa 9→5 · drained 2`, directly above `recent —`.
+  `  pa 9→5 · drained 2`, after the `health —` line and before `recent —`.
   Red when: the line is absent, lands after `recent —`, or counts the absent population.
 - **AC4** — When the same run's stub prints only `absent` and `unarmed` lines, the card reads
-  `retrofit — not seeded: 2 populations registered, none armed`; when no stub resolves it reads
-  `retrofit — skipped: no retrofit_progress.py resolves in this tree`; when the stub sleeps past
-  `CARD_RETROFIT_BOUND` it reads `retrofit — skipped: the progress read did not answer within`, and
-  the card is written each time.
+  `retrofit — not seeded: 2 populations registered, none armed`; when it prints nothing, it reads
+  `retrofit — skipped: no ledger population is registered`; when no stub resolves, it reads
+  `retrofit — skipped: no memory-tree retrofit_progress.py resolves in this tree`; when the stub sleeps
+  past `CARD_RETROFIT_BOUND=1`, it reads `retrofit — skipped: the progress read did not answer within`;
+  when it exits 2 with one stderr line, the cell is `retrofit — skipped: ` and that line. The card is
+  written each time.
   Red when: a failed read prints a counted line or stops the card.
 - **AC5** — When the stub prints seven armed populations, the cell shows five rows by count now and
   `  … 2 more`.
   Red when: the rows exceed `CARD_RETROFIT_ROWS`.
-- **AC6** — When `grep -n "retrofit —" retrofit.md` runs over the help page, it finds the cell's
-  section naming each state and the 30-day period.
-  Red when: the page is absent or omits a state.
+  figure: PINNED, the stub's seven lines against `CARD_RETROFIT_ROWS`.
+- **AC6** — When `grep -n "retrofit —" help/orientation-card.md` runs, it finds the section
+  `## The retrofit cell` naming each state and the period `RETROFIT_PERIOD_DAYS` sets, and `help/README.md`'s line for that
+  page names the retrofit cell.
+  Red when: the section is absent or omits a state.
 - **AC7** — When a probe reads `tools/gate-legs.json` at the pass tip, the row named `retrofit progress
-  selftest` carries `enforces` holding `practice.verify` and an argv naming `retrofit_progress.py
-  --selftest`, and `python leg_factory.py --list` run from `tools/run-gates/` names its declaring file
-  `tools/memory-tree/kit.toml`.
-  Red when: the leg is hand-written into the manifest or carries no `enforces`, which
-  PLAY-dOrderedCharter-7 S3's meta-check reds with no pending row to excuse it.
+  selftest` carries `enforces` holding `practice.gate` and an argv naming `retrofit_progress.py
+  --selftest`; `python tools/run-gates/leg_factory.py --list` names its declaring file
+  `tools/memory-tree/kit.toml`; and `grep -n "retrofit progress selftest"` finds a row in each of
+  `tools/govkit/subject-pins.tsv`, `tools/run-gates/selftest-budgets.txt` and
+  `memory/map/features/memory-tree-hygiene.md`.
+  Red when: the leg is hand-written into the manifest, carries no `enforces`, or lacks a meta row.
+- **AC8** — When `grep -n "read_kit_bounded" skills/session-kickoff/manifest-check.sh` runs, it finds the
+  definition and the calls in `derive_memory_line` and `derive_retrofit_line`, and no
+  `timeout -k 2 "$CARD_MEMORY_BOUND"` line is left; the memory cell's arms, PLAY-dOrderedCharter-14 AC4
+  and AC5, print the same `memory — skipped:` lines as before.
+  Red when: `derive_memory_line` keeps its inline spawn beside the factory, or one of its lines changes.
 
 ## 7. Gates
 
-`manifest-check self-test` · `scratch-guard self-test` · `kickoff-manifest ratchet` · `memory hygiene` · `memory-hygiene self-test` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`manifest-check self-test` · `scratch-guard self-test` · `leak shapes (every leftover ends within its bound)` · `kickoff-manifest ratchet` · `memory hygiene` · `memory-hygiene self-test` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `policy fixtures` · `gate-leg conformance` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `python resolver (behaviour + inline parity + idiom ban)` · `docs` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
 
 The `retrofit progress selftest` leg S7 adds is named by the arm line below, since the leg join
 resolves names against the manifest at base.
 
-New arm: tools/memory-tree/retrofit_progress.py --selftest (the `retrofit progress selftest` leg) · covers AC1 AC2 · the `two-populations` and `unarmed` plants, the failing case a drain read from the seed commit, staged by making the period start the seed always · none
+New arm: tools/memory-tree/retrofit_progress.py --selftest (the `retrofit progress selftest` leg) · covers AC1 AC2 · the four plants, the failing case a drain read from the seed commit, staged by making the period start the seed always · none
 
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC4 AC5 · the `retrofit —` cell over a tracked stub module, the failing case the cell printed below `recent —`, staged by moving the `derive_retrofit_line` call after the `recent —` print · none
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC4 AC5 AC8 · the `retrofit —` cell over a tracked stub module, the failing case the cell printed below `recent —`, staged by moving the `derive_retrofit_line` call after the `recent —` print · none
 
 ## 8. Open questions
 
 - **F1 — Where does the cell register?** Options: (a) a call in `render_card`, as every card cell
-  is; (b) a cell registry this unit adds, the "cell point" retrofit.md:520 names; (c) nothing until
-  dFurnishedOrders composes the card. (b) builds scaffolding for one cell no spec asks for; (c)
-  leaves gap-mem-24 open. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, the most
-  feature-rich survivor, by reuse of `derive_overlaps_line`'s bounded read; the "cell point" is read
-  as the card's cell list, and dFurnishedOrders' composer takes the cell with the rest.
+  is; (b) a cell registry this unit adds, the "cell point" section `[progress]` of the retrofit record
+  names; (c) nothing until dFurnishedOrders composes the card. (b) builds scaffolding for one cell no
+  spec asks for; (c) leaves gap-mem-24 open. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, the
+  most feature-rich survivor, by reuse of the card's bounded read; the "cell point" is read as the
+  card's cell list, and dFurnishedOrders' composer takes the cell with the rest.
   widens: none · relaxes: none
 - **F2 — What is "this period"?** Options: (a) the last 30 days, the window `test.seed` measures a
-  drain load over (retrofit.md:341-343); (b) since the compare base (`resolve_compare_base`), the
-  branch's own drain; (c) dTendedCadence's period, which is not specced. (b) reads zero on a fresh
-  branch and differs per worktree; (c) has no value to read. RESOLVED (agent, 2026-10-26,
-  delegated): (a), rung 3, with `--days` for a caller. widens: none · relaxes: none
+  drain load over (section `[seed]` of the retrofit record); (b) since the compare base
+  (`resolve_compare_base`), the branch's own drain; (c) dTendedCadence's period, which is not specced.
+  (b) reads zero on a fresh branch and differs per worktree; (c) has no value to read. RESOLVED
+  (agent, 2026-10-26, delegated): (a), rung 3, with `--days` for a caller. widens: none · relaxes: none
 - **F3 — One line, or one per population?** Options: (a) a head line in I22's form plus capped rows
-  per population; (b) I22's single line; (c) one cell per population as retrofit.md:518 words it.
-  (b) hides which population stalls; (c) costs the card's cap at gov's population count. RESOLVED
-  (agent, 2026-10-26, delegated): (a), rung 3, the most feature-rich survivor: it carries both
-  readings within the cap. widens: none · relaxes: none
+  per population; (b) I22's single line; (c) one cell per population as section `[progress]` of the
+  retrofit record words it. (b) hides which population stalls; (c) costs the card's cap at gov's
+  population count. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3, the most feature-rich
+  survivor: it carries both readings within the cap. widens: none · relaxes: none
+- **F4 — How does the cell bound its read of the module?** Options: (a) extract `read_kit_bounded`
+  from `derive_memory_line`, its byte-twin, and call it from both cells; (b) copy
+  `derive_memory_line`'s inline spawn into the new cell; (c) extract the factory and re-point every
+  bounded module read of the card. (b) is a copy at a kind's later instance, which the charter's reuse
+  rule refuses; (c) re-points reads that differ in working directory, stderr and arguments, a refactor
+  beyond this cell. RESOLVED (agent, 2026-12-08, delegated): (a), the one surviving option that
+  reuses without widening the unit.
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
-- rev-1 · 2026-10-26 · initial draft, from the packet's Items 10, retrofit.md `[progress]` :516-521
-  and `[seed]` :341-343, TOOL-dWitnessedBar-13 and -15, I22 and scout D's row for this unit.
+- rev-1 · 2026-10-26 · initial draft, from the packet's Items 10, the retrofit record's `[progress]`
+  and `[seed]` sections, TOOL-dWitnessedBar-13 and -15, I22 and scout D's row for this unit.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-52, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-10-28 · §2 S7 · §3 Edges · §4 Files touched · §6 AC7 · §7 · re-grounded by the
   cross-check record `2026-10-28-build-TOOL-dLinkedLibrary-1-parents-crosscheck`, row 34: the
   `retrofit progress selftest` leg is declared through `leg_factory.py new` in
   `tools/memory-tree/kit.toml` with `enforces`, and `tools/gate-legs.json` is its render.
+- rev-4 · 2026-12-08 · section 1 · section 2 preamble, S1 to S8 · section 3 Non-goals · section 4
+  Evidence, The derivation, The fixture plants, Inventory, Files touched, Alternatives rejected ·
+  section 5 · section 6 AC1 to AC8 · section 7 · section 8 F1 to F4 · section 10 · by the brief
+  2026-12-08-prompt-TOOL-dLinkedLibrary-10-alignment-brief, its items R1 to R3 and its re-verification,
+  against the run branch's head `3998d5c99`. R1: every precondition re-read by full path and symbol;
+  the seed's states are `tools/memory-tree/legacy_ledger.py#read_home_state`, one reader S1 calls
+  where rev-3 derived them from tracking; an armed home not yet committed reads seeded as now, and a
+  malformed row is exit 2; one precondition no longer held, TOOL-dWitnessedBar-51 S12 gives no
+  self-test tag, so S7's `enforces` is re-derived as `practice.gate`, the tag the manifest's self-test
+  legs carry. R2: `manifest-check.sh` was rewritten 65 times since base (DERIVED,
+  `git log --oneline 5fede642..3998d5c99` over it), so S3 is restated to `render_card` as it stands,
+  the cell in its `below` block where the `memory —` cell counts it and the pockets section follows
+  it; `derive_overlaps_line` now reads through `run_driver_bounded`, so the bounded read is
+  `derive_memory_line`'s, extracted as S8's `read_kit_bounded` under the new fork F4; the seed reads go
+  one `read_adding_commits` per parent directory, as `deviation_join.py` calls it; the docs move to a
+  section of `help/orientation-card.md`, a page landed after base; the fixture plants sit under the
+  owned temp root with the three `owned_scratch.py` blocks inline, and gain `uncommitted` and
+  `malformed`. R3: the `baseline` row unit 8 landed names each registration's own home through the
+  sentinel `LEDGER_HOME`, read by `read_registrations`, which S1 already calls; S7's leg row adds
+  beside units 9's and 47's in `tools/memory-tree/kit.toml`, reuses none of their names, and lands its
+  meta rows, subject pin, budget and dossier, with it, as TOOL-dLinkedLibrary-7's did. Every bare
+  line cite is re-spelled as a path with a symbol or a section, every section sign before a digit by
+  name, and `KIT_MANIFEST_VERSION` is left to the lander. `tools/gate-legs.json` and
+  `skills/session-kickoff/manifest-check.sh` are on the `watch:` list of
+  `memory/guides/SESSION-KICKOFF.md`, whose re-stamp joins Files touched. The leg line, re-derived by
+  `check-spec-tokens.py --legs-for` over the paths left, gains `leak shapes (every leftover ends
+  within its bound)`, `gate-leg conformance`, `govkit selftest`, `govkit refusal join`, `govkit
+  acceptance matrix`, `recall floor`, `recall floor arms`, `python resolver (behaviour + inline parity
+  + idiom ban)` and `docs`. Hand-offs to the Edges units: TOOL-dLinkedLibrary-52's S32 names
+  `practice.verify` for `retrofit progress selftest`, which now carries `practice.gate`, and its S34's
+  meta rows now land here, leaving it the guard, both left to that spec's next revision, its Edges
+  bullet unmoved; TOOL-dLinkedLibrary-8's hand-off is unchanged.
 
 ## 10. Reuse audit
 
-The seams extended are `render_card` and the bounded-read pattern of `derive_overlaps_line`
-(`skills/session-kickoff/manifest-check.sh:517`, :555), `resolve_kit_file` (:854), the history
-readers `read_adding_commits` and `read_blobs_at` (`tools/memory-tree/tree_lib.py:302`, :328), and
-the ledger factory's `read_registrations` and `read_rows` (TOOL-dWitnessedBar-13 S2), each line
-verified at base by reading it. `python tools/codebase-map/reuse_lookup.py "render a card cell from a
-ledger population's seeded count current count and drain over a period"` ranked name stems
-(`counts`, `seed`, `render`, `population`, `render_cards_md`); none derives a population's progress,
-so no existing seam fits the derivation and S1 adds it in the kit that holds the history readers.
-Scout D proposed a factory verb for the read; §4 "Alternatives rejected" says why the module sits in
-the memory-tree kit instead. Scout D's line range for `render_card` (:517-546) agrees with source.
+The seams extended are `skills/session-kickoff/manifest-check.sh#render_card`, its bounded module read
+`skills/session-kickoff/manifest-check.sh#derive_memory_line`, extracted as `read_kit_bounded` (section
+8 F4), and `skills/session-kickoff/manifest-check.sh#resolve_kit_file`; the history readers
+`tools/memory-tree/tree_lib.py#read_adding_commits`, `tools/memory-tree/tree_lib.py#read_blobs_at` and
+`tools/memory-tree/tree_lib.py#read_git_output`; and the ledger factory's
+`tools/memory-tree/legacy_ledger.py#read_registrations`, `tools/memory-tree/legacy_ledger.py#read_ledger`,
+`tools/memory-tree/legacy_ledger.py#read_home_state` and the blob parse
+`tools/memory-tree/ratchet.py#read_base_rows` already makes, each re-read at `3998d5c99`.
+`python tools/codebase-map/reuse_lookup.py "render a card cell from a ledger population's seeded count
+current count and drain over a period"` ranked name stems (`counts`, `seed`, `render`, `population`,
+`render_cards_md`); none derives a population's progress, so no existing seam fits the derivation and
+S1 adds it in the kit that holds the history readers. `tools/memory-tree/ratchet.py` compares a
+ledger to its compare base and never to its seed or a dated period start, so it is a reader S1 reuses
+the parse of, not a derivation it extends. Scout D proposed a factory verb for the read; section 4
+"Alternatives rejected" says why the module sits in the memory-tree kit instead.
 
-Recall terms used: `python tools/memory-recall/query.py "where does the orientation card show the retrofit's progress per ledger population" --terms "retrofit progress cell card ledger population seeded drained period render_card derive_overlaps_line baseline"`
+Recall terms used: `python tools/memory-recall/query.py "where does the orientation card show the retrofit's progress per ledger population" --terms "retrofit progress cell card ledger population seeded drained period render_card derive_memory_line read_home_state baseline"`

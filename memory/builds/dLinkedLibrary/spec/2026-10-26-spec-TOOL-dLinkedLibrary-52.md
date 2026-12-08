@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them
 
-**Status:** DEFERRED · rev-7 · 2026-12-07 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-8 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -157,11 +157,14 @@ criterion AMENDED, naming this unit and the item.
   selftest`, `retrofit progress selftest` and `adopt instructions selftest` `["practice.verify"]`
   (TOOL-dWitnessedBar-51 S12). S33 to S36 edit those declarations and no manifest row, and
   `leg_factory.py --check` exits 0. Observed by AC16.
-- **S33** — id 45, R39. `TOOL-dLinkedLibrary-9`'s two legs, declared with their subject, ceiling and
-  `enforces` by that unit's S4, gain the check leg's chunk and rows in
-  `tools/govkit/subject-pins.tsv`, `tools/run-gates/selftest-budgets.txt`,
-  `tools/run-gates/ceiling-evidence.txt`, `tools/run-gates/foreign-prefix.gov.test.sh`
-  (`WHOLE_RUN`) and the claiming dossier. Observed by AC16.
+- **S33** — id 45, R39. `TOOL-dLinkedLibrary-9`'s two legs land declared by that unit's S4 (its
+  rev-6, section 8 F5) with their subject, ceiling, `enforces`, the check leg's chunk, their claim in
+  `memory/map/features/memory-tree-hygiene.md` and their rows in `tools/govkit/subject-pins.tsv`,
+  `tools/run-gates/selftest-budgets.txt` and `tools/run-gates/ceiling-evidence.txt`; this item adds
+  the row left, `record origin selftest`'s entry in `WHOLE_RUN` of
+  `tools/run-gates/foreign-prefix.gov.test.sh`. The meta rows S34 and S35 name are a leg's rows in
+  `subject-pins.tsv`, `selftest-budgets.txt`, `ceiling-evidence.txt` and `WHOLE_RUN`. Observed by
+  AC16.
 - **S34** — id 46, R40. `TOOL-dLinkedLibrary-10`'s `retrofit progress selftest` leg, declared with its
   argv, chunk, subject, ceiling and `enforces` by that unit's S7, gains its guard and S33's meta rows.
   Observed by AC16.
@@ -245,7 +248,7 @@ criterion AMENDED, naming this unit and the item.
 - **consumes-from** `TOOL-dLinkedLibrary-6` — `LIBRARY_VIEWS`, which S26 moves to the catalogue (id 52)
 - **consumes-from** `TOOL-dLinkedLibrary-24` — `GOTCHA_KEYS`, `gate:` and `--observe`, which S28, S30 and S31 settle (ids 17, 25, 33)
 - **consumes-from** `TOOL-dLinkedLibrary-7` — the legs and the read hook, which S32, S36 and S50 complete (ids 37, 48, 73)
-- **consumes-from** `TOOL-dLinkedLibrary-9` — the two `record origin` legs, which S32 re-reads and S33 completes (ids 37, 45)
+- **consumes-from** `TOOL-dLinkedLibrary-9` — the two `record origin` legs, landed with the check leg's chunk, their dossier claim and their pin, budget and ceiling rows by that unit's S4, which S32 re-reads and S33 completes with the selftest leg's `WHOLE_RUN` row (ids 37, 45)
 - **consumes-from** `TOOL-dLinkedLibrary-10` — the `retrofit progress selftest` leg and `drained`, which S34 completes and S53 defines (ids 46, 75)
 - **consumes-from** `TOOL-dLinkedLibrary-19` — the dossier move's readers and `apply`, which S37 and S39 complete (ids 55, 66)
 - **consumes-from** `TOOL-dLinkedLibrary-38` — the `<feature>.<n>` proposal names S39 keys its re-run on (id 66)
@@ -485,6 +488,13 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
   2026-12-07-prompt-TOOL-dLinkedLibrary-107-divergence-brief, item R1 · section 7 · the leg line gains
   `annotations-read self-test`, the leg unit 7 landed, whose guard names `tools/memory-tree/annotations.py`, by
   the main loop.
+- rev-8 · 2026-12-08 · section 2 S33 · section 3 Edges · S33 no longer lands TOOL-dLinkedLibrary-9's
+  dossier claim, check-leg chunk or pin, budget and ceiling rows, which that unit's S4 now lands
+  (its rev-6, section 8 F5), and keeps the selftest leg's `WHOLE_RUN` row; the edge from unit 9 says
+  so; by TOOL-dLinkedLibrary-9's rev-6 and the brief 2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief,
+  items D1 and D3. S32's sentence that S33 edits those declarations, and the S33 cites on the
+  `tools/memory-tree/kit.toml` and dossier lines of section 4 Files touched, are owed to this unit's
+  next revision.
 
 ## 10. Reuse audit
 

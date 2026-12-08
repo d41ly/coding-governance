@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-9 — the origin check: each record's `origin` re-derived from history, shown in every slice and ranked in the reuse digest
 
-**Status:** INPROGRESS · rev-5 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 21 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-6 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 21 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0246@96afa172 whole
 
@@ -18,8 +18,11 @@
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-9-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-9-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-2-spec-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-9-3-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-3-prompt-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-9-4-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-4-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-9-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-alignment-brief.md) | journal | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-9-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-build-brief.md) | journal | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 |
 
 <!-- /gen:spec-records -->
@@ -101,7 +104,22 @@ holding whitespace) and `imported:<path>`.
   check failed to observe (`practice.gate`, the tag the self-test legs of `tools/gate-legs.json` carry,
   `annotations selftest` among them, DERIVED from that manifest's `enforces` at `507f1fa94`).
   `tools/run-gates/leg_factory.py#check_enforces` reds a leg with no `enforces` that no `leg` row of
-  `tools/playbook/core-pending.txt` excuses. Observed by AC1 to AC6 and AC10.
+  `tools/playbook/core-pending.txt` excuses. The check leg is declared with `--chunk records`, the chunk
+  of `record causes (causes and orphans over the legacy population)`, the leg of the
+  `tools/memory-tree/record_causes.py` shape section 10 follows (DERIVED from `tools/govkit/subject-pins.tsv`
+  at `3998d5c99`). Each leg lands with its own rows (section 8 F5): its claim, both names appended to
+  the `gate-legs` list of `memory/map/features/memory-tree-hygiene.md`, the dossier that claims the
+  kit's legs, since the hook's coverage step
+  `tools/codebase-map/test_codebase_map.py#test_every_inventory_key_is_claimed_or_baselined` refuses a
+  commit adding a leg no dossier claims; its `<name> TAB <subject> TAB <chunk>` row in the generated
+  `tools/govkit/subject-pins.tsv`, rendered by `python tools/govkit/govkit.py selfcheck --write`; its
+  row in `tools/run-gates/ceiling-evidence.txt`, written by `python tools/run-gates/derive-ceilings.py
+  --write` from the clean run that measures its ceiling; and, for `record origin selftest` alone, a row
+  in `tools/run-gates/selftest-budgets.txt`, which declares one for every leg the runner holds
+  (`tools/run-gates/leg_factory.py#derive_held`), sized by the rule that file's header states; the
+  check leg, subject `repo` and chunk `records`, is not held and takes none. `python
+  tools/run-gates/owed_rows.py --base <the pass base>` names any of these rows the pass still owes,
+  the ceiling row as `deferred` until a measured run writes it. Observed by AC1 to AC6 and AC10.
 - **S5** — The slices. `tools/memory-tree/record_find.py#run_find` rows, `key · kind · build · bytes ·
   path:line` as built, become `key · kind · build · origin · bytes · path:line`, the origin read by S1
   from the text `tools/memory-tree/record_find.py#read_view_texts` already holds for the row, or
@@ -113,8 +131,9 @@ holding whitespace) and `imported:<path>`.
   file whose head carries no origin, a spec's id among them, reads `unrecorded`. The docstrings of
   `record_find.py` and the "Finding and reading records" section of `tools/memory-tree/README.md` state
   the new row. Observed by AC7 and AC8.
-- **S6** — The ranking, `origin_rank(value)` in `record_origin.py`, the one ordering of the three
-  values: `written` and `unrecorded` rank 0, `imported:<path>` 1, `reconstructed@<sha8> …` 2, any
+- **S6** — The ranking, `derive_origin_rank(value)` in `record_origin.py`, the one ordering of the
+  three values, spelled with the `derive` verb since `python tools/lexicon/lexicon.py --suggest
+  origin_rank --as py.function` refuses `origin` as a verb: `written` and `unrecorded` rank 0, `imported:<path>` 1, `reconstructed@<sha8> …` 2, any
   other value refused. The CLI `python record_origin.py --rank <value>…` prints the values in rank
   order, and `python record_origin.py --of <path>…` prints one `<path> TAB <origin> TAB <rank>` line
   per path, the origin read by S1 or `unrecorded`, so a caller in another kit ranks records with one
@@ -153,10 +172,10 @@ holding whitespace) and `imported:<path>`.
 ### Edges
 
 - **consumes-from** `TOOL-dLinkedLibrary-8` — `origin`, the field and its three values (I20) that `tools/memory-tree/build_records.py#write_new_record` writes through `derive_record_origin`, a typed kind's `- **Origin:**` field and an untyped kind's column-0 `**Origin:**` line; without it the check has no stored value to compare and stays unarmed
-- **hands-off** `TOOL-dLinkedLibrary-2` — `reconstructed`, ranked last by `origin_rank`, the order the reuse digest sorts its records and entries by
+- **hands-off** `TOOL-dLinkedLibrary-2` — `reconstructed`, ranked last by `derive_origin_rank`, the order the reuse digest sorts its records and entries by
 - **consumes-from** external — dTotalRecall, built before this build run: `read_header_edges` (TOOL-dTotalRecall-19 S1), the record door (TOOL-dTotalRecall-2 S1 to S5), and `record find` and `record show` (TOOL-dTotalRecall-9 S3, S5)
 - **hands-off** `TOOL-dLinkedLibrary-37` — `derive_origin` and its table, whose provenance rows unit 37 rewrites, and the `reconstructed-but-written` plant it renames (id 58)
-- **hands-off** `TOOL-dLinkedLibrary-52` — the two legs' declarations, which unit 52 completes with the check leg's chunk and their meta rows (ids 37, 45)
+- **hands-off** `TOOL-dLinkedLibrary-52` — the two legs, which this unit's S4 lands with the check leg's chunk, their dossier claim and their rows in `tools/govkit/subject-pins.tsv`, `tools/run-gates/selftest-budgets.txt` and `tools/run-gates/ceiling-evidence.txt` (section 8 F5), and which unit 52's S32 re-reads and its S33 completes with the selftest leg's `WHOLE_RUN` row in `tools/run-gates/foreign-prefix.gov.test.sh` (ids 37, 45)
 
 ## 4. Design
 
@@ -234,7 +253,7 @@ and each slice opens `origin <value>`.
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `record_origin.py` | file, `tools/memory-tree/` | none |
-| `read_header_origin`, `derive_origin`, `check_origin`, `origin_rank` | functions | `py.function`, asked at the pass |
+| `read_header_origin`, `derive_origin`, `check_origin`, `derive_origin_rank` | functions | `py.function`, asked at the pass |
 | `ORIGIN_RE` | constant, `tree_lib.py` | none |
 | `--check`, `--rank`, `--of`, `--fixture --plant`, `--selftest` | flags of `record_origin.py` | `cli.flag`, asked at the pass |
 | `origin` | a plant of `record_find.py --fixture` | none |
@@ -259,7 +278,11 @@ lands, and the selftest leg holds the red cases meanwhile.
 - `tools/memory-tree/record_find.py`: S5's row field, `read_section`'s `origin` key, the docstring and the `origin` plant
 - `tools/memory-tree/gov_record.py`: S5's `origin <value>` line in `run_read_verb`'s `show`
 - `tools/memory-tree/check-memory-hygiene.test.sh`: the `run_find_plant origin` line
-- `tools/memory-tree/kit.toml`: S4's two `[[gate_leg]]` declarations
+- `tools/memory-tree/kit.toml`: S4's two `[[gate_leg]]` declarations, the check leg's chunk `records`
+- `memory/map/features/memory-tree-hygiene.md`: S4's claim, both leg names appended to its `gate-legs` list
+- `tools/govkit/subject-pins.tsv`: S4's two rows, rendered by `govkit.py selfcheck --write`
+- `tools/run-gates/selftest-budgets.txt`: S4's row for `record origin selftest`
+- `tools/run-gates/ceiling-evidence.txt`: S4's two rows, written by `derive-ceilings.py --write`
 - `tools/gate-legs.json`: rendered by `leg_factory.py --write`
 - `memory/guides/SESSION-KICKOFF.md`: the manifest's `last-audit` re-stamp, since its `watch:` line lists `tools/gate-legs.json`
 - `tools/memory-tree/README.md`: S5's find row and S7's section
@@ -343,7 +366,10 @@ lands, and the selftest leg holds the red cases meanwhile.
 `memory hygiene` · `memory-hygiene self-test` · `routed-commits selftest` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `docs`
 
 The two legs S4 adds are not on the line above, since the leg join resolves a name against the
-manifest at base, where neither exists yet; the arm lines below declare them.
+manifest at base, where neither exists yet; the arm lines below declare them. `run-gates gov canary`
+and `govkit selftest` grade the rows S4 lands beside the two legs, the subject pins and the budget
+row, which this unit owns (section 8 F5), so both are this unit's to green at VERIFYING and owe
+nothing to TOOL-dLinkedLibrary-52.
 
 New arm: tools/memory-tree/record_origin.py --selftest (the `record origin selftest` leg) · covers AC1 AC2 AC3 AC4 AC5 AC6 · every plant of section 4's table, the failing case a `written-predates` record the check passes, staged by making `derive_origin` answer `written` always · none
 
@@ -383,6 +409,20 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh (the `memory-hygiene sel
   Recommendation: (b): an origin is a value, not an edge to a target, so it stays out of the graded
   edge list, and it sits beside the head walk it shares, where `record_find.py` reads it for S5 too.
   RESOLVED (agent, 2026-12-04, delegated): (b). options: (b) > (c) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F5 — Who lands the two legs' chunk and meta rows: this unit, or TOOL-dLinkedLibrary-52 S33?**
+  Rev-5 left the check leg's chunk and both legs' rows in `tools/govkit/subject-pins.tsv`,
+  `tools/run-gates/selftest-budgets.txt` and `tools/run-gates/ceiling-evidence.txt` to unit 52's S33,
+  and `run-gates gov canary` and `govkit selftest`, both on section 7's line, red without them.
+  Options: (a) they move into this unit's S4 and Files touched; (b) they stay with unit 52, whose
+  landing would then have to precede this unit's bar at VERIFYING. (b) cannot hold: unit 52 is
+  DEFERRED at order 27 and this unit is order 21 (DERIVED from each spec's status header), so this unit's bar runs
+  first and reds. (a) is how `TOOL-dLinkedLibrary-7` landed `annotations selftest`, with its own rows
+  in `tools/govkit/subject-pins.tsv` and `tools/run-gates/selftest-budgets.txt`, and is what
+  `tools/run-gates/owed_rows.py` derives, a pin row and a dossier claim owed by the diff that adds
+  the leg. The selftest leg's `WHOLE_RUN` row in `tools/run-gates/foreign-prefix.gov.test.sh` stays
+  with unit 52's S33: `foreign-prefix parity (every self-test at three prefixes)` is held (chunk
+  `selftests`, `tools/govkit/subject-pins.tsv`) and is not on section 7's line.
+  RESOLVED (agent, 2026-12-08, delegated): options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -396,6 +436,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh (the `memory-hygiene sel
   `tools/gate-legs.json` is their render.
 - rev-4 · 2026-12-03 · section 2 S1 · section 4 Inventory, Files touched · section 7 · section 8 F4 added, open · section 10 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest` and `scratch-guard self-test`, whose guards `tools/memory-tree/tree_lib.py` trips; S1 states `read_header_edges(text, path, binding=None)` as built, an edge list with no keys, and cites `BIND_HEAD_LINES` and `HEAD_EDGE_RE` by symbol; whether the origin reader is an edge or a reader of its own is the open fork F4, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 15.
 - rev-5 · 2026-12-08 · section 1 · section 2 preamble, S1 to S7 · section 3 Non-goals, Edges · section 4 Evidence, The derivation, The fixture plants, Inventory, Rollout, Files touched, Alternatives rejected · section 5 · section 6 AC1 to AC10 · section 7 · section 8 F1, F4 · section 9 · section 10 · by the brief 2026-12-08-prompt-TOOL-dLinkedLibrary-9-alignment-brief, its items R1 to R3 and its re-verification, against the run branch's head `507f1fa94`: R1, the preconditions TOOL-dTotalRecall-2, -9, -19 and -51 and TOOL-dLinkedLibrary-8 are CLOSED at the head, every symbol re-read there and cited by full path and symbol; one precondition no longer held: TOOL-dWitnessedBar-51 S12 gives no self-test tag (it leaves `leg sources` to TOOL-dWitnessedBar-28), so the selftest leg's `enforces` is re-derived by step 2 of TOOL-dWitnessedBar-11's rule as `practice.gate`, the tag the manifest's self-test legs carry; S1 is restated to F4's resolution (b), `read_header_origin` and `ORIGIN_RE`, no fork left open; R2, `record_find.py`'s fixture already lays out the kits `find` and `show` read, so the slices plant moves there as the `origin` plant, run by `check-memory-hygiene.test.sh`, and `record_origin.py`'s ninth plant is `of`; `show`'s head line is printed by `tools/memory-tree/gov_record.py#run_read_verb`, so `gov_record.py` joins Files touched, the slice and `budget` unchanged; `help/adopt.md` owns the value table since unit 8, so S7's page links it, and a page command needs a `[[usage]]` row, so `tools/govkit/usage.toml` joins Files touched; the leg's `reads.history` sits in its `[gate_leg.gov]` sub-table, added by hand since `leg_factory.py new` takes no reads flag; R3, the origin S1 reads is what unit 8 landed: `write_new_record`'s `reconstructed_from` and `imported_from`, `derive_record_origin`'s three values, a typed kind's `- **Origin:**` field after `- **Made-by:**` and an untyped kind's column-0 `**Origin:**` line after its last header line; a dossier landed under the map's `features/` carries the line with no Serves line, outside the population. Every bare line cite is re-spelled as a path with a symbol or a section, every section sign before a digit by name, and no version constant or `gov:kit` marker is touched. `tools/gate-legs.json` is on the `watch:` list of `memory/guides/SESSION-KICKOFF.md`, whose re-stamp joins Files touched. The leg line, re-derived by `check-spec-tokens.py --legs-for` over the paths left, gains `recall floor`, `recall floor arms`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix` and `docs`. Hand-offs: TOOL-dLinkedLibrary-52's S32 names `practice.verify` for `record origin selftest`, which now carries `practice.gate`, left to that spec's next revision, its Edges bullet unmoved; TOOL-dLinkedLibrary-2's `origin_rank` and `--of` and TOOL-dLinkedLibrary-37's `derive_origin`, table, plant name and page are unchanged.
+- rev-6 · 2026-12-08 · section 2 S4, S6 · section 3 Edges · section 4 Inventory, Files touched · section 7 · section 8 F5 added, resolved · section 9 · section 10 · by the brief 2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief, for the DIVERGENCE the build pass of run `wf_b74b1be7-3a5` returned at the run branch's head `3998d5c99`, the status left INPROGRESS: D1, the hook's coverage step `tools/codebase-map/test_codebase_map.py#test_every_inventory_key_is_claimed_or_baselined` refused the pass's commit with both legs unclaimed, so S4 appends both names to the `gate-legs` list of `memory/map/features/memory-tree-hygiene.md`, which joins Files touched, and the claim comes back from TOOL-dLinkedLibrary-52, whose S33 and Edges bullet from this unit move to match; D2, `python tools/lexicon/lexicon.py --suggest origin_rank --as py.function` refuses `origin` as a verb and the verb-offender pin of `.lexicon.conf` stays, so S6, the Inventory, the Edges bullet to TOOL-dLinkedLibrary-2 and section 10 spell the rank `derive_origin_rank`, and the mirrors move in TOOL-dLinkedLibrary-2 (its preconditions, S4 and Edges bullet from this unit) and TOOL-dLinkedLibrary-37 (its Non-goals bullet on an under-claiming writer); D3, the new fork F5, resolved (a): the check leg's chunk `records` and the legs' rows in `tools/govkit/subject-pins.tsv`, `tools/run-gates/selftest-budgets.txt` (the held selftest leg's alone) and `tools/run-gates/ceiling-evidence.txt` move into S4 and Files touched, section 7 states that `run-gates gov canary` and `govkit selftest` are this unit's to green, and the Edges bullet to TOOL-dLinkedLibrary-52 leaves it the `WHOLE_RUN` row alone; D4, no plant, flag, leg, criterion or other function is renamed.
 
 ## 10. Reuse audit
 
@@ -418,6 +459,9 @@ added it and compare with its stored field"` ranked name stems (`records`, `fiel
 `resolve_compare_base`, `read_records`); none derives a record's provenance, so no existing seam fits
 the derivation and S2 adds it beside the readers it calls. Scout D's row named `Caused-by`
 (TOOL-dTotalRecall-19) as the nearest precedent of a door-written field checked against history;
-`record_origin.py` follows that unit's `tools/memory-tree/record_causes.py` shape.
+`record_origin.py` follows that unit's `tools/memory-tree/record_causes.py` shape. The rank is
+`derive_origin_rank`, the one ordering of the three values: `git grep -n "origin" tools/` at
+`3998d5c99` finds no ranker of them, so S6 adds it beside `derive_origin`, and TOOL-dLinkedLibrary-2
+calls it through `--of` rather than spelling a second order.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a record's origin derived from history and checked against its stored value" --terms "origin written reconstructed imported derived history landing build subject last-changing commit record door"`

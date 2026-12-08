@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-37 — a `reconstructed` or `imported` origin graded on its provenance, so the adopt program's own records read green
 
-**Status:** DEFERRED · rev-1 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 22 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-2 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 22 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -68,7 +68,7 @@ kind minted through the real program in the adoption build's own folder. It repa
 - The door, the adopt program and the ruling verb: `TOOL-dLinkedLibrary-8`'s and
   `TOOL-dLinkedLibrary-23`'s; the plants call them and change neither.
 - Judging a `reconstructed` record that could have been written: a writer that under-claims ranks its
-  record lower (`origin_rank`), which harms nothing, and the check reads provenance, never intent.
+  record lower (`derive_origin_rank`), which harms nothing, and the check reads provenance, never intent.
 - The report's left-shift gate, a cross-spec probe in the spec audit: a harness change outside this
   build.
 
@@ -166,6 +166,9 @@ New arm: tools/memory-tree/record_origin.py --selftest (the `record origin selft
 
 - rev-1 · 2026-10-26 · initial draft, promoted from the round-1 spec audit of the 25 unit specs, id 58
   (BLOCKER, item R1), on the skeptic's corrected fix.
+- rev-2 · 2026-12-08 · section 3 Non-goals · the rank an under-claiming writer's record falls by is
+  spelled `derive_origin_rank`, as TOOL-dLinkedLibrary-9's rev-6 S6 names it; nothing else moved; by
+  the brief 2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief, item D2.
 
 ## 10. Reuse audit
 

@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-9` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md` (rev-5) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-9` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md` (rev-6) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -58,6 +58,18 @@ Build `TOOL-dLinkedLibrary-9` from its spec `memory/builds/dLinkedLibrary/spec/2
   `memory/guides/SESSION-KICKOFF.md`, so re-stamp that manifest's `last-audit:` line in the same commit.
   TOOL-dLinkedLibrary-51 builds beside you over a disjoint write set and owns `help/adopt.md`; your help page
   links it and never edits it.
+
+- Rev-6 follows this unit's first pass, run `wf_b74b1be7-3a5`, which built and verified every rev-5 S-item but
+  committed nothing: the hook's codebase-map coverage step refused two legs no dossier claimed. Its whole staged diff
+  is `C:/Temp/p9/TOOL-dLinkedLibrary-9-pass.patch`, cut at `92225639a`; replay it with `git apply --index` and keep what
+  still holds rather than rebuilding it. Rev-6 then adds D1 to D3 of
+  `memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief.md`: the dossier claim in
+  `memory/map/features/memory-tree-hygiene.md`, the rank spelled `derive_origin_rank` (as the patch already spells it),
+  the check leg's chunk `records`, and the subject-pin, self-test budget and ceiling rows S4 names. A ceiling is taken
+  from a direct timed run of the leg's own command, never from the bar. Run the patch's re-renders again over the
+  records commit you are cut from, since it moved `memory/builds/dLinkedLibrary/`.
+- On this node `python` is 3.12, under which `record find`/`show` and `docs_leg.py --fingerprints` crash at base;
+  run them under `python3` (3.15), as the first pass did, and do not fix that crash here.
 
 ### Acceptance
 

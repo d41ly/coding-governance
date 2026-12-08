@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-2 — the reuse scout's house index, delivered through the task card's `**Reuse:**` field and accepted on aScoutedSeam's benchmark
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-5 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0239@36d4c1c8 whole
 **Carries:** node:policy-key.reuse.delivery
@@ -37,7 +37,7 @@ aScoutedSeam's benchmark and its twelve held-out cases at M1c's bar or better (l
 
 Build-run preconditions this unit calls and does not build: the reuse entries
 `memory/map/features/<feature>.reuse.toml` and `memory/map/conventions/<name>.reuse.toml`
-(TOOL-dLinkedLibrary-1, I1); `origin_rank` and `record_origin.py --of` (TOOL-dLinkedLibrary-9 S6);
+(TOOL-dLinkedLibrary-1, I1); `derive_origin_rank` and `record_origin.py --of` (TOOL-dLinkedLibrary-9 S6);
 the code reader `gov_code.py callers` (TOOL-dLinkedLibrary-14, I17) over the core `code` record
 (TOOL-dTotalRecall-8 S7); the scorer factory's `scouted-seam` instance and its `--experiment`
 manifest (TOOL-dFairHearing-12 S4, -14 S1); and the policy kit's `get` verb (TOOL-dGroundRules-2
@@ -64,7 +64,7 @@ S7), which S9's adapter runs to PLAY-dOrderedCharter-7 §4 "The policy reads".
   Observed by AC2.
 - **S4** — The ranking and the cap. Symbols rank by `map_lib.fan_in` (:960) at or above
   `seam_fanin_threshold` (:984), as M1c ranked them; dossier seams and reuse entries rank by
-  `origin_rank` (one `record_origin.py --of` call), `reconstructed` last, then by fan-in. The whole
+  `derive_origin_rank` (one `record_origin.py --of` call), `reconstructed` last, then by fan-in. The whole
   document stays under `HOUSE_INDEX_MAX_BYTES = 34816`, the M1c trial's largest index (33 KB) rounded
   to 34 KiB; past it, each section cuts its lowest-ranked lines first and prints `… <n> more`.
   Observed by AC3.
@@ -136,7 +136,7 @@ S7), which S9's adapter runs to PLAY-dOrderedCharter-7 §4 "The policy reads".
 ### Edges
 
 - **consumes-from** `TOOL-dLinkedLibrary-1` — `reuse.toml`, the reuse entries the index lists under its reuse-entries section; without them the section prints `absent`
-- **consumes-from** `TOOL-dLinkedLibrary-9` — `reconstructed`, ranked last by `origin_rank` through `record_origin.py --of`, the order S4 sorts dossier seams and entries by
+- **consumes-from** `TOOL-dLinkedLibrary-9` — `reconstructed`, ranked last by `derive_origin_rank` through `record_origin.py --of`, the order S4 sorts dossier seams and entries by
 - **consumes-from** `TOOL-dLinkedLibrary-14` — `gov_code.py`, whose `callers` verb gives each listed symbol's caller files (I17); a tree without it prints the callers section `absent`
 - **hands-off** `TOOL-dLinkedLibrary-3` — `house_index.py`, and the scout's record with its one reader `gen_build_index.py --reuse-scouts`, which check 12's §10 arm, `reuse-probed` and M5 read in place of the lookup
 - **consumes-from** external — dFairHearing, built before this build run: `replay_scorer.py`'s `scouted-seam` instance and `--experiment` (TOOL-dFairHearing-12 S4, -14 S1)
@@ -351,6 +351,10 @@ New arm: tools/codebase-map/selftest.py · covers AC1 AC2 AC3 AC6 AC9 · the cor
   `reuse.delivery` through its own adapter running `policy.py get` by subprocess, never the playbook
   kit's `read_policy_value`, and AC6 reds a slot that answers with no policy reader.
 - rev-4 · 2026-12-03 · §7 · §10 · the leg line gains `drift-audit selftest`, `scratch-guard self-test` and `spawn-guard self-test`, whose guards `tools/memory-tree/tree_lib.py` and `tools/roles/handoff.py` trip; the precedent for the kit's own policy adapter is `tools/memory-tree/tree_lib.py#read_policy_value`, not TOOL-dTotalRecall-8 S10, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-1-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows 4.
+- rev-5 · 2026-12-08 · section 2 preconditions, S4 · section 3 Edges · the rank this unit calls is
+  spelled `derive_origin_rank`, as TOOL-dLinkedLibrary-9's rev-6 S6 names it, since the lexicon
+  refuses `origin` as a verb; the order and the `record_origin.py --of` call are unchanged; by the
+  brief 2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief, item D2.
 
 ## 10. Reuse audit
 
