@@ -176,6 +176,7 @@
       "record-kinds",
       "remote literals (kit code names no remote)",
       "remote literals self-test",
+      "retrofit progress selftest",
       "review-join ban (no ref-keyed join)",
       "review-join self-test",
       "review-protocol parity (kit vs dogfood)",

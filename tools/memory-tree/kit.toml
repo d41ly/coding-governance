@@ -1289,3 +1289,17 @@ stage = ["step.test"]
 [gate_leg.gov]
 chunk = "selftests"
 ceiling = 1672
+
+[[gate_leg]]
+name = "retrofit progress selftest"
+tag = "leg.memory-tree.retrofit-progress-selftest"
+tests = ["feature.memory-tree-hygiene"]
+purpose = "self-tests the retrofit progress derivation"
+argv = ["python3", "{kit}/retrofit_progress.py", "--selftest"]
+subject = "kit"
+enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 120
