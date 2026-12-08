@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-6 — the supervisor: `resume-tick.sh` grown into the executor's seam, one act session per role act, relaunch by policy, and a reconcile before the first beat
 
-**Status:** DEFERRED · rev-8 · 2026-11-03 · node a · Tier-2 · base 0689e7fa · streams tooling · order 28 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-11-03 · node a · Tier-2 · base 0689e7fa · streams tooling · order 28 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0284@8ad94483 whole
 **Carries:** node:point.command-adapters
@@ -27,6 +27,9 @@
 | [2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md](../prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md) | research | TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-58 |
 | [2026-11-03-prompt-TOOL-dWellOiledMachine-6-1-spec-writer.md](../prompts/2026-11-03-prompt-TOOL-dWellOiledMachine-6-1-spec-writer.md) | journal | — |
 | [2026-11-03-prompt-TOOL-dWellOiledMachine-6-owner-fork.md](../prompts/2026-11-03-prompt-TOOL-dWellOiledMachine-6-owner-fork.md) | research | — |
+| [2026-12-08-prompt-TOOL-dWellOiledMachine-6-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-6-1-prompt-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dWellOiledMachine-6-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-6-2-spec-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dWellOiledMachine-6-handback-brief.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-6-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -34,7 +37,7 @@
 ## 1. Goal
 
 A model session decides every next act, and a stalled run is resumed by `claude -p --resume
---dangerously-skip-permissions` from the node tick (`tools/unattended/resume-tick.sh:385`), so with
+--dangerously-skip-permissions` from the node tick (`tools/unattended/resume-tick.sh#run_tick`), so with
 hooks failing open a resumed session runs unguarded (gap-rt-01, gap-rt-04). This unit grows
 `resume-tick.sh` into the supervisor's seam: the node tick starts and restarts a supervisor process
 per build lease this node holds, where `run.host` says; the supervisor launches one act session per
@@ -52,19 +55,19 @@ restarted by the node tick leaves exactly one act session on the item (layer-run
   Each beat, in order: S7's fence read; the owner's controls, so a `HELD` run launches nothing; the
   position engine's answer, read by running the loop kit's verb `python position.py <slug> --json`
   (TOOL-dDeclaredLoop-7 S7) as a bounded subprocess, found through the inlined `resolve_kit_dir`
-  block, since a kit imports no sibling kit (oc7:202-205); a role act
+  block, since a kit imports no sibling kit (PLAY-dOrderedCharter-7 §4, "The policy reads"); a role act
   launched through S4 or a command item run through S8; then `unattended.sh --beat <slug>`
-  (`write_claim_beat`, `tools/unattended/unattended.sh:2469`), its liveness, which renews the lease
+  (`tools/unattended/unattended.sh#write_claim_beat`), its liveness, which renews the lease
   only as TOOL-dPlacedRequest-1's `renews` rule says. Observed by AC1, AC3.
 - **S2** — Started and restarted by the node tick. `resume-tick.sh` gains `run_supervisors`, run
-  after `scan_worktrees` (`:419`): for each build lease whose `fleet-tag` is this node's and whose
+  after `resume-tick.sh#scan_worktrees`: for each build lease whose `fleet-tag` is this node's and whose
   status is live or held, read through `unattended.sh --claims`, a supervisor pid file naming a pid
-  `check_pid_alive` (`tools/unattended/lib-unattended.sh:660`) reads `yes` prints `supervisor — <slug> ·
-  live`; otherwise S3 decides the host, S6 reconciles, and `run_detached` (`:203`) starts S1 with the
+  `lib-unattended.sh#check_pid_alive` reads `yes` prints `supervisor — <slug> ·
+  live`; otherwise S3 decides the host, S6 reconciles, and `resume-tick.sh#run_detached` starts S1 with the
   adopted acts, printing `supervisor — <slug> · started · adopted <n> · killed <m>`. `--dry-run` names
   the row and starts nothing. How many restarts an hour allows is TOOL-dWellOiledMachine-47's.
   Observed by AC1, AC6.
-- **S3** — `run.host` (`policy-key.run.host`, catalogue `tools/policy/catalogue.toml:537`) read through
+- **S3** — `run.host` (`policy-key.run.host`, its `[[key]]` row in `tools/policy/catalogue.toml`) read through
   `policy-shim.sh get run.host` (I31). Its value names a host adapter row at `point.host-adapters`
   (TOOL-dWellOiledMachine-13 S2), asked through `python hosts.py ready <name>`: exit 0 lets this node's
   tick start the supervisor, since `requesting-node` and `os-scheduler` are both the node tick; exit 1
@@ -73,30 +76,32 @@ restarted by the node tick leaves exactly one act session on the item (layer-run
   anything. Observed by AC2.
 - **S4** — One act session per role act. For an `act` answer whose actor is a role, the supervisor
   takes the workspace from `allocate_workspace` (TOOL-dWellOiledMachine-11 S3) and builds the argv and
-  environment with `launch_act(item, work_order, harness, env)` (TOOL-dWellOiledMachine-1 S2), which
-  mints the act and its pending record with the lease epoch (TOOL-dWellOiledMachine-32 S1 to S3); the
-  supervisor writes its binding with `write_binding` (TOOL-dWellOiledMachine-39 S1), and the
-  environment carries `GOV_ACT=<act>` (TOOL-dWellOiledMachine-12 S3) and `derive_act_identity`'s
-  committer (TOOL-dWellOiledMachine-39 S3), the argv `--permission-mode auto` (TOOL-aMendedFleet-116)
-  and `--max-turns` from `RESUME_TURNS`. It starts the session detached in the workspace, appends its
-  pid to the slug's process ledger in `write_proc_record`'s line shape (`unattended.sh:1734`, path
-  `resolve_procs_path`, `:1729`), and journals `act-launch` with `act`, `key`, `epoch`, `pid` and
+  environment with `act.py#build_act_launch(item, work_order, harness_name, env)`
+  (TOOL-dWellOiledMachine-32 S1 to S3), the minting seam: it wraps unit 1's `launch_act`
+  (TOOL-dWellOiledMachine-1 S2), which mints nothing, derives the act, writes its pending record with the work order's `epoch`, which the supervisor sets to the lease epoch, and
+  returns `(argv, env, backend, act)`; the supervisor writes its binding with `write_binding`
+  (TOOL-dWellOiledMachine-39 S1), and the environment carries `GOV_ACT=<act>`, which
+  `build_act_launch` sets (TOOL-dWellOiledMachine-12 S3), and `derive_act_identity`'s committer
+  (TOOL-dWellOiledMachine-39 S3). The argv carries unit 1's one `--settings` grant, no skip flag and
+  no `--permission-mode` (§8 F5); the supervisor appends `--max-turns` from `RESUME_TURNS`. It starts the session detached in the workspace, appends its
+  pid to the slug's process ledger in `unattended.sh#write_proc_record`'s line shape, at
+  `unattended.sh#resolve_procs_path`, and journals `act-launch` with `act`, `key`, `epoch`, `pid` and
   `image`; at the session's exit it calls `write_act_record <act> <result.json>`
   (TOOL-dWellOiledMachine-32 S7) and journals `act-exit`, with `witness=missing` when a commit the act
   made has no `commit-msg` line in `<git-common-dir>/gov/commit-witness.log` (TOOL-dWellOiledMachine-10
   S11), so that commit is never counted as its item's witness. A second launch on an instance key whose
   act session is alive is refused, journaled and not started. Observed by AC3, AC6.
 - **S5** — Relaunch. An act session that exits non-zero, ends on a limit, or exhausts `--max-turns` is
-  relaunched as `runtime.relaunch` (`policy-key.runtime.relaunch`, catalogue `:431`) says, read by
+  relaunched as `runtime.relaunch` (`policy-key.runtime.relaunch`, its `[[key]]` row in the same catalogue) says, read by
   running `<sys.executable> <policy kit>/policy.py get runtime.relaunch` as a bounded subprocess, the
   policy kit found through the inlined `resolve_kit_dir` block, since a kit imports no sibling kit
-  (PLAY-dOrderedCharter-7, oc7:202-205, :379-380); on `get`'s exit 2 the supervisor journals
+  (PLAY-dOrderedCharter-7 §4, "The policy reads"); on `get`'s exit 2 the supervisor journals
   `relaunch` with `refused · runtime.relaunch` and `get`'s stderr line and launches nothing on that
   key. `fresh`, the default, a new act with a fresh work order and
-  no `--resume`; `resume`, `launch_act` given the dead session's harness session id, adding `--resume
-  <id>`. Relaunches of one instance key stop at `RESUME_ATTEMPTS`, read by `read_bound_key`
-  (`tools/unattended/lib-unattended.sh:235`) as the tick reads it (`resume-tick.sh:151`), counted over
-  the instance's `relaunch` journal lines; past it the supervisor journals `relaunch` with
+  no `--resume`; `resume`, `act.py#build_act_launch` given the dead session's harness session id as its
+  `resume` argument, adding `--resume <id>` and no `--session-id`, with the pending record's `session`
+  reading `<id>` (§8 F6). Relaunches of one instance key stop at `RESUME_ATTEMPTS`, read by
+  `lib-unattended.sh#read_bound_key` as the tick reads it, counted over the instance's `relaunch` journal lines; past it the supervisor journals `relaunch` with
   `cap reached` and launches nothing more on that key. Observed by AC4.
 - **S6** — The reconcile before the first beat, `run_reconcile <slug> <epoch>` in `resume-tick.sh`,
   run before S2 starts a supervisor. Every `act-launch` journal line of the slug with no `act-exit` after
@@ -105,16 +110,16 @@ restarted by the node tick leaves exactly one act session on the item (layer-run
   (TOOL-dPlacedRequest-34 S22, `tools/unattended/unattended.sh#print_lease_status`), the verb §8 F4 is
   served by, is adopted, passed to S1 as `--adopt <act>`, its slot
   reservation rebuilt by the hook TOOL-dWellOiledMachine-9 fills, and journaled `act-adopt`; every
-  other live candidate has its tree killed through `run_kill_tree` (`:182`) and is journaled
+  other live candidate has its tree killed through `resume-tick.sh#run_kill_tree` and is journaled
   `act-killed`. So a supervisor killed while an act runs, and restarted by the tick, finds exactly one
   act session on the item. Observed by AC6.
 - **S7** — Fencing epochs. Each beat re-reads the build lease from the remote: its fleet tag and
-  status through `unattended.sh --claims`, which prints fields 1 to 5 only (TOOL-dPlacedRequest-1,
-  pr1:206-208), and its epoch as the sixth TAB field of that same holder verb, `--lease status build
+  status through `unattended.sh --claims`, which prints fields 1 to 5 only (TOOL-dPlacedRequest-1
+  S11), and its epoch as the sixth TAB field of that same holder verb, `--lease status build
   <slug>` (§8 F4), since `--claims` prints no epoch. A lease whose epoch
-  moved past the one S1 was started with, which every take-over writes (pr1:74-75), or whose fleet
+  moved past the one S1 was started with, which every take-over writes (TOOL-dPlacedRequest-1 S3), or whose fleet
   tag names another node, makes the supervisor kill every act session it launched under the old epoch through
-  `reap.py --kill <pid>` (`tools/process-monitor/reap.py:420-470`), journal `act-killed` with `reason=fenced`,
+  `reap.py --kill <pid>` (`reap.py#run_kill`), journal `act-killed` with `reason=fenced`,
   clear its pid file and exit 3. Observed by AC5.
 - **S8** — Command adapters: the `[[point]]` row `name = "point.command-adapters"` in
   `tools/runtime/points.toml` (I4), its contract that each `[[adapter]]` row there declares `run`, an
@@ -127,23 +132,29 @@ restarted by the node tick leaves exactly one act session on the item (layer-run
   expected sha", as TOOL-dWellOiledMachine-10 §8 F3 hands it here; the record door, `idempotent`, being
   content-addressed; and the bar, `idempotent`, being re-runnable. Observed by AC7.
 - **S9** — Limit holds. An act session whose stall line (`<git-dir>/unattended/stall.<slug>.log`,
-  written by `tools/unattended/stall-recorder.js:78`) names a session limit with a reset time makes the
+  written by `tools/unattended/stall-recorder.js#main` as `<utc> <session> <error class> <payload
+  JSON>`) names a session limit with a reset time makes the
   supervisor launch nothing until that time, journaling `limit-hold` with the reset, while S1's beat
-  goes on; the ceiling on the hold, its owner item and the lease hand-over are
-  TOOL-dWellOiledMachine-47's. Observed by AC4.
+  goes on. The reset sits in the payload, read by `read_stall_reset(line)` in
+  `tools/runtime/supervise.py`: it splits the line on its first three spaces and returns the payload's `quotaLimits.resetsAt` as a UTC instant where `quotaLimits.status`
+  reads `rejected`, the shape `tools/runlog/extract.py#_scan_assistant` reads, else None, which holds
+  nothing. UNVERIFIED: that the unmeasured `StopFailure` payload carries `quotaLimits`. The hold's ceiling, owner item and
+  lease hand-over are TOOL-dWellOiledMachine-47's. Observed by AC4.
 - **S10** — The shared records written by the supervisor alone. A role act's pass may not declare a
-  write overlapping `SHARED_RECORDS` (`--dispatch`, `tools/unattended/unattended.sh:13882-13886`); the
+  write overlapping `SHARED_RECORDS` (`unattended.sh#verb_dispatch`); the
   supervisor writes the decision, backlog and run-record rows its acts return under those paths and
   commits them alone, through `enqueue_commit` (TOOL-dWellOiledMachine-11 S6), with `Pass: none`.
   Observed by AC8.
-- **S11** — The stalled-run resume at `resume-tick.sh:385` builds its argv through `launch_act` with
-  `--resume <session>` under S5's `resume` form, so the tick's last hand-built `claude` argv goes, and
-  with it the skip-permissions flag; the suite's two assertions of that flag, at lines 368 and 385,
-  are re-pointed in this unit to the argv `launch_act` builds. Observed by AC9.
-  **Readers:** by name: `tools/unattended/resume-tick.sh`, whose header comment at line 59 names the
-  flag and is rewritten in this unit; `tools/unattended/resume-tick.test.sh`, which asserts the flag in
-  the argv. by value: NO VALUE READERS — no file reads the launcher's argv back except those two
-  assertions, and `run_tick`'s attempt line records the session and pid, never the flags.
+- **S11** — The stalled-run resume in `resume-tick.sh#run_tick` builds its argv through
+  `act.py#build_act_launch`, in the runtime kit `resume-tick.sh#resolve_runtime_kit` finds, with `--resume <session>` and no
+  `--session-id` under S5's `resume` form (§8 F6), so the tick's last hand-built `claude` argv goes, and
+  with it the skip-permissions flag; the suite's two assertions of that flag, the `check_hit` and
+  `check_same` of `resume-tick.test.sh`'s `---- AC1:` block, are re-pointed in this unit to the argv `build_act_launch` builds. Observed by AC9.
+  **Readers:** by name: `tools/unattended/resume-tick.sh`, whose header paragraph THE MANDATE IS THE
+  INDEX names the flag and is rewritten in this unit;
+  `tools/unattended/resume-tick.test.sh`, which asserts the flag in the argv. by value: NO VALUE
+  READERS — no file reads the launcher's argv back except those two assertions, and `run_tick`'s
+  attempt line records the session and pid, never the flags.
 - **S12** — The journal classes `act-launch`, `act-adopt`, `act-killed`, `act-exit`, `relaunch` and
   `limit-hold` join `JOURNAL_CLASSES` (TOOL-dWellOiledMachine-16 S3), each line keyed by `act=`, written
   through `write_journal_line`. `help/runtime.md` gains the supervisor, its start, `run.host`,
@@ -164,8 +175,8 @@ restarted by the node tick leaves exactly one act session on the item (layer-run
 
 ### Edges
 
-- **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, the one builder of every act session's argv and environment, which S5 and S11 give a `--resume` form
-- **consumes-from** `TOOL-dWellOiledMachine-32` — `act`, minted by `launch_act` at each S4 launch, and `write_act_record`, which S4 calls at the act's exit
+- **consumes-from** `TOOL-dWellOiledMachine-1` — `launch_act`, the one builder of every act session's argv and environment, with no `--permission-mode` (§8 F5)
+- **consumes-from** `TOOL-dWellOiledMachine-32` — `build_act_launch`, which mints `act` at each S4 launch and which S5 and S11 give a `resume` form, and `write_act_record`, which S4 calls at the act's exit
 - **consumes-from** `TOOL-dWellOiledMachine-39` — `write_binding` and `derive_act_identity`, the binding S4 writes at launch and the committer it launches under
 - **consumes-from** `TOOL-dWellOiledMachine-12` — `session-bindings`, whose `bind` writes `owner: <act>` for each act session S4 launches with `GOV_ACT=<act>`
 - **consumes-from** `TOOL-dWellOiledMachine-11` — `allocate_workspace`, `integrate_unit` and `sweep_workspaces`, the workspace S4 launches in and `enqueue_commit`, through which S10 commits
@@ -194,23 +205,25 @@ restarted by the node tick leaves exactly one act session on the item (layer-run
 
 ### Evidence
 
-- The tick already proves what the supervisor keeps: the index-read lease and the stand-off from a
-  foreign host (`resume-tick.sh:279-286`), login before kill and killing only what it launched
-  (`:330-360`), the attempt cap (`:121`, `:151`, `:326`) and the detached launch (`:203-219`).
-- Its one launch line is `:385`, the only hand-built `claude` argv in the kit, and the only readers of
-  its flag are the header comment (`:59`) and two assertions (`resume-tick.test.sh:368`, `:385`).
-- The process ledger has one writer, `write_proc_record` (`unattended.sh:1734`), and one classifier,
-  `derive_proc_state` (`:1773`), whose comment refuses a second spelling of "is this ours and is it
-  alive"; the tick's own launched-pid probe is `check_pid_alive` (`lib-unattended.sh:660`).
-- `reap.py --kill <id>` kills a tree and proves each member died (`tools/process-monitor/reap.py:420-470`).
-- `--dispatch` already refuses a pass declaring a path overlapping `SHARED_RECORDS`
-  (`unattended.sh:13882-13886`).
+- The tick already proves what the supervisor keeps: the index-read lease (`resume-tick.sh#scan_worktrees`),
+  the foreign-host stand-off (`resume-tick.sh#run_tick`), login before kill and killing only what it
+  launched (`resume-tick.sh#check_login`, `resume-tick.sh#run_kill_tree`), the attempt cap
+  (`resume-tick.sh#derive_attempts`) and the detached launch (`resume-tick.sh#run_detached`).
+- Its one launch line, in `resume-tick.sh#run_tick`, is the kit's only hand-built `claude` argv; its
+  flag's only readers are the header and two assertions in `resume-tick.test.sh`'s `---- AC1:` block.
+- The ledger's one writer is `unattended.sh#write_proc_record` and its one classifier
+  `unattended.sh#derive_proc_state`, whose comment refuses a second spelling of "is this ours and is it
+  alive"; the tick's launched-pid probe is `lib-unattended.sh#check_pid_alive`.
+- `reap.py --kill <id>` kills a tree and proves each member died (`reap.py#run_kill`).
+- `--dispatch` already refuses a pass declaring a path overlapping `SHARED_RECORDS` (`unattended.sh#verb_dispatch`).
+- `act.py#build_act_launch` wraps `launch.py#launch_act`, appends `--session-id` where
+  `preset-session-id` reads `yes`, and writes the pending record.
 
 ### The node tick, after this unit
 
 | Step | Owner |
 |---|---|
-| `scan_worktrees`: beat, skip or resume each bound unattended run, the resume argv from `launch_act` | today's tick, S11 |
+| `scan_worktrees`: beat, skip or resume each bound unattended run, the resume argv from `build_act_launch` | today's tick, S11 |
 | `run_supervisors`: for each build lease held here, live, or host check, reconcile and start | S2, S3, S6 |
 | the supervisor's beats, until its fence moves or its lease ends | S1, S7 |
 
@@ -219,23 +232,25 @@ restarted by the node tick leaves exactly one act session on the item (layer-run
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `supervise.py` with `run`, `--check-adapters`, `--fixture` | runtime kit file | none |
-| `SUPERVISOR_BEAT_SECONDS` | constant, 60, PINNED | none |
+| `SUPERVISOR_BEAT_SECONDS` | constant, 60 (PINNED 2026-12-08) | none |
 | `run_supervisors`, `run_reconcile` | shell functions in `resume-tick.sh` | `run`, OK |
 | `check_command_adapter_row` | Python function | `check`, OK |
+| `read_stall_reset` | Python function in `supervise.py` | `read`, OK |
 | `act-launch`, `act-adopt`, `act-killed`, `act-exit`, `relaunch`, `limit-hold` | journal classes | none |
 | `<git-common-dir>/gov/supervisors/<slug>.pid` | node-local pid file | none |
 
-`SUPERVISOR_BEAT_SECONDS` is PINNED at 60, a sixth of the tick's 10-minute period, so a fence moved by
+`SUPERVISOR_BEAT_SECONDS` is 60 (PINNED 2026-12-08), a sixth of the tick's 10-minute period (PINNED
+2026-12-08, `resume-tick.sh`'s header), so a fence moved by
 a take-over is read within a minute on the old holder's node.
 
 ### Files touched (estimate)
 
 - `tools/runtime/supervise.py`
-- `tools/runtime/launch.py`: `launch_act`'s `--resume` form and `--permission-mode auto`
+- `tools/runtime/act.py`: `build_act_launch`'s `resume` form (§8 F6)
 - `tools/runtime/points.toml`: the `point.command-adapters` row and three adapter rows
 - `tools/runtime/journal.py`: six classes in `JOURNAL_CLASSES`
-- `tools/unattended/resume-tick.sh`: `run_supervisors`, `run_reconcile`, the `:385` argv from
-  `launch_act`, the header
+- `tools/unattended/resume-tick.sh`: `run_supervisors`, `run_reconcile`, `run_tick`'s resume argv from
+  `build_act_launch`, the header
 - `tools/unattended/resume-tick.test.sh`: the two flag assertions re-pointed
 - `help/runtime.md`
 - `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
@@ -248,11 +263,12 @@ a take-over is read within a minute on the old holder's node.
 - **Reconciling inside the new supervisor.** The tick already holds `check_pid_alive` and
   `run_kill_tree`; a Python copy of either would be the second spelling `derive_proc_state`'s comment
   refuses.
-- **Leaving `:385` for TOOL-dWellOiledMachine-28.** §8 F1.
+- **Leaving `run_tick`'s launch for TOOL-dWellOiledMachine-28.** §8 F1.
 
 ## 5. Production-readiness checklist
 
-- security — act sessions launch under `--permission-mode auto` and never a skip flag; a supervisor
+- security — act sessions launch under unit 1's `--settings` grant, never a skip flag or
+  `--permission-mode` (§8 F5); a supervisor
   whose epoch moved kills what it launched and exits; a command item runs only through a registered
   adapter row; preflight is TOOL-dWellOiledMachine-37's, on the same launcher.
 - perf / scale — one supervisor process per build lease held on the node, beating once a minute; one
@@ -281,15 +297,18 @@ argv and exits as the case says, and the loop kit's position engine stubbed to a
   registered` and no pid file appears; under `requesting-node` with the probe registered it starts.
   Red when: a supervisor starts on a host `hosts.py ready` refused.
 - **AC3** — When `--plant one-act` beats twice over one role act, the stub records exactly one launch
-  whose argv carries `--permission-mode auto` and not `--dangerously-skip-permissions`, and the journal
-  carries one `act-launch` for the instance key; with the act's commit planted with no `commit-msg`
-  line in `commit-witness.log`, its `act-exit` line carries `witness=missing`.
-  Red when: the second beat launches a second session on the live instance, or an unwitnessed commit
-  exits clean.
+  whose argv carries exactly one `--settings`, unit 1's grant, and none of
+  `--dangerously-skip-permissions`, `--allow-dangerously-skip-permissions` or `--permission-mode`, and
+  the journal carries one `act-launch` for the instance key; with the act's commit planted with no
+  `commit-msg` line in `commit-witness.log`, its `act-exit` line carries `witness=missing`.
+  Red when: the second beat launches a second session on the live instance, the argv carries a
+  refused flag or lacks the grant, or an unwitnessed commit exits clean.
 - **AC4** — When `--plant relaunch-fresh` and `--plant relaunch-resume` make the stub exit 1, the second
-  launch's argv has no `--resume` under `fresh` and `--resume <id>` under `resume`; at
+  launch's argv has no `--resume` under `fresh` and `--resume <id>` with no `--session-id` under
+  `resume`; at
   `RESUME_ATTEMPTS=2` the third death journals `cap reached` and launches nothing; and `--plant
-  limit` with a planted stall line resetting in an hour journals `limit-hold` and launches nothing that
+  limit` with a planted stall line whose payload's `quotaLimits` reads `rejected` and resets in an hour
+  journals `limit-hold` and launches nothing that
   beat.
   Red when: a relaunch ignores `runtime.relaunch`, passes the cap, or launches through a hold.
 - **AC5** — When `--plant takeover` moves the lease's epoch on the remote while an act runs, the next
@@ -317,7 +336,7 @@ argv and exits as the case says, and the loop kit's position engine stubbed to a
 
 ## 7. Gates
 
-`unattended kit gate` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `runtime selftest` · `recall floor` · `recall floor arms` · `runtime points registry`
+`unattended kit gate` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `runtime selftest` · `recall floor` · `recall floor arms` · `runtime points registry` · `commit-keys selftest`
 
 The unattended kit's self-test suites, `resume-tick.test.sh` among them, are waived for this build's
 landing (README rule 8); S11 still re-points its two assertions.
@@ -326,7 +345,7 @@ New arm: tools/runtime/supervise.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 ·
 
 ## 8. Open questions
 
-- **F1 — Does this unit move the `resume-tick.sh:385` launch onto `launch_act`, or leave it to
+- **F1 — Does this unit move the `resume-tick.sh#run_tick` launch onto `launch_act`, or leave it to
   TOOL-dWellOiledMachine-28?** (a) Move it here, as I2 and TOOL-dWellOiledMachine-1 §3 hand it, so the
   skip-permissions launch ends with the supervisor and 28 inherits only the dissolution; (b) leave it,
   and 28 moves and retires it last. (b) keeps gap-rt-04's unguarded resume alive for thirty-three more
@@ -340,17 +359,17 @@ New arm: tools/runtime/supervise.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 ·
   (TOOL-dDeclaredLoop-7 S1) directly; (b) TOOL-dWellOiledMachine-2's `next.py --json`. Both answer the
   same engine; (b) adds an edge to a verb whose job is the human-readable line. RESOLVED (agent,
   2026-10-28, delegated): (a), the engine directly through its own verb `position.py <slug> --json`
-  run as a subprocess, rung 1, PLAY-dOrderedCharter-7 (oc7:202-205): a kit imports no sibling kit, so
+  run as a subprocess, rung 1, PLAY-dOrderedCharter-7 (§4, "The policy reads"): a kit imports no sibling kit, so
   the 2026-10-26 pick's in-process call of `derive_position` is ruled out, and the engine's verb is
   still the parent seam. widens: none · relaxes: none
 - **F4 — Through which surface do the tick and the supervisor read the build lease's epoch?**
   `--claims` prints fields 1 to 5, name, fleet tag, status, beat-age and verdict, and `epoch` is
-  field 12 of `CLAIM_ROWS` (pr1:203-208); the `--lease` verbs print `epoch <n>` (pr1:86) but each
+  field 12 of `CLAIM_ROWS` (TOOL-dPlacedRequest-1 S2, S11); the `--lease` verbs print `epoch <n>` (TOOL-dPlacedRequest-1 S5) but each
   writes. Options: (a) an ask to dPlacedRequest for a read-only verb over `read_claims` printing a
   lease's `epoch`, best the same holder verb TOOL-dTotalRecall-2 §8 F6 asks dPlacedRequest for,
   gaining the field; (b) `--lease renew` on each beat, read for its `epoch <n>` line, a
   write every beat that the `renews` rule does not admit; (c) parsing the lease commit's `epoch:` key
-  here, a second parser of the record `read_claims` is the one parser of (pr1:71). Recommendation:
+  here, a second parser of the record `read_claims` is the one parser of (TOOL-dPlacedRequest-1 S2). Recommendation:
   (a), the ask the build run would file to dPlacedRequest (TOOL-dPlacedRequest-1). RESOLVED (owner,
   2026-10-29): (a) the ask to dPlacedRequest for a read-only epoch verb over `read_claims`; S6 and S7
   read the epoch through it and build no epoch read of their own. The verb that serves F4 is
@@ -358,6 +377,20 @@ New arm: tools/runtime/supervise.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 ·
   as its sixth TAB field, so this build files no epoch row of its own. TOOL-dTotalRecall-2 §8 F6 later
   resolved to (b), `tools/loop/placement.py#read_lease_class` with no new field and no ask, so the verb
   stands as built with no holder field of dTotalRecall's.
+- **F5 — Does an act session's argv carry `--permission-mode auto`?** (a) No: unit 1's one
+  `--settings` grant and no skip flag or `--permission-mode`, as TOOL-dWellOiledMachine-1 S2, CLOSED,
+  states and its AC5 tests; (b) yes, as rev-8 asked. (b) reddens the §7 `runtime selftest` leg, whose
+  `selftest.py#check_shape` refuses a `BAD` token, and reverses a CLOSED unit: veto 1 of BUILD-METHOD
+  M3. RESOLVED (agent, 2026-12-08, delegated): (a), under the charter's security practice; no unit
+  opens to reverse unit 1.
+  options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F6 — How do `--session-id` and `--resume` combine on one argv?** (a) A `resume` launch carries
+  `--resume <id>` and no `--session-id`: `build_act_launch`, given `resume=<id>`, skips the preset
+  branch and its refusal and records `session: <id>`, since `conformance.py#derive_conformance_rows`
+  reads the `resume` row `yes` only when the resumed session keeps its parent's id; (b) both flags, a
+  pair no conformance probe ran; (c) adding `--fork-session`, a fork, not a resume, whose
+  `headless-fork` row reads `unmeasured`. (a) meets AC4 on a measured shape. RESOLVED (agent, 2026-12-08, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -387,19 +420,25 @@ New arm: tools/runtime/supervise.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 ·
   as resolved (b); no fork re-opened, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief
   and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 8.
 - rev-8 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-9 · 2026-12-08 · §1 · §2 S1 to S7, S9 to S11 · §3 Edges · §4 · §5 · §6 AC3, AC4 · §7 ·
+  §8 F1, F3, F4, new F5, F6 · §10 · `--permission-mode` dropped (F5); minting re-pointed to
+  `act.py#build_act_launch`, `act.py` for `launch.py` with its leg; `resume` carries no `--session-id`
+  (F6); S9 names `read_stall_reset`; line citations re-cited by symbol, by the brief 2026-12-08-prompt-TOOL-dWellOiledMachine-6-handback-brief.
 
 ## 10. Reuse audit
 
-The seam extended is `tools/unattended/resume-tick.sh` itself: its `run_detached` (`:203`),
-`run_kill_tree` (`:182`), `read_bound_key` read of `RESUME_ATTEMPTS` (`:151`) and the library's
-`check_pid_alive` (`lib-unattended.sh:660`) carry the start, the kill, the cap and the liveness, and
-the supervisor launches through I2's `launch_act`, records pids in the slug ledger
-`write_proc_record` already writes (`unattended.sh:1734`), and kills through `reap.py --kill`. The
+The seam extended is `tools/unattended/resume-tick.sh` itself: its
+`tools/unattended/resume-tick.sh#run_detached`, `tools/unattended/resume-tick.sh#run_kill_tree`,
+`read_bound_key` read of `RESUME_ATTEMPTS` under `THE TWO KNOBS are ROOT-SCOPED` and the library's
+`tools/unattended/lib-unattended.sh#check_pid_alive` carry the start, the kill, the cap and the
+liveness, and the supervisor launches through `tools/runtime/act.py#build_act_launch` over I2's
+`launch_act`, records pids in the slug ledger `tools/unattended/unattended.sh#write_proc_record`
+already writes, and kills through `reap.py --kill`. The
 probe `python tools/codebase-map/reuse_lookup.py "restart a supervisor and re-adopt or kill the
 session it launched"` ranked `adopt`, `extract_session`, `resolve_session_tree` and `run_kill` by name
 stem; `run_kill` is the reap the supervisor calls, and the rest read transcripts, not processes.
-Scout A's row cites `run_tick` at `:279`, `scan_worktrees` at `:419` and the launch at `:385`, which
-hold at this base.
+Scout A's line citations are re-cited by symbol. The reset parser has no seam: the one reset reader, `extract.py#_scan_assistant`, reads a transcript,
+not a stall line, so `read_stall_reset` reads its `quotaLimits` shape.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the supervisor reconcile act
 sessions after a restart" --terms "supervisor resume-tick node tick act session relaunch reconcile
