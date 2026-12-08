@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -153,7 +153,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-71 — the CI census refuses a GitLab job whose text arrives by inheritance or include](spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md) | 23 | 2 | CLOSED | rev-6 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-72 — the CI census refuses an Azure job a template supplies at any level](spec/2026-10-27-spec-TOOL-dLinkedLibrary-72.md) | 23 | 2 | CLOSED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-73 — the CI census reads a block scalar across blank lines and as a list item](spec/2026-10-27-spec-TOOL-dLinkedLibrary-73.md) | 23 | 2 | CLOSED | rev-3 | 2026-12-08 |
-| [TOOL-dLinkedLibrary-3 — `reuse_lookup.py` and its agent retired, every reader rewritten by name and by value, with its upgrade step, and memory-recall narrowed to its why-search](spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md) | 24 | 2 | INPROGRESS | rev-6 | 2026-12-08 |
+| [TOOL-dLinkedLibrary-3 — `reuse_lookup.py` and its agent retired, every reader rewritten by name and by value, with its upgrade step, and memory-recall narrowed to its why-search](spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md) | 24 | 2 | CLOSED | rev-6 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-76 — the CI census refuses a GitLab indirection key under `default:`, which reaches every job](spec/2026-10-27-spec-TOOL-dLinkedLibrary-76.md) | 24 | 2 | CLOSED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-77 — the CI census reads a block-scalar header that carries node properties or a comment](spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md) | 24 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-78 — the CI census folds a `>` block as YAML folds it and joins a continued command before matching](spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md) | 24 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -310,6 +310,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-07-build-TOOL-dLinkedLibrary-7-widen-17.md`, `2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14.md` and 18 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
 | logs | `2026-12-08-build-TOOL-dLinkedLibrary-9-acceptance-ledger.md`, `2026-12-08-build-TOOL-dLinkedLibrary-76-acceptance-ledger.md` and 59 more under build/ |
-| open asks | `BACKLOG.md`, 9 open |
+| open asks | `BACKLOG.md`, 11 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->
