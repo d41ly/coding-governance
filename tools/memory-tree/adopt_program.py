@@ -827,7 +827,9 @@ PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "recon
 #: the `ci-census` plant's tree, CI files of the three dialects and no other practice (TOOL-dLinkedLibrary-51 S6,
 #: TOOL-dLinkedLibrary-63 S4); its GitLab file's hidden `.publish` and the four jobs taking their text from it,
 #: `release`, `spliced`, `merged` and `aliased`, are TOOL-dLinkedLibrary-71's AC1 and AC3; its Azure file's job
-#: template `publish-job.yml` is TOOL-dLinkedLibrary-72's AC1
+#: template `publish-job.yml` is TOOL-dLinkedLibrary-72's AC1; its GitLab `blank-script` and GitHub `blank-run`,
+#: a `|` block holding a blank line, are TOOL-dLinkedLibrary-73's AC1, and its GitLab `item-script`, a `- |` item
+#: holding one, that unit's AC2
 FX_CI_TREE = {
     ".gitlab-ci.yml": "default:\n  before_script:\n    - npm ci\n"
                       "publish:\n  script:\n    - npm ci\n    - npm publish\n"
@@ -838,7 +840,9 @@ FX_CI_TREE = {
                       "release:\n  extends: .publish\n"
                       "spliced:\n  script: !reference [.publish, script]\n"
                       "merged:\n  <<: *publish\n"
-                      "aliased:\n  script: *publish_script\n",
+                      "aliased:\n  script: *publish_script\n"
+                      "blank-script:\n  script: |\n    npm ci\n\n    npm publish\n"
+                      "item-script:\n  script:\n    - npm ci\n    - |\n      cargo build\n\n      cargo publish\n",
     "azure-pipelines.yml": "jobs:\n"
                            "- job: crates\n  steps:\n  - bash: |\n      cargo build\n      cargo publish\n"
                            "- job: nuget\n  steps:\n  - task: NuGetCommand@2\n"
@@ -857,14 +861,17 @@ FX_CI_TREE = {
                                 "        env:\n          TOKEN: ${{ secrets.NPM_TOKEN }}\n"
                                 "  test:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n"
                                 "    steps:\n      - uses: actions/checkout@v4\n      - run: pytest\n"
-                                "        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n",
+                                "        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n"
+                                "  blank-run:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                "      - run: |\n          npm ci\n\n          npm publish\n",
     ".github/workflows/pkg.yml": "on: push\npermissions:\n  packages: write\njobs:\n  build:\n"
                                 "    runs-on: ubuntu-latest\n    steps:\n      - run: make\n"}
 #: each `ci-census` practice and the `State` its census record reads, by criterion of TOOL-dLinkedLibrary-51 and
 #: of TOOL-dLinkedLibrary-63; that unit's AC3 is `FX_CI_DEFAULT`, graded in process, and its AC7 is the page's;
 #: and of TOOL-dLinkedLibrary-71, whose AC2 is `FX_CI_INCLUDE`, graded in process, and whose AC3 is 63's AC6 and the
 #: `one record per job` case, which no row of the hidden `.publish` passes; and of TOOL-dLinkedLibrary-72, whose
-#: AC2 and stage rows are `FX_CI_AZURE_TEMPLATES`, graded in process
+#: AC2 and stage rows are `FX_CI_AZURE_TEMPLATES`, graded in process; and of TOOL-dLinkedLibrary-73, whose AC1 and
+#: AC2 hold a job's block across a blank line and through a `- |` item
 FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm publish"},
                 "AC2": {".github/workflows/ci.yml#block": "refused: npm publish"},
                 "AC3": {".github/workflows/ci.yml#yarn": "refused: yarn publish",
@@ -887,7 +894,10 @@ FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm 
                                                ".gitlab-ci.yml#merged": "refused: opaque step << *publish",
                                                ".gitlab-ci.yml#aliased": "refused: opaque step alias *publish_script"},
                 "TOOL-dLinkedLibrary-72 AC1": {
-                    "azure-pipelines.yml#template publish-job.yml": "refused: opaque step template publish-job.yml"}}
+                    "azure-pipelines.yml#template publish-job.yml": "refused: opaque step template publish-job.yml"},
+                "TOOL-dLinkedLibrary-73 AC1": {".gitlab-ci.yml#blank-script": "refused: npm publish",
+                                               ".github/workflows/ci.yml#blank-run": "refused: npm publish"},
+                "TOOL-dLinkedLibrary-73 AC2": {".gitlab-ci.yml#item-script": "refused: cargo publish"}}
 #: a `default:` whose `before_script:` publishes refuses every GitLab job, so it is a text of its own, read in
 #: process by `read_ci_jobs`, and the reasons it gives (TOOL-dLinkedLibrary-63 AC3)
 FX_CI_DEFAULT = ("default:\n  before_script:\n    - npm publish\ntest:\n  script:\n    - npm test\n",
@@ -1074,8 +1084,8 @@ def check_census_plant(a, top, core, me, budget, unit, check):
 
 
 def check_ci_census_plant(a, top, core, me, budget, unit, check):
-    """TOOL-dLinkedLibrary-51 AC1 to AC5, TOOL-dLinkedLibrary-63 AC1 to AC6, TOOL-dLinkedLibrary-71 AC1 to AC3 and
-    TOOL-dLinkedLibrary-72 AC1 to AC3: `core.py adopt census` over GitHub workflows, a `.gitlab-ci.yml` and an
+    """TOOL-dLinkedLibrary-51 AC1 to AC5, TOOL-dLinkedLibrary-63 AC1 to AC6, TOOL-dLinkedLibrary-71 AC1 to AC3,
+    TOOL-dLinkedLibrary-72 AC1 to AC3 and TOOL-dLinkedLibrary-73 AC1 and AC2: `core.py adopt census` over GitHub workflows, a `.gitlab-ci.yml` and an
     `azure-pipelines.yml`, each job's and job template's `State` as `FX_CI_STATES` names it, read back through
     `read_build_records`, no row for the hidden `.publish`; and `FX_CI_DEFAULT`, `FX_CI_INCLUDE` and each case of
     `FX_CI_AZURE_TEMPLATES` read in process."""
