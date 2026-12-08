@@ -150,7 +150,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-37 — a `reconstructed` or `imported` origin graded on its provenance, so the adopt program's own records read green](spec/2026-10-26-spec-TOOL-dLinkedLibrary-37.md) | 22 | 2 | CLOSED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-63 — the CI census reads the lines a GitLab or Azure job runs, and refuses one whose credentials it cannot read](spec/2026-10-27-spec-TOOL-dLinkedLibrary-63.md) | 22 | 2 | CLOSED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-2 — the reuse scout's house index, delivered through the task card's `**Reuse:**` field and accepted on aScoutedSeam's benchmark](spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md) | 23 | 2 | INPROGRESS | rev-5 | 2026-12-08 |
-| [TOOL-dLinkedLibrary-71 — the CI census refuses a GitLab job whose text arrives by inheritance or include](spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md) | 23 | 2 | DEFERRED | rev-5 | 2026-12-08 |
+| [TOOL-dLinkedLibrary-71 — the CI census refuses a GitLab job whose text arrives by inheritance or include](spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md) | 23 | 2 | INPROGRESS | rev-5 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-72 — the CI census refuses an Azure job a template supplies at any level](spec/2026-10-27-spec-TOOL-dLinkedLibrary-72.md) | 23 | 2 | DEFERRED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-73 — the CI census reads a block scalar across blank lines and as a list item](spec/2026-10-27-spec-TOOL-dLinkedLibrary-73.md) | 23 | 2 | DEFERRED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-3 — `reuse_lookup.py` and its agent retired, every reader rewritten by name and by value, with its upgrade step, and memory-recall narrowed to its why-search](spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md) | 24 | 2 | DEFERRED | rev-6 | 2026-12-08 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 587 bound to this build, across 4 record folder(s).
+Records: 590 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -303,7 +303,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief.md`, `2026-12-08-prompt-TOOL-dLinkedLibrary-9-build-brief.md` and 312 more under prompts/ |
+| briefs | `2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief.md`, `2026-12-08-prompt-TOOL-dLinkedLibrary-9-build-brief.md` and 315 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dLinkedLibrary-10-red-fix-17.md`, `2026-12-07-build-TOOL-dLinkedLibrary-11-red-fix-16.md` and 15 more under build/ |
