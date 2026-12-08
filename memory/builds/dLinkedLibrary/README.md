@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -148,7 +148,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-9 — the origin check: each record's `origin` re-derived from history, shown in every slice and ranked in the reuse digest](spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md) | 21 | 2 | CLOSED | rev-6 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-10 — the progress cell: the retrofit's populations, seeded, now and drained, on the orientation card](spec/2026-10-26-spec-TOOL-dLinkedLibrary-10.md) | 22 | 2 | DEFERRED | rev-4 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-37 — a `reconstructed` or `imported` origin graded on its provenance, so the adopt program's own records read green](spec/2026-10-26-spec-TOOL-dLinkedLibrary-37.md) | 22 | 2 | DEFERRED | rev-3 | 2026-12-08 |
-| [TOOL-dLinkedLibrary-63 — the CI census reads the lines a GitLab or Azure job runs, and refuses one whose credentials it cannot read](spec/2026-10-27-spec-TOOL-dLinkedLibrary-63.md) | 22 | 2 | INPROGRESS | rev-3 | 2026-12-08 |
+| [TOOL-dLinkedLibrary-63 — the CI census reads the lines a GitLab or Azure job runs, and refuses one whose credentials it cannot read](spec/2026-10-27-spec-TOOL-dLinkedLibrary-63.md) | 22 | 2 | CLOSED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-2 — the reuse scout's house index, delivered through the task card's `**Reuse:**` field and accepted on aScoutedSeam's benchmark](spec/2026-10-26-spec-TOOL-dLinkedLibrary-2.md) | 23 | 2 | DEFERRED | rev-5 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-71 — the CI census refuses a GitLab job whose text arrives by inheritance or include](spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md) | 23 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-72 — the CI census refuses an Azure job a template supplies at any level](spec/2026-10-27-spec-TOOL-dLinkedLibrary-72.md) | 23 | 2 | DEFERRED | rev-2 | 2026-10-27 |

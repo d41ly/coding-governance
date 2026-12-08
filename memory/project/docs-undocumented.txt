@@ -192,11 +192,8 @@ policy:resume.partial	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.cadence	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.claim-cap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.claim-on-touch	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:retrofit.decisions	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.drain	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.drain-cap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:retrofit.practice-pending	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:retrofit.reconstruct	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.slot-bytes	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.unseeded	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.widen	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
