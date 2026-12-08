@@ -1594,6 +1594,35 @@
     ]
   },
   {
+    "name": "adopt program selftest",
+    "tag": "leg.memory-tree.adopt-program-selftest",
+    "purpose": "runs the adopt program's plants, each in a scratch adopter",
+    "argv": [
+      "python3",
+      "{prefix}/memory-tree/adopt_program.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/memory-tree/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/",
+      "{prefix}/unattended/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1672,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "playbook render wiring",
     "pass_leg": true,
     "tag": "leg.playbook-render.playbook-render-wiring",

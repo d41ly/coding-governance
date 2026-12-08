@@ -1266,3 +1266,26 @@ enforces = ["practice.gate"]
 [gate_leg.gov]
 chunk = "selftests"
 ceiling = 600
+
+[[gate_leg]]
+name = "adopt program selftest"
+tag = "leg.memory-tree.adopt-program-selftest"
+purpose = "runs the adopt program's plants, each in a scratch adopter"
+argv = ["python3", "{kit}/adopt_program.py", "--selftest"]
+guard = [
+  "{kit}/",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
+  "{prefix}/unattended/",
+]
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 1672
