@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-72 — the CI census refuses an Azure job a template supplies at any level
 
-**Status:** DEFERRED · rev-3 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-3 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 23 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,7 @@
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-72-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-72-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-72-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-72-2-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-72-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-72-alignment-brief.md) | journal | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-72-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-72-build-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-74 |
 
 <!-- /gen:spec-records -->
