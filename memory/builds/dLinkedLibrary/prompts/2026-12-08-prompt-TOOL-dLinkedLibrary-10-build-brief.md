@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-10` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-10.md` (rev-5) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-10` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-10.md` (rev-6) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -52,6 +52,7 @@ Build `TOOL-dLinkedLibrary-10` from its spec `memory/builds/dLinkedLibrary/spec/
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
+- Rev-6 revised this spec on 2026-12-08 at `0161a1dbd` for the divergence the second pass (run `wf_d30b47b6-212`) returned: a blob is a ledger blob only where its first line equals `tools/memory-tree/legacy_ledger.py#render_header` of its registration (section 8 F6), so a seed whose header names an older field set reads `regrammared`, held by the new changed-fields plant and AC10; that pass's prototype printed every other plant's PINNED line, and its lexicon checks admitted the names it planned.
 - Rev-5 revised this spec on 2026-12-08 at `5aef448ab` for the divergence the first pass of this unit (run `wf_afd4c0ec-b10`) returned: a home first committed without the ledger header now reads `regrammared` (section 8 F5), the AGH8 AC7 and AC8 arms are re-pointed, and the leg takes a `WHOLE_RUN` row. Rev-4 re-aligned it at `3998d5c99`; since then two units landed rows in files you append to:
   TOOL-dLinkedLibrary-9 at `3d5d8c78b`, its `record origin (stored origin against history)` and `record origin selftest`
   legs, and TOOL-dLinkedLibrary-47 at `d45ca0c7a`, its `adopt program selftest` leg. Both added rows to
