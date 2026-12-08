@@ -57,8 +57,12 @@ Build `TOOL-dLinkedLibrary-63` from its spec `memory/builds/dLinkedLibrary/spec/
   job, so AC1 and AC2 are regression checks whose failing case you stage, and S1 to S4 extend unit 51's
   `derive_ci_line`, `CI_REFUSE_PATTERNS`, nested `read_job_refusal` and `ci-census` plant (`FX_CI_TREE`,
   `FX_CI_STATES`, `check_ci_census_plant`) as landed, never re-implemented. `help/adopt.md`'s `ci-job` row is yours.
-  TOOL-dLinkedLibrary-9 may build beside you over a disjoint write set; its help page links `help/adopt.md` and
-  never edits it.
+  TOOL-dLinkedLibrary-47 builds beside you over a disjoint write set (the memory-tree kit's `kit.toml`, the leg
+  manifest and its meta rows); touch none of its paths.
+
+- `memory/builds/dLinkedLibrary/README.md` is TOOL-dLinkedLibrary-47's declared path, a render of
+  `gen_build_index.py`: leave it out of your commit (`git restore --staged` it if a hook stages it); the main loop
+  re-renders it at the merge. If a hook refuses your commit without it, name the refusal in your return.
 
 ### Acceptance
 
