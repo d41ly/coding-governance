@@ -24,33 +24,31 @@ Owed to the main loop at the close:
 **Evidences:** TOOL-dWellOiledMachine-55
 - AC1: `grep -n -E 'point\.(lease-stores|doorbells|offer-sources)' points.toml` listed the three `[[point]]` rows
   and the `git-refs` and `node-pick` adapter rows; `check_points` over the registry returned no finding;
-  `hosts.py --check` over the shipped rows printed `2 host row(s), 0 refused`, and over a scratch registry whose
-  row `norefs` lacks `custom-refs` printed `point.host-adapters/norefs · no custom-refs: …`, exit 1.
+  `hosts.py --check` over the shipped rows printed `2 host row(s), 0 refused`, and over a scratch registry
+  whose row `norefs` lacks `custom-refs` printed `point.host-adapters/norefs · no custom-refs: …`, exit 1.
 - AC2: `lease_store.py conform --remote <plain>` printed `fence — pass`, `tombstone — pass` and
   `atomic-landing — pass`, exit 0, leaving no ref on the remote; against the remote with
-  `receive.advertiseAtomic false` it printed `fence — fail · the remote refused the atomic push … fatal: the
-  receiving end does not support --atomic push`, exit 1.
-- AC3: the plain remote printed `tombstone — pass`; against one pruning the released lease it printed `tombstone — fail`:
-  its `post-receive` deletes a ref updated to a `status: landed` commit, and the line read `tombstone — fail · the
-  queued claim <sha8> won over the tombstone of refs/gov/conform/<n>/tombstone, which the store pruned`.
+  `receive.advertiseAtomic false` it printed `fence — fail · the remote refused the atomic push …`, naming
+  `fatal: the receiving end does not support --atomic push`, exit 1.
+- AC3: the plain remote printed `tombstone — pass`; a pruning store printed `tombstone — fail`, naming the claim:
+  its `post-receive` deletes a ref updated to a `status: landed` commit, and the line read
+  `tombstone — fail · the queued claim <sha8> won over the tombstone of refs/gov/conform/<n>/tombstone, …`.
 - AC4: the plain remote's `atomic-landing — pass` reads the remote's lease tip as the beat, `status: live` and
-  `renews: no`; against a remote whose `pre-receive` refuses a `*/mail` ref it printed `atomic-landing — fail · the
-  remote refused the landing push: … [remote rejected] (pre-receive hook declined); ls-remote shows the branch and
-  the lease unmoved`.
-- AC5: `conform --remote <refusing refs/gov/> --host fx-host`, the host rows stubbed to one `fx-host` row declaring
-  `custom-refs = true`, printed `host — fail · fx-host declares custom-refs and the remote refused
-  refs/gov/conform/<n>/host`, exit 1. In a scratch repository carrying copies of the unattended, policy, runtime and
-  playbook kits, `requesting-node` (the default `run.host`) planted `custom-refs = false`, `fallback = "branch"`:
-  `--lease acquire build fx` exited 0, the remote holding `refs/heads/gov/leases/fx/build` and nothing under
-  `refs/gov/`, and `--lease release build fx` printed `lease — fx/build · released · epoch 1`; with
-  `fallback = "none"`, `--lease acquire build fy` printed `lease — not acquired · host requesting-node writes no
-  refs`, exit 2, the remote's refs unchanged.
+  `renews: no`; against a remote whose `pre-receive` refuses a `*/mail` ref it printed
+  `atomic-landing — fail · the remote refused the landing push: …`, the line ending
+  `ls-remote shows the branch and the lease unmoved`.
+- AC5: `conform --remote <refusing refs/gov/> --host fx-host`, the host rows stubbed to one `fx-host` row,
+  printed `host — fail · fx-host declares custom-refs and the remote refused refs/gov/conform/<n>/host`, exit 1.
+  In a scratch repository carrying copies of the unattended, policy, runtime and playbook kits,
+  `requesting-node`, the default `run.host`, planted `custom-refs = false` and `fallback = "branch"`:
+  `--lease acquire build fx` exited 0, the remote holding `refs/heads/gov/leases/fx/build` and nothing
+  under `refs/gov/`, and `--lease release build fx` printed `lease — fx/build · released · epoch 1`; with
+  `fallback = "none"`, `--lease acquire build fy` printed `lease — not acquired · host requesting-node writes no refs`,
+  exit 2, the remote's refs unchanged.
 - AC6: `python policy.py get deps.messaging` over a planted `stub-bell` exited 2 naming `point.doorbells`, in a case
-  repository of the policy kit's copy and a planted runtime point registry, its refusal reading `no [[adapter]] row
-  at point.doorbells registers it`; with a row
-  registering `stub-bell` there it printed `stub-bell`, exit 0; `policy.py get runtime.owner-harness` over `codex`
-  printed `codex`, exit 0. In process over the shipped catalogue and registry, `check_value` admits `codex` for
-  `runtime.owner-harness` and refuses `nope`.
-- AC7: `grep -n "point.lease-stores" help/runtime.md` finds the section `The transport points: lease stores,
-  doorbells and offer sources`, naming the three points, `custom-refs`, `auth-class` and `fallback`, and
-  `python lease_store.py conform --remote <url> [--host <name>]`.
+  repository of the policy kit's copy and a planted runtime point registry, its refusal reading
+  `no [[adapter]] row at point.doorbells registers it`; with a row registering `stub-bell` there it printed
+  `stub-bell`, exit 0; `policy.py get runtime.owner-harness` over `codex` printed `codex`, exit 0. In process over
+  the shipped catalogue and registry, `check_value` admits `codex` for `runtime.owner-harness` and refuses `nope`.
+- AC7: `grep -n "point.lease-stores" help/runtime.md` finds the section on the transport points, naming the three
+  points, `custom-refs`, `auth-class` and `fallback`, and `python lease_store.py conform --remote <url> [--host <name>]`.

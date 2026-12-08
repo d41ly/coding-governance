@@ -56,19 +56,25 @@ GOV_ID = {"GIT_AUTHOR_NAME": "gov-claim", "GIT_AUTHOR_EMAIL": "gov-claim@invalid
           "GIT_COMMITTER_NAME": "gov-claim", "GIT_COMMITTER_EMAIL": "gov-claim@invalid"}
 
 
+def build_store_env():
+    """This process's environment less every inherited `GIT_*` name, a hook's GIT_DIR among them, which would
+    pin `git -C <scratch>` to the caller's repository; then the gov-claim identity and no prompt."""
+    return {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, **GOV_ID,
+            "GIT_TERMINAL_PROMPT": "0"}
+
+
 def run_store_git(work, *args):
     """git in the scratch repository, bounded, never prompting -> CompletedProcess."""
-    env = {**os.environ, **GOV_ID, "GIT_TERMINAL_PROMPT": "0"}
     return subprocess.run(["git", "-C", str(work), "-c", "credential.interactive=never", *args],
                           stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=GIT_BOUND, env=env)
+                          errors="replace", timeout=GIT_BOUND, env=build_store_env())
 
 
 def build_store_commit(work, parent, body):
     """A commit over the empty tree, parented on `parent` where given, as `build_gov_commit` builds a lease
     record -> its sha."""
     tree = subprocess.run(["git", "-C", str(work), "mktree"], input="", capture_output=True, text=True,
-                          timeout=GIT_BOUND).stdout.strip()
+                          timeout=GIT_BOUND, env=build_store_env()).stdout.strip()
     p = run_store_git(work, "commit-tree", tree, *(["-p", parent] if parent else []), "-m", body)
     if p.returncode != 0 or not p.stdout.strip():
         raise RuntimeError(f"git commit-tree failed: {p.stderr.strip()}")
@@ -146,7 +152,7 @@ def check_store_fence(work, remote, ns):
         return f"no bash runs the lander's check_fence_beat: {exc}"
     p = subprocess.run([bash, "-c", func + '\ncheck_fence_beat "$1" "$2"', "_", l2, l2], cwd=work,
                        stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", timeout=GIT_BOUND)
+                       errors="replace", timeout=GIT_BOUND, env=build_store_env())
     if p.returncode == 0:
         return f"the lander's check_fence_beat admitted a beat equal to the lease tip {l2[:8]}"
     return None

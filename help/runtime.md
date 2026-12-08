@@ -190,14 +190,19 @@ point = "point.host-adapters"
 name = "os-scheduler"
 tick = "gov-resume-tick"
 remote-time = "http-date"
+custom-refs = true
+auth-class = "ambient"
 ```
 
 `tick` names the task the tick runs under. `remote-time` says how a node reads the remote host's clock:
-`http-date` or `none`. From the kit directory:
+`http-date` or `none`. `custom-refs`, `auth-class` and `fallback` say how the host reaches your remote:
+see [the transport points](#the-transport-points-lease-stores-doorbells-and-offer-sources). From the kit
+directory:
 
 - `python hosts.py --check` checks every host row. A row with no `tick`, a `remote-time` outside the
-  two, or any field that looks like a credential, such as a URL carrying a user and token, is refused,
-  and the row's grant is checked as every adapter's is. It exits 1 naming each refused row.
+  two, or any field that looks like a credential, such as a URL carrying a user and token, is refused;
+  so is one missing `custom-refs` or `auth-class`, or `fallback` where `custom-refs` is `false`. The
+  row's grant is checked as every adapter's is. It exits 1 naming each refused row.
 - `python hosts.py ready <name>` asks whether the tick is registered: `schtasks` under Git Bash on
   Windows, the crontab listing elsewhere. It prints `host — <name> · ready` (exit 0),
   `host — <name> · not registered` (exit 1), or `host — <name> · could not ask · <why>` (exit 2) when

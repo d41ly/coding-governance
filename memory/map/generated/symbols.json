@@ -5438,6 +5438,11 @@
       "file": "tools/runtime/lease_store.py"
     },
     {
+      "id": "build_store_env",
+      "kind": "function",
+      "file": "tools/runtime/lease_store.py"
+    },
+    {
       "id": "build_stub",
       "kind": "function",
       "file": "tools/unattended/resume-tick.test.sh"
