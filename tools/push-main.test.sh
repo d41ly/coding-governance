@@ -2025,8 +2025,9 @@ write_fence_fixture() { # -> FX/o.git, FX/a holding the lease fxFix, FX/b; rc 1 
   for _fn_s in memory-tree runtime loop; do
     cp -R "$FX/kit/$_fn_s" "$FX/a/${KIT_REL}$_fn_s" && printf '/%s%s/\n' "$KIT_REL" "$_fn_s" >> "$FX/a/.git/info/exclude" || return 1
   done
-  (cd "$FX/a" && "$_py_arms" "$FX/kit/runtime/session_binding.py" set sA node a >/dev/null) \
-    && (cd "$FX/b" && "$_py_arms" "$FX/kit/runtime/session_binding.py" set sA node b >/dev/null) || return 1
+  _fn_rt=$(cd "$FX/kit" && for d in */; do [ -f "$d/session_binding.py" ] && { printf '%s' "${d%/}"; break; }; done)
+  (cd "$FX/a" && "$_py_arms" "$FX/kit/$_fn_rt/session_binding.py" set sA node a >/dev/null) \
+    && (cd "$FX/b" && "$_py_arms" "$FX/kit/$_fn_rt/session_binding.py" set sA node b >/dev/null) || return 1
   fx_line=$(cd "$FX/a" && bash "${KIT_REL}$_fn_k/unattended.sh" --lease acquire build fxFix 2>&1)
   [[ $'\n'$fx_line == *$'\n''lease — fxFix/build · create'* ]]
 }

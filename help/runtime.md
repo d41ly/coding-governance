@@ -920,6 +920,15 @@ the same way, under `land`. The door's limit: a process outside the door that ho
 is not stopped, and the verb and the binding file are your node's to forge; the git server is the floor.
 The verbs guide's door section lists the reasons.
 
+**Closing a build's leases: `--quiesce`, then `--unlease`.** `unattended.sh --quiesce <slug>` is the build-lease
+holder's wait before a close: it asks each live unit lease's holder to stop, waits for each answer or the act
+ceiling, and writes one `quiesce` record naming the unit leases it judged. It exits 3 while any holder is still
+waiting, so re-run it. <!-- usage: verb:unattended.sh:--quiesce d2fedf56 -->
+`unattended.sh --unlease <slug>` is the close itself, under `GOV_DOOR_VERB=life.unlease`. It marks each live unit
+lease `withdrawn`, which the door admits only where the newest quiesce record names that lease. It copies the
+build's mail into records, deletes the build's mail refs, then releases the build lease. Run by anyone but the
+build-lease holder, either verb is refused. <!-- usage: verb:unattended.sh:--unlease 27389b90 -->
+
 **What a successor reads.** On another node, fetch `refs/heads/<branch>`: `next.py` and the card's
 `## pointers` are derived from that branch's commits, so the `next —` line names the first unit with no
 witness on it, and the closing review over `<base>..<branch>` sees every pushed return.
