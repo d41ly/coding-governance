@@ -1704,8 +1704,11 @@ def test_lease_store():
             r = top / f"{name}.git"
             run_git("init", "-q", "--bare", str(r))
             if hook:
-                (r / "hooks" / hook).write_text(body, encoding="utf-8", newline="\n")
-                os.chmod(r / "hooks" / hook, 0o755)
+                served = r / "fixture-hooks"
+                served.mkdir()
+                (served / hook).write_text(body, encoding="utf-8", newline="\n")
+                os.chmod(served / hook, 0o755)
+                run_git("--git-dir", str(r), "config", "core.hooksPath", served.as_posix())
             remotes[name] = r.as_posix()
         run_git("--git-dir", remotes["noatomic"], "config", "receive.advertiseAtomic", "false")
 

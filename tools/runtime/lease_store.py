@@ -74,7 +74,7 @@ def build_store_commit(work, parent, body):
     """A commit over the empty tree, parented on `parent` where given, as `build_gov_commit` builds a lease
     record -> its sha."""
     tree = subprocess.run(["git", "-C", str(work), "mktree"], input="", capture_output=True, text=True,
-                          timeout=GIT_BOUND, env=build_store_env()).stdout.strip()
+                          encoding="utf-8", errors="replace", timeout=GIT_BOUND, env=build_store_env()).stdout.strip()
     p = run_store_git(work, "commit-tree", tree, *(["-p", parent] if parent else []), "-m", body)
     if p.returncode != 0 or not p.stdout.strip():
         raise RuntimeError(f"git commit-tree failed: {p.stderr.strip()}")
