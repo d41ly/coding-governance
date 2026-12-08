@@ -405,6 +405,8 @@ def run_read_verb(root, verb, argv):
 DOOR_CLOSING_VERBS = ("life.unlease",)
 #: The coordination namespaces `write_gov_ref` runs the door for (S2).
 DOOR_NAMESPACES = ("refs/gov/leases/", "refs/gov/mail/", "refs/gov/requests/", "refs/gov/runs/")
+#: Seconds each of the door's local reads, a git call or the binding read, may take before it reads unread
+DOOR_BOUND = 120
 
 
 class DoorUnread(Exception):
@@ -413,7 +415,11 @@ class DoorUnread(Exception):
 
 def run_door_git(args):
     """git's stdout for `args` in the working directory; DoorUnread naming the call where git refuses."""
-    p = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        p = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=DOOR_BOUND)
+    except subprocess.TimeoutExpired:
+        raise DoorUnread(f"git {' '.join(args)} did not exit within {DOOR_BOUND}s") from None
     if p.returncode != 0:
         raise DoorUnread(f"git {' '.join(args)} exited {p.returncode}: {p.stderr.strip()[-160:]}")
     return p.stdout
@@ -453,8 +459,12 @@ def read_writer_binding(sid):
         rt = resolve_kit_dir("runtime", "session_binding.py", KIT)
     except LookupError as exc:
         raise DoorUnread(f"no runtime kit resolves, so no session binding reads: {exc}") from None
-    p = subprocess.run([sys.executable, str(pathlib.Path(rt, "session_binding.py")), "read", sid],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        p = subprocess.run([sys.executable, str(pathlib.Path(rt, "session_binding.py")), "read", sid],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=DOOR_BOUND)
+    except subprocess.TimeoutExpired:
+        raise DoorUnread(f"the binding of {sid} did not read within {DOOR_BOUND}s") from None
     if p.returncode != 0:
         return None
     header = {}
