@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-58 — the record door: every coordination write bound to its writer's session binding, and the two closing items it admits
 
-**Status:** DEFERRED · rev-8 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-11-02 · node a · Tier-2 · base 0689e7fa · streams tooling · order 26 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0505@d65ddfae whole
 **Carries:** node:item.life.unlease
@@ -23,6 +23,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-11-02-prompt-TOOL-dWellOiledMachine-58-1-spec-writer.md](../prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-1-spec-writer.md) | journal | — |
 | [2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md](../prompts/2026-11-02-prompt-TOOL-dWellOiledMachine-58-owner-fork.md) | research | TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-41 |
+| [2026-12-08-prompt-TOOL-dWellOiledMachine-58-2-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-58-2-prompt-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dWellOiledMachine-58-5-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-58-5-spec-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dWellOiledMachine-58-handback-brief.md](../prompts/2026-12-08-prompt-TOOL-dWellOiledMachine-58-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -30,7 +33,7 @@
 ## 1. Goal
 
 A coordination write today is bound to nothing: only run claims are identity-checked
-(`check_claim_writable`, `tools/unattended/unattended.sh:2243`), so a session can post into another
+(`tools/unattended/unattended.sh#check_claim_writable`), so a session can post into another
 session's mail ref, write a terminal tombstone on a lease it does not hold, or delete another
 build's mailbox. This unit puts one door in front of every coordination write the `gov`
 coordination verbs make, today `unattended.sh`'s `--lease`, `--mail` and `--request`, the memory plan's
@@ -59,10 +62,14 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   `refs/gov/leases/`, `refs/gov/mail/`, `refs/gov/requests/` or `refs/gov/runs/`, the coordination
   namespaces. A door exit 1 or 2 makes `write_gov_ref` return 2 with `GOVREF_WHY` set to the door's
   line, pushing nothing. `tools/unattended/unattended.sh` sets `GOVREF_DOOR` once, through
-  `resolve_kit_dir "$py" memory-tree gov_record.py "$KIT_DIR"` (`tools/unattended/lib-unattended.sh:132`);
+  `resolve_kit_dir "$py" memory-tree gov_record.py "$KIT_DIR"` (`tools/unattended/lib-unattended.sh#resolve_kit_dir`);
   an empty `GOVREF_DOOR` refuses every coordination write with `door — not wired`, deny by default.
-  The block stays byte-identical in `tools/lib/gov-ref.sh`, `tools/unattended/unattended.sh` and
-  `tools/run-gates/post-merge.sh`, whose `refs/gov/bar-red` write is outside the namespaces. The two
+  The block stays byte-identical in its five copies (`git grep -l ">>> gov_ref_sh" -- tools`, PINNED
+  2026-12-08): `tools/lib/gov-ref.sh`, `tools/unattended/unattended.sh`, `tools/run-gates/post-merge.sh`,
+  `tools/memory-tree/gov-claim.sh` and `tools/runtime/bindings.sh`, the last three writing outside the
+  namespaces with no door. The canonical block's two arms in `tools/lib/resolve-python.test.sh` set the
+  stub `GOVREF_DOOR=(true)`, since they grade the writer, not the door; no environment carries an array
+  into the driver's own assignment. The two
   pushes that carry a coordination ref outside `write_gov_ref`, the lander's atomic landing push in
   `tools/push-main.sh` and the commit queue's `run_build_push` in `tools/runtime/commit_queue.py`
   (TOOL-dWellOiledMachine-60 S3, S7), run the same door on each lease or mail refspec they carry
@@ -90,7 +97,7 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   (KICK-dKeptSession-5 S12), so the copy came first, and the writer holds that build's lease as its
   holder, read as S4 (c) reads it, which a session that took the lease over through the take-over verb is, or acts as the
   owner's guarded command: an I17 binding whose `owner` is `yes` with the door's stderr a terminal, the
-  owner proof `.githooks/pre-commit:207` reads. Pruning any other `refs/gov/mail/` ref, a build or unit
+  owner proof `.githooks/pre-commit@4c400fff:295` reads. Pruning any other `refs/gov/mail/` ref, a build or unit
   lease, or a request is refused; TOOL-dPlacedRequest-16 S7's `lease.prune` of a terminal
   `refs/gov/leases/run/` ref is admitted as that unit states it. Observed by AC3, AC4, AC5.
 - **S6** — The closing verbs, `DOOR_CLOSING_VERBS = ("life.unlease",)` in `gov_record.py`.
@@ -102,7 +109,7 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   the writer holds the build lease, its class `mine` under `read_claims`' `lease` mode
   (TOOL-dPlacedRequest-1 S6) inside the lease reader's own kit, or acts as the owner's guarded
   command. Where the build has a
-  run-state file it holds the run through `run_hold` (`tools/unattended/unattended.sh:6848`) under
+  run-state file it holds the run through `tools/unattended/unattended.sh#run_hold` under
   `host-owner-action`, so nothing new is dispatched. For each unit lease of the build whose holder is
   another session or node, it posts once a `question` with subject `quiesce <ref>` to `unit:<id>`
   (KICK-dKeptSession-5 S5, KICK-dKeptSession-28's recipient), then judges each: `ack` when an `ack`
@@ -132,12 +139,13 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
   (TOOL-dPlacedRequest-16 S2); the mailbox closed, each message on every ref under
   `refs/gov/mail/<slug>/` read through `read_mailbox` (KICK-dKeptSession-5 S6) and given a
   `mailbox-message` record where it has none, its `State` reading `undisposed`, through the loop
-  kit's verb `loop_transition.py mail-records --build=<slug>`, run by `run_loop_verb`
-  (`tools/unattended/unattended.sh@816b63a1:9660`): it writes one record, through the kind's one writer
+  kit's verb `loop_transition.py mail-records --build=<slug>`, run by
+  `tools/unattended/unattended.sh#run_loop_verb`: it writes one record, through the kind's one writer
   `tools/loop/loop_transition.py#write_mail_records` and with each row's `state` set to `undisposed`,
   for each row `read_mail_rows` returns whose id no `mailbox-message` record of the build carries
   (§8 F6), and only then each
-  ref pruned through `write_gov_ref <ref> <tip read> ""`, a missing ref counting as done; then the
+  ref pruned through `remove_gov_ref <ref> <tip read>` (`tools/lib/gov-ref.sh#remove_gov_ref`), the one
+  caller `write_gov_ref` takes an empty source from, a missing ref counting as done; then the
   build lease written `withdrawn`. It prints `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) ·
   build lease withdrawn`. Observed by AC4, AC6.
 - **S10** — The fixture, `tools/memory-tree/door_fixture.py`: a bare remote and two clones under
@@ -188,15 +196,15 @@ git boundary is the floor (the owner's FK-5-3, the whole-design audit's A2-F10).
 ### Evidence
 
 - No coordination write passes a door today: `git grep -n "gov_record" -- tools` finds nothing, and
-  the claim push is `write_claim` (`tools/unattended/unattended.sh:2396`), whose only identity check is
-  `check_claim_writable` (`:2243`) keyed on `CLAUDE_CODE_SESSION_ID`.
+  the claim push is `tools/unattended/unattended.sh#write_claim`, whose only identity check is
+  `tools/unattended/unattended.sh#check_claim_writable`, keyed on `CLAUDE_CODE_SESSION_ID`.
 - KICK-dKeptSession-5 S11 marks the door's hand-over at `write_mail_ref`, its one mail writer, and
   every mail, lease and request write ends in `write_gov_ref` (TOOL-dPlacedRequest-11 S1), so one
   call there binds them all where a call per verb would be several.
-- The owner's terminal proof is `[ -t 2 ]` (`.githooks/pre-commit:207`); `tools/policy/guard.py`
+- The owner's terminal proof is `[ -t 2 ]` (`.githooks/pre-commit@4c400fff:295`); `tools/policy/guard.py`
   judges only the commit that lacks it.
 - `resolve_kit_dir "$py" <home> <anchor> "$KIT_DIR"` is the unattended kit's sibling-kit reach
-  (`tools/unattended/unattended.sh:1268`, `:14304`), and the kit requires memory-tree
+  (`tools/unattended/lib-unattended.sh#resolve_kit_dir`), and the kit requires memory-tree
   (`tools/unattended/kit.toml`, `requires`), so an install with the verbs has the door.
 - The memory plan names the door's writes: "the coordination verbs write refs, claims, leases and
   mail, through `record`'s door once dTotalRecall lands it, which binds each such write to its writer"
@@ -246,7 +254,13 @@ The op is read off the commit `<src>` names, through `git cat-file commit`; the 
 - `tools/runtime/README.md`: the commit queue's `run_build_push` paragraph, which TOOL-dWellOiledMachine-60
   gave a `build` argument
 - `tools/lib/gov-ref.sh`: the door call in `write_gov_ref`, copied byte-identical into
-  `tools/unattended/unattended.sh` and `tools/run-gates/post-merge.sh`
+  `tools/unattended/unattended.sh`, `tools/run-gates/post-merge.sh`, `tools/memory-tree/gov-claim.sh` and
+  `tools/runtime/bindings.sh`
+- `tools/lib/resolve-python.test.sh`: the canonical arms' stub door (S2)
+- each suite §8 F7 finds, planting its writer's binding: `tools/push-main.test.sh`;
+  `tools/runtime/selftest.py`, `#test_build_push` and `#test_queue_fence`; and the waived
+  `tools/unattended/unattended.test.sh` and `tools/unattended/resume-tick.test.sh`, whose sessionless
+  arm GH11 stays refused `no-session` until TOOL-dWellOiledMachine-63
 - `tools/unattended/unattended.sh`: `GOVREF_DOOR`, `GOV_DOOR_VERB` on each coordination verb,
   `--quiesce`, `--unlease`, and `KIT_UNATTENDED_VERSION` moved
 - `tools/push-main.sh` and `tools/runtime/commit_queue.py`: the door on each coordination refspec of
@@ -321,8 +335,8 @@ fixture's clones, never `gov_record.py door` itself.
   Red when: a unit lease held on another node is tombstoned with no `quiesce` record, or a quiesce
   that never reached the ceiling records one.
 - **AC7** — When `--case unwired` runs `--mail post fx` with `GOVREF_DOOR` emptied, it exits 2
-  printing `door — not wired`; and `grep -c "GOVREF_DOOR" gov-ref.sh` over the three copies prints the
-  same count in each.
+  printing `door — not wired`; and `grep -c "GOVREF_DOOR"` over the `gov_ref_sh` block of each of the
+  five copies S2 names prints the same count.
   Red when: a coordination write is pushed with no door, or one copy of the block differs.
 - **AC8** — When `grep -n "push rights" runtime.md tools/unattended/VERBS.template.md` runs over the
   help page and the guide, each
@@ -337,7 +351,7 @@ fixture's clones, never `gov_record.py door` itself.
 
 ## 7. Gates
 
-`unattended kit gate` · `push-main self-test` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `policy fixtures` · `kit/dogfood doc parity` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `commit-keys selftest` · `runtime points registry` · `runtime workspace fixtures`
+`unattended kit gate` · `push-main self-test` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `recall floor` · `recall floor arms` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `policy fixtures` · `kit/dogfood doc parity` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `runtime bindings fixtures` · `commit-keys selftest` · `runtime points registry` · `runtime workspace fixtures`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8); the
 fixture is this unit's own observation and the arm below its home.
@@ -388,13 +402,21 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   ask for a `new mailbox-message` door, S9 held until it lands; (c) S9 writing the record files itself.
   RESOLVED (agent, 2026-12-04, delegated): (a), rung 3. Probe at HEAD: `grep -rn mailbox-message tools/`
   and a read of each hit. Observation: the kind's one writer is
-  `tools/loop/loop_transition.py#write_mail_records`, called only inside the `record` verb (`:1242`),
+  `tools/loop/loop_transition.py#write_mail_records`, called only inside the `record` verb's `write_transition`,
   with no verb of its own and no `new` door (`tools/memory-tree/build_records.py#DOORS`); it heads each
   record `<kind> <id>` itself, so a title cannot carry the mark; `State` is required with no closed set,
   and no reader filters on its value. So the writer and the field fall out of the probe, and the route
   is the choice: (b) leaves S9, and so AC4 and AC6, unbuilt at the build run (veto 1); (c) is a second
   writer of a kind the factory gives one. (a) keeps F3's record per undisposed message, its mark now in
   `State` rather than the title. widens: none · relaxes: none
+- **F7 — How does a fixture's coordination write pass the door?** Probe:
+  `git grep -lE 'RUN_CLAIMS="?on|write_gov_ref|run_build_push' -- '*.test.sh' '*selftest.py' '*.fixture.sh'`,
+  each hit read: 8 (PINNED 2026-12-08), five writing through the door (§4) and three outside it, by
+  plain git or outside the namespaces. (a) Each fixture plants its writer's binding in its own clone
+  through the store's one writer, `tools/runtime/session_binding.py`'s `bind` and `set`, as
+  `tools/push-main.test.sh` already does; (b) one admitted fixture path the door passes. (b) is a door
+  any process opens, veto 3 of `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`;
+  (a) adds no path. RESOLVED (agent, 2026-12-08, delegated): (a). widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -419,19 +441,20 @@ New arm: tools/memory-tree/door_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 65, 66.
 - rev-7 · 2026-12-04 · §2 S9 · §4 Inventory, Files touched · §6 AC4 · §8 F6 · F6 resolved (agent, delegated) to (a) on the probe of the `mailbox-message` writer: a `loop_transition.py mail-records` verb over `write_mail_records`, the mark in `State`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-8 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-9 · 2026-12-08 · §1 · §2 S2, S5, S7, S9 · §4 · §6 AC7 · §7 · §8 F6, F7 · §10 · five block copies, the stub door, F7 and its suites, the prune through `remove_gov_ref`, symbol citations, by the brief 2026-12-08-prompt-TOOL-dWellOiledMachine-58-handback-brief.
 
 ## 10. Reuse audit
 
 The seam extended is the one compare-and-swap ref writer, `write_gov_ref` (TOOL-dPlacedRequest-11 S1,
-extracted from `write_claim` at `tools/unattended/unattended.sh:2396`), which gains the door call, and
+extracted from `tools/unattended/unattended.sh#write_claim`), which gains the door call, and
 the record door `gov_record.py` (TOOL-dTotalRecall-2 S1), which gains the `door` verb; the closing
 items reuse the lease verb's `--as withdrawn` (TOOL-dPlacedRequest-16 S2), KICK-dKeptSession-5's mail
-verbs and record kind, and `run_hold` (`:6848`). The probe
+verbs and record kind, and `run_hold`. The probe
 `python tools/codebase-map/reuse_lookup.py "refuse a ref write whose path names another session than
 the writer"` ranked `write`, `write_text`, `write_claim` and `extract_session` by name stem: `write_claim`
 is the writer the parent already factors into `write_gov_ref`, and none of the rest binds a write to a
-session, so no existing seam does the binding. Scout C's row cites `check_claim_writable` at `:2243`,
-which holds at this base.
+session, so no existing seam does the binding. Scout C's row cites `check_claim_writable`, which
+still holds (PINNED 2026-12-08).
 
 Recall terms used: `python tools/memory-recall/query.py "which writer may write or delete a
 coordination ref, a mail ref or a lease tombstone" --terms "record door coordination verbs writer
