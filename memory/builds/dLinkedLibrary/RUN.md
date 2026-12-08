@@ -9,9 +9,17 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+hold-run: 
+hold-streak: 1 · at aa5c5e7b
+resume-owed: none · owner
+held-at: 2026-12-08T12:13:37Z
+hold-reason: the owner paused the run after TOOL-dLinkedLibrary-78 for a take-over on another node or a later resume; the takeover brief is memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-26-takeover-brief.md
+hold-until: owner
+hold-code: host-owner-action
+held-from: RUNNING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
-phase: RUNNING
+witness: aa5c5e7b6c0b9e87ee0a27d27cc2a2e08eada03d
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
@@ -430,3 +438,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T10:07:38Z dispatch · item 4b9e305b TOOL-dLinkedLibrary-77 · reason tools/memory-tree/adopt_program.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-77-acceptance-ledger.md
 
 2026-12-08T11:30:54Z dispatch · item 43ee97fd TOOL-dLinkedLibrary-78 · reason tools/memory-tree/adopt_program.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-78-acceptance-ledger.md
+
+2026-12-08T12:13:40Z hold · item host-owner-action · reason until owner · reaped 315bbeb0 · resume none(owner)
