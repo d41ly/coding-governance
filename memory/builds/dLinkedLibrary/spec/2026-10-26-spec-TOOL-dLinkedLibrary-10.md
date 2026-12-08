@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-10 — the progress cell: the retrofit's populations, seeded, now and drained, on the orientation card
 
-**Status:** INPROGRESS · rev-4 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 22 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-5 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 22 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0247@87bb7e47 whole
 
@@ -17,8 +17,11 @@
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-74 |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-10-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-10-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-2-spec-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-10-3-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-3-prompt-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-10-4-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-4-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-10-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-alignment-brief.md) | journal | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-10-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-build-brief.md) | journal | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-10-revision-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-10-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
@@ -51,7 +54,10 @@ registration's own `home` and `leg` as `read_registrations` returns them, graded
 one reader, `read_home_state`, where rev-3 derived them from `git` tracking; the card's bounded reads of a
 kit module are inline copies, `derive_memory_line` and its siblings, and no factory exists (section 8
 F4); TOOL-dWitnessedBar-51 S12 gives no self-test tag, so S7's `enforces` is re-derived; and
-`help/orientation-card.md`, absent at base, now documents the card's cells, so S6 extends it.
+`help/orientation-card.md`, absent at base, now documents the card's cells, so S6 extends it. Rev-5
+re-reads, at the run branch's head `5aef448ab`, the header parse `tools/memory-tree/legacy_ledger.py#parse_header`
+and the ratchet's treatment of a legacy home regrammared in place, `tools/memory-tree/ratchet.py#check_regrammared_at_base`
+(TOOL-dWitnessedBar-16 S11), which S1 now follows (section 8 F5).
 
 - **S1** — The derivation, `derive_progress(root, days)` in a new
   `tools/memory-tree/retrofit_progress.py`, per section 4 "The derivation": for each registration
@@ -61,10 +67,17 @@ F4); TOOL-dWitnessedBar-51 S12 gives no self-test tag, so S7's `enforces` is re-
   count an `absent` or `unarmed` population cannot have, and exits 0; it prints nothing and exits 0
   where no population is registered. It exits 2 on a refusal, one stderr line naming it: registrations
   that do not read (the `ValueError` text's first line), a git read that fails (the `OSError` text), or
-  a malformed row in any home or blob it reads (`<home>` and `render_malformed`'s text). An armed home
+  a malformed row in the working home or in a blob that opens with the ledger header (`<home>` and
+  `render_malformed`'s text). An armed home
   with no adding commit, written and not yet committed, reads its seeded count as its count now and
-  its drain as 0. The module imports `legacy_ledger` and `tree_lib` beside it, as
-  `tools/memory-tree/ratchet.py` does, and mints no row parser. Observed by AC1 and AC2.
+  its drain as 0. A blob whose first line `tools/memory-tree/legacy_ledger.py#parse_header` refuses is
+  pre-ledger: it is never parsed and never a refusal (section 8 F5). An armed home whose blob at its
+  adding commit is pre-ledger, first added in an older grammar and regrammared in place, prints the
+  state `regrammared`, its seeded count `-`, its count now, and its drain read against the period
+  start's blob where that blob opens with the header, else `-`. A pre-ledger period-start blob of any
+  home is skipped, read as no blob of that home at the period start, never as its seed. The module
+  imports `legacy_ledger` and `tree_lib` beside it, as
+  `tools/memory-tree/ratchet.py` does, and mints no row parser. Observed by AC1, AC2 and AC9.
 - **S2** — The period, `RETROFIT_PERIOD_DAYS = 30` in `retrofit_progress.py`, the window over which
   `test.seed` measures an adopter's drain load (section `[seed]`, "The adopter's own drain load", of the
   retrofit record); `--days` overrides it for a caller and a fixture. Observed by AC1.
@@ -76,12 +89,21 @@ F4); TOOL-dWitnessedBar-51 S12 gives no self-test tag, so S7's `enforces` is re-
   `memory-tree`, module `retrofit_progress.py`, noun `the progress read`, bound `CARD_RETROFIT_BOUND`,
   and on exit 0 prints I22's form:
   `retrofit — <k> populations · <seeded>→<now> · drained <d> this period · reads not installed`, the
-  sums over the armed populations. One indented row per armed population follows,
-  `  <population> <seeded>→<now> · drained <d>`, largest count now first and then by name, at most
+  sums over the armed populations. Where `<r>` lines read `regrammared` (S1), the head line carries the
+  segment `<r> regrammared` before `reads`, and none where there are none, so a module printing no
+  such line yields the form above; where no line is armed, `<k>` and the sums read 0 beside that
+  segment. One indented row per armed or regrammared population follows,
+  `  <population> <seeded>→<now> · drained <d>`, a regrammared one as
+  `  <population> regrammared · <now> now · drained <d>`, `<d>` printed `-` where the module printed
+  `-`, largest count now first and then by name, at most
   `CARD_RETROFIT_ROWS` rows, and `  … <n> more` past them. `CARD_RETROFIT_BOUND=${CARD_RETROFIT_BOUND:-10}`
   (PINNED 2026-12-08, `CARD_OVERLAP_BOUND`'s figure, not measured) and `CARD_RETROFIT_ROWS=5` (PINNED
   2026-12-08, `CARD_OVERLAP_ROWS`'s figure) sit beside the card's other bounds, the bound's env override
-  for the self-test's slow-stub arm alone. Observed by AC3 and AC5.
+  for the self-test's slow-stub arm alone. The cell displaces the line the arms AGH8 AC7 and AC8 of
+  `skills/session-kickoff/manifest-check.test.sh` (TOOL-aGraftedHelix-8) read as the `health —` cell,
+  the one directly above `## pockets`, `pockets — skipped: ` or `recent —`, over `$CWT`, a clone of gov
+  holding the real module: their awk boundary gains `retrofit — `, so each reads the line above the
+  cell again. Observed by AC3, AC5 and AC9.
 - **S4** — The cell's other states, each one line, the card written either way:
   `retrofit — not seeded: <k> populations registered, none armed` where every line is `absent` or
   `unarmed`; `retrofit — skipped: no ledger population is registered` where the module prints nothing
@@ -118,7 +140,14 @@ F4); TOOL-dWitnessedBar-51 S12 gives no self-test tag, so S7's `enforces` is re-
   `python tools/govkit/govkit.py selfcheck --write`, a row in `tools/run-gates/selftest-budgets.txt`
   (whose header refuses a held leg with none), and the name in the `gate-legs` list of
   `memory/map/features/memory-tree-hygiene.md`, beside `ratchet selftest`; `tools/run-gates/owed_rows.py`
-  owes the first and the last for every added leg. Observed by AC7.
+  owes the first and the last for every added leg. `tools/run-gates/foreign-prefix.gov.test.sh`
+  requires every self-test row to print `foreign-prefix-probe: stopped after 1 arm` or be declared in
+  its `WHOLE_RUN` array: `retrofit_progress.py` honours no `FOREIGN_PREFIX_PROBE`, so the leg takes a
+  `WHOLE_RUN` row with the reason its sibling rows carry, `a --selftest mode of a shipped engine, so a
+  probe site would be adopter-facing`, as TOOL-dLinkedLibrary-47 S2 added for `adopt program
+  selftest`. `tools/run-gates/ceiling-evidence.txt` takes no row: `tools/run-gates/derive-ceilings.py`
+  writes it from the runner's readings, as unit 47's S2 states. Observed by AC7, and the row by
+  `grep -n "retrofit progress selftest" tools/run-gates/foreign-prefix.gov.test.sh`.
 - **S8** — The bounded kit read, `read_kit_bounded <word> <noun> <bound> <home> <module> <args>…` in
   `skills/session-kickoff/manifest-check.sh`, extracted from `derive_memory_line`, its one byte-twin
   (section 8 F4). It resolves `<module>` by `resolve_kit_file <home> <module>`, then a Python, then a
@@ -159,7 +188,7 @@ F4); TOOL-dWitnessedBar-51 S12 gives no self-test tag, so S7's `enforces` is re-
 - **consumes-from** external — dWitnessedBar, built before this build run: `read_registrations`, `read_rows` and the memory-tree kit's inline `legacy_ledger.py` (TOOL-dWitnessedBar-13 S2, S8) and the seed's states (TOOL-dWitnessedBar-15 S2)
 - **hands-off** external — dTendedCadence: the `reads <share>` segment, from `maintain.retrofit-heat`
 - **hands-off** external — dFurnishedOrders: the `retrofit —` cell, carried when its orientation scout composes the card
-- **hands-off** `TOOL-dLinkedLibrary-52` — the `retrofit progress selftest` leg and `drained`, which unit 52 completes with the leg's guard and meta rows and defines (ids 46, 75)
+- **hands-off** `TOOL-dLinkedLibrary-52` — the `retrofit progress selftest` leg and `drained`, which unit 52 completes with the leg's guard and defines (ids 46, 75)
 
 ## 4. Design
 
@@ -186,6 +215,15 @@ F4); TOOL-dWitnessedBar-51 S12 gives no self-test tag, so S7's `enforces` is re-
 - `tools/memory-tree/ratchet.py#read_base_rows` parses a ledger blob's text through `_parse_rows`
   with the tail `("sha", "disposition")` and the registration's verbatim positions; S1 parses each
   blob the same way.
+- Of the 49 armed homes at `5aef448ab`, 22 open their adding commit's blob with no ledger header,
+  first added in an older grammar and regrammared in place (DERIVED, a probe testing each seed blob's
+  first line with `parse_header`; the pass counted 23), `memory/project/encoding-posture-sites.txt` at
+  `d50ac91d9af9`, `memory/project/positional-refs.txt` at `60bbf65b21e3` and
+  `memory/project/fork-ceilings.txt` at `d5e7fc27678b` among them; their rows do not parse.
+  `tools/memory-tree/ratchet.py#check_regrammared_at_base` grades a home whose blob fails that test no
+  further, printing `regrammared at <sha12>`; S1 applies the same test to each blob it reads.
+- The period start 30 days before `5aef448ab`, `c0a17df123c0`, holds a pre-ledger blob for 17 of
+  the 49 armed homes (DERIVED, the same probe).
 - No "cell point" exists: `git grep -n "cell point" -- tools skills` prints nothing at `3998d5c99`.
 
 ### The derivation
@@ -194,15 +232,17 @@ For each registration `R` with home `H`:
 
 | Quantity | Derived from |
 |---|---|
-| state | `read_home_state(<root>/H)`: `absent`, `unarmed` or `armed` |
+| state | `read_home_state(<root>/H)`: `absent`, `unarmed` or `armed`; an `armed` home whose seed blob is pre-ledger prints `regrammared` |
 | seed commit | `read_adding_commits(root, ":(glob)<dir>/*", <the homes in dir>)`, one call per distinct parent directory of the homes |
-| seeded | the sum of row counts in `H`'s blob at its seed commit |
+| grammar | a blob is pre-ledger where `parse_header` refuses its first line, and is never parsed |
+| seeded | the sum of row counts in `H`'s blob at its seed commit; `-` where that blob is pre-ledger |
 | now | the sum of row counts `read_ledger(root, R)` returns for the working file |
 | period start | `git rev-list -1 --first-parent --before=<now − days> HEAD` through `read_git_output`, one call |
-| drained | over each key of `H`'s blob at the period start, that count less the key's count now where positive, a key gone now counting its whole count; where the period start holds no `H`, the seed blob stands in |
+| drained | over each key of `H`'s blob at the period start, that count less the key's count now where positive, a key gone now counting its whole count; where the period start holds no `H` or a pre-ledger one, the seed blob stands in, and where that is pre-ledger too, `-` |
 
-Every seed and period-start blob is read in one `read_blobs_at` batch. A widened key (`widened:<record>`)
-raises `now`; the cell shows the rise as it is and never reads it as a drain.
+Every seed and period-start blob is read in one `read_blobs_at` batch, and no other blob is read: a
+regrammared home's first blob in the ledger grammar is not sought (section 8 F5). A widened key
+(`widened:<record>`) raises `now`; the cell shows the rise as it is and never reads it as a drain.
 
 ### The card
 
@@ -230,6 +270,7 @@ runs every plant red and green. Every figure in the table is PINNED, a literal o
 | `unarmed` | `pu`'s home holds the header and one `# unarmed` line | `pu unarmed - - -` |
 | `uncommitted` | `pc`'s home holds rows summing 3, written and never committed | `pc armed 3 3 0` |
 | `malformed` | `pm`'s home holds a row whose count is `0` | exit 2, one stderr line naming `pm`'s home and `the count is not a positive integer` |
+| `regrammared` | `pr`'s home added 40 days back with no header and one row the ledger grammar refuses, `a<TAB>3<TAB>a reason`; rewritten with the header and rows summing 6 at a commit 20 days back, 4 now | exit 0 and `pr regrammared - 4 -`; with `--days 15`, `pr regrammared - 4 2` |
 
 ### Inventory
 
@@ -238,7 +279,8 @@ runs every plant red and green. Every figure in the table is PINNED, a literal o
 | `retrofit_progress.py` | file, `tools/memory-tree/` | none |
 | `derive_progress`, `RETROFIT_PERIOD_DAYS` | function and constant | `py.function`, asked at the pass |
 | `--days`, `--fixture --plant`, `--selftest` | flags of `retrofit_progress.py` | `cli.flag`, asked at the pass |
-| `two-populations`, `unarmed`, `uncommitted`, `malformed` | plants | none |
+| `two-populations`, `unarmed`, `uncommitted`, `malformed`, `regrammared` | plants | none |
+| `regrammared` | the module's fourth state value and the card's row form | none |
 | `derive_retrofit_line`, `read_kit_bounded`, `CARD_RETROFIT_ROWS`, `CARD_RETROFIT_BOUND` | shell functions and constants, `manifest-check.sh` | `sh.function`, asked at the pass |
 | `retrofit —` | card cell | none |
 | `retrofit progress selftest` | leg | none |
@@ -257,8 +299,10 @@ Live at landing for every card; the module's selftest leg holds the derivation's
 
 - `tools/memory-tree/retrofit_progress.py` (new): S1, S2, the plants
 - `skills/session-kickoff/manifest-check.sh`: S3, S4, S8, the comment of S6
-- `skills/session-kickoff/manifest-check.test.sh`: the arm the section 7 line declares
+- `skills/session-kickoff/manifest-check.test.sh`: the arm the section 7 line declares, and the awk
+  boundary of AGH8 AC7 and AC8, S3
 - `tools/memory-tree/kit.toml`: S7's `[[gate_leg]]` declaration
+- `tools/run-gates/foreign-prefix.gov.test.sh`: S7's `WHOLE_RUN` row
 - `tools/gate-legs.json`: rendered by `leg_factory.py new`
 - `tools/govkit/subject-pins.tsv`, regenerated by `govkit.py selfcheck --write`, and
   `tools/run-gates/selftest-budgets.txt`: S7's meta rows
@@ -284,7 +328,6 @@ Live at landing for every card; the module's selftest leg holds the derivation's
 - **A cell per population with no head line.** The 55 populations registered at gov (DERIVED, as
   above) would cost the card most of `skills/session-kickoff/manifest-check.sh#CARD_CAP_BYTES`; the head
   line totals them and the rows are capped (section 8 F3).
-
 ## 5. Production-readiness checklist
 
 - security — read-only: git reads with argv lists over registered homes, a constant pathspec per
@@ -297,6 +340,10 @@ Live at landing for every card; the module's selftest leg holds the derivation's
 - risks — a registration whose home moved without a rename carry reads its seed from the new path's
   first add, so its seeded count is the count at the move; the help section says so. S8 re-points
   `derive_memory_line`, whose arms in `skills/session-kickoff/manifest-check.test.sh` hold its lines.
+  S3's cell sits where AGH8 AC7 and AC8 of that suite read the `health —` line, so their awk boundary
+  gains `retrofit — `; without it both read the cell's last line and red. A regrammared home never
+  shows a seeded count, and its drain reads `-` until the period start passes its regrammar commit
+  (section 8 F5); the help section says so.
 - testing — the module's plants and the card arm, red and green.
 - migration — none.
 - user docs — `help/orientation-card.md`'s `## The retrofit cell`, S6.
@@ -348,6 +395,16 @@ Live at landing for every card; the module's selftest leg holds the derivation's
   `timeout -k 2 "$CARD_MEMORY_BOUND"` line is left; the memory cell's arms, PLAY-dOrderedCharter-14 AC4
   and AC5, print the same `memory — skipped:` lines as before.
   Red when: `derive_memory_line` keeps its inline spawn beside the factory, or one of its lines changes.
+- **AC9** — When `python retrofit_progress.py --fixture --plant regrammared` runs from the memory-tree
+  kit's directory, it exits 0 and prints `pr regrammared - 4 -`, and with `--days 15` it prints
+  `pr regrammared - 4 2`; when the card run of AC3 has a stub printing `pa armed 9 5 2` and
+  `pr regrammared - 4 2`, the card holds
+  `retrofit — 1 populations · 9→5 · drained 2 this period · 1 regrammared · reads not installed`, then
+  `  pa 9→5 · drained 2` and `  pr regrammared · 4 now · drained 2`.
+  Red when: a pre-ledger blob is parsed and refused, a pre-ledger period-start blob is read as the
+  seed, or the card sums a regrammared population into the head's counts.
+  figure: PINNED, the `regrammared` plant's literals in section 4 "The fixture plants" and the stub's
+  two lines.
 
 ## 7. Gates
 
@@ -356,9 +413,9 @@ Live at landing for every card; the module's selftest leg holds the derivation's
 The `retrofit progress selftest` leg S7 adds is named by the arm line below, since the leg join
 resolves names against the manifest at base.
 
-New arm: tools/memory-tree/retrofit_progress.py --selftest (the `retrofit progress selftest` leg) · covers AC1 AC2 · the four plants, the failing case a drain read from the seed commit, staged by making the period start the seed always · none
+New arm: tools/memory-tree/retrofit_progress.py --selftest (the `retrofit progress selftest` leg) · covers AC1 AC2 AC9 · the five plants, the failing case a drain read from the seed commit, staged by making the period start the seed always · none
 
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC4 AC5 AC8 · the `retrofit —` cell over a tracked stub module, the failing case the cell printed below `recent —`, staged by moving the `derive_retrofit_line` call after the `recent —` print · none
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC4 AC5 AC8 AC9 · the `retrofit —` cell over a tracked stub module, the failing case the cell printed below `recent —`, staged by moving the `derive_retrofit_line` call after the `recent —` print; the memory arms PLAY-dOrderedCharter-14 AC4 and AC5 kept, and AGH8 AC7 and AC8 re-pointed by `retrofit — ` added to their awk boundary · none
 
 ## 8. Open questions
 
@@ -387,6 +444,22 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC4 AC5 AC8
   beyond this cell. RESOLVED (agent, 2026-12-08, delegated): (a), the one surviving option that
   reuses without widening the unit.
   options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+  widens: none · relaxes: none
+- **F5 — What does a home first added in the pre-ledger grammar read as seeded, and is a pre-ledger
+  period-start blob read?** Options: (a) a state of its own, `regrammared`: seeded `-`, its count now,
+  its drain against a period-start blob in the ledger grammar else `-`, and a pre-ledger period-start
+  blob of any home skipped, never read as the seed, as
+  `tools/memory-tree/ratchet.py#check_regrammared_at_base` grades such a home no further; (b) seeded
+  read from the first blob in the home's history that opens with the header; (c) the exit 2 as rev-4
+  wrote it. (c) refuses on 22 of gov's 49 armed homes (DERIVED, section 4 "Evidence"), so the cell never
+  shows progress. (b) has no read that fits `CARD_RETROFIT_BOUND`, 10 seconds (PINNED, S3): reading
+  every blob of those homes' histories was 905 blobs, 1.58 GB and 22 s (DERIVED); a bisect over each home's
+  commits misplaced 6 of the 22, since `git log --reverse` order is not monotone in the header across
+  merges; and `git blame -L1,1` once per home took 5.5 s for the 22 spawns (each DERIVED, a probe at
+  `5aef448ab` on this node). RESOLVED (agent, 2026-12-08, delegated): (a), the one option showing
+  every armed home's count and drain within the bound, reusing the kit's treatment of a regrammared
+  home.
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18
   widens: none · relaxes: none
 
 ## 9. Revision log
@@ -430,6 +503,17 @@ New arm: skills/session-kickoff/manifest-check.test.sh · covers AC3 AC4 AC5 AC8
   `practice.verify` for `retrofit progress selftest`, which now carries `practice.gate`, and its S34's
   meta rows now land here, leaving it the guard, both left to that spec's next revision, its Edges
   bullet unmoved; TOOL-dLinkedLibrary-8's hand-off is unchanged.
+- rev-5 · 2026-12-08 · section 2 preamble, S1, S3, S7 · section 3 Edges · section 4 Evidence, The
+  derivation, The fixture plants, Inventory, Files touched · section 5 · section 6
+  AC9 added · section 7 · section 8 F5 added, resolved · section 10 · by the brief
+  2026-12-08-prompt-TOOL-dLinkedLibrary-10-revision-brief, for the DIVERGENCE the build pass of run
+  `wf_afd4c0ec-b10` returned at `5aef448ab`, the status left INPROGRESS. D1: a home first added in
+  the pre-ledger grammar exited the derivation 2; the new fork F5, resolved (a), prints it
+  `regrammared` with seeded `-` and skips a pre-ledger period-start blob, with the `regrammared` plant,
+  its card form in S3 and AC9. D2: AGH8 AC7 and AC8's awk boundary gains `retrofit — `. D3: S7's leg
+  takes a `WHOLE_RUN` row and no `tools/run-gates/ceiling-evidence.txt` row; the Edges bullet to
+  TOOL-dLinkedLibrary-52 drops `meta rows`, which all land here, its mirror there unmoved and its S34
+  left to its next revision. D4: no plant, literal, flag, leg name or criterion text of rev-4 moved.
 
 ## 10. Reuse audit
 
@@ -440,7 +524,10 @@ The seams extended are `skills/session-kickoff/manifest-check.sh#render_card`, i
 `tools/memory-tree/tree_lib.py#read_git_output`; and the ledger factory's
 `tools/memory-tree/legacy_ledger.py#read_registrations`, `tools/memory-tree/legacy_ledger.py#read_ledger`,
 `tools/memory-tree/legacy_ledger.py#read_home_state` and the blob parse
-`tools/memory-tree/ratchet.py#read_base_rows` already makes, each re-read at `3998d5c99`.
+`tools/memory-tree/ratchet.py#read_base_rows` already makes, each re-read at `3998d5c99`; and, at
+`5aef448ab`, the first-line test `tools/memory-tree/ratchet.py#check_regrammared_at_base` applies through
+`tools/memory-tree/legacy_ledger.py#parse_header`, which S1 applies to each blob of its one batch
+rather than calling the ratchet's one `git show` per home (section 8 F5).
 `python tools/codebase-map/reuse_lookup.py "render a card cell from a ledger population's seeded count
 current count and drain over a period"` ranked name stems (`counts`, `seed`, `render`, `population`,
 `render_cards_md`); none derives a population's progress, so no existing seam fits the derivation and
