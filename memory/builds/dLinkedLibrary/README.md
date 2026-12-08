@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -145,7 +145,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-8 — retrofit's record kinds, the `origin` field, and the `adopt` program the core's own command runs](spec/2026-10-26-spec-TOOL-dLinkedLibrary-8.md) | 20 | 2 | CLOSED | rev-8 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-47 — the `adopt program selftest` leg, which runs the adopt program's plants unit 8's arm line claimed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md) | 21 | 2 | DEFERRED | rev-4 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-51 — the CI census reads every workflow file, every line a job runs, and refuses a job that publishes, pushes or holds a write grant](spec/2026-10-26-spec-TOOL-dLinkedLibrary-51.md) | 21 | 2 | CLOSED | rev-3 | 2026-12-08 |
-| [TOOL-dLinkedLibrary-9 — the origin check: each record's `origin` re-derived from history, shown in every slice and ranked in the reuse digest](spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md) | 21 | 2 | INPROGRESS | rev-6 | 2026-12-08 |
+| [TOOL-dLinkedLibrary-9 — the origin check: each record's `origin` re-derived from history, shown in every slice and ranked in the reuse digest](spec/2026-10-26-spec-TOOL-dLinkedLibrary-9.md) | 21 | 2 | CLOSED | rev-6 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-10 — the progress cell: the retrofit's populations, seeded, now and drained, on the orientation card](spec/2026-10-26-spec-TOOL-dLinkedLibrary-10.md) | 22 | 2 | DEFERRED | rev-4 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-37 — a `reconstructed` or `imported` origin graded on its provenance, so the adopt program's own records read green](spec/2026-10-26-spec-TOOL-dLinkedLibrary-37.md) | 22 | 2 | DEFERRED | rev-2 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-63 — the CI census reads the lines a GitLab or Azure job runs, and refuses one whose credentials it cannot read](spec/2026-10-27-spec-TOOL-dLinkedLibrary-63.md) | 22 | 2 | DEFERRED | rev-3 | 2026-12-08 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 553 bound to this build, across 4 record folder(s).
+Records: 554 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -309,7 +309,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-07-build-TOOL-dLinkedLibrary-11-red-fix-16.md`, `2026-12-06-build-TOOL-dLinkedLibrary-67-red-fix-11.md` and 14 more under build/ |
 | widen | `2026-12-07-build-TOOL-dLinkedLibrary-7-widen-17.md`, `2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14.md` and 18 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
-| logs | `2026-12-08-build-TOOL-dLinkedLibrary-51-acceptance-ledger.md`, `2026-12-07-build-TOOL-dLinkedLibrary-8-acceptance-ledger.md` and 48 more under build/ |
+| logs | `2026-12-08-build-TOOL-dLinkedLibrary-9-acceptance-ledger.md`, `2026-12-08-build-TOOL-dLinkedLibrary-51-acceptance-ledger.md` and 49 more under build/ |
 | open asks | `BACKLOG.md`, 8 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

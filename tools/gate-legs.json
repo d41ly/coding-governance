@@ -1556,6 +1556,44 @@
     ]
   },
   {
+    "name": "record origin (stored origin against history)",
+    "tag": "leg.memory-tree.record-origin-stored-origin-against-history",
+    "purpose": "requires each record's stored origin to match its history",
+    "argv": [
+      "python",
+      "{prefix}/memory-tree/record_origin.py",
+      "--check"
+    ],
+    "reads": {
+      "history": "it derives each stored origin from the commit that added its record and the first-parent line before it, so two commits with one tree grade differently (TOOL-dLinkedLibrary-9 S2)."
+    },
+    "chunk": "records",
+    "subject": "repo",
+    "ceiling": 180,
+    "enforces": [
+      "practice.derive"
+    ]
+  },
+  {
+    "name": "record origin selftest",
+    "tag": "leg.memory-tree.record-origin-selftest",
+    "purpose": "self-tests the origin check over planted histories",
+    "argv": [
+      "python",
+      "{prefix}/memory-tree/record_origin.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/memory-tree/"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 600,
+    "enforces": [
+      "practice.gate"
+    ]
+  },
+  {
     "name": "playbook render wiring",
     "pass_leg": true,
     "tag": "leg.playbook-render.playbook-render-wiring",

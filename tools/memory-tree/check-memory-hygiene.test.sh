@@ -3827,6 +3827,11 @@ run_find_plant section-second-file; hit "the second file's outcome"; hit 'record
 run_find_plant other-tree; hit "the other tree's"; hit 'record-find: fixture other-tree · exit 0'
 hit 'fixture other-tree · path memory/builds/bFix/build/2026-01-01-build-TOOL-bFix-1-deviation-1.md'
 run_find_plant other-tree-unpathed; hit 'stands at no path the index holds'; hit 'record-find: fixture other-tree-unpathed · exit 2'
+# --- TOOL-dLinkedLibrary-9 AC7, AC8: each `find` row carries the record's origin, `unrecorded` where its head carries
+# --- none, and each `show` slice opens with its `origin <value>` line. Red on the origin field dropped from the row.
+run_find_plant origin; hit 'notes-origin-a · research · bFix · reconstructed@0123abcd notes.md · '
+hit 'notes-origin-b · research · bFix · unrecorded · '; hit 'origin reconstructed@0123abcd notes.md'; hit 'origin unrecorded'
+hit 'record-find: fixture origin · show origin-a · exit 0'; hit 'record-find: fixture origin · exit 0'
 
 # --- TOOL-dTotalRecall-121 AC7 — the shape-run check's plants, one per red branch of `check_shape_runs` and a green
 # --- one, each `<case>|<exit>|<a line it must print>`. Red on each branch's red cut, whose plant then exits 0.

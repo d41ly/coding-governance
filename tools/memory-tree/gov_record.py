@@ -389,7 +389,7 @@ def run_read_verb(root, verb, argv):
                                              paths=a.paths), 0
         elif verb == "show":
             sec = record_find.read_section(root, a.address)
-            lines, rc = [sec["text"]], 0
+            lines, rc = [f"origin {sec['origin']}", sec["text"]], 0   # TOOL-dLinkedLibrary-9 S5: every slice opens with it
         else:
             rc, lines = record_find.check_read_set(root, a.role, a.keys)
     except record_find.FindError as exc:

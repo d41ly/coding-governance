@@ -177,6 +177,8 @@ recall floor	repo	declarations
 recall floor arms	repo	selftests
 receipt sync (installed files match the receipt)	repo	declarations
 record causes (causes and orphans over the legacy population)	repo	records
+record origin (stored origin against history)	repo	records
+record origin selftest	kit	selftests
 record-kinds	repo	records
 remote literals (kit code names no remote)	repo	declarations
 remote literals self-test	kit	selftests

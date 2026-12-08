@@ -8,27 +8,30 @@
     python record_find.py --fixture --plant <case>
 
 `find` lists records, never their content: at most FIND_CAP rows, one per record, `key · kind · build ·
-bytes · path:line`, sorted by build then key, superseded records hidden; past the cap the last line reads
+origin · bytes · path:line`, sorted by build then key, superseded records hidden; past the cap the last line reads
 `<total> rows match; narrow with --kind, --build or --paths`. Filters read the `record` and `section` rows
 of the served view (the playbook-render kit's `tag_index.load_view` and `VIEW_JOIN`), reached through the
 inline `resolve_kit_dir` at call time; a question ranks by the fusion moved here from memory-recall's
 `query.py` (`query_expr` through `run_fusion`, unchanged in ranking) over the FTS tables that kit's
 `load_served_set` fills, then takes the same filters and cap. A filter-only `find` needs no recall kit:
 its supersession map is the served one where that kit resolves, else `row_grammar`'s direct derivation.
+A row's origin is its file's stored origin, `tree_lib.read_header_origin` over the text the row is sliced
+from, or `unrecorded` where the file's head carries none, a spec's id among them (TOOL-dLinkedLibrary-9 S5).
 
-`show` prints one record, or with `#<tag>` one section of it, sliced from its blob at the row's lines;
+`show` prints `origin <value>`, read the same way from the whole record's text, then one record, or with
+`#<tag>` one section of it, sliced from its blob at the row's lines;
 `@<blob>` reads that blob, its rows where the index holds them, else its bytes from git sectioned by the
 `section` extractor. A blob not verified as the key's is refused: the key names no record of the served
 view and the index holds no row of it at that blob, or no row the blob's text defines is the key's and
 git's history never held the blob at the path whose file name the key is. `budget` sums each key's `show`
-slice against the role's `memory.item-budget` (`measured` reads MEASURED_CAP until a role has 30 sliced
+slice, its origin line out, against the role's `memory.item-budget` (`measured` reads MEASURED_CAP until a role has 30 sliced
 work orders measured, `96` or `128` that many KB, a KB 1,000 bytes) and answers as `memory.over-budget`
 says; a key the served supersession map names superseded is refused or marked as
 `memory.superseded-slices` says. It prints one `read <key> <bytes> B` line per key, ` superseded-by <id>`
 after a marked one.
 
 Exit: 0 an answer · 2 a refusal naming what refused: an unknown key, tag or blob, a blob that is no version
-of the key, a policy read refused, an over-cap or superseded read refused, an unresolved kit named.
+of the key, an origin given twice or behind another prefix, a policy read refused, an over-cap or superseded read refused, an unresolved kit named.
 WHAT IT DOES NOT CHECK: a per-role `memory.item-budget` value, which the catalogue's values cannot spell;
 and that a record's kind is current where its registry row changed after its blob was indexed.
 """
@@ -386,6 +389,16 @@ def derive_slice(text: str, line: int, end: int) -> str:
     return "\n".join(text.split("\n")[line - 1:end])
 
 
+def read_record_origin(text: str, path: str) -> str:
+    """S5 (TOOL-dLinkedLibrary-9): the origin `tree_lib.read_header_origin` reads from the file text `text` at
+    `path`, `unrecorded` where it carries none; FindError naming the lines of an origin given twice or behind
+    another prefix than its Serves line's."""
+    try:
+        return tree_lib.read_header_origin(text, path) or "unrecorded"
+    except ValueError as exc:
+        raise FindError(str(exc)) from None
+
+
 def check_superseded(key: str, smap: dict) -> list[str]:
     """The whole successors the supersession map names for `key`; [] for a current record."""
     return [n for n, kind in smap.get(key, []) if kind == "whole"]
@@ -435,8 +448,10 @@ def run_find(root, question=None, terms=None, **filters) -> list[str]:
         con.close()
     lines = []
     for r in shown:
-        size = len(derive_slice(texts[(r["path"], r["blob"])], r["line"], r["end_line"]).encode("utf-8"))
-        lines.append(f"{r['key']} · {r['kind'] or '-'} · {r['build'] or '-'} · {size} · {r['path']}:{r['line']}")
+        text = texts[(r["path"], r["blob"])]
+        size = len(derive_slice(text, r["line"], r["end_line"]).encode("utf-8"))
+        origin = read_record_origin(text, r["path"])
+        lines.append(f"{r['key']} · {r['kind'] or '-'} · {r['build'] or '-'} · {origin} · {size} · {r['path']}:{r['line']}")
     if len(rows) > FIND_CAP:
         lines.append(f"{len(rows)} rows match; narrow with --kind, --build or --paths")
     return lines
@@ -468,9 +483,10 @@ def check_blob_path(root, sha: str, path: str) -> bool:
 
 
 def read_section(root, address: str) -> dict:
-    """S5: `{key, tag, path, line, end_line, blob, text}` of `<key>[#<tag>][@<blob>]`: the record, or its
+    """S5: `{key, tag, path, line, end_line, blob, text, origin}` of `<key>[#<tag>][@<blob>]`: the record, or its
     section of that tag, sliced from its blob, a section counting only inside the record's own extent
-    (TOOL-dTotalRecall-121 S5). FindError naming an unknown key, tag or blob."""
+    (TOOL-dTotalRecall-121 S5), and the origin `read_record_origin` reads from the blob's whole text
+    (TOOL-dLinkedLibrary-9 S5). FindError naming an unknown key, tag or blob."""
     m = ADDRESS_RE.fullmatch(address.strip())
     if not m:
         raise FindError(f"{address} is no <key>[#<tag>][@<blob>] address")
@@ -535,7 +551,7 @@ def read_section(root, address: str) -> dict:
             raise FindError(f"tag {tag} names no section of {key}")
         _t, line, end = inside[0]
     return {"key": key, "tag": tag, "path": rec["path"], "line": line, "end_line": end, "blob": rec["blob"],
-            "text": derive_slice(text, line, end)}
+            "text": derive_slice(text, line, end), "origin": read_record_origin(text, rec["path"])}
 
 
 def read_policy(key: str, root, values=None) -> str:
@@ -592,8 +608,10 @@ def check_read_set(root, role: str, keys: list[str]) -> tuple[int, list[str]]:
 PLANTS = ("cap", "archive", "superseded", "over-report", "over-refuse", "over-off", "superseded-refuse",
           "superseded-mark", "unheld-blob", "blob-unknown-key", "blob-foreign-text", "blob-foreign-record",
           "missing-section", "section-outside", "section-later-row", "section-second-file", "other-tree",
-          "other-tree-unpathed")
+          "other-tree-unpathed", "origin")
 FIXTURE_BUILD = "bFix"
+#: the `origin` plant's records (TOOL-dLinkedLibrary-9 S5): a name suffix -> its origin line, None for none
+ORIGIN_RECORDS = {"origin-a": "reconstructed@0123abcd notes.md", "origin-b": None}
 #: the kits a fixture copy-installs under its own `tools/`, each found as this kit finds a sibling
 FIXTURE_KITS = (("memory-tree", "tree_lib.py"), ("playbook", "tag_index.py"), ("memory-recall", "query.py"),
                 ("policy", "policy.py"))
@@ -671,6 +689,9 @@ def build_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
         write_notes("-a", f"## TOOL-{FIXTURE_BUILD}-31 — the first file\n\nno section of its own\n\n"
                           f"## TOOL-{FIXTURE_BUILD}-32 — another id\n\n### Outcome\n\nanother id's outcome\n")
         write_notes("-b", f"## TOOL-{FIXTURE_BUILD}-31 — the second file\n\n### Outcome\n\nthe second file's outcome\n")
+    if plant == "origin":   # TOOL-dLinkedLibrary-9 S5: one record carrying an origin line under its Serves line, one none
+        for name, origin in ORIGIN_RECORDS.items():
+            write_notes(f"-{name}", (f"**Origin:** {origin}\n\n" if origin else "") + f"the {name} record\n")
     if plant == "missing-section":
         template = pathlib.Path(KIT.parent.parent, "memory", "TEMPLATE-SPEC.md")
         text = template.read_bytes().decode("utf-8").replace("\r\n", "\n") if template.is_file() else ""
@@ -701,7 +722,7 @@ def run_fixture(plant: str) -> tuple[int, list[str]]:
         root = build_fixture(top, plant)
         stem = f"2026-01-01-build-TOOL-{FIXTURE_BUILD}-1-deviation-1"
         question = ["find", "what colour do the snark hunters paint the boojum", "--terms", "boojum colour mauve teal"]
-        argv = {"cap": ["find", "--build", FIXTURE_BUILD],
+        argv = {"cap": ["find", "--build", FIXTURE_BUILD], "origin": ["find", "--build", FIXTURE_BUILD],
                 "archive": question, "superseded": question,
                 "superseded-refuse": ["budget", "--role", "gov-builder", "DEC-tFix-1"],
                 "superseded-mark": ["budget", "--role", "gov-builder", "DEC-tFix-1"],
@@ -762,6 +783,11 @@ def run_fixture(plant: str) -> tuple[int, list[str]]:
         if plant == "section-outside":  # the file's stem reaches the section, the first id does not
             stem_rc, shown = run_fixture_cli(root, ["show", f"2026-01-01-build-TOOL-{FIXTURE_BUILD}-1-notes#section.outcome"])
             lines += shown + [f"{SAY}: fixture section-outside · file stem · exit {stem_rc}"]
+        if plant == "origin":   # each record's slice, whose first line is its origin
+            for name in ORIGIN_RECORDS:
+                show_rc, shown = run_fixture_cli(root, ["show", f"2026-01-01-build-TOOL-{FIXTURE_BUILD}-1-notes-{name}"])
+                lines += shown + [f"{SAY}: fixture origin · show {name} · exit {show_rc}"]
+                rc = rc or show_rc
         if plant == "missing-section":
             lines.append(f"{SAY}: fixture missing-section · spec files "
                          f"{len(list((root / 'memory/builds' / FIXTURE_BUILD).glob('spec/*.md')))}")

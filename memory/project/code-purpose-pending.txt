@@ -2745,6 +2745,9 @@ tools/memory-tree/record_kinds.py::run_selftest.test_pipe_cell	none	1	a052fc6b1c
 tools/memory-tree/record_kinds.py::run_selftest.test_review	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::run_selftest.test_review_write	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/record_kinds.py::run_selftest.test_value_pending	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/record_origin.py::build_fixture.run_commit	none	1	3cd186f0354efc66ea29048280381ef18b361f4f	seeded
+tools/memory-tree/record_origin.py::build_fixture.write_file	none	1	3cd186f0354efc66ea29048280381ef18b361f4f	seeded
+tools/memory-tree/record_origin.py::main	none	1	3cd186f0354efc66ea29048280381ef18b361f4f	seeded
 tools/memory-tree/research_returns.py::check_host_plant.run_gen	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/research_returns.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/reuse_entries.py::build_parser	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
