@@ -1244,7 +1244,7 @@ call — eight calls for the whole matrix, made by the caller in whatever order 
 |---|---|
 | `arm.agent` | `orient` (the custom definition below) · `Explore` (the built-in type) |
 | `arm.recall` | `true` — the memory-recall probe runs where the engine asks · `false` — skipped |
-| `arm.reuse` | `true` — the reuse-lookup probe runs where the engine asks · `false` — skipped |
+| `arm.reuse` | `true` — the reuse probe, a read of the house index `house_index.py` writes, runs where the engine asks · `false` — skipped |
 
 ```
 Workflow { scriptPath: '{kit}/orient-counterfactual.js',

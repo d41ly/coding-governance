@@ -66,6 +66,33 @@ only a role whose `reads` names `field.task.reuse` receives it, such as
 [`reuse.delivery` in the policy reference](reference/policy.md#reusedelivery). The slot reads the key
 through the policy kit; with no policy kit, the slot refuses and names the key.
 
+## What stands where the lookup stood
+
+The codebase-map kit's behaviour-to-seam lookup, `reuse_lookup.py`, and its agent file
+`reuse-lookup.agent.md` are retired: the lookup solved none of the 24 benchmark positives. The scout's
+record above is the reuse evidence now, and memory-recall stays the why-search, a plain-English
+question over decisions and records; it holds no code, so it is no reuse probe.
+
+- **Your project's files.** The deployer's update runs the upgrade step `codebase-map/retire-reuse-lookup`. It
+  takes the two files out of your map kit's directory and re-points a `MAP_CLI` in `.unattended.conf`
+  that names the lookup at `house_index.py` beside it, keeping the rest of the file as it was. It writes
+  a before-image first, so its `down` puts all three back byte for byte, and over a tree that holds
+  neither file and no such `MAP_CLI` it writes nothing. The registry records the retired part as
+  `codebase-map/reuse-lookup`, with no successor.
+- **The section 10 cutoff.** Check 12 asks a Tier-2 spec's reuse audit for a probe result. The lookup's
+  name counts as one only on a spec dated before the lookup left your tree: the cutoff is the committer
+  date of the commit that deleted it, derived from history and never typed. A spec dated on or after
+  that day cites its reuse scout record, `<date>-build-<unit id>-reuse-scout[-<x>].md`, or says
+  "no existing seam fits" with the evidence. While the file is still in your tree there is no cutoff.
+  In a shallow clone the deletion cannot be seen, so the check says it skipped the cutoff and grades as
+  before.
+- **Two cases to know.** If you deleted the lookup by hand before taking the step, your cutoff is the
+  date of that commit. If the kit's files were never committed, no commit deletes them, so every spec
+  is past the cutoff.
+- **The close.** The unattended kit's `reuse-probed` item reads the build's scout records, never a
+  query log: it is met when a record names a unit of the build, and skipped, saying so, where
+  `MAP_CLI` is blank.
+
 ## The benchmark bar
 
 The route is accepted by re-running aScoutedSeam's benchmark: its 30 cases and its 12 held-out cases.

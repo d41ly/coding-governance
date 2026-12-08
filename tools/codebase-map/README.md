@@ -82,21 +82,13 @@ project specifics live in exactly two files the adopting repo owns.
   A `<git-common-dir>/codebase-map/reinvention-backlog.md` left in any clone is obsolete: the
   closing-loop mode that appended to it ran on no gate or hook and was deleted, so no tool writes
   or reads that untracked local file again; remove it by hand.
-- `reuse_lookup.py` + `reuse-lookup.agent.md` — the behaviour→seam lookup (S3): a portable CLI that
-  ranks a reuse shortlist from the map's four recall sources (symbols · inventory keys · affordance
-  seams · shared-seams prose), plus the agent-instruction that turns it into a decision. Run it
-  BEFORE building new behaviour to wire through an existing seam instead of reinventing it.
-  Output is bounded by `--budget <bytes>` (default `DEFAULT_BUDGET` in the script, measured over
-  the replay corpus): the header, candidates and sources stop before the first candidate that
-  would pass it, the first candidate always shows, and a `cut <n> of <m> candidate(s)` line names
-  what was dropped. `--budget 0` shows them all; the partial-recall notice, the install-site
-  totals and the `Decision:` line print at every budget. Each candidate line carries its fan-in
-  (files naming it, definers subtracted) and, where any exist, `installs <n>`: the install sites,
-  tracked files carrying a `# >>> <name>` canonical-copy marker, the source the marker names left
-  out. A symbol is a SEAM when fan-in plus installs reaches `SEAM_FANIN_THRESHOLD`, here and in
-  `gen_map.py --seed-affordances` alike; installs never move the ranking order.
-  The corpus it ranks over, `load_corpus` and `seed_affordances`, lives in `map_lib.py`
-  (TOOL-dLinkedLibrary-2 S1), read there by `gen_map.py` and `house_index.py` too.
+- The recall corpus, `load_corpus` and `seed_affordances` in `map_lib.py` (TOOL-dLinkedLibrary-2
+  S1): the map's four recall sources (symbols · inventory keys · affordance seams · shared-seams
+  prose), read by `gen_map.py` and `house_index.py`. A symbol is a SEAM when its fan-in (files
+  naming it, definers subtracted) plus its install sites, tracked files carrying a `# >>> <name>`
+  canonical-copy marker, reaches `SEAM_FANIN_THRESHOLD`, in the house index and in
+  `gen_map.py --seed-affordances` alike. The behaviour→seam lookup that once ranked this corpus is
+  retired; `help/reuse.md` says what stands where it stood.
 - `house_index.py` — the house index a reuse scout reads before any search (TOOL-dLinkedLibrary-2).
   One markdown document per tree, deterministic and run by no agent: `## Steps` (sketch, census,
   search every piece), then shared libraries, canonical copies, symbols at or above the seam
@@ -141,9 +133,9 @@ project specifics live in exactly two files the adopting repo owns.
 5. Commit; add the map section to the kickoff manifest and the DoD line to the governance doc
    (WIRE-INTO-PROJECT §3b).
 
-`reuse_lookup.py` and `map_diff.py` read only committed artifacts, so no project layer fails
-closed for them. Both REFUSE (exit 2) when the resolved root carries no `.codebase-map.conf`,
-rather than reporting `corpus: 0 symbols` / every file UNMAPPED at exit 0 — a confident answer
+`map_diff.py` reads only committed artifacts, so no project layer fails closed for it. It
+REFUSES (exit 2) when the resolved root carries no `.codebase-map.conf`, rather than reporting
+every file UNMAPPED at exit 0 — a confident answer
 over a population that was never read is the failure this kit exists to prevent.
 
 ## The contract in one paragraph

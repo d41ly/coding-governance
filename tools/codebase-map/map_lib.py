@@ -165,7 +165,7 @@ def regen_cmd(root: Path | None = None) -> str:
 
 def require_adopted_root() -> Path:
     """The repo root, ASSERTED to carry the conf — for the entrypoints that read only committed
-    artifacts and therefore have no project layer to fail closed for them (reuse_lookup, map_diff).
+    artifacts and therefore have no project layer to fail closed for them (map_diff, dossier_move).
 
     Resolution answers WHERE the root is; this answers WHETHER anything was adopted there. They are
     deliberately separate: the library layer stays fail-open (a thin corpus is a thin shortlist, by
@@ -452,7 +452,7 @@ def scan_js_definitions(
     and that is the shape this repo's own kit hooks have. Measured on gov at ``b4f0cf1c``: the six
     tracked ``tools/**/*.js`` carry **30** top-level definitions and the recall index carried **3**
     rows for that layer — the three workflow ``meta`` blocks, which are objects and are DISJOINT from
-    the 30. So the index carried none of the definitions, and ``reuse_lookup.py`` could not see
+    the 30. So the index carried none of the definitions, and the behaviour-to-seam lookup could not see
     ``boundedK`` (the review kit's ``check-verifier-fanout.js``), the binder every fan-out consumer routes through.
     The comment that kept it that way read "accurate coverage of a layer with few exports, not a
     hole"; it was true about exports and false about the layer.
@@ -587,11 +587,11 @@ def enumerate_exports(
 
 
 # ======================================================================================
-# Reuse-lookup shared primitives (tokens · stems · fan-in)
+# Shared recall primitives (tokens · stems · fan-in)
 # ======================================================================================
 #
-# The recall math, written ONCE in the library and read by reuse_lookup.py (S3, behaviour->seam
-# lookup), its rank harness and gen_map's --seed-affordances. A copy inside any one CLI is the
+# The recall math, written ONCE in the library and read by house_index.py and gen_map's
+# --seed-affordances. A copy inside any one CLI is the
 # exact drift this whole tool exists to kill. Pure,
 # stdlib, deterministic. NONE of this is committed to an artifact: fan-in restales a file on
 # nearly every commit (that is why symbols.json is {id,kind,file}-only), so it is computed on
@@ -665,7 +665,7 @@ def derive_present_layers(root: Path, skip_dirs: frozenset[str] = _SKIP_DIRS) ->
     on a primary tree the first cut counted sixteen sibling worktrees as "this repository" —
     `{.js: 145, .py: 880, .sh: 1579}` against this tree's `{.js: 8, .py: 61, .sh: 94}`, with
     `.claude` contributing 2444 of 2604 files. Inflated counts print in a refusal, and one `.ts` on
-    any sibling branch would make `reuse_lookup` exit 2 repo-wide. `git ls-files` is bounded by
+    any sibling branch would have made the retired lookup exit 2 repo-wide. `git ls-files` is bounded by
     construction and is the same population every other check in this kit grades.
 
     It READS NOTHING either way: it counts names, so this costs one `git` call and no I/O. Where git
@@ -1072,7 +1072,7 @@ def read_feature_nodes(
 def load_dossier_texts(map_dir: Path) -> dict[str, str]:
     """{feature -> raw dossier markdown} for FOUNDATION.md + every features/*.md — the prose half,
     read WITHOUT parsing the toml claims (so it needs no inventory_ids and survives a claim-shape
-    error). The reader behind the recall corpus (reuse_lookup S3)."""
+    error). The reader behind the recall corpus the house index reads."""
     texts: dict[str, str] = {}
     foundation = map_dir / "FOUNDATION.md"
     if foundation.is_file():
@@ -1791,7 +1791,7 @@ class Corpus:
 
 # ======================================================================================
 # The recall corpus (committed artifacts + dossiers + conf — no project code needed), moved here
-# from reuse_lookup.py by TOOL-dLinkedLibrary-2 S1 so the house index and the lookup share one reader
+# from the retired lookup by TOOL-dLinkedLibrary-2 S1, so the house index and gen_map share one reader
 # ======================================================================================
 
 

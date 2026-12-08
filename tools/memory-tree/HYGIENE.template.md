@@ -886,7 +886,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-67 kinds · 29 purposes pending
+68 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -895,11 +895,11 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `spec-audit` | `record.spec-audit` | `memory/builds/*/reviews/*.md` | `tier2-review.js` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | — |
 | `diff-review` | `record.diff-review` | `memory/builds/*/reviews/*.md` | `tier2-review.js` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | — |
 | `log` | `record.log` | `memory/builds/*/prompts/*.md` | `gov_record.py new log` | `gov-architect`, `gov-builder`, `gov-orienter`, `gov-planner`, `gov-researcher`, `gov-reviewer`, `gov-session`, `gov-spec-writer` | `gov-architect`, `gov-planner` | `memory hygiene` | the journal grammar moved into the core; writer item not named |
-| `research` | `record.research` | `memory/builds/*/build/*.md` | `gov_record.py new research` | — | `gov-architect`, `gov-planner` | `memory hygiene` | — |
+| `research` | `record.research` | `memory/builds/*/build/*.md` | `gov_record.py new research` | `item.adopt.decisions-ratify` | `gov-architect`, `gov-planner`, `item.adopt.decisions` | `memory hygiene` | — |
 | `run-record` | `record.run-record` | `memory/builds/*/build/*-runlog-*.md` | `runlog.py record --write` | — | `gov-architect`, `gov-planner` | `runlog record schema` | observability's journal reader writes it when the journal shows a run closed, as `observability.run-record` says |
 | `backlog-row` | `record.backlog-row` | `memory/backlog/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the ask register's row store; the memory contract declares it; writer item not named |
 | `design-record` | `record.design-record` | `memory/builds/*/build/*-architecture-v*.md` | `gov_record.py new design-record` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a core memory kind with no writer item; the memory contract declares it |
-| `dossier` | `record.dossier` | `memory/map/features/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `codebase-map gate coverage` | dossiers anchored to symbol keys; its writer, where the map is installed, is `build.unit-pass`, the claiming dossier's |
+| `dossier` | `record.dossier` | `memory/map/features/*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.adopt.reconstruct` | `codebase-map gate coverage` | dossiers anchored to symbol keys; its writer, where the map is installed, is `build.unit-pass`, the claiming dossier's |
 | `deviation` | `record.deviation` | `memory/builds/*/build/*-build-*-deviation-*.md` | `gov_record.py new deviation` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the record kept in its departing build's `build/` folder, read by the deviation join, the as-built view |
 | `exception` | `record.exception` | `memory/builds/*/build/*-build-*-exception-*.md` | `build_records.py new exception` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the exception register, kept in the building build's `build/` folder as a deviation record is; writer item not named |
 | `override` | `record.override` | `memory/builds/*/build/*-build-*-override-*.md` | `build_records.py new override` | — | `gov-architect`, `gov-planner` | `memory hygiene` | `charter.override` and its record, under the precedence and override rule, the record kept in the building build's |
@@ -954,9 +954,10 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `research-return` | `record.research-return` | `memory/builds/*/*/*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a research record's final return, selected by its declared kind line for the research view |
 | `decision` | `record.decision` | `memory/DECISIONS.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the log of major product decisions; every other decision row lives in its own home |
 | `annotation-index` | `record.annotation-index` | `memory/map/generated/annotations.json` | `generator:{prefix}/codebase-map/gen_map.py` | — | `gov-architect`, `gov-planner` | `codebase-map coverage + freshness` | gov:note and gov:feature rows of tracked code, queried by tag and never loaded whole |
-| `census` | `record.census` | `memory/builds/*/build/*-build-*-census-*.md` | `gov_record.py new census` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one practice of an adopter's tree, written by adopt census |
-| `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
+| `census` | `record.census` | `memory/builds/*/build/*-build-*-census-*.md` | `gov_record.py new census` | `item.adopt.practices`, `item.adopt.reconstruct` | `gov-architect`, `gov-planner`, `item.adopt.census` | `memory hygiene` | one practice of an adopter's tree, written by adopt census |
+| `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner`, `item.adopt.practices`, `item.adopt.decisions-ratify` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
 | `baseline` | `record.baseline` | `ledger` | `legacy_ledger.py seed` | — | — | `ledger` | a ledger's population file, one row per kept key, written by legacy_ledger.py seed |
+| `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
 
 <!-- /gen:record-kinds -->
 

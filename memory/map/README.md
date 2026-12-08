@@ -32,9 +32,9 @@ inventories: `tools/codebase-map/map_extractors.py`; gate: see `.codebase-map.co
 - Substantial work touching an undossiered feature creates its dossier at design time.
 - New dossiers must record a reuse decision in `## Reuse affordance`: one
   `seam: <id> — reuse for <need>; extend via <point>` line per seam this feature is reused through,
-  or `none — <why feature-specific>` (presence gated, content not). BEFORE building, run
-  `python tools/codebase-map/reuse_lookup.py "<behaviour>"` to find an existing seam to wire through
-  instead of reinventing it (see `tools/codebase-map/reuse-lookup.agent.md`).
+  or `none — <why feature-specific>` (presence gated, content not). BEFORE building, the reuse
+  scout reads the house index, `python tools/codebase-map/house_index.py`, and records the existing seam to
+  wire through instead of reinventing it, as `<date>-build-<id>-reuse-scout-<x>.md`.
 - Dossier prose carries no present-tense typed count of an inventory population (gate-enforced,
   digits only). Remedy, one of: freeze it as a past-tense reading that cites the record which
   measured it; point at the file that owns it; or rewrite the sentence without it.

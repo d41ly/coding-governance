@@ -993,21 +993,6 @@ tools/codebase-map/map_lib.py::map_root	none	1	a052fc6b1c3de8f630a8aa83d1662f22b
 tools/codebase-map/map_lib.py::owners_of	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/map_lib.py::parse_baseline	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/map_lib.py::render_inventories_json	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/rank_harness.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/rank_harness.py::render_report	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/replay-phrases.py::_resolve_repo_root	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/replay-phrases.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/replay-phrases.py::measure_corpus_symbols	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/replay-phrases.py::scan_tracked_specs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::Ranked	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::Shortlist	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::Shortlist.empty	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::_counts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::_rank	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::derive_budget_cut.measure_bytes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/codebase-map/reuse_lookup.py::render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::_test_typed_counts.read_hits	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/selftest.py::claims	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2321,6 +2306,7 @@ tools/memory-tree/check-memory-hygiene.test.sh::fm	none	1	a052fc6b1c3de8f630a8aa
 tools/memory-tree/check-memory-hygiene.test.sh::good	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::hit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::hitl	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/check-memory-hygiene.test.sh::lc_spec	none	1	74ed3b405d3ee76419677828e173ee18382ef5ed	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::lineno	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::miss	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::nowit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4708,7 +4694,6 @@ tools/unattended/unattended.sh::write_runlog_start	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/unattended.sh::write_task_register	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::write_task_release	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::_cv	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/unattended/unattended.test.sh::_rp_log	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::add_feed_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::add_health_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::add_lease_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

@@ -210,14 +210,6 @@ tools/codebase-map/map_lib.py	58cf791d	33	9bca85ec571a85496a4f7f8645670849e8deb3
 tools/codebase-map/map_lib.py	769d0675	24	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/codebase-map/map_lib.py	9e68e22e	20	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/codebase-map/map_lib.py	ab7a4546	15	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/rank_harness.py	c8a5e92d	29	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/replay-phrases.py	3c4d9957	16	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/replay-phrases.py	7b60f716	15	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/replay-phrases.py	c8a5e92d	40	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/reuse_lookup.py	205de8e3	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/reuse_lookup.py	ba255bc8	25	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/reuse_lookup.py	e46c9555	20	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/codebase-map/reuse_lookup.py	f739bca0	14	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/codebase-map/selftest.py	921ac52e	16	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/codebase-map/selftest.py	f79b7b42	19	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/codebase-map/test_codebase_map.py	826951a7	30	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded

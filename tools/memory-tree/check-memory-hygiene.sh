@@ -2257,8 +2257,9 @@ SPEC_CANON='## 1. Goal
 ## 8. Open questions
 ## 9. Revision log'
 # §10 is date-gated exactly as the section canon itself is: a spec dated before SPEC10_CUTOFF keeps
-# the nine-section shape, so adopting reuse-audit never retroactively reds a landed spec. The kit
-# already ships <prefix>/codebase-map/reuse_lookup.py; this is the check that makes anyone use it.
+# the nine-section shape, so adopting reuse-audit never retroactively reds a landed spec. The evidence
+# it asks for is a reuse scout's record, written from the codebase-map kit's house index; this is the
+# check that makes anyone record it.
 # The DECLARATION moved up beside its three sibling cutoffs (TOOL-aDeclaredBound-2). It used to sit
 # here as `${SPEC10_CUTOFF:-<date>}`, which read the ENVIRONMENT after the conf had been sourced —
 # two channels for one value, and the only cutoff of the four with an env form. That form is
@@ -2341,6 +2342,22 @@ print(" ".join(tags))' "$HERE" 2>&1); then
     fi
   fi
 fi
+# TOOL-dLinkedLibrary-3 S2 - THE LOOKUP'S CUTOFF, DERIVED and never typed: the committer date of the
+# commit whose diff took `codebase-map/reuse_lookup.py` out of the graded tree. A Tier-2 spec dated on
+# or after it no longer buys the section 10 probe half with the retired lookup's name, and buys it with
+# a reuse scout record's citation instead. With the file at HEAD there is no cutoff yet; with it absent
+# and no deletion in history every spec is past it. A shallow clone cannot see the deletion, so the
+# derivation is skipped with one announce line and the arm grades as before, as the base arm below does.
+c12_lcut=""
+if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ] \
+   && ! git ls-tree -r --name-only HEAD 2>/dev/null | grep -q 'codebase-map/reuse_lookup\.py$'; then
+  if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+    echo "memory-hygiene: the §10 lookup cutoff is SKIPPED — this is a shallow repository, whose cut history cannot show the commit that deleted codebase-map/reuse_lookup.py, so §10 probe results are graded as before it." >&2
+  else
+    c12_lcut=$(git log -1 --diff-filter=D --format=%cs -- '*codebase-map/reuse_lookup.py' 2>/dev/null || true)
+    c12_lcut=${c12_lcut:-0000-00-00}
+  fi
+fi
 bad12_raw=""
 if [ -n "$c12_sel" ]; then
 # Every array below is read only up to its own counter (n, ng, q), so entries left from a previous
@@ -2348,7 +2365,7 @@ if [ -n "$c12_sel" ]; then
 # portability would have to be argued rather than read. Interval expressions are spelled out
 # character by character for the same reason: on a build that does not honour `{8}` the header regex
 # would demand those literal bytes and never match, redding every post-cutoff spec.
-bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
+bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
   # ---- The §8 grammar, ONCE for this program (TOOL-dDerivedDocket-31): the documented mark, the
   # ---- F-item opener, and a span resolved by its own mark. Removing code spans and double-quoted
   # ---- spans only DELETES text, so a stray delimiter pairing with a later one can hide a real mark,
@@ -3167,13 +3184,18 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       if (cutF > 0 && (cutT == 0 || cutF < cutT)) cutT = cutF
       s10p = (cutT > 0 ? substr(s10, 1, cutT - 1) : s10)
       hasT = (index(s10, "recall terms") > 0 || index(s10, "--terms") > 0)
-      hasP = (index(s10p, "reuse_lookup") > 0 || index(s10p, "reuse-lookup") > 0 \
+      # ---- PAST THE LOOKUP CUTOFF (TOOL-dLinkedLibrary-3 S2) the name of the retired lookup buys
+      # ---- nothing, and a citation of a reuse scout record buys the probe half in its place.
+      pastL = (lcut != "" && fdate >= lcut)
+      hasP = ((pastL ? index(s10p, "-reuse-scout") > 0 \
+                     : (index(s10p, "reuse_lookup") > 0 || index(s10p, "reuse-lookup") > 0)) \
               || index(s10p, "no existing seam") > 0 || index(s10p, "no seam fits") > 0 \
               || index(s10p, "reuse-first") > 0)
       miss = ""
       if (!hasT) miss = "the recall terms used"
       if (!hasP) miss = (miss == "" ? "" : miss " AND ") \
-        "the probe result (a reuse_lookup citation, an explicit \"no existing seam fits\", or a named reuse-first waiver)"
+        (pastL ? "the probe result (a reuse scout record citation, `<date>-build-<id>-reuse-scout-<x>.md`, an explicit \"no existing seam fits\", or a named reuse-first waiver; the name of the lookup stopped counting at its deletion, " lcut ")" \
+               : "the probe result (a reuse_lookup citation, an explicit \"no existing seam fits\", or a named reuse-first waiver)")
       # ---- THE ORDER IS IN THE MESSAGE when the probe half is the missing one, because that is the
       # ---- likeliest cause and it is not guessable from a list of accepted spellings: the probe
       # ---- blob stops at the first terms marker, so a citation written BELOW the terms line is not

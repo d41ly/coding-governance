@@ -546,19 +546,13 @@ or self-prune rule from your kickoff manifest (§4) and from the charter you ren
    at the root, at `<x>/codebase-map`, and nowhere deeper, and `adopt-codebase-map.sh` refuses a
    two-segment prefix before writing anything. Every kit here goes under the one `<prefix>/` you chose.
 
-   **Then delete the GOV-ONLY file that copy brings with it.** `kit.toml` withholds it from
+   **Then delete the GOV-ONLY files that copy brings with it.** `kit.toml` withholds it from
    `govkit apply`, but a `cp -r` does not read `kit.toml`, so this path needs its own step:
    ```bash
-   rm -f <project>/<prefix>/codebase-map/{replay-phrases.py,rank_harness.py,scen-adversarial.json,adopt-codebase-map.test.sh,selftest.py,test_codebase_map.py}
+   rm -f <project>/<prefix>/codebase-map/{adopt-codebase-map.test.sh,selftest.py,test_codebase_map.py}
    ```
-   All three are gov's own grading instruments. `replay-phrases.py` reads `memory/builds/**` for
-   recorded probe phrases and the seam each spec's §10 names, and grades the ranker against that
-   pair. `scen-adversarial.json` is 28 scenarios whose seams were established by reading THIS
-   repo's code, and `rank_harness.py` is what scores a ranking against them. In your tree the first
-   finds no such corpus and the last two grade a corpus you do not have — the same
-   `memory/gotchas/pin-copied-from-another-corpus.md` shape the memory-recall fixture has. If you
-   want the measurement, point an equivalent at YOUR records: `rank_harness.py` reads any scenario
-   file carrying a `scenarios` array, so the instrument travels even though the set may not.
+   These are gov's own suites: they grade the kit against fixtures and against gov's tree, a corpus
+   you do not have.
 2. `cp <kit>/.codebase-map.conf.example .codebase-map.conf` and fill MAP_ROOT · GATE_FILE ·
    MAP_DIFF_CMD (per the §0 decisions). It lives at the project **root** whatever the kit's prefix:
    the kit walks up from its own directory looking for this file, and that is how it finds the root.
@@ -573,10 +567,10 @@ or self-prune rule from your kickoff manifest (§4) and from the charter you ren
    that executes, because the Microsoft Store `python3` stub answers `command -v` and then exits
    9009 without running anything. A NEW dossier is never exempt — new work records its reuse decision
    (`seam: <id> — reuse for <need>; extend via <point>`, or `none — <why>`) or the gate reds.
-   **DoR (before building):** run `python <kit>/reuse_lookup.py "<behaviour>"` (the
-   behaviour→seam lookup, per `<kit>/reuse-lookup.agent.md`) to find an existing seam to
-   wire through; list any layer with no symbol extractor in `.codebase-map.conf` `RECALL_DARK_LAYERS`
-   so the lookup flags the gap instead of a falsely-confident "no seam fits".
+   **DoR (before building):** the reuse scout reads the house index, `python <kit>/house_index.py`,
+   and records the seams it found as `<date>-build-<id>-reuse-scout-<x>.md` (see `help/reuse.md`);
+   list any layer with no symbol extractor in `.codebase-map.conf` `RECALL_DARK_LAYERS` so the gap
+   is declared instead of a falsely-confident "no seam fits".
    **DoD (at review):** run `python <kit>/map_diff.py <base>..<head> --drop-affordance-exempt`
    — touching a graced feature's files drops its `affordance-exempt.txt` grace mechanically, so the
    gate then demands its `## Reuse affordance` block (no human remembering).
@@ -1338,9 +1332,9 @@ row and re-adopt.
   throwaway inventory addition and watch the gate go red with the claim remedy, then revert. On a
   **non-Python repo**, also confirm the explicit `python <GATE_FILE>` leg is actually standing in
   your CI config + gate runner (§3b step 5) — not merely runnable by hand. Last, run
-  `python <kit>/reuse_lookup.py "<any behaviour>"` and confirm the corpus line reports a NON-ZERO
-  symbol/inventory count: a `corpus: 0 symbols` there means the root resolved somewhere unadopted,
-  and every later "no seam fits" would be an answer from an empty population.
+  `python <kit>/house_index.py` and confirm its `Symbols and callers` section lists symbols rather
+  than `absent`: an absent section there means the root resolved somewhere unadopted, and every
+  later "no seam fits" would be an answer from an empty population.
 - Memory-recall (if adopted): `python3 <prefix>/memory-recall/selftest.py` (kit contract) · one real query
   whose record arm anchors the §3c step-2 seed record (zero records with no decision written yet
   is the expected state, not a `FAMILIES` bug) · `bash <prefix>/memory-recall/adopt-memory-recall.sh --check`
@@ -2198,7 +2192,7 @@ possible: a tree mid-migration is told what remains, not blocked from finishing.
 Whatever your `<prefix>` is, nothing above changes — the fragments declare their hook path with
 a `{kit}` token and both the writer and the checker expand it against the fragment's own location.
 
-- Codebase-map engine files (`map_lib.py`, `gen_map.py`, `map_diff.py`, `reuse_lookup.py`, the two
+- Codebase-map engine files (`map_lib.py`, `gen_map.py`, `map_diff.py`, `house_index.py`, the two
   templates, `selftest.py`, `adopt-codebase-map.sh`) are identical across repos — update by
   overwriting from `<gov-repo>` wholesale; NEVER overwrite the project-owned
   `<kit>/map_extractors.py` or `.codebase-map.conf`.

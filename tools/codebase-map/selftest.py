@@ -44,7 +44,6 @@ sys.path.insert(0, str(Path(os.path.abspath(__file__)).parent))
 
 import map_lib as m  # noqa: E402
 import coverage_join as cj  # noqa: E402 - memory-tree's, on the path map_lib's import appends
-import reuse_lookup as rl  # noqa: E402
 import map_diff as md  # noqa: E402
 import check_gate_coverage as cg  # noqa: E402
 
@@ -221,10 +220,10 @@ def test_require_adopted_root_refuses(tmp: Path):
 
 
 def test_clis_refuse_an_unadopted_root(tmp: Path):
-    """AC2: BOTH CLIs refuse through their OWN main(). The helper being correct is not the same
-    claim as the CLIs calling it — that gap is the whole defect, since neither imports the project
-    layer that would otherwise fail closed for them. Each must exit 2 AND print no result: a
-    `no seam fits` or an all-UNMAPPED digest on stdout is the confident-empty-answer this closes."""
+    """AC2: the range CLI refuses through its OWN main(), in both of its modes. The helper being
+    correct is not the same claim as the CLI calling it — that gap is the whole defect, since it
+    imports no project layer that would otherwise fail closed for it. Each must exit 2 AND print no
+    result: an all-UNMAPPED digest on stdout is the confident-empty-answer this closes."""
     import contextlib
     import io
     import os
@@ -237,13 +236,6 @@ def test_clis_refuse_an_unadopted_root(tmp: Path):
     os.environ["CODEBASE_MAP_ROOT"] = str(bare)
     saved_argv = _sys.argv
     try:
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = rl.main(["normalise a display name into a url slug"])
-        assert rc == 2, f"reuse_lookup exited {rc}, not a refusal"
-        assert "refused" in err.getvalue(), err.getvalue()
-        assert out.getvalue() == "", f"a shortlist was printed anyway: {out.getvalue()!r}"
-
         _sys.argv = ["map_diff.py", "HEAD~1..HEAD"]
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -1153,25 +1145,25 @@ def test_seed_affordances(tmp: Path):
 
     os.environ["CODEBASE_MAP_ROOT"] = str(tmp)
     try:
-        corpus = rl.load_corpus()
+        corpus = m.load_corpus()
         ref = m.build_reference_index(corpus.symbol_files)
         assert m.fan_in(ref, "slugify", {"src/text.py"}) == 5
         assert m.fan_in(ref, "titlecase", {"src/text.py"}) == 4
         assert m.fan_in(ref, "truncate", {"src/text.py"}) == 3
         assert m.fan_in(ref, "Cache", {"src/cache.py"}) == 1  # below the threshold -> not a seam
 
-        worklist = rl.seed_affordances(corpus, ref, 10)
+        worklist = m.seed_affordances(corpus, ref, 10)
         # slugify EXCLUDED (already declares a seam) despite fan-in 5; Cache EXCLUDED (fan-in 1 < 3);
         # ranked by fan-in desc.
         assert [c.name for c, _, _ in worklist] == ["titlecase", "truncate"], worklist
         assert [fi for _, fi, _ in worklist] == [4, 3]
         assert all(c.name != "slugify" for c, _, _ in worklist)  # nothing already declared
         # --top cap: only the single highest-fan-in undeclared seam
-        assert [c.name for c, _, _ in rl.seed_affordances(corpus, ref, 1)] == ["titlecase"]
-        # TOOL-aMendedFleet-42 S3: installs lift a below-threshold symbol onto the worklist, by the
-        # same fan-in + installs test the lookup applies.
+        assert [c.name for c, _, _ in m.seed_affordances(corpus, ref, 1)] == ["titlecase"]
+        # TOOL-aMendedFleet-42 S3: installs lift a below-threshold symbol onto the worklist, by its
+        # fan-in + installs test.
         corpus.installs = {"Cache": {"x/one.sh", "x/two.sh"}}
-        lifted = {c.name: (fi, n) for c, fi, n in rl.seed_affordances(corpus, ref, 10)}
+        lifted = {c.name: (fi, n) for c, fi, n in m.seed_affordances(corpus, ref, 10)}
         assert lifted.get("Cache") == (1, 2), lifted
     finally:
         del os.environ["CODEBASE_MAP_ROOT"]
@@ -1180,8 +1172,7 @@ def test_seed_affordances(tmp: Path):
 def _test_install_sites(tmp: Path):
     """TOOL-aMendedFleet-42 S1/S2: two carriers of one canonical-copy marker are two installs, and
     the file the marker names as its canonical copy is the SOURCE and is left out. Staged red by
-    counting the source: the count is then three. A candidate at fan-in 1 with two installs is a
-    SEAM at threshold 3, and its line prints `installs 2`."""
+    counting the source: the count is then three."""
     import subprocess
     marker = "# >>> helper -- canonical copy: helper.py in the src dir (byte-identical; gated)\n"
     (tmp / "src").mkdir()
@@ -1196,13 +1187,6 @@ def _test_install_sites(tmp: Path):
     sites, why = m._scan_install_sites(tmp)
     assert why == "", why
     assert sites == {"helper": {"a.sh", "b.js"}}, sites  # source and untracked file left out
-
-    corpus = rl.Corpus(candidates={}, shared_seams={}, symbol_files=[], threshold=3,
-                       installs=sites)
-    pool = {"helper": rl.Candidate("helper", ("symbol",), "function", ("src/helper.py",))}
-    r = rl._rank(pool, corpus, {"helper": {"src/helper.py", "c.py"}}, "helper", True, "name stem")
-    assert (r.fanin, r.installs, r.is_seam) == (1, 2, True), r
-    assert "fan-in 1 | installs 2 | SEAM" in rl._line(r, corpus), rl._line(r, corpus)
 
     # an empty scan carries its reason, never a silent zero
     (tmp / "a.sh").write_text("nothing\n", encoding="utf-8")
@@ -1244,338 +1228,6 @@ def test_reuse_shared_primitives(tmp: Path):
         raise AssertionError("a non-int SEAM_FANIN_THRESHOLD must fail closed")
     except m.MapError:
         pass
-
-
-def test_lookup_row_carries_sources(tmp: Path):
-    """The log row records WHAT came back, not only that a probe ran, and the write stays non-fatal.
-
-    Against a SCRATCH repo with `CODEBASE_MAP_ROOT` redirected: an arm that wrote into this tree's
-    own log would manufacture the very evidence a reader of that log would count.
-    """
-    import os
-    import json
-    import subprocess
-
-    (tmp / ".codebase-map.conf").write_text(
-        "MAP_ROOT=memory/map\nSEAM_FANIN_THRESHOLD=3\n", encoding="utf-8")
-    gen = tmp / "memory" / "map" / "generated"
-    gen.mkdir(parents=True)
-    # A DOSSIER, and it is the whole point of this fixture. The first version of this arm had none,
-    # so `corpus: … 0 affordance seams | 0 dossiers` and the dossier branch of `derive_source_paths`
-    # was never entered — the (a2) containment assertion below then passed byte-for-byte against the
-    # very defect it was written to gate. Caught by the closing review, which staged the break and
-    # watched the arm stay green. A regression gate whose fixture cannot reach the regression is the
-    # `fixture-passes-by-finding-nothing` class wearing the costume of a fix.
-    feats = tmp / "memory" / "map" / "features"
-    feats.mkdir(parents=True)
-    (feats / "text.md").write_text(
-        "## Reuse affordance\n"
-        "seam: slugify — reuse for name->slug; extend via the transform registry\n"
-        "\n## Shared seams\nThe text module normalises display names into url slugs.\n",
-        encoding="utf-8",
-    )
-    # BOTH symbols in ONE file, deliberately: `n_shown` counts ranked CANDIDATES and `n_sources`
-    # counts distinct source PATHS, so a fixture giving each symbol its own file makes the two
-    # numbers coincide and cannot test either. They must differ for the arm to mean anything.
-    syms = [{"id": "slugify", "kind": "function", "file": "src/text.py"},
-            {"id": "slug_case", "kind": "function", "file": "src/text.py"},
-            {"id": "slug_helper", "kind": "function", "file": "src/text.py"}]
-    (gen / "symbols.json").write_text(m.render_symbols_json(syms), encoding="utf-8")
-    src = tmp / "src"
-    src.mkdir()
-    (src / "text.py").write_text(
-        "def slugify(s):\n    return s\n"
-        "def slug_case(s):\n    return s\n"
-        "def slug_helper(s):\n    return s\n", encoding="utf-8")
-    subprocess.run(["git", "-c", "init.defaultBranch=main", "init", "-q", str(tmp)],
-                   check=True, capture_output=True)
-
-    os.environ["CODEBASE_MAP_ROOT"] = str(tmp)
-    try:
-        corpus = rl.load_corpus()
-        ref = m.build_reference_index(corpus.symbol_files)
-        sl = rl.assemble_shortlist("normalise a display name into a url slug", corpus, ref)
-
-        # (a) ONE derivation: the paths the writer records are the candidates' own files, deduped
-        #     and in shortlist order. Nothing parses rendered output.
-        paths = rl.derive_source_paths(sl)
-        assert paths == list(dict.fromkeys(paths)), f"not deduped: {paths}"
-        assert all("\\" not in p for p in paths), f"not forward-slashed: {paths}"
-        assert "src/text.py" in paths, paths
-
-        # (a2) CONTAINMENT IN BOTH DIRECTIONS. A one-way subset assertion is what let the first
-        #      cut of this field ship dropping every dossier source: `shown_paths` was a strict
-        #      subset of what the reader saw, and a subset assertion cannot see that. The reverse
-        #      direction is the whole gate.
-        shown = rl._sources(sl, corpus)
-        labelled = set()
-        for line in shown:
-            if line.startswith("symbol def: "):
-                labelled.add(line[len("symbol def: "):])
-            elif line.startswith("dossier: "):
-                labelled.add(line[len("dossier: "):])
-        assert set(paths) <= labelled, f"logged a path the reader was never shown: {set(paths) - labelled}"
-        assert labelled <= set(paths), f"showed a source the log dropped: {labelled - set(paths)}"
-        # (b) the row carries both fields, and n_shown keeps its OLD meaning -- the ranked count,
-        #     which is a different number from the path count.
-        rl.write_lookup(m.repo_root(), "q", len(sl.ranked), paths, 0)
-        log = rl._resolve_git_dir(m.repo_root()) / "codebase-map" / "lookups.jsonl"
-        row = json.loads(log.read_text(encoding="utf-8").strip().splitlines()[-1])
-        assert row["n_shown"] == len(sl.ranked), row
-        assert row["n_sources"] == len(paths), row
-        assert row["shown_paths"] == paths[: rl.SOURCE_PATHS_CAP], row
-
-        # (c) THE CAP, exercised rather than assumed: n_sources records the pre-cap count, so a
-        #     truncated list is visible AS truncated. Without this the cap is a constant nothing reads.
-        many = [f"src/f{i}.py" for i in range(rl.SOURCE_PATHS_CAP + 7)]
-        rl.write_lookup(m.repo_root(), "q2", 999, many, 0)
-        row = json.loads(log.read_text(encoding="utf-8").strip().splitlines()[-1])
-        assert len(row["shown_paths"]) == rl.SOURCE_PATHS_CAP, len(row["shown_paths"])
-        assert row["n_sources"] == len(many), row["n_sources"]
-        assert row["n_sources"] > len(row["shown_paths"]), "truncation is invisible"
-
-        # (c2) THE REAL CALL SITE, end to end. Everything above drives `write_lookup` with values
-        #      the test itself computed, which cannot catch `main()` passing the wrong ones -- and
-        #      that is exactly what a defaulted `paths` argument would have hidden. Run the CLI.
-        before = log.read_text(encoding="utf-8").strip().splitlines()
-        assert rl.main(["normalise a display name into a url slug"]) == 0
-        after = log.read_text(encoding="utf-8").strip().splitlines()
-        assert len(after) == len(before) + 1, "main() wrote no row"
-        real = json.loads(after[-1])
-        assert real["n_sources"] == len(real["shown_paths"]), real
-        assert real["n_sources"] > 0, "main() logged an EMPTY source set — the argument was dropped"
-        assert real["n_shown"] != real["n_sources"], (
-            "this fixture cannot tell the two fields apart, so it proves nothing about either")
-        # (d) NEVER FATAL: a write that cannot happen must not change the exit code. The root is
-        #     pointed at a tree with no git dir at all, which is the real resolution failure.
-        nogit = tmp / "nogit"
-        nogit.mkdir()
-        rl.write_lookup(nogit, "q3", 1, ["src/text.py"], 0)  # must not raise
-        assert not list(nogit.rglob("lookups.jsonl")), "wrote a row with no git dir to write into"
-    finally:
-        os.environ.pop("CODEBASE_MAP_ROOT", None)
-
-
-def test_neighbour_cap_ranks_before_truncating(tmp: Path):
-    """The neighbour cap slices the RANKED pool, not the alphabetical one.
-
-    The fixture is built so the two orderings cannot agree: `zzz_hub` has the highest fan-in in the
-    pool and sorts LAST by name, while a run of `aa_*` names with fan-in 0 sorts first. Under the
-    shipped code the cap took `sorted(neighbours.items())[:CAP]`, so `_rank` never even saw
-    `zzz_hub` and the printed shortlist was the twelve alphabetically-first names ordered by a
-    fan-in that had already been thrown away.
-
-    Observed RED against the shipped ordering before it was written: `zzz_hub` was absent from the
-    shortlist and the zero-fan-in filler was present.
-    """
-    import os
-
-    cap = rl.NEIGHBOUR_CAP
-    (tmp / ".codebase-map.conf").write_text(
-        "MAP_ROOT=memory/map\nSEAM_FANIN_THRESHOLD=3\n", encoding="utf-8")
-    gen = tmp / "memory" / "map" / "generated"
-    gen.mkdir(parents=True)
-
-    # One seed (matched by name stem), then MORE THAN `cap` same-kind neighbours whose names sort
-    # before `zzz_hub`. Filler count is derived from the cap so the arm cannot rot if the cap moves.
-    filler = [f"aa_pad_{i:02d}" for i in range(cap + 3)]
-    syms = [{"id": "slugify", "kind": "function", "file": "src/text.py"}]
-    syms += [{"id": n, "kind": "function", "file": f"src/{n}.py"} for n in filler]
-    syms += [{"id": "zzz_hub", "kind": "function", "file": "src/hub.py"}]
-    (gen / "symbols.json").write_text(m.render_symbols_json(syms), encoding="utf-8")
-    (tmp / "memory" / "map" / "features").mkdir(parents=True)
-
-    src = tmp / "src"
-    src.mkdir()
-    (src / "text.py").write_text("def slugify(s):\n    return s\n", encoding="utf-8")
-    (src / "hub.py").write_text("def zzz_hub(s):\n    return s\n", encoding="utf-8")
-    for n in filler:
-        (src / f"{n}.py").write_text(f"def {n}(s):\n    return s\n", encoding="utf-8")
-    # zzz_hub is referenced from many files -> the highest fan-in in the pool. The filler is
-    # referenced from none -> fan-in 0. Nothing references slugify, so the seed stays a seed.
-    for i in range(6):
-        (src / f"ref{i}.py").write_text("from hub import zzz_hub\nx = zzz_hub(1)\n", encoding="utf-8")
-
-    os.environ["CODEBASE_MAP_ROOT"] = str(tmp)
-    try:
-        corpus = rl.load_corpus()
-        ref = m.build_reference_index(corpus.symbol_files)
-        sl = rl.assemble_shortlist("normalise a display name into a url slug", corpus, ref)
-        neighbours = [r for r in sl.ranked if not r.is_seed]
-        names = [r.candidate.name for r in neighbours]
-
-        assert neighbours, "the fixture produced no neighbours at all — it proves nothing"
-        assert len(neighbours) <= cap, f"the cap was not applied: {len(neighbours)} > {cap}"
-        assert "zzz_hub" in names, (
-            "the highest-fan-in neighbour was truncated before it could be ranked — the cap is "
-            f"still slicing the alphabetical pool: {names}"
-        )
-        assert names[0] == "zzz_hub", f"the ranked cap must keep fan-in order: {names}"
-        # and the ordering is descending fan-in, which is the key the shortlist sort also reads
-        fanins = [r.fanin for r in neighbours]
-        assert fanins == sorted(fanins, reverse=True), fanins
-    finally:
-        os.environ.pop("CODEBASE_MAP_ROOT", None)
-
-
-def test_neighbour_predicate_is_directory_scoped(tmp: Path):
-    """The same-kind arm admits a candidate in the seed's DIRECTORY and refuses one outside it.
-
-    Both directions, because a narrowing tested only on what it keeps is a narrowing whose whole
-    point is unobserved. Kind alone admitted 95% of the corpus here; the cap over that selected
-    nothing, whatever it sorted by.
-
-    Observed RED against the un-narrowed predicate before it was written: `far_helper` was admitted
-    as a `same kind` neighbour from another directory.
-    """
-    import os
-
-    (tmp / ".codebase-map.conf").write_text(
-        "MAP_ROOT=memory/map\nSEAM_FANIN_THRESHOLD=3\n", encoding="utf-8")
-    gen = tmp / "memory" / "map" / "generated"
-    gen.mkdir(parents=True)
-    syms = [
-        {"id": "slugify", "kind": "function", "file": "src/near/text.py"},     # the seed
-        {"id": "near_helper", "kind": "function", "file": "src/near/util.py"},  # same dir  -> ADMIT
-        {"id": "far_helper", "kind": "function", "file": "src/far/util.py"},    # other dir -> REFUSE
-    ]
-    (gen / "symbols.json").write_text(m.render_symbols_json(syms), encoding="utf-8")
-    (tmp / "memory" / "map" / "features").mkdir(parents=True)
-
-    (tmp / "src" / "near").mkdir(parents=True)
-    (tmp / "src" / "far").mkdir(parents=True)
-    (tmp / "src" / "near" / "text.py").write_text("def slugify(s):\n    return s\n", encoding="utf-8")
-    (tmp / "src" / "near" / "util.py").write_text("def near_helper(s):\n    return s\n", encoding="utf-8")
-    (tmp / "src" / "far" / "util.py").write_text("def far_helper(s):\n    return s\n", encoding="utf-8")
-    # far_helper is the HIGHER fan-in of the two, so if it is absent that is the predicate refusing
-    # it rather than the ranking burying it — otherwise this arm would pass for the wrong reason.
-    for i in range(4):
-        (tmp / "src" / f"ref{i}.py").write_text(
-            "from far.util import far_helper\nx = far_helper(1)\n", encoding="utf-8")
-
-    os.environ["CODEBASE_MAP_ROOT"] = str(tmp)
-    try:
-        corpus = rl.load_corpus()
-        ref = m.build_reference_index(corpus.symbol_files)
-        sl = rl.assemble_shortlist("normalise a display name into a url slug", corpus, ref)
-        same_kind = {r.candidate.name: r for r in sl.ranked
-                     if not r.is_seed and "same kind" in r.reason}
-
-        assert "near_helper" in same_kind, (
-            f"the narrowed arm dropped a same-directory candidate: {sorted(same_kind)}")
-        assert "far_helper" not in same_kind, (
-            "the same-kind arm admitted a candidate from another directory — the predicate is "
-            f"still kind-only: {sorted(same_kind)}")
-        # S4: the printed reason names the narrowed predicate, so an empty pool reads as honest.
-        assert "src/near" in same_kind["near_helper"].reason, same_kind["near_helper"].reason
-    finally:
-        os.environ.pop("CODEBASE_MAP_ROOT", None)
-
-
-def test_reuse_lookup(tmp: Path):
-    """AC3 on a portable FIXTURE repo (no host-repo paths): a planted `slugify` seam is ranked
-    above unrelated symbols for a behaviour query; a no-home query returns 'no seam fits'; and a
-    recall-dark layer prints the partial-recall notice so an empty result is never falsely sure."""
-    import os
-
-    (tmp / ".codebase-map.conf").write_text(
-        'MAP_ROOT=memory/map\nRECALL_DARK_LAYERS=".ts"\nSEAM_FANIN_THRESHOLD=3\n', encoding="utf-8"
-    )
-    gen = tmp / "memory" / "map" / "generated"
-    gen.mkdir(parents=True)
-    syms = [
-        {"id": "slugify", "kind": "function", "file": "src/text.py"},
-        {"id": "titlecase", "kind": "function", "file": "src/text.py"},
-        {"id": "truncate", "kind": "function", "file": "src/text.py"},
-        {"id": "Cache", "kind": "class", "file": "src/cache.py"},
-    ]
-    (gen / "symbols.json").write_text(m.render_symbols_json(syms), encoding="utf-8")
-    (gen / "inventories.json").write_text(
-        m.render_inventories_json({"flags": ["beta_flag"]}, ("flags",)), encoding="utf-8"
-    )
-    feats = tmp / "memory" / "map" / "features"
-    feats.mkdir(parents=True)
-    (feats / "text.md").write_text(
-        # Front matter carrying `decisions`, so the reuse audit has ids to surface. Read from
-        # the dossier TEXT, which is why this fixture still needs no project-side extractor.
-        "```toml\n"
-        'feature = \"text\"\n'
-        'decisions = [\"ARCH-aSeeded-1\", \"ARCH-aSeeded-2\"]\n'
-        "```\n\n"
-        "## Reuse affordance\n"
-        "seam: slugify — reuse for name→slug; extend via the transform registry\n"
-        "\n"
-        "## Shared seams\n"
-        "The text module normalises display names into url slugs.\n",
-        encoding="utf-8",
-    )
-    (feats / "glue.md").write_text(  # prose-only feature: `none` affordance, no seam symbol
-        # Front matter here too, because this feature surfaces as the SYNTHETIC
-        # `<feature> (## Shared seams)` candidate rather than through a named seam. That is a
-        # different construction site, and it is the one that shipped empty.
-        "```toml\n"
-        'feature = \"glue\"\n'
-        'decisions = [\"ARCH-aGlued-9\"]\n'
-        "```\n\n"
-        "## Reuse affordance\nnone — feature-specific glue\n"
-        "\n## Shared seams\nThe glue layer wires the webhook dispatcher.\n",
-        encoding="utf-8",
-    )
-    src = tmp / "src"
-    src.mkdir()
-    (src / "text.py").write_text(
-        "def slugify(s):\n    return s\n"
-        "def titlecase(s):\n    return s\n"
-        "def truncate(s, n):\n    return s[:n]\n",
-        encoding="utf-8",
-    )
-    for f in ("a", "b", "c"):
-        (src / f"{f}.py").write_text(f"from text import slugify\nx = slugify('{f}')\n", encoding="utf-8")
-    (src / "cache.py").write_text("class Cache:\n    pass\n", encoding="utf-8")
-
-    os.environ["CODEBASE_MAP_ROOT"] = str(tmp)
-    try:
-        corpus = rl.load_corpus()
-        ref = m.build_reference_index(corpus.symbol_files)
-
-        # (a) a slug query ranks the planted seam FIRST and above unrelated same-file symbols
-        sl = rl.assemble_shortlist("normalise a display name into a url slug", corpus, ref)
-        names = [r.candidate.name for r in sl.ranked]
-        assert names and names[0] == "slugify", names
-        assert names.index("slugify") < names.index("titlecase"), names  # seed above neighbour
-        top = sl.ranked[0]
-        assert top.is_seed and top.is_seam and top.fanin == 3, top      # fan-in on demand, seam
-        assert "affordance-seam" in corpus.candidates["slugify"].sources  # merged symbol + seam
-        assert "Cache" not in names, names  # different kind AND file -> not a neighbour
-        out = rl.render(sl, corpus)
-        assert "recall partial: layers .ts" in out                   # (c) recall-dark announced
-        # THE DECISIONS CLAUSE: its own line, and EVERY id rather than the first few. This
-        # fixture has no `map_extractors.py` at all, so passing here is also the assertion that
-        # reading the field kept this module portable instead of quietly ending that property.
-        assert "decisions: ARCH-aSeeded-1 ARCH-aSeeded-2" in out, out
-        assert not (tmp / "map_extractors.py").exists()  # the portability premise, asserted
-
-        # (b) a no-home query returns "no seam fits" — and STILL flags the recall-dark gap
-        sl2 = rl.assemble_shortlist("configure the payment gateway retry budget", corpus, ref)
-        assert sl2.empty, [r.candidate.name for r in sl2.ranked]
-        out2 = rl.render(sl2, corpus)
-        assert "no seam fits" in out2
-        assert "recall partial: layers .ts" in out2  # never a falsely-confident "no seam"
-
-        # `## Shared seams` prose recall: a seam-less feature surfaces via its prose (behavioural
-        # recall beyond symbol names), and assembling is IDEMPOTENT (no synthetic leak into corpus).
-        before = len(corpus.candidates)
-        sl3 = rl.assemble_shortlist("dispatch a webhook", corpus, ref)
-        names3 = [r.candidate.name for r in sl3.ranked]
-        assert "glue (## Shared seams)" in names3, names3
-        # THE SYNTHETIC CANDIDATE CARRIES ITS DOSSIER'S IDS. This is the path the seam-named
-        # assertion above cannot reach: the candidate is constructed elsewhere, and it shipped
-        # with an empty decisions field while the seam path worked — so reverting that fix left
-        # the other arm green. A dossier surfaced as ITSELF must print its own reasoning.
-        assert "decisions: ARCH-aGlued-9" in rl.render(sl3, corpus), rl.render(sl3, corpus)
-        assert len(corpus.candidates) == before  # pool copy, not the caller's corpus
-    finally:
-        del os.environ["CODEBASE_MAP_ROOT"]
 
 
 def test_dossier_staleness_from_git(tmp: Path):
@@ -2161,7 +1813,7 @@ def main() -> int:
         )
     with tempfile.TemporaryDirectory() as td:
         failures += check(
-            "both CLIs refuse through main(), printing no result (AC2)",
+            "the range CLI refuses through main(), printing no result (AC2)",
             lambda: test_clis_refuse_an_unadopted_root(Path(td)),
         )
     with tempfile.TemporaryDirectory() as td:
@@ -2222,50 +1874,16 @@ def main() -> int:
                           lambda: _test_install_sites(Path(td)))
     with tempfile.TemporaryDirectory() as td:
         failures += check(
-            "reuse-lookup shared primitives (stems + fan-in + threshold)", lambda: test_reuse_shared_primitives(Path(td))
-        )
-    with tempfile.TemporaryDirectory() as td:
-        failures += check("reuse-lookup shortlist (AC3 fixture)", lambda: test_reuse_lookup(Path(td)))
-    with tempfile.TemporaryDirectory() as td:
-        failures += check(
-            "the neighbour cap slices the RANKED pool, not the alphabetical one",
-            lambda: test_neighbour_cap_ranks_before_truncating(Path(td)),
-        )
-    with tempfile.TemporaryDirectory() as td:
-        failures += check(
-            "the same-kind neighbour arm is directory-scoped, both directions",
-            lambda: test_neighbour_predicate_is_directory_scoped(Path(td)),
-        )
-    with tempfile.TemporaryDirectory() as td:
-        failures += check(
-            "the map log row records the sources it showed, capped and never fatal",
-            lambda: test_lookup_row_carries_sources(Path(td)),
+            "map_lib shared primitives (stems + fan-in + threshold)", lambda: test_reuse_shared_primitives(Path(td))
         )
     failures += check("house index: the corpus move, sections, ranking and cap, slot states, missing clone "
                       "(TOOL-dLinkedLibrary-2)", test_house_index_fixtures)
     failures += check("fan-in subtracts every definer (S1)", test_fan_in_subtracts_every_definer)
-    failures += check("rank_harness: control and measurement share a denominator (review F5)",
-                      test_the_control_and_the_measurement_share_a_denominator)
-    failures += check("replay-phrases: a miss predictor needs a separable AUC AND enough misses",
-                      test_miss_predictor_verdict_needs_enough_misses)
     failures += check("gen_map: every advertised read-only mode runs (review F1)",
                       test_every_advertised_gen_map_mode_runs)
     with tempfile.TemporaryDirectory() as td:
-        failures += check("dark layers: present layers see outside the symbol roots (review F2)",
-                          lambda: test_present_layers_see_outside_the_symbol_roots(Path(td)))
-    failures += check("dark layers: no scan is not an empty corpus (review F3)",
-                      test_no_scan_is_not_an_empty_corpus)
-    with tempfile.TemporaryDirectory() as td:
         failures += check("gate-coverage: a GATE_FILE naming nothing REFUSES (review F6)",
                           lambda: test_gate_coverage_refuses_a_gate_file_that_names_nothing(Path(td)))
-    failures += check("dark layers: an undeclared layer refuses with both remedies (AC1)",
-                      test_undeclared_layer_refuses_with_both_remedies)
-    failures += check("dark layers: the banner is derived, not declared (AC2/AC4)",
-                      test_declared_layer_is_named_dark_in_the_banner)
-    failures += check("dark layers: a stale declaration is reported (AC3)",
-                      test_stale_declaration_is_reported_not_honoured)
-    failures += check("dark layers: the legacy spelling refuses (AC6)",
-                      test_legacy_language_name_refuses_and_names_the_extension)
     failures += check_guarded("dark layers: every declared layer is present here (AC5)",
                               test_every_declared_layer_is_present_on_this_tree)
     with tempfile.TemporaryDirectory() as td:
@@ -2294,12 +1912,8 @@ def main() -> int:
                       test_a_new_conditional_tier_reports_itself)
     failures += check("gate and template are byte-identical (AC5)",
                       test_the_gate_and_its_template_are_byte_identical)
-    failures += check("reuse-lookup: the byte budget keeps the first candidate (aMendedFleet-36)",
-                      test_budget_cut_shows_first_and_names_the_rest)
     failures += check("gov-only files withheld on both paths (AC13)",
                       test_gov_only_files_are_withheld_on_both_paths)
-    failures += check("scan coverage line cannot go quiet (AC12)",
-                      test_scan_coverage_line_cannot_go_quiet)
     failures += check_guarded("every co-defined symbol reaches every definer (AC2)",
                               test_every_co_defined_symbol_reaches_every_definer)
     with tempfile.TemporaryDirectory() as td:
@@ -2395,67 +2009,11 @@ def test_every_co_defined_symbol_reaches_every_definer():
     # row would report coverage that does not exist. Refuse instead.
     assert multi, ("no symbol in this corpus has more than one definer, so this arm proves nothing "
                    "about the defect it exists to pin")
-    corpus = rl.load_corpus(root)
+    corpus = m.load_corpus(root)
     for sid, files in sorted(multi.items()):
         cand = corpus.candidates.get(sid)
         assert cand is not None, f"{sid} is in symbols.json and absent from the corpus"
         assert set(cand.files) >= files, (sid, sorted(files), sorted(cand.files))
-
-
-def test_scan_coverage_line_cannot_go_quiet():
-    """AC12 — S6's coverage line, and it REDS on any of the three facts going missing.
-
-    Rendered from a synthetic shortlist rather than from a live lookup, so the arm grades the LINE
-    rather than this corpus's numbers. Three separate assertions, because a single "line exists"
-    check passes while two thirds of it are gone.
-    """
-    corpus = rl.Corpus(candidates={}, shared_seams={}, symbol_files=[], threshold=3,
-                       recall_dark=("sh", "ps1"), has_symbols=True, decisions_by_feature={})
-    scan = {"files_scanned": 41, "parse_skips": 2, "extensions": [".py"], "roots": ["tools"]}
-    sl = rl.Shortlist("q", [], corpus.recall_dark, corpus.threshold, {}, scan)
-    text = rl.render(sl, corpus)
-    assert "41 files scanned" in text, text
-    assert "2 parse skips" in text, text
-    assert "unscanned layers: sh, ps1" in text, text
-    # A scan that never ran must SAY so rather than printing zeros, which read as "scanned
-    # everything and found nothing".
-    quiet = rl.render(rl.Shortlist("q", [], (), corpus.threshold, {}, {}), corpus)
-    assert "scan coverage: not run" in quiet, quiet
-
-
-def test_budget_cut_shows_first_and_names_the_rest():
-    """TOOL-aMendedFleet-36 — the byte budget cuts the ranked tail, never the first candidate.
-
-    A synthetic shortlist, so the arm grades the cut rule rather than this corpus's sizes. Staged
-    red by deleting the first-candidate exception in `derive_budget_cut`: budget 1 then shows none.
-    """
-    corpus = rl.Corpus(candidates={}, shared_seams={}, symbol_files=[], threshold=3,
-                       has_symbols=True, decisions_by_feature={})
-    ranked = [rl.Ranked(rl.Candidate(f"cand{i}", ("symbol",), "function", (f"src/f{i}.py",)),
-                        True, 0, "stem match") for i in range(6)]
-    sl = rl.Shortlist("q", ranked, (), 3, {}, {})
-    shown, n_cut = rl.derive_budget_cut(sl, corpus, 1)
-    assert [r.candidate.name for r in shown] == ["cand0"] and n_cut == 5, (shown, n_cut)
-    text = rl.render(sl, corpus, 1)
-    assert sum(ln.startswith("- cand") for ln in text.splitlines()) == 1, text
-    assert ("cut 5 of 6 candidate(s) past the 1-byte budget - rerun with --budget 0 to see them all"
-            in text), text
-    assert text.rstrip("\n").splitlines()[-1].startswith("Decision:"), text
-    full = rl.render(sl, corpus, 0)
-    assert sum(ln.startswith("- cand") for ln in full.splitlines()) == 6, full
-    assert "\ncut " not in full, full
-    # Every budget: the printed head stays within it once more than one candidate is shown, and
-    # the shown count never falls as the budget grows. LIVENESS: some budget must cut mid-list.
-    prev, partial = 0, False
-    for budget in range(1, len(full.encode("utf-8")) + 64, 7):
-        shown, n_cut = rl.derive_budget_cut(sl, corpus, budget)
-        assert len(shown) >= prev and len(shown) + n_cut == 6, (budget, len(shown), prev)
-        head = rl.render(sl, corpus, budget).split("\ncut ")[0] + "\n"
-        if n_cut and len(shown) > 1:
-            assert len(head.encode("utf-8")) <= budget, (budget, len(head.encode("utf-8")))
-        partial |= 1 < len(shown) < 6
-        prev = len(shown)
-    assert partial, "no budget cut mid-list, so the bound above was never exercised"
 
 
 def test_gov_only_files_are_withheld_on_both_paths():
@@ -2486,8 +2044,6 @@ def test_gov_only_files_are_withheld_on_both_paths():
             claimed.add(tok)
     claimed -= {"map_extractors.py"}  # the SEED destination: the adopter authors it
     assert claimed, "no project-owned claim in kit.toml, so this arm would prove nothing"
-    for expect in ("rank_harness.py", "scen-adversarial.json"):
-        assert expect in claimed, f"{expect} is not withheld from `govkit apply` by kit.toml"
     runbook = next((p for p in kit.parents if (p / ".git").exists()), kit.parent.parent) / "WIRE-INTO-PROJECT.md"
     if not runbook.is_file():
         raise Skipped("WIRE-INTO-PROJECT.md is not in this tree (an adopter's copy of the kit)")
@@ -2670,75 +2226,12 @@ def test_gate_coverage_is_green_on_this_tree():
 
 
 # --- dark layers are DERIVED, not asserted (TOOL-dTracedLattice-5) --------------------------------
-SCAN_FIXTURE = {"extensions": [".py"], "present_extensions": [".py", ".sh"],
-                "present_counts": {".py": 47, ".sh": 85}, "files_scanned": 47, "parse_skips": 0}
-
-
-def test_undeclared_layer_refuses_with_both_remedies():
-    """AC1 / S3 — the refusal names the layer, its file count, and BOTH ways to clear it.
-
-    Rev-4 graded two of the three. A refusal that names a problem and no repair is what §5's risks
-    row forbids: an adopter meets it and has nowhere to go.
-    """
-    v = rl.derive_layer_verdict(SCAN_FIXTURE, ())
-    text = rl.render_layer_refusal(v)
-    assert ".sh" in text, text
-    assert "85 file(s)" in text, text
-    assert "register an extractor" in text, text
-    assert "RECALL_DARK_LAYERS" in text, text
-    # And it must NOT fire once the layer is declared, or the remedy it prints does not work.
-    assert rl.render_layer_refusal(rl.derive_layer_verdict(SCAN_FIXTURE, (".sh",))) == ""
-
-
-def test_declared_layer_is_named_dark_in_the_banner():
-    """AC2 / AC4 / S4 — the banner's dark set is DERIVED from the corpus walk, not from the conf.
-
-    This unit owns that wording outright: `TOOL-dTracedLattice-1` grades no banner content, and an
-    ungraded handover between two sequenced units is what M6 clause 3 exists to catch.
-    """
-    corpus = rl.Corpus(candidates={}, shared_seams={}, symbol_files=[], threshold=3,
-                       recall_dark=(".sh",), has_symbols=True, decisions_by_feature={})
-    sl = rl.Shortlist("q", [], corpus.recall_dark, corpus.threshold, {}, SCAN_FIXTURE)
-    text = rl.render(sl, corpus)
-    assert "unscanned layers: .sh" in text, text
-    # DERIVED means the conf cannot make it lie: declare something absurd and the banner is unmoved.
-    lying = rl.Corpus(candidates={}, shared_seams={}, symbol_files=[], threshold=3,
-                      recall_dark=(".nonexistent",), has_symbols=True, decisions_by_feature={})
-    text2 = rl.render(rl.Shortlist("q", [], lying.recall_dark, 3, {}, SCAN_FIXTURE), lying)
-    assert "unscanned layers: .sh" in text2, text2
-    assert ".nonexistent" not in text2, text2
-
-
-def test_stale_declaration_is_reported_not_honoured():
-    """AC3 — a declared layer absent from the corpus is a STALE declaration, not a dark layer."""
-    v = rl.derive_layer_verdict(SCAN_FIXTURE, (".sh", ".rb"))
-    assert v["stale"] == [".rb"], v
-    assert v["undeclared"] == [], v
-    # Stale is a REPORT, never a refusal: it costs an adopter nothing and blocks nothing.
-    assert rl.render_layer_refusal(v) == "", v
-
-
-def test_legacy_language_name_refuses_and_names_the_extension():
-    """AC6 / S6 — the migration. An old value is REFUSED, never reinterpreted.
-
-    Reading `bash` as `.sh` is right on this tree and wrong for `c` or `go`, and an adopter whose
-    conf still carries the old spelling has to be told rather than guessed at.
-    """
-    v = rl.derive_layer_verdict(SCAN_FIXTURE, ("bash",))
-    text = rl.render_layer_refusal(v)
-    assert "OLD language-name spelling" in text and "bash" in text, text
-    assert ".sh" in text, "the refusal must name the uncovered layers it could be"
-    # The legacy check leads: a conf carrying both an old and a new value is still a migration.
-    both = rl.render_layer_refusal(rl.derive_layer_verdict(SCAN_FIXTURE, ("bash", ".sh")))
-    assert "OLD language-name spelling" in both, both
-
-
 def test_every_declared_layer_is_present_on_this_tree():
     """AC5 — over THIS repo's own conf, not a fixture. It reddened against the shipped `bash`
     value before the migration landed, which is the observation the criterion asks for."""
     root = m.repo_root()
     declared = tuple(t for t in (m.load_conf(root).get("RECALL_DARK_LAYERS", "")).replace(",", " ").split() if t)
-    corpus = rl.load_corpus(root)
+    corpus = m.load_corpus(root)
     scan: dict = {}
     m.build_reference_index(corpus.symbol_files, root=root, stats=scan)
     present = set(scan.get("present_extensions", ()))
@@ -2809,16 +2302,11 @@ def test_shell_layer_needs_no_lexicon_kit(tmp: Path):
 
 # --- left-shifts from the closing diff review (dTracedLattice round 1) ----------------------------
 def test_house_index_fixtures():
-    """TOOL-dLinkedLibrary-2: the corpus readers live in map_lib alone, imported by the lookup and never copied
-    (S1); and each of `house_index.py`'s fixture plants passes over its scratch tree, run concurrently: every
+    """TOOL-dLinkedLibrary-2: each of `house_index.py`'s fixture plants passes over its scratch tree, run concurrently: every
     section's absent line (S2), a `written` seam above a `reconstructed` one with the cap's cut (S4), the three
     slot states, a stale index, `on-demand` by role and no policy reader (S7, S9), and a missing clone (S10)."""
     import concurrent.futures
     import subprocess
-    assert rl.load_corpus is m.load_corpus and rl.seed_affordances is m.seed_affordances, \
-        "reuse_lookup carries its own corpus reader instead of map_lib's"
-    assert "def load_corpus" not in (Path(os.path.abspath(rl.__file__))).read_text(encoding="utf-8"), \
-        "reuse_lookup.py still defines load_corpus"
     script = Path(os.path.abspath(__file__)).parent / "house_index.py"
 
     def run_plant(plant):
@@ -2865,53 +2353,6 @@ def test_every_advertised_gen_map_mode_runs():
                 f"exists to exercise never ran:\n{proc.stdout}")
 
 
-def test_present_layers_see_outside_the_symbol_roots(tmp: Path):
-    """F2's class. The tally used to sit inside a walk over the SYMBOL corpus's top-level dirs, so a
-    layer in any other directory was never counted present — and everything downstream reads "not
-    counted" as "not there", which turns a dark-layer check into an affirmative claim that every
-    present layer is covered.
-
-    The fixture is shaped like the repro: symbols under `src/`, an unextracted layer under `web/`.
-    """
-    (tmp / "src").mkdir()
-    (tmp / "web").mkdir()
-    (tmp / "src" / "text.py").write_text("def build_slug():\n    return 1\n", encoding="utf-8")
-    (tmp / "web" / "text.ts").write_text("export function buildSlug() { return 1 }\n", encoding="utf-8")
-    present = m.derive_present_layers(tmp)
-    assert present.get(".ts") == 1, (
-        "a layer outside the symbol corpus's roots is invisible to the present-layer tally, so the "
-        f"dark-layer check would report it covered: {present}")
-    assert present.get(".py") == 1, present
-    # AND THE CALL SITE, which is where the defect lived: the helper can be correct while
-    # `build_reference_index` still fills `stats` from its own roots-scoped loop. Symbols under
-    # `src/` only, so `roots == ['src']` and the `.ts` under `web/` is reachable ONLY through the
-    # widened population.
-    stats: dict = {}
-    m.build_reference_index(["src/text.py"], root=tmp, stats=stats)
-    assert ".ts" in stats.get("present_extensions", ()), (
-        "build_reference_index still reports the roots-scoped population, so every reader of "
-        f"`stats` sees the old answer however correct the helper is: {stats}")
-    # And the verdict built from it must REFUSE rather than report the correct declaration stale.
-    scan = {"extensions": [".py"], "present_extensions": sorted(present),
-            "present_counts": present, "files_scanned": 1, "parse_skips": 0}
-    v = rl.derive_layer_verdict(scan, ())
-    assert v["undeclared"] == [".ts"], v
-    assert rl.render_layer_refusal(v), "an undeclared present layer must refuse"
-
-
-def test_no_scan_is_not_an_empty_corpus():
-    """F3's class. An empty-seed query and a corpus with no symbol file list both skip the walk, and
-    reading that as "no layer is present" marked every correct declaration STALE and told the
-    operator to delete the one thing protecting them."""
-    v = rl.derive_layer_verdict({}, (".sh",))
-    assert v["stale"] == [], v
-    assert v["undeclared"] == [], v
-    assert rl.render_layer_refusal(v) == "", v
-    # The MIGRATION check still fires: it reads the declaration only, and a legacy value is owed a
-    # refusal whether or not a walk ran.
-    assert rl.derive_layer_verdict({}, ("bash",))["legacy"] == ("bash",)
-
-
 def test_gate_coverage_refuses_a_gate_file_that_names_nothing(tmp: Path):
     """F6's class. "GATE_FILE unset" and "GATE_FILE names a path that is not there" were one return
     value and one exit 0 — a benign state and a broken configuration reported identically."""
@@ -2940,76 +2381,6 @@ def test_gate_coverage_refuses_a_gate_file_that_names_nothing(tmp: Path):
     assert code == 2, (code, out.getvalue(), err.getvalue())
     assert "does not exist" in err.getvalue(), err.getvalue()
     assert "not the benign unset state" in err.getvalue(), err.getvalue()
-
-
-def test_the_control_and_the_measurement_share_a_denominator():
-    """F5's class. `measure_recall` divides by the LIVE scenarios; the constant control divided by
-    ALL rows, so a dead probe shrank one rate and not the other and the comparison flattered the
-    ranking. A control that is not comparable is not a control.
-    """
-    import importlib.util
-    kit = Path(os.path.abspath(__file__)).parent
-    spec = importlib.util.spec_from_file_location("_rank_harness", kit / "rank_harness.py")
-    rh = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(rh)
-    # DERIVED, not spelled: a kit file naming its own install path by literal is what the
-    # carried-prefix ban exists to stop, and an arm is a shipped file like any other.
-    # Row A's target is one of the repo's most-CHANGED files, so the churn control HITS it and the
-    # two denominators give different numbers; row B's target is absent, so it is a DEAD probe and
-    # is the difference between them. Both properties are asserted below rather than assumed.
-    rows = [{"id": "A", "query": "q", "expected_file": "memory/backlog/TOOL.md"},
-            {"id": "B", "query": "q", "expected_file": "no/such/file/anywhere.py"}]
-    scored, dead = rh.measure_ranks(rows, m.repo_root())
-    assert dead == ["B"], f"the fixture must carry a DEAD probe or this arm proves nothing: {dead}"
-    assert len(scored) == 1, scored
-    # THE RENDERED REPORT, which is the CALL SITE. The first cut of this arm rebuilt the filter
-    # inside the test and asserted the rebuild agreed with itself — a tautology that stayed
-    # green with the shipped fix reverted. What has to hold is that the line a reader sees uses
-    # the same denominator the measured rate does.
-    import types
-    live_rows = rh.derive_live_rows(rows, scored)
-    assert len(live_rows) == len(scored) == 1 and live_rows[0]["id"] == "A", (live_rows, scored)
-    args = types.SimpleNamespace(scenarios="<fixture>", control="constant", trials=1, k=20)
-    text = rh.render_report(rows, scored, dead, args, m.repo_root())
-    # The control is scored over ONE live row here. Over both rows the same hit count divides by
-    # two, so the two spellings cannot print the same number unless the fix is in place.
-    want = rh.run_constant_control(live_rows, m.repo_root(), 20)
-    other = rh.run_constant_control(rows, m.repo_root(), 20)
-    assert want != other, (
-        "the fixture does not discriminate between the two denominators, so this arm would "
-        f"pass on either implementation: {want} vs {other}")
-    assert f"{want:.3f}" in text, (
-        "the constant control was scored over a different population than `measure_recall` "
-        f"divides by:\n{text}")
-
-
-def test_miss_predictor_verdict_needs_enough_misses():
-    """TOOL-aMendedFleet-46 S7. Canned rows, no corpus: a separable predictor and an inseparable
-    one through `derive_auc`, then `derive_predictor_verdict` over a population that clears the
-    floor and one ONE miss short of it. The second is the arm's point: an AUC read off too few
-    misses must never name a predictor, however far it sits from chance.
-    """
-    import importlib.util
-    kit = Path(os.path.abspath(__file__)).parent
-    spec = importlib.util.spec_from_file_location("_replay_phrases", kit / "replay-phrases.py")
-    rp = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(rp)
-    floor = rp.PREDICTOR_MIN_LABELS
-    vals = {p: 0 for p in rp.PREDICTORS}
-    # n_seeds separates the labels perfectly; q_len is one value on both sides
-    rows = ([dict(vals, hit=True, n_seeds=5, q_len=3) for _ in range(floor + 10)]
-            + [dict(vals, hit=False, n_seeds=1, q_len=3) for _ in range(floor + 10)])
-    assert rp.derive_auc([3, 4, 5], [0, 1, 2]) == 1.0
-    assert rp.derive_auc([1, 1, 1], [1, 1, 1]) == 0.5
-    assert rp.derive_auc([1], []) is None, "an empty side has no AUC, never a chance reading"
-    pop = rp.measure_population("all", rows)
-    assert pop["aucs"]["n_seeds"] == 1.0 and pop["aucs"]["q_len"] == 0.5, pop["aucs"]
-    assert pop["band"] and pop["band"][1] < 1.0, f"the shuffled band must sit below 1.0: {pop}"
-    verdict = rp.derive_predictor_verdict([pop])
-    assert verdict.startswith("n_seeds ("), verdict
-    short = dict(pop, misses=floor - 1)
-    verdict = rp.derive_predictor_verdict([short])
-    assert verdict.startswith("none qualifies") and "too few misses" in verdict, verdict
 
 
 if __name__ == "__main__":

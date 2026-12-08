@@ -161,7 +161,7 @@
 
 <!-- one-line -->
 - `/session-kickoff` opens every unit: it orients, loads this repository's kickoff manifest and derives a closed scope.
-- Read a feature's codebase-map dossier first, and run `reuse_lookup.py "<behaviour>"` before building anything new.
+- Read a feature's codebase-map dossier first, and have the reuse scout read `house_index.py` before building anything new.
 - `/memory-recall` answers why a thing is the way it is from the decision records; a symbol, caller or filename is still a grep.
 - `/drift-audit` measures whether this repository's records still match its tree; run it when the state feels unclear.
 - `/lexicon` answers what to call a new function, type or command from `.lexicon.conf`, before the name is written.
@@ -209,7 +209,7 @@
 - research · gov-researcher — a design choosing between candidates no seam decides: `python <prefix>/memory-recall/query.py "<question>" --terms "<8-14 words>"`
 - handoff · gov-session — work leaving this session for another: `python <prefix>/roles/handoff.py render --role <role> --build <slug>`
 - orient · gov-orienter — once per session, before the first unit opens: `/session-kickoff`
-- reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/reuse_lookup.py "<behaviour>"`
+- reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/house_index.py`
 - spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`
 - spec-review · gov-reviewer — a spec audit the build or its project declares: `Workflow <prefix>/workflows/tier2-review.js`
 - spec-review · gov-skeptic — a finding handed on to refute: `Workflow <prefix>/workflows/tier2-review.js`

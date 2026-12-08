@@ -174,10 +174,9 @@ RUN_CLAIMS="off"
 # is inert where `ASKS_CMD` is blank and the build files nothing, and it announces that skip.
 CORE_FLOOR="13:13"
 
-# The recall CLI whose query log the `reuse-probed` Definition-of-Done item reads. REPO-RELATIVE
-# path, and BLANK is the default and means "not adopted": the item then reports an announced SKIP
-# rather than an unmeetable UNMET, so a project that took this kit and not the recall kit is not
-# wedged by a core item it can never satisfy.
+# The recall CLI, the memory-recall kit's why-search. REPO-RELATIVE path, and BLANK is the default
+# and means "not adopted". No Definition-of-Done item reads it: `reuse-probed` reads the build's reuse
+# scout records, never a query log, and taking this key out is a later kit's change.
 #
 # A DECLARATION rather than a path in the driver, for the reason every other key here exists: gov
 # ships its own bytes verbatim, so a `tools/<kit>/` literal in a script arrives unchanged in a tree
@@ -189,10 +188,11 @@ CORE_FLOOR="13:13"
 # dependency.
 RECALL_CLI=""
 
-# OPTIONAL, and the same shape as RECALL_CLI above. The codebase-map probe whose lookup log
-# `reuse-probed` also reads — the OTHER half of the build method's M5 pair. BLANK means that
-# kit is not adopted; the item counts rows from whichever declared logs exist, and announces a
-# skip only when NEITHER CLI is declared.
+# OPTIONAL, and the same shape as RECALL_CLI above. The codebase-map kit's CLI, the house index a
+# reuse scout reads: `<prefix>/codebase-map/house_index.py`. BLANK is the default and means the map
+# is not adopted, so the `reuse-probed` Definition-of-Done item reports an announced SKIP rather than
+# an unmeetable UNMET. Declared, the item reads the build's reuse scout records and is MET when one
+# names a unit of the build; the stale-dossier list reads `map_diff.py` beside it.
 MAP_CLI=""
 
 # OPTIONAL, the same shape again. The spec-token checker `--dispatch` runs over the live tree
