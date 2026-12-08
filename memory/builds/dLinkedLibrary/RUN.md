@@ -426,3 +426,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T09:25:07Z draw · fix-pass · TOOL-dLinkedLibrary-3 · 54/186 · 20261208T092507Z-d4c0b4
 
 2026-12-08T09:25:07Z dispatch · item 7fb74823 TOOL-dLinkedLibrary-3 · reason .lexicon.conf memory/project/landed-steps.txt memory/project/positional-refs.txt memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-3.md
+
+2026-12-08T10:07:38Z dispatch · item 4b9e305b TOOL-dLinkedLibrary-77 · reason tools/memory-tree/adopt_program.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-77-acceptance-ledger.md

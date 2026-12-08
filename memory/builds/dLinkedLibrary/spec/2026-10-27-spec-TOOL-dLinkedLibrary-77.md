@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-77 — the CI census plant pins a job's block under a header that carries node properties or a comment
 
-**Status:** DEFERRED · rev-3 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-3 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,6 +12,7 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-77-deviation-771.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-77-deviation-771.md) | deviation | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-77-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-77-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-77-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-77-2-spec-writer.md) | log | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-77-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-77-build-brief.md) | journal | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-77-rev3-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-77-rev3-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 |
 
