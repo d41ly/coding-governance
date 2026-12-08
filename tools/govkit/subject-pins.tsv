@@ -10,6 +10,7 @@
 # the move appearing in a diff. Whether any given value is RIGHT is a review judgement
 # — the criterion is stated once, at the `subject` field declaration in
 # <prefix>/run-gates/run-gates.sh: ask what a FAILURE of the leg MEANS.
+adopt program selftest	kit	selftests
 agent-cap restatement	repo	product
 agent-cap restatement self-test	kit	selftests
 agent-instructions wiring	repo	wiring
