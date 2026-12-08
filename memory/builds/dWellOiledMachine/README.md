@@ -185,7 +185,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-40 — the commit queue pushes the build's branch as `build.push` says, taking no lander lock and running no bar but a declared branch bar](spec/2026-10-26-spec-TOOL-dWellOiledMachine-40.md) | 23 | 2 | CLOSED | rev-4 | 2026-12-08 |
 | [TOOL-dWellOiledMachine-55 — the transport points in Runtime's `[extend]`: a lease store with git refs its only adapter and its conformance probes, a doorbell, and an offer source](spec/2026-10-26-spec-TOOL-dWellOiledMachine-55.md) | 24 | 2 | CLOSED | rev-6 | 2026-12-08 |
 | [TOOL-dWellOiledMachine-60 — the landing, its lease beat and its `landed` notice in one atomic push, and the commit queue's push through the same fence](spec/2026-10-26-spec-TOOL-dWellOiledMachine-60.md) | 25 | 2 | CLOSED | rev-5 | 2026-12-08 |
-| [TOOL-dWellOiledMachine-58 — the record door: every coordination write bound to its writer's session binding, and the two closing items it admits](spec/2026-10-26-spec-TOOL-dWellOiledMachine-58.md) | 26 | 2 | INPROGRESS | rev-9 | 2026-11-02 |
+| [TOOL-dWellOiledMachine-58 — the record door: every coordination write bound to its writer's session binding, and the two closing items it admits](spec/2026-10-26-spec-TOOL-dWellOiledMachine-58.md) | 26 | 2 | INPROGRESS | rev-10 | 2026-11-02 |
 | [TOOL-dWellOiledMachine-57 — the secret scan over coordination payloads and adapter boundaries, the door's token-shape refusal, and the request record bound to its intake](spec/2026-10-26-spec-TOOL-dWellOiledMachine-57.md) | 27 | 2 | DEFERRED | rev-5 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-63 — the record door's node writer: a sessionless coordination write admitted for this node's own records](spec/2026-10-27-spec-TOOL-dWellOiledMachine-63.md) | 27 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-6 — the supervisor: `resume-tick.sh` grown into the executor's seam, one act session per role act, relaunch by policy, and a reconcile before the first beat](spec/2026-10-26-spec-TOOL-dWellOiledMachine-6.md) | 28 | 2 | DEFERRED | rev-8 | 2026-11-03 |
@@ -285,7 +285,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 541 bound to this build, across 4 record folder(s).
+Records: 544 bound to this build, across 4 record folder(s).
 
 Ids no record names: TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973.
 
@@ -449,7 +449,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-08-prompt-TOOL-dWellOiledMachine-58-handback-brief.md`, `2026-12-08-prompt-TOOL-dWellOiledMachine-58-5-spec-writer.md` and 199 more under prompts/ |
+| briefs | `2026-12-08-prompt-TOOL-dWellOiledMachine-58-second-handback-brief.md`, `2026-12-08-prompt-TOOL-dWellOiledMachine-58-handback-brief.md` and 202 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-55-red-fix-48.md`, `2026-12-08-build-TOOL-dWellOiledMachine-55-red-fix-47.md` and 46 more under build/ |
