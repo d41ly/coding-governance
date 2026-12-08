@@ -1544,7 +1544,7 @@ unset CARD_MEMORY_BOUND
 # `retrofit progress selftest` leg holds.
 mkrepo none-retro
 run_card "retrofit cell: no module is a skipped: line at exit 0" "$R" 0 "retrofit — skipped: no memory-tree retrofit_progress.py resolves in this tree" --card --write --session "$NONCE-t82a"
-mkrepo retrocell; rp_mod="$R/memory-tree/retrofit_progress.py"; mkdir -p "$R/memory-tree"
+mkrepo retrocell; rp_kit=memory-tree; rp_mod="$R/$rp_kit/retrofit_progress.py"; mkdir -p "$R/$rp_kit"
 printf 'print("pa\\tarmed\\t9\\t5\\t2")\nprint("pb\\tabsent\\t-\\t-\\t-")\n' > "$rp_mod"
 commit_all "$R" "the stub progress read"
 read_retro_cell() { awk '/^retrofit — /{f=1; print; next} f && /^  /{print; next} f{exit}' "$R/.git/orientation/$1.md" | tr '\n' '|' | sed 's/|$//'; }
