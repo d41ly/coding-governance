@@ -326,6 +326,11 @@ KINDS = {
                      "Tokens-in", "Tokens-out", "Wall"),
         "closed": (),
     },
+    "quiesce": {   # TOOL-dWellOiledMachine-58 S8: one `--quiesce` of a build, written by `gov_record.py new quiesce`;
+        # `Unit-leases` one `<ref> ack <id>` or `<ref> ceiling <utc>` per held unit lease, `; ` between, or `none`
+        "required": ("Build", "Request", "Unit-leases", "Ceiling-hours"),
+        "closed": (),
+    },
 }
 if set(KINDS) != set(TYPED_RECORD_KINDS):
     raise ImportError("build_records: the kind table and tree_lib.TYPED_RECORD_KINDS differ on "

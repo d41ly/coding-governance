@@ -1,0 +1,443 @@
+#!/usr/bin/env python3
+"""door_fixture.py — the record door's fixture (TOOL-dWellOiledMachine-58 S10).
+
+    python <prefix>/memory-tree/door_fixture.py --case <name> [--verb <GOV_DOOR_VERB>] [--closing <verb>]
+    python <prefix>/memory-tree/door_fixture.py --list
+
+Each case builds a scratch world under %TEMP%: a bare remote and two clones, `a` and `b`, the build `fxFix`
+(its README, units region and one spec, `TOOL-fxFix-1`) and `RUN_CLAIMS` on, with I17 session bindings planted
+through the runtime kit's `session_binding.py set` (§8 F7): `s1` on fleet tag `a` in clone `a` and `s2` on `b`
+in clone `b`, the users `fleet.toml` gives those tags. It drives the coordination verbs of the unattended kit
+found by `resolve_kit_dir`, never `gov_record.py door` itself, then prints one line per observation, its last
+`door-fixture: <case> · <held|MISSED> · exit <n>`, and exits 0 held, 1 missed.
+
+AN IN-PROCESS CASE runs in a bash shell this fixture writes, which sources the driver and runs
+`( load_driver_conf && <plant> && ... )` as the unattended suite's in-process harness does: it overrides
+`derive_mail_ref`, sets `GOVREF_DOOR=()`, or calls `write_lease_tombstone` or `remove_gov_ref` with the
+`GOVREF_` names set as `write_mail_ref` sets them, under the case's `GOV_DOOR_VERB`, printing its line or the
+`GOVREF_WHY` it leaves. `--verb` names that verb for `closing-build`'s in-process delete, and `--closing <verb>`
+adds the name to `DOOR_CLOSING_VERBS` in the door this fixture runs in its own process (`--door-closing`), so
+a plant lives in that shell or that process only and no kit file is edited.
+
+The build is `fxFix`, not the spec's `fx`: the slug grammar refuses a two-letter slug, so `fx` reaches no verb.
+
+WHAT IT DOES NOT CHECK: a remote's own hooks, which the clones turn off; a slow remote, every read local;
+the owner's guarded command, whose terminal a fixture has none of.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.dont_write_bytecode = True
+KIT = pathlib.Path(__file__).resolve().parent
+if str(KIT) not in sys.path:
+    sys.path.insert(0, str(KIT))
+from backlog import resolve_kit_dir  # noqa: E402  the kit's inline copy of the sibling resolver
+import gov_record  # noqa: E402  the door, whose closing verbs `--door-closing` grows in this process only
+import record_kinds  # noqa: E402  the registry `gov_record.py new quiesce` reads, copied into each clone
+from tree_lib import scan_bash  # noqa: E402  the kit's one bash resolver
+
+SAY = "door-fixture"
+CEILING_HOURS = 0.01   # quiesce-ceiling's `runtime.act-ceiling`, past one driver run
+FX, FY, UNIT = "fxFix", "fyFix", "TOOL-fxFix-1"
+#: Each fixture session: its clone, its fleet tag and the user `fleet.toml` gives that tag.
+SESSIONS = {"s1": ("a", "daily-agent"), "s2": ("b", "agent5")}
+CASES = ("own-mail", "cross-session-mail", "foreign-release", "forged-tombstone", "holder-tombstone",
+         "prune-no-lease", "closing-build", "other-mailbox", "quiesce-ceiling", "unwired", "fenced-push-forged")
+#: Each copy of the `gov_ref_sh` block: its kit and its file, found through `resolve_kit_dir`.
+BLOCK_COPIES = (("lib", "gov-ref.sh"), ("unattended", "unattended.sh"), ("run-gates", "post-merge.sh"),
+                ("memory-tree", "gov-claim.sh"), ("runtime", "bindings.sh"))
+CONF = """MEMORY_ROOT=memory
+UNITS_REGION_CUTOFF="2026-08-19"
+SPEC_THIN_CUTOFF=""
+SPEC_AUDIT_DEFAULT=""
+PROMPT_BRIEF_CUTOFF="2099-01-01"
+PROMPT_BRIEF_SKELETON_CUTOFF="2099-01-01"
+LANDER="echo land"
+LANDER_MODE="primary"
+BYPASS_BAN="--no-verify"
+GATE_CMD="true"
+GATE_BOUND="3600"
+GATE_WALL="21600"
+UNIT_STALL_BOUND="1800"
+TASK_STALL_BOUND="5400"
+RESUME_STALE_BOUND="5400"
+WIRING_CHECK="true"
+KEEPALIVE_CREATE="CronCreate"
+KEEPALIVE_DELETE="CronDelete"
+RESUME_SCHEDULE="on"
+RESUME_SCHEDULE_CREATE="TheScheduleCreate"
+RESUME_SCHEDULE_DELETE="TheScheduleDelete"
+RESUME_SCHEDULE_DELAY="1800"
+RESUME_SCHEDULE_LIMIT="6"
+RUN_CLAIMS="on"
+PHASES_EXTRA=""
+DOD_EXTRA=""
+"""
+README = """---
+slug: {slug}
+opened: 2026-12-08
+ids: {unit}
+---
+
+# {slug}
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 1 unit(s)
+
+<!-- gen:build-units -->
+| Unit | Status | Rev | Last change |
+|---|---|---|---|
+| [{unit} — the unit](spec/2026-12-08-spec-{unit}.md) | OPEN | rev-1 | 2026-12-08 |
+<!-- /gen:build-units -->
+<!-- /gen:build-index -->
+"""
+SPEC = """# {unit} — the fixture's unit
+
+**Status:** OPEN · rev-1 · 2026-12-08 · node a · Tier-1
+"""
+
+
+class World:
+    """One scratch world: `top` holding `origin.git`, clones `a` and `b`, and the scratch files a case writes."""
+
+    def __init__(self):
+        self.top = pathlib.Path(tempfile.mkdtemp(prefix="d58-", dir=os.environ.get("TEMP") or None)).absolute()
+        self.driver = resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
+        self.binder = resolve_kit_dir("runtime", "session_binding.py", KIT) / "session_binding.py"
+        found, _tried, refusal = scan_bash(str(self.driver))
+        if not found:
+            raise LookupError(refusal)
+        self.bash = found
+        self.origin = self.top / "origin.git"
+        self.clones = {"a": self.top / "a", "b": self.top / "b"}
+
+    def run_git(self, cwd, *args, check=True):
+        p = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=derive_env(None), input="")
+        if check and p.returncode != 0:
+            raise OSError(f"git {' '.join(args)} exited {p.returncode}: {p.stderr.strip()[-200:]}")
+        return p.stdout.strip()
+
+    def write_world(self, policy=None):
+        """The remote, clone `a` holding the base commit, clone `b` cloned from it, and both bindings."""
+        hooks = self.top / "no-hooks"
+        hooks.mkdir()
+        self.run_git(self.top, "init", "-q", "--bare", "-b", "main", str(self.origin))
+        a = self.clones["a"]
+        self.run_git(self.top, "init", "-q", "-b", "main", str(a))
+        files = {".unattended.conf": CONF, ".memory-tree.conf": 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\n'
+                 'FAMILIES="tooling:TOOL"\n'}
+        for slug in (FX, FY):
+            unit = f"TOOL-{slug}-1"
+            files[f"memory/builds/{slug}/README.md"] = README.format(slug=slug, unit=unit)
+            files[f"memory/builds/{slug}/spec/2026-12-08-spec-{unit}.md"] = SPEC.format(unit=unit)
+        reg = resolve_kit_dir("memory-tree", record_kinds.REGISTRY, KIT) / record_kinds.REGISTRY
+        files[f"{record_kinds.derive_kit_rel()}/{record_kinds.REGISTRY}"] = reg.read_bytes().decode("utf-8")
+        if policy:
+            files[".governance/policy.toml"] = policy
+        for rel, text in files.items():
+            path = a / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(text.encode("utf-8"))
+        self.write_clone_config(a)
+        self.run_git(a, "add", "-A")
+        self.run_git(a, "commit", "-q", "--no-verify", "-m", "the door fixture's base")
+        self.run_git(a, "remote", "add", "origin", str(self.origin))
+        self.run_git(a, "push", "-q", "origin", "main")
+        self.run_git(a, "remote", "set-head", "origin", "-a")
+        self.run_git(self.top, "clone", "-q", str(self.origin), str(self.clones["b"]))
+        self.write_clone_config(self.clones["b"])
+        self.run_git(self.clones["b"], "remote", "set-head", "origin", "-a")
+        for sid, (clone, _user) in SESSIONS.items():
+            self.write_binding(sid, "node", clone)
+
+    def write_clone_config(self, clone):
+        for k, v in (("user.email", "fx@door.test"), ("user.name", "door fixture"), ("core.autocrlf", "false"),
+                     ("core.hooksPath", str(self.top / "no-hooks"))):
+            self.run_git(clone, "config", k, v)
+
+    def write_binding(self, sid, key, value):
+        """One field of `sid`'s I17 binding in its own clone, through the binding store's one writer (§8 F7)."""
+        p = subprocess.run([sys.executable, str(self.binder), "set", sid, key, value],
+                           cwd=str(self.clones[SESSIONS[sid][0]]), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=derive_env(sid))
+        if p.returncode != 0:
+            raise OSError(f"the binding of {sid} did not take {key}={value}: {p.stdout.strip()}")
+
+    def run_driver(self, sid, *argv):
+        """`(exit, output)` of the driver run as a process in `sid`'s clone, as `sid`."""
+        p = subprocess.run([self.bash, str(self.driver), *argv], cwd=str(self.clones[SESSIONS[sid][0]]),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=derive_env(sid),
+                           stdin=subprocess.DEVNULL, timeout=600)
+        return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+    def run_inproc(self, sid, body, **put):
+        """`(exit, output)` of `body` run in a shell that sourced the driver, after `load_driver_conf`, as `sid`:
+        the plant lives in that shell only."""
+        script = self.top / f"plant-{time.time_ns()}.sh"
+        script.write_bytes(('. "$1" || exit 2\n( load_driver_conf || exit 2\n' + body + '\n)\n').encode("utf-8"))
+        env = derive_env(sid)
+        env.update(put)
+        p = subprocess.run([self.bash, str(script), str(self.driver)], cwd=str(self.clones[SESSIONS[sid][0]]),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+                           stdin=subprocess.DEVNULL, timeout=600)
+        return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+    def run_driver_loop(self, sid, verb, *flags):
+        """`(exit, output)` of the loop kit's `loop_transition.py <verb> <flags>` run in `sid`'s clone."""
+        lt = resolve_kit_dir("loop", "loop_transition.py", KIT) / "loop_transition.py"
+        p = subprocess.run([sys.executable, str(lt), verb, *flags], cwd=str(self.clones[SESSIONS[sid][0]]),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=derive_env(sid),
+                           stdin=subprocess.DEVNULL, timeout=600)
+        return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+    def read_remote_ref(self, ref):
+        return self.run_git(self.top, "--git-dir", str(self.origin), "rev-parse", "-q", "--verify", ref, check=False)
+
+    def read_lease_status(self, tail):
+        body = self.run_git(self.top, "--git-dir", str(self.origin), "log", "-1", "--format=%B",
+                            f"refs/gov/leases/{tail}", "--", check=False)
+        return next((ln[len("status: "):] for ln in body.splitlines() if ln.startswith("status: ")), "-")
+
+    def read_remote_refs(self, prefix):
+        return self.run_git(self.top, "--git-dir", str(self.origin), "for-each-ref",
+                            "--format=%(refname) %(objectname)", prefix, check=False)
+
+    def write_body(self, text="the door fixture's message\n"):
+        path = self.top / f"body-{time.time_ns()}.txt"
+        path.write_bytes(text.encode("utf-8"))
+        return str(path)
+
+    def write_post(self, sid, slug):
+        """One `intake` post of `sid` on its own mail ref of `slug`."""
+        return self.run_driver(sid, "--mail", "post", slug, "--to", f"build:{FY if slug == FX else FX}", "--kind",
+                               "intake", "--subject", f"door fixture {sid} {time.time_ns()}", self.write_body())
+
+
+def derive_env(sid):
+    """This process's environment less every `GIT_` variable and the identity a case sets, then `sid`'s."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")
+           and k not in ("GOV_NODE", "GOV_DOOR_VERB", "CLAUDE_CODE_SESSION_ID", "GOV_SESSION_KIND", "GOV_ACT")}
+    env.update(GOV_RUNLOG="0", PYTHONIOENCODING="utf-8")
+    if sid:
+        env.update(CLAUDE_CODE_SESSION_ID=sid, USERNAME=SESSIONS[sid][1], USER=SESSIONS[sid][1])
+    return env
+
+
+#: The in-process delete: `remove_gov_ref <REF> <TIP>` under `$VERB`, the GOVREF_ names as `write_mail_ref` sets them.
+REMOVE_BODY = """export GOV_DOOR_VERB="$VERB"
+resolve_claim_remote >/dev/null || { echo "no remote"; exit 2; }
+[ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+[ -z "$DOOR_CLOSING" ] || GOVREF_DOOR=("$DOOR_PY" "$DOOR_FIXTURE" --door-closing "$DOOR_CLOSING" door)
+resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+remove_gov_ref "$REF" "$TIP"; rc=$?
+echo "remove_gov_ref exit $rc · ${GOVREF_WHY:-deleted}"; exit $rc"""
+#: The in-process tombstone: `write_lease_tombstone <slug> <unit id>` under `$VERB`.
+TOMBSTONE_BODY = """export GOV_DOOR_VERB="$VERB"
+write_lease_tombstone "$SLUG" "$UNIT_ID"; exit $?"""
+
+
+def run_remove(w, sid, ref, verb, closing=""):
+    tip = w.read_remote_ref(ref)
+    return w.run_inproc(sid, REMOVE_BODY, REF=ref, TIP=tip, VERB=verb, DOOR_CLOSING=closing,
+                        DOOR_PY=sys.executable, DOOR_FIXTURE=str(pathlib.Path(__file__).resolve()))
+
+
+def check_case(case, verb, closing):
+    """`(held, lines)` of one case over a fresh world."""
+    lines, misses = [], []
+
+    def check_run(label, rc, out, want_rc, *wants):
+        last = [ln for ln in out.splitlines() if ln.strip()]
+        lines.append(f"{SAY}: {case} · {label} · exit {rc} · {(last or ['nothing'])[-1]}")
+        if rc != want_rc or any(w not in out for w in wants):
+            misses.append(f"{label}: exit {rc}, want {want_rc} and {wants}: {out.strip()[-400:]}")
+
+    def check_fact(label, cond):
+        lines.append(f"{SAY}: {case} · {label} · {'yes' if cond else 'NO'}")
+        if not cond:
+            misses.append(label)
+
+    w = World()
+    try:
+        # 0.01 h, 36 s, not the spec's 0.001 h: 3.6 s is under one driver run here, so a first run could pass it
+        w.write_world(f"[runtime]\nact-ceiling = {CEILING_HOURS}\n" if case == "quiesce-ceiling" else None)
+        mail_a, unit_tail = f"refs/gov/mail/{FX}/a/s1", f"{FX}/unit/{UNIT}"
+        if case == "own-mail":
+            check_run("--mail post as s1 on its own ref", *w.write_post("s1", FX), 0, "mail — posted")
+            check_fact("the remote holds s1's mail ref", bool(w.read_remote_ref(mail_a)))
+        elif case in ("cross-session-mail", "unwired"):
+            w.write_post("s1", FX)
+            before = w.read_remote_ref(mail_a)
+            plant = ('derive_mail_ref() { MAIL_REF="refs/gov/mail/%s/a/s1"; MAIL_WHY=""; printf \'%%s\\n\' "$MAIL_REF"; }'
+                     % FX if case == "cross-session-mail" else "GOVREF_DOOR=()")
+            sid = "s2" if case == "cross-session-mail" else "s1"
+            body = (plant + '\nmain --mail post %s --to build:%s --kind intake --subject planted "$BODY"' % (FX, FY))
+            rc, out = w.run_inproc(sid, body, BODY=w.write_body())
+            if case == "cross-session-mail":
+                check_run("--mail post as s2 onto s1's ref", rc, out, 2, f"door — refused · {mail_a} · cross-session")
+            else:
+                check_run("--mail post with GOVREF_DOOR=()", rc, out, 2, "door — not wired")
+                counts = []
+                for kit, anchor in BLOCK_COPIES:
+                    text = (resolve_kit_dir(kit, anchor, KIT) / anchor).read_bytes().decode("utf-8")
+                    block = text[text.index("# >>> gov_ref_sh"):text.index("# <<< gov_ref_sh")]
+                    counts.append(block.count("GOVREF_DOOR"))
+                lines.append(f"{SAY}: {case} · GOVREF_DOOR in each gov_ref_sh copy · {' '.join(map(str, counts))}")
+                check_fact("every copy counts GOVREF_DOOR alike", len(set(counts)) == 1 and counts[0] > 0)
+            check_fact("the remote's mail ref is unchanged", w.read_remote_ref(mail_a) == before)
+        elif case in ("foreign-release", "forged-tombstone", "holder-tombstone"):
+            check_run("s1 acquires the unit lease", *w.run_driver("s1", "--lease", "acquire", "unit", FX, UNIT), 0)
+            if case == "foreign-release":
+                check_run("s2 releases it --as withdrawn", *w.run_driver("s2", "--lease", "release", "unit", FX, UNIT,
+                                                                   "--as", "withdrawn"),
+                    1, f"lease refused — live-holder · {unit_tail}")
+            elif case == "forged-tombstone":
+                check_run("s2's write_lease_tombstone under lease.release",
+                    *w.run_inproc("s2", TOMBSTONE_BODY, VERB="lease.release", SLUG=FX, UNIT_ID=UNIT),
+                    2, f"door — refused · refs/gov/leases/{unit_tail} · forged-tombstone")
+            else:
+                check_run("s1's write_lease_tombstone under lease.release",
+                    *w.run_inproc("s1", TOMBSTONE_BODY, VERB="lease.release", SLUG=FX, UNIT_ID=UNIT),
+                    0, f"lease — {unit_tail} · released withdrawn")
+            want = "withdrawn" if case == "holder-tombstone" else "live"
+            check_fact(f"the unit lease reads {want}", w.read_lease_status(unit_tail) == want)
+        elif case == "prune-no-lease":
+            check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+            w.write_post("s1", FX)
+            refs = w.read_remote_refs(f"refs/gov/mail/{FX}/")
+            check_run("--unlease as s2, who holds no lease", *w.run_driver("s2", "--unlease", FX), 2, "not-holder")
+            check_fact("every mail ref stays", w.read_remote_refs(f"refs/gov/mail/{FX}/") == refs and bool(refs))
+            w.write_binding("s2", "build", FX)
+            check_run("s2 copies the mail", *w.run_driver_loop("s2", "mail-records", f"--build={FX}"), 0, "record(s)")
+            check_run("s2's remove_gov_ref under life.unlease", *run_remove(w, "s2", mail_a, "life.unlease"), 2,
+                f"door — refused · {mail_a} · not-holder")
+            check_fact("the ref stays", w.read_remote_refs(f"refs/gov/mail/{FX}/") == refs)
+        elif case == "closing-build":
+            check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+            check_run("s2 posts on its own ref of the build", *w.write_post("s2", FX), 0, "mail — posted")
+            mail_b = f"refs/gov/mail/{FX}/b/s2"
+            if not verb:
+                check_run("--unlease as the holder", *w.run_driver("s1", "--unlease", FX), 0, "build lease withdrawn")
+                recs = sorted((w.clones["a"] / "memory" / "builds" / FX / "build").glob("*-mailbox-message-*.md"))
+                texts = [r.read_bytes().decode("utf-8") for r in recs]
+                check_fact("one mailbox-message record per message, each State undisposed",
+                     bool(texts) and all("**State:** undisposed" in t for t in texts))
+                check_fact("s2's mail ref is deleted", not w.read_remote_ref(mail_b))
+                check_fact("the build lease reads withdrawn", w.read_lease_status(f"{FX}/build") == "withdrawn")
+            else:
+                w.write_binding("s1", "build", FX)
+                check_run("s1 copies the mail", *w.run_driver_loop("s1", "mail-records", f"--build={FX}"), 0, "record(s)")
+                rc, out = run_remove(w, "s1", mail_b, verb, closing)
+                if closing == verb:
+                    check_run(f"remove_gov_ref under {verb}, a closing verb here", rc, out, 0, "deleted")
+                    check_fact("the ref is deleted", not w.read_remote_ref(mail_b))
+                else:
+                    check_run(f"remove_gov_ref under {verb}", rc, out, 2, "not-closing-verb")
+                    check_fact("the ref stays", bool(w.read_remote_ref(mail_b)))
+        elif case == "other-mailbox":
+            check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+            w.write_post("s1", FY)
+            mail_y = f"refs/gov/mail/{FY}/a/s1"
+            before = w.read_remote_ref(mail_y)
+            w.write_binding("s1", "build", FX)
+            check_run("the holder's remove_gov_ref of another build's ref", *run_remove(w, "s1", mail_y, "life.unlease"),
+                2, "delete-refused")
+            check_fact("the other build's ref is unchanged", bool(before) and w.read_remote_ref(mail_y) == before)
+        elif case == "quiesce-ceiling":
+            check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+            check_run("s2 acquires the unit lease on b", *w.run_driver("s2", "--lease", "acquire", "unit", FX, UNIT), 0)
+            check_run("--quiesce, the first run", *w.run_driver("s1", "--quiesce", FX), 3, "quiesce — waiting · 1 unit lease(s)")
+            time.sleep(CEILING_HOURS * 3600 + 2)
+            check_run("--quiesce past the ceiling", *w.run_driver("s1", "--quiesce", FX), 0, f"quiesce — done · {FX}")
+            recs = sorted((w.clones["a"] / "memory" / "builds" / FX / "build").glob("*-quiesce-*.md"))
+            text = recs[-1].read_bytes().decode("utf-8") if recs else ""
+            entries = [e.split() for v in gov_record.read_field_lines(text, "Unit-leases") for e in v.split(";")]
+            check_fact("the quiesce record's Unit-leases names ceiling",
+                 any(e[:2] == [f"refs/gov/leases/{unit_tail}", "ceiling"] for e in entries))
+            check_run("--unlease", *w.run_driver("s1", "--unlease", FX), 0, "build lease withdrawn")
+            check_fact("the unit lease reads withdrawn", w.read_lease_status(unit_tail) == "withdrawn")
+            w2 = World()
+            try:
+                w2.write_world()
+                check_run("no quiesce · s1 acquires the build lease", *w2.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+                check_run("no quiesce · s2 acquires the unit lease", *w2.run_driver("s2", "--lease", "acquire", "unit", FX, UNIT), 0)
+                check_run("no quiesce · --unlease", *w2.run_driver("s1", "--unlease", FX), 2,
+                    f"door — refused · refs/gov/leases/{unit_tail} · forged-tombstone")
+                check_fact("no quiesce · the unit lease stays live", w2.read_lease_status(unit_tail) == "live")
+            finally:
+                shutil.rmtree(w2.top, ignore_errors=True)
+        elif case == "fenced-push-forged":
+            check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+            rc, out = run_fenced_push(w)
+            check_run("run_build_push with a beat naming s2", rc, out, 1,
+                f"door — refused · refs/gov/leases/{FX}/build · cross-session")
+    finally:
+        shutil.rmtree(w.top, ignore_errors=True)
+    return not misses, lines + [f"{SAY}: {case} · miss · {m}" for m in misses]
+
+
+def run_fenced_push(w):
+    """AC9: the commit queue's `run_build_push` in clone `a` as `s1`, its fence read planted to hand a beat whose
+    record names `s2`; `(exit, output)`, exit 1 where the push was refused and the branch and lease stayed."""
+    rt = resolve_kit_dir("runtime", "commit_queue.py", KIT)
+    lease = f"refs/gov/leases/{FX}/build"
+    tip = w.read_remote_ref(lease)
+    a = w.clones["a"]
+    w.run_git(a, "fetch", "-q", "origin", f"+{lease}:refs/gov/remote/leases/{FX}/build")
+    record = w.run_git(a, "log", "-1", "--format=%B", tip).replace("session: s1", "session: s2")
+    tree = w.run_git(a, "mktree")
+    beat = subprocess.run(["git", "commit-tree", tree, "-p", tip, "-m", record], cwd=str(a), capture_output=True,
+                          text=True, encoding="utf-8", env=dict(derive_env("s1"), GIT_AUTHOR_NAME="gov-claim",
+                          GIT_AUTHOR_EMAIL="gov-claim@invalid", GIT_COMMITTER_NAME="gov-claim",
+                          GIT_COMMITTER_EMAIL="gov-claim@invalid")).stdout.strip()
+    w.run_git(a, "checkout", "-q", "-b", f"build/{FX}")
+    w.run_git(a, "commit", "-q", "--allow-empty", "--no-verify", "-m", "a pass")
+    script = ("import sys, os; sys.path.insert(0, sys.argv[1]); os.chdir(sys.argv[2]); import commit_queue as q\n"
+              "q.read_build_fence = lambda repo, build: (sys.argv[3], sys.argv[4], sys.argv[5])\n"
+              "ok, line = q.run_build_push(sys.argv[2], 'build/%s', 'pass-commit', '%s')\nsys.exit(0 if ok else 1)\n"
+              % (FX, FX))
+    p = subprocess.run([sys.executable, "-c", script, str(rt), str(a), lease, tip, beat], cwd=str(a),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=derive_env("s1"),
+                       stdin=subprocess.DEVNULL, timeout=600)
+    out = (p.stdout + p.stderr).replace("\r", "")
+    unchanged = w.read_remote_ref(lease) == tip and not w.read_remote_ref(f"refs/heads/build/{FX}")
+    out += f"\n{SAY}: the remote's branch and lease {'unchanged' if unchanged else 'MOVED'}\n"
+    return (p.returncode if unchanged else 9), out
+
+
+def main(argv):
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8", errors="replace")
+    if argv[:1] == ["--door-closing"] and len(argv) >= 3:
+        gov_record.DOOR_CLOSING_VERBS = gov_record.DOOR_CLOSING_VERBS + (argv[1],)
+        return gov_record.main(argv[2:])
+    ap = argparse.ArgumentParser(prog="door_fixture.py", description=__doc__.split("\n\n")[0])
+    ap.add_argument("--case", choices=CASES)
+    ap.add_argument("--verb", default="")
+    ap.add_argument("--closing", default="")
+    ap.add_argument("--list", action="store_true")
+    a = ap.parse_args(argv)
+    if a.list or not a.case:
+        print("\n".join(CASES))
+        return 0 if a.list else 2
+    try:
+        held, lines = check_case(a.case, a.verb, a.closing)
+    except (OSError, LookupError, subprocess.SubprocessError) as exc:
+        held, lines = False, [f"{SAY}: {a.case} · raised {type(exc).__name__}: {exc}"]
+    for line in lines:
+        print(line)
+    print(f"{SAY}: {a.case} · {'held' if held else 'MISSED'} · exit {0 if held else 1}")
+    return 0 if held else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

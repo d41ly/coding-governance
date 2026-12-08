@@ -912,6 +912,14 @@ from the lander's own clone leaves them as they were.
 
 A failed push leaves the commit where it is; the next due push carries it.
 
+**The record door judges the beat.** Before the fenced push, `gov_record.py door` judges the beat as a
+coordination write, under `GOV_DOOR_VERB=build.push`: its `session` must be your session's
+(`CLAUDE_CODE_SESSION_ID`, its binding read through `session_binding.py`). A refusal pushes nothing and prints
+`build push — not pushed: door — refused · <ref> · <reason>`. The lander judges its fence and its landed notice
+the same way, under `land`. The door's limit: a process outside the door that holds push rights to the remote
+is not stopped, and the verb and the binding file are your node's to forge; the git server is the floor.
+The verbs guide's door section lists the reasons.
+
 **What a successor reads.** On another node, fetch `refs/heads/<branch>`: `next.py` and the card's
 `## pointers` are derived from that branch's commits, so the `next —` line names the first unit with no
 witness on it, and the closing review over `<base>..<branch>` sees every pushed return.

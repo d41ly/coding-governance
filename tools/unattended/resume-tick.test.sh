@@ -888,6 +888,9 @@ rm -rf "$G12"
 # ---- holder's own --resume under the lease's session and pid reads that claim as its own. The record
 # ---- carries every lease fact, so each comparison has a value to miss. RED against a driver whose
 # ---- claim write reads the session back from the environment: `absent`, then check 108.
+# ---- THE RECORD DOOR (TOOL-dWellOiledMachine-58 §8 F7): a write with no session id is refused `no-session`,
+# ---- so this sessionless tick's renewal and create are refused, and this arm reds, until
+# ---- TOOL-dWellOiledMachine-63 gives the tick the lease's session; it plants no binding, having no session.
 CONF_EXTRA="$(printf 'RESUME_STALE_BOUND="1800"\nRUN_CLAIMS="on"')" build_fixture 999999999
 G11="$GITTMP/rt-origin11.git"; rm -rf "$G11"; git init -q --bare "$G11"
 G11_HOST=$(read_host_name)

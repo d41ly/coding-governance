@@ -1827,6 +1827,9 @@ def test_queue_fence():
         run_git("clone", "-q", origin.as_posix(), "nb")
         env = {**SCRATCH_ENV, "GOV_NODE_HOME": str(top / "home"), "USERNAME": "daily-agent", "USER": "daily-agent",
                "GOV_RUNLOG": "0", "CLAUDE_CODE_SESSION_ID": "sq", "PYTHONIOENCODING": "utf-8"}
+        for clone, tag in ((na, "a"), (nb, "b")):   # the record door's writer, bound in each clone (WOM58 §8 F7)
+            subprocess.run([sys.executable, str(HERE / "session_binding.py"), "set", "sq", "node", tag], cwd=clone,
+                           env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 
         def run_driver(clone, *args, user="daily-agent"):
             p = subprocess.run(["bash", str(clone / HERE.parent.name / unatt.name / "unattended.sh"), *args], cwd=clone,

@@ -178,6 +178,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "DoorUnread",
+      "kind": "class",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "Dossier",
       "kind": "class",
       "file": "tools/codebase-map/map_lib.py"
@@ -891,6 +896,11 @@
       "id": "WorkspaceRefused",
       "kind": "class",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "World",
+      "kind": "class",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "a2tree",
@@ -7200,6 +7210,11 @@
     {
       "id": "check_case",
       "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "check_case",
+      "kind": "function",
       "file": "tools/runtime/dispatch.test.sh"
     },
     {
@@ -7379,6 +7394,11 @@
     },
     {
       "id": "check_clean",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_closing_writer",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
@@ -10413,6 +10433,16 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "check_push_door",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "check_push_door",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
       "id": "check_push_range",
       "kind": "function",
       "file": "tools/loop/guard.py"
@@ -10426,6 +10456,11 @@
       "id": "check_python_floor",
       "kind": "function",
       "file": "tools/workflows/render_lenses.py"
+    },
+    {
+      "id": "check_quiesce_names",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "check_quiet",
@@ -12751,6 +12786,11 @@
       "id": "check_write_tree_usage",
       "kind": "function",
       "file": "tools/loop/guard.py"
+    },
+    {
+      "id": "check_writer_binding",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "check_writes_intersect",
@@ -15323,6 +15363,11 @@
       "file": "tools/playbook/row_checks.py"
     },
     {
+      "id": "derive_env",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
       "id": "derive_env_digest",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -17581,6 +17626,11 @@
       "id": "derive_ref_parts",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "derive_ref_segment",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "derive_ref_segment",
@@ -22655,6 +22705,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
@@ -27403,9 +27458,19 @@
       "file": "tools/runtime/commit_queue.py"
     },
     {
+      "id": "read_build_files",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "read_build_headers",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "read_build_holder",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "read_build_item_rows",
@@ -28483,6 +28548,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "read_door_record",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "read_doors",
       "kind": "function",
       "file": "tools/playbook/writing_practice.py"
@@ -28776,6 +28846,11 @@
       "id": "read_field_fa12",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "read_field_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "read_file",
@@ -30216,6 +30291,11 @@
       "id": "read_lease_renewal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_lease_slug",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "read_lease_verdict",
@@ -32066,6 +32146,11 @@
       "id": "read_pybin_alias",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_quiesce_leases",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_range",
@@ -35051,6 +35136,11 @@
       "id": "read_worktrees",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "read_writer_binding",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "read_writer_fns",
@@ -39788,6 +39878,11 @@
       "file": "tools/loop/probe.py"
     },
     {
+      "id": "resolve_gov_door",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "resolve_gov_pin",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -43480,7 +43575,17 @@
     {
       "id": "run_door",
       "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "run_door",
+      "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "run_door_git",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "run_down",
@@ -43646,6 +43751,11 @@
       "id": "run_fence_land",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "run_fenced_push",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "run_find",
@@ -46058,6 +46168,11 @@
       "file": "tools/runtime/commit_queue.py"
     },
     {
+      "id": "run_quiesce_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "run_quiet_leg",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -46211,6 +46326,11 @@
       "id": "run_remote_plant",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "run_remove",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "run_rename",
@@ -47291,6 +47411,11 @@
       "id": "run_unit_drift",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "run_unlease_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "run_update",
@@ -53368,6 +53493,11 @@
       "file": "tools/runtime/bindings.sh"
     },
     {
+      "id": "write_binding_build",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_binding_text",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
@@ -54948,6 +55078,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_lease_tombstone",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_ledger",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
@@ -56438,6 +56573,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "write_undisposed_records",
+      "kind": "function",
+      "file": "tools/loop/loop_transition.py"
+    },
+    {
       "id": "write_unit_plant",
       "kind": "function",
       "file": "tools/playbook/pins.py"
@@ -56536,6 +56676,11 @@
       "id": "write_worktree_hooks_path",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "write_writer_binding",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "wrongShellAt",

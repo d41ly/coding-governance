@@ -22,9 +22,9 @@ paths through `enqueue_commit`, one commit per return, pushes where `derive_push
 event is due, and ends with the `next —` line `next.py --tail <build>` prints. `event` is one of `PUSH_EVENTS`;
 each value pushes on its own events and on `landing`, `every-item` on `pass-commit` too, a pass commit being an
 item's witness; the branch pushed is the one the workspace has checked out, the build branch in `_build`.
-`run_build_push(repo, branch, event)` is one `git push <remote> HEAD:refs/heads/<branch>` in `repo`, the remote
-the ladder `facts.resolve_remote` answers, printing `build push — <branch> <sha8> · <event>` or `build push —
-not pushed: <why>`. It reads and writes no file of the lander's and waits on none; its bar is whatever the
+`run_build_push(repo, branch, event, build=None)` is one `git push <remote> HEAD:refs/heads/<branch>` in `repo`,
+the remote the ladder `facts.resolve_remote` answers, printing `build push — <branch> <sha8> · <event>` or `build
+push — not pushed: <why>`; given `build`, through its fence and the record door. It reads and writes no file of the lander's and waits on none; its bar is whatever the
 pre-push hook runs on a non-default push, a declared branch bar or none. A failed push leaves the commit in
 place, and the next due push carries it.
 
@@ -176,22 +176,44 @@ def read_build_fence(repo, build):
     return f"lease refused · {said}"
 
 
+def check_push_door(repo, ref, tip, src):
+    """TOOL-dWellOiledMachine-58 S2: the memory-tree kit's `gov_record.py door <ref> <tip> <src>` run in `repo` for a
+    coordination refspec pushed outside `write_gov_ref`, under GOV_DOOR_VERB `build.push`; -> None admitted, else
+    the door's line, a door that does not resolve or answer `door — not wired · <why>`. Its stderr is this
+    process's, so the owner's terminal reaches it."""
+    try:
+        door = launch.resolve_kit_dir("memory-tree", "gov_record.py", HERE) / "gov_record.py"
+        p = subprocess.run([sys.executable, str(door), "door", ref, tip, src], cwd=str(repo), stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", timeout=GIT_BOUND,
+                           env=dict({k: v for k, v in os.environ.items() if k not in GIT_ENV_LEAKS},
+                                    GOV_DOOR_VERB="build.push"))
+    except (OSError, LookupError, subprocess.TimeoutExpired) as exc:
+        return f"door — not wired · {ref} · {exc}"
+    if p.returncode == 0:
+        return None
+    return ([ln for ln in p.stdout.replace("\r", "").split("\n") if ln] or [f"door — refused · {ref} · exit {p.returncode}"])[-1]
+
+
 def run_build_push(repo, branch, event, build=None) -> tuple:
     """S3: HEAD's sha pushed to `refs/heads/<branch>` of the ladder's remote; -> (pushed, its one line, printed).
     No lander file is read or written, and nothing is waited on but the push and the hook git runs for it.
     THROUGH THE FENCE (TOOL-dWellOiledMachine-60 S7): given `build`, `read_build_fence` runs once per push; a
     fence line pushes the branch and the beat in ONE `git push --atomic` under `--force-with-lease=<lease>:<tip>`,
     so a lease taken over since the read lands nothing; `fence — none` pushes the branch alone; a refusal
-    pushes nothing."""
+    pushes nothing. THE RECORD DOOR (TOOL-dWellOiledMachine-58 S2): the beat is a coordination write outside
+    `write_gov_ref`, so `check_push_door` judges it first, and a refusal pushes nothing."""
     rc, sha, err = run_git(repo, "rev-parse", "--verify", "-q", "HEAD")
     remote, _branch, _observed, refusal = facts.resolve_remote(repo)
     fence = read_build_fence(repo, build) if build and not rc and remote else None
+    door = check_push_door(repo, *fence) if fence and not isinstance(fence, str) else None
     if rc:
         why = f"no commit at HEAD: {err or '-'}"
     elif not remote:
         why = refusal or "no remote"
     elif isinstance(fence, str):
         why = fence
+    elif door:
+        why = door
     else:
         argv = ["push", "-q", remote, f"HEAD:refs/heads/{branch}"]
         if fence:

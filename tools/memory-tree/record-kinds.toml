@@ -941,3 +941,17 @@ readers-none = "read by the runtime kit's sweep and allocator, never filled into
 lifecycle = "current-state"
 check = "runtime workspace fixtures"
 purpose = { text = "one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-11.md:74" }
+
+[[record-kind]]
+name = "quiesce"
+tag = "record.quiesce"
+layer = "layer.runtime"
+home = "memory/builds/*/build/*-quiesce-*.md"
+id-rule = "<date>-build-<unit id>-quiesce-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.quiesce.required", fields = ["Build", "Request", "Unit-leases", "Ceiling-hours"] }
+writer = "gov_record.py new quiesce"
+readers = []
+readers-none = "read by the door's S4 rule, never handed to a work order"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "one --quiesce of a build: each held unit lease's ack or ceiling, read by the record door's tombstone rule", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-58.md:110" }

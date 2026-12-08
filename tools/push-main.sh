@@ -318,6 +318,8 @@ export GIT_SSH_COMMAND
 derive_push_failure() {  # -> refused | unreachable | unchanged | refenced | fenced | unfenced | race on stdout
   local tok msg lt fr ft rc
   tok=""; msg=""
+  # THE RECORD DOOR REFUSED BEFORE ANY PUSH (TOOL-dWellOiledMachine-58 S2): its line is printed.
+  [ -z "$PUSH_DOOR_REFUSED" ] || { echo refused; return 0; }
   [ -f "$refusal" ] && IFS=$'\t' read -r tok msg < "$refusal"
   case "$tok" in
     gate-red)
@@ -671,6 +673,8 @@ read_fence_line() {  # [tip a failed push fenced on] -> 0 with FENCE_REF, FENCE_
 NOTICE_REF=""; NOTICE_TIP=""; NOTICE_CHAIN=""
 # The refspecs the landing's push sent, for `derive_push_failure`'s `unfenced` line (S5).
 PUSH_REFSPECS=""
+# Set where the record door refused a coordination refspec before the push (TOOL-dWellOiledMachine-58 S2).
+PUSH_DOOR_REFUSED=""
 
 # `read_notice_line <sha>` asks the driver beside this lander for the `landed` notice of the sha it will
 # push, `--mail landing <slug> <sha>`, once per fenced attempt after the fence read, so a `refenced`
@@ -709,6 +713,23 @@ read_notice_line() {  # sha to push -> 0 with NOTICE_REF, NOTICE_TIP and NOTICE_
   return 1
 }
 
+# THE RECORD DOOR ON THE LANDING'S COORDINATION REFSPECS (TOOL-dWellOiledMachine-58 S2): the lease beat and
+# the notice chain are pushed here, outside `write_gov_ref`, so each runs the memory-tree kit's
+# `gov_record.py door <ref> <tip read> <src>` first, under GOV_DOOR_VERB `land`; a refusal, or a door that
+# does not resolve, prints its line and pushes nothing. Its stderr is this lander's, so the owner's
+# terminal reaches it.
+check_push_door() {  # ref · tip read or empty · src -> 0 admitted; 1 refused, its line printed
+  local got out
+  if ! got=$(resolve_lander_kit memory-tree gov_record.py); then
+    echo "push-main: door — not wired · $1 · $got, so the landing's coordination write is refused; nothing was pushed." >&2
+    return 1
+  fi
+  out=$(GOV_DOOR_VERB=land "${got%%$'\t'*}" "$top/${got#*$'\t'}/gov_record.py" door "$1" "$2" "$3") && return 0
+  out=${out//$'\r'/}
+  echo "push-main: ${out##*$'\n'} — nothing was pushed." >&2
+  return 1
+}
+
 # `write_effect_push <refspec>` is the landing's one push. With no fence it is the single-ref push
 # both paths always made; with one, the refspec and the beat go in ONE `--atomic` push whose lease is
 # the fence's tip, and once it lands the beat joins this node's change feed (TOOL-dPlacedRequest-13).
@@ -729,6 +750,9 @@ write_effect_push() {  # refspec -> git's exit
     leases+=("--force-with-lease=$NOTICE_REF:$NOTICE_TIP"); specs+=("$NOTICE_CHAIN:$NOTICE_REF")
   fi
   PUSH_REFSPECS="${specs[*]}"
+  PUSH_DOOR_REFUSED=""
+  check_push_door "$FENCE_REF" "$FENCE_TIP" "$FENCE_BEAT" || { PUSH_DOOR_REFUSED=1; return 1; }
+  [ -z "$NOTICE_REF" ] || check_push_door "$NOTICE_REF" "$NOTICE_TIP" "$NOTICE_CHAIN" || { PUSH_DOOR_REFUSED=1; return 1; }
   git push --atomic "${leases[@]}" "$remote" "${specs[@]}" >&2 && rc=0 || rc=$?
   [ "$rc" = 0 ] || return "$rc"
   write_feed_success "$FENCE_REF" "$FENCE_BEAT"   # the cache names the landed beat (TOOL-dPlacedRequest-34 S6)

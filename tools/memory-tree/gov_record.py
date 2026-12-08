@@ -12,6 +12,7 @@
     python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>]
     python <prefix>/memory-tree/gov_record.py show <key>[#<tag>][@<blob>]
     python <prefix>/memory-tree/gov_record.py budget --role <role> <key>...
+    python <prefix>/memory-tree/gov_record.py door <ref> <expected sha or empty> <src or empty>
 
 It stands in for `gov record` the way `gov_tag.py` stands in for `gov tag`, and runs in the repository at
 the current directory. A kind is written here only where its `[[record-kind]]` row in `record-kinds.toml`
@@ -47,6 +48,10 @@ Exit and stdout: 0 `wrote <path> key <content key>` · 0 `exists <path> key <con
 The read verbs write nothing in the tree (TOOL-dTotalRecall-9): `find` lists at most 40 records, never
 their content, `show` prints one record or one section of it, and `budget` sums a role's read set against
 `memory.item-budget`; `record_find.py` beside this door holds all three and says what each prints.
+`door` is the coordination write's door (TOOL-dWellOiledMachine-58), `check_writer_binding`: exit 0 admitted, 1
+`door — refused · <ref> · <reason>`, 2 `door — unread · <ref> · <why>` where git cannot say what the write is.
+THE LIMIT: a process outside the door that holds push rights to the remote is not stopped; under Codex the git
+boundary is the floor.
 WHAT IT DOES NOT CHECK: whether a cause is reached
 from a root, which `record_causes.py --check` grades; whether a record written by hand in a spelling the door
 does not render says what a call says, since it keys as another record.
@@ -394,7 +399,232 @@ def run_read_verb(root, verb, argv):
     return rc
 
 
+#: The closing verbs (TOOL-dWellOiledMachine-58 S6): a `GOV_DOOR_VERB` named here may prune its own build's mail
+#: and tombstone a unit lease its quiesce record names; dShippedRelease's `deploy.unlease` and dTendedCadence's
+#: prune each join in their own unit. A name outside the tuple is no closing verb.
+DOOR_CLOSING_VERBS = ("life.unlease",)
+#: The coordination namespaces `write_gov_ref` runs the door for (S2).
+DOOR_NAMESPACES = ("refs/gov/leases/", "refs/gov/mail/", "refs/gov/requests/", "refs/gov/runs/")
+
+
+class DoorUnread(Exception):
+    """git could not say what the write is: the door's exit 2."""
+
+
+def run_door_git(args):
+    """git's stdout for `args` in the working directory; DoorUnread naming the call where git refuses."""
+    p = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        raise DoorUnread(f"git {' '.join(args)} exited {p.returncode}: {p.stderr.strip()[-160:]}")
+    return p.stdout
+
+
+def read_door_record(sha):
+    """The `key: value` lines of commit `sha`'s message body, the first of each key kept."""
+    text = run_door_git(["cat-file", "commit", sha]).replace("\r\n", "\n")
+    body = text.split("\n\n", 1)[1] if "\n\n" in text else ""
+    keys = {}
+    for line in body.split("\n"):
+        key, sep, value = line.partition(": ")
+        if sep and key and " " not in key and key not in keys:
+            keys[key] = value.strip()
+    return keys
+
+
+def derive_ref_segment(text):
+    """`unattended.sh#derive_ref_segment` in Python: every byte outside [A-Za-z0-9_-] as %HH."""
+    ok = set(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
+    return "".join(chr(b) if b in ok else f"%{b:02X}" for b in text.encode("utf-8"))
+
+
+def read_lease_slug(ref):
+    """The build slug of a `refs/gov/leases/<slug>/build` or `.../<slug>/unit/<id>` ref, else None."""
+    parts = ref[len("refs/gov/leases/"):].split("/")
+    if len(parts) == 2 and parts[1] == "build" or len(parts) == 3 and parts[1] == "unit":
+        return parts[0]
+    return None
+
+
+def read_writer_binding(sid):
+    """The header of `sid`'s I17 session binding (TOOL-dWellOiledMachine-12 S1) read through `session_binding.py
+    read <sid>`, a subprocess, since a kit imports no sibling kit; None where there is none."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        rt = resolve_kit_dir("runtime", "session_binding.py", KIT)
+    except LookupError as exc:
+        raise DoorUnread(f"no runtime kit resolves, so no session binding reads: {exc}") from None
+    p = subprocess.run([sys.executable, str(pathlib.Path(rt, "session_binding.py")), "read", sid],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        return None
+    header = {}
+    for line in p.stdout.replace("\r\n", "\n").split("\n"):
+        if line.startswith("## ") or line == "<!-- card -->":
+            break
+        key, sep, value = line.partition(": ")
+        if sep:
+            header[key] = value.strip()
+    return header
+
+
+def read_build_holder(root, slug):
+    """True where this session holds the build lease of `slug`: `placement.read_lease_class` reads it `mine`, as
+    `build_records.read_mint_authority` reads it; `free` or any fact is no holder."""
+    from backlog import resolve_kit_dir   # noqa: E402
+    try:
+        loop = resolve_kit_dir("loop", "placement.py", KIT)
+    except LookupError:
+        return False
+    if str(loop) not in sys.path:
+        sys.path.insert(0, str(loop))
+    import placement  # noqa: E402  the loop kit's lease comparison, kept one
+    return placement.read_lease_class(root, slug) == "mine"
+
+
+def read_build_files(root, slug, kind):
+    """The text of each `<memory root>/builds/<slug>/build/<date>-build-<id>-<kind>-<n>.md` record in the working
+    tree, oldest first: by its date, then its `<n>`."""
+    import re
+    conf = build_records.read_design_conf(root)
+    folder = pathlib.Path(root, (conf.get("MEMORY_ROOT") or "memory").strip().strip("/"), "builds", slug, "build")
+
+    def derive_order(p):
+        m = re.search(r"-(\d+)\.md$", p.name)
+        return p.name[:10], int(m.group(1)) if m else 0
+    return [p.read_bytes().decode("utf-8", "replace") for p in sorted(folder.glob(f"*-{kind}-*.md"), key=derive_order)]
+
+
+def read_field_lines(text, name):
+    """Each value of a `**<name>:**` line of a record's text, bare or as a `- ` list item."""
+    head = f"**{name}:**"
+    lines = (ln[2:] if ln.startswith("- ") else ln for ln in text.replace("\r\n", "\n").split("\n"))
+    return [ln[len(head):].strip() for ln in lines if ln.startswith(head)]
+
+
+def check_quiesce_names(root, slug, ref):
+    """True where the build's newest `quiesce` record (S8) names `ref` `ack` or `ceiling` on its `Unit-leases`
+    line, one `<ref> ack <id>` or `<ref> ceiling <utc>` entry per held unit lease, `;`-separated."""
+    recs = read_build_files(root, slug, "quiesce")
+    if not recs:
+        return False
+    for line in read_field_lines(recs[-1], "Unit-leases"):
+        for entry in line.split(";"):
+            words = entry.split()
+            if len(words) >= 2 and words[0] in (ref, ref[len("refs/gov/leases/"):]) and words[1] in ("ack", "ceiling"):
+                return True
+    return False
+
+
+def check_writer_binding(ref, expected, src, binding, verb):
+    """THE DOOR (TOOL-dWellOiledMachine-58 S1, I32): None where the write of `ref` from `expected` (the tip read,
+    empty for a create) to `src` (empty for a delete) is admitted to the writer whose session binding header is
+    `binding`, under `GOV_DOOR_VERB` `verb`; else the one reason word. DoorUnread where git cannot say.
+    S3, THE WRITE RULE: each first-parent commit of `<expected>..<src>` is judged, and on a create the chain down
+    to its root, except under `refs/gov/leases/` and `refs/gov/runs/`, whose create is parented on the feed's or
+    the legacy tip, so `src` alone is judged there. A mail write is admitted only on
+    `refs/gov/mail/<slug>/<binding node>/<derive_ref_segment(binding session)>`, its `from-tag` and
+    `from-session` naming the same; a lease, run or request record only where its `session` and `fleet-tag`
+    keys, those it carries, name the writer, so a run claim's `session` copied from its run-state file is
+    compared with the writer alone (§8 F9); else `cross-session`.
+    S4, THE TOMBSTONE RULE: a `refs/gov/leases/` record whose `status` is `landed` or `withdrawn` is admitted
+    where the tip read names the writer, under `lease.take-over`, or under a closing verb with the writer
+    holding the build lease and, for a unit lease another holds, the build's newest quiesce record naming it
+    `ack` or `ceiling`; else `forged-tombstone`.
+    S5, THE PRUNE RULE: an empty `src` deletes. A mail ref of a build other than the binding's `build`, the
+    closing build, is `delete-refused` before any holder check; of that build it is admitted under a closing
+    verb (`not-closing-verb`), every message id on it copied to a `mailbox-message` record (`not-copied`) and
+    the writer holding the build lease or acting as the owner's guarded command, an `owner: yes` binding
+    with the door's stderr a terminal (`not-holder`). `lease.prune` of a `refs/gov/leases/run/` or legacy
+    `refs/gov/runs/` ref is admitted as TOOL-dPlacedRequest-16 S7 states it; every other delete is
+    `delete-refused`.
+    THE LIMIT: a process outside the door that holds push rights to the remote is not stopped, and
+    `GOV_DOOR_VERB` and the binding file are this node's to forge; the git boundary is the floor.
+    WHAT IT DOES NOT CHECK: a secret in the write (TOOL-dWellOiledMachine-57); an act binding
+    (TOOL-dWellOiledMachine-7)."""
+    if binding is None:
+        return "no-binding"
+    sid, node = binding.get("session", ""), binding.get("node", "")
+    root = pathlib.Path(run_door_git(["rev-parse", "--show-toplevel"]).strip())
+    if not src:
+        if ref.startswith("refs/gov/mail/"):
+            slug = ref[len("refs/gov/mail/"):].split("/")[0]
+            if slug != binding.get("build"):
+                return "delete-refused"
+            if verb not in DOOR_CLOSING_VERBS:
+                return "not-closing-verb"
+            chain = run_door_git(["rev-list", "--first-parent", expected]).split()
+            ids = {read_door_record(c).get("id") for c in chain}
+            copied = {i for t in read_build_files(root, slug, "mailbox-message") for i in read_field_lines(t, "Id")}
+            if not ids <= copied:
+                return "not-copied"
+            owner = binding.get("owner") == "yes" and sys.stderr.isatty()
+            return None if owner or read_build_holder(root, slug) else "not-holder"
+        if verb == "lease.prune" and ref.startswith(("refs/gov/leases/run/", "refs/gov/runs/")):
+            return None
+        return "delete-refused"
+    if expected:
+        span = [src, f"^{expected}"]
+    elif ref.startswith(("refs/gov/leases/", "refs/gov/runs/")):
+        span = ["--max-count=1", src]
+    else:
+        span = [src]
+    commits = run_door_git(["rev-list", "--first-parent", *span]).split()
+    if ref.startswith("refs/gov/mail/"):
+        parts = ref.split("/")
+        if len(parts) != 6 or parts[4] != node or parts[5] != derive_ref_segment(sid):
+            return "cross-session"
+        for c in commits:
+            rec = read_door_record(c)
+            if rec.get("from-tag", node) != node or rec.get("from-session", sid) != sid:
+                return "cross-session"
+        return None
+    for c in commits:
+        rec = read_door_record(c)
+        if rec.get("session", sid) != sid or rec.get("fleet-tag", node) != node:
+            return "cross-session"
+        if ref.startswith("refs/gov/leases/") and rec.get("status") in ("landed", "withdrawn"):
+            tip = read_door_record(expected) if expected else {}
+            if tip.get("session") == sid and tip.get("fleet-tag", node) == node:
+                continue
+            if verb == "lease.take-over":
+                continue
+            slug = read_lease_slug(ref)
+            if verb in DOOR_CLOSING_VERBS and slug and read_build_holder(root, slug) and (
+                    ref.endswith("/build") or check_quiesce_names(root, slug, ref)):
+                continue
+            return "forged-tombstone"
+    return None
+
+
+def run_door(argv):
+    """`door <ref> <expected or empty> <src or empty>`: the writer `CLAUDE_CODE_SESSION_ID`, its binding read
+    through `read_writer_binding`, the verb `GOV_DOOR_VERB`; exit 0 admitted, 1 refused, 2 unread."""
+    import os
+    if len(argv) != 3:
+        print("door — unread · the form is door <ref> <expected sha or empty> <src or empty>")
+        return 2
+    ref, expected, src = argv
+    if not ref.startswith(DOOR_NAMESPACES):
+        return 0
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    try:
+        if not sid or sid == "absent":
+            why = "no-session"
+        else:
+            verb = os.environ.get("GOV_DOOR_VERB", "")
+            why = check_writer_binding(ref, expected, src, read_writer_binding(sid), verb)
+    except DoorUnread as exc:
+        print(f"door — unread · {ref} · {exc}")
+        return 2
+    if why:
+        print(f"door — refused · {ref} · {why}")
+        return 1
+    return 0
+
+
 def main(argv):
+    if argv[:1] == ["door"]:
+        return run_door(argv[1:])
     if argv[:1] in (["find"], ["show"], ["budget"]):
         p = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8")
         if p.returncode != 0:

@@ -46,6 +46,8 @@
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
 #   unattended.sh --lease show build <slug>                        # one build lease's witness alone, read-only, or `-` where it holds none or no lease exists
 #   unattended.sh --lease prune [<kind> <name> [<sub>]]            # delete each run lease and legacy run claim terminal past leases.queued-claim-days; never a build or unit lease
+#   unattended.sh --quiesce <slug> [--request <id>]                # life.quiesce: hold the run, ask each other holder of a unit lease of <slug> to stop, record the quiesce once each acked or passed runtime.act-ceiling; 0 done, 3 waiting, 2 refused or not done
+#   unattended.sh --unlease <slug>                                 # life.unlease: each unit lease withdrawn, the build's mail copied then pruned, the build lease withdrawn, under the record door; 0 closed, 2 refused or not done
 #   unattended.sh --lease fence build <slug> [--after <tip>]       # the fence an effect push carries: this session's lease, its tip and a beat on it; one line, pushes nothing; --after re-fences a same-holder, same-epoch move from <tip>
 #   unattended.sh --register decision <build> <item> <fork> <file> # one create-only decision on the remote, keyed by item and fork; 0 written, 1 exists, 2 not written
 #   unattended.sh --register problem <subject> <item> <file>       # one create-only problem on the remote, its id from the filing and its text; the same exits
@@ -3077,6 +3079,11 @@ check_claim_writable() { # slug · mode · lease keepalive · lease session · t
 # `add_feed_event` in the order given before the source's own event, so this node's feed holds a first
 # sighting of every commit the write landed. Nothing is walked: a caller naming none appends the one
 # event, whatever history lies under its source.
+# THE DOOR (TOOL-dWellOiledMachine-58 S2): before the push of a ref under `refs/gov/leases/`,
+# `refs/gov/mail/`, `refs/gov/requests/` or `refs/gov/runs/`, `"${GOVREF_DOOR[@]}" <ref> <expected>
+# <src>` runs, the caller's array naming the record door; its exit 1 or 2 returns 2 with GOVREF_WHY its
+# last stdout line, pushing nothing, and an empty array refuses `door — not wired`. Its stderr is the
+# caller's, so the owner's terminal reaches it.
 # WHAT THIS DOES NOT CHECK: a token written in the stamp's own filesystem tick reads as stale and is
 # omitted; a token another push wrote during this call reads as fresh and is printed beside this
 # push's own cause, never as it.
@@ -3093,6 +3100,14 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   local ref="$1" exp="$2" src="$3" s f rc l line rf="" tok="" hd="" lc
   GOVREF_WHY=""
   if [ -z "$src" ] && [ "${FUNCNAME[1]:-}" != remove_gov_ref ]; then GOVREF_WHY="no source"; return 2; fi
+  case "$ref" in
+    refs/gov/leases/*|refs/gov/mail/*|refs/gov/requests/*|refs/gov/runs/*)
+      [ -n "${GOVREF_DOOR[0]:-}" ] || { GOVREF_WHY="door — not wired"; return 2; }
+      if ! l=$("${GOVREF_DOOR[@]}" "$ref" "$exp" "$src"); then
+        l=${l//$'\r'/}; GOVREF_WHY=${l##*$'\n'}; [ -n "$GOVREF_WHY" ] || GOVREF_WHY="door — refused · $ref · the door printed nothing"
+        return 2
+      fi ;;
+  esac
   s=$(mktemp) || { GOVREF_WHY="cannot create a scratch file to bound the push"; return 2; }
   f=$(mktemp) || { rm -f "$s"; GOVREF_WHY="cannot create a scratch file to bound the push"; return 2; }
   "$GOVREF_RUNNER" "$f" push --porcelain "--force-with-lease=$ref:$exp" "$GOVREF_REMOTE" "$src:$ref" && rc=0 || rc=$?
@@ -3771,7 +3786,7 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
         *) WC_WHY="the offline queue could not be written"; rc=2 ;;
       esac
     else
-      GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+      resolve_gov_door; GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
       write_gov_ref "$ref" "$exp" "$c" && rc=0 || rc=$?
       WC_WHY=$GOVREF_WHY
     fi
@@ -3964,6 +3979,21 @@ check_mail_duplicate() { # build · id -> 0 no cached ref holds it, 1 printing `
   return 1
 }
 
+# THE RECORD DOOR'S ARGV (TOOL-dWellOiledMachine-58 S2): `write_gov_ref` runs `"${GOVREF_DOOR[@]}" <ref>
+# <expected> <src>` before every coordination write, and this sets the array once per shell, beside each
+# writer's GOVREF_ names: the memory-tree kit's `gov_record.py door`, found by `resolve_kit_dir`, or an empty
+# array where no python or no kit resolves, which refuses every coordination write `door — not wired`. An
+# array already declared, an empty one included, is kept, so a fixture's plant stands.
+resolve_gov_door() { # -> GOVREF_DOOR set once
+  local py d
+  declare -p GOVREF_DOOR >/dev/null 2>&1 && return 0
+  GOVREF_DOOR=()
+  py=$(resolve_python 2>/dev/null) || py=""
+  [ -n "$py" ] && d=$(resolve_kit_dir "$py" memory-tree gov_record.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 0
+  [ -f "$d/gov_record.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  GOVREF_DOOR=("$py" "$d/gov_record.py" door)
+}
+
 # A MAIL REF (KICK-dKeptSession-5 S1, I16), one per writing session, so writers never contend:
 # `refs/gov/mail/<slug>/<tag>/<segment>`, the namespace's one spelling for a write. <slug> is the
 # SENDER's build (§8 F1), held to the silent `check_slug_shape`; <tag> this node's fleet tag, one
@@ -4012,7 +4042,7 @@ write_mail_ref() { # ref · tip read or empty · message [message ...] -> 0 writ
   out=$(build_mail_chain "${2:-}" "${@:3}") || { GOVREF_WHY="the commit could not be built in this clone"; return 2; }
   mapfile -t made <<<"${out//$'\r'/}"
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   write_gov_ref "${1:-}" "${2:-}" "${made[${#made[@]}-1]}" "${made[@]:0:${#made[@]}-1}"
 }
 
@@ -4830,7 +4860,7 @@ run_store_remote() { # <outfile> · <git args…> -> observe_remote's rc (124 = 
 # (60), the seconds the tool-call hook lets its local copy age, a number under the bounds' rule.
 # KICK-dKeptSession-6 S2 adds `deps.messaging` (`live-and-mailbox`), the closed set `live-and-mailbox`,
 # `live-only` and `mailbox-only`, read by `run_mail_ring`, which takes `live-and-mailbox` on a refusal.
-read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|leases.offline|leases.expiry-hours|leases.queued-claim-days|leases.offer-seconds|flow.wait-ceiling|mailbox.notice|mailbox.fetch-seconds|deps.messaging -> LP_VALUE on stdout; 1 with the refusal in LP_VALUE
+read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|leases.offline|leases.expiry-hours|leases.queued-claim-days|leases.offer-seconds|flow.wait-ceiling|mailbox.notice|mailbox.fetch-seconds|deps.messaging|runtime.act-ceiling -> LP_VALUE on stdout; 1 with the refusal in LP_VALUE
   local key="${1:-}" def py d out v
   case "$key" in
     leases) def=warn ;;
@@ -4845,6 +4875,7 @@ read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|
     mailbox.notice) def=every-item ;;
     mailbox.fetch-seconds) def=60 ;;
     deps.messaging) def=live-and-mailbox ;;
+    runtime.act-ceiling) def=1.5 ;;
     *) LP_VALUE="read_lease_policy reads leases, leases.granularity, leases.renewal, leases.overlap, leases.offline, leases.expiry-hours, leases.queued-claim-days, leases.offer-seconds, flow.wait-ceiling, mailbox.notice, mailbox.fetch-seconds or deps.messaging, and was asked for '$key'"
        printf '%s\n' "$LP_VALUE"; return 1 ;;
   esac
@@ -4872,6 +4903,7 @@ read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|
       mailbox.notice) out=$("$py" "$d/policy.py" get mailbox.notice 2>&1) ;;
       mailbox.fetch-seconds) out=$("$py" "$d/policy.py" get mailbox.fetch-seconds 2>&1) ;;
       deps.messaging) out=$("$py" "$d/policy.py" get deps.messaging 2>&1) ;;
+      runtime.act-ceiling) out=$("$py" "$d/policy.py" get runtime.act-ceiling 2>&1) ;;
     esac || { LP_VALUE=${out//$'\r'/}; LP_VALUE=${LP_VALUE//$'\n'/ }; printf '%s\n' "$LP_VALUE"; return 1; }
     out=${out%$'\r'}
   fi
@@ -4882,7 +4914,7 @@ read_lease_policy() { # leases|leases.granularity|leases.renewal|leases.overlap|
     leases.offline:warn|leases.offline:refuse|leases.offline:follow-leases) ;;
     mailbox.notice:every-tool-call|mailbox.notice:every-item|mailbox.notice:off) ;;
     deps.messaging:live-and-mailbox|deps.messaging:live-only|deps.messaging:mailbox-only) ;;
-    leases.expiry-hours:*|leases.queued-claim-days:*|leases.offer-seconds:*|flow.wait-ceiling:*|mailbox.fetch-seconds:*)
+    leases.expiry-hours:*|leases.queued-claim-days:*|leases.offer-seconds:*|flow.wait-ceiling:*|mailbox.fetch-seconds:*|runtime.act-ceiling:*)
       [[ $out =~ ^[0-9]+(\.[0-9]+)?$ ]] || { LP_VALUE="$key answered '$out', which is not the non-negative number this driver ages a lease or a message by"
         printf '%s\n' "$LP_VALUE"; return 1; } ;;
     *) LP_VALUE="$key answered '$out', which is outside the closed set this driver branches on"
@@ -5212,7 +5244,7 @@ write_gov_queue() { # -> one line per queued write; 0 the queue is empty after, 
       GQ_PUSHED=1; echo "lease refused — epoch-fence · ${ref#"$LEASE_NS"/} · queued with last fetch ${lf:--}, older than leases.queued-claim-days or none"
       n=${rs["$l"]:-0}; rs["$l"]=$((n + 1)); continue
     fi
-    GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+    resolve_gov_door; GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
     write_gov_ref "$ref" "$tip" "$c" && rc=0 || rc=$?
     case "$rc" in
       0) GQ_PUSHED=1; echo "lease — ${ref#"$LEASE_NS"/} · flushed · epoch ${ep:--}" ;;
@@ -5514,6 +5546,203 @@ write_lease_offer() { # name · target · window seconds -> write_claim's rc, WC
   return "$rc"
 }
 
+# THE CLOSE WRITER (TOOL-dWellOiledMachine-58 S12, §8 F8): one unit lease of <slug> written `withdrawn`,
+# in `write_lease_offer`'s shape, and only `--unlease` calls it. `read_claims quiet`, a read that does not
+# answer printing `lease not written — <why>`, exit 2, nothing queued; then `check_claim_writable <tail>
+# lease <fleet tag> <session> release`, its table unchanged: its rc 0, and its rc 1 with CW_CAUSE
+# `live-holder`, write the record through `write_claim`, CW_ACT `write`, WL_QUEUE empty, the WL_ names as
+# `run_lease_verb` sets them; another refusal prints `lease refused — <cause> · <tail>`, exit 1; rc 3
+# prints `lease — none · <tail>`, exit 0. A write prints `lease — <tail> · released withdrawn · epoch
+# <n>`, exit 0, or `lease not written — <WC_WHY>`, exit 2. It neither sets nor reads GOV_DOOR_VERB, so
+# the record door's tombstone rule (S4) is its one gate over another session's lease.
+write_lease_tombstone() { # slug · unit id -> 0 written or none, 1 refused, 2 not written
+  local slug="${1:-}" id="${2:-}" ref tail tag sid rc
+  derive_lease_ref unit "$slug" "$id" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
+  ref=$LEASE_REF; tail=${ref#"$LEASE_NS"/}
+  read_claims quiet || { echo "lease not written — $CL_WHY"; return 2; }
+  tag=$(resolve_fleet_tag) || { echo "lease not written — this node has no row in fleet.toml, so it writes no lease: $tag"; return 2; }
+  FLEET_TAG=$tag; sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  check_claim_writable "$tail" lease "$tag" "$sid" release; rc=$?
+  case "$rc:$CW_CAUSE" in
+    0:*|1:live-holder) ;;
+    1:*) echo "lease refused — $CW_CAUSE · $tail"; return 1 ;;
+    3:*) echo "lease — none · $tail"; return 0 ;;
+    *) echo "lease not written — the claim table declined $tail"; return 2 ;;
+  esac
+  CW_ACT=write; WL_QUEUE=""
+  WL_REF=$ref; WL_KIND=unit; WL_SLUG=$slug; WL_TAG=$tag; WL_VERDICT=none; WL_WITNESS=${CW_WIT:--}
+  [ "$CW_CLS" != mine ] || [ -z "$CW_TAG" ] || WL_TAG=$CW_TAG
+  CW_NODE=""
+  write_claim "$tail" withdrawn absent quiet "" ""; rc=$?
+  WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_TAG=""; WL_VERDICT=""; WL_WITNESS=""
+  [ "$rc" = 0 ] || { echo "lease not written — $WC_WHY"; return 2; }
+  echo "lease — $tail · released withdrawn · epoch $WC_EPOCH"
+}
+
+# THE CLOSING WRITER (TOOL-dWellOiledMachine-58 S7, S9): whether this session may quiesce or unlease
+# <slug>: it holds the build lease, `--lease status build <slug>` naming this node's fleet tag and this
+# session at a `live` or `held` verdict, or at a `landed` status its own close left; or it acts as the
+# owner's guarded command, its session binding's `owner` `yes` and stderr a terminal, the owner proof
+# `.githooks/pre-commit` reads. Sets CC_STATUS, the lease's status or `-`; 1 with CC_WHY.
+check_closing_writer() { # slug -> 0 the holder or the owner; 1 neither, CC_WHY
+  local slug="$1" out tag sid l_tail="" l_tag="" l_sess="" l_st="" l_vd="" l_ep py d b
+  CC_WHY=""; CC_STATUS=-
+  sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  out=$(print_lease_status build "$slug") || { CC_WHY="the build lease of $slug did not read: ${out##*$'\n'}"; return 1; }
+  out=${out%%$'\n'*}; out=${out%$'\r'}
+  tag=$(resolve_fleet_tag 2>/dev/null) || tag=-
+  case "$out" in *$'\t'*) IFS=$'\t' read -r l_tail l_tag l_sess l_st l_vd l_ep <<<"$out"; CC_STATUS=$l_st ;; esac
+  if [ "$sid" != absent ] && [ "$l_sess" = "$sid" ] && [ "$l_tag" = "$tag" ] \
+    && { [ "$l_vd" = live ] || [ "$l_vd" = held ] || [ "$l_st" = landed ]; }; then return 0; fi
+  if [ -t 2 ] && [ "$sid" != absent ] && py=$(resolve_python 2>/dev/null) && [ -n "$py" ] \
+    && d=$(resolve_kit_dir "$py" runtime session_binding.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ]; then
+    [ -f "$d/session_binding.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+    b=$("$py" "$d/session_binding.py" read "$sid" 2>/dev/null) && [[ $'\n'"${b//$'\r'/}" == *$'\n'"owner: yes"$'\n'* ]] && return 0
+  fi
+  CC_WHY="this session holds no build lease of $slug ($out) and acts as no owner's guarded command"
+  return 1
+}
+
+# THE CLOSING BUILD ON THE BINDING (TOOL-dWellOiledMachine-58 S5): the record door reads the closing build
+# as the writer's session binding's `build`, so a mail ref of any other build is `delete-refused` before
+# any holder check; `--unlease` names its slug there, through the runtime kit's one binding writer, once
+# `check_closing_writer` admits it. 1 where the writer does not resolve or refuses.
+write_binding_build() { # slug -> 0 set; 1 not set
+  local py d
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || return 1
+  d=$(resolve_kit_dir "$py" runtime session_binding.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
+  [ -f "$d/session_binding.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  "$py" "$d/session_binding.py" set "${CLAUDE_CODE_SESSION_ID:-absent}" build "$1" >/dev/null 2>&1
+}
+
+# The unit leases of <slug> the claim read holds and no tombstone ends, one `<tail> TAB <fleet tag> TAB
+# <session>` row each, from CLAIM_ROWS, which its caller read.
+read_quiesce_leases() { # slug -> the rows on stdout
+  printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v pre="$1/unit/" '
+    { sub(/\r$/, "") }
+    $13 == "unit" && substr($1, 1, length(pre)) == pre && $3 != "landed" && $3 != "withdrawn" { print $1 "\t" $2 "\t" $7 }'
+}
+
+# --quiesce <slug> [--request <id>], life.quiesce (TOOL-dWellOiledMachine-58 S7, §8 F4): refused unless
+# `check_closing_writer` admits this session, `quiesce — refused · not-holder · <why>` exit 2. A run-state
+# file's run not already HELD is held through `run_hold` under `host-owner-action`. For each unit lease of
+# <slug> another session or node holds it posts once a `question` with subject `quiesce <ref>` to
+# `unit:<id>`, a re-run's post a duplicate, then judges each from the build's sent mail: `ack` where an
+# `ack` or `answer` settles that post, `ceiling` where `check_deadline_passed` reads the post older than
+# `runtime.act-ceiling` hours, `waiting` otherwise. `quiesce — waiting · <n> unit lease(s)` exit 3 while
+# any waits; else the `quiesce` record (S8) is written through `gov_record.py new quiesce` under the
+# build's record anchor, its `Unit-leases` one `<ref> ack <id>` or `<ref> ceiling <utc>` per lease, `; `
+# between them, or `none`, and `quiesce — done · <slug>` exit 0. 2 for a read or write that did not answer.
+run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refused or not done
+  local slug="${1:-}" req="${2:-}" h secs f out rc mid row l_tail l_tag l_sess n=0 py d rel tag sid ents="" st reply mref mc
+  local -a posts=() refs=() rows=()
+  check_slug_shape "$slug" || { echo "quiesce — not done · the build is no build-folder name: $slug"; return 2; }
+  [ "$RUN_CLAIMS" = on ] || { echo "quiesce — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
+  check_closing_writer "$slug" || { echo "quiesce — refused · not-holder · $CC_WHY"; return 2; }
+  runmd_of "$slug" >/dev/null; rel=$_runmd
+  if [ -f "$rel" ]; then
+    read_derived_phase "$rel"
+    case "$DP_PHASE" in
+      HELD|LANDED|ABORTED|"") ;;
+      *) run_hold "$slug" host-owner-action owner "quiesce $slug: its unit leases are asked to stop" "" "" "" \
+           || { echo "quiesce — not done · the run of $slug did not hold"; return 2; } ;;
+    esac
+  fi
+  read_lease_policy runtime.act-ceiling >/dev/null || { echo "quiesce — not done · runtime.act-ceiling refused: $LP_VALUE"; return 2; }
+  h=$LP_VALUE; derive_bound_seconds "$h" 3600 >/dev/null || { echo "quiesce — not done · runtime.act-ceiling is no number: $h"; return 2; }
+  secs=$DB_VALUE
+  read_claims quiet || { echo "quiesce — not done · $CL_WHY"; return 2; }
+  tag=$(resolve_fleet_tag 2>/dev/null) || tag=-; sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  f=$(mktemp) || { echo "quiesce — not done · no scratch file for the question's body"; return 2; }
+  while IFS=$'\t' read -r l_tail l_tag l_sess; do
+    [ -n "$l_tail" ] || continue
+    [ "$l_tag" != "$tag" ] || [ "$l_sess" != "$sid" ] || continue
+    printf 'quiesce %s: the build %s is closing; ack this question to stop, or its holder is tombstoned past runtime.act-ceiling\n' "$LEASE_NS/$l_tail" "$slug" >"$f"
+    out=$(write_mail_post "$slug" "unit:${l_tail##*/}" question "quiesce $LEASE_NS/$l_tail" none none none "$f" none ceiling); rc=$?
+    mid=""
+    case "$rc:$out" in
+      0:"mail — posted "*|1:"mail — duplicate "*) mid=${out#mail — * }; mid=${mid%% *} ;;
+    esac
+    [ -n "$mid" ] || { rm -f "$f"; echo "quiesce — not done · $LEASE_NS/$l_tail · ${out%%$'\n'*}"; return 2; }
+    posts+=("$mid"); refs+=("$LEASE_NS/$l_tail")
+  done < <(read_quiesce_leases "$slug")
+  rm -f "$f"
+  if [ "${#posts[@]}" -gt 0 ]; then
+    out=$(read_mailbox "$slug" soft sent 2>/dev/null) || { echo "quiesce — not done · the build's sent mail did not read"; return 2; }
+    mapfile -t rows <<<"${out//$'\r'/}"
+  fi
+  for d in "${!posts[@]}"; do
+    st=""; reply=""; mref=""; mc=""
+    for row in "${rows[@]}"; do
+      [ "${row%%$'\t'*}" = "${posts[$d]}" ] || continue
+      IFS=$'\t' read -r _ _ _ st _ _ _ _ mref mc reply _ <<<"$row"; break
+    done
+    if [ "$st" = acked ] || [ "$st" = answered ]; then ents="${ents:+$ents; }${refs[$d]} ack $reply"
+    elif [ -n "$mref" ] && check_deadline_passed "$mref" "$mc" "$secs"; then ents="${ents:+$ents; }${refs[$d]} ceiling $(read_utc_now)"
+    else n=$((n + 1)); fi
+  done
+  [ "$n" = 0 ] || { echo "quiesce — waiting · $n unit lease(s)"; return 3; }
+  derive_review_signals "$slug" build >/dev/null 2>&1 || :
+  [ -n "$_rs_anchor" ] || { echo "quiesce — not done · the build's README names no unit, so its record has no anchor"; return 2; }
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] && d=$(resolve_kit_dir "$py" memory-tree gov_record.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] \
+    || { echo "quiesce — not done · no memory-tree kit resolves to write the quiesce record"; return 2; }
+  [ -f "$d/gov_record.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  out=$("$py" "$d/gov_record.py" new quiesce --build "$slug" --unit "$_rs_anchor" --title "quiesce $slug" --caused-by "$_rs_anchor" \
+    --field "Build=$slug" --field "Request=${req:-none}" --field "Unit-leases=${ents:-none}" --field "Ceiling-hours=$h" 2>&1) \
+    || { echo "quiesce — not done · the quiesce record was not written: ${out//$'\n'/ }"; return 2; }
+  echo "quiesce — done · $slug"
+}
+
+# --unlease <slug>, life.unlease (TOOL-dWellOiledMachine-58 S9), every write under GOV_DOOR_VERB
+# `life.unlease`, in this order: refused unless `check_closing_writer` admits this session, `unlease —
+# refused · not-holder · <why>` exit 2; a build lease that is a `landed` tombstone prints `unlease — <slug>
+# · landed: its close ends at the lander until deploy.unlease lands`, exit 0; the binding's `build` named
+# (`write_binding_build`); each unit lease written `withdrawn` through `write_lease_tombstone` (§8 F8),
+# a refusal ending the verb with nothing pruned; each message the build wrote given a `mailbox-message`
+# record by `loop_transition.py mail-records`, run through `run_loop_verb` (§8 F6); only then each ref
+# under `refs/gov/mail/<slug>/`, read by one bounded, pruned fetch, deleted through `remove_gov_ref <ref>
+# <tip read>`, a ref the fetch no longer finds done; then the build lease through `--lease release build
+# <slug> --as withdrawn`. `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease
+# withdrawn` exit 0; `unlease — not done · <why>` exit 2, re-runnable.
+run_unlease_verb() { # slug -> 0 closed or landed, 2 refused or not done
+  local slug="${1:-}" out rc n=0 m=0 l_tail l_tag l_sess ref tip d
+  local -a units=() mails=()
+  check_slug_shape "$slug" || { echo "unlease — not done · the build is no build-folder name: $slug"; return 2; }
+  [ "$RUN_CLAIMS" = on ] || { echo "unlease — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
+  check_closing_writer "$slug" || { echo "unlease — refused · not-holder · $CC_WHY"; return 2; }
+  [ "$CC_STATUS" != landed ] || { echo "unlease — $slug · landed: its close ends at the lander until deploy.unlease lands"; return 0; }
+  write_binding_build "$slug" || { echo "unlease — not done · this session's binding could not name $slug its closing build"; return 2; }
+  read_claims quiet || { echo "unlease — not done · $CL_WHY"; return 2; }
+  while IFS=$'\t' read -r l_tail l_tag l_sess; do [ -z "$l_tail" ] || units+=("${l_tail##*/}"); done < <(read_quiesce_leases "$slug")
+  for l_tail in ${units[@]+"${units[@]}"}; do
+    out=$(write_lease_tombstone "$slug" "$l_tail"); rc=$?
+    printf '%s\n' "$out"
+    [ "$rc" = 0 ] || { echo "unlease — not done · the unit lease $slug/unit/$l_tail was not withdrawn"; return 2; }
+    n=$((n + 1))
+  done
+  run_loop_verb loop_transition.py mail-records "--build=$slug" || { echo "unlease — not done · $_bd_why"; return 2; }
+  [ "$_bd_rc" = 0 ] || { echo "unlease — not done · the mail records were not written: $_bd_why"; return 2; }
+  resolve_claim_remote >/dev/null || { echo "unlease — not done · the clone does not declare exactly one remote, check 24"; return 2; }
+  d=$(mktemp -d) || { echo "unlease — not done · no scratch directory to bound the read in"; return 2; }
+  observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/$slug/*:refs/gov/remote/mail/$slug/*" && rc=0 || rc=$?
+  rm -rf "$d"
+  [ "$rc" = 0 ] || { echo "unlease — not done · the mail refs of $slug did not read, git fetch exited $rc: $CR_URL"; return 2; }
+  add_feed_sightings refs/gov/remote/
+  mapfile -t mails < <(GIT for-each-ref --format='%(refname)%09%(objectname)' "refs/gov/remote/mail/$slug/" 2>/dev/null | tr -d '\r')
+  [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+  for out in ${mails[@]+"${mails[@]}"}; do
+    [ -n "$out" ] || continue
+    ref=${out%%$'\t'*}; ref="refs/gov/${ref#refs/gov/remote/}"; tip=${out#*$'\t'}
+    resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+    remove_gov_ref "$ref" "$tip" || { echo "unlease — not done · $ref · $GOVREF_WHY"; return 2; }
+    m=$((m + 1))
+  done
+  out=$(run_lease_verb release build "$slug" "" "" withdrawn "" ""); rc=$?
+  printf '%s\n' "$out"
+  [ "$rc" = 0 ] || { echo "unlease — not done · the build lease of $slug was not withdrawn"; return 2; }
+  echo "unlease — $slug · $n unit lease(s) · $m mail ref(s) · build lease withdrawn"
+}
+
 # --lease prune, ONLY A RUN'S TOMBSTONE (TOOL-dPlacedRequest-16 S7): each cadence `run` lease and each
 # legacy `refs/gov/runs/*` claim whose verdict is `terminal` and whose tip this node first saw longer
 # ago than `leases.queued-claim-days` (`check_deadline_passed`) is deleted by compare-and-swap on that
@@ -5542,7 +5771,7 @@ write_lease_prune() { # [<kind> <name> [<sub>]] -> one line per prune; 0, 1 refu
   mapfile -t cand < <(printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v lns="$LEASE_NS/" -v rns="$CLAIM_NS/" -v want="$want" '
     { sub(/\r$/, "") }
     $5 == "terminal" && ($13 == "run" || $13 == "-") { r = ($13 == "run" ? lns : rns) $1; if (want == "" || r == want) print r "\t" $6 }')
-  GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=run_store_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   for l in "${cand[@]}"; do
     [ -n "$l" ] || continue
     ref=${l%%$'\t'*}; sha=${l#*$'\t'}
@@ -5749,7 +5978,7 @@ write_register() { # decision <build> <item> <fork> <file> | problem <subject> <
   resolve_claim_remote || { echo "register — not written $ref · the clone does not declare exactly one remote, check 24"; return 2; }
   c=$(build_gov_commit "" "$msg") || { echo "register — not written $ref · the commit could not be built in this clone"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   write_gov_ref "$ref" "" "$c" && rc=0 || rc=$?
   case "$rc" in
     0) echo "register — written $ref"; return 0 ;;
@@ -5800,7 +6029,7 @@ write_card_ref() { # slug · message file -> 0 written, 1 lost, 2 not written
   tip=$(GIT rev-parse --verify -q "refs/gov/remote/$tail^{commit}" 2>/dev/null) || tip=""; tip=${tip%$'\r'}
   c=$(build_gov_commit "$tip" "$msg") || { rm -rf "$d"; echo "card-ref not written — the commit could not be built in this clone"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   write_gov_ref "$ref" "$tip" "$c" && rc=0 || rc=$?
   case "$rc" in
     0) rm -rf "$d"; echo "card-ref — $tail · ${c:0:8}"; return 0 ;;
@@ -5931,7 +6160,7 @@ write_request_record() { # file -> 0 recorded or already recorded, 2 not written
   resolve_claim_remote || { echo "request — $key · not written, the text kept · the clone does not declare exactly one remote, check 24"; return 2; }
   c=$(build_gov_commit "" "$msg") || { echo "request — $key · not written, the text kept · the commit could not be built in this clone"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   write_gov_ref "refs/gov/requests/$key" "" "$c" && rc=0 || rc=$?
   case "$rc" in
     0) echo "request — $key · recorded refs/gov/requests/$key"; return 0 ;;
@@ -6006,7 +6235,7 @@ run_request_draw() { # content key · cause · item -> 0 drawn, 3 exhausted, 2 n
   esac
   s=$(mktemp) || { echo "request-draw — $key · not drawn · cannot create a scratch file for the rows"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   while :; do
     observe_remote "$s" fetch --no-tags --no-write-fetch-head --no-auto-maintenance "$CR_URL" "+refs/gov/requests/$key:refs/gov/remote/requests/$key" && rc=0 || rc=$?
     [ "$rc" = 0 ] || { rm -f "$s"; echo "request-draw — $key · not drawn, contention · the record fetch exited $rc: $CR_URL"; return 2; }
@@ -6106,7 +6335,7 @@ run_entry_claim() { # slug · content key · pieces given (0|1) · pieces -> 0 c
   status=$_st; RUNLOG_CHECKS=("${RUNLOG_CHECKS[@]:0:$_nc}")
   [ "$rc" = 0 ] || { echo "claim not written — the clone does not declare exactly one remote, check 24"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
   f=$(mktemp) || { echo "claim not written — cannot create a scratch file to bound the claim read"; return 2; }
   observe_remote "$f" ls-remote --exit-code "$CR_URL" "$ref" && rc=0 || rc=$?
   while IFS= read -r line; do case "${line%$'\r'}" in *$'\t'"$ref") hit=1 ;; esac; done <"$f"
@@ -20891,6 +21120,7 @@ while [ $# -gt 0 ]; do
     # cadence lease is named by its kind and segments, and `flush` names none.
     --lease)        refuse_waive_unless_preflight --lease
                     shift; LV_ACT=${1:-}; [ $# -eq 0 ] || shift
+                    export GOV_DOOR_VERB="lease.$LV_ACT"   # TOOL-dWellOiledMachine-58: the verb the record door reads
                     LV_POS=(); LV_WIT=""; LV_AS=""; LV_FOR=""; LV_TO=""; LV_AFTER=""; _rl_rc=""
                     while [ $# -gt 0 ]; do
                       case "$1" in
@@ -20936,6 +21166,19 @@ while [ $# -gt 0 ]; do
                       run_lease_verb "$LV_ACT" "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_WIT" "$LV_AS" "$LV_FOR" "$LV_TO"; _rl_rc=$?
                     fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dWellOiledMachine-58 S7 and S9 - the two closing items the record door admits, life.quiesce and
+    # life.unlease, each verb's writes under its own GOV_DOOR_VERB.
+    --quiesce)      refuse_waive_unless_preflight --quiesce
+                    export GOV_DOOR_VERB=life.quiesce
+                    if [ $# = 2 ]; then run_quiesce_verb "$2" ""; _rl_rc=$?
+                    elif [ $# = 4 ] && [ "${3:-}" = --request ]; then run_quiesce_verb "$2" "$4"; _rl_rc=$?
+                    else echo "quiesce — not done · the form is --quiesce <slug> [--request <id>]"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    --unlease)      refuse_waive_unless_preflight --unlease
+                    export GOV_DOOR_VERB=life.unlease
+                    if [ $# = 2 ]; then run_unlease_verb "$2"; _rl_rc=$?
+                    else echo "unlease — not done · the form is --unlease <slug>"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-12 - one create-only decision or problem on the remote; no slug, because a
     # problem names a subject and a decision names its build among its own positional words.
     --register)     refuse_waive_unless_preflight --register
@@ -20947,6 +21190,7 @@ while [ $# -gt 0 ]; do
     # slug verb, because `post`, `read`, `ack`, `answer`, `notice` or `landing` comes first.
     --mail)         refuse_waive_unless_preflight --mail
                     shift; MV_ACT=${1:-}; [ $# -eq 0 ] || shift
+                    export GOV_DOOR_VERB="mail.$MV_ACT"
                     MV_POS=(); MV_TO=""; MV_KIND=""; MV_SUB=""; MV_ITEM=""; MV_PASS=""; MV_ANS=""; MV_IFC=""; MV_DEF=(); MV_CITE=(); MV_RING=(); MV_OPEN=0; MV_IDS=0; MV_LOCAL=0; MV_SENT=""; MV_FLAGS=""; _rl_rc=""
                     while [ $# -gt 0 ]; do
                       case "$1" in
@@ -21012,14 +21256,17 @@ while [ $# -gt 0 ]; do
     # TOOL-dPlacedRequest-19 - an owner's request recorded by its content key; no slug, because a
     # request is not yet a build.
     --request)      refuse_waive_unless_preflight --request
+                    export GOV_DOOR_VERB=request.record
                     shift; write_request_record "$@"; _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-14 - one row on a request's pre-claim budget; no slug, because no build exists yet.
     --request-draw) refuse_waive_unless_preflight --request-draw
+                    export GOV_DOOR_VERB=request.draw
                     if [ $# = 6 ] && [ "${3:-}" = --cause ] && [ "${5:-}" = --item ]; then run_request_draw "$2" "$4" "$6"; _rl_rc=$?
                     else echo "request-draw — not drawn · the form is --request-draw <content key> --cause <cause> --item <item>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-21 - entry.claim: a placed request claimed as a build, no run-state file needed.
     --entry-claim)  refuse_waive_unless_preflight --entry-claim
+                    export GOV_DOOR_VERB=entry.claim
                     if [ "${3:-}" = --request ] && [ $# = 4 ]; then run_entry_claim "$2" "$4" 0 ""; _rl_rc=$?
                     elif [ "${3:-}" = --request ] && [ $# = 6 ] && [ "${5:-}" = --pieces ]; then run_entry_claim "$2" "$4" 1 "$6"; _rl_rc=$?
                     else echo "claim not written — the form is --entry-claim <slug> --request <content key> [--pieces <n>]"; _rl_rc=2; fi

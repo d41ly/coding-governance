@@ -1996,7 +1996,8 @@ write_fence_fixture() { # -> FX/o.git, FX/a holding the lease fxFix, FX/b; rc 1 
     && printf '[[node]]\ntag = "%s"\nuser = "%s"\nhost = ""\nprojects_root = "%s"\nvariances = ""\n\n' a daily-agent "$FX" b agent5 "$FX" \
       > "$FX/kit/$_fn_pb/fleet.toml" || return 1
   # memory-tree since TOOL-dTotalRecall-5: the driver reads every slug through that kit's slug grammar.
-  for _fn_s in policy loop memory-tree; do # the driver's siblings its lease verbs resolve, where this install has them
+  # runtime since TOOL-dWellOiledMachine-58: the record door reads its writer's binding through session_binding.py.
+  for _fn_s in policy loop memory-tree runtime; do # the driver's siblings its lease verbs resolve, where this install has them
     [ ! -d "$HERE/$_fn_s" ] || cp -R "$HERE/$_fn_s" "$FX/kit/$_fn_s" || return 1
   done
   fx_line="the fixture's remote and clones could not be made under $FX"
@@ -2016,6 +2017,16 @@ write_fence_fixture() { # -> FX/o.git, FX/a holding the lease fxFix, FX/b; rc 1 
     git add -A && git commit -q -m base && git remote add origin "$FX/o.git" \
       && git push -q --no-verify origin main && git remote set-head origin -a >/dev/null ) || return 1
   git clone -q "$FX/o.git" "$FX/b" && (cd "$FX/b" && set_trusted_hooks .githooks) || return 1
+  # THE RECORD DOOR (TOOL-dWellOiledMachine-58 §8 F7): the lander's door resolves gov_record.py beside it in clone
+  # A, so its kit and the siblings it reads sit there untracked and excluded; and each clone's writer is bound,
+  # sA on tag a in A and, for the hook's take-over in B, sA on tag b, through the binding store's one writer.
+  fx_line="the record door's kits or its writers' bindings could not be planted under $FX"
+  mkdir -p "$FX/a/.git/info" || return 1
+  for _fn_s in memory-tree runtime loop; do
+    cp -R "$FX/kit/$_fn_s" "$FX/a/${KIT_REL}$_fn_s" && printf '/%s%s/\n' "$KIT_REL" "$_fn_s" >> "$FX/a/.git/info/exclude" || return 1
+  done
+  (cd "$FX/a" && "$_py_arms" "$FX/kit/runtime/session_binding.py" set sA node a >/dev/null) \
+    && (cd "$FX/b" && "$_py_arms" "$FX/kit/runtime/session_binding.py" set sA node b >/dev/null) || return 1
   fx_line=$(cd "$FX/a" && bash "${KIT_REL}$_fn_k/unattended.sh" --lease acquire build fxFix 2>&1)
   [[ $'\n'$fx_line == *$'\n''lease — fxFix/build · create'* ]]
 }

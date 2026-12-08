@@ -284,6 +284,19 @@ refuse_wrong_shell || exit 2
 _rkd_py=$(resolve_python) || { echo "FAIL no usable python, so the sibling kits cannot be resolved"; exit 2; }
 MT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" memory-tree gen_build_index.py "$HERE") || exit 2
 MT_KIT="${MT_KIT_DIR##*/}"
+# THE RECORD DOOR'S WRITER (TOOL-dWellOiledMachine-58 §8 F7). Every coordination write the driver makes is
+# judged by `gov_record.py door` against its writer's session binding, so an arm's verb first binds its session
+# in the clone at the working directory to the fleet tag `fleet.toml` gives its user, through the binding store's
+# one writer. A user with no fleet row, or a session the arm leaves unset, binds nothing: the driver refuses it
+# before any write. WHAT IT DOES NOT CHECK: the arms outside the lease and offer fixtures, which bind nothing.
+RT_BINDER=""
+_rt_rel=$(resolve_kit_dir "$_rkd_py" runtime session_binding.py "$HERE" 2>/dev/null) \
+  && RT_BINDER="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_rt_rel/session_binding.py"
+write_writer_binding() { # session · user -> 0; that session bound in the clone at the working directory
+  local tag
+  case "$2" in daily-agent) tag=a ;; agent5) tag=b ;; *) return 0 ;; esac
+  [ -z "$RT_BINDER" ] || [ -z "$1" ] || "$_rkd_py" "$RT_BINDER" set "$1" node "$tag" >/dev/null 2>&1 || :
+}
 GOVKIT_DIR=""   # a kit SOURCE only: absent at an adopter, where the dispatch arms announce their skip
 _gk_rel=$(resolve_kit_dir "$_rkd_py" govkit govkit.py "$HERE" 2>/dev/null) \
   && GOVKIT_DIR="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$_gk_rel"
@@ -19792,7 +19805,7 @@ write_lease_fixture() { # -> LF/origin.git and LF/c1, RUN_CLAIMS on, the base pu
       && git add -A && git commit -q -m base --no-verify && git remote add origin "$LF/origin.git" \
       && git push -q origin main 2>/dev/null && git remote set-head origin -a >/dev/null 2>&1 )
 }
-run_lease_arm() { ( cd "$LF/c1" && USERNAME=${LA_USER:-daily-agent} CLAUDE_CODE_SESSION_ID=${LA_SID:-s1} GOV_RUNLOG=0 bash "$SCRIPT" --lease "$@" 2>&1 ); }
+run_lease_arm() { ( cd "$LF/c1" && write_writer_binding "${LA_SID:-s1}" "${LA_USER:-daily-agent}" && USERNAME=${LA_USER:-daily-agent} CLAUDE_CODE_SESSION_ID=${LA_SID:-s1} GOV_RUNLOG=0 bash "$SCRIPT" --lease "$@" 2>&1 ); }
 write_lease_policy() { # the policy file's text -> committed, pushed and fetched in the clone
   ( cd "$LF/c1" && mkdir -p .governance && printf '%s\n' "$1" > .governance/policy.toml \
       && git add .governance/policy.toml && git commit -q -m policy --no-verify && git push -q origin HEAD:main 2>/dev/null \
@@ -20006,7 +20019,7 @@ git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null; cp "$LF/c1/.unattended.conf"
 mkdir -p "$LF/bin"
 printf '#!/usr/bin/env bash\ncase " $* " in *" fetch "*"refs/gov/leases/"*) exit 0 ;; esac\nexec "%s" "$@"\n' "$LF_GIT" > "$LF/bin/git"; chmod +x "$LF/bin/git"
 run_lease_arm acquire build tNew >/dev/null; same "DPR1 AC9 the first clone creates tNew" "$?" "0"
-la_out=$(cd "$LF/c2" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s9 GOV_RUNLOG=0 PATH="$LF/bin:$PATH" bash "$SCRIPT" --lease acquire build tNew 2>&1); la_rc=$?
+la_out=$(cd "$LF/c2" && write_writer_binding s9 daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s9 GOV_RUNLOG=0 PATH="$LF/bin:$PATH" bash "$SCRIPT" --lease acquire build tNew 2>&1); la_rc=$?
 same "DPR1 AC9 the second clone's create is fenced with exit 1" "$la_rc" "1"
 hit  "$la_out" "epoch-fence"
 # ---- AC7: offline under `warn` queues and creates nothing; the flush creates it and empties the queue;
@@ -20076,6 +20089,18 @@ write_lease_policy 'leases = "warn"'
 git -C "$LF/c1" symbolic-ref -d refs/remotes/origin/HEAD 2>/dev/null
 la_out=$(run_lease_arm acquire build tF5); la_rc=$?
 same "DPR1 AC14 ...and is admitted under warn, printing the UNAVAILABLE line" "$la_rc" "0"; hit "$la_out" "UNAVAILABLE"
+# ---- TOOL-dWellOiledMachine-58 S7, S9: a session holding no build lease of tFix closes nothing. `--quiesce`
+# ---- and `--unlease` as s2 each exit 2 `not-holder` before any post or write, the lease s1 holds unmoved; a
+# ---- form outside each verb's own exits 2 naming it. The admitted closes are the door fixture's, driven by
+# ---- `door_fixture.py --case quiesce-ceiling` and `--case closing-build`.
+cl_tip=$(git --git-dir="$LF/origin.git" rev-parse -q --verify refs/gov/leases/tFix/build)
+for cl_v in --quiesce --unlease; do
+  cl_out=$(cd "$LF/c1" && write_writer_binding s2 daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s2 GOV_RUNLOG=0 bash "$SCRIPT" "$cl_v" tFix 2>&1); cl_rc=$?
+  same "WOM58 S7/S9 $cl_v as a session holding no build lease exits 2" "$cl_rc" "2"; hit "$cl_out" "refused · not-holder"
+  cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" "$cl_v" tFix extra words 2>&1); cl_rc=$?
+  same "WOM58 S7/S9 $cl_v outside its form exits 2" "$cl_rc" "2"; hit "$cl_out" "not done · the form is $cl_v <slug>"
+done
+same "WOM58 S7/S9 ...and the build lease s1 holds is unmoved" "$(git --git-dir="$LF/origin.git" rev-parse -q --verify refs/gov/leases/tFix/build)" "$cl_tip"
 # ---- AC19: CLAIM_MODES names `lease`; the GH19 arm above holds its eight cells typed.
 hit  "$gc_modes" "lease"
 rm -rf "$LF"
@@ -21140,7 +21165,7 @@ if in_shard 8; then
 run_offer_arm() { # clone dir · user · session, `-` for none · --lease args -> its output, its exit kept
   local d="$1" u="$2" s="$3"; shift 3
   if [ "$s" = - ]; then ( cd "$d" && env -u CLAUDE_CODE_SESSION_ID USERNAME="$u" GOV_RUNLOG=0 bash "$SCRIPT" --lease "$@" 2>&1 )
-  else ( cd "$d" && USERNAME="$u" CLAUDE_CODE_SESSION_ID="$s" GOV_RUNLOG=0 bash "$SCRIPT" --lease "$@" 2>&1 ); fi
+  else ( cd "$d" && write_writer_binding "$s" "$u" && USERNAME="$u" CLAUDE_CODE_SESSION_ID="$s" GOV_RUNLOG=0 bash "$SCRIPT" --lease "$@" 2>&1 ); fi
 }
 LF=$(mktemp -d); LF_GIT=$(command -v git); write_lease_fixture
 git clone -q "$LF/origin.git" "$LF/c2" 2>/dev/null; cp "$LF/c1/.unattended.conf" "$LF/c2/"

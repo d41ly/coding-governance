@@ -340,6 +340,11 @@ read_remote_red() { # -> rc 0 with PM_RED_STATE present|absent and PM_RED_SHA; r
 # `add_feed_event` in the order given before the source's own event, so this node's feed holds a first
 # sighting of every commit the write landed. Nothing is walked: a caller naming none appends the one
 # event, whatever history lies under its source.
+# THE DOOR (TOOL-dWellOiledMachine-58 S2): before the push of a ref under `refs/gov/leases/`,
+# `refs/gov/mail/`, `refs/gov/requests/` or `refs/gov/runs/`, `"${GOVREF_DOOR[@]}" <ref> <expected>
+# <src>` runs, the caller's array naming the record door; its exit 1 or 2 returns 2 with GOVREF_WHY its
+# last stdout line, pushing nothing, and an empty array refuses `door — not wired`. Its stderr is the
+# caller's, so the owner's terminal reaches it.
 # WHAT THIS DOES NOT CHECK: a token written in the stamp's own filesystem tick reads as stale and is
 # omitted; a token another push wrote during this call reads as fresh and is printed beside this
 # push's own cause, never as it.
@@ -356,6 +361,14 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   local ref="$1" exp="$2" src="$3" s f rc l line rf="" tok="" hd="" lc
   GOVREF_WHY=""
   if [ -z "$src" ] && [ "${FUNCNAME[1]:-}" != remove_gov_ref ]; then GOVREF_WHY="no source"; return 2; fi
+  case "$ref" in
+    refs/gov/leases/*|refs/gov/mail/*|refs/gov/requests/*|refs/gov/runs/*)
+      [ -n "${GOVREF_DOOR[0]:-}" ] || { GOVREF_WHY="door — not wired"; return 2; }
+      if ! l=$("${GOVREF_DOOR[@]}" "$ref" "$exp" "$src"); then
+        l=${l//$'\r'/}; GOVREF_WHY=${l##*$'\n'}; [ -n "$GOVREF_WHY" ] || GOVREF_WHY="door — refused · $ref · the door printed nothing"
+        return 2
+      fi ;;
+  esac
   s=$(mktemp) || { GOVREF_WHY="cannot create a scratch file to bound the push"; return 2; }
   f=$(mktemp) || { rm -f "$s"; GOVREF_WHY="cannot create a scratch file to bound the push"; return 2; }
   "$GOVREF_RUNNER" "$f" push --porcelain "--force-with-lease=$ref:$exp" "$GOVREF_REMOTE" "$src:$ref" && rc=0 || rc=$?

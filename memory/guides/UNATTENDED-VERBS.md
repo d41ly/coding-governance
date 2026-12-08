@@ -584,6 +584,31 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   Dark behind `RUN_CLAIMS` like every claim: while it is not `on` every act but `fence` prints
   `lease — off · <tail>` and exits 0, writing nothing; `UNATTENDED-STOPS.md` §7 is the grammar, the
   record, the epoch and the four `leases.*` keys.
+- `--quiesce` — `--quiesce <slug> [--request <id>]`, the build-lease holder's (or the owner's guarded
+  command's) wait before a close (TOOL-dWellOiledMachine-58 S7): it posts one `question` with default
+  `ceiling` to each live unit lease's holder, `unit:<id>`, and judges each `ack` where its mail reads
+  acked or answered, or `ceiling` past `runtime.act-ceiling` hours (default 1.5): `quiesce — waiting ·
+  <n> unit lease(s)` exit 3 while any waits, re-runnable; then one `quiesce` record, its `Unit-leases`
+  line `<ref> ack <id>` or `<ref> ceiling <utc>` per lease, `; ` between, and `quiesce — done · <slug>`
+  exit 0. Not the holder: `quiesce — refused · not-holder · <why>` exit 2.
+- `--unlease` — `--unlease <slug>`, the close, under `GOV_DOOR_VERB=life.unlease` (S9): the holder's
+  binding names `<slug>` its closing build, each live unit lease is tombstoned `withdrawn`, which the
+  door admits only where the newest quiesce record names it, the build's mail is copied to `mailbox-message` records, `State` undisposed,
+  every `refs/gov/mail/<slug>/` ref is deleted, then the build lease is released `withdrawn`:
+  `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease withdrawn` exit 0;
+  `unlease — not done · <why>` exit 2, re-runnable. A `landed` build lease ends at the lander.
+
+**The record door.** Every write to `refs/gov/leases|mail|requests|runs/` — `write_gov_ref`'s five
+copies, the lander's fence and notice, the commit queue's beat — first runs `gov_record.py door <ref>
+<expected> <src>`, the writer `CLAUDE_CODE_SESSION_ID` and its session binding, under the verb
+`GOV_DOOR_VERB` each caller exports (`lease.<act>`, `mail.<act>`, `request.record`, `request.draw`,
+`entry.claim`, `life.quiesce`, `life.unlease`, `land`, `build.push`). A write names its writer's session and
+fleet tag; a `landed` or `withdrawn` lease is the tip's holder's, or a take-over's, or the closing build
+holder's under a closing verb; a delete is a closing verb's over its own build's copied mail, or
+`lease.prune`'s. A refusal is `door — refused · <ref> · <reason>`, the reason one of `no-session`,
+`no-binding`, `cross-session`, `forged-tombstone`, `not-closing-verb`, `not-copied`, `not-holder` and
+`delete-refused`; `door — not wired` where no door resolves. Its limit: a process outside the door that
+holds push rights to the remote is not stopped; the git server is the floor.
 - `--register` — two create-only registers on the remote, each entry ONE parentless commit written
   by compare-and-swap with an empty expected sha, so a second write of one ref is refused, never
   written beside the first. `--register decision <build> <item> <fork> <file>` writes

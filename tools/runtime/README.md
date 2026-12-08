@@ -319,9 +319,13 @@ native-id classes are the memory-tree kit's `record_causes.py --print-act-ids` a
 `write_return_commit(repo, build, workspace, act, paths, event)` commits a role return through `enqueue_commit`,
 `Pass: <unit>` at a `pass-commit` event and `Pass: none` at any other, and pushes where
 `derive_push_due(value, event)` answers true: each value on its own event (`item-witness`, `pass-commit`,
-`transition`) and every value on `landing`. `run_build_push(repo, branch, event)` is one
+`transition`) and every value on `landing`. `run_build_push(repo, branch, event, build=None)` is one
 `git push <remote> HEAD:refs/heads/<branch>`, the remote the ladder `facts.resolve_remote` carries, printing
-`build push — <branch> <sha8> · <event>` or `build push — not pushed: <why>`. It reads no lander file and
+`build push — <branch> <sha8> · <event>` or `build push — not pushed: <why>`. Given `build`, it reads the
+build's fence once (TOOL-dWellOiledMachine-60): a fence line pushes the branch and the lease beat in one
+`git push --atomic` under `--force-with-lease`, after the record door (`gov_record.py door`, under
+`GOV_DOOR_VERB=build.push`, TOOL-dWellOiledMachine-58) admits the beat; a refusal of either pushes nothing
+and is the `<why>`. It reads no lander file and
 waits on no lock; the hook runs a declared branch bar or none. Who calls it at each witness is the
 supervisor's act loop.
 

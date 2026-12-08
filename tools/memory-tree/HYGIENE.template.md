@@ -719,7 +719,9 @@ carry it too:
   mailbox message a build's transition disposed, fields `Id`, `From`, `To`, `Kind`, `Subject`,
   `Answers`, `State`, `Reply` and `Ref` and its body in one `~~~~` fenced block, written by the loop
   kit's transition writer) · `act` (one role act's identity, cost and duration, written once at its
-  exit by `gov_record.py new act`, TOOL-dWellOiledMachine-32). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
+  exit by `gov_record.py new act`, TOOL-dWellOiledMachine-32) · `quiesce` (one `--quiesce` of a build,
+  fields `Build`, `Request`, `Unit-leases` and `Ceiling-hours`, written by `gov_record.py new quiesce`
+  and read by the record door's tombstone rule, TOOL-dWellOiledMachine-58). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
   groupable the first time two authors spell one relation differently.
@@ -853,7 +855,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-62 kinds · 29 purposes pending
+63 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -919,6 +921,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `suite-grants` | `record.suite-grants` | `<git-common-dir>/suite-grants/*` | `scratch-guard.js` | — | — | `record-kinds` | a session's slow-suite opt-in grants, one line per owner prompt, read by check_suite_grant |
 | `act` | `record.act` | `memory/builds/*/build/*-act-*.md` | `gov_record.py new act` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one role act's identity, cost and duration, written once at its exit |
 | `workspace` | `record.workspace` | `<git-common-dir>/gov/workspaces/*/*.toml` | `workspace.py` | — | — | `runtime workspace fixtures` | one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep |
+| `quiesce` | `record.quiesce` | `memory/builds/*/build/*-quiesce-*.md` | `gov_record.py new quiesce` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one --quiesce of a build: each held unit lease's ack or ceiling, read by the record door's tombstone rule |
 
 <!-- /gen:record-kinds -->
 

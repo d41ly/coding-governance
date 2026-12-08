@@ -2204,7 +2204,7 @@ gr_got=$(cd "$gr" && GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@x GIT_COMMITTER_NAME=t
   git init -q --bare origin.git && git init -q work && cd work || exit 2
   git remote add origin ../origin.git
   run_plain() { local o=$1; shift; git "$@" >"$o" 2>/dev/null; }
-  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""
+  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""; GOVREF_DOOR=(true)   # the stub door: this arm grades the writer (TOOL-dWellOiledMachine-58 S2)
   c1=$(build_gov_commit "" m1) && write_gov_ref refs/gov/runs/tFix "" "$c1" || echo "create failed"
   c2=$(build_gov_commit "$c1" m2) && write_gov_ref refs/gov/runs/tFix "$c1" "$c2" || echo "second failed"
   git() { case "$1" in commit-tree) return 1 ;; esac; command git "$@"; }
@@ -2229,7 +2229,7 @@ gc_got=$(cd "$gc" && GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@x GIT_COMMITTER_NAME=t
   git init -q --bare origin.git && git init -q work && cd work || exit 2
   git remote add origin ../origin.git
   run_plain() { local o=$1; shift; git "$@" >"$o" 2>/dev/null; }
-  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""
+  GOVREF_RUNNER=run_plain; GOVREF_REMOTE=origin; GOVREF_GITDIR=""; GOVREF_DOOR=(true)   # the stub door: this arm grades the writer (TOOL-dWellOiledMachine-58 S2)
   c=$(build_gov_commit "" claim) && write_gov_ref refs/gov/claims/dSame "" "$c" || echo "claim failed"
   r=$(build_gov_commit "" run) && write_gov_ref refs/gov/runs/tFix "" "$r" || echo "run failed"
   remove_gov_ref refs/gov/claims/dSame "$c"; echo "claim=$?"
