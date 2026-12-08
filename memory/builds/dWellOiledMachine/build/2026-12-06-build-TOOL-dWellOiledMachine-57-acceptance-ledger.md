@@ -23,7 +23,7 @@ Folded by M3, none a design change:
 - `--request-publish` refuses a record whose root names another session or fleet tag, or which already holds a
   text, since S6 would never prove such a text.
 - `KIT_UNATTENDED_VERSION` is not moved: kit versions are minted at landing, as every unit of this build left it.
-- `write_claim_beat` is at `tools/unattended/unattended.sh:3824` at this base, not the spec's `:2469`.
+- `write_claim_beat` is at `tools/unattended/unattended.sh@9c2c73ac:3824` at this base, not the spec's `:2469`.
 
 **Evidences:** TOOL-dWellOiledMachine-57
 - AC1: `--case token-lease` renewed the clean record (`lease — fxFix/build · renew · epoch 1`, exit 0), then over a
