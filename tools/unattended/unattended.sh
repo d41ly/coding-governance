@@ -54,6 +54,7 @@
 #   unattended.sh --mail ack <slug> [<id> ...]                     # an ack of each message addressed to <slug>, posted to its sender's build, every ack landing in one ref update or none; an already-acked id skipped on stderr; 0 posted, or no id left and nothing written; 1 a lost write; 2 a refusal, a duplicate among them
 #   unattended.sh --mail answer <slug> <question id> <body file> [--cite <path>@<sha>]...   # an answer to a question addressed to <slug>, posted to its asker's build; 1 the question no longer open, else the post's exits
 #   unattended.sh --mail notice <slug> [--item <instance key>] [--local] [--ring <ref> <id>]   # the build's unread mail as mailbox.notice says, one line, its stamp rewritten after a fetch; 0 shown, off or the local copy, 2 not read
+#   unattended.sh --mail landing <slug> <landed sha>               # the landed notice to each dependent, built for the lander's one atomic push and written to no ref; one `notice —` line; 0 built or none, 2 not built
 #   unattended.sh --card-ref write <slug> --message <file>         # the build card's ref on the remote, by compare-and-swap; `card-ref — off` while RUN_CLAIMS is not on; 0 written, 1 lost, 2 not written
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
 #   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote
