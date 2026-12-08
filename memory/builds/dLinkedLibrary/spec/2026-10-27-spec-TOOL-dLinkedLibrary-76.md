@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-76 — the CI census refuses a GitLab indirection key under `default:`, which reaches every job
 
-**Status:** DEFERRED · rev-3 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-3 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 24 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,7 @@
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-76-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-76-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-76-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-76-2-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-76-alignment-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-76-alignment-brief.md) | journal | — |
+| [2026-12-08-prompt-TOOL-dLinkedLibrary-76-build-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-76-build-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 |
 
 <!-- /gen:spec-records -->
