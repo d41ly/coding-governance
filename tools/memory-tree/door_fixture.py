@@ -28,6 +28,13 @@ another host. A write the claim table refuses before the door (a renewal of tag 
 another session holds, a renewal of another host's run, which `--beat` skips on its own host check) is run in
 process past it, so the door alone judges it.
 
+THE TOKEN CASES (TOOL-dWellOiledMachine-57 S7, `token-*` and `forged-request-*`) plant a `github-token`-class value
+built at run time, so no file of this kit carries one: in a lease record's `witness` key, pushed raw past the
+door so `--lease renew` and `--beat` copy it, in a `--mail post` body, in a mirror event and an adapter's outgoing
+payload read by the runtime kit's `secret_scan.py payload`, and in the text `--request` publishes. The forgeries
+are an act-bound session's `--request-publish` and a text commit pushed raw whose `proof` does not recompute,
+each claimed by `--lease acquire request` in clone `b`.
+
 WHAT IT DOES NOT CHECK: a remote's own hooks, which the clones turn off; a slow remote, every read local;
 the owner's guarded command, whose terminal a fixture has none of.
 """
@@ -36,6 +43,8 @@ from __future__ import annotations
 import argparse
 import os
 import pathlib
+import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -60,9 +69,15 @@ SESSIONS = {"s1": ("a", "daily-agent"), "s2": ("b", "agent5")}
 #: The node writer's cases (TOOL-dWellOiledMachine-63 S6), each verb run in clone `a` with no session id.
 NODE_CASES = ("node-beat", "node-acquire-run", "node-cross-tag", "node-foreign-tombstone", "node-prune",
               "node-unregistered", "node-foreign-host")
+#: The token-shape and request-proof cases (TOOL-dWellOiledMachine-57 S7).
+TOKEN_CASES = ("token-lease", "token-mail", "token-beat", "token-mirror", "token-adapter", "token-request",
+               "forged-request-act", "forged-request-raw")
 CASES = ("own-mail", "cross-session-mail", "foreign-release", "forged-tombstone", "holder-tombstone",
          "prune-no-lease", "closing-build", "other-mailbox", "quiesce-ceiling", "unwired",
-         "fenced-push-forged") + NODE_CASES
+         "fenced-push-forged") + NODE_CASES + TOKEN_CASES
+#: The identity every gov commit carries, which a raw plant copies so only its payload differs.
+GOV_CLAIM_ENV = {"GIT_AUTHOR_NAME": "gov-claim", "GIT_AUTHOR_EMAIL": "gov-claim@invalid",
+                 "GIT_COMMITTER_NAME": "gov-claim", "GIT_COMMITTER_EMAIL": "gov-claim@invalid"}
 #: The user no row of `fleet.toml` names: a node with no fleet tag (AC5).
 NO_FLEET_USER = "no-fleet-row"
 #: Each copy of the `gov_ref_sh` block: its kit and its file, found through `resolve_kit_dir`.
@@ -237,7 +252,7 @@ class World:
                             "--format=%(refname) %(objectname)", prefix, check=False)
 
     def write_body(self, text="the door fixture's message\n"):
-        path = self.top / f"body-{time.time_ns()}.txt"
+        path = self.top / f"body-{time.time_ns()}-{secrets.token_hex(4)}.txt"   # two in one clock tick differ
         path.write_bytes(text.encode("utf-8"))
         return str(path)
 
@@ -381,6 +396,122 @@ def check_node_case(w, case, check_run, check_fact):
         check_fact("s2's mail ref stays", bool(before) and w.read_remote_ref(mail_b) == before)
 
 
+def derive_token():
+    """A `github-token`-class value made at run time, so no committed file carries one."""
+    return "gh" + "p_" + secrets.token_hex(18)
+
+
+def write_raw_commit(w, ref, msg, parent):
+    """A gov-claim commit of `msg` on `parent` pushed raw from clone `a` to `ref`, past every door; its sha."""
+    a = w.clones["a"]
+    w.run_git(a, "fetch", "-q", "origin", f"+{ref}:refs/fx/raw")
+    p = subprocess.run(["git", "commit-tree", w.run_git(a, "mktree"), "-p", parent, "-m", msg], cwd=str(a),
+                       capture_output=True, text=True, encoding="utf-8", input="",
+                       env=dict(derive_env(None), **GOV_CLAIM_ENV))
+    c = p.stdout.strip()
+    w.run_git(a, "push", "-q", "origin", f"{c}:{ref}")
+    return c
+
+
+def write_raw_witness(w, ref, value):
+    """The remote's lease `ref` renewed raw, its record's `witness` key `value`."""
+    tip = w.read_remote_ref(ref)
+    w.run_git(w.clones["a"], "fetch", "-q", "origin", f"+{ref}:refs/fx/raw")
+    msg = re.sub(r"(?m)^witness: .*$", f"witness: {value}", w.run_git(w.clones["a"], "log", "-1", "--format=%B", tip))
+    return write_raw_commit(w, ref, msg, tip)
+
+
+def run_scan(*argv):
+    """`(exit, output)` of the runtime kit's `secret_scan.py <argv>`."""
+    rt = resolve_kit_dir("runtime", "secret_scan.py", KIT) / "secret_scan.py"
+    p = subprocess.run([sys.executable, str(rt), *argv], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", stdin=subprocess.DEVNULL, timeout=600)
+    return p.returncode, (p.stdout + p.stderr).replace("\r", "")
+
+
+def read_request_key(out):
+    """The content key a `--request` output's `request — <key> ·` line names, else ""."""
+    m = re.search(r"request — ([0-9a-f]{12}) · ", out)
+    return m.group(1) if m else ""
+
+
+def check_token_case(w, case, check_run, check_fact):
+    """One case of TOOL-dWellOiledMachine-57 §6 over the world `w`, each through the coordination verbs or the scan
+    an adapter runs, never through the door itself."""
+    token = derive_token()
+    build_ref = f"refs/gov/leases/{FX}/build"
+    if case == "token-lease":
+        check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+        check_run("--lease renew of a clean record", *w.run_driver("s1", "--lease", "renew", "build", FX), 0)
+        before = write_raw_witness(w, build_ref, token)
+        check_run("--lease renew copying a witness holding the token",
+                  *w.run_driver("s1", "--lease", "renew", "build", FX), 2,
+                  f"door — refused · {build_ref} · token-shape github-token · population beat")   # S2: a renewal is a beat
+        check_fact("the remote's build lease is unchanged", w.read_remote_ref(build_ref) == before)
+    elif case == "token-mail":
+        mail = f"refs/gov/mail/{FX}/a/s1"
+        check_run("--mail post of a body holding the token",
+                  *w.run_driver("s1", "--mail", "post", FX, "--to", f"build:{FY}", "--kind", "intake", "--subject",
+                                "planted", w.write_body(f"the key is {token}\n")),
+                  2, f"door — refused · {mail} · token-shape github-token · population mail")
+        check_fact("the remote holds no mail ref of s1", not w.read_remote_ref(mail))
+        check_run("--mail post of the clean body", *w.write_post("s1", FX), 0, "mail — posted")
+        check_fact("the remote holds s1's mail ref", bool(w.read_remote_ref(mail)))
+    elif case == "token-beat":
+        check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
+        w.write_run_state(build_records.read_host_name())
+        before = write_raw_witness(w, build_ref, token)
+        check_run("--beat copying a witness holding the token", *w.run_driver("s1", "--beat", FX), 0,
+                  f"door — refused · {build_ref} · token-shape github-token · population beat")
+        check_fact("the remote's build lease is unchanged", w.read_remote_ref(build_ref) == before)
+    elif case in ("token-mirror", "token-adapter"):
+        population = case[len("token-"):]
+        dirty, clean = w.write_body(f"event: sent {token}\n"), w.write_body("event: sent nothing\n")
+        check_run(f"payload {population} over the planted payload", *run_scan("payload", population, dirty), 1,
+                  f"scan — refused · {population} · github-token")
+        check_run(f"payload {population} over the clean payload", *run_scan("payload", population, clean), 0)
+        check_run("payload chat, an unknown population", *run_scan("payload", "chat", clean), 2,
+                  " ".join(("lease", "mail", "beat", "mirror", "request", "adapter")))
+    elif case == "token-request":
+        w.write_binding("s1", "owner", "yes")
+        rc, out = w.run_driver("s1", "--request", w.write_body(f"build the thing with {token}\n"))
+        check_run("--request of a text holding the token, owner-bound", rc, out, 0, "· published · ")
+        key = read_request_key(out)
+        body = w.run_git(w.top, "--git-dir", str(w.origin), "log", "-1", "--format=%B", f"refs/gov/requests/{key}",
+                         "--", check=False)
+        check_fact("the text commit carries <redacted:github-token>", "<redacted:github-token>" in body)
+        check_fact("the text commit carries no token", bool(body) and token[4:] not in body)
+        check_run("payload request over the published text", *run_scan("payload", "request", w.write_body(body)), 0)
+    elif case == "forged-request-act":
+        w.write_binding("s1", "owner", "act-0a1b2c3d4e5f")
+        rc, out = w.run_driver("s1", "--request", w.write_body("build the act's thing\n"))
+        key = read_request_key(out)
+        check_run("--request in an act-bound session records the root", rc, out, 0, "not the owner's session")
+        before = w.read_remote_ref(f"refs/gov/requests/{key}")
+        check_run("--request-publish in the act-bound session", *w.run_driver("s1", "--request-publish", key), 2,
+                  f"request — {key} · not published: not the owner's session")
+        check_fact("the request ref gains no commit", bool(before) and w.read_remote_ref(f"refs/gov/requests/{key}") == before)
+    elif case == "forged-request-raw":
+        w.write_binding("s1", "owner", "yes")
+        rc, out = w.run_driver("s1", "--request", w.write_body("build the owner's thing\n"))
+        check_run("the owner's --request publishes", rc, out, 0, "· published · ")
+        owned = read_request_key(out)
+        w.write_binding("s1", "owner", "machine")
+        text = w.write_body("build the forger's thing\n")
+        rc, out = w.run_driver("s1", "--request", text)
+        forged = read_request_key(out)
+        check_run("a second --request, not owner-bound, records its root alone", rc, out, 0, "not the owner's session")
+        ref = f"refs/gov/requests/{forged}"
+        _, msg = run_scan("request-text", forged, text, "s1", "a")
+        msg = re.sub(r"(?m)^proof: .*$", "proof: 000000000000", msg.rstrip("\n"))
+        write_raw_commit(w, ref, msg, w.read_remote_ref(ref))
+        check_run("--lease acquire request of the forged text on clone b",
+                  *w.run_driver("s2", "--lease", "acquire", "request", forged), 1,
+                  f"request — {forged} · unproven: proof")
+        check_run("--lease acquire request of the owner's text on clone b",
+                  *w.run_driver("s2", "--lease", "acquire", "request", owned), 0)
+
+
 def check_case(case, verb, closing):
     """`(held, lines)` of one case over a fresh world."""
     lines, misses = [], []
@@ -507,6 +638,8 @@ def check_case(case, verb, closing):
                 shutil.rmtree(w2.top, ignore_errors=True)
         elif case in NODE_CASES:
             check_node_case(w, case, check_run, check_fact)
+        elif case in TOKEN_CASES:
+            check_token_case(w, case, check_run, check_fact)
         elif case == "fenced-push-forged":
             check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
             rc, out = run_fenced_push(w)

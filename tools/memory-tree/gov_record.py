@@ -50,6 +50,7 @@ their content, `show` prints one record or one section of it, and `budget` sums 
 `memory.item-budget`; `record_find.py` beside this door holds all three and says what each prints.
 `door` is the coordination write's door (TOOL-dWellOiledMachine-58), `check_writer_binding`: exit 0 admitted, 1
 `door — refused · <ref> · <reason>`, 2 `door — unread · <ref> · <why>` where git cannot say what the write is.
+An admitted write whose messages hold a token shape is refused `token-shape <class id> …` (TOOL-dWellOiledMachine-57).
 A write with no session id is the node writer's (TOOL-dWellOiledMachine-63), admitted under `--node <tag>` for
 this node's records naming no session or the session of the run this host holds, and refused `no-session`
 with no `--node`.
@@ -582,8 +583,9 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
     `delete-refused`.
     THE LIMIT: a process outside the door that holds push rights to the remote is not stopped, and
     `GOV_DOOR_VERB` and the binding file are this node's to forge; the git boundary is the floor.
-    WHAT IT DOES NOT CHECK: a secret in the write (TOOL-dWellOiledMachine-57); an act binding
-    (TOOL-dWellOiledMachine-7)."""
+    THE TOKEN-SHAPE ARM (TOOL-dWellOiledMachine-57 S2): a write the rules above admit, its `src` non-empty, is
+    then scanned by `check_payload_shape`, a hit refusing `token-shape <class id> … · population <population>`.
+    WHAT IT DOES NOT CHECK: an act binding (TOOL-dWellOiledMachine-7)."""
     if binding is None and not node:
         return "no-binding"
     root = pathlib.Path(run_door_git(["rev-parse", "--show-toplevel"]).strip())
@@ -630,7 +632,7 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
             rec = read_door_record(c)
             if rec.get("from-tag", node) != node or rec.get("from-session", sid) != sid:
                 return "cross-session"
-        return None
+        return check_payload_shape(ref, commits, verb)
     for c in commits:
         rec = read_door_record(c)
         if "session" in rec and rec["session"] not in sessions or rec.get("fleet-tag", node) != node:
@@ -646,7 +648,48 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
                     ref.endswith("/build") or check_quiesce_names(root, slug, ref)):
                 continue
             return "forged-tombstone"
-    return None
+    return check_payload_shape(ref, commits, verb)
+
+
+def check_payload_shape(ref, commits, verb):
+    """THE TOKEN-SHAPE ARM (TOOL-dWellOiledMachine-57 S2): None where the messages of `commits`, the write's judged
+    first-parent span, `src` first, scan clean under the runtime kit's `secret_scan.py payload <population>`, a
+    subprocess; else `token-shape <class id> … · population <population>`. The population is `mail` under
+    `refs/gov/mail/`, `request` under `refs/gov/requests/`, and for a lease or run record `beat` under
+    `GOV_DOOR_VERB` `lease.beat` or `lease.renew`, `lease` otherwise. DoorUnread where the scan does not answer.
+    WHAT IT DOES NOT CHECK: a value outside the core's closed class list; the scan names classes, never values."""
+    import os
+    import tempfile
+    from backlog import resolve_kit_dir   # noqa: E402
+    if ref.startswith("refs/gov/mail/"):
+        population = "mail"
+    elif ref.startswith("refs/gov/requests/"):
+        population = "request"
+    else:
+        population = "beat" if verb in ("lease.beat", "lease.renew") else "lease"
+    try:
+        rt = resolve_kit_dir("runtime", "secret_scan.py", KIT)
+    except LookupError as exc:
+        raise DoorUnread(f"no runtime kit resolves, so no payload scan runs: {exc}") from None
+    text = "\n".join(run_door_git(["cat-file", "commit", c]).replace("\r\n", "\n").partition("\n\n")[2]
+                     for c in commits)
+    fd, path = tempfile.mkstemp(prefix="door-payload-", suffix=".txt")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(text.encode("utf-8"))
+        p = subprocess.run([sys.executable, str(pathlib.Path(rt, "secret_scan.py")), "payload", population, path],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=DOOR_BOUND)
+    except subprocess.TimeoutExpired:
+        raise DoorUnread(f"the payload scan did not exit within {DOOR_BOUND}s") from None
+    finally:
+        os.unlink(path)
+    if p.returncode == 0:
+        return None
+    said = (p.stdout.strip().splitlines() or [""])[-1]
+    if p.returncode == 1 and said.startswith(f"scan — refused · {population} · "):
+        return f"token-shape {said.rsplit(' · ', 1)[1]} · population {population}"
+    raise DoorUnread(f"the payload scan exited {p.returncode}: {said[-160:]}")
 
 
 def run_door(argv):

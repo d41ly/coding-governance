@@ -9973,6 +9973,11 @@
       "file": "tools/unattended/stall-recorder.test.sh"
     },
     {
+      "id": "check_payload_shape",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "check_phase_declared",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -10848,7 +10853,17 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "check_request_chain",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "check_request_consent",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_request_proof",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
@@ -12211,6 +12226,11 @@
       "id": "check_time_sources",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_token_case",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "check_token_under",
@@ -15208,6 +15228,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_digest",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "derive_digest_diff",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
@@ -17818,6 +17843,11 @@
       "file": "tools/loop/probe.py"
     },
     {
+      "id": "derive_request_proof",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "derive_requires_closure",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -18906,6 +18936,11 @@
       "id": "derive_timeline_values",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "derive_token",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "derive_tokens",
@@ -32653,9 +32688,29 @@
       "file": "tools/branch-reconcile/selftest.py"
     },
     {
+      "id": "read_request_chain",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
+      "id": "read_request_chain",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_request_key",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
       "id": "read_request_rows",
       "kind": "function",
       "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "read_request_rows",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "read_request_text",
@@ -38431,6 +38486,11 @@
       "id": "render_report",
       "kind": "function",
       "file": "tools/process-monitor/classify.py"
+    },
+    {
+      "id": "render_request_text",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "render_resolved",
@@ -46595,6 +46655,11 @@
     {
       "id": "run_scan",
       "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "run_scan",
+      "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
@@ -46656,6 +46721,11 @@
       "id": "run_scratch_verb",
       "kind": "function",
       "file": "tools/loop/scenario.py"
+    },
+    {
+      "id": "run_secret_scan",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "run_secret_tool",
@@ -48641,6 +48711,11 @@
       "id": "scan_path_literal_file",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "scan_payload",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "scan_prefix_token",
@@ -55803,6 +55878,16 @@
       "file": "tools/unattended/check-pass-order.test.sh"
     },
     {
+      "id": "write_raw_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "write_raw_witness",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
       "id": "write_rc_tree",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -55964,6 +56049,11 @@
     },
     {
       "id": "write_request_record",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_request_text",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },

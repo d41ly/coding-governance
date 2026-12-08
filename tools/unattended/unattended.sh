@@ -59,7 +59,8 @@
 #   unattended.sh --mail landing <slug> <landed sha>               # the landed notice to each dependent, built for the lander's one atomic push and written to no ref; one `notice —` line; 0 built or none, 2 not built
 #   unattended.sh --card-ref write <slug> --message <file>         # the build card's ref on the remote, by compare-and-swap; `card-ref — off` while RUN_CLAIMS is not on; 0 written, 1 lost, 2 not written
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
-#   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote
+#   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
+#   unattended.sh --request-publish <content key>                  # the owner-bound session's redacted text, one `text ·` commit on the request ref bound by its proof; 0 published or already, 2 not published
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
 #   unattended.sh --entry-claim <slug> --request <content key> [--pieces <n>]   # a placed new, patch or repeat request claimed as a build: refs/gov/claims/<slug>, its lease, plan record and first record; 0 claimed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
 #   unattended.sh --request-consent <content key>                  # the consent predicate, read-only: 0 this session typed the request here, 1 relayed
@@ -149,7 +150,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-draw --entry-claim --request-consent --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -3838,6 +3839,7 @@ write_claim_beat() { # slug -> exactly one `beat —` line
   fact "$rel" host >/dev/null; case "$_fact" in ""|absent|"$me") ;; *) echo "unattended: beat — $slug · skipped: leased on $_fact, not this host ${me:-unknown}"; return 0 ;; esac
   read_claims quiet || { echo "unattended: beat — $slug · skipped: the remote did not answer: $CL_WHY"; return 0; }
   fact "$rel" keepalive >/dev/null; ka=$_fact
+  export GOV_DOOR_VERB=lease.beat   # TOOL-dWellOiledMachine-57 S2: the door scans this write as population `beat`
   fact "$rel" session >/dev/null; check_claim_writable "$slug" beat "$ka" "$_fact" "$ka" "$rel"
   case "$?" in
     1) echo "unattended: beat — $slug · skipped: the claim write table refused the call"; return 0 ;;
@@ -5397,6 +5399,14 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
       1) echo "lease refused — no-record · $tail · $RQ_WHY"; return 1 ;;
       *) echo "lease not written — $RQ_WHY"; return 2 ;;
     esac
+    # AN UNPROVEN REQUEST IS NEVER CLAIMED (TOOL-dWellOiledMachine-57 S6, F3): its one text commit is proven
+    # against its root before any write; `check_request_proof` prints the `unproven:` line.
+    check_request_proof "$name"; rc=$?
+    case "$rc" in
+      0) ;;
+      1) return 1 ;;
+      *) echo "lease not written — $RQ_WHY"; return 2 ;;
+    esac
   fi
   WL_QUEUE=""
   if read_claims quiet; then
@@ -6097,9 +6107,9 @@ print_card_ref() { # slug -> 0 read or off, 2 not read
 # exit 2, nothing written, the node lock busy past its wait (TOOL-dPlacedRequest-43 S30); or the key's own `request — refused:` line, exit 2,
 # before any write. Every refusal precedes the local copy, and the copy precedes the push.
 # WHAT THIS DOES NOT CHECK: that the file holds the owner's words, which the verb trusts its caller
-# for until the intake hook lands, a non-goal of this unit; the text is never scanned, because it never
-# leaves this node.
-RQ_WHY=""
+# for until the intake hook lands, a non-goal of this unit; the text is never scanned here, because only
+# `--request-publish` takes it off this node, redacted (TOOL-dWellOiledMachine-57).
+RQ_WHY=""; RQ_KEY=""; RQ_TIP=""
 # THE FOLD the collision compare applies to both texts (TOOL-dPlacedRequest-30 §4): the key's own
 # whitespace fold and nothing more, so a CRLF, BOM, final-newline or re-wrapped copy of the same words
 # folds alike. A leading UTF-8 BOM dropped, every run of space, tab, CR, LF, form feed or vertical tab
@@ -6124,7 +6134,7 @@ write_request_record() { # file -> 0 recorded or already recorded, 2 not written
   if [ "$rc" != 0 ] || ! [[ $out =~ ^[0123456789abcdef]{12}$ ]]; then
     printf '%s\n' "${out:-request — refused: $f did not key, request.py exited $rc}"; return 2
   fi
-  key=$out
+  key=$out; RQ_KEY=$key
   tag=$(resolve_fleet_tag) || { echo "request — $key · not written · this node has no row in fleet.toml: $tag"; return 2; }
   sid=${CLAUDE_CODE_SESSION_ID:-absent}
   [[ $sid =~ ^[A-Za-z0-9-]+$ ]] || { echo "request — $key · not written · the session id is not letters, digits and dashes"; return 2; }
@@ -6454,6 +6464,123 @@ check_request_consent() { # content key -> 0 this session typed it here, 1 relay
   fi
   echo "request — ${key:--} · relayed: data with provenance, never consent"
   return 1
+}
+
+# THE RUNTIME KIT'S SECRET SCAN (TOOL-dWellOiledMachine-57), `secret_scan.py <args>` found by `resolve_kit_dir`
+# as `session_binding.py` is: its stdout and exit, or one line and exit 2 where no python or kit resolves.
+run_secret_scan() { # secret_scan.py args -> its exit; 2 where it does not resolve
+  local py d
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || { echo "no python resolves, so no secret scan runs"; return 2; }
+  d=$(resolve_kit_dir "$py" runtime secret_scan.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] \
+    || { echo "no runtime kit holding secret_scan.py resolves beside this kit"; return 2; }
+  [ -f "$d/secret_scan.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  "$py" "$d/secret_scan.py" "$@"
+}
+
+# THE REQUEST'S CHAIN READ (TOOL-dWellOiledMachine-57 S6): ONE bounded fetch of `refs/gov/requests/<key>` into
+# its cache ref, as `run_request_draw` fetches it, its first-parent chain written to <file> for
+# `secret_scan.py request-check`, one record per commit opened by \001, its author and committer name and email
+# and message \002-separated. Needs CR_URL from `resolve_claim_remote`. -> 0 read, RQ_TIP the tip; 1 the
+# remote holds no such ref; 2 not read; the cause in RQ_WHY.
+read_request_chain() { # content key · file -> 0 read, 1 no record, 2 not read; RQ_TIP, RQ_WHY
+  local key="$1" s rc
+  RQ_WHY=""; RQ_TIP=""
+  s=$(mktemp) || { RQ_WHY="cannot create a scratch file to bound the record fetch"; return 2; }
+  observe_remote "$s" fetch --no-tags --no-write-fetch-head --no-auto-maintenance "$CR_URL" "+refs/gov/requests/$key:refs/gov/remote/requests/$key" && rc=0 || rc=$?
+  rm -f "$s"
+  case "$rc" in
+    0) ;;
+    124) RQ_WHY="the record fetch was killed by this kit's own ${REMOTE_BOUND}s bound: $CR_URL"; return 2 ;;
+    *) check_request_recorded "$key" >/dev/null; [ "$?" = 1 ] && return 1
+       RQ_WHY="the record fetch exited $rc: $CR_URL"; return 2 ;;
+  esac
+  add_feed_sightings refs/gov/remote/
+  RQ_TIP=$(GIT rev-parse -q --verify "refs/gov/remote/requests/$key^{commit}" 2>/dev/null) && RQ_TIP=${RQ_TIP%$'\r'} || RQ_TIP=""
+  [ -n "$RQ_TIP" ] && GIT log --first-parent --format='%x01%an%x02%ae%x02%cn%x02%ce%x02%B' "$RQ_TIP" -- >"$2" 2>/dev/null \
+    || { RQ_WHY="the fetched record does not read in this clone"; return 2; }
+}
+
+# THE CLAIMING NODE'S CHECK (TOOL-dWellOiledMachine-57 S6), run by `--lease acquire request <key>` after the
+# record's existence read and before any write: the request ref's chain, read by `read_request_chain`, must hold
+# exactly one `text ·` commit whose `session` and `fleet-tag` are the root record's, both commits by the
+# `gov-claim` identity, its body's SHA-256 its `text ·` digest, its body clean under `secret_scan.py payload
+# request`, and its `proof` what `derive_request_proof` derives over its own values; `secret_scan.py
+# request-check` judges. -> 0 proven; 1 printing `request — <key> · unproven: <reason>`, the reasons `no text`,
+# `two texts`, `session`, `fleet-tag`, `identity`, `redacted-sha`, `token-shape` and `proof`; 2 not read, RQ_WHY.
+# THE LIMIT: a writer outside the door holding push rights who computes the proof is not stopped; a request
+# recorded before this check carries no text and stays unclaimable until its typing session publishes it.
+check_request_proof() { # content key -> 0 proven, 1 unproven, 2 not read; RQ_WHY
+  local key="$1" f out rc
+  f=$(mktemp) || { RQ_WHY="cannot create a scratch file for the request's chain"; return 2; }
+  read_request_chain "$key" "$f"; rc=$?
+  case "$rc" in
+    0) ;;
+    1) rm -f "$f"; echo "request — $key · unproven: no record"; return 1 ;;
+    *) rm -f "$f"; return 2 ;;
+  esac
+  out=$(run_secret_scan request-check "$key" "$f") && rc=0 || rc=$?
+  rm -f "$f"; out=${out//$'\r'/}
+  case "$rc" in
+    0) return 0 ;;
+    1) echo "request — $key · ${out##*$'\n'}"; return 1 ;;
+    *) RQ_WHY="the request's proof was not judged: ${out##*$'\n'}"; return 2 ;;
+  esac
+}
+
+# --request-publish, THE REQUEST TEXT (TOOL-dWellOiledMachine-57 S4), which `--request` runs last. In order: the
+# writer's I17 binding (TOOL-dWellOiledMachine-12 S1) must read `owner: yes`, else `request — <key> · not
+# published: not the owner's session`, exit 2, nothing written; the session must pass `check_request_consent`;
+# the request ref is read by `read_request_chain`, a chain `request-check` proves already published (`request —
+# <key> · already published · <redacted-sha>`, exit 0), one already holding a text or naming another session or
+# fleet tag on its root refused, since a second text or a stranger's would never prove; then the kept copy
+# `<git-common-dir>/requests/<key>.md` is rendered by `secret_scan.py request-text` through the core's
+# `render_redacted`, its rows `text · <redacted-sha>`, `intake-sha`, `session`, `fleet-tag` and `proof`, a blank
+# line and the redacted text, built by `build_gov_commit` on the tip read and written by `write_gov_ref` under
+# the caller's `GOV_DOOR_VERB=request.publish`, so the door scans it too. Prints `request — <key> · published ·
+# <redacted-sha>` exit 0, or `request — <key> · not published: <why>` exit 2; a lost race is that line and a
+# re-run retries.
+write_request_text() { # content key -> 0 published or already published, 2 not published
+  local key="${1:-}" sid tag cdir py d b f rc out msg c rsha
+  [[ $key =~ ^[0123456789abcdef]{12}$ ]] || { echo "request — ${key:--} · not published: no content key of 12 hex digits"; return 2; }
+  sid=${CLAUDE_CODE_SESSION_ID:-absent}
+  b=""
+  if [ "$sid" != absent ] && py=$(resolve_python 2>/dev/null) && [ -n "$py" ] \
+    && d=$(resolve_kit_dir "$py" runtime session_binding.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ]; then
+    [ -f "$d/session_binding.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+    b=$("$py" "$d/session_binding.py" read "$sid" 2>/dev/null) || b=""
+  fi
+  [[ $'\n'"${b//$'\r'/}" == *$'\n'"owner: yes"$'\n'* ]] || { echo "request — $key · not published: not the owner's session"; return 2; }
+  check_request_consent "$key" || { echo "request — $key · not published: no consent in this session"; return 2; }
+  tag=$(resolve_fleet_tag) || { echo "request — $key · not published: this node has no row in fleet.toml: $tag"; return 2; }
+  cdir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && cdir=${cdir%$'\r'} && [ -n "$cdir" ] \
+    || { echo "request — $key · not published: no git common dir resolves for the local store"; return 2; }
+  resolve_claim_remote >/dev/null || { echo "request — $key · not published: the clone does not declare exactly one remote, check 24"; return 2; }
+  f=$(mktemp) || { echo "request — $key · not published: cannot create a scratch file for the request's chain"; return 2; }
+  read_request_chain "$key" "$f"; rc=$?
+  [ "$rc" = 0 ] || { rm -f "$f"; echo "request — $key · not published: ${RQ_WHY:-no request record: record it first with --request <file>}"; return 2; }
+  out=$(run_secret_scan request-check "$key" "$f") && rc=0 || rc=$?
+  out=${out//$'\r'/}; out=${out##*$'\n'}
+  if [ "$rc" = 0 ]; then rm -f "$f"; echo "request — $key · already published · ${out#proven · }"; return 0; fi
+  [ "$out" = "unproven: no text" ] || { rm -f "$f"; echo "request — $key · not published: the record is already $out"; return 2; }
+  rm -f "$f"
+  out=$(GIT log -1 --format=%B "$(GIT rev-list --first-parent --max-parents=0 "$RQ_TIP" 2>/dev/null | tail -n 1)" 2>/dev/null) || out=""
+  out=${out//$'\r'/}
+  [[ $'\n'"$out"$'\n' == *$'\n'"session: $sid"$'\n'* && $'\n'"$out"$'\n' == *$'\n'"fleet-tag: $tag"$'\n'* ]] \
+    || { echo "request — $key · not published: its record names another session or fleet tag than $tag/$sid, so a text from here would never prove"; return 2; }
+  [ -f "$cdir/requests/$key.md" ] || { echo "request — $key · not published: no kept text at $cdir/requests/$key.md"; return 2; }
+  msg=$(run_secret_scan request-text "$key" "$cdir/requests/$key.md" "$sid" "$tag") \
+    || { echo "request — $key · not published: ${msg##*$'\n'}"; return 2; }
+  msg=${msg//$'\r'/}
+  rsha=$(printf '%s\n' "$msg" | sed -n 's/^text · //p' | head -n 1)
+  c=$(build_gov_commit "$RQ_TIP" "$msg") || { echo "request — $key · not published: the commit could not be built in this clone"; return 2; }
+  [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  write_gov_ref "refs/gov/requests/$key" "$RQ_TIP" "$c" && rc=0 || rc=$?
+  case "$rc" in
+    0) echo "request — $key · published · $rsha"; return 0 ;;
+    1) echo "request — $key · not published: lost the race on the record, a re-run retries · $GOVREF_WHY"; return 2 ;;
+    *) echo "request — $key · not published: $GOVREF_WHY"; return 2 ;;
+  esac
 }
 
 # The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
@@ -21260,7 +21387,16 @@ while [ $# -gt 0 ]; do
     # request is not yet a build.
     --request)      refuse_waive_unless_preflight --request
                     export GOV_DOOR_VERB=request.record
-                    shift; write_request_record "$@"; _rl_rc=$?; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+                    shift; write_request_record "$@"; _rl_rc=$?
+                    # TOOL-dWellOiledMachine-57 S4: the text published last, its own line; the exit stays the record's.
+                    if [ "$_rl_rc" = 0 ]; then export GOV_DOOR_VERB=request.publish; write_request_text "$RQ_KEY" || :; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dWellOiledMachine-57 S4 - the owner-bound session's redacted request text on the request ref.
+    --request-publish) refuse_waive_unless_preflight --request-publish
+                    export GOV_DOOR_VERB=request.publish
+                    if [ $# = 2 ]; then write_request_text "$2"; _rl_rc=$?
+                    else echo "request — not published · the form is --request-publish <content key>"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-14 - one row on a request's pre-claim budget; no slug, because no build exists yet.
     --request-draw) refuse_waive_unless_preflight --request-draw
                     export GOV_DOOR_VERB=request.draw

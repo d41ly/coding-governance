@@ -446,6 +446,38 @@ it, rewriting those commits, and rotate the credential, since a value that reach
 leaked. For a dead probe: make the secret findable where `runtime.secret-home` says, then push again.
 `git push --no-verify` skips this check along with every other.
 
+**Coordination writes and adapter payloads are scanned for token shapes.** Leases, beats, mail and
+request records leave your node through the record door, and the door refuses any of them whose message
+holds text shaped like a credential, before anything is pushed:
+
+```
+door — refused · refs/gov/mail/<slug>/<tag>/<session> · token-shape github-token · population mail
+```
+
+The populations are `lease`, `mail`, `beat`, `mirror`, `request` and `adapter`; a lease renewed by a beat or
+`--lease renew` is a `beat`. The refusal names the kind of credential and never its value. Take the value out
+of what you were writing (a mail body, a lease's witness) and run the verb again. An adapter that publishes
+anywhere other than a gov ref, such as the memory mirror or a notification channel, runs the same scan on the
+bytes it is about to send and sends nothing on a hit:
+
+```
+python <prefix>/runtime/secret_scan.py payload mirror event.json
+```
+
+It exits 0 printing `scan — clean · mirror`, 1 printing `scan — refused · mirror · <kind> …`, and 2 for an
+unknown population or a file it cannot read.
+
+**A request's text is published redacted and bound to its intake.** When your session records a request
+with `unattended.sh --request <file>`, it then publishes the text with `--request-publish <content key>`:
+only a session whose binding reads `owner: yes` may, and only for words it typed here. The text is redacted,
+each credential becoming `<redacted:<kind>>`, and written to the request's ref with a proof: the first 12 hex
+of SHA-256 over the content key, the intake's digest, the redacted text's digest, the session and the fleet
+tag. A node that claims the request (`--lease acquire request <key>`) checks that proof first and refuses an
+unproven request with `request — <key> · unproven: <reason>`, such as `no text` for a request recorded before
+this check, which stays unclaimable until its typing session runs `--request-publish`. The limit is the
+door's own: a process outside the door that holds push rights to the remote and computes the proof is not
+stopped.
+
 ## Hook packs: one dispatcher entry per event, `runtime.hook-failure` and `runtime.attended-judge`
 
 Every kit's `*.fragment.json` is a pack. Besides its name, event, matcher, marker and hook path, a pack

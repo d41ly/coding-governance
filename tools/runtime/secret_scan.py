@@ -21,6 +21,25 @@ unresolved. Under `value-gate+shape-report` the core's `scan_secrets` runs over 
     python secret_scan.py scan --row <point>/<name> --population <file> [--boundary <name>]
         the child: one witness line · exit 0 no match · 1 a match · 3 a dead probe
 
+THE PAYLOAD SCAN (TOOL-dWellOiledMachine-57 S1) is the core's `scan_secrets` over one payload a coordination
+write or an adapter is about to publish, its population one of `PAYLOAD_POPULATIONS`; it names class ids, never a
+value. The record door runs it on every coordination write it admits, refusing `token-shape`; an adapter that
+publishes anywhere but a gov ref runs it on the bytes it is about to send and sends nothing on exit 1.
+
+    python secret_scan.py payload <population> <file>
+        exit 0 `scan — clean · <population>` · 1 `scan — refused · <population> · <class id> …`
+        · 2 an unknown population, naming the six, or an unreadable file
+    python secret_scan.py proof <key> <intake-sha> <redacted-sha> <session> <fleet-tag>
+        prints `derive_request_proof` over the five values
+    python secret_scan.py request-text <key> <intake file> <session> <fleet-tag>
+        prints the message of a request record's `text ·` commit (S4), the intake redacted; exit 2 unreadable
+    python secret_scan.py request-check <key> <chain file>
+        exit 0 `proven · <redacted-sha>` · 1 `unproven: <reason>` (S6) · 2 an unreadable chain file
+
+The chain file is `git log --first-parent --format=%x01%an%x02%ae%x02%cn%x02%ce%x02%B <tip>` of the request
+ref, newest first. THE PROOF'S LIMIT: a writer outside the door holding push rights who computes the proof is
+not stopped (TOOL-dWellOiledMachine-58's limit); the proof binds what the door admitted to what a claimer reads.
+
 A dead probe refuses: an unresolved value, a row whose grant names neither a reference nor `anonymous`, or
 no commit read against a non-zero expected count. An empty expected population reads `none carried`, and an
 `anonymous` row reads `not applicable`, never zero.
@@ -56,6 +75,92 @@ GIT_BOUND = 300   # seconds one git read may take
 CHILD_BOUND = 600  # seconds one row's child may take
 ZERO = re.compile(r"0+")
 DEAD = 3
+#: The payloads a coordination write or an adapter publishes (TOOL-dWellOiledMachine-57 S1), a closed set.
+PAYLOAD_POPULATIONS = ("lease", "mail", "beat", "mirror", "request", "adapter")
+#: The identity `build_gov_commit` writes every gov commit under, author and committer alike.
+GOV_IDENTITY = ("gov-claim", "gov-claim@invalid")
+HEX12 = re.compile(r"[0-9a-f]{12}")
+
+
+def scan_payload(population, text) -> list:
+    """-> the sorted class ids `scan_secrets` finds in `text`, never a value; ValueError on an unknown population."""
+    if population not in PAYLOAD_POPULATIONS:
+        raise ValueError(f"unknown population {population}: the populations are {' '.join(PAYLOAD_POPULATIONS)}")
+    return sorted({rid for _, _, rid in redaction.scan_secrets(text)})
+
+
+def derive_request_proof(key, intake_sha, redacted_sha, session, fleet_tag) -> str:
+    """-> the first 12 hex of SHA-256 over the five values joined by LF (S5)."""
+    joined = "\n".join((key, intake_sha, redacted_sha, session, fleet_tag))
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:12]
+
+
+def derive_digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()[:12]
+
+
+def render_request_text(key, intake, session, fleet_tag) -> str:
+    """-> the `text ·` commit's message: the intake decoded (a BOM dropped, CRLF as LF, trailing newlines cut), run
+    through `render_redacted`, after its rows; `intake` is the intake file's bytes, which `intake-sha` digests."""
+    text = intake.decode("utf-8-sig").replace("\r\n", "\n").rstrip("\n")
+    published = redaction.render_redacted(text)
+    rsha, isha = derive_digest(published.encode("utf-8")), derive_digest(intake)
+    proof = derive_request_proof(key, isha, rsha, session, fleet_tag)
+    return (f"gov-request {key}\n\ntext · {rsha}\nintake-sha: {isha}\nsession: {session}\nfleet-tag: {fleet_tag}\n"
+            f"proof: {proof}\n\n{published}")
+
+
+def read_request_chain(data) -> list:
+    """-> [(author name, author email, committer name, committer email, message)] of a chain file, newest first."""
+    out = []
+    for rec in data.split("\x01")[1:]:
+        f = rec.split("\x02", 4)
+        if len(f) == 5:
+            out.append((*f[:4], f[4].replace("\r\n", "\n").rstrip("\n")))
+    return out
+
+
+def read_request_rows(message):
+    """-> (the rows of a `gov-request` message as {key: value}, the first row, the text after the rows)."""
+    _, _, rest = message.partition("\n\n")
+    rows, _, body = rest.partition("\n\n")
+    lines = rows.split("\n")
+    keys = {}
+    for ln in lines[1:]:
+        k, sep, v = ln.partition(": ")
+        if sep and k not in keys:
+            keys[k] = v
+    return keys, lines[0], body
+
+
+def check_request_chain(key, chain) -> tuple[str, str]:
+    """S6: -> ("", redacted-sha) where the chain holds exactly one `text ·` commit proven against its root, else
+    (the one reason word, "")."""
+    if not chain:
+        return "no record", ""
+    texts = [c for c in chain if read_request_rows(c[4])[1].startswith("text · ")]
+    if not texts:
+        return "no text", ""
+    if len(texts) > 1:
+        return "two texts", ""
+    root, text = chain[-1], texts[0]
+    rkeys = read_request_rows(root[4])[0]
+    tkeys, first, body = read_request_rows(text[4])
+    rsha = first[len("text · "):]
+    if tkeys.get("session") != rkeys.get("session") or not rkeys.get("session"):
+        return "session", ""
+    if tkeys.get("fleet-tag") != rkeys.get("fleet-tag") or not rkeys.get("fleet-tag"):
+        return "fleet-tag", ""
+    if any((c[0], c[1]) != GOV_IDENTITY or (c[2], c[3]) != GOV_IDENTITY for c in (root, text)):
+        return "identity", ""
+    if not HEX12.fullmatch(rsha) or derive_digest(body.encode("utf-8")) != rsha:
+        return "redacted-sha", ""
+    if scan_payload("request", body):
+        return "token-shape", ""
+    proof = derive_request_proof(key, tkeys.get("intake-sha", ""), rsha, tkeys["session"], tkeys["fleet-tag"])
+    if tkeys.get("proof") != proof:
+        return "proof", ""
+    return "", rsha
 
 
 def derive_env_name(ref) -> str:
@@ -364,6 +469,36 @@ def main(argv) -> int:
         i = argv.index("--boundary")
         boundary = argv[i + 1] if i + 1 < len(argv) else ""
         argv = argv[:i] + argv[i + 2:]
+    if argv[:1] == ["payload"] and len(argv) == 3:
+        try:
+            found = scan_payload(argv[1], pathlib.Path(argv[2]).read_bytes().decode("utf-8", "replace"))
+        except ValueError as exc:
+            print(f"scan — unread · {exc}")
+            return 2
+        except OSError as exc:
+            print(f"scan — unread · {argv[1]} · the payload does not read: {type(exc).__name__}")
+            return 2
+        print(f"scan — refused · {argv[1]} · {' '.join(found)}" if found else f"scan — clean · {argv[1]}")
+        return 1 if found else 0
+    if argv[:1] == ["proof"] and len(argv) == 6:
+        print(derive_request_proof(*argv[1:]))
+        return 0
+    if argv[:1] == ["request-text"] and len(argv) == 5:
+        try:
+            print(render_request_text(argv[1], pathlib.Path(argv[2]).read_bytes(), argv[3], argv[4]))
+        except (OSError, UnicodeDecodeError) as exc:
+            print(f"request — {argv[1]} · the intake does not read: {type(exc).__name__}")
+            return 2
+        return 0
+    if argv[:1] == ["request-check"] and len(argv) == 3:
+        try:
+            chain = read_request_chain(pathlib.Path(argv[2]).read_bytes().decode("utf-8", "replace"))
+        except OSError as exc:
+            print(f"request — {argv[1]} · the chain does not read: {type(exc).__name__}")
+            return 2
+        why, rsha = check_request_chain(argv[1], chain)
+        print(f"unproven: {why}" if why else f"proven · {rsha}")
+        return 1 if why else 0
     if argv[:1] == ["publish"] and len(argv) == 2 and boundary:
         return check_publish(argv[1], sys.stdin.read().splitlines(), boundary)
     if argv[:1] == ["scan"] and len(argv) == 5 and argv[1] == "--row" and argv[3] == "--population" and boundary:
@@ -373,7 +508,9 @@ def main(argv) -> int:
             print(f"secret-scan — {boundary} · {argv[2]} · the scan failed: {type(exc).__name__}")
             return 2
     print("usage: python secret_scan.py publish <remote> [--boundary <name>] | "
-          "scan --row <point>/<name> --population <file> [--boundary <name>]", file=sys.stderr)
+          "scan --row <point>/<name> --population <file> [--boundary <name>] | payload <population> <file> | "
+          "proof <key> <intake-sha> <redacted-sha> <session> <fleet-tag> | "
+          "request-text <key> <intake file> <session> <fleet-tag> | request-check <key> <chain file>", file=sys.stderr)
     return 2
 
 

@@ -555,7 +555,17 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   queued). An acquisition runs the overlap probe first.
   An acquisition of a request lease first reads `refs/gov/requests/<content key>` alone, one bounded
   `ls-remote` that fetches nothing: a remote holding no such record refuses it `no-record` (exit 1)
-  and writes nothing, and a read that does not answer is `lease not written` (exit 2). Its record
+  and writes nothing, and a read that does not answer is `lease not written` (exit 2). Then
+  `check_request_proof` fetches the record once, bounded, and proves it before any write
+  (TOOL-dWellOiledMachine-57): its first-parent chain must hold exactly one `text ·` commit, the one
+  `--request-publish` writes, whose `session` and `fleet-tag` are the root record's, both commits by the
+  `gov-claim` identity, whose body hashes to its `text ·` digest and scans clean under `secret_scan.py
+  payload request`, and whose `proof` recomputes. A miss prints `request — <key> · unproven: <reason>`
+  (exit 1), the reasons `no record`, `no text`, `two texts`, `session`, `fleet-tag`, `identity`,
+  `redacted-sha`, `token-shape` and `proof`, and nothing is acquired. A request recorded before this
+  check carries no text and is unclaimable until its typing session runs `--request-publish`. THE LIMIT,
+  the record door's: a writer outside the door holding push rights who computes the proof is not
+  stopped. Its record
   carries `kind: request` and `slug: -`, any node may claim it, and its overlap probe names no build.
   `--lease fence build <slug>` is the fence an effect push carries, and it writes nothing: one read,
   then `fence — <lease ref> <tip> <beat>` (exit 0) where this session holds the lease, the beat a
@@ -602,12 +612,17 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 copies, the lander's fence and notice, the commit queue's beat — first runs `gov_record.py door <ref>
 <expected> <src>`, the writer `CLAUDE_CODE_SESSION_ID` and its session binding, under the verb
 `GOV_DOOR_VERB` each caller exports (`lease.<act>`, `mail.<act>`, `request.record`, `request.draw`,
-`entry.claim`, `life.quiesce`, `life.unlease`, `land`, `build.push`). A write names its writer's session and
+`request.publish`, `entry.claim`, `life.quiesce`, `life.unlease`, `land`, `build.push`, and `lease.beat` for
+`--beat`). A write names its writer's session and
 fleet tag; a `landed` or `withdrawn` lease is the tip's holder's, or a take-over's, or the closing build
 holder's under a closing verb; a delete is a closing verb's over its own build's copied mail, or
 `lease.prune`'s. A refusal is `door — refused · <ref> · <reason>`, the reason one of `no-session`,
 `no-binding`, `cross-session`, `forged-tombstone`, `not-closing-verb`, `not-copied`, `not-holder` and
-`delete-refused`; `door — not wired` where no door resolves. A write with no session id, the tick's
+`delete-refused`, or `token-shape <class id> … · population <population>` (TOOL-dWellOiledMachine-57): a
+write the rules admit has its commit messages scanned by the runtime kit's `secret_scan.py payload`, the
+population `mail`, `request`, `beat` for a lease written under `lease.beat` or `lease.renew` and `lease`
+otherwise, and a token shape refuses it, nothing pushed, the refusal naming classes and never a value;
+`door — not wired` where no door resolves. A write with no session id, the tick's
 `--beat` among them, is the node writer's: the door's argv carries `--node <tag>`, this node's fleet tag,
 and admits it for this node's records naming no session or the session of the run this host holds; a node
 with no fleet row gets no `--node` and is refused `no-session`. Its limit: a process outside the door that
@@ -820,6 +835,23 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   With no session, `CLAUDE_CODE_SESSION_ID` unset, empty or `absent`, the record names `session:
   absent` as provenance, `.typed` gains no line, and the predicate prints `request — <key> · no
   session` and holds for nobody. It takes no slug.
+  Once the record is written, `--request` runs `--request-publish <content key>` last, which prints its
+  own line; the exit stays the record's.
+- `--request-publish` — `--request-publish <content key>`, the request's text published redacted and
+  bound to its intake (TOOL-dWellOiledMachine-57), under `GOV_DOOR_VERB=request.publish`. In order: the
+  writer's session binding must read `owner: yes`, else `request — <key> · not published: not the
+  owner's session` (exit 2), nothing written; `check_request_consent` must hold; the record is fetched
+  once, bounded, and one already proven prints `request — <key> · already published · <redacted-sha>`
+  (exit 0), while one already holding a text, or whose root names another session or fleet tag, is
+  refused, since its text would never prove. Then the kept copy `<git-common-dir>/requests/<key>.md` is
+  rendered through the core's `render_redacted` (a byte-order mark dropped, CRLF read as LF, trailing
+  newlines cut) and one commit `gov-request <key>` is built on the tip read: the rows `text ·
+  <redacted-sha>`, `intake-sha`, `session`, `fleet-tag` and `proof`, a blank line and the redacted text,
+  `redacted-sha` the first 12 hex (PINNED) of SHA-256 over the text's UTF-8 bytes, `intake-sha` over the kept
+  copy's bytes, and `proof` the runtime kit's `derive_request_proof` over the key and those four values.
+  It is written by compare-and-swap through the record door, which scans it for a token shape too, and
+  prints `request — <key> · published · <redacted-sha>` (exit 0), or `request — <key> · not published:
+  <why>` (exit 2), a lost race among them, which a re-run retries. It takes no slug.
 - `--request-draw` — `--request-draw <content key> --cause <cause> --item <item>`, one draw on a
   request's pre-claim budget, the laps it loops at entry before any build exists: a placement after a
   refused check or a probe round trip, and a claim retried under a fresh slug. The rows live on the
