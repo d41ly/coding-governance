@@ -1,0 +1,76 @@
+# Reuse: the house index, the scout and the reuse slot
+
+Before a unit is built, the reuse scout looks for the seams the new behaviour should extend. It starts
+from a generated house index, records what it found, and the work order of every role building that
+unit carries the result as its `task:reuse` block. This page says what the index holds, what the scout
+returns, the three states the block can be in, the policy key that decides who receives it, and the
+benchmark the whole route is accepted on.
+
+## The house index
+
+`house_index.py`, in the codebase-map kit, writes one markdown document per tree. No agent runs it: it
+reads the tree. Run it from the repository root, with `--out <path>` to write a file, and `--host <tree>`
+to add a second document for a host tree a package installs into.
+
+The document opens with `# House index`, an `**Index:** <sha8>` line naming the tree's commit, and
+`## Steps`: sketch the 6 to 15 components a builder would write, take a census of five or more siblings
+where the request adds to a kind that has them, then search every sketched piece. The sections follow:
+
+- **Shared libraries**: each tracked file in a `lib` directory at the root or one level below it, with
+  its head comment.
+- **Canonical copies**: each `# >>> <name>` marker and how many files carry it.
+- **Symbols and callers**: the symbols whose fan-in reaches the seam threshold, the busiest first, the
+  top 45 with up to three caller files each from the playbook kit's `gov_code.py callers`.
+- **Gate legs**: the leg names in the manifest `.memory-tree.conf` names as `LEG_MANIFEST`.
+- **Bug classes**: each class under the memory root's `gotchas/`, with the command that selects them.
+- **Dossier seams**: each dossier's `seam:` lines under `## Reuse affordance`.
+- **Reuse entries**: each `*.reuse.toml` entry's tag, needs and anchors.
+- **Conf listings**: the files of each `HOUSE_INDEX_DIRS` directory and the captures of each
+  `HOUSE_INDEX_KINDS` pair, both read from `.codebase-map.conf`.
+
+A section whose source is absent says so, `### <section>: absent — <why>`, so an empty index never reads
+as a house with no conventions. Dossier seams and reuse entries rank by the record origin check's rank,
+so a `reconstructed` one lists after a `written` one, then by fan-in. The document stays under 34816
+bytes: past that, the largest section drops its lowest-ranked lines first and ends `… <n> more`.
+
+## What the scout returns
+
+The `gov-reuse-scout` role reads the index whole before any search and follows its steps. It returns a
+`## Matches` section, one `- <seam path or entry tag> — <need> — <how>` line per match, or the single word
+`none`, followed by the index's `**Index:**` line. Its return is recorded under the build's `build/`
+folder as `<date>-build-<unit id>-reuse-scout[-<x>].md`, bound `**Serves:** research <ids>`.
+`gen_build_index.py --reuse-scouts <slug>` lists a build's scout records, newest first, each with the ids
+it serves and its index sha, or `-` where it carries none.
+
+## The reuse slot and its three states
+
+`house_index.py --slot <slug> <unit> --role <role>` prints the `task:reuse` block for one unit, from the
+newest scout record serving it. `handoff.py render` runs it for every work order that names a unit and
+hands its answer as the `### task:reuse` block; where the session card's `**Reuse:**` field holds a
+value, it follows as `authored: <value>`.
+
+- `matched — <n> seam(s) · <record>`, then the record's match lines.
+- `searched — no match · <record>`, where the scout's `## Matches` reads `none`.
+- `not searched — <reason>`: no scout record serves the unit; the record has no `## Matches` section, so
+  the scout failed; or the index is stale, because a dossier, a reuse entry or the map's symbols changed
+  since the commit its `**Index:**` line names.
+
+Where the slot cannot run, or runs past its bound, the work order says `not searched` with the reason.
+
+## Who receives it: `reuse.delivery`
+
+The key has two values. Under `rendered`, the default, every role's work order carries the block, in
+whichever state it is, `matched`, `searched` or `not searched`, but the scout's own. Under `on-demand`,
+only a role whose `reads` names `field.task.reuse` receives it, such as
+`gov-spec-writer`, and every other role receives nothing. Its entry is
+[`reuse.delivery` in the policy reference](reference/policy.md#reusedelivery). The slot reads the key
+through the policy kit; with no policy kit, the slot refuses and names the key.
+
+## The benchmark bar
+
+The route is accepted by re-running aScoutedSeam's benchmark: its 30 cases and its 12 held-out cases.
+`house_index.py --bench <cases> --src-root <dir> --out <dir>` builds each case's tree at its recorded
+commit and writes its index beside it; it first checks that every repository the cases name has a clone
+under `--src-root`, and exits 2 naming each one missing. The workflow `reuse-bench.js` then runs one
+scout per case, five at a time, and returns the results the `scouted-seam` scorer reads. The bar is the
+M1c trial's: at least 16 of the 24 benchmark positives solved, and at least 8 of the 12 held-out cases.

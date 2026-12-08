@@ -55,7 +55,7 @@
     {
       "id": "Candidate",
       "kind": "class",
-      "file": "tools/codebase-map/reuse_lookup.py"
+      "file": "tools/codebase-map/map_lib.py"
     },
     {
       "id": "Candidate",
@@ -125,7 +125,7 @@
     {
       "id": "Corpus",
       "kind": "class",
-      "file": "tools/codebase-map/reuse_lookup.py"
+      "file": "tools/codebase-map/map_lib.py"
     },
     {
       "id": "Coverage",
@@ -2880,6 +2880,11 @@
     {
       "id": "boundedParallel",
       "kind": "function",
+      "file": "tools/workflows/reuse-bench.js"
+    },
+    {
+      "id": "boundedParallel",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -3231,6 +3236,11 @@
       "id": "build_beat",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_bench_tree",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "build_bg_fixture",
@@ -3725,6 +3735,11 @@
     {
       "id": "build_fixture_repo",
       "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "build_fixture_repo",
+      "kind": "function",
       "file": "tools/loop/upstream.py"
     },
     {
@@ -4061,6 +4076,11 @@
       "id": "build_kind_removed",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "build_kit_copies",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "build_kit_copy",
@@ -6821,6 +6841,11 @@
       "id": "check_bash_syntax_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "check_bench",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "check_benched_probe_arms",
@@ -10318,6 +10343,11 @@
       "file": "tools/unattended/check-pass-order.test.sh"
     },
     {
+      "id": "check_ranked",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "check_ranked_arms",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
@@ -11140,6 +11170,11 @@
     {
       "id": "check_sections",
       "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "check_sections",
+      "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
@@ -11331,6 +11366,11 @@
       "id": "check_slice_armed",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
+    },
+    {
+      "id": "check_slot",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "check_slot",
@@ -14636,6 +14676,11 @@
       "id": "derive_candidates",
       "kind": "function",
       "file": "tools/lexicon/scaffold_lexicon.py"
+    },
+    {
+      "id": "derive_capped_document",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "derive_card_epoch",
@@ -21440,7 +21485,7 @@
     {
       "id": "load_corpus",
       "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
+      "file": "tools/codebase-map/map_lib.py"
     },
     {
       "id": "load_declaration",
@@ -22181,6 +22226,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/codebase-map/gen_map.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "main",
@@ -23498,6 +23548,11 @@
       "file": "tools/playbook/memory_index.py"
     },
     {
+      "id": "measure_index_staleness",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "measure_injected",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
@@ -23921,6 +23976,11 @@
       "id": "meta",
       "kind": "const-export",
       "file": "tools/workflows/orient-counterfactual.js"
+    },
+    {
+      "id": "meta",
+      "kind": "const-export",
+      "file": "tools/workflows/reuse-bench.js"
     },
     {
       "id": "meta",
@@ -25963,6 +26023,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_slot",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "print_span_share",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -27303,6 +27368,11 @@
       "file": "tools/gate-lint/fork-count.sh"
     },
     {
+      "id": "read_bug_classes",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "read_build_code_paths",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -27408,6 +27478,11 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "read_callers",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "read_calls",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
@@ -27426,6 +27501,11 @@
       "id": "read_canon_refusal",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
+    },
+    {
+      "id": "read_canonical_copies",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_cap_answer",
@@ -27546,6 +27626,11 @@
       "id": "read_case_list",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "read_cases",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_catalogue_row",
@@ -28008,6 +28093,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "read_conf_listings",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "read_conf_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -28423,6 +28513,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "read_dossier_seams",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "read_dossiers",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
@@ -28506,6 +28601,11 @@
       "id": "read_enrich_value",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "read_entry_lines",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_entry_members",
@@ -29073,6 +29173,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "read_gate_legs",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "read_gate_policy",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -29341,6 +29446,11 @@
       "id": "read_head_blob",
       "kind": "function",
       "file": "tools/loop/probe.py"
+    },
+    {
+      "id": "read_head_comment",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_head_sha",
@@ -30653,6 +30763,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "read_matches",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "read_may_of",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -31011,6 +31126,11 @@
       "id": "read_orders",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "read_origin_ranks",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_origin_scope",
@@ -31651,6 +31771,11 @@
       "id": "read_policy_usage",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
+    },
+    {
+      "id": "read_policy_value",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_policy_value",
@@ -32563,6 +32688,21 @@
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
+      "id": "read_reuse_paths",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "read_reuse_scouts",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_reuse_slot",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_rev",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -32641,6 +32781,11 @@
       "id": "read_role_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "read_role_reads",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_role_rules",
@@ -33181,6 +33326,11 @@
       "id": "read_shape_record",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
+    },
+    {
+      "id": "read_shared_libraries",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_shebang_members",
@@ -33833,6 +33983,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_symbol_lines",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "read_table",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -34281,6 +34436,11 @@
       "id": "read_tree_rows",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "read_tree_sha",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_tree_state",
@@ -36658,6 +36818,11 @@
       "file": "tools/workflows/orient-counterfactual.js"
     },
     {
+      "id": "renderPrompt",
+      "kind": "function",
+      "file": "tools/workflows/reuse-bench.js"
+    },
+    {
       "id": "renderPromptLine",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -37546,6 +37711,11 @@
       "id": "render_host_row",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "render_house_index",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "render_id_run",
@@ -38481,6 +38651,11 @@
       "id": "render_skill_copy",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "render_slot",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "render_slug_record",
@@ -39936,6 +40111,11 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/check-wiring.test.sh"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "resolve_kit_dir",
@@ -42483,6 +42663,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "run_bench",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "run_beside_holder",
       "kind": "function",
       "file": "tools/run-gates/run-gates.turnstile.test.sh"
@@ -42945,6 +43130,11 @@
     {
       "id": "run_cli",
       "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "run_cli",
+      "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
     },
     {
@@ -43356,6 +43546,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "run_fixture",
@@ -43891,6 +44086,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "run_git",
@@ -44441,6 +44641,11 @@
       "id": "run_kinds",
       "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "run_kit",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "run_kit",
@@ -48815,7 +49020,7 @@
     {
       "id": "seed_affordances",
       "kind": "function",
-      "file": "tools/codebase-map/reuse_lookup.py"
+      "file": "tools/codebase-map/map_lib.py"
     },
     {
       "id": "seed_ambiguous_registry",
@@ -50841,6 +51046,11 @@
       "id": "test_hook_undeclared_starts_nothing",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_house_index_fixtures",
+      "kind": "function",
+      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_hung_backend_is_bounded",
@@ -53735,6 +53945,11 @@
     {
       "id": "write_files",
       "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "write_files",
+      "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },
     {
@@ -53826,6 +54041,11 @@
       "id": "write_fixture_claim_commit",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "write_fixture_commit",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "write_fixture_commit",

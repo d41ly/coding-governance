@@ -195,7 +195,7 @@ from tree_lib import (  # noqa: E402  the kit's shared helpers
     _expand_ids, _id_alternation, build_id_token_re, build_spec_path_re, check_marker_line,
     derive_constant_charges, kit_rel,
     parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at, read_id_pins, read_policy_value,
-    read_text, record_paths, scan_missing_citations, unfenced, unfenced_lines,
+    read_reuse_scouts, read_text, record_paths, scan_missing_citations, unfenced, unfenced_lines,
     add_leg_counts, read_rows_at, render_leg_line,
 )
 import atexit
@@ -11575,14 +11575,14 @@ def main(argv: list) -> int:
                     "--check-asbuilt",
                     "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
                     "--check-coverage", "--print-front-matter", "--print-typed-derived", "--print-relations",
-                    "--print-front-matter-findings", "--latest-records"):
+                    "--print-front-matter-findings", "--latest-records", "--reuse-scouts"):
         print("usage: gen_build_index.py "
               "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
               "--check-asbuilt [--staged]|"
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
-              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|"
+              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--reuse-scouts <slug>|"
               "--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
@@ -11641,6 +11641,20 @@ def main(argv: list) -> int:
         except Problem as exc:
             print(f"build-index: {exc}", file=sys.stderr)
             return 2
+    # `--reuse-scouts` (TOOL-dLinkedLibrary-2 S6): the house index's slot parses its stdout, so a refusal
+    # goes to stderr, exit 2.
+    if mode == "--reuse-scouts":
+        if len(argv) != 3 or not re.fullmatch(r"[A-Za-z0-9]+", argv[2]):
+            print("usage: gen_build_index.py --reuse-scouts <slug>", file=sys.stderr)
+            return 2
+        try:
+            rows = read_reuse_scouts(root, argv[2])
+        except OSError as exc:
+            print(f"build-index: --reuse-scouts: {exc}", file=sys.stderr)
+            return 2
+        for rel, ids, sha in rows:
+            print(f"{rel}\t{' '.join(ids)}\t{sha or '-'}")
+        return 0
     # `--asks` IS DISPATCHED OUTSIDE THE HANDLER BELOW, which prints its message to stdout. That is
     # right for every other mode and wrong for this one, whose stdout is a value a program parses:
     # a refusal printed there is a decode error rather than a refusal. `cmd_asks` owns all of its

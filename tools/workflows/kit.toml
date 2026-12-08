@@ -43,6 +43,12 @@ role = "engine"
 include = ["check-review-join.test.sh", "check-verifier-fanout.test.sh", "spec-audit-optin.test.sh", "tier2-review.test.sh", "unattended-build.test.sh"]
 role = "project-owned"
 
+# THE REUSE BENCH IS GOV'S OWN (TOOL-dLinkedLibrary-2 S11): it re-runs aScoutedSeam's benchmark, whose cases
+# and clones exist only in gov, so it is withheld from installs by the same claim.
+[[files]]
+include = ["reuse-bench.js"]
+role = "project-owned"
+
 [[files]]
 include = ["REVIEW-PROTOCOL.template.md"]
 role = "rendered"

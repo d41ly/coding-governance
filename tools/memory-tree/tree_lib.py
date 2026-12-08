@@ -1250,6 +1250,33 @@ def read_bindings(root: str, tracked: list, conf: dict, *, counts=None) -> dict:
     return out
 
 
+#: A reuse scout's record name under a build's `build/` folder, `<date>-build-<unit id>-reuse-scout[-<x>].md`
+#: (TOOL-dLinkedLibrary-2 S6), and the `**Index:** <sha8>` line its return carries from the house index.
+REUSE_SCOUT_NAME_RE = re.compile(r"/build/\d{4}-\d{2}-\d{2}-build-[^/]+-reuse-scout(?:-[a-z0-9]+)?\.md$")
+INDEX_LINE_RE = re.compile(r"^\*\*Index:\*\*[ \t]+([0-9a-f]{8})\b", re.M)
+
+
+def read_reuse_scouts(root, slug) -> list:
+    """`[(path, ids, index sha8 or None)]`, one per reuse scout record of build `slug` (TOOL-dLinkedLibrary-2
+    S6), newest first by name: each tracked file under the build's `build/` folder named as a scout record
+    whose Serves line `read_bindings` binds as `research`, its served ids and the `**Index:**` sha its text
+    carries. OSError naming the git call where the folder cannot be listed. WHAT IT DOES NOT CHECK: that
+    the sha names a commit, which the slot reading it grades."""
+    conf = {"MEMORY_ROOT": "memory", "FAMILIES": ""}
+    path = os.path.join(str(root), ".memory-tree.conf")
+    if os.path.isfile(path):
+        parse_conf(read_text(path), conf)
+    folder = f"{conf['MEMORY_ROOT']}/builds/{slug}/build/"
+    tracked = [p for p in read_git_output(root, ("ls-files", "--", folder)).decode("utf-8", "replace").split("\n")
+               if REUSE_SCOUT_NAME_RE.search(p)]
+    rows = []
+    for rel, rec in read_bindings(str(root), tracked, conf).items():
+        if rec["state"] == "bound" and rec["kind"] == "research":
+            hit = INDEX_LINE_RE.search(read_text(os.path.join(str(root), rel)))
+            rows.append((rel, list(rec["ids"]), hit.group(1) if hit else None))
+    return sorted(rows, key=lambda r: os.path.basename(r[0]), reverse=True)
+
+
 # ------------------------------------------------------------------------------ the memory legs' rows
 # TOOL-dTotalRecall-23 — a memory leg's per-record parse is a pure READER of a blob's text and its
 # params, and its product is stored as a row in the tag index, keyed by blob, so a leg reads rows for

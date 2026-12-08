@@ -2241,6 +2241,8 @@ def main() -> int:
             "the map log row records the sources it showed, capped and never fatal",
             lambda: test_lookup_row_carries_sources(Path(td)),
         )
+    failures += check("house index: the corpus move, sections, ranking and cap, slot states, missing clone "
+                      "(TOOL-dLinkedLibrary-2)", test_house_index_fixtures)
     failures += check("fan-in subtracts every definer (S1)", test_fan_in_subtracts_every_definer)
     failures += check("rank_harness: control and measurement share a denominator (review F5)",
                       test_the_control_and_the_measurement_share_a_denominator)
@@ -2806,6 +2808,28 @@ def test_shell_layer_needs_no_lexicon_kit(tmp: Path):
 
 
 # --- left-shifts from the closing diff review (dTracedLattice round 1) ----------------------------
+def test_house_index_fixtures():
+    """TOOL-dLinkedLibrary-2: the corpus readers live in map_lib alone, imported by the lookup and never copied
+    (S1); and each of `house_index.py`'s fixture plants passes over its scratch tree, run concurrently: every
+    section's absent line (S2), a `written` seam above a `reconstructed` one with the cap's cut (S4), the three
+    slot states, a stale index, `on-demand` by role and no policy reader (S7, S9), and a missing clone (S10)."""
+    import concurrent.futures
+    import subprocess
+    assert rl.load_corpus is m.load_corpus and rl.seed_affordances is m.seed_affordances, \
+        "reuse_lookup carries its own corpus reader instead of map_lib's"
+    assert "def load_corpus" not in (Path(os.path.abspath(rl.__file__))).read_text(encoding="utf-8"), \
+        "reuse_lookup.py still defines load_corpus"
+    script = Path(os.path.abspath(__file__)).parent / "house_index.py"
+
+    def run_plant(plant):
+        return plant, subprocess.run([sys.executable, str(script), "--fixture", "--plant", plant], capture_output=True,
+                                     encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=300)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        done = list(pool.map(run_plant, ("sections", "ranked", "slot", "bench")))
+    failed = [f"{plant} exited {p.returncode}:\n{p.stdout}{p.stderr}" for plant, p in done if p.returncode != 0]
+    assert not failed, "\n".join(failed)
+
+
 def test_every_advertised_gen_map_mode_runs():
     """F1's class, not F1's line. `--seed-affordances` shipped BROKEN through a data-model rename
     because the only arm covering it drove the library function and never the printer, and its own

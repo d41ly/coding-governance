@@ -302,6 +302,7 @@
       "drift-audit-state.js",
       "drift-audit-state.template.js",
       "orient-counterfactual.js",
+      "reuse-bench.js",
       "script-views.js",
       "spec-audit-optin.js",
       "tier2-review.js",

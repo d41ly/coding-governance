@@ -1053,6 +1053,31 @@ def read_agent_root(root, notes):
         return AGENT_ROOT_DEFAULT
 
 
+def read_reuse_slot(root, slug, unit, role):
+    """The text of the `task:reuse` block for `unit` (TOOL-dLinkedLibrary-2 S8), or None where it hands
+    none: the codebase-map kit's `house_index.py --slot` run as a subprocess under CHECKER_BOUND_S, the kit
+    found by `resolve_kit_dir`, its non-empty stdout the block. No resolver, a run past the bound or a refusal
+    hands `not searched — <why>` under `reuse.delivery` `rendered`, the default, and nothing under `on-demand`."""
+    argv = ["--slot", slug, unit, "--role", role]
+    try:
+        kit = lib.resolve_kit_dir("codebase-map", "house_index.py", KIT_DIR)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        r = subprocess.run([sys.executable, str(kit / "house_index.py"), *argv], cwd=str(root), env=env,
+                           capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                           timeout=CHECKER_BOUND_S)
+        why = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["exit %d" % r.returncode])[-1]
+        text = r.stdout.strip()
+    except (LookupError, OSError, subprocess.TimeoutExpired) as exc:
+        why, text = str(exc).split("\n")[0], ""
+    if why is not None:
+        try:
+            delivery = lib.read_policy_setting("reuse.delivery", root, with_default=True) or "rendered"
+        except lib.RolesError:
+            delivery = "rendered"
+        text = "not searched — %s" % why if delivery == "rendered" else ""
+    return text or None
+
+
 class ReadRefused(lib.RolesError):
     """TOOL-dTotalRecall-9 S8: the memory read set refused, so the render is refused, exit 2."""
 
@@ -1227,6 +1252,15 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     item_keys = [k + "?" * o for k, o in (lib.parse_read_key(x) for x in (declaration or {}).get("inputs") or ()
                                          if isinstance(x, str) and x.strip())]
     wanted = reads + item_keys
+    # TOOL-dLinkedLibrary-2 S8: a named unit's reuse slot is the `task:reuse` block of every role it is handed to,
+    # the card's authored `**Reuse:**` value after it; a role reading no `task:` key reads the card for that value
+    # only where a kickoff checker resolves to name its labels
+    reuse = read_reuse_slot(root, slug, unit, role) if unit else None
+    if reuse is not None:
+        if any(k.startswith("task:") for k in wanted) or (resolve_kickoff_checker(root) and resolve_bash()):
+            wanted.append("task:reuse?")
+        if "task:reuse" not in [k.rstrip("?") for k in reads]:
+            reads.append("task:reuse?")
     card = brief = None
     why, labels = {}, {}
     if any(k.startswith("task:") for k in wanted):
@@ -1263,6 +1297,11 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                 section = extract_card_section(card_text, k.rstrip("?")[5:])
                 if section is not None:
                     values[k.rstrip("?")] = section
+    if reuse is not None:
+        authored = BLANK_EDGES_RE.sub("", values.get("task:reuse", ""))
+        values["task:reuse"] = reuse + ("\n\nauthored: %s" % authored if not check_placeholder(authored) else "")
+        fact_keys["task:reuse"] = lib.derive_fact_key("cmd", ["--slot", slug, unit, "--role", role],
+                                                      values["task:reuse"])
     if any(k.startswith("brief:") for k in wanted):
         prompts = build_dir / "prompts"
         brief = resolve_brief_record(prompts, inputs.get("prompt") and pathlib.Path(

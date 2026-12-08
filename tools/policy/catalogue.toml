@@ -366,6 +366,8 @@ owner = "dWellOiledMachine"
 name = "reuse.delivery"
 allowed = ["rendered", "on-demand"]
 default = "rendered"
+summary = "How a work order receives its unit's reuse slot, the scout record's matches read by the codebase-map kit's house_index.py --slot: rendered into every role's work order but the reuse scout's, or only into the work order of a role whose reads names field.task.reuse."
+usage = 'reuse.delivery = "on-demand"'
 owner = "dLinkedLibrary"
 
 [[key]]

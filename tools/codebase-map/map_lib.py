@@ -188,10 +188,12 @@ def require_adopted_root() -> Path:
     )
 
 
-def load_conf(root: Path | None = None) -> dict[str, str]:
+def load_conf(root: Path | None = None, name: str = CONF_NAME) -> dict[str, str]:
     """Parse ``.codebase-map.conf`` (plain KEY=VALUE shell assignments, ``#`` comments) —
-    the same one-conf-both-worlds format the memory-tree kit uses, readable by bash AND here."""
-    path = (root or repo_root()) / CONF_NAME
+    the same one-conf-both-worlds format the memory-tree kit uses, readable by bash AND here.
+    ``name`` reads another conf of that grammar, as the house index reads ``.memory-tree.conf``'s
+    LEG_MANIFEST and MEMORY_ROOT (TOOL-dLinkedLibrary-2 S2)."""
+    path = (root or repo_root()) / name
     conf: dict[str, str] = {"MAP_ROOT": "memory/map"}
     if not path.is_file():
         return conf
@@ -1717,6 +1719,200 @@ def measure_dossier_staleness(
                      "stale": stale, "behind": len(behind),
                      "newest": behind[0] if behind else None, "touched": len(touches)})
     return rows
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """One reusable thing the query might already have a home in. Merged by name across the
+    sources it appears in (a symbol that is also a declared affordance seam is ONE row)."""
+
+    name: str
+    sources: tuple[str, ...]        # subset of {symbol, inventory, affordance-seam, shared-seams}
+    kind: str = ""                  # symbol kind (function/class/component/const-export), else ""
+    # EVERY def file, not one. `TOOL-dTracedLattice-1` S1: a name merged across sources kept
+    # `file or prev.file`, so a symbol defined in several files was reachable through one arbitrary
+    # winner and the rest were unreachable at any K — 124 of 769 definitions in this repo. Ordered
+    # and deduped by first appearance, so the shortlist is deterministic.
+    files: tuple[str, ...] = ()     # def files (symbols only) — for fan-in + "read this"
+    detail: str = ""                # inventory id / owning dossier — human context
+
+
+# MULTI-LINE and COMMENTED arrays are legal TOML. This corpus had NEITHER when this was written, at
+# 504533fb4 (2026-09-05) — measured, and
+# said plainly, because an earlier revision of this comment claimed it had both in the build that
+# shipped the rule against assertions with no observation behind them. The handling is kept anyway:
+# the field is authored by hand, both shapes are legal, and without the strip a `# why` comment was
+# emitted as an id and the real id on the next line was swallowed with it. That is a guard against a
+# shape the corpus may grow, declared as such rather than dressed up as a shape it already has.
+_DECISIONS_RE = re.compile(r"^decisions\s*=\s*\[([^\]]*)\]", re.M | re.S)
+# THE AUTHORITY, not a retype of it. This was a hand-copied byte-identical duplicate of the same
+# pattern in `map_lib`, in a module that already imports `map_lib` — a second reader of one rule
+# with nothing comparing the pair, which is the defect this same build fixed one kit over.
+#
+# IT DOES NOT PICK UP A PROJECT OVERRIDE, and an earlier revision of this comment said it did. The
+# override lives in the project-side extractor and every other reader resolves it with a `getattr`
+# against that module; this one deliberately imports no project layer, which is the portability
+# property the decisions read was written to preserve in the first place. So an adopter who
+# overrides the grammar gets the default here. That is a KNOWN limitation of reading the field
+# without the project layer, stated rather than claimed away — the alternative ends the portability.
+_ID_SHAPE = DEFAULT_DECISION_ID_RE
+
+
+def _parse_dossier_decisions(text: str) -> tuple:
+    """The unit ids a dossier declares, read from its front matter TEXT.
+
+    A front-matter read rather than a parse, so this module keeps needing no project layer.
+    An absent or empty list yields an empty tuple, which prints no clause at all -- an empty
+    clause would be noise on the dossiers that declare none, which the `dossier-decisions-empty`
+    population keys, one row per feature. No figure here: it is a live count and it has already moved.
+    """
+    m_ = _DECISIONS_RE.search(text)
+    if not m_:
+        return ()
+    body = re.sub(r"#[^\n]*", "", m_.group(1))
+    toks = (t.strip().strip('"').strip("\'") for t in body.split(","))
+    return tuple(t for t in toks if _ID_SHAPE.match(t))
+
+
+@dataclass
+class Corpus:
+    candidates: dict[str, Candidate]        # name -> merged candidate
+    shared_seams: dict[str, str]            # feature -> `## Shared seams` prose
+    symbol_files: list[str]                 # symbols.json file list (reference-scan roots)
+    decisions_by_feature: dict = None       # feature -> the unit ids that dossier declares
+    recall_dark: tuple[str, ...] = ()       # layers declared uncovered in .codebase-map.conf
+    threshold: int = SEAM_FANIN_THRESHOLD_DEFAULT
+    has_symbols: bool = False               # was symbols.json present (recall tier adopted)?
+    # TOOL-aMendedFleet-42: name -> files carrying an inlined canonical copy (source left out), and
+    # why the mapping is empty when it is. Read once per corpus, never per candidate.
+    installs: dict = field(default_factory=dict)
+    installs_reason: str = ""
+
+
+# ======================================================================================
+# The recall corpus (committed artifacts + dossiers + conf — no project code needed), moved here
+# from reuse_lookup.py by TOOL-dLinkedLibrary-2 S1 so the house index and the lookup share one reader
+# ======================================================================================
+
+
+def _section_body(text: str, heading: str) -> str:
+    """The lines under a `## Heading` up to the next `## ` heading (prose blob, joined)."""
+    lines = text.splitlines()
+    try:
+        i = next(k for k, ln in enumerate(lines) if ln.strip() == heading)
+    except StopIteration:
+        return ""
+    body: list[str] = []
+    for ln in lines[i + 1:]:
+        if ln.strip().startswith("## "):
+            break
+        body.append(ln)
+    return "\n".join(body).strip()
+
+
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_corpus(root: Path | None = None) -> Corpus:
+    """Assemble the recall corpus from the committed map. Fail-open on a missing source (an
+    opt-out repo has no symbols.json; a fresh repo has no dossiers) — the lookup is advisory, so
+    a thin corpus is a thin shortlist, never a crash. A MALFORMED committed artifact still
+    raises (json errors propagate): a broken symbols.json is a real problem, not an empty menu."""
+    root = root or repo_root()
+    conf = load_conf(root)
+    map_dir = map_root(root)
+    gen = map_dir / "generated"
+
+    candidates: dict[str, Candidate] = {}
+
+    def merge(name: str, source: str, *, kind: str = "", files: tuple[str, ...] = (),
+              detail: str = "") -> None:
+        if not name:
+            return
+        prev = candidates.get(name)
+        if prev is None:
+            candidates[name] = Candidate(name, (source,), kind, files, detail)
+            return
+        candidates[name] = Candidate(
+            name,
+            tuple(dict.fromkeys(prev.sources + (source,))),
+            kind or prev.kind,
+            # UNION, not `files or prev.files`. The last-write rule that governs the other fields is
+            # what made a co-defined symbol reachable through one definer; def files are the one
+            # field where every value is a real answer rather than a competing label.
+            tuple(dict.fromkeys(prev.files + files)),
+            detail or prev.detail,
+        )
+
+    symbol_files: list[str] = []
+    has_symbols = (gen / "symbols.json").is_file()
+    if has_symbols:
+        for s in _read_json(gen / "symbols.json").get("symbols", []):
+            merge(s["id"], "symbol", kind=s["kind"], files=(s["file"],))
+            symbol_files.append(s["file"])
+
+    if (gen / "inventories.json").is_file():
+        for inv_id, keys in _read_json(gen / "inventories.json").get("inventories", {}).items():
+            for key in keys:
+                merge(key, "inventory", detail=inv_id)
+
+    shared_seams: dict[str, str] = {}
+    # KEYED BY FEATURE, not carried on the candidate, and that is the whole fix for two defects at
+    # once. A candidate merges across sources under a per-field last-write rule, so a seam name
+    # declared by two dossiers kept one dossier's label and the other's ids. And the synthetic
+    # `<feature> (## Shared seams)` candidate is constructed elsewhere, so a per-candidate field
+    # left it empty and a dossier surfaced as ITSELF could never print its own ids. One carrier,
+    # looked up by the label the line already prints, cannot do either.
+    decisions_by_feature: dict[str, tuple] = {}
+    for feature, text in load_dossier_texts(map_dir).items():
+        # The ids come out of the dossier TEXT, not a parsed dossier. That is the whole reason
+        # this is a front-matter read: the parsed form needs the project-side extractor, and
+        # this module's header declares it portable precisely so it needs none.
+        decisions_by_feature[feature] = _parse_dossier_decisions(text)
+        for seam in parse_affordance(text).seams:
+            merge(seam, "affordance-seam", detail=feature)
+        prose = _section_body(text, "## Shared seams")
+        if prose:
+            shared_seams[feature] = prose
+
+    recall_dark = tuple(t for t in re.split(r"[,\s]+", conf.get("RECALL_DARK_LAYERS", "")) if t)
+    installs, installs_reason = _scan_install_sites(root)
+    return Corpus(
+        candidates=candidates,
+        shared_seams=shared_seams,
+        decisions_by_feature=decisions_by_feature,
+        symbol_files=sorted(set(symbol_files)),
+        recall_dark=recall_dark,
+        threshold=seam_fanin_threshold(root),
+        has_symbols=has_symbols,
+        installs=installs,
+        installs_reason=installs_reason,
+    )
+
+
+def seed_affordances(corpus: Corpus, ref_index: dict[str, set[str]],
+                     top: int) -> list[tuple[Candidate, int, int]]:
+    """S4b — the bounded big-bang worklist: the ``top`` highest-scoring seams (fan-in + installs >=
+    the seam threshold, `TOOL-aMendedFleet-42` S3, the lookup's own test) that NO dossier yet declares as a `## Reuse affordance` seam, so the
+    reinvention-prone active surface converges first. A symbol already carrying an affordance seam
+    line has BOTH 'symbol' and 'affordance-seam' in its merged sources and is DONE (excluded);
+    a symbol below the threshold is not a seam and is not worklist-worthy. Pure + deterministic:
+    ranked by fan-in + installs desc then id; each row is ``(candidate, fan-in, installs)``. Fan-in
+    is on demand (never committed) — same math as the lookup so 'a seam' means one thing everywhere."""
+    scored: list[tuple[Candidate, int, int]] = []
+    for cand in corpus.candidates.values():
+        if "symbol" not in cand.sources or not cand.files:
+            continue  # only indexable symbols can have a fan-in / def file to point at
+        if "affordance-seam" in cand.sources:
+            continue  # already declared — off the worklist
+        fanin = fan_in(ref_index, cand.name, cand.files)
+        installs = len(corpus.installs.get(cand.name, ()))
+        if fanin + installs >= corpus.threshold:
+            scored.append((cand, fanin, installs))
+    scored.sort(key=lambda cf: (-(cf[1] + cf[2]), cf[0].name))
+    return scored[:top]
+
 
 
 def lf(text: str) -> str:
