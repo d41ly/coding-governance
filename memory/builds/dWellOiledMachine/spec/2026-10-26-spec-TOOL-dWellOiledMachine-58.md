@@ -241,7 +241,10 @@ The op is read off the commit `<src>` names, through `git cat-file commit`; the 
 - `tools/memory-tree/tree_lib.py` and `tools/memory-tree/build_records.py`: `quiesce` typed
 - `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`: the closed kind list
 - `tools/memory-tree/door_fixture.py`: the fixture
-- `tools/loop/loop_transition.py`: the `mail-records` verb over `write_mail_records` (§8 F6)
+- `tools/loop/loop_transition.py`: the `mail-records` verb over `write_mail_records` (§8 F6), and `read_dependents`'s
+  `render_edges` call given the `relations` and `relation_types` keys TOOL-dTotalRecall-6 made it read
+- `tools/runtime/README.md`: the commit queue's `run_build_push` paragraph, which TOOL-dWellOiledMachine-60
+  gave a `build` argument
 - `tools/lib/gov-ref.sh`: the door call in `write_gov_ref`, copied byte-identical into
   `tools/unattended/unattended.sh` and `tools/run-gates/post-merge.sh`
 - `tools/unattended/unattended.sh`: `GOVREF_DOOR`, `GOV_DOOR_VERB` on each coordination verb,
