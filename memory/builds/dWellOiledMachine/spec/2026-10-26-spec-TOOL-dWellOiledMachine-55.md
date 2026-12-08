@@ -214,6 +214,8 @@ remote refuses custom refs learns it from S5 and sets `fallback`.
 - `tools/policy/check_policy.py`: AC6's arm
 - `tools/runtime/hosts.py`
 - `help/runtime.md`
+- `tools/run-gates/selftest-budgets.txt`: the `runtime selftest` row, re-read for this unit's arm and for
+  `test_build_push` (TOOL-dWellOiledMachine-40), whose 60 s row no longer holds the suite
 - `memory/LIVE.md`, `memory/backlog/TOOL.md`, `memory/builds/dWellOiledMachine/README.md`: the close
 - `memory/map/generated/symbols.json`, `memory/map/generated/inventories.json` and `memory/map/generated/MAP.md`:
   re-rendered by `gen_map.py --write` when a symbol moves
