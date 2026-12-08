@@ -2190,6 +2190,7 @@ tools/memory-tree/adopt-memory-tree.sh::FAMILY_of	none	1	a052fc6b1c3de8f630a8aa8
 tools/memory-tree/adopt-memory-tree.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/adopt_program.py::check_origin_plant.write_census	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
 tools/memory-tree/adopt_program.py::main	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
+tools/memory-tree/adopt_program.py::read_ci_jobs.derive_block_lines	none	1	330d712fdbf60eb0d534fa2f13a850d8b234d3e3	seeded
 tools/memory-tree/adopt_program.py::read_ci_jobs.read_block	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
 tools/memory-tree/adopt_program.py::read_ci_jobs.read_indent	none	1	ec86f22df0ffac2cea059bc1b7928f28da82308b	seeded
 tools/memory-tree/adopt_program.py::read_ci_jobs.read_job_refusal	none	1	0c6b376e9fb2e1a924a52670132ba469341862dd	seeded

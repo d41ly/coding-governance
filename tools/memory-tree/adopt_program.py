@@ -232,8 +232,11 @@ def read_ci_jobs(text, path) -> list:
     stage template or job template, a `- template: <value>` item whose parent key is `stages:` or `jobs:`, is a row
     of its own, `template <value>`, always `opaque step template <value>`; an Azure file with a top-level `extends:`
     template gives every row `opaque step extends <value>` through `derive_ci_file_refusal`, `<value>` its block's
-    first `template:` (TOOL-dLinkedLibrary-72)."""
-    lines = [ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
+    first `template:` (TOOL-dLinkedLibrary-72). Before any test, the nested `derive_block_lines` folds each `>`
+    block's same-indent run into one line and joins each backslash-continued line in a block to the next; an
+    inline scalar continued on a deeper line refuses the job, after the patterns, as `unreadable multi-line
+    scalar <key>` (TOOL-dLinkedLibrary-78)."""
+    lines =[ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
 
     def read_indent(ln):
         return len(ln) - len(ln.lstrip(" "))
@@ -255,6 +258,39 @@ def read_ci_jobs(text, path) -> list:
                 return m.group(1) if (m := re.match(r"^\s*(?:-\s+)?([\w.-]+):", ln)) else None
         return None
 
+    def derive_block_lines(i):   # `read_block(i)` as the commands it runs, and its split scalar's key (TOOL-dLinkedLibrary-78)
+        blk, out, split, k = read_block(i), [], None, 0
+        while k < len(blk):
+            ln, k = blk[k], k + 1
+            out.append(ln)
+            head = re.match(r"^\s*(?:-\s+)?(?:[\w.-]+:\s+)?(?:[&!]\S*\s+)*([|>])[-+1-9]{0,2}(?:\s+#.*)?$", ln)
+            if not head:   # S3: an inline scalar continued on a deeper line that opens no item and no key
+                nxt = next((n for n in blk[k:] if n.strip()), None)
+                m = re.match(r"^\s*(?:-\s+(?:([\w.-]+):\s+)?|([\w.-]+):\s+)(?!#)(\S.*)$", ln)
+                if (split is None and m and nxt is not None and read_indent(nxt) > read_indent(ln)
+                        and not re.fullmatch(r"(?:[&!]\S*\s*)+", m.group(3))
+                        and not re.match(r"^\s*(?:-(?:\s|$)|(?:-\s+)?[\w.-]+:(?:\s|$))", nxt)):
+                    split = m.group(1) or m.group(2) or read_parent_key(i + k - 1)
+                continue
+            end = next((n for n in range(k, len(blk)) if blk[n].strip() and read_indent(blk[n]) <= read_indent(ln)),
+                       len(blk))
+            least = min((read_indent(n) for n in blk[k:end] if n.strip()), default=0)
+            body = []
+            for n in blk[k:end]:   # S1: a `>` block's run of non-empty lines at its indentation is one line
+                if (head.group(1) == ">" and body and n.strip() and body[-1].strip()
+                        and read_indent(n) == least == read_indent(body[-1])):
+                    body[-1] += " " + n.strip()
+                else:
+                    body.append(n)
+            cmds = []
+            for n in body:   # S2: a line ending in an odd count of backslashes joins the block's next line
+                if cmds and re.search(r"(?<!\\)(?:\\\\)*\\$", cmds[-1]):
+                    cmds[-1] = re.sub(r"\s*\\$", "", cmds[-1]) + " " + n.lstrip()
+                else:
+                    cmds.append(n)
+            out, k = out + cmds, end
+        return out, (split.lower() if split else None)
+
     def read_opaque_step(block):   # the one indirection test: `(key, value)` of the first keyed, tagged or aliased line
         key = rf"^\s*(?:-\s+)?({'|'.join(map(re.escape, opaque))}):(?=\s|$)\s*(.*)$"
         for ln in block:
@@ -268,6 +304,7 @@ def read_ci_jobs(text, path) -> list:
 
     heads, github, opaque, joined, tagged, include, extends, templates = [], False, (), [], None, None, None, {}
     inherited = None   # the `default:` hit, file-wide (TOOL-dLinkedLibrary-76 S2)
+    joined_split = None   # the split scalar's key in a `joined` child (TOOL-dLinkedLibrary-78 S3)
     if path.endswith("azure-pipelines.yml"):
         opaque = CI_OPAQUE_KEYS["azure"]
         heads = [(i, m.group(2)) for i, ln in enumerate(lines)
@@ -292,8 +329,10 @@ def read_ci_jobs(text, path) -> list:
             kids = [i for i in range(at + 1, at + len(read_block(at)))
                     if lines[i].strip() and not lines[i].lstrip().startswith("#")]
             least = min((read_indent(lines[i]) for i in kids), default=0)
-            joined = [ln for i in kids if read_indent(lines[i]) == least
-                      and re.match(rf"^\s*(?:{'|'.join(GITLAB_DEFAULT_KEYS)}):", lines[i]) for ln in read_block(i)]
+            reads = [derive_block_lines(i) for i in kids if read_indent(lines[i]) == least
+                     and re.match(rf"^\s*(?:{'|'.join(GITLAB_DEFAULT_KEYS)}):", lines[i])]
+            joined = [ln for got, _key in reads for ln in got]
+            joined_split = next((key for _got, key in reads if key), None)
             hit = next(((i, s) for i in kids if (s := read_opaque_step([derive_ci_line(lines[i].lower())]))), None)
             if hit:   # every line below `default:`, named by its child at `least`, the nearest at or above the hit
                 child = next((lines[i].lower() for i in reversed(kids) if i <= hit[0] and read_indent(lines[i]) == least),
@@ -314,10 +353,13 @@ def read_ci_jobs(text, path) -> list:
     workflow_grant = read_ci_grant(read_block(top)) if github and top is not None else None
 
     def read_job_refusal(i):
-        block = [derive_ci_line(ln) for ln in read_block(i) + joined]
+        own, split = derive_block_lines(i)
+        block = [derive_ci_line(ln) for ln in own + joined]
         hit = next((p for p in CI_REFUSE_PATTERNS if any(p in ln for ln in block)), None)
         if hit:
             return hit
+        if split := split or joined_split:   # after the patterns, before each dialect's tests (TOOL-dLinkedLibrary-78 F3)
+            return f"unreadable multi-line scalar {split}"
         if not github:
             if step := read_opaque_step(block[1:]):
                 return f"opaque step {step[0]} {step[1]}".rstrip()
@@ -845,7 +887,10 @@ PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "recon
 #: a `|` block holding a blank line, are TOOL-dLinkedLibrary-73's AC1, and its GitLab `item-script`, a `- |` item
 #: holding one, that unit's AC2; its GitLab `comment-script` and `anchor-script` and GitHub `tag-run`, a key
 #: header carrying a comment, an anchor or a tag, are TOOL-dLinkedLibrary-77's AC1, and its GitLab `anchor-item`,
-#: a list-item header carrying an anchor and a comment, that unit's AC2
+#: a list-item header carrying an anchor and a comment, that unit's AC2; its GitLab `fold-script` and
+#: `fold-tagged`, a `>` block under a bare header and under one with properties, are TOOL-dLinkedLibrary-78's AC1,
+#: its GitHub `continued-run`, a backslash-continued command, that unit's AC2, its GitLab `fold-blank`, a `>`
+#: block split by an empty line, its AC3, and its GitLab `split-item`, an item continued on a deeper line, its AC4
 FX_CI_TREE = {
     ".gitlab-ci.yml": "default:\n  before_script:\n    - npm ci\n"
                       "publish:\n  script:\n    - npm ci\n    - npm publish\n"
@@ -861,7 +906,11 @@ FX_CI_TREE = {
                       "item-script:\n  script:\n    - npm ci\n    - |\n      cargo build\n\n      cargo publish\n"
                       "comment-script:\n  script: | # release\n    npm publish\n"
                       "anchor-script:\n  script: &rel |\n    npm publish\n"
-                      "anchor-item:\n  script:\n    - npm ci\n    - &up |- # upload\n      cargo publish\n",
+                      "anchor-item:\n  script:\n    - npm ci\n    - &up |- # upload\n      cargo publish\n"
+                      "fold-script:\n  script: >\n    npm\n    publish\n"
+                      "fold-tagged:\n  script: &ship >- # ship\n    npm\n    publish\n"
+                      "fold-blank:\n  script: >\n    npm\n\n    publish\n"
+                      "split-item:\n  script:\n    - npm\n      publish\n",
     "azure-pipelines.yml": "jobs:\n"
                            "- job: crates\n  steps:\n  - bash: |\n      cargo build\n      cargo publish\n"
                            "- job: nuget\n  steps:\n  - task: NuGetCommand@2\n"
@@ -884,7 +933,9 @@ FX_CI_TREE = {
                                 "  blank-run:\n    runs-on: ubuntu-latest\n    steps:\n"
                                 "      - run: |\n          npm ci\n\n          npm publish\n"
                                 "  tag-run:\n    runs-on: ubuntu-latest\n    steps:\n"
-                                "      - run: !!str |2-\n          npm publish\n",
+                                "      - run: !!str |2-\n          npm publish\n"
+                                "  continued-run:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                "      - run: |\n          npm \\\n            publish\n",
     ".github/workflows/pkg.yml": "on: push\npermissions:\n  packages: write\njobs:\n  build:\n"
                                 "    runs-on: ubuntu-latest\n    steps:\n      - run: make\n"}
 #: each `ci-census` practice and the `State` its census record reads, by criterion of TOOL-dLinkedLibrary-51 and
@@ -893,8 +944,10 @@ FX_CI_TREE = {
 #: `one record per job` case, which no row of the hidden `.publish` passes; and of TOOL-dLinkedLibrary-72, whose
 #: AC2 and stage rows are `FX_CI_AZURE_TEMPLATES`, graded in process; and of TOOL-dLinkedLibrary-73, whose AC1 and
 #: AC2 hold a job's block across a blank line and through a `- |` item; and of TOOL-dLinkedLibrary-77, whose AC1
-#: and AC2 hold it under a key header and a list-item header carrying properties or a comment
-FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm publish"},
+#: and AC2 hold it under a key header and a list-item header carrying properties or a comment; and of
+#: TOOL-dLinkedLibrary-78, whose AC1 to AC4 read a `>` block folded, a continued command joined, an empty line
+#: kept, and a scalar split over lines refused
+FX_CI_STATES ={"AC1": {".github/workflows/release.yaml#release": "refused: npm publish"},
                 "AC2": {".github/workflows/ci.yml#block": "refused: npm publish"},
                 "AC3": {".github/workflows/ci.yml#yarn": "refused: yarn publish",
                         ".github/workflows/ci.yml#push": "refused: git push"},
@@ -923,7 +976,13 @@ FX_CI_STATES = {"AC1": {".github/workflows/release.yaml#release": "refused: npm 
                 "TOOL-dLinkedLibrary-77 AC1": {".gitlab-ci.yml#comment-script": "refused: npm publish",
                                                ".gitlab-ci.yml#anchor-script": "refused: npm publish",
                                                ".github/workflows/ci.yml#tag-run": "refused: npm publish"},
-                "TOOL-dLinkedLibrary-77 AC2": {".gitlab-ci.yml#anchor-item": "refused: cargo publish"}}
+                "TOOL-dLinkedLibrary-77 AC2": {".gitlab-ci.yml#anchor-item": "refused: cargo publish"},
+                "TOOL-dLinkedLibrary-78 AC1": {".gitlab-ci.yml#fold-script": "refused: npm publish",
+                                               ".gitlab-ci.yml#fold-tagged": "refused: npm publish"},
+                "TOOL-dLinkedLibrary-78 AC2": {".github/workflows/ci.yml#continued-run": "refused: npm publish"},
+                "TOOL-dLinkedLibrary-78 AC3": {".gitlab-ci.yml#fold-blank": "importable"},
+                "TOOL-dLinkedLibrary-78 AC4": {
+                    ".gitlab-ci.yml#split-item": "refused: unreadable multi-line scalar script"}}
 #: a `default:` whose `before_script:` publishes refuses every GitLab job, so it is a text of its own, read in
 #: process by `read_ci_jobs`, and the reasons it gives (TOOL-dLinkedLibrary-63 AC3)
 FX_CI_DEFAULT = ("default:\n  before_script:\n    - npm publish\ntest:\n  script:\n    - npm test\n",
@@ -1126,7 +1185,8 @@ def check_census_plant(a, top, core, me, budget, unit, check):
 
 def check_ci_census_plant(a, top, core, me, budget, unit, check):
     """TOOL-dLinkedLibrary-51 AC1 to AC5, TOOL-dLinkedLibrary-63 AC1 to AC6, TOOL-dLinkedLibrary-71 AC1 to AC3,
-    TOOL-dLinkedLibrary-72 AC1 to AC3, TOOL-dLinkedLibrary-73 AC1 and AC2 and TOOL-dLinkedLibrary-77 AC1 and AC2:
+    TOOL-dLinkedLibrary-72 AC1 to AC3, TOOL-dLinkedLibrary-73 AC1 and AC2, TOOL-dLinkedLibrary-77 AC1 and AC2 and
+    TOOL-dLinkedLibrary-78 AC1 to AC4:
     `core.py adopt census` over GitHub workflows, a `.gitlab-ci.yml` and an `azure-pipelines.yml`, each job's and job template's `State` as `FX_CI_STATES` names it, read back through
     `read_build_records`, no row for the hidden `.publish`; and `FX_CI_DEFAULT`, `FX_CI_INCLUDE` and each case of
     `FX_CI_AZURE_TEMPLATES` read in process; and TOOL-dLinkedLibrary-76 AC1 to AC3, each case of
