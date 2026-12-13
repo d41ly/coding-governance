@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-977 — unit 21's tag-index loader fix: `load_extractors` registers an extractor module before it runs it
 
-**Status:** SPECCED · rev-1 · 2026-12-13 · node a · Tier-1 · base dc630854 · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-13 · node a · Tier-1 · base dc630854 · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-977-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-977-1-prompt-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-977-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-977-2-spec-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-977-loader-brief.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-977-loader-brief.md) | journal | — |

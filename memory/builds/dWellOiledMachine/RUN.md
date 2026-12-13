@@ -582,3 +582,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T15:28:03Z fix-pass · item TOOL-dWellOiledMachine-21 · reason reds 1
 
 2026-12-13T15:45:37Z rescope · item add TOOL-dWellOiledMachine-977 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 21 added tools/playbook/instruction_units.py as a tag_index extractor, and tag_index.py load_extractors runs exec_module without registering the module in sys.modules, so gov_record.py find and show crash; the write gate refuses a fix pass on CLOSED unit 21's files (run wf_bbafaff2-d0c), so a new unit carries the one-line loader fix
+
+2026-12-13T16:29:27Z dispatch · item 6994ab12 TOOL-dWellOiledMachine-977 · reason memory/builds/dWellOiledMachine/README.md tools/playbook/tag_index.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-13-spec-TOOL-dWellOiledMachine-977.md
+
+2026-12-13T16:33:47Z brief · item TOOL-dWellOiledMachine-977 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
