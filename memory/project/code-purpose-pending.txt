@@ -2841,6 +2841,15 @@ tools/memory-tree/tree_lib.py::read_text	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/memory-tree/tree_lib.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/tree_lib.py::scan_bash.run_probe	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/adopt-playbook.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/adopt_instructions.py::Refused.__init__	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::main	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::read_fixture_keys	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::read_fixture_pairs	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::read_pairs	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::render_lines	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::run_capture_tool	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::run_fixture.check	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
+tools/playbook/adopt_instructions.py::run_git	none	1	213b6ea27ffcff0de21b48141a805307c791a339	seeded
 tools/playbook/check_layers.py::derive_edges.add_edge	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/check_layers.py::derive_edges.derive_module_homes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/check_layers.py::derive_edges.derive_named_homes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
