@@ -76,7 +76,7 @@ the directory's own age, so a torn claim is reaped once it is older than two bea
 
 ### Files touched (estimate)
 
-- `tools/unattended/resume-tick.sh` (or `tools/runtime/resume-tick.sh` once TOOL-dWellOiledMachine-28
+- `tools/unattended/resume-tick.sh` (or its tools/runtime/ home once TOOL-dWellOiledMachine-28
   moves it): S1 to S3
 - `tools/runtime/supervise.py`: the three plants
 

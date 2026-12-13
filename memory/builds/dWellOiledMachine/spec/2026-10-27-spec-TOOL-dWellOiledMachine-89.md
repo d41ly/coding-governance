@@ -68,7 +68,7 @@ claim as a rival only when the claim is actually there.
 
 ### Files touched (estimate)
 
-- `tools/unattended/resume-tick.sh` (or `tools/runtime/resume-tick.sh` once TOOL-dWellOiledMachine-28
+- `tools/unattended/resume-tick.sh` (or its tools/runtime/ home once TOOL-dWellOiledMachine-28
   moves it): S1, S2
 - `tools/runtime/supervise.py`: the two plants
 

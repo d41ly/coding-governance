@@ -104,7 +104,7 @@ rename break.
 - `tools/unattended/lib-unattended.sh`: S1
 - `tools/unattended/unattended.sh`: S2 and the three call sites
 - `tools/unattended/unattended.test.sh`: the extraction re-pointed to the library
-- `tools/unattended/resume-tick.sh` (or `tools/runtime/resume-tick.sh` once TOOL-dWellOiledMachine-28
+- `tools/unattended/resume-tick.sh` (or its tools/runtime/ home once TOOL-dWellOiledMachine-28
   moves it): S3, S4
 - `tools/runtime/supervise.py`: the race plant
 
