@@ -52,7 +52,7 @@ Build `TOOL-dLinkedLibrary-89` from its spec `memory/builds/dLinkedLibrary/spec/
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
-- This unit is at rev-3 (base `5fede642`) and nothing of it is built at the run branch's head `31eb055e7`: a grep of
+- This unit is at rev-3 (base `5fede642`), INPROGRESS at this dispatch's records commit, and nothing of it is built at the run branch's head `31eb055e7`: a grep of
   `tools/memory-tree/adopt_program.py` for `$[[` and `opaque step inputs`, and of `help/adopt.md` for
   `interpolation refuses`, prints nothing. The seams the spec names stand: `GITLAB_JOB_WIDE_KEYS` (84 S1's class),
   the one file-wide function TOOL-dLinkedLibrary-71 S2 added beside `read_ci_jobs`, and the `inherited` hit that
@@ -61,7 +61,9 @@ Build `TOOL-dLinkedLibrary-89` from its spec `memory/builds/dLinkedLibrary/spec/
 - TOOL-dLinkedLibrary-83, -84 and -85 are merged on this file. 85 (`ee72d0ec2`) ends a `- <key>:` step header's
   block at the key's column inside `tools/memory-tree/adopt_program.py#read_ci_jobs`'s nested `derive_block_lines`,
   and its builder found that `read_job_refusal` scans every line of a job's block: check S2's per-job test
-  against that scan rather than adding a second one. Your plants join `FX_CI_TREE` and `FX_CI_STATES`, beside 85's.
+  against that scan rather than adding a second one. S6 makes each plant a scratch tree of its own, since a `spec:` header opens its file and a file-wide
+  refusal reaches every job of a shared tree: build them as `FX_CI_JOB_WIDE`'s whole-file trees are, the header
+  written first.
 - S5 writes one sentence into `help/adopt.md`'s census section and no command: no `usage.toml` row is owed unless
   you add a fence or a code span showing one.
 - A pass that adds a function owes the generated `memory/project/code-purpose-pending.txt` its new sites: run
