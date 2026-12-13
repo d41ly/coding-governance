@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them
 
-**Status:** DEFERRED · rev-9 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-9 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,7 @@
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-47 |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-1-prompt-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-2-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-build-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-build-brief.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-rev9-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-rev9-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-53 |
 
