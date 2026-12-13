@@ -349,7 +349,7 @@ bash would read, whatever its spelling. It repairs `TOOL-dLinkedLibrary-57` and 
 ### Rollout
 
 Order 27 beside `TOOL-dLinkedLibrary-69`. Both write `retire_reuse_lookup.py` and this unit calls 69's
-reader, so BUILD-METHOD M6's clauses 1 and 2 sequence the two passes, 69 first.
+reader, so `doc.build-method#m6-passes-commits-parallelism`'s clauses 1 and 2 sequence the two passes, 69 first.
 
 ### Files touched (estimate)
 
@@ -392,7 +392,7 @@ reader, so BUILD-METHOD M6's clauses 1 and 2 sequence the two passes, 69 first.
 
 `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-No new arm: the step program has no test home at base, as 57 §7 records, so AC1 and AC2 are this pass's
+No new arm: the step program has no test home at base, as 57's Gates section records, so AC1 and AC2 are this pass's
 probes.
 
 ## 8. Open questions
