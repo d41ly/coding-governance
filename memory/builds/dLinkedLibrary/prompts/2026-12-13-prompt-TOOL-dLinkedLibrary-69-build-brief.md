@@ -36,8 +36,9 @@ Build `TOOL-dLinkedLibrary-69` from its spec `memory/builds/dLinkedLibrary/spec/
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
-- This unit is at rev-3, DEFERRED at this dispatch's records commit only because S1 and S2 were still to build
-  (spec section 8); it is yours to build now. Its write set is `tools/govkit/steps/retire_reuse_lookup.py` alone,
+- This unit is at rev-3 and INPROGRESS at this dispatch's records commit; it was DEFERRED only while S1 and S2
+  waited to build (spec section 8). The first dispatch (workflow run `wf_ba07fcb9-8f6`) was refused by the write gate
+  at DEFERRED and wrote nothing; its builder found every spec claim holding at `5ccb2fbc2`. Its write set is `tools/govkit/steps/retire_reuse_lookup.py` alone,
   plus the acceptance ledger and the generated renders.
 - S1's `read_map_cli` reaches `tools/govkit/govkit.py#parse_conf_assignment` through
   `tools/govkit/upgrade_steps.py#load_govkit`; it adds no parser of its own. `render_conf` stays as it is: it is
@@ -55,7 +56,7 @@ Build `TOOL-dLinkedLibrary-69` from its spec `memory/builds/dLinkedLibrary/spec/
 - The pass commits, each subject naming `TOOL-dLinkedLibrary-69`, each FINAL trailer block carrying `Pass: TOOL-dLinkedLibrary-69` beside
   `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`, and nothing after it. Stage explicit paths only,
   never `git add -A`.
-- The spec's status is `DEFERRED`; move it to `CLOSED` in the last pass commit, after every edit has
+- The spec's status is `INPROGRESS`; move it to `CLOSED` in the last pass commit, after every edit has
   landed. If the write gate refuses that flip from the pass tree, leave the status and say so in your return: the main
   loop flips it at the merge. Run `python tools/memory-tree/gen_build_index.py --write`
   after staging and commit every file it rewrites.
