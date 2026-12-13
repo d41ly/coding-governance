@@ -889,8 +889,8 @@ install.
 ## Persisted returns: the store, `GOV_RETURN_KEY` and `deferred-platform`
 
 A role agent's return outlives the session that spawned it. When an agent inside an act stops, the
-`returns` pack on `SubagentStop` writes what it returned to the node-local store
-`.git/gov/returns/<key>/<site>.json`, never committed:
+`returns` pack on `SubagentStop` <!-- usage: hook:returns 2329c48d --> writes what it returned to the
+node-local store `.git/gov/returns/<key>/<site>.json`, never committed:
 
 - **The key** is the act's `GOV_RETURN_KEY`, which the supervisor sets at every launch: twelve hex
   digits derived from the item's instance key and its work order, so a relaunch of the same item with

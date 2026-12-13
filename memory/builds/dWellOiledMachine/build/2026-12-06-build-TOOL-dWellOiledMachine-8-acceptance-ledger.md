@@ -37,9 +37,9 @@ Folded by M3, none a design change of the store, its key or its hand-back:
   `instance` and `task-sha` read from the act's pending record; `returns: PASS — 0 failed`.
 - AC2: `--plant rewrite`: a second stop of the site with another return exits 1 naming `never changes`, the file's
   bytes unchanged; an equal one exits 0.
-- AC3: `--plant oversized`: a return of exactly RETURN_CAP_BYTES + 1 bytes exits 2, 2, 2, then writes
-  `outcome: refusal` naming RETURN_CAP_BYTES at exit 0. `--plant unbound`: no GOV_ACT, empty stdout, exit 0, no
-  store. Through the live dispatcher (`node tools/runtime/dispatch.js SubagentStop`): unbound exit 0 and silent; a
+- AC3: `--plant oversized`: a return of exactly RETURN_CAP_BYTES + 1 bytes (PINNED 2026-12-13) exits 2, 2, 2,
+  then writes `outcome: refusal` naming RETURN_CAP_BYTES at exit 0. `--plant unbound`: no GOV_ACT, empty stdout,
+  exit 0, no store. Through the live dispatcher (`node tools/runtime/dispatch.js SubagentStop`): unbound exit 0 and silent; a
   bound empty return exits 2 with `refusal — returns · rule return-held · actor self · remedy ...`.
 - AC4: `python tools/runtime/returns.py --check-block` over the tree printed `returns: 5 file(s) carry gov_returns_js
   · 0 differ`; `--plant drift` red on one byte changed in a scratch copy of the unit harness's block (exit 1 naming
@@ -55,7 +55,7 @@ Folded by M3, none a design change of the store, its key or its hand-back:
   `fx-a3`, `fx-a4`, `fx-a5`; after its `witness=ok` exit the key's directory is gone; `supervise: PASS — 0 failed`.
   `--plant one-act`, `relaunch-fresh` and `relaunch-resume` pass beside it. Second pass: every other plant passed
   but `double-tick` and `stale-claim-race`, two twenty-run plants this unit does not touch, which overran a 120 s
-  bound and were skipped.
+  bound (PINNED 2026-12-13) and were skipped.
 - AC7: `grep -n -A12 'name = "return"' tools/memory-tree/record-kinds.toml` prints `lifecycle = "current-state"` and
   `fields` equal to RETURN_FIELDS, and `record_kinds.check_row` over the row returns no red; the `SubagentStop` row
   of `witnesses.toml` names `returns` and `supervise.py` with no `armed-by`; `grep -n -A16 'runtime returns block

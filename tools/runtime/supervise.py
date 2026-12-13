@@ -775,7 +775,7 @@ elif mode == "agents5":   # a five-agent Workflow act: its args' `returns` keep 
     with open(top / "stub.agents", "a", encoding="utf-8") as fh:
         fh.write(json.dumps(spawn) + "\n")
     if not kept:   # the first launch: two sites return and are persisted by the stop pack, then the act dies
-        run_dir = top / "s" / "subagents" / "workflows" / "wf_fx"
+        run_dir = pathlib.Path((top / "stub.rundir").read_text(encoding="utf-8").strip())
         run_dir.mkdir(parents=True, exist_ok=True)
         pack = (top / "stub.returns").read_text(encoding="utf-8").strip()
         for n, label in enumerate(spawn[:2]):
@@ -1348,6 +1348,8 @@ def run_plant_relaunch_returns(fx):
     under its harness args' `returns`, spawns exactly three agents, and its witnessed exit clears the key."""
     fx.set_stub("agents5")
     (fx.top / "stub.returns").write_text(str(fx.runtime / "returns.py"), encoding="utf-8")
+    (fx.top / "stub.rundir").write_text(str(fx.top / "s" / "subagents" / returns.HARNESS_RUN_DIR / "wf_fx"),
+                                        encoding="utf-8")
     # A recorded stand-in: the in-process launcher reads `runtime.spawn-backend` from this kit's own policy kit,
     # never the fixture's, so the Workflow act's backend is set here and restored below.
     real = launch.read_spawn_backend

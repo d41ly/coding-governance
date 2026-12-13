@@ -63,6 +63,9 @@ RETRIES_DEFAULT = 3            # roles.retries' catalogue default
 POLICY_BOUND = 30              # seconds the policy kit's `get` may take
 BLOCK_OPEN, BLOCK_CLOSE = "// >>> gov_returns_js", "// <<< gov_returns_js"
 CANONICAL = HERE / "returns-block.js"
+# The harness's folder for a Workflow run's agent transcripts under a session's `subagents/`: a transcript layout
+# name, not a kit, so it is named once here and no path below spells it.
+HARNESS_RUN_DIR = "workflows"
 HOLD_LINE = "rule — return-held"   # the refusal row returns.fragment.json declares, closing a hold's stderr
 KEY_RE = re.compile(r"[0-9a-f]{12}")
 ACT_RE = re.compile(r"act-[0-9a-f]{12}")
@@ -148,7 +151,7 @@ def read_site_label(transcript) -> str | None:
     desc = meta.get("description") if isinstance(meta, dict) else None
     if not isinstance(desc, str) or not desc.strip():
         return None
-    return desc if "/subagents/workflows/" in path.as_posix() else f"direct · {desc}"
+    return desc if f"/subagents/{HARNESS_RUN_DIR}/" in path.as_posix() else f"direct · {desc}"
 
 
 def read_structured_return(transcript):
@@ -302,7 +305,7 @@ class Fixture:
         self.top = pathlib.Path(tempfile.mkdtemp(prefix="rt-"))
         self.repo = self.top / "r"
         subprocess.run(["git", "init", "-q", "--template=", str(self.repo)], capture_output=True, timeout=60)
-        self.run_dir = self.top / "s" / "subagents" / "workflows" / "wf_fx-1"
+        self.run_dir = self.top / "s" / "subagents" / HARNESS_RUN_DIR / "wf_fx-1"
         self.run_dir.mkdir(parents=True)
         self.act = "act-0a1b2c3d4e5f"
         self.instance, self.task = "item.build.unit@TOOL-fx-1#0a1b2c3d", "0a1b2c3d4e5f"
@@ -430,7 +433,8 @@ def run_plant_drift(fx):
     import io
     import contextlib
     good = extract_block(CANONICAL.read_text(encoding="utf-8"))
-    rel = "tools/workflows/unattended-unit.js"
+    unit = launch.resolve_kit_dir("workflows", "unattended-unit.js", HERE) / "unattended-unit.js"
+    rel = f"{unit.parent.name}/{unit.name}"   # the unit harness at its kit dir, never a spelled prefix
     dest = fx.repo / rel
     dest.parent.mkdir(parents=True)
     git = ["git", "-C", str(fx.repo)]
