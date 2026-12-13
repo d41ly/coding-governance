@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row
 
-**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0297@c082d7d0 whole
 **Carries:** node:point.role-harnesses
@@ -20,6 +20,9 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-19-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-19-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-19-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-19-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.md) | journal | TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-962 |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-19-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-19-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-19-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-19-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-19-rev7-brief.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-19-rev7-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -57,8 +60,8 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   TOOL-dWellOiledMachine-17 S1). `check_role_harness_rows()` in the new `tools/runtime/shape.py`,
   run as `python shape.py --check-rows`, reds a declared harness with no row, a row naming no declared
   harness, and a row whose `fan` differs from a stage row's default `fan` for the same key, the stage
-  rows read through the roles verb TOOL-dWellOiledMachine-43 §8 F3 asks dBoundRoles for, run as a
-  bounded subprocess, never `load_workflows` in process, since `shape.py` is the runtime kit's and a
+  rows read through `handoff.py stage-rows <harness>`, the roles verb TOOL-dWellOiledMachine-975 S2
+  built to TOOL-dWellOiledMachine-43 §8 F3's ask, run as a bounded subprocess, never `load_workflows` in process, since `shape.py` is the runtime kit's and a
   kit imports no sibling kit (PLAY-dOrderedCharter-7, oc7:202-205). Observed by AC2.
 - **S4** — The call compared with the shape. After TOOL-dWellOiledMachine-7 S4's fourth rule matches
   the named call, `resolveActCall` hashes the call's `args.roles`, `args.efforts` and its harness row's
@@ -73,9 +76,10 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   AC3, AC4.
 - **S5** — The run reconciled against the shape. TOOL-dWellOiledMachine-7 S7's reconcile gains, for an
   act whose named call carries `shape`: each agent's `effort`, as the roles kit's
-  `load_agent_transcript` (`tools/roles/handoff.py:626`) reads it, reached through the roles-kit verb
-  TOOL-dWellOiledMachine-30 §8 F3 asks dBoundRoles for (`handoff.py agents --run <run-id> --session
-  <file> --json`), run as a bounded subprocess found through the inline `resolve_kit_dir` block and
+  `load_agent_transcript` (`tools/roles/handoff.py@0689e7fa:626`) reads it, from the line
+  `handoff.py agents --run <run-id> --session <file> --json` prints per agent (TOOL-dWellOiledMachine-975
+  S4), which the landed reconcile already runs as a bounded subprocess through
+  `tools/runtime/supervise.py#run_kit_tool`, its kit found through the inline `resolve_kit_dir` block and
   never imported, since a kit imports no sibling kit (TOOL-dOrderedCharter-7, `:202-205`). A refused
   read, or no roles kit found, answers `void`, naming it, under either value of `roles.shape-enforce`,
   since nothing was compared. The effort must be the level `E` gives a stage whose role is the agent's type,
@@ -120,7 +124,7 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
 - **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, where S3 adds the `point.role-harnesses` row and its three adapter rows
 - **hands-off** `TOOL-dWellOiledMachine-30` — `shape-digest`, the digest an experiment act's shape extends with its variant and effort, and S6's row an experiment act's row extends
 - **consumes-from** `TOOL-dWellOiledMachine-962` — `--act`, the shape-run kind's act form and its door handler, which S6's `shape.py row` calls with §8 F5's `Act` field
-- **consumes-from** external — TOOL-dBoundRoles-16's `kind` and TOOL-dBoundRoles-22's stage rows; TOOL-dTotalRecall-11's shape-run kind through TOOL-dTotalRecall-2's door; the `handoff.py agents --json` verb TOOL-dWellOiledMachine-30 §8 F3 asks of dBoundRoles
+- **consumes-from** external — TOOL-dBoundRoles-16's `kind` and TOOL-dBoundRoles-22's stage rows; TOOL-dTotalRecall-11's shape-run kind through TOOL-dTotalRecall-2's door
 
 ## 4. Design
 
@@ -135,7 +139,7 @@ harness's own line (systems `[design-role-shapes]`, Binding and The metric).
   `{{FANOUT_CAP}}`, the render of `runtime.agents-in-flight`, and TOOL-dBoundRoles-16 §8 F6 relaxes the
   kind's `per-unit` default from equal to `SPEC_WRITERS` to at or under it.
 - A Workflow agent's `effort` is read from its transcript by `load_agent_transcript`
-  (`tools/roles/handoff.py:626-640`), and its type from `.meta.json` (measured on this node on
+  (`tools/roles/handoff.py@0689e7fa:626-640`), and its type from `.meta.json` (measured on this node on
   2026-10-26, run `wf_7c0507f0-43d`).
 - TOOL-dTotalRecall-11's kind holds review fields only: `Kind` is `diff-review` or `spec-audit`, and
   `Round`, `Intensity` and `At` are required (its §4 "The grammar", "The row").
@@ -226,7 +230,7 @@ stage rows, a named call, a role-harness row and a payload piped through
 
 ## 7. Gates
 
-`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
+`policy fixtures` · `spawn-guard self-test` · `unattended-build self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -316,21 +320,37 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 · a scratch stage row wi
   as a `consumes-from` edge in place of the external ask on dTotalRecall, and F6's AMEND named, by the
   brief 2026-12-04-prompt-TOOL-dWellOiledMachine-19-handoff-brief.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-7 · 2026-12-14 · §2 S3, S5 · §3 Edges · §4 Evidence · §7 · §10 · §7 names the leg `runtime points
+  registry`, which §4's `tools/runtime/shape.py` trips and which joined `tools/gate-legs.json` after
+  rev-6; `check-spec-tokens.py --spec` reports no other. Folds for units landed since rev-6: S3's stage
+  rows and §10's runtime-kit read name `handoff.py stage-rows`, and S5's and §10's agents read name
+  `handoff.py agents --run --json`, both built by TOOL-dWellOiledMachine-975 to the asks of
+  TOOL-dWellOiledMachine-43 and -30 §8 F3, which the rev-6 text cited as asks still open; S5 states that
+  TOOL-dWellOiledMachine-7's landed reconcile already runs that verb through
+  `tools/runtime/supervise.py#run_kit_tool`; §3's external edge drops the agents verb as an ask of
+  dBoundRoles. No in-build edge to TOOL-dWellOiledMachine-975 is declared: that spec is CLOSED with no
+  hands-off back to this unit, so check 12's reciprocity join reds one. The unpinned `load_agent_transcript` line cites
+  of `load_agent_transcript` in S5, §4 Evidence and §10 pin the base `0689e7fa`, the function having
+  moved before and at TOOL-dWellOiledMachine-975's commit. Unit 7's citations (S2, S4, S5, §3, §10)
+  hold at HEAD, its renames at `056d9193c` touching no name this spec cites. By the brief
+  2026-12-14-prompt-TOOL-dWellOiledMachine-19-rev7-brief.
 
 ## 10. Reuse audit
 
 The seams extended: `tools/roles/roles_lib.py#derive_section_sha` for the digest rule, and the
 two printers a harness call already takes its args from, `tools/roles/handoff.py#print_harness_args`
 and `#print_stage_efforts`, so the digest hashes exactly what the call carries; TOOL-dWellOiledMachine-7's
-named call, call check and reconcile; the roles kit's `load_agent_transcript` (`:626`) for an agent's
-effort and tokens, reached by subprocess through the verb TOOL-dWellOiledMachine-30 §8 F3 asks for;
+named call, call check and reconcile; the roles kit's `load_agent_transcript` (`tools/roles/handoff.py@0689e7fa:626`) for an agent's
+effort and tokens, reached by subprocess through `handoff.py agents --run --json`, the verb
+TOOL-dWellOiledMachine-975 built to TOOL-dWellOiledMachine-30 §8 F3's ask;
 the policy kit's `readPolicy` for `roles.shape-enforce`, required in process as the hooks kit's
 `readPolicyValue` requires it (§8 F4); and
 TOOL-dTotalRecall-11's kind through the door. The probe `python tools/codebase-map/reuse_lookup.py
 "compare a Workflow call's roles efforts and fan with a digest"` ranked `digest`
 (`tools/run-gates/gate-fingerprint.sh`), `load_workflows`, `resolve_compare_base` and `RolesError`;
 `digest` hashes the gate fingerprint and is not this digest, and `load_workflows` is read in the
-roles kit by S1 and, from the runtime kit, through TOOL-dWellOiledMachine-43 §8 F3's verb. Scout A
+roles kit by S1 and, from the runtime kit, through `handoff.py stage-rows`, the verb
+TOOL-dWellOiledMachine-975 built to TOOL-dWellOiledMachine-43 §8 F3's ask. Scout A
 cites `resolve_stage_efforts` at `roles_lib.py:596`, which holds at this base.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a Workflow call bound to the resolved
