@@ -558,3 +558,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T12:06:26Z rescope · item add TOOL-dWellOiledMachine-975 · reason adopted discovery (`doc.build-method#m10-if-the-run-is-unattended`): units 7, 30, 43 and 54 read two roles-kit verbs asked of dBoundRoles and never built, handoff.py stage-rows <harness> (TOOL-dBoundRoles-112) and handoff.py agents --json (unit 30 F3); both are thin CLIs over roles_lib.derive_stage_rows and handoff.load_run_journal, so this build builds them ahead of unit 7
 
 2026-12-13T12:11:15Z brief · item TOOL-dWellOiledMachine-74 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T13:08:23Z rescope · item add TOOL-dWellOiledMachine-976 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): TOOL-dWellOiledMachine-74's builder handed back its AC2 test arm and the two suites' label-print strip as a patch, and check 49 refuses a fix pass on the red check's own files; a new unit carries them

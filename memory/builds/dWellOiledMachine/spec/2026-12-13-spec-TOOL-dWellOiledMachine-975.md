@@ -1,6 +1,7 @@
 # TOOL-dWellOiledMachine-975 — the roles kit's two read verbs: `handoff.py stage-rows <harness>` and `handoff.py agents --run <run-id> --json`
 
-**Status:** OPEN · rev-1 · 2026-12-13 · node d · Tier-2 · base 0cd1cefe · streams tooling · order 32 · closes TOOL-dBoundRoles-112
+**Status:** OPEN · rev-1 · 2026-12-13 · node a · Tier-2 · base 0cd1cefe · streams tooling · order 32 · closes TOOL-dBoundRoles-112
+**Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
