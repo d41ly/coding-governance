@@ -161,7 +161,8 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # +7 for the arms of units TOOL-aOrientedCast-15, TOOL-aGuardedEffort-1 and TOOL-aGuardedEffort-2, five in
 # arm 6, and of PLAY-dOrderedCharter-21, two in arm 10, whose arm lines moved no floor (TOOL-dBoundRoles-64).
 # +2 for arm 46's declaration of its patched item, for the repository role and for gov's (TOOL-dBoundRoles-91).
-FLOOR_ASSERTIONS=247
+# +1 for arm 9's --json case and +1 for arm 30's stage-rows case (TOOL-dWellOiledMachine-975).
+FLOOR_ASSERTIONS=249
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -589,6 +590,17 @@ for _l in "$_ll1" "$A9L2" "${A9L3/"($A9H)"/"(../prompts/${A9H##*/})"}" "$A9L4" "
 done
 check_arm "arm 9 ...and the ledger gains exactly those three" \
    "$([ "$(tr -d '\r' < "$_lg" | grep -c '^- ')" = 5 ] && [ "$_r" = 5 ] && echo 1 || echo 0)"
+# TOOL-dWellOiledMachine-975 S4: the same run as objects, tokens the integer and never `1.5k`; with --write
+# it refuses, exit 2 naming the flag, and the ledger is unchanged.
+A9J1='{"effort":"xhigh","id":"a0000000000000002","label":"unit:TOOL-tFix-1","tokens":1500,"type":"gov-builder"}'
+A9J2='{"effort":"high","id":"a0000000000000003","label":"commit:specs:tFix","tokens":10,"type":"workflow-subagent"}'
+_h1=$(git hash-object "$_lg")
+out=$(cd "$FX" && "$PY" -B "$KREL/handoff.py" agents --run wf_00000001-aaa --session "$A9S" --json 2>"$TMP_ROOT/a9j.err"); rc=$?
+(cd "$FX" && "$PY" -B "$KREL/handoff.py" agents --run wf_00000001-aaa --session "$A9S" --json --write >/dev/null 2>"$TMP_ROOT/a9jw.err"); _rcw=$?
+check_arm "arm 9 agents --run --json prints one object per started agent, its tokens the integer, and refuses --write" \
+   "$([ "$rc" = 0 ] && [ "${out//$'\r'/}" = "$A9J1"$'\n'"$A9J2" ] && [ "$_rcw" = 2 ] && grep -q -e '--write' "$TMP_ROOT/a9jw.err" \
+      && [ "$(git hash-object "$_lg")" = "$_h1" ] && echo 1 || echo 0)"
+[ "$rc" = 0 ] || sed 's/^/    /' "$TMP_ROOT/a9j.err"
 # TOOL-aOrientedCast-25 S2: the spawn guard admits a prompt opening with a blank line, so the verb
 # matches it too.
 "$PY" -B -c 'import json, sys
@@ -1601,9 +1613,10 @@ for kind in ("seam", "criterion", "interface", "fork", "finding", "repair"):
 table = kit / "workflows.toml"
 held = table.read_text(encoding="utf-8")
 def plant(fan=1, cap=1, effort="medium", returns=("finding",)):
-    table.write_text(held + ENTRY + ROW % ("scout", "gov-reuse-scout", "", 1, 1, "medium", "[]", json.dumps(["seam"]))
-                     + ROW % ("judge", "gov-skeptic", "kind = \"panel\"\n", fan, cap, effort, json.dumps(["seam"]),
-                              json.dumps(list(returns))),
+    # a fan or cap of None plants the judge row without that line, for its kind to give
+    table.write_text((held + ENTRY + ROW % ("scout", "gov-reuse-scout", "", 1, 1, "medium", "[]", json.dumps(["seam"]))
+                      + ROW % ("judge", "gov-skeptic", "kind = \"panel\"\n", fan, cap, effort, json.dumps(["seam"]),
+                               json.dumps(list(returns)))).replace("fan = None\n", "").replace("cap = None\n", ""),
                      encoding="utf-8")
 def commit(n):
     (fx / ".governance").mkdir(exist_ok=True)
@@ -1618,6 +1631,18 @@ rc, out, r9 = check()
 args = run("handoff.py", "harness-args", "scratch")[1]
 print("ac2 %d" % int(ok and rc == 0 and not r9
                      and args == json.dumps({"judge": "gov-skeptic", "scout": "gov-reuse-scout"}, separators=(",", ":"))))
+# TOOL-dWellOiledMachine-975 S2: stage-rows over `judge` planted with no fan or cap, so its kind `panel`
+# gives both; the expected pair is read from the [[kind]] row of the fixture table, never through the kit.
+# The miss prints nothing and exits 1, as the harness-args miss does.
+plant(fan=None, cap=None)
+panel = next(k for k in tomllib.loads(table.read_text(encoding="utf-8"))["kind"] if k.get("kind") == "panel")
+want = {"scratch": {"driver": "workflow", "order": 0, "keys": {
+    "scout": {"role": "gov-reuse-scout", "fan": 1, "cap": 1},
+    "judge": {"role": "gov-skeptic", "fan": panel.get("fan"), "cap": panel.get("cap")}}}}
+srows = run("handoff.py", "stage-rows", "scratch")
+print("acsr %d" % int(isinstance(panel.get("fan"), int) and isinstance(panel.get("cap"), int)
+                      and srows == (0, json.dumps(want, sort_keys=True, separators=(",", ":")))
+                      and run("handoff.py", "stage-rows", "nosuch") == (1, "")))
 plant(fan=0, effort="huge", returns=("bug",))
 rc, out, r9 = check()
 print("ac4a %d" % int(rc == 1 and len(r9) == 2 and all("stage judge" in ln for ln in r9)
@@ -1654,6 +1679,8 @@ print("ac3 %d" % int(got == {r["key"]: r["effort"] for r in rows}
 A30=${A30//$'\r'/}
 check_arm "arm 30 a two-stage mixed-role entry grades no R9 line, and harness-args maps both keys to their roles" \
    "$([ "$_rc30" = 0 ] && [[ $A30 == *'ac2 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 30 stage-rows prints the entry's own driver, order and rows, a kind's fan and cap filling a bare row, and a miss exits 1" \
+   "$([[ $A30 == *'acsr 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 a zero fan and an unknown effort are two R9 lines naming the stage, and the seg-shape note, with no kinds verb" \
    "$([[ $A30 == *'ac4a 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 ...and beside a loop kit answering kinds, the unknown row kind is the third" \
@@ -1668,7 +1695,7 @@ check_arm "arm 30 ...and the limit lowered to 5 reds the cap of 6" \
    "$([[ $A30 == *'ac5d 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 with the house file deleted and no key set, stage-efforts prints the rows' declared levels, one differing from its role's" \
    "$([[ $A30 == *'ac3 1'* ]] && echo 1 || echo 0)"
-[ "$A30" = $'ac2 1\nac4a 1\nac4b 1\nac5a 1\nac5b 1\nac5c 1\nac5d 1\nac3 1' ] || printf '    %s\n' "${A30//$'\n'/$'\n'    }"
+[ "$A30" = $'ac2 1\nacsr 1\nac4a 1\nac4b 1\nac5a 1\nac5b 1\nac5c 1\nac5d 1\nac3 1' ] || printf '    %s\n' "${A30//$'\n'/$'\n'    }"
 
 # ---- arm 31 (TOOL-dBoundRoles-16 AC2 AC3 AC4 AC6): the workflow shapes graded as R9. The fixture gains the
 # ---- playbook kit whole over its layer register, so the unit join reads this kit's instructions.toml through

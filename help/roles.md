@@ -141,7 +141,9 @@ reference; this page is the short version.
    carries the practices its role cites and the charter's Protocols and Facts sections, first.
    The dispatcher passes the level for the model in use: a harness call carries `efforts`, the JSON
    `handoff.py stage-efforts <workflow> --model <id>` prints, where `<id>` is the session's own
-   model id as its environment states it. A harness call at another level is refused by the spawn
+   model id as its environment states it. `handoff.py stage-rows <harness>` prints, for every
+   workflow whose harness is that script, its driver, its build order and each stage's role, fan
+   and cap. A harness call at another level is refused by the spawn
    guard, which names the stage, both levels and that command; pass what it prints. A stage that
    neither `roles` nor `efforts` names is refused too. A build or review harness call also carries
    `retries`, what `policy.py get roles.retries` prints: a stage outside a fan that only reads and
@@ -321,6 +323,9 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
 - **`unknown`** means nothing has recorded that field yet: for example, a model the agent has not
   replied with and its call did not report. Such a line is not added to the ledger until a later
   run fills the field.
+- **`--json`.** A script reading a run's agents passes `--json` with `--run`, and gets one JSON
+  object per started agent with its id, label, type, effort and token count, `null` where nothing
+  recorded it. It writes nothing, so it refuses `--write`.
 - **The ledger.** A run with `--write` adds every complete line once to the build's agent ledger,
   `<memory root>/builds/<slug>/build/<date>-build-<unit id>-agent-ledger.md`. One ledger per build
   holds every agent of that build, in the order the lines were added. A run without it writes

@@ -560,3 +560,13 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T12:11:15Z brief · item TOOL-dWellOiledMachine-74 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-13T13:08:23Z rescope · item add TOOL-dWellOiledMachine-976 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): TOOL-dWellOiledMachine-74's builder handed back its AC2 test arm and the two suites' label-print strip as a patch, and check 49 refuses a fix pass on the red check's own files; a new unit carries them
+
+2026-12-13T13:40:55Z dispatch · item 68ef2804 TOOL-dWellOiledMachine-975 · reason help/roles.md memory/builds/dWellOiledMachine/README.md tools/roles/adopt-roles.test.sh tools/roles/handoff.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-975-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-13-spec-TOOL-dWellOiledMachine-975.md
+
+2026-12-13T13:50:02Z dispatch · item 68ef2804 TOOL-dWellOiledMachine-34 · reason help/runtime.md skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh tools/check-wiring.sh tools/check-wiring.test.sh tools/lib/health-log.sh tools/lib/health_log.py tools/lib/resolve-python.test.sh tools/process-monitor/reap.py tools/run-gates/run-gates.sh tools/runlog/extract.py tools/runlog/model.py tools/runlog/runlog_lib.py tools/runtime/journal.py tools/runtime/kit.toml tools/runtime/trace.py tools/unattended/README.md tools/unattended/lib-unattended.sh tools/unattended/stall-recorder.js tools/unattended/unattended.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-34-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-34.md
+
+2026-12-13T13:57:54Z dispatch · item 68ef2804 TOOL-dWellOiledMachine-976 · reason tools/workflows/tier2-review.test.sh tools/workflows/unattended-build.test.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-976-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-13-spec-TOOL-dWellOiledMachine-976.md
+
+2026-12-13T14:00:54Z brief · item TOOL-dWellOiledMachine-975 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T14:01:15Z brief · item TOOL-dWellOiledMachine-976 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

@@ -16138,6 +16138,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "derive_harness_workflows",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "derive_head_names",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -21628,6 +21633,11 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
+      "id": "load_agent_record",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "load_agent_transcript",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -22171,6 +22181,11 @@
       "id": "load_rules",
       "kind": "function",
       "file": "tools/runtime/redaction.py"
+    },
+    {
+      "id": "load_run_agents",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "load_run_journal",
@@ -25713,6 +25728,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "print_agent_objects",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "print_agent_return",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -26391,6 +26411,11 @@
       "id": "print_stage_populations",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "print_stage_rows",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "print_stale_dossiers",

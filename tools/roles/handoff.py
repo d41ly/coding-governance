@@ -9,18 +9,20 @@
                              [--part full|task]
     python handoff.py facts --build <slug> [--unit <id>] --input <key>=<value>...
     python handoff.py harness-args <harness>
+    python handoff.py stage-rows <harness>
     python handoff.py stage-efforts <workflow> [--model <id>]
     python handoff.py role-efforts [--model <id>]
     python handoff.py check <file>
     python handoff.py roster
     python handoff.py agents (--handoff <path> | --run <run-id>) [--session <file>] [--write]
+    python handoff.py agents --run <run-id> [--session <file>] --json
     python handoff.py check-return < <SubagentStop hook payload>
     python handoff.py check-return-file --role <slot> --file <return file> [--object]
     python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
     python handoff.py route-refusal --return <return file> [--budget-spent]
     python handoff.py agent-return --agent <agent id> [--session <file>]
 
-THE CATALOGUE `render`, `harness-args`, `stage-efforts`, `role-efforts` and `roster` read their roles and
+THE CATALOGUE `render`, `harness-args`, `stage-rows`, `stage-efforts`, `role-efforts` and `roster` read their roles and
 workflow entries from is the COMPOSITION (TOOL-dBoundRoles-20 S3), `load_composition`: gov's roles and table with the overlay's `[[role]]` and
 `[[workflow]]` rows at HEAD, through `roles_lib.build_roles` and `build_workflows`. `render` and
 `--for` refuse a repository row, which carries no body, and `roster` marks one as `(repository)`.
@@ -131,7 +133,11 @@ envelope opened must close, and the levels must never decrease down each part, `
 each failure naming the envelope; it prints each part's levels in order, or `unranked` for a file holding
 no envelope, which passes (PLAY-dOrderedCharter-5 S4).
 `harness-args` prints, as one line of sorted JSON, the union of the stage maps, `key → role` of each
-`[[workflow.stages]]` row, of every workflow whose harness names that script. `stage-efforts`
+`[[workflow.stages]]` row, of every workflow whose harness names that script. `handoff.py stage-rows <harness>`
+prints, as one line of sorted JSON keyed by workflow name and never unioned, each such workflow's
+own `driver`, its `order` from the loop definition (`null` where it places none) and its `keys`, each stage
+key's `role`, `fan` and `cap` with its kind row's defaults applied, `null` where neither gives one; the two
+verbs share one harness selector, `derive_harness_workflows` (TOOL-dWellOiledMachine-975). `stage-efforts`
 prints, the same way, the reasoning effort resolved for every stage row of ONE workflow: a harness
 call passes it as its `efforts` argument (TOOL-aOrientedCast-10). The order is TOOL-dBoundRoles-21's
 with TOOL-dBoundRoles-22's step: the policy keys `roles.effort.<workflow>.<stage>`,
@@ -171,6 +177,11 @@ pass is running. The session's parsed calls are kept in one record per session f
 `<git-common-dir>/handoff-calls/`, keyed by this file's sha256, the file's resolved path and the
 sha256 of the bytes it consumed, so a later call parses only the lines appended since; any other
 record is a miss and a read from byte 0, and deleting the folder clears it (TOOL-aTrimmedWait-7).
+`agents --run <run-id> --json` prints instead one line of sorted JSON per started agent, in journal
+order, `{"id", "label", "type", "effort", "tokens"}`: the journal's label and the transcript's fields as
+read, `tokens` the integer and never its rendered text, each `null` where its record holds none
+(TOOL-dWellOiledMachine-975). The text and JSON forms read one walk, `load_run_agents`. It reads no
+conf, charter or role index, writes nothing, and refuses `--handoff` and `--write`.
 
 `check-return` is the direct route's return check (TOOL-dBoundRoles-5 S2, S3), run by the `SubagentStop`
 hook `return-check.sh` with the hook payload on stdin. It grades a direct spawn's return only, by a route
@@ -261,13 +272,16 @@ unit harness's caller, passes it on.
 Exit 0 on success, 1 on a refusal naming its key, file, role or missing waiver row, 2 on usage or an unarmed
 environment: no repository, no MEMORY_ROOT, no CHARTER (`roster` and `facts` need none). `agents` exits 1
 on no marker in the handoff, no matching call, no run journal, a missing shape, an underived
-placeholder or two ledgers in one build, and 2 with no session file or role index as well.
+placeholder or two ledgers in one build, and 2 with no session file or role index as well; its `--json`
+form exits 1 on no run journal and 2 with no session file or with `--handoff` or `--write`. `stage-rows`
+exits 1 when no workflow's harness is the script, naming it, or when no loop kit places the workflows.
 
 WHAT THIS DOES NOT CHECK: whether a card or brief value says anything true, since a value present,
 single and not a placeholder is copied verbatim; whether a rendered role is current against the
 catalogue, since `check` hashes the file's own bytes and nothing more; and whether a secret sits in
 a card or a brief, which the charter's `[security]` rule guards and this script does not. For
-`agents`: the transcript format is no contract, so a renamed field reads as `unknown`; an `effort`
+`agents`: the transcript format is no contract, so a renamed field reads as `unknown`, and as `null`
+under `--json`; an `effort`
 or a `model` is what the transcript records, not proved to be what the API applied; an effort no
 transcript record carries prints `unknown`, never the agent type's `effort:` line, which is the
 default tables' level and not the level a profile dispatched (TOOL-aProfiledEffort-4); a file written
@@ -284,7 +298,9 @@ walk reads, and whether the session read is the one that spawned the prompt writ
 that the return's `task-sha` is the answered marker's, and that the agent which wrote the file was spawned
 from the work order it names, since the file carries no transcript. For `route-refusal`: that the actor a
 refusal names can truly perform its remedy, which its writer declares, that `--budget-spent` is true of the
-build, which the driver reads, and that the work order's upstream rows are current.
+build, which the driver reads, and that the work order's upstream rows are current. For `stage-rows`: that a
+row's `fan` or `cap` is a valid value, which the catalogue checker's R9 grades, and that the harness script
+exists, since `<harness>` is compared with the table's tokens and never joined to a path.
 """
 import argparse
 import datetime
@@ -1511,25 +1527,51 @@ def load_composition(root):
     return roles, workflows
 
 
+def derive_harness_workflows(workflows, harness):
+    """The composed workflow entries, in table order, whose `harness` value carries a `/`-bearing token
+    whose file name without extension is `harness` (TOOL-dWellOiledMachine-975 S1): the one harness
+    selector `harness-args` and `stage-rows` read. RolesError when none matches."""
+    hits = [w for w in workflows
+            if any(t.rsplit("/", 1)[-1].rsplit(".", 1)[0] == harness
+                   for t in str(w.get("harness", "")).split() if "/" in t)]
+    if not hits:
+        raise lib.RolesError("no workflow's harness is the script %s" % harness)
+    return hits
+
+
 def print_harness_args(harness, root="."):
     """Print the union of the stage maps, `derive_stage_map` of each entry's stage rows
-    (TOOL-dBoundRoles-22 S2), of every composed workflow whose harness path ends in the script `harness`
-    (its file name without extension) as one line of sorted JSON; RolesError when no workflow's harness
-    carries it or one stage key maps to two roles."""
-    union, hit = {}, False
-    for w in load_composition(root)[1]:
-        tokens = [t for t in str(w.get("harness", "")).split() if "/" in t]
-        if not any(t.rsplit("/", 1)[-1].rsplit(".", 1)[0] == harness for t in tokens):
-            continue
-        hit = True
+    (TOOL-dBoundRoles-22 S2), of every composed workflow `derive_harness_workflows` selects for the
+    script `harness` as one line of sorted JSON; RolesError when no workflow's harness carries it or one
+    stage key maps to two roles."""
+    union = {}
+    for w in derive_harness_workflows(load_composition(root)[1], harness):
         for key, slot in lib.derive_stage_map(w).items():
             if union.get(key, slot) != slot:
                 raise lib.RolesError("stage key %s maps to both %s and %s across the workflows of %s"
                                      % (key, union[key], slot, harness))
             union[key] = slot
-    if not hit:
-        raise lib.RolesError("no workflow's harness is the script %s" % harness)
     write_json_line(union)
+
+
+def print_stage_rows(harness, root="."):
+    """Print, as one line of sorted JSON keyed by workflow name, each composed workflow
+    `derive_harness_workflows` selects for the script `harness` (TOOL-dWellOiledMachine-975 S2): its own
+    `driver`, its `order` from the loop definition, None where it places none, and its `keys`, each stage
+    key's `role`, `fan` and `cap` from `derive_stage_rows` with the kind defaults applied, None where
+    neither the row nor its kind gives one. Not unioned: two workflows sharing a harness keep their own
+    keys. A row whose `key` or `role` is not a string is skipped and a repeated key keeps its first row,
+    as `derive_stage_map` does. RolesError on no match or no loop kit."""
+    workflows = derive_harness_workflows(load_composition(root)[1], harness)
+    order, kinds = lib.read_workflow_order(KIT_DIR), lib.load_workflow_kinds(KIT_DIR)
+    out = {}
+    for w in workflows:
+        keys = {}
+        for row in lib.derive_stage_rows(w, kinds):
+            if isinstance(row.get("key"), str) and isinstance(row.get("role"), str):
+                keys.setdefault(row["key"], {"role": row["role"], "fan": row.get("fan"), "cap": row.get("cap")})
+        out[w.get("name")] = {"driver": w.get("driver"), "order": order.get(w.get("name")), "keys": keys}
+    write_json_line(out)
 
 
 def print_stage_efforts(workflow, model, root):
@@ -2160,6 +2202,45 @@ def load_run_journal(path):
     return agents
 
 
+def load_agent_record(session_dir, agent_id, run_id=None):
+    """What `load_agent_transcript` reads of one agent's transcript under `session_dir`, found by
+    `resolve_agent_transcript` (TOOL-dBoundRoles-43 S56); every field None and `files` empty where the
+    id, or a given `run_id`, is off `PATH_ID_RE`'s shape (TOOL-dWellOiledMachine-975 S3)."""
+    p = resolve_agent_transcript(session_dir, agent_id, run_id)
+    return load_agent_transcript(p) if p is not None else dict(
+        dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last")), files=set())
+
+
+def load_run_agents(session_dir, run_id):
+    """`[(journal entry, transcript record)]` of one harness run, in journal order
+    (TOOL-dWellOiledMachine-975 S3): `load_run_journal` of the `journal.jsonl` beside the run's
+    transcripts, each started agent's transcript read by `load_agent_record`; the one walk the text and
+    JSON forms of `agents --run` read. RolesError when the journal is absent."""
+    journal = resolve_agent_transcript(session_dir, "-", run_id).with_name("journal.jsonl")
+    if not journal.is_file():
+        raise lib.RolesError("run %s has no journal: %s is absent" % (run_id, journal.as_posix()))
+    return [(e, load_agent_record(session_dir, e["id"], run_id)) for e in load_run_journal(journal)]
+
+
+def print_agent_objects(root, session_arg, run_id):
+    """The `agents --run <run-id> --json` form (TOOL-dWellOiledMachine-975 S4): one line of sorted JSON
+    per agent `load_run_agents` returns, `{"id", "label", "type", "effort", "tokens"}`, the journal's
+    label and the transcript's fields as read and unrendered, each None where its record holds none.
+    It reads no charter, conf or role index. Returns 2, printing why, where no session file is found;
+    a run that started no agent prints nothing and one note. RolesError on an absent journal."""
+    session, why = resolve_session_file(root, session_arg)
+    if session is None:
+        print("handoff: %s" % why, file=sys.stderr)
+        return 2
+    started = load_run_agents(derive_session_dir(session), run_id)
+    for e, tr in started:
+        write_json_line({"id": e["id"], "label": e["label"], "type": tr["type"], "effort": tr["effort"],
+                         "tokens": tr["tokens"]})
+    if not started:
+        print("handoff: note — run %s has started no agent yet" % run_id, file=sys.stderr)
+    return 0
+
+
 def render_shape_line(definition, fields):
     """`- <definition>` with each `<name>` replaced by `fields[name]`, every ` · ` inside a value made
     `, ` and every line break a space, so no value can add a field; RolesError naming a placeholder
@@ -2298,11 +2379,6 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         ok = p is not None and root in p.parents and (p.is_file() or not need_file)
         return p.relative_to(root).as_posix() if ok else None
 
-    def load_resolved(aid, run=None):  # TOOL-dBoundRoles-43 S56: the module's one resolver, then the one walk
-        p = resolve_agent_transcript(sdir, aid, run)
-        return load_agent_transcript(p) if p is not None else dict(
-            dict.fromkeys(("type", "description", "effort", "model", "wall", "tokens", "first", "last")), files=set())
-
     agents = []  # (agent id, transcript, role fallback, unit, prompt path, model fallback, returned, outcome)
     if handoff_arg is not None:
         hpath = pathlib.Path(os.path.normpath(root / handoff_arg))
@@ -2320,17 +2396,14 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         build, run = marker.group("build"), "direct"
         for c in hits:
             aid = c["result"]["agentId"]
-            tr = load_resolved(aid)
+            tr = load_agent_record(sdir, aid)
             unit = marker.group("unit") if marker.group("unit") != "-" else tr["description"]
             returned = c["id"] in notified or c["result"].get("status") == "completed"
             agents.append((aid, tr, marker.group("role"), unit, (hpath.name, marker.group("path")),
                            c["result"].get("resolvedModel"), returned,
                            render_outcome(False, notified.get(c["id"]), None, tr["files"])))
     else:
-        journal = resolve_agent_transcript(sdir, "-", run_id).with_name("journal.jsonl")
-        if not journal.is_file():
-            raise lib.RolesError("run %s has no journal: %s is absent" % (run_id, journal.as_posix()))
-        started = load_run_journal(journal)
+        started = load_run_agents(sdir, run_id)
         wf = next((c for c in calls if c["name"] == "Workflow" and isinstance(c["result"], dict)
                    and c["result"].get("runId") == run_id), None)
         args = (wf or {}).get("input", {}).get("args")
@@ -2357,9 +2430,8 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         if not started:
             notes.append("run %s has started no agent yet" % run_id)
         run = run_id
-        for e in started:
-            tr = load_resolved(e["id"], run_id)
-            unit = extract_label_unit(e["label"]) or e["label"] or tr["description"]
+        for e, tr in started:
+            unit =extract_label_unit(e["label"]) or e["label"] or tr["description"]
             agents.append((e["id"], tr, None, unit, (prompt.rsplit("/", 1)[-1], prompt) if prompt else (None, None),
                            None, e["returned"], render_outcome(e["failed"], None, e["result"], tr["files"])))
     out, ledger = [], []
@@ -2423,6 +2495,7 @@ def main(argv):
     fa.add_argument("--unit")
     fa.add_argument("--input", action="append", default=[])
     sub.add_parser("harness-args").add_argument("harness")
+    sub.add_parser("stage-rows").add_argument("harness")
     se = sub.add_parser("stage-efforts")
     se.add_argument("workflow")
     se.add_argument("--model")
@@ -2435,6 +2508,8 @@ def main(argv):
     sel.add_argument("--run")
     ag.add_argument("--session")
     ag.add_argument("--write", action="store_true")
+    ag.add_argument("--json", action="store_true",
+                    help="with --run: one JSON object per started agent, its id, label, type, effort and tokens")
     sub.add_parser("check-return")
     cf = sub.add_parser("check-return-file")
     cf.add_argument("--role", required=True)
@@ -2460,9 +2535,13 @@ def main(argv):
             return 0
     if a.verb == "agents" and a.run is not None and not PATH_ID_RE.match(a.run):
         ap.error("--run '%s' is not a run id of letters, digits, '_' and '-'" % a.run)
+    if a.verb == "agents" and a.json and a.run is None:
+        ap.error("--json reads a harness run's agents: pass it with --run <run-id>, not --handoff")
+    if a.verb == "agents" and a.json and a.write:
+        ap.error("--json writes nothing: --write adds the text form's lines to the agent ledger, so drop one")
     if getattr(a, "model", None) is not None and not a.model.strip():
         ap.error("--model is empty: name the model id in use, or leave the flag off for the default levels")
-    if a.verb in ("harness-args", "stage-efforts", "role-efforts"):
+    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "role-efforts"):
         try:
             # the repository whose policy keys the levels read first (TOOL-dBoundRoles-21 S7) and whose
             # composition every verb reads (TOOL-dBoundRoles-20): the working directory's toplevel, else the
@@ -2471,6 +2550,9 @@ def main(argv):
             root = pathlib.Path(g.stdout.strip() if g.returncode == 0 and g.stdout.strip() else os.getcwd())
             if a.verb == "harness-args":
                 print_harness_args(a.harness, root)
+                return 0
+            if a.verb == "stage-rows":
+                print_stage_rows(a.harness, root)
                 return 0
             if a.verb == "stage-efforts":
                 print_stage_efforts(a.workflow, a.model, root)
@@ -2532,6 +2614,14 @@ def main(argv):
             print("handoff: %s" % e, file=sys.stderr)
             return 1
         return 0
+    if a.verb == "agents" and a.json:
+        # TOOL-dWellOiledMachine-975 S4: the run's agents as objects, read before the conf, the charter and the
+        # role index, none of which it needs
+        try:
+            return print_agent_objects(root, a.session, a.run)
+        except lib.RolesError as e:
+            print("handoff: %s" % e, file=sys.stderr)
+            return 1
     if a.verb == "owner-question":
         # TOOL-dBoundRoles-11 S5: the shell door of `resolve_owner_question`, printing its answer and
         # holding no rule of its own; a refusal, an unknown kind included, exits 2 naming it.
