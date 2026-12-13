@@ -235,7 +235,7 @@ Run no gate leg, no suite and no bar beyond the checks above.
 
 The spec audit of units 65 to 74
 (`memory/builds/dLinkedLibrary/reviews/2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md`) confirmed
-24 MEDIUM and 6 LOW findings. BUILD-METHOD M4 promotes them into one batch unit, and this is it; each
+24 MEDIUM and 6 LOW findings. `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` promotes them into one batch unit, and this is it; each
 finding is its own scope item below, by report id:
 
 - MEDIUM: 1, 11 and 27 (item M1), 2 (M2), 12 and 41 (M3), 10 and 26 (M4), 28 (M5), 40 (M6), 22 (M7), 21
@@ -390,7 +390,7 @@ item that adds a function moves, so no split by M6's clause 1 leaves two disjoin
   inserts the copies.
 - S4: unit 18 S9 (order 2), unit 52 (order 27) and unit 64 (order 29) move the same constants, so by order
   30 every one differs from 5fede642 whatever 74 does.
-- S7, S8: `gen_map.py:213` makes the mode group required, so a bare `gen_map.py` exits 2 and renders
+- S7, S8: `tools/codebase-map/gen_map.py@40c7e39f:213` makes the mode group required, so a bare `gen_map.py` exits 2 and renders
   nothing; `--write` renders `inventories.json`, `MAP.md`, `CARDS.md` and `symbols.json` (:143-151).
 - S9: `git grep -l` of the roles, drift-audit, runlog, playbook-render and govkit markers over `tools help`
   lists 25 files at base (PINNED, 2026-10-27), Files touched below.
@@ -404,8 +404,8 @@ item that adds a function moves, so no split by M6's clause 1 leaves two disjoin
   2026-10-27 printed `INFO: No tasks are running` for pid 999999 at exit 0.
 - S13: the command-line query took 0.89 to 1.35 s per call on node d (PINNED, three runs, 2026-10-27),
   most of 61's 2 s bound, which is why it runs on an unbounded twin and not inside the bounded run.
-- S16, S17: `corpus_ids.py:142` and `gotchas.py:101` each define `Problem`; `resolve_bash` raises the
-  former (:416, :433), and `gotchas.py:140-141` records that `except Problem` cannot catch it.
+- S16, S17: `tools/memory-tree/corpus_ids.py@f8f503ab:142` and `tools/memory-tree/gotchas.py@d31ba765:101` each define `Problem`; `resolve_bash` raises the
+  former (:416, :433), and `tools/memory-tree/gotchas.py@d31ba765:140-141` records that `except Problem` cannot catch it.
 - S19, S20: on node d, bash 5.3.9 sourcing `\xef\xbb\xbfMAP_CLI="tools/x.py"` left `MAP_CLI` unset; with a
   BOM before a comment line it assigned the second line; with CRLF it assigned without the CR.
 - S21, S25: 66 S3 credits the substring to bash's command-not-found line and 65's refusal and misses the
