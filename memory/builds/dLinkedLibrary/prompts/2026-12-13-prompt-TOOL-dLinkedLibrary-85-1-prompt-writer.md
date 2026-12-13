@@ -328,7 +328,7 @@ This unit adds the third header form, widens the pattern to it, and plants it. I
   than the key's own column, the dash's column plus the whitespace after it, read to the extent 73 S1
   states from that column. Observed by AC3.
 - **S3** — The pattern. 77 §4's probe pattern gains an optional dash before the key, `(?:-[ \t]+)?`, and
-  keeps its bare-dash alternative; this spec's §4 records the widened pattern and the shapes it was run
+  keeps its bare-dash alternative; this spec's section 4 records the widened pattern and the shapes it was run
   against. Observed by AC1.
 - **S4** — The plants, cases of `adopt_program.py --fixture --plant ci-census`, in one GitHub workflow
   under `.github/workflows/`: a job whose step is `      - run: | # release` holding `npm publish`; a job
