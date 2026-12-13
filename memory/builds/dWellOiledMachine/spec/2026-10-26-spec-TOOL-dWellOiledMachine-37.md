@@ -329,9 +329,9 @@ New arm: tools/policy/check_policy.py · covers AC5 · a policy file listing api
   hook commands, `admit_hooks`, empty by default; only `spike.py` passes one, naming its own capture
   hook, and every other caller keeps the full refusal. (b) `spike.py` calls a lower-level argv
   builder, which F2 rejects: no launcher bypasses `launch_act`. (c) The spike's capture changes, which
-  stops it measuring the event. Rung 3, deny by default and the narrowest grant. RESOLVED (main loop,
-  2026-12-08, by M3 under the charter's security practice): (a). widens: none · relaxes: S2, for a
-  command a caller names
+  stops it measuring the event. Rung 3, deny by default and the narrowest grant, decided by the main
+  loop by M3 under the charter's security practice. RESOLVED (agent, 2026-12-08, delegated): (a).
+  widens: none · relaxes: S2, for a command a caller names
 
 ## 9. Revision log
 
