@@ -57,6 +57,8 @@ The spec-token checker and hygiene check 12 over the spec. No code is written, a
 
 The builder's patch, kept here so the spec and its builder read it from a committed record:
 
+Amended 2026-12-13 by the main loop: the unattended-build hunk's comment reads `every spawn label`, not `every spawn's label`, because that runner sits inside a single-quoted `node -e` string, where the apostrophe ended the string and `bash -n` failed at line 399 (TOOL-dWellOiledMachine-976's second pass, run wf_fe2218fc-d2e).
+
 ````diff
 --- a/tools/workflows/tier2-review.test.sh	2026-12-13 14:19:18.794933300 +0200
 +++ b/tools/workflows/tier2-review.test.sh	2026-12-13 14:19:39.459831300 +0200
@@ -124,7 +126,7 @@ The builder's patch, kept here so the spec and its builder read it from a commit
        // stage after its last ` · `, so a read names the stage and the `label:` line tells two spawns of
        // one stage apart. A returns key spelling a whole label answers that one spawn, before any prefix.
 -      const full = (opts && opts.label) || "(unlabelled)"
-+      // TOOL-dWellOiledMachine-74 - every spawn's label ends in ` #<input print>`; the trace keys on the label
++      // TOOL-dWellOiledMachine-74 - every spawn label ends in ` #<input print>`; the trace keys on the label
 +      // the print joins, so every read of a `label:` or `agent:` line reads what it read before.
 +      const full = ((opts && opts.label) || "(unlabelled)").replace(/ #[0-9a-f]{8}$/, "")
        const label = full.split(" · ").pop()

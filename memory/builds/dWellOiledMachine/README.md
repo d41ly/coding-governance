@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 140 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 140 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -202,7 +202,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-74 — a kept return reused only for the same spawn input: the input print joins the spawn site's label](spec/2026-10-27-spec-TOOL-dWellOiledMachine-74.md) | 32 | 2 | CLOSED | rev-5 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-962 — the shape-run record kind's act form: the door's `--act` handler, the form's fields, and its grade in `check_shape_runs`](spec/2026-12-04-spec-TOOL-dWellOiledMachine-962.md) | 32 | 2 | CLOSED | rev-2 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-975 — the roles kit's two read verbs: `handoff.py stage-rows <harness>` and `handoff.py agents --run <run-id> --json`](spec/2026-12-13-spec-TOOL-dWellOiledMachine-975.md) | 32 | 2 | CLOSED | rev-1 | 2026-12-13 |
-| [TOOL-dWellOiledMachine-976 — unit 74's handed-back test arm: the two suites' runners read the label the input print joins, and the DM74 AC2 row](spec/2026-12-13-spec-TOOL-dWellOiledMachine-976.md) | 32 | 1 | OPEN | rev-1 | 2026-12-13 |
+| [TOOL-dWellOiledMachine-976 — unit 74's handed-back test arm: the two suites' runners read the label the input print joins, and the DM74 AC2 row](spec/2026-12-13-spec-TOOL-dWellOiledMachine-976.md) | 32 | 1 | INPROGRESS | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row](spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md) | 33 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-7 — act binding and the epoch check at the Workflow, Agent and shell call, decided in the dispatcher's PermissionRequest entry, with in-script spawns declared and reconciled](spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md) | 33 | 2 | DEFERRED | rev-7 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness](spec/2026-10-26-spec-TOOL-dWellOiledMachine-30.md) | 34 | 2 | DEFERRED | rev-7 | 2026-10-29 |
