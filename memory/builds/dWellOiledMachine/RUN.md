@@ -546,3 +546,15 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T10:55:21Z brief · item TOOL-dWellOiledMachine-962 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-13T10:59:19Z fix-pass · item TOOL-dWellOiledMachine-8 · reason reds 0 · CONVERGED
+
+2026-12-13T11:42:52Z dispatch · item 0cd1cefe TOOL-dWellOiledMachine-7 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/act-binding-early.fragment.json tools/runtime/act-binding.fragment.json tools/runtime/act-binding.js tools/runtime/act_binding.py tools/runtime/dispatch.js tools/runtime/kit.toml tools/runtime/supervise.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-7-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md
+
+2026-12-13T11:45:54Z brief · item TOOL-dWellOiledMachine-7 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T11:54:44Z rescope · item defer TOOL-dWellOiledMachine-7 · reason hand-back for spec revision, not a roster deferral: pass wf_e18ec9c8-e01 diverged because S1, S6 and S7 read handoff.py stage-rows, handoff.py agents --json and the session_glob_py block, none of which exists at 0cd1cefe5; the verbs are adopted as TOOL-dWellOiledMachine-975 and spec 7 is re-ordered after it and unit 34, then re-dispatched
+
+2026-12-13T12:02:57Z dispatch · item 0cd1cefe TOOL-dWellOiledMachine-74 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/returns-block.js tools/runtime/supervise.py tools/workflows/tier2-review.js tools/workflows/tier2-review.template.js tools/workflows/unattended-build.js tools/workflows/unattended-build.template.js tools/workflows/unattended-unit.js memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-74-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-74.md
+
+2026-12-13T12:06:26Z rescope · item add TOOL-dWellOiledMachine-975 · reason adopted discovery (BUILD-METHOD M10): units 7, 30, 43 and 54 read two roles-kit verbs asked of dBoundRoles and never built, handoff.py stage-rows <harness> (TOOL-dBoundRoles-112) and handoff.py agents --json (unit 30 F3); both are thin CLIs over roles_lib.derive_stage_rows and handoff.load_run_journal, so this build builds them ahead of unit 7
+
+2026-12-13T12:11:15Z brief · item TOOL-dWellOiledMachine-74 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

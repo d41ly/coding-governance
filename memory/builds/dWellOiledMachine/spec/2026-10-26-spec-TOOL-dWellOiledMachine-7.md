@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-7 — act binding and the epoch check at the Workflow, Agent and shell call, decided in the dispatcher's PermissionRequest entry, with in-script spawns declared and reconciled
 
-**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0285@d2c4cd28 whole
 
@@ -18,6 +18,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
+| [2026-12-13-prompt-TOOL-dWellOiledMachine-7-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-7-1-prompt-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dWellOiledMachine-7-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-7-2-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dWellOiledMachine-7-handback-brief.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-7-handback-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -38,8 +41,13 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
   `tools/runtime/act_binding.py` writes `<git-common-dir>/gov/acts/<act>.named.json` once, before the
   act session starts: `act`, `build`, `tool` (`Workflow` when the launch mapping carries `script`,
   else `none`, the headless form), `target` (the script's path from the repository top), `workflow`
-  (the `tools/roles/workflows.toml` entry whose `harness` names `target`, read through the roles
-  verb TOOL-dWellOiledMachine-43 §8 F3 asks for),
+  (the sorted names of the `tools/roles/workflows.toml` entries whose `harness` is `target`'s script,
+  as the one JSON line of `handoff.py stage-rows <stem>` (TOOL-dWellOiledMachine-975) covers them,
+  `<stem>` the script's file name without extension, as `tools/roles/handoff.py#print_harness_args`
+  keys it, run as a bounded subprocess through `tools/runtime/supervise.py#run_kit_tool`; a harness
+  two entries name lists both, as `tier2-review.js` serves `spec-review` and `closing-review`
+  (`tools/roles/workflows.toml:174-177`, `:232-235`); empty when `tool` is `none`; the verb's refusal
+  makes `write_named_call` exit 3 naming it, and no act is launched),
   `args-sha` (the first 12 hex of the SHA-256 of the args' JSON, sorted keys and compact separators,
   `returns` left out), `task-sha` and `allow`, a list of permission-rule entries, empty where the
   mapping carries none. `script` and `allow` are fields of TOOL-dWellOiledMachine-1 S2's launch
@@ -49,10 +57,16 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
   lands no act carries either. It returns the harness args with
   `act` added, which `supervise.py` passes unchanged at each S4 launch of TOOL-dWellOiledMachine-6, so
   the args the act names and the args it hashes are one object. Observed by AC1.
-- **S2** — The epoch the node holds. `supervise.py` writes `epoch: <n>` into its pid file
-  `<git-common-dir>/gov/supervisors/<slug>.pid` at start and at each beat's fence read, and clears the
-  file when the fence moves (TOOL-dWellOiledMachine-6 S1, S7). `read_held_epoch(slug)` returns that
-  value, or `none` when no pid file names one. Observed by AC2.
+- **S2** — The epoch the node holds. `supervise.py#write_pid_file` adds a second line `epoch <n>`,
+  `<n>` the supervisor's `--epoch`, to its pid file `<git-common-dir>/gov/supervisors/<slug>.pid`,
+  and keeps the first line `<pid> <start utc> <image>` as it is: `resume-tick.sh#check_supervisor_live`
+  reads that line alone (`IFS=' ' read -r spid sutc simg`, `tools/unattended/resume-tick.sh:814`) and
+  hands it to `lib-unattended.sh#check_pid_alive`, so an epoch on it would land in `simg` and read
+  every live supervisor `no`. The supervisor's epoch is fixed for its life: a moved fence ends it,
+  its pid file with it (`supervise.py#run_fence`; TOOL-dWellOiledMachine-6 S1, S7). The tick's own first
+  write carries no epoch line (`resume-tick.sh:870`). `read_held_epoch(slug)` returns the second
+  line's value, or `none` when no pid file or no `epoch` line names one, so a call before the
+  supervisor's own write is denied. Observed by AC2.
 - **S3** — The facts, read once per call. `python act_binding.py facts <session id> <act>` prints one
   JSON object: the session binding's `act` through `session_binding.py read`
   (TOOL-dWellOiledMachine-12 S2), the act's binding through `read_binding`
@@ -72,7 +86,8 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
      `<act>.admitted` exclusively; otherwise `deny` naming each field that differs;
   5. a main-loop `Agent` call: `deny`, since no act names one;
   6. a main-loop `Bash` or `PowerShell` call: `allow` only when an `allow` entry matches it, matched
-     by the dispatcher's own permission-rule matcher (TOOL-dWellOiledMachine-10 S8), else `deny`;
+     by the dispatcher's own permission-rule matcher `tools/runtime/dispatch.js#checkAllowance`, which
+     it already exports (`dispatch.js:270`; TOOL-dWellOiledMachine-10 S8), else `deny`;
   7. a main-loop `Write`, `Edit`, `MultiEdit` or `NotebookEdit` call: `allow` when `tool` is `none`,
      where the act session is the role agent, else `deny`.
   Each deny is `BLOCKED by act-binding: <rule> · <act> · <what differs>`. Observed by AC2 to AC5.
@@ -83,24 +98,32 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
   `act-binding.js PreToolUse` with the same matcher, class `refuse`, failure `open`, which answers
   only S4's denies, never allows, and never creates `<act>.admitted`, so a crashed `PreToolUse` opens
   no path. `act-binding.js` reaches S3 through `pyrun.sh` (TOOL-dWellOiledMachine-8 S3) and exports
-  `resolveActCall`. Observed by AC4, AC6.
-- **S6** — In-script spawns declared. An admitted harness's declaration is its `workflow` entry's stage
-  rows, each naming its `role` and `fan` (TOOL-dBoundRoles-22 S1), the declared `fan` being
-  `tools/roles/roles_lib.py#derive_stage_rows`' answer, the row's own else its kind row's default, read
-  through the verb TOOL-dWellOiledMachine-43 §8 F3 asks for as a bounded subprocess: the rows are
-  read only through the roles kit's `load_workflows` (TOOL-dBoundRoles-22 S2), no roles verb prints them, and a kit
-  imports no sibling kit (PLAY-dOrderedCharter-7, oc7:202-205). A harness with no stage rows declares
-  no spawn. Observed by AC7.
+  `resolveActCall`. Until TOOL-dWellOiledMachine-66 gives both packs `refusal` rows,
+  `dispatch.js#resolveRefusal` reads a deny whose reason names no declared rule as a failed pack
+  (`dispatch.js:116`, `:170-177`): the `PermissionRequest` pack's, under failure `closed`, still
+  blocks, as `BLOCKED by dispatch`; the early twin's, under failure `open`, is journaled as a hook
+  failure and the call goes on to `PermissionRequest`. So the criteria observe each pack's own
+  answer, never the dispatcher's. Observed by AC4, AC6.
+- **S6** — In-script spawns declared. An admitted harness's declaration is the stage rows of its
+  named call's `workflow` entries, each stage key with its `role` and `fan`, as
+  `handoff.py stage-rows <stem>` (TOOL-dWellOiledMachine-975) prints them, the `fan` being
+  `tools/roles/roles_lib.py#derive_stage_rows`' answer, the row's own else its kind row's default; run
+  as a bounded subprocess through `supervise.py#run_kit_tool`, since a kit imports no sibling kit
+  (PLAY-dOrderedCharter-7, oc7:202-205). A role's declared count is the largest, over those entries,
+  of the sum of its stages' `fan` within one entry, since an act runs one entry and its args do not
+  say which. A harness with no stage rows declares no spawn; the verb's refusal at the reconcile
+  answers `void`, naming it. Observed by AC7.
 - **S7** — Reconciled at the act's end. `python act_binding.py reconcile <act>` reads the act
   session's transcript through the runtime kit's inline block `session_glob_py`
   (TOOL-dWellOiledMachine-34 S2, §8 F4), as TOOL-dWellOiledMachine-32 S6 resolves its transcript
   pointer, its Workflow runs as the run directories under the transcript's `subagents/workflows/`, and
-  each run's started agents and their types through the verb TOOL-dWellOiledMachine-30 §8 F3 asks
-  dBoundRoles for, `handoff.py agents --run <run-id> --session <file> --json`, run as a bounded
-  subprocess; the runtime kit loads neither runlog's `resolve_session_tree` nor the roles kit's
-  `load_run_journal`. An agent whose type is not read counts as no stage's role. It answers `void` when an agent's type is no stage's role, when a
-  role's agents outnumber the sum of its stages' `fan`, or when the session holds more than one run;
-  else `clean`. It prints `reconcile — <act> · <clean|void> · <n> agent(s) · <reason>`.
+  each run's started agents and their `type` through `handoff.py agents --run <run-id> --session
+  <file> --json` (TOOL-dWellOiledMachine-975), run as a bounded subprocess through
+  `supervise.py#run_kit_tool`; the runtime kit loads neither runlog's `resolve_session_tree` nor the
+  roles kit's `load_run_journal`. An agent whose `type` is null counts as no stage's role, and the
+  verb's refusal answers `void`, naming it. It answers `void` when an agent's type is no stage's
+  role, when a role's agents outnumber its S6 declared count, or when the session holds more than one
+  run; else `clean`. It prints `reconcile — <act> · <clean|void> · <n> agent(s) · <reason>`.
   `supervise.py` runs it before each `act-exit` line and writes `witness=void` on a void, so the act's
   commits are never counted as its item's witness and the item re-runs. Observed by AC7.
 - **S8** — `help/runtime.md` gains act binding, the named call, the held epoch, the seven rules and
@@ -129,7 +152,8 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
 - **consumes-from** `TOOL-dWellOiledMachine-8` — `pyrun.sh`, through which `act-binding.js` reads its facts
 - **hands-off** `TOOL-dWellOiledMachine-25` — `act_binding.py`'s `write_named_call`, `read_held_epoch` and `resolveActCall`, which the only-driver unit calls and extends for a call the owner's session hosts
 - **hands-off** `TOOL-dWellOiledMachine-19` — `act_binding.py`, whose call check and reconcile that unit extends with the shape digest and the shape-run row
-- **consumes-from** external — TOOL-dBoundRoles-22's stage rows, through TOOL-dWellOiledMachine-43 §8 F3's verb; the roles kit's run journal, through TOOL-dWellOiledMachine-30 §8 F3's verb; TOOL-dBoundRoles-3's work order, which carries no `allow` list or `script` (§8 F5)
+- **consumes-from** `TOOL-dWellOiledMachine-975` — `handoff.py stage-rows` and `handoff.py agents --json`, which S1, S6 and S7 run as bounded subprocesses
+- **consumes-from** external — TOOL-dBoundRoles-3's work order, which carries no `allow` list or `script` (§8 F5)
 - **hands-off** `TOOL-dWellOiledMachine-66` — the act-binding packs and `act-binding.js`'s denies, which that unit gives refusal rows and `rule —` lines (finding 5)
 
 ## 4. Design
@@ -172,7 +196,6 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
 - `tools/runtime/act_binding.py`, `tools/runtime/act-binding.js`,
   `tools/runtime/act-binding.fragment.json`, `tools/runtime/act-binding-early.fragment.json` (new)
 - `tools/runtime/supervise.py`: the named call at launch, the pid file's `epoch`, the reconcile
-- `tools/runtime/dispatch.js`: the permission-rule matcher exported
 - `tools/runtime/kit.toml`
 - `help/runtime.md`
 
@@ -210,8 +233,9 @@ with a short name, a session binding, a binding ref, a supervisor pid file, a na
 payload piped through `node act-binding.js <Event>` with `GOV_SESSION_KIND=act` and `GOV_ACT` set.
 
 - **AC1** — When `--plant named` runs `write_named_call` for a Workflow work order, the named file
-  carries `tool` `Workflow`, the script's `target`, its `workflow` and a 12-hex `args-sha`; for a work
-  order with no `script` it carries `tool` `none`.
+  carries `tool` `Workflow`, the script's `target`, its `workflow` and a 12-hex `args-sha`, and one
+  naming `tools/workflows/tier2-review.js` carries `workflow` `closing-review`, `spec-review`; for a
+  work order with no `script` it carries `tool` `none`.
   Red when: a field is missing or `returns` changes `args-sha`.
 - **AC2** — When `--plant stale-epoch` moves the pid file's `epoch` past the binding's, a main-loop
   `Bash` call inside the `allow` list and a subagent's `Edit` are each denied naming `stale epoch`;
@@ -220,10 +244,11 @@ payload piped through `node act-binding.js <Event>` with `GOV_SESSION_KIND=act` 
 - **AC3** — When `--plant no-binding` deletes the session binding, the first `Workflow` call is denied
   naming `no binding`.
   Red when: an unbound act session's call is allowed.
-- **AC4** — When `--plant named-call` sends the named `Workflow` call twice, `PermissionRequest`
-  allows the first and creates the admitted marker, and `PreToolUse` denies the second; a call to
-  another declared harness, one with `args.act` changed and one with an extra argument are each denied
-  naming the field.
+- **AC4** — When `--plant named-call` pipes the named `Workflow` call twice through
+  `node act-binding.js PermissionRequest`, the first is allowed and creates the admitted marker; piped
+  through `node act-binding.js PreToolUse`, the pack's own output denies the second, observed on the
+  pack and not through `dispatch.js` (S5); a call to another declared harness, one with `args.act`
+  changed and one with an extra argument are each denied naming the field.
   Red when: an unnamed or repeated call is allowed.
 - **AC5** — When `--plant shell` sends `Bash` with `git status` against an `allow` of
   `Bash(git status:*)` it is allowed, `Bash` with `rm -rf x` is denied, and an `Agent` call is denied.
@@ -233,7 +258,8 @@ payload piped through `node act-binding.js <Event>` with `GOV_SESSION_KIND=act` 
   Red when: a crashed early entry admits the call, which is today's split where `PreToolUse` alone binds.
 - **AC7** — When `--plant reconcile` plants a run whose agents match its stage rows, the reconcile
   prints `clean`; with one extra agent of a declared role past its `fan`, one agent of an undeclared
-  type, or two run directories, it prints `void` naming each, and
+  type, or two run directories, it prints `void` naming each; a run of a harness two entries name is
+  judged against the larger entry's count; and
   `supervise.py --fixture --plant void-exit` writes `act-exit` with `witness=void`.
   Red when: an undeclared agent leaves the witness standing.
 - **AC8** — When `grep -n "act binding\|held epoch\|reconcile" runtime.md` runs over the help page,
@@ -242,7 +268,7 @@ payload piped through `node act-binding.js <Event>` with `GOV_SESSION_KIND=act` 
 
 ## 7. Gates
 
-`check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `memory hygiene` · `runtime selftest`
+`check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `memory hygiene` · `runtime selftest` · `runtime points registry`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
 
@@ -274,12 +300,13 @@ New arm: tools/runtime/supervise.py · covers AC7 · the void-exit plant staged 
   imports no sibling kit (oc7:202-205). Options: (a) verbs run as bounded subprocesses, each owned by
   one fork of this build; (b) declared `requires_if` rows on `tools/runtime/kit.toml` naming `roles`
   and `runlog`, admitting the in-process loads as `tools/memory-tree/kit.toml:8`'s rows admit theirs.
-  RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, PLAY-dOrderedCharter-7 (oc7:202-205) and the
-  three forks that own the reads: the stage rows through the verb TOOL-dWellOiledMachine-43 §8 F3 asks
-  dBoundRoles for, a run's started agents and their types through the verb TOOL-dWellOiledMachine-30
-  §8 F3 asks for, and the transcript through TOOL-dWellOiledMachine-34 §8 F4's inline
-  `session_glob_py` block, resolved. This fork asks for nothing of its own, and the asks are
-  theirs, each resolved by the owner 2026-10-29. widens: none · relaxes: none
+  RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, PLAY-dOrderedCharter-7 (oc7:202-205): the
+  stage rows through `handoff.py stage-rows` and a run's started agents and their types through
+  `handoff.py agents --json`, both built by TOOL-dWellOiledMachine-975, which this build adopted under
+  BUILD-METHOD M10 in place of the asks TOOL-dWellOiledMachine-43 §8 F3 and TOOL-dWellOiledMachine-30
+  §8 F3 made of dBoundRoles (TOOL-dBoundRoles-112), and the transcript through
+  TOOL-dWellOiledMachine-34 §8 F4's inline `session_glob_py` block. This fork asks for nothing of its
+  own. widens: none · relaxes: none
 - **F5 — Where do a launch's `script` and `allow` come from?** TOOL-dBoundRoles-3's work order renders
   `item`, `inputs`, `allowance`, `return` and `witness`, its allowance path prefixes in the
   `ROUTED_PATHS` grammar (TOOL-dBoundRoles-3 S2, S3), and no dBoundRoles spec names a harness script or a
@@ -313,6 +340,23 @@ New arm: tools/runtime/supervise.py · covers AC7 · the void-exit plant staged 
   the kind default applied, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and
   the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 9, 10.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-7 · 2026-12-13 · §2 S1, S2, S4, S5, S6, S7 · §3 Edges · §4 Files touched · AC1, AC4, AC7 · §7 · §8 F4 ·
+  §10 · re-ordered from 32 to 33, after TOOL-dWellOiledMachine-975 (order 32) and
+  TOOL-dWellOiledMachine-34 (moved to order 32 at its rev-7), whose S2 builds the `session_glob_py` block S7 reads; the
+  former is a `consumes-from` edge, and the latter is held by the order alone, since spec 34 declares
+  no edge back and is not this revision's to write; S1's `workflow`, S6 and S7
+  read `handoff.py stage-rows` and `handoff.py agents --json` as TOOL-dWellOiledMachine-975 builds
+  them, in place of the asks to dBoundRoles, and `workflow` lists every entry a shared harness serves.
+  The builder's three findings folded: `checkAllowance` is already exported (`dispatch.js:270`), so
+  Files touched drops `dispatch.js`; S2's epoch is a second line, so line one keeps the
+  `<pid> <start utc> <image>` shape `check_supervisor_live` and `check_pid_alive` read; S5 states
+  that the early twin's denies read as failed packs under failure `open` until
+  TOOL-dWellOiledMachine-66, and AC4 observes the pack directly. §7 gains the runtime points registry
+  leg `act_binding.py` trips. The order check: the main loop took the spec writer's second option, which moves fewest units. Unit 34
+  moves to order 32, since all it consumes (TOOL-dWellOiledMachine-16, -32, -33) is CLOSED and all that consumes
+  it sits at order 54 or later; this unit moves to 33, so TOOL-dWellOiledMachine-19 (order 33, held by its
+  `consumes-from` edge) and TOOL-dWellOiledMachine-66 (order 37) keep their orders, and -30 and -49 with them. By the brief
+  2026-12-13-prompt-TOOL-dWellOiledMachine-7-handback-brief and the builder's run wf_e18ec9c8-e01.
 
 ## 10. Reuse audit
 
@@ -323,11 +367,13 @@ supervisor's pid file and fence read (TOOL-dWellOiledMachine-6 S1, S7); and the 
 journal, the session tree and the declared stage rows, held by `load_run_journal`
 (`tools/roles/handoff.py:686`), `resolve_session_tree` (`tools/runlog/extract.py:266`) and
 `load_workflows` (`tools/roles/roles_lib.py:364`, cited by scout C at `:339` on an older base), each
-reached as §8 F4 records, through TOOL-dWellOiledMachine-43 §8 F3's and TOOL-dWellOiledMachine-30
-§8 F3's verbs and TOOL-dWellOiledMachine-34's `session_glob_py` block, never imported (oc7:202-205). The probe
+reached as §8 F4 records, through TOOL-dWellOiledMachine-975's `handoff.py stage-rows` and
+`handoff.py agents --json` and TOOL-dWellOiledMachine-34's `session_glob_py` block, never imported
+(oc7:202-205); the bounded runner of a sibling kit's verb, `tools/runtime/supervise.py#run_kit_tool`;
+and the dispatcher's exported matcher `tools/runtime/dispatch.js#checkAllowance`. The probe
 `python tools/codebase-map/reuse_lookup.py "bind a Workflow or Agent call to the act and refuse a
 stale epoch"` ranked `load_workflows`, `CensusRefused`, `ScopeRefused` and `read_bindings`; the first
-is the reader TOOL-dWellOiledMachine-43 §8 F3's verb reaches, and `read_bindings` (`tools/memory-tree/tree_lib.py`) parses Serves lines, not acts.
+is the reader `handoff.py stage-rows` reaches, and `read_bindings` (`tools/memory-tree/tree_lib.py`) parses Serves lines, not acts.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a role act's Workflow call bound to
 its act and epoch at PermissionRequest" --terms "act binding epoch PermissionRequest dispatcher

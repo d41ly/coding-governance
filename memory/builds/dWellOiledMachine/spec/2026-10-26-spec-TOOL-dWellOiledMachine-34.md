@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-34 — `gov trace <key>` and `gov why <key>` over the one index, one timeline engine bounded by `trace.rows`, and the health and stall logs folded into the journal grammar
 
-**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 53 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0312@60d68fcb whole
 **Carries:** node:policy-key.trace.rows
@@ -261,7 +261,7 @@ act, an act whose record names node `b` and whose transcript lives there, and a 
 
 ## 7. Gates
 
-`pre-push run-log line` · `runlog selftest` · `run-gates run-log line` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `measure-legs selftest` · `routed-commits selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `process-monitor census selftest` · `format-guard self-test` · `runtime selftest`
+`pre-push run-log line` · `runlog selftest` · `run-gates run-log line` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `runtime points registry` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `measure-legs selftest` · `routed-commits selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `process-monitor census selftest` · `format-guard self-test` · `runtime selftest`
 
 New arm: tools/runtime/trace.py · covers AC1 AC2 AC3 · the four replayed events and a planted stall, staged against a trace that walks no edge, renders an absent source as an empty cell and a liveness verb still reading the sidecar · none
 New arm: tools/lib/resolve-python.test.sh · covers AC4 AC5 · one byte changed in `model.py`'s `timeline_py` block, one in `extract.py`'s `session_glob_py` block, and a health line written without its key · none
@@ -296,6 +296,10 @@ New arm: tools/lib/resolve-python.test.sh · covers AC4 AC5 · one byte changed 
 - rev-4 · 2026-10-28 · S2, S4, Files touched, AC5, the second `New arm:` line, §8 (F4 added) and §10 moved. `record find` is read within its 40-row cap, fields per key through `record show`, and a capped population is named, citing TOOL-dWellOiledMachine-32 §8 F6 (TOOL-dTotalRecall-9 S3). The transcript is found through an inline `session_glob_py` block under a parity row, not runlog's `resolve_session_tree` in process (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7 :202-205). Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 80 and 82.
 - rev-5 · 2026-12-03 · §7 · the leg line gains the driver populations and `tier2-review self-test` legs (`tools/unattended/unattended.sh`), `process-monitor census selftest` (`tools/process-monitor/reap.py`) and `format-guard self-test` (`tools/runlog/extract.py`), whose guards the files touched trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-7 · 2026-12-13 · §7 · re-ordered from 53 to 32, so that TOOL-dWellOiledMachine-7, which reads this
+  unit's `session_glob_py` block, can build at order 33 without moving its consumers; all this unit consumes
+  (TOOL-dWellOiledMachine-16, -32, -33) is CLOSED and all that consumes it sits at order 54 or later. By the brief
+  2026-12-13-prompt-TOOL-dWellOiledMachine-7-handback-brief, folded by M3 at the main loop. §7 gains the runtime points registry leg `tools/runtime/trace.py` trips.
 
 ## 10. Reuse audit
 
