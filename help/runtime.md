@@ -988,8 +988,8 @@ with no Workflow run, or whose transcript is not on this node, reconciles `clean
 
 For an act whose named call carries `shape`, the reconcile also reads each agent's `effort` and holds
 the run to the shape: an agent's effort must be the level `E` gives a stage whose role is its type, and
-a role may start no more agents than its stages' `F` adds up to. A difference adds `shape efforts
-differs` or `shape fan differs` to the line; under `roles.shape-enforce` `refuse` it makes the act
+a role may start no more agents than its stages' `F` adds up to. A difference adds
+`shape efforts differs` or `shape fan differs` to the line; under `roles.shape-enforce` `refuse` it makes the act
 `void`, and under `record` the act stands and the line says `, recorded`.
 
 **The shape-run row.** The reconcile's last step, for an act with a shape whose workflow's kind is not

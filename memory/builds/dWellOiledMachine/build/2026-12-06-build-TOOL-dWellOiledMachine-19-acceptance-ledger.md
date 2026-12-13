@@ -38,8 +38,8 @@ Folded by M3, no design change:
   `<act>.shape-mismatch.json` held `parts` `["roles", "efforts"]`.
 - AC5 — the `reconcile-shape` plant reconciled agents matching `E` and `F` `clean`; one agent at another effort
   reconciled `void` naming `shape efforts differs` under `refuse`, and `clean` naming it under `record`.
-- AC6 — the `row` plant's per-unit act reached the stubbed door once with `new shape-run --act <act> --build fx
-  --unit TOOL-fx-1` and `Workflow`, `Shape`, `Shape-match=yes`, `Agents=1`, `Efforts`, `Out-tokens=512`; a second
+- AC6 — the `row` plant's per-unit act reached the stubbed door once with
+  `new shape-run --act <act> --build fx --unit TOOL-fx-1` and `Workflow`, `Shape`, `Shape-match=yes`, `Agents=1`, `Efforts`, `Out-tokens=512`; a second
   run and a closing-review act made no call.
 - AC7 — `grep -n "roles.shape-enforce\|shape-digest" runtime.md` in `help/` matched 3 lines naming both.
 - Beside them: `python tools/runtime/act_binding.py --fixture` passed every one of its plants with the named call,
