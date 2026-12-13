@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#10, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#15, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#24, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#5, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#11, 2026-11-05-review-TOOL-dFinishedRecord-1-closing-diff-round1#L2, 2026-11-10-review-TOOL-aProfiledEffort-1-closing-diff-round1#5
+from: 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#10, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#15, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#24, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#5, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#11, 2026-11-05-review-TOOL-dFinishedRecord-1-closing-diff-round1#L2, 2026-11-10-review-TOOL-aProfiledEffort-1-closing-diff-round1#5, 2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit#8
 ---
 
 # The amendment leaves its other half standing
@@ -117,6 +117,15 @@ It bit again in aProfiledEffort's closing diff review, 2026-11-10
 dispatch, and left the file's own header saying a changed value reaches an agent after a render and a new
 session. `TOOL-aProfiledEffort-4` scoped the header. The check, at the close: after adding a statement of how a
 value takes effect, read the file's header for an older statement of the same thing.
+
+It bit again in the spec audit of dLinkedLibrary's units 37 to 53, 2026-10-27
+(memory/builds/dLinkedLibrary/reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md, finding 8).
+`TOOL-dLinkedLibrary-40` planned its repair of `TOOL-dLinkedLibrary-23` as an AMENDED answer in 23's acceptance
+ledger, the `marker` row of `tools/playbook/namespaces.toml` holding no `legacy` member, while 23's spec kept
+the member in its scope, its Files touched and its AC8. The repair landed as 23's own revision instead, the
+`legacy` row in `tools/memory-tree/marker-words.toml`, and `TOOL-dLinkedLibrary-64` S5 records the instance.
+The check, at the close: a repair planned as a ledger answer re-reads the repaired spec's scope, Files touched
+and criteria for the clause the answer contradicts.
 
 ## The fix
 

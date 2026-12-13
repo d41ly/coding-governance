@@ -1235,8 +1235,11 @@ def derive_observe_verdict(clean, planted, ceiling) -> tuple:
     """`(verdict, reason)` for one observation by TOOL-dLinkedLibrary-49 §4's table: `clean` and
     `planted` are return codes, None for a run past the bound; `planted` is read only when `clean` is 0.
     Only a planted exit of 1, the house's failing status, is `refused`; 0 is `passed`; every other
-    outcome is `unobservable` with the reason `--observe` prints."""
-    if clean is None or (clean == 0 and planted is None):
+    outcome is `unobservable` with the reason `--observe` prints, one string per row of 49's table: a
+    clean run past the bound `clean past <n>s`, a planted one `past <n>s` (TOOL-dLinkedLibrary-64 S17)."""
+    if clean is None:
+        return "unobservable", f"clean past {ceiling}s"
+    if clean == 0 and planted is None:
         return "unobservable", f"past {ceiling}s"
     if clean:
         return "unobservable", f"clean exit {clean}"
@@ -1329,7 +1332,7 @@ def cmd_observe(root: str, conf: dict, target: str) -> int:
                     else:
                         planted = run_bounded(argv, clone, ceiling) if ap is not None else None
                         verdict, why = derive_observe_verdict(clean, planted, ceiling)
-                if why.startswith("past "):
+                if why.startswith(("past ", "clean past ")):
                     why += f"\n    resolved: {argv[0]}"   # the head that ran past its bound
         except subprocess.CalledProcessError as exc:
             raise Problem(f"gotchas: --observe could not clone HEAD for {r['name']} — "
@@ -2141,6 +2144,13 @@ def cmd_selftest() -> int:
                 lambda: (print(utext), 0 if f"observed — {name} · {leg} · unobservable\n    {reason}\n" in utext
                          and OBSERVED_RE.fullmatch(seen) and seen.startswith("unobservable ")
                          and read_status(tu, cu, name) == ("partly-gated", REASON_UNOBSERVABLE) else 1)[1])
+        # ---- TOOL-dLinkedLibrary-64 AC14 observe-clean-hang: a clean run past the bound and a planted one
+        # ---- each have their own spelling, one per row of 49's table. RED with the single `past <n>s`.
+        arm("TOOL-dLinkedLibrary-64 observe-clean-hang: a clean run past the bound reads `clean past 2s`, a "
+            "planted one `past 2s`", "[rc=0]",
+            lambda: (print(derive_observe_verdict(None, None, 2), derive_observe_verdict(0, None, 2)),
+                     0 if derive_observe_verdict(None, None, 2) == ("unobservable", "clean past 2s")
+                     and derive_observe_verdict(0, None, 2) == ("unobservable", "past 2s") else 1)[1])
 
         # ---- TOOL-dLinkedLibrary-61 AC1 observe-tree-hang: the planted run's grandchild holds the output
         # ---- and sleeps 10 s under a ceiling of 2, so only a tree kill with file-routed output returns

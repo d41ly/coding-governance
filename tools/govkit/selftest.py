@@ -326,15 +326,16 @@ def set_region(text, open_mark, close_mark, body, labelled=False):
     """`text` with `body` written between its one marker pair, both marker lines and every byte
     outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
     line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one.
-    A body line that is either marker, labelled or not, is refused under the rule `body`, naming it, since
-    the write would leave a pair no later read accepts."""
+    A body line that begins with either marker, the prefix `scan_pair` reads as a marker or a MALFORMED
+    one, is refused under the rule `body`, naming it, since the write would leave a pair no later read
+    accepts."""
     lines = text.split("\n")
     o, c = scan_pair(lines, open_mark, close_mark, labelled)
     for i, line in enumerate(body.split("\n")):
         for m in (open_mark, close_mark):
-            if check_marker_line(line, m, True):
-                raise RegionError("body line %d: %r is the marker %r, so the written region would hold "
-                                  "its own marker" % (i + 1, line, m), "body")
+            if line.startswith(m):
+                raise RegionError("body line %d: %r begins with the marker %r, so the written region would "
+                                  "hold a marker line" % (i + 1, line, m), "body")
     if body and not body.endswith("\n"):
         body += "\n"
     return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])
@@ -1107,6 +1108,24 @@ def check_retired_selection() -> None:
         except gk.Refusal as e:
             got = str(e)
         check(f"[dOrderedCharter-31 AC16] {label}", isinstance(got, str) and want in got, str(got))
+
+
+def check_malformed_only_block() -> None:
+    """TOOL-dLinkedLibrary-64 AC9 (S12): `find_block` over a text whose only open and close lines carry a
+    trailing tab raises `Refusal` naming the rule `malformed`, and `write_block` over it raises too, never
+    appending a second pair. RED with `find_block`'s exact-match test through `check_marker_line`, which
+    reads the text as holding no pair and returns None."""
+    gk = govkit_module()
+    om, cm = gk.marker_pair("hash-comment", gk.GA_BLOCK_ID)
+    text = f"*.md text eol=lf\n{om}\t\nx\n{cm}\t\n"
+    for label, call in (("find_block", lambda: gk.find_block(text, om, cm)),
+                        ("write_block", lambda: gk.write_block(text, om, cm, f"{om}\ny\n{cm}", "append"))):
+        try:
+            got = call()
+        except gk.Refusal as e:
+            got = str(e)
+        check(f"[dLinkedLibrary-64 AC9] {label} over a malformed-only pair raises Refusal naming `malformed`",
+              isinstance(got, str) and "malformed" in got, repr(got))
 
 
 def check_answers_parity(tmp: pathlib.Path) -> None:
@@ -8008,6 +8027,7 @@ def main() -> int:
 
         check_playbook_hole_modes(tmp / "pb")
         check_retired_selection()
+        check_malformed_only_block()
         check_answers_parity(tmp / "ap")
         check_conf_reader_parity(tmp / "crp")
         check_shipped_verb(tmp)
