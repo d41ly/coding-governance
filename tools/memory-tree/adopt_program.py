@@ -29,13 +29,15 @@ Azure job else `refused: opaque step <key> <value>` for a line keyed `trigger:`,
 `refused: opaque step !reference <value>` and `refused: opaque step alias *<name>`, every job of a GitLab file
 with a top-level `include:` reading `refused: opaque step include <value>`, since the census holds none of that
 text; a `!reference`, alias or merge key under `default:` refuses every job in the file, each reading
-`refused: opaque step <key> default:<child>`; an Azure stage template or job template, a `- template:` item under `stages:` or `jobs:`, a census row of
+`refused: opaque step <key> default:<child>`, and one in any other top-level block reaching every job,
+`variables:`, `workflow:`, `image:`, `services:`, `cache:`, `before_script:` or `after_script:`, each reading
+`refused: opaque step <key> <block>:<child>`; an Azure stage template or job template, a `- template:` item under `stages:` or `jobs:`, a census row of
 its own reading `refused: opaque step template <value>`, and every row of an Azure file holding a top-level
 `extends:` template reading `refused: opaque step extends <value>`, else `refused: unreadable credentials <name>`
 for a `$name`, `${name}`, `$(name)`,
 `$env:name` or `%name%` reference whose name holds `token`, `secret`, `password`, `passwd`, `key`, `credential`
-or `auth`, a GitLab job read with the lines of `default:`'s `before_script`, `script` and `after_script`, which
-run in every job; `decision-doc`, one
+or `auth`, a GitLab job read with the lines of `default:`'s `before_script`, `script` and `after_script`, and of
+a top-level `before_script:` and `after_script:`, which run in every job; `decision-doc`, one
 practice per `adr` or `decisions` directory and per tracked `DECISIONS.md`; `codeowners`; `comment-convention`,
 one practice per marker, counted by `git grep -c`; and `instruction-file`. The memory root and the kits' own tool
 root are outside every class. `census` writes one `census` record per practice caused by the unit, ranked by
@@ -102,8 +104,10 @@ LINT_FILES = ((".eslintrc*", "eslint"), (".prettierrc*", "prettier"), (".editorc
               (".golangci.yml", "golangci-lint"))
 PYPROJECT_LINTERS = ("ruff", "black", "isort", "flake8", "pylint", "mypy", "pyright", "pydocstyle", "bandit")
 CI_WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml", "azure-pipelines.yml")
-GITLAB_KEYS = ("stages", "variables", "image", "default", "include", "workflow", "before_script", "after_script",
-               "services", "cache")
+#: the GitLab top-level blocks that reach every job, none a job of its own (TOOL-dLinkedLibrary-84 S1)
+GITLAB_JOB_WIDE_KEYS = ("default", "variables", "workflow", "image", "services", "cache", "before_script",
+                        "after_script")
+GITLAB_KEYS = ("stages", "include") + GITLAB_JOB_WIDE_KEYS
 #: the children of a GitLab `default:` whose lines join every job (TOOL-dLinkedLibrary-63 S1)
 GITLAB_DEFAULT_KEYS = ("before_script", "script", "after_script")
 #: a GitLab or Azure job's keys that run text the census does not hold, so the job is refused (TOOL-dLinkedLibrary-63 S2);
@@ -228,11 +232,14 @@ def read_ci_jobs(text, path) -> list:
     every job `opaque step include <value>` through `derive_ci_file_refusal` (TOOL-dLinkedLibrary-71 S2).
     A `!reference`, alias or merge key under `default:` refuses every job in the file.
     The nested `read_opaque_step` runs over every line below `default:`, and its first hit gives every job
-    `opaque step <key> default:<child>`, `<child>` the `default:` child holding it (TOOL-dLinkedLibrary-76). The
+    `opaque step <key> default:<child>`, `<child>` the innermost key holding it on the hit's line or above it
+    (TOOL-dLinkedLibrary-76, TOOL-dLinkedLibrary-91 S6). The
     nested `read_flow_step` reads the `default:` line's own value, a flow collection to its closing bracket, and
     each line's whole value below it, for a `!reference`, alias or merge key at a node's start; on the line's own
     value `<child>` is the nearest key before the token at its flow depth, empty where the token is the whole
-    value (TOOL-dLinkedLibrary-83). An Azure
+    value (TOOL-dLinkedLibrary-83). The same test runs over every block of `GITLAB_JOB_WIDE_KEYS`, the
+    top-level blocks reaching every job, each reading `opaque step <key> <block>:<child>`, and a top-level
+    `before_script:` or `after_script:` joins every job as `default:`'s does (TOOL-dLinkedLibrary-84). An Azure
     stage template or job template, a `- template: <value>` item whose parent key is `stages:` or `jobs:`, is a row
     of its own, `template <value>`, always `opaque step template <value>`; an Azure file with a top-level `extends:`
     template gives every row `opaque step extends <value>` through `derive_ci_file_refusal`, `<value>` its block's
@@ -247,14 +254,16 @@ def read_ci_jobs(text, path) -> list:
 
     def read_block(i):
         out = [lines[i].lower()]   # the head too: an Azure `- deployment:` deploys
+        bare = re.match(r"^\s*[\w.-]+:\s*(?:#.*)?$", lines[i])   # a bare key, whose value may be a sequence at its own indent
         for ln in lines[i + 1:]:
-            if ln.strip() and not ln.lstrip().startswith("#") and read_indent(ln) <= read_indent(lines[i]):
+            if (ln.strip() and not ln.lstrip().startswith("#") and read_indent(ln) <= read_indent(lines[i])
+                    and not (bare and read_indent(ln) == read_indent(lines[i]) and re.match(r"^\s*-(?:\s|$)", ln))):
                 break
             out.append(ln.lower())
         return out
 
-    def read_parent_key(i):   # the key the list item at `i` sits under (TOOL-dLinkedLibrary-72 S1)
-        for ln in reversed(lines[:i]):
+    def read_parent_key(i, after=-1):   # the key the list item at `i` sits under, below line `after` (TOOL-dLinkedLibrary-72 S1)
+        for ln in reversed(lines[after + 1:i]):
             if not ln.strip() or ln.lstrip().startswith("#"):
                 continue
             if read_indent(ln) < read_indent(lines[i]) or (read_indent(ln) == read_indent(lines[i])
@@ -329,7 +338,7 @@ def read_ci_jobs(text, path) -> list:
         return None
 
     heads, github, opaque, joined, tagged, include, extends, templates = [], False, (), [], None, None, None, {}
-    inherited = None   # the `default:` hit, file-wide (TOOL-dLinkedLibrary-76 S2)
+    inherited = None   # a job-wide block's hit, file-wide (TOOL-dLinkedLibrary-76 S2, TOOL-dLinkedLibrary-84 S2)
     joined_split = None   # the split scalar's key in a `joined` child (TOOL-dLinkedLibrary-78 S3)
     if path.endswith("azure-pipelines.yml"):
         opaque = CI_OPAQUE_KEYS["azure"]
@@ -350,26 +359,27 @@ def read_ci_jobs(text, path) -> list:
                        None)
         heads = [(i, m.group(1)) for i, ln in enumerate(lines) if (m := re.match(r"^([\w][\w .-]*):\s*$", ln))
                  and m.group(1) not in GITLAB_KEYS]
-        at = next((i for i, ln in enumerate(lines) if re.match(r"^default:(?=\s|$)", ln)), None)
-        own = (read_flow_step([ln.lower() for ln in [lines[at][len("default:"):]] + lines[at + 1:]])
-               if at is not None else None)
-        if own:   # the `default:` line's own value, `<child>` its flow key or empty (TOOL-dLinkedLibrary-83 S2)
-            inherited = f"opaque step {own[0]} default:{own[1]}"
-        elif at is not None:
+        for at in [i for i, ln in enumerate(lines) if re.match(rf"^(?:{'|'.join(GITLAB_JOB_WIDE_KEYS)}):(?=\s|$)", ln)]:
+            name = lines[at].split(":", 1)[0]   # each block reaching every job, in file order (TOOL-dLinkedLibrary-84 S2)
+            own = read_flow_step([ln.lower() for ln in [lines[at][len(name) + 1:]] + lines[at + 1:]])
+            if own:   # the block line's own value, `<child>` its flow key or empty (TOOL-dLinkedLibrary-83 S2)
+                inherited = f"opaque step {own[0]} {name}:{own[1]}"
+                break
             kids = [i for i in range(at + 1, at + len(read_block(at)))
                     if lines[i].strip() and not lines[i].lstrip().startswith("#")]
             least = min((read_indent(lines[i]) for i in kids), default=0)
-            reads = [derive_block_lines(i) for i in kids if read_indent(lines[i]) == least
-                     and re.match(rf"^\s*(?:{'|'.join(GITLAB_DEFAULT_KEYS)}):", lines[i])]
-            joined = [ln for got, _key in reads for ln in got]
-            joined_split = next((key for _got, key in reads if key), None)
+            reads = ([derive_block_lines(i) for i in kids if read_indent(lines[i]) == least
+                      and re.match(rf"^\s*(?:{'|'.join(GITLAB_DEFAULT_KEYS)}):", lines[i])] if name == "default"
+                     else [derive_block_lines(at)] if name in GITLAB_DEFAULT_KEYS else [])   # S3: a global script key
+            joined += [ln for got, _key in reads for ln in got]
+            joined_split = joined_split or next((key for _got, key in reads if key), None)
             hit = next(((i, s) for i in kids if (s := read_opaque_step([derive_ci_line(lines[i].lower())])
                                                   or read_flow_step([lines[i].lower()]))), None)   # S1: each line's whole value
-            if hit:   # every line below `default:`, named by its child at `least`, the nearest at or above the hit
-                child = next((lines[i].lower() for i in reversed(kids) if i <= hit[0] and read_indent(lines[i]) == least),
-                             lines[hit[0]].lower())
-                child = m.group(1) if (m := re.match(r"^\s*(?:-\s+)?([^\s:]+):", child)) else child.strip()
-                inherited = f"opaque step {hit[1][0]} default:{child}"
+            if hit:   # every line below the block, named by the innermost key holding the hit (TOOL-dLinkedLibrary-91 S6)
+                m = re.match(r"^\s*(?:-\s+)?([^\s:]+):", lines[hit[0]])
+                child = (m.group(1) if m else read_parent_key(hit[0], at) or "").lower()
+                inherited = f"opaque step {hit[1][0]} {name}:{child}"
+                break
     else:
         github = True
         at = next((i for i, ln in enumerate(lines) if re.match(r"^jobs:\s*$", ln)), None)
@@ -407,7 +417,7 @@ def read_ci_jobs(text, path) -> list:
         return derive_ci_file_refusal([job for _i, job in heads], f"opaque step include {include}".rstrip())
     if extends is not None:   # the extended template supplies the whole pipeline
         return derive_ci_file_refusal([job for _i, job in heads], f"opaque step extends {extends}".rstrip())
-    if inherited:   # `default:` reaches every job
+    if inherited:   # a job-wide block reaches every job
         return derive_ci_file_refusal([job for _i, job in heads], inherited)
     return [(job, f"opaque step template {templates[i].lower()}".rstrip() if i in templates else read_job_refusal(i))
             for i, job in heads]
@@ -1059,6 +1069,20 @@ FX_CI_DEFAULT_LINES = {
                                    ".publish:\n  script:\n    - npm publish\n",
                                    "refused: opaque step !reference default:before_script"),
     "TOOL-dLinkedLibrary-83 AC4": ("default: { image: node:20 }\n", "importable")}
+#: an indirection or a publish in a job-wide top-level block other than `default:`, and such blocks holding
+#: neither, each a scratch tree of its own whose plain jobs `release` and `test` read the `State` named
+#: (TOOL-dLinkedLibrary-84 AC1 to AC4)
+FX_CI_JOB_WIDE = {
+    "TOOL-dLinkedLibrary-84 AC1": (".creds: &creds\n  TWINE_PASSWORD: $PYPI_TOKEN\nvariables: *creds\n",
+                                   "refused: opaque step alias variables:"),
+    "TOOL-dLinkedLibrary-84 AC2": ("before_script: [npm publish]\n", "refused: npm publish"),
+    "TOOL-dLinkedLibrary-84 AC3": ("workflow:\n  rules:\n    - variables: !reference [.vars, variables]\n"
+                                   ".vars:\n  variables:\n    NODE_ENV: test\n",
+                                   "refused: opaque step !reference workflow:variables"),
+    "TOOL-dLinkedLibrary-84 AC4": ("image: node:20\nvariables:\n  NODE_ENV: test\n", "importable")}
+#: the plain jobs either side of each `FX_CI_DEFAULT_LINES` and `FX_CI_JOB_WIDE` tree, and the command each runs
+FX_CI_PLAIN_JOBS = {"TOOL-dLinkedLibrary-83": (("test", "npm test"), ("lint", "npm run lint")),
+                    "TOOL-dLinkedLibrary-84": (("release", "./release.sh"), ("test", "npm test"))}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
                                        "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
@@ -1233,7 +1257,9 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     `read_build_records`, no row for the hidden `.publish`; and `FX_CI_DEFAULT`, `FX_CI_INCLUDE` and each case of
     `FX_CI_AZURE_TEMPLATES` read in process; and TOOL-dLinkedLibrary-76 AC1 to AC3, each case of
     `FX_CI_GITLAB_DEFAULTS` read in process; and TOOL-dLinkedLibrary-83 AC1 to AC4, each case of
-    `FX_CI_DEFAULT_LINES` a scratch tree of its own, between a `test` and a `lint` job, through `adopt census`."""
+    `FX_CI_DEFAULT_LINES` a scratch tree of its own, between a `test` and a `lint` job, through `adopt census`; and
+    TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a scratch tree of its own, between a
+    `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
@@ -1252,12 +1278,13 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     for case, (text, rows) in FX_CI_GITLAB_DEFAULTS.items():
         said = read_ci_jobs(text, ".gitlab-ci.yml")
         check(case, said == rows, str(said))
-    for case, (text, state) in FX_CI_DEFAULT_LINES.items():
-        b = write_fixture(top / case.split()[-1], {".gitlab-ci.yml": "test:\n  script:\n    - npm test\n" + text
-                                                   + "lint:\n  script:\n    - npm run lint\n"})
+    for case, (text, state) in {**FX_CI_DEFAULT_LINES, **FX_CI_JOB_WIDE}.items():
+        (first, run_first), (last, run_last) = FX_CI_PLAIN_JOBS[case.split()[0]]
+        b = write_fixture(top / case.replace(" ", "-"), {
+            ".gitlab-ci.yml": f"{first}:\n  script:\n    - {run_first}\n{text}{last}:\n  script:\n    - {run_last}\n"})
         rc, out = run_tool(b, core, "adopt", "census", *unit)
         by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(b, FX_BUILD, "census")}
-        check(case, rc == 0 and by == {".gitlab-ci.yml#test": state, ".gitlab-ci.yml#lint": state}, out + str(by))
+        check(case, rc == 0 and by == {f".gitlab-ci.yml#{first}": state, f".gitlab-ci.yml#{last}": state}, out + str(by))
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):
