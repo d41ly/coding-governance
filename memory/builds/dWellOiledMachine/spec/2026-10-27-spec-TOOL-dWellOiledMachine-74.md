@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-74 — a kept return reused only for the same spawn input: the input print joins the spawn site's label
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -42,9 +42,10 @@ only to a spawn whose input is the one that produced it.
   `a.returns[renderKeptLabel(label, inputPrint)]` or `undefined`; every call site passes the print of
   the input it is about to spawn with. A kept return whose input differs is never returned, so that
   site spawns. Observed by AC2, AC3.
-- **S4** — The risk line corrected. 8 §5's risk covers only a label that never matches again; spec 8
-  takes a rev bump at this unit's pass naming the paired-with-wrong-input case and this mechanism, its
-  §9 line naming this unit and finding 59. Observed by AC4.
+- **S4** — The risk stated where readers find it. `help/runtime.md`'s persisted-returns section names the
+  paired-with-wrong-input case (a kept return reused for a spawn whose input changed) and this mechanism, the input
+  print joined to the site label. Spec 8 closed at rev-7 before this unit's pass, and a CLOSED spec is frozen, so
+  the help page carries the correction rather than 8 §5. Observed by AC4.
 
 ## 3. Non-goals (OUT)
 
@@ -83,7 +84,8 @@ only to a spawn whose input is the one that produced it.
 - `tools/workflows/tier2-review.template.js`, `tools/workflows/tier2-review.js` (its render)
 - `tools/workflows/unattended-build.template.js`, `tools/workflows/unattended-build.js` (its render)
 - `tools/workflows/unattended-unit.js`
-- `memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md` (S4's rev bump)
+- `tools/runtime/supervise.py` (AC3's `relaunch-changed-input` plant)
+- `help/runtime.md` (S4's risk statement and the print in the store section)
 
 ### Alternatives rejected
 
@@ -120,13 +122,13 @@ only to a spawn whose input is the one that produced it.
   its verify stage, changes one lens's return and relaunches it `fresh`, the stub harness respawns the
   verify batch whose findings moved and reuses the others.
   Red when: the old verify verdicts are handed to the new findings.
-- **AC4** — When `grep -n "TOOL-dWellOiledMachine-74" 2026-10-26-spec-TOOL-dWellOiledMachine-8.md`
-  runs over spec 8, its §9 carries the rev line and its §5 names the wrong-input case.
-  Red when: spec 8's risk line still covers only the safe direction.
+- **AC4** — When `grep -n "wrong input" help/runtime.md` runs, the persisted-returns section names the
+  paired-with-wrong-input case and the input print that keys it.
+  Red when: the help page names only the site label.
 
 ## 7. Gates
 
-`tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `verifier fan-out self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms` · `spawn-guard self-test` · `runtime selftest`
+`tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `verifier fan-out self-test` · `policy fixtures` · `lexicon naming predicates` · `memory hygiene` · `recall floor` · `recall floor arms` · `spawn-guard self-test` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/workflows/tier2-review.test.sh · covers AC2 · the stub run with a kept label under another print, staged on 8 S5's label-only read · none
 New arm: tools/runtime/supervise.py · covers AC3 · the changed-input relaunch staged on a block whose read ignores the print · none
@@ -145,6 +147,7 @@ none
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-5 · 2026-12-13 · §2 S4 · §4 Files touched · §6 AC4 · spec 8 closed at rev-7 (f4ff05a16) before this unit's pass, so S4's rev bump of a frozen spec moves to `help/runtime.md` and AC4 observes it there; Files touched gains `tools/runtime/supervise.py`, which AC3's plant and the §7 arm already need; §7 names the `runtime points registry` leg `tools/runtime/returns-block.js` trips, folded by M3 at the main loop.
 
 ## 10. Reuse audit
 

@@ -199,7 +199,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-8 — the persisted-return store, keyed per spawn site, and the shared deferral block](spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md) | 31 | 2 | CLOSED | rev-7 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-92 — the lifted node lock handed to TOOL-dPlacedRequest-24 and -11 by an ask row, and unit 83's claim on their contract withdrawn](spec/2026-10-27-spec-TOOL-dWellOiledMachine-92.md) | 31 | 2 | WONTDO | rev-2 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-7 — act binding and the epoch check at the Workflow, Agent and shell call, decided in the dispatcher's PermissionRequest entry, with in-script spawns declared and reconciled](spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md) | 32 | 2 | DEFERRED | rev-6 | 2026-10-29 |
-| [TOOL-dWellOiledMachine-74 — a kept return reused only for the same spawn input: the input print joins the spawn site's label](spec/2026-10-27-spec-TOOL-dWellOiledMachine-74.md) | 32 | 2 | DEFERRED | rev-4 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-74 — a kept return reused only for the same spawn input: the input print joins the spawn site's label](spec/2026-10-27-spec-TOOL-dWellOiledMachine-74.md) | 32 | 2 | DEFERRED | rev-5 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-962 — the shape-run record kind's act form: the door's `--act` handler, the form's fields, and its grade in `check_shape_runs`](spec/2026-12-04-spec-TOOL-dWellOiledMachine-962.md) | 32 | 2 | OPEN | rev-2 | 2026-12-04 |
 | [TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row](spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md) | 33 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness](spec/2026-10-26-spec-TOOL-dWellOiledMachine-30.md) | 34 | 2 | DEFERRED | rev-7 | 2026-10-29 |
@@ -379,7 +379,7 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 137 spec
 | 29 | `TOOL-dWellOiledMachine-37`, `TOOL-dWellOiledMachine-78` | yes |
 | 30 | `TOOL-dWellOiledMachine-56`, `TOOL-dWellOiledMachine-80`, `TOOL-dWellOiledMachine-83`, `TOOL-dWellOiledMachine-89` | no |
 | 31 | `TOOL-dWellOiledMachine-8`, `TOOL-dWellOiledMachine-92` | yes |
-| 32 | `TOOL-dWellOiledMachine-7`, `TOOL-dWellOiledMachine-74`, `TOOL-dWellOiledMachine-962` | yes |
+| 32 | `TOOL-dWellOiledMachine-7`, `TOOL-dWellOiledMachine-74`, `TOOL-dWellOiledMachine-962` | no |
 | 33 | `TOOL-dWellOiledMachine-19` | no |
 | 34 | `TOOL-dWellOiledMachine-30` | no |
 | 35 | `TOOL-dWellOiledMachine-9` | no |
