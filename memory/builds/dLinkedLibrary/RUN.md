@@ -512,3 +512,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T18:20:53Z brief · item TOOL-dLinkedLibrary-70 · reason 13c259d33d6e memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-70-build-brief.md
 
 2026-12-13T18:38:39Z dispatch · item 077eb5fb TOOL-dLinkedLibrary-70 · reason tools/govkit/steps/retire_reuse_lookup.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-70.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-70-acceptance-ledger.md
+
+2026-12-13T19:55:13Z brief · item TOOL-dLinkedLibrary-64 · reason c2c2c3d6572a memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-64-build-brief.md
+
+2026-12-13T19:57:22Z brief · item TOOL-dLinkedLibrary-64 · reason 767224b5d475 memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-64-build-brief.md
