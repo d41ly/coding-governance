@@ -175,8 +175,8 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-68 — `log-diff` reads the decision log's rows and archives through the kit's row grammar](spec/2026-10-27-spec-TOOL-dLinkedLibrary-68.md) | 29 | 2 | WONTDO | rev-3 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-74 — the spec audit of units 54 to 64: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-74.md) | 30 | 2 | CLOSED | rev-6 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-75 — the reuse-tag sweep reads a hyphenated feature name, and shows its red on a planted tag](spec/2026-10-27-spec-TOOL-dLinkedLibrary-75.md) | 31 | 2 | WONTDO | rev-3 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-79 — the CI census reads the credentials of every block that applies to a job, file-level blocks included](spec/2026-10-27-spec-TOOL-dLinkedLibrary-79.md) | 31 | 2 | DEFERRED | rev-3 | 2026-10-27 |
-| [TOOL-dLinkedLibrary-80 — the spec audit of units 65 to 74: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md) | 32 | 2 | DEFERRED | rev-4 | 2026-12-13 |
+| [TOOL-dLinkedLibrary-79 — the CI census reads the credentials of every block that applies to a job, file-level blocks included](spec/2026-10-27-spec-TOOL-dLinkedLibrary-79.md) | 31 | 2 | DEFERRED | rev-4 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-80 — the spec audit of units 65 to 74: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md) | 32 | 2 | DEFERRED | rev-5 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-81 — the CI census reads an Azure `variables:` list as a closed set of item forms, refusing any other](spec/2026-10-27-spec-TOOL-dLinkedLibrary-81.md) | 32 | 2 | DEFERRED | rev-4 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-82 — the CI census refuses the jobs an Azure variables template applies to, at every level](spec/2026-10-27-spec-TOOL-dLinkedLibrary-82.md) | 32 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-86 — the spec audit of units 75 to 80: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-86.md) | 33 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 703 bound to this build, across 4 record folder(s).
+Records: 709 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -302,7 +302,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-75-rev3-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-75-2-spec-writer.md` and 400 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-80-rev5-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-80-4-spec-writer.md` and 406 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |
