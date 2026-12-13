@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-70 — the lookup's retirement step re-points every spelling of a lookup-naming `MAP_CLI`
 
-**Status:** DEFERRED · rev-2 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-2 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,6 +12,7 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-70-deviation-701.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-70-deviation-701.md) | deviation | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-70-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-70-1-prompt-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-70-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-70-2-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-70-build-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-70-build-brief.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-70-rev2-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-70-rev2-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-65-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-74 |
 
