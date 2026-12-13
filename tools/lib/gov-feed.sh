@@ -3,7 +3,8 @@
 #
 # USAGE: `<prefix>/lib/` ships nothing, so a writer cannot source this file. Each writer that carries
 # the `gov_ref_sh` block carries the block between the markers below INLINE beside it, byte-identical,
-# and the parity table in `resolve-python.test.sh` beside this file reds a copy that drifts. Every
+# or reaches it through a library it sources, as the unattended driver reaches the kit library's copy
+# (TOOL-dWellOiledMachine-83), and the parity table in `resolve-python.test.sh` beside this file reds a copy that drifts. Every
 # carrier also holds the `health_log_sh` block inline, or reaches it through a library it sources,
 # because the lock's self-heals append through it (TOOL-dPlacedRequest-36). A probe
 # sources this file whole, beside gov-ref.sh. The writer census BELOW the closing marker is no

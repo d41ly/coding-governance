@@ -22,8 +22,8 @@ Folded by M3, none a design change:
   `supervise: ok · double-tick · 78 AC1 two ticks together start exactly one supervisor, twenty runs over` and
   `supervise: PASS — 0 failed`, in 2m50s (PINNED 2026-12-13), the two ticks now taking the claim through the factory.
 - AC2: `python tools/runtime/supervise.py --fixture --plant stale-claim-race`:
-  `supervise: ok · stale-claim-race · 83 AC2 a stale claim raced by two reapers and a fresh claimer starts exactly
-  one supervisor, twenty runs over` and `supervise: PASS — 0 failed`, in 3m9s (PINNED 2026-12-13). Each run must
+  `supervise: ok · stale-claim-race · 83 AC2 a stale claim raced by two reapers and a fresh claimer starts exactly one supervisor, twenty runs over`
+  and `supervise: PASS — 0 failed`, in 3m9s (PINNED 2026-12-13). Each run must
   break the planted claim to start anything, so a pass is never a run where no tick broke it;
   `grep -n "starting.stale" tools/unattended/resume-tick.sh` printed nothing, exit 1.
 - AC3: `grep -c '^# >>> gov_feed_sh'` printed 0 over `tools/unattended/unattended.sh` and 1 over
