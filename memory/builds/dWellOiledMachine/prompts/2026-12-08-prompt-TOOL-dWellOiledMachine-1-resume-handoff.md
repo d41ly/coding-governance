@@ -14,7 +14,7 @@ read the charter, `memory/guides/UNATTENDED-PROTOCOL.md`, `memory/guides/UNATTEN
 - **Branch.** `branch/compassionate-antonelli-90535c` is pushed to origin. Its tip is the commit that records the hold.
   The run's BASE is `1f80ac236`, and its mandate is the build README at that BASE.
 - **Not landed.** Nothing of this build is on `main`. The run lands once, after the last unit and the close (directive
-  `land-once-done`, BUILD-METHOD M8).
+  `land-once-done`, `doc.build-method#m8-closing-the-build`).
 - **Built.** 45 units are built, each spec CLOSED (DERIVED from `unattended.sh --status` at `8bd322b3b`). The last
   unit built is TOOL-dWellOiledMachine-87, at `b89d1f857`, with its records at `8bd322b3b`. The draw budget reads 72 of
   258 (PINNED 2026-12-08).
@@ -49,7 +49,7 @@ Re-derive this list before acting, as above: it is a snapshot, and the status ce
 
 ## The owner's standing directives for this run
 
-- **Never ask the owner.** The run is unattended. A fork resolves by BUILD-METHOD M3, or by `principle.p18` where no
+- **Never ask the owner.** The run is unattended. A fork resolves by `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, or by `principle.p18` where no
   practice decides it. A fork with no survivor is parked, never asked.
 - **Do not narrow.** Build every roster unit and defer none again.
 - **Work in parallel.** Build passes in parallel only where their write sets are disjoint and the order allows it.
@@ -137,7 +137,7 @@ tick from starting a second supervisor. Tell 78's builder to extend what unit 6 
 
 - **RED-first observation of every new arm,** at the main loop, after the last unit is terminal. Derive the list from
   the `New arm:` lines of the CLOSED specs' section 7.
-- **The section 7 legs** of every built unit, which the full bar runs once.
+- **The legs each built unit's section 7 names**, which the full bar runs once.
 - **Docs.** The docs leg for unit 6's new verbs, and the stale README line for `read_run_session`.
 - **Unverified or unrun.** The first run of `resume-tick.test.sh`, waived by the README's build rule. The
   kill-restart "not a git repository" once-off. The `resetsAt` field that `read_stall_reset` reads, UNVERIFIED.
