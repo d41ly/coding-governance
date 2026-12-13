@@ -11,7 +11,7 @@ over a fresh scratch install under the host temp directory, the one units 6 and 
 Folded by M3, none a design change:
 - Files touched names `tools/runtime/resume-tick.sh` once TOOL-dWellOiledMachine-28 moves the tick; at the base it is
   still `tools/unattended/resume-tick.sh`, and that is the file changed.
-- §4 and §10 cite `check_claim_push_lock_stale` at `tools/unattended/unattended.sh:2325-2330`; no such function is in
+- §4 and §10 cite `check_claim_push_lock_stale` at `tools/unattended/unattended.sh@9c2c73ac:2325-2330`; no such function is in
   that file at the base. The same no-deadline age arm, `find "$1" -maxdepth 0 -mmin +2`, is the shared dir-lock's in
   `tools/lib/gov-feed.sh` (and its inline copies), and that reading is the one taken.
 - AC2 speaks of a pid file and a stamp file; the claim unit 78 built holds both as one `tick` file `<pid> <utc>`, so
@@ -35,8 +35,8 @@ Folded by M3, none a design change:
   `started ·` and no `claim reaped`, and `fx.starting` remained; `supervise: PASS — 0 failed`.
 - A direct probe of `check_supervisor_claim_stale` extracted from the tick, `check_pid_alive` stubbed `no`, over
   eight claim directories (DERIVED from the probe's output): empty, torn, non-digit pid and empty `tick` at 180s
-  each read stale with `CS_AGE=180`; empty and torn at 10s read not stale; a complete claim stamped 2020 read stale
-  with no `CS_AGE` (78 S4's arm), and a complete claim stamped now read not stale at 180s.
+  each read stale with `CS_AGE=180`; empty and torn at 10s (DERIVED) read not stale; a complete claim stamped 2020 read stale
+  with no `CS_AGE` (78 S4's arm), and a complete claim stamped now read not stale at 180s (DERIVED).
 
 Owed to the main loop:
 - the spec's status header to CLOSED, dated 2026-12-13: scratch-guard refused this builder's status edit, since the
