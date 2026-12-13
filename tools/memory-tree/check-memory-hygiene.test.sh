@@ -3832,6 +3832,8 @@ run_find_plant other-tree-unpathed; hit 'stands at no path the index holds'; hit
 
 # --- TOOL-dTotalRecall-121 AC7 — the shape-run check's plants, one per red branch of `check_shape_runs` and a green
 # --- one, each `<case>|<exit>|<a line it must print>`. Red on each branch's red cut, whose plant then exits 0.
+# --- TOOL-dWellOiledMachine-962 AC1 to AC3 — the act form's three: red on a check joining an act form to a review,
+# --- a second door call writing `-2`, a form check grading no `Shape`, and a door admitting a field outside the form.
 if command -v git >/dev/null 2>&1; then
   while IFS='|' read -r _srp _srx _srw; do
     out=$("$_PY" "$HERE/shape_run.py" --fixture --plant "$_srp" 2>&1); _brc=$?
@@ -3846,9 +3848,12 @@ review-no-line|1|gives no parsed line: no column-0 review-shape line
 review-refused-line|1|gives no parsed line: round
 field-differs|1|-shape-run-1.md · Raw · record 4 · line 3
 field-absent|1|-shape-run-1.md · Merged · record absent · line 0
+act-equal|0|exists memory/builds/bFix/build/
+act-shape-absent|1|-shape-run-1.md · Shape is missing
+act-door-refused|0|shape-run: unarmed
 SRP
 else
-  echo "skip the shape-run plants: no git on this host, so their 24 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+24))
+  echo "skip the shape-run plants: no git on this host, so their 33 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+33))
 fi
 
 # --- TOOL-dTotalRecall-19 (AC1 to AC8) — every record names its cause. The door's header plant: a `log` with
@@ -6018,7 +6023,9 @@ done
 # RAISED 894 -> 903 by TOOL-dBoundRoles-11 on 2026-11-23, reconciled at dBoundRoles' merge of origin/main f0320427d:
 # the fork record arm's nine `n=$((n+1))`, eight over the armed fixture and one over its blank-cutoff control, each
 # top-level and never skipped, over main's 894. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=903
+# RAISED 903 -> 912 by TOOL-dWellOiledMachine-962 on 2026-12-13: three of each of the three act-form shape-run plants,
+# skipped aloud with n_skip carrying them. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=912
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

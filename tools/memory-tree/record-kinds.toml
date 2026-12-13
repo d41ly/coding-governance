@@ -820,7 +820,7 @@ tag = "record.shape-run"
 layer = "layer.memory"
 home = "memory/builds/*/build/*-build-*-shape-run-*.md"
 id-rule = "<date>-build-<unit id>-shape-run-<n>.md"
-schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.shape-run.required", fields = ["Kind", "Round", "Intensity", "At", "Raw", "Confirmed", "Refuted", "Unverified", "Blocker", "High", "Medium", "Low", "Agents", "Out-tokens", "Caused-by"] }
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.shape-run.required", fields = ["Kind", "Agents", "Out-tokens", "Caused-by"] }
 writer = "gov_record.py new shape-run"
 readers = []
 readers-none = "a shape-run record is read by shape_run.py's check and the Loop Review, never filled into a work order"

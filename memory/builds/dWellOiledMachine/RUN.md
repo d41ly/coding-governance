@@ -535,3 +535,14 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T10:13:22Z draw · re-dispatch · TOOL-dWellOiledMachine-8 · 79/258 · 20261213T101322Z-168387
 
 2026-12-13T10:13:22Z dispatch · item 29f30ace TOOL-dWellOiledMachine-8 · reason .lexicon.conf
+2026-12-13T10:41:22Z draw · fix-pass · TOOL-dWellOiledMachine-8 · 80/258 · 20261213T104122Z-b3add1
+
+2026-12-13T10:41:22Z dispatch · item bc333320 TOOL-dWellOiledMachine-8 · reason tools/runtime/returns.py tools/runtime/supervise.py help/runtime.md memory/map/generated memory/map/features/runtime.md memory/project/docs-undocumented.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-8-acceptance-ledger.md memory/builds/dWellOiledMachine/README.md memory/LIVE.md memory/backlog/TOOL.md
+
+2026-12-13T10:41:22Z fix-of · item bc333320 TOOL-dWellOiledMachine-8 · reason leg:install-prefix (shipped surface)
+
+2026-12-13T10:50:48Z dispatch · item bc333320 TOOL-dWellOiledMachine-962 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/gov_record.py tools/memory-tree/record-kinds.toml tools/memory-tree/shape_run.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-962-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-04-spec-TOOL-dWellOiledMachine-962.md
+
+2026-12-13T10:55:21Z brief · item TOOL-dWellOiledMachine-962 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T10:59:19Z fix-pass · item TOOL-dWellOiledMachine-8 · reason reds 0 · CONVERGED

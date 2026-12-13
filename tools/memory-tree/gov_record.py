@@ -9,6 +9,8 @@
     python <prefix>/memory-tree/gov_record.py new ask --build <slug> --family <FAMILY> --text <text> --sev <LEVEL> <why>
                                               [--clause <label> <value>]... [--unit] [--pointer <path>]
     python <prefix>/memory-tree/gov_record.py new shape-run --review <path>
+    python <prefix>/memory-tree/gov_record.py new shape-run --act <act id> --build <slug> --unit <anchor unit id>
+                                              [--field <Name>=<value>]...
     python <prefix>/memory-tree/gov_record.py find [<question> --terms <words>] [--kind <k>] [--tag <t>] [--build <slug>] [--paths <glob>]
     python <prefix>/memory-tree/gov_record.py show <key>[#<tag>][@<blob>]
     python <prefix>/memory-tree/gov_record.py budget --role <role> <key>...
@@ -40,8 +42,10 @@ input is not a field list takes its handler in `KIND_HANDLERS`: `build-readme` a
 it would write by `asks.acceptance` before any mint (TOOL-dTotalRecall-41), then writes its ask and `SEV` rows
 into the build's `BACKLOG.md` under an id the `--family` counter mints (TOOL-dTotalRecall-7), printing
 `wrote <path> <id> key <key>` or `exists <path> <id> key <key>`, and `graded: not ready (R5)` under `grade`;
-`shape-run` takes `--review <path>` alone, a tracked review record whose one `review-shape` line `shape_run.py`
-parses, and writes its fields through `write_new_record` (TOOL-dTotalRecall-11).
+`shape-run` takes exactly one of two forms: `--review <path>` alone, a tracked review record whose one
+`review-shape` line `shape_run.py` parses, its fields written through `write_new_record` (TOOL-dTotalRecall-11);
+or `--act <act id> --build <slug> --unit <anchor unit id>` with the act form's `--field`s, `Kind` `act`, `Act`
+and `Caused-by` the door's own (TOOL-dWellOiledMachine-962), each graded by `check_shape_run_fields`.
 
 Exit and stdout: 0 `wrote <path> key <content key>` · 0 `exists <path> key <content key>` · 2 `refused
 <kind>: <why>` · 4 `waiting offline <ref>`, nothing written. A handler prints its scaffold's lines.
@@ -347,11 +351,53 @@ def write_shape_run(root, review):
                                                          m.group("stem"), fields))
 
 
+def write_act_shape_run(root, act, build, unit, fields):
+    """`new shape-run --act <act> --build <slug> --unit <unit> --field <Name>=<value>...`: one non-review act's
+    row as a shape-run record's act form (TOOL-dWellOiledMachine-962 S3), `Kind` `act`, `Act` the act id and
+    `Caused-by` the anchor unit, each the door's and refused as a `--field`, the fields in `SHAPE_ACT_FIELDS`'
+    order, written by `build_records.write_new_record` titled with the act id, so a second call with the same
+    arguments is `exists`. The form's own refusals are `check_shape_run_fields`', through the door's check.
+    ValueError for every refusal, nothing written."""
+    import shape_run  # noqa: E402  the kind's name
+    door = [k for k, _v in fields if k in ("Kind", "Act", "Caused-by")]
+    if door:
+        raise ValueError(f"--field {door[0]}: the door writes Kind, Act and Caused-by, from --act and --unit")
+    rank = {f: i for i, f in enumerate(build_records.SHAPE_ACT_FIELDS)}
+    ordered = sorted([("Kind", "act"), *fields, ("Act", act), ("Caused-by", unit)],
+                     key=lambda kv: rank.get(kv[0], len(rank)))
+    return print_written(*build_records.write_new_record(root, shape_run.KIND, build, unit, act, ordered))
+
+
+def read_field_flags(spelled):
+    """`[(Name, value)]` of the `--field <Name>=<value>` values, in the order given; ValueError for one that is
+    not `<Name>=<value>`."""
+    fields = []
+    for flag in spelled:
+        key, eq, value = flag.partition("=")
+        if not eq or not key:
+            raise ValueError(f"--field {flag!r} is not <Name>=<value>")
+        fields.append((key, value))
+    return fields
+
+
 def run_shape_run(root, argv):
-    """`new shape-run --review <path>`, its one flag: `write_shape_run`."""
+    """`new shape-run`, exactly one of `--review <path>` (`write_shape_run`) and `--act <act>` with `--build`,
+    `--unit` and its `--field`s (`write_act_shape_run`); any other mix is a usage refusal."""
     ap = argparse.ArgumentParser(prog="gov_record.py new shape-run", allow_abbrev=False)
-    ap.add_argument("--review", required=True)
-    return write_shape_run(root, ap.parse_args(argv).review)
+    one = ap.add_mutually_exclusive_group(required=True)
+    one.add_argument("--review")
+    one.add_argument("--act")
+    ap.add_argument("--build")
+    ap.add_argument("--unit")
+    ap.add_argument("--field", action="append", default=[])
+    a = ap.parse_args(argv)
+    if a.review is not None:
+        if a.build or a.unit or a.field:
+            ap.error("--review takes no --build, --unit or --field: its review record gives them")
+        return write_shape_run(root, a.review)
+    if not a.build or not a.unit:
+        ap.error("--act takes --build <slug> and --unit <anchor unit id>")
+    return write_act_shape_run(root, a.act, a.build, a.unit, read_field_flags(a.field))
 
 
 def print_written(word, said, key, lines):
@@ -781,12 +827,7 @@ def main(argv):
         ap.add_argument("--field", action="append", default=[])
         ap.add_argument("--edge", action="append", default=[])
         a = ap.parse_args(rest)
-        fields = []
-        for spelled in a.field:
-            key, eq, value = spelled.partition("=")
-            if not eq or not key:
-                raise ValueError(f"--field {spelled!r} is not <Name>=<value>")
-            fields.append((key, value))
+        fields = read_field_flags(a.field)
         written = build_records.write_new_record(root, kind, a.build, a.unit, a.title, fields, a.name, a.caused_by,
                                                  a.edge)
     except ValueError as exc:

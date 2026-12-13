@@ -14,7 +14,8 @@ lack it) and the four `review.cost` fields `trigger=`, `shape=`, `efforts=` and 
 at the end (lines before TOOL-dDeclaredLoop-20 lack them). A count the stage has not produced is `-` and
 stays `-`, never `0`. `SHAPE_FIELDS` is the table the regex is compiled from, and the refusal reads the
 same table left to right, so a refused line names the first field whose sub-pattern does not match. The
-closed words are the record factory's `SHAPE_KINDS`, `SHAPE_INTENSITIES` and `SHAPE_STAGES`.
+closed words are the record factory's `SHAPE_LINE_KINDS`, `SHAPE_INTENSITIES` and `SHAPE_STAGES`, so a line's
+`kind` is a review's and never `act`, the act form's (TOOL-dWellOiledMachine-962 S4).
 
 `--parse-line` prints the fields in line order as `key=value`, a group name for a key (`out_tokens`,
 `role_sha`), an absent optional field omitted, exit 0; or `shape-run: refused · <field>`, exit 2.
@@ -22,9 +23,11 @@ closed words are the record factory's `SHAPE_KINDS`, `SHAPE_INTENSITIES` and `SH
 refused line and `shape-run: <n> parsed · <m> refused`, exit 0, or 2 where `<m>` is not 0.
 
 THE CHECK. `check_shape_runs` reads every tracked file the factory's name grammar reads as a `shape-run`
-record, through `build_records.read_record` under the kind's entry; its `Caused-by` names one tracked
-`<memory root>/builds/*/reviews/<stem>.md`, whose line must parse to the same value for every field either
-side carries. A malformed record, a `Caused-by` naming no review or two, a review whose line is refused,
+record, through `build_records.read_record` under the kind's entry and `check_shape_run_fields`, its form's
+rules. A review form's `Caused-by` names one tracked `<memory root>/builds/*/reviews/<stem>.md`, whose line
+must parse to the same value for every field either side carries; an act form (`Kind` `act`, one non-review
+act's row, TOOL-dWellOiledMachine-962) has no review line, so its form's rules are its whole grade. A malformed
+record, a `Caused-by` naming no review or two, a review whose line is refused,
 and a field whose two values differ are each one red line naming the record: exit 1. No record at all is
 `shape-run: unarmed — 0 shape-run record(s), <reason>`, exit 0, announced and never a green, its reason
 the `shape-run` row's `unarmed` key in the record-kind registry, read through
@@ -36,7 +39,8 @@ tracked population cannot be read.
 (TOOL-dTotalRecall-121 S7).
 
 WHAT IT DOES NOT CHECK: that a review exit has a shape-run record (no writer calls the door yet), that the
-review record is the one its harness wrote, or a prose-wrapped line, which the strict grammar refuses.
+review record is the one its harness wrote, or a prose-wrapped line, which the strict grammar refuses; that an
+act form's `Act` names an act that ran, or what its `Shape-match`, `Variant`, `Effort` and `Efforts` say.
 """
 from __future__ import annotations
 
@@ -62,7 +66,7 @@ _N = r"(?:\d+|-)"
 #: The line's fields in line order: (the name the line spells, its sub-pattern, the optional run it belongs
 #: to or None). A run's fields are present together or absent together.
 SHAPE_FIELDS = (
-    ("kind", "|".join(build_records.SHAPE_KINDS), None),
+    ("kind", "|".join(build_records.SHAPE_LINE_KINDS), None),
     ("round", r"\d+", None),
     ("intensity", "|".join(build_records.SHAPE_INTENSITIES), None),
     ("at", "|".join(build_records.SHAPE_STAGES), None),
@@ -153,7 +157,7 @@ def read_shape_line(text):
 def read_shape_record(rel, text):
     """One shape-run record read by the factory's `read_record` under the kind's entry, as `read_records`
     takes it: `path`, `build`, `n`, `malformed` and `fields`."""
-    fields, bad, name = build_records.read_record(rel, text, KIND)
+    fields, bad, name = build_records.read_record(rel, text, KIND, check_fields=build_records.check_shape_run_fields)
     return {"path": rel, "build": name.group("build") if name else None, "n": name.group("n") if name else None,
             "malformed": bad, "fields": fields}
 
@@ -175,7 +179,8 @@ def read_unarmed_reason(root) -> str:
 
 
 def check_shape_runs(root):
-    """S5: every tracked shape-run record against the line of the review record its `Caused-by` names.
+    """S5: every tracked shape-run record graded by its form, and each review form against the line of the review
+    record its `Caused-by` names.
     -> `(lines, exit)`: 0 green or unarmed, 1 a red, 2 an unreadable population."""
     root = pathlib.Path(root)
     conf = build_records.read_design_conf(root)
@@ -197,6 +202,8 @@ def check_shape_runs(root):
     for rec in records:
         rel, fields = rec["path"], rec["fields"]
         reds += [f"{rel} · {key} {why}" for key, why in rec["malformed"]]
+        if fields.get("Kind") == "act":   # TOOL-dWellOiledMachine-962 S4: an act form has no review line to equal
+            continue
         stem = fields.get("Caused-by", "").strip("`")
         hits = [p for p in by_stem.get(stem, []) if pathlib.Path(root, p).is_file()]
         if len(hits) != 1:
@@ -221,19 +228,41 @@ def check_shape_runs(root):
 
 
 # ---------------------------------------------------------------------------------- the fixture
-#: one case per red branch of `check_shape_runs`, and `equal`, the green one (TOOL-dTotalRecall-121 S7)
+#: one case per red branch of `check_shape_runs`, and `equal`, the green one (TOOL-dTotalRecall-121 S7); the act
+#: form's door written and kept `exists`, its form graded, and the door's refusals (TOOL-dWellOiledMachine-962 S5)
 PLANTS = ("equal", "malformed", "cause-none", "cause-two", "review-no-line", "review-refused-line", "field-differs",
-          "field-absent")
+          "field-absent", "act-equal", "act-shape-absent", "act-door-refused")
 FIXTURE_UNIT = "TOOL-bFix-1"
 FIXTURE_STEM = f"2026-01-01-review-{FIXTURE_UNIT}"
 FIXTURE_LINE = (f"{LINE_HEAD} kind=diff-review round=1 intensity=full at=synth raw=3 confirmed=2 refuted=1 merged=0 "
                 "unverified=0 blocker=0 high=1 medium=1 low=0 agents=5 out-tokens=100")
+FIXTURE_ACT = "act-0a1b2c3d4e5f"
+#: an act form's caller fields, every required one
+FIXTURE_ACT_FIELDS = (("Workflow", "closing-review"), ("Shape", "3f2a9c01b4de"), ("Shape-match", "yes"),
+                      ("Agents", "7"), ("Out-tokens", "48210"))
+#: each act plant's door calls, the `--field`s of each: `act-equal` twice the same, `act-door-refused` with no
+#: `Shape`, a `Rerun` outside its grammar and a review form's `Round`
+ACT_DOOR_CALLS = {
+    "act-equal": [FIXTURE_ACT_FIELDS] * 2,
+    "act-door-refused": [tuple(f for f in FIXTURE_ACT_FIELDS if f[0] != "Shape"),
+                         FIXTURE_ACT_FIELDS + (("Rerun", "two"),), FIXTURE_ACT_FIELDS + (("Round", "1"),)],
+}
+
+
+def write_act_door(root, fields):
+    """`gov_record.py new shape-run --act FIXTURE_ACT` with `fields` run from `root`: the lines it printed."""
+    flags = [x for k, v in fields for x in ("--field", f"{k}={v}")]
+    p = subprocess.run([sys.executable, str(KIT / "gov_record.py"), "new", KIND, "--act", FIXTURE_ACT, "--build", "bFix",
+                        "--unit", FIXTURE_UNIT, *flags], cwd=str(root), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=600)
+    return (p.stdout + p.stderr).strip().split("\n")
 
 
 def build_fixture(root, plant):
-    """`plant` in a scratch repository at `root`: two build folders, a review record holding FIXTURE_LINE and the
-    shape-run record `write_record` writes from that line's parsed fields, then the plant's one edit, all
-    staged. The record's path."""
+    """`plant` in a scratch repository at `root`: two build folders and a review record holding FIXTURE_LINE, then
+    the shape-run record `write_record` writes from that line's parsed fields and the plant's one edit, all
+    staged; an act plant instead seeds the record registry and the spec defining FIXTURE_UNIT, then writes its
+    act form by `write_record` or runs its `ACT_DOOR_CALLS`. The door's lines, empty where none ran."""
     root = pathlib.Path(root)
     subprocess.run(["git", "init", "-q", "--template=", str(root)], capture_output=True, check=True)
     (root / ".memory-tree.conf").write_bytes(b'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n')
@@ -244,6 +273,22 @@ def build_fixture(root, plant):
     for path, held in ((review, line), (other, FIXTURE_LINE)):
         path.parent.mkdir(parents=True)
         path.write_bytes(f"# a review\n\n{held}\n".encode("utf-8"))
+    if plant.startswith("act-"):
+        import record_kinds  # noqa: E402  the registry the door reads its row from
+        registry = root / record_kinds.derive_kit_rel() / record_kinds.REGISTRY
+        registry.parent.mkdir(parents=True)
+        registry.write_bytes((KIT / record_kinds.REGISTRY).read_bytes())
+        (root / ".unattended.conf").write_bytes(b"")   # the door's authority reads the build lease through it
+        spec = root / "memory/builds/bFix/spec" / f"2026-01-01-spec-{FIXTURE_UNIT}.md"
+        spec.parent.mkdir(parents=True)
+        spec.write_bytes(f"# {FIXTURE_UNIT} — the anchor unit\n\n**Status:** INPROGRESS · rev-1 · 2026-01-01 · node d · "
+                         "Tier-2 · base 0123abcd\n".encode("utf-8"))
+        if plant == "act-shape-absent":
+            build_records.write_record(root, "bFix", FIXTURE_UNIT, KIND, FIXTURE_ACT,
+                                       [("Kind", "act")] + [f for f in FIXTURE_ACT_FIELDS if f[0] != "Shape"]
+                                       + [("Act", FIXTURE_ACT), ("Caused-by", FIXTURE_UNIT)])
+        subprocess.run(["git", "-C", str(root), "add", "-A"], capture_output=True, check=True)
+        return [ln for fields in ACT_DOOR_CALLS.get(plant, ()) for ln in write_act_door(root, fields)]
     parsed = parse_shape_line(FIXTURE_LINE)
     fields = [(derive_record_field(n), parsed[n.replace("-", "_")]) for n, _p, _o in SHAPE_FIELDS
               if n.replace("-", "_") in parsed] + [("Caused-by", FIXTURE_STEM)]
@@ -255,11 +300,12 @@ def build_fixture(root, plant):
     record = root / rel
     record.write_bytes(record.read_bytes().replace(old.encode("utf-8"), new.encode("utf-8"), 1 if old else 0))
     subprocess.run(["git", "-C", str(root), "add", "-A"], capture_output=True, check=True)
-    return rel
+    return []
 
 
 def run_fixture(plant):
-    """`--fixture --plant <case>`: `check_shape_runs` over the plant, its lines and the fixture line."""
+    """`--fixture --plant <case>`: the door's lines where the plant ran it, `check_shape_runs` over the plant, its
+    lines and the fixture line."""
     if plant not in PLANTS:
         return [f"{SAY}: refused · no plant {plant!r}: the plants are {', '.join(PLANTS)}"], 2
     if shutil.which("git") is None:
@@ -268,11 +314,11 @@ def run_fixture(plant):
     top = tempfile.mkdtemp(prefix="sr-")
     try:
         with set_fixture_env():
-            build_fixture(top, plant)
+            said = build_fixture(top, plant)
             lines, rc = check_shape_runs(top)
     finally:
         remove_tree(top)
-    return lines + [f"{SAY}: fixture {plant} · exit {rc}"], rc
+    return said + lines + [f"{SAY}: fixture {plant} · exit {rc}"], rc
 
 
 def main(argv):

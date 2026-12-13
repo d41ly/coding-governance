@@ -11508,6 +11508,11 @@
       "file": ".githooks/pre-push.runlog.test.sh"
     },
     {
+      "id": "check_shape_run_fields",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_shape_runs",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
@@ -29148,6 +29153,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "read_field_flags",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "read_field_lines",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
@@ -33761,6 +33771,11 @@
       "id": "read_shape_record",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
+    },
+    {
+      "id": "read_shape_run",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "read_shebang_members",
@@ -54123,6 +54138,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_act_door",
+      "kind": "function",
+      "file": "tools/memory-tree/shape_run.py"
+    },
+    {
       "id": "write_act_pending",
       "kind": "function",
       "file": "tools/runtime/act.py"
@@ -54136,6 +54156,11 @@
       "id": "write_act_session",
       "kind": "function",
       "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "write_act_shape_run",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "write_after",

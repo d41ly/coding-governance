@@ -116,13 +116,18 @@ judgment carrying no `Verdict`) and `Writer` (`stand-in` until the executor land
 are their readers. Neither kind has a `new` door: the loop kit's `probe.py` computes every field and calls
 `write_record`.
 
-THE SHAPE-RUN KIND (TOOL-dTotalRecall-11): `<date>-build-<unit id>-shape-run-<n>.md`, one review exit's
-`review-shape` line as typed fields, `Kind` to `Out-tokens` in the line's order and `Caused-by` the review
-record's stem, then each optional field the line carries (`Merged`, `Trigger`, `Shape`, `Efforts`,
-`Role-sha`). `Kind`, `Intensity` and `At` are closed to `SHAPE_KINDS`, `SHAPE_INTENSITIES` and
-`SHAPE_STAGES`, the sets `shape_run.SHAPE_RE` compiles. Its door is the record door's `gov_record.py new
-shape-run --review <path>`, never this file's `new`, and `shape_run.py --check` compares each record with
-its review's line.
+THE SHAPE-RUN KIND (TOOL-dTotalRecall-11): `<date>-build-<unit id>-shape-run-<n>.md`, in one of two forms,
+its `Kind` choosing which; both carry `Kind`, `Agents`, `Out-tokens` and `Caused-by`, the entry's `required`.
+The REVIEW form is one review exit's `review-shape` line as typed fields, `Kind` (`SHAPE_LINE_KINDS`) to
+`Out-tokens` in the line's order and `Caused-by` the review record's stem, then each optional field the line
+carries (`Merged`, `Trigger`, `Shape`, `Efforts`, `Role-sha`); `Intensity` and `At` are closed to
+`SHAPE_INTENSITIES` and `SHAPE_STAGES`, the sets `shape_run.SHAPE_RE` compiles. The ACT form
+(TOOL-dWellOiledMachine-962) is one non-review act's row: `Kind` `act`, the fields `SHAPE_ACT_FIELDS` lists
+and no other, each value inside its `SHAPE_ACT_VALUES` pattern, `Act` the act id and `Caused-by` the
+build's anchor unit. `SHAPE_FORM_FIELDS` names what each form requires beyond the four, and
+`check_shape_run_fields` grades both, at the door and at the gate. Its door is the record door's
+`gov_record.py new shape-run --review <path>` or `--act <act id>`, never this file's `new`, and `shape_run.py
+--check` compares each review form with its review's line.
 
 THE ACT KIND (TOOL-dWellOiledMachine-32 S7): `<date>-build-<unit id>-act-<n>.md`, one role act's identity, cost
 and duration, written once at the act's exit: `Act` (its id), `Item`, `Work-order`, `Harness`, `Session`, `Node`,
@@ -191,6 +196,7 @@ if str(KIT) not in sys.path:
 from design_lib import read_design_conf, read_tracked_builds  # noqa: E402  the tracked population
 from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS  # noqa: E402  the reader's kind list, this table's keys
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
+from record_causes import ACT_RE  # noqa: E402  the act id's one compiled form (TOOL-dWellOiledMachine-35)
 
 FIELD_KEY = r"[A-Z][a-z-]+(?: [a-z]+)?"                        # a field's name, whole (TOOL-dTotalRecall-121 S1)
 FIELD = re.compile(r"^- \*\*(" + FIELD_KEY + r"):\*\* (.+)$")     # the instrument deviations.py's
@@ -221,11 +227,23 @@ PROBE_VERDICTS = {"verification": ("confirmed", "refuted", "inconclusive", "unru
                   "reproduction": ("confirmed", "refuted", "inconclusive", "unrunnable"),
                   "experiment": ("measured", "within-noise", "aborted", "unrunnable")}
 PROBE_JUDGED = ("computed", "claimed")   # how a probe's judgment was reached, a fact beside its verdict
+#: a shape-run record's `Kind`, the review forms' and the act form's (TOOL-dWellOiledMachine-962 S1)
+SHAPE_KINDS = ("diff-review", "spec-audit", "act")
 #: a review exit's closed words on its `review-shape` line (TOOL-dTotalRecall-11), which `shape_run.SHAPE_RE`
 #: compiles from: the review's kind, its intensity and the stage it reached
-SHAPE_KINDS = ("diff-review", "spec-audit")
+SHAPE_LINE_KINDS = ("diff-review", "spec-audit")
 SHAPE_INTENSITIES = ("full", "light")
 SHAPE_STAGES = ("find", "verify", "synth")
+#: what each `Kind`'s form requires beyond the kind's `required`
+SHAPE_FORM_FIELDS = {**{k: ("Round", "Intensity", "At", "Raw", "Confirmed", "Refuted", "Unverified", "Blocker",
+                            "High", "Medium", "Low") for k in SHAPE_LINE_KINDS},
+                     "act": ("Workflow", "Shape", "Shape-match", "Act")}
+#: every field an act form may carry, in record order
+SHAPE_ACT_FIELDS = ("Kind", "Workflow", "Shape", "Shape-match", "Variant", "Effort", "Rerun", "Agents", "Efforts",
+                    "Out-tokens", "Act", "Caused-by")
+#: an act form's value grammars; a field absent here is one line, the door's own rule
+SHAPE_ACT_VALUES = {"Shape": re.compile(r"[0-9a-f]{12}"), "Rerun": re.compile(r"\d+"), "Agents": re.compile(r"\d+"),
+                    "Out-tokens": re.compile(r"\d+|unknown"), "Act": ACT_RE}
 METHOD_MARKS = ("judge claimed", "visual")   # a method entry's optional trailing fields
 #: one entry of a probe's method: the predicted `<exit>:<hash12>`, the command, which never holds the field
 #: separator, then any of `METHOD_MARKS`, each after a ` · `
@@ -309,11 +327,9 @@ KINDS = {
         "required": (),
         "closed": (),
     },
-    "shape-run": {   # TOOL-dTotalRecall-11: one review exit's `review-shape` line, written by `gov_record.py new
-        # shape-run`; each optional field the line carries follows `Caused-by`, and `shape_run.py --check`
-        # re-parses the line to hold the counts
-        "required": ("Kind", "Round", "Intensity", "At", "Raw", "Confirmed", "Refuted", "Unverified", "Blocker",
-                     "High", "Medium", "Low", "Agents", "Out-tokens", "Caused-by"),
+    "shape-run": {   # TOOL-dTotalRecall-11: one review exit's `review-shape` line or one act's row, written by
+        # `gov_record.py new shape-run`; the fields both forms carry, `check_shape_run_fields` each form's rest
+        "required": ("Kind", "Agents", "Out-tokens", "Caused-by"),
         "closed": (("Kind", SHAPE_KINDS), ("Intensity", SHAPE_INTENSITIES), ("At", SHAPE_STAGES)),
     },
     "mailbox-message": {   # KICK-dKeptSession-5 S12: written by the loop kit's transition writer, no `new` door;
@@ -898,6 +914,32 @@ def read_probe(path, text):
             "malformed": bad}
 
 
+# -------------------------------------------------------------------------------- the shape-run kind
+def check_shape_run_fields(fields):
+    """The shape-run kind's own rules over one record's `fields`, per its `Kind`'s form
+    (TOOL-dWellOiledMachine-962 S2): each field `SHAPE_FORM_FIELDS` requires of that form and the record lacks;
+    on an act form, each field outside `SHAPE_ACT_FIELDS` and each value outside its `SHAPE_ACT_VALUES` pattern.
+    `Made-by` is the door's own field on every typed record, so no form names it. A `Kind` outside
+    `SHAPE_KINDS` is the closed set's refusal and adds none here."""
+    kind = fields.get("Kind")
+    bad = [(k, "is missing") for k in SHAPE_FORM_FIELDS.get(kind, ()) if k not in fields]
+    if kind == "act":
+        bad += [(k, f"is outside the act form's fields, {' · '.join(SHAPE_ACT_FIELDS)}") for k in fields
+                if k not in SHAPE_ACT_FIELDS and k != "Made-by"]
+        bad += [(k, f"{fields[k]} is not {pattern.pattern}") for k, pattern in SHAPE_ACT_VALUES.items()
+                if k in fields and not pattern.fullmatch(fields[k])]
+    return bad
+
+
+def read_shape_run(path, text):
+    """One shape-run record: its fields under their own names, and `id`, `path`, `build`, `n` and `malformed`,
+    graded by `check_shape_run_fields`."""
+    fields, bad, name = read_record(path, text, "shape-run", check_fields=check_shape_run_fields)
+    return {**fields, "id": pathlib.PurePosixPath(path).stem, "path": path,
+            "build": name.group("build") if name else None, "n": int(name.group("n")) if name else None,
+            "malformed": bad}
+
+
 # -------------------------------------------------------------------------------- the recommendation kind
 def check_recommendation_fields(fields):
     """The recommendation kind's own field rules, both ways: `Stage`, `Source` and `Role` one word each;
@@ -1062,7 +1104,8 @@ def check_typed_record(rel, text, kind):
     readers = {"change": read_change, "override": read_override, "red-fix": read_red_fix,
                "disposition": read_disposition, "acceptance": read_acceptance, "transition": read_transition,
                "recommendation": read_recommendation, "card": read_card, "probe-trigger": read_probe_trigger,
-               "probe": read_probe, "exception": read_exception, "mailbox-message": read_mailbox_message}
+               "probe": read_probe, "exception": read_exception, "mailbox-message": read_mailbox_message,
+               "shape-run": read_shape_run}
     if kind in readers:
         return readers[kind](rel, text)["malformed"]
     return read_record(rel, text, kind)[1]   # TOOL-dWitnessedBar-8 §8 F12: no rules of its own
