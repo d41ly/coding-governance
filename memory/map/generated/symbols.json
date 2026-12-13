@@ -27753,6 +27753,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "read_ci_interpolation",
+      "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
       "id": "read_ci_jobs",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
