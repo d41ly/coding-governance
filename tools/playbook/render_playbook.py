@@ -68,7 +68,9 @@ does not import that implementation, which would be a cross-kit edge the contrac
 
 THE ONE RENDERER OF RECORD (PLAY-dOrderedCharter-20). `--render-scope <scope>` writes a scope and
 `--check-render --scope <scope>` compares it, `--target` defaulting to this kit's repository. `charter` is
-`render()` above, and `--check` is its check spelled for the adopter. `entry-files` is `CLAUDE.md` and each
+`render()` above, and `--check` is its check spelled for the adopter; that check also runs
+`instruction_units.check_legacy_pairs`, each `gov:legacy` pair of the charter's tail beside its row of the
+legacy list (TOOL-dLinkedLibrary-23 S5), so every install's wiring leg grades it. `entry-files` is `CLAUDE.md` and each
 other harness alias, the pointer or copy pointing at AGENTS.md, taking `--aliases`, `--mode` and `--force`
 and with no `--aliases` the ones `renderers.toml` assigns it. `claims`, check only, runs the parity gate
 until the charter's stated values render from sourced fact units. `--check-render` with no scope is the
@@ -3872,7 +3874,8 @@ def write_entry_file(target: Path, name: str, mode: str, force: bool, card: bool
         # the fork record's F3: the scope's own one-line pointer is rewritten without --force, nothing wider
         one_line = path.read_bytes() == f'@{back}\n'.encode('utf-8')
     if held and not force and not one_line:
-        return print_refusal(f'{rel} exists and is not {CANON} wiring — pass --force to replace it')
+        return print_refusal(f'{rel} exists and is not {CANON} wiring — run `core.py adopt instructions` to keep '
+                             f'its text as a legacy block and wire it, or pass --force to replace it')
     path.parent.mkdir(parents=True, exist_ok=True)
     if name == 'gemini' and mode == 'pointer':
         names = f'["{CANON}", "{CARD}"]' if card else f'"{CANON}"'
@@ -4387,6 +4390,13 @@ def run_charter_scope(engine_dir: Path, gov_root: Path, target: Path, charter_pa
             for red in check_alias_copies(target, want):
                 print(red, file=sys.stderr)
                 rc = 1
+        try:   # TOOL-dLinkedLibrary-23 S5: each legacy pair beside its row, in every install's wiring leg
+            legacy = load_units_module().check_legacy_pairs(target)
+        except RuntimeError as e:   # the tag index's TagError: a legacy list the ledger factory refuses
+            legacy = [f'render-playbook: red · the legacy list · {e}']
+        for red in legacy:
+            print(red, file=sys.stderr)
+            rc = 1
         # N5: the two notes an adopter must act on print here too. `govkit update` runs the
         # regenerate (unless GOVKIT_RERENDER=0) with its output captured, so `--check` is where they are seen.
         for n in notes:

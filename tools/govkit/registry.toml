@@ -227,7 +227,8 @@ surfaces = ["file:coding-governance-agents.template.md", "installable:{playbook_
 
 # TOOL-dWitnessedBar-18: the playbook kit's `project-owned` seed of `instructions-legacy.txt`, which the
 # kit's directory held. The list moved to its ledger home under the memory root, registered in this
-# registry, gov-only; the kit seeds it no more, and an adopter's copy is released.
+# registry, gov-only; the kit seeds it no more, and an adopter's copy is released. TOOL-dLinkedLibrary-23 moved
+# the registration into the playbook kit's descriptor, since `adopt instructions` writes a target's rows.
 [[retired]]
 id = "playbook/instructions-legacy-seed"
 successor = "none"
@@ -2830,16 +2831,6 @@ fields = ["path", "function", "param"]
 drain = "key"
 direction = "shrink-only"
 home = "memory/project/unread-params.txt"
-
-[[ledger]]
-population = "instructions-legacy"
-leg = "instruction render (one renderer of record)"
-seed = ["python", "{prefix}/playbook/instruction_units.py", "legacy", "--list"]
-key = "site"
-fields = ["path"]
-drain = "key"
-direction = "shrink-only"
-home = "memory/project/instructions-legacy.txt"
 
 [[ledger]]
 population = "landed-steps"

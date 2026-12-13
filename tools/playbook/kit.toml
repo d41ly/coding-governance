@@ -166,8 +166,8 @@ stage = 1
 [check]
 argv = ["bash", "{prefix}/playbook/adopt-playbook.sh", "--target", ".", "--check"]
 
-# THE POSITIONAL LIST, a ledger population (TOOL-dWitnessedBar-18 S1): the one list this kit writes into
-# a target, so its registration ships here; `verbatim = ["ref"]` keeps a file:line reference as written
+# THE POSITIONAL LIST, a ledger population (TOOL-dWitnessedBar-18 S1): a list this kit writes into a target,
+# so its registration ships here; `verbatim = ["ref"]` keeps a file:line reference as written
 # (§8 F1). Its seed is the positional arm's own measurement.
 [[ledger]]
 population = "positional-refs"
@@ -188,6 +188,19 @@ down = ["python", "{gov}/govkit/steps/registry_to_ledger.py", "down", "{target}"
 witness = ["python", "{gov}/govkit/steps/registry_to_ledger.py", "witness", "{target}", "--home", "memory/project/positional-refs.txt"]
 surfaces = ["file:memory/project/positional-refs.txt"]
 needs-target = false
+
+# THE LEGACY LIST, a ledger population (TOOL-dWitnessedBar-18 S1), registered here since `core.py adopt
+# instructions` writes a target's rows into it, one per legacy pair (TOOL-dLinkedLibrary-23 S4). Its home stays
+# under the memory root, outside this kit, so `update` never writes it; an absent list reads as none.
+[[ledger]]
+population = "instructions-legacy"
+leg = "instruction render (one renderer of record)"
+seed = ["python", "{prefix}/playbook/instruction_units.py", "legacy", "--list"]
+key = "site"
+fields = ["path"]
+drain = "key"
+direction = "shrink-only"
+home = "memory/project/instructions-legacy.txt"
 
 # THE PENDING PURPOSES, a ledger population (TOOL-dLinkedLibrary-15 S6): each definition of the code record
 # with no purpose, joined both ways by `code_enrich.py --check`. `verbatim` keeps a key ending `:<digits>`.
@@ -285,3 +298,25 @@ guard = [
   "{prefix}/workflows/review_replay.py",
   "{prefix}/runlog/",
 ]
+
+[[gate_leg]]
+name = "adopt instructions selftest"
+tag = "leg.playbook-render.adopt-instructions-selftest"
+tests = ["feature.playbook"]
+purpose = "arms the legacy capture, its pair join and its rulings"
+argv = ["python", "{prefix}/playbook/adopt_instructions.py", "--selftest"]
+guard = [
+  "{prefix}/playbook/",
+  "{prefix}/memory-tree/",
+  "{prefix}/policy/",
+  "{prefix}/loop/",
+  "{prefix}/unattended/",
+  "{prefix}/govkit/registry.toml",
+]
+subject = "kit"
+enforces = ["practice.verify"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+ceiling = 300

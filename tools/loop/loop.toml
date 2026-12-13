@@ -2452,6 +2452,25 @@ witness = { class = "history", by = "record-kind.dossier@1" }
 owner = "dLinkedLibrary"
 routes = { done = "end", skipped = "end" }
 
+# TOOL-dLinkedLibrary-23: an adopter's own harness files captured as legacy pairs in the charter's tail, then
+# each paragraph ruled once by the owner; `captured` waits on the rulings, `kept` is a pair left past the
+# deadline and held shrink-only, `none` no harness file to capture.
+[[item]]
+tag = "item.adopt.instructions"
+step = "none"
+actor = "command:adopt.instructions"
+needs = []
+inputs = ["layer.instruction:the harness files ALIAS_PATHS names", "layer.instruction:the instructions-legacy list"]
+allowance = "the charter's tail, the harness files it captures, the list's legacy rows and the ruling records"
+returns = "record-kind.ruling@1"
+outcomes = ["captured", "ruled", "kept", "none"]
+witness = { class = "history", by = "record-kind.ruling@1" }
+owner = "dLinkedLibrary"
+routes = { captured = "item.adopt.instructions", ruled = "end", kept = "end", none = "end" }
+waits = ["captured"]
+deadline = "policy.run.owner-deadline"
+on-deadline = "kept"
+
 # One [[selects]] row per policy value that selects a component a layer point stands for
 # (TOOL-dDeclaredLoop-2 S8): `key` the policy key, `value` its value, `point` the layer point the value
 # needs. Read by guard.py's `check_expansion_value` alone: where no core row of the playbook kit's

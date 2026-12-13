@@ -3,7 +3,7 @@
 One task-oriented page per user-facing feature: what it is, how to use it, a short example.
 
 - [Role agents and `/build`](roles.md) — how a task reaches a role agent, and how to adjust a role.
-- [The adopt program](adopt.md) — `core.py adopt`'s verbs in order: the census of a repository's own practices, the owner's rulings, the decisions two raters class, the reconstruction, each `retrofit.*` value, and what `origin` means on a record.
+- [The adopt program](adopt.md) — `core.py adopt`'s verbs in order: the census of a repository's own practices, the owner's rulings, the decisions two raters class, the reconstruction, `adopt instructions` keeping a repository's own `CLAUDE.md` and other harness files as legacy blocks ruled paragraph by paragraph, each `retrofit.*` value, and what `origin` means on a record.
 - [The origin check](record-origin.md) — where `gov_record.py find` and `show` show a record's origin, how `record_origin.py --check` re-derives it from history, its two gate legs, the rank `--rank` and `--of` print, and what the check does not check.
 - [Reuse: the house index, the scout and the reuse slot](reuse.md) — what `house_index.py` lists before a reuse scout searches, the scout's `## Matches` record, the `task:reuse` block's three states, the `reuse.delivery` key, and the benchmark bar.
 - [The loop definition](loop.md) — the five steps and each workflow's order, step and reach word in `loop.toml`, how to read it with `loop_lib.py --check`, and what stops a read.

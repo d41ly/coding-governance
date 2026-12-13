@@ -259,3 +259,10 @@ reader = "{prefix}/memory-tree/annotations.py"
 reads = "parse_note_line: an end line's tag, which the span arm pairs with the note it closes"
 kind = "pair"
 owner = "TOOL-dLinkedLibrary-4"
+
+[[marker]]
+word = "legacy"
+reader = "{prefix}/playbook/instruction_units.py"
+reads = "LEGACY_OPEN and LEGACY_CLOSE: a legacy pair of the charter's tail, read beside its row of the legacy list"
+kind = "pair"
+owner = "TOOL-dLinkedLibrary-23"
