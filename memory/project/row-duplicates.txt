@@ -1,1 +1,4 @@
 # ledger · row-duplicates · key record shard,row-key · direction shrink-only · drain key
+memory/DECISIONS.md	TOOL-aUnmannedHelm-5	2	a1f8160a28827f0c3ce6800adcf9ddb729ae9e27	widened:2026-12-13-build-TOOL-dLinkedLibrary-52-widen-25
+memory/DECISIONS.md	TOOL-aUnmannedHelm-6	2	a1f8160a28827f0c3ce6800adcf9ddb729ae9e27	widened:2026-12-13-build-TOOL-dLinkedLibrary-52-widen-25
+memory/DECISIONS.md	TOOL-aWrittenMethod-1	4	a1f8160a28827f0c3ce6800adcf9ddb729ae9e27	widened:2026-12-13-build-TOOL-dLinkedLibrary-52-widen-25

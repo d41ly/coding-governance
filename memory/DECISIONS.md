@@ -11,15 +11,6 @@
 
 - PLAY-aCandidStub-1 · the §10-into-`gotchas/` retirement is REFUTED, not deferred: the kit is Optional so no universal rule may route to its dir, `aFoldedQuarry` U4 §2 S8/§3 charter the corpora disjoint, and DERIVED anchors make a generic record inert. The drift is one level up
 - **PLAY-dDerivedDocket-1** — **attended landings keep local-main-first; an unattended run lands by its protocol's rule** (owner, D12-i3). §6's backlog bullet points at the memory tree's status rule, true in both modes. Detail `builds/dDerivedDocket/`. — _2026-09-28, `d`_
-- **PLAY-aMendedFleet-6** - **the design pass keeps the full Tier-2 spec**: owner, 2026-10-07. Ruled without a trial reading: unit TOOL-aMendedFleet-73's vague-brief run stopped at its pilot. Closes PLAY-aMendedFleet-5; the rerun TOOL-aMendedFleet-109 stays open. Detail `builds/aMendedFleet/`.
-- **PLAY-dClosedLoop-3** - **the chain's `may:` grant: a chain build may make the governance-carrier and public-surface changes its own `[chain]` clauses name**: answered 2026-10-20, "One decision row (Recommended)" (ER:181). Row text: phase0-decisions [row-2].
-- **PLAY-dClosedLoop-4** - **the chain runs `deviation.gate = report`, `deviation.approval = author-recorded`; the departure from cl-dClosedLoop-0004 is approved**: answered 2026-10-20 (ER:103-104, :189, :255, :396). Row text: phase0-decisions [row-3].
-- **PLAY-dClosedLoop-6** - **a chain run settles a residual fork by the standing ruling, and relaxes the weakest bound when no option is left**: answered 2026-10-20 (ER:240, :388, :328); each choice a departure, listed first. Row text: phase0-decisions [row-5].
-- **PLAY-dClosedLoop-7** - **driver-rewriting builds land through their new code (cl-dClosedLoop-0120's migration tested); driver-changing builds waive the unattended suites in their README**: answered 2026-10-20 (ER:248, :264, :270, :476). Row text: phase0-decisions [row-6].
-- **PLAY-dClosedLoop-8** - **chain coordination: push after each pass, no preflight over a held claim, re-run the schedule at each landing, reconcile at a prepare conflict**: answered 2026-10-20 (ER:502). Row text: phase0-decisions [row-7].
-- **PLAY-dClosedLoop-9** - **each chain build's unit family follows its main stream: PLAY, KICK, DEPL, else TOOL**: answered 2026-10-20, "Family by stream" (ER:438); `open.py --families` prints the table. Row text: phase0-decisions [row-8].
-- **PLAY-dClosedLoop-10** - **a governance carrier is a tracked path on the list `open.py --carriers` derives at the opening commit; the grant reads against it**: answered 2026-10-20, "Define it in Phase 0 (Recommended)" (ER:525). Row text: phase0-decisions [row-9].
-- **PLAY-dClosedLoop-39** - **the 14 chain builds whose build runs have not started drop `spec-audit:` from their READMEs, so each run goes from its specs straight to building; their specs were audited in the spec runs, and M4 would re-audit every one whose rev the 2026-11-05 fork picks or the cross-read re-grounds moved**: owner, 2026-11-19, "how do we stop any build that comes after from re-reviewing and to go straight to building", then "go". dBoundRoles, dCalibratedLens, dConvergedCharter, dFurnishedOrders, dIndexedDesign, dKeptSession, dLinkedLibrary, dMindYourWords, dRankedPlan, dScopedBuild, dShippedRelease, dTendedCadence, dTotalRecall, dWellOiledMachine; the opt-in is the owner's under TOOL-aBlindedTrial-6 and TOOL-aWardedAudit-4. The closing diff review (M8) and the bar still run; a closing review's promoted units in those builds are built unaudited. dWitnessedBar and dPlacedRequest keep the audit their preflight read. The execution plan's preflight proof `spec-audit — opted in` no longer holds for the 14. Detail `builds/dClosedLoop/`.
 
 ## KICK — kickoff
 
@@ -27,29 +18,7 @@
 - **KICK-aReplayedCard-2** — **the id grammar rides the reader, not the checker**: `corpus_ids.py --print-defined-ids` prints the ERE first and the defined set after; the append joins against it and spells none. Detail `builds/aReplayedCard/spec/2026-09-13-spec-KICK-aReplayedCard-2.md` §4.
 - **KICK-aReplayedCard-3** — **the manifest repair COMMITS after the card append**: repair and re-stamp still at kickoff; Step 5 commits after `--card --append` so the deny sees a READY line. Supersedes the moment `builds/aRatchetForge/spec/manifest-ratchet-spec.md` §4 set.
 
-## DEPL — deployer
-
-> **Evacuated 2026-12-04** — 125 rows (PINNED at `1f80ac23`) of other families sat under this heading, 111 `TOOL` and 14 `PLAY` beside
-> 6 `DEPL` (PINNED at `1f80ac23`), because it was the file's last section and a row appended at the end
-> landed here; read as filed, they claimed to be deployer decisions, which none was. Each moved
-> byte-identical, in its present relative order, to the end of its own family's section, by
-> TOOL-dLinkedLibrary-25 under TOOL-cSpliceWarden-4's rule: supersession plus evacuation, nothing
-> deleted. This section then moved, rows and note, above `## TOOL — tooling`, so a row appended at the
-> end of the file lands in the TOOL section; its `*(none yet)*` line, false beside its own rows, left.
-
-- DEPL-dRetiredFork-10 · the `forked` role is declared in OPPOSITE directions by gov and inCMS, and inCMS's own two registers disagree with EACH OTHER on 30 paths. RECORDED, not resolved: gov owns none of those rows → builds/dRetiredFork/
-- **DEPL-cMendedVintage-29** — **`adopt` stops minting a receipt row for a block it did not write**: narrow the mint rather than soften `-11`'s red. builds/cMendedVintage/. — _2026-09-20, `c`_
-
 ## TOOL — tooling
-
-> **Re-keyed 2026-12-04** — three ids were each written more than once, five surplus rows, the population of
-> the `row-duplicates` ledger `project/row-duplicates.txt`. Each surplus row kept its position and its
-> text after the id, and its id took the revision suffix the row grammar admits, in file order; by
-> its line at `1f80ac23`: TOOL-aUnmannedHelm-5 (line 52) → TOOL-aUnmannedHelm-5b ·
-> TOOL-aUnmannedHelm-6 (line 53) → TOOL-aUnmannedHelm-6b · TOOL-aWrittenMethod-1 (line 61) →
-> TOOL-aWrittenMethod-1b · TOOL-aWrittenMethod-1 (line 62) → TOOL-aWrittenMethod-1c ·
-> TOOL-aWrittenMethod-1 (line 63) → TOOL-aWrittenMethod-1d. The ledger drained its rows in the same
-> commit (TOOL-dLinkedLibrary-25).
 
 - TOOL-cSpliceWarden-6 · a check that grades a declared mode DELEGATES to whatever owns the grammar it reads. Spelling a second row predicate in shell let five of six evasions pass, a bold-wrapped id among them, and the decision index carries fifteen of those
 - TOOL-cSpliceWarden-7 · an archive pair is made to partition by DELETING the duplicate side, never by widening what the invariant asserts. Lossless because the rows were byte-identical, which was checked before choosing rather than assumed after
@@ -73,8 +42,8 @@
 - TOOL-aUnmannedHelm-6 · a core-set floor is a shrink-only COUNT, not a membership list. The membership form was measured VACUOUS — the leg composes the effective set FROM core, so the subset assertion armed cleanly and could never fire. Assert against something declared INDEPENDENTLY
 - TOOL-aUnmannedHelm-7 · template parity and PLACEHOLDER COMPLETENESS are two questions about one render: a conf declaring nothing for a key produces a Skill byte-identical to a fresh render that tells the agent to invoke the placeholder's own name as a tool
 - TOOL-aUnmannedHelm-8 · the mandate buys exactly ONE of the kickoff engine's six interactive exits. The other five resolve by ABORTING or PARKING, never by guessing — three of them abort, because an unattended run that guesses at an ambiguous repo is worse than one that stops
-- TOOL-aUnmannedHelm-5b · every input to the mandate comparison must lie OUTSIDE the run's reach; all three were not. the base came from the run-written record (an absent line read the INDEX), the anchor was a movable local branch, and the malformed-marker signal was dropped by `|| true`
-- TOOL-aUnmannedHelm-6b · a gate that verifies the PAPERWORK of a claim without verifying the claim is a second signature, not defence in depth: the leg checked the recorded BASE, the phase and the copied region, and never contained the string `run:mandate`
+- TOOL-aUnmannedHelm-5 · every input to the mandate comparison must lie OUTSIDE the run's reach; all three were not. the base came from the run-written record (an absent line read the INDEX), the anchor was a movable local branch, and the malformed-marker signal was dropped by `|| true`
+- TOOL-aUnmannedHelm-6 · a gate that verifies the PAPERWORK of a claim without verifying the claim is a second signature, not defence in depth: the leg checked the recorded BASE, the phase and the copied region, and never contained the string `run:mandate`
 - TOOL-aUnmannedHelm-10 · CRLF reaches past everything that watches for it: `check-wiring.sh` only sees `.claude/`, and a byte-comparing gate is not the only consumer. Ask which consumer reads a file WHOLE — a launcher, a sourced conf, a hook
 - TOOL-aUnmannedHelm-9 · an adopter's refusals are ordered before it READS anything: the conf check fired first and told an operator running from a foreign repo to create a conf in the very tree the adopter must not adopt. A correct refusal with the wrong remedy is a defect
 - TOOL-aStandingWrit-1 · replacing an owner-authored mandate with a build README's existence trades FIVE properties, not one: integrity becomes existence, the grant goes class-wide, it names no ACTIONS, it cannot be revoked, and a run that lands a new build README authorizes the next run
@@ -82,9 +51,9 @@
 - TOOL-aStandingWrit-4 · a classifier that takes the NAME of the thing it classifies from the environment is a fail-OPEN, not an override: any unmatched `GOV_DEFAULT_BRANCH` sent pre-push down its own "nothing to gate" exit 0, skipping the lander refusal and every leg on the bar
 
 - TOOL-aWrittenMethod-1 · the build METHOD is generic and belongs to the memory-tree kit beside the spec format and the record rules, not to the unattended kit, which points at it. It rides the existing parity leg as a third PAIRS row, so the bar stays at 47 legs
-- TOOL-aWrittenMethod-1b · a mis-aimed BRIEFING yields a confident wrong answer, not a visibly confused one: pass 1 was told the tension was self-authorship and scored on checkability, so every candidate delivered enforcement where a procedure was asked for
-- TOOL-aWrittenMethod-1c · absence-of-placeholder is not presence-of-value. Pre-initialising an interpolated conf key to empty makes emptiness the failure mode the `{{TOKEN}}` grep cannot see; default the key to its own token so an undeclared value reds
-- TOOL-aWrittenMethod-1d · ship the loud refusal, not the undemonstrated escape. Two sed-escaping attempts were wrong — one corrupted values worse than none — so a temp-file write refusing an empty render landed and the escape stayed a backlog row
+- TOOL-aWrittenMethod-1 · a mis-aimed BRIEFING yields a confident wrong answer, not a visibly confused one: pass 1 was told the tension was self-authorship and scored on checkability, so every candidate delivered enforcement where a procedure was asked for
+- TOOL-aWrittenMethod-1 · absence-of-placeholder is not presence-of-value. Pre-initialising an interpolated conf key to empty makes emptiness the failure mode the `{{TOKEN}}` grep cannot see; default the key to its own token so an undeclared value reds
+- TOOL-aWrittenMethod-1 · ship the loud refusal, not the undemonstrated escape. Two sed-escaping attempts were wrong — one corrupted values worse than none — so a temp-file write refusing an empty render landed and the escape stayed a backlog row
 - TOOL-aMouldedFolio-1 · the doc corpus's axis is AUTHORED-vs-DERIVED per SECTION, not templated-vs-untemplated: parity and freshness are TRUTH-BLIND, both green over a false shipped rule and a self-contradicting generated line. `ids:` becomes DERIVED, not validated; Route B's schema refused
 
 - TOOL-aWrittenMethod-2 · two traps this codebase had already documented and this build walked into anyway: a phase-keyed carve-out is a one-line escape because the RUN writes `phase:`, and a global set inside `$( )` never reaches the caller — the sibling function’s own comment says so
@@ -147,6 +116,11 @@
 - TOOL-aOrientedCast-23 · a run may RAISE a measured-file row of the size limits on the four terms that file's header states; M3 and the size gate point there (owner, 2026-10-13: the AGENTS.md raise "was perfectly resolvable on your own").
 - **TOOL-aSmoothedDispatch-2** - **the driver's refusal ceiling rises 323 -> 324 for unit 2's refusal of a `--writes` list emptied by dropping the run-state file, under TOOL-aSparedSpawn-14's rule, as TOOL-aSweptBar-6 raised it 318 -> 319**: owner, 2026-11-10, "Raise to 324". Detail `builds/aSmoothedDispatch/`.
 - **TOOL-aSmoothedDispatch-22** - **the spec-token checker keeps TOOL-dPavedRoad-1's `--spec`; TOOL-aSmoothedDispatch-5's one-path, live-only `--spec` is retired at the reconcile with main**: owner, 2026-11-11, "Keep main's --spec". Coexists-with PLAY-dDerivedDocket-1. Detail `builds/aSmoothedDispatch/`.
+- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: 106 rows (DERIVED) rotated to archive/DECISIONS.2026-12-06.md, which resolves at the declared home TOOL-dHomedResolver-4 names; each row's home in builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md · decides=record-kind.decision
+
+## DEPL — deployer
+
+*(none yet)*
 - TOOL-aTaperedSluice-1 · an Agent slot had no release path, so the budget counted LIFETIME per prompt, not concurrency — 5 sequential agents refused the 6th all turn. A 45-min expiry makes it a rolling window. Open: does Agent fire PostToolUse? That unlocks a real release
 - TOOL-dScaffoldedMirror-19 · a NOUN-LED definition is legal only for `@property`, `@cached_property` and a zero-arg accessor — all detectable in `ast`, so it is a kit-owned structural exemption, never a waiver pile. ~288 of 463 offenders (62% of debt) were unruled → `builds/dScaffoldedMirror/`
 - TOOL-dHonouredPark-2 · BUILD-METHOD.md's LINE budget rises to 350, the BYTE half stays at 24576, both owner calls of 2026-08-25. Bytes are named the binding half: at ~100 B per prose line they run out near line 316, so most of the 350 is headroom they do not grant
@@ -166,6 +140,7 @@
 - TOOL-dBriefedPass-4 · a Workflow harness buys pass ORDER and never ENFORCEMENT — no filesystem, so every observation is its own agent's claim. Two of its shapes are forced by `agent-cap.js` denying `agent()` in any loop, which is parked for the owner
 - TOOL-aCollapsedScan-4 · scoping check 30's population is REFUSED; `BUDGET_kit_gate` is re-declared 120 → 240 instead, calibrated IDLE. Scoping saves ~15% of a bar by narrowing the only check that saw the five defective builds, and is blind to a driver change → `builds/aCollapsedScan/`
 - TOOL-aCollapsedScan-10 · SUPERSEDES the finding in `TOOL-aCollapsedScan-6` and the sentence in `3dd03ea1`: hygiene check 20 DOES gate duplicate ids per file, on the bar, observed RED on a staged break. No bar run ever saw the duplicates I reported it green over → `builds/aCollapsedScan/`
+- DEPL-dRetiredFork-10 · the `forked` role is declared in OPPOSITE directions by gov and inCMS, and inCMS's own two registers disagree with EACH OTHER on 30 paths. RECORDED, not resolved: gov owns none of those rows → builds/dRetiredFork/
 - TOOL-aHoistedPass-10 · supersedes TOOL-cBriefedPilot-21 for R2+R5: E3 and E4 were UNMEASURED, not adverse. TOOL-dUnstalledConvoy-7 ran both, losing conditions written first, and recorded `parallelism route: cleared`; M6 now reads parallel-on-proof. R1/R3/R4 stay rejected
 - TOOL-aWeighedCanon-1 · the spec format MEASURED: 479 specs, 12.0% at rev-1 (7.0% under the Tier-2 canon), section 9 taking 33.5% of all growth by git replay vs section 4's 15.9%, median 61,908 B of spec per build. The ceremony hypothesis was REFUTED → memory/builds/aWeighedCanon/
 - TOOL-aWeighedCanon-2 · 29 confirmed findings on what the format MISSES, precision 0.85. The unifying one: it specifies documents and joins none — scope to acceptance, criterion to ledger, unit to sibling, criterion to failure mode. No row filed yet → memory/builds/aWeighedCanon/
@@ -182,6 +157,7 @@
 - **TOOL-cMendedVintage-15** — **narrowing a dispatch declaration is legal**: the verb accepts one and two units narrowed honestly; the contract text was the wrong half. builds/cMendedVintage/. — _2026-09-20, `c`_
 - **TOOL-cMendedVintage-16** — **the card writer's READY anchor moves, not §16 R1**: the charter is the governance carrier; the reader gains an optional `- `. builds/cMendedVintage/. — _2026-09-20, `c`_
 - **TOOL-cMendedVintage-18** — **`check_runbook_parity` joins the bar behind a shrink-only ratchet**: 18 problems, unchanged since BASE, on no leg. builds/cMendedVintage/. — _2026-09-20, `c`_
+- **DEPL-cMendedVintage-29** — **`adopt` stops minting a receipt row for a block it did not write**: narrow the mint rather than soften `-11`'s red. builds/cMendedVintage/. — _2026-09-20, `c`_
 - **TOOL-cMendedVintage-19** — **the disposal emits both ends of an edge and places a repair beside it**: four one-way edges here were the main loop's own. builds/cMendedVintage/. — _2026-09-20, `c`_
 - **TOOL-bQuiltedLantern-1** — **a kit that ships a rendered artifact must be able to re-render it**: the flag and the runner existed, no kit declared a `[[regenerate]]` argv, so every rendered row aged a vintage per update. All six declare one. Closes TOOL-dRetiredFork-29.
 - **TOOL-bQuiltedLantern-2** — **a remedy string is code, not prose**: two gates printed `tools/settings-merge.py` at adopters installed under `scripts/`, naming a file they do not have. Both derive it from `KIT_REL` now.
@@ -194,7 +170,19 @@
 - **TOOL-aEvidencedLens-17** - **a spec audit promotes every finding too**: owner, 2026-10-05. Mediums, lows batched into one unit (two across disjoint write sets), never folded. Supersedes the fold half of TOOL-aProbedUnit-9; one round stays the default. Detail `builds/aEvidencedLens/`.
 - **TOOL-aEvidencedLens-22** - **a prompt quoting the owner opts its build in**: owner, 2026-10-05. Check 89 admits a prompt-mode `spec-audit:` when the prompt record at BASE asks for the audit; check 19 grades a live run only on its own branch. Narrows TOOL-aWardedAudit-4.
 - **TOOL-dThriftyLanding-13** - **a doc-only push runs only the legs reading what it changed**: owner's prompt, 2026-10-05. `GATE_DOC_PATHS` read at R; predicate 5 waived, lag bound kept. Charter drops "earlier runs are diff-scoped". Detail `builds/dThriftyLanding/`.
+- **PLAY-aMendedFleet-6** - **the design pass keeps the full Tier-2 spec**: owner, 2026-10-07. Ruled without a trial reading: unit TOOL-aMendedFleet-73's vague-brief run stopped at its pilot. Closes PLAY-aMendedFleet-5; the rerun TOOL-aMendedFleet-109 stays open. Detail `builds/aMendedFleet/`.
 - **TOOL-aMendedFleet-116** - **D11-c is reversed: a remote ruleset may bind unattended landings**: owner, 2026-10-07. Runs move to --permission-mode auto once node CLIs reach 2.1.281. Supersedes D11-c (`dDerivedDocket` design). The build is TOOL-aMendedFleet-117. Detail `builds/aMendedFleet/`.
 - **TOOL-dHomedResolver-4** - **rotated archives resolve at their DECLARED HOME; the build index refuses a half-staged rotation**: owner's prompt, 2026-10-09. Supersedes TOOL-cSpliceWarden-2's basename clause. Detail `builds/dHomedResolver/`.
+- **PLAY-dClosedLoop-3** - **the chain's `may:` grant: a chain build may make the governance-carrier and public-surface changes its own `[chain]` clauses name**: answered 2026-10-20, "One decision row (Recommended)" (ER:181). Row text: phase0-decisions [row-2].
+- **PLAY-dClosedLoop-4** - **the chain runs `deviation.gate = report`, `deviation.approval = author-recorded`; the departure from cl-dClosedLoop-0004 is approved**: answered 2026-10-20 (ER:103-104, :189, :255, :396). Row text: phase0-decisions [row-3].
+- **PLAY-dClosedLoop-6** - **a chain run settles a residual fork by the standing ruling, and relaxes the weakest bound when no option is left**: answered 2026-10-20 (ER:240, :388, :328); each choice a departure, listed first. Row text: phase0-decisions [row-5].
+- **PLAY-dClosedLoop-7** - **driver-rewriting builds land through their new code (cl-dClosedLoop-0120's migration tested); driver-changing builds waive the unattended suites in their README**: answered 2026-10-20 (ER:248, :264, :270, :476). Row text: phase0-decisions [row-6].
+- **PLAY-dClosedLoop-8** - **chain coordination: push after each pass, no preflight over a held claim, re-run the schedule at each landing, reconcile at a prepare conflict**: answered 2026-10-20 (ER:502). Row text: phase0-decisions [row-7].
+- **PLAY-dClosedLoop-9** - **each chain build's unit family follows its main stream: PLAY, KICK, DEPL, else TOOL**: answered 2026-10-20, "Family by stream" (ER:438); `open.py --families` prints the table. Row text: phase0-decisions [row-8].
+- **PLAY-dClosedLoop-10** - **a governance carrier is a tracked path on the list `open.py --carriers` derives at the opening commit; the grant reads against it**: answered 2026-10-20, "Define it in Phase 0 (Recommended)" (ER:525). Row text: phase0-decisions [row-9].
 - **TOOL-dFoldedAudit-16** - **the drift pin cutoff_keys_armed rises 36 -> 38 for SPEC_SUPERSEDE_CUTOFF and SPEC_FOLD_CUTOFF**: agent, 2026-11-02, under the owner's accepted brief (a dated cutoff). Coexists-with TOOL-dTrueNorth-28. Detail `builds/dFoldedAudit/`.
-- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: 106 rows (DERIVED) rotated to archive/DECISIONS.2026-12-06.md, which resolves at the declared home TOOL-dHomedResolver-4 names; each row's home in builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md · decides=record-kind.decision
+- **PLAY-dClosedLoop-39** - **the 14 chain builds whose build runs have not started drop `spec-audit:` from their READMEs, so each run goes from its specs straight to building; their specs were audited in the spec runs, and M4 would re-audit every one whose rev the 2026-11-05 fork picks or the cross-read re-grounds moved**: owner, 2026-11-19, "how do we stop any build that comes after from re-reviewing and to go straight to building", then "go". dBoundRoles, dCalibratedLens, dConvergedCharter, dFurnishedOrders, dIndexedDesign, dKeptSession, dLinkedLibrary, dMindYourWords, dRankedPlan, dScopedBuild, dShippedRelease, dTendedCadence, dTotalRecall, dWellOiledMachine; the opt-in is the owner's under TOOL-aBlindedTrial-6 and TOOL-aWardedAudit-4. The closing diff review (M8) and the bar still run; a closing review's promoted units in those builds are built unaudited. dWitnessedBar and dPlacedRequest keep the audit their preflight read. The execution plan's preflight proof `spec-audit — opted in` no longer holds for the 14. Detail `builds/dClosedLoop/`.
+
+> **Misfiled 2026-12-13** — rows of other families sit under `## DEPL — deployer`, appended there while it was the file's last section; each is the decision of the family its id spells, read where it landed. TOOL-dLinkedLibrary-52 S7 returned them there, undoing TOOL-dLinkedLibrary-25 S3's move, so the log is changed by notes alone.
+>
+> **Duplicate ids 2026-12-13** — TOOL-aUnmannedHelm-5, TOOL-aUnmannedHelm-6 and TOOL-aWrittenMethod-1 are each written more than once; the first row of each is the decision its id names, each later row a decision of its own under a reused id, read by its text. The ledger `project/row-duplicates.txt` holds the three (TOOL-dLinkedLibrary-52 S7, section 8 F5).
