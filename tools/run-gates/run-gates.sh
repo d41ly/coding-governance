@@ -941,19 +941,23 @@ render_spawn_summary() {
 }
 
 # >>> health_log_sh — canonical copy: health-log.sh in gov's lib dir (byte-identical; gated)
-# I3, THE HEALTH LOG (TOOL-aGraftedHelix-8): `<git-common-dir>/health.log`, one LF-terminated UTF-8
-# line per automatic self-heal, four TAB-separated fields: utc (`YYYY-MM-DDTHH:MM:SS+00:00`), source
-# and event (each `^[a-z][a-z0-9-]*$`), and a detail whose TAB, CR and LF are each folded to one space
-# and which is cut to 240 characters. At HEALTH_LOG_CAP_LINES lines the appender first keeps the
-# newest half, through a temp file and a rename, then appends. `derive_health_log <common-dir>` prints
-# the path and spawns nothing; `resolve_health_log <repo-dir>` asks git once and prints it, or fails
-# printing nothing; `add_health_event <log> <source> <event> <detail>` is the only writer. A refused
-# token, an empty path or a failed write prints ONE `health: NOTE -` line on stderr and returns 0: it
-# never fails its caller. WHAT IT DOES NOT DO: serialize concurrent writers (a trim racing an append
-# can lose that line; ponytail: one rename, a lock file if a lost line is ever observed); validate
-# what a detail means; or tell a repository with no writer installed from one where nothing healed.
+# I3, THE HEALTH LOG (TOOL-aGraftedHelix-8), folded into the journal grammar (TOOL-dWellOiledMachine-34
+# S8): `<git-common-dir>/runlog/health.log`, the journal's `health` producer, one LF-terminated UTF-8
+# grammar-v1 line per automatic self-heal, TAB-separated: `v=1 t=<epoch> p=health ev=once
+# class=<event> source=<source> <key> detail=<detail>`. Source and event are each `^[a-z][a-z0-9-]*$`;
+# the key is `act=$GOV_ACT`, else `session=$CLAUDE_CODE_SESSION_ID`, else `session=none`; the detail's
+# TAB, CR and LF are each folded to one space, it is cut to 240 characters, and a backslash in it or
+# the key is doubled, the grammar's one escape a folded value can need. The appender makes `runlog/`
+# (one level, never its parents), and at HEALTH_LOG_CAP_LINES lines it first keeps the newest half,
+# through a temp file and a rename, then appends. `derive_health_log <common-dir>` prints the path and
+# spawns nothing; `resolve_health_log <repo-dir>` asks git once and prints it, or fails printing
+# nothing; `add_health_event <log> <source> <event> <detail>` is the only writer. A refused token, an
+# empty path or a failed write prints ONE `health: NOTE -` line on stderr and returns 0: it never
+# fails its caller. WHAT IT DOES NOT DO: serialize concurrent writers (a trim racing an append can
+# lose that line; ponytail: one rename, a lock file if a lost line is ever observed); validate what a
+# detail means; or tell a repository with no writer installed from one where nothing healed.
 HEALTH_LOG_CAP_LINES=500
-derive_health_log() { printf '%s/health.log\n' "$1"; }
+derive_health_log() { printf '%s/runlog/health.log\n' "$1"; }
 resolve_health_log() {
   local _hl_c
   _hl_c=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
@@ -962,15 +966,19 @@ resolve_health_log() {
   derive_health_log "$_hl_c"
 }
 add_health_event() {
-  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t
+  local _hl_log=${1:-} _hl_src=${2:-} _hl_ev=${3:-} _hl_d=${4:-} _hl_why="" _hl_n=0 _hl_t _hl_k _hl_b='\'
   local _hl_a=abcdefghijklmnopqrstuvwxyz
   case "$_hl_src" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="source '$_hl_src' is not a lowercase token" ;; esac
   case "$_hl_ev" in ''|[!$_hl_a]*|*[!$_hl_a'0123456789-']*) _hl_why="event '$_hl_ev' is not a lowercase token" ;; esac
   [ -n "$_hl_log" ] || _hl_why="no log path resolved"
   if [ -z "$_hl_why" ]; then
     _hl_d=${_hl_d//$'\t'/ }; _hl_d=${_hl_d//$'\r'/ }; _hl_d=${_hl_d//$'\n'/ }; _hl_d=${_hl_d:0:240}
-    _hl_t=$(date -u +%Y-%m-%dT%H:%M:%S+00:00 2>/dev/null) || _hl_t=""
-    [ -n "$_hl_t" ] || _hl_why="date printed no UTC stamp"
+    _hl_d=${_hl_d//"$_hl_b"/"$_hl_b$_hl_b"}
+    if [ -n "${GOV_ACT:-}" ]; then _hl_k="act=$GOV_ACT"; else _hl_k="session=${CLAUDE_CODE_SESSION_ID:-none}"; fi
+    _hl_k=${_hl_k//$'\t'/ }; _hl_k=${_hl_k//$'\r'/ }; _hl_k=${_hl_k//$'\n'/ }; _hl_k=${_hl_k//"$_hl_b"/"$_hl_b$_hl_b"}
+    _hl_t=$(date -u +%s 2>/dev/null) || _hl_t=""
+    case "$_hl_t" in ''|*[!0-9]*) _hl_why="date printed no epoch" ;; esac
+    case "$_hl_log" in */*) [ -d "${_hl_log%/*}" ] || mkdir "${_hl_log%/*}" 2>/dev/null || : ;; esac
   fi
   if [ -z "$_hl_why" ] && [ -f "$_hl_log" ]; then
     _hl_n=$(wc -l < "$_hl_log" 2>/dev/null) || _hl_n=0
@@ -981,7 +989,7 @@ add_health_event() {
     fi
   fi
   if [ -z "$_hl_why" ]; then
-    { printf '%s\t%s\t%s\t%s\n' "$_hl_t" "$_hl_src" "$_hl_ev" "$_hl_d" >> "$_hl_log"; } 2>/dev/null && return 0
+    { printf 'v=1\tt=%s\tp=health\tev=once\tclass=%s\tsource=%s\t%s\tdetail=%s\n' "$_hl_t" "$_hl_ev" "$_hl_src" "$_hl_k" "$_hl_d" >> "$_hl_log"; } 2>/dev/null && return 0
     _hl_why="the append failed"
   fi
   printf 'health: NOTE - %s: %s; nothing written\n' "${_hl_log:-(no path)}" "$_hl_why" >&2
@@ -2450,6 +2458,19 @@ WORK=$(mktemp -d "$GATE_AMBIENT_TMP/gate-work.XXXXXXXX") || { echo "run-gates: c
 # scratch dir belongs to (TOOL-aSparedSpawn-2 moved it there).
 WORK_COMMON=$RG_COMMON
 [ -n "$RG_HEALTH_LOG" ] || [ -z "$WORK_COMMON" ] || RG_HEALTH_LOG=$(derive_health_log "$WORK_COMMON")
+# THE OLD HEALTH LOG'S MOVE (TOOL-dWellOiledMachine-34 S8, §8 F7), made before any leg: the health log
+# is the journal's `health` producer under `runlog/` now, and the record-kinds pocket arm reds a common
+# dir's top entry no row homes. A node's old `<common>/health.log` moves to `<common>/runlog/health.v0.log`
+# when that name is free, its lines kept and read by nothing; otherwise nothing moves, and the pocket
+# arm's own remedy line names the file. Its down is the reverse move, which help/runtime.md names.
+write_retired_health_log() { # <common> -> 0 always; one NOTE on stderr where a move fails
+  local _wr_c=${1:-}
+  { [ -n "$_wr_c" ] && [ -f "$_wr_c/health.log" ] && [ ! -e "$_wr_c/runlog/health.v0.log" ]; } || return 0
+  { mkdir -p "$_wr_c/runlog" && mv "$_wr_c/health.log" "$_wr_c/runlog/health.v0.log"; } 2>/dev/null \
+    || echo "run-gates: NOTE - the old health log $_wr_c/health.log did not move to runlog/health.v0.log" >&2
+  return 0
+}
+write_retired_health_log "$RG_COMMON"
 
 # >>> owned_work_sh — canonical copy: owned-scratch.sh in gov's lib dir (byte-identical; gated)
 write_work_owner() { # <dir> <common> -> <dir>/owner, one line: pid TAB common dir TAB start epoch; rc 1 when unwritten

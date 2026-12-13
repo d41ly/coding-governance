@@ -32,23 +32,27 @@ import subprocess
 import sys
 
 # >>> health_log_py — canonical copy: health_log.py in gov's lib dir (byte-identical; gated)
-# I3, THE HEALTH LOG (TOOL-aGraftedHelix-8): `<git-common-dir>/health.log`, one LF-terminated UTF-8
-# line per automatic self-heal, four TAB-separated fields: utc (`YYYY-MM-DDTHH:MM:SS+00:00`), source
-# and event (each `^[a-z][a-z0-9-]*$`), and a detail whose TAB, CR and LF are each folded to one space
-# and which is cut to 240 characters. At HEALTH_LOG_CAP_LINES lines the appender first keeps the
-# newest half, through a temp file and a rename, then appends. `derive_health_log(common_dir)` returns
-# the path and spawns nothing; `resolve_health_log(repo_dir)` asks git once per process and returns
-# it, or "" when git cannot answer; `add_health_event(log, source, event, detail)` is the only writer.
-# A refused token, an empty path or a failed write prints ONE `health: NOTE -` line on stderr and
-# returns None: it never raises into its caller. WHAT IT DOES NOT DO: serialize concurrent writers (a
-# trim racing an append can lose that line; ponytail: one rename, a lock file if a lost line is ever
-# observed); validate what a detail means; or tell a repository with no writer installed from one
-# where nothing healed.
-import datetime as _hl_datetime
+# I3, THE HEALTH LOG (TOOL-aGraftedHelix-8), folded into the journal grammar (TOOL-dWellOiledMachine-34
+# S8): `<git-common-dir>/runlog/health.log`, the journal's `health` producer, one LF-terminated UTF-8
+# grammar-v1 line per automatic self-heal, TAB-separated: `v=1 t=<epoch> p=health ev=once
+# class=<event> source=<source> <key> detail=<detail>`. Source and event are each `^[a-z][a-z0-9-]*$`;
+# the key is `act=$GOV_ACT`, else `session=$CLAUDE_CODE_SESSION_ID`, else `session=none`; the detail's
+# TAB, CR and LF are each folded to one space, it is cut to 240 characters, and a backslash in it or
+# the key is doubled, the grammar's one escape a folded value can need. The appender makes `runlog/`
+# (one level, never its parents), and at HEALTH_LOG_CAP_LINES lines it first keeps the newest half,
+# through a temp file and a rename, then appends. `derive_health_log(common_dir)` returns the path and
+# spawns nothing; `resolve_health_log(repo_dir)` asks git once per process and returns it, or "" when
+# git cannot answer; `add_health_event(log, source, event, detail)` is the only writer. A refused
+# token, an empty path or a failed write prints ONE `health: NOTE -` line on stderr and returns None:
+# it never raises into its caller. WHAT IT DOES NOT DO: serialize concurrent writers (a trim racing an
+# append can lose that line; ponytail: one rename, a lock file if a lost line is ever observed);
+# validate what a detail means; or tell a repository with no writer installed from one where nothing
+# healed.
 import os as _hl_os
 import re as _hl_re
 import subprocess as _hl_subprocess
 import sys as _hl_sys
+import time as _hl_time
 
 HEALTH_LOG_CAP_LINES = 500
 _HL_TOKEN = _hl_re.compile(r"[a-z][a-z0-9-]*\Z")
@@ -56,7 +60,7 @@ _HL_CACHE = {}
 
 
 def derive_health_log(common_dir):
-    return "%s/health.log" % common_dir
+    return "%s/runlog/health.log" % common_dir
 
 
 def resolve_health_log(repo_dir):
@@ -85,10 +89,17 @@ def add_health_event(log, source, event, detail):
         why = "no log path resolved"
     if not why:
         try:
-            stamp = _hl_datetime.datetime.now(_hl_datetime.timezone.utc).strftime(
-                "%Y-%m-%dT%H:%M:%S+00:00")
-            text = _hl_re.sub(r"[\t\r\n]", " ", str(detail))[:240]
-            line = ("%s\t%s\t%s\t%s\n" % (stamp, source, event, text)).encode("utf-8")
+            act = _hl_os.environ.get("GOV_ACT", "")
+            sid = _hl_os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+            key = "act=%s" % act if act else "session=%s" % (sid or "none")
+            key = _hl_re.sub(r"[\t\r\n]", " ", key).replace("\\", "\\\\")
+            text = _hl_re.sub(r"[\t\r\n]", " ", str(detail))[:240].replace("\\", "\\\\")
+            line = ("v=1\tt=%d\tp=health\tev=once\tclass=%s\tsource=%s\t%s\tdetail=%s\n" % (
+                int(_hl_time.time()), event, source, key, text)).encode("utf-8")
+            try:
+                _hl_os.mkdir(_hl_os.path.dirname(log))
+            except FileExistsError:
+                pass
             try:
                 with open(log, "rb") as fh:
                     held = fh.readlines()

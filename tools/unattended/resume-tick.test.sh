@@ -83,6 +83,18 @@ for _k in "$HERE"/../*/; do
   { [ -f "$_k/launch.py" ] || [ -f "$_k/policy.py" ]; } && cp -r "${_k%/}" "$KIT_TOP/"
 done
 TICK="$KIT/resume-tick.sh"
+# THE HEALTH LOG is the journal's `health` producer (TOOL-dWellOiledMachine-34 S8), so its lines are read
+# through the copied runtime kit's read verb and never by TAB position (§8 F6), with the python the tick's
+# own inline resolver answers: `read_health_lines <repo> [args]` prints the matching lines,
+# `read_health_detail` each one's detail. No kit or no python prints nothing, which every arm reds on.
+RT_JOURNAL=$(ls "$KIT_TOP"/*/journal.py 2>/dev/null | head -n 1)
+RT_PY=$(bash -c "$(awk '/^# >>> resolve_python/{f=1} f{print} /^# <<< resolve_python/{exit}' "$TICK")"$'\n''resolve_python' 2>/dev/null) || RT_PY=""
+read_health_lines() {
+  local r=$1; shift
+  { [ -n "$RT_PY" ] && [ -n "$RT_JOURNAL" ]; } || return 0
+  (cd "$r" && "$RT_PY" "$RT_JOURNAL" read --producer health "$@" 2>/dev/null) | tr -d '\r'
+}
+read_health_detail() { awk -F'\t' '{ for (i = 1; i <= NF; i++) if (index($i, "detail=") == 1) print substr($i, 8) }'; }
 # The library is sourced HERE too, for `check_pid_alive` and `read_host_name`: the arms that grade a
 # launched pid's aliveness and a foreign host read them through the kit's own probe rather than a
 # second spelling of `tasklist` / `kill -0` / `COMPUTERNAME`. It defines functions and nothing else.
@@ -400,7 +412,7 @@ check_same "AC1 the launcher records the argv" "$(grep -c -- "--resume $SID --ma
 # common dir) holds ONE run-resumed line naming the slug, the attempt, the session and the kill —
 # `none`, because the recorded pid is dead and nothing was killed.
 check_same "AGH8 the relaunch appended one run-resumed line" \
-  "$(awk -F'\t' '$2 == "resume-tick" && $3 == "run-resumed" { print $4 }' "$FX_GITDIR/health.log" 2>/dev/null)" "tRun attempt 1 session $SID killed none"
+  "$(read_health_lines "$FX" --key source=resume-tick --class run-resumed | read_health_detail)" "tRun attempt 1 session $SID killed none"
 OUT_PATH=$(sed -n 's/.* out //p' "$SIDECAR/resume.tRun.log" | head -n 1); OUT_PATH=${OUT_PATH%% launched *}
 check_same "AC1 the .out the line names is the one the launcher writes" "$(grep -c -- ">$OUT_PATH" "$SIDECAR"/resume.tRun.*.sh)" "1"
 # ...AC13, the LAUNCHED PID (closing review id 3): the line ends `launched <pid> <utc> <image>` —
@@ -419,7 +431,7 @@ check_same "AC13 a second STALE tick exits 0" "$RC" "0"
 check_hit "$OUT" "resume-tick: tRun · $FX · skip · IN-FLIGHT · launched $LAUNCHED alive since " "AC13 the second tick reads the launch as in flight"
 check_same "AC13 the second tick launched nothing" "$(grep -c 'argv -p' "$STUB_LOG")" "1"
 check_same "AC13 the second tick wrote no attempt line" "$(grep -c '' "$SIDECAR/resume.tRun.log")" "1"
-check_same "AGH8 the in-flight skip appended no health line" "$(grep -c '' "$FX_GITDIR/health.log" 2>/dev/null)" "1"
+check_same "AGH8 the in-flight skip appended no health line" "$(read_health_lines "$FX" | grep -c '')" "1"
 
 # ---- AC3: the cap is CONSECUTIVE, not lifetime. Six lines newer than the last move (the hour-old
 # ---- commit) exhaust it and invoke nothing; six lines OLDER than it launch attempt 7, because a
@@ -458,10 +470,10 @@ if [ -n "$WPID" ]; then
   check_same "AC4 the report invokes nothing" "$([ -f "$STUB_LOG" ] && echo invoked || echo nothing)" "nothing"
   check_same "AC4 the report writes no attempt line" "$([ -e "$SIDECAR/resume.tRun.log" ] && echo written || echo none)" "none"
   check_same "AC4 the report appends one stale-live-pid health line naming the pid" \
-    "$(awk -F'\t' '$2 == "resume-tick" && $3 == "stale-live-pid" { print $4 }' "$FX_GITDIR/health.log" 2>/dev/null | cut -d' ' -f1-3)" "tRun pid $WPID"
+    "$(read_health_lines "$FX" --key source=resume-tick --class stale-live-pid | read_health_detail | cut -d' ' -f1-3)" "tRun pid $WPID"
   run_tick_over "$TICK" --dry-run
   check_hit "$OUT" "STALE OVER A LIVE PID · pid $WPID is alive and this tick did not launch it, so nothing is killed or launched (dry-run)" "AC4 dry-run names the report"
-  check_same "AC4 dry-run appends no health line" "$(grep -c 'stale-live-pid' "$FX_GITDIR/health.log" 2>/dev/null)" "1"
+  check_same "AC4 dry-run appends no health line" "$(read_health_lines "$FX" --class stale-live-pid | grep -c '')" "1"
 else
   print_bad "AC4 fixture: no pid for the background sleep, so the report arm would probe an empty value and prove nothing"
 fi
@@ -605,7 +617,7 @@ case "$(uname -s)" in
     check_same "AC17 the stub was not launched" "$(grep -c 'argv -p' "$STUB_LOG")" "0"
     # TOOL-aGraftedHelix-8: a relaunch that failed is ONE resume-failed line, never a run-resumed one.
     check_same "AGH8 the failed launch appended one resume-failed line and no run-resumed one" \
-      "$(awk -F'\t' '$2 == "resume-tick" { print $3 "|" substr($4, 1, 15) }' "$FX_GITDIR/health.log" 2>/dev/null | tr '\n' ';')" "resume-failed|tRun attempt 1 ;"
+      "$(read_health_lines "$FX" --key source=resume-tick | awk -F'\t' '{ c = d = ""; for (i = 1; i <= NF; i++) { if (index($i, "class=") == 1) c = substr($i, 7); if (index($i, "detail=") == 1) d = substr($i, 8) } print c "|" substr(d, 1, 15) }' | tr '\n' ';')" "resume-failed|tRun attempt 1 ;"
     rm -rf "$TMP/stubcp" ;;
   *) echo "skip AC17 · the POSIX detach records \$! and cannot fail the way Start-Process does; the arm runs under MSYS only" ;;
 esac

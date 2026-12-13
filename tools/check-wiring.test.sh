@@ -371,6 +371,14 @@ r = next((p for p in (d, *d.parents) if (p / ".git").exists()), d.anchor)
 print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 }
 _rkd_py=$(resolve_python) || { echo "check-wiring.test: no usable python, so the sibling kits cannot be resolved"; exit 2; }
+# THE HEALTH LOG is the journal's `health` producer (TOOL-dWellOiledMachine-34 S8), so its lines are read
+# through the runtime kit's read verb over the clone at the working directory, never at the old home or
+# by TAB position (§8 F6). `measure_health_lines [args]` counts the matching lines, no log at all being 0.
+RT_DIR=$(resolve_kit_dir "$_rkd_py" runtime journal.py "$HERE") || exit 2
+RT_JOURNAL="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$RT_DIR/journal.py"
+read_health_lines() { "$_rkd_py" "$RT_JOURNAL" read --producer health "$@" 2>/dev/null | tr -d '\r'; }
+measure_health_lines() { read_health_lines "$@" | grep -c ''; }
+read_health_detail() { awk -F'\t' '{ for (i = 1; i <= NF; i++) if (index($i, "detail=") == 1) print substr($i, 8) }'; }
 HOOKS_DIR=$(resolve_kit_dir "$_rkd_py" hooks scratch-guard.js "$HERE") || exit 2
 HOOKS="${HOOKS_DIR##*/}"
 # TOOL-dBoundRoles-25: the spawn guard is the roles kit's, graded from its shipped fragment, which each arm
@@ -515,12 +523,11 @@ chk --session >/dev/null; rc=$?; got=$(git config core.hooksPath)
 # under the common dir, and only on the branch that ran `git config`: a second SessionStart over the
 # wired tree prints `ok` and appends nothing, or the card would count a heal on every session start.
 # WHAT THIS DOES NOT CHECK: the line's stamp or fold, which the resolver suite's §2c owns.
-hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
 ck "U8 AC4 --session's hooks auto-wire appends one check-wiring hookspath-set line" \
-   "$([ "$(awk -F'\t' '$2 == "check-wiring" && $3 == "hookspath-set" && $4 ~ /mode session$/' "$hl" 2>/dev/null | wc -l | tr -d ' ')" = 1 ] && [ "$(grep -c . "$hl")" = 1 ] && echo 1 || echo 0)"
-nb=$(grep -c . "$hl" 2>/dev/null); out=$(chk --session)
+   "$([ "$(read_health_lines --key source=check-wiring --class hookspath-set | read_health_detail | grep -c 'mode session$')" = 1 ] && [ "$(measure_health_lines)" = 1 ] && echo 1 || echo 0)"
+nb=$(measure_health_lines); out=$(chk --session)
 ck "U8 AC4 ...and a second --session over the wired tree prints ok and appends none" \
-   "$(printf '%s\n' "$out" | grep -q '^ok       hooks' && [ "$(grep -c . "$hl" 2>/dev/null)" = "$nb" ] && echo 1 || echo 0)"
+   "$(printf '%s\n' "$out" | grep -q '^ok       hooks' && [ "$(measure_health_lines)" = "$nb" ] && echo 1 || echo 0)"
 cleanup
 
 # AC7 — the spawn guard adopted but unwired -> --check UNWIRED (exit 1); --session still exits 0
@@ -1372,18 +1379,17 @@ before=$(git config merge.rows.driver); chk --fix >/dev/null; after=$(git config
 # state 7 — --session wires the unset case too. Setting a repo-local config is exactly the class of
 # act --session exists for; the eol arm's session exemption is not copied because that one rewrites
 # file bytes.
-hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
-n0=$(awk -F'\t' '$3 == "merge-driver-set"' "$hl" 2>/dev/null | wc -l | tr -d ' ')
+n0=$(measure_health_lines --class merge-driver-set)
 git config --unset merge.rows.driver
 chk --session >/dev/null; rc=$?; got=$(git config merge.rows.driver)
 { [ "$rc" = 0 ] && [ "$got" = "$WANT" ]; } \
   && ck "AC10 --session wires the driver + exit 0" 1 || ck "AC10 --session wires the driver + exit 0" 0
 # TOOL-aGraftedHelix-8 AC4, the merge arm: one merge-driver-set line naming the session mode, and a
 # second --session over the wired driver appends none.
-n1=$(awk -F'\t' '$3 == "merge-driver-set"' "$hl" 2>/dev/null | wc -l | tr -d ' ')
-last=$(awk -F'\t' '$3 == "merge-driver-set" { d = $4 } END { print d }' "$hl" 2>/dev/null)
+n1=$(measure_health_lines --class merge-driver-set)
+last=$(read_health_lines --class merge-driver-set --last 1 | read_health_detail)
 chk --session >/dev/null
-n2=$(awk -F'\t' '$3 == "merge-driver-set"' "$hl" 2>/dev/null | wc -l | tr -d ' ')
+n2=$(measure_health_lines --class merge-driver-set)
 ck "U8 AC4 --session's merge auto-wire appends one merge-driver-set line, and a second run none" \
    "$([ "$n1" = "$((n0 + 1))" ] && [ "$n2" = "$n1" ] && [ "$last" = "merge.rows.driver · mode session" ] && echo 1 || echo 0)"
 cleanup
@@ -2093,12 +2099,11 @@ for t in hooks ours rows; do
            printf 'x\n' > ours.txt; printf 'ours.txt merge=ours\n' > .gitattributes; git add -A; git commit -q -m ours ;;
     rows)  key=merge.rows.driver; lbl='merge    '; git config core.hooksPath .git/gov/hooks; install_driver "${KP}" ;;
   esac
-  hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
   : > .git/config.lock
   out=$(chk --fix); rc=$?
   rm -f .git/config.lock
   got=$(git config "$key" 2>/dev/null || true)
-  n1=$(grep -c -e $'\thookspath-set\t' -e $'\tmerge-driver-set\t' "$hl" 2>/dev/null)
+  n1=$(( $(measure_health_lines --class hookspath-set) + $(measure_health_lines --class merge-driver-set) ))
   ck "LC8 AC2-3 $key write fails under --fix -> UNWIRED 'could not set $key', exit 1, no event, nothing set" \
      "$([ "$rc" = 1 ] && [ -z "$got" ] && [ "${n1:-0}" = 0 ] && printf '%s' "$out" | grep -qF "UNWIRED  $lbl — could not set $key" \
         && ! printf '%s' "$out" | grep -q '^FIXED' && echo 1 || echo 0)"
@@ -2133,10 +2138,9 @@ SSHURL=git@example.invalid:o/r.git
 # on exactly the machines TOOL-aLevelledCopy-7 protects (its S5; removing the seed's unset reds them).
 export GIT_SSH=/bin/false GIT_SSH_VARIANT=plink
 seed_ssh_fixture "$SSHURL"
-hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
 out=$(chk --session); got=$(git config --local core.sshCommand 2>/dev/null || true)
-n1=$(grep -c $'\tsshcommand-set\t' "$hl" 2>/dev/null); out2=$(chk --session)
-n2=$(grep -c $'\tsshcommand-set\t' "$hl" 2>/dev/null)
+n1=$(measure_health_lines --class sshcommand-set); out2=$(chk --session)
+n2=$(measure_health_lines --class sshcommand-set)
 ck "LC2 AC1 unset -> --session sets the derived value, prints FIXED, logs one sshcommand-set" \
    "$([ -n "$WANT" ] && [ "$got" = "$WANT" ] && [ "${n1:-0}" = 1 ] && printf '%s' "$out" | grep -q '^FIXED    ssh' && echo 1 || echo 0)"
 ck "LC2 AC1 ...a second --session prints ok and logs nothing more" \
@@ -2214,14 +2218,13 @@ cleanup
 # variable is exported inside the run's own subshell, so the next seed starts from none.
 for t in GIT_SSH GIT_SSH_VARIANT ssh.variant; do
   seed_ssh_fixture "$SSHURL"
-  hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
   case $t in
     GIT_SSH) ev=GIT_SSH=/bin/false ;;
     GIT_SSH_VARIANT) ev=GIT_SSH_VARIANT=ssh ;;
     *) ev=""; git config --global ssh.variant plink ;;
   esac
   out=$([ -z "$ev" ] || export "$ev"; chk --session); got=$(git config core.sshCommand 2>/dev/null || true)
-  n1=$(grep -c $'\tsshcommand-set\t' "$hl" 2>/dev/null)
+  n1=$(measure_health_lines --class sshcommand-set)
   ck "LC7 AC1-3 $t -> --session notes $t as the operator's choice, sets nothing, logs nothing" \
      "$([ -z "$got" ] && [ "${n1:-0}" = 0 ] && printf '%s' "$out" | grep -q "^note     ssh       — $t is the operator's choice of SSH program" \
         && ! printf '%s' "$out" | grep -q '^FIXED    ssh' && echo 1 || echo 0)"
@@ -2248,11 +2251,10 @@ cleanup
 # TOOL-aLevelledCopy-8 — the ssh arm's failure states. LC8 AC1: the lock (an empty config.lock, see
 # LC8 AC2-3) fails the write, which is UNWIRED under --fix (exit 1) and --session (exit 0) alike.
 seed_ssh_fixture "$SSHURL"
-hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
 : > .git/config.lock
 out=$(chk --fix); rc=$?; out2=$(chk --session); rc2=$?
 rm -f .git/config.lock
-got=$(git config core.sshCommand 2>/dev/null || true); n1=$(grep -c $'\tsshcommand-set\t' "$hl" 2>/dev/null)
+got=$(git config core.sshCommand 2>/dev/null || true); n1=$(measure_health_lines --class sshcommand-set)
 ck "LC8 AC1 core.sshCommand write fails -> UNWIRED 'could not set', --fix exit 1, --session exit 0, no event, nothing set" \
    "$([ "$rc" = 1 ] && [ "$rc2" = 0 ] && [ -z "$got" ] && [ "${n1:-0}" = 0 ] \
       && printf '%s' "$out" | grep -q '^UNWIRED  ssh       — could not set core.sshCommand' \
@@ -2342,22 +2344,20 @@ ck "LC3 AC2 --check names exactly the two 100644 hooks, pre-commit and post-merg
 # AC3: --fix over a hook carrying an UNSTAGED edit moves the mode and nothing else.
 read_hook_oids() { git ls-files -s .githooks/pre-commit .githooks/post-merge | awk '{print $2}' | tr '\n' ' '; }
 o_before=$(read_hook_oids); printf '# unstaged\n' >> .githooks/pre-commit
-hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
-out=$(chk --fix); n1=$(grep -c $'\thookmode-set\t' "$hl" 2>/dev/null)
+out=$(chk --fix); n1=$(measure_health_lines --class hookmode-set)
 modes=$(git ls-files -s .githooks/pre-commit .githooks/post-merge | awk '{print $1}' | tr '\n' ' ')
 cached=$(git diff --cached --numstat -- .githooks | awk '{print $1 $2}' | tr '\n' ' ')
 ck "LC3 AC3 --fix stages 100755 for both, oids unmoved, numstat 0 0, the edit unstaged, two hookmode-set" \
    "$([ "$modes" = '100755 100755 ' ] && [ "$(read_hook_oids)" = "$o_before" ] && [ "$cached" = '00 00 ' ] \
       && git diff --numstat -- .githooks/pre-commit | grep -q $'^1\t0\t' && [ "${n1:-0}" = 2 ] \
       && [ "$(printf '%s\n' "$out" | grep -c '^FIXED    hooks')" = 2 ] && echo 1 || echo 0)"
-out2=$(chk --fix); n2=$(grep -c $'\thookmode-set\t' "$hl" 2>/dev/null)
+out2=$(chk --fix); n2=$(measure_health_lines --class hookmode-set)
 ck "LC3 AC3 ...a second --fix repairs nothing and logs nothing" \
    "$([ "${n2:-0}" = 2 ] && ! printf '%s' "$out2" | grep -q '^FIXED    hooks' && echo 1 || echo 0)"
 cleanup
 
 seed_mode_fixture
-hl="$(git rev-parse --path-format=absolute --git-common-dir)/health.log"
-out=$(chk --session); rc=$?; n1=$(grep -c $'\thookmode-set\t' "$hl" 2>/dev/null)   # no log at all is zero
+out=$(chk --session); rc=$?; n1=$(measure_health_lines --class hookmode-set)   # no log at all is zero
 ck "LC3 AC4 --session reports both, exits 0, stages no mode and logs no event" \
    "$([ "$rc" = 0 ] && [ "$(read_mode_lines "$out" | grep -c .)" = 2 ] \
       && git ls-files -s .githooks/pre-commit | grep -q '^100644 ' && [ "${n1:-0}" = 0 ] && echo 1 || echo 0)"

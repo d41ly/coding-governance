@@ -1208,6 +1208,21 @@ def test_non_msys_row_is_signalled_by_taskkill():
 # ================================================================ the health log (TOOL-aGraftedHelix-8)
 
 
+def read_health_fields(repo):
+    """The health lines of `repo`'s journal, each a `[source, event, detail]` list, read through the runtime
+    kit's `journal.py read --producer health`, never by TAB position (TOOL-dWellOiledMachine-34 §8 F6); []
+    where no runtime kit resolves beside this one or the read prints nothing."""
+    from leak_shapes import resolve_kit_dir
+    try:
+        kit = resolve_kit_dir("runtime", "journal.py", HERE)
+    except LookupError:
+        return []
+    p = subprocess.run([sys.executable, os.path.join(str(kit), "journal.py"), "read", "--producer", "health"],
+                       cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    rows = [dict(f.split("=", 1) for f in line.split("\t") if "=" in f) for line in p.stdout.splitlines() if line]
+    return [[r.get("source"), r.get("class"), r.get("detail")] for r in rows]
+
+
 def test_health_appender_failures_return_none_with_one_note():
     """The reaper's copy of the I3 appender NEVER raises into its caller: a completed kill must not
     turn into a traceback because its log line could not be written. An empty path, a refused event
@@ -1264,8 +1279,7 @@ def test_sweep_logs_one_tree_killed_per_target_and_none_dry():
         reap.run_sweep(root, "reap-orphans", True)
         dry = os.path.exists(log)
         reap.run_sweep(root, "reap-orphans", False)
-        with open(log, encoding="utf-8") as fh:
-            lines = [l.rstrip("\n").split("\t") for l in fh]
+        lines = read_health_fields(root)
     except Exception as exc:  # a stub that no longer fits the chain is a FAIL, never a crash
         dry, lines = "raised %s: %s" % (type(exc).__name__, exc), []
     finally:
@@ -1273,7 +1287,7 @@ def test_sweep_logs_one_tree_killed_per_target_and_none_dry():
          classify_mod.scan_verdicts, reap.run_kill) = saved
         remove_tree(root)
     check("test_sweep_logs_one_tree_killed_per_target_and_none_dry",
-          (bool(log), dry, [l[1:] for l in lines]),
+          (bool(log), dry, lines),
           (True, False, [["reap", "tree-killed", "target 1 killed 4 survivors 0 unsignalable 0"]]))
 
 
@@ -2698,7 +2712,8 @@ def test_tether_logs_what_it_ended():
                     super().__init__(pid)
                     self.failure = "denied" if pid == denied else self.failure
 
-            log, sweeps = os.path.join(home, "health.log"), os.path.join(home, "sweeps.log")
+            subprocess.run(["git", "init", "-q", home], capture_output=True, timeout=60)
+            log, sweeps = reap.resolve_health_log(home), os.path.join(home, "sweeps.log")
             saved, tether.PIN = tether.PIN, Refused
             try:
                 report = run_end_once(tether, targets)
@@ -2708,8 +2723,7 @@ def test_tether_logs_what_it_ended():
             tether.write_outcomes(home, log, {p: (s, who) for p, s in targets.items()}, table, report)
             with open(sweeps, encoding="utf-8") as fh:
                 swept = [line.rstrip("\n").split("\t") for line in fh]
-            with open(log, encoding="utf-8") as fh:
-                health = [line.rstrip("\n").split("\t")[1:] for line in fh]
+            health = read_health_fields(home)
             with open(sweeps, "w", encoding="utf-8", newline="\n") as fh:
                 fh.writelines("%d\n" % n for n in range(tether.SWEEP_LOG_CAP_LINES))
             tether.add_sweep_line(home, "x")
@@ -2761,7 +2775,11 @@ def test_tether_reads_an_ending_target_as_gone():
                               stderr=subprocess.STDOUT)
             swept.communicate(timeout=120)
             log = reap.resolve_health_log(repo)
-            with open(os.path.join(os.path.dirname(log), "procmon", "sweeps.log"), encoding="utf-8") as fh:
+            # The registry's home is the common dir git prints, a read sharing nothing with
+            # `tether.resolve_home`, never the health log's folder under `runlog/` (TOOL-dWellOiledMachine-34 S8).
+            common = subprocess.run(["git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                    capture_output=True, text=True, encoding="utf-8", timeout=60).stdout.strip()
+            with open(os.path.join(common, "procmon", "sweeps.log"), encoding="utf-8") as fh:
                 words = [line.rstrip("\n").split("\t")[-1] for line in fh]
             health = ""
             if os.path.exists(log):

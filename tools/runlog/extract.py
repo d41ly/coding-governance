@@ -212,9 +212,13 @@ def _check_inside(path: pathlib.Path, root: pathlib.Path) -> bool:
 
 # ---------------------------------------------------------------------------------- locations
 
-def resolve_projects_root(env=None, platform=None, override=None) -> pathlib.Path:
+# >>> session_glob_py — canonical copy: extract.py in the runlog kit (byte-identical; gated)
+def resolve_projects_root(env=None, platform=None, override=None):
     """Where Claude Code keeps its transcripts: `override`, else `$CLAUDE_CONFIG_DIR/projects`, else the
     profile's `.claude/projects`. Every root is read from `env`, so a caller can aim all of them."""
+    import os
+    import pathlib
+    import sys
     if override:
         return pathlib.Path(override)
     env = os.environ if env is None else env
@@ -226,6 +230,35 @@ def resolve_projects_root(env=None, platform=None, override=None) -> pathlib.Pat
         raise ValueError("runlog: no transcripts root resolves: CLAUDE_CONFIG_DIR and the profile's "
                          "home are both unset; pass --transcripts")
     return pathlib.Path(home) / ".claude" / "projects"
+
+
+def read_session_hits(sid, projects_root):
+    """The main transcripts of `sid`, sorted, found by ONE glob of `<projects_root>/*/<sid>.jsonl`.
+
+    The id is shape-checked before any path sees it, a lowercase UUID, and a hit resolving outside
+    the root is refused by name: ValueError for both. No hit is an empty list, a state and not a
+    refusal (TOOL-dWellOiledMachine-34 S2)."""
+    import pathlib
+    import re
+    if not isinstance(sid, str) or re.fullmatch(
+            r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", sid) is None:
+        raise ValueError(f"runlog: {str(sid)[:80]!r} is not a session id; a session id is a lowercase "
+                         "UUID, and nothing else reaches a path")
+    root = pathlib.Path(projects_root)
+    inside = root.resolve()
+    hits = sorted(root.glob(f"*/{sid}.jsonl"))
+    outside = []
+    for hit in hits:
+        try:
+            if not hit.resolve().is_relative_to(inside):
+                outside.append(hit)
+        except OSError:
+            outside.append(hit)
+    if outside:
+        raise ValueError(f"runlog: session {sid} resolves outside the transcripts root through "
+                         f"{len(outside)} project dir(s), and nothing outside the root is read")
+    return hits
+# <<< session_glob_py
 
 
 # >>> node_home_py — canonical copy: node_home.py in gov's lib dir (byte-identical; gated)
@@ -317,16 +350,7 @@ def resolve_session_tree(sid, projects_root) -> SessionTree:
     The id is shape-checked before any path sees it, and a hit resolving outside the root is refused
     by name. No hit is a state, not a refusal: the tree comes back with `main` None.
     """
-    if not isinstance(sid, str) or SID_RE.fullmatch(sid) is None:
-        raise ValueError(f"runlog: {str(sid)[:80]!r} is not a session id; a session id is a lowercase "
-                         "UUID, and nothing else reaches a path")
-    root = pathlib.Path(projects_root)
-    inside = root.resolve()
-    hits = sorted(root.glob(f"*/{sid}.jsonl"))
-    outside = [h for h in hits if not _check_inside(h, inside)]
-    if outside:
-        raise ValueError(f"runlog: session {sid} resolves outside the transcripts root through "
-                         f"{len(outside)} project dir(s), and nothing outside the root is read")
+    hits = read_session_hits(sid, projects_root)
     if not hits:
         return SessionTree(sid=sid)
     main = max(hits, key=lambda p: (p.stat().st_size, p.as_posix()))

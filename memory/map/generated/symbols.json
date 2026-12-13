@@ -9028,6 +9028,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "check_key",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "check_key_conflicts",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
@@ -10066,11 +10071,6 @@
       "id": "check_pattern_name",
       "kind": "function",
       "file": "tools/policy/policy.py"
-    },
-    {
-      "id": "check_payload",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
     },
     {
       "id": "check_payload_shape",
@@ -12366,6 +12366,11 @@
       "id": "check_time_sources",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_token",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "check_token_case",
@@ -15621,6 +15626,11 @@
       "id": "derive_epoch_state",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "derive_ere",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "derive_ev_only_terms",
@@ -19168,6 +19178,16 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "derive_timeline",
+      "kind": "function",
+      "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "derive_timeline",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "derive_timeline_values",
       "kind": "function",
       "file": "tools/runlog/record.py"
@@ -19261,6 +19281,11 @@
       "id": "derive_trailered_message",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "derive_transcript_cell",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "derive_transition",
@@ -19471,6 +19496,11 @@
       "id": "derive_weakest_class",
       "kind": "function",
       "file": "tools/loop/claims.py"
+    },
+    {
+      "id": "derive_why_chain",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "derive_widenings",
@@ -23500,6 +23530,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/workspace.py"
     },
     {
@@ -23893,6 +23928,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "measure_health_lines",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
       "id": "measure_held",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -24076,6 +24116,11 @@
       "id": "measure_plan_marks",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "measure_pm_events",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "measure_population",
@@ -27103,6 +27148,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "read_act_fields",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "read_act_identity",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
@@ -27171,6 +27221,11 @@
       "id": "read_adapter_table",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "read_added_times",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "read_added_units",
@@ -29468,6 +29523,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "read_fleet_tag",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "read_fleet_user",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -29931,6 +29991,56 @@
       "id": "read_heading_anchors",
       "kind": "function",
       "file": "tools/govkit/steps/memory_retag.py"
+    },
+    {
+      "id": "read_health_detail",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
+      "id": "read_health_detail",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_health_detail",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "read_health_detail",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.test.sh"
+    },
+    {
+      "id": "read_health_fields",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "read_health_lines",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
+      "id": "read_health_lines",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_health_lines",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "read_health_lines",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.test.sh"
+    },
+    {
+      "id": "read_health_lines",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_held",
@@ -31828,6 +31938,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "read_pending_mtime",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "read_pending_rows",
       "kind": "function",
       "file": "tools/loop/adapt.py"
@@ -32508,6 +32623,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_producer_lines",
+      "kind": "function",
+      "file": "tools/runtime/journal.py"
+    },
+    {
       "id": "read_producer_rows",
       "kind": "function",
       "file": "tools/playbook/positional.py"
@@ -32653,6 +32773,11 @@
       "file": "tools/run-gates/held_halves.py"
     },
     {
+      "id": "read_record_causes",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "read_record_cells",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -32688,6 +32813,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_record_hits",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "read_record_keys",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -32711,6 +32841,11 @@
       "id": "read_record_kinds",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_record_path",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "read_record_paths",
@@ -33753,6 +33888,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_session_act",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "read_session_cli_version",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -33766,6 +33906,16 @@
       "id": "read_session_headers",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "read_session_hits",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "read_session_hits",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "read_session_id",
@@ -34288,6 +34438,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_stall_lines",
+      "kind": "function",
+      "file": "tools/unattended/stall-recorder.test.sh"
+    },
+    {
       "id": "read_stall_reset",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -34798,9 +34953,19 @@
       "file": "tools/policy/guard.py"
     },
     {
+      "id": "read_trace_events",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "read_trace_identity",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "read_trace_rows",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "read_tracked",
@@ -39498,6 +39663,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "render_trace_row",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "render_transition_conf",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -41766,6 +41936,11 @@
       "id": "resolve_projects_root",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "resolve_projects_root",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "resolve_python",
@@ -44625,6 +44800,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
     },
     {
@@ -45146,6 +45326,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
     },
     {
       "id": "run_git",
@@ -48223,6 +48408,11 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "run_trace",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "run_traced",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
@@ -48403,6 +48593,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "run_why",
+      "kind": "function",
+      "file": "tools/runtime/trace.py"
+    },
+    {
       "id": "run_widen",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -48456,6 +48651,11 @@
       "id": "run_worktree_remove",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "run_wr",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "run_write",
@@ -54263,6 +54463,11 @@
       "file": "tools/unattended/run-lease.js"
     },
     {
+      "id": "writeStallLine",
+      "kind": "function",
+      "file": "tools/unattended/stall-recorder.js"
+    },
+    {
       "id": "writeStamp",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -56916,6 +57121,11 @@
       "id": "write_retained_lines",
       "kind": "function",
       "file": "tools/runtime/journal.py"
+    },
+    {
+      "id": "write_retired_health_log",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
     },
     {
       "id": "write_return",

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Runnable check for stall-recorder.js — the `StopFailure` hook that appends one line per API-error
-# stall of a bound session to `<git-dir>/unattended/stall.<slug>.log`, and cannot block.
+# Runnable check for stall-recorder.js — the `StopFailure` hook that writes one `class=stall` journal
+# line per API-error stall of a bound session through the runtime kit's `journal.py write`
+# (TOOL-dWellOiledMachine-34 S7), and cannot block. Every line is read back through `journal.py read`.
 # Run: bash <prefix>/unattended/stall-recorder.test.sh   (exit 0 = all pass)
 #
 # WITHHELD FROM THE BAR AND FROM ADOPTERS, like every suite in this kit (kit.toml `project-owned`):
@@ -17,9 +18,10 @@
 # `last-stall:` line the real-driver arm reads back.
 #
 # EVERY ARM DRIVES ITS OWN TREE. The hook keys on a `.git`, a conf and a run-state record, so every
-# fixture is a scratch tree carrying exactly those and never the real tree: an arm that inherited
-# the real repository would bind or not depending on which session ran it. The hook is COPIED to a
-# scratch kit dir beside its module; no driver stub, because this hook never spawns one.
+# fixture is a scratch `git init` tree carrying exactly those and never the real tree: an arm that
+# inherited the real repository would bind or not depending on which session ran it. The hook is
+# COPIED to a scratch kit dir beside its module, with the runtime kit's `journal.py` copied to the
+# sibling dir the hook looks in; no driver stub, because this hook never spawns one.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # >>> derive_self_rel — canonical copy: kit-rel.sh in gov's lib dir (byte-identical; gated)
@@ -40,7 +42,7 @@ KIT_REL=$(derive_self_rel "$HERE") || { echo "stall-recorder.test: not inside a 
 # STALL_RECORDER_TEST_GITTMP is the real-driver arm's: its `git init` fixture wants a SHORT path on
 # Windows, where the scratchpad's is long enough to break git.
 TMP="${STALL_RECORDER_TEST_TMP:-$(mktemp -d)}"; trap 'rm -rf "$TMP"' EXIT
-GITTMP="${STALL_RECORDER_TEST_GITTMP:-$TMP}"
+GITTMP="${STALL_RECORDER_TEST_GITTMP:-$TMP}"; mkdir -p "$GITTMP"
 pass=0; fail=0
 print_ok()   { echo "ok   $1"; pass=$((pass+1)); }
 print_bad()  { echo "FAIL $1"; fail=$((fail+1)); }
@@ -297,18 +299,23 @@ TESTPY=$(resolve_python) || { echo "stall-recorder.test: no usable python"; exit
 # for the wrong reason.
 resolve_native() { cygpath -m "$1" 2>/dev/null || printf '%s' "$1"; }
 
-# THE KIT COPY: the hook and its module, nothing else.
-KIT="$TMP/kit"; mkdir -p "$KIT"
+# THE KIT COPY: the hook and its module, and the runtime kit's journal writer in the sibling dir the
+# hook resolves, `../runtime/journal.py` (stall-recorder.js's JOURNAL). The runtime kit is found
+# through the resolver, never spelled; the copy's dir name is the one the hook joins.
+RT_SRC=$(resolve_kit_dir "$TESTPY" runtime journal.py "$HERE") || { echo "stall-recorder.test: no runtime kit beside this one"; exit 2; }
+RT_SRC="$(cd "$HERE" && git rev-parse --show-toplevel)/$RT_SRC/journal.py"
+KIT="$TMP/kit/${HERE##*/}"; mkdir -p "$KIT" "$TMP/kit/runtime"
 cp "$HERE/stall-recorder.js" "$HERE/run-lease.js" "$KIT/" 2>/dev/null
+cp "$RT_SRC" "$TMP/kit/runtime/" 2>/dev/null
 HOOK="$KIT/stall-recorder.js"
 SID="11111111-2222-3333-4444-555555555555"
 
-# build_fixture <phase> <session-fact> -> a scratch tree: .git/HEAD, a conf, one record whose
+# build_fixture <phase> <session-fact> -> a scratch `git init` tree: a conf, one record whose
 # `## Run facts` region carries the phase and the session fact.
 build_fixture() {
-  local d; d=$(mktemp -d "$TMP/fxFix.XXXXXX")
-  mkdir -p "$d/.git" "$d/memory/builds/fxFix"
-  printf 'ref: refs/heads/fxFix\n' > "$d/.git/HEAD"
+  local d; d=$(mktemp -d "$GITTMP/fxFix.XXXXXX")
+  git init -q "$d" || { print_bad "git init failed under $d"; return 1; }
+  mkdir -p "$d/memory/builds/fxFix"
   printf 'MEMORY_ROOT=memory\n' > "$d/.unattended.conf"
   printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: %s\nsession: %s\n\n## Parked\n' "$1" "$2" > "$d/memory/builds/fxFix/RUN.md"
   printf '%s' "$d"
@@ -328,16 +335,12 @@ run_hook() {
   case "$1" in *'"session_id"'*) ;; *) print_bad "the payload builder produced nothing"; OUT=""; ERR=""; RC=99; return;; esac
   OUT=$(printf '%s' "$1" | node "$HOOK" 2>"$TMP/err"); RC=$?; ERR=$(cat "$TMP/err")
 }
-derive_sidecar() { printf '%s/.git/unattended/stall.fxFix.log' "$1"; }
-measure_lines() { grep -c '' "$1" 2>/dev/null || echo 0; }
-# read_field <file> <n> — field n (1-based) of the LAST line, split on the first three spaces.
-read_field() { "$TESTPY" -c 'import sys
-ls=[l for l in open(sys.argv[1],encoding="utf-8").read().splitlines() if l.strip()]
-print(ls[-1].split(" ",3)[int(sys.argv[2])-1])' "$1" "$2"; }
-# check_payload <file> <payload> — `same` when the last line's tail parses deep-equal to the payload.
-check_payload() { "$TESTPY" -c 'import json,sys
-ls=[l for l in open(sys.argv[1],encoding="utf-8").read().splitlines() if l.strip()]
-print("same" if json.loads(ls[-1].split(" ",3)[3])==json.loads(sys.argv[2]) else "differs")' "$1" "$2"; }
+derive_sidecar() { printf '%s/.git/unattended/stall.fxFix.log' "$1"; }   # the retired home, never written
+# read_stall_lines <tree> — the tree's `class=stall` journal lines, through the copied `journal.py read`.
+read_stall_lines() { (cd "$1" && "$TESTPY" "$TMP/kit/runtime/journal.py" read --producer runtime --class stall 2>/dev/null) | tr -d '\r'; }
+measure_lines() { read_stall_lines "$1" | grep -c ''; }
+# read_field <tree> <key> — that key's value on the tree's LAST stall line.
+read_field() { read_stall_lines "$1" | tail -n 1 | awk -F'\t' -v k="$2=" '{ for (i = 1; i <= NF; i++) if (index($i, k) == 1) print substr($i, length(k) + 1) }'; }
 # ---- arms ----------------------------------------------------------------------------------------
 
 # ---- AC1: an unbound session — no record names it — exits 0 silently and writes nothing. The
@@ -348,82 +351,79 @@ check_same "AC1 unbound rc" "$RC" "0"
 # FOREIGN_PREFIX_PROBE (TOOL-aRepatriatedFork-52 S1): the arm above ran the subject, and a probe stops here.
 if [ "${FOREIGN_PREFIX_PROBE:-0}" = 1 ]; then echo "foreign-prefix-probe: stopped after 1 arm"; [ "${fail:-0}" = 0 ] && echo "PASS (${pass:-1} assertions)" || echo "FAIL (${pass:-1} assertions)"; [ "${fail:-0}" = 0 ] && exit 0; exit 1; fi
 check_same "AC1 unbound stdout empty" "$OUT" ""
-[ ! -e "$(derive_sidecar "$F")" ] && print_ok "AC1 unbound writes no sidecar" || print_bad "AC1 unbound wrote $(derive_sidecar "$F")"
+check_same "AC1 unbound writes no stall line" "$(measure_lines "$F")" "0"
 run_hook "$(build_payload "$F" '{"session_id":"absent","error":"rate_limit"}')"
 check_same "AC1 the literal absent never binds" "$OUT" ""
-[ ! -e "$(derive_sidecar "$F")" ] && print_ok "AC1 the literal absent writes no sidecar" || print_bad "AC1 the literal absent wrote a line"
+check_same "AC1 the literal absent writes no stall line" "$(measure_lines "$F")" "0"
 
-# ---- AC2: a bound session with `error` rate_limit — rc 0, empty stdout, ONE line whose third
-# ---- field is the class and whose tail parses deep-equal to the payload fed.
+# ---- AC2: a bound session with `error` rate_limit — rc 0, empty stdout, ONE `class=stall` journal
+# ---- line keyed by the session, the slug and the class (TOOL-dWellOiledMachine-34 AC3), and no
+# ---- sidecar. RED against the sidecar writer: no journal line, and the sidecar written.
 F=$(build_fixture BUILDING "$SID")
-P=$(build_payload "$F" '{"error":"rate_limit"}')
-run_hook "$P"
+run_hook "$(build_payload "$F" '{"error":"rate_limit"}')"
 check_same "AC2 bound rc" "$RC" "0"
 check_same "AC2 bound stdout empty" "$OUT" ""
-check_same "AC2 one sidecar line" "$(measure_lines "$(derive_sidecar "$F")")" "1"
-check_same "AC2 second field is the session" "$(read_field "$(derive_sidecar "$F")" 2)" "$SID"
-check_same "AC2 third field is the class" "$(read_field "$(derive_sidecar "$F")" 3)" "rate_limit"
-check_same "AC2 the tail parses deep-equal to the payload" "$(check_payload "$(derive_sidecar "$F")" "$P")" "same"
-# the utc is the driver's --park spelling: second precision, Z
-check_same "AC2 first field is a second-precision utc" \
-  "$(read_field "$(derive_sidecar "$F")" 1 | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$')" "1"
+check_same "AC2 one stall line" "$(measure_lines "$F")" "1"
+check_same "AC2 the line is the runtime producer's" "$(read_field "$F" p)" "runtime"
+check_same "AC2 keyed by the session" "$(read_field "$F" session)" "$SID"
+check_same "AC2 keyed by the slug" "$(read_field "$F" slug)" "fxFix"
+check_same "AC2 the class is the error" "$(read_field "$F" error)" "rate_limit"
+[ ! -e "$(derive_sidecar "$F")" ] && print_ok "AC2 no stall.<slug>.log is written" || print_bad "AC2 the retired sidecar was written"
 
-# ---- AC3: no `error` key, `error` as an object, `error` as an empty string — `unknown` each time,
-# ---- and the payload still shows what was there.
+# ---- AC3: no `error` key, `error` as an object, `error` as an empty string — `unknown` each time.
 F=$(build_fixture BUILDING "$SID")
 run_hook "$(build_payload "$F")"
 check_same "AC3 no error key rc" "$RC" "0"
-check_same "AC3 no error key reads unknown" "$(read_field "$(derive_sidecar "$F")" 3)" "unknown"
-P=$(build_payload "$F" '{"error":{"type":"rate_limit","retry":3}}')
-run_hook "$P"
-check_same "AC3 an object reads unknown" "$(read_field "$(derive_sidecar "$F")" 3)" "unknown"
-check_same "AC3 the object rides the payload" "$(check_payload "$(derive_sidecar "$F")" "$P")" "same"
+check_same "AC3 no error key reads unknown" "$(read_field "$F" error)" "unknown"
+run_hook "$(build_payload "$F" '{"error":{"type":"rate_limit","retry":3}}')"
+check_same "AC3 an object reads unknown" "$(read_field "$F" error)" "unknown"
 run_hook "$(build_payload "$F" '{"error":""}')"
-check_same "AC3 an empty string reads unknown" "$(read_field "$(derive_sidecar "$F")" 3)" "unknown"
-check_same "AC3 three lines" "$(measure_lines "$(derive_sidecar "$F")")" "3"
+check_same "AC3 an empty string reads unknown" "$(read_field "$F" error)" "unknown"
+check_same "AC3 three lines" "$(measure_lines "$F")" "3"
 
-# ---- AC4: whitespace in the class is folded to `-`, so the payload keeps its field position.
+# ---- AC4: whitespace in the class is folded to `-`, so the value stays one token.
 F=$(build_fixture BUILDING "$SID")
-P=$(build_payload "$F" '{"error":"server error 500"}')
-run_hook "$P"
-check_same "AC4 whitespace folded" "$(read_field "$(derive_sidecar "$F")" 3)" "server-error-500"
-check_same "AC4 the payload still parses" "$(check_payload "$(derive_sidecar "$F")" "$P")" "same"
+run_hook "$(build_payload "$F" '{"error":"server error 500"}')"
+check_same "AC4 whitespace folded" "$(read_field "$F" error)" "server-error-500"
 
 # ---- AC5: stdin that is not JSON — rc 0, empty stdout, nothing written; and no session_id.
 F=$(build_fixture BUILDING "$SID")
 OUT=$(printf 'not json' | node "$HOOK" 2>/dev/null); RC=$?
 check_same "AC5 unparseable stdin rc" "$RC" "0"
 check_same "AC5 unparseable stdin stdout empty" "$OUT" ""
-[ ! -e "$(derive_sidecar "$F")" ] && print_ok "AC5 unparseable stdin writes nothing" || print_bad "AC5 unparseable stdin wrote a line"
+check_same "AC5 unparseable stdin writes nothing" "$(measure_lines "$F")" "0"
 OUT=$(printf '{"hook_event_name":"StopFailure","error":"rate_limit","cwd":"%s"}' "$(resolve_native "$F")" | node "$HOOK" 2>/dev/null); RC=$?
 check_same "AC5 no session_id rc" "$RC" "0"
-[ ! -e "$(derive_sidecar "$F")" ] && print_ok "AC5 no session_id writes nothing" || print_bad "AC5 no session_id wrote a line"
+check_same "AC5 no session_id writes nothing" "$(measure_lines "$F")" "0"
 
-# ---- AC6: two payloads append in order with the first unchanged; a worktree's `.git` FILE routes
-# ---- the line to the per-worktree git dir it names.
+# ---- AC6: two payloads append in order with the first unchanged; a linked worktree's stall lands in
+# ---- the journal under the COMMON dir, the runlog's one home, read the same from either checkout.
 F=$(build_fixture BUILDING "$SID")
-P1=$(build_payload "$F" '{"error":"rate_limit"}'); run_hook "$P1"
-FIRST=$(head -n 1 "$(derive_sidecar "$F")")
-P2=$(build_payload "$F" '{"error":"overloaded"}'); run_hook "$P2"
-check_same "AC6 two lines" "$(measure_lines "$(derive_sidecar "$F")")" "2"
-check_same "AC6 the first line is unchanged" "$(head -n 1 "$(derive_sidecar "$F")")" "$FIRST"
-check_same "AC6 the second line is the second class" "$(read_field "$(derive_sidecar "$F")" 3)" "overloaded"
-F=$(build_fixture BUILDING "$SID")
-mkdir -p "$F/wt-git"; mv "$F/.git/HEAD" "$F/wt-git/HEAD"; rmdir "$F/.git"
-printf 'gitdir: %s\n' "$(resolve_native "$F/wt-git")" > "$F/.git"
 run_hook "$(build_payload "$F" '{"error":"rate_limit"}')"
+FIRST=$(read_stall_lines "$F" | head -n 1)
+run_hook "$(build_payload "$F" '{"error":"overloaded"}')"
+check_same "AC6 two lines" "$(measure_lines "$F")" "2"
+check_same "AC6 the first line is unchanged" "$(read_stall_lines "$F" | head -n 1)" "$FIRST"
+check_same "AC6 the second line is the second class" "$(read_field "$F" error)" "overloaded"
+F=$(build_fixture BUILDING "$SID"); W="$F-wt"
+( cd "$F" && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git add -A \
+    && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git -c user.name=t -c user.email=t@t.test -c commit.gpgsign=false commit -q -m fx \
+    && git worktree add -q -b wt "$W" ) >/dev/null 2>&1 || print_bad "AC6 no linked worktree could be added under $F"
+run_hook "$(build_payload "$W" '{"error":"rate_limit"}')"
 check_same "AC6 worktree rc" "$RC" "0"
-[ -f "$F/wt-git/unattended/stall.fxFix.log" ] && print_ok "AC6 the line landed under the named git dir" || print_bad "AC6 no line under $F/wt-git"
-check_same "AC6 exactly one stall.fxFix.log under the fixture" "$(find "$F" -name 'stall.fxFix.log' | grep -c '')" "1"
+check_same "AC6 the worktree's line is read from the main checkout" "$(measure_lines "$F")" "1"
+check_same "AC6 ...and from the worktree, one journal" "$(measure_lines "$W")" "1"
+check_same "AC6 no stall.fxFix.log anywhere under either checkout" "$(find "$F" "$W" -name 'stall.fxFix.log' | grep -c '')" "0"
 
-# ---- §5: an UNWRITABLE sidecar — one stderr sentence, rc 0, nothing on stdout.
+# ---- §5: an UNWRITABLE journal — a file where `runlog/` goes. One stderr sentence, rc 0, nothing on
+# ---- stdout, and the file untouched.
 F=$(build_fixture BUILDING "$SID")
-printf 'a file where the directory goes\n' > "$F/.git/unattended"
+printf 'a file where the directory goes\n' > "$F/.git/runlog"
 run_hook "$(build_payload "$F" '{"error":"rate_limit"}')"
 check_same "unwritable rc" "$RC" "0"
 check_same "unwritable stdout empty" "$OUT" ""
-check_hit "$ERR" "sidecar-unwritable" "unwritable says so on stderr"
-check_same "unwritable wrote nothing" "$(cat "$F/.git/unattended")" "a file where the directory goes"
+check_hit "$ERR" "journal-unwritten" "unwritable says so on stderr"
+check_same "unwritable wrote nothing" "$(cat "$F/.git/runlog")" "a file where the directory goes"
 
 # ---- S4 / AC13: the fragment registers StopFailure under `*`, and the suite is withheld.
 check_same "S4 fragment event StopFailure" "$(grep -c '"event": "StopFailure"' "$HERE/stall-recorder.fragment.json")" "1"
@@ -432,11 +432,18 @@ check_same "AC13 the suite is withheld by the descriptor" "$(grep -c 'stall-reco
 
 # ---- AC10: ONE arm against the REAL driver, on a `git init` fixture seeded by the adopter suite's
 # ---- own seed() — extracted as one function, never the suite — which commits once so HEAD is
-# ---- born and the driver's clock probe is live. Before the payload `last-stall: none`; after it,
-# ---- the `last-stall:` line equals the sidecar's last line, both read from the fixture.
+# ---- born and the driver's clock probe is live; the runtime kit's journal.py is copied to the sibling
+# ---- dir both the hook and the driver resolve. Before the payload `last-stall: none`; after it, the
+# ---- `last-stall:` line equals the journal's last stall line with its TABs as spaces, both read from
+# ---- the fixture (TOOL-dWellOiledMachine-34 AC3). RED against a driver still reading the sidecar.
 TR_T=${KIT_REL%/*}; [ "$TR_T" = "$KIT_REL" ] && TR_T=""; [ -z "$TR_T" ] || TR_T="$TR_T/"
 eval "$(sed -n '/^seed() {/,/^}/p' "$HERE/adopt-unattended.test.sh")"
 FR="$GITTMP/real"; rm -rf "$FR"; mkdir -p "$GITTMP"; seed "$FR" >/dev/null 2>&1
+mkdir -p "$FR/${TR_T}runtime" && cp "$RT_SRC" "$FR/${TR_T}runtime/"
+# The driver's `--liveness` checks the slug against the memory-tree kit's slug grammar, which the seed's
+# stub checklist dir does not carry, so the kit is copied over it whole, found through the resolver.
+MT_SRC=$(resolve_kit_dir "$TESTPY" memory-tree id_grammar.py "$HERE") \
+  && cp -r "$(cd "$HERE" && git rev-parse --show-toplevel)/$MT_SRC/." "$FR/${TR_T}${MT_SRC##*/}/"
 mkdir -p "$FR/memory/builds/fxFix"
 printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: BUILDING\nbranch-ref: refs/heads/main\nsession: %s\npid: absent\n\n## Parked\n' "$SID" > "$FR/memory/builds/fxFix/RUN.md"
 if [ -f "$FR/$KIT_REL/stall-recorder.js" ] && [ -f "$FR/$KIT_REL/unattended.sh" ]; then
@@ -445,11 +452,12 @@ if [ -f "$FR/$KIT_REL/stall-recorder.js" ] && [ -f "$FR/$KIT_REL/unattended.sh" 
   OUT=$(printf '%s' "$(build_payload "$FR" '{"error":"rate_limit"}')" | node "$FR/$KIT_REL/stall-recorder.js" 2>"$TMP/err"); RC=$?
   check_same "AC10 real-driver rc" "$RC" "0"
   check_same "AC10 real-driver stdout empty" "$OUT" ""
-  LAST=$(tail -n 1 "$(derive_sidecar "$FR")"); LAST=${LAST%$'\r'}
-  AFTER=$( cd "$FR" && bash "$KIT_REL/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^last-stall: //p' )
-  [ -n "$LAST" ] && print_ok "AC10 the sidecar holds a line" || print_bad "AC10 the sidecar is empty"
-  check_same "AC10 last-stall equals the sidecar's last line" "$AFTER" "$LAST"
-  check_same "AC10 the reader kept the payload whole" "$(printf '%s' "$AFTER" | grep -c 'rate_limit {"session_id"')" "1"
+  LAST=$(read_stall_lines "$FR" | tail -n 1 | tr '\t' ' ')
+  AFTER=$( cd "$FR" && bash "$KIT_REL/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^last-stall: //p' | tr -d '\r' )
+  [ -n "$LAST" ] && print_ok "AC10 the journal holds a stall line" || print_bad "AC10 the journal holds no stall line"
+  check_same "AC10 last-stall equals the journal's last stall line" "$AFTER" "$LAST"
+  check_same "AC10 the line is keyed by the slug and carries the class" "$(printf '%s' "$AFTER" | grep -c ' slug=fxFix error=rate_limit')" "1"
+  [ ! -e "$(derive_sidecar "$FR")" ] && print_ok "AC10 no sidecar was written" || print_bad "AC10 the retired sidecar was written"
 else
   print_bad "AC10 the seed did not place the hook and the driver under $FR/$KIT_REL"
 fi

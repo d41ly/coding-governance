@@ -285,7 +285,8 @@ It is a warning and never a refusal, and so is the tick line beside it.
 
 A relaunch appends one `run-resumed` line, a launch that failed one `resume-failed` line, and a
 live pid the tick spared one `stale-live-pid` line per tick, to the
-health log under the git common dir that the orientation card counts; the driver appends
+health log, `runlog/health.log` under the git common dir, the journal's `health` producer that the
+orientation card counts (`TOOL-dWellOiledMachine-34`); the driver appends
 `claim-taken-over` when it takes over a stale claim (`TOOL-aGraftedHelix-8`), and
 `spec-tokens-lock-broken` when it breaks a stale `spec-tokens.<slug>.lock` a dispatch took, under that
 lock's guard, or `spec-tokens-guard-cleared` when it removes a guard a crashed writer left
@@ -299,16 +300,19 @@ header of the `health_log_sh` block in `lib-unattended.sh`.
 ## The sidecar
 
 `<git-dir>/unattended/` is where the keepalive actors write, and it is the WORKTREE's git dir,
-never the common dir, because a run lives in one worktree. Five kinds, one file per run each:
-`stop.<slug>.log`, one JSON line per stop the stop-guard decided (unit 3); `stall.<slug>.log`, one
-line per API-error end the stall-recorder saw (unit 4); `resume.<slug>.log`, one attempt line per
-tick, with the launcher `resume.<slug>.<utc>.sh` and its `.out` beside it (unit 5). The first three
-are append-only and never tracked; read by `--liveness`, `--status`, `--landed` and the tick.
-The fourth, `liveness.<slug>.json`, is the stop-guard's cache of the driver's `--liveness` stdout
+never the common dir, because a run lives in one worktree. Four kinds, one file per run each:
+`stop.<slug>.log`, one JSON line per stop the stop-guard decided (unit 3); `resume.<slug>.log`, one
+attempt line per tick, with the launcher `resume.<slug>.<utc>.sh` and its `.out` beside it (unit 5).
+Those two are append-only and never tracked; read by `--liveness`, `--status`, `--landed` and the tick.
+The stall-recorder no longer writes `stall.<slug>.log` here: each API-error end it sees is one
+`class=stall` line keyed `session=`, `slug=` and `error=` in the runtime kit's journal
+(`runlog/runtime.log`), and `--liveness` prints the slug's newest as `last-stall:`
+(`TOOL-dWellOiledMachine-34` S7). An old `stall.<slug>.log` is read by nothing and may be deleted.
+The third, `liveness.<slug>.json`, is the stop-guard's cache of the driver's `--liveness` stdout
 (`TOOL-aLightenedLoop-5`): one entry, rewritten whole, keyed on a hash of every input that verdict
 reads, a LIVE entry expiring before a fresh read could say STALE. Only the stop-guard reads it, and
 `STOP_GUARD_LIVENESS_CACHE=off` in the hook's environment stops it being read or written.
-The fifth, `mail-notice.<slug>.log`, is the notice stamp (`KICK-dKeptSession-21`): rewritten whole by
+The fourth, `mail-notice.<slug>.log`, is the notice stamp (`KICK-dKeptSession-21`): rewritten whole by
 `--mail notice` after every notice that fetched, its first line the `mailbox.notice` and
 `mailbox.fetch-seconds` values that notice read and the bash that ran it, then one line per unread
 message; its mtime is the age of the build's local mail copy. Only the `mail-notice.js` hook reads it,

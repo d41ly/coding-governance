@@ -48,12 +48,23 @@ failure.
 
 ### The producers and the record kind
 
-`PRODUCER_FILES` names four files under `runlog/` in the git common dir: `driver.log`, `gates.log`,
-`pushes.log` and `runtime.log`. That pocket is `record-kind.journal`, whose schema is grammar v1; its
-registry row is the memory-tree kit's landed `runlog-journal` row, unchanged.
+`PRODUCER_FILES` names five files under `runlog/` in the git common dir: `driver.log`, `gates.log`,
+`pushes.log`, `runtime.log` and `health.log`, the last the health log's appenders writing grammar v1
+keyed `act=` or `session=` (TOOL-dWellOiledMachine-34 S8). That pocket is `record-kind.journal`, whose
+schema is grammar v1; its registry row is the memory-tree kit's landed `runlog-journal` row, unchanged.
+The pocket also holds `health.v0.log`, a node's retired `<git-common-dir>/health.log` moved there by
+the bar runner's first step, outside grammar v1 and read by nothing.
 
 **What reads the journal** (`point.journal-readers`): a reader opens a producer file only through
-`read_journal` and parses no line itself. `runlog` is its first reader.
+`read_journal` and parses no line itself. `runlog` is its first reader. A shell or JavaScript reader
+runs the read verb, which prints the matching lines through `read_journal` (TOOL-dWellOiledMachine-34 S7):
+
+```bash
+python <this kit>/journal.py read [--producer <p>] [--class <c>] [--key <k=v>]... [--since <epoch>] [--last <n>]
+```
+
+Every producer is read where none is named, the lines ordered by `t`; a file's refused lines are counted
+on stderr as `journal — unreadable · <file> · <n> line(s)`.
 
 ### The runtime's line
 

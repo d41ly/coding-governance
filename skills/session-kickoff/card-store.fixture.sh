@@ -1194,8 +1194,12 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
       && printf '%s - %s:%s \n' "$dead" "${HOSTNAME:-}" "${OSTYPE:-}" > "$lk/pid.door" \
       || { echo "card-store: no lock could be planted at $lk"; exit 2; }
     run_card_route TOOL-tFix-1; rc=$?
-    print_card_held "AC11 dead: a lock left by an ended process is broken: the append exits 0, its route written, and health.log holds card-lock-broken" \
-      "$([ "$rc" = 0 ] && [ "$(measure_card_units "$(read_card_copy "$R" t1)")" = 1 ] && grep -q 'card-lock-broken' "$R/.git/health.log" 2>/dev/null && [ ! -d "$lk" ]; echo $?)" ;;
+    # The health log is the journal's `health` producer, read through the runtime kit's read verb
+    # (TOOL-dWellOiledMachine-34 §8 F6), never at its old home.
+    jr=$(ROOT="$GOVROOT" MC_DIR="$HERE" resolve_kit_file runtime journal.py)
+    print_card_held "AC11 dead: a lock left by an ended process is broken: the append exits 0, its route written, and the health producer holds card-lock-broken" \
+      "$([ "$rc" = 0 ] && [ "$(measure_card_units "$(read_card_copy "$R" t1)")" = 1 ] && [ -n "$jr" ] \
+        && [ -n "$(cd "$R" && "$PY" "$jr" read --producer health --class card-lock-broken 2>/dev/null)" ] && [ ! -d "$lk" ]; echo $?)" ;;
   incident)
     # KICK-aKeptRoute-3 AC1, AC2: TOOL-aTetheredBrood-51's sequence, once, over the real card engine and
     # the real scratch-guard.js. The kickoff routes one unit and publishes; a second unit is rostered and

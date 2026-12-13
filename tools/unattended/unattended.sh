@@ -13063,7 +13063,7 @@ print_liveness() { # slug
 LV_STATE=""; LV_DREF=""; LV_SID=""; LV_PID=""; LV_KID=""; LV_ALIVE=""; LV_MOVE=""; LV_SRC=""; LV_TP=""
 LV_LAST=""; LV_STALE=""; LV_VERDICT=""; LV_DEAD=""
 derive_liveness() { # slug · run-state file · recorded phase -> 0 with LV_*, 1 with LV_DEAD
-  local slug="$1" rel="$2" ph="$3" state d dref w sid pid kid alive newest src dead sidecar f tp last stale verdict lc hw
+  local slug="$1" rel="$2" ph="$3" state d dref w sid pid kid alive newest src dead tp last stale verdict lc hw
   LV_STATE=""; LV_VERDICT=""; LV_DEAD=""
   # THE REF THE ANCESTRY TEST USES, resolved whether or not the test runs, so a skipped test is
   # announced as `unresolved` rather than read as `live`. The remote-tracking ref when it exists,
@@ -13116,22 +13116,21 @@ derive_liveness() { # slug · run-state file · recorded phase -> 0 with LV_*, 1
   # THE SIGNALS are `derive_last_move`'s — commit, write, gate log, the queue's heartbeat, the
   # transcript and the session's sub-agent transcripts — the one clock this verb,
   # `check_lease_fresh` and `--status` share, so a bar queued at the turnstile and a session waiting
-  # on its Workflow read LIVE here and in the matrix at once. The stall log below still needs the
-  # sidecar root, derived again here: a dead derivation is already named by the clock, so this one
-  # only has to be empty.
+  # on its Workflow read LIVE here and in the matrix at once.
   derive_last_move "$sid"
   dead="$LM_DEAD"; newest="$LM_NEWEST"; src="$LM_SOURCE"; tp="$LM_TRANSCRIPT"
-  sidecar=$(resolve_sidecar_dir) || sidecar=""
   # TOOL-dDerivedDocket-62 S2 - WHICH WORKTREE HOLDS THE SLUG. A HEAD this worktree cannot read is a
   # dead probe like the clocks' own: whether this copy is the run's is then unanswerable, and a
   # verdict printed over it would be a guess an actor that kills then acts on.
   hw=0; resolve_holder_worktree "$rel" || hw=$?
   if [ "$hw" = 1 ] && [ "$HW_HEAD" = unreadable ] && [ -z "$dead" ]; then dead="git symbolic-ref -q HEAD"; fi
   if [ -n "$dead" ]; then LV_DEAD="$dead"; return 1; fi
-  # THE LAST RECORDED STALL, verbatim and uninterpreted: the stall-recorder writes the file and this
-  # verb reads its last line. Absent or empty is `none`, a value and not a refusal.
-  last=none; f="$sidecar/stall.$slug.log"
-  if [ -s "$f" ]; then last=$(tail -n 1 -- "$f"); last=${last%$'\r'}; fi
+  # THE LAST RECORDED STALL, uninterpreted: the stall-recorder writes a `class=stall` journal line
+  # keyed `slug=` and this verb reads the slug's newest one through the runtime kit's read verb
+  # (TOOL-dWellOiledMachine-34 S7), its TABs printed as spaces. None, or no runtime kit, is `none`, a
+  # value and not a refusal.
+  last=$(cd "$ROOT" && run_runtime_tool journal.py read --producer runtime --class stall --key "slug=$slug" --last 1) || last=""
+  last=${last%$'\r'}; last=${last//$'\t'/ }; [ -n "$last" ] || last=none
   stale=no; [ $((TC_NOW - newest)) -gt "$RESUME_STALE_BOUND" ] && stale=yes
   # ELSEWHERE SECOND, after TERMINAL alone: a recorded or observed terminal reads the same in every
   # copy, while a sibling copy of an acting verdict is B1's double drive, and a sibling copy holds

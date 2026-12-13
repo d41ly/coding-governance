@@ -1252,3 +1252,92 @@ edge-check = "commit-msg"
 ```
 
 To see every case run, use `python commit_keys.py --selftest` from the runtime kit's folder.
+
+## Tracing a key: `gov trace`, `gov why` and `trace.rows`
+
+Two read-only verbs answer "what happened to this?" and "why did it happen?" from the tracked records,
+the commits, the journal and the transcripts. Run them from the runtime kit's folder, or as `gov trace`
+and `gov why`:
+
+```text
+python trace.py trace <key>
+python trace.py why <key>
+```
+
+A key is any one of:
+
+- an act id, `act-` and 12 hex digits;
+- a harness session id;
+- a commit sha;
+- a record id, such as `TOOL-x-3`;
+- an item instance key, such as `item.fx.unit@TOOL-x-3#0a1b2c3d`.
+
+A key that starts with `-`, holds a space or runs past 256 characters is refused with
+`trace — refused · … is no key`.
+
+**`trace <key>`** prints one row per event, oldest first:
+
+```text
+<utc> · <source> · <kind> · <subject> · <detail>
+```
+
+The sources are the records that name the key in a header edge (`Caused-by`, `Made-by`, `Serves`) or in
+an act record's `Act`, `Session`, `Cause` or `Transcript` field; the act's pending record on this node;
+the commits whose `Gov-Act:` or `Gov-Session:` trailer names the key or its act; the journal lines keyed
+`act=` or `session=` for it; and the act's transcript. A key nothing names prints
+`trace — none · no record names <key>`.
+
+**Every row is filled.** No row prints with an empty cell. Two words stand in where a value cannot be read:
+
+- `not-local: node <x>`: the transcript lives on node `x`, not on this one.
+- `pruned`: the journal line is older than the `runtime.journal` window, so its fields are not shown.
+
+**`trace.rows`** bounds how many rows a trace prints. The newest rows are kept, and the cut is said on a
+line ahead of them: `trace — <n> earlier row(s) beyond trace.rows <k>`.
+
+- `60`: the newest 60 rows.
+- `120` (the default): the newest 120 rows.
+- `all`: every row, never cut.
+
+```toml
+[trace]
+rows = "all"
+```
+
+A value the policy kit cannot read gives 120, with one `trace — NOTE · …` line naming why.
+
+**`why <key>`** walks upward from the key, one record per hop: the act, the act's item instance key
+(`Cause`), its work order, the unit's spec, and the ask the spec's status line `closes` or `advances`. It
+prints one `why — <hop> · <id> · <source>` line per hop and stops when a record names no cause or a key
+repeats. A hop that no tracked file and no pending record holds ends the chain with
+`why — end · <id> · no record`.
+
+### The health and stall logs, folded into the journal
+
+The health log and the stall log are now journal lines, read with the same verb as every other producer
+file:
+
+```text
+python journal.py read [--producer <p>] [--class <c>] [--key <k=v>]… [--since <epoch>] [--last <n>]
+```
+
+- **The health log** is `runlog/health.log` under the git common dir, the `health` producer. Each
+  self-heal is one line:
+  `v=1 t=<epoch> p=health ev=once class=<event> source=<source> act=<act> detail=<detail>`. The line
+  carries `session=<id>` instead of `act=` outside an act, or `session=none` where neither is known. The
+  orientation card's `health —` line reads it through `journal.py read --producer health`.
+- **The stall log** is a `class=stall` line in `runlog/runtime.log`, keyed `session=`, `slug=` and
+  `error=`. `unattended.sh --liveness <slug>` prints the slug's newest one as `last-stall:`. The old
+  sidecar `<git-dir>/unattended/stall.<slug>.log` is read by nothing, and you may delete it.
+
+**The old health log's move.** At its start, before any leg, every bar run moves a node's old
+`<git common dir>/health.log` to `<git common dir>/runlog/health.v0.log`, unchanged. It moves nothing
+when `health.v0.log` already exists. The moved lines are kept but no reader opens them. To reverse the
+move, run this from the repository:
+
+```text
+mv "$(git rev-parse --git-common-dir)/runlog/health.v0.log" "$(git rev-parse --git-common-dir)/health.log"
+```
+
+Reverse it only together with the change that made the move: while that change is in place, the next bar
+run moves the file again.

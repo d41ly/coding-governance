@@ -14,6 +14,11 @@ any byte is written. `write_retained_lines(path, cutoff)` drops one producer fil
 
     python journal.py write <class> <key=value>...        # exit 0 written, 2 refused naming the rule
     python journal.py prune [--repo <root>] [--now <epoch>]
+    python journal.py read [--producer <p>] [--class <c>] [--key <k=v>]... [--since <epoch>] [--last <n>]
+
+`read` prints the matching lines of the cwd clone's producer files, every producer where none is
+named, through `read_journal`, so no reader parses a line itself (TOOL-dWellOiledMachine-34 S7); a
+file's refused lines are counted on stderr, `journal — unreadable · <file> · <n> line(s)`.
 
 ponytail: one writer behind a CLI, no native shell or JavaScript twin, until a hook's latency budget
 measures the interpreter spawn as too slow.
@@ -82,7 +87,7 @@ REQUIRED_KEYS = ("t", "p", "ev")
 # linked worktree and the primary tree of one clone write and read the same files.
 JOURNAL_DIR = "runlog"
 PRODUCER_FILES = {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log",
-                  "runtime": "runtime.log"}
+                  "runtime": "runtime.log", "health": "health.log"}
 
 # Compiled ONCE, at import. The parser calls only these objects' methods, so reading a journal of any
 # length compiles nothing per line — the self-test counts that by patching `re.compile`.
@@ -470,6 +475,34 @@ def run_prune(root, now):
     return 0
 
 
+def read_producer_lines(producers, cls=None, keys=(), since=None, last=None, root=None):
+    """-> (lines, notes): the lines of `producers`' files in the clone holding `root` (default: the
+    cwd) whose `class` is `cls` where given, which carry every `(key, value)` of `keys`, and whose `t`
+    is at or after `since` where given, each re-rendered by `render_line`, ordered by `t` (file order
+    within one `t`), the newest `last` where given. `notes` names each file's refused lines, never
+    one of them: a reader parses no line itself (TOOL-dWellOiledMachine-34 S7)."""
+    base = resolve_journal_root(root)
+    found, notes = [], []
+    for name in producers:
+        j = read_journal(base / PRODUCER_FILES[name])
+        if j.bad:
+            notes.append(f"journal — unreadable · {PRODUCER_FILES[name]} · {j.bad} line(s)")
+        for ln in j.lines:
+            f = ln.fields
+            if cls is not None and f.get("class") != cls:
+                continue
+            if any(f.get(k) != v for k, v in keys):
+                continue
+            if since is not None and float(f["t"]) < since:
+                continue
+            found.append((float(f["t"]), render_line(f)))
+    found.sort(key=lambda pair: pair[0])
+    lines = [text for _t, text in found]
+    if last is not None:
+        lines = lines[-last:] if last else []
+    return lines, notes
+
+
 def main(argv):
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", newline="\n")
@@ -481,10 +514,32 @@ def main(argv):
     pr = sub.add_parser("prune", help=f"drop every producer file's lines older than {RETENTION_KEY}")
     pr.add_argument("--repo", default=".")
     pr.add_argument("--now", type=float, default=None, help="the epoch the retention counts back from")
+    rd = sub.add_parser("read", help="print the matching lines of the producer files, through read_journal")
+    rd.add_argument("--producer", choices=sorted(PRODUCER_FILES), default=None)
+    rd.add_argument("--class", dest="cls", default=None)
+    rd.add_argument("--key", action="append", default=[], metavar="key=value")
+    rd.add_argument("--since", type=float, default=None, help="the epoch the oldest line printed may carry")
+    rd.add_argument("--last", type=int, default=None, help="print only the newest n matching lines")
     args = ap.parse_args(argv)
     try:
         if args.verb == "prune":
             return run_prune(args.repo, time.time() if args.now is None else args.now)
+        if args.verb == "read":
+            keys = []
+            for pair in args.key:
+                key, sep, value = pair.partition("=")
+                if not sep or not _check_key(key):
+                    raise ValueError(f"--key {pair[:40]!r} is not key=value")
+                keys.append((key, value))
+            if args.last is not None and args.last < 0:
+                raise ValueError(f"--last {args.last} is below 0")
+            lines, notes = read_producer_lines([args.producer] if args.producer else list(PRODUCER_FILES),
+                                               args.cls, keys, args.since, args.last)
+            for note in notes:
+                print(note, file=sys.stderr)
+            for line in lines:
+                print(line)
+            return 0
         fields = {}
         for pair in args.pairs:
             key, sep, value = pair.partition("=")

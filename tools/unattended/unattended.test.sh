@@ -282,6 +282,12 @@ refuse_wrong_shell() {
 # <<< refuse_wrong_shell
 refuse_wrong_shell || exit 2
 _rkd_py=$(resolve_python) || { echo "FAIL no usable python, so the sibling kits cannot be resolved"; exit 2; }
+# THE HEALTH LOG is the journal's `health` producer (TOOL-dWellOiledMachine-34 S8), so its lines are read
+# through the runtime kit's read verb and never by TAB position or at the old home (§8 F6):
+# `read_health_lines <repo> [args]` prints the repo's matching health lines, oldest first.
+RT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" runtime journal.py "$HERE") || exit 2
+RT_JOURNAL="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$RT_KIT_DIR/journal.py"
+read_health_lines() { local r=$1; shift; (unset GIT_DIR GIT_WORK_TREE; cd "$r" && "$_rkd_py" "$RT_JOURNAL" read --producer health "$@" 2>/dev/null) | tr -d '\r'; }
 MT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" memory-tree gen_build_index.py "$HERE") || exit 2
 MT_KIT="${MT_KIT_DIR##*/}"
 # THE RECORD DOOR'S WRITER (TOOL-dWellOiledMachine-58 §8 F7). Every coordination write the driver makes is
@@ -11406,15 +11412,21 @@ out=$(run --liveness tRun)
 hit "$out" "last-move-source: write"
 hit "$out" "stale: no"
 rm -f scratch.txt
-# AC7 — the last recorded stall, verbatim, from the sidecar under the WORKTREE's git dir; absent
-# is `none`. This unit only reads the file; the line is written by hand here.
-SIDECAR="$(git rev-parse --git-dir)/unattended"; mkdir -p "$SIDECAR"
-printf '2026-09-16T00:00:00Z fixture-session rate_limit {}\n' > "$SIDECAR/stall.tRun.log"
-out=$(run --liveness tRun)
-hit "$out" "last-stall: 2026-09-16T00:00:00Z fixture-session rate_limit {}"
-rm -f "$SIDECAR/stall.tRun.log"
+# AC7 — the last recorded stall: the slug's newest `class=stall` journal line, read through the
+# runtime kit's read verb, its TABs as spaces (TOOL-dWellOiledMachine-34 S7, AC3); absent is `none`.
+# A sidecar `stall.tRun.log` is planted too, and never read. The lines are written here through the
+# journal writer, the stall-recorder's own CLI.
 out=$(run --liveness tRun)
 hit "$out" "last-stall: none"
+SIDECAR="$(git rev-parse --git-dir)/unattended"; mkdir -p "$SIDECAR"
+printf '2026-09-16T00:00:00Z sidecar-session rate_limit {}\n' > "$SIDECAR/stall.tRun.log"
+"$_rkd_py" "$RT_JOURNAL" write stall session=older-session slug=tRun error=overloaded >/dev/null
+"$_rkd_py" "$RT_JOURNAL" write stall session=other-session slug=tOther error=overloaded >/dev/null
+"$_rkd_py" "$RT_JOURNAL" write stall session=fixture-session slug=tRun error=rate_limit >/dev/null
+out=$(run --liveness tRun)
+hit  "$out" " p=runtime ev=once class=stall session=fixture-session slug=tRun error=rate_limit"
+miss "$out" "sidecar-session"
+rm -f "$SIDECAR/stall.tRun.log"
 # AC1 — no slug is check_slug's.
 out=$(run --liveness); rc=$?
 same "AC1 no slug exits 1" "$rc" "1"
@@ -20769,19 +20781,19 @@ if pm_rel=$(resolve_kit_dir "$_rkd_py" "$pm_home" post-merge.sh "$HERE" 2>/dev/n
   (unset GIT_DIR GIT_WORK_TREE; git init -q "$pm_d/r")
   pm_c=$(unset GIT_DIR GIT_WORK_TREE; git -C "$pm_d/r" rev-parse --path-format=absolute --git-common-dir)
   pm_call='set -u; REMOTE_BOUND=60; . "$PM_HL"; . "$PM_GF"; write_dir_lock "$PM_C/gov-feed.lock" t1 10 node'
-  pm_ev='$2 == "unattended" && $3 == e { k++ } END { print k + 0 }'
+  measure_pm_events() { read_health_lines "$pm_d/r" --key source=unattended --class "$1" | grep -c ''; }
   for pm_v in gf red; do
     # ---- AC1: a planted lock whose `until` passed five seconds ago.
-    rm -rf "$pm_c/gov-feed.lock" "$pm_c/gov-feed.lock.break" "$pm_c/health.log"
+    rm -rf "$pm_c/gov-feed.lock" "$pm_c/gov-feed.lock.break" "$pm_c/runlog/health.log"
     mkdir "$pm_c/gov-feed.lock"; echo "$((EPOCHSECONDS - 5))" >"$pm_c/gov-feed.lock/until"; echo w-dead >"$pm_c/gov-feed.lock/owner"
     env -i PATH="$PATH" PM_HL="$pm_d/hl.sh" PM_GF="$pm_d/$pm_v.sh" PM_C="$pm_c" bash -c "$pm_call" 2>"$pm_d/$pm_v.err1"; pm_rc=$?
-    pm_r1="$pm_rc $(cat "$pm_c/gov-feed.lock/owner" 2>/dev/null) $(cat "$pm_c/health.log" 2>/dev/null | awk -F'\t' -v e=node-lock-broken "$pm_ev")"
+    pm_r1="$pm_rc $(cat "$pm_c/gov-feed.lock/owner" 2>/dev/null) $(measure_pm_events node-lock-broken)"
     # ---- AC2: a stale lock under a guard aged two minutes.
-    rm -rf "$pm_c/gov-feed.lock" "$pm_c/health.log"
+    rm -rf "$pm_c/gov-feed.lock" "$pm_c/runlog/health.log"
     mkdir "$pm_c/gov-feed.lock" "$pm_c/gov-feed.lock.break"; echo "$((EPOCHSECONDS - 5))" >"$pm_c/gov-feed.lock/until"
     touch -d "@$((EPOCHSECONDS - 120))" "$pm_c/gov-feed.lock.break"
     env -i PATH="$PATH" PM_HL="$pm_d/hl.sh" PM_GF="$pm_d/$pm_v.sh" PM_C="$pm_c" bash -c "$pm_call" 2>"$pm_d/$pm_v.err2"; pm_rc=$?
-    pm_r2="$pm_rc $([ -e "$pm_c/gov-feed.lock.break" ] && echo left || echo gone) $(cat "$pm_c/health.log" 2>/dev/null | awk -F'\t' -v e=node-guard-cleared "$pm_ev")"
+    pm_r2="$pm_rc $([ -e "$pm_c/gov-feed.lock.break" ] && echo left || echo gone) $(measure_pm_events node-guard-cleared)"
     case "$pm_v" in gf) pm_gf1=$pm_r1; pm_gf2=$pm_r2 ;; *) pm_red1=$pm_r1; pm_red2=$pm_r2 ;; esac
   done
   same "DPR36 AC1 a stale node lock broken with no ROOT exits 0, owned by the caller, one node-lock-broken line" "$pm_gf1" "0 t1 1"
@@ -21026,7 +21038,7 @@ same "DPR41 the scratch copy carries its two staged lines" \
   "$(grep -c "^KIT_DIR=\"$HERE\"\$" "$ch_copy/tip.sh") $(grep -c '^  if false && \[ -n "${CL_QUEUED#\*' "$ch_copy/tip.sh")" "1 1"
 for ch_v in green red; do
   ch_drv=$SCRIPT; [ "$ch_v" = green ] || ch_drv="$ch_copy/tip.sh"
-  write_lease_fixture; rm -f "$ch_d/health.log"
+  write_lease_fixture; rm -f "$ch_d/runlog/health.log"
   SCRIPT=$ch_drv run_lease_arm acquire build tOn >/dev/null
   mv "$LF/origin.git" "$LF/away.git"
   SCRIPT=$ch_drv run_lease_arm acquire build tOff >/dev/null
@@ -21046,7 +21058,7 @@ for ch_v in green red; do
   git --git-dir="$LF/origin.git" update-ref refs/gov/leases/tOy/build "$ch_fc"
   ch_fl=$(SCRIPT=$ch_drv run_lease_arm flush); ch_frc=$?
   ch_ac2="$ch_frc $(read_lease_field tOff/build status) $([ "$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tOff/build^ 2>/dev/null)" = "$ch_c1" ] && echo parent || echo no-parent) $(read_lease_field tOn/build status) $(read_lease_field tOn/build epoch) $(grep -c '' "$ch_d/gov-queue.log")"
-  ch_ac4="$(printf '%s\n' "$ch_fl" | grep -c '^lease — tOy/build · yield · ') $(grep -c 'lease-yielded' "$ch_d/health.log" 2>/dev/null) $([ "$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tOy/build)" = "$ch_fc" ] && echo foreign || echo moved)"
+  ch_ac4="$(printf '%s\n' "$ch_fl" | grep -c '^lease — tOy/build · yield · ') $(read_health_lines "$LF/c1" --class lease-yielded | grep -c '') $([ "$(git --git-dir="$LF/origin.git" rev-parse refs/gov/leases/tOy/build)" = "$ch_fc" ] && echo foreign || echo moved)"
   if [ "$ch_v" = green ]; then
     same "DPR41 AC3 a re-run offline acquire leaves one queue line" "$ch_n3" "1"
     hit  "$ch_out" "lease — queued — already · tOff/build"
@@ -24016,14 +24028,14 @@ printf '%s\n' '#!/usr/bin/env bash' "h='$pr_h'" \
   'esac' "exec '$pr_cp' \"\$@\"" >"$pr_h/bin/cp"
 chmod +x "$pr_h/bin/cp"
 pr_bound=$(awk -F= '/^NODE_LOCK_BOUND=/{print $2; exit}' "$HERE/lib-unattended.sh")
-pr_hl="$(git -C "$dm_c1" rev-parse --path-format=absolute --git-common-dir | tr -d '\r')/health.log"
+pr_hl="$dm_c1"   # the clone whose health lines the read verb prints (TOOL-dWellOiledMachine-34 §8 F6)
 pr_kept=""; pr_gone=""; pr_dirty=""; pr_out=""; pr_rb=""; pr_ra=""; pr_t0=0; pr_t1=0
 for pr_n in 1 2 3; do
   rm -rf "$pr_h/once" "$pr_h/held" "$pr_h/release"
   if [ -e "$pr_h/once" ] || [ -e "$pr_h/held" ] || [ -e "$pr_h/release" ]; then pr_dirty=$pr_n; break; fi
   printf 'Place the request race, zq-race-marker-48-%s, on 2026-11-19\n' "$pr_n" > "$LF/a.md"
   printf 'Place the request race, zq-race-marker-48-%s, on 2026-11-20\n' "$pr_n" > "$LF/b.md"
-  pr_e0=0; [ ! -f "$pr_hl" ] || pr_e0=$(grep -c '' "$pr_hl")
+  pr_e0=$(read_health_lines "$pr_hl" | grep -c '')
   PATH="$pr_h/bin:$PATH" RQ_SID=qA run_request_arm --request "$LF/a.md" >"$pr_h/a.out" & pr_pa=$!
   pr_end=$((EPOCHSECONDS + 30))
   until [ -e "$pr_h/held" ] || [ "$EPOCHSECONDS" -ge "$pr_end" ]; do sleep 0.05; done
@@ -24031,7 +24043,7 @@ for pr_n in 1 2 3; do
   if [ ! -e "$pr_h/held" ]; then touch "$pr_h/release"; wait "$pr_pa"; pr_gone=1; break; fi
   pr_out=$(PATH="$pr_h/bin:$PATH" RQ_SID=qB run_request_arm --request "$LF/b.md"); pr_rb=$?; pr_t1=$EPOCHSECONDS
   touch "$pr_h/release"; wait "$pr_pa"; pr_ra=$?
-  pr_broke=0; [ ! -f "$pr_hl" ] || pr_broke=$(tail -n "+$((pr_e0 + 1))" "$pr_hl" | grep 'node-lock-broken' | grep -c 'requests\.lock')
+  pr_broke=$(read_health_lines "$pr_hl" | tail -n "+$((pr_e0 + 1))" | grep 'node-lock-broken' | grep -c 'requests\.lock')
   if [ "$((pr_t1 - pr_t0))" -le "${pr_bound:-0}" ] && [ "$pr_broke" = 0 ]; then pr_kept=$pr_n; break; fi
   echo "DPR52 placed race attempt $pr_n discarded as a placement overrun: B ended $((pr_t1 - pr_t0)) s after the hold, the bound ${pr_bound:-unread} s$([ "$pr_broke" = 0 ] || echo ", node-lock-broken on requests.lock")"
 done

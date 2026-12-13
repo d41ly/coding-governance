@@ -181,6 +181,17 @@ ceiling = 60
 verb = "next"
 run = "next.py"
 
+# `gov trace <key>` and `gov why <key>` (TOOL-dWellOiledMachine-34 S2, S5): reads that name no next step.
+[[command]]
+verb = "trace"
+run = "trace.py"
+terminal = true
+
+[[command]]
+verb = "why"
+run = "trace.py"
+terminal = true
+
 # THE `runtime bindings fixtures` LEG (TOOL-dWellOiledMachine-39 S10): `bindings.py --fixture` plants every
 # binding case in a bare remote and its clones under the temp dir. It enforces principle.p35 (§8 F6): what
 # lives on one node only reads `not-local`, never passed.

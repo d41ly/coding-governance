@@ -16,28 +16,42 @@
  *
  * THE KEY is run-lease.js's: the payload's `session_id` against the `session:` fact of every
  * run-state record under `<MEMORY_ROOT>/builds/<slug>/RUN.md`. No record binds: exit 0, nothing
- * written. A bound run gets ONE appended line in `<git-dir>/unattended/stall.<slug>.log`:
+ * written. A bound run gets ONE journal line in the runtime producer's `runlog/runtime.log`, through
+ * the runtime kit's writer CLI (TOOL-dWellOiledMachine-34 S7), never parsed or spelled here:
  *
- *   <utc> <session> <error-class-or-unknown> <the whole stdin JSON, compact>
+ *   python journal.py write stall session=<id> slug=<slug> error=<error-class-or-unknown>
  *
- * The first three fields are space-free by construction, so a reader that splits on the first
- * three spaces gets the payload whole; `--liveness` prints the LAST line verbatim as `last-stall:`.
+ * `--liveness` prints the slug's last such line as `last-stall:`, read back through `journal.py read`.
+ * The old sidecar `<git-dir>/unattended/stall.<slug>.log` is retired as a write home.
  *
  * ONE FIELD IS ASSUMED, AND IT IS UNVERIFIED. The `StopFailure` stdin was never measured on this
  * fleet; the harness documentation shows an `error` field carrying the matcher value, inferred
- * from the page's pattern rather than quoted. The hook tries `error` and falls back to `unknown`,
- * and the whole compact payload rides the line for that reason: the first recorded stall is the
- * measurement, and a later reader parses what was actually handed over.
+ * from the page's pattern rather than quoted. The hook tries `error` and falls back to `unknown`.
  *
  * WHAT THIS DOES NOT CHECK. It does not grade the run's phase, does not resume, notify or block,
  * and does not prove it is WIRED — the adopter's `--check` and `check-hook-destinations.sh` own
- * that. An unwritable sidecar prints one stderr sentence, which the harness discards, and exits 0;
- * an uncaught error exits 0. Every failure path is silence.
+ * that. A journal write no python runs, or one the writer refuses, prints one stderr sentence, which
+ * the harness discards, and exits 0; an uncaught error exits 0. Every failure path is silence.
  */
 'use strict'
 
 const path = require('path')
+const { spawnSync } = require('child_process')
 const lease = require(path.join(__dirname, 'run-lease.js'))
+
+// ponytail: the runtime kit is found as this kit's sibling, the way dispatch.js finds the policy kit;
+// an install that homes the two kits apart records no stall, and says so on stderr.
+const JOURNAL = path.join(__dirname, '..', 'runtime', 'journal.py')
+
+/** -> true when the runtime journal took one `stall` line; dispatch.js's writeHookFailure's launcher order. */
+function writeStallLine(root, sessionId, slug, cls) {
+  const args = [JOURNAL, 'write', 'stall', `session=${sessionId}`, `slug=${slug}`, `error=${cls}`]
+  for (const py of [process.env.GOV_PYTHON, 'python3', 'python', 'py'].filter(Boolean)) {
+    const r = spawnSync(py, args, { cwd: root, encoding: 'utf8', timeout: 20000, windowsHide: true })
+    if (!r.error && (r.status === 0 || r.status === 2)) return r.status === 0
+  }
+  return false
+}
 
 const KIT_STALL_RECORDER_VERSION = '1.0'
 const CLASS_UNKNOWN = 'unknown'
@@ -71,15 +85,11 @@ function main() {
     if (!memoryRoot) process.exit(0)
     const leases = lease.resolveLease(repo.root, memoryRoot, sessionId)
     const cls = extractErrorClass(data)
-    const line = `${lease.renderUtc()} ${sessionId} ${cls} ${JSON.stringify(data)}`
     // Two records claiming one session cannot come from the driver; a hand-edited tree that
     // produces them is recorded under each, the way stop-guard.js reads them all.
     for (const l of leases) {
-      const sidecar = lease.deriveSidecarPath(repo.gitDir, 'stall', l.slug)
-      try {
-        lease.writeSidecarLine(sidecar, line)
-      } catch (e) {
-        process.stderr.write(`stall-recorder: sidecar-unwritable — ${sidecar}: ${e && e.message ? e.message : e}; ` +
+      if (!writeStallLine(repo.root, sessionId, l.slug, cls)) {
+        process.stderr.write(`stall-recorder: journal-unwritten — ${JOURNAL} took no stall line for ${l.slug}; ` +
           'the stall is not recorded, and this hook cannot block.\n')
       }
     }

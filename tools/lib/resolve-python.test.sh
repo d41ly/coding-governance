@@ -250,6 +250,7 @@ UNATTENDED_DIR=$(resolve_kit_dir "$REALPY" unattended check-unattended.sh "$HERE
 RUNGATES_DIR=$(resolve_kit_dir "$REALPY" run-gates run-gates.sh "$HERE") || exit 2
 MEMTREE_DIR=$(resolve_kit_dir "$REALPY" memory-tree id_grammar.py "$HERE") || exit 2
 RUNTIME_DIR=$(resolve_kit_dir "$REALPY" runtime journal.py "$HERE") || exit 2
+RUNLOG_DIR=$(resolve_kit_dir "$REALPY" runlog extract.py "$HERE") || exit 2
 
 # ---- 1b. THE FLOOR, BEHAVIOUR (TOOL-dSafePassage-11) ---------------------------------------------
 # The floor is READ from its one declaration here, never typed, so a later raise moves no line of
@@ -518,6 +519,8 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 journal_grammar_py|$ROOT/$RUNTIME_DIR/journal.py|$RUNTIME_DIR/journal
 redaction_py|$ROOT/$RUNTIME_DIR/redaction.py|$RUNTIME_DIR/redaction
 node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
+timeline_py|$ROOT/$RUNTIME_DIR/trace.py|$RUNTIME_DIR/trace
+session_glob_py|$ROOT/$RUNLOG_DIR/extract.py|$RUNLOG_DIR/extract
 "
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
@@ -644,6 +647,10 @@ node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
 # node_home_py (TOOL-dWellOiledMachine-61 S1) is a per-user state directory outside every repository
 # and the node home, extracted at its second instance: runlog's extract.py, whose store it resolves,
 # and the runtime kit's profile.py, whose profile.toml lives in the node home, each carry it inline.
+# timeline_py and session_glob_py (TOOL-dWellOiledMachine-34 S4, S2) are the one timeline engine,
+# canonical in the runtime kit's trace.py and carried by runlog's model.py, whose run model sorts through
+# it, and the transcript glob, canonical in runlog's extract.py and carried by trace.py: neither kit
+# imports the other, the runlog kit being copy-installed and the runtime kit importing no sibling kit.
 #
 # EVERY BLOCK IN A FILE IS GRADED, not the first (TOOL-aRepatriatedFork-47 S5). `blk` takes the
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one
@@ -979,21 +986,32 @@ pfx_sh=$(printf '%s\n' "$PFX_ROWS" | bash -c '. "$1"; while IFS="|" read -r s t 
 [ "$pfx_py" = "$pfx_want" ] || bad "the Python {prefix} canonical disagrees with the contract table: $(printf '%s' "$pfx_py" | tr '\n' ' ')"; ok
 [ "$pfx_sh" = "$pfx_want" ] || bad "the shell {prefix} canonical disagrees with the contract table: $(printf '%s' "$pfx_sh" | tr '\n' ' ')"; ok
 
-# ---- 2c. THE HEALTH LOG, BEHAVIOUR (TOOL-aGraftedHelix-8) ------------------------------------------
-# Parity holds each inline copy to its canonical; this holds the two CANONICALS to one I3 format. Both
-# append to one scratch log, and every line must be four TAB fields under I3's stamp with its detail
-# folded; then each language over both sides of the cap: a 499-line log takes one append untrimmed,
-# a 500-line one keeps its newest 250 and then appends. WHAT THIS DOES NOT CHECK: any writer's call
-# site, which belongs to the suite of the kit that writes it, nor a refused write's NOTE line.
-hl="$TMP/health.log"; : > "$hl"
-bash -c '. "$1"; add_health_event "$2" check-wiring hookspath-set "$3"' _ "$HERE/health-log.sh" "$hl" $'a\tb\nc'
-"$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import health_log; health_log.add_health_event(sys.argv[2], "reap", "tree-killed", sys.argv[3])' "$HERE" "$hl" $'c\rd'
-[ "$(grep -c . "$hl")" = 2 ] || bad "the two canonicals did not append two lines to one log: $(grep -c . "$hl")"; ok
-[ -z "$(awk -F'\t' 'NF != 4' "$hl")" ] || bad "a health line is not four TAB fields: $(awk -F'\t' 'NF != 4' "$hl" | head -1)"; ok
-[ "$(cut -f1 "$hl" | grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+]00:00$')" = 2 ] \
-  || bad "a canonical stamps outside I3's spelling: $(cut -f1 "$hl" | tr '\n' ' ')"; ok
-[ "$(cut -f2- "$hl" | tr '\t\n' '|;')" = "check-wiring|hookspath-set|a b c;reap|tree-killed|c d;" ] \
-  || bad "the canonicals disagree on the source, event or folded detail: $(cut -f2- "$hl" | tr '\t\n' '|;')"; ok
+# ---- 2c. THE HEALTH LOG, BEHAVIOUR (TOOL-aGraftedHelix-8, TOOL-dWellOiledMachine-34 S8) ------------
+# Parity holds each inline copy to its canonical; this holds the two CANONICALS to one grammar-v1 line
+# (AC4). Both append to one scratch clone's `<common>/runlog/health.log`, which neither makes ahead of
+# the append: the shell one under GOV_ACT, the Python one with neither GOV_ACT nor the session variable.
+# Every line must pass the runtime kit's journal grammar (`check_line`), and the runtime kit's read verb
+# over the `health` producer must print each one's producer, event, source, key (`act=` the act, else
+# `session=none`) and folded detail, a backslash doubled; then each language over both sides of the cap:
+# a 499-line log takes one append untrimmed, a 500-line one keeps its newest 250 and then appends. RED
+# where a line carries no key, fails the grammar or lands outside `runlog/`. WHAT THIS DOES NOT CHECK:
+# any writer's call site, which belongs to the suite of the kit that writes it, nor a refused write's
+# NOTE line.
+HC="$TMP/hc"; git init -q "$HC"
+hl=$(bash -c '. "$1"; resolve_health_log "$2"' _ "$HERE/health-log.sh" "$HC"); hl=${hl%$'\r'}
+[ "${hl%/runlog/health.log}" != "$hl" ] || bad "the shell canonical resolves the log outside runlog/: $hl"; ok
+GOV_ACT=act-0123456789ab bash -c '. "$1"; add_health_event "$2" check-wiring hookspath-set "$3"' _ "$HERE/health-log.sh" "$hl" $'a\tb\nc'
+env -u GOV_ACT -u CLAUDE_CODE_SESSION_ID "$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import health_log; health_log.add_health_event(health_log.resolve_health_log(sys.argv[2]), "reap", "tree-killed", sys.argv[3])' "$HERE" "$HC" $'c\rd\\e'
+[ "$(grep -c . "$hl" 2>/dev/null)" = 2 ] || bad "the two canonicals did not append two lines to one log: $(grep -c . "$hl" 2>/dev/null)"; ok
+hc_bad=$("$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import journal
+for n, line in enumerate(open(sys.argv[2], encoding="utf-8").read().split("\n")[:-1], 1):
+    why = journal.check_line(line)
+    if why:
+        print(n, why)' "$ROOT/$RUNTIME_DIR" "$hl" 2>&1)
+[ -z "$hc_bad" ] || bad "a health line fails the journal grammar: $hc_bad"; ok
+hc_got=$(cd "$HC" && "$REALPY" -B "$ROOT/$RUNTIME_DIR/journal.py" read --producer health 2>&1 | tr -d '\r' | cut -f3- | tr '\t\n' '|;')
+[ "$hc_got" = 'p=health|ev=once|class=hookspath-set|source=check-wiring|act=act-0123456789ab|detail=a b c;p=health|ev=once|class=tree-killed|source=reap|session=none|detail=c d\\e;' ] \
+  || bad "the canonicals disagree on the producer, event, source, key or folded detail: $hc_got"; ok
 for lang in sh py; do
   for start in 499 500; do
     seq 1 "$start" > "$hl"
@@ -1001,7 +1019,7 @@ for lang in sh py; do
       sh) bash -c '. "$1"; add_health_event "$2" run-gates retry-passed x' _ "$HERE/health-log.sh" "$hl" ;;
       py) "$REALPY" -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import health_log; health_log.add_health_event(sys.argv[2], "reap", "tree-killed", "x")' "$HERE" "$hl" ;;
     esac
-    case "$start" in 499) want="500 1 4" ;; *) want="251 251 4" ;; esac
+    case "$start" in 499) want="500 1 8" ;; *) want="251 251 8" ;; esac
     got="$(grep -c . "$hl") $(head -1 "$hl") $(tail -1 "$hl" | awk -F'\t' '{print NF}')"
     [ "$got" = "$want" ] || bad "the $lang appender over a $start-line log left '$got' (lines, first line, last line's fields), not '$want'"; ok
   done

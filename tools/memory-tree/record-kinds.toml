@@ -621,10 +621,10 @@ purpose = { pending = "TOOL-dTotalRecall-110" }
 name = "health-logs"
 tag = "record.health-logs"
 layer = "layer.runtime"
-home = ["<git-common-dir>/health.log", "<git-common-dir>/procmon-stamp"]
+home = "<git-common-dir>/procmon-stamp"
 id-rule = ""
 schema = { form = "rows", fields = [] }
-writer = "health-log.sh"
+writer = "procmon-hook.js"
 readers = []
 readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
 lifecycle = "out"

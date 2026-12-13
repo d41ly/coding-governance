@@ -115,7 +115,7 @@ REQUIRED_KEYS = ("t", "p", "ev")
 # linked worktree and the primary tree of one clone write and read the same files.
 JOURNAL_DIR = "runlog"
 PRODUCER_FILES = {"driver": "driver.log", "gates": "gates.log", "pushes": "pushes.log",
-                  "runtime": "runtime.log"}
+                  "runtime": "runtime.log", "health": "health.log"}
 
 # Compiled ONCE, at import. The parser calls only these objects' methods, so reading a journal of any
 # length compiles nothing per line — the self-test counts that by patching `re.compile`.
