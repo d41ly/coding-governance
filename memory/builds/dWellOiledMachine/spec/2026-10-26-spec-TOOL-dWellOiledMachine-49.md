@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-49 — the refusal breaker: every refusal journaled with its rule, one rule's repeats ending the act, and a remedy another guard refuses refused at registration
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0327@e342bb96 whole
 **Carries:** node:policy-key.runtime.refusal-repeats
@@ -130,7 +130,7 @@ another registered guard refuses (P39; the owner's SL-7; stall-and-loop item 7).
 - **consumes-from** `TOOL-dWellOiledMachine-31` — `refusal`, the declared rule, remedy and actor and the `refusal —` line S2 journals, and the row S7 extends with `remedy-call`
 - **consumes-from** `TOOL-dWellOiledMachine-10` — `dispatch.js`, whose refusal path runs S2 and whose pack runner S7's probe reuses
 - **consumes-from** external — TOOL-dBoundRoles-26's refusal arm, `check_return` and `route-refusal`; TOOL-dDeclaredLoop-30's `budget.py draw`; KICK-dKeptSession-1's preset store for strict's cell
-- **consumes-from** `TOOL-dWellOiledMachine-66` — the act-binding and in-flight admission refusal rows, whose four `self` rows (`unnamed-call`, `agent-call`, `shell-allow`, `write-tool`) S7 then requires a `remedy-call` on
+- **consumes-from** `TOOL-dWellOiledMachine-7` — the act-binding packs' refusal rows, whose four `self` rows (`unnamed-call`, `agent-call`, `shell-allow`, `write-tool`) S7 then requires a `remedy-call` on
 
 ## 4. Design
 
@@ -297,7 +297,7 @@ installed, and a planted pack `fx-guard` on `Write|Edit` refusing any write to t
 
 ## 7. Gates
 
-`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest`
+`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/breaker.py · covers AC1 AC2 AC3 AC4 AC5 · each plant staged against a breaker whose count keys on the call's input and whose gate pack reads no marker · none
 New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair, staged against a render that skips `--probe-remedies` · none
@@ -373,6 +373,12 @@ New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair,
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 59, 60.
 - rev-4 · 2026-12-04 · §2 S5, S6 · §4 The typed return · §8 F5, F6 · F5 resolved (agent, delegated) to (a), grant-lifted under PLAY-dClosedLoop-3, the arm asked to admit `breaker` and `count`; F6 by its read of the door and the driver, the driver's `re-dispatch` draw performing it, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-6 · 2026-12-13 · §3 Edges · §7 · the `consumes-from` edge to TOOL-dWellOiledMachine-66 is
+  re-pointed to TOOL-dWellOiledMachine-7, which now builds the act-binding refusal rows and their four
+  `self` rows, 66 being WONTDO with 7 as its successor; TOOL-dWellOiledMachine-43's one admission row
+  has actor `driver`, which S7 owes no `remedy-call`, so no edge to 43 is added. §7 gains
+  `runtime points registry`, which `tools/runtime/breaker.py` trips. By the brief
+  2026-12-13-prompt-TOOL-dWellOiledMachine-7-rev8-brief.
 
 ## 10. Reuse audit
 

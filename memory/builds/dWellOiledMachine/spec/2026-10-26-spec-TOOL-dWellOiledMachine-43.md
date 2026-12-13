@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-43 — the in-flight ledger: a slot per agent at SubagentStart and SubagentStop, Workflow reservations converted by run, a sweep keyed to the session's liveness, and its split fallback
 
-**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-8 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0321@f02a952d whole
 
@@ -48,10 +48,14 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   `yes` is `ledger`, any other value `split`. `python inflight.py mode --write` writes the answer as
   the one line of the tracked `tools/runtime/inflight.mode`, and `mode --check` exits 1 when the file
   and a fresh derivation differ, so the mode is derived and checked both ways. Observed by AC1.
-- **S2** — Admission, both modes. The pack `tools/runtime/inflight-admit.fragment.json` (I9:
+- **S2** — Admission, both modes. The pack `tools/runtime/inflight-admit.fragment.json`, name
+  `inflight-admit` (I9:
   `PreToolUse`, matcher `Agent|Workflow`, class `refuse`, failure `open`, `budget-ms` 600000, key
   `runtime.agents-in-flight`) runs `inflight.py admit` through `pyrun.sh` (TOOL-dWellOiledMachine-8
-  S3). An `Agent` call asks `add_reservation` (TOOL-dWellOiledMachine-9 S3) for one slot, run
+  S3). It carries a `refusal` list of one row (TOOL-dWellOiledMachine-31 S1), since
+  `tools/settings-merge.py#check_refusal_fields`, called by `load_fragment`, refuses a `refuse`
+  fragment without a non-empty list: rule `held-past-hold`, actor `driver`, remedy "the admission
+  queue takes the call over and re-asks once a slot frees", the deny S3 answers past its hold. An `Agent` call asks `add_reservation` (TOOL-dWellOiledMachine-9 S3) for one slot, run
   `call:<tool_use_id>`; a `Workflow` call asks for its harness's declared cap, the largest stage `cap`
   of the workflows whose harness is its `scriptPath`, since a stage's `cap` is the most of its agents
   in flight at once and its `fan` the most it spawns in one call (TOOL-dBoundRoles-22 §4 "The row").
@@ -61,14 +65,17 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   `tools/roles/handoff.py#load_composition`. No roles verb prints `cap`
   (`tools/roles/handoff.py#print_harness_args` prints `{key: role}`), so the read is §8 F3's asked verb, `handoff.py stage-rows <harness>`, run as a bounded subprocess through the inline `resolve_kit_dir`. In an act session whose act
   already holds a supervisor reservation, `set_reservation_run` re-keys that reservation to the call
-  instead of reserving twice. Each slot's `owner` is `session:<session id>`. Observed by AC2, AC5.
+  instead of reserving twice. Each slot's `owner` is `session:<session id>`. Observed by AC2, AC5, AC9.
 - **S3** — The hold. A reservation refused by `SlotsShort`, or in `split` mode a `Workflow` call while
   the session's previous run has no saved result (S7), is held inside the entry: `run_spawn_hold`
   re-asks every 2 s and admits the call when it fits, for at most the `hook-hold-seconds` row
   (TOOL-dWellOiledMachine-1 S5) less 10 s, never a silent denial and never a start over the limit.
   Past that bound it answers `deny` with I24's notice
   `admission — waiting · <i> in flight · <r> reserved · limit <k>` and the hold it outlived; that answer is the place TOOL-dWellOiledMachine-45's
-  queue takes over. Observed by AC3, AC4.
+  queue takes over. The deny is exit 2 with that text on stderr, its last line
+  `rule — held-past-hold`, the channel `dispatch.js#resolveRefusal` reads; the dispatcher swaps that
+  line for `refusal — inflight-admit · rule held-past-hold · actor driver · remedy <remedy>`
+  (`tools/runtime/dispatch.js#renderRefusalLine`). Observed by AC3, AC4.
 - **S4** — The run joined. `tools/runtime/inflight-launched.fragment.json` (`PostToolUse`, matcher
   `Workflow`, class `record`, failure `open`) runs `inflight.py launched`, which re-keys the call's
   reservation from `call:<tool_use_id>` to `run:<run id>`, the run id the tool's response names.
@@ -126,6 +133,8 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   the harness's own per-run setting bounds both (night pass two, Left open).
 - Measuring the four SubagentStop facts: TOOL-dWellOiledMachine-1's spike, re-measured by
   TOOL-dWellOiledMachine-36.
+- A `remedy-call` on S2's `refusal` row: its actor is `driver`, and TOOL-dWellOiledMachine-49 S7
+  requires the field only on a `self` row.
 
 ### Edges
 
@@ -136,7 +145,6 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
 - **consumes-from** `TOOL-dWellOiledMachine-8` — `pyrun.sh`, through which every pack runs `inflight.py`
 - **hands-off** `TOOL-dWellOiledMachine-45` — `admit`, which takes a held call past the hook's hold where S3 now answers with the admission notice, and `derive_inflight_mode`, whose mode decides the room `admit` asks for
 - **consumes-from** external — TOOL-dBoundRoles-22's stage `cap`, through §8 F3's verb; TOOL-dBoundRoles-25's spawn guard and its settings rule; TOOL-dGroundRules-10's settings render
-- **hands-off** `TOOL-dWellOiledMachine-66` — the in-flight admission pack and its deny past the hold, which that unit gives a refusal row and a `rule —` line (finding 5)
 - **hands-off** `TOOL-dWellOiledMachine-79` — `inflight.py admit` and its hold (finding 70), which the spec audit's minors batch repairs
 
 ## 4. Design
@@ -156,6 +164,10 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   (`tools/roles/handoff.py:848-870`).
 - Night pass two measured 466 Workflow and 89 direct SubagentStart events in one session, and left
   open whether SubagentStop fires for a killed, stopped or stalled agent.
+- `load_fragment` calls `check_refusal_fields`, which refuses a `refuse` fragment whose `refusal` is
+  absent or empty (`tools/settings-merge.py#check_refusal_fields`), and `resolveRefusal` reads a
+  refusal's rule from the last line of its stderr or JSON `reason`, a deny naming no declared rule
+  being a failed pack (`tools/runtime/dispatch.js#resolveRefusal`).
 
 ### The two modes
 
@@ -176,6 +188,7 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
 | `inflight.mode` | tracked one-line file | none |
 | `--self-chain` | `scope.py` CLI mode | none |
 | four `inflight-*.fragment.json` | hook packs | none |
+| `held-past-hold` | refusal rule | none |
 
 ### Files touched (estimate)
 
@@ -207,7 +220,8 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   every 2 s.
 - error / empty / loading states — an unreadable capability row arms `split`; an unknown run claims a
   fresh slot, so the total is never undercounted.
-- observability — `inflight.py status`, the held call's notice, and the mode line.
+- observability — `inflight.py status`, the held call's notice with the dispatcher's
+  `refusal — inflight-admit · rule held-past-hold · actor driver` line, and the mode line.
 - risks — an agent mis-matched to another run's reservation returns its slot when that run's result
   arrives, so the total can read low until the agent stops; a direct slot whose stop never fires in
   `split` mode is held until the sweep, which under-admits and never over-admits.
@@ -238,8 +252,10 @@ directory with run journals and a transcript, and hook payloads piped through ea
 - **AC4** — When `--plant second-run` in `split` mode sends a second `Workflow` call while the first
   run has no saved result, the call is held, and once the plant appends the first run's task
   notification it is admitted within one poll; with `hook-hold-seconds` planted at 20 and no
-  notification, it is denied after 10 s with the `admission — waiting` notice.
-  Red when: the second call is refused while the hold lasts, or starts beside a live run.
+  notification, it is denied after 10 s with the `admission — waiting` notice, exit 2, the deny's
+  last line `rule — held-past-hold`.
+  Red when: the second call is refused while the hold lasts, starts beside a live run, or is denied
+  past the hold with no rule line.
 - **AC5** — When `--plant convert` reserves a Workflow call of cap 3, re-keys it at `PostToolUse` and
   starts three of its agents, `status` reads `3 in flight · 0 reserved`, never 6; stopping one reads
   `2 in flight · 1 reserved`; appending the run's notification reads `0 in flight · 0 reserved`.
@@ -254,14 +270,22 @@ directory with run journals and a transcript, and hook payloads piped through ea
 - **AC8** — When `grep -n "inflight\|hook-hold-seconds" runtime.md` runs over the help page, both are
   named.
   Red when: the page omits either.
+- **AC9** — When `python tools/settings-merge.py --resolve-pack` runs over S2's
+  `inflight-admit.fragment.json`, it exits 0 and prints the one line `refusal.held-past-hold=driver · the admission queue takes
+  the call over and re-asks once a slot frees`.
+  Red when: the pack is refused at registration for a missing or empty `refusal` list.
 
 ## 7. Gates
 
-`policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `spawn-guard self-test` · `process-monitor census selftest` · `measure-legs selftest` · `runtime selftest`
+`policy fixtures` · `check-wiring self-test` · `settings-merge selftest` · `lexicon naming predicates` · `memory hygiene` · `spawn-guard self-test` · `process-monitor census selftest` · `measure-legs selftest` · `runtime selftest` · `runtime points registry`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor; the bar at the close runs it.
+S2's `refusal` row is read by `load_fragment` at every render and by
+`tools/check-wiring.sh#read_fragment_keys`, the checker's one fragment reader, through
+`settings-merge.py --resolve-pack`; `settings-merge selftest` and `check-wiring self-test` carry those
+two readers, so the line names both.
 
-New arm: tools/runtime/inflight.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · each plant staged against an unwired admission pack, a start that claims fresh slots only, and a sweep keyed to a claim's expiry · none
+New arm: tools/runtime/inflight.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · each plant staged against an unwired admission pack, a start that claims fresh slots only, a sweep keyed to a claim's expiry, and an admit whose deny past the hold carries no rule line · none
 New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged against today's render, which writes the limit twice · none
 
 ## 8. Open questions
@@ -362,6 +386,17 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
 - rev-5 · 2026-12-03 · S2, §7, §8 F3, F6 · S2 and F3 cite TOOL-dBoundRoles-22 by section and the roles kit by symbol, and S2 states that `fan` and `cap` are `derive_stage_rows`' over the composed workflows; F6 opens what replaces the `stage` F3's verb was to print, since a workflow entry carries none; §7 gains `spawn-guard self-test`, `process-monitor census selftest` and `measure-legs selftest`, whose guards `tools/roles/spawn-guard.js` and `tools/process-monitor/scope.py` trip, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 51.
 - rev-6 · 2026-12-04 · §8 F6 · F6 resolved (agent, delegated) to (b), the asked verb printing each workflow's `order` from `read_workflow_order` in place of `stage`, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.
 - rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-8 · 2026-12-13 · §2 S2, S3 · §3 Non-goals, Edges · §4 Evidence, Inventory · §5 · AC4, AC9 ·
+  §7 · §10 · absorbs TOOL-dWellOiledMachine-66's admission half, that unit now WONTDO with
+  TOOL-dWellOiledMachine-7 as its successor. Unit 31's `check_refusal_fields`, called by
+  `load_fragment`, refuses a `refuse` fragment without `refusal` rows, so rev-7's S2 pack could not
+  register and leave its row to unit 66 at order 37; unit 7's builder met the same refusal on its own
+  packs. S2's pack now carries 66 S3's one row, `held-past-hold`, actor `driver`; S3's deny past the
+  hold is exit 2 on stderr ending `rule — held-past-hold`; AC4 folds in 66's AC3 and AC9 its AC1
+  for this pack. The `hands-off` edge to 66 is dropped and none replaces it, since the row's actor is
+  `driver` and no `self` row results. §7 gains `settings-merge selftest`, and
+  `runtime points registry`, which `tools/runtime/inflight.py` trips. By the brief
+  2026-12-13-prompt-TOOL-dWellOiledMachine-7-rev8-brief and unit 7's builder's run wf_2a3080b8-cbd.
 
 ## 10. Reuse audit
 
@@ -377,7 +412,11 @@ Scout A's correction holds: GR:270 and GR:301 describe agent-cap's claim window,
 base, and this spec cites the render instead. The probe `python tools/codebase-map/reuse_lookup.py
 "claim a slot at SubagentStart and release it at SubagentStop"` ranked `claims`, `derive_run_starts`,
 `write_claim` and `check_claim_push_lock_stale`; each is a run-claim or map-claim reader, none an
-agent slot.
+agent slot. S2's `refusal` row extends TOOL-dWellOiledMachine-31's contract and its registration
+check (`tools/settings-merge.py#check_refusal_fields`), and S3's rule line the dispatcher's
+`tools/runtime/dispatch.js#resolveRefusal`; the probe `python tools/codebase-map/reuse_lookup.py
+"declare refusal rows for a refuse class hook pack"`, run for TOOL-dWellOiledMachine-66, ranked name
+stems only, none a pack's refusal list.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the in-flight ledger count agents
 across direct and Workflow spawns" --terms "in-flight ledger SubagentStart SubagentStop agent_id

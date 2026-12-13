@@ -607,3 +607,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T19:58:33Z dispatch · item 12160d41 TOOL-dWellOiledMachine-978 · reason memory/builds/dWellOiledMachine/README.md tools/runtime/trace.py tools/unattended/stall-recorder.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-978-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-13-spec-TOOL-dWellOiledMachine-978.md
 
 2026-12-13T20:02:31Z brief · item TOOL-dWellOiledMachine-978 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-13T20:31:36Z draw · re-dispatch · TOOL-dWellOiledMachine-7 · 86/258 · 20261213T203136Z-d92ef2
+
+2026-12-13T20:31:36Z dispatch · item 880a5a19 TOOL-dWellOiledMachine-7 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/act-binding-early.fragment.json tools/runtime/act-binding.fragment.json tools/runtime/act-binding.js tools/runtime/act_binding.py tools/runtime/kit.toml tools/runtime/supervise.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-7-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md
+
+2026-12-13T20:37:44Z rescope · item defer TOOL-dWellOiledMachine-7 · reason a hand-back for spec revision, not a roster cut: the rev-7 builder (wf_2a3080b8-cbd) found S5's two refuse packs carry no refusal rows, which CLOSED unit 31's settings-merge.py load_fragment refuses; rev-8 folds unit 66's refusal rows and the rule line on each deny, and spec 66 is revised to match
+
+2026-12-13T21:00:24Z rescope · item supersede TOOL-dWellOiledMachine-66 -> TOOL-dWellOiledMachine-7 · reason unit 66 only added refusal rows and rule lines to refuse packs that CLOSED unit 31's load_fragment refuses without them; rev-8 of specs 7 and 43 ship each pack with its own rows (brief 2026-12-13-prompt-TOOL-dWellOiledMachine-7-rev8-brief), leaving 66 nothing to build
