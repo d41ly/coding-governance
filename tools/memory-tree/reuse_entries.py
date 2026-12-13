@@ -5,7 +5,7 @@
     python <prefix>/memory-tree/reuse_entries.py propose --name <n> (--feature [<feature>] | --convention)
                      --text "<MUST ...>" --need <phrase>... --anchor <site>... --build <slug> --unit <id>
                      [--decision <id>]
-    python <prefix>/memory-tree/reuse_entries.py accept <proposal>
+    python <prefix>/memory-tree/reuse_entries.py accept <proposal> [--anchor-absent-ok]
     python <prefix>/memory-tree/reuse_entries.py reject <proposal> --why "<reason>"
     python <prefix>/memory-tree/reuse_entries.py owed <slug>
     python <prefix>/memory-tree/reuse_entries.py --fixture [--plant <case>]
@@ -26,9 +26,10 @@ prints its findings under `build-index VERDICT — reuse entry`.
 THE WRITES. `propose` composes the part, runs the playbook kit's `instructions_edit.py propose add` over it
 and writes the proposal record under the build, the part in a `toml` fence and the apply command; it writes
 nothing under the map. `accept` runs that apply command through the same tool, whose write
-`instructions.edit` admits only with the owner's proof, and marks the record accepted only on its success;
-`reject` marks it rejected and writes no part. A valued `--feature <feature>` (TOOL-dLinkedLibrary-60) reads
-the `--name` `<feature>`, `<feature>.<n>` or `<feature>-<n>` as the part `<feature>.<n>`, its record tail
+`instructions.edit` admits only with the owner's proof, and marks the record accepted only on its success,
+refusing first, exit 2 and the record unmarked, a proposal whose `gov:feature` anchor no scanned line carries
+unless `--anchor-absent-ok` is given (TOOL-dLinkedLibrary-64 S2); `reject` marks it rejected and writes no
+part. A valued `--feature <feature>` (TOOL-dLinkedLibrary-60) reads the `--name` `<feature>`, `<feature>.<n>` or `<feature>-<n>` as the part `<feature>.<n>`, its record tail
 `-reuse-proposal-<feature>-<n>`, and refuses any other name. While the instruction layer lists no reuse
 part (§8 F1's ask to dOrderedCharter open), `instructions_edit.py` refuses the part's path as naming no
 kit, so `propose` and `accept` print one line naming that ask, write nothing and exit 2 (§8 F8). `owed`
@@ -383,17 +384,28 @@ def add_disposition(path, text, line) -> None:
     path.write_bytes((text.rstrip("\r\n") + eol + line + eol).encode("utf-8"))
 
 
-def run_accept(root, rel, tool=None) -> tuple:
+def run_accept(root, rel, tool=None, anchor_absent_ok=False) -> tuple:
     """S3 `accept`: the apply command run through the resolved tool, never the record's own path, and the
-    record marked accepted only on its success."""
+    record marked accepted only on its success. Before the command runs, a proposal whose `gov:feature`
+    anchor no scanned line carries is refused naming the anchor, unless `anchor_absent_ok`, since accepting
+    it reds the annotations leg (TOOL-dLinkedLibrary-64 S2): `annotations.py#derive_unanchored` answers it,
+    imported at call time as `annotations.py#check_feature_anchors` imports this module."""
     try:
         path, text = read_proposal(root, rel)
         said = next((ln[len(APPLY):] for ln in text.replace("\r\n", "\n").split("\n") if ln.startswith(APPLY)), "")
         argv = shlex.split(said)
         if len(argv) < 3 or not argv[1].endswith("instructions_edit.py") or argv[2] != "add":
             raise ValueError(f"{rel} holds no `instructions_edit.py add` apply command")
+        if not anchor_absent_ok:
+            import annotations   # noqa: E402  the kit's anchor scan, this kit's
+            gone = sorted(tag for e, tag in annotations.derive_unanchored(root, research_returns.read_conf(root))
+                          if e["state"] == "proposed" and pathlib.Path(root, e["path"]).resolve() == path.resolve())
+            if gone:
+                return [f"{SAY}: refused · anchor not in the tree — accepting it reds the annotations leg until the "
+                        f"line is written: {', '.join('gov:feature ' + t for t in gone)} · {rel} unmarked; "
+                        "--anchor-absent-ok accepts it anyway"], 2
         rc, out = run_edit_tool(root, tool or resolve_edit_tool(), argv[2:])
-    except (ValueError, LookupError) as exc:
+    except (ValueError, LookupError, OSError) as exc:
         return [f"{SAY}: refused · {exc}"], 2
     if read_ask_refusal(out):
         return [f"{SAY}: refused · {ASK_F1} · {rel} unmarked, no part written"], 2
@@ -422,7 +434,7 @@ FX_FEATURE = "memory/map/features/media-picker"
 FX_CONVENTION = "memory/map/conventions/one-reader.reuse.toml"
 PLANTS = ("entry", "bad-tag", "no-dossier", "bad-decision", "propose", "accept-unproven", "reject",
           "owed-new-seam", "owed-every-unit", "owed-owner-asks", "seam-call", "feature-parts", "part-ordinal",
-          "part-tag", "convention-part")
+          "part-tag", "convention-part", "accept-unanchored")
 OWED = {"owed-new-seam": "new-seam", "owed-every-unit": "every-unit", "owed-owner-asks": "owner-asks"}
 STUB = '''import shlex, sys
 argv = sys.argv[1:]
@@ -485,6 +497,8 @@ def write_reuse_fixture(top, plant) -> pathlib.Path:
                             for s in ("alpha.01", "alpha.x")}},
         "part-tag": {"memory/map/features/alpha.md": "# alpha\n",
                      f"memory/map/features/alpha.1{SUFFIX}": render_fixture_part("alpha.1")},
+        "accept-unanchored": {"src/carried.py": "# gov" + ":feature feature.carried\nx = 1\n",
+                              "stub/admit_edit.py": 'print("instructions-edit: admitted")\n'},
     }
     if plant in OWED:
         files[".governance/policy.toml"] = f'[reuse]\npropose = "{OWED[plant]}"\n'
@@ -513,8 +527,8 @@ def check_write_plant(root, plant) -> tuple:
         return lines, False
     rel, text = records[0].relative_to(root).as_posix(), records[0].read_text(encoding="utf-8")
     ok &= parse_proposal_text(text) is not None and APPLY in text and "**Caused-by:** " + FX_UNIT in text
-    if plant == "accept-unproven":
-        more, rc = run_accept(root, rel, stub)
+    if plant == "accept-unproven":   # the anchor guard passed over, as `accept-unanchored` grades it
+        more, rc = run_accept(root, rel, stub, anchor_absent_ok=True)
         ok &= rc == 1 and DISPOSITION not in records[0].read_text(encoding="utf-8")
     elif plant == "reject":
         more, rc = run_reject(root, rel, "the fixture declines it")
@@ -524,6 +538,37 @@ def check_write_plant(root, plant) -> tuple:
         more = []
     ok &= read_map_files(root) == before
     return lines + more, ok
+
+
+def check_anchor_plant(root) -> tuple:
+    """TOOL-dLinkedLibrary-64 AC2: in a committed tree whose `src/carried.py` carries the anchor of the proposal
+    `carried` and no line that of `uploader`, `accept` over `uploader` exits 2 printing `anchor not in the
+    tree`, the record unmarked; over `carried` it accepts; and with `--anchor-absent-ok` `uploader` accepts.
+    The apply command runs through a stub that admits it."""
+    stub, admit = pathlib.Path(root, "stub/instructions_edit.py"), pathlib.Path(root, "stub/admit_edit.py")
+    recs, lines = {}, []
+    for name in ("uploader", "carried"):
+        args = argparse.Namespace(name=name, feature=True, convention=False, text=f"MUST reuse the {name}.",
+                                  need=["file upload"], anchor=[f"gov:feature feature.{name}"], build=FX_BUILD,
+                                  unit=FX_UNIT, decision=None)
+        said, rc = run_propose(root, args, stub)
+        lines += said
+        recs[name] = next((p for p in read_proposal_records(root, research_returns.read_conf(root))
+                           if p.name.endswith(f"-reuse-proposal-{name}.md")), None)
+        if rc or recs[name] is None:
+            return lines, False
+    rel = {n: p.relative_to(root).as_posix() for n, p in recs.items()}
+    said, rc = run_accept(root, rel["uploader"], admit)
+    lines += said
+    ok = (rc == 2 and "anchor not in the tree" in said[-1]
+          and DISPOSITION not in recs["uploader"].read_text(encoding="utf-8"))
+    said, rc = run_accept(root, rel["carried"], admit)
+    lines += said
+    ok &= rc == 0 and f"{DISPOSITION}accepted " in recs["carried"].read_text(encoding="utf-8")
+    said, rc = run_accept(root, rel["uploader"], admit, anchor_absent_ok=True)
+    lines += said
+    ok &= rc == 0 and f"{DISPOSITION}accepted " in recs["uploader"].read_text(encoding="utf-8")
+    return lines, ok
 
 
 def check_seam_plant(root) -> tuple:
@@ -635,13 +680,16 @@ def run_fixture(plant) -> tuple:
     try:
         with set_fixture_env():
             root = write_reuse_fixture(top, plant) if plant != "convention-part" else None
-            if plant == "convention-part":
-                lines, ok = check_convention_part(top)
-            elif plant in OWED:
+            if plant in OWED or plant == "accept-unanchored":   # a tree git tracks, for the policy or the anchor scan
                 for args in (("init", "-q", "--template="), ("symbolic-ref", "HEAD", "refs/heads/main")):
                     research_returns.run_git(root, *args)
                 research_returns.write_commit(root, "reuse-entries fixture")
+            if plant == "convention-part":
+                lines, ok = check_convention_part(top)
+            elif plant in OWED:
                 lines, ok = check_owed_plant(root, plant)
+            elif plant == "accept-unanchored":
+                lines, ok = check_anchor_plant(root)
             elif plant in ("propose", "accept-unproven", "reject"):
                 lines, ok = check_write_plant(root, plant)
             elif plant == "seam-call":
@@ -681,7 +729,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--build", required=True)
     p.add_argument("--unit", required=True)
     p.add_argument("--decision")
-    sub.add_parser("accept").add_argument("proposal")
+    p = sub.add_parser("accept", allow_abbrev=False)
+    p.add_argument("proposal")
+    p.add_argument("--anchor-absent-ok", action="store_true")
     p = sub.add_parser("reject", allow_abbrev=False)
     p.add_argument("proposal")
     p.add_argument("--why", required=True)
@@ -706,7 +756,7 @@ def main(argv) -> int:
         elif args.verb == "propose":
             lines, rc = run_propose(root, args)
         elif args.verb == "accept":
-            lines, rc = run_accept(root, args.proposal)
+            lines, rc = run_accept(root, args.proposal, anchor_absent_ok=args.anchor_absent_ok)
         elif args.verb == "reject":
             lines, rc = run_reject(root, args.proposal, args.why)
         else:

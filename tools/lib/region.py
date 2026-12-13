@@ -103,15 +103,16 @@ def set_region(text, open_mark, close_mark, body, labelled=False):
     """`text` with `body` written between its one marker pair, both marker lines and every byte
     outside them kept; RegionError, before any write, otherwise. `body` is the text from the open
     line's newline to the close line: `""` writes no line, and a body not ending in a newline gets one.
-    A body line that is either marker, labelled or not, is refused under the rule `body`, naming it, since
-    the write would leave a pair no later read accepts."""
+    A body line that begins with either marker, the prefix `scan_pair` reads as a marker or a MALFORMED
+    one, is refused under the rule `body`, naming it, since the write would leave a pair no later read
+    accepts."""
     lines = text.split("\n")
     o, c = scan_pair(lines, open_mark, close_mark, labelled)
     for i, line in enumerate(body.split("\n")):
         for m in (open_mark, close_mark):
-            if check_marker_line(line, m, True):
-                raise RegionError("body line %d: %r is the marker %r, so the written region would hold "
-                                  "its own marker" % (i + 1, line, m), "body")
+            if line.startswith(m):
+                raise RegionError("body line %d: %r begins with the marker %r, so the written region would "
+                                  "hold a marker line" % (i + 1, line, m), "body")
     if body and not body.endswith("\n"):
         body += "\n"
     return "\n".join(lines[:o + 1]) + "\n" + body + "\n".join(lines[c:])

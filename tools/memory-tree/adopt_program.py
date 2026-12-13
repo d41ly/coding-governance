@@ -23,7 +23,10 @@ globs `.github/workflows/*.yml` and `.github/workflows/*.yaml` among them, its o
 `refused: <pattern>` where a line of the job, git's `-c <value>` and `--<name>=<value>` options and a leading
 `npx`, `pnpm dlx` or `yarn dlx` folded first, matches `CI_REFUSE_PATTERNS`, and in a GitHub workflow else
 `refused: write-all` or `refused: <scope>: write` for a job-level or workflow-level `permissions:` write grant,
-else `refused: secrets.<name>` for a secret the job reads other than `secrets.GITHUB_TOKEN`, and in a GitLab or
+else `refused: secrets.<name>` for a secret the job reads other than `secrets.GITHUB_TOKEN`, as `secrets.<name>`,
+`secrets['<name>']` or `secrets["<name>"]`, else `refused: secrets inherit` for a job key `secrets: inherit`,
+else `refused: no permissions block — default token grant unknown` where neither the job nor its workflow
+carries a `permissions:` key, and in a GitLab or
 Azure job else `refused: opaque step <key> <value>` for a line keyed `trigger:`, `include:`, `extends:` or `<<:`
 (GitLab), `task:` or `template:` (Azure), or, in GitLab, whose value is a `!reference` tag or an alias, read as
 `refused: opaque step !reference <value>` and `refused: opaque step alias *<name>`, every job of a GitLab file
@@ -240,8 +243,11 @@ def read_ci_jobs(text, path) -> list:
     Azure file's `- job:` and `- deployment:` entries. A job's block is its head and every line under it
     indented past it, a GitLab job's joined by the lines of `default:`'s `GITLAB_DEFAULT_KEYS` children, each
     line folded by `derive_ci_line`; the reason is the first `CI_REFUSE_PATTERNS` entry a line holds, else, in a
-    GitHub workflow, the job's or its workflow's write grant by `read_ci_grant`, else the first `secrets.<name>`
-    the job reads other than `secrets.github_token` (TOOL-dLinkedLibrary-51); else, in a GitLab or Azure job, the
+    GitHub workflow, the job's or its workflow's write grant by `read_ci_grant`, else the first `secrets.<name>`,
+    `secrets['<name>']` or `secrets["<name>"]` the job reads other than `secrets.github_token`, read as
+    `secrets.<name>` (TOOL-dLinkedLibrary-51), else a job key `secrets: inherit`, `secrets inherit`, else, where
+    neither the job nor its workflow carries a `permissions:` key, `no permissions block — default token grant
+    unknown` (TOOL-dLinkedLibrary-64 S9); else, in a GitLab or Azure job, the
     first line keyed by a `CI_OPAQUE_KEYS` key, `opaque step <key> <value>`, or, in a GitLab job, whose value
     opens with a `!reference` tag, `opaque step !reference <value>`, or is an alias, `opaque step alias *<name>`,
     else the first variable reference whose name holds a `CI_CREDENTIAL_WORDS` word, `unreadable credentials
@@ -441,8 +447,16 @@ def read_ci_jobs(text, path) -> list:
         grants = [g for g in (read_ci_grant(block), workflow_grant) if g]
         if grants:
             return "write-all" if "write-all" in grants else grants[0]
-        return next((f"secrets.{m.group(1)}" for ln in block for m in re.finditer(r"secrets\.([\w-]+)", ln)
-                     if m.group(1) != "github_token"), None)
+        secret = next((f"secrets.{m.group(1) or m.group(2)}" for ln in block
+                       for m in re.finditer(r"secrets(?:\.([\w-]+)|\[\s*['\"]([\w-]+)['\"]\s*\])", ln)
+                       if (m.group(1) or m.group(2)) != "github_token"), None)
+        if secret:
+            return secret
+        if any(re.match(r"^\s*secrets:\s*inherit\s*(?:#.*)?$", ln) for ln in block):
+            return "secrets inherit"
+        if top is None and not any(re.match(r"^\s*permissions:", ln) for ln in block):   # TOOL-dLinkedLibrary-64 S9
+            return "no permissions block — default token grant unknown"
+        return None
 
     if include is not None:   # an included file may define or override any job by name
         return derive_ci_file_refusal([job for _i, job in heads], f"opaque step include {include}".rstrip())
@@ -960,7 +974,9 @@ PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "recon
 #: block split by an empty line, its AC3, and its GitLab `split-item`, an item continued on a deeper line, its AC4;
 #: its GitHub `comment-run` and `anchor-run`, a `- run:` step header carrying a comment or an anchor, are
 #: TOOL-dLinkedLibrary-85's AC1, `next-run`, a `- run: |` block ended by the next step, its AC3, and
-#: `fold-sibling`, a `- run: >` block ended by the step's sibling key `shell:`, its AC4
+#: `fold-sibling`, a `- run: >` block ended by the step's sibling key `shell:`, its AC4; its GitHub `ungranted`, a
+#: job with no `permissions:` key in a workflow with none, `bracketed`, a `secrets['<name>']` read, and
+#: `inherited`, a `secrets: inherit` key, are TOOL-dLinkedLibrary-64's AC7, every importable GitHub job granting
 FX_CI_TREE = {
     ".gitlab-ci.yml": "default:\n  before_script:\n    - npm ci\n"
                       "publish:\n  script:\n    - npm ci\n    - npm publish\n"
@@ -1010,8 +1026,15 @@ FX_CI_TREE = {
                                 "      - run: | # release\n          npm publish\n"
                                 "  anchor-run:\n    runs-on: ubuntu-latest\n    steps:\n"
                                 "      - run: &a |\n          npm publish\n"
-                                "  next-run:\n    runs-on: ubuntu-latest\n    steps:\n"
-                                "      - run: |\n          npm test\n      - run: echo done\n"
+                                "  next-run:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n"
+                                "    steps:\n      - run: |\n          npm test\n      - run: echo done\n"
+                                "  ungranted:\n    runs-on: ubuntu-latest\n    steps:\n"
+                                "      - run: gh pr merge --auto\n"
+                                "  bracketed:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n"
+                                "    steps:\n      - run: make\n        env:\n"
+                                "          TOKEN: ${{ secrets['NPM_TOKEN'] }}\n"
+                                "  inherited:\n    permissions:\n      contents: read\n"
+                                "    uses: ./.github/workflows/pkg.yml\n    secrets: inherit\n"
                                 "  fold-sibling:\n    runs-on: ubuntu-latest\n    steps:\n"
                                 "      - run: >\n          npm\n          publish\n        shell: bash\n"
                                 "      - run: echo done\n",
@@ -1066,7 +1089,13 @@ FX_CI_STATES ={"AC1": {".github/workflows/release.yaml#release": "refused: npm p
                 "TOOL-dLinkedLibrary-85 AC1": {".github/workflows/ci.yml#comment-run": "refused: npm publish",
                                                ".github/workflows/ci.yml#anchor-run": "refused: npm publish"},
                 "TOOL-dLinkedLibrary-85 AC3": {".github/workflows/ci.yml#next-run": "importable"},
-                "TOOL-dLinkedLibrary-85 AC4": {".github/workflows/ci.yml#fold-sibling": "refused: npm publish"}}
+                "TOOL-dLinkedLibrary-85 AC4": {".github/workflows/ci.yml#fold-sibling": "refused: npm publish"},
+                "TOOL-dLinkedLibrary-64 AC7": {
+                    ".github/workflows/ci.yml#ungranted":
+                        "refused: no permissions block — default token grant unknown",
+                    ".github/workflows/ci.yml#bracketed": "refused: secrets.npm_token",
+                    ".github/workflows/ci.yml#inherited": "refused: secrets inherit",
+                    ".github/workflows/ci.yml#test": "importable"}}
 #: a `default:` whose `before_script:` publishes refuses every GitLab job, so it is a text of its own, read in
 #: process by `read_ci_jobs`, and the reasons it gives (TOOL-dLinkedLibrary-63 AC3)
 FX_CI_DEFAULT = ("default:\n  before_script:\n    - npm publish\ntest:\n  script:\n    - npm test\n",
@@ -1141,7 +1170,8 @@ FX_CI_HEADERS = {
                                    "release:\n  script:\n    - ./release.sh\ntest:\n  script:\n    - npm test\n",
                                    {"release": "importable", "test": "importable"})}
 FX_TREE ={".eslintrc.json": "{}\n",
-           ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
+           ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
+                                       "    permissions:\n      contents: read\n    steps:\n"
                                        "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
                                        "      - run: npm publish\n",
            "docs/adr/0001-use-tabs.md": "# Use tabs\n\nWe indent with tabs.\n",

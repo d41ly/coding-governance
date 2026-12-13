@@ -765,10 +765,10 @@ def check_feature_anchors(root, conf) -> tuple:
     if not population:
         return 0, [f"{say}unarmed: no anchor line outside {memroot}/ and no reuse entry"]
 
-    def derive_claims(entry, of_own_tag):
+    def derive_claims(entry):   # the entry's anchors naming its own `reuse.tag`
         said = [str(a)[len(ANCHOR_PREFIX):].strip() for a in entry["reuse"].get("anchors") or []
                 if str(a).startswith(ANCHOR_PREFIX)]
-        return tuple(t for t in said if t == entry["reuse"].get("tag")) if of_own_tag else tuple(said)
+        return tuple(t for t in said if t == entry["reuse"].get("tag"))
 
     def read_anchor_line(entry, tag):
         text = (pathlib.Path(root) / entry["path"]).read_text(encoding="utf-8", errors="replace")
@@ -776,7 +776,7 @@ def check_feature_anchors(root, conf) -> tuple:
 
     out, first = [], {}
     inventory = {"feature": sorted({r["tags"][0] for r in anchors})}
-    named = coverage_join.compute_coverage(inventory, {e["path"]: {"feature": derive_claims(e, True)} for e in entries}, {})
+    named = coverage_join.compute_coverage(inventory, {e["path"]: {"feature": derive_claims(e)} for e in entries}, {})
     for r in anchors:
         tag = r["tags"][0]
         if tag in first:
@@ -786,11 +786,9 @@ def check_feature_anchors(root, conf) -> tuple:
             if tag in named.unclaimed.get("feature", ()):
                 out.append(f"{say}{r['path']}:{r['line']} · the anchor {tag} is named in the anchors of no reuse "
                            f"entry whose reuse.tag is {tag}")
-    live = {e["path"]: {"feature": derive_claims(e, False)} for e in entries if e["state"] in ("accepted", "proposed")}
     waiting = []   # TOOL-dLinkedLibrary-39 S1: a proposal is listed and counted, never red
-    for stale in coverage_join.compute_coverage(inventory, live, {}).stale_claims.get("feature", ()):
-        rel, _s, tag = stale.partition(": ")
-        entry = next(e for e in entries if e["path"] == rel)
+    for entry, tag in derive_unanchored(root, conf, anchors, entries):
+        rel = entry["path"]
         if entry["state"] == "proposed":
             waiting.append(f"{say}{rel}:0 · proposed {entry['name']} · anchor {ANCHOR_PREFIX}{tag} not yet in the tree")
             continue
@@ -799,6 +797,31 @@ def check_feature_anchors(root, conf) -> tuple:
     out += [f"{say}{rel}:{n} · an anchor in a file no lexer profile reads" for rel, n in loose]
     return (1 if out else 0), out + waiting + [f"{say}{population} rows · {len(out)} findings · {len(waiting)} proposed "
                                                "awaiting an anchor"]
+
+
+def derive_unanchored(root, conf, anchors=None, entries=None) -> list:
+    """`[(entry, tag)]`, each accepted or proposed reuse entry whose `gov:feature` anchor of `tag` no scanned
+    line carries (TOOL-dLinkedLibrary-64 S2): the one answer `check_feature_anchors` lists and reds by, and
+    `reuse_entries.py accept` refuses by. `anchors` and `entries`, the feature rows and the non-convention
+    entries a caller already read, skip the scan; else one scan of the tree's anchors. ValueError or OSError
+    where the scan or the entries do not read."""
+    import coverage_join   # noqa: E402  the join factory, this kit's
+    if anchors is None or entries is None:
+        import reuse_entries   # noqa: E402  the reuse entries' one reader, this kit's
+        memroot = tree_lib.resolve_memory_root(conf)
+        rows, _c, _u = read_scan(root, memroot=memroot)
+        anchors = [r for r in rows if r["word"] == "feature" and not r["rule"]]
+        entries = [e for e in reuse_entries.read_reuse_entries(root, {**conf, "MEMORY_ROOT": memroot})
+                   if not str(e["reuse"].get("tag", "")).startswith("convention.")]
+    inventory = {"feature": sorted({r["tags"][0] for r in anchors})}
+    live = {e["path"]: {"feature": tuple(str(a)[len(ANCHOR_PREFIX):].strip() for a in e["reuse"].get("anchors") or []
+                                         if str(a).startswith(ANCHOR_PREFIX))}
+            for e in entries if e["state"] in ("accepted", "proposed")}
+    out = []
+    for stale in coverage_join.compute_coverage(inventory, live, {}).stale_claims.get("feature", ()):
+        rel, _s, tag = stale.partition(": ")
+        out.append((next(e for e in entries if e["path"] == rel), tag))
+    return out
 
 
 # ------------------------------------------------------------------------------ the span (TOOL-dLinkedLibrary-17)

@@ -6648,6 +6648,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_anchor_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "check_anchors",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -7006,6 +7011,11 @@
       "id": "check_build_landed",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "check_build_unit",
+      "kind": "function",
+      "file": "tools/codebase-map/dossier_move.py"
     },
     {
       "id": "check_built_from_history",
@@ -9256,6 +9266,11 @@
       "id": "check_main_guard",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
+    },
+    {
+      "id": "check_malformed_only_block",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_malformed_plant",
@@ -19171,6 +19186,11 @@
       "id": "derive_turnstile_wait",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "derive_unanchored",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_unarmed_list",

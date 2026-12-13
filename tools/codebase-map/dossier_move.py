@@ -25,13 +25,17 @@ length or `propose`'s last line, and stays in the kept block, so a later `apply`
 `plan` prints each part still to move and each seam with no proposal record as `to propose`, and writes
 nothing. `apply` prints every path it wrote and every seam it did not propose.
 
-WHAT IT DOES NOT DO: it does not check the moved prose is true or still cited, and it does not re-read a
-dossier's header (the gate does), and it does not check the slug's or the unit's shape.
+Before any path join, either verb checks `--build` against the slug grammar's `BUILD_SLUG_RE` and `--unit`
+against `parse_id_parts`, both the memory-tree kit's `id_grammar.py` read at call time through
+`map_lib.py#resolve_kit_dir` (TOOL-dLinkedLibrary-64 S14), so a value holding `..` or a separator names no
+path. WHAT IT DOES NOT DO: it does not check the moved prose is true or still cited, and it does not re-read a
+dossier's header (the gate does).
 
 Exit: `plan` 0; `apply` 0 where each `not proposed` line is an over-budget length or a refusal naming the
 reuse-part ask, 1 after its writes where any other refusal is listed; either verb 2, before any write,
-when `--build` or `--unit` is missing, a dossier does not parse, or `<MEMORY_ROOT>/builds/<slug>/` is no
-folder; `--fixture` 0 PASS, 1 FAIL, 2 an unknown plant.
+when `--build` or `--unit` is missing or outside the grammar, the memory-tree kit does not resolve, a
+dossier does not parse, or `<MEMORY_ROOT>/builds/<slug>/` is no folder; `--fixture` 0 PASS, 1 FAIL, 2 an
+unknown plant.
 """
 from __future__ import annotations
 
@@ -58,7 +62,7 @@ from reuse_entries import ASK_F1  # noqa: E402  memory-tree's: the refusal `prop
 
 SAY = "dossier-move"
 PLANTS = ("move", "ask-open", "seam-long", "none-affordance", "twice", "prose-back", "missing-argument",
-          "other-slug")
+          "other-slug", "bad-values")
 SEAM_HEAD_RE = re.compile(r"^seam:\s*")
 
 
@@ -141,6 +145,30 @@ def read_seams(feature: str, text: str, build_dir: Path, unit: str) -> list[tupl
             for n, s in enumerate(seams, 1)]
 
 
+def check_build_unit(root: Path, build: str, unit: str) -> None:
+    """LookupError naming the value where `--build` is no slug the grammar's `BUILD_SLUG_RE` fullmatches or
+    `--unit` no id `parse_id_parts` reads, both of `root`, or naming the kit where the memory-tree kit's
+    `id_grammar.py` does not resolve: read at call time, as `branch_reconcile.py#load_slug_grammar` reads it,
+    so no sibling kit is imported at load (TOOL-dLinkedLibrary-64 S14, its section 8 F3)."""
+    try:
+        kit = m.resolve_kit_dir("memory-tree", "id_grammar.py", KIT_DIR)
+    except LookupError as exc:
+        raise LookupError(f"the memory-tree kit's id_grammar.py does not resolve, so --build and --unit go "
+                          f"unchecked: {exc}") from None
+    if str(kit) not in sys.path:
+        sys.path.append(str(kit))
+    import id_grammar  # noqa: PLC0415 — the sibling kit, reached through the resolver above
+    try:
+        if not id_grammar.derive_slug_grammar(root).BUILD_SLUG_RE.fullmatch(build):
+            raise LookupError(f"--build {build!r} is no build slug under this tree's slug grammar")
+        id_grammar.parse_id_parts(unit, root)
+    except ValueError as exc:
+        raise LookupError(f"--unit {unit!r}: {exc}") from None
+    except id_grammar.ConfError as exc:
+        raise LookupError(f"--build and --unit are read under the tree's id grammar, which did not read: "
+                          f"{str(exc).splitlines()[0]}") from None
+
+
 def check_build_folder(root: Path, build: str) -> Path:
     """`<MEMORY_ROOT>/builds/<build>`, the folder `reuse_entries.py#run_propose` checks for its own `--build`;
     LookupError naming it where it is no folder."""
@@ -161,6 +189,7 @@ def derive_paths(root: Path, folder: Path, unit: str, feature: str, path: Path) 
 def run_plan(root: Path, ids, id_re, build: str, unit: str) -> tuple[list[str], int]:
     """`plan`: each part still to move and each seam with no proposal record; writes nothing."""
     try:
+        check_build_unit(root, build, unit)
         dossiers = read_dossiers(root, ids, id_re)
         folder = check_build_folder(root, build)
     except (m.MapError, LookupError) as exc:
@@ -190,6 +219,7 @@ def run_propose_call(root: Path, tool: Path, feature: str, name: str, directive:
 def run_apply(root: Path, ids, id_re, build: str, unit: str, tool: Path | None = None) -> tuple[list[str], int]:
     """`apply`: every dossier's prose moved, then each seam with no proposal record proposed or listed."""
     try:
+        check_build_unit(root, build, unit)
         dossiers = read_dossiers(root, ids, id_re)
         folder = check_build_folder(root, build)
         tool = tool or m.resolve_kit_dir("memory-tree", "reuse_entries.py", KIT_DIR) / "reuse_entries.py"
@@ -302,11 +332,12 @@ def render_alpha(plant) -> str:
 
 def write_fixture(top: Path, plant, build: str) -> tuple[Path, Path]:
     """`(root, stub)`: a map with its foundation and the dossiers `alpha` and `beta`, the build `build`'s
-    `build/` folder, and a stub `reuse_entries.py` that refuses with the ask's line unless its `mode` file says
-    admit."""
+    `build/` folder, a `.memory-tree.conf` declaring the `TOOL` family the ids are read under, and a stub
+    `reuse_entries.py` that refuses with the ask's line unless its `mode` file says admit."""
     root = top / "r"
     features = root / "memory" / "map" / "features"
     features.mkdir(parents=True)
+    (root / ".memory-tree.conf").write_text('MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', encoding="utf-8")
     (root / "memory" / "builds" / build / "build").mkdir(parents=True)
     (root / "memory" / "map" / "FOUNDATION.md").write_text(
         "# foundation\n\n" + HEADER.format(f="foundation", t="Foundation") + "\n", encoding="utf-8")
@@ -358,6 +389,16 @@ def check_plant(top: Path, plant: str) -> list[str]:
         return []
     build, unit = ("tOther", "TOOL-tOther-1") if plant == "other-slug" else (FIXTURE_BUILD, FIXTURE_UNIT)
     root, stub = write_fixture(top, plant, build)
+    if plant == "bad-values":   # TOOL-dLinkedLibrary-64 AC11: each value refused before any path join
+        before = read_snapshot(root)
+        for bad_build, bad_unit, named in (("..", unit, ".."), (build, f"{unit}/../y", f"{unit}/../y")):
+            for verb in (run_apply, run_plan):
+                lines, rc = verb(root, FIXTURE_IDS, m.DEFAULT_DECISION_ID_RE, bad_build, bad_unit, **(
+                    {"tool": stub} if verb is run_apply else {}))
+                assert rc == 2 and len(lines) == 1 and repr(named) in lines[0] and "nothing written" in lines[0], (
+                    f"{verb.__name__} --build {bad_build} --unit {bad_unit}: {rc} {lines}")
+        assert read_snapshot(root) == before and read_calls(stub) == [], "a refused value wrote"
+        return []
     if plant == "other-slug":
         before = read_snapshot(root)
         lines, rc = run_apply(root, FIXTURE_IDS, m.DEFAULT_DECISION_ID_RE, "tMissing", unit, tool=stub)
