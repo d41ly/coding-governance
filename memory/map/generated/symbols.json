@@ -2998,6 +2998,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "buildDeny",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "buildEditResult",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -14311,11 +14316,6 @@
       "id": "demand_writable_target",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
-    },
-    {
-      "id": "deny",
-      "kind": "function",
-      "file": "tools/runtime/act-binding.js"
     },
     {
       "id": "deriveActClass",
@@ -35933,11 +35933,6 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
-      "id": "real",
-      "kind": "function",
-      "file": "tools/runtime/act-binding.js"
-    },
-    {
       "id": "rec",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -40141,6 +40136,11 @@
       "id": "resolveRealPath",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "resolveRealPath",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
     },
     {
       "id": "resolveRefusal",

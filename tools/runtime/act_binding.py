@@ -238,18 +238,18 @@ def read_session_file(pointer):
 
 def run_reconcile(act, repo=None, here=HERE):
     """S7: `(verdict, line)` for `act`, its line `reconcile — <act> · <clean|void> · <n> agent(s) · <reason>`."""
-    def said(verdict, n, reasons):
+    def build_verdict(verdict, n, reasons):
         return verdict, f"reconcile — {act} · {verdict} · {n} agent(s) · {'; '.join(reasons) or 'every agent declared'}"
     import supervise
     try:
         rec = act_mod.read_act(act, repo) or {}
         session, why = read_session_file(rec.get("transcript"))
         if session is None:
-            return said("clean", 0, [why])
+            return build_verdict("clean", 0, [why])
         runs_dir = session.with_name(session.name[:-len(".jsonl")]) / "subagents" / returns.HARNESS_RUN_DIR
         run_ids = sorted(p.name for p in runs_dir.iterdir() if p.is_dir()) if runs_dir.is_dir() else []
         if not run_ids:
-            return said("clean", 0, ["no Workflow run"])
+            return build_verdict("clean", 0, ["no Workflow run"])
         named = read_named_call(act, repo) or {}
         declared = derive_declared_counts(read_stage_rows(named["target"], repo, here)) \
             if named.get("tool") == WORKFLOW else {}
@@ -258,14 +258,14 @@ def run_reconcile(act, repo=None, here=HERE):
             rc, out, err = supervise.run_kit_tool(here, "roles", "handoff.py",
                                                   ["agents", "--run", rid, "--session", str(session), "--json"], repo)
             if rc != 0:
-                return said("void", 0, [f"handoff.py agents --run {rid} refused: "
+                return build_verdict("void", 0, [f"handoff.py agents --run {rid} refused: "
                                         f"{(err.strip().splitlines() or [f'exit {rc}'])[-1]}"[:300]])
             runs[rid] = [json.loads(ln) for ln in out.splitlines() if ln.strip()]
-        return said(*check_reconcile(runs, declared))
+        return build_verdict(*check_reconcile(runs, declared))
     except NamedCallRefused as exc:
-        return said("void", 0, [str(exc)])
+        return build_verdict("void", 0, [str(exc)])
     except (OSError, ValueError, KeyError) as exc:
-        return said("void", 0, [f"{type(exc).__name__}: {exc}"[:300]])
+        return build_verdict("void", 0, [f"{type(exc).__name__}: {exc}"[:300]])
 
 
 # ------------------------------------------------------------------------------------------ the fixture

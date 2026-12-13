@@ -61,8 +61,8 @@ function readWorkflowArgs(input) {
  * folded to lower case on Windows, as the spawn guard resolves a harness. */
 function resolveScriptKey(p, base, top) {
   const folded = process.platform === "win32" ? String(p).replace(/\\/g, "/").replace(/^\/([A-Za-z])\//, "$1:/") : String(p);
-  const real = (q) => { try { return fs.realpathSync(q); } catch { return q; } };
-  const rel = path.relative(real(top), real(path.resolve(base, folded))).replace(/\\/g, "/");
+  const resolveRealPath = (q) => { try { return fs.realpathSync(q); } catch { return q; } };
+  const rel = path.relative(resolveRealPath(top), resolveRealPath(path.resolve(base, folded))).replace(/\\/g, "/");
   return process.platform === "win32" ? rel.toLowerCase() : rel;
 }
 
@@ -70,19 +70,19 @@ function resolveScriptKey(p, base, top) {
 function resolveActCall(payload, facts, env = process.env) {
   if (env.GOV_SESSION_KIND !== "act" || !env.GOV_ACT) return { decision: null };
   const act = env.GOV_ACT, tool = payload.tool_name, input = payload.tool_input || {};
-  const deny = (rule, why) => ({ decision: "deny", rule, why });
+  const buildDeny = (rule, why) => ({ decision: "deny", rule, why });
   const bound = facts["session-act"];
-  if (!bound) return deny("no-binding", `no binding for session ${payload.session_id || "unknown"}`);
-  if (bound !== act) return deny("no-binding", `no binding for this act: the session binding names ${bound}`);
+  if (!bound) return buildDeny("no-binding", `no binding for session ${payload.session_id || "unknown"}`);
+  if (bound !== act) return buildDeny("no-binding", `no binding for this act: the session binding names ${bound}`);
   const b = facts.binding || {};
-  if (b.source === "not-local" || b.source === "malformed") return deny("stale-epoch", `stale epoch: the act's binding reads ${b.source}`);
+  if (b.source === "not-local" || b.source === "malformed") return buildDeny("stale-epoch", `stale epoch: the act's binding reads ${b.source}`);
   if (String(b.epoch) !== String(facts["held-epoch"])) {
-    return deny("stale-epoch", `stale epoch: the binding holds ${b.epoch}, the node holds ${facts["held-epoch"]}`);
+    return buildDeny("stale-epoch", `stale epoch: the binding holds ${b.epoch}, the node holds ${facts["held-epoch"]}`);
   }
   if (payload.agent_id) return { decision: "allow", rule: "agent" };
   const named = facts.named || null;
   if (tool === "Workflow") {
-    if (!named || named.tool !== "Workflow") return deny("unnamed-call", `no Workflow is named: the named call's tool is ${named ? named.tool : "unread"}`);
+    if (!named || named.tool !== "Workflow") return buildDeny("unnamed-call", `no Workflow is named: the named call's tool is ${named ? named.tool : "unread"}`);
     const differs = [];
     if (resolveScriptKey(input.scriptPath || "", payload.cwd || process.cwd(), facts.top) !== resolveScriptKey(named.target, facts.top, facts.top)) {
       differs.push(`scriptPath ${input.scriptPath || "(none)"} is not ${named.target}`);
@@ -96,16 +96,16 @@ function resolveActCall(payload, facts, env = process.env) {
       if (sha !== named["args-sha"]) differs.push(`args-sha ${sha} is not ${named["args-sha"]}`);
     }
     if (facts.admitted) differs.push("the named call was admitted already, and runs once");
-    return differs.length ? deny("unnamed-call", differs.join("; ")) : { decision: "allow", rule: "named-call", admit: true };
+    return differs.length ? buildDeny("unnamed-call", differs.join("; ")) : { decision: "allow", rule: "named-call", admit: true };
   }
-  if (tool === "Agent") return deny("agent-call", "no act names a main-loop Agent call");
+  if (tool === "Agent") return buildDeny("agent-call", "no act names a main-loop Agent call");
   if (SHELL_TOOLS.has(tool)) {
     const allow = named && Array.isArray(named.allow) ? named.allow : [];
     if (allow.some((r) => checkAllowance(r, payload))) return { decision: "allow", rule: "shell" };
-    return deny("shell-allow", `${tool} ${String(input.command || "").split(/\r?\n/)[0].slice(0, 120)} matches no allow entry`);
+    return buildDeny("shell-allow", `${tool} ${String(input.command || "").split(/\r?\n/)[0].slice(0, 120)} matches no allow entry`);
   }
   if (WRITE_TOOLS.has(tool)) {
-    return named && named.tool === "none" ? { decision: "allow", rule: "write" } : deny("write-tool", `${tool} from the main loop of a Workflow act`);
+    return named && named.tool === "none" ? { decision: "allow", rule: "write" } : buildDeny("write-tool", `${tool} from the main loop of a Workflow act`);
   }
   return { decision: null };
 }

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-979 — unit 7's lexicon repair: `real` and `deny` in `act-binding.js` and `said` in `act_binding.py` lead with declared verbs
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-1 · base d239e422 · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-14 · node a · Tier-1 · base d239e422 · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
