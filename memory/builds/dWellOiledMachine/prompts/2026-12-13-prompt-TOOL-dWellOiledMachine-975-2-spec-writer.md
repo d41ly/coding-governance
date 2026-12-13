@@ -143,7 +143,7 @@ Framed by: memory/builds/dWellOiledMachine/prompts/2026-12-13-prompt-TOOL-dWellO
 Unit 7's builder handed rev-6 back before any write (run wf_e18ec9c8-e01, base `0cd1cefe5`). The spec reads three
 surfaces that exist nowhere at HEAD, and its fork F4 forbids an in-process stand-in for any of them. Two of the three
 are roles-kit verbs this build asked of dBoundRoles and that never landed. This build now builds them itself as the
-new unit TOOL-dWellOiledMachine-975 (adopted by BUILD-METHOD M10; its `--rescope add` row is in `RUN.md`). Spec 7 is
+new unit TOOL-dWellOiledMachine-975 (adopted by `doc.build-method#m10-if-the-run-is-unattended`; its `--rescope add` row is in `RUN.md`). Spec 7 is
 re-ordered so that it builds after everything it reads.
 ```
 
@@ -164,12 +164,12 @@ re-ordered so that it builds after everything it reads.
    - `handoff.py agents --run <run-id> --session <file> --json`. One JSON object per started agent: its `id`, its
      journal `label`, its transcript `type`, its `effort` and its `tokens`, as read and unrendered. When the
      transcript carries no effort, `effort` is null: no fallback to the role file's `effort:`, unlike the rendered
-     line at `handoff.py:902-906`. Tokens are the integer count, not the rendered text. This is
+     line at `tools/roles/handoff.py@abd0bd83:902-906`. Tokens are the integer count, not the rendered text. This is
      TOOL-dWellOiledMachine-30 §8 F3 (b), resolved by the owner 2026-10-29. That fork's ask was never filed in
      dBoundRoles' BACKLOG; this unit is its answer.
    - Reuse the two functions that already return this data, `derive_stage_rows` and `load_run_journal`
-     (`handoff.py:2141`). Add no new reader of `workflows.toml` or of a run journal.
-   - Give each verb a fixture case and a `New arm:` line. Declare the §7 legs the roles kit's files trip, from
+     (`tools/roles/handoff.py@abd0bd83:2141`). Add no new reader of `workflows.toml` or of a run journal.
+   - Give each verb a fixture case and a `New arm:` line. Declare in §7 the legs the roles kit's files trip, from
      `tools/gate-legs.json` and the spec-token checker.
    - The help page for the roles kit's verbs names both (the docs leg, P42).
 2. Revise spec 7 to rev-7.

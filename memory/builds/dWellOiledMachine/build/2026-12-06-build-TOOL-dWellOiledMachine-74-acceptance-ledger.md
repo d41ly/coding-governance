@@ -25,8 +25,8 @@ Folded by M3, no design change:
 
 **Evidences:** TOOL-dWellOiledMachine-74
 - AC1 — `grep -n "function deriveFnv1a"` over the six carriers printed one definition each, every one inside its
-  `gov_returns_js` block (returns-block.js:35, both review harness copies :612, both build harness copies :676,
-  unattended-unit.js:149), and none at tier2-review's former `:39`. The block between the two markers, line endings
+  `gov_returns_js` block (tools/runtime/returns-block.js@b0626581:35, both review harness copies :612, both build harness copies :676,
+  tools/workflows/unattended-unit.js@615a71fd:149), and none at tier2-review's former `:39`. The block between the two markers, line endings
   folded, hashed identically (`612cc15c…`) in all six; the parity leg itself is owed to the close.
 - AC2 — a `node` runner evaluating `unattended-unit.js` with a counting `agent()`: a null agent spawned under
   `tBFix · A-tBFix-1 · build #459c6212`; `returns` holding that label spawned 0 and returned the kept sha; holding

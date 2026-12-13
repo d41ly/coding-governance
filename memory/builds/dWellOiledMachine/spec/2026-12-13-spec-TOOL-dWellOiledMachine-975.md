@@ -67,7 +67,7 @@ F3 (b), an ask that was never filed in dBoundRoles' BACKLOG.
 - No `--json` form for `--handoff`. Every reader the brief names reads a harness run.
 - No fallback for an absent effort or type. A transcript that records none prints `null`.
 - No edit to specs 30, 43 and 54. Each one's builder finds the verbs built and folds the citation by
-  BUILD-METHOD M3. Spec 7's revision to rev-7 is a separate pass of the same brief.
+  `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`. Spec 7's revision to rev-7 is a separate pass of the same brief.
 - No hands-off edge to a reader whose spec does not yet name this unit. The reciprocity join reds an
   edge whose sibling declares no mirror, so each of units 9, 19, 30, 43, 45 and 54 declares its
   consumes-from edge when its spec folds the citation, and this spec gains the mirror in that fold.
@@ -106,7 +106,7 @@ F3 (b), an ask that was never filed in dBoundRoles' BACKLOG.
   needs the charter's `agent` and `returned` shapes and the role index, which `main` requires before
   the `agents` branch runs (`tools/roles/handoff.py#main`).
 - The rendered line no longer falls back to the role file's `effort:`. TOOL-dWellOiledMachine-30 §8
-  F3 cites a fallback at `handoff.py:902-906`. At the base, `print_agent_lines` sets the level from
+  F3 cites a fallback at `tools/roles/handoff.py@abd0bd83:902-906`. At the base, `print_agent_lines` sets the level from
   `tr["effort"]` alone, and the docstring says an unrecorded effort prints `unknown`, never the agent
   type's `effort:` line (TOOL-aProfiledEffort-4). The `--json` form's `null` is the same answer,
   unrendered.
@@ -276,7 +276,7 @@ put(run / "agent-a2.jsonl", [turn("m2", 10)])
 New arm: tools/roles/adopt-roles.test.sh, arm 30's stage-rows case · covers AC1 AC2 AC3 · the scratch workflow's `judge` row planted with no `fan` or `cap` under kind `panel`, and the verb staged with `kinds` `{}`, so it prints `null` where the kind gives 5 · none
 New arm: tools/roles/adopt-roles.test.sh, arm 9's `--json` case · covers AC5 AC6 · the verb staged printing `render_tokens`' text, so `a0000000000000002` reads `1.5k` where the object holds 1500 · none
 
-The suite's leg ceiling is 300 s (`tools/gate-legs.json`, `roles adopter self-test`). The two cases add
+The suite's leg ceiling is 300 s (PINNED 2026-12-13, `tools/gate-legs.json`, `roles adopter self-test`). The two cases add
 four subprocess calls to fixtures the arms already build; the builder observes each RED and then
 GREEN by a direct run of the arm, and the suite runs whole only on the owner's typed opt-in.
 

@@ -46,7 +46,7 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
   `<stem>` the script's file name without extension, as `tools/roles/handoff.py#print_harness_args`
   keys it, run as a bounded subprocess through `tools/runtime/supervise.py#run_kit_tool`; a harness
   two entries name lists both, as `tier2-review.js` serves `spec-review` and `closing-review`
-  (`tools/roles/workflows.toml:174-177`, `:232-235`); empty when `tool` is `none`; the verb's refusal
+  (`tools/roles/workflows.toml@402150f9:174-177`, `:232-235`); empty when `tool` is `none`; the verb's refusal
   makes `write_named_call` exit 3 naming it, and no act is launched),
   `args-sha` (the first 12 hex of the SHA-256 of the args' JSON, sorted keys and compact separators,
   `returns` left out), `task-sha` and `allow`, a list of permission-rule entries, empty where the
@@ -60,11 +60,11 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
 - **S2** — The epoch the node holds. `supervise.py#write_pid_file` adds a second line `epoch <n>`,
   `<n>` the supervisor's `--epoch`, to its pid file `<git-common-dir>/gov/supervisors/<slug>.pid`,
   and keeps the first line `<pid> <start utc> <image>` as it is: `resume-tick.sh#check_supervisor_live`
-  reads that line alone (`IFS=' ' read -r spid sutc simg`, `tools/unattended/resume-tick.sh:814`) and
+  reads that line alone (`IFS=' ' read -r spid sutc simg`, `tools/unattended/resume-tick.sh@a1f3f0d8:814`) and
   hands it to `lib-unattended.sh#check_pid_alive`, so an epoch on it would land in `simg` and read
   every live supervisor `no`. The supervisor's epoch is fixed for its life: a moved fence ends it,
   its pid file with it (`supervise.py#run_fence`; TOOL-dWellOiledMachine-6 S1, S7). The tick's own first
-  write carries no epoch line (`resume-tick.sh:870`). `read_held_epoch(slug)` returns the second
+  write carries no epoch line (`tools/unattended/resume-tick.sh@a1f3f0d8:870`). `read_held_epoch(slug)` returns the second
   line's value, or `none` when no pid file or no `epoch` line names one, so a call before the
   supervisor's own write is denied. Observed by AC2.
 - **S3** — The facts, read once per call. `python act_binding.py facts <session id> <act>` prints one
@@ -87,7 +87,7 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
   5. a main-loop `Agent` call: `deny`, since no act names one;
   6. a main-loop `Bash` or `PowerShell` call: `allow` only when an `allow` entry matches it, matched
      by the dispatcher's own permission-rule matcher `tools/runtime/dispatch.js#checkAllowance`, which
-     it already exports (`dispatch.js:270`; TOOL-dWellOiledMachine-10 S8), else `deny`;
+     it already exports (`tools/runtime/dispatch.js@69a58469:270`; TOOL-dWellOiledMachine-10 S8), else `deny`;
   7. a main-loop `Write`, `Edit`, `MultiEdit` or `NotebookEdit` call: `allow` when `tool` is `none`,
      where the act session is the role agent, else `deny`.
   Each deny is `BLOCKED by act-binding: <rule> · <act> · <what differs>`. Observed by AC2 to AC5.
@@ -100,7 +100,7 @@ which no hook sees, against what the harness declares (layer-runtime `[act]`, :4
   no path. `act-binding.js` reaches S3 through `pyrun.sh` (TOOL-dWellOiledMachine-8 S3) and exports
   `resolveActCall`. Until TOOL-dWellOiledMachine-66 gives both packs `refusal` rows,
   `dispatch.js#resolveRefusal` reads a deny whose reason names no declared rule as a failed pack
-  (`dispatch.js:116`, `:170-177`): the `PermissionRequest` pack's, under failure `closed`, still
+  (`tools/runtime/dispatch.js@69a58469:116`, `:170-177`): the `PermissionRequest` pack's, under failure `closed`, still
   blocks, as `BLOCKED by dispatch`; the early twin's, under failure `open`, is journaled as a hook
   failure and the call goes on to `PermissionRequest`. So the criteria observe each pack's own
   answer, never the dispatcher's. Observed by AC4, AC6.
@@ -303,7 +303,7 @@ New arm: tools/runtime/supervise.py · covers AC7 · the void-exit plant staged 
   RESOLVED (agent, 2026-10-28, delegated): (a), rung 1, PLAY-dOrderedCharter-7 (oc7:202-205): the
   stage rows through `handoff.py stage-rows` and a run's started agents and their types through
   `handoff.py agents --json`, both built by TOOL-dWellOiledMachine-975, which this build adopted under
-  BUILD-METHOD M10 in place of the asks TOOL-dWellOiledMachine-43 §8 F3 and TOOL-dWellOiledMachine-30
+  `doc.build-method#m10-if-the-run-is-unattended` in place of the asks TOOL-dWellOiledMachine-43 §8 F3 and TOOL-dWellOiledMachine-30
   §8 F3 made of dBoundRoles (TOOL-dBoundRoles-112), and the transcript through
   TOOL-dWellOiledMachine-34 §8 F4's inline `session_glob_py` block. This fork asks for nothing of its
   own. widens: none · relaxes: none
@@ -347,7 +347,7 @@ New arm: tools/runtime/supervise.py · covers AC7 · the void-exit plant staged 
   no edge back and is not this revision's to write; S1's `workflow`, S6 and S7
   read `handoff.py stage-rows` and `handoff.py agents --json` as TOOL-dWellOiledMachine-975 builds
   them, in place of the asks to dBoundRoles, and `workflow` lists every entry a shared harness serves.
-  The builder's three findings folded: `checkAllowance` is already exported (`dispatch.js:270`), so
+  The builder's three findings folded: `checkAllowance` is already exported (`tools/runtime/dispatch.js@69a58469:270`), so
   Files touched drops `dispatch.js`; S2's epoch is a second line, so line one keeps the
   `<pid> <start utc> <image>` shape `check_supervisor_live` and `check_pid_alive` read; S5 states
   that the early twin's denies read as failed packs under failure `open` until
