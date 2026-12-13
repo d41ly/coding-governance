@@ -350,8 +350,8 @@ repairs `TOOL-dLinkedLibrary-42` and builds one step after it (order 26).
 
 ### Evidence
 
-- `tools/codebase-map/kit.toml:7`: `requires = ["memory-tree"]`.
-- `tools/unattended/kit.toml:12`: the unattended kit requires memory-tree, review-harness, settings-merge
+- `tools/codebase-map/kit.toml@420488cf:7`: `requires = ["memory-tree"]`.
+- `tools/unattended/kit.toml@852e460c:12`: the unattended kit requires memory-tree, review-harness, settings-merge
   and kickoff-manifest, and `.unattended.conf` is its file.
 - TOOL-dSafePassage-1 §4 "The before-image": bytes base64, `null` for absent; a down restores each path
   only where its bytes are the image's after-hash or before bytes, else exits 1 naming it.
@@ -359,7 +359,7 @@ repairs `TOOL-dLinkedLibrary-42` and builds one step after it (order 26).
 ### Rollout
 
 Order 26 beside `TOOL-dLinkedLibrary-57` and `TOOL-dLinkedLibrary-40`. This unit and unit 57 both write
-`retire_reuse_lookup.py`, so BUILD-METHOD M6's clause 1 sequences the two passes; S2 here is the
+`retire_reuse_lookup.py`, so `doc.build-method#m6-passes-commits-parallelism`'s clause 1 sequences the two passes; S2 here is the
 absent-file row of unit 57's table and neither reads the other's output.
 
 ### Files touched (estimate)

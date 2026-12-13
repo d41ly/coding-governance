@@ -477,3 +477,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T09:14:29Z brief · item TOOL-dLinkedLibrary-85 · reason 9bf98a21d3c2 memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-85-build-brief.md
 
 2026-12-13T09:43:36Z rescope · item retire TOOL-dLinkedLibrary-40 · reason TOOL-dLinkedLibrary-23's pass (213b6ea27) landed the legacy [[marker]] row in tools/memory-tree/marker-words.toml owned by TOOL-dLinkedLibrary-23, check_marker_words reads it clean and unit 23's acceptance ledger AC8 records the cut-row red, and the namespaces.toml marker row holds no legacy member: S1 to S3 and AC1 to AC4 hold at c78848eb8 with nothing left to build
+
+2026-12-13T10:18:05Z rescope · item retire TOOL-dLinkedLibrary-57 · reason rev-3 F2 (agent, 2026-12-13, delegated): TOOL-dLinkedLibrary-42 built S3 and AC1 to AC3 at 74a38311b; S1's before-image read has nothing to read until TOOL-dLinkedLibrary-74 S11 records the conf on every row, and reading it unconditionally reds every update after an operator edit, the id 4 defect; the main loop re-aligns TOOL-dLinkedLibrary-69 S2 and TOOL-dLinkedLibrary-74 S11 and S29 at their turn

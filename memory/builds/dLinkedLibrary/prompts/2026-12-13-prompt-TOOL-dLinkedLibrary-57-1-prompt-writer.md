@@ -356,7 +356,7 @@ and builds one step after it (order 26).
 
 ### Evidence
 
-- `tools/codebase-map/kit.toml:7`: `requires = ["memory-tree"]`; `tools/unattended/kit.toml:12` requires
+- `tools/codebase-map/kit.toml@420488cf:7`: `requires = ["memory-tree"]`; `tools/unattended/kit.toml@852e460c:12` requires
   memory-tree, review-harness, settings-merge and kickoff-manifest, so the map installs without the
   unattended kit.
 - `tools/unattended/.unattended.conf.example:202`: `MAP_CLI=""`.
@@ -366,7 +366,7 @@ and builds one step after it (order 26).
 ### Rollout
 
 Order 26 beside `TOOL-dLinkedLibrary-58` and `TOOL-dLinkedLibrary-40`. This unit and unit 58 both write
-`retire_reuse_lookup.py`, so BUILD-METHOD M6's clause 1 sequences the two passes; each owns its own rows
+`retire_reuse_lookup.py`, so `doc.build-method#m6-passes-commits-parallelism`'s clause 1 sequences the two passes; each owns its own rows
 of S2's table and neither reads the other's output.
 
 ### Files touched (estimate)
