@@ -306,7 +306,7 @@ re.compile(r'^(?P<ind>[ \t]*)(?:(?P<dash>-[ \t]+)?(?P<key>[A-Za-z_][\w.-]*)[ \t]
 ### Rollout
 
 Order 25 beside `TOOL-dLinkedLibrary-83` and `TOOL-dLinkedLibrary-84`. All three write
-`adopt_program.py`, so BUILD-METHOD M6's clause 1 sequences the passes; this unit owns the header and
+`adopt_program.py`, so `doc.build-method#m6-passes-commits-parallelism`'s clause 1 sequences the passes; this unit owns the header and
 neither sibling changes it.
 
 ### Files touched (estimate)

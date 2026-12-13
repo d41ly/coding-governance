@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-85` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md` (rev-2) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-85` from its spec `memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md` (rev-3) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -52,12 +52,11 @@ Build `TOOL-dLinkedLibrary-85` from its spec `memory/builds/dLinkedLibrary/spec/
 - Verify each claim about current code against source before building on it, and hand a claim that no longer
   holds back as a divergence rather than building around it. Cite code in every record you write as
   `path#symbol` or blob-pinned, never a bare `path:line`.
-- Rev-2 dates from 2026-10-27, before TOOL-dLinkedLibrary-76 (`200fe564a`), -77 (`078ba88ad`), -78 (`ee5f7c617`),
-  -83 (`ad7c38daf`) and -84 (`438b51562`) were built into `tools/memory-tree/adopt_program.py`, the one file you touch.
-  Read 77's block-scalar header reader, 78's split-scalar refusal and the `ci-census` plant as they stand at
-  `passBase`, not as the spec's prose paraphrases them. Unit 84 widened `read_block` to keep list items at a bare
-  key's own indent: check your S2 extent against it. Where the built code already covers a clause, or names a
-  symbol other than the spec's, hand it back as a divergence rather than building around it.
+- Rev-3 (`c60cf1909`) follows this unit's first pass at `a19950747`, which diverged: TOOL-dLinkedLibrary-78
+  (`ee5f7c617`) had already built the `- <key>: |` header in `tools/memory-tree/adopt_program.py#read_ci_jobs`'s
+  nested `derive_block_lines`. Rev-3 builds S2 alone, the key-column extent, with S4's four plants; AC4's
+  `fold-sibling` is the failing case at base. Unit 84 widened `read_block` to keep list items at a bare key's own
+  indent: check S2's extent against it. Where the built code already covers a clause, hand it back as a divergence.
 - TOOL-dLinkedLibrary-83 and -84 are merged; you are the last of the three passes on this file.
 - A pass that adds a function owes the generated `memory/project/code-purpose-pending.txt` its new sites: run
   `python3 tools/playbook/code_enrich.py --write` after your last code edit, nested functions included, and stage
