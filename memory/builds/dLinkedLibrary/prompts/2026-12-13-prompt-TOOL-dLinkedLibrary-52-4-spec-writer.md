@@ -156,7 +156,7 @@ builder of workflow run `wf_a35d8858-ec8` committed nothing and returned six div
 
 ```
 - **D1 — S31 and AC15, the first direction.** No leg of `tools/gate-legs.json` carries a `class.*` tag in its
-  `tests`; every tag there is `feature.*`. 49 records under `memory/gotchas/` carry a `gate:` naming a manifest leg
+  `tests`; every tag there is `feature.*`. 49 records (DERIVED, the builder's probe) under `memory/gotchas/` carry a `gate:` naming a manifest leg
   (DERIVED, the builder's probe at `ea5c25faa`), so "a class whose `gate:` leg's `tests` lacks `class.<name>` reds"
   reds all 49 on gov's own tree, and the legs are declared in `tools/*/kit.toml` descriptors outside the write set.
   Narrow S31, or name every descriptor it writes in section 4 Files touched; say which.
@@ -605,7 +605,7 @@ the template high-water row and its own ledger, none of which this unit writes.
   Red when: an instruction to write refused prose remains, or authored bytes are overwritten.
 - **AC20** — When `grep -c "LEG_MANIFEST" house_index.py` runs in `tools/codebase-map`, it prints 0, and
   `python gotchas.py --leg-names` in `tools/memory-tree` prints the manifest's leg names;
-  `python house_index.py --fixture --plant slot` over a 9 KiB `## Matches` section prints at most 2 KiB
+  `python house_index.py --fixture --plant slot` over a 9 KiB (PINNED, S45) `## Matches` section prints at most 2 KiB
   (PINNED, S45) and `… <n> more`; and `python policy.py get reuse.house-index-dirs` prints a value.
   Red when: the index re-reads the manifest, copies agent text uncapped, or keeps conf keys.
 - **AC21** — When `show Run` runs over the `x.go` plant of `gov_code.py`, it prints the floor's line and

@@ -24,7 +24,7 @@ builder of workflow run `wf_a35d8858-ec8` committed nothing and returned six div
 ### Items
 
 - **D1 — S31 and AC15, the first direction.** No leg of `tools/gate-legs.json` carries a `class.*` tag in its
-  `tests`; every tag there is `feature.*`. 49 records under `memory/gotchas/` carry a `gate:` naming a manifest leg
+  `tests`; every tag there is `feature.*`. 49 records (DERIVED, the builder's probe) under `memory/gotchas/` carry a `gate:` naming a manifest leg
   (DERIVED, the builder's probe at `ea5c25faa`), so "a class whose `gate:` leg's `tests` lacks `class.<name>` reds"
   reds all 49 on gov's own tree, and the legs are declared in `tools/*/kit.toml` descriptors outside the write set.
   Narrow S31, or name every descriptor it writes in section 4 Files touched; say which.
