@@ -241,7 +241,7 @@ Run no gate leg, no suite and no bar beyond the checks above, save the read-only
 
 The round-1 spec audit of the 25 unit specs
 (`memory/builds/dLinkedLibrary/reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md`) confirmed
-50 MEDIUM and 14 LOW findings. BUILD-METHOD M4 batches them, and they split into two disjoint write sets
+50 MEDIUM and 14 LOW findings. `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` batches them, and they split into two disjoint write sets
 by M6: `TOOL-dLinkedLibrary-52` takes the 53 that change built code, a kit file, a generated map artifact
 or the decision log, and this unit the 11 that touch none of these.
 
@@ -411,7 +411,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   the precedent `TOOL-dTotalRecall-40` set for this chain. widens: none · relaxes: none
 - **F2 — How is gap-mem-22 observed?** Options: (a) a criterion measuring the recall cache after
   TOOL-dTotalRecall-21; (b) a deviation moving the gap to dTotalRecall and the owned-gap list amended. (b)
-  edits the README's goal statement, which a run may not amend (BUILD-METHOD M3). RESOLVED (agent,
+  edits the README's goal statement, which a run may not amend (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`). RESOLVED (agent,
   2026-10-26, delegated): (a), rung 1. widens: none · relaxes: none
 - **F3 — What does AC2 observe, now that TOOL-dTotalRecall-21 landed?** F2's pick, a criterion, stands.
   AC2 as written is red on both halves at HEAD: on node d four per-worktree directories, 1.8 GB by

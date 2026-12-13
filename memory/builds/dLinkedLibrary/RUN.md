@@ -487,3 +487,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T10:52:45Z brief · item TOOL-dLinkedLibrary-89 · reason eb8740f5ca41 memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-89-build-brief.md
 
 2026-12-13T11:01:35Z brief · item TOOL-dLinkedLibrary-89 · reason 7d6e82a40db0 memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-89-build-brief.md
+
+2026-12-13T12:20:24Z dispatch · item ca67e1df TOOL-dLinkedLibrary-53 · reason memory/project/dead-path-waivers.txt .governance/install.json tools/govkit/registry.toml .gitattributes memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-53-acceptance-ledger.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-53-widen-21.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-53-widen-22.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-53-widen-23.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-53-widen-24.md
+
+2026-12-13T12:22:04Z brief · item TOOL-dLinkedLibrary-53 · reason 0305a5a3ae62 memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-53-build-brief.md
