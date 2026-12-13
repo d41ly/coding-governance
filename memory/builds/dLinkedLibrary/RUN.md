@@ -18,19 +18,19 @@ hold-until: owner
 hold-code: host-owner-action
 held-from: RUNNING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: aa5c5e7b6c0b9e87ee0a27d27cc2a2e08eada03d
-phase: HELD
+witness: 89ebe99d180593b8519d75c4ba28683ebd9ba362
+phase: RUNNING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-06T17:25:31Z
+lease-utc: 2026-12-13T03:43:13Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 13408
+pid: 12364
 session: 1f60312d-68a7-4435-8d63-cdaff146e165
-keepalive: 315bbeb0
+keepalive: ae0ec38a
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -440,3 +440,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T11:30:54Z dispatch · item 43ee97fd TOOL-dLinkedLibrary-78 · reason tools/memory-tree/adopt_program.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md memory/builds/dLinkedLibrary/build/2026-12-08-build-TOOL-dLinkedLibrary-78-acceptance-ledger.md
 
 2026-12-08T12:13:40Z hold · item host-owner-action · reason until owner · reaped 315bbeb0 · resume none(owner)
+
+2026-12-13T03:43:23Z resume · item dLinkedLibrary · reason held · keepalive ae0ec38a · manual
