@@ -25,10 +25,10 @@ mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-13T03:43:13Z
+lease-utc: 2026-12-13T18:02:50Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 12364
+pid: 14048
 session: 1f60312d-68a7-4435-8d63-cdaff146e165
 keepalive: ae0ec38a
 anchor-url: https://github.com/d41ly/coding-governance.git

@@ -32,7 +32,7 @@ status stays `DEFERRED` until its dispatch; if no row is left to build, retire i
   here; spec 69's Rollout records the interim, where `up` over an `export` lookup line takes the lookup files out and
   writes the conf unchanged, and its witness then exits 1 naming the conf. Re-word S1 to S3 against the step as
   `TOOL-dLinkedLibrary-42` built it (`74a38311b`) plus 69's reader, and name every function the rows change.
-- **R3 — stale cites.** The goal cites `tools/unattended/unattended.sh:10557-10559`, a bare `path:line`; cite it by
+- **R3 — stale cites.** The goal cites `tools/unattended/unattended.sh@2c9ec03f:10557-10559`, a bare `path:line`; cite it by
   `path#symbol` or blob-pinned, after checking it still says what the goal claims.
 - **R4 — acceptance.** Re-observe each criterion's red at `5ccb2fbc2`, and say for each whether it stays red once 69
   lands; a criterion 69 alone turns green belongs to 69, not here.

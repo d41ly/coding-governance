@@ -169,8 +169,8 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them](spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md) | 27 | 2 | CLOSED | rev-11 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-53 — the records-and-observations half of the round-1 audit's minors: 11 findings closed by a criterion, a waiver row or a declaration](spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md) | 27 | 2 | CLOSED | rev-5 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-69 — the lookup's retirement step reads `MAP_CLI` the way bash `source` reads it](spec/2026-10-27-spec-TOOL-dLinkedLibrary-69.md) | 27 | 2 | INPROGRESS | rev-3 | 2026-12-13 |
-| [TOOL-dLinkedLibrary-70 — the lookup's retirement step re-points every spelling of a lookup-naming `MAP_CLI`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-70.md) | 27 | 2 | DEFERRED | rev-1 | 2026-10-27 |
-| [TOOL-dLinkedLibrary-59 — the decision log's diff against base read relative to unit 1's rotation, so a correct build reads additive](spec/2026-10-27-spec-TOOL-dLinkedLibrary-59.md) | 28 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-70 — the lookup's retirement step re-points every spelling of a lookup-naming `MAP_CLI`](spec/2026-10-27-spec-TOOL-dLinkedLibrary-70.md) | 27 | 2 | DEFERRED | rev-2 | 2026-12-13 |
+| [TOOL-dLinkedLibrary-59 — the decision log's diff against base read relative to unit 1's rotation, so a correct build reads additive](spec/2026-10-27-spec-TOOL-dLinkedLibrary-59.md) | 28 | 2 | WONTDO | rev-3 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-64 — the minors of the spec audit of units 37 to 53: 23 findings closed where the built code and records hold them](spec/2026-10-27-spec-TOOL-dLinkedLibrary-64.md) | 29 | 2 | DEFERRED | rev-6 | 2026-10-28 |
 | [TOOL-dLinkedLibrary-68 — `log-diff` reads the decision log's rows and archives through the kit's row grammar](spec/2026-10-27-spec-TOOL-dLinkedLibrary-68.md) | 29 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-74 — the spec audit of units 54 to 64: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-74.md) | 30 | 2 | DEFERRED | rev-5 | 2026-10-28 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 675 bound to this build, across 4 record folder(s).
+Records: 679 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -209,14 +209,14 @@ TOOL-dLinkedLibrary-3@rev-1 TOOL-dLinkedLibrary-37@rev-1 TOOL-dLinkedLibrary-38@
 TOOL-dLinkedLibrary-45@rev-1 TOOL-dLinkedLibrary-46@rev-1 TOOL-dLinkedLibrary-47@rev-1 TOOL-dLinkedLibrary-48@rev-1 TOOL-dLinkedLibrary-49@rev-1 TOOL-dLinkedLibrary-5@rev-1 TOOL-dLinkedLibrary-50@rev-1 TOOL-dLinkedLibrary-51@rev-1 TOOL-dLinkedLibrary-52@rev-1 TOOL-dLinkedLibrary-53@rev-1
 TOOL-dLinkedLibrary-6@rev-1 TOOL-dLinkedLibrary-7@rev-1 TOOL-dLinkedLibrary-8@rev-1 TOOL-dLinkedLibrary-9@rev-1 TOOL-dLinkedLibrary-54@rev-1 TOOL-dLinkedLibrary-55@rev-1 TOOL-dLinkedLibrary-56@rev-1 TOOL-dLinkedLibrary-57@rev-1 TOOL-dLinkedLibrary-58@rev-1 TOOL-dLinkedLibrary-59@rev-1
 TOOL-dLinkedLibrary-60@rev-1 TOOL-dLinkedLibrary-61@rev-1 TOOL-dLinkedLibrary-62@rev-1 TOOL-dLinkedLibrary-63@rev-1 TOOL-dLinkedLibrary-64@rev-1 TOOL-dLinkedLibrary-65@rev-1 TOOL-dLinkedLibrary-66@rev-1 TOOL-dLinkedLibrary-67@rev-1 TOOL-dLinkedLibrary-68@rev-1 TOOL-dLinkedLibrary-69@rev-1
-TOOL-dLinkedLibrary-71@rev-1 TOOL-dLinkedLibrary-72@rev-1 TOOL-dLinkedLibrary-73@rev-1 TOOL-dLinkedLibrary-74@rev-1 TOOL-dLinkedLibrary-75@rev-1 TOOL-dLinkedLibrary-76@rev-1 TOOL-dLinkedLibrary-77@rev-1 TOOL-dLinkedLibrary-78@rev-1 TOOL-dLinkedLibrary-79@rev-1 TOOL-dLinkedLibrary-80@rev-1
-TOOL-dLinkedLibrary-81@rev-1 TOOL-dLinkedLibrary-82@rev-1 TOOL-dLinkedLibrary-83@rev-1 TOOL-dLinkedLibrary-84@rev-1 TOOL-dLinkedLibrary-85@rev-1 TOOL-dLinkedLibrary-86@rev-1 TOOL-dLinkedLibrary-87@rev-1 TOOL-dLinkedLibrary-88@rev-1 TOOL-dLinkedLibrary-89@rev-1 TOOL-dLinkedLibrary-90@rev-1
-TOOL-dLinkedLibrary-91@rev-1 TOOL-dLinkedLibrary-92@rev-1 TOOL-dLinkedLibrary-93@rev-1 TOOL-dLinkedLibrary-94@rev-1 TOOL-dLinkedLibrary-95@rev-1 TOOL-dLinkedLibrary-96@rev-1.
+TOOL-dLinkedLibrary-70@rev-1 TOOL-dLinkedLibrary-71@rev-1 TOOL-dLinkedLibrary-72@rev-1 TOOL-dLinkedLibrary-73@rev-1 TOOL-dLinkedLibrary-74@rev-1 TOOL-dLinkedLibrary-75@rev-1 TOOL-dLinkedLibrary-76@rev-1 TOOL-dLinkedLibrary-77@rev-1 TOOL-dLinkedLibrary-78@rev-1 TOOL-dLinkedLibrary-79@rev-1
+TOOL-dLinkedLibrary-80@rev-1 TOOL-dLinkedLibrary-81@rev-1 TOOL-dLinkedLibrary-82@rev-1 TOOL-dLinkedLibrary-83@rev-1 TOOL-dLinkedLibrary-84@rev-1 TOOL-dLinkedLibrary-85@rev-1 TOOL-dLinkedLibrary-86@rev-1 TOOL-dLinkedLibrary-87@rev-1 TOOL-dLinkedLibrary-88@rev-1 TOOL-dLinkedLibrary-89@rev-1
+TOOL-dLinkedLibrary-90@rev-1 TOOL-dLinkedLibrary-91@rev-1 TOOL-dLinkedLibrary-92@rev-1 TOOL-dLinkedLibrary-93@rev-1 TOOL-dLinkedLibrary-94@rev-1 TOOL-dLinkedLibrary-95@rev-1 TOOL-dLinkedLibrary-96@rev-1.
 <!-- /gen:build-index -->
 
 <!-- gen:build-coverage -->
 
-Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 87 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 86 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 24
 - carried in parts: 1 (cl-dClosedLoop-0261)
@@ -230,16 +230,16 @@ Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 87 spec(s) 
   `spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-48.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-49.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dLinkedLibrary-50.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-51.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-52.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-53.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dLinkedLibrary-100.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-101.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-55.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-59.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-60.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-61.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-62.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-63.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-64.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-65.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-67.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-68.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-69.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-70.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-72.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-73.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-74.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-75.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-76.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-79.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-81.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-82.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-83.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-84.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-86.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-87.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-88.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-89.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-90.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-91.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-92.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-94.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-95.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-97.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-98.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-99.md` (PLAY-dClosedLoop-2)
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-60.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-61.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-62.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-63.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-64.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-65.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-67.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-68.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-69.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-70.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-71.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-72.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-73.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-74.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-75.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-76.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-79.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-81.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-82.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-83.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-84.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-86.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-87.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-88.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-89.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-90.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-91.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-92.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-94.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-95.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md` (PLAY-dClosedLoop-2),
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-97.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-98.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-99.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0242, cl-dClosedLoop-0243, cl-dClosedLoop-0247, cl-dClosedLoop-0248, cl-dClosedLoop-0256, cl-dClosedLoop-0261
 <!-- /gen:build-coverage -->
 
@@ -302,7 +302,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-13-prompt-TOOL-dLinkedLibrary-89-build-brief.md`, `2026-12-13-prompt-TOOL-dLinkedLibrary-85-rev3-brief.md` and 378 more under prompts/ |
+| briefs | `2026-12-13-prompt-TOOL-dLinkedLibrary-89-build-brief.md`, `2026-12-13-prompt-TOOL-dLinkedLibrary-85-rev3-brief.md` and 382 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |
