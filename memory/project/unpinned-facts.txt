@@ -15257,3 +15257,4 @@ memory/map/features/row-grammar.md	137 rows	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-979.md	11 calls	1	8f26b37392b993350a5ccb0d73fd95e58b319563	widened:2026-12-14-build-TOOL-dWellOiledMachine-1-widen-42
