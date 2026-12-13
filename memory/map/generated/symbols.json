@@ -7648,6 +7648,11 @@
       "file": "tools/run-gates/run-gates.gov.test.sh"
     },
     {
+      "id": "check_credential_role",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "check_cross_run_overlap",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -14763,6 +14768,11 @@
       "file": "tools/check-install-prefix.sh"
     },
     {
+      "id": "derive_bare_pin",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "derive_baseline_additions",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -15261,6 +15271,11 @@
       "id": "derive_coverage",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "derive_credential_target",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
     },
     {
       "id": "derive_crossed_exits",
@@ -23150,6 +23165,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/roles/spawn-guard.js"
     },
     {
@@ -28448,6 +28468,11 @@
       "file": "tools/runtime/secret_scan.py"
     },
     {
+      "id": "read_credential_reads",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "read_ctags_defs",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -33036,6 +33061,11 @@
       "id": "read_role",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "read_role_act",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
     },
     {
       "id": "read_role_budget",
@@ -42133,6 +42163,16 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "resolve_role_auth",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "resolve_role_harness",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "resolve_role_model",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -45238,6 +45278,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_launch_fixture",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
+    },
+    {
       "id": "run_layout",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -46928,9 +46973,19 @@
       "file": "tools/memory-recall/bench.py"
     },
     {
+      "id": "run_role_act_fixture",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "run_role_bash",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_roles_verb",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
     },
     {
       "id": "run_rollback_fixture",
@@ -51836,6 +51891,11 @@
       "id": "test_launch_failure",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "test_launch_role",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_lease_store",

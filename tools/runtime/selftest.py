@@ -61,6 +61,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   record written through the record door under each `trace.cost` and `trace.identity` value
   (TOOL-dWellOiledMachine-32 AC1-AC6); `unmeasured`, `no` and an eventless `returned` table refused, and
   `--case shipped-table` (TOOL-dWellOiledMachine-67 AC1, AC2).
+- `launch.py --fixture`: a judge resolving codex first, a resolver handing it another role's reference, a
+  `credential-read` row naming no setup-token part and each `bare-default` row; and the claude-code 2.1.332
+  record's credential cases read as it claims them (TOOL-dWellOiledMachine-56 AC1, AC3-AC5).
 - `session_node.py show`, `ring` and `sessions` over a bare remote and its clone holding two session bindings of
   one build, a `Gov-Session` commit, an act record and a foreign act's I16 binding, under fixture adapter tables
   whose `live-inbox` row reads `yes` then `no`; `build_index` over that clone; the `act` and `session` native
@@ -105,6 +108,8 @@ import redaction  # noqa: E402
 # The tool root and both kits are read from this file's own place, never spelled: an install at any
 # other prefix still lays the scratch repository out as its own tree does.
 POLICY = launch.resolve_kit_dir("policy", "policy.py", HERE)
+ROLES = launch.resolve_kit_dir("roles", "roles_lib.py", HERE)
+TREE = launch.resolve_kit_dir("memory-tree", "id_grammar.py", HERE)
 KIT_REL, POLICY_REL = pathlib.Path(HERE.parent.name, HERE.name), pathlib.Path(HERE.parent.name, POLICY.name)
 BAD = ("--dangerously-skip-permissions", "--allow-dangerously-skip-permissions", "--permission-mode")
 # A runner's GIT_DIR or GOV_DEFAULT_BRANCH would retarget the scratch repository's git and `policy.py get`.
@@ -165,11 +170,14 @@ def test_launch():
     root = pathlib.Path(tempfile.mkdtemp(prefix="rt-"))
     repo = root / "r"
     try:
-        (repo / KIT_REL).mkdir(parents=True)
-        (repo / ".governance").mkdir()
-        for name in ("launch.py", "preflight.py", "baseline.settings.json"):
-            shutil.copy(HERE / name, repo / KIT_REL / name)
-        shutil.copytree(POLICY, repo / POLICY_REL, ignore=shutil.ignore_patterns("__pycache__"))
+        (repo / ".governance").mkdir(parents=True)
+        # The whole kit, so `harness.py`, its modules, `points.toml` and `harnesses/` are there for the bare pin,
+        # and the roles kit `read_role_act` runs, with the one memory-tree module roles_lib imports (56 S6).
+        shutil.copytree(HERE, repo / KIT_REL, ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
+        for kit in (POLICY, ROLES):
+            shutil.copytree(kit, repo / HERE.parent.name / kit.name, ignore=shutil.ignore_patterns("__pycache__"))
+        (repo / HERE.parent.name / TREE.name).mkdir()
+        shutil.copy(TREE / "id_grammar.py", repo / HERE.parent.name / TREE.name / "id_grammar.py")
 
         def run_git(*a):
             subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=repo, env=SCRATCH_ENV,
@@ -1030,6 +1038,14 @@ def test_conformance():
           rc == 0 and "differs" not in out and [got[n][0] for n in ("program-launch", "preset-session-id", "resume",
                                                                      "headless-fork", "schema-return")]
           == ["yes", "unmeasured", "unmeasured", "unmeasured", "yes"], (rc, out))
+    claimed = tomllib.loads((claude / "record.toml").read_text(encoding="utf-8"))["claims"]
+    check("56 AC4 the claude-code 2.1.332 record's four credential cases derive credential-read and bare-default "
+          "as it claims them, and the codex record reads both unmeasured",
+          [got[n][0] for n in ("credential-read", "bare-default")]
+          == [claimed.get("credential-read"), claimed.get("bare-default")]
+          == ["setup-token=env:CLAUDE_CODE_OAUTH_TOKEN; oauth-shared=harness-store; api-key=env:ANTHROPIC_API_KEY", "no"]
+          and [read_rows(codex)[n][0] for n in ("credential-read", "bare-default")] == ["unmeasured"] * 2,
+          [got.get(n) for n in ("credential-read", "bare-default")])
     with tempfile.TemporaryDirectory() as tmp:
         cc, cx = pathlib.Path(tmp, "cc"), pathlib.Path(tmp, "cx")
         shutil.copytree(claude, cc)
@@ -1292,7 +1308,19 @@ def test_act():
           (p.returncode, out[-1200:], p.stderr[-400:]))
 
 
-SN_S1, SN_S2 = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+def test_launch_role():
+    """TOOL-dWellOiledMachine-56 AC1, AC3-AC5: `launch.py --fixture`, a judge resolving codex first, a resolver
+    handing the judge the builder's reference, a credential-read naming no setup-token part and each bare-default
+    row, every case held. Red against a `derive_bare_pin` returning nothing: `yes` launches."""
+    p = subprocess.run([sys.executable, str(HERE / "launch.py"), "--fixture"], cwd=HERE, env=SCRATCH_ENV,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    out = p.stdout.replace("\r", "")
+    check("56 AC1 AC3-AC5 launch.py --fixture holds every case, exit 0",
+          p.returncode == 0 and "launch: PASS — 10 case(s) · 0 failed" in out and "launch: FAIL" not in out,
+          (p.returncode, out[-1200:], p.stderr[-400:]))
+
+
+SN_S1, SN_S2 ="11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
 SN_ACT, SN_FOREIGN, SN_RECORDED = "act-0a1b2c3d4e5f", "act-ffffffffffff", "act-5e6f7a8b9c0d"
 SN_MSG, SN_STRAY = "0123456789ab", "ba9876543210"
 
@@ -1885,7 +1913,7 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next, test_act, test_session_node, test_build_push, test_lease_store,
+                test_conformance, test_next, test_act, test_launch_role, test_session_node, test_build_push, test_lease_store,
                 test_queue_fence):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")

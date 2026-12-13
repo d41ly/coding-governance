@@ -357,7 +357,7 @@ owner = "dWellOiledMachine"
 
 [[key]]
 name = "roles.auth.<role>"
-allowed = { type = "list", of = ["setup-token", "oauth-shared", "api-key"], registry = "api-key only last and only when the owner adds it" }
+allowed = { type = "list", of = ["setup-token", "oauth-shared", "api-key"], last = ["api-key"], registry = "api-key only last and only when the owner adds it" }
 empty = "never"
 default = { derived = "`runtime.act-auth`" }
 owner = "dWellOiledMachine"

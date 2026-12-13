@@ -29,7 +29,10 @@ bash, the schema), `resume`, `fork`, `on-failure` (a crashing hook under `onFail
 (a hook edited after trust), `live-inbox`, `session-start-cap` (a SessionStart hook's CAP_PROBE_BYTES context,
 the session's transcript kept, whose `hook_additional_context` attachment says what was delivered), and
 `transcript` (the harness's own config directory and settings). A launch the record lacks reads `unmeasured`, never `no`. The probe hooks log each payload's key
-names, never its values.
+names, never its values. The credential cases (TOOL-dWellOiledMachine-56 S5) launch under one empty planted home:
+`credential-none` with no credential variable, `credential-setup-token` and `credential-api-key` each with a fake
+value in its variable, and `bare`, the setup token again under `--bare`. A result text carrying NOT_LOGGED_IN read no
+credential; the rest read one, which derives the `credential-read` and `bare-default` rows.
 
 WHAT IT DOES NOT CHECK: that a synthetic record is true of a binary, which only the live arm says; Codex
 live, which `launch_act` does not launch yet, so its rows read unmeasured with that refusal; a fragment
@@ -57,6 +60,7 @@ sys.path.insert(0, str(HERE))
 import facts  # noqa: E402
 import harness  # noqa: E402
 import launch  # noqa: E402
+import preflight  # noqa: E402
 import spike  # noqa: E402
 
 # A binary conforms when every one of these rows passes on it; TOOL-dWellOiledMachine-56's act harness reads them.
@@ -78,6 +82,14 @@ GATED_MARK, PROBE_MARK, INBOX_MARK = "conformance-gated", "conformance-probe", "
 SCHEMA = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
 POLICY_BOUND, LAUNCH_BOUND = 60, 600  # seconds a policy read, and a probe launch, may take
 CAP_PROBE_BYTES = 32768  # the `session-start-cap` probe's map, the level-0 map's default budget (TOOL-dWellOiledMachine-23 S6)
+# TOOL-dWellOiledMachine-56 S5: each credential probe's case, the class it measures and the variable it plants under an
+# empty home, `bare` relaunching the setup token under `--bare`; a fake value, never a real one, is all a read needs.
+CREDENTIAL_CASES = (("credential-setup-token", "setup-token", preflight.CREDENTIAL_VARS["setup-token"], ()),
+                    ("credential-none", "oauth-shared", None, ()),
+                    ("credential-api-key", "api-key", preflight.CREDENTIAL_VARS["api-key"], ()),
+                    ("bare", None, preflight.CREDENTIAL_VARS["setup-token"], ("--bare",)))
+FAKE_CREDENTIAL = "conformance-fake-credential"
+NOT_LOGGED_IN = "Not logged in"  # PINNED 2026-12-13, claude 2.1.332: the result text of a launch that read no credential
 VERSION_RE = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
 PROBE_HOOK = '''"""The conformance fixture's probe hook: append one line naming the payload's KEYS to hooks.jsonl."""
 import json, os, sys
@@ -234,6 +246,22 @@ def derive_conformance_rows(record):
         if read_launch(record, "session-start-cap") else None
     rows.append(("session-start-output-cap", u if got is None else got,
                  {} if got is None else {"cut": "yes" if got < CAP_PROBE_BYTES else "no"}))
+    read = {}   # case name -> (whether its launch read a credential, the variable it planted); a case with no result absent
+    for name, _cls, _var, _extra in CREDENTIAL_CASES:
+        case = read_launch(record, name)
+        res = (case or {}).get("result")
+        if isinstance(res, dict):
+            read[name] = (NOT_LOGGED_IN not in str(res.get("result") or ""), case.get("variable") or "")
+    parts = []
+    for name, cls, _var, _extra in CREDENTIAL_CASES[:3]:
+        hit, var = read.get(name, (None, ""))
+        if cls == "oauth-shared" and hit is False:   # nothing planted was read, so the harness asked its own login
+            parts.append(f"{cls}=harness-store")
+        elif cls != "oauth-shared" and hit and var:
+            parts.append(f"{cls}=env:{var}")
+    rows.append(("credential-read", "; ".join(parts) or u, {}))
+    token, bare = read.get("credential-setup-token", (None,))[0], read.get("bare", (None,))[0]
+    rows.append(("bare-default", "no" if token and bare is False else "yes" if token is False and bare is False else u, {}))
     return meta, rows
 
 
@@ -359,9 +387,10 @@ def render_probe_settings(repo, crash=False, cap=False):
                                                     newline="\n")
 
 
-def run_probe(repo, out, name, binary, text, fields, extra=(), crash=False, inbox=None, cap=False):
+def run_probe(repo, out, name, binary, text, fields, extra=(), crash=False, inbox=None, cap=False, planted=None):
     """One probe session through `launch_act`, kept as the case directory `out/name`: its stream, its result,
-    its hooks log and a case.toml of `fields`. `inbox` is a second message written once the first result arrives."""
+    its hooks log and a case.toml of `fields`. `inbox` is a second message written once the first result arrives;
+    `planted`, variables set on the launch's environment after its filter."""
     d = out / name
     d.mkdir(parents=True)
     (repo / "hooks.jsonl").unlink(missing_ok=True)
@@ -376,6 +405,9 @@ def run_probe(repo, out, name, binary, text, fields, extra=(), crash=False, inbo
         argv, env, _backend = launch.launch_act(f"item.conformance-{name}", order, "claude-code", dict(os.environ))
     finally:
         os.chdir(cwd)
+    env = dict(env, **(planted or {}))
+    if "--bare" in extra and "--agent" in argv:   # bare mode loads no agent file, and refuses the name before any auth
+        del argv[argv.index("--agent"):argv.index("--agent") + 2]
     argv[0] = binary
     argv[argv.index("--output-format") + 1] = "stream-json"
     argv += ["--verbose", *extra]
@@ -455,6 +487,18 @@ def run_live_record(binary, version, root):
         hits = sorted(glob.glob(str(config / sub / "*" / f"{sid}.jsonl"))) if config and sid else []
         if hits:
             shutil.copy(hits[0], out / "session-start-cap" / "transcript.jsonl")
+        # S5's credential probes: one empty home planted as HOME, USERPROFILE and CLAUDE_CONFIG_DIR, so the only
+        # credential a launch can read is the fake one its case plants.
+        home = root / "h"
+        spike.remove_tree(home)
+        home.mkdir(parents=True)
+        for name, _cls, var, flags in CREDENTIAL_CASES:
+            planted = {"HOME": str(home), "USERPROFILE": str(home), "CLAUDE_CONFIG_DIR": str(home)}
+            if var:
+                planted[var] = FAKE_CREDENTIAL
+            run_probe(repo, out, name, path, "Reply with the single word ok.",
+                      {"binary-version": version, "variable": var or ""}, flags, planted=planted)
+        spike.remove_tree(home)
     except launch.LaunchRefused as exc:
         (record / "source").write_text(f"live\n{binary['path']} at {version}: no probe launched · {exc}\n",
                                        encoding="utf-8", newline="\n")

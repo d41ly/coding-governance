@@ -69,23 +69,65 @@ variables (`PATH`, `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `SYSTEMROOT
 `ANTHROPIC_API_KEY` and every `GOV_SECRET_*` never reach an act; the launch then sets
 `GOV_SESSION_KIND=act` and the act's own id.
 
-**The credential order is `runtime.act-auth`**, default `["setup-token", "oauth-shared"]`. Each class
-is tried in turn, printing `credential — <class> · <outcome>`:
+**Each role has its own harness and credential order.** An act runs as a role, such as `builder` or
+`judge`, and both are read for that role from `.governance/policy.toml`:
 
-- `setup-token` and `api-key` read the secret of that name where `runtime.secret-home` says:
-  `os-keychain` (Credential Manager on Windows, libsecret on a Linux desktop) or `env-injected` (the
-  `GOV_SECRET_<NAME>` variable your service manager hands the supervisor on a headless node). The value
+| Key | Unset, it reads | What it sets |
+|---|---|---|
+| `roles.harness.<role>` | `runtime.act-harness`, default `claude-code` | the harnesses the role runs on, first one first |
+| `roles.auth.<role>` | `runtime.act-auth`, default `["setup-token", "oauth-shared"]` | the role's credential order |
+
+A harness name with no adapter table under the runtime kit's `harnesses/` is refused, naming the key. A
+role whose first harness is not the one the act launches is refused, for example `launch — refused ·
+harness · judge resolves codex, not claude-code`. With no `roles.*` key set, every role reads the two
+`runtime.*` keys, as before.
+
+**The credential order** tries each class in turn, printing `credential — <class> · <outcome>`:
+
+- `setup-token` and `api-key` read a secret where `runtime.secret-home` says: `os-keychain` (Credential
+  Manager on Windows, libsecret on a Linux desktop) or `env-injected` (the `GOV_SECRET_<NAME>` variable
+  your service manager hands the supervisor on a headless node). The secret is the shared `act_<class>`,
+  `act_setup_token` or `act_api_key`, which every role without its own `roles.auth.<role>` reads. The value
   reaches only the act's environment, as `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`.
-- `oauth-shared` passes nothing: the harness uses its own login.
+- `oauth-shared` passes nothing: the harness uses its own login, one per node.
+
+**Give a judge role its own subscription.** Set the role's own order, then store its own setup token
+under `act_setup_token_judge` (`GOV_SECRET_ACT_SETUP_TOKEN_JUDGE` under `env-injected`):
+
+```toml
+[roles.auth]
+judge = ["setup-token"]
+```
+
+A role that sets `roles.auth.<role>` reads `act_<class>_<role>`, with `-` read as `_`. A reference keyed
+to another role is refused before any secret is read, `launch — refused · credential-role ·
+act_setup_token_builder is not judge's`, so a judge never draws on the workers' plan by accident. A
+per-role harness login is not offered: `oauth-shared` is the node's one login.
+
+**After updating: re-store a secret named `setup-token`.** The shared secret used to be named after its
+class. Store the same value again as `act_setup_token` (and `api-key` as `act_api_key`). Until you do,
+`setup-token` reads `absent` and the order moves on to `oauth-shared`. The old secret is left in place.
+
+**A class the harness cannot be handed is skipped.** The adapter's `credential-read` row says how the
+harness reads each class. A class it does not name, or names as `unmeasured`, prints `credential —
+<class> · skipped: credential-read unmeasured` and the order moves on.
 
 A missing secret, or a start that fails as expired or rejected, moves to the next class; a failure
 that looks transient, such as an overloaded API, is retried on the same class twice, apart from
 `RESUME_ATTEMPTS`. With no class left the launch is refused, `launch — refused · no-credential`. A
 list that is empty or puts `api-key` before another class is refused when the policy is read, as
-`"api-key" must be last`. gov never reads or copies the harness's own credential file.
+`"api-key" must be last`, under `runtime.act-auth` and under each `roles.auth.<role>`. gov never reads
+or copies the harness's own credential file.
+
+**An act never launches in bare mode.** Bare mode reads no subscription login, only an API key, and a
+future `claude -p` may default to it. The adapter's `bare-default` row says whether it does: `no` adds
+nothing, `yes:<flag>` adds the flag that turns it off, and `yes` or `unmeasured` refuses every launch,
+`launch — refused · bare-default · claude-code reads yes`. A newer binary reads the row of the newest
+version measured until you measure it again.
 
 `python preflight.py --fixture` runs the planted cases over a scratch repository; `--live` launches
-one short act per class your store holds and prints each outcome, never a value.
+one short act per class your store holds and prints each outcome, never a value. `python launch.py
+--fixture` runs the per-role, credential-read and bare-default cases the same way.
 
 ## What the spike recorded
 
@@ -165,9 +207,11 @@ From the kit directory:
 
 - `python conformance.py run --live [--binary <path>] [--write]` finds each binary: `claude` and
   `codex` on PATH, the application-bundled copies the adapter table's `[binary] app-paths` globs
-  match, a path `runtime.binary` pins, and `--binary`. It then launches about ten short sessions
+  match, a path `runtime.binary` pins, and `--binary`. It then launches about fourteen short sessions
   per binary through the act launcher, in a scratch repository under your temp folder. It never
-  passes a flag that skips permissions or hooks. It spends your plan's tokens, so run it yourself
+  passes a flag that skips permissions or hooks. Four of them measure the credential rows under an
+  empty home with fake credential values, never yours: no credential, a setup token, an API key, and
+  the setup token again under `--bare`. It spends your plan's tokens, so run it yourself
   when a binary changes; the merge bar never runs it. `--write` adds the rows to the adapter
   table with the binary version and today's date. It also adds the binary's `[[binary]]` row to
   the node facts: `binary`, `version`, `os`, `shell`, `bash`, `path`, `interpreters` (python and
@@ -194,6 +238,8 @@ The rows, each one `[[capability]]` name:
 | `live-inbox` | a message sent while the session runs is answered |
 | `transcript-home`, `transcript-retention` | where transcripts are kept, and for how many days (`cleanupPeriodDays`) |
 | `hook-bash` | which bash a hook runs in; `missing` lists which of `sed`, `awk`, `grep`, `mktemp` do not resolve, and `timeout` says whether it is coreutils' |
+| `credential-read` | how the harness reads each credential class, `<class>=<how>` joined by `; `: `env:<variable>` for a variable it read, `harness-store` for its own login; claude 2.1.332 reads `setup-token=env:CLAUDE_CODE_OAUTH_TOKEN; oauth-shared=harness-store; api-key=env:ANTHROPIC_API_KEY` |
+| `bare-default` | `no` when `-p` reads the setup token and `--bare` does not, `yes` when neither does; claude 2.1.332 reads `no` |
 
 A row the run could not observe reads `unmeasured`, never `no`. A binary conforms when
 `program-launch`, `schema-return`, `hook-events` and `on-failure` read `yes`, and
@@ -939,7 +985,8 @@ commit — 1a2b3c4d
 
 **The live inbox.** After `--mail post`, `--mail ack` or an answer writes its message, the ring reads the
 message's recipient and posts the one line `mail — <id> · <ref>` into each session on this machine bound
-to it, through that session's harness: yours takes `runtime.owner-harness`, an act's `runtime.act-harness`.
+to it, through that session's harness: yours takes `runtime.owner-harness`, an act's its role's
+`roles.harness.<role>`, else `runtime.act-harness`.
 It posts only where the harness's measured `live-inbox` row reads:
 
 - `yes`: the line goes through the adapter's `[inbox]` argv, and the ring prints

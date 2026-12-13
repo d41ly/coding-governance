@@ -28,7 +28,8 @@ argv and environment it built, before it returns them. A refusal raises launch.p
 `run_with_credentials(start, classes=None, refs=None)` tries the act's credential classes in order, `classes`
 defaulting to `runtime.act-auth` read by `policy.py get` as a bounded process (its refusal, or no policy kit,
 refuses the launch, `launch — refused · act-auth · <why>`). `setup-token` and `api-key` read the reference
-`refs[<class>]`, the class name where none is given, through secret_scan.py's `read_secret_ref`, and hand the value
+`refs[<class>]`, the roles kit's `act_<class>` or a role's own `act_<class>_<role>` (TOOL-dWellOiledMachine-56 S3), a
+class handed none reading absent, through secret_scan.py's `read_secret_ref`, and hand the value
 to `start` only as `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`; `oauth-shared` hands nothing. `start(extra)`
 -> `(started, text)`. An absent value, or a failure `derive_auth_failure` reads `expired` or `rejected`, moves on; a
 `transient` one relaunches the same class up to `AUTH_TRANSIENT_ATTEMPTS` times, counted apart from
@@ -38,8 +39,9 @@ to `start` only as `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`; `oauth-shar
     python preflight.py --fixture [--plant skip|trust|env|credentials|pointer]
                          the planted cases over a scratch repository under the host temp directory; exit 1 a FAIL
     python preflight.py --live
-                         one short act per credential class the real store on this node holds, each outcome
-                         printed, never a value; exit 3 when the store holds none
+                         one short act per credential class the real store on this node holds under the reference
+                         the fixture role's `read_role_act` names, each outcome printed, never a value; exit 3 when
+                         the store holds none
 
 WHAT IT DOES NOT CHECK: a flag or variable the harness renames after its help text was measured; that a hook
 command naming `dispatch.js` is the dispatcher; settings an enabled plugin declares outside its PLUGIN_HOOKS file;
@@ -323,7 +325,8 @@ def run_with_credentials(start, classes=None, refs=None):
     for cls in classes:
         extra = {}
         if cls in CREDENTIAL_VARS:
-            value = secret_scan.read_secret_ref(refs.get(cls, cls))
+            ref = refs.get(cls)   # a class handed no reference reads absent, never its own name (56 S3)
+            value = secret_scan.read_secret_ref(ref) if ref else None
             if not value:
                 print(f"credential — {cls} · absent", flush=True)
                 continue
@@ -350,7 +353,8 @@ STUB = r'''import hashlib, json, os, pathlib, sys
 top = pathlib.Path(__file__).parent
 token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")
 with open(top / "stub.log", "a", encoding="utf-8") as fh:
-    fh.write(json.dumps({"env": sorted(os.environ), "token": hashlib.sha256(token.encode()).hexdigest() if token else None}) + "\n")
+    fh.write(json.dumps({"env": sorted(os.environ), "argv": sys.argv[1:],
+                         "token": hashlib.sha256(token.encode()).hexdigest() if token else None}) + "\n")
 plan = top / "plan"
 steps = plan.read_text(encoding="utf-8").split() if plan.exists() else []
 plan.write_text(" ".join(steps[1:]), encoding="utf-8")
@@ -682,7 +686,12 @@ def run_live():
         return 3
     version = (subprocess.run([claude, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace",
                               stdin=subprocess.DEVNULL, timeout=60).stdout.split() or ["?"])[0]
-    held = [c for c in read_act_auth() if c in CREDENTIAL_VARS and secret_scan.read_secret_ref(c)]
+    try:
+        refs = dict(launch.read_role_act(ORDER["role"])[1])
+    except launch.LaunchRefused as exc:
+        print(f"preflight — live NOT RUN · {exc}")
+        return 2
+    held = [c for c, ref in refs.items() if c in CREDENTIAL_VARS and ref and secret_scan.read_secret_ref(ref)]
     if not held:
         print(f"preflight — live NOT RUN · the store holds no credential of {', '.join(CREDENTIAL_VARS)}")
         return 3
@@ -699,7 +708,7 @@ def run_live():
 
     for cls in held:
         try:
-            run_with_credentials(run_start, [cls])
+            run_with_credentials(run_start, [cls], {cls: refs[cls]})
             outcome = "started"
         except launch.LaunchRefused as exc:
             outcome = str(exc)

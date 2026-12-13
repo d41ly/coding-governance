@@ -2170,6 +2170,69 @@ def resolve_role_model(slot, harness, root, kit_dir=None):
     return HARNESS_MODEL_EQUIVALENT[harness](keys.get("model"))
 
 
+#: The credential classes a role reads a stored secret for (TOOL-dWellOiledMachine-56 S3); `oauth-shared`, the
+#: harness's own login, one per node, has none.
+SECRET_CLASSES = ("setup-token", "api-key")
+#: A harness name as `roles.harness.<role>`'s catalogue row admits one, so a name never walks out of `harnesses/`.
+HARNESS_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+
+
+def resolve_role_harness(slot, root):
+    """The harnesses the role `slot` runs on, in the order written (TOOL-dWellOiledMachine-56 S1): the policy key
+    `roles.harness.<slot>` read in the repository at `root`, else `runtime.act-harness` with its catalogue
+    default. RolesError where no policy kit answers, or naming the key and a harness with no adapter table
+    under the runtime kit's `harnesses/`."""
+    key = f"roles.harness.{slot}"
+    value = read_policy_setting(key, root)
+    if value is None:
+        key = "runtime.act-harness"
+        value = read_policy_setting(key, root, with_default=True)
+    if value is None:
+        raise RolesError("%s — no policy kit answers, so the role %s resolves no harness" % (key, slot))
+    names = [value] if isinstance(value, str) else list(value)
+    try:
+        runtime = resolve_kit_dir("runtime", "harness.py", pathlib.Path(__file__).absolute().parent)
+    except LookupError as exc:
+        raise RolesError("%s — no runtime kit holds the harness adapters: %s" % (key, exc))
+    for name in names or [""]:
+        if not (isinstance(name, str) and HARNESS_NAME_RE.fullmatch(name)
+                and (runtime / "harnesses" / (name + ".toml")).is_file()):
+            raise RolesError("%s names the harness %r, which has no adapter table under %s/harnesses/"
+                             % (key, name, runtime.as_posix()))
+    return names
+
+
+def resolve_role_auth(slot, root):
+    """`(classes, own)` for the role `slot` (TOOL-dWellOiledMachine-56 S2): `roles.auth.<slot>` read in the
+    repository at `root`, `own` True, else `runtime.act-auth` with its catalogue default, `own` False.
+    RolesError where no policy kit answers."""
+    value = read_policy_setting(f"roles.auth.{slot}", root)
+    if value is not None:
+        return list(value), True
+    value = read_policy_setting("runtime.act-auth", root, with_default=True)
+    if value is None:
+        raise RolesError("runtime.act-auth — no policy kit answers, so the role %s resolves no credential" % slot)
+    return list(value), False
+
+
+def derive_credential_target(slot, cls, own):
+    """The secret reference the class `cls` reads for the role `slot` (TOOL-dWellOiledMachine-56 S3):
+    `act_<cls>_<slot>` where the role sets its own `roles.auth.<slot>`, the shared `act_<cls>` otherwise, each
+    with `-` folded to `_`; None for a class with no stored secret, `oauth-shared`."""
+    if cls not in SECRET_CLASSES:
+        return None
+    shared = "act_" + cls.replace("-", "_")
+    return shared + "_" + slot.replace("-", "_") if own else shared
+
+
+def check_credential_role(slot, ref):
+    """The refusal line where the secret reference `ref` is not one the role `slot` may read: its own or the
+    shared one of a SECRET_CLASSES class, every other reference refused; None where it is."""
+    if ref in {derive_credential_target(slot, c, own) for c in SECRET_CLASSES for own in (True, False)}:
+        return None
+    return "launch — refused · credential-role · %s is not %s's" % (ref, slot)
+
+
 def render_role(kit_dir, name, memory_root, gates=()):
     """The role's base body with `{{MEMORY_ROOT}}` substituted, then the repository's own rules for it, the
     overlay's level-5 units selecting `role.<name>` at HEAD of the repository holding `kit_dir`
@@ -2796,3 +2859,142 @@ def check_row_schema(kit_dir, name, keys):
     out += ["%s field '%s' is shaped %r, and its key reads as a %s" % (name, f, s, keys[f])
             for f, s in fields.items() if f in keys and s != keys[f]]
     return out
+
+
+# ---- the act verbs and their fixture (TOOL-dWellOiledMachine-56 S4, S7) ---------------------------------
+ROLE_ACT_PLANTS = ("harness", "credential-role", "auth")
+ROLE_ACT_USAGE = ("usage: python roles_lib.py act <slot> | credential-check <slot> <ref> | "
+                  "--fixture --plant %s" % "|".join(ROLE_ACT_PLANTS))
+
+
+def run_role_act_fixture(plant):
+    """One plant over scratch repositories under the host temp directory, each committing a planted
+    `.governance/policy.toml` on main: `roles: PASS`, exit 0, or one `roles: FAIL` line per failure, exit 1."""
+    import os
+    import shutil
+    import subprocess
+    import sys
+    import tempfile
+    bad, seen = [], []
+
+    def check(case, ok, got=""):
+        seen.append(case)
+        print("roles: %s · %s%s" % ("ok" if ok else "FAIL", case, "" if ok else " · %s" % (got,)), flush=True)
+        if not ok:
+            bad.append(case)
+
+    for k in [k for k in os.environ if k.startswith(("GIT_", "GOV_"))]:
+        del os.environ[k]
+    top = pathlib.Path(tempfile.mkdtemp(prefix="ra-"))
+    here = pathlib.Path(__file__).absolute()
+
+    def seed_repo(name, policy):
+        repo = top / name
+        (repo / ".governance").mkdir(parents=True)
+        (repo / ".governance" / "policy.toml").write_text(policy, encoding="utf-8", newline="\n")
+        for args in (("init", "-q", "--template="), ("symbolic-ref", "HEAD", "refs/heads/main"), ("add", "-A"),
+                     ("commit", "-q", "--no-verify", "-m", "policy")):
+            subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", *args], cwd=repo,
+                           capture_output=True, stdin=subprocess.DEVNULL, timeout=60)
+        _POLICY_ANSWERS.clear()
+        return repo
+
+    def run_verb(repo, *args):
+        p = subprocess.run([sys.executable, str(here), *args], cwd=repo, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=300)
+        return p.returncode, p.stdout.strip().splitlines()
+
+    def read_refusal(call):
+        try:
+            return call()
+        except RolesError as exc:
+            return str(exc)
+
+    try:
+        if plant == "harness":
+            repo = seed_repo("h", '[roles.harness]\njudge = ["codex", "claude-code"]\n')
+            got = (read_refusal(lambda: resolve_role_harness("judge", repo)),
+                   read_refusal(lambda: resolve_role_harness("builder", repo)))
+            check("AC1 roles.harness.judge resolves codex then claude-code, and the builder claude-code",
+                  got == (["codex", "claude-code"], ["claude-code"]), got)
+            rc, lines = run_verb(repo, "act", "judge")
+            check("AC1 `act judge` prints its two harness lines in order", rc == 0
+                  and [ln for ln in lines if ln.startswith("harness ")] == ["harness codex", "harness claude-code"],
+                  (rc, lines))
+            repo = seed_repo("n", '[roles.harness]\njudge = ["nohost"]\n')
+            got = read_refusal(lambda: resolve_role_harness("judge", repo))
+            check("AC1 roles.harness.judge = [\"nohost\"] is a RolesError naming the key and nohost",
+                  isinstance(got, str) and "roles.harness.judge" in got and "nohost" in got, got)
+        elif plant == "credential-role":
+            repo = seed_repo("c", '[roles.auth]\njudge = ["setup-token"]\n')
+            judge, builder = resolve_role_auth("judge", repo), resolve_role_auth("builder", repo)
+            refs = ([derive_credential_target("judge", c, judge[1]) for c in judge[0]],
+                    [derive_credential_target("builder", c, builder[1]) for c in builder[0]])
+            check("AC3 the judge's own roles.auth reads act_setup_token_judge, the builder the shared act_setup_token",
+                  judge == (["setup-token"], True) and builder == (["setup-token", "oauth-shared"], False)
+                  and refs == (["act_setup_token_judge"], ["act_setup_token", None]), (judge, builder, refs))
+            rc, lines = run_verb(repo, "act", "judge")
+            check("AC3 `act judge` prints `credential setup-token · act_setup_token_judge`",
+                  rc == 0 and lines[-1:] == ["credential setup-token · act_setup_token_judge"], (rc, lines))
+            got = [check_credential_role("judge", r) for r in ("act_setup_token_judge", "act_setup_token",
+                                                               "act_setup_token_builder", "setup-token")]
+            check("AC3 the judge may read its own and the shared reference, never the builder's or a bare class name",
+                  got == [None, None, "launch — refused · credential-role · act_setup_token_builder is not judge's",
+                          "launch — refused · credential-role · setup-token is not judge's"], got)
+            rc, lines = run_verb(repo, "credential-check", "judge", "act_setup_token_builder")
+            check("AC3 `credential-check judge act_setup_token_builder` exits 2 printing the refusal",
+                  rc == 2 and lines == ["launch — refused · credential-role · act_setup_token_builder is not judge's"],
+                  (rc, lines))
+        else:
+            policy = resolve_kit_dir("policy", "policy.py", here.parent) / "policy.py"
+            for value, refused in (('["api-key", "setup-token"]', True), ('["setup-token"]', False)):
+                repo = seed_repo("a" + str(int(refused)), "[roles.auth]\njudge = %s\n" % value)
+                p = subprocess.run([sys.executable, str(policy), "check"], cwd=repo, capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=300)
+                out = (p.stdout + p.stderr).strip()
+                ok = (p.returncode != 0 and '"api-key" must be last' in out) if refused else p.returncode == 0
+                check("AC2 `policy.py check` %s roles.auth.judge = %s" % ("refuses" if refused else "admits", value),
+                      ok, (p.returncode, out[-300:]))
+    except (OSError, LookupError, RolesError, subprocess.SubprocessError) as exc:
+        check("the %s plant ran" % plant, False, "%s: %s" % (type(exc).__name__, exc))
+    finally:
+        def set_writable(func, path, _exc):   # git writes its objects read-only on Windows
+            os.chmod(path, 0o700)
+            func(path)
+        shutil.rmtree(top, onexc=set_writable)
+    print("roles: %s — %d case(s) · %d failed" % ("FAIL" if bad else "PASS", len(seen), len(bad)))
+    return 1 if bad else 0
+
+
+def main(argv):
+    """`act <slot>`: one `harness <name>` line per resolved harness, then one `credential <class> · <reference or
+    ->` line per class; `credential-check <slot> <ref>`: silent, exit 0, or the refusal, exit 2; each exits 2
+    printing a RolesError. `--fixture --plant <case>`: S7's cases."""
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    try:
+        if len(argv) == 2 and argv[0] == "act":
+            for name in resolve_role_harness(argv[1], "."):
+                print("harness %s" % name)
+            classes, own = resolve_role_auth(argv[1], ".")
+            for cls in classes:
+                print("credential %s · %s" % (cls, derive_credential_target(argv[1], cls, own) or "-"))
+            return 0
+        if len(argv) == 3 and argv[0] == "credential-check":
+            line = check_credential_role(argv[1], argv[2])
+            if line:
+                print(line)
+                return 2
+            return 0
+    except RolesError as exc:
+        print("roles — refused · %s" % exc)
+        return 2
+    if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in ROLE_ACT_PLANTS:
+        return run_role_act_fixture(argv[2])
+    print(ROLE_ACT_USAGE, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main(sys.argv[1:]))

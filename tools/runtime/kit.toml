@@ -36,6 +36,14 @@ role = "project-owned"
 
 [[files]]
 include = [
+  "fixtures/conformance/claude-code-2.1.332/bare/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/bare/result.json",
+  "fixtures/conformance/claude-code-2.1.332/credential-api-key/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/credential-api-key/result.json",
+  "fixtures/conformance/claude-code-2.1.332/credential-none/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/credential-none/result.json",
+  "fixtures/conformance/claude-code-2.1.332/credential-setup-token/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/credential-setup-token/result.json",
   "fixtures/conformance/claude-code-2.1.332/main/case.toml",
   "fixtures/conformance/claude-code-2.1.332/main/result.json",
   "fixtures/conformance/claude-code-2.1.332/main/stream.jsonl",

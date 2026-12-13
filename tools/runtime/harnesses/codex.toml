@@ -89,3 +89,7 @@ value = "unmeasured"
 [[capability]]
 name = "hook-trust-store"
 value = "unmeasured"
+
+[[capability]]
+name = "bare-default"
+value = "unmeasured"

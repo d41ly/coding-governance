@@ -254,6 +254,12 @@ refuses the render, naming the key.
   `roles.effort.default` for every role, or `roles.model.<role>.claude-code`. A set key wins over
   `<prefix>/roles/house/policy.toml`, whose `[effort]` tables set levels per role and per harness stage
   where no key is set; with neither, a role runs at the `effort` its role file declares.
+- **Change a role's harness or credential:** set `roles.harness.<role>`, the harnesses the role's acts
+  run on, first one first, or `roles.auth.<role>`, its credential order, in `.governance/policy.toml`
+  and commit it. Unset, a role reads `runtime.act-harness` and `runtime.act-auth`. A role that sets its
+  own `roles.auth.<role>` reads its own stored setup token, `act_setup_token_<role>`, so a judge or a
+  head can run on its own subscription; `api-key` must come last there too. The runtime kit's page,
+  `help/runtime.md`, says how to store the token and what refuses a launch.
 - **The effort floor is `medium`.** No role or stage runs below `medium` unless you, the owner, set a
   lower level as a `roles.effort.*` key in `.governance/policy.toml`, the file the policy guard
   keeps an agent's change out of. That key is the one exception, and it holds only while

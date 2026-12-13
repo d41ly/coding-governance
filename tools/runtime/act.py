@@ -367,7 +367,8 @@ elif mode == "silent":
 print(json.dumps(result), flush=True)
 '''
 TABLE = ('[install]\nskill = ".claude/skills"\n\n[[capability]]\nname = "preset-session-id"\nvalue = "%s"\n'
-         'measured-on = "2026-12-07"\nbinary-version = "9.9.9"\n')
+         'measured-on = "2026-12-07"\nbinary-version = "9.9.9"\n\n[[capability]]\nname = "bare-default"\nvalue = "no"\n'
+         'measured-on = "2026-12-07"\nbinary-version = "9.9.9"\n')   # launch_act refuses an unmeasured bare row (56 S6)
 EVENT = '\n[[capability]]\nname = "start-event"\nvalue = "system:session_id"\nmeasured-on = "2026-12-07"\nbinary-version = "9.9.9"\n'
 ORDER = {"role": "fx", "fan": 2, "script": "fx.js", "text": "x", "key": "item.fx.unit@pass-1#0a1b2c3d",
          "task-sha": "7c2a91b04e13", "epoch": "4"}

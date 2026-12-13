@@ -14,6 +14,17 @@ permissions, over an environment filtered to its allowlist (TOOL-dWellOiledMachi
 
 `python launch.py argv --prompt <p> --output-format <f> [--settings <JSON>]` prints the factory's argv
 as one JSON array, for a caller in another kit; it spawns nothing either.
+
+The act's harness and credential are its role's (TOOL-dWellOiledMachine-56): `read_role_act` runs the roles kit's
+`roles_lib.py act <role>` as a bounded process, `launch_act` refuses a role whose first harness is not the one it
+launches and a secret reference keyed to another role, and `derive_bare_pin` keeps the launch out of bare mode by
+the adapter's `bare-default` row, `yes` and `unmeasured` refusing.
+
+    python launch.py --fixture [--plant harness|credential-role|credential-read|bare]
+                         S7's planted cases over scratch repositories under the host temp directory; exit 1 a FAIL
+
+WHAT IT DOES NOT CHECK: that a `bare-default` or `credential-read` row is still true of the binary on PATH, which
+only `conformance.py run --live` measures; a binary newer than its newest measured row reads that row.
 """
 import json
 import pathlib
@@ -147,14 +158,86 @@ def build_grant(grant, baseline):
     return out
 
 
-def launch_act(item, work_order, harness, env, workspace=None, admit_hooks=()):
+def run_roles_verb(workspace, *args):
+    """-> the lines the roles kit's `roles_lib.py <args>` prints in `workspace`, the working directory where None,
+    found through the inlined resolver, since a kit imports no sibling kit, and bounded by GET_BOUND. An exit
+    other than 0, no roles kit or an overrun raises LaunchRefused naming its line."""
+    try:
+        kit = resolve_kit_dir("roles", "roles_lib.py", pathlib.Path(__file__).parent)
+    except LookupError as exc:
+        raise LaunchRefused(f"launch — refused · roles · no roles kit: {exc}") from None
+    try:
+        p = subprocess.run([sys.executable, str(kit / "roles_lib.py"), *args], cwd=workspace, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=GET_BOUND)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise LaunchRefused(f"launch — refused · roles · roles_lib.py {args[0]} did not finish: "
+                            f"{type(exc).__name__}") from None
+    lines = [ln.strip() for ln in p.stdout.splitlines() if ln.strip()]
+    if p.returncode != 0:
+        last = (lines or (p.stderr or "").strip().splitlines() or [f"roles_lib.py {args[0]} exited {p.returncode}"])[-1]
+        raise LaunchRefused(last if last.startswith("launch — refused · ") else f"launch — refused · roles · {last}")
+    return lines
+
+
+def read_role_act(role, workspace=None):
+    """-> `(harnesses, [(class, reference or None)])` the roles kit's `act <role>` prints in `workspace`
+    (TOOL-dWellOiledMachine-56 S4): the role's harnesses in order, and its credential classes with their secret
+    references. A refusal, or no harness printed, raises LaunchRefused."""
+    harnesses, creds = [], []
+    for ln in run_roles_verb(workspace, "act", role):
+        kind, _sep, rest = ln.partition(" ")
+        if kind == "harness":
+            harnesses.append(rest)
+        elif kind == "credential":
+            cls, _sep, ref = rest.partition(" · ")
+            creds.append((cls, None if ref in ("", "-") else ref))
+    if not harnesses:
+        raise LaunchRefused(f"launch — refused · harness · {role} resolves none")
+    return harnesses, creds
+
+
+def derive_bare_pin(adapter, version=None):
+    """-> the argv a launch on `adapter` appends to stay out of bare mode (TOOL-dWellOiledMachine-56 S6), from its
+    `bare-default` row at binary `version`, the newest measured where None: [] for `no`, [<flag>] for
+    `yes:<flag>`. `yes`, `unmeasured` and any other value raise LaunchRefused `bare-default`: bare mode reads no
+    subscription login."""
+    import harness as adapters   # here, not at the top: harness imports this module
+    try:
+        row = adapters.read_capability(adapter, "bare-default", version)
+    except ValueError as exc:   # an unreadable table
+        raise LaunchRefused(f"launch — refused · bare-default · {exc}") from None
+    value = str(row["value"]) if row else adapters.UNMEASURED
+    if value == "no":
+        return []
+    flag = value[len("yes:"):] if value.startswith("yes:") else ""
+    if flag.startswith("-") and not any(c.isspace() for c in flag):
+        return [flag]
+    raise LaunchRefused(f"launch — refused · bare-default · {adapter} reads {value}")
+
+
+def read_credential_reads(adapter):
+    """-> the classes the adapter's `credential-read` row names a way to pass, its `<class>=<how>` parts whose
+    `<how>` is measured; none where the row is unmeasured (TOOL-dWellOiledMachine-56 S5)."""
+    import harness as adapters
+    row = adapters.read_capability(adapter, "credential-read")
+    parts = [p.partition("=") for p in str(row["value"]).split(";")] if row else []
+    return {cls.strip() for cls, eq, how in parts if eq and how.strip() not in ("", adapters.UNMEASURED)}
+
+
+def launch_act(item, work_order, harness, env, workspace=None, admit_hooks=(), start=None):
     """One act's work order -> (argv, env, backend). `item` is the loop item's tag; the work order carries
     `role`, `fan` (default 1), `schema`, `text`, `script` for a Workflow act, and `permissions`, the grant
     in the settings file's shape, absent by default, merged with the permission baseline into the one
-    `--settings` every act launch carries. The env is `preflight.derive_launch_env(env)` with
-    GOV_SESSION_KIND=act added after the filter. `preflight.check_launch_preflight` runs on both in
-    `workspace`, the working directory where None, a `PermissionRequest` hook command named in
-    `admit_hooks` passing its hook clause only (TOOL-dWellOiledMachine-37). Starts nothing."""
+    `--settings` every act launch carries. The role's harnesses and credential references are read through
+    `read_role_act` in `workspace`: a first harness other than `harness` is refused (TOOL-dWellOiledMachine-56
+    §8 F3), and each reference passes the roles kit's `credential-check`. `derive_bare_pin`'s flag is appended
+    before `preflight.check_launch_preflight` runs on the argv and on `preflight.derive_launch_env(env)` with
+    GOV_SESSION_KIND=act added after the filter, in `workspace`, the working directory where None, a
+    `PermissionRequest` hook command named in `admit_hooks` passing its hook clause only
+    (TOOL-dWellOiledMachine-37). With no `start` it starts nothing and reads no store. Given `start(argv, env)`
+    -> `(started, text)`, `preflight.run_with_credentials` then tries the role's classes with their references,
+    each start handed the argv and the environment plus the class's variable; a class the adapter's
+    `credential-read` row does not name is skipped first, printing one `credential —` line (§8 F4)."""
     if harness not in HARNESSES:
         raise LaunchRefused(f"launch — refused · harness {harness} has no launcher")
     fan = work_order.get("fan", 1)
@@ -168,14 +251,159 @@ def launch_act(item, work_order, harness, env, workspace=None, admit_hooks=()):
                                    agent=work_order["role"], settings=settings)
     else:  # deny by default: a value the catalogue admitted and no branch here builds
         raise LaunchRefused(f"launch — refused · runtime.spawn-backend {json.dumps(backend)} · no launcher builds it")
+    role = work_order["role"]
+    harnesses, creds = read_role_act(role, workspace)
+    if harnesses[0] != harness:
+        raise LaunchRefused(f"launch — refused · harness · {role} resolves {harnesses[0]}, not {harness}")
+    for _cls, ref in creds:
+        if ref:
+            run_roles_verb(workspace, "credential-check", role, ref)
+    argv = argv + derive_bare_pin(harness)
     import preflight   # here, not at the top: a copy of this file alone still imports (preflight imports launch)
     out = dict(preflight.derive_launch_env(env), GOV_SESSION_KIND="act")
     preflight.check_launch_preflight(argv, out, harness, workspace, admit_hooks)
+    if start is not None:
+        reads, kept = read_credential_reads(harness), []
+        for cls, ref in creds:
+            if cls in reads:
+                kept.append((cls, ref))
+            else:
+                print(f"credential — {cls} · skipped: credential-read unmeasured", flush=True)
+        preflight.run_with_credentials(lambda extra: start(argv, dict(out, **extra)), [c for c, _r in kept],
+                                       {c: r for c, r in kept if r})
     return argv, out, backend
+
+
+# ------------------------------------------------------------------------------------------ the fixture
+LAUNCH_PLANTS = ("harness", "credential-role", "credential-read", "bare")
+FIXTURE_ORDER = {"role": "judge", "fan": 2, "text": "x"}   # fan 2 is in-session under every value: no backend read
+FIXTURE_READS = "setup-token=env:CLAUDE_CODE_OAUTH_TOKEN; oauth-shared=harness-store; api-key=env:ANTHROPIC_API_KEY"
+
+
+def run_launch_fixture(plants):
+    """S7's launch cases, each over a scratch repository committing a planted policy and a claude-code table planted
+    under GOV_HARNESS_TABLES, the stub `claude` of preflight.py's fixture logging its argv and environment:
+    `launch: PASS`, exit 0, or one `launch: FAIL` line per failure, exit 1."""
+    import contextlib
+    import hashlib
+    import io
+    import os
+    import preflight
+    import secret_scan
+    bad, seen = [], []
+
+    def check(case, ok, got=""):
+        seen.append(case)
+        print("launch: %s · %s%s" % ("ok" if ok else "FAIL", case, "" if ok else " · %s" % (got,)), flush=True)
+        if not ok:
+            bad.append(case)
+
+    for k in [k for k in os.environ if k.startswith(("GIT_", "GOV_"))]:
+        del os.environ[k]
+    saved, cwd, real = dict(os.environ), os.getcwd(), read_role_act
+    fx = preflight.Fixture()
+    tables = fx.top / "t"
+    tables.mkdir()
+    os.environ["GOV_HARNESS_TABLES"] = str(tables)
+
+    def seed_table(bare="no", reads=FIXTURE_READS):
+        rows = [("bare-default", bare)] if bare else []
+        rows.append(("credential-read", reads))
+        (tables / "claude-code.toml").write_text('[install]\nskill = ".claude/skills"\n' + "".join(
+            '\n[[capability]]\nname = "%s"\nvalue = "%s"\nmeasured-on = "2026-12-13"\nbinary-version = "9.9.9"\n'
+            % row for row in rows), encoding="utf-8", newline="\n")
+
+    def seed_repo(name, extra=""):
+        repo = fx.top / name
+        fx.init_repo(repo, extra)
+        os.chdir(repo)   # the secret store's `runtime.secret-home` is read in the working directory
+        return repo
+
+    def run_launch(repo, start=None, order=FIXTURE_ORDER, parent=None):
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                got = launch_act("item.fx", order, "claude-code", parent or fx.base, workspace=repo, start=start)
+        except LaunchRefused as exc:
+            got = str(exc)
+        return got, [ln for ln in buf.getvalue().splitlines() if ln.startswith(("credential — ", "launch — "))]
+
+    def run_stub(argv, env):
+        return fx.run_stub(argv, env)
+
+    try:
+        for plant in plants:
+            seed_table()
+            if plant == "harness":
+                repo = seed_repo("h", '\n[roles.harness]\njudge = ["codex", "claude-code"]\n')
+                got = run_launch(repo)[0]
+                check("AC1 a judge resolving codex first, launched on claude-code, is refused naming both",
+                      got == "launch — refused · harness · judge resolves codex, not claude-code", got)
+                got = run_launch(repo, order=dict(FIXTURE_ORDER, role="builder"))[0]
+                check("AC1 the builder, resolving claude-code, launches", isinstance(got, tuple), got)
+            elif plant == "credential-role":
+                repo = seed_repo("c", '\n[roles.auth]\njudge = ["setup-token"]\n')
+                os.environ[secret_scan.derive_env_name("act_setup_token_judge")] = "fx-judge-token"
+                got, lines = run_launch(repo, run_stub)
+                token = (fx.read_stub_log() or [{}])[-1].get("token")
+                check("AC3 the judge starts on its own act_setup_token_judge",
+                      isinstance(got, tuple) and lines == ["credential — setup-token · started"]
+                      and token == hashlib.sha256(b"fx-judge-token").hexdigest(), (got, lines, token))
+                started = len(fx.read_stub_log())
+                globals()["read_role_act"] = lambda role, workspace=None: (
+                    ["claude-code"], [("setup-token", "act_setup_token_builder")])
+                try:
+                    got, lines = run_launch(repo, run_stub)
+                finally:
+                    globals()["read_role_act"] = real
+                check("AC3 a resolver handing the judge act_setup_token_builder is refused and the stub never starts",
+                      got == "launch — refused · credential-role · act_setup_token_builder is not judge's"
+                      and not lines and len(fx.read_stub_log()) == started, (got, lines))
+            elif plant == "credential-read":
+                repo = seed_repo("cr")
+                seed_table(reads="oauth-shared=harness-store; api-key=env:ANTHROPIC_API_KEY")
+                got, lines = run_launch(repo, run_stub)
+                check("AC4 a credential-read naming no setup-token part skips it and starts the stub on oauth-shared",
+                      isinstance(got, tuple) and lines == ["credential — setup-token · skipped: credential-read unmeasured",
+                                                           "credential — oauth-shared · started"]
+                      and (fx.read_stub_log() or [{}])[-1].get("token") is None, (got, lines))
+            else:
+                repo = seed_repo("bare")
+                for value, want in (("yes", None), (None, None), ("yes:--no-bare", "--no-bare"), ("no", "")):
+                    seed_table(bare=value)
+                    got = run_launch(repo, run_stub)[0]
+                    argv = (fx.read_stub_log() or [{}])[-1].get("argv") or []
+                    if want is None:
+                        check("AC5 a bare-default row %s is refused" % (value or "absent, unmeasured,"),
+                              isinstance(got, str) and got.startswith("launch — refused · bare-default"), got)
+                    else:
+                        check("AC5 bare-default %s: the stub's argv %s" % (value, "ends with " + want if want else
+                                                                           "carries neither --bare nor --no-bare"),
+                              isinstance(got, tuple) and (argv[-1:] == [want] if want else
+                                                          "--bare" not in argv and "--no-bare" not in argv), (got, argv))
+                argv, env, _b = run_launch(repo, parent=dict(fx.base, CLAUDE_CODE_SIMPLE="1"))[0]
+                got = fx.run_direct(argv, dict(env, CLAUDE_CODE_SIMPLE="1"))
+                check("AC5 a parent's CLAUDE_CODE_SIMPLE never reaches the act, and a built environment carrying it "
+                      "is refused", "CLAUDE_CODE_SIMPLE" not in env
+                      and got == "launch — refused · skip · CLAUDE_CODE_SIMPLE=1", (sorted(env), got))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        check("the fixture ran", False, f"{type(exc).__name__}: {exc}")
+    finally:
+        globals()["read_role_act"] = real
+        os.chdir(cwd)
+        os.environ.clear()
+        os.environ.update(saved)
+        fx.remove()
+    print("launch: %s — %d case(s) · %d failed" % ("FAIL" if bad else "PASS", len(seen), len(bad)))
+    return 1 if bad else 0
 
 
 def main(argv):
     import argparse
+    if argv == ["--fixture"] or (len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in LAUNCH_PLANTS):
+        import launch   # the one module preflight.py's refusals are raised from, never this script's __main__ copy
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        return launch.run_launch_fixture(LAUNCH_PLANTS if len(argv) == 1 else (argv[2],))
     ap = argparse.ArgumentParser(prog="launch.py")
     sub = ap.add_subparsers(dest="verb", required=True)
     a = sub.add_parser("argv", help="print build_headless_argv's list as one JSON array")
