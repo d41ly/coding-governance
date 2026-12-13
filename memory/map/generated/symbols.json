@@ -30828,6 +30828,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "read_map_cli",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
+    },
+    {
       "id": "read_map_files",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"

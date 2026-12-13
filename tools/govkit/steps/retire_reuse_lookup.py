@@ -9,9 +9,11 @@ file `reuse-lookup.agent.md` out of the target's codebase-map kit directory, and
 `.unattended.conf` `MAP_CLI=` line whose value names `reuse_lookup.py` at `house_index.py` beside it,
 every other byte of the conf kept. Its before-image is written first through
 `upgrade_steps.write_before_image`. The DOWN restores each path from that image through
-`upgrade_steps.write_from_before_image`. The WITNESS exits 0 when both files are absent, `MAP_CLI`
-names no lookup, and each `MAP_CLI` value naming `house_index.py` names a file under the target through
-`upgrade_steps.check_contained`, which is the step applied; it prints each value that names no file.
+`upgrade_steps.write_from_before_image`. The WITNESS reads `MAP_CLI` as the last assignment bash
+leaves set, each conf line read by bash's word rule through `govkit.parse_conf_assignment`
+(TOOL-dLinkedLibrary-69 S2). It exits 0 when both files are absent, that `MAP_CLI` names no lookup,
+and, where it names `house_index.py`, it names a file under the target through
+`upgrade_steps.check_contained`, which is the step applied; it prints a value that names no file.
 A blank `MAP_CLI`, one naming any other file, and a target with no conf add no condition.
 
 THE KIT DIRECTORY is read, never guessed: the directory of a `MAP_CLI` naming the lookup, and the one
@@ -61,10 +63,25 @@ def parse_lookup_cli(line: bytes, name: str = LOOKUP):
     return m if m and m[2].replace(b"\\", b"/").split(b"/")[-1] == name.encode() else None
 
 
+def read_map_cli(text: str) -> str | None:
+    """The `MAP_CLI` value bash leaves set after sourcing the conf text: the last assignment's, each
+    line read by `govkit.parse_conf_assignment` once one leading BOM is stripped, else None
+    (TOOL-dLinkedLibrary-69 S1)."""
+    parse = STEPS.load_govkit().parse_conf_assignment
+    value = None
+    for ln in text.removeprefix("﻿").splitlines():
+        kv = parse(ln)
+        if kv and kv[0] == "MAP_CLI":
+            value = kv[1]
+    return value
+
+
 def read_lookup_clis(data: bytes | None, name: str = LOOKUP) -> list[str]:
-    """Each `MAP_CLI` value of the conf's bytes whose last path segment is `name`, the lookup by default."""
-    hits = [parse_lookup_cli(ln, name) for ln in (data or b"").split(b"\n")]
-    return [m[2].decode("utf-8", "replace") for m in hits if m]
+    """The one `MAP_CLI` value `read_map_cli` reads from the conf's bytes, decoded as UTF-8 with
+    `errors="replace"`, as a one-item list where its last path segment is `name`, the lookup by
+    default, else []."""
+    value = read_map_cli((data or b"").decode("utf-8", "replace"))
+    return [value] if value is not None and value.replace("\\", "/").split("/")[-1] == name else []
 
 
 def render_conf(data: bytes) -> bytes:
@@ -134,9 +151,9 @@ def cmd_down(target: pathlib.Path) -> int:
 
 
 def cmd_witness(target: pathlib.Path) -> int:
-    """Exit 0 when neither file is held, no `MAP_CLI` names the lookup and each `MAP_CLI` naming
-    `house_index.py` names a file under the target (TOOL-dLinkedLibrary-42 S2), naming each path or
-    value left."""
+    """Exit 0 when neither file is held, the last `MAP_CLI` assignment names no lookup and, where it
+    names `house_index.py`, names a file under the target (TOOL-dLinkedLibrary-42 S2,
+    TOOL-dLinkedLibrary-69 S2), naming each path or value left."""
     left = derive_paths(target)
     for rel in left:
         print(f"retire-reuse-lookup: witness · {rel} " + ("names the lookup in MAP_CLI" if rel == CONF else "is present")
