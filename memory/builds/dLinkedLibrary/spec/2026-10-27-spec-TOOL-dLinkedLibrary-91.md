@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-91 — the spec audit of units 81 to 86: its medium and low findings, batched
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 35 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-3 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 35 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -184,7 +184,7 @@ Each item lands at the pass of the unit it amends, as §4 "Where each item lands
 - **consumes-from** `TOOL-dLinkedLibrary-82` — S2's template reason and §7's `covers` list, which S3 and S5 name and complete (ids 7, 11)
 - **consumes-from** `TOOL-dLinkedLibrary-83` — S1's whole-value reading and alias search, S2's `<child>` and seam, and §4's 76 cite, which S6 to S11, S14, S15 and S30 settle and plant (ids 14, 23, 4, 6, 29, 24, 19, 12, 17)
 - **consumes-from** `TOOL-dLinkedLibrary-84` — S2's reason and seam, S5's plants, AC3, AC4, its order and §4's 79 cite, which S6, S12 to S15 and S30 settle and plant (ids 14, 3, 32, 19, 12, 17)
-- **consumes-from** `TOOL-dLinkedLibrary-85` — S4's third plant, which S16 completes (id 5)
+- **consumes-from** `TOOL-dLinkedLibrary-85` — S4's third plant and S16's sibling `name: npm publish`, which reads `refused: npm publish` under either extent, so AC16 fails at both; 85's AC4 plant `fold-sibling` is the discriminating case, and S16 is respelled or retired here (id 5)
 - **consumes-from** `TOOL-dLinkedLibrary-86` — S5, S7, S14 to S16, S20, S22, S25, S27, S28 with AC6, AC19, AC21, AC23 and AC26, and §4's cites, which S7 and S17 to S30 correct (ids 23, 8, 9, 35, 15, 36, 13, 34, 18, 16, 26, 22, 37, 21, 17)
 - **consumes-from** `TOOL-dLinkedLibrary-87` — the plants and criteria that observe 81 S2 and S3, which S2 records in 81's ledger (id 28)
 - **consumes-from** `TOOL-dLinkedLibrary-88` — the `flow` item form, which S3's page sentence names (ids 7, 25)
@@ -422,6 +422,9 @@ New arm: tools/lib/resolve-python.test.sh · covers AC22 AC23 AC24 · the free-n
 - rev-2 · 2026-10-27 · §3 · the hands-off edges to units 95 and 96, the mirrors of the
   consumes-from edges their specs declare, promoted from the spec audit of units 87 to 91;
   no scope or criterion moved.
+- rev-3 · 2026-12-13 · section 3 Edges · the consumes-from edge to `TOOL-dLinkedLibrary-85`, the
+  mirror of its rev-3 hands-off by the brief 2026-12-13-prompt-TOOL-dLinkedLibrary-85-rev3-brief, F2:
+  S16's sibling cannot turn 85's extent red; no scope or criterion moved.
 
 ## 10. Reuse audit
 

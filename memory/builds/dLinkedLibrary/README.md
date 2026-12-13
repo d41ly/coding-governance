@@ -161,7 +161,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-42 — `MAP_CLI` pointed at the house index, a CLI that exists whichever way the map replay goes](spec/2026-10-26-spec-TOOL-dLinkedLibrary-42.md) | 25 | 2 | CLOSED | rev-4 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-83 — the CI census tests the `default:` line's own value for an indirection, in block or flow style](spec/2026-10-27-spec-TOOL-dLinkedLibrary-83.md) | 25 | 2 | CLOSED | rev-2 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-84 — the CI census runs the indirection test over every GitLab top-level block that reaches every job, and reads the global script keys](spec/2026-10-27-spec-TOOL-dLinkedLibrary-84.md) | 25 | 2 | CLOSED | rev-2 | 2026-12-13 |
-| [TOOL-dLinkedLibrary-85 — the CI census reads a block-scalar header on a list item that opens with a key, the GitHub `- run: |` step](spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md) | 25 | 2 | INPROGRESS | rev-2 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-85 — the CI census reads a block-scalar header on a list item that opens with a key, the GitHub `- run: |` step](spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md) | 25 | 2 | INPROGRESS | rev-3 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-40 — `gov:legacy` registered as a `[[marker]]` row of the marker registry the markers arm reads](spec/2026-10-26-spec-TOOL-dLinkedLibrary-40.md) | 26 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-57 — the reuse-lookup step's witness keyed on the `MAP_CLI` value its before-image recorded](spec/2026-10-27-spec-TOOL-dLinkedLibrary-57.md) | 26 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-58 — the reuse-lookup step over a target that holds no `.unattended.conf`: nothing created, the witness green](spec/2026-10-27-spec-TOOL-dLinkedLibrary-58.md) | 26 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -184,7 +184,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-88 — the CI census refuses a flow-style Azure `variables:` value or item as an unreadable item form](spec/2026-10-27-spec-TOOL-dLinkedLibrary-88.md) | 33 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-90 — the CI census reads every CI file through one decoder that drops a UTF-8 BOM and every line's CR, in every dialect](spec/2026-10-27-spec-TOOL-dLinkedLibrary-90.md) | 34 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-94 — the CI census reads an Azure `variables:` value written on the line after its key](spec/2026-10-27-spec-TOOL-dLinkedLibrary-94.md) | 34 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dLinkedLibrary-91 — the spec audit of units 81 to 86: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-91.md) | 35 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-91 — the spec audit of units 81 to 86: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-91.md) | 35 | 2 | DEFERRED | rev-3 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-92 — the census fixture commits every planted file byte for byte, and proves it by object id before any plant is graded](spec/2026-10-27-spec-TOOL-dLinkedLibrary-92.md) | 35 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-93 — the CI decoder splits on LF alone and refuses every job of a file holding any other line break](spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md) | 35 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-99 — the `variables:` locator reads a block list at the key's own indentation as the value](spec/2026-10-27-spec-TOOL-dLinkedLibrary-99.md) | 35 | 2 | DEFERRED | rev-1 | 2026-10-27 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 636 bound to this build, across 4 record folder(s).
+Records: 639 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -303,7 +303,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-13-prompt-TOOL-dLinkedLibrary-85-build-brief.md`, `2026-12-13-prompt-TOOL-dLinkedLibrary-84-build-brief.md` and 348 more under prompts/ |
+| briefs | `2026-12-13-prompt-TOOL-dLinkedLibrary-85-rev3-brief.md`, `2026-12-13-prompt-TOOL-dLinkedLibrary-85-build-brief.md` and 351 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |
