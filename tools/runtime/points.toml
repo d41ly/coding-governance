@@ -236,3 +236,42 @@ tenancy = "local"
 retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The role harnesses (TOOL-dWellOiledMachine-19 S3): one row per harness script the roles kit's workflows.toml
+# names, `script` spelled as its `harness` token and `fan` the most agents the script spawns at each stage key,
+# the literal its spawn loop holds. `python shape.py --check-rows` reds a declared harness with no row, a row
+# naming none, and a `fan` differing from a stage row's; act-binding.js hashes a call's fan from this row.
+[[point]]
+name = "point.role-harnesses"
+purpose = "a harness script a role act calls, with the most agents it spawns at each stage"
+contract = "a row names its script and a fan per stage key, equal to each stage row's fan, graded by shape.py --check-rows (TOOL-dWellOiledMachine-19 S3)"
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "tier2-review"
+script = "{prefix}/workflows/tier2-review.js"
+fan = { diffFinder = 5, skeptic = 5, specFinder = 5, synthesis = 1 }   # MAX_VERIFIERS and the lens list
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "unattended-build"
+script = "{prefix}/workflows/unattended-build.js"
+fan = { builder = 1, disposal = 1, skeptic = 5, specFinder = 5, specWriter = 6, synthesis = 1 }   # specWriter: SPEC_WRITERS
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "unattended-unit"
+script = "{prefix}/workflows/unattended-unit.js"
+fan = { builder = 1 }
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }

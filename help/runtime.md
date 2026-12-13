@@ -904,7 +904,26 @@ two packs below decide nothing.
 - `args-sha`: a hash of the harness args, `act` among them and `returns` left out;
 - `task-sha`, and `allow`: the shell commands the act may run from its main loop, as permission rules
   such as `Bash(git status:*)`. No work order carries `script` or `allow` yet, so today every act is
-  headless and runs no main-loop shell command.
+  headless and runs no main-loop shell command;
+- for a Workflow act, `shape-workflow`: the one entry it runs, the work order's `workflow`, else the
+  harness's only entry (a harness serving two, with none named, refuses the launch); and `shape` with
+  `shape-parts`: that workflow's resolved shape, below. The act's args carry `roles` and `efforts`, the
+  work order's where it gives them, else the shape's own.
+
+**The shape digest.** `handoff.py shape-digest <harness> <workflow>`, in the roles kit, prints 12 hex:
+the hash of `{"efforts": E, "fan": F, "roles": R}` as sorted compact JSON, where `R` is what
+`harness-args <harness>` prints, `E` what `stage-efforts <workflow>` prints (`--model` passes through),
+and `F` each stage key's `fan` from the workflow's stage rows, its kind's default where the row gives
+none. `--json` prints the hash and the three parts. Run it twice and it prints the same hash; change
+one stage's `fan`, role or effort level and it prints another.
+
+**The role-harness rows.** `point.role-harnesses` in this kit's `points.toml` holds one row per harness
+script the roles kit's `workflows.toml` names (`tier2-review`, `unattended-build`, `unattended-unit`):
+its `script`, spelled as the `harness` token, and its `fan`, the most agents the script spawns at each
+stage key, which is what the script's own literals spawn. `shape.py --check-rows` grades them and
+prints `3 row(s) · 0 finding(s)` over a clean tree; it exits 1 naming a declared harness with no row, a
+row naming no declared harness, and a stage key whose `fan` differs from the stage row's. A harness
+with no row has no known fan, so every call to it differs in `fan`.
 
 **The held epoch.** The supervisor's pid file, `.git/gov/supervisors/<slug>.pid`, carries a second
 line, `epoch <n>`: the lease epoch this node holds. It is written when the supervisor starts and
@@ -922,7 +941,11 @@ answers:
 3. a call made by an agent inside the admitted Workflow: allowed (the guard packs judge it);
 4. a main-loop `Workflow` call: allowed once, when its `scriptPath` is the target, its `args.act` is
    the act and its args hash to `args-sha`; a second call, or any field that differs, is denied,
-   `unnamed-call`, naming each field;
+   `unnamed-call`, naming each field. A call that matches is then hashed by the shape digest's rule,
+   its `args.roles`, its `args.efforts` and its harness row's `fan`: equal to `shape`, it is allowed.
+   Otherwise `roles.shape-enforce` decides: `refuse`, the default and what an unreadable policy reads,
+   denies it, `shape`, naming each part that differs (`roles`, `efforts`, `fan`); `record` allows it and
+   writes `.git/gov/acts/<act>.shape-mismatch.json` naming those parts;
 5. a main-loop `Agent` call: denied, `agent-call`;
 6. a main-loop `Bash` or `PowerShell` call: allowed only when an `allow` entry matches it, else
    denied, `shell-allow`; a command chained with `;`, `&`, `|` and the like never matches;
@@ -945,6 +968,7 @@ refusal — act-binding · rule stale-epoch · actor driver · remedy the superv
 | `agent-call` | `self` | spawn agents only inside the named Workflow |
 | `shell-allow` | `self` | use only the shell commands the work order allows |
 | `write-tool` | `self` | write only from inside the named Workflow's role agents |
+| `shape` | `driver` | the driver re-derives the work order's roles and efforts from the shape and relaunches |
 
 **The reconcile.** No hook sees the agents a Workflow script starts, so when an act session ends the
 supervisor reconciles them, the runtime kit's `act_binding.py reconcile <act>`, before it
@@ -962,7 +986,22 @@ declared, more than one run in the session, or a lookup that failed. A void act 
 `witness=void`, so its commits never count as its item's witness and the item runs again. A session
 with no Workflow run, or whose transcript is not on this node, reconciles `clean` with 0 agents.
 
-`act_binding.py --fixture`, beside it, runs every case over scratch repositories.
+For an act whose named call carries `shape`, the reconcile also reads each agent's `effort` and holds
+the run to the shape: an agent's effort must be the level `E` gives a stage whose role is its type, and
+a role may start no more agents than its stages' `F` adds up to. A difference adds `shape efforts
+differs` or `shape fan differs` to the line; under `roles.shape-enforce` `refuse` it makes the act
+`void`, and under `record` the act stands and the line says `, recorded`.
+
+**The shape-run row.** The reconcile's last step, for an act with a shape whose workflow's kind is not
+`panel` (a review harness writes its own row from its `review-shape` line), runs the runtime kit's
+`shape.py row <act>`: one shape-run record through the record door, `gov_record.py new shape-run --act`,
+with `Workflow`, `Shape`, `Shape-match` (`yes`, or the parts that differed at the call or in the run),
+`Agents`, `Efforts`, `Out-tokens`, and the door's `Kind` `act`, `Act` and `Caused-by`, the build's
+anchor unit. It is written once per act: a second run makes no door call. Its outcome ends the
+reconcile line, `shape-run written`, `skipped` or `refused` with why.
+
+`act_binding.py --fixture` and `shape.py --fixture`, beside it, run every case over scratch
+repositories.
 
 ## Persisted returns: the store, `GOV_RETURN_KEY` and `deferred-platform`
 

@@ -204,7 +204,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-975 — the roles kit's two read verbs: `handoff.py stage-rows <harness>` and `handoff.py agents --run <run-id> --json`](spec/2026-12-13-spec-TOOL-dWellOiledMachine-975.md) | 32 | 2 | CLOSED | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-976 — unit 74's handed-back test arm: the two suites' runners read the label the input print joins, and the DM74 AC2 row](spec/2026-12-13-spec-TOOL-dWellOiledMachine-976.md) | 32 | 1 | CLOSED | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-977 — unit 21's tag-index loader fix: `load_extractors` registers an extractor module before it runs it](spec/2026-12-13-spec-TOOL-dWellOiledMachine-977.md) | 32 | 1 | CLOSED | rev-1 | 2026-12-13 |
-| [TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row](spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md) | 33 | 2 | DEFERRED | rev-7 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row](spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md) | 33 | 2 | CLOSED | rev-7 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-7 — act binding and the epoch check at the Workflow, Agent and shell call, decided in the dispatcher's PermissionRequest entry, with in-script spawns declared and reconciled](spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md) | 33 | 2 | CLOSED | rev-8 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-978 — unit 34's lexicon and install-prefix repair: four nested names in `trace.py` lead with declared verbs, and three kit paths are derived](spec/2026-12-13-spec-TOOL-dWellOiledMachine-978.md) | 33 | 1 | CLOSED | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-979 — unit 7's lexicon repair: `real` and `deny` in `act-binding.js` and `said` in `act_binding.py` lead with declared verbs](spec/2026-12-14-spec-TOOL-dWellOiledMachine-979.md) | 33 | 1 | CLOSED | rev-1 | 2026-12-14 |
@@ -290,7 +290,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 623 bound to this build, across 4 record folder(s).
+Records: 624 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -462,7 +462,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-42.md`, `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-41.md` and 40 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-975-acceptance-ledger.md` and 62 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-975-acceptance-ledger.md` and 63 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

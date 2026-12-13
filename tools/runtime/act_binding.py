@@ -12,13 +12,19 @@ act session starts: `act`, `build`, `tool` (`Workflow` where the work order carr
 workflow entries whose harness is that script, as the roles kit's `handoff.py stage-rows <stem>` prints them,
 run as a bounded process; a refusal there refuses the named call and no act is launched), `args-sha` (the first
 12 hex of the SHA-256 of the harness args, `returns` left out, as sorted compact JSON), `task-sha` and `allow`,
-the work order's permission-rule entries. It returns the harness args with `act` added.
+the work order's permission-rule entries. It returns the harness args with `act` added. A Workflow act's named
+call also carries `shape-workflow`, the entry it runs (the work order's `workflow`, else the harness's one entry;
+a harness serving two with none named refuses), `shape` and `shape-parts`, what `handoff.py shape-digest <stem>
+<workflow> --json` prints (TOOL-dWellOiledMachine-19 S1, S2), and its args carry `roles` and `efforts`, the work
+order's where it gives them, else the shape's own.
 
 THE HELD EPOCH (S2) is the second line, `epoch <n>`, of the supervisor's pid file; `read_held_epoch` answers
 `none` where no pid file or no such line names one, so a call before the supervisor's own write is denied.
 
 THE FACTS (S3) are read once per gated call: the session binding's `act`, the act's published binding with its
-source, the held epoch of the named call's build, the named call, and whether `<act>.admitted` exists.
+source, the held epoch of the named call's build, the named call, whether `<act>.admitted` exists, and
+`harness-fan`, the `fan` of the target's `point.role-harnesses` row in this kit's `points.toml` (`null` without
+one), which act-binding.js hashes with the call's `roles` and `efforts` (TOOL-dWellOiledMachine-19 S4).
 
 THE RECONCILE (S6, S7) reads the act session's transcript through the `session_glob_py` block `trace.py`
 carries, its Workflow runs as the run directories under its `subagents/workflows/`, each run's started agents
@@ -26,7 +32,12 @@ and their `type` through `handoff.py agents --run <run-id> --session <file> --js
 each role from `handoff.py stage-rows`: per workflow entry the sum of its stages' `fan` for that role, then
 the largest over the entries, since an act runs one entry and its args do not say which. It answers `void`
 when an agent's type is no stage's role (a null type included), when a role's agents outnumber its declared
-count, when the session holds more than one run, or when a verb it runs refuses; else `clean`.
+count, when the session holds more than one run, or when a verb it runs refuses; else `clean`. For an act whose
+named call carries `shape` (TOOL-dWellOiledMachine-19 S5) it adds `shape efforts differs` where an agent's
+`effort` (a null one included) is no level `E` gives a stage whose role is its type, and `shape fan differs`
+where a role's agents outnumber the sum of `F` over its stages; under `roles.shape-enforce` `refuse`, or a read
+of it that refuses, either voids, and under `record` it stands, said with `, recorded`. Its last step, for such
+an act, is `shape.py`'s row (S6), whose outcome ends the line.
 
 WHAT IT DOES NOT CHECK: the args the act session's prompt hands its Workflow, which `launch.py`'s
 `render_session_text` renders before the act id is minted and so without `act`; until that renderer takes the
@@ -96,20 +107,31 @@ def read_named_call(act, repo=None):
     return doc if isinstance(doc, dict) else None
 
 
-def read_stage_rows(target, repo, here=HERE) -> dict:
-    """`handoff.py stage-rows <stem>` of the script `target`, run as a bounded process -> its JSON object;
+def read_roles_verb(args, repo, here=HERE) -> dict:
+    """The roles kit's `handoff.py <args>`, run as a bounded process -> the JSON object it prints;
     NamedCallRefused naming the refusal."""
     import supervise   # here, not at the top: supervise imports this module
-    stem = pathlib.PurePosixPath(target).stem
-    rc, out, err = supervise.run_kit_tool(here, "roles", "handoff.py", ["stage-rows", stem], repo)
+    rc, out, err = supervise.run_kit_tool(here, "roles", "handoff.py", args, repo)
     try:
-        rows = json.loads(out) if rc == 0 else None
+        got = json.loads(out) if rc == 0 else None
     except ValueError:
-        rows = None
-    if not isinstance(rows, dict):
+        got = None
+    if not isinstance(got, dict):
         why = (err.strip().splitlines() or [f"exit {rc}"])[-1]
-        raise NamedCallRefused(f"handoff.py stage-rows {stem} refused: {why}"[:300])
-    return rows
+        raise NamedCallRefused(f"handoff.py {' '.join(args[:2])} refused: {why}"[:300])
+    return got
+
+
+def read_stage_rows(target, repo, here=HERE) -> dict:
+    """`handoff.py stage-rows <stem>` of the script `target` -> its JSON object; NamedCallRefused naming the
+    refusal."""
+    return read_roles_verb(["stage-rows", pathlib.PurePosixPath(target).stem], repo, here)
+
+
+def read_shape(target, workflow, repo, here=HERE) -> dict:
+    """`handoff.py shape-digest <stem> <workflow> --json` of the script `target` -> `{"shape", "shape-parts"}`
+    (TOOL-dWellOiledMachine-19 S1); NamedCallRefused naming the refusal."""
+    return read_roles_verb(["shape-digest", pathlib.PurePosixPath(target).stem, workflow, "--json"], repo, here)
 
 
 def write_named_call(act, build, work_order, repo=None, here=HERE) -> dict:
@@ -128,12 +150,19 @@ def write_named_call(act, build, work_order, repo=None, here=HERE) -> dict:
         except ValueError:
             raise NamedCallRefused(f"script {script} sits outside {top.as_posix()}") from None
         workflow = sorted(read_stage_rows(target, repo, here))
+        chosen = work_order.get("workflow") or (workflow[0] if len(workflow) == 1 else None)
+        if chosen not in workflow:
+            raise NamedCallRefused(f"the work order names workflow {chosen or 'none'}, and {target} serves "
+                                   f"{', '.join(workflow)}")
+        shape = read_shape(target, chosen, repo, here)
     else:
-        target, workflow = NONE, []
+        target, workflow, shape = NONE, [], None
     # ponytail: the fields render_session_text hands an in-session act's Workflow, plus `act`; one renderer
     # once launch.py takes these args (see WHAT IT DOES NOT CHECK).
     args = {"item": work_order.get("item"), "role": work_order.get("role"), "text": work_order.get("text"),
             "schema": work_order.get("schema"), "act": act}
+    if shape:
+        args.update({k: work_order.get(k, shape["shape-parts"][k]) for k in ("roles", "efforts")})
     if work_order.get("returns") is not None:
         args["returns"] = work_order["returns"]
     allow = work_order.get("allow") or []
@@ -141,6 +170,8 @@ def write_named_call(act, build, work_order, repo=None, here=HERE) -> dict:
         raise NamedCallRefused("allow is not a list of permission-rule entries")
     doc = {"act": act, "build": build, "tool": WORKFLOW if script else NONE, "target": target, "workflow": workflow,
            "args-sha": derive_args_sha(args), "task-sha": str(work_order.get("task-sha") or NONE), "allow": allow}
+    if shape:
+        doc.update({"shape-workflow": chosen, "shape": shape["shape"], "shape-parts": shape["shape-parts"]})
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         with open(path, "x", encoding="utf-8", newline="\n") as fh:
@@ -184,10 +215,14 @@ def read_act_facts(sid, act, repo=None) -> dict:
         named = read_named_call(act, repo)
         admitted = act_mod.resolve_acts_dir(repo) / f"{act}.admitted"
     build = named.get("build") if named else None
+    fan = None
+    if named and named.get("tool") == WORKFLOW:
+        import shape   # here, not at the top: shape imports this module
+        fan = shape.read_harness_fan(named.get("target"))
     return {"act": act, "session-act": None if session_act in (None, NONE) else session_act, "binding": binding,
             "held-epoch": read_held_epoch(build, repo) if build else NONE, "named": named,
             "admitted": bool(admitted and admitted.exists()), "admitted-path": admitted.as_posix() if admitted else None,
-            "top": top.as_posix()}
+            "harness-fan": fan, "top": top.as_posix()}
 
 
 # ------------------------------------------------------------------------------------------ the reconcile
@@ -236,32 +271,87 @@ def read_session_file(pointer):
     return max(hits, key=lambda p: (p.stat().st_size, p.as_posix())), None
 
 
+NO_RUN = "no Workflow run"
+
+
+def read_act_runs(act, repo=None, here=HERE):
+    """`(runs, why)`: `{run id: [agent objects]}` of the act session's Workflow runs, each run's started agents as
+    `handoff.py agents --run <id> --session <file> --json` prints them, run as a bounded process; `({}, why)`
+    where the session is not on this node or holds no run (`NO_RUN`). NamedCallRefused naming a refused verb."""
+    import supervise
+    rec = act_mod.read_act(act, repo) or {}
+    session, why = read_session_file(rec.get("transcript"))
+    if session is None:
+        return {}, why
+    runs_dir = session.with_name(session.name[:-len(".jsonl")]) / "subagents" / returns.HARNESS_RUN_DIR
+    run_ids = sorted(p.name for p in runs_dir.iterdir() if p.is_dir()) if runs_dir.is_dir() else []
+    if not run_ids:
+        return {}, NO_RUN
+    runs = {}
+    for rid in run_ids:
+        rc, out, err = supervise.run_kit_tool(here, "roles", "handoff.py",
+                                              ["agents", "--run", rid, "--session", str(session), "--json"], repo)
+        if rc != 0:
+            raise NamedCallRefused(f"handoff.py agents --run {rid} refused: "
+                                   f"{(err.strip().splitlines() or [f'exit {rc}'])[-1]}"[:300])
+        runs[rid] = [json.loads(ln) for ln in out.splitlines() if ln.strip()]
+    return runs, None
+
+
+def check_shape_agents(runs, parts) -> list:
+    """S5 (TOOL-dWellOiledMachine-19): the parts, `efforts` then `fan`, in which the agents of `runs` differ from
+    the named call's `shape-parts`: an agent whose `effort` is no level `E` gives a stage whose role is its type,
+    and a role whose agents outnumber the sum of `F` over its stages, a stage with no `fan` counted as one."""
+    roles, efforts, fan = ((parts or {}).get(k) or {} for k in ("roles", "efforts", "fan"))
+    agents = [a for run in runs.values() for a in run if isinstance(a, dict)]
+    differs, seen = [], {}
+    for a in agents:
+        seen[a.get("type")] = seen.get(a.get("type"), 0) + 1
+    if any(a.get("effort") not in {efforts.get(k) for k, r in roles.items() if r == a.get("type") and k in efforts}
+           for a in agents):
+        differs.append("efforts")
+    allowed = {}
+    for k, r in roles.items():
+        if k in fan:
+            allowed[r] = allowed.get(r, 0) + (fan[k] if isinstance(fan[k], int) and fan[k] > 0 else 1)
+    if any(n > allowed.get(kind, 0) for kind, n in seen.items()):
+        differs.append("fan")
+    return differs
+
+
+def read_shape_enforce(repo=None) -> str:
+    """`roles.shape-enforce`, `record` or `refuse`, through the policy kit's `get`; a refused read is `refuse`."""
+    try:
+        return "record" if act_mod.read_act_policy("roles.shape-enforce", repo) == "record" else "refuse"
+    except ValueError:
+        return "refuse"
+
+
 def run_reconcile(act, repo=None, here=HERE):
-    """S7: `(verdict, line)` for `act`, its line `reconcile — <act> · <clean|void> · <n> agent(s) · <reason>`."""
+    """S7: `(verdict, line)` for `act`, its line `reconcile — <act> · <clean|void> · <n> agent(s) · <reason>`, then
+    for an act whose named call carries `shape` its shape parts (S5 of TOOL-dWellOiledMachine-19) and its
+    shape-run row's outcome (S6)."""
     def build_verdict(verdict, n, reasons):
         return verdict, f"reconcile — {act} · {verdict} · {n} agent(s) · {'; '.join(reasons) or 'every agent declared'}"
-    import supervise
     try:
-        rec = act_mod.read_act(act, repo) or {}
-        session, why = read_session_file(rec.get("transcript"))
-        if session is None:
-            return build_verdict("clean", 0, [why])
-        runs_dir = session.with_name(session.name[:-len(".jsonl")]) / "subagents" / returns.HARNESS_RUN_DIR
-        run_ids = sorted(p.name for p in runs_dir.iterdir() if p.is_dir()) if runs_dir.is_dir() else []
-        if not run_ids:
-            return build_verdict("clean", 0, ["no Workflow run"])
         named = read_named_call(act, repo) or {}
-        declared = derive_declared_counts(read_stage_rows(named["target"], repo, here)) \
-            if named.get("tool") == WORKFLOW else {}
-        runs = {}
-        for rid in run_ids:
-            rc, out, err = supervise.run_kit_tool(here, "roles", "handoff.py",
-                                                  ["agents", "--run", rid, "--session", str(session), "--json"], repo)
-            if rc != 0:
-                return build_verdict("void", 0, [f"handoff.py agents --run {rid} refused: "
-                                        f"{(err.strip().splitlines() or [f'exit {rc}'])[-1]}"[:300]])
-            runs[rid] = [json.loads(ln) for ln in out.splitlines() if ln.strip()]
-        return build_verdict(*check_reconcile(runs, declared))
+        runs, why = read_act_runs(act, repo, here)
+        if runs:
+            declared = derive_declared_counts(read_stage_rows(named["target"], repo, here)) \
+                if named.get("tool") == WORKFLOW else {}
+            verdict, n, reasons = check_reconcile(runs, declared)
+        else:
+            verdict, n, reasons = "clean", 0, [why]
+        differs = check_shape_agents(runs, named.get("shape-parts")) if named.get("shape") else []
+        if differs:
+            enforce = read_shape_enforce(repo)
+            reasons += [f"shape {part} differs" + (", recorded" if enforce == "record" else "") for part in differs]
+            verdict = verdict if enforce == "record" else "void"
+        verdict, line = build_verdict(verdict, n, reasons)
+        if named.get("shape") and (runs or why == NO_RUN):
+            import shape   # here, not at the top: shape imports this module
+            line += " · " + shape.write_shape_row(act, repo, here, runs=runs, differs=differs)
+        return verdict, line
     except NamedCallRefused as exc:
         return build_verdict("void", 0, [str(exc)])
     except (OSError, ValueError, KeyError) as exc:
@@ -277,7 +367,8 @@ SAW_ALLOW_EARLY = []                    # every PreToolUse run that printed an a
 
 def write_session_plant(cfg, sid, runs):
     """A transcript of `sid` under `<cfg>/projects/p/`, and per run id its `journal.jsonl` with one `started`
-    line per agent, each agent's transcript and `.meta.json`, its `agentType` the given type (None: no meta)."""
+    line per agent, each agent's transcript and `.meta.json`, its `agentType` the given type (None: no meta). An
+    agent given as `(type, effort, tokens)` gets one `assistant` record carrying that effort and output tokens."""
     session = pathlib.Path(cfg) / "projects" / "p" / f"{sid}.jsonl"
     session.parent.mkdir(parents=True, exist_ok=True)
     session.write_text(json.dumps({"type": "user", "sessionId": sid}) + "\n", encoding="utf-8")
@@ -288,7 +379,12 @@ def write_session_plant(cfg, sid, runs):
         for n, kind in enumerate(types):
             aid = f"a{rid[-2:]}{n}"
             lines.append(json.dumps({"type": "started", "agentId": aid, "label": f"fx {n}"}))
-            (run / f"agent-{aid}.jsonl").write_text(json.dumps({"type": "user"}) + "\n", encoding="utf-8")
+            body = [{"type": "user"}]
+            if isinstance(kind, tuple):
+                kind, effort, tokens = kind
+                body.append({"type": "assistant", "effort": effort,
+                             "message": {"id": f"m{aid}", "usage": {"output_tokens": tokens}, "content": []}})
+            (run / f"agent-{aid}.jsonl").write_text("".join(json.dumps(b) + "\n" for b in body), encoding="utf-8")
             if kind is not None:
                 (run / f"agent-{aid}.meta.json").write_text(json.dumps({"agentType": kind}), encoding="utf-8")
         (run / "journal.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -298,9 +394,10 @@ def write_session_plant(cfg, sid, runs):
 class Fixture:
     """A scratch repository under the temp dir holding a copy of this kit at `<repo>/<kit dir name>`, a session
     binding naming the act, its published binding at epoch 4, the supervisor's pid file at epoch 4 and a named
-    call, and the two packs' rows in `.claude/hook-packs.json`."""
+    call, and the two packs' rows in `.claude/hook-packs.json`. `kits` names `(home, anchor)` pairs of sibling kits
+    copied beside it, by `resolve_kit_dir`, and committed on `main`; `extra` adds fields to the work order."""
 
-    def __init__(self, script=True, allow=("Bash(git status:*)",), early_crash=False):
+    def __init__(self, script=True, allow=("Bash(git status:*)",), early_crash=False, kits=(), extra=None):
         import launch
         self.top = pathlib.Path(tempfile.mkdtemp(prefix="ab-"))
         self.repo = self.top / "r"
@@ -310,6 +407,12 @@ class Fixture:
         self.run_git("commit", "-q", "--allow-empty", "--no-verify", "-m", "fixture")
         self.kit = self.repo / HERE.name
         shutil.copytree(HERE, self.kit, ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
+        for home, anchor in kits:
+            src = launch.resolve_kit_dir(home, anchor, HERE)
+            shutil.copytree(src, self.repo / src.name, ignore=shutil.ignore_patterns("__pycache__", "fixtures"))
+        if kits:
+            self.run_git("add", "-A")
+            self.run_git("commit", "-q", "--no-verify", "-m", "kits")
         self.sid, self.act = str(uuid.uuid4()), "act-" + uuid.uuid4().hex[:12]
         wf = launch.resolve_kit_dir("workflows", "unattended-unit.js", HERE)
         self.target = f"{HERE.parent.name}/{wf.name}/unattended-unit.js"
@@ -321,6 +424,7 @@ class Fixture:
                  "allow": list(allow)}
         if script:
             order["script"] = self.target
+        order.update(extra or {})
         self.args = write_named_call(self.act, FX_BUILD, order, self.repo)
         rows = {}
         for event, frag in (("PermissionRequest", "act-binding.fragment.json"),
@@ -334,6 +438,15 @@ class Fixture:
         table = self.repo / ".claude" / "hook-packs.json"
         table.parent.mkdir(parents=True, exist_ok=True)
         table.write_text(json.dumps({"events": rows}, indent=2), encoding="utf-8")
+
+    def write_policy(self, enforce):
+        """`.governance/policy.toml` setting `roles.shape-enforce`, committed on `main`, the landed revision."""
+        path = self.repo / ".governance" / "policy.toml"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(f'[policy-file]\non-invalid = "last-valid"\n\n[roles]\nshape-enforce = "{enforce}"\n',
+                        encoding="utf-8", newline="\n")
+        self.run_git("add", "-A")
+        self.run_git("commit", "-q", "--no-verify", "-m", f"shape-enforce {enforce}")
 
     def run_git(self, *args, cwd=None):
         return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", *args],
@@ -414,31 +527,42 @@ def run_plant_named():
                     none.get("tool") == NONE and none.get("target") == NONE and none.get("workflow") == [], none))
         wf = launch.resolve_kit_dir("workflows", "tier2-review.js", HERE)
         base = {"item": "i", "role": "r", "text": "t", "task-sha": FX_TASK, "script": fx.target}
-        acts = ["act-" + uuid.uuid4().hex[:12] for _ in range(5)]
+        acts = ["act-" + uuid.uuid4().hex[:12] for _ in range(6)]
         a0 = write_named_call(acts[0], FX_BUILD, base, fx.repo)
         n0 = read_named_call(acts[0], fx.repo) or {}
         out.append(("AC1 a Workflow work order names tool Workflow, its target, its workflow and a 12-hex args-sha",
                     n0.get("tool") == WORKFLOW and n0.get("target") == fx.target and n0.get("workflow") == ["build"]
                     and re.fullmatch(r"[0-9a-f]{12}", str(n0.get("args-sha"))) is not None and a0.get("act") == acts[0]
                     and n0.get("args-sha") == derive_args_sha(a0), (n0, a0)))
-        write_named_call(acts[1], FX_BUILD, dict(base, script=f"{HERE.parent.name}/{wf.name}/tier2-review.js"), fx.repo)
+        two = f"{HERE.parent.name}/{wf.name}/tier2-review.js"
+        write_named_call(acts[1], FX_BUILD, dict(base, script=two, workflow="closing-review"), fx.repo)
         n1 = read_named_call(acts[1], fx.repo) or {}
         out.append(("AC1 a harness two entries name lists both: closing-review, spec-review",
                     n1.get("workflow") == ["closing-review", "spec-review"], n1))
+        # TOOL-dWellOiledMachine-19 S2: the shape of the one entry the act runs, its roles and efforts in the args
+        out.append(("19 S2 the named call carries the shape of the workflow it runs, its args that shape's roles "
+                    "and efforts", n1.get("shape-workflow") == "closing-review"
+                    and re.fullmatch(r"[0-9a-f]{12}", str(n1.get("shape"))) is not None
+                    and set(n1.get("shape-parts") or {}) == {"efforts", "fan", "roles"}
+                    and n0.get("shape-workflow") == "build" and a0.get("roles") == n0["shape-parts"]["roles"]
+                    and a0.get("efforts") == n0["shape-parts"]["efforts"], (n0, n1)))
         a2 = write_named_call(acts[2], FX_BUILD, dict(base, returns={"site": {"x": 1}}), fx.repo)
         a3 = write_named_call(acts[3], FX_BUILD, dict(base, text="moved"), fx.repo)
         same = derive_args_sha(dict(a2, act=acts[0])) == n0.get("args-sha")
         moved = derive_args_sha(dict(a3, act=acts[0])) != n0.get("args-sha")
         out.append(("AC1 returns leaves args-sha unchanged, and a changed text moves it", same and moved, (same, moved)))
         refused = []
-        for act, order in ((acts[0], base), (acts[4], dict(base, script=f"{HERE.parent.name}/nosuch.js"))):
+        for act, order in ((acts[0], base), (acts[4], dict(base, script=f"{HERE.parent.name}/nosuch.js")),
+                           (acts[5], dict(base, script=two))):
             try:
                 write_named_call(act, FX_BUILD, order, fx.repo)
             except NamedCallRefused as exc:
                 refused.append((exc.code, str(exc)))
-        out.append(("AC1 a second write, and a script no workflow names, are each refused exit 3, naming why",
-                    len(refused) == 2 and refused[0][0] == 3 and "named already" in refused[0][1]
-                    and "stage-rows nosuch refused" in refused[1][1] and read_named_call(acts[4], fx.repo) is None,
+        out.append(("AC1 a second write, a script no workflow names, and a two-entry harness with no workflow named, "
+                    "are each refused exit 3, naming why",
+                    len(refused) == 3 and refused[0][0] == 3 and "named already" in refused[0][1]
+                    and "stage-rows nosuch refused" in refused[1][1] and read_named_call(acts[4], fx.repo) is None
+                    and "names workflow none" in refused[2][1] and read_named_call(acts[5], fx.repo) is None,
                     refused))
         return out
     finally:
@@ -586,9 +710,12 @@ def run_plant_reconcile():
     os.environ["CLAUDE_CONFIG_DIR"] = str(cfg)
     try:
         wf = launch.resolve_kit_dir("workflows", "tier2-review.js", HERE)
-        full = ["gov-reviewer"] * 5 + ["gov-skeptic"] * 5 + ["gov-synthesizer"]
+        target = f"{HERE.parent.name}/{wf.name}/tier2-review.js"
+        parts = read_shape(target, "closing-review", fx.repo)["shape-parts"]
+        level = {r: parts["efforts"][k] for k, r in parts["roles"].items() if k in parts["efforts"]}
+        full = [(t, level[t], 1) for t in ["gov-reviewer"] * 5 + ["gov-skeptic"] * 5 + ["gov-synthesizer"]]
         cases = (("clean", {"wf_01": full}, "clean", "11 agent(s)"),
-                 ("one extra agent of a declared role", {"wf_01": full + ["gov-reviewer"]}, "void",
+                 ("one extra agent of a declared role", {"wf_01": full + full[:1]}, "void",
                   "6 gov-reviewer agent(s) past the declared 5"),
                  ("one agent of an undeclared type", {"wf_01": full[:3] + ["gov-builder"]}, "void",
                   "of type gov-builder is no stage's role"),
@@ -600,7 +727,7 @@ def run_plant_reconcile():
             act_mod.write_act_pending({"act": act, "item": "i", "work-order": "k·task-sha x", "harness": "claude-code",
                                        "session": sid, "node": "a", "cause": "k", "epoch": "4",
                                        "transcript": f"claude-code:{sid}", "state": "ended"}, fx.repo)
-            write_named_call(act, FX_BUILD, {"script": f"{HERE.parent.name}/{wf.name}/tier2-review.js", "role": "r",
+            write_named_call(act, FX_BUILD, {"script": target, "workflow": "closing-review", "role": "r",
                                              "text": "t", "task-sha": FX_TASK}, fx.repo)
             write_session_plant(cfg, sid, runs)
             got, line = run_reconcile(act, fx.repo)

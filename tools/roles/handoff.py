@@ -11,6 +11,7 @@
     python handoff.py harness-args <harness>
     python handoff.py stage-rows <harness>
     python handoff.py stage-efforts <workflow> [--model <id>]
+    python handoff.py shape-digest <harness> <workflow> [--model <id>] [--json]
     python handoff.py role-efforts [--model <id>]
     python handoff.py check <file>
     python handoff.py roster
@@ -22,7 +23,7 @@
     python handoff.py route-refusal --return <return file> [--budget-spent]
     python handoff.py agent-return --agent <agent id> [--session <file>]
 
-THE CATALOGUE `render`, `harness-args`, `stage-rows`, `stage-efforts`, `role-efforts` and `roster` read their roles and
+THE CATALOGUE `render`, `harness-args`, `stage-rows`, `stage-efforts`, `shape-digest`, `role-efforts` and `roster` read their roles and
 workflow entries from is the COMPOSITION (TOOL-dBoundRoles-20 S3), `load_composition`: gov's roles and table with the overlay's `[[role]]` and
 `[[workflow]]` rows at HEAD, through `roles_lib.build_roles` and `build_workflows`. `render` and
 `--for` refuse a repository row, which carries no body, and `roster` marks one as `(repository)`.
@@ -148,7 +149,12 @@ the level of every role whose `agent` is true, and a direct spawn passes its rol
 `--model <id>` the two verbs resolve the levels the policy's profiles give that model id; without
 the flag, or for an id no profile matches, they resolve the default tables, so `stage-efforts`
 with no flag prints what it printed before the flag existed, and each `role-efforts` value is that
-role's rendered `effort:` line (TOOL-aProfiledEffort-2). `roster` prints the charter's roles
+role's rendered `effort:` line (TOOL-aProfiledEffort-2). `shape-digest <harness> <workflow>` prints the
+workflow's resolved shape as 12 hex, `derive_section_sha` of the sorted compact JSON `{"efforts": E, "fan": F,
+"roles": R}`: `R` what `harness-args <harness>` prints, `E` what `stage-efforts <workflow>` prints, `--model`
+passed through, and `F` each stage key's `fan` from `derive_stage_rows`, the row's own else its kind row's,
+`null` where neither gives one; `--json` prints `{"shape": <hex>, "shape-parts": <that JSON>}` instead. It
+exits 1 where the workflow is no entry the harness serves (TOOL-dWellOiledMachine-19 S1). `roster` prints the charter's roles
 section, one line per role, ``- `<slot>`: <description> <when>. Output: <output>.``, where `<when>`
 is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`, else `Mandatory
 <value>`, `{{MEMORY_ROOT}}` is the conf's value, and the order is the workflow table's; a line past
@@ -1539,19 +1545,23 @@ def derive_harness_workflows(workflows, harness):
     return hits
 
 
-def print_harness_args(harness, root="."):
-    """Print the union of the stage maps, `derive_stage_map` of each entry's stage rows
-    (TOOL-dBoundRoles-22 S2), of every composed workflow `derive_harness_workflows` selects for the
-    script `harness` as one line of sorted JSON; RolesError when no workflow's harness carries it or one
-    stage key maps to two roles."""
+def derive_harness_roles(workflows, harness):
+    """The union of the stage maps, `derive_stage_map` of each entry's stage rows (TOOL-dBoundRoles-22
+    S2), of every workflow `derive_harness_workflows` selects for the script `harness`; RolesError when
+    no workflow's harness carries it or one stage key maps to two roles."""
     union = {}
-    for w in derive_harness_workflows(load_composition(root)[1], harness):
+    for w in derive_harness_workflows(workflows, harness):
         for key, slot in lib.derive_stage_map(w).items():
             if union.get(key, slot) != slot:
                 raise lib.RolesError("stage key %s maps to both %s and %s across the workflows of %s"
                                      % (key, union[key], slot, harness))
             union[key] = slot
-    write_json_line(union)
+    return union
+
+
+def print_harness_args(harness, root="."):
+    """Print `derive_harness_roles` of the composed workflows as one line of sorted JSON."""
+    write_json_line(derive_harness_roles(load_composition(root)[1], harness))
 
 
 def print_stage_rows(harness, root="."):
@@ -1581,7 +1591,12 @@ def print_stage_efforts(workflow, model, root):
     one role at two levels, which a union cannot carry. `model` goes to the resolver unchanged
     (TOOL-aProfiledEffort-2), and `root`, the repository whose policy keys it reads first
     (TOOL-dBoundRoles-21 S7)."""
-    roles, workflows = load_composition(root)
+    write_json_line(resolve_workflow_efforts(*load_composition(root), workflow, model, root))
+
+
+def resolve_workflow_efforts(roles, workflows, workflow, model, root):
+    """`{stage key: level}` of the composed workflow named `workflow`, `stage-efforts`' map; RolesError on an
+    unknown name, a workflow with no stage rows, or a policy defect."""
     policy = lib.load_policy(KIT_DIR, roles, workflows)
     entry = next((w for w in workflows if w.get("name") == workflow), None)
     if entry is None:
@@ -1589,7 +1604,26 @@ def print_stage_efforts(workflow, model, root):
     if not lib.derive_stage_map(entry):
         raise lib.RolesError("the workflow %s has no stage rows, so no harness stage takes a level"
                              % workflow)
-    write_json_line(lib.resolve_stage_efforts(policy, entry, model, root))
+    return lib.resolve_stage_efforts(policy, entry, model, root)
+
+
+def derive_shape_digest(harness, workflow, root=".", model=None):
+    """`(shape, parts)` of `workflow` run by the script `harness` (TOOL-dWellOiledMachine-19 S1): `parts` is
+    `{"efforts": E, "fan": F, "roles": R}`, `R` `derive_harness_roles`, `E` `resolve_workflow_efforts`, `F`
+    each stage key's `fan` from `derive_stage_rows` with the kind defaults applied, the first row of a key
+    kept as `derive_stage_map` keeps it; `shape` is `derive_section_sha` of `parts` as sorted compact JSON.
+    RolesError where `workflow` is no entry `harness` serves, or a verb it composes refuses."""
+    roles, workflows = load_composition(root)
+    entry = next((w for w in derive_harness_workflows(workflows, harness) if w.get("name") == workflow), None)
+    if entry is None:
+        raise lib.RolesError("the workflow %s is no entry the harness %s serves" % (workflow, harness))
+    fan = {}
+    for row in lib.derive_stage_rows(entry, lib.load_workflow_kinds(KIT_DIR)):
+        if isinstance(row.get("key"), str) and isinstance(row.get("role"), str):
+            fan.setdefault(row["key"], row.get("fan"))
+    parts = {"efforts": resolve_workflow_efforts(roles, workflows, workflow, model, root), "fan": fan,
+             "roles": derive_harness_roles(workflows, harness)}
+    return lib.derive_section_sha(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False)), parts
 
 
 def print_role_efforts(model, root):
@@ -2499,6 +2533,11 @@ def main(argv):
     se = sub.add_parser("stage-efforts")
     se.add_argument("workflow")
     se.add_argument("--model")
+    sd = sub.add_parser("shape-digest")
+    sd.add_argument("harness")
+    sd.add_argument("workflow")
+    sd.add_argument("--model")
+    sd.add_argument("--json", action="store_true")
     sub.add_parser("role-efforts").add_argument("--model")
     sub.add_parser("check").add_argument("file")
     sub.add_parser("roster")
@@ -2541,7 +2580,7 @@ def main(argv):
         ap.error("--json writes nothing: --write adds the text form's lines to the agent ledger, so drop one")
     if getattr(a, "model", None) is not None and not a.model.strip():
         ap.error("--model is empty: name the model id in use, or leave the flag off for the default levels")
-    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "role-efforts"):
+    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "shape-digest", "role-efforts"):
         try:
             # the repository whose policy keys the levels read first (TOOL-dBoundRoles-21 S7) and whose
             # composition every verb reads (TOOL-dBoundRoles-20): the working directory's toplevel, else the
@@ -2553,6 +2592,13 @@ def main(argv):
                 return 0
             if a.verb == "stage-rows":
                 print_stage_rows(a.harness, root)
+                return 0
+            if a.verb == "shape-digest":
+                shape, parts = derive_shape_digest(a.harness, a.workflow, root, a.model)
+                if a.json:
+                    write_json_line({"shape": shape, "shape-parts": parts})
+                else:
+                    print(shape)
                 return 0
             if a.verb == "stage-efforts":
                 print_stage_efforts(a.workflow, a.model, root)

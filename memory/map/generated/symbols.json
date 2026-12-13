@@ -6378,6 +6378,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "checkShapeCall",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "checkShellWrites",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -11158,6 +11163,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "check_role_harness_rows",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "check_role_move",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
@@ -11536,6 +11546,11 @@
       "id": "check_shape",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "check_shape_agents",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "check_shape_run",
@@ -16193,6 +16208,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "derive_harness_roles",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "derive_harness_workflows",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -18776,6 +18796,11 @@
       "id": "derive_settings",
       "kind": "function",
       "file": "tools/govkit/steps/review_rounds.py"
+    },
+    {
+      "id": "derive_shape_digest",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "derive_shape_pattern",
@@ -23575,6 +23600,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/spike.py"
     },
     {
@@ -27063,6 +27093,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "readShapeEnforce",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "readSidecarLines",
       "kind": "function",
       "file": "tools/unattended/run-lease.js"
@@ -27241,6 +27276,11 @@
       "id": "read_act_records",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "read_act_runs",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "read_activatable_kinds",
@@ -28843,6 +28883,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "read_declared_workflows",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "read_default_harnesses",
       "kind": "function",
       "file": "tools/runtime/harness.py"
@@ -29996,6 +30041,16 @@
       "id": "read_handpicked_copies",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "read_harness_fan",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "read_harness_rows",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "read_harness_scripts",
@@ -33518,6 +33573,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "read_roles_verb",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "read_root",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -34076,6 +34136,16 @@
       "id": "read_sg_token",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_shape",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "read_shape_enforce",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "read_shape_line",
@@ -38346,6 +38416,11 @@
       "id": "render_edits",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "render_efforts",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "render_empty_spine_diagnosis",
@@ -43063,6 +43138,11 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "resolve_target",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "resolve_template",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -43181,6 +43261,11 @@
       "id": "resolve_view_layer",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "resolve_workflow_efforts",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "resolve_worktree_reflog",
@@ -44925,6 +45010,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -46633,6 +46723,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_builder_as_reviewer",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "run_plant_ceiling_raised",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -46641,6 +46736,11 @@
       "id": "run_plant_ceiling_widened",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_check_rows",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "run_plant_claim_unwritable",
@@ -46676,6 +46776,11 @@
       "id": "run_plant_digest",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "run_plant_digest",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "run_plant_double_tick",
@@ -46893,6 +46998,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "run_plant_reconcile_shape",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "run_plant_recycled_pid",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -46921,6 +47031,11 @@
       "id": "run_plant_rewrite",
       "kind": "function",
       "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "run_plant_row",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "run_plant_rows",
@@ -48196,6 +48311,11 @@
       "id": "run_shape_run",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "run_shape_verb",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "run_shell",
@@ -57606,6 +57726,11 @@
       "id": "write_sgib_card",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "write_shape_row",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "write_shape_run",

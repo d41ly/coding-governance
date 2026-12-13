@@ -267,6 +267,6 @@ function main(argv) {
   return out.code;
 }
 
-module.exports = { readPackTable, runPacks, resolvePermission, checkMatcher, checkAllowance, parsePackCommand };
+module.exports = { readPackTable, runPacks, resolvePermission, checkMatcher, checkAllowance, parsePackCommand, readPolicyKey };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

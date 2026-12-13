@@ -11,7 +11,12 @@
 //   2. the act's binding `not-local` or `malformed`, or on another epoch than the node holds: deny stale-epoch;
 //   3. a call carrying `agent_id`, made inside the admitted call: allow;
 //   4. a main-loop Workflow call: allow once, when the named call's tool is Workflow, `scriptPath` resolves to its
-//      target, `args.act` is the act and the args hash to its `args-sha`; else deny unnamed-call naming each field;
+//      target, `args.act` is the act and the args hash to its `args-sha`; else deny unnamed-call naming each field.
+//      Then the call's `args.roles`, `args.efforts` and its harness row's `fan` (the facts' `harness-fan`, over
+//      the stage keys of `shape-parts`) are hashed by `handoff.py shape-digest`'s rule: equal to the named call's
+//      `shape` admits; else, under `roles.shape-enforce` `refuse` (its default, and what a refused read or no
+//      policy helper reads), deny shape naming each part that differs, and under `record` allow and write
+//      `<act>.shape-mismatch.json` beside the named call naming them (TOOL-dWellOiledMachine-19 S4);
 //   5. a main-loop Agent call: deny agent-call;
 //   6. a main-loop Bash or PowerShell call: allow where an `allow` entry matches it, by the dispatcher's own
 //      `checkAllowance`; else deny shell-allow;
@@ -26,7 +31,7 @@ const { spawnSync } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-const { checkAllowance, parsePackCommand } = require("./dispatch.js");
+const { checkAllowance, parsePackCommand, readPolicyKey } = require("./dispatch.js");
 
 const SHELL_TOOLS = new Set(["Bash", "PowerShell"]);
 const WRITE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
@@ -48,6 +53,27 @@ function deriveArgsSha(args) {
   return crypto.createHash("sha256").update(renderCanonicalJson(body), "utf8").digest("hex").slice(0, 12);
 }
 
+/** S4 of TOOL-dWellOiledMachine-19: the parts, of roles, efforts, fan, in which a call's shape differs from the
+ * named call's: `args.roles`, `args.efforts` and `fan`, the harness row's value at each stage key of the named
+ * `shape-parts`, hashed as `handoff.py shape-digest` hashes; `["shape"]` where the named call carries none. */
+function checkShapeCall(args, named, harnessFan) {
+  const parts = named && named["shape-parts"];
+  if (!named || !named.shape || !parts || typeof parts !== "object") return ["shape"];
+  const row = harnessFan && typeof harnessFan === "object" ? harnessFan : null;
+  const fan = {};
+  for (const k of Object.keys(parts.fan || {})) fan[k] = row && k in row ? row[k] : null;
+  const call = { efforts: args.efforts, fan, roles: args.roles };
+  const digest = crypto.createHash("sha256").update(renderCanonicalJson(call), "utf8").digest("hex").slice(0, 12);
+  if (digest === named.shape) return [];
+  const differs = ["roles", "efforts", "fan"].filter((p) => renderCanonicalJson(call[p]) !== renderCanonicalJson(parts[p]));
+  return differs.length ? differs : ["shape"];
+}
+
+/** `roles.shape-enforce` through the policy kit's in-process reader: `record`, or `refuse` for anything else. */
+function readShapeEnforce(root) {
+  try { return readPolicyKey("roles.shape-enforce", root).value === "record" ? "record" : "refuse"; } catch { return "refuse"; }
+}
+
 /** A Workflow call's args as an object, parsed where the harness sent a string; null otherwise. */
 function readWorkflowArgs(input) {
   let a = input && input.args;
@@ -67,7 +93,7 @@ function resolveScriptKey(p, base, top) {
 }
 
 /** S4: one gated call against the facts -> { decision: "allow"|"deny"|null, rule, why, admit }. */
-function resolveActCall(payload, facts, env = process.env) {
+function resolveActCall(payload, facts, env = process.env, readEnforce = readShapeEnforce) {
   if (env.GOV_SESSION_KIND !== "act" || !env.GOV_ACT) return { decision: null };
   const act = env.GOV_ACT, tool = payload.tool_name, input = payload.tool_input || {};
   const buildDeny = (rule, why) => ({ decision: "deny", rule, why });
@@ -96,7 +122,10 @@ function resolveActCall(payload, facts, env = process.env) {
       if (sha !== named["args-sha"]) differs.push(`args-sha ${sha} is not ${named["args-sha"]}`);
     }
     if (facts.admitted) differs.push("the named call was admitted already, and runs once");
-    return differs.length ? buildDeny("unnamed-call", differs.join("; ")) : { decision: "allow", rule: "named-call", admit: true };
+    if (differs.length) return buildDeny("unnamed-call", differs.join("; "));
+    const shape = checkShapeCall(args, named, facts["harness-fan"]);
+    if (shape.length && readEnforce(facts.top) !== "record") return buildDeny("shape", `${shape.join(", ")} differ`);
+    return { decision: "allow", rule: "named-call", admit: true, mismatch: shape.length ? shape : null };
   }
   if (tool === "Agent") return buildDeny("agent-call", "no act names a main-loop Agent call");
   if (SHELL_TOOLS.has(tool)) {
@@ -145,6 +174,10 @@ function main(argv) {
   if (d.decision === "allow" && d.admit && event === "PermissionRequest") {
     try {
       fs.writeFileSync(facts.value["admitted-path"], new Date().toISOString() + "\n", { flag: "wx" });
+      if (d.mismatch) {
+        const held = facts.value["admitted-path"].replace(/\.admitted$/, ".shape-mismatch.json");
+        fs.writeFileSync(held, JSON.stringify({ act: env.GOV_ACT, parts: d.mismatch, at: new Date().toISOString() }) + "\n");
+      }
     } catch (e) {
       d = { decision: "deny", rule: "unnamed-call", why: e.code === "EEXIST" ? "the named call was admitted already, and runs once"
         : `the admitted marker was not written: ${e.code || e.message}` };
@@ -160,6 +193,6 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { resolveActCall, deriveArgsSha };
+module.exports = { resolveActCall, deriveArgsSha, checkShapeCall };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

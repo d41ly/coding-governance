@@ -625,3 +625,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T22:31:17Z dispatch · item a3eb3a55 TOOL-dWellOiledMachine-979 · reason memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/runtime/act-binding.js tools/runtime/act_binding.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-979-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-979.md
 
 2026-12-13T22:35:30Z brief · item TOOL-dWellOiledMachine-979 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T23:26:54Z dispatch · item 78f29ee1 TOOL-dWellOiledMachine-19 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/roles/handoff.py tools/runtime/act-binding.js tools/runtime/act_binding.py tools/runtime/kit.toml tools/runtime/points.toml tools/runtime/shape.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-19-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md
+
+2026-12-13T23:36:11Z brief · item TOOL-dWellOiledMachine-19 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-13T23:44:11Z draw · re-dispatch · TOOL-dWellOiledMachine-19 · 88/258 · 20261213T234411Z-426087
+
+2026-12-13T23:44:11Z dispatch · item 78f29ee1 TOOL-dWellOiledMachine-19 · reason tools/roles/adopt-roles.test.sh tools/runtime/dispatch.js tools/runtime/act-binding.fragment.json tools/runtime/act-binding-early.fragment.json memory/map/generated/symbols.json

@@ -162,7 +162,8 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # arm 6, and of PLAY-dOrderedCharter-21, two in arm 10, whose arm lines moved no floor (TOOL-dBoundRoles-64).
 # +2 for arm 46's declaration of its patched item, for the repository role and for gov's (TOOL-dBoundRoles-91).
 # +1 for arm 9's --json case and +1 for arm 30's stage-rows case (TOOL-dWellOiledMachine-975).
-FLOOR_ASSERTIONS=249
+# +1 for arm 30's shape-digest case (TOOL-dWellOiledMachine-19).
+FLOOR_ASSERTIONS=250
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -1643,6 +1644,13 @@ srows = run("handoff.py", "stage-rows", "scratch")
 print("acsr %d" % int(isinstance(panel.get("fan"), int) and isinstance(panel.get("cap"), int)
                       and srows == (0, json.dumps(want, sort_keys=True, separators=(",", ":")))
                       and run("handoff.py", "stage-rows", "nosuch") == (1, "")))
+# TOOL-dWellOiledMachine-19 S1: shape-digest over `scratch` prints one 12 hex twice, and the judge row planted
+# with a fan of 3 prints another, so a digest over roles and efforts alone reds here.
+d1, d2 = (run("handoff.py", "shape-digest", "scratch", "scratch") for _ in range(2))
+plant(fan=3, cap=3)
+d3 = run("handoff.py", "shape-digest", "scratch", "scratch")
+print("acsd %d" % int(d1[0] == 0 and d1 == d2 and re.fullmatch(r"[0-9a-f]{12}", d1[1]) is not None
+                      and d3[0] == 0 and d3[1] != d1[1]))
 plant(fan=0, effort="huge", returns=("bug",))
 rc, out, r9 = check()
 print("ac4a %d" % int(rc == 1 and len(r9) == 2 and all("stage judge" in ln for ln in r9)
@@ -1681,6 +1689,8 @@ check_arm "arm 30 a two-stage mixed-role entry grades no R9 line, and harness-ar
    "$([ "$_rc30" = 0 ] && [[ $A30 == *'ac2 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 stage-rows prints the entry's own driver, order and rows, a kind's fan and cap filling a bare row, and a miss exits 1" \
    "$([[ $A30 == *'acsr 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 30 shape-digest prints one 12 hex twice, and a stage's fan changed prints another" \
+   "$([[ $A30 == *'acsd 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 a zero fan and an unknown effort are two R9 lines naming the stage, and the seg-shape note, with no kinds verb" \
    "$([[ $A30 == *'ac4a 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 ...and beside a loop kit answering kinds, the unknown row kind is the third" \
@@ -1695,7 +1705,7 @@ check_arm "arm 30 ...and the limit lowered to 5 reds the cap of 6" \
    "$([[ $A30 == *'ac5d 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 30 with the house file deleted and no key set, stage-efforts prints the rows' declared levels, one differing from its role's" \
    "$([[ $A30 == *'ac3 1'* ]] && echo 1 || echo 0)"
-[ "$A30" = $'ac2 1\nacsr 1\nac4a 1\nac4b 1\nac5a 1\nac5b 1\nac5c 1\nac5d 1\nac3 1' ] || printf '    %s\n' "${A30//$'\n'/$'\n'    }"
+[ "$A30" = $'ac2 1\nacsr 1\nacsd 1\nac4a 1\nac4b 1\nac5a 1\nac5b 1\nac5c 1\nac5d 1\nac3 1' ] || printf '    %s\n' "${A30//$'\n'/$'\n'    }"
 
 # ---- arm 31 (TOOL-dBoundRoles-16 AC2 AC3 AC4 AC6): the workflow shapes graded as R9. The fixture gains the
 # ---- playbook kit whole over its layer register, so the unit join reads this kit's instructions.toml through

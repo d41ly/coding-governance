@@ -18,6 +18,7 @@
     {"rule": "unnamed-call", "remedy": "call only the Workflow the work order names, once", "actor": "self"},
     {"rule": "agent-call", "remedy": "spawn agents only inside the named Workflow", "actor": "self"},
     {"rule": "shell-allow", "remedy": "use only the shell commands the work order allows", "actor": "self"},
-    {"rule": "write-tool", "remedy": "write only from inside the named Workflow's role agents", "actor": "self"}
+    {"rule": "write-tool", "remedy": "write only from inside the named Workflow's role agents", "actor": "self"},
+    {"rule": "shape", "remedy": "the driver re-derives the work order's roles and efforts from the shape and relaunches", "actor": "driver"}
   ]
 }
