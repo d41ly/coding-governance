@@ -20,7 +20,7 @@ Unit 7's builder handed rev-7 back before writing anything (run wf_2a3080b8-cbd,
 without a non-empty `refusal` list. The builder ran `load_fragment` on the S5 fragment in scratch and saw that
 refusal. So the packs cannot ship first and gain their rows later. Spec 43 S2 has the same flaw: it declares
 `tools/runtime/inflight-admit.fragment.json` as class `refuse` and leaves its row to unit 66 (order 37, after 43
-at 36), so its builder would hand back the same way. By BUILD-METHOD M3, the reading that keeps every unit's
+at 36), so its builder would hand back the same way. By `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`, the reading that keeps every unit's
 design is that each refuse pack ships with its own rows and rule lines in the unit that creates it. That leaves
 unit 66 with nothing to build.
 

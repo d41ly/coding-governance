@@ -617,3 +617,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T21:14:44Z draw · re-dispatch · TOOL-dWellOiledMachine-7 · 87/258 · 20261213T211444Z-761299
 
 2026-12-13T21:14:45Z dispatch · item e5b98db6 TOOL-dWellOiledMachine-7 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/act-binding-early.fragment.json tools/runtime/act-binding.fragment.json tools/runtime/act-binding.js tools/runtime/act_binding.py tools/runtime/kit.toml tools/runtime/supervise.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-7-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md
+
+2026-12-13T22:01:17Z fix-pass · item TOOL-dWellOiledMachine-7 · reason reds 1
+
+2026-12-13T22:01:20Z rescope · item add TOOL-dWellOiledMachine-979 · reason the pass-leg repair of CLOSED unit 7 (d239e4229): three local names, act-binding.js real and deny and act_binding.py said, lift the lexicon verb offenders to 1468 over the pin of 1465; a Tier-1 rename, no behaviour change
