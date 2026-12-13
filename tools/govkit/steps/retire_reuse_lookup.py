@@ -5,9 +5,10 @@
 
 Its row is the codebase-map descriptor's `[[upgrade]]`, beside the registry's `[[retired]]` row
 `codebase-map/reuse-lookup`. The UP takes the behaviour-to-seam lookup `reuse_lookup.py` and its agent
-file `reuse-lookup.agent.md` out of the target's codebase-map kit directory, and re-points every
-`.unattended.conf` `MAP_CLI=` line whose value names `reuse_lookup.py` at `house_index.py` beside it,
-every other byte of the conf kept. Its before-image is written first through
+file `reuse-lookup.agent.md` out of the target's codebase-map kit directory, and re-points the last
+`.unattended.conf` `MAP_CLI` assignment as bash reads it, where its value names `reuse_lookup.py`, at
+`house_index.py` beside it in place on that line, every other byte of the conf kept
+(TOOL-dLinkedLibrary-70 S2). Its before-image is written first through
 `upgrade_steps.write_before_image`. The DOWN restores each path from that image through
 `upgrade_steps.write_from_before_image`. The WITNESS reads `MAP_CLI` as the last assignment bash
 leaves set, each conf line read by bash's word rule through `govkit.parse_conf_assignment`
@@ -29,14 +30,12 @@ value the before-image recorded.
 import importlib.util
 import pathlib
 import posixpath
-import re
 import sys
 
 STEP_ID = "codebase-map/retire-reuse-lookup"
 FILES = ("reuse_lookup.py", "reuse-lookup.agent.md")
 LOOKUP, HOUSE_INDEX = "reuse_lookup.py", "house_index.py"
 CONF = ".unattended.conf"
-MAP_CLI_LINE = re.compile(rb"^MAP_CLI=(['\"]?)([^'\"\s]*)\1")
 
 
 def load_steps():
@@ -57,23 +56,25 @@ STEPS = load_steps()
 Refusal = STEPS.Refusal
 
 
-def parse_lookup_cli(line: bytes, name: str = LOOKUP):
-    """The `MAP_CLI_LINE` match of `line` where its value's last path segment is `name`, else None."""
-    m = MAP_CLI_LINE.match(line)
-    return m if m and m[2].replace(b"\\", b"/").split(b"/")[-1] == name.encode() else None
+def read_map_cli_line(text: str) -> tuple[int, str] | None:
+    """The `(index, value)` of the last line of `text.splitlines(keepends=True)` whose
+    `govkit.parse_conf_assignment` key is `MAP_CLI`, each line parsed without its line end and line 1
+    once one leading BOM is stripped, else None (TOOL-dLinkedLibrary-70 S2): the one walk of the
+    last assignment, which `read_map_cli` and `render_conf` both read (F3)."""
+    parse = STEPS.load_govkit().parse_conf_assignment
+    found = None
+    for i, ln in enumerate(text.splitlines(keepends=True)):
+        kv = parse(((ln.removeprefix("﻿") if i == 0 else ln).splitlines() or [""])[0])
+        if kv and kv[0] == "MAP_CLI":
+            found = (i, kv[1])
+    return found
 
 
 def read_map_cli(text: str) -> str | None:
-    """The `MAP_CLI` value bash leaves set after sourcing the conf text: the last assignment's, each
-    line read by `govkit.parse_conf_assignment` once one leading BOM is stripped, else None
-    (TOOL-dLinkedLibrary-69 S1)."""
-    parse = STEPS.load_govkit().parse_conf_assignment
-    value = None
-    for ln in text.removeprefix("﻿").splitlines():
-        kv = parse(ln)
-        if kv and kv[0] == "MAP_CLI":
-            value = kv[1]
-    return value
+    """The `MAP_CLI` value bash leaves set after sourcing the conf text: `read_map_cli_line`'s value,
+    else None (TOOL-dLinkedLibrary-69 S1)."""
+    found = read_map_cli_line(text)
+    return found[1] if found else None
 
 
 def read_lookup_clis(data: bytes | None, name: str = LOOKUP) -> list[str]:
@@ -85,13 +86,20 @@ def read_lookup_clis(data: bytes | None, name: str = LOOKUP) -> list[str]:
 
 
 def render_conf(data: bytes) -> bytes:
-    """The conf's bytes with each `MAP_CLI` value naming the lookup naming `house_index.py` instead,
-    every other byte, a line's CR and its quotes among them, kept."""
-    out = []
-    for ln in data.split(b"\n"):
-        m = parse_lookup_cli(ln)
-        out.append(ln[:m.end(2) - len(LOOKUP)] + HOUSE_INDEX.encode() + ln[m.end(2):] if m else ln)
-    return b"\n".join(out)
+    """The conf's bytes with the value of the line `read_map_cli_line` names, where `read_lookup_clis`
+    finds it naming the lookup, ending `house_index.py` instead: the value is its first occurrence
+    after the line's `=`, and every other byte, that line's indentation, `export`, quotes, comment and
+    line end among them, is kept through `surrogateescape` (TOOL-dLinkedLibrary-70 S2). The bytes it
+    was given where the last assignment names no lookup."""
+    if not read_lookup_clis(data):
+        return data
+    text = data.decode("utf-8", "surrogateescape")
+    lines = text.splitlines(keepends=True)
+    i, value = read_map_cli_line(text)
+    ln = lines[i]
+    at = ln.index(value, ln.index("=") + 1)
+    lines[i] = ln[:at] + value[:-len(LOOKUP)] + HOUSE_INDEX + ln[at + len(value):]
+    return "".join(lines).encode("utf-8", "surrogateescape")
 
 
 def derive_kit_dirs(target: pathlib.Path, conf: bytes | None) -> list[str]:
