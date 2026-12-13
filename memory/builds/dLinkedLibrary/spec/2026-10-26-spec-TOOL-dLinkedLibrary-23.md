@@ -355,10 +355,10 @@ Live at landing. The `refuse` path is the strict preset's and lands with it; the
 
 ## 7. Gates
 
-`agent-instructions wiring` · `govkit acceptance matrix` · `playbook render wiring` · `playbook render selftest` · `playbook validity gate` · `instruction render (one renderer of record)` · `govkit selftest` · `govkit refusal join` · `recall floor` · `recall floor arms` · `ratchet (never gains)` · `loop definition` · `record-kinds` · `kit/dogfood doc parity` · `annotations` · `policy check` · `policy fixtures` · `memory hygiene` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`agent-instructions wiring` · `govkit acceptance matrix` · `playbook render wiring` · `playbook render selftest` · `playbook validity gate` · `instruction render (one renderer of record)` · `govkit selftest` · `govkit refusal join` · `recall floor` · `recall floor arms` · `ratchet (never gains)` · `loop definition` · `record-kinds` · `kit/dogfood doc parity` · `annotations` · `policy check` · `policy fixtures` · `memory hygiene` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `adopt instructions selftest`
 
-The `adopt instructions selftest` leg S11 adds is named by the arm line below, since the leg join
-resolves names against the manifest at base.
+The `adopt instructions selftest` leg S11 adds sits on the leg line too, since the guards join reds a
+Files touched path that trips its guard (`tools/govkit/registry.toml`) while the leg line omits it.
 
 New arm: tools/playbook/adopt_instructions.py --selftest (the `adopt instructions selftest` leg) · covers AC1 AC2 AC3 AC4 AC5 AC6 · the plants over scratch repositories under `%TEMP%`, the failing case a row whose count is planted one above its pair's paragraphs, staged by removing S5's count compare · none
 
