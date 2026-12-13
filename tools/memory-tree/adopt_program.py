@@ -228,7 +228,11 @@ def read_ci_jobs(text, path) -> list:
     every job `opaque step include <value>` through `derive_ci_file_refusal` (TOOL-dLinkedLibrary-71 S2).
     A `!reference`, alias or merge key under `default:` refuses every job in the file.
     The nested `read_opaque_step` runs over every line below `default:`, and its first hit gives every job
-    `opaque step <key> default:<child>`, `<child>` the `default:` child holding it (TOOL-dLinkedLibrary-76). An Azure
+    `opaque step <key> default:<child>`, `<child>` the `default:` child holding it (TOOL-dLinkedLibrary-76). The
+    nested `read_flow_step` reads the `default:` line's own value, a flow collection to its closing bracket, and
+    each line's whole value below it, for a `!reference`, alias or merge key at a node's start; on the line's own
+    value `<child>` is the nearest key before the token at its flow depth, empty where the token is the whole
+    value (TOOL-dLinkedLibrary-83). An Azure
     stage template or job template, a `- template: <value>` item whose parent key is `stages:` or `jobs:`, is a row
     of its own, `template <value>`, always `opaque step template <value>`; an Azure file with a top-level `extends:`
     template gives every row `opaque step extends <value>` through `derive_ci_file_refusal`, `<value>` its block's
@@ -302,6 +306,28 @@ def read_ci_jobs(text, path) -> list:
                 return "alias", f"*{m.group(2)}"
         return None
 
+    def read_flow_step(texts):   # `(key, child)` of the first `!reference`, alias or merge key a value holds (TOOL-dLinkedLibrary-83)
+        depth, keys, start = 0, {0: ""}, True   # `start`: the next token opens a node, where a tag or an alias can sit
+        for text in texts:   # S1: a flow collection is read across lines to its closing bracket, or to the end
+            for t in re.findall(r"[\[\]{},]|<<\s*:|[^\s\[\]{},]+:(?=\s|$|[,\]}])|[^\s\[\]{},]+",
+                                re.sub(r"(?:^|\s)#.*$", "", text)):
+                if t in ("[", "{"):
+                    depth, start = depth + 1, True
+                    keys[depth] = ""
+                elif t in ("]", "}"):
+                    depth, start = max(depth - 1, 0), False
+                elif t == "," or t == "-":
+                    start = True
+                elif re.fullmatch(r"<<\s*:", t) or (start and (t == "!reference" or re.fullmatch(r"\*[\w-]+", t))):
+                    return ("<<" if t.startswith("<<") else "!reference" if t[0] == "!" else "alias"), keys[depth]
+                elif t.endswith(":"):   # S2: the nearest key before the token at its own flow depth
+                    keys[depth], start = t[:-1], True
+                else:
+                    start = t[0] in "&!"   # an anchor or another tag still opens the node
+            if depth == 0:
+                return None
+        return None
+
     heads, github, opaque, joined, tagged, include, extends, templates = [], False, (), [], None, None, None, {}
     inherited = None   # the `default:` hit, file-wide (TOOL-dLinkedLibrary-76 S2)
     joined_split = None   # the split scalar's key in a `joined` child (TOOL-dLinkedLibrary-78 S3)
@@ -324,8 +350,12 @@ def read_ci_jobs(text, path) -> list:
                        None)
         heads = [(i, m.group(1)) for i, ln in enumerate(lines) if (m := re.match(r"^([\w][\w .-]*):\s*$", ln))
                  and m.group(1) not in GITLAB_KEYS]
-        at = next((i for i, ln in enumerate(lines) if re.match(r"^default:\s*$", ln)), None)
-        if at is not None:
+        at = next((i for i, ln in enumerate(lines) if re.match(r"^default:(?=\s|$)", ln)), None)
+        own = (read_flow_step([ln.lower() for ln in [lines[at][len("default:"):]] + lines[at + 1:]])
+               if at is not None else None)
+        if own:   # the `default:` line's own value, `<child>` its flow key or empty (TOOL-dLinkedLibrary-83 S2)
+            inherited = f"opaque step {own[0]} default:{own[1]}"
+        elif at is not None:
             kids = [i for i in range(at + 1, at + len(read_block(at)))
                     if lines[i].strip() and not lines[i].lstrip().startswith("#")]
             least = min((read_indent(lines[i]) for i in kids), default=0)
@@ -333,7 +363,8 @@ def read_ci_jobs(text, path) -> list:
                      and re.match(rf"^\s*(?:{'|'.join(GITLAB_DEFAULT_KEYS)}):", lines[i])]
             joined = [ln for got, _key in reads for ln in got]
             joined_split = next((key for _got, key in reads if key), None)
-            hit = next(((i, s) for i in kids if (s := read_opaque_step([derive_ci_line(lines[i].lower())]))), None)
+            hit = next(((i, s) for i in kids if (s := read_opaque_step([derive_ci_line(lines[i].lower())])
+                                                  or read_flow_step([lines[i].lower()]))), None)   # S1: each line's whole value
             if hit:   # every line below `default:`, named by its child at `least`, the nearest at or above the hit
                 child = next((lines[i].lower() for i in reversed(kids) if i <= hit[0] and read_indent(lines[i]) == least),
                              lines[hit[0]].lower())
@@ -1017,6 +1048,17 @@ FX_CI_GITLAB_DEFAULTS = {
     "TOOL-dLinkedLibrary-76 AC3": (
         "default:\n  before_script: &setup\n    - npm ci\ntest:\n  script:\n    - npm test\n",
         [("test", None)])}
+#: an indirection on the `default:` line's own value, block or flow style, and a flow value holding none, each a
+#: scratch tree of its own whose plain jobs `test` and `lint` read the `State` named (TOOL-dLinkedLibrary-83 AC1 to AC4)
+FX_CI_DEFAULT_LINES = {
+    "TOOL-dLinkedLibrary-83 AC1": (".base: &base\n  script:\n    - npm publish\ndefault: *base\n",
+                                   "refused: opaque step alias default:"),
+    "TOOL-dLinkedLibrary-83 AC2": ("default: !reference [.defaults]\n.defaults:\n  script:\n    - npm publish\n",
+                                   "refused: opaque step !reference default:"),
+    "TOOL-dLinkedLibrary-83 AC3": ("default: { before_script: !reference [.publish, script] }\n"
+                                   ".publish:\n  script:\n    - npm publish\n",
+                                   "refused: opaque step !reference default:before_script"),
+    "TOOL-dLinkedLibrary-83 AC4": ("default: { image: node:20 }\n", "importable")}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
                                        "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
@@ -1190,7 +1232,8 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     `core.py adopt census` over GitHub workflows, a `.gitlab-ci.yml` and an `azure-pipelines.yml`, each job's and job template's `State` as `FX_CI_STATES` names it, read back through
     `read_build_records`, no row for the hidden `.publish`; and `FX_CI_DEFAULT`, `FX_CI_INCLUDE` and each case of
     `FX_CI_AZURE_TEMPLATES` read in process; and TOOL-dLinkedLibrary-76 AC1 to AC3, each case of
-    `FX_CI_GITLAB_DEFAULTS` read in process."""
+    `FX_CI_GITLAB_DEFAULTS` read in process; and TOOL-dLinkedLibrary-83 AC1 to AC4, each case of
+    `FX_CI_DEFAULT_LINES` a scratch tree of its own, between a `test` and a `lint` job, through `adopt census`."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
@@ -1209,6 +1252,12 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     for case, (text, rows) in FX_CI_GITLAB_DEFAULTS.items():
         said = read_ci_jobs(text, ".gitlab-ci.yml")
         check(case, said == rows, str(said))
+    for case, (text, state) in FX_CI_DEFAULT_LINES.items():
+        b = write_fixture(top / case.split()[-1], {".gitlab-ci.yml": "test:\n  script:\n    - npm test\n" + text
+                                                   + "lint:\n  script:\n    - npm run lint\n"})
+        rc, out = run_tool(b, core, "adopt", "census", *unit)
+        by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(b, FX_BUILD, "census")}
+        check(case, rc == 0 and by == {".gitlab-ci.yml#test": state, ".gitlab-ci.yml#lint": state}, out + str(by))
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):
