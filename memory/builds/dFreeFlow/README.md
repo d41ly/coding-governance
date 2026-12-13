@@ -33,9 +33,11 @@ The owner's prompt and the brief are recorded under `prompts/`.
   `deviation.approval`, which dDeclaredLoop owns and this build does not touch (owner, 2026-12-14).
 - The deviation record is the kind dTrueNorth landed; this build extends who writes it and which
   builds it covers, never its grammar.
-- Unit 1 measures before any mechanism is specced, and a further drag it finds with clear evidence
-  and a contained fix joins the build as a unit; the rest become asks.
+- Unit 1 builds first; a further drag it measures with clear evidence and a contained fix joins the
+  build as a unit, and the rest become asks. Units 2 to 4 need no census to be specced.
 - No dClosedLoop record or chain build roster changes here.
+- Classification at BASE (M2): units 1 to 4 MISSING, specced from the shared spec brief under
+  `prompts/`, in order 1, 2, 3, 4.
 
 ## Parked decisions
 
@@ -59,7 +61,7 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 2 record folder(s).
+Records: 6 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,7 +85,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md`, `2026-12-14-prompt-TOOL-dFreeFlow-1-4-orienter.md` and 2 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md`, `2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md` and 3 more under prompts/ |
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
 | card ref | `refs/gov/builds/dFreeFlow/card` |
 <!-- /gen:build-routes -->
