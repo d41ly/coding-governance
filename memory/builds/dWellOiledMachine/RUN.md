@@ -22,19 +22,19 @@ hold-code: host-owner-action
 held-from: RUNNING
 refreshed-at: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 3cc5649867196fcb044535cbf15016be04b29553
-phase: HELD
+witness: 96d39d6e15762cac357bc9acf4f1b7ee14f1e372
+phase: RUNNING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-06T17:24:59Z
+lease-utc: 2026-12-13T03:42:55Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
-pid: 13148
+pid: 13844
 session: e60f74ec-91c8-4520-be9d-4395b8b3fc51
-keepalive: ab128690
+keepalive: 18f94fe6
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -486,3 +486,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T11:31:44Z brief · item TOOL-dWellOiledMachine-37 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-08T11:44:20Z hold · item host-owner-action · reason until owner · reaped ab128690 · resume none(owner)
+
+2026-12-13T03:43:06Z resume · item dWellOiledMachine · reason held · keepalive 18f94fe6 · manual
