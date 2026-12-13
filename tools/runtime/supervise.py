@@ -9,8 +9,8 @@ act and running command items only through their adapter rows.
                                                                      check_command_adapter_row: 0 · 1 a refused row · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
     python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
-                                                                     AC4, 80's AC1 to AC3 and 83's AC2, over a scratch
-                                                                     install
+                                                                     AC4, 80's AC1 to AC3, 83's AC2 and 89's AC1 to
+                                                                     AC3, over a scratch install
 
 THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
 tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
@@ -1090,7 +1090,9 @@ def run_supervisor_kill(fx):
 
 def run_plant_double_tick(fx, runs=20, stale=False):
     """78 AC1: two ticks started together, twenty times over one lease with no supervisor running: one `started`
-    line and one supervisor running every time. `stale` is TOOL-dWellOiledMachine-83 AC2's race: each run first
+    line and one supervisor running every time, each run over a fresh node, `gov/supervisors/` removed first, and
+    the tick that did not start reading the claim's rival (TOOL-dWellOiledMachine-89 AC3): `starting elsewhere`, or
+    `live` where it read the pid file after the winner released. `stale` is TOOL-dWellOiledMachine-83 AC2's race: each run first
     plants a dead tick's claim older than two beats, then starts two reaping ticks and a third, the fresh claimer,
     together; a breaker that removed another breaker's fresh claim would start a second supervisor."""
     fx.set_position({"answer": "awaiting"})
@@ -1107,6 +1109,13 @@ def run_plant_double_tick(fx, runs=20, stale=False):
         dead.wait(timeout=BOUND)
     bad = []
     for n in range(runs):
+        end = time.monotonic() + 30   # a killed supervisor's log handle closes after its kill returns
+        while not stale and log.parent.exists() and time.monotonic() < end:
+            shutil.rmtree(log.parent, ignore_errors=True)
+            time.sleep(0.3)
+        if not stale and log.parent.exists():
+            bad.append((n, "not a fresh node", str(log.parent)))
+            continue
         if dead:
             claim.mkdir(parents=True, exist_ok=True)
             (claim / "tick").write_text(f"{dead.pid} 2020-01-01T00:00:00Z\n", encoding="utf-8", newline="\n")
@@ -1120,13 +1129,16 @@ def run_plant_double_tick(fx, runs=20, stale=False):
             time.sleep(0.3)
         time.sleep(2)   # a second supervisor, started beside the first, writes its line too
         running = count_running() - before
-        if started != 1 or running != 1:
+        rival = not stale and not all(f"{SAY} — fx · started" in o or f"{SAY} — fx · starting elsewhere" in o
+                                      or f"{SAY} — fx · live" in o for o in outs)
+        if started != 1 or running != 1 or rival:
             bad.append((n, started, running, [o[-300:] for o in outs]))
         run_supervisor_kill(fx)
     if stale:
         return [("83 AC2 a stale claim raced by two reapers and a fresh claimer starts exactly one supervisor, "
                  "twenty runs over", not bad, bad[:2])]
-    return [("78 AC1 two ticks together start exactly one supervisor, twenty runs over", not bad, bad[:2])]
+    return [("78 AC1, 89 AC3 two ticks together on a fresh node start exactly one supervisor and the other reads "
+             "its rival, twenty runs over", not bad, bad[:2])]
 
 
 def run_plant_recycled_pid(fx):
@@ -1217,6 +1229,33 @@ def run_plant_young_empty_claim(fx):
              and left == ["fx.starting"], (out[-600:], left))]
 
 
+def run_plant_fresh_node(fx):
+    """89 AC1: a git common dir holding no `gov/`; the tick makes `gov/supervisors/` and starts one supervisor."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    gov = resolve_pid_path(fx.clone, FX_SLUG).parent.parent
+    shutil.rmtree(gov, ignore_errors=True)
+    fresh = not gov.exists()
+    out = fx.run_tick()
+    return [("89 AC1 a fresh node's tick makes gov/supervisors/ and starts exactly one supervisor",
+             fresh and (gov / "supervisors").is_dir() and out.count(f"{SAY} — fx · started") == 1
+             and "starting elsewhere" not in out, (fresh, out[-600:]))]
+
+
+def run_plant_claim_unwritable(fx):
+    """89 AC2: `gov/supervisors` a regular file, so no claim can be made: `not started` naming the path, never a rival."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    sups = resolve_pid_path(fx.clone, FX_SLUG).parent
+    sups.parent.mkdir(parents=True, exist_ok=True)
+    sups.write_text("not a directory\n", encoding="utf-8")
+    out = fx.run_tick()
+    said = [ln for ln in out.splitlines() if f"{SAY} — fx · not started" in ln]
+    return [("89 AC2 a claim that cannot be made prints not started naming the path, never starting elsewhere",
+             len(said) == 1 and "gov/supervisors" in said[0] and "starting elsewhere" not in out
+             and f"{SAY} — fx · started" not in out, said or out[-600:])]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
@@ -1225,7 +1264,8 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "recycled-pid": run_plant_recycled_pid, "unknown-probe": run_plant_unknown_probe,
           "stale-claim": run_plant_stale_claim, "empty-claim": run_plant_empty_claim,
           "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
-          "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True)}
+          "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True), "fresh-node": run_plant_fresh_node,
+          "claim-unwritable": run_plant_claim_unwritable}
 
 
 def run_fixture(plant=None) -> int:

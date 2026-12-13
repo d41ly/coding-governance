@@ -46018,6 +46018,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_claim_unwritable",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_credentials",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -46086,6 +46091,11 @@
       "id": "run_plant_floor",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_plant_fresh_node",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_plant_gain",

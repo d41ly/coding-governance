@@ -760,14 +760,17 @@ run_journal_prune() {
 # re-read there, and no breaker removes a claim another breaker made; a break appends the health event
 # `supervisor-start-lock-broken`, a cleared abandoned guard `supervisor-start-guard-cleared`. The
 # lock writes `owner` and `until`, the tick then writes the same token to `tick`; the tick that loses
-# prints `supervisor — <slug> · starting elsewhere`. The winner re-reads the pid file under the claim,
-# and releases it with `remove_dir_lock` and its token once the pid file names the new pid.
+# prints `supervisor — <slug> · starting elsewhere` only while the claim is there (TOOL-dWellOiledMachine-89
+# S2): a take that failed with no claim present prints `not started · claim <claim> not created`. The
+# claim's parent is made first, `mkdir -p`, so a fresh node's first tick can claim (89 S1); a parent
+# it cannot make prints `not started · cannot make <dir>: <mkdir's stderr>`. The winner re-reads the
+# pid file under the claim, and releases it with `remove_dir_lock` and its token once the pid file names the new pid.
 # A claim with no whole pid and stamp older than two beats is reaped, printing `supervisor — <slug> ·
 # claim reaped · incomplete, <age>s old` (TOOL-dWellOiledMachine-80). `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
 # lease prints none. How many restarts an hour allows is TOOL-dWellOiledMachine-47's.
 RS_COMMON=""
 run_supervisors() {
-  local claimsf leasef me="" name fleet status _rest pidf claim tok
+  local claimsf leasef me="" name fleet status _rest pidf claim tok err
   resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
   RS_COMMON=$(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || RS_COMMON=""
   [ -n "$RS_COMMON" ] || { echo "resume-tick: supervisor — not checked · the git common dir is unread" >&2; return 0; }
@@ -786,10 +789,14 @@ run_supervisors() {
     pidf="$RS_COMMON/gov/supervisors/$name.pid"; claim="${pidf%.pid}.starting"
     check_supervisor_live "$name" "$pidf" && continue
     if [ "$DRY_RUN" = 1 ]; then echo "supervisor — $name · would start (dry-run)"; continue; fi
-    mkdir -p "${pidf%/*}" || { echo "supervisor — $name · not started: ${pidf%/*} cannot be created"; continue; }
+    err=$(mkdir -p "${pidf%/*}" 2>&1) \
+      || { echo "supervisor — $name · not started · cannot make ${pidf%/*}: ${err//$'\n'/ }"; continue; }
     CS_AGE=""; tok="$$ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    write_dir_lock "$claim" "$tok" 0 supervisor-start check_supervisor_claim_stale \
-      || { echo "supervisor — $name · starting elsewhere"; continue; }
+    if ! write_dir_lock "$claim" "$tok" 0 supervisor-start check_supervisor_claim_stale; then
+      if [ -d "$claim" ]; then echo "supervisor — $name · starting elsewhere"
+      else echo "supervisor — $name · not started · claim $claim not created"; fi
+      continue
+    fi
     [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · incomplete, ${CS_AGE}s old"
     printf '%s\n' "$tok" > "$claim/tick"
     check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef"
