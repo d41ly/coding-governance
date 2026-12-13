@@ -225,7 +225,7 @@ Run no gate leg, no suite and no bar beyond the checks above.
 An adopter's own `CLAUDE.md`, `GEMINI.md` and Copilot instructions stay unwired at install until
 `--force` overwrites them (gap-deploy-26,
 `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md:416`): today's
-installer refuses an existing harness file (`tools/agent-instructions/adopt-agent-instructions.sh:114-115`)
+installer refuses an existing harness file (`tools/agent-instructions/adopt-agent-instructions.sh@efe7c726:114-115`)
 and, forced, replaces it (:133-140). This unit makes install keep every such file's bytes as a legacy
 block after the project block, wire every harness file at once, hold the block on the shrink-only
 legacy list from install on, and propose each paragraph as a repository unit, an amendment of a gov
@@ -250,7 +250,7 @@ the generator already defines an `apply_region` of another signature); the `mark
   the verb TOOL-dLinkedLibrary-8 S3 reserves, dispatched as a subprocess to a module of `core.py`'s own
   kit, `tools/playbook/adopt_instructions.py`. For each harness file the `entry-files` scope wires
   (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursorrules`, `.windsurfrules`, the
-  set `alias_path` names today, `adopt-agent-instructions.sh:49-58`) that exists and is not already
+  set `alias_path` names today, `tools/agent-instructions/adopt-agent-instructions.sh@efe7c726:49-58`) that exists and is not already
   wiring (a pointer, a symlink or a copy of the charter), it appends one legacy pair, I23, to the
   charter's tail after the `gov:playbook` region, its body the file's bytes verbatim, through
   `splice_region`; pairs follow that set's order. Observed by AC1 and AC6.
@@ -337,7 +337,7 @@ the generator already defines an `apply_region` of another signature); the `mark
 
 - `wire()` refuses an existing non-wiring harness file without `--force` (:114-115), and with it
   removes the file before writing the alias (:133-140); govkit runs the script with no flags
-  (`tools/agent-instructions/kit.toml:36-38`).
+  (`tools/agent-instructions/kit.toml@0c1e9859:36-38`).
 - `build_region` keeps every authored byte before and after the `gov:playbook` region and replaces
   only its contents (`tools/playbook/render_playbook.py@c1c4db56:757-775`), so bytes in the charter's tail
   survive every re-render.
@@ -529,7 +529,7 @@ New arm: tools/playbook/adopt_instructions.py --selftest (the `adopt instruction
 - **F2 — Where does the legacy block sit?** Options: (a) in the charter's authored tail, after the
   `gov:playbook` region; (b) inside the region, re-emitted at each render from a stored copy. (b) is a
   second copy of the adopter's bytes. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3:
-  `build_region` keeps the tail byte for byte (`render_playbook.py:757-775`), and the tail follows the
+  `build_region` keeps the tail byte for byte (`tools/playbook/render_playbook.py@c1c4db56:757-775`), and the tail follows the
   whole region, the project block included, which is the clause's "after the project block".
   widens: none · relaxes: none
 - **F3 — The close marker's spelling.** I23 proposed `<!-- /gov:legacy -->`, one close shared by
@@ -565,7 +565,7 @@ verified by reading it. `python tools/codebase-map/reuse_lookup.py "wire an exis
 instruction file into the charter without overwriting its bytes"` ranked `wired`, `parse_charter`,
 `resolve_charter_path` and `resolve_harness_path`; none captures a file before wiring, so no existing
 seam fits the capture and S1 adds it in the playbook kit. Scout D placed the refusal at
-`adopt-agent-instructions.sh:114-115` and the overwrite at :142-146; source puts the overwrite in the
+`tools/agent-instructions/adopt-agent-instructions.sh@efe7c726:114-115` and the overwrite at :142-146; source puts the overwrite in the
 `case` at :133-140 and `_wire_pointer_or_copy` at :142-146, both of which remove the file first.
 
 Recall terms used: `python tools/memory-recall/query.py "what happens to an adopter's existing CLAUDE.md at install" --terms "legacy block adopt.instructions CLAUDE.md GEMINI.md copilot wiring force overwrite instructions.legacy shrink-only"`

@@ -64,7 +64,7 @@ Build `TOOL-dLinkedLibrary-23` from its spec `memory/builds/dLinkedLibrary/spec/
   `memory/HYGIENE.md` by `kit-dogfood-parity.test.sh --render`, and S10 moves `help/loop.md`'s adopt items table
   and count. All three are in your write set now, with `tools/govkit/subject-pins.tsv`.
 - The first pass's work is saved as `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-23-pass.patch`
-  (17 files, `git apply --check` clean at `1795274d6`). Apply it first if it still applies, verify each hunk
+  (17 files DERIVED by `git apply --check`, clean at `1795274d6`). Apply it first if it still applies, verify each hunk
   against rev-7, then add what rev-7 adds; still owed from that pass: the SESSION-KICKOFF re-stamp, the ledger and
   the CLOSED flip.
 - `origin/main` carries a different rev-6 of this spec from dClosedLoop's ask fold (`ca279c19a`); the run branch's

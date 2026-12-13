@@ -409,7 +409,7 @@ kind and its closed `Ruling` set (`tools/memory-tree/build_records.py#KINDS`), t
 - A whole-file ruling: `adopt census` already records each harness file as an `instruction-file` practice
   (`tools/memory-tree/adopt_program.py#CLASSES`), ruled by `adopt practices`.
 - The overlay and its writer: PLAY-dOrderedCharter-32's; this unit calls the instruction command.
-- Judging whether a paragraph contradicts a gov unit: the record's item 11 calls that semantic, and
+- Judging whether a paragraph contradicts a gov unit: the record's item 11 (PINNED) calls that semantic, and
   the owner's ruling is the judge.
 - A `.gemini/settings.json` merge: the renderer's scope owns how GEMINI.md is wired.
 
