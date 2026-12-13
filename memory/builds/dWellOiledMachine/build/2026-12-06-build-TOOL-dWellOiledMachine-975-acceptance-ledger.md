@@ -28,7 +28,7 @@ Folded by M3, no design change:
 - AC6 — `agents --handoff x --json` exited 2 naming `--run`; `--json --write` exited 2 naming `--write`;
   `--run wf_9 ... --json` exited 1 with `run wf_9 has no journal: <path> is absent`.
 - AC7 — the same call without `--json` printed `- agent — gov-builder · effort xhigh …`, `- returned — gov-builder
-  · wrote 0 files · unknown · 700 out …` and `- agent — gov-skeptic · effort unknown …`, in that order, exit 0.
+  · wrote 0 files · unknown · 700 out …` and `- agent — gov-skeptic · effort unknown …`, in that order, exit 0 (PINNED 2026-12-13).
 - AC8 — `grep -n "handoff.py stage-rows <harness>"` matched `help/roles.md` and the docstring's usage block;
   `grep -n -e "--json" help/roles.md` matched the new bullet; `agents --help` lists `--json`.
 - Beside them: arm 9's own fixture writer, extracted from the suite and run under the scratchpad, gave the

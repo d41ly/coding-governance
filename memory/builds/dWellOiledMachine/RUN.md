@@ -570,3 +570,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T14:00:54Z brief · item TOOL-dWellOiledMachine-975 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-13T14:01:15Z brief · item TOOL-dWellOiledMachine-976 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T14:11:31Z rescope · item defer TOOL-dWellOiledMachine-34 · reason a hand-back for spec revision, not a roster cut: the builder (wf_9c9b7cbd-244) found gov_record.py find and show crash at HEAD through tag_index.py's loader, find stops at 40 rows against 140 specs, and each read takes about 8 s; the unit re-dispatches after its spec names the loader fix, the cap rule and a time bound (PINNED 2026-12-13)
