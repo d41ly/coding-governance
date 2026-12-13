@@ -753,11 +753,15 @@ run_journal_prune() {
 # `run_detached` starts `supervise.py run <slug> --epoch <n> [--adopt <act>]...` with the two knobs
 # this tick read, printing `supervisor — <slug> · started · adopted <n> · killed <m>`. The tick writes
 # the pid file first, with the launcher's pid, so a tick inside the supervisor's start reads it live.
+# ONE START PER BUILD (TOOL-dWellOiledMachine-78): a liveness `unknown` starts nothing; a start is
+# claimed by one `mkdir` of `<slug>.starting` beside the pid file, holding the tick's pid and stamp in
+# `tick`, and the tick that loses it prints `supervisor — <slug> · starting elsewhere`. The winner
+# re-reads the pid file under the claim, and removes the claim once the pid file names the new pid.
 # `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
 # lease prints none. How many restarts an hour allows is TOOL-dWellOiledMachine-47's.
 RS_COMMON=""
 run_supervisors() {
-  local claimsf leasef me="" name fleet status _rest pidf spid sutc simg epoch launcher log
+  local claimsf leasef me="" name fleet status _rest pidf claim
   resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
   RS_COMMON=$(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || RS_COMMON=""
   [ -n "$RS_COMMON" ] || { echo "resume-tick: supervisor — not checked · the git common dir is unread" >&2; return 0; }
@@ -773,35 +777,76 @@ run_supervisors() {
       me=$(resolve_fleet_tag) || { echo "supervisor — $name · not started: this node's fleet tag is unread · $me"; me=""; continue; }
     fi
     [ "$fleet" = "$me" ] || continue
-    pidf="$RS_COMMON/gov/supervisors/$name.pid"; spid=""; sutc=""; simg=""
-    [ -f "$pidf" ] && IFS=' ' read -r spid sutc simg < "$pidf"
-    simg=${simg%$'\r'}
-    if [ -n "$spid" ] && [ "$(check_pid_alive "$spid" "$simg" "$sutc")" = yes ]; then
-      echo "supervisor — $name · live"; continue
-    fi
+    pidf="$RS_COMMON/gov/supervisors/$name.pid"; claim="${pidf%.pid}.starting"
+    check_supervisor_live "$name" "$pidf" && continue
     if [ "$DRY_RUN" = 1 ]; then echo "supervisor — $name · would start (dry-run)"; continue; fi
-    check_run_host "$name" || continue
-    (cd "$ROOT" && bash "$DRIVER" --lease status build "$name" </dev/null >"$leasef" 2>/dev/null)
-    epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$leasef" | tr -d '\r')
-    case "$epoch" in ""|*[!0-9]*) echo "supervisor — $name · not started: the lease's epoch is unread"; continue ;; esac
-    run_reconcile "$name" "$epoch"
     mkdir -p "${pidf%/*}" || { echo "supervisor — $name · not started: ${pidf%/*} cannot be created"; continue; }
-    launcher="${pidf%.pid}.sh"; log="${pidf%.pid}.log"
-    {
-      printf 'export PATH=%q\n' "$PATH"
-      printf 'export RESUME_ATTEMPTS=%q RESUME_TURNS=%q\n' "$RESUME_ATTEMPTS" "$RESUME_TURNS"
-      printf 'cd %q || exit 2\n' "$ROOT"
-      printf '%q %q run %q --epoch %q' "$RK_PY" "$RK_DIR/supervise.py" "$name" "$epoch"
-      [ "${#RC_ADOPT[@]}" -eq 0 ] || printf ' %q' "${RC_ADOPT[@]}"
-      printf ' </dev/null >>%q 2>&1\n' "$log"
-    } > "$launcher"
-    run_detached "$launcher" "${pidf%.pid}.started"
-    [ -n "$RD_PID" ] || { echo "supervisor — $name · start failed: $RD_FIRST"; continue; }
-    printf '%s %s %s\n' "$RD_PID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(read_pid_image "$RD_PID" || echo absent)" > "$pidf"
-    echo "supervisor — $name · started · adopted $(( ${#RC_ADOPT[@]} / 2 )) · killed $RC_NKILLED"
+    if ! mkdir "$claim" 2>/dev/null; then
+      { check_supervisor_claim_stale "$claim" && mv -T "$claim" "$claim.stale.$$" 2>/dev/null \
+          && rm -rf "$claim.stale.$$" && mkdir "$claim" 2>/dev/null; } \
+        || { echo "supervisor — $name · starting elsewhere"; continue; }
+    fi
+    printf '%s %s\n' "$$" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$claim/tick"
+    check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef"
+    rm -rf "$claim"
   done 7<"$claimsf"
   rm -f "$claimsf" "$leasef"
   return 0
+}
+
+# THE LIVENESS READ (TOOL-dWellOiledMachine-78 S1, S2): the pid file's pid under its recorded image and
+# stamp, so a recycled pid reads `no`. `yes` prints `live`; `unknown` prints `liveness unknown · not
+# started`, since a probe that cannot look must never double a supervisor. -> 0 having printed, 1 to start.
+check_supervisor_live() { # slug · pid file
+  local spid="" sutc="" simg="" alive=no
+  [ -f "$2" ] && IFS=' ' read -r spid sutc simg < "$2"
+  simg=${simg%$'\r'}
+  [ -z "$spid" ] || alive=$(check_pid_alive "$spid" "$simg" "$sutc")
+  case "$alive" in
+    yes) echo "supervisor — $1 · live" ;;
+    unknown) echo "supervisor — $1 · liveness unknown · not started" ;;
+    *) return 1 ;;
+  esac
+}
+
+# A CLAIM LEFT BY A DEAD TICK (78 S4): its `tick` file's pid reads `no` and its stamp is older than two
+# of the supervisor's beats, read off supervise.py's SUPERVISOR_BEAT_SECONDS. A claim with no readable
+# `tick` file is not stale here (TOOL-dWellOiledMachine-80's incomplete-claim arm), and the pid is the
+# tick's `$$`, which TOOL-dWellOiledMachine-90 reads as the Windows pid. -> 0 stale, 1 not.
+check_supervisor_claim_stale() { # claim directory
+  local tpid tutc beat cutoff
+  IFS=' ' read -r tpid tutc 2>/dev/null < "$1/tick" || return 1
+  tutc=${tutc%$'\r'}
+  [ "$(check_pid_alive "$tpid")" = no ] || return 1
+  beat=$(sed -n 's/^SUPERVISOR_BEAT_SECONDS = \([0-9][0-9]*\).*/\1/p' "$RK_DIR/supervise.py")
+  [ -n "$beat" ] && [ -n "$tutc" ] || return 1
+  cutoff=$(date -u -d "@$(( EPOCHSECONDS - 2 * beat ))" +%Y-%m-%dT%H:%M:%SZ)
+  [ "$tutc" \< "$cutoff" ]
+}
+
+# THE START, under the tick's claim (78 S3): run.host, the lease's epoch, the reconcile, the launcher
+# through `run_detached`, and the pid file written with the launcher's pid before the claim is removed,
+# so the next tick to win the claim reads it live.
+run_supervisor_start() { # slug · pid file · lease scratch file
+  local epoch launcher log
+  check_run_host "$1" || return 0
+  (cd "$ROOT" && bash "$DRIVER" --lease status build "$1" </dev/null >"$3" 2>/dev/null)
+  epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$3" | tr -d '\r')
+  case "$epoch" in ""|*[!0-9]*) echo "supervisor — $1 · not started: the lease's epoch is unread"; return 0 ;; esac
+  run_reconcile "$1" "$epoch"
+  launcher="${2%.pid}.sh"; log="${2%.pid}.log"
+  {
+    printf 'export PATH=%q\n' "$PATH"
+    printf 'export RESUME_ATTEMPTS=%q RESUME_TURNS=%q\n' "$RESUME_ATTEMPTS" "$RESUME_TURNS"
+    printf 'cd %q || exit 2\n' "$ROOT"
+    printf '%q %q run %q --epoch %q' "$RK_PY" "$RK_DIR/supervise.py" "$1" "$epoch"
+    [ "${#RC_ADOPT[@]}" -eq 0 ] || printf ' %q' "${RC_ADOPT[@]}"
+    printf ' </dev/null >>%q 2>&1\n' "$log"
+  } > "$launcher"
+  run_detached "$launcher" "${2%.pid}.started"
+  [ -n "$RD_PID" ] || { echo "supervisor — $1 · start failed: $RD_FIRST"; return 0; }
+  printf '%s %s %s\n' "$RD_PID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(read_pid_image "$RD_PID" || echo absent)" > "$2"
+  echo "supervisor — $1 · started · adopted $(( ${#RC_ADOPT[@]} / 2 )) · killed $RC_NKILLED"
 }
 
 # RUN.HOST (S3): the policy kit's `policy-shim.sh get run.host`, its `"value"` read off the JSON, asked

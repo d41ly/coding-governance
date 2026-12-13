@@ -488,3 +488,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-08T11:44:20Z hold · item host-owner-action · reason until owner · reaped ab128690 · resume none(owner)
 
 2026-12-13T03:43:06Z resume · item dWellOiledMachine · reason held · keepalive 18f94fe6 · manual
+2026-12-13T04:11:43Z draw · re-dispatch · TOOL-dWellOiledMachine-37 · 73/258 · 20261213T041143Z-58006b
+
+2026-12-13T04:11:43Z dispatch · item 18890fbd TOOL-dWellOiledMachine-37 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/policy/README.md tools/policy/catalogue.toml tools/policy/policy.py tools/runtime/act.py tools/runtime/harness.py tools/runtime/harnesses/codex.toml tools/runtime/launch.py tools/runtime/preflight.py tools/runtime/selftest.py tools/runtime/spike.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-37-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-37.md
+
+2026-12-13T04:19:33Z dispatch · item 18890fbd TOOL-dWellOiledMachine-78 · reason tools/runtime/resume-tick.sh tools/runtime/supervise.py tools/unattended/resume-tick.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-78-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-78.md
+
+2026-12-13T04:23:58Z brief · item TOOL-dWellOiledMachine-78 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

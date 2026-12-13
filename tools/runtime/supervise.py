@@ -8,11 +8,14 @@ act and running command items only through their adapter rows.
     python supervise.py --check-adapters [<points file>]             every point.command-adapters row through
                                                                      check_command_adapter_row: 0 · 1 a refused row · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
-    python supervise.py --fixture [--plant <case>]                   AC1 to AC8 over a scratch install
+    python supervise.py --fixture [--plant <case>]                   AC1 to AC8, and TOOL-dWellOiledMachine-78's
+                                                                     AC1 to AC4, over a scratch install
 
 THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
 tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
-supervisor's start reads it live; the supervisor rewrites it with its own at start and removes it at its exit.
+supervisor's start reads it live; the supervisor rewrites it with its own at start and removes it at its exit. The
+tick starts one only under its `mkdir` claim `<slug>.starting` beside it, and reads `unknown` as live
+(TOOL-dWellOiledMachine-78).
 
 A BEAT, every SUPERVISOR_BEAT_SECONDS, in order (S1): the fence (S7), the build lease re-read from the remote, its
 fleet tag and status through the unattended kit's `--claims` and its epoch as the sixth TAB field of `--lease
@@ -1061,11 +1064,114 @@ def run_plant_shared_row(fx):
              names.split() == ["memory/DECISIONS.md"] and "Pass: none" in body, (names, body))]
 
 
+def read_supervisor_pids(fx):
+    """Every process of this fixture's supervisors, the launcher and `supervise.py run`, by its command line."""
+    if os.name == "nt":
+        argv = ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                f"Get-CimInstance Win32_Process -Filter \"CommandLine like '%{fx.top.name}%'\" | "
+                "ForEach-Object { \"$($_.ProcessId) $($_.CommandLine)\" }"]
+    else:
+        argv = ["ps", "-eo", "pid=,args="]
+    p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=BOUND)
+    rows = (ln.split(None, 1) for ln in p.stdout.splitlines())
+    return [int(r[0]) for r in rows if len(r) == 2 and r[0].isdigit() and fx.top.name in r[1]
+            and "supervis" in r[1] and "Win32_Process" not in r[1]]
+
+
+def run_supervisor_kill(fx):
+    """Kill every supervisor of the fixture and clear its pid file and claim, so the next run starts from none."""
+    for pid in read_supervisor_pids(fx):
+        run_tree_kill(pid)
+    pidf = resolve_pid_path(fx.clone, FX_SLUG)
+    pidf.unlink(missing_ok=True)
+    shutil.rmtree(pidf.with_suffix(".starting"), ignore_errors=True)
+
+
+def run_plant_double_tick(fx, runs=20):
+    """78 AC1: two ticks started together, twenty times over one lease with no supervisor running: one `started`
+    line and one supervisor running every time."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    tick = fx.unattended / "resume-tick.sh"
+    argv = [hosts.resolve_bash(str(tick)), str(tick), "--repo", str(fx.clone)]
+    log = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".log")
+    count_running = lambda: (log.read_text(encoding="utf-8", errors="replace") if log.exists() else "").count(  # noqa: E731
+        f"{SAY} — fx · running")
+    bad = []
+    for n in range(runs):
+        before = count_running()   # the log is appended across runs, so each run counts its own lines
+        pair = [subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                                 text=True, encoding="utf-8", errors="replace") for _ in range(2)]
+        outs = [p.communicate(timeout=600)[0] for p in pair]
+        started = sum(o.count(f"{SAY} — fx · started") for o in outs)
+        end = time.monotonic() + 60   # a supervisor writes `running` once its own start has run
+        while started and count_running() == before and time.monotonic() < end:
+            time.sleep(0.3)
+        time.sleep(2)   # a second supervisor, started beside the first, writes its line too
+        running = count_running() - before
+        if started != 1 or running != 1:
+            bad.append((n, started, running, [o[-300:] for o in outs]))
+        run_supervisor_kill(fx)
+    return [("78 AC1 two ticks together start exactly one supervisor, twenty runs over", not bad, bad[:2])]
+
+
+def run_plant_recycled_pid(fx):
+    """78 AC2: a pid file whose pid now belongs to another image reads `no`; the tick starts one supervisor."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    pidf = resolve_pid_path(fx.clone, FX_SLUG)
+    pidf.parent.mkdir(parents=True, exist_ok=True)
+    pidf.write_text(f"{os.getpid()} {read_utc_now()} recycled.exe\n", encoding="utf-8", newline="\n")
+    out = fx.run_tick()
+    return [("78 AC2 a recycled pid reads no and one supervisor starts",
+             out.count(f"{SAY} — fx · started") == 1 and fx.read_pid_file() not in (None, os.getpid()), out[-600:])]
+
+
+def run_plant_unknown_probe(fx):
+    """78 AC3: the image probe fails (a `tasklist` exiting 1 first on PATH; elsewhere a pid no probe can read), so
+    the tick reads `unknown`, says so and starts nothing."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    pid = os.getpid() if os.name == "nt" else "absent"
+    if os.name == "nt":
+        (fx.bin / "tasklist").write_bytes(b"#!/bin/sh\nexit 1\n")
+    pidf = resolve_pid_path(fx.clone, FX_SLUG)
+    pidf.parent.mkdir(parents=True, exist_ok=True)
+    pidf.write_text(f"{pid} {read_utc_now()} python.exe\n", encoding="utf-8", newline="\n")
+    out = fx.run_tick()
+    held = pidf.read_text(encoding="utf-8").split()[:1] == [str(pid)]
+    pidf.unlink()   # it names this process, which the fixture's removal would otherwise kill
+    return [("78 AC3 an unknown read prints liveness unknown · not started and starts nothing",
+             f"{SAY} — fx · liveness unknown · not started" in out and "started ·" not in out and held, out[-600:])]
+
+
+def run_plant_stale_claim(fx):
+    """78 AC4: a live tick's fresh claim holds the start; a dead tick's claim older than two beats is removed and
+    the next tick starts one supervisor."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
+    claim.mkdir(parents=True)
+    (claim / "tick").write_text(f"{os.getpid()} {read_utc_now()}\n", encoding="utf-8", newline="\n")
+    one = fx.run_tick()
+    dead = subprocess.Popen([sys.executable, "-c", "pass"], stdin=subprocess.DEVNULL)
+    dead.wait(timeout=BOUND)
+    (claim / "tick").write_text(f"{dead.pid} 2020-01-01T00:00:00Z\n", encoding="utf-8", newline="\n")
+    two = fx.run_tick()
+    left = [p.name for p in claim.parent.iterdir() if ".starting" in p.name]
+    return [("78 AC4 a live tick's claim: the next tick prints starting elsewhere and starts nothing",
+             f"{SAY} — fx · starting elsewhere" in one and "started ·" not in one, one[-600:]),
+            ("78 AC4 a dead tick's stale claim is removed and one supervisor starts",
+             two.count(f"{SAY} — fx · started") == 1 and not left, (two[-600:], left))]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
           "takeover": run_plant_takeover, "kill-restart": run_plant_kill_restart, "adapters": run_plant_adapters,
-          "shared-row": run_plant_shared_row}
+          "shared-row": run_plant_shared_row, "double-tick": run_plant_double_tick,
+          "recycled-pid": run_plant_recycled_pid, "unknown-probe": run_plant_unknown_probe,
+          "stale-claim": run_plant_stale_claim}
 
 
 def run_fixture(plant=None) -> int:
