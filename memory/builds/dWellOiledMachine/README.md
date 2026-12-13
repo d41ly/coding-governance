@@ -198,7 +198,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-89 — the supervisor start claim made on a fresh node, and only a claim that exists read as a rival](spec/2026-10-27-spec-TOOL-dWellOiledMachine-89.md) | 30 | 2 | CLOSED | rev-3 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-8 — the persisted-return store, keyed per spawn site, and the shared deferral block](spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md) | 31 | 2 | CLOSED | rev-7 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-92 — the lifted node lock handed to TOOL-dPlacedRequest-24 and -11 by an ask row, and unit 83's claim on their contract withdrawn](spec/2026-10-27-spec-TOOL-dWellOiledMachine-92.md) | 31 | 2 | WONTDO | rev-2 | 2026-12-13 |
-| [TOOL-dWellOiledMachine-34 — `gov trace <key>` and `gov why <key>` over the tracked records, one timeline engine bounded by `trace.rows`, and the health and stall logs folded into the journal grammar](spec/2026-10-26-spec-TOOL-dWellOiledMachine-34.md) | 32 | 2 | DEFERRED | rev-8 | 2026-12-13 |
+| [TOOL-dWellOiledMachine-34 — `gov trace <key>` and `gov why <key>` over the tracked records, one timeline engine bounded by `trace.rows`, and the health and stall logs folded into the journal grammar](spec/2026-10-26-spec-TOOL-dWellOiledMachine-34.md) | 32 | 2 | DEFERRED | rev-9 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-74 — a kept return reused only for the same spawn input: the input print joins the spawn site's label](spec/2026-10-27-spec-TOOL-dWellOiledMachine-74.md) | 32 | 2 | CLOSED | rev-5 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-962 — the shape-run record kind's act form: the door's `--act` handler, the form's fields, and its grade in `check_shape_runs`](spec/2026-12-04-spec-TOOL-dWellOiledMachine-962.md) | 32 | 2 | CLOSED | rev-2 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-975 — the roles kit's two read verbs: `handoff.py stage-rows <harness>` and `handoff.py agents --run <run-id> --json`](spec/2026-12-13-spec-TOOL-dWellOiledMachine-975.md) | 32 | 2 | CLOSED | rev-1 | 2026-12-13 |
@@ -288,7 +288,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 603 bound to this build, across 4 record folder(s).
+Records: 606 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -452,7 +452,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-13-prompt-TOOL-dWellOiledMachine-977-loader-brief.md`, `2026-12-13-prompt-TOOL-dWellOiledMachine-977-2-spec-writer.md` and 232 more under prompts/ |
+| briefs | `2026-12-13-prompt-TOOL-dWellOiledMachine-977-loader-brief.md`, `2026-12-13-prompt-TOOL-dWellOiledMachine-977-2-spec-writer.md` and 235 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-34 — `gov trace <key>` and `gov why <key>` over the tracked records, one timeline engine bounded by `trace.rows`, and the health and stall logs folded into the journal grammar
 
-**Status:** DEFERRED · rev-8 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-9 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0312@60d68fcb whole
 **Carries:** node:policy-key.trace.rows
@@ -21,7 +21,10 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-34-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-34-1-spec-reviewer.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-34-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-34-1-prompt-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-34-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-34-2-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dWellOiledMachine-34-3-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-34-3-prompt-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dWellOiledMachine-34-4-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-34-4-spec-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dWellOiledMachine-34-handback-brief.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-34-handback-brief.md) | journal | — |
+| [2026-12-13-prompt-TOOL-dWellOiledMachine-34-rev9-brief.md](../prompts/2026-12-13-prompt-TOOL-dWellOiledMachine-34-rev9-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -129,8 +132,17 @@ health and stall logs into the journal grammar, keyed (P35).
   appended to `<git-common-dir>/runlog/health.log`, the key `act=<GOV_ACT>`, else
   `session=<CLAUDE_CODE_SESSION_ID>`, else `session=none`; `PRODUCER_FILES` gains
   `"health": "health.log"` inside `journal_grammar_py`, so `runtime.journal` prunes it too. The
+  declaration case `tools/runlog/selftest.py#test_kit_declarations`, which compares `PRODUCER_FILES`
+  whole with the four producers (`tools/runlog/selftest.py@bf742827:1233-1235`), gains
+  `"health": "health.log"`. The producers paragraph of `tools/runtime/README.md`
+  (`tools/runtime/README.md@2dc49329:51-53`), which names four files, names five, and says the pocket
+  also holds the retired `health.v0.log` (§4 Migration), outside grammar v1 and read by nothing. The
   blocks keep their signatures, their trim at `HEALTH_LOG_CAP_LINES` and their never-raise rule, and
-  stay byte-identical in every carrier. `<git-common-dir>/health.log` is retired as a write home. The
+  stay byte-identical in every carrier. `<git-common-dir>/health.log` is retired as a write home.
+  `tools/run-gates/run-gates.sh` gains `write_retired_health_log <common>`, run over `RG_COMMON`
+  beside its `RG_HEALTH_LOG` derivation (`tools/run-gates/run-gates.sh@4b3a3a20:2448-2452`) and so
+  before any leg. It moves a node's old `<common>/health.log` to `<common>/runlog/health.v0.log` when
+  that name is free, and otherwise moves nothing (§4 Migration, §8 F7). The
   carriers are twelve (DERIVED: `git grep -l '^# >>> health_log_' -- tools skills`, the suites' plants
   aside): `tools/lib/health_log.py`, `tools/lib/health-log.sh`, `skills/session-kickoff/manifest-check.sh`,
   `tools/check-wiring.sh`, `tools/process-monitor/reap.py`, `tools/run-gates/run-gates.sh`,
@@ -146,19 +158,36 @@ health and stall logs into the journal grammar, keyed (P35).
   `tools/unattended/resume-tick.test.sh@b3acb16c:403-608`,
   `tools/run-gates/run-gates.test.sh@f010fc0e:3867-3888`,
   `tools/run-gates/run-gates.turnstile.test.sh@69667a23:505,848,1105,1294` and
-  `tools/process-monitor/selftest.py@88271f63:2701-2712`. The appenders that call `add_health_event`
-  keep its signature and only append: `tools/check-wiring.sh`'s `CW_HEALTH_LOG` writers
-  (`tools/check-wiring.sh@dd35ddf8:900,1015,1033,1938,2079`), `tools/process-monitor/tether.py`,
-  `tools/lib/gov-feed.sh` and `tools/lib/owned-scratch.sh`.
+  `tools/process-monitor/selftest.py@88271f63:1267-1276,2701-2712`.
+  `tools/process-monitor/tether.py#resolve_home` takes its common dir from the folder holding the
+  health log, and tether's registry `procmon/` and its `sweeps.log` live under that dir
+  (`tools/process-monitor/tether.py@4db00d70:108-113,731-732,821-822`), so the move would carry both
+  under `runlog/`. It is re-pointed to `tools/process-monitor/owner.py#derive_repo_common` of the
+  root, through which `owner.py --print` already reads the same registry
+  (`tools/process-monitor/owner.py@a75a7b4f:1054`). It keeps its `(common_dir, health_log)` return,
+  still takes the log from `resolve_health_log`, and refuses where the common dir is empty. The
+  process-monitor selftest's `test_tether_reads_an_ending_target_as_gone` opens `sweeps.log` under the
+  health log's folder (`tools/process-monitor/selftest.py@88271f63:2763-2764`). It is re-pointed to the
+  common dir that `git -C <repo> rev-parse --path-format=absolute --git-common-dir` prints, a read
+  that shares nothing with `resolve_home`. The appenders that call `add_health_event` keep its
+  signature and only append: `tools/check-wiring.sh`'s `CW_HEALTH_LOG` writers
+  (`tools/check-wiring.sh@dd35ddf8:900,1015,1033,1938,2079`), `tools/lib/gov-feed.sh` and
+  `tools/lib/owned-scratch.sh`; `tools/process-monitor/tether.py` appends the same way beside its
+  re-pointed home.
   **Readers:** by name: `skills/session-kickoff/manifest-check.sh`,
   `skills/session-kickoff/manifest-check.test.sh`, `skills/session-kickoff/card-store.fixture.sh`,
   `tools/check-wiring.test.sh`, `tools/unattended/unattended.test.sh`,
   `tools/unattended/resume-tick.test.sh`, `tools/run-gates/run-gates.test.sh`,
-  `tools/run-gates/run-gates.turnstile.test.sh`, `tools/process-monitor/selftest.py` and the twelve
-  carriers, each in this unit · by value: `render_health_cell`, which counts events per source and
-  event in a window, re-pointed above; and the appenders, which only append. Observed by AC4.
+  `tools/run-gates/run-gates.turnstile.test.sh`, `tools/process-monitor/selftest.py`,
+  `tools/process-monitor/tether.py`, `tools/runlog/selftest.py`, `tools/runtime/README.md` and the
+  twelve carriers, each in this unit · by value: `render_health_cell`, which counts events per source
+  and event in a window, re-pointed above; `tools/memory-tree/record_kinds.py#check_pockets`, which
+  lists the common dir's top entries and reds one no row homes, kept green by the narrowed
+  `health-logs` row and `write_retired_health_log` (§4 Migration); and the appenders, which only
+  append. Observed by AC4, AC8, AC9.
 - **S9** — The page `help/runtime.md` gains the two verbs, their key forms, `trace.rows`, the
-  filling rule and the folded logs. Observed by AC6.
+  filling rule and the folded logs, with the old health log's move to `health.v0.log` and its
+  reverse. Observed by AC6.
 
 ## 3. Non-goals (OUT)
 
@@ -225,17 +254,41 @@ $ python trace.py trace act-0123456789ab
 | `derive_timeline` | Python function, inline block `timeline_py` | `derive`, OK |
 | `trace`, `why` | `[[command]]` verbs of the runtime kit | none |
 | `read` | `journal.py` verb | none |
+| `write_retired_health_log` | shell function in `run-gates.sh` | `write`, OK |
 | `health` | journal producer | none |
+| `health.v0.log` | the retired health log's name under `runlog/` | none |
 | `trace —`, `why —` | output lines | none |
 
-Each function name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as py.function`;
-each printed OK.
+Each Python function name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as
+py.function`, and `write_retired_health_log` of the same command `--as sh.function`; each printed OK.
 
 ### Migration
 
-The two logs are node-local and capped, so no line is carried: the first write after the unit lands
-starts the new file, and the old files are left where they are, read by nothing. The help page says
-they may be deleted.
+The two logs are node-local and capped, so no line is carried into a new file: the first write after
+the unit lands starts it. The stall sidecar is left where it is, read by nothing, and the help page
+says it may be deleted.
+
+The old health log is not left in place. The pocket arm of the `record-kinds` leg,
+`tools/memory-tree/record_kinds.py#check_pockets`, reds each top-level entry of the common dir that
+no row's home matches, and this node's common dir holds `health.log` (PINNED 2026-12-13:
+`ls "$(git rev-parse --git-common-dir)"`). So the `health-logs` row of
+`tools/memory-tree/record-kinds.toml` is narrowed, not re-homed (§8 F7). Its home
+(`tools/memory-tree/record-kinds.toml@69c3d683:620-632`) becomes `<git-common-dir>/procmon-stamp`
+alone, and its writer becomes `procmon-hook.js`, the stamp's writer
+(`tools/process-monitor/procmon-hook.js@eea5d911:118`). The `runlog-journal` row's
+`<git-common-dir>/runlog/*` (`tools/memory-tree/record-kinds.toml@69c3d683:564-576`) already homes
+`<git-common-dir>/runlog/health.log` and `<git-common-dir>/runlog/health.v0.log`, so no second row
+names either.
+`python tools/memory-tree/record_kinds.py --write` re-renders the row in the `gen:record-kinds` region
+of `tools/memory-tree/HYGIENE.template.md` (`tools/memory-tree/HYGIENE.template.md@eb1b16f1:901`).
+`memory/HYGIENE.md`, the kit's rendered copy of that template
+(`tools/memory-tree/kit.toml@a629e6b9:68-71`), takes the same line (`memory/HYGIENE.md@f073ab53:901`).
+
+The up step is `write_retired_health_log` (S8), which every bar run makes before its first leg: where
+`<common>/health.log` exists and `<common>/runlog/health.v0.log` does not, it moves the first to the
+second. The old lines are kept, homed by `runlog-journal`, and read by nothing, since every journal
+reader opens a file by its `PRODUCER_FILES` name (DERIVED:
+`git grep -n "PRODUCER_FILES\[" -- tools`). The down is the reverse move, which the help page names.
 
 ### Files touched (estimate)
 
@@ -254,7 +307,14 @@ they may be deleted.
 - `tools/check-wiring.sh`
 - `tools/check-wiring.test.sh`
 - `tools/process-monitor/reap.py`
+- `tools/process-monitor/tether.py`
 - `tools/process-monitor/selftest.py`
+- `tools/runlog/selftest.py`
+- `tools/runtime/README.md`
+- `tools/memory-tree/record-kinds.toml`
+- `tools/memory-tree/HYGIENE.template.md`: the `gen:record-kinds` region `record_kinds.py --write`
+  renders
+- `memory/HYGIENE.md`: the kit's rendered copy of that template
 - `tools/run-gates/run-gates.sh`
 - `tools/run-gates/post-merge.sh`
 - `tools/run-gates/run-selftests.sh`
@@ -302,8 +362,13 @@ they may be deleted.
 - risks — a carrier of the health block drifting from the others, which the parity row reds. The
   trace's edge-line pattern restates the header forms `tools/memory-tree/tree_lib.py#read_header_edges`
   reads, so a new form there is unseen by S2 until the pattern gains it. The trace does not see a
-  record naming the key in its prose alone, or an untracked record.
-- testing — the fixture cases AC1 to AC5, the repository read AC7 and the arms in §7.
+  record naming the key in its prose alone, or an untracked record. A node whose common dir holds
+  both `health.log` and `<common>/runlog/health.v0.log` keeps the first in place, and its `record-kinds` leg
+  reds with the pocket arm's own remedy line until the operator moves it. `write_retired_health_log`
+  runs at a bar run alone, so `record_kinds.py --check` run by hand before a node's first bar run
+  after the unit lands reds the same way.
+- testing — the fixture cases AC1 to AC5, the repository read AC7, the probes AC8 and AC9, and the
+  arms in §7.
 - migration — §4 Migration.
 - user docs — `help/runtime.md` (S9).
 
@@ -330,7 +395,11 @@ act, an act whose record names node `b` and whose transcript lives there, and a 
 - **AC4** — When `add_health_event` runs under `GOV_ACT=act-0123456789ab`, the runlog folder's `health.log` gains
   one line `check_line` admits, carrying `p=health` and that `act`; with neither variable it carries
   `session=none`; and `manifest-check.sh --card --write` prints its `health —` cell from the new file.
-  Red when: a health line carries no key, fails the grammar, or the card reads the old file.
+  And `python -c` printing `sorted(PRODUCER_FILES)` from `journal.py` and from `runlog_lib.py` names
+  five producers, `health` among them, and `grep -n "PRODUCER_FILES" tools/runtime/README.md` shows
+  the paragraph naming five files and `health.v0.log`.
+  Red when: a health line carries no key, fails the grammar, or the card reads the old file; or a
+  `PRODUCER_FILES` copy or the README paragraph still names four.
 - **AC5** — When `build_run_model` rebuilds a run from the runlog fixture's planted history, with no
   memory-tree kit beside the runlog kit, the output of `render_model_json` is byte-identical to the
   copy recorded before the unit, and the parity rows `timeline_py` and `session_glob_py` compare each
@@ -338,7 +407,8 @@ act, an act whose record names node `b` and whose transcript lives there, and a 
   Red when: the re-pointed engine moves a field, the model needs the memory-tree kit, or any two
   copies drift.
 - **AC6** — When `grep -n "trace.rows"` runs over the runtime kit's page `runtime.md`, the section
-  names both verbs, the three values, `not-local` and `pruned`.
+  names both verbs, the three values, `not-local` and `pruned`, and `grep -n "health.v0.log"` over
+  the page finds the move and its reverse.
   Red when: any of them is missing.
 - **AC7** — When `python trace.py trace TOOL-dWellOiledMachine-34` and
   `python trace.py why TOOL-dWellOiledMachine-34` run in this repository, each exits 0
@@ -347,13 +417,31 @@ act, an act whose record names node `b` and whose transcript lives there, and a 
   Red when: either verb runs past 10 s (PINNED 2026-12-13), as a read through `gov_record.py show` does, or a row prints
   empty.
   figure: the 10 s ceiling is PINNED (2026-12-13) against about 1.2 s of git reads measured in §5.
+- **AC8** — When `write_retired_health_log`, read out of S8's bar runner by its function lines and
+  sourced, runs over a scratch common dir holding a planted old `health.log`, that file is at
+  `<common>/runlog/health.v0.log` byte-identical and no `health.log` is left at the top; a second run, and a
+  run over a dir holding both names, moves nothing. And `grep -n -A4 'name = "health-logs"'` over
+  `record-kinds.toml` shows the row's home as `<git-common-dir>/procmon-stamp` alone and its writer
+  `procmon-hook.js`; `python tools/memory-tree/record_kinds.py --write` then
+  `git diff --exit-code -- tools/memory-tree/HYGIENE.template.md` exits 0; and the `health-logs` line
+  of `memory/HYGIENE.md` equals the template's.
+  Red when: the old file stays at the top or changes, a second run moves anything, the row still
+  names `<git-common-dir>/health.log`, or either render differs from what `--write` writes.
+- **AC9** — When the health block has written `<common>/runlog/health.log` in a scratch clone,
+  `python -c` importing `tether` from `tools/process-monitor` prints `resolve_home(<clone>)[0]`, and it
+  equals that clone's `git rev-parse --path-format=absolute --git-common-dir`, compared normcased and
+  through `realpath`, never a dir ending in `runlog`.
+  Red when: the home is taken from the health log's folder, so the registry or `sweeps.log` would
+  land under `runlog/`.
 
 ## 7. Gates
 
-`pre-push run-log line` · `runlog selftest` · `run-gates run-log line` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `runtime points registry` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `measure-legs selftest` · `routed-commits selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `process-monitor census selftest` · `format-guard self-test` · `runtime selftest` · `runtime bindings fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `run-selftests self-test`
+`pre-push run-log line` · `runlog selftest` · `run-gates run-log line` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `runtime points registry` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `measure-legs selftest` · `routed-commits selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `process-monitor census selftest` · `format-guard self-test` · `runtime selftest` · `runtime bindings fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `run-selftests self-test` · `record-kinds` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms`
 
 New arm: tools/runtime/trace.py · covers AC1 AC2 AC3 · the four replayed events and a planted stall, staged against a trace that walks no edge, renders an absent source as an empty cell and a liveness verb still reading the sidecar · none
 New arm: tools/lib/resolve-python.test.sh · covers AC4 AC5 · one byte changed in `model.py`'s `timeline_py` block, one in `extract.py`'s `session_glob_py` block, and a health line written without its key · none
+New arm: tools/run-gates/run-gates.test.sh · covers AC8 · a planted old `health.log` in a scratch common dir, staged against a `write_retired_health_log` that leaves it at the top · none
+New arm: tools/process-monitor/selftest.py · covers AC9 · the ending-target case's `sweeps.log` read at the common dir git prints, staged against a `resolve_home` that takes the health log's folder · none
 
 ## 8. Open questions
 
@@ -403,6 +491,20 @@ New arm: tools/lib/resolve-python.test.sh · covers AC4 AC5 · one byte changed 
   `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority` and the brief
   2026-12-13-prompt-TOOL-dWellOiledMachine-34-handback-brief.
   options: (a) · pick: (a) · admitted-by: principle.p18
+- **F7 — Is the `health-logs` row re-homed or narrowed, and what becomes of a node's old
+  `<git-common-dir>/health.log`?** Options: (a) narrow the row to `<git-common-dir>/procmon-stamp`, and
+  `run-gates.sh` moves the old file to `<git-common-dir>/runlog/health.v0.log` before any leg, its
+  down the reverse move; (b) narrow the row and leave the old file in place, as rev-8's Migration did;
+  (c) re-home the row's `health.log` glob to `<git-common-dir>/runlog/health.log`; (d) leave the row as
+  it stands; (e) narrow the row and delete the old file. (b) and (c) each leave the old file an entry
+  no row homes, which `tools/memory-tree/record_kinds.py#check_pockets` reds on every node holding
+  it, this one at the close included, veto 1; (c) also homes `runlog/health.log` in a second row.
+  (d) keeps a row whose home no writer writes, a follow-up left open. (e) loses the old lines with no
+  down step, which veto 3 refuses. (a) survives. Recommendation (a). RESOLVED (agent, 2026-12-13,
+  delegated): (a), by `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`
+  and the brief 2026-12-13-prompt-TOOL-dWellOiledMachine-34-rev9-brief, whose item asks §4 Migration
+  to say whether the row is re-homed or narrowed.
+  options: (a) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -430,6 +532,17 @@ New arm: tools/lib/resolve-python.test.sh · covers AC4 AC5 · one byte changed 
   bare line citation is re-cited by symbol or blob-pinned line, the `last-stall` reader, `trace.rows`,
   `render_health_cell` and the `model.py` readers among them. By the brief
   2026-12-13-prompt-TOOL-dWellOiledMachine-34-handback-brief.
+- rev-9 · 2026-12-13 · §2 S8, S9 · §4 Inventory, Migration, Files touched · §5 · §6 AC4, AC6, AC8 and
+  AC9 (added) · §7 · §8 F7 (added) · §10 · the builder of rev-8 (run wf_d22a7cd7-b51) handed it back
+  over three gaps the move to `runlog/health.log` opens. `tether.py#resolve_home` took its common dir
+  from the health log's folder, so it is re-pointed to `owner.py#derive_repo_common`, and the
+  process-monitor selftest's `sweeps.log` read to the common dir git prints. The runlog selftest's
+  declaration case and the runtime README gain the `health` producer. The `health-logs` row is
+  narrowed to `procmon-stamp`, and the bar's first step moves a node's old file to
+  `<git-common-dir>/runlog/health.v0.log`, since the pocket arm reds an unhomed common-dir entry (F7). S8 also cites the
+  selftest's second TAB-position health read. §7 gains `record-kinds` and `kit/dogfood doc parity`,
+  which grade the row and its render. Order stays 32. By the brief
+  2026-12-13-prompt-TOOL-dWellOiledMachine-34-rev9-brief.
 
 ## 10. Reuse audit
 
@@ -440,7 +553,10 @@ writer CLI (TOOL-dWellOiledMachine-16 S1, S4), the health-log blocks (`tools/lib
 `resolve_session_tree`'s glob (`tools/runlog/extract.py#resolve_session_tree`), carried as an inline
 block, this kit's own pending-act reader `tools/runtime/act.py#read_act` and trailer reader
 `tools/runtime/bindings.py#read_commits`, and the header edge forms of
-`tools/memory-tree/tree_lib.py#read_header_edges`. The probe `python tools/codebase-map/reuse_lookup.py
+`tools/memory-tree/tree_lib.py#read_header_edges`. Tether's home reuses
+`tools/process-monitor/owner.py#derive_repo_common`, the common-dir reader `owner.py --print` already
+reads the same registry through, and the narrowed row is rendered by the kit's own
+`python tools/memory-tree/record_kinds.py --write`. The probe `python tools/codebase-map/reuse_lookup.py
 "walk every record from a key to its cause and print a bounded timeline"` ranked `key`, `keys`,
 `records`, `walk` (`tools/memory-tree/corpus_ids.py`) and `extract_records` by name stem; `walk` walks
 the corpus for ids and joins no cause. The probe `python tools/codebase-map/reuse_lookup.py "find the
