@@ -74,7 +74,9 @@ because a quoted segment such as `budgets."AGENTS.md"` carries a dot.
 A typed value may also carry `or`, literal alternatives such as `["all"]`, and a count may carry
 `pattern`, an alternative string form such as `flow.rework-budget`'s `<base>+<per-unit>`. Counts are
 TOML integers, durations TOML numbers. A set-valued row (`set` or `list`) declares `empty = "never"`
-or `empty = "allowed"`, and only a set-valued row declares it.
+or `empty = "allowed"`, and only a set-valued row declares it. A set-valued `allowed` may carry `last`,
+members no other member may follow: `runtime.act-auth`'s `last = ["api-key"]` refuses
+`["api-key", "setup-token"]` with `"api-key" must be last` (TOOL-dWellOiledMachine-37 S6).
 
 The value check denies by default: a member outside a closed list is refused even where `registry`
 names members a registry will add, because no registry exists yet. A cross-key rule the design states

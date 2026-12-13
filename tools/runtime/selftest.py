@@ -167,8 +167,8 @@ def test_launch():
     try:
         (repo / KIT_REL).mkdir(parents=True)
         (repo / ".governance").mkdir()
-        shutil.copy(HERE / "launch.py", repo / KIT_REL / "launch.py")
-        shutil.copy(HERE / "baseline.settings.json", repo / KIT_REL / "baseline.settings.json")
+        for name in ("launch.py", "preflight.py", "baseline.settings.json"):
+            shutil.copy(HERE / name, repo / KIT_REL / name)
         shutil.copytree(POLICY, repo / POLICY_REL, ignore=shutil.ignore_patterns("__pycache__"))
 
         def run_git(*a):

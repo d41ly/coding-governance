@@ -85,3 +85,7 @@ value = "unmeasured"
 [[capability]]
 name = "on-failure"
 value = "unmeasured"
+
+[[capability]]
+name = "hook-trust-store"
+value = "unmeasured"

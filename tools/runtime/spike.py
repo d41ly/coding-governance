@@ -303,10 +303,14 @@ def run_case(repo, out, case, claude, version):
     work_order = {"role": "spike-role", "fan": 1, "schema": SCHEMA, "text": TEXT, "script": "spike.workflow.js"}
     if case.get("permissions") is not None:
         work_order["permissions"] = case["permissions"]
+    # the fixture's PermissionRequest capture is what the spike measures: admitted by name (37 §8 F4)
+    capture = json.loads((FIXTURE_REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    admit = tuple(h["command"] for g in capture["hooks"]["PermissionRequest"] for h in g["hooks"])
     cwd = os.getcwd()
     os.chdir(repo)
     try:
-        argv, env, backend = launch.launch_act("item.spike", work_order, "claude-code", dict(os.environ))
+        argv, env, backend = launch.launch_act("item.spike", work_order, "claude-code", dict(os.environ),
+                                               admit_hooks=admit)
     finally:
         os.chdir(cwd)
     argv[0] = claude

@@ -240,6 +240,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -4583,6 +4588,11 @@
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
+      "id": "build_preflight_refusal",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "build_preflight_state",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -6448,6 +6458,11 @@
       "file": "tools/hooks/format-guard.test.sh"
     },
     {
+      "id": "check_absolute",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "check_absolute_path",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -6781,6 +6796,11 @@
       "id": "check_argv_of",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_argv_skip",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "check_arm",
@@ -7433,6 +7453,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "check_codex_hooks",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "check_cold23",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
@@ -7951,6 +7976,11 @@
       "id": "check_entry_rows",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "check_env_skip",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "check_envelope",
@@ -9066,6 +9096,11 @@
       "id": "check_landing_verdict",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "check_launch_preflight",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "check_launched",
@@ -11413,6 +11448,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_settings_source",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "check_settled",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -12866,6 +12906,11 @@
       "id": "check_worktree_identity",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "check_worktree_pointers",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "check_worktree_unheld",
@@ -14703,6 +14748,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "derive_auth_failure",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "derive_backend",
       "kind": "function",
       "file": "tools/runtime/spike.py"
@@ -16138,6 +16188,11 @@
       "file": "tools/policy/budgets.py"
     },
     {
+      "id": "derive_hook_commands",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "derive_hook_purpose",
       "kind": "function",
       "file": "tools/runtime/purposes.py"
@@ -16571,6 +16626,11 @@
       "id": "derive_last_record",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "derive_launch_env",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "derive_layer_verdict",
@@ -23260,6 +23320,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/profile.py"
     },
     {
@@ -26848,6 +26913,11 @@
       "file": "tools/runtime/act.py"
     },
     {
+      "id": "read_act_auth",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "read_act_commits",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
@@ -30061,6 +30131,11 @@
       "id": "read_json_file",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
+    },
+    {
+      "id": "read_json_source",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "read_jsonl",
@@ -33533,6 +33608,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "read_settings_sources",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "read_settle_command",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -35306,6 +35386,11 @@
       "id": "read_worktree_heads",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "read_worktree_pointers",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "read_worktree_root",
@@ -40208,6 +40293,16 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "resolve_home",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "resolve_hook_file",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "resolve_hook_path",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -44165,6 +44260,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -44671,6 +44771,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "run_git",
@@ -45280,6 +45385,11 @@
     {
       "id": "run_live",
       "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_live",
+      "kind": "function",
       "file": "tools/runtime/spike.py"
     },
     {
@@ -45863,6 +45973,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_credentials",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "run_plant_cutoff_blank",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -45901,6 +46016,11 @@
       "id": "run_plant_empty_seed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_env",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "run_plant_fields",
@@ -46013,6 +46133,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_pointer",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "run_plant_populated_empty_armed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -46078,6 +46203,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_skip",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
+    },
+    {
       "id": "run_plant_stale_claim",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -46096,6 +46226,11 @@
       "id": "run_plant_takeover",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_trust",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "run_plant_two_nodes",
@@ -47851,6 +47986,11 @@
       "id": "run_window_plant",
       "kind": "function",
       "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "run_with_credentials",
+      "kind": "function",
+      "file": "tools/runtime/preflight.py"
     },
     {
       "id": "run_without_git_env",

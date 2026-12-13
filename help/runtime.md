@@ -42,6 +42,51 @@ or `returned` beside a measured `start-event` row. Otherwise the launch is refus
 starts, `launch — refused · preset-session-id <value> · the act's session cannot be known` (or
 `start-event <value>` where only that row is missing), until a conformance run measures the rows.
 
+## The launch preflight: what refuses an act before it starts
+
+Every act launch passes the preflight in `preflight.py` before anything starts. A refusal prints
+`launch — refused · <rule> · <detail>`, naming the flag, variable, file or hook, and nothing starts.
+
+- `skip`: the command line carries `--bare`, `--safe-mode`, `--dangerously-skip-permissions`,
+  `--allow-dangerously-skip-permissions` or `--permission-mode bypassPermissions`, or a
+  `--setting-sources` list without `project`; the environment carries `CLAUDE_CODE_SIMPLE` or
+  `CLAUDE_CODE_SAFE_MODE`; or a settings file the act would load (the managed file, your user
+  `settings.json`, the workspace's `.claude/settings.json` and `settings.local.json`, and each enabled
+  plugin's `hooks/hooks.json`) holds `disableAllHooks: true`, `permissions.defaultMode`
+  `bypassPermissions`, an `allow` rule on a gated tool, or a `PermissionRequest` hook other than the
+  dispatcher's. Remove the key the line names. Only the platform spike admits its own capture hook.
+- `worktree-pointer`: the act's worktree records its location as an absolute path, which WSL's git
+  cannot open. The preflight runs `git worktree repair --relative-paths` and reads again; it refuses
+  only when that git lacks the option or a pointer stays absolute.
+- `untrusted-hook`: for a Codex act, a hook file `.codex/hooks.json` wires whose SHA-256 is not in
+  the trusted set the Codex adapter's `hook-trust-store` row names. That row ships `unmeasured`, so
+  every Codex act is refused until a measurement fills it.
+
+**The act's environment is an allowlist.** `LAUNCH_ENV_ALLOW` keeps only the operating system's own
+variables (`PATH`, `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `SYSTEMROOT`, `SystemDrive`,
+`COMSPEC`, `PATHEXT`, `TEMP`, `TMP`, `TMPDIR`, `LANG`, `LC_ALL`, `TERM`, `USER`, `USERNAME`, `LOGNAME`,
+`SHELL`). Your session's messaging token, entrypoint and session id, every other `CLAUDE_*` variable,
+`ANTHROPIC_API_KEY` and every `GOV_SECRET_*` never reach an act; the launch then sets
+`GOV_SESSION_KIND=act` and the act's own id.
+
+**The credential order is `runtime.act-auth`**, default `["setup-token", "oauth-shared"]`. Each class
+is tried in turn, printing `credential — <class> · <outcome>`:
+
+- `setup-token` and `api-key` read the secret of that name where `runtime.secret-home` says:
+  `os-keychain` (Credential Manager on Windows, libsecret on a Linux desktop) or `env-injected` (the
+  `GOV_SECRET_<NAME>` variable your service manager hands the supervisor on a headless node). The value
+  reaches only the act's environment, as `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`.
+- `oauth-shared` passes nothing: the harness uses its own login.
+
+A missing secret, or a start that fails as expired or rejected, moves to the next class; a failure
+that looks transient, such as an overloaded API, is retried on the same class twice, apart from
+`RESUME_ATTEMPTS`. With no class left the launch is refused, `launch — refused · no-credential`. A
+list that is empty or puts `api-key` before another class is refused when the policy is read, as
+`"api-key" must be last`. gov never reads or copies the harness's own credential file.
+
+`python preflight.py --fixture` runs the planted cases over a scratch repository; `--live` launches
+one short act per class your store holds and prints each outcome, never a value.
+
 ## What the spike recorded
 
 `harnesses/claude-code.toml` holds one `[[capability]]` row per measurement, with the day it was

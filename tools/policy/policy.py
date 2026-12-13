@@ -232,7 +232,9 @@ def check_value(row, value):
             return f"member {render_json(m)} is not admitted"
         if len({render_json(m) for m in value}) != len(value):
             return f"{render_json(value)} repeats a member"
-        return None
+        # `last` (TOOL-dWellOiledMachine-37 S6): a member it names is followed by no other member
+        late = next((m for m in value[:-1] if check_member(m, allowed.get("last", []))), None)
+        return None if late is None else f"{render_json(late)} must be last"
     if t == "map":
         if not isinstance(value, dict):
             return f"{render_json(value)} is not a table"

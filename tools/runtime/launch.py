@@ -9,7 +9,8 @@ through the policy kit's `get` verb run as a bounded subprocess, since a kit imp
 (PLAY-dOrderedCharter-7); a fan above 1 is `in-session` under every value. A launch's grant is the work
 order's `permissions`, carried as exactly ONE `--settings` mapping: an untrusted workspace ignores its
 `.claude/` settings' permissions, and of two `--settings` the binary keeps the last. The argv never
-carries a permission-skipping flag.
+carries a permission-skipping flag, and `preflight.py` refuses every launch that skips hooks or
+permissions, over an environment filtered to its allowlist (TOOL-dWellOiledMachine-37).
 
 `python launch.py argv --prompt <p> --output-format <f> [--settings <JSON>]` prints the factory's argv
 as one JSON array, for a caller in another kit; it spawns nothing either.
@@ -146,12 +147,14 @@ def build_grant(grant, baseline):
     return out
 
 
-def launch_act(item, work_order, harness, env):
-    """One act's work order -> (argv, a copy of env, backend). `item` is the loop item's tag; the work
-    order carries `role`, `fan` (default 1), `schema`, `text`, `script` for a Workflow act, and
-    `permissions`, the grant in the settings file's shape, absent by default, merged with the permission
-    baseline into the one `--settings` every act launch carries; the env copy sets GOV_SESSION_KIND=act.
-    Starts nothing."""
+def launch_act(item, work_order, harness, env, workspace=None, admit_hooks=()):
+    """One act's work order -> (argv, env, backend). `item` is the loop item's tag; the work order carries
+    `role`, `fan` (default 1), `schema`, `text`, `script` for a Workflow act, and `permissions`, the grant
+    in the settings file's shape, absent by default, merged with the permission baseline into the one
+    `--settings` every act launch carries. The env is `preflight.derive_launch_env(env)` with
+    GOV_SESSION_KIND=act added after the filter. `preflight.check_launch_preflight` runs on both in
+    `workspace`, the working directory where None, a `PermissionRequest` hook command named in
+    `admit_hooks` passing its hook clause only (TOOL-dWellOiledMachine-37). Starts nothing."""
     if harness not in HARNESSES:
         raise LaunchRefused(f"launch — refused · harness {harness} has no launcher")
     fan = work_order.get("fan", 1)
@@ -165,7 +168,10 @@ def launch_act(item, work_order, harness, env):
                                    agent=work_order["role"], settings=settings)
     else:  # deny by default: a value the catalogue admitted and no branch here builds
         raise LaunchRefused(f"launch — refused · runtime.spawn-backend {json.dumps(backend)} · no launcher builds it")
-    return argv, dict(env, GOV_SESSION_KIND="act"), backend
+    import preflight   # here, not at the top: a copy of this file alone still imports (preflight imports launch)
+    out = dict(preflight.derive_launch_env(env), GOV_SESSION_KIND="act")
+    preflight.check_launch_preflight(argv, out, harness, workspace, admit_hooks)
+    return argv, out, backend
 
 
 def main(argv):

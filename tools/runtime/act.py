@@ -183,7 +183,7 @@ def build_act_launch(item, work_order, harness_name, env, repo=None, resume=None
         elif value != "yes":
             raise launch.LaunchRefused(REFUSED % ("preset-session-id", value))
         preset = value == "yes"
-    argv, env, backend = launch.launch_act(item, work_order, harness_name, env)
+    argv, env, backend = launch.launch_act(item, work_order, harness_name, env, workspace=repo)
     launch_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     node = profile.resolve_repo_fleet_tag(repo or os.getcwd()) or "none"
     key = str(work_order.get("key") or "none")
@@ -451,7 +451,8 @@ def run_fixture():
         for name, value in tables.items():
             (top / name).mkdir()
             (top / name / "claude-code.toml").write_text(TABLE % value + (EVENT if value == "returned" else ""), encoding="utf-8")
-        env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""), ACT_STUB_PID=str(top / "pid"))
+        env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
+        stub_pid = str(top / "pid")   # a fixture key, added after the launch's filter (37 S4)
         order = ORDER
         os.environ["GOV_HARNESS_TABLES"] = str(top / "claude-shaped")
         argv, aenv, _backend, act = build_act_launch("item.fx.unit", order, "claude-code", env, repo)
@@ -460,7 +461,7 @@ def run_fixture():
         check("AC2 a preset adapter launches with --session-id <uuid>, its record holding that id before the spawn",
               bool(sid) and re.fullmatch(r"[0-9a-f-]{36}", sid) and rec.get("session") == sid
               and rec.get("state") == "launching", (argv[-2:], rec))
-        rc, result = run_act(argv, dict(aenv, ACT_STUB="result"), repo)
+        rc, result = run_act(argv, dict(aenv, ACT_STUB="result", ACT_STUB_PID=stub_pid), repo)
         check("AC2 ...and run_act returns the stub's JSON result, the record ended",
               rc == 0 and isinstance(result, dict) and (read_act(act, repo) or {}).get("state") == "ended", (rc, result))
         (top / "result.json").write_text(json.dumps(result), encoding="utf-8")
@@ -499,7 +500,8 @@ def run_fixture():
         want = str(uuid.uuid4())
         got = {}
         worker = threading.Thread(target=lambda: got.update(r=run_act(argv2, dict(aenv2, ACT_STUB="delayed",
-                                                                                   ACT_STUB_SESSION=want), repo)))
+                                                                                   ACT_STUB_SESSION=want,
+                                                                                   ACT_STUB_PID=stub_pid), repo)))
         worker.start()
         time.sleep(0.4)
         early = (read_act(act2, repo) or {}).get("session"), check_act_ready(act2, repo)
@@ -519,7 +521,8 @@ def run_fixture():
         import io
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            rc3, _r = run_act(argv3, dict(aenv3, ACT_STUB="silent", GOV_ACT_START_SECONDS="2"), repo)
+            rc3, _r = run_act(argv3, dict(aenv3, ACT_STUB="silent", GOV_ACT_START_SECONDS="2", ACT_STUB_PID=stub_pid),
+                              repo)
         took = time.monotonic() - t0
         time.sleep(1)
         pid = int((top / "pid").read_text(encoding="utf-8") or 0)
