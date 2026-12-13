@@ -54,8 +54,8 @@ Folded by M3, none a design change of the store, its key or its hand-back:
   `fx-a2`; the fresh relaunch's harness args carried exactly those under `returns`; the stub spawned
   `fx-a3`, `fx-a4`, `fx-a5`; after its `witness=ok` exit the key's directory is gone; `supervise: PASS — 0 failed`.
   `--plant one-act`, `relaunch-fresh` and `relaunch-resume` pass beside it. Second pass: every other plant passed
-  but `double-tick` and `stale-claim-race`, two twenty-run plants this unit does not touch, which overran a 120 s
-  bound (PINNED 2026-12-13) and were skipped.
+  but `double-tick` and `stale-claim-race`, two twenty-run plants this unit does not touch, which
+  overran a 120 s bound (PINNED 2026-12-13) and were skipped.
 - AC7: `grep -n -A12 'name = "return"' tools/memory-tree/record-kinds.toml` prints `lifecycle = "current-state"` and
   `fields` equal to RETURN_FIELDS, and `record_kinds.check_row` over the row returns no red; the `SubagentStop` row
   of `witnesses.toml` names `returns` and `supervise.py` with no `armed-by`; `grep -n -A16 'runtime returns block
