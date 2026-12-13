@@ -41,7 +41,8 @@ its own reading `refused: opaque step template <value>`, and every row of an Azu
 `extends:` template reading `refused: opaque step extends <value>`, else `refused: unreadable credentials <name>`
 for a `$name`, `${name}`, `$(name)`,
 `$env:name` or `%name%` reference whose name holds `token`, `secret`, `password`, `passwd`, `key`, `credential`
-or `auth`, a GitLab job read with the lines of `default:`'s `before_script`, `script` and `after_script`, and of
+or `auth`, else, in a GitLab job, `refused: unreadable credentials <key>` for a line keyed `secrets:` or
+`id_tokens:`, a GitLab job read with the lines of `default:`'s `before_script`, `script` and `after_script`, and of
 a top-level `before_script:` and `after_script:`, which run in every job; `decision-doc`, one
 practice per `adr` or `decisions` directory and per tracked `DECISIONS.md`; `codeowners`; `comment-convention`,
 one practice per marker, counted by `git grep -c`; and `instruction-file`. The memory root and the kits' own tool
@@ -251,7 +252,8 @@ def read_ci_jobs(text, path) -> list:
     first line keyed by a `CI_OPAQUE_KEYS` key, `opaque step <key> <value>`, or, in a GitLab job, whose value
     opens with a `!reference` tag, `opaque step !reference <value>`, or is an alias, `opaque step alias *<name>`,
     else the first variable reference whose name holds a `CI_CREDENTIAL_WORDS` word, `unreadable credentials
-    <name>` (TOOL-dLinkedLibrary-63, TOOL-dLinkedLibrary-71 S1). A GitLab file with a top-level `include:` gives
+    <name>` (TOOL-dLinkedLibrary-63, TOOL-dLinkedLibrary-71 S1), else, in a GitLab job, the first line keyed
+    `secrets:` or `id_tokens:`, `unreadable credentials <key>` (TOOL-dLinkedLibrary-74 S18). A GitLab file with a top-level `include:` gives
     every job `opaque step include <value>` through `derive_ci_file_refusal` (TOOL-dLinkedLibrary-71 S2).
     A `!reference`, alias or merge key under `default:` refuses every job in the file.
     The nested `read_opaque_step` runs over every line below `default:`, and its first hit gives every job
@@ -442,8 +444,13 @@ def read_ci_jobs(text, path) -> list:
             if tagged and (step := read_ci_interpolation(block)):   # GitLab, the key line too (TOOL-dLinkedLibrary-89 S2)
                 return step
             names =(next(g for g in m.groups() if g) for ln in block for m in CI_VARIABLE_RE.finditer(ln))
-            return next((f"unreadable credentials {n}" for n in names if any(w in n for w in CI_CREDENTIAL_WORDS)),
-                        None)
+            if said := next((f"unreadable credentials {n}" for n in names if any(w in n for w in CI_CREDENTIAL_WORDS)),
+                            None):
+                return said
+            if tagged:   # GitLab: a credential the job's key delivers (TOOL-dLinkedLibrary-74 S18)
+                return next((f"unreadable credentials {m.group(1)}" for ln in block[1:]
+                             if (m := re.match(r"^\s*(secrets|id_tokens):(?=\s|$)", ln))), None)
+            return None
         grants = [g for g in (read_ci_grant(block), workflow_grant) if g]
         if grants:
             return "write-all" if "write-all" in grants else grants[0]
@@ -996,7 +1003,9 @@ FX_CI_TREE = {
                       "fold-script:\n  script: >\n    npm\n    publish\n"
                       "fold-tagged:\n  script: &ship >- # ship\n    npm\n    publish\n"
                       "fold-blank:\n  script: >\n    npm\n\n    publish\n"
-                      "split-item:\n  script:\n    - npm\n      publish\n",
+                      "split-item:\n  script:\n    - npm\n      publish\n"
+                      "oidc:\n  id_tokens:\n    ID_TOKEN_1:\n      aud: https://gitlab.com\n  script:\n    - ./release.sh\n"
+                      "vault:\n  secrets:\n    DB_PASS:\n      vault: production/db@ops\n  script:\n    - ./release.sh\n",
     "azure-pipelines.yml": "jobs:\n"
                            "- job: crates\n  steps:\n  - bash: |\n      cargo build\n      cargo publish\n"
                            "- job: nuget\n  steps:\n  - task: NuGetCommand@2\n"
@@ -1095,7 +1104,9 @@ FX_CI_STATES ={"AC1": {".github/workflows/release.yaml#release": "refused: npm p
                         "refused: no permissions block — default token grant unknown",
                     ".github/workflows/ci.yml#bracketed": "refused: secrets.npm_token",
                     ".github/workflows/ci.yml#inherited": "refused: secrets inherit",
-                    ".github/workflows/ci.yml#test": "importable"}}
+                    ".github/workflows/ci.yml#test": "importable"},
+                "TOOL-dLinkedLibrary-74 AC14": {".gitlab-ci.yml#oidc": "refused: unreadable credentials id_tokens",
+                                                ".gitlab-ci.yml#vault": "refused: unreadable credentials secrets"}}
 #: a `default:` whose `before_script:` publishes refuses every GitLab job, so it is a text of its own, read in
 #: process by `read_ci_jobs`, and the reasons it gives (TOOL-dLinkedLibrary-63 AC3)
 FX_CI_DEFAULT = ("default:\n  before_script:\n    - npm publish\ntest:\n  script:\n    - npm test\n",

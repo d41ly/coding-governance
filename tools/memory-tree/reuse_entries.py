@@ -25,7 +25,9 @@ prints its findings under `build-index VERDICT — reuse entry`.
 
 THE WRITES. `propose` composes the part, runs the playbook kit's `instructions_edit.py propose add` over it
 and writes the proposal record under the build, the part in a `toml` fence and the apply command; it writes
-nothing under the map. `accept` runs that apply command through the same tool, whose write
+nothing under the map, and refuses, exit 2 and nothing written, naming the record where one of the build's
+proposal records with no disposition already proposes the part, on any date and under any unit
+(TOOL-dLinkedLibrary-74 S14). `accept` runs that apply command through the same tool, whose write
 `instructions.edit` admits only with the owner's proof, and marks the record accepted only on its success,
 refusing first, exit 2 and the record unmarked, a proposal whose `gov:feature` anchor no scanned line carries
 unless `--anchor-absent-ok` is given (TOOL-dLinkedLibrary-64 S2); `reject` marks it rejected and writes no
@@ -329,7 +331,8 @@ def render_proposal_record(unit, name, rel, part, command) -> str:
 
 
 def run_propose(root, args, tool=None) -> tuple:
-    """S3 `propose`: `(lines, exit)`, the proposal record written and nothing under the map."""
+    """S3 `propose`: `(lines, exit)`, the proposal record written and nothing under the map; refused while a
+    live proposal record of the build proposes the same part (TOOL-dLinkedLibrary-74 S14)."""
     try:
         name, tail = derive_part_name(args)
     except ValueError as exc:
@@ -349,6 +352,12 @@ def run_propose(root, args, tool=None) -> tuple:
     record = build / "build" / f"{today}-build-{args.unit}-reuse-proposal-{tail}.md"
     if record.exists():
         return [f"{SAY}: refused · {record.relative_to(root).as_posix()} exists"], 2
+    title = re.compile(rf"^# .+ — reuse proposal {re.escape(name)}$", re.M)   # as render_proposal_record titles it
+    for prior in sorted((build / "build").glob("*.md")):   # TOOL-dLinkedLibrary-74 S14: a live proposal of the part
+        text = prior.read_text(encoding="utf-8").replace("\r\n", "\n") if PROPOSAL_RE.search(prior.name) else ""
+        if title.search(text) and read_disposition(text) == "proposed":
+            return [f"{SAY}: refused · {prior.relative_to(root).as_posix()} proposes part {name} with no "
+                    "disposition · nothing written"], 2
     unit = tomllib.loads(part)["unit"][0]
     flags = ["--manifest", rel, "--tag", unit["tag"], "--level", "3", "--type", "directive", "--scope",
              "reader.every", "--trigger", "always", "--budget", "line", "--text", args.text, "--owner", args.build,
@@ -434,7 +443,7 @@ FX_FEATURE = "memory/map/features/media-picker"
 FX_CONVENTION = "memory/map/conventions/one-reader.reuse.toml"
 PLANTS = ("entry", "bad-tag", "no-dossier", "bad-decision", "propose", "accept-unproven", "reject",
           "owed-new-seam", "owed-every-unit", "owed-owner-asks", "seam-call", "feature-parts", "part-ordinal",
-          "part-tag", "convention-part", "accept-unanchored")
+          "part-tag", "convention-part", "accept-unanchored", "refile-later-date")
 OWED = {"owed-new-seam": "new-seam", "owed-every-unit": "every-unit", "owed-owner-asks": "owner-asks"}
 STUB = '''import shlex, sys
 argv = sys.argv[1:]
@@ -470,6 +479,8 @@ def write_reuse_fixture(top, plant) -> pathlib.Path:
     """The plant's tree under `top`: the conf, a one-row log, the build `tFix` of three specs, the
     media-picker dossier and part, a convention part, and the plant's own files."""
     root = pathlib.Path(top, "repo")
+    yesterday = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+    refiled = f"memory/builds/{FX_BUILD}/build/{yesterday}-build-TOOL-{FX_BUILD}-2-reuse-proposal-alpha-1.md"
     files = {
         ".memory-tree.conf": 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n',
         "memory/DECISIONS.md": "# decisions\n\n## TOOL\n\n- TOOL-tFix-1 — the fixture's one row\n",
@@ -499,6 +510,9 @@ def write_reuse_fixture(top, plant) -> pathlib.Path:
                      f"memory/map/features/alpha.1{SUFFIX}": render_fixture_part("alpha.1")},
         "accept-unanchored": {"src/carried.py": "# gov" + ":feature feature.carried\nx = 1\n",
                               "stub/admit_edit.py": 'print("instructions-edit: admitted")\n'},
+        "refile-later-date": {"memory/map/features/alpha.md": "# alpha\n", refiled: render_proposal_record(
+            f"TOOL-{FX_BUILD}-2", "alpha.1", f"memory/map/features/alpha.1{SUFFIX}",
+            render_fixture_part("alpha.1", feature="alpha"), "python x/instructions_edit.py add")},
     }
     if plant in OWED:
         files[".governance/policy.toml"] = f'[reuse]\npropose = "{OWED[plant]}"\n'
@@ -611,6 +625,26 @@ def check_seam_plant(root) -> tuple:
     return lines + said, ok and rc == 0
 
 
+def check_refile_plant(root) -> tuple:
+    """TOOL-dLinkedLibrary-74 AC10: a live proposal of the part `alpha.1`, dated the day before and filed under
+    `TOOL-tFix-2`, makes `propose` of `alpha.1` exit 2 naming it and writing nothing; with a Disposition line
+    appended to it, the same call writes its record."""
+    stub, before = pathlib.Path(root, "stub/instructions_edit.py"), read_map_files(root)
+    args = argparse.Namespace(name="alpha.1", feature="alpha", convention=False, text="MUST reuse alpha.",
+                              need=["y"], anchor=["gov:feature alpha"], build=FX_BUILD, unit=FX_UNIT, decision=None)
+    held = read_proposal_records(root, research_returns.read_conf(root))
+    if len(held) != 1:
+        return [f"{SAY}: fixture refile-later-date · {len(held)} earlier records, not 1"], False
+    rel, text = held[0].relative_to(root).as_posix(), held[0].read_text(encoding="utf-8")
+    lines, rc = run_propose(root, args, stub)
+    ok = (rc == 2 and rel in lines[-1] and read_proposal_records(root, research_returns.read_conf(root)) == held
+          and held[0].read_text(encoding="utf-8") == text)
+    add_disposition(held[0], text, f"{DISPOSITION}rejected {datetime.date.today().isoformat()} — refiled")
+    said, rc = run_propose(root, args, stub)
+    ok &= rc == 0 and len(read_proposal_records(root, research_returns.read_conf(root))) == 2
+    return lines + said, ok and read_map_files(root) == before
+
+
 def check_owed_plant(root, plant) -> tuple:
     """AC4: `owed tFix` under the plant's committed value prints one unit, all three, or the owner-asks line;
     under `owed-new-seam` the key unset first, which reads `new-seam`."""
@@ -694,6 +728,8 @@ def run_fixture(plant) -> tuple:
                 lines, ok = check_write_plant(root, plant)
             elif plant == "seam-call":
                 lines, ok = check_seam_plant(root)
+            elif plant == "refile-later-date":
+                lines, ok = check_refile_plant(root)
             elif plant == "entry":
                 entries = read_reuse_entries(root)
                 lines = [f"{SAY}: fixture entry · {e['path']} · {e['state']} · {sorted(e['reuse'])}" for e in entries]

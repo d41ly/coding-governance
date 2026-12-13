@@ -390,8 +390,9 @@ def check_plant(top: Path, plant: str) -> list[str]:
     build, unit = ("tOther", "TOOL-tOther-1") if plant == "other-slug" else (FIXTURE_BUILD, FIXTURE_UNIT)
     root, stub = write_fixture(top, plant, build)
     if plant == "bad-values":   # TOOL-dLinkedLibrary-64 AC11: each value refused before any path join
-        before = read_snapshot(root)
-        for bad_build, bad_unit, named in (("..", unit, ".."), (build, f"{unit}/../y", f"{unit}/../y")):
+        before = read_snapshot(root)   # TOOL-dLinkedLibrary-74 AC22: a trailing newline, which a `$`-anchored match admits
+        for bad_build, bad_unit, named in (("..", unit, ".."), (build, f"{unit}/../y", f"{unit}/../y"),
+                                           (f"{build}\n", unit, f"{build}\n"), (build, f"{unit}\n", f"{unit}\n")):
             for verb in (run_apply, run_plan):
                 lines, rc = verb(root, FIXTURE_IDS, m.DEFAULT_DECISION_ID_RE, bad_build, bad_unit, **(
                     {"tool": stub} if verb is run_apply else {}))
