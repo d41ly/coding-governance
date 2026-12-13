@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-978 — unit 34's lexicon and install-prefix repair: four nested names in `trace.py` lead with declared verbs, and three kit paths are derived
 
-**Status:** SPECCED · rev-1 · 2026-12-13 · node a · Tier-1 · base f1a29f6d · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-13 · node a · Tier-1 · base f1a29f6d · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->

@@ -300,7 +300,7 @@ TESTPY=$(resolve_python) || { echo "stall-recorder.test: no usable python"; exit
 resolve_native() { cygpath -m "$1" 2>/dev/null || printf '%s' "$1"; }
 
 # THE KIT COPY: the hook and its module, and the runtime kit's journal writer in the sibling dir the
-# hook resolves, `../runtime/journal.py` (stall-recorder.js's JOURNAL). The runtime kit is found
+# hook resolves through stall-recorder.js's JOURNAL. The runtime kit is found
 # through the resolver, never spelled; the copy's dir name is the one the hook joins.
 RT_SRC=$(resolve_kit_dir "$TESTPY" runtime journal.py "$HERE") || { echo "stall-recorder.test: no runtime kit beside this one"; exit 2; }
 RT_SRC="$(cd "$HERE" && git rev-parse --show-toplevel)/$RT_SRC/journal.py"
@@ -337,7 +337,7 @@ run_hook() {
 }
 derive_sidecar() { printf '%s/.git/unattended/stall.fxFix.log' "$1"; }   # the retired home, never written
 # read_stall_lines <tree> — the tree's `class=stall` journal lines, through the copied `journal.py read`.
-read_stall_lines() { (cd "$1" && "$TESTPY" "$TMP/kit/runtime/journal.py" read --producer runtime --class stall 2>/dev/null) | tr -d '\r'; }
+read_stall_lines() { (cd "$1" && "$TESTPY" "$TMP/kit/runtime/${RT_SRC##*/}" read --producer runtime --class stall 2>/dev/null) | tr -d '\r'; }
 measure_lines() { read_stall_lines "$1" | grep -c ''; }
 # read_field <tree> <key> — that key's value on the tree's LAST stall line.
 read_field() { read_stall_lines "$1" | tail -n 1 | awk -F'\t' -v k="$2=" '{ for (i = 1; i <= NF; i++) if (index($i, k) == 1) print substr($i, length(k) + 1) }'; }

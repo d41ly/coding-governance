@@ -402,7 +402,7 @@ def derive_why_chain(repo, key):
     a key repeats. A key no file and no pending record holds is `("end", id, "no record")`."""
     chain, seen = [], set()
 
-    def walk(hop, key):
+    def scan_causes(hop, key):
         if key in seen:
             return
         seen.add(key)
@@ -417,9 +417,9 @@ def derive_why_chain(repo, key):
         causes += read_record_causes(repo, path) if path else []
         for nxt_hop, target in causes:
             if target and target not in ("none", "withheld"):
-                walk(nxt_hop, target)
+                scan_causes(nxt_hop, target)
 
-    walk("key", key)
+    scan_causes("key", key)
     return chain
 
 
@@ -478,11 +478,11 @@ def run_fixture():
     act_r, act_b, act_m = "act-0123456789ab", "act-0b0b0b0b0b0b", "act-0c0c0c0c0c0c"
     instance = "build.unit@1#0a1b2c3d"
 
-    def git(*argv):
+    def run_fixture_git(*argv):
         return subprocess.run(["git", "-C", str(repo), "-c", "user.email=t@e", "-c", "user.name=t", *argv],
                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=GIT_BOUND)
 
-    def put(rel, text):
+    def write_fixture_file(rel, text):
         (repo / rel).parent.mkdir(parents=True, exist_ok=True)
         (repo / rel).write_text(text, encoding="utf-8", newline="\n")
 
@@ -491,28 +491,28 @@ def run_fixture():
                            encoding="utf-8", errors="replace", timeout=300, stdin=subprocess.DEVNULL)
         return p.returncode, p.stdout.splitlines(), p.stderr
 
-    def filled(lines):
+    def check_filled(lines):
         rows = [ln for ln in lines if not ln.startswith("trace — ")]
         return bool(rows) and all(len(r.split(" · ")) >= 5 and all(c.strip() for c in r.split(" · ")) for r in rows)
 
     try:
         subprocess.run(["git", "init", "-q", "-b", "main", str(repo)], capture_output=True, timeout=GIT_BOUND)
-        git("config", "core.autocrlf", "false")
-        put(".governance/policy.toml", "[trace]\nrows = 60\n")
-        put("memory/builds/tFx/spec/2026-10-26-spec-TOOL-fx-2.md",
+        run_fixture_git("config", "core.autocrlf", "false")
+        write_fixture_file(".governance/policy.toml", "[trace]\nrows = 60\n")
+        write_fixture_file("memory/builds/tFx/spec/2026-10-26-spec-TOOL-fx-2.md",
             "# TOOL-fx-2 — a unit\n\n**Status:** INPROGRESS · rev-1 · 2026-10-26 · node a · Tier-2 · base 0123abcd · "
             "advances TOOL-fx-1\n")
         for n, (act, node, s) in enumerate(((act_r, "none", sid[1]), (act_b, "b", sid[3])), 1):
-            put("memory/builds/tFx/build/2026-10-26-build-TOOL-fx-2-act-%d.md" % n,
+            write_fixture_file("memory/builds/tFx/build/2026-10-26-build-TOOL-fx-2-act-%d.md" % n,
                 "**Serves:** act TOOL-fx-2\n\n# act %s\n\n- **Act:** %s\n- **Item:** build.unit\n- **Work-order:** "
                 "%s·task-sha 7c2a91b04e13\n- **Session:** %s\n- **Node:** %s\n- **Cause:** %s\n- **Transcript:** "
                 "transcript=claude-code:%s\n- **Caused-by:** TOOL-fx-2\n" % (act, act, instance, s, node, instance, s))
-        git("add", "-A")
-        git("commit", "-q", "-m", "fx: the unit and its acts")
-        put("work.txt", "the act's change\n")
-        git("add", "work.txt")
-        git("commit", "-q", "-m", "fx: the act's commit\n\nGov-Act: %s\nGov-Session: %s\nPass: TOOL-fx-2" % (act_r, sid[1]))
-        commit = git("rev-parse", "HEAD").stdout.strip()
+        run_fixture_git("add", "-A")
+        run_fixture_git("commit", "-q", "-m", "fx: the unit and its acts")
+        write_fixture_file("work.txt", "the act's change\n")
+        run_fixture_git("add", "work.txt")
+        run_fixture_git("commit", "-q", "-m", "fx: the act's commit\n\nGov-Act: %s\nGov-Session: %s\nPass: TOOL-fx-2" % (act_r, sid[1]))
+        commit = run_fixture_git("rev-parse", "HEAD").stdout.strip()
         act_mod.write_act_pending({"act": act_r, "item": "build.unit", "work-order": "%s·task-sha 7c2a91b04e13" % instance,
                                    "harness": "claude-code", "session": sid[1], "node": "none", "cause": instance,
                                    "epoch": "none", "transcript": "claude-code:%s" % sid[1], "state": "ended"}, repo)
@@ -528,7 +528,7 @@ def run_fixture():
         runtime.write_bytes("".join(journal.render_line(f) + "\n" for f in lines).encode("utf-8"))
 
         rc, out, err = run("trace", commit)
-        check("AC1 the commit's trace names its act and its session", rc == 0 and filled(out)
+        check("AC1 the commit's trace names its act and its session", rc == 0 and check_filled(out)
               and any(act_r in ln for ln in out) and any(sid[1] in ln for ln in out), (rc, out, err))
         rc, out, err = run("why", act_r)
         check("AC1 the refusal's why chain reaches the act's item and its unit, and the unit's ask",
@@ -537,18 +537,18 @@ def run_fixture():
               and any(ln.startswith("why — caused-by · TOOL-fx-2 · ") for ln in out)
               and out[-1:] == ["why — end · TOOL-fx-1 · no record"], (rc, out, err))
         rc, out, err = run("trace", act_b)
-        check("AC1 the other node's transcript row reads not-local: node b", rc == 0 and filled(out)
+        check("AC1 the other node's transcript row reads not-local: node b", rc == 0 and check_filled(out)
               and any(" · transcript · session · " in ln and ln.endswith("not-local: node b") for ln in out), (rc, out, err))
         rc, out, err = run("trace", sid[4])
-        check("AC1 the old stall row reads pruned", rc == 0 and filled(out)
+        check("AC1 the old stall row reads pruned", rc == 0 and check_filled(out)
               and any(" · journal · stall · " in ln and ln.endswith(" · pruned") for ln in out), (rc, out, err))
         rc, out, err = run("trace", act_m)
         rows = [ln for ln in out if not ln.startswith("trace — ")]
         check("AC2 trace.rows 60 over 75 events prints 60 rows and says the cut",
               rc == 0 and len(rows) == 60 and "trace — 15 earlier row(s) beyond trace.rows 60" in out
               and rows[-1].endswith("rule fx/74"), (rc, len(rows), out[:2], err))
-        put(".governance/policy.toml", "[trace]\nrows = \"all\"\n")
-        git("commit", "-q", "-am", "fx: every row")
+        write_fixture_file(".governance/policy.toml", "[trace]\nrows = \"all\"\n")
+        run_fixture_git("commit", "-q", "-am", "fx: every row")
         rc, out, err = run("trace", act_m)
         rows = [ln for ln in out if not ln.startswith("trace — ")]
         check("AC2 trace.rows all prints all 75", rc == 0 and len(rows) == 75 and not any("earlier row" in ln for ln in out),
@@ -558,8 +558,8 @@ def run_fixture():
 
         # AC3: the stall recorder writes its stall through the journal writer, and no sidecar.
         unattended = journal.resolve_kit_dir("unattended", "stall-recorder.js", HERE)
-        put(".unattended.conf", "MEMORY_ROOT=memory\n")
-        put("memory/builds/tFx/RUN.md", "# tFx\n\n## Run facts\nwitness: abc\nphase: BUILDING\nsession: %s\n\n## Parked\n" % sid[2])
+        write_fixture_file(".unattended.conf", "MEMORY_ROOT=memory\n")
+        write_fixture_file("memory/builds/tFx/RUN.md", "# tFx\n\n## Run facts\nwitness: abc\nphase: BUILDING\nsession: %s\n\n## Parked\n" % sid[2])
         node = shutil.which("node")
         if node is None:
             check("AC3 node runs the stall recorder", False, "no node on PATH")
@@ -571,7 +571,8 @@ def run_fixture():
                                text=True, encoding="utf-8", errors="replace", timeout=120)
             stall = [ln.fields for ln in journal.read_journal(runtime).lines
                      if ln.fields.get("class") == "stall" and ln.fields.get("session") == sid[2]]
-            sidecar = pathlib.Path(git("rev-parse", "--absolute-git-dir").stdout.strip()) / "unattended" / "stall.tFx.log"
+            git_dir = pathlib.Path(run_fixture_git("rev-parse", "--absolute-git-dir").stdout.strip())
+            sidecar = git_dir / "unattended" / "stall.tFx.log"
             check("AC3 the stall is one class=stall runtime line keyed session=, and no sidecar is written",
                   p.returncode == 0 and len(stall) == 1 and stall[0].get("slug") == "tFx"
                   and stall[0].get("error") == "rate_limit" and not sidecar.exists(), (p.returncode, p.stderr, stall))
