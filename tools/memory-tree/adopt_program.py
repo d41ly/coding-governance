@@ -276,7 +276,13 @@ def read_ci_jobs(text, path) -> list:
     whose lines before its first column-0 `---` hold a top-level `spec:` has a header document, read as blank lines,
     and a `spec:` with no `---` after it is a block of `GITLAB_JOB_WIDE_KEYS`; a job line holding `$[[` refuses the
     job by `read_ci_interpolation`, after its opaque steps, and one on any line outside every job refuses every job
-    as a job-wide block's hit does (TOOL-dLinkedLibrary-89)."""
+    as a job-wide block's hit does (TOOL-dLinkedLibrary-89). Last in each job's chain, where its own lines give no
+    reason, a credential in a block applied to it refuses the job: in GitHub the first `secrets.<name>` of the
+    workflow-level `env:`; in GitLab and Azure `unreadable credentials <name>`, `<name>` an Azure job's own `- group:`
+    item, else the first credential of a GitLab top-level `variables:` or an Azure pipeline-level one, or GitLab
+    `default:`'s `id_tokens:` or `secrets:` key, else that of the `variables:` of the nearest `- stage:` above an Azure
+    job; a credential is a variable whose name, or a reference on its lines, holds a `CI_CREDENTIAL_WORDS` word, or an
+    Azure `- group:` item, read `group <name>` (TOOL-dLinkedLibrary-79)."""
     lines =[ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
 
     def read_indent(ln):
@@ -369,7 +375,29 @@ def read_ci_jobs(text, path) -> list:
                 return None
         return None
 
+    def read_secret(block):   # the first `secrets.<name>` a block reads, `secrets.github_token` aside (TOOL-dLinkedLibrary-51 S5)
+        return next((f"secrets.{m.group(1) or m.group(2)}" for ln in block
+                     for m in re.finditer(r"secrets(?:\.([\w-]+)|\[\s*['\"]([\w-]+)['\"]\s*\])", ln)
+                     if (m.group(1) or m.group(2)) != "github_token"), None)
+
+    def read_ci_credential(at):   # the first credential of the `variables:` block at line `at` (TOOL-dLinkedLibrary-79 S2)
+        found = []   # [name or None, its lines], one per variable at the block's first child indent
+        body = [ln for ln in read_block(at)[1:] if ln.strip() and not ln.lstrip().startswith("#")]
+        least = min((read_indent(ln) for ln in body), default=0)
+        for ln in body:
+            if read_indent(ln) > least and found:
+                found[-1][1].append(ln)
+                continue
+            m = re.match(r"^\s*-\s+(name|group):\s*['\"]?([^'\"\s#]+)", ln) or re.match(r"^\s*()([\w.-]+):(?=\s|$)", ln)
+            found.append([(f"group {m.group(2)}" if m.group(1) == "group" else m.group(2)) if m else None, [ln]])
+        for name, text in found:
+            refs = (next(g for g in m.groups() if g) for ln in text for m in CI_VARIABLE_RE.finditer(ln))
+            if name and (name.startswith("group ") or any(w in n for n in [name, *refs] for w in CI_CREDENTIAL_WORDS)):
+                return name
+        return None
+
     heads, github, opaque, joined, tagged, include, extends, templates = [], False, (), [], None, None, None, {}
+    applied, stages = None, {}   # a file-level block's credential, each Azure stage's (TOOL-dLinkedLibrary-79 S1)
     inherited = None   # a job-wide block's hit, file-wide (TOOL-dLinkedLibrary-76 S2, TOOL-dLinkedLibrary-84 S2)
     joined_split = None   # the split scalar's key in a `joined` child (TOOL-dLinkedLibrary-78 S3)
     if path.endswith("azure-pipelines.yml"):
@@ -384,6 +412,14 @@ def read_ci_jobs(text, path) -> list:
         if at is not None:
             extends = next((m.group(1).strip() for ln in read_block(at)[1:]
                             if (m := re.match(r"^\s*template:(?=\s|$)(.*)$", ln))), "")
+        at = next((i for i, ln in enumerate(lines) if re.match(r"^variables:(?=\s|$)", ln)), None)
+        applied = read_ci_credential(at) if at is not None else None   # the pipeline level
+        for i, ln in enumerate(lines):   # each stage's own `variables:`, at the stage item's key column
+            if m := re.match(r"^(\s*-\s+)stage:", ln):
+                own = " " * len(m.group(1)) + "variables:"
+                at = next((n for n in range(i + 1, i + len(read_block(i)))
+                           if re.match(rf"^{own}(?=\s|$)", lines[n])), None)
+                stages[i] = read_ci_credential(at) if at is not None else None
     elif path.endswith(".gitlab-ci.yml"):
         opaque = CI_OPAQUE_KEYS["gitlab"]
         sep = next((i for i, ln in enumerate(lines) if re.match(r"^---(?=\s|$)", ln)), None)
@@ -408,6 +444,10 @@ def read_ci_jobs(text, path) -> list:
                      else [derive_block_lines(at)] if name in GITLAB_DEFAULT_KEYS else [])   # S3: a global script key
             joined += [ln for got, _key in reads for ln in got]
             joined_split = joined_split or next((key for _got, key in reads if key), None)
+            applied = applied or (read_ci_credential(at) if name == "variables" else next(   # TOOL-dLinkedLibrary-79 S2
+                (m.group(1) for i in kids if read_indent(lines[i]) == least
+                 and (m := re.match(r"^\s*(secrets|id_tokens):(?=\s|$)", lines[i].lower()))), None)
+                if name == "default" else None)
             hit = next(((i, s) for i in kids if (s := read_opaque_step([derive_ci_line(lines[i].lower())])
                                                   or read_flow_step([lines[i].lower()]))), None)   # S1: each line's whole value
             if hit:   # every line below the block, named by the innermost key holding the hit (TOOL-dLinkedLibrary-91 S6)
@@ -429,6 +469,20 @@ def read_ci_jobs(text, path) -> list:
                      if read_indent(ln) == least and (m := re.match(r"^\s*([\w.-]+):", ln))]
     top = next((i for i, ln in enumerate(lines) if re.match(r"^permissions:", ln)), None)
     workflow_grant = read_ci_grant(read_block(top)) if github and top is not None else None
+    env = next((i for i, ln in enumerate(lines) if re.match(r"^env:(?=\s|$)", ln)), None)
+    if github and env is not None:   # the workflow-level `env:` (TOOL-dLinkedLibrary-79 S1)
+        applied = read_secret(read_block(env))
+
+    def read_block_credential(i):   # the reason a block applied to the job gives, last in its chain (TOOL-dLinkedLibrary-79 S3)
+        if github:
+            return applied
+        group = next((f"group {m.group(1)}" for n in range(i + 1, i + len(read_block(i))) if not tagged
+                      and (m := re.match(r"^\s*-\s+group:\s*['\"]?([^'\"\s#]+)", lines[n].lower()))
+                      and read_parent_key(n) == "variables"), None)
+        stage = next((n for n in range(i - 1, -1, -1) if n in stages and read_indent(lines[n]) < read_indent(lines[i])),
+                     None)
+        name = group or applied or stages.get(stage)
+        return f"unreadable credentials {name}" if name else None
 
     def read_job_refusal(i):
         own, split = derive_block_lines(i)
@@ -454,10 +508,7 @@ def read_ci_jobs(text, path) -> list:
         grants = [g for g in (read_ci_grant(block), workflow_grant) if g]
         if grants:
             return "write-all" if "write-all" in grants else grants[0]
-        secret = next((f"secrets.{m.group(1) or m.group(2)}" for ln in block
-                       for m in re.finditer(r"secrets(?:\.([\w-]+)|\[\s*['\"]([\w-]+)['\"]\s*\])", ln)
-                       if (m.group(1) or m.group(2)) != "github_token"), None)
-        if secret:
+        if secret := read_secret(block):
             return secret
         if any(re.match(r"^\s*secrets:\s*inherit\s*(?:#.*)?$", ln) for ln in block):
             return "secrets inherit"
@@ -471,8 +522,8 @@ def read_ci_jobs(text, path) -> list:
         return derive_ci_file_refusal([job for _i, job in heads], f"opaque step extends {extends}".rstrip())
     if inherited:   # a job-wide block reaches every job
         return derive_ci_file_refusal([job for _i, job in heads], inherited)
-    return [(job, f"opaque step template {templates[i].lower()}".rstrip() if i in templates else read_job_refusal(i))
-            for i, job in heads]
+    return [(job, f"opaque step template {templates[i].lower()}".rstrip() if i in templates
+             else read_job_refusal(i) or read_block_credential(i)) for i, job in heads]
 
 
 def scan_practices(root, sha) -> list:
@@ -1180,6 +1231,34 @@ FX_CI_HEADERS = {
     "TOOL-dLinkedLibrary-89 AC3": ("spec:\n  inputs:\n    stage:\n      default: test\n---\n"
                                    "release:\n  script:\n    - ./release.sh\ntest:\n  script:\n    - npm test\n",
                                    {"release": "importable", "test": "importable"})}
+#: a credential in a block applied to a job rather than on its lines: a GitLab top-level `variables:` and `default:`'s
+#: `id_tokens:`, an Azure pipeline-level `variables:` and three stages' own, and a GitHub workflow-level `env:`, each
+#: case the whole file of a scratch tree of its own at its path, and the `State` each job reads (TOOL-dLinkedLibrary-79 S4)
+FX_CI_APPLIED_BLOCKS = {
+    "TOOL-dLinkedLibrary-79 AC1 variables": (
+        ".gitlab-ci.yml", "variables:\n  TWINE_PASSWORD: $PYPI_TOKEN\nrelease:\n  script:\n    - ./release.sh\n",
+        {"release": "refused: unreadable credentials twine_password"}),
+    "TOOL-dLinkedLibrary-79 AC1 default": (
+        ".gitlab-ci.yml", "default:\n  id_tokens:\n    ID_TOKEN_1:\n      aud: https://gitlab.com\n"
+                          "test:\n  script:\n    - npm test\n",
+        {"test": "refused: unreadable credentials id_tokens"}),
+    "TOOL-dLinkedLibrary-79 AC2 pipeline": (
+        "azure-pipelines.yml", "variables:\n  NUGET_API_KEY: $(nugetKey)\njobs:\n- job: publish\n  steps:\n"
+                               "  - script: ./publish.sh\n",
+        {"publish": "refused: unreadable credentials nuget_api_key"}),
+    "TOOL-dLinkedLibrary-79 AC2 stages": (
+        "azure-pipelines.yml", "stages:\n- stage: a\n  variables:\n  - name: DEPLOY_TOKEN\n    value: x\n  jobs:\n"
+                               "  - job: test_a\n    steps:\n    - script: npm test\n"
+                               "- stage: b\n  variables:\n  - group: release-vars\n  jobs:\n"
+                               "  - job: test_b\n    steps:\n    - script: npm test\n"
+                               "- stage: c\n  jobs:\n  - job: test_c\n    steps:\n    - script: npm test\n",
+        {"test_a": "refused: unreadable credentials deploy_token",
+         "test_b": "refused: unreadable credentials group release-vars", "test_c": "importable"}),
+    "TOOL-dLinkedLibrary-79 AC3": (
+        ".github/workflows/release.yml", "on: push\npermissions:\n  contents: read\n"
+                                         "env:\n  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}\njobs:\n  release:\n"
+                                         "    runs-on: ubuntu-latest\n    steps:\n      - run: ./release.sh\n",
+        {"release": "refused: secrets.npm_token"})}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
                                        "    permissions:\n      contents: read\n    steps:\n"
@@ -1359,7 +1438,8 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a scratch tree of its own, between a
     `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
     TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
-    rows its jobs, so no header document is graded as a job."""
+    rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3, each case of
+    `FX_CI_APPLIED_BLOCKS` a whole-file scratch tree of its own at its path."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
@@ -1381,17 +1461,19 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     for case, (text, rows) in FX_CI_GITLAB_DEFAULTS.items():
         said = read_ci_jobs(text, ".gitlab-ci.yml")
         check(case, said == rows, str(said))
-    trees = {}   # case -> (the whole `.gitlab-ci.yml`, {job: State})
+    trees = {}   # case -> (its path, the whole file, {job: State})
     for case, (text, state) in {**FX_CI_DEFAULT_LINES, **FX_CI_JOB_WIDE}.items():
         (first, run_first), (last, run_last) = FX_CI_PLAIN_JOBS[case.split()[0]]
-        trees[case] = (f"{first}:\n  script:\n    - {run_first}\n{text}{last}:\n  script:\n    - {run_last}\n",
-                       {first: state, last: state})
-    trees.update(FX_CI_HEADERS)   # the header written first, so each case is the whole file
-    for case, (text, states) in trees.items():
-        b = write_fixture(top / case.replace(" ", "-"), {".gitlab-ci.yml": text})
+        trees[case] = (".gitlab-ci.yml", f"{first}:\n  script:\n    - {run_first}\n{text}{last}:\n  script:\n"
+                                         f"    - {run_last}\n", {first: state, last: state})
+    trees.update({case: (".gitlab-ci.yml", text, states)   # the header written first, so each case is the whole file
+                  for case, (text, states) in FX_CI_HEADERS.items()})
+    trees.update(FX_CI_APPLIED_BLOCKS)
+    for case, (path, text, states) in trees.items():
+        b = write_fixture(top / case.replace(" ", "-"), {path: text})
         rc, out = run_tool(b, core, "adopt", "census", *unit)
         by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(b, FX_BUILD, "census")}
-        check(case, rc == 0 and by == {f".gitlab-ci.yml#{job}": s for job, s in states.items()}, out + str(by))
+        check(case, rc == 0 and by == {f"{path}#{job}": s for job, s in states.items()}, out + str(by))
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):
