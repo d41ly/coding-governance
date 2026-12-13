@@ -305,7 +305,7 @@ Run no gate leg, no suite and no bar beyond the checks above.
 
 The spec audit of units 54 to 64
 (`memory/builds/dLinkedLibrary/reviews/2026-10-27-review-TOOL-dLinkedLibrary-54-spec-audit.md`) confirmed
-19 MEDIUM and 10 LOW findings. BUILD-METHOD M4 promotes them into one batch unit, and this is it; each
+19 MEDIUM and 10 LOW findings. `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` promotes them into one batch unit, and this is it; each
 finding is its own scope item below, by report id:
 
 - MEDIUM: 1 and 34 (item M1), 3 and 23 (M2), 4 and 38 (M3), 12 (M4), 42 (M5), 11 (M6), 26 (M7), 13
