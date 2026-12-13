@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-42 — `MAP_CLI` pointed at the house index, a CLI that exists whichever way the map replay goes
 
-**Status:** DEFERRED · rev-4 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-4 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,7 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-42-deviation-422.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-42-deviation-422.md) | deviation | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-42-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-42-1-prompt-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-42-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-42-2-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-42-build-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-42-build-brief.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-42-rev4-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-42-rev4-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 |
 

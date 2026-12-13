@@ -446,3 +446,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T04:02:34Z dispatch · item c5ddea0d TOOL-dLinkedLibrary-23 · reason tools/playbook/adopt_instructions.py tools/playbook/core.py tools/playbook/instruction_units.py tools/playbook/render_playbook.py tools/playbook/kit.toml tools/govkit/registry.toml tools/memory-tree/marker-words.toml tools/loop/loop.toml tools/gate-legs.json help/adopt.md help/README.md WIRE-INTO-PROJECT.md tools/govkit/usage.toml memory/guides/SESSION-KICKOFF.md tools/run-gates/selftest-budgets.txt memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-23.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-23-acceptance-ledger.md
 
 2026-12-13T04:03:58Z brief · item TOOL-dLinkedLibrary-23 · reason 05241b9cb627 memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-23-build-brief.md
+
+2026-12-13T04:38:45Z dispatch · item 2a8f9e48 TOOL-dLinkedLibrary-42 · reason tools/govkit/steps/retire_reuse_lookup.py memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-42.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-42-acceptance-ledger.md
+
+2026-12-13T04:38:53Z brief · item TOOL-dLinkedLibrary-42 · reason 99a0302c0a4f memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-42-build-brief.md
