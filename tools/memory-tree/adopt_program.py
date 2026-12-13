@@ -31,7 +31,9 @@ with a top-level `include:` reading `refused: opaque step include <value>`, sinc
 text; a `!reference`, alias or merge key under `default:` refuses every job in the file, each reading
 `refused: opaque step <key> default:<child>`, and one in any other top-level block reaching every job,
 `variables:`, `workflow:`, `image:`, `services:`, `cache:`, `before_script:` or `after_script:`, each reading
-`refused: opaque step <key> <block>:<child>`; an Azure stage template or job template, a `- template:` item under `stages:` or `jobs:`, a census row of
+`refused: opaque step <key> <block>:<child>`; a GitLab `spec:` header document before the first `---` is never a
+job, and a `$[[` interpolation refuses the job whose lines hold it, and every job when it sits outside a job,
+`refused: opaque step inputs <name>`; an Azure stage template or job template, a `- template:` item under `stages:` or `jobs:`, a census row of
 its own reading `refused: opaque step template <value>`, and every row of an Azure file holding a top-level
 `extends:` template reading `refused: opaque step extends <value>`, else `refused: unreadable credentials <name>`
 for a `$name`, `${name}`, `$(name)`,
@@ -104,9 +106,10 @@ LINT_FILES = ((".eslintrc*", "eslint"), (".prettierrc*", "prettier"), (".editorc
               (".golangci.yml", "golangci-lint"))
 PYPROJECT_LINTERS = ("ruff", "black", "isort", "flake8", "pylint", "mypy", "pyright", "pydocstyle", "bandit")
 CI_WORKFLOWS = (".github/workflows/*.yml", ".github/workflows/*.yaml", ".gitlab-ci.yml", "azure-pipelines.yml")
-#: the GitLab top-level blocks that reach every job, none a job of its own (TOOL-dLinkedLibrary-84 S1)
+#: the GitLab top-level blocks that reach every job, none a job of its own (TOOL-dLinkedLibrary-84 S1), `spec` a
+#: header with no `---` after it (TOOL-dLinkedLibrary-89 S1)
 GITLAB_JOB_WIDE_KEYS = ("default", "variables", "workflow", "image", "services", "cache", "before_script",
-                        "after_script")
+                        "after_script", "spec")
 GITLAB_KEYS = ("stages", "include") + GITLAB_JOB_WIDE_KEYS
 #: the children of a GitLab `default:` whose lines join every job (TOOL-dLinkedLibrary-63 S1)
 GITLAB_DEFAULT_KEYS = ("before_script", "script", "after_script")
@@ -195,6 +198,20 @@ def derive_ci_line(ln) -> str:
     return re.sub(r"(?<![\w.-])(?:npx|pnpm\s+dlx|yarn\s+dlx)\s+", "", ln)
 
 
+def read_ci_interpolation(lines) -> str | None:
+    """`opaque step inputs <name>` of the first line holding a GitLab `$[[` interpolation, whose value the
+    pipeline's `spec:` header or its caller supplies: `<name>` the text after `inputs.` up to whitespace, `|` or
+    `]]`, else the trimmed text between `$[[` and `]]`, to the line's end where none closes it; None where no line
+    holds one (TOOL-dLinkedLibrary-89 S2)."""
+    for ln in lines:
+        if (at := ln.find("$[[")) >= 0:
+            rest = ln[at + 3:].lstrip()
+            name = (re.match(r"(?:(?!\]\])[^\s|])*", rest[len("inputs."):]).group(0) if rest.startswith("inputs.")
+                    else rest.split("]]", 1)[0].strip())
+            return f"opaque step inputs {name}"
+    return None
+
+
 def derive_ci_file_refusal(jobs, reason) -> list:
     """`[(job, reason)]`, every job of one CI file paired with one file-wide `reason`: the one function each
     file-wide refusal calls (TOOL-dLinkedLibrary-71 S2)."""
@@ -247,7 +264,11 @@ def read_ci_jobs(text, path) -> list:
     block's same-indent run into one line and joins each backslash-continued line in a block to the next; an
     inline scalar continued on a deeper line refuses the job, after the patterns, as `unreadable multi-line
     scalar <key>` (TOOL-dLinkedLibrary-78). A header on a list item opening with a key, `- run: |`, ends its block
-    at the key's column, so a sibling key of the step stays outside it (TOOL-dLinkedLibrary-85)."""
+    at the key's column, so a sibling key of the step stays outside it (TOOL-dLinkedLibrary-85). A GitLab file
+    whose lines before its first column-0 `---` hold a top-level `spec:` has a header document, read as blank lines,
+    and a `spec:` with no `---` after it is a block of `GITLAB_JOB_WIDE_KEYS`; a job line holding `$[[` refuses the
+    job by `read_ci_interpolation`, after its opaque steps, and one on any line outside every job refuses every job
+    as a job-wide block's hit does (TOOL-dLinkedLibrary-89)."""
     lines =[ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
 
     def read_indent(ln):
@@ -357,7 +378,10 @@ def read_ci_jobs(text, path) -> list:
                             if (m := re.match(r"^\s*template:(?=\s|$)(.*)$", ln))), "")
     elif path.endswith(".gitlab-ci.yml"):
         opaque = CI_OPAQUE_KEYS["gitlab"]
-        tagged = r"^\s*(?:-\s+)?(?:[\w.-]+:\s+)?(?:(!reference(?:\s.*)?)|\*([\w-]+))\s*$"
+        sep = next((i for i, ln in enumerate(lines) if re.match(r"^---(?=\s|$)", ln)), None)
+        if sep is not None and any(re.match(r"^spec:(?=\s|$)", ln) for ln in lines[:sep]):
+            lines[:sep + 1] = [""] * (sep + 1)   # the header document, never a job (TOOL-dLinkedLibrary-89 S1)
+        tagged =r"^\s*(?:-\s+)?(?:[\w.-]+:\s+)?(?:(!reference(?:\s.*)?)|\*([\w-]+))\s*$"
         include = next((m.group(1).lower().strip() for ln in lines if (m := re.match(r"^include:(?=\s|$)(.*)$", ln))),
                        None)
         heads = [(i, m.group(1)) for i, ln in enumerate(lines) if (m := re.match(r"^([\w][\w .-]*):\s*$", ln))
@@ -383,6 +407,8 @@ def read_ci_jobs(text, path) -> list:
                 child = (m.group(1) if m else read_parent_key(hit[0], at) or "").lower()
                 inherited = f"opaque step {hit[1][0]} {name}:{child}"
                 break
+        owned = {n for i, _job in heads for n in range(i, i + len(read_block(i)))}   # S3: a `$[[` outside every job
+        inherited = inherited or read_ci_interpolation([ln.lower() for n, ln in enumerate(lines) if n not in owned])
     else:
         github = True
         at = next((i for i, ln in enumerate(lines) if re.match(r"^jobs:\s*$", ln)), None)
@@ -407,7 +433,9 @@ def read_ci_jobs(text, path) -> list:
         if not github:
             if step := read_opaque_step(block[1:]):
                 return f"opaque step {step[0]} {step[1]}".rstrip()
-            names = (next(g for g in m.groups() if g) for ln in block for m in CI_VARIABLE_RE.finditer(ln))
+            if tagged and (step := read_ci_interpolation(block)):   # GitLab, the key line too (TOOL-dLinkedLibrary-89 S2)
+                return step
+            names =(next(g for g in m.groups() if g) for ln in block for m in CI_VARIABLE_RE.finditer(ln))
             return next((f"unreadable credentials {n}" for n in names if any(w in n for w in CI_CREDENTIAL_WORDS)),
                         None)
         grants = [g for g in (read_ci_grant(block), workflow_grant) if g]
@@ -1103,6 +1131,20 @@ FX_CI_JOB_WIDE = {
 #: the plain jobs either side of each `FX_CI_DEFAULT_LINES` and `FX_CI_JOB_WIDE` tree, and the command each runs
 FX_CI_PLAIN_JOBS = {"TOOL-dLinkedLibrary-83": (("test", "npm test"), ("lint", "npm run lint")),
                     "TOOL-dLinkedLibrary-84": (("release", "./release.sh"), ("test", "npm test"))}
+#: a GitLab `spec:` header document, then `---` and the jobs, each the whole file of a scratch tree of its own, and
+#: the `State` each job reads: an interpolation in a job, one in a job-wide block, and none (TOOL-dLinkedLibrary-89 S6)
+FX_CI_HEADERS = {
+    "TOOL-dLinkedLibrary-89 AC1": ("spec:\n  inputs:\n    cmd:\n      default: npm publish\n---\n"
+                                   "release:\n  script:\n    - \"$[[ inputs.cmd ]]\"\ntest:\n  script:\n    - npm test\n",
+                                   {"release": "refused: opaque step inputs cmd", "test": "importable"}),
+    "TOOL-dLinkedLibrary-89 AC2": ("spec:\n  inputs:\n    cmd:\n      default: npm publish\n---\n"
+                                   "variables:\n  DEPLOY_CMD: $[[ inputs.cmd ]]\n"
+                                   "release:\n  script:\n    - ./release.sh\ntest:\n  script:\n    - npm test\n",
+                                   {"release": "refused: opaque step inputs cmd",
+                                    "test": "refused: opaque step inputs cmd"}),
+    "TOOL-dLinkedLibrary-89 AC3": ("spec:\n  inputs:\n    stage:\n      default: test\n---\n"
+                                   "release:\n  script:\n    - ./release.sh\ntest:\n  script:\n    - npm test\n",
+                                   {"release": "importable", "test": "importable"})}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
                                        "      - run: pytest\n  release:\n    runs-on: ubuntu-latest\n    steps:\n"
@@ -1279,7 +1321,9 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     `FX_CI_GITLAB_DEFAULTS` read in process; and TOOL-dLinkedLibrary-83 AC1 to AC4, each case of
     `FX_CI_DEFAULT_LINES` a scratch tree of its own, between a `test` and a `lint` job, through `adopt census`; and
     TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a scratch tree of its own, between a
-    `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job."""
+    `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
+    TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
+    rows its jobs, so no header document is graded as a job."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
@@ -1301,13 +1345,17 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     for case, (text, rows) in FX_CI_GITLAB_DEFAULTS.items():
         said = read_ci_jobs(text, ".gitlab-ci.yml")
         check(case, said == rows, str(said))
+    trees = {}   # case -> (the whole `.gitlab-ci.yml`, {job: State})
     for case, (text, state) in {**FX_CI_DEFAULT_LINES, **FX_CI_JOB_WIDE}.items():
         (first, run_first), (last, run_last) = FX_CI_PLAIN_JOBS[case.split()[0]]
-        b = write_fixture(top / case.replace(" ", "-"), {
-            ".gitlab-ci.yml": f"{first}:\n  script:\n    - {run_first}\n{text}{last}:\n  script:\n    - {run_last}\n"})
+        trees[case] = (f"{first}:\n  script:\n    - {run_first}\n{text}{last}:\n  script:\n    - {run_last}\n",
+                       {first: state, last: state})
+    trees.update(FX_CI_HEADERS)   # the header written first, so each case is the whole file
+    for case, (text, states) in trees.items():
+        b = write_fixture(top / case.replace(" ", "-"), {".gitlab-ci.yml": text})
         rc, out = run_tool(b, core, "adopt", "census", *unit)
         by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(b, FX_BUILD, "census")}
-        check(case, rc == 0 and by == {f".gitlab-ci.yml#{first}": state, f".gitlab-ci.yml#{last}": state}, out + str(by))
+        check(case, rc == 0 and by == {f".gitlab-ci.yml#{job}": s for job, s in states.items()}, out + str(by))
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):

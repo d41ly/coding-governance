@@ -41,6 +41,8 @@ ranking lands.
 | `comment-convention` | `TODO(`, `FIXME` and `XXX` markers, one practice per marker, counted by `git grep -c` |
 | `instruction-file` | `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursorrules` |
 
+A GitLab `$[[ ... ]]` interpolation refuses the job whose lines hold it, and every job in the file when it sits outside a job, because its value comes from the pipeline's `spec:` header or from its caller.
+
 The memory root and gov's own installed kits are outside every class. A record's `Paths` names at most five
 paths, then `+<n>`.
 
