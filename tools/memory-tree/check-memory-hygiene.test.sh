@@ -3850,7 +3850,7 @@ field-differs|1|-shape-run-1.md · Raw · record 4 · line 3
 field-absent|1|-shape-run-1.md · Merged · record absent · line 0
 act-equal|0|exists memory/builds/bFix/build/
 act-shape-absent|1|-shape-run-1.md · Shape is missing
-act-door-refused|0|shape-run: unarmed
+act-door-refused|0|refused shape-run: Round is outside the act form's fields
 SRP
 else
   echo "skip the shape-run plants: no git on this host, so their 33 arms are UNEXERCISED here"; n_skip=$((${n_skip:-0}+33))

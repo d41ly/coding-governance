@@ -16,6 +16,11 @@ Folded by M3, no design change:
   through the unattended driver, which refuses a repository with none.
 - The plant table's row for `act-equal` asserts exit 0, red on a join, and hits the door's `exists` line, red on a
   second call writing `-shape-run-2.md`; `shape-run: green` stands in its output beside it.
+- The row for `act-door-refused` asserts exit 0 and hits the door's `Round is outside the act form's fields`
+  refusal, not `shape-run: unarmed`: a door that refuses before its form check (an unreadable build lease, as this
+  pass's first fixture run met) also leaves the check unarmed, so `unarmed` alone would pass vacuously
+  (fixture-passes-by-finding-nothing). A call that writes is red by the exit, since the check grades the written
+  form by the door's own predicate.
 
 **Evidences:** TOOL-dWellOiledMachine-962
 - AC1 — `--plant act-equal`: `wrote memory/builds/bFix/build/<date>-build-TOOL-bFix-1-shape-run-1.md key …`, the
