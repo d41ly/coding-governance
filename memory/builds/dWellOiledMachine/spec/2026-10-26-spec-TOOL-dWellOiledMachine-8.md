@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-8 — the persisted-return store, keyed per spawn site, and the shared deferral block
 
-**Status:** INPROGRESS · rev-6 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-7 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0286@459158b1 whole
 **Carries:** node:record-kind.return
@@ -211,6 +211,7 @@ harness under a parity check (layer-runtime `[spawn]`, :543-591).
 - `memory/map/features/runtime.md` and the `memory/map/generated/` renders (the store's claims and the moved symbols)
 - `.lexicon.conf` (the verb pin, raised for `pyrun.sh`'s two inline-block names)
 - `tools/workflows/tier2-review.test.sh` (AC5's runner)
+- `memory/guides/SESSION-KICKOFF.md` (the kickoff manifest's `last-audit` re-stamp, since `tools/gate-legs.json` is on its `watch:` list)
 
 ### Alternatives rejected
 
@@ -322,6 +323,7 @@ New arm: tools/runtime/supervise.py · covers AC6 · the relaunch plant staged a
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 11, 12, 13.
 - rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-6 · 2026-12-13 · §4 Files touched · §7 · the paths the first pass (run wf_315280e9-793) needed beyond the estimate, and the legs those paths trip (`runtime points registry`, `kit/dogfood doc parity`, `straggler-guard arms`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`), folded by M3 at the main loop; the pass also builds S3's pack as class `refuse`, rule `return-held`, failing open, because a `record` pack's exit 2 is never obeyed and S4's hold would never reach the agent.
+- rev-7 · 2026-12-13 · §4 Files touched · the kickoff manifest's `last-audit` re-stamp the pre-commit ratchet asks of a pass that touches the watched `tools/gate-legs.json`, found by the second pass (run wf_b555a519-10f), folded by M3 at the main loop.
 
 ## 10. Reuse audit
 
