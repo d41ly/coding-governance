@@ -158,7 +158,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-77 — the CI census plant pins a job's block under a header that carries node properties or a comment](spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md) | 24 | 2 | CLOSED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-78 — the CI census folds a `>` block as YAML folds it and joins a continued command before matching](spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md) | 24 | 2 | CLOSED | rev-3 | 2026-12-08 |
 | [TOOL-dLinkedLibrary-23 — `adopt.instructions`: an adopter's own instruction files kept verbatim as a legacy block, every harness file wired at once, each paragraph ruled once](spec/2026-10-26-spec-TOOL-dLinkedLibrary-23.md) | 25 | 2 | INPROGRESS | rev-6 | 2026-12-08 |
-| [TOOL-dLinkedLibrary-42 — `MAP_CLI` pointed at the house index, a CLI that exists whichever way the map replay goes](spec/2026-10-26-spec-TOOL-dLinkedLibrary-42.md) | 25 | 2 | INPROGRESS | rev-4 | 2026-12-13 |
+| [TOOL-dLinkedLibrary-42 — `MAP_CLI` pointed at the house index, a CLI that exists whichever way the map replay goes](spec/2026-10-26-spec-TOOL-dLinkedLibrary-42.md) | 25 | 2 | CLOSED | rev-4 | 2026-12-13 |
 | [TOOL-dLinkedLibrary-83 — the CI census tests the `default:` line's own value for an indirection, in block or flow style](spec/2026-10-27-spec-TOOL-dLinkedLibrary-83.md) | 25 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-84 — the CI census runs the indirection test over every GitLab top-level block that reaches every job, and reads the global script keys](spec/2026-10-27-spec-TOOL-dLinkedLibrary-84.md) | 25 | 2 | DEFERRED | rev-2 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-85 — the CI census reads a block-scalar header on a list item that opens with a key, the GitHub `- run: |` step](spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md) | 25 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 625 bound to this build, across 4 record folder(s).
+Records: 626 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -310,7 +310,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-08-build-TOOL-dLinkedLibrary-10-red-fix-17.md`, `2026-12-07-build-TOOL-dLinkedLibrary-11-red-fix-16.md` and 15 more under build/ |
 | widen | `2026-12-07-build-TOOL-dLinkedLibrary-7-widen-17.md`, `2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14.md` and 18 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
-| logs | `2026-12-08-build-TOOL-dLinkedLibrary-9-acceptance-ledger.md`, `2026-12-08-build-TOOL-dLinkedLibrary-78-acceptance-ledger.md` and 61 more under build/ |
+| logs | `2026-12-13-build-TOOL-dLinkedLibrary-42-acceptance-ledger.md`, `2026-12-08-build-TOOL-dLinkedLibrary-9-acceptance-ledger.md` and 62 more under build/ |
 | open asks | `BACKLOG.md`, 11 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

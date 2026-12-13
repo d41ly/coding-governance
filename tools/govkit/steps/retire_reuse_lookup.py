@@ -9,8 +9,10 @@ file `reuse-lookup.agent.md` out of the target's codebase-map kit directory, and
 `.unattended.conf` `MAP_CLI=` line whose value names `reuse_lookup.py` at `house_index.py` beside it,
 every other byte of the conf kept. Its before-image is written first through
 `upgrade_steps.write_before_image`. The DOWN restores each path from that image through
-`upgrade_steps.write_from_before_image`. The WITNESS exits 0 when both files are absent and `MAP_CLI`
-names no lookup, which is the step applied.
+`upgrade_steps.write_from_before_image`. The WITNESS exits 0 when both files are absent, `MAP_CLI`
+names no lookup, and each `MAP_CLI` value naming `house_index.py` names a file under the target through
+`upgrade_steps.check_contained`, which is the step applied; it prints each value that names no file.
+A blank `MAP_CLI`, one naming any other file, and a target with no conf add no condition.
 
 THE KIT DIRECTORY is read, never guessed: the directory of a `MAP_CLI` naming the lookup, and the one
 `upgrade_steps.resolve_kit_dir` answers for the kit's `map_lib.py` in the target (its receipt row, else
@@ -18,7 +20,8 @@ the root probe). A target holding neither file and no `MAP_CLI` naming the looku
 its pass has retired them, is an up that exits 0 writing nothing.
 
 Exit 0 done, 1 refused naming the path (nothing written), 2 a usage error.
-WHAT IT DOES NOT CHECK: that `house_index.py` exists where `MAP_CLI` now points (TOOL-dLinkedLibrary-42).
+WHAT IT DOES NOT CHECK: that a `MAP_CLI` naming any file but `house_index.py` names a file, nor the
+value the before-image recorded.
 """
 
 import importlib.util
@@ -52,15 +55,15 @@ STEPS = load_steps()
 Refusal = STEPS.Refusal
 
 
-def parse_lookup_cli(line: bytes):
-    """The `MAP_CLI_LINE` match of `line` where its value's last path segment is the lookup, else None."""
+def parse_lookup_cli(line: bytes, name: str = LOOKUP):
+    """The `MAP_CLI_LINE` match of `line` where its value's last path segment is `name`, else None."""
     m = MAP_CLI_LINE.match(line)
-    return m if m and m[2].replace(b"\\", b"/").split(b"/")[-1] == LOOKUP.encode() else None
+    return m if m and m[2].replace(b"\\", b"/").split(b"/")[-1] == name.encode() else None
 
 
-def read_lookup_clis(data: bytes | None) -> list[str]:
-    """Each `MAP_CLI` value of the conf's bytes that names the lookup."""
-    hits = [parse_lookup_cli(ln) for ln in (data or b"").split(b"\n")]
+def read_lookup_clis(data: bytes | None, name: str = LOOKUP) -> list[str]:
+    """Each `MAP_CLI` value of the conf's bytes whose last path segment is `name`, the lookup by default."""
+    hits = [parse_lookup_cli(ln, name) for ln in (data or b"").split(b"\n")]
     return [m[2].decode("utf-8", "replace") for m in hits if m]
 
 
@@ -131,14 +134,22 @@ def cmd_down(target: pathlib.Path) -> int:
 
 
 def cmd_witness(target: pathlib.Path) -> int:
-    """Exit 0 when neither file is held and no `MAP_CLI` names the lookup, naming each path left."""
+    """Exit 0 when neither file is held, no `MAP_CLI` names the lookup and each `MAP_CLI` naming
+    `house_index.py` names a file under the target (TOOL-dLinkedLibrary-42 S2), naming each path or
+    value left."""
     left = derive_paths(target)
     for rel in left:
         print(f"retire-reuse-lookup: witness · {rel} " + ("names the lookup in MAP_CLI" if rel == CONF else "is present")
               + ": not applied")
-    if not left:
-        print("retire-reuse-lookup: witness · no lookup file and no MAP_CLI naming it: applied")
-    return 1 if left else 0
+    conf = target / CONF
+    data = conf.read_bytes() if conf.is_file() else None
+    dangling = [v for v in read_lookup_clis(data, HOUSE_INDEX) if not STEPS.check_contained(target, v).is_file()]
+    for value in dangling:
+        print(f"retire-reuse-lookup: witness · MAP_CLI={value} names no file under the target: not applied")
+    if not left and not dangling:
+        print("retire-reuse-lookup: witness · no lookup file, no MAP_CLI naming it, and every MAP_CLI naming "
+              f"{HOUSE_INDEX} names a file: applied")
+    return 1 if left or dangling else 0
 
 
 def main(argv: list[str]) -> int:
