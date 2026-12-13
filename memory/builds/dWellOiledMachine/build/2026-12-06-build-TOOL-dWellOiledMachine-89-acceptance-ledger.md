@@ -30,14 +30,15 @@ Folded by M3, none a design change:
 - AC1: `--plant fresh-node`: `gov/` removed from the clone's git common dir; one tick made `gov/supervisors/`, printed
   one `started` and no `starting elsewhere`; `supervise: PASS — 0 failed`.
 - AC2: `--plant claim-unwritable`: `gov/supervisors` a regular file; the tick printed one
-  `supervisor — fx · not started · cannot make <common dir>/gov/supervisors: mkdir: cannot create directory ...: File
-  exists`, no `starting elsewhere` and no `started`; `supervise: PASS — 0 failed`.
+  `supervisor — fx · not started · cannot make <common dir>/gov/supervisors: <mkdir's stderr>`, the stderr
+  reading `File exists`, no `starting elsewhere` and no `started`; `supervise: PASS — 0 failed`.
 - AC3: `--plant double-tick`: twenty runs, each over a fresh node, two ticks started together; every run printed
   one `started`, wrote one `running` line to the supervisor's log, and the other tick read its rival;
   `supervise: PASS — 0 failed`.
 - S2, by a direct probe over the same fixture (`python -c` building `Fixture()`): `gov/supervisors/` a directory and
-  `fx.starting` a regular file; the tick printed `supervisor — fx · not started · claim
-  <common dir>/gov/supervisors/fx.starting not created` and no `starting elsewhere`.
+  `fx.starting` a regular file; the tick printed
+  `supervisor — fx · not started · claim <common dir>/gov/supervisors/fx.starting not created` and no
+  `starting elsewhere`.
 
 Owed to the main loop at the close:
 - the `New arm:` line's RED-first observation: the plants against 78 S3's bare `mkdir` with no parent made and every
