@@ -339,12 +339,12 @@ the generator already defines an `apply_region` of another signature); the `mark
   removes the file before writing the alias (:133-140); govkit runs the script with no flags
   (`tools/agent-instructions/kit.toml:36-38`).
 - `build_region` keeps every authored byte before and after the `gov:playbook` region and replaces
-  only its contents (`tools/playbook/render_playbook.py:757-775`), so bytes in the charter's tail
+  only its contents (`tools/playbook/render_playbook.py@c1c4db56:757-775`), so bytes in the charter's tail
   survive every re-render.
 - `instructions.legacy` allows `shrink-only` and `refuse`, default `shrink-only`, owner dOrderedCharter
-  (`tools/policy/catalogue.toml:1361-1365`); v2's strict preset sets `refuse` (v2:1680).
+  (`tools/policy/catalogue.toml@c95b2e7f:1361-1365`); v2's strict preset sets `refuse` (v2:1680).
 - A `project-owned` rule means "the target authors it — gov supplies no bytes for this source, ever"
-  (`tools/govkit/govkit.py:406`), the carve-out the codebase-map and workflows kits already use.
+  (`tools/govkit/govkit.py@ad5cb225:406`), the carve-out the codebase-map and workflows kits already use.
 - TOOL-dWitnessedBar-18 §4 registers `instructions-legacy` at `tools/playbook/instructions-legacy.txt`,
   shrink-only, key `site · path`, in `tools/playbook/kit.toml`.
 
@@ -525,7 +525,7 @@ New arm: tools/playbook/adopt_instructions.py --selftest (the `adopt instruction
   (c) gov's engine file, rewritten at every update. (b) splits one population into two homes and two
   readers; (c) loses every adopter row at its first update. RESOLVED (agent, 2026-10-26, delegated):
   (a), rung 3, by the tie-break: reuse of govkit's `project-owned` carve-out
-  (`tools/govkit/govkit.py:406`), one population, one home, one reader. widens: none · relaxes: none
+  (`tools/govkit/govkit.py@ad5cb225:406`), one population, one home, one reader. widens: none · relaxes: none
 - **F2 — Where does the legacy block sit?** Options: (a) in the charter's authored tail, after the
   `gov:playbook` region; (b) inside the region, re-emitted at each render from a stored copy. (b) is a
   second copy of the adopter's bytes. RESOLVED (agent, 2026-10-26, delegated): (a), rung 3:
@@ -557,8 +557,8 @@ New arm: tools/playbook/adopt_instructions.py --selftest (the `adopt instruction
 ## 10. Reuse audit
 
 The seams extended are the renderer's `entry-files` scope and render gate (PLAY-dOrderedCharter-20
-S5, S8) over `build_region` (`tools/playbook/render_playbook.py:757`), whose authored tail holds the
-block; govkit's `project-owned` role (`tools/govkit/govkit.py:406`); the region factory (I14);
+S5, S8) over `build_region` (`tools/playbook/render_playbook.py@c1c4db56:757`), whose authored tail holds the
+block; govkit's `project-owned` role (`tools/govkit/govkit.py@ad5cb225:406`); the region factory (I14);
 TOOL-dLinkedLibrary-8's `adopt` dispatcher, `ruling` kind and `--imported-from`; and the instruction
 command `instructions_edit.py add --manifest overlay` (PLAY-dOrderedCharter-15 S2), each line at base
 verified by reading it. `python tools/codebase-map/reuse_lookup.py "wire an existing harness

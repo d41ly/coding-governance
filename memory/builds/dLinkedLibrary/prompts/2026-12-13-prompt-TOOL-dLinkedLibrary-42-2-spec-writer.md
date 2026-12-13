@@ -221,7 +221,7 @@ finding **id 8 at HIGH**, report item **R6**. No other id shares the item.
 `TOOL-dLinkedLibrary-3` S3 points `MAP_CLI`, and its S6 upgrade step points every adopter's, at
 `tools/memory-tree/gov_map.py`. TOOL-dTotalRecall-14 builds that file only on TOOL-dTotalRecall-17's `win`
 (its S1 and AC1); on `lose` it is held unbuilt. `reuse-probed` and the stale-dossier reader test
-`[ -f "$ROOT/$MAP_CLI" ]` (`tools/unattended/unattended.sh:10558`, :12035), so on `lose` the item takes its
+`[ -f "$ROOT/$MAP_CLI" ]` (`tools/unattended/unattended.sh@2c9ec03f:10558`, :12035), so on `lose` the item takes its
 announced skip for ever, reuse evidence is never graded at close, and the upgrade witness passes while
 every adopter's `MAP_CLI` names nothing.
 
@@ -264,7 +264,7 @@ adopted. It repairs `TOOL-dLinkedLibrary-3` and builds one step after it (order 
 ### Evidence
 
 - `.unattended.conf:190` reads `MAP_CLI="tools/codebase-map/reuse_lookup.py"` at base.
-- `tools/unattended/unattended.sh:12035` counts `MAP_CLI` as a probe kit only when `[ -f "$ROOT/$MAP_CLI" ]`,
+- `tools/unattended/unattended.sh@2c9ec03f:12035` counts `MAP_CLI` as a probe kit only when `[ -f "$ROOT/$MAP_CLI" ]`,
   and :12037 prints the skip otherwise.
 - TOOL-dTotalRecall-14 S1: "on `**Verdict:** lose` this unit is not built"; its AC1 greps the verdict
   record for `win` before any code.
