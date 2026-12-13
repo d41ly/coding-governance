@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-23 — `adopt.instructions`: an adopter's own instruction files kept verbatim as a legacy block, every harness file wired at once, each paragraph ruled once
 
-**Status:** DEFERRED · rev-6 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-6 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0260@c677f704 whole
 **Carries:** node:item.adopt.instructions
@@ -23,6 +23,7 @@
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-23-1-prompt-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-23-1-prompt-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-23-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-23-2-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-23-rev6-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-23-rev6-brief.md) | journal | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-23-build-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-23-build-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
 <!-- /gen:spec-records -->
