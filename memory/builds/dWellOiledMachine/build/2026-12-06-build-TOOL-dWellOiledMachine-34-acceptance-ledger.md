@@ -17,10 +17,10 @@ the main loop at the close: each arm's RED-first observation, and the legs secti
   one `trace` or `why` call and printed `trace: ok` for four checks. The commit's trace names its act
   and session. The refusal's why chain reaches the act's item, its unit and the unit's ask. The other
   node's transcript row reads `not-local: node b`, and the old stall row reads `pruned`. The fixture
-  checked every row it printed for an empty cell, and took about 9 s.
+  checked every row it printed for an empty cell, and took about 9 s. (PINNED 2026-12-13)
 - AC2 — `trace — 15 earlier row(s) beyond trace.rows 60` — with the planted `trace.rows = 60` and
-  75 events, the same fixture printed that cut line and 60 rows (`trace: ok · AC2 trace.rows 60 over
-  75 events prints 60 rows and says the cut`). Under `all` it printed all 75. A key with a leading dash
+  75 events, the same fixture printed that cut line and 60 rows (`trace: ok · AC2 trace.rows 60 over (PINNED 2026-12-13)
+  75 events prints 60 rows and says the cut`). Under `all` it printed all 75. A key with a leading dash (PINNED 2026-12-13)
   was refused.
 - AC3 — `last-stall:` — before `stall-recorder.js` was re-pointed, the fixture's AC3 check printed
   FAIL: no stall line was written. After it, the check printed `trace: ok`: one `class=stall` line in
