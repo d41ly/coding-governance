@@ -46013,6 +46013,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "run_plant_empty_claim",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_empty_seed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -46071,6 +46076,11 @@
       "id": "run_plant_ignored_conf",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_incomplete_claim",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_plant_integrate",
@@ -46228,6 +46238,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_torn_claim",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_trust",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -46291,6 +46306,11 @@
       "id": "run_plant_write",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_plant_young_empty_claim",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_planted",

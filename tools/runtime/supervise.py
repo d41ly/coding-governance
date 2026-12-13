@@ -8,8 +8,8 @@ act and running command items only through their adapter rows.
     python supervise.py --check-adapters [<points file>]             every point.command-adapters row through
                                                                      check_command_adapter_row: 0 · 1 a refused row · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
-    python supervise.py --fixture [--plant <case>]                   AC1 to AC8, and TOOL-dWellOiledMachine-78's
-                                                                     AC1 to AC4, over a scratch install
+    python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
+                                                                     AC4 and 80's AC1 to AC3, over a scratch install
 
 THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
 tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
@@ -1165,13 +1165,52 @@ def run_plant_stale_claim(fx):
              two.count(f"{SAY} — fx · started") == 1 and not left, (two[-600:], left))]
 
 
+def run_plant_incomplete_claim(fx, tick, age):
+    """TOOL-dWellOiledMachine-80: a claim whose `tick` file is absent (tick None) or torn, its directory `age`
+    seconds old, the tick's tick output and the claims left beside the pid file."""
+    fx.set_position({"answer": "awaiting"})
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
+    claim.mkdir(parents=True)
+    if tick is not None:
+        (claim / "tick").write_text(tick, encoding="utf-8", newline="\n")
+    then = time.time() - age
+    os.utime(claim, (then, then))   # after the write, which moved the directory's mtime
+    out = fx.run_tick()
+    return out, [p.name for p in claim.parent.iterdir() if ".starting" in p.name]
+
+
+def run_plant_empty_claim(fx):
+    out, left = run_plant_incomplete_claim(fx, None, 180)
+    return [("80 AC1 an empty claim three minutes old is reaped as incomplete and one supervisor starts",
+             f"{SAY} — fx · claim reaped · incomplete, " in out and out.count(f"{SAY} — fx · started") == 1
+             and not left, (out[-600:], left))]
+
+
+def run_plant_torn_claim(fx):
+    dead = subprocess.Popen([sys.executable, "-c", "pass"], stdin=subprocess.DEVNULL)
+    dead.wait(timeout=BOUND)
+    out, left = run_plant_incomplete_claim(fx, f"{dead.pid} garbage\n", 180)
+    return [("80 AC2 a claim whose stamp reads garbage, three minutes old, is reaped and one supervisor starts",
+             f"{SAY} — fx · claim reaped · incomplete, " in out and out.count(f"{SAY} — fx · started") == 1
+             and not left, (out[-600:], left))]
+
+
+def run_plant_young_empty_claim(fx):
+    out, left = run_plant_incomplete_claim(fx, None, 10)
+    return [("80 AC3 an empty claim ten seconds old holds: starting elsewhere, nothing started",
+             f"{SAY} — fx · starting elsewhere" in out and "started ·" not in out and "claim reaped" not in out
+             and left == ["fx.starting"], (out[-600:], left))]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
           "takeover": run_plant_takeover, "kill-restart": run_plant_kill_restart, "adapters": run_plant_adapters,
           "shared-row": run_plant_shared_row, "double-tick": run_plant_double_tick,
           "recycled-pid": run_plant_recycled_pid, "unknown-probe": run_plant_unknown_probe,
-          "stale-claim": run_plant_stale_claim}
+          "stale-claim": run_plant_stale_claim, "empty-claim": run_plant_empty_claim,
+          "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim}
 
 
 def run_fixture(plant=None) -> int:

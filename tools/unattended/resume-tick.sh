@@ -757,7 +757,8 @@ run_journal_prune() {
 # claimed by one `mkdir` of `<slug>.starting` beside the pid file, holding the tick's pid and stamp in
 # `tick`, and the tick that loses it prints `supervisor — <slug> · starting elsewhere`. The winner
 # re-reads the pid file under the claim, and removes the claim once the pid file names the new pid.
-# `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
+# A claim with no whole pid and stamp older than two beats is reaped, printing `supervisor — <slug> ·
+# claim reaped · incomplete, <age>s old` (TOOL-dWellOiledMachine-80). `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
 # lease prints none. How many restarts an hour allows is TOOL-dWellOiledMachine-47's.
 RS_COMMON=""
 run_supervisors() {
@@ -783,7 +784,9 @@ run_supervisors() {
     mkdir -p "${pidf%/*}" || { echo "supervisor — $name · not started: ${pidf%/*} cannot be created"; continue; }
     if ! mkdir "$claim" 2>/dev/null; then
       { check_supervisor_claim_stale "$claim" && mv -T "$claim" "$claim.stale.$$" 2>/dev/null \
-          && rm -rf "$claim.stale.$$" && mkdir "$claim" 2>/dev/null; } \
+          && rm -rf "$claim.stale.$$" \
+          && { [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · incomplete, ${CS_AGE}s old"; } \
+          && mkdir "$claim" 2>/dev/null; } \
         || { echo "supervisor — $name · starting elsewhere"; continue; }
     fi
     printf '%s %s\n' "$$" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$claim/tick"
@@ -810,16 +813,26 @@ check_supervisor_live() { # slug · pid file
 }
 
 # A CLAIM LEFT BY A DEAD TICK (78 S4): its `tick` file's pid reads `no` and its stamp is older than two
-# of the supervisor's beats, read off supervise.py's SUPERVISOR_BEAT_SECONDS. A claim with no readable
-# `tick` file is not stale here (TOOL-dWellOiledMachine-80's incomplete-claim arm), and the pid is the
+# of the supervisor's beats, read off supervise.py's SUPERVISOR_BEAT_SECONDS. A claim whose pid or stamp
+# is missing, empty or unparseable — a tick that died between its `mkdir` and its write — is INCOMPLETE
+# (TOOL-dWellOiledMachine-80): stale once the directory itself is older than two beats, by the
+# `find -maxdepth 0 -mmin` reading the library's dir-lock age arm takes, its age in seconds left in
+# CS_AGE for the reap line; younger, its writer may still be writing, so it holds. The pid is the
 # tick's `$$`, which TOOL-dWellOiledMachine-90 reads as the Windows pid. -> 0 stale, 1 not.
+CS_AGE=""
 check_supervisor_claim_stale() { # claim directory
-  local tpid tutc beat cutoff
-  IFS=' ' read -r tpid tutc 2>/dev/null < "$1/tick" || return 1
-  tutc=${tutc%$'\r'}
-  [ "$(check_pid_alive "$tpid")" = no ] || return 1
+  local tpid="" tutc="" beat cutoff
+  CS_AGE=""
   beat=$(sed -n 's/^SUPERVISOR_BEAT_SECONDS = \([0-9][0-9]*\).*/\1/p' "$RK_DIR/supervise.py")
-  [ -n "$beat" ] && [ -n "$tutc" ] || return 1
+  [ -n "$beat" ] || return 1
+  { IFS=' ' read -r tpid tutc < "$1/tick"; } 2>/dev/null
+  tutc=${tutc%$'\r'}
+  if ! [[ $tpid =~ ^[0-9]+$ && $tutc =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+    [ -n "$(find "$1" -maxdepth 0 -mmin +$(( (2 * beat + 59) / 60 )) 2>/dev/null)" ] || return 1
+    CS_AGE=$(date -r "$1" +%s 2>/dev/null) || return 1
+    CS_AGE=$(( EPOCHSECONDS - CS_AGE )); return 0
+  fi
+  [ "$(check_pid_alive "$tpid")" = no ] || return 1
   cutoff=$(date -u -d "@$(( EPOCHSECONDS - 2 * beat ))" +%Y-%m-%dT%H:%M:%SZ)
   [ "$tutc" \< "$cutoff" ]
 }

@@ -495,3 +495,11 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T04:19:33Z dispatch · item 18890fbd TOOL-dWellOiledMachine-78 · reason tools/runtime/resume-tick.sh tools/runtime/supervise.py tools/unattended/resume-tick.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-78-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-78.md
 
 2026-12-13T04:23:58Z brief · item TOOL-dWellOiledMachine-78 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T05:43:51Z dispatch · item 35c6a4fd TOOL-dWellOiledMachine-56 · reason help/roles.md help/runtime.md memory/builds/dWellOiledMachine/README.md tools/policy/catalogue.toml tools/roles/roles_lib.py tools/runtime/harness.py tools/runtime/harnesses/claude-code.toml tools/runtime/harnesses/codex.toml tools/runtime/launch.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-56-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-56.md
+
+2026-12-13T05:51:36Z dispatch · item 35c6a4fd TOOL-dWellOiledMachine-80 · reason tools/runtime/supervise.py tools/unattended/resume-tick.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-80-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-80.md
+
+2026-12-13T05:55:24Z brief · item TOOL-dWellOiledMachine-80 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-13T05:57:10Z brief · item TOOL-dWellOiledMachine-56 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
