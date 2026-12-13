@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 265585cedf2f086c1f99977e17fb89371e076094
-phase: SPECCING
+witness: b87cd0976ac67dbfa34ae6a646a487155a6cd5e3
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/silly-heisenberg-a9d159
@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 
 ## Parked
+
+2026-12-13T23:44:05Z brief · item TOOL-dFreeFlow-1 · reason a3e6692cab69 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md
+
+2026-12-13T23:45:41Z dispatch · item b87cd097 TOOL-dFreeFlow-1 · reason memory/builds/dFreeFlow/build memory/builds/dFreeFlow/BACKLOG.md memory/builds/dFreeFlow/README.md

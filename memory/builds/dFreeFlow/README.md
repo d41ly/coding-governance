@@ -53,13 +53,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dFreeFlow-1 — the drag census: what slows the spec, build and review flow, measured from history and each drag disposed](spec/2026-12-14-spec-TOOL-dFreeFlow-1.md) | 1 | 1 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dFreeFlow-1 — the drag census: what slows the spec, build and review flow, measured from history and each drag disposed](spec/2026-12-14-spec-TOOL-dFreeFlow-1.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-14 |
 | [TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building](spec/2026-12-14-spec-TOOL-dFreeFlow-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch](spec/2026-12-14-spec-TOOL-dFreeFlow-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |

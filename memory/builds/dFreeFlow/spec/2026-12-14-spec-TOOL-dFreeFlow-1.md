@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-1 — the drag census: what slows the spec, build and review flow, measured from history and each drag disposed
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-1 · base c9e179d5 · streams tooling · records-only · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-1 · base c9e179d5 · streams tooling · records-only · order 1
 
 <!-- gen:spec-records -->
 
