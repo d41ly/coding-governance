@@ -1550,8 +1550,6 @@ SLOT_CAP = 16384
 CORPUS_SIZE = 2
 CORPUS_FILES = 5
 CORPUS_KITS = 2
-#: A shell segment reading the files it names (TOOL-dLinkedLibrary-16 section 4 "The counts").
-FILE_READ_PROGRAMS = frozenset({"cat", "head", "tail", "sed", "awk", "less", "wc"})
 #: A `code_record.py neighbourhood` row's file: a definition row opens with its path, a colon and its line range,
 #: a sibling row with its path alone, and either is followed by the ` · ` separator.
 SLOT_ROW = re.compile(r"^(.+?)(?::\d+-\d+)? · ")
@@ -1657,10 +1655,11 @@ def render_code_slot(clone, seed, cap=SLOT_CAP):
 
 def measure_read_files(path, population):
     """The paths of `population` one builder transcript read (TOOL-dLinkedLibrary-16 S5): each `Read` call's
-    `file_path`, and each word of a shell segment `extract_segments` reads whose program is a FILE_READ_PROGRAMS
-    member. A word names a path of P when it equals it or ends `/<path>`, so a clone's absolute path reads as
-    its tracked path; each path counts once. A `sed -i` operand counts too, since an in-place edit reads its
-    file first. Not read: a path a `Grep` or `Glob` printed, and a read nested in `bash -c`."""
+    `file_path`, and each path word runlog's `derive_read_paths` reads off a shell command, the one definition of
+    a shell read the read hook's notes take too (TOOL-dLinkedLibrary-52 S51). A word names a path of P when it
+    equals it or ends `/<path>`, so a clone's absolute path reads as its tracked path; each path counts once. A
+    `sed -i` operand counts too, since an in-place edit reads its file first. Not read: a path a `Grep` or `Glob`
+    printed, and a read nested in `bash -c`."""
     ex = resolve_runlog_extract()
     words = set()
     for kind, _id, name, value in read_transcript_calls(path):
@@ -1669,9 +1668,7 @@ def measure_read_files(path, population):
         if name == "Read":
             words.add(value.get("file_path"))
         elif name in ex.SHELL_TOOLS and isinstance(value.get("command"), str):
-            for seg, _sep in ex.extract_segments(value["command"]):
-                if derive_segment_program(ex, seg)[0] in FILE_READ_PROGRAMS:
-                    words.update(seg)
+            words.update(ex.derive_read_paths(value["command"]))
     names = {w.replace("\\", "/") for w in words if isinstance(w, str)}
     # ponytail: P times the words read, a few hundred by a few hundred per run
     return {p for p in population if any(n == p or n.endswith("/" + p) for n in names)}

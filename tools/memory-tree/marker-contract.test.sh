@@ -278,6 +278,25 @@ sys.exit(not (any(ln.strip() == strip for ln in block) and G.check_marker_line i
 printf 'head\r\n%s\r\nbody\r\n%s\r\ntail\r\n' "$O" "$C" > "$T/case.md"
 [ "$(py_verdict "$T/case.md")" = accept ] || { echo "FAIL [one trailing CR] python rejected a CRLF document"; st=1; }
 
+# ---- A BODY HOLDING A MARKER LINE (TOOL-dLinkedLibrary-52 AC24). `set_region` refuses, naming the body line,
+# ---- a body line that is the open or the close marker, labelled or not, so one write never leaves a pair no
+# ---- later read accepts; the region_py block `tree_lib.py` carries is the factory's Python twin. RED with the
+# ---- body loop dropped from `set_region`, which writes the body whole.
+ncase=$((ncase+1))
+"$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import tree_lib as L
+o, c = sys.argv[2], sys.argv[3]
+text = chr(10).join(["head", o, "old", c, "tail", ""])
+said = []
+for body in (o + chr(10), "x" + chr(10) + c + " src=y" + chr(10)):
+    try:
+        L.set_region(text, o, c, body)
+        said.append("written")
+    except L.RegionError as e:
+        said.append(e.rule if str(e).startswith("body line ") else "unnamed")
+if said != ["body", "body"]:
+    sys.exit("set_region said %r" % said)' "$KIT_MT" "$O" "$C" || {
+  echo "FAIL [marker-bearing body] set_region wrote a body holding its own marker line, or refused it without naming the body line"; st=1; }
+
 # ---- NO MUTATION. Counting markers cannot see a rewrite — a permissive reader re-emits exactly one
 # ---- bare marker, so the count is identical whether the author's line survived or not. Compare the
 # ---- rendered marker LINES against the input, on the documents a permissive reader would rewrite.

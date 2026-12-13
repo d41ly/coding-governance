@@ -8,6 +8,7 @@
     python <prefix>/memory-tree/gotchas.py --for-paths [--base <rev>] <path>...   # the same checklist, no diff yet
     python <prefix>/memory-tree/gotchas.py --observe <class>|--all  # run a class's leg clean and planted, write `observed:`
     python <prefix>/memory-tree/gotchas.py --front-matter          # each class record's from: and its line, JSON
+    python <prefix>/memory-tree/gotchas.py --leg-names             # LEG_MANIFEST's leg names, one per line
     python <prefix>/memory-tree/gotchas.py --selftest
 
 A CLASS'S GATE STATUS IS DERIVED, NEVER DECLARED (TOOL-dLinkedLibrary-24). A class is `gated` only
@@ -71,7 +72,7 @@ BEGIN, END = "<!-- BEGIN GENERATED -->", "<!-- END GENERATED -->"
 # A path-ish token inside backticks: at least one `/`, or a known source extension.
 ANCHOR_RE = re.compile(r"`([^`\s]+(?:/[^`\s]*|\.(?:md|py|sh|js|json|ts|toml|yml|yaml|conf|txt)))`")
 # `note` left the set (TOOL-dLinkedLibrary-25 S8): no record carried it, and `parse_front_matter`
-# names its remedy, `kind: class` with `No machine gate.`, to a record that still does.
+# names its remedy, `kind: class`, to a record that still does (TOOL-dLinkedLibrary-52 S29).
 KINDS = ("class", "superseded", "invariant")
 # TOOL-dLinkedLibrary-22 S1 — a class's four front-matter fields and their closed sets. `CAUSES` is
 # the compatibility research's cause table plus `concurrency`, `logic` and `method`; `none` as a
@@ -130,6 +131,8 @@ INVARIANTS_UNPINNED = ("# invariants are read from the working tree; with no --b
 INVARIANTS_UNPARSED = "# {n} record(s) at {sha} did not parse, so none of them is by design: {paths}"
 MOVED_INVARIANT_ITEM = "- [ ] NEW/CHANGED invariant {name} — verify the ruling before treating it as by design"
 GUARD_TOKEN_RE = re.compile(r"`([^`]+)`")
+# TOOL-dLinkedLibrary-52 S30 — the sentence a leg-named class names its leg in (R28's predicate).
+LEG_NAMED_RE = re.compile(r"\bgated (?:by|in|at)\b", re.I)
 
 
 class Problem(Exception):
@@ -291,8 +294,8 @@ def parse_front_matter(path: str, text: str) -> dict:
             raise Problem(f"{path}: front matter is missing required key '{key}'")
     kind = fm.get("kind", "class")
     if kind == "note":
-        raise Problem(f"{path}: kind 'note' is retired — write `kind: class` and close the body with "
-                      f"`No machine gate.`, the declaration a class with no gate makes")
+        raise Problem(f"{path}: kind 'note' is retired — write `kind: class`; a class with no `gate:` "
+                      f"reads ungated (TOOL-dLinkedLibrary-52 S29)")
     if kind not in KINDS:
         raise Problem(f"{path}: kind '{kind}' is not one of {' '.join(KINDS)}")
     fm["kind"] = kind
@@ -542,6 +545,39 @@ def derive_gate_status(rec: dict, legs, blobs: dict) -> tuple:
     return "partly-gated", REASON_UNOBSERVABLE if m["verdict"] == "unobservable" else REASON_PASSED
 
 
+def check_class_tags(recs: list, legs) -> list:
+    """TOOL-dLinkedLibrary-52 S31, one direction: each `class.<name>` in a leg's `tests` whose class record is
+    absent, or whose `gate:` names another leg, is a check 18 finding. WHAT THIS DOES NOT CHECK: a class whose
+    `gate:` names a leg lacking its tag (§8 F6 of that spec), so a manifest tagging no class reads no row."""
+    classes = {r["name"]: r for r in recs if r["kind"] == "class"}
+    bad = []
+    for leg, row in sorted((legs or {}).items()):
+        for tag in row.get("tests") or []:
+            if not (isinstance(tag, str) and tag.startswith("class.")):
+                continue
+            rec = classes.get(tag[len("class."):])
+            if rec is None:
+                bad.append(f"check 18: leg `{leg}` tests `{tag}`, which no class record names")
+            elif rec["gate"] and rec["gate"] != leg:
+                bad.append(f"check 18: leg `{leg}` tests `{tag}`, whose {rec['path']} `gate:` names `{rec['gate']}`")
+    return bad
+
+
+def derive_leg_named(classes: list, legs) -> list:
+    """TOOL-dLinkedLibrary-52 S30: the stems of the classes whose prose holds a backticked leg name of
+    `legs` in a sentence saying `gated by`, `gated in` or `gated at`, sorted; [] when `legs` is None."""
+    if legs is None:
+        return []
+    out = []
+    for r in classes:
+        body = r["text"][FM_RE.match(r["text"]).end():]
+        for sentence in re.split(r"(?<=[.!?])\s+", body):
+            if LEG_NAMED_RE.search(sentence) and any(t in legs for t in GUARD_TOKEN_RE.findall(sentence)):
+                out.append(os.path.basename(r["path"])[:-3])
+                break
+    return sorted(out)
+
+
 def check_invariant(rec: dict, tracked: set, legs, defined, why_undefined: str) -> tuple:
     """Check 18 over ONE invariant record: `(findings, announcements)`.
 
@@ -738,9 +774,10 @@ def cmd_check(root: str, conf: dict) -> int:
         # TOOL-aGraftedHelix-3 — the invariant arms' two inputs, read only when an invariant exists:
         # the defined-id walk costs a corpus pass, and a catalogue of classes alone pays nothing.
         invs = [r for r in recs if r["kind"] == "invariant"]
-        # TOOL-dLinkedLibrary-24 S4 — the manifest is read whenever a class carries `gate:` too.
-        gated = [r for r in recs if r["kind"] == "class" and r["gate"]]
-        legs = load_leg_names(root, conf) if invs or gated else None
+        # TOOL-dLinkedLibrary-24 S4 — the manifest is read whenever a class carries `gate:` too, and
+        # TOOL-dLinkedLibrary-52 S31 reads it whenever the conf names one, for its `class.<name>` tags.
+        legs = load_leg_names(root, conf)
+        bad += check_class_tags(recs, legs)
         blobs = read_plant_blobs(root, recs)
         partly = 0
         # TOOL-dLinkedLibrary-105 S4 — read once, before the arms: a class whose every anchor is dead
@@ -901,7 +938,7 @@ def cmd_report(root: str, conf: dict) -> int:
         f"{c} {n}" for c, n in [(c, sum(1 for r in classes if r["cause"] == c)) for c in CAUSES]
         + [("unset", sum(1 for r in classes if not r["cause"]))] if n))
     # TOOL-dLinkedLibrary-24 S10: the derived gate status's one summary, each partly-gated class's reason.
-    legs = load_leg_names(root, conf) if any(r["gate"] for r in classes) else None
+    legs = load_leg_names(root, conf)
     blobs = read_plant_blobs(root, recs)
     status = [(r["name"], *derive_gate_status(r, legs, blobs)) for r in classes]
     print("gate status      : " + " · ".join(f"{s} {sum(1 for _, x, _ in status if x == s)}"
@@ -909,6 +946,13 @@ def cmd_report(root: str, conf: dict) -> int:
     for name, s, why in status:
         if s == "partly-gated":
             print(f"    {name} — {why}")
+    # TOOL-dLinkedLibrary-52 S30: the leg-named classes, a derived population and an observation, never a red.
+    named = derive_leg_named(classes, legs)
+    print(f"leg-named classes — {len(named)}:" + "".join(f" {s}" for s in named))
+    ungated = {os.path.basename(r["path"])[:-3] for r in classes if derive_gate_status(r, legs, blobs)[0] == "ungated"}
+    for stem in named:
+        if stem in ungated:
+            print(f"leg-named ungated — {stem}")
     for r in recs:
         print(f"    {r['kind']:<10} {len(r['anchors']):>2} anchor(s)  {r['name']}")
     paths = [p for p in run("git", "ls-files", cwd=root).split("\n") if p] if recs else []
@@ -921,6 +965,18 @@ def cmd_report(root: str, conf: dict) -> int:
             print(f"    {p}")
             last = p
         print(f"        {a}")
+    return 0
+
+
+def cmd_leg_names(root: str, conf: dict) -> int:
+    """`--leg-names` (TOOL-dLinkedLibrary-52 S42): `load_leg_names`' set, one name per line, sorted, the
+    read the codebase-map kit's house index runs as a subprocess; exit 3 with one line when blank."""
+    legs = load_leg_names(root, conf)
+    if legs is None:
+        print(f"gotchas: {REASON_BLANK}, so there is no leg name to print")
+        return 3
+    for name in sorted(legs):
+        print(name)
     return 0
 
 
@@ -1755,6 +1811,21 @@ def cmd_selftest() -> int:
         # A leg name resolves through a fixture manifest, and the reds a SET manifest makes possible.
         tl, cl = build_tree("inv-leg", {"l.md": build_invariant("l", over={"Guarded by": "`fixture leg`"})}, legs)
         arm("a leg name in the LEG_MANIFEST fixture resolves", None, lambda: cmd_check(tl, cl))
+        # TOOL-dLinkedLibrary-52 AC15, the `class-tag` arm: a leg tagging `class.x` while x's `gate:` names another
+        # leg reds, and so does a tag naming no class. RED with `check_class_tags`' call dropped from `cmd_check`.
+        gated_x = ("---\nname: x\ndescription: d\ngate: other leg\n---\n\n"
+                   f"Fires on `{PFX}some-gate.sh`. It is gated by `other leg`.\n")
+        tagged = {".memory-tree.conf": conf_text + 'LEG_MANIFEST="legs.json"\n',
+                  "legs.json": '[{"name": "fixture leg", "tests": ["class.x", "class.y"]}, {"name": "other leg"}]\n'}
+        tt, ct = build_tree("class-tag", {"x.md": gated_x}, tagged)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            trc = cmd_check(tt, ct)
+        ttext = out.getvalue()
+        arm("class-tag: a `class.x` tag on a leg x's `gate:` does not name reds", "[rc=0]",
+            lambda: 0 if trc == 1 and "leg `fixture leg` tests `class.x`, whose memory/gotchas/x.md `gate:` names "
+                         "`other leg`" in ttext and "tests `class.y`, which no class record names" in ttext else 1)
+        arm("class-tag: --report counts x as leg-named", "leg-named classes — 1: x\n", lambda: cmd_report(tt, ct))
         tr, cr = build_tree("inv-red", {
             "dec.md": build_invariant("dec", decision="ARCH-tNone-9"),
             "sec.md": build_invariant("sec", over={"Do not": None}),
@@ -2185,8 +2256,10 @@ def main(argv: list) -> int:
             return cmd_observe(root, conf, argv[2])
         if mode == "--front-matter" and len(argv) == 2:
             return cmd_front_matter(root, conf)
+        if mode == "--leg-names" and len(argv) == 2:
+            return cmd_leg_names(root, conf)
         print("usage: gotchas.py [--check|--check-with-ids|--write|--report|--for-diff <range>|"
-              "--for-paths [--base <rev>] <path>...|--observe <class|--all>|--front-matter|--selftest]")
+              "--for-paths [--base <rev>] <path>...|--observe <class|--all>|--front-matter|--leg-names|--selftest]")
         return 2
     except Problem as exc:
         print(f"HYGIENE {exc}")

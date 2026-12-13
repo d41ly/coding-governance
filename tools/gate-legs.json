@@ -1634,6 +1634,9 @@
       "{prefix}/memory-tree/retrofit_progress.py",
       "--selftest"
     ],
+    "guard": [
+      "{prefix}/memory-tree/"
+    ],
     "chunk": "selftests",
     "subject": "kit",
     "ceiling": 120,

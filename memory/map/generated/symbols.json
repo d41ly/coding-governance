@@ -1918,6 +1918,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "arm_ignored_file",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "arm_input_trace",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -1981,6 +1986,11 @@
       "id": "arm_marked_part",
       "kind": "function",
       "file": "tools/playbook/fixtures/composition.py"
+    },
+    {
+      "id": "arm_marker_body",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "arm_meaning_editorial",
@@ -2288,6 +2298,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "arm_repeat_under_refuse",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "arm_repo_in_gov",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -2401,6 +2416,11 @@
       "id": "arm_staged_not_landed",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
+    },
+    {
+      "id": "arm_stale_copy",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "arm_stash",
@@ -5958,6 +5978,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "checkCovered",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "checkDisposition",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -7318,6 +7343,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "check_class_tags",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "check_clean",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -7471,6 +7501,11 @@
       "id": "check_convention",
       "kind": "function",
       "file": "tools/lexicon/subtokens.py"
+    },
+    {
+      "id": "check_convention_part",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
     },
     {
       "id": "check_copy",
@@ -8516,6 +8551,11 @@
       "id": "check_helpers_hoisted",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "check_heredoc",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "check_hit",
@@ -11588,6 +11628,11 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "check_stale_wiring",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "check_stalled",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -13263,6 +13308,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "cmd_leg_names",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "cmd_list",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -14693,17 +14743,17 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
-      "id": "derive_candidate_routes",
-      "kind": "function",
-      "file": "tools/memory-tree/adopt_program.py"
-    },
-    {
       "id": "derive_candidates",
       "kind": "function",
       "file": "tools/lexicon/scaffold_lexicon.py"
     },
     {
       "id": "derive_capped_document",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "derive_capped_lines",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
     },
@@ -15151,11 +15201,6 @@
       "id": "derive_default_registry",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
-    },
-    {
-      "id": "derive_defined_ids",
-      "kind": "function",
-      "file": "tools/memory-tree/annotations.py"
     },
     {
       "id": "derive_defined_ids",
@@ -16503,6 +16548,11 @@
       "file": "tools/run-gates/derive-ceilings.py"
     },
     {
+      "id": "derive_leg_named",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "derive_leg_population",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -16731,6 +16781,11 @@
       "id": "derive_marker_coupling",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "derive_marker_line",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "derive_mean_max",
@@ -17073,6 +17128,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "derive_pair_keys",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "derive_paired_cases",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -17084,6 +17144,11 @@
     },
     {
       "id": "derive_paragraph_key",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "derive_paragraph_keys",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
     },
@@ -17226,6 +17291,11 @@
       "id": "derive_pin_hash",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "derive_pin_hash",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
     },
     {
       "id": "derive_pin_index",
@@ -17518,9 +17588,19 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_read_paths",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
       "id": "derive_readme_slot_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_readme_values",
+      "kind": "function",
+      "file": "tools/codebase-map/gen_map.py"
     },
     {
       "id": "derive_reads",
@@ -18509,6 +18589,11 @@
     },
     {
       "id": "derive_settled",
+      "kind": "function",
+      "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "derive_settled_rows",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
     },
@@ -26563,6 +26648,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "readShellCommand",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "readSidecarLines",
       "kind": "function",
       "file": "tools/unattended/run-lease.js"
@@ -27708,6 +27798,11 @@
       "file": "tools/playbook/adopt_instructions.py"
     },
     {
+      "id": "read_charter_blobs",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "read_charter_shapes",
       "kind": "function",
       "file": "tools/runlog/prose.py"
@@ -27941,6 +28036,16 @@
       "id": "read_command_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "read_command_paths",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "read_comment_lines",
+      "kind": "function",
+      "file": "tools/playbook/code_enrich.py"
     },
     {
       "id": "read_commit_paths",
@@ -32558,6 +32663,11 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "read_renames_at",
+      "kind": "function",
+      "file": "tools/memory-tree/retrofit_progress.py"
+    },
+    {
       "id": "read_render_state",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -33026,6 +33136,11 @@
       "id": "read_rulings",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "read_rulings",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "read_run_base",
@@ -41483,6 +41598,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "resolve_read_path",
+      "kind": "function",
+      "file": "tools/runlog/extract.py"
+    },
+    {
       "id": "resolve_receipt_path",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -44543,6 +44663,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "run_hygiene_three",
+      "kind": "function",
+      "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
       "id": "run_ih",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -47591,11 +47716,6 @@
       "id": "scanSegments",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
-    },
-    {
-      "id": "scanShellPaths",
-      "kind": "function",
-      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "scanSimple",
@@ -54051,6 +54171,11 @@
       "id": "write_fixture_commit",
       "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
+    },
+    {
+      "id": "write_fixture_commit",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "write_fixture_commit",

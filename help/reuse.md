@@ -21,12 +21,14 @@ where the request adds to a kind that has them, then search every sketched piece
 - **Canonical copies**: each `# >>> <name>` marker and how many files carry it.
 - **Symbols and callers**: the symbols whose fan-in reaches the seam threshold, the busiest first, the
   top 45 with up to three caller files each from the playbook kit's `gov_code.py callers`.
-- **Gate legs**: the leg names in the manifest `.memory-tree.conf` names as `LEG_MANIFEST`.
+- **Gate legs**: the leg names the memory-tree kit's `gotchas.py --leg-names` prints from the manifest
+  `.memory-tree.conf` names as `LEG_MANIFEST`.
 - **Bug classes**: each class under the memory root's `gotchas/`, with the command that selects them.
 - **Dossier seams**: each dossier's `seam:` lines under `## Reuse affordance`.
 - **Reuse entries**: each `*.reuse.toml` entry's tag, needs and anchors.
-- **Conf listings**: the files of each `HOUSE_INDEX_DIRS` directory and the captures of each
-  `HOUSE_INDEX_KINDS` pair, both read from `.codebase-map.conf`.
+- **Conf listings**: the files of each directory the policy list key `reuse.house-index-dirs` names and
+  the captures of each `<path>=<regex>` pair `reuse.house-index-kinds` names, both empty by default, set in
+  `.governance/policy.toml`, for example `reuse.house-index-dirs = ["tools/lib"]`.
 
 A section whose source is absent says so, `### <section>: absent — <why>`, so an empty index never reads
 as a house with no conventions. Dossier seams and reuse entries rank by the record origin check's rank,

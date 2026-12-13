@@ -55,8 +55,8 @@ eight hex of the SHA-1 of `<source>#<anchor>`, and a candidate a `declined` ruli
 `--rate` reads two labels files through `decision_rubric.read_label_rows` and computes `derive_kappa`: below
 `PASS_KAPPA` nothing moves, one `re-dispatch` is drawn on the build's budget and `budget.py count` read, exit 3
 naming the agreement, or the exhausted bound where `count` prints `non-converging` or the draw `exhausted`. At or
-above it the routing record is written, one row per candidate, `derive_candidate_routes` settling each: the
-raters' agreed class, or `split`, never major. `--ratify` lists, under `docs-owner-ratifies` and
+above it the routing record is written, one row per candidate, `decision_rubric.derive_settled_rows` settling
+each under `split_major=False`: the raters' agreed class, or `split`, never major. `--ratify` lists, under `docs-owner-ratifies` and
 `docs-and-trailers`, each candidate settled `major` or `split` no ruling names, and writes the owner's
 `ratified` or `declined` ruling; `read_decision_lifecycle` derives `rejected` from a `declined` ruling and never
 rewrites the record.
@@ -664,12 +664,6 @@ def read_candidates(root, build, value, sha) -> list:
     return [c for c in out if c["id"] not in rejected and "\t" not in c["text"]]
 
 
-def derive_candidate_routes(labels_a, labels_b) -> dict:
-    """`{id: (settled, major)}` over two raters' `{id: class}`: the class both gave, or `split` where they
-    differ; `major` only where both said major, so a split candidate is never major (FK-4-6)."""
-    return {i: (a, a == "major") if a == labels_b[i] else ("split", False) for i, a in labels_a.items()}
-
-
 def derive_ratify_listing(routes, value) -> list:
     """The ids `--ratify` lists under `retrofit.decisions = value`: none under `author-rubric`, else each settled
     `major` or `split`."""
@@ -717,8 +711,9 @@ def read_round(root, build) -> tuple:
     return int(said[0]), said[1]
 
 
-def write_routing_record(root, build, unit, sha, cands, labels_a, labels_b, kappa, rnd) -> int:
-    """The adoption's routing record, written once and staged, never rewritten (S6, section 4 "The decisions")."""
+def write_routing_record(root, build, unit, sha, cands, labels_a, labels_b, routes, kappa, rnd) -> int:
+    """The adoption's routing record, written once and staged, never rewritten (S6, section 4 "The decisions"),
+    each candidate's settled and `Major` columns from `routes`, `decision_rubric.derive_settled_rows`'."""
     rel = f"{read_memory_root(root)}/builds/{build}/build/{datetime.date.today().isoformat()}-build-{unit}-{ROUTING}.md"
     path = pathlib.Path(root, rel)
     if path.exists():
@@ -726,7 +721,6 @@ def write_routing_record(root, build, unit, sha, cands, labels_a, labels_b, kapp
     _lines, made_by = build_records.read_mint_authority(root, build)
     census = read_build_records(root, build, "census")
     cause = census[-1]["stem"] if census else unit
-    routes = derive_candidate_routes(labels_a, labels_b)
     sources = sorted({c["source"].split("#", 1)[0] for c in cands.values()})
     head = [f"# {unit} — decision routing", f"kappa {kappa:.3f} over {len(cands)} candidates · round {rnd}", "",
             f"**Serves:** research {unit}", f"**Made-by:** {made_by}", f"**Caused-by:** {cause}",
@@ -789,7 +783,8 @@ def run_decisions(root, build, unit, a) -> int:
                       f"revise the rubric and rate again · round {n} · converging")
             return 3
         n, _word = read_round(root, build)
-        return write_routing_record(root, build, unit, sha, cands, labels_a, labels_b, kappa, n + 1)
+        routes = decision_rubric.derive_settled_rows(*rows, split_major=False)
+        return write_routing_record(root, build, unit, sha, cands, labels_a, labels_b, routes, kappa, n + 1)
     rows = read_routing_rows(root, build)
     ruled = {r["fields"].get("Subject") for r in read_build_records(root, build, "ruling")}
     routes = {r["id"]: (r["settled"], r["major"] == "yes") for r in rows if f"{r['record']}#{r['id']}" not in ruled}
@@ -1267,8 +1262,8 @@ def run_fixture(plant) -> int:
     try:
         tree = dict(FX_TREE) if plant in ("census", "practices", "reconstruct", "origin") else {}
         if plant in ("split", "floor", "decline"):
-            n = 4 if plant == "split" else 3
-            tree = {f"docs/adr/000{i}-d{i}.md": f"# Decision {i}\n\nText {i}.\n" for i in range(1, n + 1)}
+            n = 20 if plant == "split" else 3
+            tree = {f"docs/adr/{i:04d}-d{i}.md": f"# Decision {i}\n\nText {i}.\n" for i in range(1, n + 1)}
         if plant == "trailers":
             tree = {"docs/adr/0001-d1.md": "# Decision 1\n"}
         if plant == "ci-census":
@@ -1393,24 +1388,31 @@ def read_candidate_ids(a, me, unit) -> tuple:
 
 
 def check_split_plant(a, top, core, me, budget, unit, check):
-    """AC3, AMENDED to its four planted candidates (TOOL-dLinkedLibrary-52 resizes the plant): their agreement,
-    0.333, is below the floor, so nothing moves; the router settles both split candidates `split`, never major,
-    and lists none under `author-rubric` and the major one and both split ones under `docs-owner-ratifies`."""
+    """AC3 (TOOL-dLinkedLibrary-8), at the twenty candidates TOOL-dLinkedLibrary-52 S1 plants: 18 agreed (5
+    `major`, 5 `minor`, 4 `waiver`, 4 `process-rule`) and 2 split, so `agree` reads `kappa 0.867 over 20 rows ·
+    pass` and `--rate` writes the routing record, both split rows settled `split` with `Major` `no`; `--ratify`
+    lists none under `author-rubric` and the 5 major and 2 split under `docs-owner-ratifies` (S2)."""
     rc, cands, out = read_candidate_ids(a, me, unit)
-    check("four candidates", rc == 0 and len(cands) == 4, out)
+    check("twenty candidates", rc == 0 and len(cands) == 20, out)
     ids = [i for i, _t in cands]
-    pairs = list(zip(ids, (("major", "major"), ("minor", "minor"), ("waiver", "process-rule"), ("major", "minor"))))
+    agreed = [(c, c) for c in ("major",) * 5 + ("minor",) * 5 + ("waiver",) * 4 + ("process-rule",) * 4]
+    pairs = list(zip(ids, agreed + [("major", "minor"), ("waiver", "process-rule")]))
     la = write_labels(top / "a.md", [(i, x) for i, (x, _y) in pairs])
     lb = write_labels(top / "b.md", [(i, y) for i, (_x, y) in pairs])
+    said, _rc = decision_rubric.run_agree(la, lb)
+    print(f"{SAY}: fixture · split · {said[0]}")
+    check("the plant reaches the floor", said[0] == "kappa 0.867 over 20 rows · pass", "\n".join(said))
     rc, out = run_tool(a, me, "decisions", *unit, "--rate", la, lb)
-    check("below the floor nothing moves", rc == 3 and "kappa 0.333" in out
-          and not read_named_records(a, FX_BUILD, ROUTING), out)
-    routes = derive_candidate_routes({i: x for i, (x, _y) in pairs}, {i: y for i, (_x, y) in pairs})
-    split = [routes[i] for i in ids[2:]]
-    check("split never major", routes[ids[0]] == ("major", True) and routes[ids[1]] == ("minor", False)
-          and split == [("split", False)] * 2, str(routes))
-    check("listed per value", derive_ratify_listing(routes, "author-rubric") == []
-          and sorted(derive_ratify_listing(routes, "docs-owner-ratifies")) == sorted([ids[0], ids[2], ids[3]]), str(routes))
+    rows = {r["id"]: (r["settled"], r["major"]) for r in read_routing_rows(a, FX_BUILD)}
+    check("routed", rc == 0 and "kappa 0.867 over 20 candidates" in out and len(rows) == 20, out)
+    check("split never major", [rows.get(i) for i in ids[18:]] == [("split", "no")] * 2
+          and [rows.get(i) for i in ids[:5]] == [("major", "yes")] * 5, str(rows))
+    rc, out = run_tool(a, me, "decisions", *unit, "--ratify")
+    check("none listed under author-rubric", rc == 0 and not any(i in out for i in ids), out)
+    write_fixture_files(a, {".governance/policy.toml": '[retrofit]\ndecisions = "docs-owner-ratifies"\n'}, "ratifies")
+    rc, out = run_tool(a, me, "decisions", *unit, "--ratify")
+    listed = sorted(i for i in ids if f"{SAY}: ratify {i} · " in out)
+    check("the 5 major and 2 split listed", rc == 0 and listed == sorted(ids[:5] + ids[18:]), out)
 
 
 def check_floor_plant(a, top, core, me, budget, unit, check):

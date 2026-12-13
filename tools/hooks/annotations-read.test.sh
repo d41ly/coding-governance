@@ -84,6 +84,9 @@ run_hook "$HOOK" "$(build_payload Read file_path "$FW/src/a.py" "$FW" s-read)"
 check_silent "AC4: the same Read again pushes nothing"
 run_hook "$HOOK" "$(build_payload Bash command 'cd src && cat a.py' "$FW" s-cd)"
 check_pushed "AC4: a cd re-roots the cat after it onto the noted file"
+# TOOL-dLinkedLibrary-52 AC23: a Grep with no path reads its working directory, here the repository's toplevel.
+run_hook "$HOOK" "$(build_payload Grep pattern alpha "$FW" s-grep)"
+check_pushed "AC23: a pathless Grep in the repository pushes the note of the directory it searched"
 run_hook "$HOOK" "$(build_payload Bash command 'grep -n alpha README.md src/missing.py' "$FW" s-none)"
 check_silent "AC4 liveness: a read naming no existing file under the repository pushes nothing"
 
@@ -116,9 +119,9 @@ check_true "AC5: ...and returns inside the bound (took ${MS} ms)" [ "$MS" -lt 20
 
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count. 17 = the suite as TOOL-dLinkedLibrary-7 landed
-# it: 9 AC4 assertions and 8 AC5 assertions.
+# it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=17
+FLOOR_ASSERTIONS=18
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -64,7 +64,7 @@ SAY = "adopt"
 VERB = "instructions"
 RULINGS = ("import", "translate", "retire")   # the `ruling` kind's own values (§8 F5)
 SHOWN = 80   # PINNED: the characters of a paragraph a proposal shows
-KEY_RE = re.compile(r"(?P<src>.+)#p[0-9a-f]{8}")
+KEY_RE = re.compile(r"(?P<src>.+)#p[0-9a-f]{8}(?:\.[1-9][0-9]*)?")   # a repeat's ordinal suffix (S16)
 WORD_RE = re.compile(r"[a-z0-9]{3,}")
 
 
@@ -148,13 +148,47 @@ def write_charter_tail(root, path, text, before) -> None:
                                               f"exited {rc}")
 
 
+#: the charter's region markers, each with `check_marker_line`'s `labelled`: no captured body holds one (S14)
+CHARTER_MARKS = ((rp.REGION_OPEN, False), (rp.REGION_CLOSE, False), (rp.REPO_OPEN, False), (rp.REPO_CLOSE, False),
+                 (iu.LEGACY_OPEN, True), (iu.LEGACY_CLOSE, True))
+
+
+def read_charter_blobs(root, rel) -> set:
+    """The blob ids the charter `rel` held at any revision of HEAD's history; empty with no history."""
+    try:
+        out = run_git(root, "log", "--format=", "--raw", "--no-abbrev", "--", rel)
+    except iu.LevelError:
+        return set()
+    return {b for ln in out.splitlines() if ln.startswith(":") for b in ln.split("\t")[0].split()[2:4]}
+
+
+def check_stale_wiring(root, src, body, blobs) -> bool:
+    """S13: `src` carries the `gov:playbook` marker pair, or the charter's bytes at a past revision."""
+    lines = body.split("\n")
+    if all(any(rp.check_marker_line(ln, m) for ln in lines) for m in (rp.REGION_OPEN, rp.REGION_CLOSE)):
+        return True
+    return run_git(root, "hash-object", "--", src).strip() in blobs
+
+
+def derive_marker_line(body) -> tuple | None:
+    """S14: `(line number, marker)` of `body`'s first line `check_marker_line` reads as a charter region
+    marker, else None."""
+    for n, ln in enumerate(body.split("\n"), 1):
+        for mark, labelled in CHARTER_MARKS:
+            if rp.check_marker_line(ln, mark, labelled):
+                return n, mark
+    return None
+
+
 def write_legacy_pairs(root) -> tuple[list, list]:
-    """S1, S3: each harness file captured into the charter's tail. -> `(captured alias names, lines)`."""
+    """S1, S3: each harness file captured into the charter's tail; a stale wiring file removed so the wiring
+    writes it fresh, holding no pair (TOOL-dLinkedLibrary-52 S13); an untracked or ignored file (S15) and a body
+    holding a charter region marker (S14) refused by name. -> `(captured and re-wired alias names, lines)`."""
     root = pathlib.Path(root)
     rel, path, text = read_charter(root)
     pairs, before = read_pairs(text), path.read_bytes()
     read_registration(root)   # refuse before any write
-    captured, lines, blocks, want = [], [], [], {}
+    captured, lines, blocks, want, rewired, blobs = [], [], [], {}, [], None
     for name, src in rp.ALIAS_PATHS.items():
         held = root / src
         if not os.path.lexists(held):
@@ -164,6 +198,15 @@ def write_legacy_pairs(root) -> tuple[list, list]:
             continue
         data = held.read_bytes()
         if rp.check_import_line(held) or data == before:
+            continue
+        if not run_git(root, "ls-files", "--", src).strip():
+            lines.append(f"{SAY}: refused · {src} is untracked or ignored, and the capture reads tracked files "
+                         f"only · remedy: commit it to keep its text, or remove it")
+            continue
+        blobs = read_charter_blobs(root, rel) if blobs is None else blobs
+        if check_stale_wiring(root, src, data.decode("utf-8", "replace"), blobs):
+            rewired.append(name)
+            lines.append(f"{SAY}: re-wired · {src} is stale wiring, an old copy of {rel}, so no pair holds it")
             continue
         if src in pairs:
             lines.append(f"{SAY}: kept · {src} · its pair is in {rel} already, nothing appended")
@@ -176,12 +219,19 @@ def write_legacy_pairs(root) -> tuple[list, list]:
         if not iu.derive_paragraphs(body):
             lines.append(f"{SAY}: kept · {src} holds no paragraph; the entry-files scope refuses it")
             continue
+        marker = derive_marker_line(body)
+        if marker:
+            lines.append(f"{SAY}: refused · {src} line {marker[0]} is the region marker {marker[1]!r}, which would "
+                         f"break {rel}'s regions · remedy: remove or reword that line, then capture again")
+            continue
         body = body if body.endswith("\n") else body + "\n"
         blocks.append(f"{iu.LEGACY_OPEN} src={src} -->\n{body}{iu.LEGACY_CLOSE} src={src} -->\n")
         captured.append(name)
         want[src] = body
     if not captured:
-        return [], lines
+        for name in rewired:   # removed only once nothing can be put back, so the wiring writes it fresh
+            (root / rp.ALIAS_PATHS[name]).unlink()
+        return rewired, lines
     tail = text if text.endswith("\n") else text + "\n"
     path.write_bytes((tail + "".join(blocks)).encode("utf-8"))
     got = iu.read_legacy_pairs(path.read_bytes().decode("utf-8"))[0]
@@ -189,13 +239,14 @@ def write_legacy_pairs(root) -> tuple[list, list]:
         path.write_bytes(before)
         raise Refused(1, f"{SAY}: refused · a legacy pair did not read back byte-equal, so {rel} is put back and "
                          f"no harness file is removed")
-    for src in want:
+    for src in [*want, *(rp.ALIAS_PATHS[n] for n in rewired)]:
         (root / src).unlink()
+    for src in want:
         lines.append(f"{SAY}: captured · {src} → {rel}{iu.LEGACY_KEY}{src} · "
                      f"{len(iu.derive_paragraphs(want[src]))} paragraph(s)")
     write_list_counts(root, {f"{rel}{iu.LEGACY_KEY}{src}": len(iu.derive_paragraphs(b)) for src, b in want.items()})
     write_charter_tail(root, path, path.read_bytes().decode("utf-8"), before)
-    return captured, lines
+    return captured + rewired, lines
 
 
 def read_gov_units(root) -> list:
@@ -211,6 +262,20 @@ def derive_translate_tag(text, units) -> str:
     words = set(WORD_RE.findall(text.lower()))
     best = max(units, key=lambda u: len(words & u[1]), default=None)
     return best[0].rsplit("@", 1)[0] if best and words & best[1] else "<tag>"
+
+
+def read_rulings(root, build) -> list:
+    """Every `ruling` record of `build`, through the memory-tree kit's build-record reader."""
+    iu.load_memory_tree_path()
+    import adopt_program
+    return adopt_program.read_build_records(root, build, "ruling")
+
+
+def derive_pair_keys(src, body, ruled) -> dict:
+    """`{key: paragraph text}` of a pair's paragraphs in document order, each key `derive_paragraph_keys`'
+    under the keys `ruled` already (TOOL-dLinkedLibrary-52 S16)."""
+    texts = [p for _s, _e, p in iu.derive_paragraphs(body)]
+    return dict(zip(iu.derive_paragraph_keys(src, texts, ruled), texts))
 
 
 def run_capture(root, build, unit) -> int:
@@ -230,9 +295,10 @@ def run_capture(root, build, unit) -> int:
     rel, _path, text = read_charter(root)
     pairs = read_pairs(text)
     shown = {}
-    for src, (_o, _c, body) in pairs.items():
-        for _s, _e, para in iu.derive_paragraphs(body):
-            shown.setdefault(iu.derive_paragraph_key(src, para), para)
+    if pairs:
+        ruled = [r["fields"].get("Subject") or "" for r in read_rulings(root, build)]
+        for src, (_o, _c, body) in pairs.items():
+            shown.update(derive_pair_keys(src, body, ruled))
     if not pairs:
         print(f"{SAY}: legacy — none")
         return rc
@@ -297,21 +363,21 @@ def set_ruling(root, build, unit, key, ruling, tag, reason) -> int:
     root = pathlib.Path(root)
     m = KEY_RE.fullmatch(key or "")
     if not m:
-        raise Refused(2, f"{SAY}: refused · --rule {key!r} is no paragraph key <src>#p<sha8>")
+        raise Refused(2, f"{SAY}: refused · --rule {key!r} is no paragraph key <src>#p<sha8>[.<n>]")
     if ruling not in RULINGS or (ruling == "translate") != bool(tag):
         raise Refused(2, f"{SAY}: refused · --rule <key> import|translate <tag>|retire, not {ruling!r}")
     if not (reason or "").strip():
         raise Refused(2, f"{SAY}: refused · --reason <text> is required: a ruling says why")
-    iu.load_memory_tree_path()
+    records = read_rulings(root, build)
     import adopt_program
-    first = [r["stem"] for r in adopt_program.read_build_records(root, build, "ruling")
-             if r["fields"].get("Subject") == key]
+    first = [r["stem"] for r in records if r["fields"].get("Subject") == key]
     if first:
         raise Refused(2, f"{SAY}: refused · {key} is ruled already, by {first[0]}, and a paragraph takes one ruling")
+    ruled = [r["fields"].get("Subject") or "" for r in records]   # before this ruling, so the keys stay dealt
     src = m.group("src")
     rel, path, text = read_charter(root)
     pair = read_pairs(text).get(src)
-    paras = [p for p in iu.derive_paragraphs(pair[2]) if iu.derive_paragraph_key(src, p[2]) == key] if pair else []
+    paras = [p for k, p in derive_pair_keys(src, pair[2], ruled).items() if k == key] if pair else []
     if not paras:
         raise Refused(2, f"{SAY}: refused · {rel} holds no paragraph {key} · remedy: `adopt instructions` lists them")
     pin = None
@@ -327,7 +393,7 @@ def set_ruling(root, build, unit, key, ruling, tag, reason) -> int:
     print(f"{SAY}: wrote {record}")
     if ruling != "retire":
         try:
-            print(f"{SAY}: unit {write_overlay_unit(root, build, unit, src, paras[0][2], ruling, pin)}")
+            print(f"{SAY}: unit {write_overlay_unit(root, build, unit, src, paras[0], ruling, pin)}")
         except Exception:   # no ruling stands without the unit it ruled
             run_git(root, "rm", "-q", "--cached", "--force", "--", record)
             (root / record).unlink(missing_ok=True)
@@ -336,8 +402,9 @@ def set_ruling(root, build, unit, key, ruling, tag, reason) -> int:
     o, c, body = read_pairs(text)[src]
     lines, drop = body.split("\n"), set()
     spans = iu.derive_paragraphs(body)
-    for at, (s, e, para) in enumerate(spans):
-        if iu.derive_paragraph_key(src, para) == key:
+    keys = iu.derive_paragraph_keys(src, [p for _s, _e, p in spans], ruled)
+    for at, (s, e, _para) in enumerate(spans):
+        if keys[at] == key:
             last = at == len(spans) - 1
             s = spans[at - 1][1] if last and at else s   # the last paragraph takes the blank lines above it
             e = e if last else spans[at + 1][0]           # any other the blank lines below it
@@ -495,7 +562,8 @@ def read_fixture_pairs(root) -> dict:
 
 
 def read_fixture_keys(root, src) -> list:
-    return [iu.derive_paragraph_key(src, p) for _s, _e, p in iu.derive_paragraphs(read_fixture_pairs(root)[src][2])]
+    ruled = [r["fields"].get("Subject") or "" for r in read_rulings(root, FX_BUILD)]
+    return list(derive_pair_keys(src, read_fixture_pairs(root)[src][2], ruled))
 
 
 def run_wiring_check(root) -> tuple[int, str]:
@@ -653,10 +721,84 @@ def arm_rerun(root, check):
           and ".cursorrules" not in read_fixture_pairs(root), said)
 
 
+def write_fixture_commit(root, files, message) -> None:
+    """`files` written at `root` and committed, so the capture reads them tracked."""
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(text.encode("utf-8"))
+    run_git(root, "add", "-A")
+    iu.run_commit(root, message)
+
+
+def arm_stale_copy(root, check):
+    """AC7 (TOOL-dLinkedLibrary-52 S13): an alias holding an old copy of the charter, its region markers and all,
+    is re-wired with no pair, and the entry-files scope's check stays green."""
+    copilot = ".github/copilot-instructions.md"
+    write_fixture_commit(root, {copilot: (root / "AGENTS.md").read_bytes().decode("utf-8") + "An old line.\n"},
+                         "an old charter copy")
+    rc, said = run_capture_tool(root)
+    check("the capture exits 0, re-wiring the copy", rc == 0 and f"re-wired · {copilot}" in said, said)
+    check("no pair holds it, CLAUDE.md's does", copilot not in read_fixture_pairs(root)
+          and "CLAUDE.md" in read_fixture_pairs(root), str(list(read_fixture_pairs(root))))
+    check("it is the charter's copy now", (root / copilot).read_bytes() == (root / "AGENTS.md").read_bytes())
+    rc, said = iu.run_render(root, "--check-render", "--scope", "entry-files")
+    check("--check-render stays green", rc == 0, said)
+
+
+def arm_ignored_file(root, check):
+    """AC7 (S15): an ignored `.cursorrules` is refused by name, its bytes kept, and holds no pair."""
+    write_fixture_commit(root, {".gitignore": ".cursorrules\n"}, "ignore the cursor rules")
+    (root / ".cursorrules").write_bytes(b"Use tabs.\n")
+    rc, said = run_capture_tool(root)
+    check("refused by name", "refused · .cursorrules is untracked or ignored" in said, said)
+    check("kept, with no pair", (root / ".cursorrules").read_bytes() == b"Use tabs.\n"
+          and ".cursorrules" not in read_fixture_pairs(root), str(list(read_fixture_pairs(root))))
+
+
+def arm_marker_body(root, check):
+    """AC7 (S14): a body holding a charter region marker line is refused naming its line, and never written."""
+    before = (root / "AGENTS.md").read_bytes()
+    rc, said = run_capture_tool(root)
+    check("refused naming the line", "refused · CLAUDE.md line 3 is the region marker '<!-- /gov:playbook -->'"
+          in said, said)
+    check("no body written", (root / "AGENTS.md").read_bytes() == before and (root / "CLAUDE.md").is_file(), said)
+
+
+def arm_repeat_under_refuse(root, check):
+    """AC8 (S16): two identical `---` paragraphs under `refuse` take the keys `<src>#p<hash>` and its `.2`, and
+    ruling both, in either order, drains the pair to zero."""
+    rc, said = run_capture_tool(root)
+    run_git(root, "add", "-A")
+    iu.run_commit(root, "the capture")
+    at = run_git(root, "rev-parse", "HEAD").strip()
+    import hashlib
+    bare = f"CLAUDE.md#p{hashlib.sha256(b'---').hexdigest()[:8]}"
+    check("the repeat's key carries .2 while the first stands unruled",
+          read_fixture_keys(root, "CLAUDE.md") == [bare, bare + ".2"], said)
+    for order in ((bare + ".2", bare), (bare, bare + ".2")):
+        run_git(root, "reset", "-q", "--hard", at)
+        run_git(root, "clean", "-fdq")
+        for n, key in enumerate(order):
+            rc, said = run_tool(root, KIT_DIR / "adopt_instructions.py", VERB, *FX_UNIT_ARGS, "--rule", key, "retire",
+                                "--reason", "r")
+            check(f"{key} ruled, {' then '.join(order)}", rc == 0, said)
+            if not n:
+                check(f"the other keeps {order[1]}", read_fixture_keys(root, "CLAUDE.md") == [order[1]],
+                      str(read_fixture_keys(root, "CLAUDE.md")))
+        check(f"drained to zero, {' then '.join(order)}", "CLAUDE.md" not in read_fixture_pairs(root)
+              and not iu.read_legacy_counts(root), str(iu.read_legacy_counts(root)))
+
+
 PLANTS = {"three-harness": arm_three_harness, "today": arm_today, "pair-join": arm_pair_join,
-          "gained-row": arm_gained_row, "strict": arm_strict, "rule": arm_rule, "rerun": arm_rerun}
+          "gained-row": arm_gained_row, "strict": arm_strict, "rule": arm_rule, "rerun": arm_rerun,
+          "stale-copy": arm_stale_copy, "ignored-file": arm_ignored_file, "marker-body": arm_marker_body,
+          "repeat-under-refuse": arm_repeat_under_refuse}
 #: the plants whose adopter holds `CLAUDE.md` alone, under its policy
-FX_ONE = {"strict": FX_POLICY + 'instructions.legacy = "refuse"\n', "rule": FX_POLICY}
+FX_REFUSE = FX_POLICY + 'instructions.legacy = "refuse"\n'
+FX_ONE = {"strict": FX_REFUSE, "rule": FX_POLICY, "stale-copy": FX_POLICY, "ignored-file": FX_POLICY,
+          "marker-body": FX_POLICY, "repeat-under-refuse": FX_REFUSE}
+#: the plants whose `CLAUDE.md` is their own (TOOL-dLinkedLibrary-52 S14, S16)
+FX_CLAUDE = {"marker-body": ("Rule one.\n\n<!-- /gov:playbook -->\n", 2), "repeat-under-refuse": ("---\n\n---\n", 2)}
 
 
 def run_fixture(plant) -> int:
@@ -675,7 +817,8 @@ def run_fixture(plant) -> int:
 
     with build_scratch_dir(prefix="ai-") as top:
         try:
-            harness = {"CLAUDE.md": FX_HARNESS["CLAUDE.md"]} if plant in FX_ONE else FX_HARNESS
+            harness = ({"CLAUDE.md": FX_CLAUDE.get(plant, FX_HARNESS["CLAUDE.md"])} if plant in FX_ONE
+                       else FX_HARNESS)
             root = write_fixture_tree(top, harness, FX_ONE.get(plant, FX_POLICY))
             PLANTS[plant](root, check)
         except (Refused, subprocess.CalledProcessError, iu.LevelError, OSError, ValueError, KeyError) as e:

@@ -28,7 +28,8 @@ inventories: `tools/codebase-map/map_extractors.py`; gate: see `.codebase-map.co
 ## Rules
 - Claims are exact keys, gate-enforced BOTH directions (a claim naming a dead key fails too).
 - Path globs are digest-only, never gated; overlap is legal (multi-claim >= 1 owner).
-- Shared mega-modules are documented in dossiers' "Shared seams" prose, never glob-claimed.
+- Shared mega-modules are described in the record a dossier's `Prose:` line names and in its reuse
+  entries (`features/<feature>.reuse.toml`), never glob-claimed.
 - Substantial work touching an undossiered feature creates its dossier at design time.
 - New dossiers must record a reuse decision in `## Reuse affordance`: one
   `seam: <id> — reuse for <need>; extend via <point>` line per seam this feature is reused through,

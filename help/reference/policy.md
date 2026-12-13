@@ -482,6 +482,38 @@ What a read key whose record another supersedes does: refuse the render naming i
 memory.superseded-slices = "mark"
 ```
 
+## `memory.library-views`
+<!-- usage: policy:memory.library-views 00880f0d -->
+Which library views the build index generator renders under the memory root's views folder, in order: research, holds-now and reuse; empty turns every view off.
+
+```text
+memory.library-views = ["research", "holds-now", "reuse"]
+```
+
+## `gotchas.fields`
+<!-- usage: policy:gotchas.fields 322fc6e0 -->
+Which fields every bug-class record under the memory root's gotchas folder must carry, such as cause, language, platform and from; empty requires none.
+
+```text
+gotchas.fields = ["cause", "language", "platform", "from"]
+```
+
+## `reuse.house-index-dirs`
+<!-- usage: policy:reuse.house-index-dirs dd0f8966 -->
+Which directories' files the house index lists, each beside its head comment; empty lists none.
+
+```text
+reuse.house-index-dirs = ["tools/lib"]
+```
+
+## `reuse.house-index-kinds`
+<!-- usage: policy:reuse.house-index-kinds 69bc5739 -->
+Which kinds the house index lists, each a path and a regular expression joined by =, its captures over that file's text; empty lists none.
+
+```text
+reuse.house-index-kinds = ["Makefile=^([a-z-]+):"]
+```
+
 ## `retrofit.reconstruct`
 Documented on [help/adopt.md](../adopt.md).
 

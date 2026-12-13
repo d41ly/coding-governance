@@ -125,6 +125,7 @@ from __future__ import annotations
 
 import datetime
 import functools
+import hashlib
 import os
 import json
 import pathlib
@@ -1204,11 +1205,41 @@ def derive_paragraphs(body) -> list[tuple[int, int, str]]:
     return out
 
 
+# the memory-tree kit's pin normaliser, carried inline under the `pin_hash_py` parity row of
+# `<prefix>/lib/resolve-python.test.sh`, since no kit imports a sibling (TOOL-dLinkedLibrary-52 S17)
+# >>> pin_hash_py
+def derive_pin_hash(text):
+    """THE ONE PIN NORMALISER (PLAY-dOrderedCharter-24 S7): the first eight hex digits of the SHA-256 of
+    the UTF-8 text with each whitespace run folded to one space and the ends stripped. Every pin calls it."""
+    body = re.sub(r"\s+", " ", text).strip()
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:8]
+# <<< pin_hash_py
+
+
 def derive_paragraph_key(src, text) -> str:
-    """`<src>#p<sha8>`: the first eight hex of the SHA-256 of `text`, its whitespace runs folded to one space,
-    so the key survives a re-wrap and two identical paragraphs share it."""
-    import hashlib
-    return f"{src}#p{hashlib.sha256(' '.join(text.split()).encode('utf-8')).hexdigest()[:8]}"
+    """`<src>#p<sha8>`, `derive_pin_hash` of `text`, so the key survives a re-wrap and two identical paragraphs
+    share it; `derive_paragraph_keys` tells the two apart."""
+    return f"{src}#p{derive_pin_hash(text)}"
+
+
+def derive_paragraph_keys(src, texts, ruled) -> list[str]:
+    """One key per paragraph of `texts`, in document order (TOOL-dLinkedLibrary-52 S16): the unruled
+    occurrences of one `<src>#p<sha8>` take the ordinals no key of `ruled` holds, ascending, ordinal 1 spelled
+    bare and any other `.<n>`, so a ruled key is never dealt again in either ruling order."""
+    held, out = {}, []
+    for key in ruled:
+        m = re.fullmatch(r"(.+#p[0-9a-f]{8})(?:\.([0-9]+))?", key)
+        if m:
+            held.setdefault(m.group(1), set()).add(int(m.group(2) or 1))
+    dealt = {}
+    for text in texts:
+        stem = derive_paragraph_key(src, text)
+        n = dealt.get(stem, 0) + 1
+        while n in held.get(stem, ()):
+            n += 1
+        dealt[stem] = n
+        out.append(stem if n == 1 else f"{stem}.{n}")
+    return out
 
 
 def read_legacy_pairs(text) -> tuple[dict, list[str]]:

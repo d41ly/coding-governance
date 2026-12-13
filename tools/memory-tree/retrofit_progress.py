@@ -24,14 +24,19 @@ parsed. An armed home whose seed blob is pre-ledger prints `regrammared`, its se
 Exit 2 on a refusal, one stderr line: registrations that do not read, a git read that fails, or a malformed
 row in the working home or a ledger blob, naming the home.
 
+A `site` key whose path a rename since the base blob's commit moved is read under the path now, through the
+ledger factory's own re-key (TOOL-dLinkedLibrary-52 S53), so a renamed file's rows are no drain.
+
 WHAT IT DOES NOT CHECK. A home renamed without a rename carry reads its seed from the new path's first add.
-A key renamed inside the period counts as drained. A widened key raises `now` and is never read as a drain.
+A key of another kind renamed inside the period counts as drained. A widened key raises `now` and is never
+read as a drain.
 A regrammared home's first blob in the ledger grammar is not sought, so its seeded count is never shown.
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import io
 import json
 import os
@@ -216,8 +221,18 @@ def read_period_start(root, days):
     return out.decode("utf-8", "replace").strip() or None
 
 
-def derive_drained(base, now):
-    """Over each key of `base`, its count less the key's count in `now` where positive, a key gone counting whole."""
+@functools.lru_cache(maxsize=None)
+def read_renames_at(root, sha):
+    """`legacy_ledger.read_renames(root, sha)`, read once per base commit however many homes it serves."""
+    return tuple(LL.read_renames(root, sha))
+
+
+def derive_drained(root, reg, base, sha, now):
+    """Over each key of `base`, the rows at `sha`, its count less the key's count in `now` where positive, a key
+    gone counting whole, after each path a rename since `sha` moved is re-keyed to the path now, by the ledger
+    factory's own carry (TOOL-dLinkedLibrary-52 S53), so a renamed file's rows are no drain."""
+    if reg.key == "site":   # the one key kind the factory re-keys, so no other pays the diff
+        base, _applied = LL._derive_rekeyed_rows(reg, base, read_renames_at(root, sha))
     return sum(max(count - now.get(key, (0,))[0], 0) for key, (count, *_rest) in base.items())
 
 
@@ -255,8 +270,8 @@ def derive_progress(root, days):
         sha = seeds[r.home]
         seed = parse_ledger_blob(r, blobs.get((sha, r.home)), "%s at %s" % (r.home, sha[:12]))
         start = parse_ledger_blob(r, blobs.get((period, r.home)), "%s at %s" % (r.home, period[:12])) if period else None
-        base = start if start is not None else seed
-        drained = derive_drained(base, rows) if base is not None else "-"
+        base, at = (start, period) if start is not None else (seed, sha)
+        drained = derive_drained(root, r, base, at, rows) if base is not None else "-"
         if seed is None:
             out.append((r.population, "regrammared", "-", count, drained))
         else:
@@ -282,16 +297,16 @@ FIX_SHA = "a" * 12
 FIX_HEADER_A = "# ledger · pf · key key a · direction shrink-only · drain key"   # `pf`'s header under fields `a`
 
 
-def render_table(population, fields=("name",)):
+def render_table(population, fields=("name",), key="key"):
     """One `[[ledger]]` table, its home `pop/<population>.txt`."""
-    table = {"population": population, "seed": [], "key": "key", "fields": list(fields), "drain": "key",
+    table = {"population": population, "seed": [], "key": key, "fields": list(fields), "drain": "key",
              "direction": "shrink-only", "home": "pop/%s.txt" % population, "leg": "fixture leg"}
     return "[[ledger]]\n" + "".join("%s = %s\n" % (k, json.dumps(v)) for k, v in table.items()) + "\n"
 
 
-def render_ledger(population, rows, fields=("name",)):
+def render_ledger(population, rows, fields=("name",), key="key"):
     """A ledger file under its registration's header, one `<key> <count> <sha> seeded` row per `(key, count)`."""
-    reg = LL.Registration(population, (), "key", tuple(fields), "key", "shrink-only", "", "")
+    reg = LL.Registration(population, (), key, tuple(fields), "key", "shrink-only", "", "")
     body = ["\t".join([*key, str(n), FIX_SHA, "seeded"]) for key, n in rows]
     return "\n".join([LL.render_header(reg), *body]) + "\n"
 
@@ -321,6 +336,14 @@ PLANTS = {
         [(40, {"pop/pf.txt": "%s\na\t3\t%s\tseeded\n" % (FIX_HEADER_A, FIX_SHA)}),
          (20, {"pop/pf.txt": render_ledger("pf", [(("x", "y"), 5)], ("a", "b"))})],
         {"pop/pf.txt": render_ledger("pf", [(("x", "y"), 4)], ("a", "b"))}),
+    # TOOL-dLinkedLibrary-52 AC25: a file holding three rows renamed inside the period, its rows carried
+    "rename": (
+        [render_table("pn", ("path", "name"), "site")],
+        [(40, {"src/a.py": "x = 1\n", "pop/pn.txt": render_ledger(
+            "pn", [(("src/a.py", n), 1) for n in ("x", "y", "z")], ("path", "name"), "site")}),
+         (10, {"src/a.py": None, "src/b.py": "x = 1\n", "pop/pn.txt": render_ledger(
+             "pn", [(("src/b.py", n), 1) for n in ("x", "y", "z")], ("path", "name"), "site")})],
+        {}),
 }
 # What each plant prints, PINNED (section 4 "The fixture plants"): `(plant, days) -> (exit, stdout lines,
 # stderr needles)`.
@@ -334,6 +357,7 @@ WANTS = {
     ("regrammared", 15): (0, ["pr\tregrammared\t-\t4\t2"], []),
     ("changed-fields", 30): (0, ["pf\tregrammared\t-\t4\t-"], []),
     ("changed-fields", 15): (0, ["pf\tregrammared\t-\t4\t1"], []),
+    ("rename", 30): (0, ["pn\tarmed\t3\t3\t0"], []),
 }
 
 
@@ -350,9 +374,12 @@ def run_git_in(top, *args, days_back=0):
 
 
 def write_files(top, files):
-    """Write each `{path: text}` under `top`, bytes as given."""
+    """Write each `{path: text}` under `top`, bytes as given, a None text removing the path."""
     for rel, text in files.items():
         p = pathlib.Path(top, rel)
+        if text is None:
+            p.unlink()
+            continue
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(text.encode("utf-8"))
 
