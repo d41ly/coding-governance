@@ -333,7 +333,7 @@ units, so it repairs none in particular.
 - **S3** — id 13, R22. gap-mem-22, owned by this build, is observed: once TOOL-dTotalRecall-21 has landed,
   no per-worktree recall cache remains under `<git-common-dir>/recall/cache/`, and the one index file
   `<git-common-dir>/gov/index-s3.db`, the path `tools/playbook/tag_index.py#derive_index_path` derives
-  from `INDEX_SCHEMA`, is smaller than the 477 MB cache the gap measured; both figures go into this
+  from `INDEX_SCHEMA`, is smaller than the 477 MB cache (DERIVED, gap-mem-22) the gap measured; both figures go into this
   unit's ledger. As landed, TOOL-dTotalRecall-21 writes no `recall/cache` (no tracked code under `tools/`
   names it but the README's removal command), and it leaves the directory to its owner,
   `tools/memory-recall/README.md` stating `rm -rf "$(git rev-parse --git-common-dir)/recall/cache"`;
@@ -441,7 +441,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   `[[retired]]` row, or in `memory/map/generated/symbols.json`.
   Red when: a live reader of the retired lookup remains, or a kept carrier is counted as one.
 - **AC2** — When `git rev-parse --git-common-dir` locates the common dir, `ls <common>/recall/cache` finds
-  no per-worktree cache, and `wc -c <common>/gov/index-s3.db` prints fewer bytes than 477 MB.
+  no per-worktree cache, and `wc -c <common>/gov/index-s3.db` prints fewer bytes than 477 MB (DERIVED, gap-mem-22).
   Red when: a per-worktree cache survives, or the one index is not smaller than the cache it replaced.
   fixture: TOOL-dTotalRecall-21 landed in this tree; until it lands the ledger records the criterion
   waiting, never green.
@@ -492,7 +492,7 @@ this unit reads nothing that unit writes; neither touches a shared record of M6'
   Options: (a) AC2 observes what TR-21 delivers: `git grep -n "recall/cache" -- tools/` prints only the
   README's removal command, and after the pass runs that command `ls <common>/recall/cache` finds
   nothing; its size half measures recall's `fts_*` tables alone, by SQLite's page counts per table,
-  against the 477 MB; (b) as (a) for the first half, and gap-mem-22's size half recorded as not closed
+  against the 477 MB (DERIVED, gap-mem-22); (b) as (a) for the first half, and gap-mem-22's size half recorded as not closed
   by size, a deviation naming the shared index, with no size criterion; (c) AC2 kept as written, red
   until the index shrinks, which no unit plans. Recommendation: (a): both of the gap's halves stay
   observed, each on the thing TR-21 changed. RESOLVED (agent, 2026-12-04, delegated): (a). options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
