@@ -58,13 +58,15 @@ Refusal = STEPS.Refusal
 
 def read_map_cli_line(text: str) -> tuple[int, str] | None:
     """The `(index, value)` of the last line of `text.splitlines(keepends=True)` whose
-    `govkit.parse_conf_assignment` key is `MAP_CLI`, each line parsed without its line end and line 1
-    once one leading BOM is stripped, else None (TOOL-dLinkedLibrary-70 S2): the one walk of the
-    last assignment, which `read_map_cli` and `render_conf` both read (F3)."""
+    `govkit.parse_conf_assignment` key is `MAP_CLI`, each line parsed without its line end, else None
+    (TOOL-dLinkedLibrary-70 S2): the one walk of the last assignment, which `read_map_cli` and
+    `render_conf` both read (F3). Line 1 is parsed with any BOM it opens with, so a BOM-led first-line
+    assignment assigns nothing, as bash assigns nothing and as `inherited_red.py` reads such a line,
+    and a BOM-led lookup value is neither witnessed nor re-pointed (TOOL-dLinkedLibrary-80 S19)."""
     parse = STEPS.load_govkit().parse_conf_assignment
     found = None
     for i, ln in enumerate(text.splitlines(keepends=True)):
-        kv = parse(((ln.removeprefix("﻿") if i == 0 else ln).splitlines() or [""])[0])
+        kv = parse((ln.splitlines() or [""])[0])
         if kv and kv[0] == "MAP_CLI":
             found = (i, kv[1])
     return found
