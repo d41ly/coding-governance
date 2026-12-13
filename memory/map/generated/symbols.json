@@ -24938,11 +24938,6 @@
       "file": "tools/policy/policy.py"
     },
     {
-      "id": "parse_lookup_cli",
-      "kind": "function",
-      "file": "tools/govkit/steps/retire_reuse_lookup.py"
-    },
-    {
       "id": "parse_msys_identities",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
@@ -30829,6 +30824,11 @@
     },
     {
       "id": "read_map_cli",
+      "kind": "function",
+      "file": "tools/govkit/steps/retire_reuse_lookup.py"
+    },
+    {
+      "id": "read_map_cli_line",
       "kind": "function",
       "file": "tools/govkit/steps/retire_reuse_lookup.py"
     },
