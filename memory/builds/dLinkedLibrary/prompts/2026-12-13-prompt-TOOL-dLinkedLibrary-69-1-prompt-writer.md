@@ -394,7 +394,7 @@ step after it (order 27).
 
 `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-No new arm: the step program has no test home at base, as 57 §7 records, so AC1 and AC2 are this pass's
+No new arm: the step program has no test home at base, as 57 §7 (PINNED) records, so AC1 and AC2 are this pass's
 probes.
 
 ## 8. Open questions

@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them
 
-**Status:** INPROGRESS · rev-10 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-11 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,8 +18,11 @@
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-2-spec-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-3-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-3-prompt-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-4-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-4-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-5-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-5-prompt-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-6-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-6-spec-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-build-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-build-brief.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence-brief.md) | journal | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence2-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence2-brief.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-52-rev9-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-rev9-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-53 |
 
@@ -35,8 +38,8 @@ generated map artifact or the decision log, and `TOOL-dLinkedLibrary-53` the 11 
 
 Every unit this one consumes from is CLOSED but `TOOL-dLinkedLibrary-59` and `TOOL-dLinkedLibrary-64`, so
 rev-9 checked each row against `4f18f76e3`: 19 rows (DERIVED, §2) are HELD, each naming the unit and commit holding
-it, S25 stays retired, and 33 rows stay open (all three counts DERIVED from §2). Rev-10 answers its
-builder's six divergences (§8 F6 to F11) and fits the live-spec ceiling, so no split. It lands after every unit (order 27), repairing none in particular.
+it, S25 stays retired, S26 and S27 wait on the owner (§8 F12), and 31 rows stay open (all counts DERIVED from §2).
+Rev-10 answers its builder's six divergences (§8 F6 to F11) and fits the live-spec ceiling, so no split. It lands after every unit (order 27), repairing none in particular.
 
 ## 2. Scope (IN)
 
@@ -111,16 +114,9 @@ id, report item and evidence.
   holding text and no stamp (TOOL-dLinkedLibrary-107 S3), also skips a banner, a comment line of one
   repeated punctuation character, so a banner block inserted above shifts no key. Observed by AC12.
 - **S25** — id 23, R27. RETIRED at rev-5: moved whole into TOOL-dLinkedLibrary-5's S3. NOT OBSERVED here.
-- **S26** — id 52, R43. `LIBRARY_VIEWS` moves to the catalogue list key `memory.library-views`, read by
-  `tools/memory-tree/tree_lib.py#read_policy_value` under a new `many=True`, returning `policy.py get`'s
-  stdout lines, zero or more, its scalar read unchanged (§8 F9); gov's `.governance/policy.toml` sets it,
-  and `.memory-tree.conf` and its example hold no `LIBRARY_VIEWS` line.
-  **Readers:** by name: `.memory-tree.conf` · by value: `library_views.py`'s switch and the
-  `gen_build_index.py` calls `TOOL-dLinkedLibrary-6` S3 adds, re-pointed. Observed by AC13.
-- **S27** — id 53, R44. `GOTCHA_FIELDS` moves to the catalogue key `gotchas.fields`, read through
-  `read_policy_value`; `.memory-tree.conf` and its example hold no `GOTCHA_FIELDS` line.
-  **Readers:** by name: `.memory-tree.conf` · by value: `gotchas.py`'s required-field check and
-  `memory/HYGIENE.md`'s sentence, re-pointed. Observed by AC14.
+- **S26** — id 52, R43. HELD for the owner (§8 F12) but its catalogue list key `memory.library-views`,
+  `default = []`, `empty = "allowed"` (AC20); moving `LIBRARY_VIEWS` to it waits on gov's value.
+- **S27** — id 53, R44. HELD likewise but its list key `gotchas.fields` and `gotchas` namespace row (AC20).
 - **S29** — id 18, R62. `parse_front_matter`'s `kind: note` refusal names `kind: class` alone: its
   `No machine gate.` remedy is prose no arm reads since TOOL-dLinkedLibrary-24's `gate:`. Observed by AC14.
 - **S30** — id 25, R28. The leg-named classes are a derived population: `gotchas.py --report` prints
@@ -155,8 +151,8 @@ id, report item and evidence.
 - **S44** — id 54, R68. `HOUSE_INDEX_DIRS` and `HOUSE_INDEX_KINDS`, read from `.codebase-map.conf` by
   `tools/codebase-map/house_index.py#read_conf_listings`, move to the catalogue list keys
   `reuse.house-index-dirs` and `reuse.house-index-kinds`, `default = []`, `empty = "allowed"`, unset by
-  gov as its conf is at `ea5c25faa` (§8 F8), read by that module's `read_policy_value` under S26's
-  `many=True`. One ask row in aScoutedSeam's backlog names them. Narrowed: `reuse-bench.js` is claimed already.
+  gov as its conf is at `ea5c25faa` (§8 F8), read by that module's `read_policy_value` under a new
+  `many=True` (§8 F9). One ask row in aScoutedSeam's backlog names them. Narrowed: `reuse-bench.js` is claimed already.
   **Readers:** by name: `.codebase-map.conf`, `help/reuse.md`, `tools/codebase-map/README.md`
   · by value: `house_index.py`'s directory and kind lists. Observed by AC20.
 - **S45** — id 81, R71. Narrowed: the slot keeps only a `## Matches` section's `- ` lines and names a
@@ -248,9 +244,8 @@ any two share a path; `TOOL-dLinkedLibrary-53`'s items write none of those.
 - `tools/memory-tree/design_lib.py` (the `pin_hash_py` markers), `tools/lib/resolve-python.test.sh` (its `PARITY_ROWS` row): S17
 - `tools/memory-tree/reuse_entries.py`: S18
 - `tools/memory-tree/annotations.py`: S21, S24, S51's `--command`
-- `tools/memory-tree/library_views.py`, `tools/memory-tree/gen_build_index.py`, `tools/memory-tree/tree_lib.py`: S26, S27
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.toml`, `.governance/policy.json`, `.memory-tree.conf`, `tools/memory-tree/.memory-tree.conf.example`, `tools/codebase-map/.codebase-map.conf.example`: S26, S27, S44
-- `tools/memory-tree/gotchas.py`, `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`, `memory/gotchas/INDEX.md`: S27, S29 to S31, S42's `--leg-names`
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `tools/codebase-map/.codebase-map.conf.example`: S26 and S27's catalogue rows, S44
+- `tools/memory-tree/gotchas.py`, `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`, `memory/gotchas/INDEX.md`: S29 to S31, S42's `--leg-names`
 - `tools/memory-tree/kit.toml` (`retrofit progress selftest`'s guard) and `tools/gate-legs.json`, rendered by `leg_factory.py --write`: S34
 - `tools/run-gates/foreign-prefix.gov.test.sh`: S33, S35
 - `tools/codebase-map/gen_map.py`, `tools/codebase-map/INVENTORY-DERIVATION.md`, `memory/map/README.md`: S37, S38
@@ -279,8 +274,8 @@ any two share a path; `TOOL-dLinkedLibrary-53`'s items write none of those.
 - observability — each refusal names its file, line or row.
 - risks — S7 reverts bytes unit 25 moved; its AC compares the log to base, row by row.
 - testing — the open ACs by fixture, plant and probe.
-- migration — S7's restoration and S26, S27 and S44's key moves, each in its own commit.
-- user docs — `memory/HYGIENE.md` for S27 and S31; `help/reuse.md` for S44.
+- migration — S7's restoration and S44's key move, each in its own commit.
+- user docs — `memory/HYGIENE.md` for S31; `help/reuse.md` for S44.
 
 ## 6. Acceptance criteria
 
@@ -315,13 +310,9 @@ any two share a path; `TOOL-dLinkedLibrary-53`'s items write none of those.
   Red when: the defined set differs from `corpus_ids`'.
 - **AC12** — When `--plant banner-insert` adds a `# ----` block above, the rows keep their keys.
   Red when: a banner moves a key.
-- **AC13** — When `python policy.py get memory.library-views` prints gov's value,
-  `grep -c "LIBRARY_VIEWS" .memory-tree.conf` prints 0.
-  Red when: the key stays in the conf.
-- **AC14** — When `python policy.py get gotchas.fields` prints gov's value,
-  `grep -c "GOTCHA_FIELDS" .memory-tree.conf` prints 0, and a `kind: note` record is refused naming
-  `kind: class` alone.
-  Red when: the key stays in the conf, or the remedy names prose no arm reads.
+- **AC14** — When `python gotchas.py --check` runs over a scratch tree holding one `kind: note` record, it
+  exits non-zero, its refusal naming `kind: class` and not `No machine gate.`.
+  Red when: the remedy names prose no arm reads.
 - **AC15** — When `python gotchas.py --report` runs, it prints the `leg-named classes` line and a
   `leg-named ungated` line per named class with no `gate:`; and over a scratch tree whose manifest tags
   `class.x` on one leg while `x`'s `gate:` names another, `python gotchas.py --check` exits non-zero
@@ -338,8 +329,8 @@ any two share a path; `TOOL-dLinkedLibrary-53`'s items write none of those.
 - **AC20** — When `grep -c "LEG_MANIFEST" house_index.py` runs in `tools/codebase-map`, it prints 0, and
   `python gotchas.py --leg-names` in `tools/memory-tree` prints the manifest's leg names;
   `python house_index.py --fixture --plant slot` over a 9 KiB `## Matches` section prints at most 2 KiB
-  (PINNED, S45) and `… <n> more`; and `python policy.py get reuse.house-index-dirs --explain` exits 0,
-  its stderr line `policy: reuse.house-index-dirs · default · <reason>` (§8 F8).
+  (PINNED, S45) and `… <n> more`; and `python policy.py get <key> --explain` exits 0 for `reuse.house-index-dirs`,
+  `memory.library-views` and `gotchas.fields`, each stderr line `policy: <key> · default · <reason>` (§8 F8, F12).
   Red when: the index re-reads the manifest, copies agent text uncapped, or keeps conf keys.
 - **AC21** — When `show Run` runs over the `x.go` plant of `gov_code.py`, it prints the floor's line and
   `where`'s hits.
@@ -419,6 +410,13 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
 - **F11 — How is AC23's pathless Grep observed (D6)?** Options: (a) a hook probe and a `New arm:` in its
   suite; (b) the probe alone. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) · pick: (a) · admitted-by:
   principle.p18 — the arm keeps the skip from returning. widens: none · relaxes: none
+- **F12 — How do S26 and S27 land, gov's value being the owner's (E1)?** `tools/hooks/scratch-guard.js`
+  refuses the write; `policy-file.guard` reads `owner-only`. Options: (a) hold them but their catalogue
+  rows, which `set` needs; (b) the owner sets both pre-merge; (c) a conf fallback; (d) gov's value as the
+  default. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) > (c) > (d) · pick: (a) · admitted-by:
+  principle.p18 — (b) needs an owner turn, F3 vetoes (c), (d) turns adopters' views on. The ask, two
+  `tools/loop/policy_edit.py` `set` lines then the conf-line deletions, goes to
+  `memory/builds/dLinkedLibrary/BACKLOG.md` at the merge. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -469,6 +467,10 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
   observation (F7); D3 S44's docs in section 4, AC20 reading `default` (F8); D4 `many=True` (F9); D5
   S16's ordinal (F10); D6 AC23's probe and arm (F11). The held rows folded into one bullet first; it
   fits the ceiling, no split. S7, S8, AC4 and the asks are the main loop's (section 4).
+- rev-11 · 2026-12-13 · sections 1, 2, 4 to 6, 8 F12 added and resolved, 9 · by the brief
+  2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence2-brief, E1: S26 and S27 held but their catalogue rows;
+  AC13 removed; AC14 S29's half; S44 owns `many=True`; section 4 drops the policy files, `.memory-tree.conf`,
+  its example, `library_views.py`, `gen_build_index.py` and `tree_lib.py`.
 
 ## 10. Reuse audit
 
