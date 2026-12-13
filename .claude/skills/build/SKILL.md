@@ -95,8 +95,10 @@ Until `python tools/runtime/next.py <slug>` ends with `next — none · terminal
 5. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
    and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
    from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input
-   prompt=<that record>`; then dispatch the unit again. On any other `committed: false`, stop and bring
-   the `why` to the owner.
+   prompt=<that record>`; then dispatch the unit again. On `exit: 'deferred-platform'` the builder
+   returned nothing: dispatch the unit again ONCE with identical args, and on a second
+   `deferred-platform` hold, as a deferred review is held. On any other `committed: false`, stop and
+   bring the `why` to the owner.
 
 ## Stage 6 — closing-review
 

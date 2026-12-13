@@ -9,8 +9,8 @@ act and running command items only through their adapter rows.
                                                                      check_command_adapter_row: 0 · 1 a refused row · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
     python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
-                                                                     AC4, 80's AC1 to AC3, 83's AC2 and 89's AC1 to
-                                                                     AC3, over a scratch install
+                                                                     AC4, 80's AC1 to AC3, 83's AC2, 89's AC1 to
+                                                                     AC3 and 8's AC6, over a scratch install
 
 THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
 tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
@@ -47,6 +47,12 @@ over its `relaunch · launched` lines: past it `cap reached`. A key whose relaun
 nothing more. RESUME_ATTEMPTS and RESUME_TURNS ride the environment the tick starts this process with, the values
 its `read_bound_key` read, else the tick's kit defaults.
 
+THE RETURN STORE (TOOL-dWellOiledMachine-8 S7, `returns.py`): each launch's environment carries GOV_RETURN_KEY,
+`returns.derive_return_key` of the instance key and the work order's `task-sha`, journaled as `returns=` on its
+`act-launch` line; a `fresh` relaunch hands `returns.read_returns(<key>)` to the act as its harness args' `returns`,
+so it re-pays only the sites with no return; a `headless` act's `structured_output` is persisted as site
+`headless`; and an `act-exit` with `witness=ok` clears the key's directory.
+
 WHAT IT DOES NOT CHECK: the work order's text, a fixed sentence naming the item until dBoundRoles' renderer lands;
 slot reservations (TOOL-dWellOiledMachine-9); the hold's ceiling and lifetime relaunch counting
 (TOOL-dWellOiledMachine-47, -46); that an adopted act's exit code is known: an adopted session's exit reads its
@@ -74,6 +80,7 @@ import hosts  # noqa: E402
 import journal  # noqa: E402
 import launch  # noqa: E402
 import points  # noqa: E402
+import returns  # noqa: E402
 
 SAY = "supervisor"
 SUPERVISOR_BEAT_SECONDS = 60   # a sixth of the tick's ten-minute period, so a moved fence is read within a minute
@@ -350,7 +357,8 @@ class Supervisor:
                 self.acts[a] = {"key": f.get("key"), "item": f.get("item"), "unit": f.get("unit"),
                                 "actor": f.get("actor"), "pid": int(f["pid"]), "proc": None, "out": f.get("out"),
                                 "head": f.get("head"), "ws": pathlib.Path(f.get("workspace") or self.repo),
-                                "epoch": int(f.get("epoch") or self.epoch)}
+                                "epoch": int(f.get("epoch") or self.epoch), "rkey": f.get("returns"),
+                                "backend": f.get("backend")}
 
     # -- the journal
     def write_line(self, cls, **fields):
@@ -500,8 +508,11 @@ class Supervisor:
         print(f"{SAY} — {self.slug} · command {name} · {row['name']} · {said} · {nxt.get('item')}", flush=True)
         return how, rc
 
-    def run_launch(self, nxt, resume=None):
-        """S4: one act session for `nxt`, the position's next item -> the act id, or None where refused."""
+    def run_launch(self, nxt, resume=None, kept=None):
+        """S4: one act session for `nxt`, the position's next item -> the act id, or None where refused. Its
+        environment carries GOV_RETURN_KEY, the return store's key of the instance key and work order; `kept`, a
+        fresh relaunch's `{label: return}` map, rides the work order as the harness args' `returns`
+        (TOOL-dWellOiledMachine-8 S7)."""
         key = nxt["key"]
         live = self.read_live_act(key)
         if live or key in self.read_blocked_keys():
@@ -520,8 +531,12 @@ class Supervisor:
             text = f"Act on {item} of build {self.slug} for unit {unit}, as the role {role}."
             task = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
             order = {"role": role, "fan": 1, "text": text, "key": key, "task-sha": task, "epoch": str(self.epoch)}
-            argv, env, _backend, act_id = act.build_act_launch(item, order, HARNESS, dict(os.environ), repo=ws,
-                                                               resume=resume)
+            if kept is not None:
+                order["returns"] = kept
+            rkey = returns.derive_return_key(key, task)
+            argv, env, backend, act_id = act.build_act_launch(item, order, HARNESS, dict(os.environ), repo=ws,
+                                                              resume=resume)
+            env = dict(env, GOV_RETURN_KEY=rkey)
         except Exception as exc:  # noqa: BLE001 — every refusal is journaled, and the beat goes on
             self.write_line("refusal", key=key, reason=f"launch refused · {type(exc).__name__}: {exc}"[:400])
             return None
@@ -549,10 +564,11 @@ class Supervisor:
         utc, image = read_utc_now(), read_pid_image(proc.pid) or pathlib.Path(exe).name
         self.write_ledger_row(proc.pid, act_id)
         self.acts[act_id] = {"key": key, "item": item, "unit": unit, "actor": nxt.get("actor"), "pid": proc.pid,
-                             "proc": proc, "out": str(out), "head": head, "ws": ws, "epoch": self.epoch}
+                             "proc": proc, "out": str(out), "head": head, "ws": ws, "epoch": self.epoch,
+                             "rkey": rkey, "backend": backend}
         self.write_line("act-launch", act=act_id, key=key, epoch=self.epoch, pid=proc.pid, image=image, utc=utc,
                         item=item, unit=unit, actor=nxt.get("actor"), head=head, workspace=ws.as_posix(),
-                        out=pathlib.Path(out).as_posix())
+                        out=pathlib.Path(out).as_posix(), returns=rkey, backend=backend)
         print(f"{SAY} — {self.slug} · act-launch · {act_id} · {key} · pid {proc.pid}", flush=True)
         return act_id
 
@@ -581,9 +597,32 @@ class Supervisor:
             witness = self.read_exit_witness(a)
             self.write_line("act-exit", act=name, key=a["key"], rc="gone" if rc is None else rc, witness=witness,
                             record=record)
+            self.write_headless_return(name, a, result)
+            if witness == "ok" and a.get("rkey"):
+                try:
+                    returns.remove_returns(a["rkey"], a["ws"])
+                except (OSError, ValueError) as exc:
+                    print(f"{SAY} — {self.slug} · returns of {a['rkey']} not cleared · {exc}", flush=True)
             self.write_shared_rows(name, a, result)
             if check_relaunch_due(rc, result):
                 self.pending.append(dict(a, act=name))
+
+    def write_headless_return(self, name, a, result):
+        """S7: under the `headless` backend the process's `structured_output`, from its result, as site
+        `headless`; a refused or failed write is said and the site stays re-payable."""
+        value = result.get("structured_output") if isinstance(result, dict) else None
+        if a.get("backend") != "headless" or not a.get("rkey") or value in (None, "", {}):
+            return None
+        rec = act.read_act(name, a["ws"]) or {}
+        instance, _sep, task = str(rec.get("work-order") or f"{a['key']}·task-sha none").partition("·task-sha ")
+        try:
+            return returns.write_return(a["rkey"], {
+                "key": a["rkey"], "instance": instance, "task-sha": task or "none", "site": "headless", "act": name,
+                "agent": "none", "agent-type": str(a.get("actor") or "none"), "written-utc": read_utc_now(),
+                "bytes": returns.measure_return_bytes(value), "outcome": "return", "return": value}, a["ws"])
+        except (OSError, ValueError) as exc:
+            print(f"{SAY} — {self.slug} · headless return of {name} not persisted · {exc}", flush=True)
+            return None
 
     def read_exit_witness(self, a):
         """`missing` where a commit the act made since its launch has no commit-msg witness; `ok`; `none`."""
@@ -651,8 +690,11 @@ class Supervisor:
             if not resume or resume == act.PENDING:
                 self.write_line("relaunch", act=a["act"], key=key, outcome="refused · no session to resume")
                 return None
+        # TOOL-dWellOiledMachine-8 S7 - a fresh act is handed every return its sites persisted, so it re-pays
+        # only the sites with none; a resumed session still holds its own.
+        kept = returns.read_returns(a["rkey"], a["ws"]) if value == "fresh" and a.get("rkey") else None
         new = self.run_launch({"key": key, "item": a.get("item"), "unit": a.get("unit"), "actor": a.get("actor")},
-                              resume=resume)
+                              resume=resume, kept=kept)
         if new:
             self.write_line("relaunch", act=new, prior=a["act"], key=key, outcome=LAUNCHED, value=value)
         return new
@@ -723,6 +765,38 @@ elif mode == "commit":
                     "--no-verify", "-m", "the act's commit"], capture_output=True)
 elif mode == "shared":
     ok["shared_rows"] = [{"path": "memory/DECISIONS.md", "row": "| D-fx-1 | a decision the act returned |"}]
+elif mode == "agents5":   # a five-agent Workflow act: its args' `returns` keep a site from spawning
+    argv = sys.argv[1:]
+    prompt = argv[argv.index("-p") + 1] if "-p" in argv else ""
+    at = prompt.find(" and args ")
+    args = json.JSONDecoder().raw_decode(prompt[at + len(" and args "):])[0] if at != -1 else {}
+    kept = args.get("returns") or {}
+    spawn = [label for label in ["fx-a%d" % n for n in range(1, 6)] if label not in kept]
+    with open(top / "stub.agents", "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(spawn) + "\n")
+    if not kept:   # the first launch: two sites return and are persisted by the stop pack, then the act dies
+        run_dir = top / "s" / "subagents" / "workflows" / "wf_fx"
+        run_dir.mkdir(parents=True, exist_ok=True)
+        pack = (top / "stub.returns").read_text(encoding="utf-8").strip()
+        for n, label in enumerate(spawn[:2]):
+            t = run_dir / ("agent-x%d.jsonl" % n)
+            t.write_text(json.dumps({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": "StructuredOutput", "input": {"site": label}}]}}) + "\n")
+            (run_dir / ("agent-x%d.meta.json" % n)).write_text(json.dumps({"description": label}))
+            subprocess.run([sys.executable, pack, "stop"], capture_output=True, text=True,
+                           input=json.dumps({"agent_id": "x%d" % n, "agent_transcript_path": str(t)}))
+        time.sleep(300)
+    pathlib.Path("act5.txt").write_text("act\n")
+    subprocess.run(["git", "add", "act5.txt"], capture_output=True)
+    subprocess.run(["git", "-c", "user.name=act", "-c", "user.email=act@example.invalid", "commit", "-q",
+                    "--no-verify", "-m", "the act's commit"], capture_output=True)
+    tree = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], capture_output=True, text=True).stdout.strip()
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            capture_output=True, text=True).stdout.strip()
+    witness = pathlib.Path(common) / "gov" / "commit-witness.log"
+    witness.parent.mkdir(parents=True, exist_ok=True)
+    with open(witness, "a", encoding="utf-8") as fh:
+        fh.write("2026-12-13T00:00:00Z commit-msg %s\n" % tree[:8])
 print(json.dumps(ok), flush=True)
 '''
 FX_DRIVER = '''#!/usr/bin/env bash
@@ -744,7 +818,9 @@ v = vals[sys.argv[2]]
 print(json.dumps({"key": sys.argv[2], "value": v}) if "--json" in sys.argv else v)
 '''
 FX_TABLE = ('[install]\nskill = ".claude/skills"\n\n[[capability]]\nname = "preset-session-id"\nvalue = "yes"\n'
-            'measured-on = "2026-12-08"\nbinary-version = "9.9.9"\n')
+            'measured-on = "2026-12-08"\nbinary-version = "9.9.9"\n\n'
+            # TOOL-dWellOiledMachine-56 S6's launch refuses an unmeasured `bare-default`; the stub reads no login
+            '[[capability]]\nname = "bare-default"\nvalue = "no"\nmeasured-on = "2026-12-08"\nbinary-version = "9.9.9"\n')
 
 
 class Fixture:
@@ -1256,6 +1332,63 @@ def run_plant_claim_unwritable(fx):
              and f"{SAY} — fx · started" not in out, said or out[-600:])]
 
 
+def read_args_returns(argv):
+    """The `returns` of the harness args an in-session act's prompt carries, or None where it carries none."""
+    prompt = argv[argv.index("-p") + 1] if "-p" in argv else ""
+    at = prompt.find(" and args ")
+    try:
+        args = json.JSONDecoder().raw_decode(prompt[at + len(" and args "):])[0] if at != -1 else {}
+    except ValueError:
+        return None
+    return args.get("returns") if isinstance(args, dict) else None
+
+
+def run_plant_relaunch_returns(fx):
+    """8 AC6: a five-agent act killed after two sites are stored is relaunched fresh with exactly those two labels
+    under its harness args' `returns`, spawns exactly three agents, and its witnessed exit clears the key."""
+    fx.set_stub("agents5")
+    (fx.top / "stub.returns").write_text(str(fx.runtime / "returns.py"), encoding="utf-8")
+    # A recorded stand-in: the in-process launcher reads `runtime.spawn-backend` from this kit's own policy kit,
+    # never the fixture's, so the Workflow act's backend is set here and restored below.
+    real = launch.read_spawn_backend
+    launch.read_spawn_backend = lambda cwd=None: "in-session"
+    try:
+        return check_relaunch_returns(fx)
+    finally:
+        launch.read_spawn_backend = real
+
+
+def check_relaunch_returns(fx):
+    sup = fx.build_supervisor()
+    sup.run_beat()
+    rkey = next((a.get("rkey") for a in sup.acts.values()), None)
+    end = time.monotonic() + 60
+    while rkey and len(returns.read_returns(rkey, fx.clone)) < 2 and time.monotonic() < end:
+        time.sleep(0.3)
+    stored = sorted(returns.read_returns(rkey, fx.clone)) if rkey else []
+    for a in list(sup.acts.values()):
+        run_tree_kill(a["pid"])
+    run_exit_wait(sup)
+    sup.run_beat()   # the killed act's exit and its fresh relaunch
+    run_exit_wait(sup)
+    fx.set_position({"answer": "awaiting"})
+    sup.run_beat()   # the relaunch's witnessed exit
+    log = fx.read_stub_log()
+    kept = read_args_returns(log[1]["argv"]) if len(log) > 1 else None
+    try:
+        spawns = [json.loads(ln) for ln in (fx.top / "stub.agents").read_text(encoding="utf-8").splitlines() if ln]
+    except OSError:
+        spawns = []
+    exits = [f.get("witness") for f in fx.read_journal("act-exit")]
+    gone = bool(rkey) and not returns.resolve_key_dir(rkey, fx.clone).exists()
+    return [("8 AC6 the relaunch's harness args carry exactly the two stored labels under returns",
+             stored == ["fx-a1", "fx-a2"] and isinstance(kept, dict) and sorted(kept) == stored,
+             (stored, kept, [r["argv"][:3] for r in log])),
+            ("8 AC6 the relaunch spawns exactly the three sites with no return",
+             len(spawns) == 2 and len(spawns[0]) == 5 and spawns[1] == ["fx-a3", "fx-a4", "fx-a5"], spawns),
+            ("8 AC6 after the witnessed exit the key directory is gone", gone and exits[-1:] == ["ok"], (rkey, exits))]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
@@ -1265,7 +1398,7 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "stale-claim": run_plant_stale_claim, "empty-claim": run_plant_empty_claim,
           "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
           "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True), "fresh-node": run_plant_fresh_node,
-          "claim-unwritable": run_plant_claim_unwritable}
+          "claim-unwritable": run_plant_claim_unwritable, "relaunch-returns": run_plant_relaunch_returns}
 
 
 def run_fixture(plant=None) -> int:

@@ -120,10 +120,13 @@ def read_spawn_backend(cwd=None):
 
 
 def render_session_text(item, work_order):
-    """-> the in-session act's prompt: run the Workflow `script` with the act's own fields as its args,
-    wait for its result, then return exactly that through StructuredOutput."""
+    """-> the in-session act's prompt: run the Workflow `script` with the act's own fields as its args, a
+    work order's `returns` among them where it carries one, wait for its result, then return exactly that
+    through StructuredOutput."""
     args = {"item": item, "role": work_order["role"], "text": work_order["text"],
             "schema": work_order.get("schema")}
+    if work_order.get("returns") is not None:   # a fresh relaunch's kept returns (TOOL-dWellOiledMachine-8 S7)
+        args["returns"] = work_order["returns"]
     return ("Call the Workflow tool once, with scriptPath %s and args %s, and do nothing else. Wait for "
             "the Workflow's result; do not answer before it arrives. Then call StructuredOutput with "
             "exactly the object the Workflow returned, unchanged." % (

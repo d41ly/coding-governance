@@ -329,10 +329,10 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/runtime.md`
 - decisions 1: `TOOL-dWellOiledMachine-1`
-- gate-legs 9: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `commit keys name their act`, `commit-keys selftest`
+- gate-legs 10: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `commit keys name their act`, `commit-keys selftest`, `runtime returns block parity`
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
-- harness-hooks 2: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`
+- harness-hooks 3: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`
 - globs 1: `tools/runtime/**`
 
 ## session-kickoff

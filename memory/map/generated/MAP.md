@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 243 · kits: 21 · git-hooks: 5 · harness-hooks: 19 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 244 · kits: 21 · git-hooks: 5 · harness-hooks: 20 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -207,6 +207,7 @@ Inventories: gate-legs: 243 · kits: 21 · git-hooks: 5 · harness-hooks: 19 · 
 | `runtime hook-cap fixtures` | runtime |
 | `runtime next tails` | runtime |
 | `runtime points registry` | runtime |
+| `runtime returns block parity` | runtime |
 | `runtime selftest` | runtime |
 | `runtime session-binding fixtures` | runtime |
 | `runtime workspace fixtures` | runtime |
@@ -312,6 +313,7 @@ Inventories: gate-legs: 243 · kits: 21 · git-hooks: 5 · harness-hooks: 19 · 
 | `StopFailure tools/unattended/stall-recorder.js` | unattended |
 | `SubagentStart tools/hooks/scratch-guard.js` | agent-cap |
 | `SubagentStop tools/roles/return-check.sh` | roles |
+| `SubagentStop tools/runtime/pyrun.sh` | runtime |
 | `UserPromptSubmit tools/hooks/scratch-guard.js` | agent-cap |
 
 ## workflow-scripts

@@ -855,7 +855,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-63 kinds · 29 purposes pending
+64 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -922,6 +922,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `act` | `record.act` | `memory/builds/*/build/*-act-*.md` | `gov_record.py new act` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one role act's identity, cost and duration, written once at its exit |
 | `workspace` | `record.workspace` | `<git-common-dir>/gov/workspaces/*/*.toml` | `workspace.py` | — | — | `runtime workspace fixtures` | one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep |
 | `quiesce` | `record.quiesce` | `memory/builds/*/build/*-quiesce-*.md` | `gov_record.py new quiesce` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one --quiesce of a build: each held unit lease's ack or ceiling, read by the record door's tombstone rule |
+| `return` | `record.return` | `<git-common-dir>/gov/returns/*` | `returns.py` | — | — | `runtime returns block parity` | one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness |
 
 <!-- /gen:record-kinds -->
 

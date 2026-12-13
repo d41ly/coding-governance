@@ -886,6 +886,54 @@ The journal lines are `act-launch`, `act-adopt`, `act-killed`, `act-exit`, `rela
 `limit-hold`, each keyed by `act=`. `python supervise.py --fixture` runs every case over a scratch
 install.
 
+## Persisted returns: the store, `GOV_RETURN_KEY` and `deferred-platform`
+
+A role agent's return outlives the session that spawned it. When an agent inside an act stops, the
+`returns` pack on `SubagentStop` writes what it returned to the node-local store
+`.git/gov/returns/<key>/<site>.json`, never committed:
+
+- **The key** is the act's `GOV_RETURN_KEY`, which the supervisor sets at every launch: twelve hex
+  digits derived from the item's instance key and its work order, so a relaunch of the same item with
+  the same work order finds the same directory.
+- **The site** is the agent's label, the one a harness passed to `agent()`, or `direct · <description>`
+  for an agent spawned with the Agent tool. The agent id changes on a relaunch and the label does not.
+- **The return** is the input of the agent's last `StructuredOutput` call, else its last message.
+  A persisted return never changes: a second, different return for the same site is refused.
+
+Outside an act session, where `GOV_ACT` and `GOV_RETURN_KEY` are unset, the pack prints nothing and
+writes nothing.
+
+**Hold, then refusal.** An empty return, one that does not parse, or one over 256 KiB
+(`RETURN_CAP_BYTES`) is held: the pack exits 2 naming why, under its declared refusal rule
+`return-held`, and the agent keeps running to return it again. After `roles.retries` holds (3 by
+default) the site is written with `outcome: refusal` and the reason instead.
+
+```toml
+[roles]
+retries = 2
+```
+
+**The hand-back.** When an act dies and `runtime.relaunch` is `fresh`, the supervisor hands every
+persisted return to the new act as its harness's `returns` argument, a map from label to return. Each
+harness asks it before every spawn, so only the agents with no return run again. A `headless` act's
+own result is kept as site `headless`. Once the act exits with its commits witnessed, the key's
+directory is removed.
+
+**`deferred-platform`.** When an agent comes back with nothing, the review, build and unit harnesses
+all return one shape:
+
+```
+{exit: 'deferred-platform', key, pending: [<labels with no return>], durable}
+```
+
+The unit harness's `why` reads `deferred-platform` too, never a bare `committed: false`. Re-run the
+harness once with identical args; on a second `deferred-platform`, hold the run. The shape is one
+block, `gov_returns_js`, copied into each harness, and the `runtime returns block parity` leg
+(`python returns.py --check-block`) names any copy that drifted from `returns-block.js`.
+
+`python returns.py read <key>` prints the kept returns of one key; `python returns.py --fixture`
+runs the store's cases over a scratch repository.
+
 ## Session bindings: every start, the card's delivery and each compaction
 
 Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,

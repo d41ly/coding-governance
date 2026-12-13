@@ -644,6 +644,21 @@ if (typeof retries !== 'number' || !Number.isInteger(retries) || retries < 0 || 
 log(a.retries === undefined
   ? 'retries: 0 — no retries was passed, so a subject resolver returning nothing is not spawned again'
   : 'retries: ' + retries + ' — the subject resolver, the one stage re-run here, is spawned again up to ' + retries + ' time(s) while it returns nothing')
+// TOOL-dWellOiledMachine-8 S5 - THE SHARED DEFERRAL BLOCK, byte for byte the runtime kit's canonical copy,
+// held by the `runtime returns block parity` leg. `returns` IS OPTIONAL: the `{label: return}` map a fresh
+// relaunch hands back, asked before every spawn below, so a stage whose agent returned before its session
+// died is not spawned again. Absent, every spawn, log and return is unchanged.
+// >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)
+// The one deferral shape a harness returns when an agent came back with nothing, and the return a fresh
+// relaunch hands back under `args.returns`, keyed by the agent's label, so only the sites with none spawn.
+function renderDeferral(key, pending, durable) {
+  return { exit: 'deferred-platform', key: key, pending: pending, durable: durable }
+}
+function readKeptReturn(a, label) {
+  const kept = a && a.returns && typeof a.returns === 'object' && !Array.isArray(a.returns) ? a.returns : null
+  return kept && Object.prototype.hasOwnProperty.call(kept, label) ? kept[label] : undefined
+}
+// <<< gov_returns_js
 // THE ONE MARKED LOOP OF THIS FILE, and it is for a stage that READS: the subject resolver's spawn, run
 // once and re-run while it returns nothing. TOOL-dBoundRoles-90 - a stage whose effect may already have
 // landed when it returned nothing, the spec commit, the round record and the disposal, calls `agent()`
@@ -653,6 +668,11 @@ log(a.retries === undefined
 // sites, so each stage that calls it spawns up to `ATTEMPTS.length` agents, a total read off the stages
 // and not off the marker.
 async function runWithRetries(prompt, opts) {
+  const keptReturn = readKeptReturn(a, opts && opts.label)
+  if (keptReturn !== undefined) {
+    log('kept return handed back under ' + opts.label + ' — not dispatched')
+    return keptReturn
+  }
   let r = null
   for (const n of ATTEMPTS) { // gov:sequential-agents(5)
     if (n > retries) break
@@ -1160,6 +1180,10 @@ const specResults = await boundedParallel(
         .filter(function (u) { return u.specBriefPath })
         .map(function (u) { return u.id + ' -> ' + u.specBriefPath })
       const closing = renderCloses(gUnits)
+      // TOOL-dWellOiledMachine-8 S5 - a return kept under this group's label is its result, and spawns nothing.
+      const writerLabel = renderAgentLabel(gUnits.map(function (u) { return u.id }).join(' '), 'spec-write')
+      const keptWriter = readKeptReturn(a, writerLabel)
+      if (keptWriter !== undefined) return Promise.resolve(keptWriter)
       // TOOL-aOrientedCast-4 S2/S3 - typed by `roles.specWriter`, which leaves out the three spans the
       // spec-writer role carries; untyped, every byte below is as it was.
       return agent(
@@ -1204,7 +1228,7 @@ const specResults = await boundedParallel(
           'Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this ' +
           'roster spells it, never by a path.',
         renderStageOpts('specWriter', {
-          label: renderAgentLabel(gUnits.map(function (u) { return u.id }).join(' '), 'spec-write'),
+          label: writerLabel,
           phase: 'Spec',
           schema: SPEC_SCHEMA,
         }),
@@ -1384,7 +1408,9 @@ if (!authoredIds.length) {
     'git commit --only -q -m \'spec(' + slug + '): ' + authoredIds.join(' ') + '\' -m \'Committed by the spec commit stage of the build harness.\' --trailer \'Pass: none\' --trailer \'<attribution trailer>\' -- <spec paths> "${delta[@]}"',
     'git status --porcelain -- <spec paths>',
   ].join('\n')
-  const sc = await agent(
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the committer's label is its result.
+  const keptCommit = readKeptReturn(a, renderAgentLabel('specs', 'commit'))
+  const sc = keptCommit !== undefined ? keptCommit : await agent(
     GROUND +
       // TOOL-aOrientedCast-4 S3 - the committer has no role span: only the stamp moves.
       (roles.committer ? ROLE_STAMP[0] + roles.committer + ROLE_STAMP[1] : '') +
@@ -1941,10 +1967,8 @@ if (specAudit && auRaw.exit === 'deferred-platform') {
     mode: mode,
     base: base,
     stage: 'Audit',
-    exit: 'deferred-platform',
+    ...renderDeferral(typeof auRaw.key === 'string' ? auRaw.key : '', pending, auRaw.durable !== false),
     round: roundNo,
-    pending: pending,
-    key: typeof auRaw.key === 'string' ? auRaw.key : '',
     units: ordered.length,
     specced: speccedCount,
     specRefused: specRefused,
@@ -2111,9 +2135,12 @@ async function writeRound(disposition, adjudicated, tally) {
   const minorsCount = au.confirmed - au.blockers - au.highs + (adjudicated || 0)
   const counts = ' --highs ' + au.highs + ' --minors ' + minorsCount
   const roundMinors = au.confirmed - au.blockers - au.highs
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the recorder's label is its result.
+  const recordLabel = renderAgentLabel('audit round ' + roundNo, auTarget > 0 && tally ? 'record-exit' : 'record')
+  const keptRecord = readKeptReturn(a, recordLabel)
   const rv = attended
     ? { token: au.blockers === 0 ? 'CONVERGED' : 'CONVERGING', exitCode: 0 }
-    : await agent(
+    : keptRecord !== undefined ? keptRecord : await agent(
     GROUND +
       'Record AUDIT round ' + roundNo + ' with the driver and return its convergence token.\n\n' +
       'Run exactly:\n  ' + DRIVER + ' --review ' + slug + ' --round-highs ' + au.highs + ' --round-minors ' + roundMinors +
@@ -2135,7 +2162,7 @@ async function writeRound(disposition, adjudicated, tally) {
       'If the command REFUSES saying the subject already carries a terminal review ' +
       'round, return terminalSubject: true with its stderr and no token — do not retry under another ' +
       'subject. If the command fails for any other reason, return its stderr rather than a token.',
-    { label: renderAgentLabel('audit round ' + roundNo, auTarget > 0 && tally ? 'record-exit' : 'record'), phase: 'Audit', schema: REVIEW_RECORD_SCHEMA },
+    { label: recordLabel, phase: 'Audit', schema: REVIEW_RECORD_SCHEMA },
   )
   if (attended) log('attended mode: verdict computed from the blocker count; no round was recorded')
   // THE TERMINAL-SUBJECT REFUSAL IS ITS OWN THROW. It used to surface as "the round was not
@@ -2653,7 +2680,9 @@ if (!specAudit) {
     '`review-dispose: gate` line it prints as an ask in `memory/builds/' + slug + '/BACKLOG.md` naming the slug, the ' +
     'records and `item.review.dispose`' + (reviewPolicy.leftShift === 'owner-selects' ? ', each an owner item' : '') +
     '; it exits 2 only where it cannot read this report, which you name in `summary`. '
-  const d = await agent(
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the disposal's label is its result.
+  const keptDisposal = readKeptReturn(a, renderAgentLabel('audit round ' + roundNo, 'dispose'))
+  const d = keptDisposal !== undefined ? keptDisposal : await agent(
     GROUND +
       (roles.disposal ? ROLE_STAMP[0] + roles.disposal + ROLE_STAMP[1] : '') +
       'BEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `' +

@@ -299,3 +299,20 @@ guard = [
   "{kit}/locks.py",
   ".githooks/",
 ]
+
+# THE `runtime returns block parity` LEG (TOOL-dWellOiledMachine-8 S9): `returns.py --check-block` derives every
+# tracked `*.js` carrying the `gov_returns_js` opening marker, refuses an empty population, and names each copy that
+# differs from `returns-block.js`. It enforces principle.p26, whose enforcement row names the unit's clause.
+[[gate_leg]]
+name = "runtime returns block parity"
+tag = "leg.runtime.runtime-returns-block-parity"
+tests = ["feature.runtime"]
+purpose = "checks every harness carries the canonical returns block"
+argv = ["python", "{kit}/returns.py", "--check-block"]
+subject = "repo"
+enforces = ["principle.p26"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+ceiling = 60

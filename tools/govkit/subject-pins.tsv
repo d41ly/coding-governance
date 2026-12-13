@@ -207,6 +207,7 @@ runtime bindings fixtures	kit	selftests
 runtime hook-cap fixtures	kit	selftests
 runtime next tails	repo	declarations
 runtime points registry	repo	declarations
+runtime returns block parity	repo	declarations
 runtime selftest	kit	selftests
 runtime session-binding fixtures	kit	selftests
 runtime workspace fixtures	kit	selftests

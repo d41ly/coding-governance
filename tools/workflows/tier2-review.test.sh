@@ -4177,5 +4177,46 @@ if [ "$executed" -lt "$FLOOR_ASSERTIONS" ]; then
   exit 1
 fi
 n=$executed
+
+# ---- TOOL-dWellOiledMachine-8 AC5 - the unit harness's null path is the shared deferral, and a return kept
+# under its label spawns nothing. A second runner, since run.js above evaluates the review harness's prelude
+# alone: this one evaluates the whole unit harness with a stub `agent()` that counts its spawns. Its two arms
+# are counted here, beside the floor above, and an arm that never ran is a failure. RED on the null path
+# as it stood before the unit (a bare `committed: false`), and on a harness that spawns past a kept return.
+UNIT_FILE="$KIT_REL/unattended-unit.js"
+cat > "$TMP/run-unit.js" <<'JSEOF'
+const fs = require('fs')
+const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^\s*export\s+const\s+meta\s*=/m, 'const meta =')
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+const base = { repo: '/tmp/r', slug: 'tBFix', unitId: 'A-tBFix-1', specPath: 's1', briefPath: 'b1', driver: 'bash d.sh',
+  ground: 'G under /tmp/s', checklist: 'python g.py', scratch: '/tmp/s', mode: 'attended' }
+const label = 'tBFix · A-tBFix-1 · build'
+async function runUnit(extra, answer) {
+  let spawned = 0
+  const agent = async () => { spawned++; return answer }
+  try {
+    const r = await new AsyncFunction('args', 'log', 'agent', 'phase', 'parallel', src)(Object.assign({}, base, extra), () => {}, agent, () => {}, null)
+    return { r: r, spawned: spawned }
+  } catch (e) { return { threw: e.message, spawned: spawned } }
+}
+;(async () => {
+  const dead = await runUnit({}, null)
+  const okDead = dead.r && dead.r.exit === 'deferred-platform' && dead.r.why === 'deferred-platform' &&
+    dead.r.committed === false && dead.r.key === label && JSON.stringify(dead.r.pending) === JSON.stringify([label])
+  console.log((okDead ? 'ok   ' : 'FAIL ') + 'DM8 AC5 a null agent() returns the deferral, why deferred-platform -> ' + JSON.stringify(dead.r || dead.threw))
+  const keptReturn = { committed: true, sha: 'abcdef1', why: '', summary: 'kept' }
+  const kept = await runUnit({ returns: { [label]: keptReturn } }, { committed: false, why: 'spawned' })
+  const okKept = kept.spawned === 0 && kept.r && kept.r.committed === true && kept.r.sha === 'abcdef1' && kept.r.summary === 'kept'
+  console.log((okKept ? 'ok   ' : 'FAIL ') + 'DM8 AC5 a return kept under the unit label spawns no agent and is the result -> spawned ' + kept.spawned)
+})()
+JSEOF
+unit_out=$(node "$TMP/run-unit.js" "$ROOT/$UNIT_FILE")
+printf '%s\n' "$unit_out"
+unit_ok=$(printf '%s\n' "$unit_out" | grep -c '^ok ')
+if [ "$unit_ok" != 2 ]; then
+  echo "FAIL the unit harness's DM8 arms passed $unit_ok of 2"
+  rc=1
+fi
+n=$((n + unit_ok))
 [ "$rc" = 0 ] && echo "PASS ($n assertions)"
 exit $rc

@@ -955,3 +955,17 @@ readers-none = "read by the door's S4 rule, never handed to a work order"
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "one --quiesce of a build: each held unit lease's ack or ceiling, read by the record door's tombstone rule", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-58.md:110" }
+
+[[record-kind]]
+name = "return"
+tag = "record.return"
+layer = "layer.runtime"
+home = "<git-common-dir>/gov/returns/*"
+id-rule = "<key>/<site>.json"
+schema = { form = "header", source = "{prefix}/runtime/returns.py:RETURN_FIELDS", fields = ["key", "instance", "task-sha", "site", "act", "agent", "agent-type", "written-utc", "bytes", "outcome", "return", "why"] }
+writer = "returns.py"
+readers = []
+readers-none = "read by supervise.py's relaunch, never through a role's work-order read key"
+lifecycle = "current-state"
+check = "runtime returns block parity"
+purpose = { text = "one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md:36" }

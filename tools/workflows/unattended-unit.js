@@ -19,14 +19,15 @@
 //
 // IT IS NEARLY ONE STRAIGHT LINE — A STYLE RULE WITH NO ENFORCER, AND ONE DELIBERATE EXCEPTION. No
 // loop, no array method, no Promise combinator and no arrow, so the one spawn below is visible in a
-// single screen. What it DOES carry is exactly one top-level definition, and that is not a lapse: the
+// single screen. What it DOES carry is one top-level definition of its own, `check`, beside the two of the
+// shared deferral block (TOOL-dWellOiledMachine-8 S5), and that is not a lapse: the
 // codebase-map JS liveness floor raises on any `.js` under the tool root yielding no definition at
 // all, and `codebase-map coverage + freshness` runs unguarded on every bar. The child yields to the
 // floor rather than the floor to the child — widening a fail-closed check so a style preference can
 // survive is the trade this build exists to stop making.
 //
-// ITS NAME IS `check` AND THAT IS THE MERGE BAR, NOT TASTE. `.lexicon.conf` declares this suffix as
-// a probe layer, so its functions pattern grades the definition below, and the declared verb table
+// ITS NAME IS `check` AND THAT IS THE MERGE BAR, NOT TASTE, as `render` and `read` are for the block's
+// two. `.lexicon.conf` declares this suffix as a probe layer, so its functions pattern grades the definition below, and the declared verb table
 // carries `check` — assert a predicate and return a verdict, which is what the eight refusals do.
 // The pin sat AT its ceiling with zero headroom when this landed, so a definition named outside the
 // table would have redded the bar; raising the pin instead would have made the table a synonym list.
@@ -114,6 +115,22 @@ if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) {
 function check(key, why) {
   if (!cfg[key]) throw new Error('unattended-unit: args must carry an explicit `' + key + '`. ' + why)
 }
+
+// TOOL-dWellOiledMachine-8 S5 - THE TWO DEFINITIONS BESIDE `check`, the shared deferral block every harness
+// carries byte for byte, held to the runtime kit's canonical copy by the `runtime returns block parity` leg.
+// `returns` IS OPTIONAL: the `{label: return}` map a fresh relaunch hands back, so a builder that returned
+// before its session died is not spawned again. Absent, the spawn, the log and the return are unchanged.
+// >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)
+// The one deferral shape a harness returns when an agent came back with nothing, and the return a fresh
+// relaunch hands back under `args.returns`, keyed by the agent's label, so only the sites with none spawn.
+function renderDeferral(key, pending, durable) {
+  return { exit: 'deferred-platform', key: key, pending: pending, durable: durable }
+}
+function readKeptReturn(a, label) {
+  const kept = a && a.returns && typeof a.returns === 'object' && !Array.isArray(a.returns) ? a.returns : null
+  return kept && Object.prototype.hasOwnProperty.call(kept, label) ? kept[label] : undefined
+}
+// <<< gov_returns_js
 
 check('repo', 'Defaulting the build root to the process cwd is how a sibling harness reviewed the wrong repository, twice.')
 check('slug', 'Every driver verb in the prompt below is slug-addressed.')
@@ -496,8 +513,11 @@ log(effort ? 'effort builder: ' + effort + ' — efforts.builder'
   : 'effort builder: the agent type\'s own, else the session\'s — no efforts.builder')
 
 // TOOL-dBoundRoles-90 - the builder is spawned ONCE. One that returned nothing may have committed
-// first, so a second spawn could repeat its pass; a null takes the `committed: false` return below.
-const r = await agent(
+// first, so a second spawn could repeat its pass; a null takes the deferral return below.
+// TOOL-dWellOiledMachine-8 S5 - a return kept under this unit's label is the result, and nothing spawns.
+const kept = readKeptReturn(cfg, identity)
+if (kept !== undefined) log('unit ' + cfg.unitId + ': kept return handed back under `' + identity + '` — not spawned')
+const r = kept !== undefined ? kept : await agent(
   PROMPT,
   Object.assign({ label: identity, schema: UNIT_SCHEMA },
     builder ? { agentType: builder } : {}, effort ? { effort: effort } : {},
@@ -525,11 +545,15 @@ const ownBranch = r && typeof r.branch === 'string' && BRANCH_SHAPE.test(r.branc
 const ownTree = r && typeof r.worktree === 'string' && TREE_SHAPE.test(r.worktree) ? r.worktree : ''
 
 // S8 - `diverged` is a field, so a caller branches on it rather than on the prose of `why`.
+// TOOL-dWellOiledMachine-8 S6 - A NULL IS A DEFERRAL, never a bare `committed: false`: the shared shape
+// with this unit as its key and its one pending site, `why` naming it, and the caller re-runs once with
+// identical args and holds on a second.
 return {
+  ...(r ? {} : renderDeferral(identity, [identity], false)),
   identity: identity,
   committed: !!(r && r.committed),
   sha: (r && r.sha) || '',
-  why: (r && r.why) || '',
+  why: r ? r.why || '' : 'deferred-platform',
   summary: (r && r.summary) || '',
   diverged: !!(r && r.committed === false && typeof r.why === 'string' && r.why.indexOf('DIVERGENCE:') === 0),
   // TOOL-aTwinnedPass-1 - on every return of a `passBase` call, `committed:false` included, because

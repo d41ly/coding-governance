@@ -596,11 +596,31 @@ if (typeof retries !== 'number' || !Number.isInteger(retries) || retries < 0 || 
   throw new Error('tier2-review: `retries` must be an integer from 0 to ' + (ATTEMPTS.length - 1) + ', how often a ' +
     'single-call stage returning nothing is spawned again, as `policy.py get roles.retries` prints it. Got ' +
     JSON.stringify(a.retries) + '. Omit the key and a stage returning nothing is not spawned again.')
+// TOOL-dWellOiledMachine-8 S5 - THE SHARED DEFERRAL BLOCK, byte for byte the runtime kit's canonical copy,
+// held by the `runtime returns block parity` leg. `returns` IS OPTIONAL: the `{label: return}` map a fresh
+// relaunch hands back, asked before every spawn below, so a stage whose agent returned before its session
+// died is not spawned again. Absent, every spawn, log and return is unchanged.
+// >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)
+// The one deferral shape a harness returns when an agent came back with nothing, and the return a fresh
+// relaunch hands back under `args.returns`, keyed by the agent's label, so only the sites with none spawn.
+function renderDeferral(key, pending, durable) {
+  return { exit: 'deferred-platform', key: key, pending: pending, durable: durable }
+}
+function readKeptReturn(a, label) {
+  const kept = a && a.returns && typeof a.returns === 'object' && !Array.isArray(a.returns) ? a.returns : null
+  return kept && Object.prototype.hasOwnProperty.call(kept, label) ? kept[label] : undefined
+}
+// <<< gov_returns_js
 // THE ONE MARKED LOOP OF THIS FILE: a single-call stage's spawn, run once and re-run while it returns
 // nothing. A finder or skeptic keeps its direct `agent()` call inside its fan and is never re-run: a
 // helper called from a fan would hide that fan's `agent()` from the fan-out rule. WHAT THE RULE DOES NOT
 // CHECK: this helper's call sites, so each stage that calls it spawns up to `ATTEMPTS.length` agents.
 async function runWithRetries(prompt, opts) {
+  const kept = readKeptReturn(a, opts && opts.label)
+  if (kept !== undefined) {
+    log(`kept return handed back under ${opts.label} — not dispatched`)
+    return kept
+  }
   let r = null
   for (const n of ATTEMPTS) { // gov:sequential-agents(5)
     if (n > retries) break
@@ -1877,10 +1897,13 @@ function buildLensCall(L, run) {
   const name = renderLensFileName(L, run)
   // TOOL-aSightedSkeptic-7 S4 - a skipped lens resolves to a SENTINEL and dispatches nothing. Never
   // null: null is how a dead agent reaches the script, and every light run would defer forever.
-  const ready = skippedLenses.indexOf(L.key) !== -1 ? { lens: L.key, path: '', findings: [], skipped: true } : reusedLens.get(name) || null
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the lens's label is ready too, and spawns nothing.
+  const label = renderAgentLabel(reviewScope, renderLensStage(L, run))
+  const kept = readKeptReturn(a, label)
+  const ready = skippedLenses.indexOf(L.key) !== -1 ? { lens: L.key, path: '', findings: [], skipped: true } : reusedLens.get(name) || (kept === undefined ? null : kept)
   return {
     ready: ready,
-    opts: { label: renderAgentLabel(reviewScope, renderLensStage(L, run)), phase: 'Find', schema: LENS_SCHEMA },
+    opts: { label: label, phase: 'Find', schema: LENS_SCHEMA },
     prompt:
       renderBrief('finder') +
       (isSpec
@@ -2083,7 +2106,7 @@ if (lensesDead === findersRunning) {
     identity,
     shape: shapeLine,
     // TOOL-dTieredTribunal-1 S3 - null, never 0. No synthesis ran, so there is no adjudicated count.
-    exit: 'deferred-platform', key: reviewKey, pending: deadLensLabels, durable,
+    ...renderDeferral(reviewKey, deadLensLabels, durable),
     confirmed: [], report: null, root: repo, blockers: null, highs: null, lensesRun: 0, lensesDead,
     lensesReused: reusedLens.size,
     note: `DEFERRED: no lens completed (${lensesDead}/${findersRunning} died) — nothing was reviewed; ${renderRerunTail(deadLensLabels.join(', '), false)}`,
@@ -2108,7 +2131,7 @@ if (allFindings.length === 0 && !isWalk) {
   return {
     identity,
     shape: shapeLine,
-    exit: deferred ? 'deferred-platform' : 'complete', key: reviewKey, pending: deadLensLabels, durable,
+    ...(deferred ? renderDeferral(reviewKey, deadLensLabels, durable) : { exit: 'complete', key: reviewKey, pending: deadLensLabels, durable }),
     confirmed: [], report: null, root: repo, blockers: null, highs: null, lensesRun: liveResults.length, lensesDead,
     lensesReused: reusedLens.size, note, round, ...deriveRoundFields(deferred ? null : 0), priorFindings: priorFindings.length, intensity, optIn, ...(isSpec ? { preset } : {}), skippedLenses, twin: null,
     ledger: [], confirmedFindings: [], appendix: '', lensYield, ...buildWalkFields(), // TOOL-aSightedSkeptic-8 S5 - no finding raised
@@ -2164,6 +2187,12 @@ const batchPrints = batches.map((g, gi) => deriveFnv1a(renderCanonical(isWalk
 // `verify:cells`, a label neither scheme produces.
 const batchLabels = batches.map((g, gi) => (g.length ? `verify:batch-${gi + 1}` : 'verify:cells'))
 const reusedBatch = batches.map((g, gi) => {
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the batch's label is reused, and spawns nothing.
+  const kept = readKeptReturn(a, renderAgentLabel(reviewScope, batchLabels[gi]))
+  if (kept !== undefined) {
+    log(`kept return handed back under ${batchLabels[gi]} — not dispatched`)
+    return kept
+  }
   const name = `verify-batch-${gi + 1}.json`
   const file = presentVerifies.find((v) => v && v.name === name && Array.isArray(v.verdicts) && Array.isArray(v.ids))
   if (file && file.key === reviewKey && file.batch === batchPrints[gi]) {
@@ -2567,7 +2596,7 @@ if (confirmed.length + unverified.length === 0 && !isWalk) {
   return {
     identity,
     shape: shapeLine,
-    exit: deferred ? 'deferred-platform' : 'complete', key: reviewKey, pending: pendingLabels, durable,
+    ...(deferred ? renderDeferral(reviewKey, pendingLabels, durable) : { exit: 'complete', key: reviewKey, pending: pendingLabels, durable }),
     // TOOL-dTieredTribunal-1 S3 - null, never 0. Every finding was refuted, which is a RESULT, but
     // no synthesis pass ran to adjudicate a blocker count, so there is none to report.
     confirmed: [], report: null, precision, root: repo, blockers: null, highs: null,
@@ -2601,7 +2630,7 @@ if (pendingLabels.length) {
   return {
     identity,
     shape: shapeLine,
-    exit: 'deferred-platform', key: reviewKey, pending: pendingLabels, durable,
+    ...renderDeferral(reviewKey, pendingLabels, durable),
     root: repo, raw: allFindings.length, confirmed: confirmed.length, refuted: refuted.length, merged: merged.length,
     unverified: unverified.length, uncertain: uncertainFindings.length, conflicts: conflicts.size, duplicates, spurious, precision,
     lensesRun: liveResults.length, lensesDead, skepticsDead, lensesReused: reusedLens.size, batchesReused,
@@ -3217,10 +3246,7 @@ printLensYield(lensYield)
 return {
   identity,
   shape: synthShape, // TOOL-aMendedFleet-18 S3 - the line handed to the synthesis, unchanged
-  exit: synth ? 'complete' : 'deferred-platform',
-  key: reviewKey,
-  pending: synth ? [] : ['synth'],
-  durable,
+  ...(synth ? { exit: 'complete', key: reviewKey, pending: [], durable } : renderDeferral(reviewKey, ['synth'], durable)),
   lensesReused: reusedLens.size,
   batchesReused,
   root: repo,

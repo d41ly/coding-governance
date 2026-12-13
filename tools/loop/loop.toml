@@ -1307,6 +1307,10 @@ key = "SubagentStop {prefix}/roles/return-check.sh"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
+key = "SubagentStop {prefix}/runtime/pyrun.sh"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
 key = "UserPromptSubmit {prefix}/hooks/scratch-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 

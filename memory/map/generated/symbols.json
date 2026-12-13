@@ -245,6 +245,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -696,6 +701,11 @@
       "id": "RetiredRow",
       "kind": "class",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "ReturnRefused",
+      "kind": "class",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "RolesError",
@@ -7035,6 +7045,11 @@
     {
       "id": "check_block",
       "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "check_block",
+      "kind": "function",
       "file": "tools/unattended/stop-guard.test.sh"
     },
     {
@@ -10874,6 +10889,11 @@
     },
     {
       "id": "check_relaunch_due",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "check_relaunch_returns",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
     },
@@ -18018,6 +18038,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_return_key",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
       "id": "derive_rev_prefix",
       "kind": "function",
       "file": "tools/govkit/fixtures/make_adopter_receipt.py"
@@ -18666,6 +18691,11 @@
       "id": "derive_sidecar",
       "kind": "function",
       "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
+      "id": "derive_site_name",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "derive_skill_steps",
@@ -19906,6 +19936,11 @@
       "id": "extract_authored_set",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "extract_block",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "extract_bound_names",
@@ -23355,6 +23390,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/secret_scan.py"
     },
     {
@@ -24036,6 +24076,11 @@
       "id": "measure_replay_experiment",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "measure_return_bytes",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "measure_rise_noise",
@@ -26663,6 +26708,36 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "readKeptReturn",
+      "kind": "function",
+      "file": "tools/runtime/returns-block.js"
+    },
+    {
+      "id": "readKeptReturn",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "readKeptReturn",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "readKeptReturn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "readKeptReturn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
+      "id": "readKeptReturn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
+    },
+    {
       "id": "readLandedRevision",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
@@ -27126,6 +27201,11 @@
       "id": "read_args",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_args_returns",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "read_argv_flags",
@@ -32988,6 +33068,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "read_retries",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
       "id": "read_return_bounds",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -33006,6 +33091,11 @@
       "id": "read_return_section",
       "kind": "function",
       "file": "tools/loop/upstream.py"
+    },
+    {
+      "id": "read_returns",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "read_rev",
@@ -33788,6 +33878,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "read_site_label",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
       "id": "read_size_ceilings",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -34231,6 +34326,11 @@
       "id": "read_stream_texts",
       "kind": "function",
       "file": "tools/runtime/spike.py"
+    },
+    {
+      "id": "read_structured_return",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "read_stub_log",
@@ -35915,6 +36015,11 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/pyrun.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/runtime/session-binding.sh"
     },
     {
@@ -36341,6 +36446,11 @@
       "id": "remove_retired_keys",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "remove_returns",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "remove_run_state_writes",
@@ -36966,6 +37076,36 @@
       "id": "renderCodeView",
       "kind": "function",
       "file": "tools/workflows/script-views.js"
+    },
+    {
+      "id": "renderDeferral",
+      "kind": "function",
+      "file": "tools/runtime/returns-block.js"
+    },
+    {
+      "id": "renderDeferral",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "renderDeferral",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderDeferral",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "renderDeferral",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
+      "id": "renderDeferral",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "renderDeny",
@@ -40428,6 +40568,11 @@
       "file": "tools/loop/loop_parents.py"
     },
     {
+      "id": "resolve_key_dir",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
       "id": "resolve_kickoff_checker",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -41801,6 +41946,11 @@
       "id": "resolve_python",
       "kind": "function",
       "file": "tools/runtime/bindings.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
+      "file": "tools/runtime/pyrun.sh"
     },
     {
       "id": "resolve_python",
@@ -44305,6 +44455,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -46058,6 +46213,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_drift",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
       "id": "run_plant_driver",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
@@ -46198,6 +46358,16 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_oversized",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "run_plant_persist",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
       "id": "run_plant_pointer",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -46243,9 +46413,19 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_relaunch_returns",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_rename",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_rewrite",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "run_plant_rows",
@@ -46316,6 +46496,11 @@
       "id": "run_plant_unarmed_home",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_unbound",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "run_plant_unknown_probe",
@@ -47701,6 +47886,11 @@
       "id": "run_stop",
       "kind": "function",
       "file": "tools/hooks/format-guard.test.sh"
+    },
+    {
+      "id": "run_stop",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
     },
     {
       "id": "run_store_git",
@@ -56563,6 +56753,11 @@
       "file": "tools/runtime/journal.py"
     },
     {
+      "id": "write_return",
+      "kind": "function",
+      "file": "tools/runtime/returns.py"
+    },
+    {
       "id": "write_return_commit",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
@@ -57731,6 +57926,11 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/runtime/hosts.py"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/runtime/pyrun.sh"
     },
     {
       "id": "wrong_shell_at",

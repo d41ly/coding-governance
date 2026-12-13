@@ -200,6 +200,7 @@
       "runtime hook-cap fixtures",
       "runtime next tails",
       "runtime points registry",
+      "runtime returns block parity",
       "runtime selftest",
       "runtime session-binding fixtures",
       "runtime workspace fixtures",
@@ -296,6 +297,7 @@
       "StopFailure tools/unattended/stall-recorder.js",
       "SubagentStart tools/hooks/scratch-guard.js",
       "SubagentStop tools/roles/return-check.sh",
+      "SubagentStop tools/runtime/pyrun.sh",
       "UserPromptSubmit tools/hooks/scratch-guard.js"
     ],
     "workflow-scripts": [

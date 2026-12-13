@@ -21,7 +21,6 @@ armed-by = "TOOL-dWellOiledMachine-43"
 event = "SubagentStop"
 record = "returns"
 reader = "supervise.py"
-armed-by = "TOOL-dWellOiledMachine-8"
 
 [[witness]]
 event = "Stop"
