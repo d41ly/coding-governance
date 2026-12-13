@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-976 — unit 74's handed-back test arm: the two suites' runners read the label the input print joins, and the DM74 AC2 row
 
-**Status:** INPROGRESS · rev-1 · 2026-12-13 · node a · Tier-1 · base f1fc4ea6 · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-13 · node a · Tier-1 · base f1fc4ea6 · streams tooling · order 32 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->

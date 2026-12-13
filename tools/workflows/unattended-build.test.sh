@@ -394,7 +394,9 @@ run_wf() { # args-expr · returns-expr · [script] -> prints the trace, then RES
       // `label:` line before its `agent:` line; every other line and the returns lookup key on the
       // stage after its last ` · `, so a read names the stage and the `label:` line tells two spawns of
       // one stage apart. A returns key spelling a whole label answers that one spawn, before any prefix.
-      const full = (opts && opts.label) || "(unlabelled)"
+      // TOOL-dWellOiledMachine-74 - every spawn label ends in ` #<input print>`; the trace keys on the label
+      // the print joins, so every read of a `label:` or `agent:` line reads what it read before.
+      const full = ((opts && opts.label) || "(unlabelled)").replace(/ #[0-9a-f]{8}$/, "")
       const label = full.split(" · ").pop()
       trace.push("label:" + full)
       trace.push("agent:" + label)

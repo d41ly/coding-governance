@@ -706,7 +706,9 @@ async function runReview(args, stubs, source) {
   const agent = async (prompt, opts) => {
     // TOOL-aOrientedCast-27 - a label is `<slug> · <scope> · <stage>`: the whole one is kept as `full`,
     // and `label` is the stage after its last ` · `, which every stub and stage read keys on as before.
-    const full = (opts && opts.label) || '(unlabelled)'
+    // TOOL-dWellOiledMachine-74 - every spawn's label ends in ` #<input print>`; the runner reads the label the
+    // print joins, so each stub and stage read keys on it as before.
+    const full = ((opts && opts.label) || '(unlabelled)').replace(/ #[0-9a-f]{8}$/, '')
     const label = full.split(' · ').pop()
     // TOOL-aOrientedCast-10 - the effort each spawn asked for, and whether its options carry the key at all.
     trace.push({ label: label, full: full, prompt: String(prompt), schema: opts && opts.schema, agentType: opts && opts.agentType,
@@ -4193,28 +4195,37 @@ const base = { repo: '/tmp/r', slug: 'tBFix', unitId: 'A-tBFix-1', specPath: 's1
 const label = 'tBFix · A-tBFix-1 · build'
 async function runUnit(extra, answer) {
   let spawned = 0
-  const agent = async () => { spawned++; return answer }
+  const labels = []
+  const agent = async (prompt, opts) => { spawned++; labels.push(opts && opts.label); return answer }
   try {
     const r = await new AsyncFunction('args', 'log', 'agent', 'phase', 'parallel', src)(Object.assign({}, base, extra), () => {}, agent, () => {}, null)
-    return { r: r, spawned: spawned }
-  } catch (e) { return { threw: e.message, spawned: spawned } }
+    return { r: r, spawned: spawned, labels: labels }
+  } catch (e) { return { threw: e.message, spawned: spawned, labels: labels } }
 }
 ;(async () => {
   const dead = await runUnit({}, null)
   const okDead = dead.r && dead.r.exit === 'deferred-platform' && dead.r.why === 'deferred-platform' &&
     dead.r.committed === false && dead.r.key === label && JSON.stringify(dead.r.pending) === JSON.stringify([label])
   console.log((okDead ? 'ok   ' : 'FAIL ') + 'DM8 AC5 a null agent() returns the deferral, why deferred-platform -> ' + JSON.stringify(dead.r || dead.threw))
+  // TOOL-dWellOiledMachine-74 AC2 - the spawn's label is the unit label and the print of the args it was given:
+  // a return kept under that one label is the result, and one kept under the same label and another print is not.
+  const keyed = String(dead.labels[0] || '')
+  const print = (/^tBFix · A-tBFix-1 · build #([0-9a-f]{8})$/.exec(keyed) || [])[1] || ''
   const keptReturn = { committed: true, sha: 'abcdef1', why: '', summary: 'kept' }
-  const kept = await runUnit({ returns: { [label]: keptReturn } }, { committed: false, why: 'spawned' })
-  const okKept = kept.spawned === 0 && kept.r && kept.r.committed === true && kept.r.sha === 'abcdef1' && kept.r.summary === 'kept'
-  console.log((okKept ? 'ok   ' : 'FAIL ') + 'DM8 AC5 a return kept under the unit label spawns no agent and is the result -> spawned ' + kept.spawned)
+  const kept = await runUnit({ returns: { [keyed]: keptReturn } }, { committed: false, why: 'spawned' })
+  const okKept = !!print && kept.spawned === 0 && kept.r && kept.r.committed === true && kept.r.sha === 'abcdef1' && kept.r.summary === 'kept'
+  console.log((okKept ? 'ok   ' : 'FAIL ') + 'DM8 AC5 / DM74 AC2 a return kept under the unit label and its input print spawns no agent and is the result -> ' + keyed + ', spawned ' + kept.spawned)
+  const other = (print === '00000000' ? '11111111' : '00000000')
+  const moved = await runUnit({ returns: { [label + ' #' + other]: keptReturn, [label]: keptReturn } }, { committed: false, why: 'spawned' })
+  const okMoved = !!print && moved.spawned === 1 && moved.labels[0] === label + ' #' + print && moved.r && moved.r.why === 'spawned'
+  console.log((okMoved ? 'ok   ' : 'FAIL ') + 'DM74 AC2 a return kept under the unit label and another print, or none, spawns exactly once, its label ending in the print -> ' + JSON.stringify(moved.labels))
 })()
 JSEOF
 unit_out=$(node "$TMP/run-unit.js" "$ROOT/$UNIT_FILE")
 printf '%s\n' "$unit_out"
 unit_ok=$(printf '%s\n' "$unit_out" | grep -c '^ok ')
-if [ "$unit_ok" != 2 ]; then
-  echo "FAIL the unit harness's DM8 arms passed $unit_ok of 2"
+if [ "$unit_ok" != 3 ]; then
+  echo "FAIL the unit harness's DM8 and DM74 arms passed $unit_ok of 3"
   rc=1
 fi
 n=$((n + unit_ok))
