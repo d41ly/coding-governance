@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-8 — the persisted-return store, keyed per spawn site, and the shared deferral block
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-6 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0286@459158b1 whole
 **Carries:** node:record-kind.return
@@ -204,6 +204,13 @@ harness under a parity check (layer-runtime `[spawn]`, :543-591).
   --write`'s render, and since `leg_factory.py` is not in the tree today the pass records that a hand
   edit of the manifest row stands in until TOOL-dWitnessedBar-11 lands
 - `help/runtime.md`
+- `tools/runtime/launch.py` (the in-session prompt's args carry `returns`)
+- `.claude/hook-packs.json` and `tools/loop/loop.toml` (the `stop` pack and its stage row)
+- `tools/gate-legs.json` and `tools/govkit/subject-pins.tsv` (S9's parity leg, rendered by `leg_factory.py --write`, and its subject pin)
+- `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md` (the `return` kind's region)
+- `memory/map/features/runtime.md` and the `memory/map/generated/` renders (the store's claims and the moved symbols)
+- `.lexicon.conf` (the verb pin, raised for `pyrun.sh`'s two inline-block names)
+- `tools/workflows/tier2-review.test.sh` (AC5's runner)
 
 ### Alternatives rejected
 
@@ -275,7 +282,7 @@ and `.meta.json` files, and the launch environment the case names.
 
 ## 7. Gates
 
-`tier2-review self-test` · `unattended-build self-test` · `spawn-guard self-test` · `review-join self-test` · `verifier fan-out self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `memory hygiene` · `runtime selftest`
+`tier2-review self-test` · `unattended-build self-test` · `spawn-guard self-test` · `review-join self-test` · `verifier fan-out self-test` · `check-wiring self-test` · `lexicon naming predicates` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `memory hygiene` · `runtime selftest` · `runtime points registry` · `kit/dogfood doc parity` · `straggler-guard arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
@@ -314,6 +321,7 @@ New arm: tools/runtime/supervise.py · covers AC6 · the relaunch plant staged a
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 11, 12, 13.
 - rev-5 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-6 · 2026-12-13 · §4 Files touched · §7 · the paths the first pass (run wf_315280e9-793) needed beyond the estimate, and the legs those paths trip (`runtime points registry`, `kit/dogfood doc parity`, `straggler-guard arms`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`), folded by M3 at the main loop; the pass also builds S3's pack as class `refuse`, rule `return-held`, failing open, because a `record` pack's exit 2 is never obeyed and S4's hold would never reach the agent.
 
 ## 10. Reuse audit
 
