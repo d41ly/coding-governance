@@ -18626,8 +18626,8 @@ fi   # ---- region 8 continues below, past a seam of its own for the block above
 if in_shard 8; then
 
 # ==================================================================================================
-# TOOL-dPlacedRequest-13 — THE CHANGE FEED. One subshell drives the `gov_feed_sh` block the driver
-# carries, sourced above with it, over the suite's bare origin and a second clone of it: GOVFEED_DIR
+# TOOL-dPlacedRequest-13 — THE CHANGE FEED. One subshell drives the `gov_feed_sh` block the kit
+# library carries (TOOL-dWellOiledMachine-83), sourced above with it, over the suite's bare origin and a second clone of it: GOVFEED_DIR
 # names a fresh scratch dir, so no earlier arm's claim write is in the feed, and the cache namespace is
 # cleared first. It prints one `key=value` line per observation and the arms below assert them. The
 # staged reds run inside it: the key check cut from a copy of the block (AC2), a feed line deleted
@@ -18640,7 +18640,7 @@ if in_shard 8; then
 fd_feed=$(mktemp -d); fd_two=$(mktemp -d)
 git for-each-ref --format='delete %(refname)' refs/gov/remote | git update-ref --stdin
 remove_claim_refs
-awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$SCRIPT" > "$fd_two.block"
+awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$HERE/lib-unattended.sh" > "$fd_two.block"
 # TOOL-dPlacedRequest-27's planted copies: the append test keyed over the whole file, as the grep it
 # replaced was, and the check's duplicate rule keyed over the whole file.
 sed 's/\$2 == ev\[1\] {/$2 == ev[1] \&\& $4 == ev[2] \&\& $5 == ev[3] {/' "$fd_two.block" > "$fd_two.whole"
@@ -18788,7 +18788,7 @@ if in_shard 8; then
 
 # ==================================================================================================
 # TOOL-dTotalRecall-24 — RECORD EVENTS IN THE CHANGE FEED. One subshell drives the record path of the
-# `gov_feed_sh` block the driver carries, sourced above with it, over a bare origin and its clones:
+# `gov_feed_sh` block the kit library carries, sourced above with it, over a bare origin and its clones:
 # `a`, seeded with this kit's record registry, a `.memory-tree.conf` and a build README as the door's
 # own fixture seeds one; `b`, a second node landing a record commit `a` fetches; `c`, a node with no
 # feed; and `big`, 2,000 record commits from one `git fast-import`. Each landing is a push followed by
@@ -18802,7 +18802,7 @@ if in_shard 8; then
 # ==================================================================================================
 rr_d=$(mktemp -d)
 rr_kit="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$MT_KIT_DIR"
-awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$SCRIPT" > "$rr_d/block.sh"
+awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$HERE/lib-unattended.sh" > "$rr_d/block.sh"
 cp "$rr_d/block.sh" "$rr_d/whole.sh"; cp "$rr_d/block.sh" "$rr_d/perfile.sh"; cp "$rr_d/block.sh" "$rr_d/keyless.sh"
 mutate "$rr_d/whole.sh" 's/ \${from:+"\$from"}) || return 1$/) || return 1/; s/^    !((\$1 SUBSEP \$3 SUBSEP \$4) in k)/    1/'
 mutate "$rr_d/keyless.sh" 's/^    !((\$1 SUBSEP \$3 SUBSEP \$4) in k)/    1/'
@@ -20114,7 +20114,7 @@ if in_shard 8; then
 # clone's change feed, so a record's age is what this node measured and never its `beat-utc`. AC1's
 # red is a scratch copy of the driver whose age pass reads `beat-utc` for every sighting; AC6's is a
 # copy that deletes the feed between the fetch and the age pass; AC5 sources the `gov_feed_sh` block
-# and `check_deadline_passed` from the driver. Waived by README rule 8 with the rest of this suite, so
+# from the kit library and `check_deadline_passed` from the driver. Waived by README rule 8 with the rest of this suite, so
 # each criterion's own probe is its observation at landing. WHAT THIS BLOCK DOES NOT DRIVE: a clock
 # stepped between a sighting and its judgment, and the offer and tombstone later units write.
 # ==================================================================================================
@@ -20193,7 +20193,7 @@ same "DPR17 AC4 renews: - first seen 1000 h ago reads live" "${oc_row%% *}" "liv
 # ---- `beat-utc` reads 8 days has not passed 604800 s, one seen 8 days ago has; an unsighted one is 2.
 remove_clock_refs
 oc_out=$( (
-  awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$SCRIPT" >"$oc_copy/deadline.sh"
+  awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$HERE/lib-unattended.sh" >"$oc_copy/deadline.sh"
   awk '/^check_deadline_passed\(\) \{/{f=1} f{print} f && /^\}/{exit}' "$SCRIPT" >>"$oc_copy/deadline.sh"
   . "$oc_copy/deadline.sh"; GOVFEED_DIR="$LF/c1/.git"
   o1=$(add_lease_commit 1 yes "$(derive_claim_ago 60)" "" "$(derive_claim_ago 86400)")
@@ -20856,7 +20856,7 @@ if in_shard 8; then
 
 # ==================================================================================================
 # TOOL-dPlacedRequest-39 — A FEED APPEND THAT ABORTS NEVER TAKES ITS CARRIER DOWN. The `gov_feed_sh`
-# block the driver carries is cut and sourced under `env -i` and `set -u` inside a scratch repository,
+# block the kit library carries is cut and sourced under `env -i` and `set -u` inside a scratch repository,
 # and `add_feed_event refs/gov/bar-red` runs with a marker echoed after it. AC1: a copy with
 # `: "$GOVFEED_PLANT_UNSET"` planted on the line after the take (since TOOL-dPlacedRequest-49 S6 the
 # trap is armed before the take, so the plant follows the take's line) prints bash's unbound-name
@@ -20877,7 +20877,7 @@ if in_shard 8; then
 # the lock-busy NOTE, since the busy copies take with no wait.
 # ==================================================================================================
 ca_d=$(mktemp -d)
-awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$SCRIPT" >"$ca_d/cut.sh"
+awk '/^# >>> gov_feed_sh/{f=1} f{print} /^# <<< gov_feed_sh/{exit}' "$HERE/lib-unattended.sh" >"$ca_d/cut.sh"
 cp "$ca_d/cut.sh" "$ca_d/plant.sh"; cp "$ca_d/cut.sh" "$ca_d/keyless.sh"
 mutate "$ca_d/plant.sh" '/^    write_dir_lock_wait "\$d\/gov-feed.lock" "\$tok" "\$NODE_LOCK_BOUND" node 5 || exit 3$/a\    : "$GOVFEED_PLANT_UNSET"'
 cp "$ca_d/plant.sh" "$ca_d/unheld.sh"; cp "$ca_d/plant.sh" "$ca_d/untrapped.sh"
@@ -24015,7 +24015,7 @@ printf '%s\n' '#!/usr/bin/env bash' "h='$pr_h'" \
   '    until [ -e "$h/release" ] || [ "$EPOCHSECONDS" -ge "$e" ]; do sleep 0.05; done; fi ;;' \
   'esac' "exec '$pr_cp' \"\$@\"" >"$pr_h/bin/cp"
 chmod +x "$pr_h/bin/cp"
-pr_bound=$(awk -F= '/^NODE_LOCK_BOUND=/{print $2; exit}' "$SCRIPT")
+pr_bound=$(awk -F= '/^NODE_LOCK_BOUND=/{print $2; exit}' "$HERE/lib-unattended.sh")
 pr_hl="$(git -C "$dm_c1" rev-parse --path-format=absolute --git-common-dir | tr -d '\r')/health.log"
 pr_kept=""; pr_gone=""; pr_dirty=""; pr_out=""; pr_rb=""; pr_ra=""; pr_t0=0; pr_t1=0
 for pr_n in 1 2 3; do

@@ -754,15 +754,20 @@ run_journal_prune() {
 # this tick read, printing `supervisor — <slug> · started · adopted <n> · killed <m>`. The tick writes
 # the pid file first, with the launcher's pid, so a tick inside the supervisor's start reads it live.
 # ONE START PER BUILD (TOOL-dWellOiledMachine-78): a liveness `unknown` starts nothing; a start is
-# claimed by one `mkdir` of `<slug>.starting` beside the pid file, holding the tick's pid and stamp in
-# `tick`, and the tick that loses it prints `supervisor — <slug> · starting elsewhere`. The winner
-# re-reads the pid file under the claim, and removes the claim once the pid file names the new pid.
+# claimed by `<slug>.starting` beside the pid file, taken through the library's directory lock,
+# `write_dir_lock` with the token `<pid> <utc stamp>` and `check_supervisor_claim_stale` as its stale
+# test (TOOL-dWellOiledMachine-83), so a stale claim is broken only under its `.break` guard and
+# re-read there, and no breaker removes a claim another breaker made; a break appends the health event
+# `supervisor-start-lock-broken`, a cleared abandoned guard `supervisor-start-guard-cleared`. The
+# lock writes `owner` and `until`, the tick then writes the same token to `tick`; the tick that loses
+# prints `supervisor — <slug> · starting elsewhere`. The winner re-reads the pid file under the claim,
+# and releases it with `remove_dir_lock` and its token once the pid file names the new pid.
 # A claim with no whole pid and stamp older than two beats is reaped, printing `supervisor — <slug> ·
 # claim reaped · incomplete, <age>s old` (TOOL-dWellOiledMachine-80). `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
 # lease prints none. How many restarts an hour allows is TOOL-dWellOiledMachine-47's.
 RS_COMMON=""
 run_supervisors() {
-  local claimsf leasef me="" name fleet status _rest pidf claim
+  local claimsf leasef me="" name fleet status _rest pidf claim tok
   resolve_runtime_kit supervise.py || { echo "resume-tick: supervisor — not checked · $RK_WHY" >&2; return 0; }
   RS_COMMON=$(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || RS_COMMON=""
   [ -n "$RS_COMMON" ] || { echo "resume-tick: supervisor — not checked · the git common dir is unread" >&2; return 0; }
@@ -782,16 +787,13 @@ run_supervisors() {
     check_supervisor_live "$name" "$pidf" && continue
     if [ "$DRY_RUN" = 1 ]; then echo "supervisor — $name · would start (dry-run)"; continue; fi
     mkdir -p "${pidf%/*}" || { echo "supervisor — $name · not started: ${pidf%/*} cannot be created"; continue; }
-    if ! mkdir "$claim" 2>/dev/null; then
-      { check_supervisor_claim_stale "$claim" && mv -T "$claim" "$claim.stale.$$" 2>/dev/null \
-          && rm -rf "$claim.stale.$$" \
-          && { [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · incomplete, ${CS_AGE}s old"; } \
-          && mkdir "$claim" 2>/dev/null; } \
-        || { echo "supervisor — $name · starting elsewhere"; continue; }
-    fi
-    printf '%s %s\n' "$$" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$claim/tick"
+    CS_AGE=""; tok="$$ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    write_dir_lock "$claim" "$tok" 0 supervisor-start check_supervisor_claim_stale \
+      || { echo "supervisor — $name · starting elsewhere"; continue; }
+    [ -z "$CS_AGE" ] || echo "supervisor — $name · claim reaped · incomplete, ${CS_AGE}s old"
+    printf '%s\n' "$tok" > "$claim/tick"
     check_supervisor_live "$name" "$pidf" || run_supervisor_start "$name" "$pidf" "$leasef"
-    rm -rf "$claim"
+    remove_dir_lock "$claim" "$tok"
   done 7<"$claimsf"
   rm -f "$claimsf" "$leasef"
   return 0

@@ -1070,7 +1070,7 @@
     {
       "id": "add_feed_event",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "add_feed_event",
@@ -1110,7 +1110,7 @@
     {
       "id": "add_feed_sightings",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "add_fixture_clone",
@@ -1355,7 +1355,7 @@
     {
       "id": "add_record_events",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "add_record_kind",
@@ -7820,7 +7820,7 @@
     {
       "id": "check_dir_lock_stale",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "check_dir_shaped",
@@ -8175,7 +8175,7 @@
     {
       "id": "check_feed",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "check_feed_copies",
@@ -10425,7 +10425,7 @@
     {
       "id": "check_proc_gone",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "check_producer_keys",
@@ -15680,7 +15680,7 @@
     {
       "id": "derive_feed_events",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "derive_feed_row",
@@ -15715,7 +15715,7 @@
     {
       "id": "derive_feed_row",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "derive_fetch_url",
@@ -17710,7 +17710,7 @@
     {
       "id": "derive_record_events",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "derive_record_field",
@@ -17780,7 +17780,7 @@
     {
       "id": "derive_record_rows",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "derive_record_shown",
@@ -19025,7 +19025,7 @@
     {
       "id": "derive_temp_path",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "derive_template_key",
@@ -25835,7 +25835,7 @@
     {
       "id": "print_feed",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "print_gap_keys",
@@ -29185,7 +29185,7 @@
     {
       "id": "read_first_seen",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_fixture",
@@ -32320,7 +32320,7 @@
     {
       "id": "read_proc_token",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_process_created",
@@ -32580,7 +32580,7 @@
     {
       "id": "read_record_root",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_record_slugs",
@@ -36185,7 +36185,7 @@
     {
       "id": "remove_dir_lock",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "remove_drive_section",
@@ -54585,7 +54585,7 @@
     {
       "id": "write_dir_lock",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "write_dir_lock",
@@ -54625,7 +54625,7 @@
     {
       "id": "write_dir_lock_pid",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "write_dir_lock_wait",
@@ -54660,7 +54660,7 @@
     {
       "id": "write_dir_lock_wait",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "write_dir_lock_wait",
@@ -54815,7 +54815,7 @@
     {
       "id": "write_feed",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "write_feed_lines",
@@ -54850,7 +54850,7 @@
     {
       "id": "write_feed_lines",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "write_feed_plant",
@@ -54890,7 +54890,7 @@
     {
       "id": "write_feed_success",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "write_fence_beat",

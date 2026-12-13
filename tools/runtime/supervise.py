@@ -9,13 +9,14 @@ act and running command items only through their adapter rows.
                                                                      check_command_adapter_row: 0 · 1 a refused row · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
     python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
-                                                                     AC4 and 80's AC1 to AC3, over a scratch install
+                                                                     AC4, 80's AC1 to AC3 and 83's AC2, over a scratch
+                                                                     install
 
 THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
 tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
 supervisor's start reads it live; the supervisor rewrites it with its own at start and removes it at its exit. The
-tick starts one only under its `mkdir` claim `<slug>.starting` beside it, and reads `unknown` as live
-(TOOL-dWellOiledMachine-78).
+tick starts one only under its claim `<slug>.starting` beside it, taken through the unattended kit library's
+`write_dir_lock` (TOOL-dWellOiledMachine-83), and reads `unknown` as live (TOOL-dWellOiledMachine-78).
 
 A BEAT, every SUPERVISOR_BEAT_SECONDS, in order (S1): the fence (S7), the build lease re-read from the remote, its
 fleet tag and status through the unattended kit's `--claims` and its epoch as the sixth TAB field of `--lease
@@ -1087,21 +1088,31 @@ def run_supervisor_kill(fx):
     shutil.rmtree(pidf.with_suffix(".starting"), ignore_errors=True)
 
 
-def run_plant_double_tick(fx, runs=20):
+def run_plant_double_tick(fx, runs=20, stale=False):
     """78 AC1: two ticks started together, twenty times over one lease with no supervisor running: one `started`
-    line and one supervisor running every time."""
+    line and one supervisor running every time. `stale` is TOOL-dWellOiledMachine-83 AC2's race: each run first
+    plants a dead tick's claim older than two beats, then starts two reaping ticks and a third, the fresh claimer,
+    together; a breaker that removed another breaker's fresh claim would start a second supervisor."""
     fx.set_position({"answer": "awaiting"})
     (fx.top / "registered").write_text("", encoding="utf-8")
     tick = fx.unattended / "resume-tick.sh"
     argv = [hosts.resolve_bash(str(tick)), str(tick), "--repo", str(fx.clone)]
     log = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".log")
+    claim = log.with_suffix(".starting")
     count_running = lambda: (log.read_text(encoding="utf-8", errors="replace") if log.exists() else "").count(  # noqa: E731
         f"{SAY} — fx · running")
+    dead = None
+    if stale:
+        dead = subprocess.Popen([sys.executable, "-c", "pass"], stdin=subprocess.DEVNULL)
+        dead.wait(timeout=BOUND)
     bad = []
     for n in range(runs):
+        if dead:
+            claim.mkdir(parents=True, exist_ok=True)
+            (claim / "tick").write_text(f"{dead.pid} 2020-01-01T00:00:00Z\n", encoding="utf-8", newline="\n")
         before = count_running()   # the log is appended across runs, so each run counts its own lines
         pair = [subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                 text=True, encoding="utf-8", errors="replace") for _ in range(2)]
+                                 text=True, encoding="utf-8", errors="replace") for _ in range(3 if stale else 2)]
         outs = [p.communicate(timeout=600)[0] for p in pair]
         started = sum(o.count(f"{SAY} — fx · started") for o in outs)
         end = time.monotonic() + 60   # a supervisor writes `running` once its own start has run
@@ -1112,6 +1123,9 @@ def run_plant_double_tick(fx, runs=20):
         if started != 1 or running != 1:
             bad.append((n, started, running, [o[-300:] for o in outs]))
         run_supervisor_kill(fx)
+    if stale:
+        return [("83 AC2 a stale claim raced by two reapers and a fresh claimer starts exactly one supervisor, "
+                 "twenty runs over", not bad, bad[:2])]
     return [("78 AC1 two ticks together start exactly one supervisor, twenty runs over", not bad, bad[:2])]
 
 
@@ -1210,7 +1224,8 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "shared-row": run_plant_shared_row, "double-tick": run_plant_double_tick,
           "recycled-pid": run_plant_recycled_pid, "unknown-probe": run_plant_unknown_probe,
           "stale-claim": run_plant_stale_claim, "empty-claim": run_plant_empty_claim,
-          "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim}
+          "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
+          "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True)}
 
 
 def run_fixture(plant=None) -> int:
