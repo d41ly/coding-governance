@@ -36,8 +36,9 @@ Folded by M3, none a design change:
 - AC4: `python harness.py capability claude-code credential-read` printed the three-part value
   `· 2.1.332 · 2026-12-13` (PINNED 2026-12-13), exit 0, and on codex `unmeasured`, exit 1;
   `launch.py --plant credential-read` printed `credential — setup-token · skipped: credential-read unmeasured` then
-  `credential — oauth-shared · started`; `conformance.py run --replay
-  tools/runtime/fixtures/conformance/claude-code-2.1.332` derived both claimed rows, exit 0. The four live probes,
+  `credential — oauth-shared · started`;
+  `conformance.py run --replay tools/runtime/fixtures/conformance/claude-code-2.1.332` derived both claimed rows,
+  exit 0. The four live probes,
   run once through `run_probe` and `launch_act` on claude 2.1.332 under an empty home with fake values, derived the
   same two rows.
 - AC5: `launch.py --plant bare`: `yes` and an absent row refused `launch — refused · bare-default`, `yes:--no-bare`

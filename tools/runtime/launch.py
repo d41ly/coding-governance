@@ -4,7 +4,8 @@
 KIT_RUNTIME_VERSION below is the version constant a deployer greps; the README carries the same marker.
 
 `launch_act(item, work_order, harness, env)` turns one act's work order into `(argv, env, backend)` and
-starts nothing: the caller runs the argv. The backend is `runtime.spawn-backend`, read at each launch
+starts nothing: the caller runs the argv, unless it hands a `start`, which the role's credential order then
+calls (TOOL-dWellOiledMachine-56 §8 F4). The backend is `runtime.spawn-backend`, read at each launch
 through the policy kit's `get` verb run as a bounded subprocess, since a kit imports no sibling kit
 (PLAY-dOrderedCharter-7); a fan above 1 is `in-session` under every value. A launch's grant is the work
 order's `permissions`, carried as exactly ONE `--settings` mapping: an untrusted workspace ignores its
