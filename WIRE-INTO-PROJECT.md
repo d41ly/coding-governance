@@ -138,7 +138,10 @@ so these are the answers `intake` will ask for, and the kits whose blocks the ch
   agent-instructions kit that did this retired into it, and a `kits` list still naming that kit reads
   as `playbook-render`. Its `--card` switch, off by default, is `render_playbook.py --render-scope
   entry-files --card`: `CLAUDE.md` imports the session's orientation card beside `AGENTS.md`, and
-  `--check-render --card` reds a pointer without it.
+  `--check-render --card` reds a pointer without it. An existing harness file of the project's own, a
+  `CLAUDE.md` that is not wiring, is never overwritten: the scope refuses it, and
+  `core.py adopt instructions` captures it as a legacy block of the charter and wires it
+  ([the adopt program](help/adopt.md)).
 - **Parallel-test guardrails** (`pytest-parallel-guardrails/` kit): drop it if the project is not
   Python or does not run `pytest -n auto`. The charter's one line on the bug classes it fixes is
   that kit's tools line, so a selection without the kit carries no line on them.

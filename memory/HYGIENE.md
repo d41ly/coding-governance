@@ -729,8 +729,9 @@ carry it too:
   mailbox message a build's transition disposed, fields `Id`, `From`, `To`, `Kind`, `Subject`,
   `Answers`, `State`, `Reply` and `Ref` and its body in one `~~~~` fenced block, written by the loop
   kit's transition writer) · `census` (one practice an adoption's census found, written by `core.py adopt
-  census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice or decision, written by
-  `core.py adopt practices --rule` and `adopt decisions --ratify`, TOOL-dLinkedLibrary-8). The typed kinds, `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, are
+  census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice, decision or legacy
+  paragraph, written by `core.py adopt practices --rule` and `adopt decisions --ratify`,
+  TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23). The typed kinds, `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
   groupable the first time two authors spell one relation differently. Every record the door writes
@@ -955,7 +956,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `decision` | `record.decision` | `memory/DECISIONS.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the log of major product decisions; every other decision row lives in its own home |
 | `annotation-index` | `record.annotation-index` | `memory/map/generated/annotations.json` | `generator:{prefix}/codebase-map/gen_map.py` | — | `gov-architect`, `gov-planner` | `codebase-map coverage + freshness` | gov:note and gov:feature rows of tracked code, queried by tag and never loaded whole |
 | `census` | `record.census` | `memory/builds/*/build/*-build-*-census-*.md` | `gov_record.py new census` | `item.adopt.practices`, `item.adopt.reconstruct` | `gov-architect`, `gov-planner`, `item.adopt.census` | `memory hygiene` | one practice of an adopter's tree, written by adopt census |
-| `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner`, `item.adopt.practices`, `item.adopt.decisions-ratify` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
+| `ruling` | `record.ruling` | `memory/builds/*/build/*-build-*-ruling-*.md` | `gov_record.py new ruling` | — | `gov-architect`, `gov-planner`, `item.adopt.practices`, `item.adopt.decisions-ratify`, `item.adopt.instructions` | `memory hygiene` | the owner's ruling on one practice or one candidate, written by adopt practices and adopt decisions |
 | `baseline` | `record.baseline` | `ledger` | `legacy_ledger.py seed` | — | — | `ledger` | a ledger's population file, one row per kept key, written by legacy_ledger.py seed |
 | `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
 

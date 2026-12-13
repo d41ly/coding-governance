@@ -2,8 +2,9 @@
 
 **What it is.** The program the core's own command runs in a repository that already has practices of its
 own: it takes a census of them, asks the owner to rule on each, finds the decisions its documents hold and
-has two raters class them, and, where the codebase map is installed, reconstructs dossiers for the code no
-dossier claims. Every record it writes goes through the record door under the build and unit the owner opened
+has two raters class them, where the codebase map is installed reconstructs dossiers for the code no
+dossier claims, and keeps its own harness instruction files as legacy blocks of the charter, for the owner
+to rule paragraph by paragraph. Every record it writes goes through the record door under the build and unit the owner opened
 for the adoption, so it runs only with `--build <slug>` and `--unit <id>`, and refuses without them. It is
 not `govkit adopt`, which writes the install receipt.
 
@@ -16,10 +17,11 @@ python <prefix>/playbook/core.py adopt decisions   --build <slug> --unit <id> --
 python <prefix>/playbook/core.py adopt decisions   --build <slug> --unit <id> --rate <labels-a> <labels-b>
 python <prefix>/playbook/core.py adopt decisions   --build <slug> --unit <id> --ratify [<candidate id> ratified|declined --reason <text>]
 python <prefix>/playbook/core.py adopt reconstruct --build <slug> --unit <id> [--land <dossier> --reconstructed-from <sha> --source <path>...]
+python <prefix>/playbook/core.py adopt instructions --build <slug> --unit <id> [--rule <key> import|translate <tag>|retire --reason <text>]
 ```
 
-`core.py` runs each verb through `adopt_program.py` in the memory-tree kit. `adopt instructions` is
-reserved for a later unit. A ruling, `--rule` or `--ratify <candidate id>`, is the owner's: `core.py`
+`core.py` runs each verb through `adopt_program.py` in the memory-tree kit, and `adopt instructions`
+through `adopt_instructions.py` beside it in the playbook kit. A ruling, `--rule` or `--ratify <candidate id>`, is the owner's: `core.py`
 dispatches it only from an interactive terminal, the owner proof, and the program refuses it from a
 session holding the build lease.
 
@@ -100,6 +102,39 @@ record, naming each code path no dossier names, per top-level directory, for an 
 With the codebase map absent it prints `reconstruct — nothing: the codebase map is not installed`.
 `--land <dossier> --reconstructed-from <sha> --source <path>...` lands one returned dossier under the map's
 `features/` with its origin line under its title, and refuses a name already there.
+
+### 5. `adopt instructions`
+
+What install does with a harness file of your own. The renderer's `entry-files` scope wires `CLAUDE.md`,
+`GEMINI.md`, `.github/copilot-instructions.md`, `.cursorrules` and `.windsurfrules` to `AGENTS.md`, and
+refuses a file that is already there and is not wiring, naming this verb; `--force` would replace it and lose
+its text. `adopt instructions` keeps the text instead:
+
+- **The block.** Each such file, a regular file holding at least one paragraph, is appended to the charter
+  after the `gov:playbook` region as one legacy pair, its bytes verbatim between
+  `<!-- gov:legacy src=<path> -->` and `<!-- /gov:legacy src=<path> -->`, a final newline added where the
+  file lacks one. Every pair is read back byte-equal before the file is removed. The render keeps the
+  charter's tail as written, so the block survives every render. Then the `entry-files` scope runs with no
+  `--force` and writes each captured file's wiring fresh. A file that is already wiring, an `@AGENTS.md`
+  import line or a copy of the charter, is never captured, and a second run appends nothing.
+- **The list.** Each pair is one row of `instructions-legacy.txt` under the memory root's `project/` folder,
+  keyed `AGENTS.md#legacy:<path>` and counting the pair's paragraphs. The list is shrink-only from install
+  on: the `ratchet (never gains)` leg reds a row added after it. The charter's check, which the
+  `playbook render wiring` leg runs, reds a pair with no row, a row with no pair, a count the pair does not
+  hold, and a pair whose markers do not parse, naming its line.
+- **Ruling a paragraph.** With no flag the verb lists each paragraph still in a pair: its key
+  `<path>#p<sha8>`, the first eight hex digits of the SHA-256 of its text with whitespace folded, so a
+  re-wrapped paragraph keeps its key, its first 80 characters, and three rulings: `import`,
+  `translate <tag>` naming the gov unit sharing most words with it, and `retire`. A paragraph is a run of
+  lines between blank lines, a fenced block kept whole. `--rule <key> import|translate <tag>|retire --reason <text>`
+  writes one `ruling` record whose origin is `imported:<path>`, then applies it: `import` adds the overlay
+  unit `repo.legacy.<file stem>.<n>` holding the paragraph's text through the instruction command, and
+  `translate` the same unit amending the gov unit `<tag>`; `retire` adds nothing. The paragraph leaves its
+  pair and the row's count falls by one; at none the pair and the row go. A key takes one ruling, and a
+  second is refused naming the first.
+- **The strict case.** Under `instructions.legacy = "refuse"`, the strict preset's value, the charter's check
+  reds every pair, so an install that carried a harness file of its own cannot land until every paragraph is
+  ruled. The verb prints `legacy — refuse: <n> paragraph(s) to rule before the first landing`.
 
 ## What `origin` means on a record
 

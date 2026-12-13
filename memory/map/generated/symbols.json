@@ -610,6 +610,11 @@
     {
       "id": "Refused",
       "kind": "class",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
       "file": "tools/playbook/instructions_edit.py"
     },
     {
@@ -1863,6 +1868,11 @@
       "file": "tools/playbook/overlay.py"
     },
     {
+      "id": "arm_gained_row",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "arm_git_env",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -2113,6 +2123,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "arm_pair_join",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "arm_parse",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -2283,6 +2298,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "arm_rerun",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "arm_retire",
       "kind": "function",
       "file": "tools/playbook/pins.py"
@@ -2316,6 +2336,11 @@
       "id": "arm_row_removal",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_rule",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "arm_ruling_unproven",
@@ -2393,6 +2418,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "arm_strict",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "arm_submodule",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -2416,6 +2446,16 @@
       "id": "arm_template",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
+    },
+    {
+      "id": "arm_three_harness",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "arm_today",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "arm_two_kits",
@@ -9051,6 +9091,11 @@
       "id": "check_legacy_low_water",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
+    },
+    {
+      "id": "check_legacy_pairs",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
     },
     {
       "id": "check_level_tags",
@@ -17038,6 +17083,16 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_paragraph_key",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "derive_paragraphs",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
       "id": "derive_parallel_step",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -18996,6 +19051,11 @@
       "id": "derive_transition",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "derive_translate_tag",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "derive_tree_digest",
@@ -22791,6 +22851,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "main",
@@ -27638,6 +27703,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "read_charter",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "read_charter_shapes",
       "kind": "function",
       "file": "tools/runlog/prose.py"
@@ -28875,12 +28945,22 @@
     {
       "id": "read_fixture_keys",
       "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "read_fixture_keys",
+      "kind": "function",
       "file": "tools/runlog/selftest.py"
     },
     {
       "id": "read_fixture_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "read_fixture_pairs",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "read_fixture_raises",
@@ -28906,6 +28986,11 @@
       "id": "read_fixture_successors",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "read_flag",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "read_flag_value",
@@ -29271,6 +29356,11 @@
       "id": "read_gov_tree",
       "kind": "function",
       "file": "tools/govkit/fixtures/make_adopter_receipt.py"
+    },
+    {
+      "id": "read_gov_units",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "read_grading",
@@ -30253,6 +30343,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_legacy_counts",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
+    },
+    {
       "id": "read_legacy_entry",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
@@ -30266,6 +30361,11 @@
       "id": "read_legacy_keys",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_legacy_pairs",
+      "kind": "function",
+      "file": "tools/playbook/instruction_units.py"
     },
     {
       "id": "read_legacy_paths",
@@ -31181,6 +31281,11 @@
       "id": "read_page_lines",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
+    },
+    {
+      "id": "read_pairs",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "read_parent_lists",
@@ -32306,6 +32411,11 @@
       "id": "read_registration",
       "kind": "function",
       "file": "tools/govkit/steps/conf_pins_to_ledger.py"
+    },
+    {
+      "id": "read_registration",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "read_registrations",
@@ -37798,6 +37908,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "render_lines",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "render_list_rows",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -42733,6 +42848,16 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "run_capture",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "run_capture_tool",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "run_captured",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -43595,6 +43720,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/playbook/core.py"
     },
     {
@@ -44111,6 +44241,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "run_git",
@@ -46118,6 +46253,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_rule_tool",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "run_runlog",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -46431,6 +46571,11 @@
       "id": "run_selftest",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "run_selftest",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "run_selftest",
@@ -46875,6 +47020,11 @@
     {
       "id": "run_tool",
       "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "run_tool",
+      "kind": "function",
       "file": "tools/playbook/instruction_units.py"
     },
     {
@@ -46995,6 +47145,11 @@
     {
       "id": "run_verb",
       "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "run_verb",
+      "kind": "function",
       "file": "tools/playbook/code_enrich.py"
     },
     {
@@ -47071,6 +47226,11 @@
       "id": "run_window_plant",
       "kind": "function",
       "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "run_wiring_check",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "run_without_git_env",
@@ -49536,6 +49696,11 @@
       "id": "set_row_patch",
       "kind": "function",
       "file": "tools/playbook/overlay_rows.py"
+    },
+    {
+      "id": "set_ruling",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "set_runstate_fact",
@@ -53238,6 +53403,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "write_charter_tail",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "write_checklist_plant",
       "kind": "function",
       "file": "tools/loop/loop_checklist.py"
@@ -53985,6 +54155,11 @@
     {
       "id": "write_fixture_tree",
       "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
+      "id": "write_fixture_tree",
+      "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
@@ -54523,6 +54698,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "write_legacy_pairs",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "write_legacy_rows",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
@@ -54576,6 +54756,11 @@
       "id": "write_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "write_list_counts",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "write_live_run",
@@ -54756,6 +54941,11 @@
       "id": "write_overlay_rows",
       "kind": "function",
       "file": "tools/loop/splice.py"
+    },
+    {
+      "id": "write_overlay_unit",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "write_overlay_units",
@@ -55283,6 +55473,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "write_remote_main",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
+    },
+    {
       "id": "write_render_target",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -55471,6 +55666,11 @@
       "id": "write_ru_legs",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "write_ruling",
+      "kind": "function",
+      "file": "tools/playbook/adopt_instructions.py"
     },
     {
       "id": "write_run",

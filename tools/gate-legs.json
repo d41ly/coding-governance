@@ -1737,6 +1737,36 @@
     ]
   },
   {
+    "name": "adopt instructions selftest",
+    "tag": "leg.playbook-render.adopt-instructions-selftest",
+    "tests": [
+      "feature.playbook"
+    ],
+    "purpose": "arms the legacy capture, its pair join and its rulings",
+    "argv": [
+      "python",
+      "{prefix}/playbook/adopt_instructions.py",
+      "--selftest"
+    ],
+    "guard": [
+      "{prefix}/playbook/",
+      "{prefix}/memory-tree/",
+      "{prefix}/policy/",
+      "{prefix}/loop/",
+      "{prefix}/unattended/",
+      "{prefix}/govkit/registry.toml"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 300,
+    "enforces": [
+      "practice.verify"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "policy check",
     "tag": "leg.policy-kit.policy-check",
     "tests": [
