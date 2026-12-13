@@ -458,3 +458,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T06:00:39Z draw · re-dispatch · TOOL-dLinkedLibrary-23 · 56/186 · 20261213T060039Z-89c933
 
 2026-12-13T06:00:40Z dispatch · item acfaca29 TOOL-dLinkedLibrary-23 · reason tools/playbook/adopt_instructions.py tools/playbook/core.py tools/playbook/instruction_units.py tools/playbook/render_playbook.py tools/playbook/kit.toml tools/govkit/registry.toml tools/govkit/usage.toml tools/govkit/subject-pins.tsv tools/memory-tree/marker-words.toml tools/loop/loop.toml tools/gate-legs.json help/adopt.md help/README.md help/loop.md WIRE-INTO-PROJECT.md memory/guides/SESSION-KICKOFF.md tools/run-gates/selftest-budgets.txt tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md memory/builds/dLinkedLibrary/spec/2026-10-26-spec-TOOL-dLinkedLibrary-23.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-23-acceptance-ledger.md memory/map/features/playbook.md
+
+2026-12-13T06:50:27Z dispatch · item 6c45734b TOOL-dLinkedLibrary-83 · reason tools/memory-tree/adopt_program.py memory/project/code-purpose-pending.txt memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-83.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-83-acceptance-ledger.md
+
+2026-12-13T06:51:59Z brief · item TOOL-dLinkedLibrary-83 · reason 14d60014c69c memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-83-build-brief.md
