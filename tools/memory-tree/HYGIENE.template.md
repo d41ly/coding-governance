@@ -453,7 +453,11 @@ NAMED, not a traceback.
     `ungated`. A `gate:` naming a leg the manifest lacks, and a plant the leg passes, are red; every
     other `partly-gated` class is counted on one line at exit 0, and `gotchas.py --report` lists each
     with its reason. With the key blank a class carrying `gate:` reads `partly-gated`, never red. A
-    class carrying no `gate:` is `ungated`, and its prose is not read for a gate. Every `kind: invariant`
+    class carrying no `gate:` is `ungated`, and its prose is not read for a gate. A `class.<name>` tag in
+    a leg's `tests` is red where no class record is `<name>` or its `gate:` names another leg; a `gate:`
+    leg whose `tests` lacks the tag is not checked. `gotchas.py --leg-names` prints the manifest's leg
+    names, and `--report` lists the leg-named classes, each whose prose names a leg in a sentence saying
+    `gated by`, `in` or `at`, and each of them read `ungated`: an observation, never a red. Every `kind: invariant`
     record names a `decision:` this corpus DEFINES, carries all five sections non-empty, and opens its
     `## Guarded by` with `no machine gate` or with backticked tokens alone, each a tracked path or a
     leg name in the manifest `LEG_MANIFEST` names. A blank key, or an absent id-grammar kit, turns its

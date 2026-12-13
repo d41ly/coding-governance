@@ -168,6 +168,7 @@ DEFINITION_MAX = 80
 #: the budget's two caps, PINNED by the Budget bullet of the systems round's `[design-annotations]` section
 #: (TOOL-dLinkedLibrary-11 S1): a touched comment block's lines, and a note head line's UTF-8 bytes
 BLOCK_MAX_LINES = 12
+BANNER_RE = re.compile(r"([^\w\s])\1*")   # a banner line, one punctuation character repeated (TOOL-dLinkedLibrary-52 S24)
 HEAD_MAX_BYTES = 160
 REF_FAULT_RE = re.compile(r"[\s,\[\](){}<>]")
 RULE_WORD_RE = re.compile(r"\b(?:MUST|NEVER)\b")
@@ -361,13 +362,15 @@ def lookup_annotations(root, value, tags=(), paths=()) -> tuple:
     `annotations.lookup`'s: `query` the marker query alone, fresh from the working tree; `map-index` the
     map's `generated/annotations.json` alone; `query-and-map` their union keyed by path and line.
     `installed` False where that index file is absent, and then the marker query answers every value."""
-    def check_match(r):
+    def check_match(r):   # `.`, the toplevel, holds every row (TOOL-dLinkedLibrary-52 S50)
         return (any(t in r["tags"] for t in tags)
-                or any(r["path"] == p or r["path"].startswith(p.rstrip("/") + "/") for p in paths))
+                or any(p == "." or r["path"] == p or r["path"].startswith(p.rstrip("/") + "/") for p in paths))
 
     index = pathlib.Path(root) / read_map_root(root) / "generated" / "annotations.json"
     installed = index.is_file()
     got = {}
+    if not tags and not paths:
+        return [], installed
     if value != "map-index" or not installed:
         got = {(r["path"], r["line"]): {**r, "source": "query"} for r in scan_annotations(root) if check_match(r)}
     if value != "query" and installed:
@@ -376,6 +379,33 @@ def lookup_annotations(root, value, tags=(), paths=()) -> tuple:
                 key = (r["path"], r["line"])
                 got[key] = {**got[key], "source": "both"} if key in got else {**r, "source": "map"}
     return [got[k] for k in sorted(got)], installed
+
+
+SHELL_READS_ABSENT = "shell reads — runlog not installed"
+
+
+def read_command_paths(root, command) -> list:
+    """S51 of TOOL-dLinkedLibrary-52: the paths the shell `command` reads, from the runlog kit's `runlog.py
+    read-paths`, run as a process found by the kit's inline resolver, each word resolved against the working
+    directory and kept, repo-relative, where it exists under `root`, the toplevel itself `.`. None where no
+    runlog kit resolves; OSError where its verb fails."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        kit = resolve_kit_dir("runlog", "runlog.py", os.path.dirname(os.path.abspath(__file__)))
+    except LookupError:
+        return None
+    p = subprocess.run([sys.executable, str(pathlib.Path(kit) / "runlog.py"), "read-paths"], input=command,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        said = p.stderr.strip().splitlines()
+        raise OSError(f"runlog.py read-paths exited {p.returncode}: {said[-1] if said else 'no message'}")
+    top, out = os.path.realpath(root), []
+    for word in p.stdout.splitlines():
+        at = os.path.realpath(os.path.join(os.getcwd(), word))
+        rel = os.path.relpath(at, top).replace(os.sep, "/")
+        if not rel.startswith("..") and os.path.exists(at) and rel not in out:
+            out.append(rel)
+    return out
 
 
 def render_lookup_row(r) -> str:
@@ -452,48 +482,22 @@ def derive_long_blocks(root) -> dict:
     """TOOL-dLinkedLibrary-11 S3: `{(path, anchor): lines}` for every comment block of `scan_comment_lines`
     longer than BLOCK_MAX_LINES, touched or not, keyed by `derive_block_anchor`: the `untouched-long-blocks`
     population the `budget` arm compares and its `--measure` prints. A block's anchor line is its first
-    comment line holding text and no KIT_STAMP_RES shape, else its first (TOOL-dLinkedLibrary-107 S3),
-    so a version mint re-keys no row and no row keys to the empty line's hash."""
+    comment line holding text, no KIT_STAMP_RES shape and no banner, else its first (TOOL-dLinkedLibrary-107 S3,
+    TOOL-dLinkedLibrary-52 S24), so a version mint or a banner inserted above re-keys no row and no row keys
+    to the empty line's hash. A banner is a line of one repeated punctuation character, `BANNER_RE`."""
     by_path, out = {}, {}
     for rel, n, text in scan_comment_lines(root):
         by_path.setdefault(rel, {}).setdefault(n, text)
     for rel, firsts in by_path.items():
         blocks = derive_comment_blocks(list(firsts.items()))
         texts = [next((firsts[n] for n in range(first, last + 1)
-                       if firsts[n].strip() and not any(p.search(firsts[n]) for p in KIT_STAMP_RES)), firsts[first])
+                       if firsts[n].strip() and not BANNER_RE.fullmatch(firsts[n].strip())
+                       and not any(p.search(firsts[n]) for p in KIT_STAMP_RES)), firsts[first])
                  for first, last in blocks]
         for at, (first, last) in enumerate(blocks):
             if last - first + 1 > BLOCK_MAX_LINES:
                 out[(rel, derive_block_anchor(texts, at))] = last - first + 1
     return out
-
-
-def derive_defined_ids(root, memroot=None, tracked=None) -> dict:
-    """S7: `{"ids", "slugs"}`, each sorted: every id on an anchor line of a tracked file under MEMORY_ROOT
-    and every spec's own H1 id, under `grammar_for(root)`, and the slug of each, the DEFINITIONS half
-    `check_resolve` reads. ConfError where the tree's conf declares no usable grammar."""
-    import id_grammar   # noqa: E402  this kit's one id grammar, at the call
-    g = id_grammar.grammar_for(root)
-    memroot = memroot or tree_lib.resolve_memory_root(read_conf(root))
-    tracked = read_tracked_paths(root) if tracked is None else tracked
-    anchors = [re.compile(a.pattern, a.flags | re.M) for a in g.anchors]
-    anchors.append(re.compile(r"^#\s+(" + g.ID + r")\b", re.M))
-    ids, slugs = set(), set()
-    for rel in sorted(tracked):
-        if not rel.startswith(memroot + "/"):
-            continue
-        try:
-            text = (pathlib.Path(root) / rel).read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        for anchor in anchors:
-            for m in anchor.finditer(text):
-                if m.group(1) not in ids:
-                    ids.add(m.group(1))
-                    slug = derive_id_slug(m.group(1), root)
-                    if slug:
-                        slugs.add(slug)
-    return {"ids": sorted(ids), "slugs": sorted(slugs)}
 
 
 def derive_id_slug(uid, root) -> str | None:
@@ -612,15 +616,21 @@ def derive_resolve_sites(root, conf, scope) -> tuple:
     `findings` one `(path, line, target, rule)` per finding, deduplicated per line and target; `sites`
     `{(path, target): count}`, its count the distinct comment lines in the path citing the target, the
     `annotation-resolve-legacy` population; `said` the summary's count text, or None where the
-    population is unarmed. ValueError, OSError or the id grammar's ConfError where a read is refused."""
+    population is unarmed. ValueError, OSError or the id grammar's ConfError where a read is refused. The
+    defined ids are `corpus_ids.walk`'s `defs`, as `gotchas.py#load_defined_ids` reads them, and an id a
+    comment line cites in the `missing:` form is no citation (TOOL-dLinkedLibrary-52 S21)."""
+    import corpus_ids   # noqa: E402  the one defined-id walk, this kit's
     import id_grammar   # noqa: E402
     memroot = tree_lib.resolve_memory_root(conf)
     tracked = set(read_tracked_paths(root))
     outside = None if scope == "notes" else sorted(p for p in tracked if not p.startswith(memroot + "/"))
     rows, comments, _u = read_scan(root, memroot=memroot, paths=outside)
-    defined = derive_defined_ids(root, memroot, tracked)
+    try:
+        ids = set(corpus_ids.walk(str(root), corpus_ids.load_conf(str(root)))["defs"])
+    except corpus_ids.Problem as exc:
+        raise ValueError(str(exc)) from None
     g = id_grammar.grammar_for(root)
-    ids, slugs, id_whole = set(defined["ids"]), set(defined["slugs"]), re.compile(g.ID)
+    slugs, id_whole = {s for i in ids if (s := derive_id_slug(i, root))}, re.compile(g.ID)
     known = tracked | {rel.rsplit("/", i)[0] for rel in tracked for i in range(1, rel.count("/") + 1)}
     out, seen, population, sites = [], set(), 0, {}
 
@@ -650,6 +660,7 @@ def derive_resolve_sites(root, conf, scope) -> tuple:
     cited_path = re.compile(rf"(?<![\w./-]){re.escape(memroot)}/[\w./-]*")
     for rel, spans in comments.items():
         for n, said in spans:
+            _marked, said = tree_lib.scan_missing_citations(said, g.ID_RE)
             for m in g.ID_RE.finditer(said):
                 if m.group(0) not in ids and derive_id_slug(m.group(0), root) in slugs:
                     add_finding(rel, n, m.group(0), f"cites {m.group(0)}, whose slug a record anchors and which no record defines")
@@ -1265,6 +1276,11 @@ def derive_plants() -> dict:
         "blocks-held": [
             ("untouched", {"src/b.py": render_block(BLOCK_MAX_LINES + 1), **render_ledgers(blocks=held)}, None, None,
              "budget", 0, (f"src/b.py · legacy · block {pin} · {BLOCK_MAX_LINES + 1} lines", "· 0 findings · 1 legacy"))],
+        # TOOL-dLinkedLibrary-52 AC12: a `# ----` banner line added directly above the block keys no new row
+        "banner-insert": [
+            ("banner", {"src/b.py": "x = 1\n# ----\n" + render_block(BLOCK_MAX_LINES + 1).split("\n", 1)[1],
+                        **render_ledgers(blocks=(((("src/b.py", pin), BLOCK_MAX_LINES + 2),)))}, None, None, "budget", 0,
+             (f"src/b.py · legacy · block {pin} · {BLOCK_MAX_LINES + 2} lines", "· 0 findings · 1 legacy"))],
         "blocks-touched": [
             ("touched", {"src/b.py": render_block(BLOCK_MAX_LINES + 1), **render_ledgers(blocks=held)}, None,
              {"src/b.py": render_block(BLOCK_MAX_LINES + 1, edited=True)}, "budget", 1,
@@ -1366,6 +1382,17 @@ def derive_plants() -> dict:
             ("every-comment-ref", {"src/a.py": scope}, None, None, "resolve", 1,
              (site("src/a.py", 3) + " · cites TOOL-dAlpha-7", "!TOOL-zFix-3"))],
         # TOOL-dLinkedLibrary-44 AC1, AC2: no `gov:` line anywhere, one plain comment citing an undefined id
+        # TOOL-dLinkedLibrary-52 AC11: the defined set is corpus_ids', so an id a backlog row alone defines
+        # resolves, and a comment's `missing:` citation is no finding
+        "defined-set": [
+            ("backlog-row", {"src/a.py": "x = 1\n# see TOOL-dAlpha-9\n",
+                             "memory/builds/dAlpha/BACKLOG.md": "# dAlpha — asks\n\n## Asks\n\n"
+                                                                "- TOOL-dAlpha-9 · filed 2026-01-01 · a backlog row\n"},
+             None, None, "resolve", 0, ("· 0 findings", "!cites TOOL-dAlpha-9")),
+            ("missing-form", {"src/a.py": "x = 1\n# see missing:TOOL-dAlpha-8\n"}, None, None, "resolve", 0,
+             ("· 0 findings", "!cites TOOL-dAlpha-8")),
+            ("undefined", {"src/a.py": "x = 1\n# see TOOL-dAlpha-8\n"}, None, None, "resolve", 1,
+             site("src/a.py", 2) + " · cites TOOL-dAlpha-8")],
         "comment-ref-no-note": [
             ("every-comment-ref", {"src/a.py": "x = 1\n# see TOOL-dAlpha-7\n"}, None, None, "resolve", 1,
              (site("src/a.py", 2) + " · cites TOOL-dAlpha-7", "1 comment line(s) over 2 file(s) · 1 findings")),
@@ -1472,7 +1499,7 @@ def main(argv) -> int:
     if len(argv) == 3 and argv[:2] == ["--fixture", "--plant"] and argv[2] in derive_plants():
         return run_fixture(argv[2])
     verb, rest, only, base, measure = (argv[0] if argv else ""), argv[1:], None, None, False
-    tags, paths, as_json = [], [], False
+    tags, paths, as_json, command = [], [], False, None
     ok = ((verb in ("index", "spans") and not rest) or (verb == "lookup" and rest)
           or verb == "check" or (verb == "span-share" and len(rest) == 4 and rest[0::2] == ["--feature", "--pattern"]))
     while verb == "check" and rest and ok:
@@ -1491,12 +1518,15 @@ def main(argv) -> int:
             rest = rest[2:]
         elif rest[0] == "--json" and not as_json:
             as_json, rest = True, rest[1:]
+        elif len(rest) >= 2 and rest[0] == "--command" and command is None:   # TOOL-dLinkedLibrary-52 S51
+            command, rest = rest[1], rest[2:]
         else:
             ok = False
     if (not ok or (measure and only not in (["resolve"], ["budget"]))   # S3: a measure is one arm's population
-            or (verb == "lookup" and not tags + paths)):
+            or (verb == "lookup" and not tags + paths and command is None)):
         print(f"usage: annotations.py check [--only <arm>[,<arm>]...] [--base <rev>] [--measure, with --only "
-              "resolve|budget] | lookup (--tag <tag> | --path <path>)... [--json] | index | spans"
+              "resolve|budget] | lookup (--tag <tag> | --path <path> | --command <shell command>)... [--json]"
+              " | index | spans"
               f" | span-share --feature <name> --pattern <regex> | --fixture --plant {'|'.join(derive_plants())}"
               f" | --selftest; an <arm> is {'|'.join(ARMS)}", file=sys.stderr)
         return 2
@@ -1535,6 +1565,11 @@ def main(argv) -> int:
         return 0
     if verb == "lookup":
         try:
+            if command is not None:
+                read = read_command_paths(root, command)
+                if read is None:
+                    print(SHELL_READS_ABSENT, file=sys.stderr)
+                paths += read or []
             value = read_arm_policy(root, LOOKUP_KEY, LOOKUP_VALUES)
             rows, installed = lookup_annotations(root, value, tags, paths)
         except (OSError, ValueError) as exc:

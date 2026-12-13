@@ -1296,6 +1296,7 @@ tag = "leg.memory-tree.retrofit-progress-selftest"
 tests = ["feature.memory-tree-hygiene"]
 purpose = "self-tests the retrofit progress derivation"
 argv = ["python3", "{kit}/retrofit_progress.py", "--selftest"]
+guard = ["{kit}/"]
 subject = "kit"
 enforces = ["practice.gate"]
 stage = ["step.test"]

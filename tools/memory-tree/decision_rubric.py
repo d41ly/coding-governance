@@ -216,6 +216,17 @@ def derive_settled(a, b, ruling, value) -> tuple:
     return a[0], home
 
 
+def derive_settled_rows(rows_a, rows_b, split_major=True) -> dict:
+    """`{id: (settled, major)}` over two raters' `{id: (class, home)}`, each row settled by `derive_settled` with
+    no ruling under `author-rubric`: the class both gave, `major` only where both said major, or `split` where
+    they differ, read major only under `split_major` (TOOL-dLinkedLibrary-52 S3, the one settler)."""
+    out = {}
+    for i, a in rows_a.items():
+        cls, _home = derive_settled(a, rows_b[i], None, POLICY_VALUES[0])
+        out[i] = ("split", split_major) if cls == AWAIT else (cls, cls == "major")
+    return out
+
+
 def render_routing_record(date, rows, labels_a, labels_b, settled, moved, archive) -> str:
     """The routing record: its head, then one table row per log row and its fate."""
     lines = ["**Serves:** log " + UNIT,

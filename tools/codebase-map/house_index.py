@@ -53,6 +53,8 @@ import map_lib as m  # noqa: E402
 HOUSE_INDEX_MAX_BYTES = 34816
 #: The symbols given caller files, so one index makes at most this many `gov_code.py callers` calls.
 CALLERS_MAX = 45
+#: The slot's `matched` lines' ceiling, 2 KiB (TOOL-dLinkedLibrary-52 S45, PINNED).
+SLOT_MAX_BYTES = 2048
 SCOUT_ROLE = "gov-reuse-scout"
 DELIVERY_KEY = "reuse.delivery"
 SECTIONS = ("Shared libraries", "Canonical copies", "Symbols and callers", "Gate legs", "Bug classes",
@@ -147,16 +149,18 @@ def run_kit(home, script, args, root, timeout=None) -> subprocess.CompletedProce
                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=timeout)
 
 
-def read_policy_value(key, root) -> str:
+def read_policy_value(key, root, many=False):
     """`key` as `policy.py get <key> --explain` answers it in `root` (S9, PLAY-dOrderedCharter-7 section 4 "The
     policy reads"): the policy kit found by the inline resolver and run as a process. LookupError where no
-    policy kit resolves; ValueError, the reader's last stderr line in it, where it refuses."""
+    policy kit resolves; ValueError, the reader's last stderr line in it, where it refuses. Under `many`, a list
+    key's members, `get`'s stdout lines, zero or more (TOOL-dLinkedLibrary-52 S44, its section 8 F9); else
+    exactly one token."""
     p = run_kit("policy", "policy.py", ["get", key, "--explain"], root)
     said = p.stdout.split()
-    if p.returncode != 0 or len(said) != 1:
+    if p.returncode != 0 or (not many and len(said) != 1):
         why = [ln for ln in p.stderr.splitlines() if ln.strip()]
         raise ValueError(f"{key} did not read: {why[-1] if why else f'exit {p.returncode}'}")
-    return said[0]
+    return [ln.strip() for ln in p.stdout.splitlines() if ln.strip()] if many else said[0]
 
 
 def read_origin_ranks(root, paths) -> tuple:
@@ -247,16 +251,17 @@ def read_symbol_lines(root, corpus, ref_index) -> tuple:
 
 
 def read_gate_legs(root) -> tuple:
-    rel = m.load_conf(root, ".memory-tree.conf").get("LEG_MANIFEST", "")
-    if not rel:
-        return [], ".memory-tree.conf declares no LEG_MANIFEST"
+    """The leg names `gotchas.py --leg-names` prints, the memory-tree kit's one manifest read run as a process
+    (TOOL-dLinkedLibrary-52 S42): no reader of its own here. Absent, with why, where that kit does not resolve,
+    the verb refuses, or it names no leg."""
     try:
-        doc = json.loads((root / rel).read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        return [], f"the manifest {rel} does not read: {exc}"
-    legs = doc.get("legs") if isinstance(doc, dict) else doc
-    names = [leg.get("name", "") for leg in legs or [] if isinstance(leg, dict) and leg.get("name")]
-    return ([f"- {n}" for n in names], "") if names else ([], f"the manifest {rel} names no leg")
+        p = run_kit("memory-tree", "gotchas.py", ["--leg-names"], root)
+    except LookupError as exc:
+        return [], f"no leg-name reader: {exc}"
+    said = [ln.strip() for ln in p.stdout.splitlines() if ln.strip()]
+    if p.returncode != 0:
+        return [], said[-1] if said else f"gotchas.py --leg-names exited {p.returncode}"
+    return ([f"- {n}" for n in said], "") if said else ([], "the leg manifest names no leg")
 
 
 def read_bug_classes(root) -> tuple:
@@ -315,10 +320,15 @@ def read_entry_lines(root, ranks) -> tuple:
 
 
 def read_conf_listings(root) -> tuple:
-    conf = m.load_conf(root)
-    dirs, kinds = conf.get("HOUSE_INDEX_DIRS", "").split(), conf.get("HOUSE_INDEX_KINDS", "").split()
+    """The listings the policy list keys `reuse.house-index-dirs` and `reuse.house-index-kinds` name
+    (TOOL-dLinkedLibrary-52 S44); absent, with why, where both are empty or a read is refused."""
+    try:
+        dirs = read_policy_value("reuse.house-index-dirs", root, many=True)
+        kinds = read_policy_value("reuse.house-index-kinds", root, many=True)
+    except (LookupError, ValueError) as exc:
+        return [], f"the listing keys did not read: {exc}"
     if not dirs and not kinds:
-        return [], f"{m.CONF_NAME} declares neither HOUSE_INDEX_DIRS nor HOUSE_INDEX_KINDS"
+        return [], "the policy keys reuse.house-index-dirs and reuse.house-index-kinds are both empty"
     lines = []
     for d in dirs:
         lines += [f"- `{p.relative_to(root).as_posix()}` — {read_head_comment(p)}"
@@ -417,6 +427,18 @@ def measure_index_staleness(root, sha) -> str:
             "symbols changed since") if n else ""
 
 
+def derive_capped_lines(lines, cap) -> list:
+    """`lines` while their UTF-8 bytes, a newline each, fit `cap`, then `… <n> more` for the rest: a scout's
+    agent-written text reaches a prompt bounded (TOOL-dLinkedLibrary-52 S45)."""
+    out, size = [], 0
+    for ln in lines:
+        size += len(ln.encode("utf-8")) + 1
+        if size > cap:
+            return out + [f"… {len(lines) - len(out)} more"]
+        out.append(ln)
+    return out
+
+
 def render_slot(root, slug, unit) -> str:
     """The `task:reuse` block for `unit` from the newest scout record naming it (S7), in one of three states."""
     try:
@@ -443,7 +465,7 @@ def render_slot(root, slug, unit) -> str:
         seams = [ln for ln in matches if ln.lstrip().startswith("- ")]
         if not seams:
             return f"not searched — the record's Matches section holds neither match lines nor none · {rel}"
-        return "\n".join([f"matched — {len(seams)} seam(s) · {rel}", *seams])
+        return "\n".join([f"matched — {len(seams)} seam(s) · {rel}", *derive_capped_lines(seams, SLOT_MAX_BYTES)])
     return f"not searched — no reuse scout record of {slug} names {unit}"
 
 
@@ -620,18 +642,27 @@ def check_slot(add_result) -> None:
         build = "memory/builds/tFix/build/2026-01-01-build-TOOL-tFix-{n}-reuse-scout.md"
         bodies = {1: f"**Index:** {new}\n\n## Matches\n\n- a.py#f — a need — call f\n- b.py#g — b need — call g\n",
                   2: f"**Index:** {new}\n\n## Matches\n\nnone\n", 3: f"**Index:** {new}\n\nno section\n",
-                  4: f"**Index:** {old}\n\n## Matches\n\n- a.py#f — a need — call f\n"}
+                  4: f"**Index:** {old}\n\n## Matches\n\n- a.py#f — a need — call f\n",
+                  # TOOL-dLinkedLibrary-52 S45: a 9 KiB Matches section, a hundred 92-byte lines
+                  5: f"**Index:** {new}\n\n## Matches\n\n" + "".join(f"- m{i:03d}.py#f — {'x' * 76}\n"
+                                                                    for i in range(100))}
         write_files(top, {build.format(n=n): rec.format(n=n, body=b) for n, b in bodies.items()})
         write_fixture_commit(top, "records")
         kit = build_kit_copies(top)
         want = {1: "matched — 2 seam(s)", 2: "searched — no match", 3: "not searched — the record has no Matches section",
-                4: "not searched — the index was rendered at", 9: "not searched — no reuse scout record"}
+                4: "not searched — the index was rendered at", 9: "not searched — no reuse scout record",
+                5: "matched — 100 seam(s)"}
         runs = [(f"TOOL-tFix-{n}", "gov-builder") for n in want] + [("TOOL-tFix-1", SCOUT_ROLE)]
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(runs)) as pool:   # independent reads
             done = list(pool.map(lambda r: run_cli(top, kit, "--slot", "tFix", r[0], "--role", r[1]), runs))
         for (n, line), p in zip(want.items(), done):
             add_result(p.returncode == 0 and p.stdout.startswith(line), f"TOOL-tFix-{n} reads `{line}`: "
                 f"{(p.stdout or p.stderr).strip().splitlines()[:1]}")
+        kept, _nl, more = done[len(want) - 1].stdout.split("\n", 1)[-1].rstrip("\n").rpartition("\n")
+        size = len(kept.encode("utf-8")) + 1
+        add_result(SLOT_MAX_BYTES // 2 < size <= SLOT_MAX_BYTES and re.fullmatch(r"… \d+ more", more),
+                   f"a 9 KiB Matches section prints at most {SLOT_MAX_BYTES} bytes of it, then `… <n> more`: "
+                   f"{size} bytes, {more!r}")
         add_result(done[-1].returncode == 0 and not done[-1].stdout.strip(), "the scout itself is handed no block")
         write_files(top, {".governance/policy.toml": 'reuse.delivery = "on-demand"\n'})
         write_fixture_commit(top, "on-demand")

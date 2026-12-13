@@ -5,14 +5,13 @@
  *
  * Contract: the spec for TOOL-dLinkedLibrary-7 under the dLinkedLibrary build folder, S3.
  *
- * WHAT IT READS. A Read's `file_path`, a Grep's `path`, and the path words of each shell read a Bash or
- * PowerShell command makes: `grep`, `rg`, `sed -n`, `cat`, `head`, `tail`, `git grep`,
- * `git show <rev>:<path>`, `Get-Content` and `Select-String`, its words after the pattern that open with
- * no `-`. A `cd <dir>` re-roots the commands after it and `git -C <dir>` its own. A path is kept where it
- * exists under the repository's toplevel; the repository itself is not a read of code. A command's
- * output is never read.
+ * WHAT IT READS. A Read's `file_path` and a Grep's `path`, a Grep with none reading its working directory,
+ * kept where it exists under the repository's toplevel, the toplevel itself as `.` (TOOL-dLinkedLibrary-52
+ * S50). A Bash or PowerShell command is handed whole to the lookup's `--command`, whose reads are the
+ * runlog kit's one definition of a shell read, `runlog.py read-paths` (S51). A command's output is never read.
  *
- * WHAT IT PUSHES. The memory-tree kit's `annotations.sh lookup --path <path>... --json`, run through
+ * WHAT IT PUSHES. The memory-tree kit's `annotations.sh lookup --path <path>... --json`, or
+ * `lookup --command <command> --json` run in the call's working directory, run through
  * the bash the inline `resolve_bash_js` block finds and bounded by ANNOTATIONS_READ_BOUND_MS, as one
  * `additionalContext` of at most CONTEXT_MAX_BYTES, shallowest path first; a path pushed once in a
  * session is listed under the git common dir and never pushed again in it.
@@ -25,17 +24,12 @@
 const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
-const { scanCommandHeads, buildComparablePath, buildNativePath, resolveToplevel, resolveCommonDir, resolveKitDir, readPolicyValue } = require('./scratch-guard.js')
+const { buildComparablePath, buildNativePath, resolveToplevel, resolveCommonDir, resolveKitDir, readPolicyValue } = require('./scratch-guard.js')
 
 /** The launcher run's bound, PINNED by TOOL-dLinkedLibrary-7 S3. */
 const ANNOTATIONS_READ_BOUND_MS = 4000
 /** The pushed context's cap in UTF-8 bytes, PINNED by TOOL-dLinkedLibrary-7 S3. */
 const CONTEXT_MAX_BYTES = 2048
-/** The shell heads that read a file, and those whose first plain word is a pattern. */
-const READ_HEADS = ['grep', 'rg', 'sed', 'cat', 'head', 'tail', 'get-content', 'select-string']
-const PATTERN_HEADS = ['grep', 'rg', 'sed', 'select-string']
-/** The options whose next word is the pattern, so no plain word is one. */
-const PATTERN_OPTIONS = ['-e', '--regexp', '-pattern']
 const SESSION_ID_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 /** The location variables git exports to a hook, dropped as policy-mirror.js drops them. */
 const GIT_LOCATION_VARS = new Set(['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY',
@@ -116,67 +110,32 @@ function scanBash({ script = "", host = "" } = {}) {
 }
 // <<< resolve_bash_js
 
-/** `[{ root, word }]`: the path words of each shell read in `command`, each with the directory it resolves against. */
-function scanShellPaths(command, tool, cwd) {
-  const out = []
-  let root = cwd
-  for (const e of scanCommandHeads(command, 0, { tool })) {
-    if (!e.argv || !e.head) continue
-    const head = e.head.replace(/\\/g, '/').split('/').pop().replace(/\.exe$/i, '').toLowerCase()
-    let words = e.argv.slice(1)
-    let at = root
-    let pattern = PATTERN_HEADS.includes(head)
-    if (head === 'cd') {
-      if (words[0]) root = path.resolve(root, buildNativePath(words[0]))
-      continue
-    }
-    if (head === 'git') {
-      while (words[0] === '-C' && words.length > 1) {
-        at = path.resolve(at, buildNativePath(words[1]))
-        words = words.slice(2)
-      }
-      if (words[0] === 'show') {
-        const hit = resolveToplevel(at)
-        for (const w of words.slice(1)) {
-          const m = /^[^-][^:]*:(.+)$/.exec(w)
-          if (m && hit) out.push({ root: hit.toplevel, word: m[1] })
-        }
-        continue
-      }
-      if (words[0] !== 'grep') continue
-      words = words.slice(1)
-      pattern = true
-    } else if (!READ_HEADS.includes(head) || (head === 'sed' && !words.some((w) => /^-[A-Za-z]*n[A-Za-z]*$/.test(w)))) {
-      continue
-    }
-    const named = words.findIndex((w) => PATTERN_OPTIONS.includes(w.toLowerCase()))
-    if (named >= 0) {
-      words = words.filter((_w, i) => i !== named + 1)
-      pattern = false
-    }
-    const plain = words.filter((w) => !w.startsWith('-'))
-    for (const word of pattern ? plain.slice(1) : plain) out.push({ root: at, word })
-  }
-  return out
+/** The shell command `data`'s call runs, or null for a Read or a Grep: its reads are the lookup's to derive. */
+function readShellCommand(data) {
+  const command = (data.tool_input || {}).command
+  if (data.tool_name === 'Read' || data.tool_name === 'Grep' || typeof command !== 'string') return null
+  // ponytail: runlog's reader splits words as a POSIX shell does, where `\` escapes; a PowerShell path's `\` is a
+  // separator, so it is handed over as `/`, which a quoted PowerShell string holding a `\` loses
+  return data.tool_name === 'PowerShell' ? command.replace(/\\/g, '/') : command
 }
 
-/** The repo-relative, forward-slashed paths `data`'s call read under `top`, each existing, none twice. */
+/** The repo-relative, forward-slashed path a Read or a Grep read under `top`, existing, or none. A Grep with no
+ * `path` reads its working directory, and a read of the toplevel itself is `.` (TOOL-dLinkedLibrary-52 S50). */
 function readCallPaths(data, top) {
   const input = data.tool_input || {}
   const cwd = data.cwd || process.cwd()
-  const words = data.tool_name === 'Read' ? [{ root: cwd, word: input.file_path }]
-    : data.tool_name === 'Grep' ? [{ root: cwd, word: input.path }]
-      : typeof input.command === 'string' ? scanShellPaths(input.command, data.tool_name, cwd) : []
-  const topKey = buildComparablePath(top)
-  const out = []
-  for (const { root, word } of words) {
-    if (typeof word !== 'string' || !word) continue
-    const abs = path.resolve(root, buildNativePath(word))
-    if (!buildComparablePath(abs).startsWith(topKey + '/') || !fs.existsSync(abs)) continue
-    const rel = path.relative(top, abs).split(path.sep).join('/')
-    if (rel && !rel.startsWith('..') && !out.includes(rel)) out.push(rel)
-  }
-  return out
+  const word = data.tool_name === 'Read' ? input.file_path : data.tool_name === 'Grep' ? (input.path || '.') : null
+  if (typeof word !== 'string' || !word) return []
+  const abs = path.resolve(cwd, buildNativePath(word))
+  const key = buildComparablePath(abs), topKey = buildComparablePath(top)
+  if ((key !== topKey && !key.startsWith(topKey + '/')) || !fs.existsSync(abs)) return []
+  const rel = path.relative(top, abs).split(path.sep).join('/') || '.'
+  return rel.startsWith('..') ? [] : [rel]
+}
+
+/** True where `p`, a pushed list's line, covers the note path `noted`: itself, a directory above it, or `.`. */
+function checkCovered(p, noted) {
+  return p === '.' || p === noted || noted.startsWith(p + '/')
 }
 
 /** One lookup row as the push prints it, the lookup's text row less its source. */
@@ -185,14 +144,14 @@ function renderNoteRow(r) {
   return `${r.path} · line ${r.line} · ${(r.tags || []).join(',')} · ${r.definition} → ${r.target}${refs}`
 }
 
-/** The lookup's rows for `paths`, or null where the kit, a bash or the bounded run fails. */
-function runLookup(top, paths) {
+/** The lookup's rows for `args`, run in `cwd`, or null where the kit, a bash or the bounded run fails. */
+function runLookup(cwd, args) {
   const launcher = path.join(resolveKitDir('memory-tree', 'annotations.sh', __dirname), 'annotations.sh').split(path.sep).join('/')
   const bash = scanBash({ script: launcher }).found
   if (!bash) return null
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !GIT_LOCATION_VARS.has(k.toUpperCase())))
-  const r = spawnSync(bash, [launcher, 'lookup', ...paths.flatMap((p) => ['--path', p]), '--json'],
-    { cwd: top, env, encoding: 'utf8', timeout: ANNOTATIONS_READ_BOUND_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+  const r = spawnSync(bash, [launcher, 'lookup', ...args, '--json'],
+    { cwd, env, encoding: 'utf8', timeout: ANNOTATIONS_READ_BOUND_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
   if (r.error || r.status !== 0) return null
   const rows = JSON.parse(r.stdout)
   return Array.isArray(rows) ? rows : null
@@ -200,21 +159,27 @@ function runLookup(top, paths) {
 
 function main() {
   const data = JSON.parse(fs.readFileSync(0, 'utf8'))
-  const hit = resolveToplevel(data.cwd || process.cwd())
+  const cwd = data.cwd || process.cwd()
+  const hit = resolveToplevel(cwd)
   if (!hit) return
   const top = hit.toplevel
-  let paths = readCallPaths(data, top)
-  if (!paths.length || readPolicyValue('annotations.grammar', top).value !== 'pushed-at-read') return
+  const command = readShellCommand(data)
+  let paths = command === null ? readCallPaths(data, top) : []
+  if (command === null ? !paths.length : !command.trim()) return
+  if (readPolicyValue('annotations.grammar', top).value !== 'pushed-at-read') return
   const sid = String(data.session_id || '')
   const common = resolveCommonDir(hit)
   if (!SESSION_ID_SHAPE.test(sid) || !common) return
   const list = path.join(common, 'annotations', `pushed-${sid}.txt`)
   let pushed = []
-  try { pushed = fs.readFileSync(list, 'utf8').split(/\r?\n/) } catch { pushed = [] }
+  try { pushed = fs.readFileSync(list, 'utf8').split(/\r?\n/).filter(Boolean) } catch { pushed = [] }
   paths = paths.filter((p) => !pushed.includes(p))
-  if (!paths.length) return
-  const rows = runLookup(top, paths)
+  if (command === null && !paths.length) return
+  // TOOL-dLinkedLibrary-52 S51: a shell call's reads are runlog's one definition, which the lookup runs
+  const got = command === null ? runLookup(top, paths.flatMap((p) => ['--path', p])) : runLookup(cwd, ['--command', command])
+  const rows = got && (command === null ? got : got.filter((r) => !pushed.some((p) => checkCovered(p, r.path))))
   if (!rows || !rows.length) return
+  if (command !== null) paths = [...new Set(rows.map((r) => r.path))]
   const measureDepth = (p) => p.split('/').length
   rows.sort((a, b) => measureDepth(a.path) - measureDepth(b.path) || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) || a.line - b.line)
   let context = 'annotations · the code notes of what this call read:'
@@ -226,7 +191,7 @@ function main() {
     emitted.push(r.path)
   }
   if (!emitted.length) return
-  const done = paths.filter((p) => emitted.some((e) => e === p || e.startsWith(p + '/')))
+  const done = paths.filter((p) => emitted.some((e) => checkCovered(p, e)))
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: context } }) + '\n')
   fs.mkdirSync(path.dirname(list), { recursive: true })
   fs.appendFileSync(list, done.map((p) => p + '\n').join(''))

@@ -156,6 +156,12 @@ def print_definition(root, verb, target, ceiling=cr.CODE_RUN_CEILING) -> int:
         print(head)
         return print_where(root, name)
     form, keys = resolve_target(rec, target)
+    # TOOL-dLinkedLibrary-52 S47: a bare name resolving to no key may be defined in a language no extractor
+    # reads, so where the record lists one it answers with the floor and `where`'s hits, never a false `none`
+    unread = [lang[len("none:"):] for lang in rec.code_meta["languages"].split(",") if lang.startswith("none:")]
+    if form == "name" and not keys and unread:
+        print(f"not extracted for {', '.join(unread)} · gov code where {name}")
+        return print_where(root, name)
     if verb == "show":
         first: dict = {}
         for r in rec.code_row:
@@ -252,9 +258,12 @@ def check_where(root) -> list:
 def check_floor(root) -> list:
     rc, low = run_verb(print_definition, root, "callers", "f", 0.0)
     rc2, go = run_verb(print_definition, root, "show", "x.go::Run")
+    rc3, bare = run_verb(print_definition, root, "show", "Run")   # TOOL-dLinkedLibrary-52 AC21
     return [("degraded", rc == 0 and low == ["degraded — time ceiling · gov code where f", "a.py · 1", "b.py · 2",
                                              "test_a.py · 2"], low),
-            ("not extracted", rc2 == 0 and go == ["not extracted for go · gov code where Run", "x.go · 1"], go)]
+            ("not extracted", rc2 == 0 and go == ["not extracted for go · gov code where Run", "x.go · 1"], go),
+            ("a bare name in an unextracted language", rc3 == 0
+             and bare == ["not extracted for go · gov code where Run", "x.go · 1"], bare)]
 
 
 def check_map(root) -> list:

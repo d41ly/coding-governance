@@ -82,16 +82,28 @@ def read_docstrings(text) -> dict:
     return out
 
 
-def derive_source_purpose(lang, text, line, end_line) -> tuple:
+@functools.lru_cache(maxsize=8)
+def read_comment_lines(path, text) -> dict:
+    """`{line: text}` of `text`'s comment lines, `extract_code.extract_comment_spans` under the profile
+    `resolve_lex_profile` gives `path`, a first-line shebang left out; {} where no profile answers."""
+    ext = xc.resolve_lex_profile(path, text)
+    spans = dict(xc.extract_comment_spans(text, ext)) if ext else {}
+    if text.startswith("#!"):
+        spans.pop(1, None)
+    return spans
+
+
+def derive_source_purpose(lang, text, line, end_line, path="") -> tuple:
     """S1: one definition's candidate for `derive_purpose`, `(text or None, source, what was found)`: for
-    `python` the first sentence of the docstring of the definition at `line`, else of the contiguous `#` or
-    `//` comment block ending on the line above it. `end_line` bounds the definition; no rule reads it yet."""
+    `python` the first sentence of the docstring of the definition at `line`, else of the contiguous comment
+    block ending on the line above it, read from `extract_comment_spans` (TOOL-dLinkedLibrary-52 S48), so a
+    `#` line inside a string is no header. `end_line` bounds the definition; no rule reads it yet."""
     if lang == "python":
         doc = read_docstrings(text).get(line)
         return (derive_first_sentence(doc) if doc else None), "docstring", "a docstring" if doc else "no docstring"
-    lines, block, n = text.split("\n"), [], line - 2
-    while 0 <= n < len(lines) and lines[n].strip().startswith(("#", "//")) and not lines[n].strip().startswith("#!"):
-        block.append(re.sub(r"^(?:#+|/{2,})\s?", "", lines[n].strip()))
+    spans, block, n = read_comment_lines(path, text), [], line - 1
+    while n in spans:
+        block.append(spans[n])
         n -= 1
     said = " ".join(reversed(block)).strip()
     return (derive_first_sentence(said) if said else None), "header", "a header comment" if said else "no header comment"
@@ -141,7 +153,7 @@ def derive_blob_purposes(root, record, paths) -> dict:
                     continue
                 text = got[blob].decode("utf-8", "replace")
                 for r in rows:
-                    found, _why = rk.derive_purpose(derive_name(r[3]), [derive_source_purpose(lang, text, r[4], r[5])])
+                    found, _why = rk.derive_purpose(derive_name(r[3]), [derive_source_purpose(lang, text, r[4], r[5], path)])
                     held[(blob, r[3])] = found or ("", "")
                     fresh.append((blob, VERSION, r[3], *held[(blob, r[3])]))
             try:
@@ -532,8 +544,24 @@ def check_brief(root) -> list:
             ("derived-only refuses", rc3 == 2 and "derived-only" in " ".join(refused), refused)]
 
 
+def check_heredoc(root) -> list:
+    """AC22 (TOOL-dLinkedLibrary-52 S48): a `#` line inside a heredoc above a function is no purpose, and nor is
+    a `//` line inside a template string directly above one, the row a line scan reads as a header. The shell
+    profile of `extract_comment_spans` excludes neither a heredoc body nor a string spanning lines, so the
+    heredoc row holds by the terminator line between, and the string row is the template literal's."""
+    from gov_tag import write_commit
+    write_commit(root, {"h.sh": "#!/bin/bash\ncat <<EOF\n# Not a purpose, a heredoc line.\nEOF\nsaid() {\n  echo x\n}\n",
+                        "h.js": "const s = `\n// Not a purpose, a string line.`;\nfunction quoted() {\n  return s;\n}\n"},
+                 "heredoc")
+    rec = read_live_record(root)
+    got = derive_purposes(root, rec, ["h.sh::said", "h.js::quoted", "s.sh::hello"])
+    return [("a heredoc line", got.get("h.sh::said") == ("", ""), got),
+            ("a string line", got.get("h.js::quoted") == ("", ""), got),
+            ("a header still reads", got.get("s.sh::hello") == ("Print the greeting the fixture checks.", "header"), got)]
+
+
 PLANTS = {"derive": check_derive, "slot": check_slot, "join": check_join, "values": check_values,
-          "refuse": check_refuse, "brief": check_brief}
+          "refuse": check_refuse, "brief": check_brief, "heredoc": check_heredoc}
 
 
 def run_plant(case) -> int:

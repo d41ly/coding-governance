@@ -64,7 +64,8 @@ inventories is a healthy set; 2 is better than 0.
 
 - The RATCHET gates on the keys your extractors emit — never on path globs.
 - Globs (per dossier `paths.globs`) feed only the digest. Shared mega-modules that many
-  features touch are documented in dossiers' `## Shared seams` prose, never glob-claimed —
+  features touch are described in the record a dossier's `Prose:` line names and in its reuse
+  entries (`features/<feature>.reuse.toml`), never glob-claimed —
   exclusive glob ownership of a shared file is impossible, and the keyed plane already carries
   that ownership through the keys each feature registers.
 - Know the glob dialect: matching is `fnmatchcase` — `*` crosses `/` (so `**` and `*` are

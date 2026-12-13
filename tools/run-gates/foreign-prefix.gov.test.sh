@@ -343,6 +343,8 @@ WHOLE_RUN=(
   "routed-commits selftest|a --selftest mode of a shipped engine, so a probe site would be adopter-facing"
   "adopt program selftest|a --selftest mode of a shipped engine, so a probe site would be adopter-facing"
   "retrofit progress selftest|a --selftest mode of a shipped engine, so a probe site would be adopter-facing"
+  "record origin selftest|a --selftest mode of a shipped engine, so a probe site would be adopter-facing"
+  "adopt instructions selftest|a --selftest mode of a shipped engine, so a probe site would be adopter-facing"
   "tier2-review self-test|its arms run inside ONE node process, which no shell site can stop between arms"
 )
 # THE GOV-LAYOUT DECLARATION, `row|reason` (S3, rev-6). An unshipped suite whose first arm grades

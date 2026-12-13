@@ -123,7 +123,8 @@ inventories: `{kit}/map_extractors.py`; gate: see `.codebase-map.conf` GATE_FILE
 ## Rules
 - Claims are exact keys, gate-enforced BOTH directions (a claim naming a dead key fails too).
 - Path globs are digest-only, never gated; overlap is legal (multi-claim >= 1 owner).
-- Shared mega-modules are documented in dossiers' "Shared seams" prose, never glob-claimed.
+- Shared mega-modules are described in the record a dossier's `Prose:` line names and in its reuse
+  entries (`features/<feature>.reuse.toml`), never glob-claimed.
 - Substantial work touching an undossiered feature creates its dossier at design time.
 - New dossiers must record a reuse decision in `## Reuse affordance`: one
   `seam: <id> — reuse for <need>; extend via <point>` line per seam this feature is reused through,
@@ -139,12 +140,63 @@ inventories: `{kit}/map_extractors.py`; gate: see `.codebase-map.conf` GATE_FILE
 """
 
 
+def derive_readme_values() -> dict:
+    conf = m.load_conf()
+    return {"map_root": conf["MAP_ROOT"], "kit": m.kit_rel(), "regen": m.regen_cmd(), "diff_cmd": _diff_cmd(conf)}
+
+
 def _render_readme() -> str:
     """The map README from `_README`, the one render `--scaffold` writes and `--write`/`--check` own
     as an artifact, so a literal change reaches the copy instead of rotting it (TOOL-dLinkedLibrary-25 S1)."""
-    conf = m.load_conf()
-    return _README.format(map_root=conf["MAP_ROOT"], kit=m.kit_rel(), regen=m.regen_cmd(),
-                          diff_cmd=_diff_cmd(conf))
+    return _README.format(**derive_readme_values())
+
+
+class _Kept(dict):
+    """A format map leaving a field today's `_README` does not fill as written."""
+
+    def __missing__(self, key):
+        return "{" + key + "}"
+
+
+def _read_past_readmes() -> set:
+    """Every render of `_README` as this file held it at a commit of its own history, under today's values
+    (TOOL-dLinkedLibrary-52 S38): the bytes a README the kit wrote can hold. Empty where this file is not
+    tracked under the repository root. One `git log` and one `git cat-file --batch`, run only where the
+    README differs from today's render."""
+    import ast
+    import subprocess
+    root = m.repo_root()
+    try:
+        rel = Path(os.path.abspath(__file__)).relative_to(root).as_posix()
+    except ValueError:
+        return set()
+    log = subprocess.run(["git", "-C", str(root), "log", "--format=%H", "--", rel], capture_output=True,
+                         encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    shas = log.stdout.split() if log.returncode == 0 else []
+    if not shas:
+        return set()
+    out = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], capture_output=True,
+                         input="".join(f"{s}:{rel}\n" for s in shas).encode("utf-8")).stdout
+    values, renders, at = _Kept(derive_readme_values()), set(), 0
+    while at < len(out):
+        end = out.index(b"\n", at)
+        head = out[at:end].split()
+        at = end + 1
+        if len(head) != 3 or head[1] != b"blob":
+            continue
+        blob, at = out[at:at + int(head[2])], at + int(head[2]) + 1
+        try:
+            tree = ast.parse(blob.decode("utf-8"))
+        except (SyntaxError, UnicodeDecodeError, ValueError):
+            continue
+        for node in tree.body:
+            if (isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "_README" for t in node.targets)
+                    and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
+                try:
+                    renders.add(m.lf(node.value.value.format_map(values)))
+                except (ValueError, IndexError, AttributeError):
+                    pass
+    return renders
 
 
 def _artifacts() -> dict[Path, str]:
@@ -361,7 +413,14 @@ def main() -> int:
         return 0
 
     stale = False
+    readme = m.map_root() / "README.md"
     for path, fresh in _artifacts().items():
+        # TOOL-dLinkedLibrary-52 S38: the README is an artifact only while it holds a render the kit wrote
+        if path == readme and path.is_file():
+            held = m.lf(path.read_text(encoding="utf-8"))
+            if held != fresh and held not in _read_past_readmes():
+                print(f"README.md is authored — not rendered: {path} equals no render of the kit's map README")
+                continue
         if args.write:
             _write(path, fresh)
         else:

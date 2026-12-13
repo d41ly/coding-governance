@@ -422,7 +422,7 @@ FX_FEATURE = "memory/map/features/media-picker"
 FX_CONVENTION = "memory/map/conventions/one-reader.reuse.toml"
 PLANTS = ("entry", "bad-tag", "no-dossier", "bad-decision", "propose", "accept-unproven", "reject",
           "owed-new-seam", "owed-every-unit", "owed-owner-asks", "seam-call", "feature-parts", "part-ordinal",
-          "part-tag")
+          "part-tag", "convention-part")
 OWED = {"owed-new-seam": "new-seam", "owed-every-unit": "every-unit", "owed-owner-asks": "owner-asks"}
 STUB = '''import shlex, sys
 argv = sys.argv[1:]
@@ -587,6 +587,43 @@ def check_owed_plant(root, plant) -> tuple:
     return lines + got, ok
 
 
+def run_hygiene_three(script, root) -> str:
+    """The output of `<script> --only 3`, hygiene check 3, run over `root`."""
+    bash, _tried, refusal = tree_lib.scan_bash()
+    if not bash:
+        raise ValueError(refusal)
+    p = subprocess.run([bash, pathlib.Path(script).as_posix(), "--only", "3"], cwd=str(root), capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=600)
+    return p.stdout + p.stderr
+
+
+def check_convention_part(top) -> tuple:
+    """AC9 (TOOL-dLinkedLibrary-52 S18): a scratch clone tracks `memory/map/conventions/x.reuse.toml` under a map
+    at `memory/map`; hygiene check 3 is silent over it, and a copy of this kit whose check 3 lacks
+    `D:conventions` names the part, so the staged probe can fail."""
+    import shutil
+    root = pathlib.Path(top, "repo")
+    research_returns.write_files(root, {
+        ".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', ".codebase-map.conf": "MAP_ROOT=memory/map\n",
+        "memory/DECISIONS.md": "# decisions\n", "memory/map/conventions/x.reuse.toml": render_fixture_part("x", "conventions")})
+    for args in (("init", "-q", "--template="), ("symbolic-ref", "HEAD", "refs/heads/main")):
+        research_returns.run_git(root, *args)
+    research_returns.write_commit(root, "a convention part")
+    kit = pathlib.Path(top, "kit", KIT.name)
+    shutil.copytree(KIT, kit, ignore=shutil.ignore_patterns("__pycache__"))
+    staged = kit / "check-memory-hygiene.sh"
+    text = staged.read_bytes().decode("utf-8")
+    cut = text.replace("|D:conventions) ;;", ") ;;")
+    staged.write_bytes(cut.encode("utf-8"))
+    part = "memory/map/conventions"
+    said_with = run_hygiene_three(KIT / "check-memory-hygiene.sh", root)
+    said_without = run_hygiene_three(staged, root)
+    lines = [f"{SAY}: fixture convention-part · with D:conventions · {'silent' if part not in said_with else 'named'}",
+             f"{SAY}: fixture convention-part · without · {'named' if part in said_without else 'silent'}"]
+    ok = cut != text and part not in said_with and "unexpected entries" in said_without and part in said_without
+    return lines + ([] if ok else [said_with[-600:], said_without[-600:]]), ok
+
+
 def run_fixture(plant) -> tuple:
     """`--fixture [--plant <case>]`: the case's tree under the system temp directory, its case run, then one
     `PASS` or `FAIL` line. -> `(lines, exit)`."""
@@ -597,8 +634,10 @@ def run_fixture(plant) -> tuple:
     top = pathlib.Path(tempfile.mkdtemp(prefix="re-"))
     try:
         with set_fixture_env():
-            root = write_reuse_fixture(top, plant)
-            if plant in OWED:
+            root = write_reuse_fixture(top, plant) if plant != "convention-part" else None
+            if plant == "convention-part":
+                lines, ok = check_convention_part(top)
+            elif plant in OWED:
                 for args in (("init", "-q", "--template="), ("symbolic-ref", "HEAD", "refs/heads/main")):
                     research_returns.run_git(root, *args)
                 research_returns.write_commit(root, "reuse-entries fixture")

@@ -508,6 +508,7 @@ kit_stamp_re|$ROOT/$KIT_REL/kit_stamp_re.py|$KIT_REL/kit_stamp_re
 invocation_segments|$ROOT/$KIT_REL/invocation_segments.py|$KIT_REL/invocation_segments
 slug_legacy_py|$ROOT/$MEMTREE_DIR/id_grammar.py|$MEMTREE_DIR/id_grammar
 slug_legacy_sh|$ROOT/$MEMTREE_DIR/check-memory-hygiene.sh|$MEMTREE_DIR/check-memory-hygiene
+pin_hash_py|$ROOT/$MEMTREE_DIR/design_lib.py|$MEMTREE_DIR/design_lib
 extract_route_units_js|$ROOT/$SG_HOOKS_DIR/scratch-guard.js|$SG_HOOKS_DIR/scratch-guard
 card_file_rel_js|$ROOT/$SG_HOOKS_DIR/scratch-guard.js|$SG_HOOKS_DIR/scratch-guard
 history_store_py|$ROOT/$KIT_REL/history_store.py|$KIT_REL/history_store
@@ -627,6 +628,9 @@ scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 # runlog_lib.py and branch_reconcile.py the Python one, run-gates.sh, push-main.sh and the workflows
 # kit's renderer the shell one. The two Python copies sit beside a resolve_kit_dir block, which the
 # row of that name finds by its marker.
+# pin_hash_py (TOOL-dLinkedLibrary-52 S17) is the one pin normaliser, `derive_pin_hash`, canonical in the
+# memory-tree kit's design_lib.py: the playbook kit's instruction_units.py carries it inline for its
+# paragraph key, since that kit imports no sibling.
 # extract_route_units_js and card_file_rel_js (KICK-dKeptSession-62 S20, S21) are the card's route
 # reader and the card file's path, canonical in the hooks kit's scratch-guard.js: the unattended kit's
 # mail-notice.js carries both inline, never its readCard, which spawns a bash (KICK-dKeptSession-44 S9).

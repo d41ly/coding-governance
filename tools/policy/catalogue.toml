@@ -1685,6 +1685,42 @@ usage = 'memory.superseded-slices = "mark"'
 owner = "dTotalRecall"
 
 [[key]]
+name = "memory.library-views"
+allowed = { type = "list", item = "[a-z][a-z-]*", registry = "the library views the memory-tree kit's library_views.py renders" }
+empty = "allowed"
+default = []
+summary = "Which library views the build index generator renders under the memory root's views folder, in order: research, holds-now and reuse; empty turns every view off."
+usage = 'memory.library-views = ["research", "holds-now", "reuse"]'
+owner = "dLinkedLibrary"
+
+[[key]]
+name = "gotchas.fields"
+allowed = { type = "list", item = "[a-z][a-z-]*", registry = "the class fields the memory-tree kit's gotchas.py reads" }
+empty = "allowed"
+default = []
+summary = "Which fields every bug-class record under the memory root's gotchas folder must carry, such as cause, language, platform and from; empty requires none."
+usage = 'gotchas.fields = ["cause", "language", "platform", "from"]'
+owner = "dLinkedLibrary"
+
+[[key]]
+name = "reuse.house-index-dirs"
+allowed = { type = "list", item = ".+", registry = "directories whose files the codebase-map kit's house index lists" }
+empty = "allowed"
+default = []
+summary = "Which directories' files the house index lists, each beside its head comment; empty lists none."
+usage = 'reuse.house-index-dirs = ["tools/lib"]'
+owner = "dLinkedLibrary"
+
+[[key]]
+name = "reuse.house-index-kinds"
+allowed = { type = "list", item = "[^=]+=.+", registry = "<path>=<regex> pairs whose captures the house index lists" }
+empty = "allowed"
+default = []
+summary = "Which kinds the house index lists, each a path and a regular expression joined by =, its captures over that file's text; empty lists none."
+usage = 'reuse.house-index-kinds = ["Makefile=^([a-z-]+):"]'
+owner = "dLinkedLibrary"
+
+[[key]]
 name = "retrofit.drain"
 allowed = ["hunk", "file", "off"]
 default = "hunk"
@@ -1909,6 +1945,10 @@ purpose = "What the rendered charter carries, and which wins when a live instruc
 [[namespace]]
 name = "core"
 purpose = "How the core checks hold: whether a permitted bypass skips them, and which exception records excuse a core red."
+
+[[namespace]]
+name = "gotchas"
+purpose = "What a bug-class record under the memory tree's gotchas folder must carry, such as the fields every class names."
 
 [[namespace]]
 name = "help"

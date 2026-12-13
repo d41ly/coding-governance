@@ -1,5 +1,5 @@
 {
-  "catalogue_blob": "c95b2e7fdd4ceba78ca0baa60f47fd0f8ce535c8",
+  "catalogue_blob": "b5a31b9434fb81f9f5d9f3f5024042f47c722e0e",
   "keys": {
     "actions.free": {
       "reason": "set in .governance/policy.toml at {rev}",
@@ -339,6 +339,11 @@
       "source": "default",
       "value": 72
     },
+    "gotchas.fields": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": []
+    },
     "help.atlas": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
@@ -643,6 +648,11 @@
       "source": "default",
       "value": "derived"
     },
+    "memory.library-views": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": []
+    },
     "memory.load-budget": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
@@ -915,6 +925,16 @@
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",
       "value": "rendered"
+    },
+    "reuse.house-index-dirs": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": []
+    },
+    "reuse.house-index-kinds": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": []
     },
     "reuse.propose": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
