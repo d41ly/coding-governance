@@ -22741,21 +22741,6 @@ memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-76.md	BUIL
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-77.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	corpus_ids.py:142	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	gen_map.py:213	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	gotchas.py:101	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	gotchas.py:140-141	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/codebase-map/gen_map.py:143-151	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/codebase-map/kit.toml:155	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/govkit/govkit.py:1200	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/govkit/govkit.py:47	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/lib/resolve-python.test.sh:168-186	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/lib/resolve-python.test.sh:221-241	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/memory-tree/gotchas.py:155-159	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/memory-tree/row_grammar.py:111-113	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/run-gates/kit.toml:40	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md	tools/unattended/lib-unattended.sh:595-614	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-81.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-82.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-83.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
