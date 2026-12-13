@@ -14835,7 +14835,7 @@ memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-60
 memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-63-acceptance-ledger.md	115 s	1	c455bf2c9df7056b2e86ff76b4bff6c942e56033	widened:2026-12-08-build-TOOL-dWellOiledMachine-63-widen-32
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	13 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	140 specs	1	f1fc4ea6707350e49b808256d58761e736be547a	widened:2026-12-13-build-TOOL-dWellOiledMachine-1-widen-38
+memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	141 specs	1	dc630854003a7e1e38dd79c8fc5da7473a083f67	widened:2026-12-13-build-TOOL-dWellOiledMachine-1-widen-39
 memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	32 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md	49152 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

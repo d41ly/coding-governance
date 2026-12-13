@@ -575,3 +575,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T14:37:11Z draw · re-dispatch · TOOL-dWellOiledMachine-976 · 81/258 · 20261213T143711Z-66c4fa
 
 2026-12-13T14:37:11Z dispatch · item 1b92a05b TOOL-dWellOiledMachine-976 · reason memory/builds/dWellOiledMachine/README.md tools/workflows/tier2-review.test.sh tools/workflows/unattended-build.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-976-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-13-spec-TOOL-dWellOiledMachine-976.md
+2026-12-13T15:18:37Z draw · fix-pass · TOOL-dWellOiledMachine-21 · 82/258 · 20261213T151837Z-f409a4
+
+2026-12-13T15:18:37Z dispatch · item dc630854 TOOL-dWellOiledMachine-21 · reason tools/playbook/tag_index.py memory/map/generated/symbols.json
+
+2026-12-13T15:28:03Z fix-pass · item TOOL-dWellOiledMachine-21 · reason reds 1
+
+2026-12-13T15:45:37Z rescope · item add TOOL-dWellOiledMachine-977 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 21 added tools/playbook/instruction_units.py as a tag_index extractor, and tag_index.py load_extractors runs exec_module without registering the module in sys.modules, so gov_record.py find and show crash; the write gate refuses a fix pass on CLOSED unit 21's files (run wf_bbafaff2-d0c), so a new unit carries the one-line loader fix
