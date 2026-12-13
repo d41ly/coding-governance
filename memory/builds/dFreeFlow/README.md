@@ -1,0 +1,88 @@
+---
+slug: dFreeFlow
+opened: 2026-12-14
+ids: TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4
+authorized-by: prompt
+status: OPEN
+---
+
+# dFreeFlow — builders that record a spec mismatch and keep building, and handoffs that point instead of copy
+
+## The problem this build exists to solve
+
+A builder that meets any mismatch with its spec stops and hands back, even for a typo or a count:
+247 commits since October name a divergence. A builder handoff copies the whole spec and the whole
+session card in as content and pins both by sha, so it reaches 840 lines and any card change forces a
+re-render: 17 of 75 units were rendered more than once. Both slow nearly every build for little gain.
+The owner's prompt and the brief are recorded under `prompts/`.
+
+## Expected improvements
+
+- A builder records every mismatch as a deviation record in its commit and keeps building.
+- The owner reviews the loosening and breaking deviations at the close, never mid-build.
+- A builder handoff points at its spec by pinned blob, and a card change re-renders nothing.
+
+## Detriments if this is not built
+
+- Every typo or stale count in a spec costs a spec-writer round and a re-dispatch.
+- Handoffs keep growing with their specs, and keep re-rendering with the card.
+
+## Build-level rules
+
+- The builder's switch is a new policy key of this build, `build.divergence`, separate from
+  `deviation.approval`, which dDeclaredLoop owns and this build does not touch (owner, 2026-12-14).
+- The deviation record is the kind dTrueNorth landed; this build extends who writes it and which
+  builds it covers, never its grammar.
+- Unit 1 measures before any mechanism is specced, and a further drag it finds with clear evidence
+  and a contained fix joins the build as a unit; the rest become asks.
+- No dClosedLoop record or chain build roster changes here.
+
+## Parked decisions
+
+none
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-dFreeFlow-1` | the drag census: hand-backs by cause, handoff renders and their byte mix, audit rounds and waits per stage, from history |
+| 2 | `TOOL-dFreeFlow-2` | `build.divergence`: the builder records each mismatch as a deviation record and keeps building |
+| 3 | `TOOL-dFreeFlow-3` | the close: loosening and breaking deviations surfaced for the owner, and the spec folded after the pass |
+| 4 | `TOOL-dFreeFlow-4` | the handoff by reference: spec by pinned blob, card neither copied nor pinned |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-14 · streams tooling
+ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 5 bound to this build, across 2 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md`, `2026-12-14-prompt-TOOL-dFreeFlow-1-4-orienter.md` and 2 more under prompts/ |
+| disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
+| card ref | `refs/gov/builds/dFreeFlow/card` |
+<!-- /gen:build-routes -->
