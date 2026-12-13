@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-23 — `adopt.instructions`: an adopter's own instruction files kept verbatim as a legacy block, every harness file wired at once, each paragraph ruled once
 
-**Status:** INPROGRESS · rev-6 · 2026-12-08 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-7 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 25 · advances TOOL-dLinkedLibrary-26
 
 **Carries:** cl-dClosedLoop-0260@c677f704 whole
 **Carries:** node:item.adopt.instructions
@@ -24,6 +24,8 @@
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-23-2-spec-writer.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-23-2-spec-writer.md) | log | — |
 | [2026-12-08-prompt-TOOL-dLinkedLibrary-23-rev6-brief.md](../prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-23-rev6-brief.md) | journal | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-23-build-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-23-build-brief.md) | journal | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-23-rev7-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-23-rev7-1-prompt-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-23-rev7-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-23-rev7-2-spec-writer.md) | log | — |
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-23-rev7-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-23-rev7-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
 
@@ -116,7 +118,12 @@ kind and its closed `Ruling` set (`tools/memory-tree/build_records.py#KINDS`), t
   reads `ruling` records by their Subject, which a paragraph key never matches.
 - **S8** — The item, `item.adopt.instructions`, one `[[item]]` row of `tools/loop/loop.toml` after
   `item.adopt.reconstruct`, in the shape `item.adopt.practices` takes (§4 "The item"), graded by
-  `check_program`. Observed by AC8.
+  `check_program`. Its `returns` joins it into the `ruling` row's `Written by` cell
+  (`tools/memory-tree/record_kinds.py#derive_written_by`), so `#check_record_kinds` reds until the pass
+  runs `python tools/memory-tree/record_kinds.py --write` over `tools/memory-tree/HYGIENE.template.md`'s
+  `gen:record-kinds` region and `bash tools/memory-tree/kit-dogfood-parity.test.sh --render` over its copy
+  `memory/HYGIENE.md`; the template's `ruling` prose names `adopt instructions --rule` among its writers.
+  Observed by AC8.
 - **S9** — The marker: one `[[marker]]` row of `tools/memory-tree/marker-words.toml`, `word = "legacy"`,
   `reader = "{prefix}/playbook/instruction_units.py"`, `reads` the pair beside its row, `kind = "pair"`,
   `owner = "TOOL-dLinkedLibrary-23"`, in the commit that first writes the word (F6). Observed by AC8.
@@ -124,7 +131,10 @@ kind and its closed `Ruling` set (`tools/memory-tree/build_records.py#KINDS`), t
   existing harness file, the block, the list, ruling a paragraph, the strict case) in place of its sentence
   naming the verb reserved, and its line in `help/README.md` names it; `WIRE-INTO-PROJECT.md`'s "One
   canonical instruction file" bullet says an existing harness file is captured by `adopt instructions`,
-  never overwritten. Observed by AC9.
+  never overwritten. `help/loop.md`'s section "The adopt program and its `end` target" counts its items
+  one higher (DERIVED from the `item.adopt.` rows of `tools/loop/loop.toml`) and its table gains the row
+  `item.adopt.instructions` · `command:adopt.instructions` · none · your
+  `ruling` on one paragraph. Observed by AC9.
 - **S11** — The leg `adopt instructions selftest`, argv `python {prefix}/playbook/adopt_instructions.py
   --selftest`, chunk `selftests`, subject `kit`, declared once by `python tools/run-gates/leg_factory.py
   new` as a `[[gate_leg]]` row of `tools/playbook/kit.toml` and rendered into `tools/gate-legs.json` by its
@@ -260,7 +270,8 @@ Live at landing. The `refuse` path is the strict preset's and lands with it; the
 - `tools/memory-tree/marker-words.toml`: S9's row
 - `tools/loop/loop.toml`: S8's row
 - `tools/gate-legs.json`: rendered by `leg_factory.py --write`
-- `help/adopt.md`, `help/README.md`, `WIRE-INTO-PROJECT.md`: S10
+- `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`: S8's re-render and `ruling` prose
+- `help/adopt.md`, `help/README.md`, `help/loop.md`, `WIRE-INTO-PROJECT.md`: S10
 
 ### Alternatives rejected
 
@@ -325,11 +336,15 @@ Live at landing. The `refuse` path is the strict preset's and lands with it; the
   `item.adopt.instructions` in the adopt program, and over a scratch copy of `loop.toml` whose row drops
   its `none` route it fails naming the item and the outcome; and `git grep -n 'word = "legacy"'
   tools/memory-tree/marker-words.toml` finds the row while `python tools/memory-tree/annotations.py check`
-  names no unregistered `legacy` word.
-  Red when: the item row is missing or outside the program check, or the word is unregistered.
+  names no unregistered `legacy` word; and `python tools/memory-tree/record_kinds.py --check` succeeds
+  while `grep -n "item.adopt.instructions" tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md` finds
+  the `ruling` row in each.
+  Red when: the item row is missing or outside the program check, the word is unregistered, or either
+  copy of the `gen:record-kinds` region lacks the item.
 - **AC9** — When `grep -n "adopt instructions" help/adopt.md` runs, it finds the section on the block,
-  the list, ruling and the strict case, and no sentence naming the verb reserved.
-  Red when: the section is absent or omits one.
+  the list, ruling and the strict case, and no sentence naming the verb reserved; and `grep -n
+  "item.adopt.instructions" help/loop.md` finds the adopt program's table row.
+  Red when: the section or the table row is absent, or the section omits one.
 - **AC10** — When a probe reads `tools/gate-legs.json` at the pass tip, the row named `adopt instructions
   selftest` carries `enforces` holding `practice.verify` and an argv naming `adopt_instructions.py
   --selftest`, and `python tools/run-gates/leg_factory.py --list` names its declaring file
@@ -338,7 +353,7 @@ Live at landing. The `refuse` path is the strict preset's and lands with it; the
 
 ## 7. Gates
 
-`agent-instructions wiring` · `govkit acceptance matrix` · `playbook render wiring` · `playbook render selftest` · `playbook validity gate` · `instruction render (one renderer of record)` · `govkit selftest` · `govkit refusal join` · `recall floor arms` · `ratchet (never gains)` · `loop definition` · `annotations` · `policy check` · `policy fixtures` · `memory hygiene` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
+`agent-instructions wiring` · `govkit acceptance matrix` · `playbook render wiring` · `playbook render selftest` · `playbook validity gate` · `instruction render (one renderer of record)` · `govkit selftest` · `govkit refusal join` · `recall floor` · `recall floor arms` · `ratchet (never gains)` · `loop definition` · `record-kinds` · `kit/dogfood doc parity` · `annotations` · `policy check` · `policy fixtures` · `memory hygiene` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates`
 
 The `adopt instructions selftest` leg S11 adds is named by the arm line below, since the leg join
 resolves names against the manifest at base.
@@ -411,6 +426,12 @@ New arm: tools/playbook/adopt_instructions.py --selftest (the `adopt instruction
   renderer's `entry-files` scope, probed over a fixture (DERIVED, §1), refuses or under `--force`
   overwrites, so the gap is open and the unit is restated, not retired; no `--rescope`. Edges mirror
   moved: the bullets to TOOL-dLinkedLibrary-12, -18, -40, -52 and -64; their specs are unedited. Rows none.
+- rev-7 · 2026-12-13 · §2 S8, S10 · §4 Files touched · §6 AC8, AC9 · §7 · re-grounded at `410f0c786` by
+  the brief 2026-12-13-prompt-TOOL-dLinkedLibrary-23-rev7-brief, from the builder's divergence in run
+  `wf_2cc37dd4-1bf`. B1: S8's `returns` joins the item into the `ruling` row of the `gen:record-kinds`
+  region, so S8 names its re-render in `tools/memory-tree/HYGIENE.template.md` and `memory/HYGIENE.md`,
+  both now in Files touched, and §7 gains `record-kinds`, `kit/dogfood doc parity` and `recall floor`.
+  B2: `help/loop.md`'s adopt program table and count join S10 and Files touched. No new fork. Rows none.
 
 ## 10. Reuse audit
 
