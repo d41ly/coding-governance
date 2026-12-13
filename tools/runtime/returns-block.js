@@ -10,11 +10,42 @@
 // >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)
 // The one deferral shape a harness returns when an agent came back with nothing, and the return a fresh
 // relaunch hands back under `args.returns`, keyed by the agent's label, so only the sites with none spawn.
+// TOOL-dWellOiledMachine-74 - THE KEY IS THE LABEL AND THE INPUT: every spawn passes `renderKeptLabel(label,
+// print)` as its label, the print being `deriveInputPrint` of the prompt and options it spawns with, so a
+// return kept for one input is never handed to a spawn of the same label whose input moved.
 function renderDeferral(key, pending, durable) {
   return { exit: 'deferred-platform', key: key, pending: pending, durable: durable }
 }
-function readKeptReturn(a, label) {
+function readKeptReturn(a, label, inputPrint) {
   const kept = a && a.returns && typeof a.returns === 'object' && !Array.isArray(a.returns) ? a.returns : null
-  return kept && Object.prototype.hasOwnProperty.call(kept, label) ? kept[label] : undefined
+  const site = renderKeptLabel(label, inputPrint)
+  return kept && Object.prototype.hasOwnProperty.call(kept, site) ? kept[site] : undefined
+}
+function renderKeptLabel(label, inputPrint) {
+  return label + ' #' + inputPrint
+}
+// The 8-hex print of one spawn's input: its prompt and every option but the label the print joins.
+function deriveInputPrint(prompt, opts) {
+  const rest = Object.assign({}, opts)
+  delete rest.label
+  return deriveFnv1a(renderCanonical([prompt, rest]))
+}
+// FNV-1a over UTF-16 code units, with `Math.imul` because the script runtime refuses the clock and
+// randomness and nothing else.
+function deriveFnv1a(text) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+// Canonical JSON: object keys sorted at every depth, so two callers handing the same values in a
+// different key order get one fingerprint.
+function renderCanonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(renderCanonical).join(',') + ']'
+  if (v && typeof v === 'object')
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + renderCanonical(v[k])).join(',') + '}'
+  return v === undefined ? 'null' : JSON.stringify(v)
 }
 // <<< gov_returns_js

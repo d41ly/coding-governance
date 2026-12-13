@@ -897,6 +897,9 @@ node-local store `.git/gov/returns/<key>/<site>.json`, never committed:
   the same work order finds the same directory.
 - **The site** is the agent's label, the one a harness passed to `agent()`, or `direct · <description>`
   for an agent spawned with the Agent tool. The agent id changes on a relaunch and the label does not.
+  A harness's label ends in its **input print**, `<label> #<print>`: eight hex digits of FNV-1a over
+  the prompt and every option but the label, so the site names what the agent was asked as well as
+  where it was spawned.
 - **The return** is the input of the agent's last `StructuredOutput` call, else its last message.
   A persisted return never changes: a second, different return for the same site is refused.
 
@@ -918,6 +921,14 @@ persisted return to the new act as its harness's `returns` argument, a map from 
 harness asks it before every spawn, so only the agents with no return run again. A `headless` act's
 own result is kept as site `headless`. Once the act exits with its commits witnessed, the key's
 directory is removed.
+
+**A kept return is never paired with the wrong input.** A label alone does not say what an agent
+judged: a review's skeptic batch is `verify:batch-2` whichever findings it holds, and when a dead
+lens is re-run on the relaunch the findings shift between batches. Reused by label alone, the old
+verdicts would be handed to new findings, and the review certified over findings no skeptic judged.
+So each harness asks for a kept return under its label and the input print of the prompt and
+options it is about to spawn with, and a site whose input moved spawns again. Returns kept before
+the print existed carry no print and are not reused.
 
 **`deferred-platform`.** When an agent comes back with nothing, the review, build and unit harnesses
 all return one shape:

@@ -10,7 +10,7 @@ act and running command items only through their adapter rows.
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
     python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
                                                                      AC4, 80's AC1 to AC3, 83's AC2, 89's AC1 to
-                                                                     AC3 and 8's AC6, over a scratch install
+                                                                     AC3, 8's AC6 and 74's AC3, over a scratch install
 
 THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
 tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
@@ -765,23 +765,29 @@ elif mode == "commit":
                     "--no-verify", "-m", "the act's commit"], capture_output=True)
 elif mode == "shared":
     ok["shared_rows"] = [{"path": "memory/DECISIONS.md", "row": "| D-fx-1 | a decision the act returned |"}]
-elif mode == "agents5":   # a five-agent Workflow act: its args' `returns` keep a site from spawning
+elif mode in ("agents5", "review"):   # a Workflow act: its args' `returns` keep a site from spawning
     argv = sys.argv[1:]
     prompt = argv[argv.index("-p") + 1] if "-p" in argv else ""
     at = prompt.find(" and args ")
     args = json.JSONDecoder().raw_decode(prompt[at + len(" and args "):])[0] if at != -1 else {}
     kept = args.get("returns") or {}
-    spawn = [label for label in ["fx-a%d" % n for n in range(1, 6)] if label not in kept]
+    pack = (top / "stub.returns").read_text(encoding="utf-8").strip()
+    if mode == "agents5":
+        spawn = [(label, {"site": label}) for label in ["fx-a%d" % n for n in range(1, 6)] if label not in kept]
+    else:   # 74 AC3: three lenses and a verify batch per lens, each asked through the runtime kit's returns block
+        (top / "stub.args.json").write_text(json.dumps({"returns": kept}), encoding="utf-8")
+        out = subprocess.run(["node", str(top / "review.js"), str(pathlib.Path(pack).parent / "returns-block.js"),
+                              str(top / "stub.args.json")], capture_output=True, text=True, encoding="utf-8")
+        spawn = [(s["label"], s["return"]) for s in json.loads(out.stdout or "[]")]
     with open(top / "stub.agents", "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(spawn) + "\n")
-    if not kept:   # the first launch: two sites return and are persisted by the stop pack, then the act dies
+        fh.write(json.dumps([label for label, _ in spawn]) + "\n")
+    if not kept:   # the first launch: its sites return and are persisted by the stop pack, then the act dies
         run_dir = pathlib.Path((top / "stub.rundir").read_text(encoding="utf-8").strip())
         run_dir.mkdir(parents=True, exist_ok=True)
-        pack = (top / "stub.returns").read_text(encoding="utf-8").strip()
-        for n, label in enumerate(spawn[:2]):
+        for n, (label, value) in enumerate(spawn[:2] if mode == "agents5" else spawn):
             t = run_dir / ("agent-x%d.jsonl" % n)
             t.write_text(json.dumps({"type": "assistant", "message": {"content": [
-                {"type": "tool_use", "name": "StructuredOutput", "input": {"site": label}}]}}) + "\n")
+                {"type": "tool_use", "name": "StructuredOutput", "input": value}]}}) + "\n")
             (run_dir / ("agent-x%d.meta.json" % n)).write_text(json.dumps({"description": label}))
             subprocess.run([sys.executable, pack, "stop"], capture_output=True, text=True,
                            input=json.dumps({"agent_id": "x%d" % n, "agent_transcript_path": str(t)}))
@@ -798,6 +804,25 @@ elif mode == "agents5":   # a five-agent Workflow act: its args' `returns` keep 
     with open(witness, "a", encoding="utf-8") as fh:
         fh.write("2026-12-13T00:00:00Z commit-msg %s\n" % tree[:8])
 print(json.dumps(ok), flush=True)
+'''
+# TOOL-dWellOiledMachine-74 AC3 - the stub review harness the `review` mode runs: the canonical returns block, evaluated
+# as a harness carries it, asks before each spawn, and each verify batch's input is the findings its lens returned.
+FX_REVIEW_JS = r'''const fs = require('fs')
+const B = new Function(fs.readFileSync(process.argv[2], 'utf8') +
+  '\nreturn { deriveInputPrint: deriveInputPrint, renderKeptLabel: renderKeptLabel, readKeptReturn: readKeptReturn }')()
+const a = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'))
+const spawned = []
+function run(label, prompt, answer) {
+  const opts = { label: label, schema: 'fx' }
+  const print = B.deriveInputPrint(prompt, opts)
+  const kept = B.readKeptReturn(a, label, print)
+  if (kept !== undefined) return kept
+  spawned.push({ label: B.renderKeptLabel(label, print), return: answer })
+  return answer
+}
+const finds = ['l1', 'l2', 'l3'].map((L) => run('fx · find:' + L, 'review as lens ' + L, { findings: [L + ' claim'] }))
+finds.forEach((f, i) => run('fx · verify:batch-' + (i + 1), 'judge ' + JSON.stringify(f.findings), { verdicts: f.findings }))
+process.stdout.write(JSON.stringify(spawned))
 '''
 FX_DRIVER = '''#!/usr/bin/env bash
 # the fixture's driver: --claims, --lease status and --beat answered from files beside it
@@ -1343,10 +1368,12 @@ def read_args_returns(argv):
     return args.get("returns") if isinstance(args, dict) else None
 
 
-def run_plant_relaunch_returns(fx):
+def run_plant_relaunch_returns(fx, mode="agents5"):
     """8 AC6: a five-agent act killed after two sites are stored is relaunched fresh with exactly those two labels
-    under its harness args' `returns`, spawns exactly three agents, and its witnessed exit clears the key."""
-    fx.set_stub("agents5")
+    under its harness args' `returns`, spawns exactly three agents, and its witnessed exit clears the key. Under
+    `review`, 74 AC3 over the same launch: check_relaunch_changed_input."""
+    fx.set_stub(mode)
+    (fx.top / "review.js").write_text(FX_REVIEW_JS, encoding="utf-8")
     (fx.top / "stub.returns").write_text(str(fx.runtime / "returns.py"), encoding="utf-8")
     (fx.top / "stub.rundir").write_text(str(fx.top / "s" / "subagents" / returns.HARNESS_RUN_DIR / "wf_fx"),
                                         encoding="utf-8")
@@ -1355,7 +1382,7 @@ def run_plant_relaunch_returns(fx):
     real = launch.read_spawn_backend
     launch.read_spawn_backend = lambda cwd=None: "in-session"
     try:
-        return check_relaunch_returns(fx)
+        return check_relaunch_returns(fx) if mode == "agents5" else check_relaunch_changed_input(fx)
     finally:
         launch.read_spawn_backend = real
 
@@ -1391,6 +1418,47 @@ def check_relaunch_returns(fx):
             ("8 AC6 after the witnessed exit the key directory is gone", gone and exits[-1:] == ["ok"], (rkey, exits))]
 
 
+def check_relaunch_changed_input(fx):
+    """74 AC3: a review act killed after its verify stage, one lens's kept return changed, relaunched fresh, respawns
+    only the verify batch whose findings moved and reuses the other two batches and every lens."""
+    sup = fx.build_supervisor()
+    sup.run_beat()
+    rkey = next((a.get("rkey") for a in sup.acts.values()), None)
+    end = time.monotonic() + 60
+    while rkey and len(returns.read_returns(rkey, fx.clone)) < 6 and time.monotonic() < end:
+        time.sleep(0.3)
+    stored = sorted(returns.read_returns(rkey, fx.clone)) if rkey else []
+    for a in list(sup.acts.values()):
+        run_tree_kill(a["pid"])
+    run_exit_wait(sup)
+    try:
+        first = json.loads((fx.top / "stub.agents").read_text(encoding="utf-8").splitlines()[0])
+    except (OSError, ValueError, IndexError):
+        first = []
+    lens = next((x for x in first if x.startswith("fx · find:l2 #")), None)
+    if rkey and lens:   # the lens's kept return changes, as a re-run lens's findings do
+        site = returns.resolve_key_dir(rkey, fx.clone) / f"{returns.derive_site_name(lens)}.json"
+        doc = json.loads(site.read_text(encoding="utf-8"))
+        doc["return"] = {"findings": ["l2 moved"]}
+        site.write_text(json.dumps(doc), encoding="utf-8")
+    sup.run_beat()   # the killed act's exit and its fresh relaunch
+    run_exit_wait(sup)
+    fx.set_position({"answer": "awaiting"})
+    sup.run_beat()
+    try:
+        spawns = [json.loads(ln) for ln in (fx.top / "stub.agents").read_text(encoding="utf-8").splitlines() if ln]
+    except OSError:
+        spawns = []
+    old = next((x for x in first if x.startswith("fx · verify:batch-2 #")), None)
+    again = spawns[1] if len(spawns) > 1 else None
+    return [("74 AC3 the first launch spawns three lenses and three verify batches, each stored under its input print",
+             len(first) == 6 and stored == sorted(first) and all(len(x.rsplit(" #", 1)[-1]) == 8 and int(x.rsplit(" #", 1)[-1], 16) >= 0 for x in first),
+             (first, stored)),
+            ("74 AC3 the relaunch respawns only the verify batch whose findings moved, under a new print",
+             isinstance(again, list) and len(again) == 1 and again[0].startswith("fx · verify:batch-2 #") and
+             again[0] != old, spawns)]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
@@ -1400,7 +1468,8 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "stale-claim": run_plant_stale_claim, "empty-claim": run_plant_empty_claim,
           "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
           "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True), "fresh-node": run_plant_fresh_node,
-          "claim-unwritable": run_plant_claim_unwritable, "relaunch-returns": run_plant_relaunch_returns}
+          "claim-unwritable": run_plant_claim_unwritable, "relaunch-returns": run_plant_relaunch_returns,
+          "relaunch-changed-input": lambda fx: run_plant_relaunch_returns(fx, "review")}
 
 
 def run_fixture(plant=None) -> int:

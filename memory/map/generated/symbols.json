@@ -10888,6 +10888,11 @@
       "file": "tools/memory-tree/row_grammar.py"
     },
     {
+      "id": "check_relaunch_changed_input",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "check_relaunch_due",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -14360,6 +14365,11 @@
     {
       "id": "deriveFnv1a",
       "kind": "function",
+      "file": "tools/runtime/returns-block.js"
+    },
+    {
+      "id": "deriveFnv1a",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -14368,9 +14378,54 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "deriveFnv1a",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "deriveFnv1a",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
+      "id": "deriveFnv1a",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
+    },
+    {
       "id": "deriveHandoffSlots",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "deriveInputPrint",
+      "kind": "function",
+      "file": "tools/runtime/returns-block.js"
+    },
+    {
+      "id": "deriveInputPrint",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "deriveInputPrint",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "deriveInputPrint",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "deriveInputPrint",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
+      "id": "deriveInputPrint",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "deriveLensYield",
@@ -36975,12 +37030,32 @@
     {
       "id": "renderCanonical",
       "kind": "function",
+      "file": "tools/runtime/returns-block.js"
+    },
+    {
+      "id": "renderCanonical",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
       "id": "renderCanonical",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderCanonical",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "renderCanonical",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
+      "id": "renderCanonical",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "renderCardPreconditions",
@@ -37191,6 +37266,36 @@
       "id": "renderJoinDeny",
       "kind": "function",
       "file": "tools/workflows/check-review-join.js"
+    },
+    {
+      "id": "renderKeptLabel",
+      "kind": "function",
+      "file": "tools/runtime/returns-block.js"
+    },
+    {
+      "id": "renderKeptLabel",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "renderKeptLabel",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderKeptLabel",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "renderKeptLabel",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
+      "id": "renderKeptLabel",
+      "kind": "function",
+      "file": "tools/workflows/unattended-unit.js"
     },
     {
       "id": "renderLeakDeny",
@@ -37531,6 +37636,16 @@
       "id": "renderVerdict",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "renderVerifyPrompt",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "renderVerifyPrompt",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
     },
     {
       "id": "renderWalkBrief",

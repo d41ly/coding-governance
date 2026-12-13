@@ -19,15 +19,16 @@
 //
 // IT IS NEARLY ONE STRAIGHT LINE — A STYLE RULE WITH NO ENFORCER, AND ONE DELIBERATE EXCEPTION. No
 // loop, no array method, no Promise combinator and no arrow, so the one spawn below is visible in a
-// single screen. What it DOES carry is one top-level definition of its own, `check`, beside the two of the
-// shared deferral block (TOOL-dWellOiledMachine-8 S5), and that is not a lapse: the
+// single screen. What it DOES carry is one top-level definition of its own, `check`, beside the six of the
+// shared deferral block (TOOL-dWellOiledMachine-8 S5, 74 S1), whose loop and arrows are the block's and not
+// this file's, and that is not a lapse: the
 // codebase-map JS liveness floor raises on any `.js` under the tool root yielding no definition at
 // all, and `codebase-map coverage + freshness` runs unguarded on every bar. The child yields to the
 // floor rather than the floor to the child — widening a fail-closed check so a style preference can
 // survive is the trade this build exists to stop making.
 //
-// ITS NAME IS `check` AND THAT IS THE MERGE BAR, NOT TASTE, as `render` and `read` are for the block's
-// two. `.lexicon.conf` declares this suffix as a probe layer, so its functions pattern grades the definition below, and the declared verb table
+// ITS NAME IS `check` AND THAT IS THE MERGE BAR, NOT TASTE, as `render`, `read` and `derive` are for the
+// block's six. `.lexicon.conf` declares this suffix as a probe layer, so its functions pattern grades the definition below, and the declared verb table
 // carries `check` — assert a predicate and return a verdict, which is what the eight refusals do.
 // The pin sat AT its ceiling with zero headroom when this landed, so a definition named outside the
 // table would have redded the bar; raising the pin instead would have made the table a synonym list.
@@ -123,12 +124,43 @@ function check(key, why) {
 // >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)
 // The one deferral shape a harness returns when an agent came back with nothing, and the return a fresh
 // relaunch hands back under `args.returns`, keyed by the agent's label, so only the sites with none spawn.
+// TOOL-dWellOiledMachine-74 - THE KEY IS THE LABEL AND THE INPUT: every spawn passes `renderKeptLabel(label,
+// print)` as its label, the print being `deriveInputPrint` of the prompt and options it spawns with, so a
+// return kept for one input is never handed to a spawn of the same label whose input moved.
 function renderDeferral(key, pending, durable) {
   return { exit: 'deferred-platform', key: key, pending: pending, durable: durable }
 }
-function readKeptReturn(a, label) {
+function readKeptReturn(a, label, inputPrint) {
   const kept = a && a.returns && typeof a.returns === 'object' && !Array.isArray(a.returns) ? a.returns : null
-  return kept && Object.prototype.hasOwnProperty.call(kept, label) ? kept[label] : undefined
+  const site = renderKeptLabel(label, inputPrint)
+  return kept && Object.prototype.hasOwnProperty.call(kept, site) ? kept[site] : undefined
+}
+function renderKeptLabel(label, inputPrint) {
+  return label + ' #' + inputPrint
+}
+// The 8-hex print of one spawn's input: its prompt and every option but the label the print joins.
+function deriveInputPrint(prompt, opts) {
+  const rest = Object.assign({}, opts)
+  delete rest.label
+  return deriveFnv1a(renderCanonical([prompt, rest]))
+}
+// FNV-1a over UTF-16 code units, with `Math.imul` because the script runtime refuses the clock and
+// randomness and nothing else.
+function deriveFnv1a(text) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+// Canonical JSON: object keys sorted at every depth, so two callers handing the same values in a
+// different key order get one fingerprint.
+function renderCanonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(renderCanonical).join(',') + ']'
+  if (v && typeof v === 'object')
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + renderCanonical(v[k])).join(',') + '}'
+  return v === undefined ? 'null' : JSON.stringify(v)
 }
 // <<< gov_returns_js
 
@@ -515,13 +547,17 @@ log(effort ? 'effort builder: ' + effort + ' — efforts.builder'
 // TOOL-dBoundRoles-90 - the builder is spawned ONCE. One that returned nothing may have committed
 // first, so a second spawn could repeat its pass; a null takes the deferral return below.
 // TOOL-dWellOiledMachine-8 S5 - a return kept under this unit's label is the result, and nothing spawns.
-const kept = readKeptReturn(cfg, identity)
-if (kept !== undefined) log('unit ' + cfg.unitId + ': kept return handed back under `' + identity + '` — not spawned')
+// TOOL-dWellOiledMachine-74 S2/S3 - kept under the label AND the print of the prompt and options below, so a
+// return kept for another input is never the result: the spawn's label carries the print it was kept under.
+const spawnOpts = Object.assign({ label: identity, schema: UNIT_SCHEMA },
+  builder ? { agentType: builder } : {}, effort ? { effort: effort } : {},
+  cfg.passBase === undefined ? {} : { isolation: 'worktree' })
+const inputPrint = deriveInputPrint(PROMPT, spawnOpts)
+const kept = readKeptReturn(cfg, identity, inputPrint)
+if (kept !== undefined) log('unit ' + cfg.unitId + ': kept return handed back under `' + renderKeptLabel(identity, inputPrint) + '` — not spawned')
 const r = kept !== undefined ? kept : await agent(
   PROMPT,
-  Object.assign({ label: identity, schema: UNIT_SCHEMA },
-    builder ? { agentType: builder } : {}, effort ? { effort: effort } : {},
-    cfg.passBase === undefined ? {} : { isolation: 'worktree' }),
+  Object.assign({}, spawnOpts, { label: renderKeptLabel(identity, inputPrint) }),
 )
 
 log('unit ' + cfg.unitId + ': committed=' + String(!!(r && r.committed)) + ' sha=' + ((r && r.sha) || '-'))

@@ -651,12 +651,43 @@ log(a.retries === undefined
 // >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)
 // The one deferral shape a harness returns when an agent came back with nothing, and the return a fresh
 // relaunch hands back under `args.returns`, keyed by the agent's label, so only the sites with none spawn.
+// TOOL-dWellOiledMachine-74 - THE KEY IS THE LABEL AND THE INPUT: every spawn passes `renderKeptLabel(label,
+// print)` as its label, the print being `deriveInputPrint` of the prompt and options it spawns with, so a
+// return kept for one input is never handed to a spawn of the same label whose input moved.
 function renderDeferral(key, pending, durable) {
   return { exit: 'deferred-platform', key: key, pending: pending, durable: durable }
 }
-function readKeptReturn(a, label) {
+function readKeptReturn(a, label, inputPrint) {
   const kept = a && a.returns && typeof a.returns === 'object' && !Array.isArray(a.returns) ? a.returns : null
-  return kept && Object.prototype.hasOwnProperty.call(kept, label) ? kept[label] : undefined
+  const site = renderKeptLabel(label, inputPrint)
+  return kept && Object.prototype.hasOwnProperty.call(kept, site) ? kept[site] : undefined
+}
+function renderKeptLabel(label, inputPrint) {
+  return label + ' #' + inputPrint
+}
+// The 8-hex print of one spawn's input: its prompt and every option but the label the print joins.
+function deriveInputPrint(prompt, opts) {
+  const rest = Object.assign({}, opts)
+  delete rest.label
+  return deriveFnv1a(renderCanonical([prompt, rest]))
+}
+// FNV-1a over UTF-16 code units, with `Math.imul` because the script runtime refuses the clock and
+// randomness and nothing else.
+function deriveFnv1a(text) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+// Canonical JSON: object keys sorted at every depth, so two callers handing the same values in a
+// different key order get one fingerprint.
+function renderCanonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(renderCanonical).join(',') + ']'
+  if (v && typeof v === 'object')
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + renderCanonical(v[k])).join(',') + '}'
+  return v === undefined ? 'null' : JSON.stringify(v)
 }
 // <<< gov_returns_js
 // THE ONE MARKED LOOP OF THIS FILE, and it is for a stage that READS: the subject resolver's spawn, run
@@ -668,15 +699,18 @@ function readKeptReturn(a, label) {
 // sites, so each stage that calls it spawns up to `ATTEMPTS.length` agents, a total read off the stages
 // and not off the marker.
 async function runWithRetries(prompt, opts) {
-  const keptReturn = readKeptReturn(a, opts && opts.label)
+  // TOOL-dWellOiledMachine-74 S2/S3 - the stage's input joins its label, so a kept return answers only this input.
+  const print = deriveInputPrint(prompt, opts)
+  const keptReturn = readKeptReturn(a, opts && opts.label, print)
   if (keptReturn !== undefined) {
     log('kept return handed back under ' + opts.label + ' — not dispatched')
     return keptReturn
   }
+  const keyed = Object.assign({}, opts, { label: renderKeptLabel(opts && opts.label, print) })
   let r = null
   for (const n of ATTEMPTS) { // gov:sequential-agents(5)
     if (n > retries) break
-    r = await agent(prompt, opts)
+    r = await agent(prompt, keyed)
     if (r !== null && r !== undefined) break
     if (n < retries) log('re-run ' + (n + 1) + ' of ' + retries + ': ' + ((opts && opts.label) || 'a stage') + ' returned nothing')
   }
@@ -1182,11 +1216,9 @@ const specResults = await boundedParallel(
       const closing = renderCloses(gUnits)
       // TOOL-dWellOiledMachine-8 S5 - a return kept under this group's label is its result, and spawns nothing.
       const writerLabel = renderAgentLabel(gUnits.map(function (u) { return u.id }).join(' '), 'spec-write')
-      const keptWriter = readKeptReturn(a, writerLabel)
-      if (keptWriter !== undefined) return Promise.resolve(keptWriter)
       // TOOL-aOrientedCast-4 S2/S3 - typed by `roles.specWriter`, which leaves out the three spans the
       // spec-writer role carries; untyped, every byte below is as it was.
-      return agent(
+      const writerPrompt =
         GROUND +
           (roles.specWriter ? ROLE_STAMP[0] + roles.specWriter + ROLE_STAMP[1] : '') +
           'SPEC every unit below, IN THIS ORDER. This is YOUR GROUP and it is all you are ' +
@@ -1226,13 +1258,17 @@ const specResults = await boundedParallel(
             'unit of yours, and name any other in your summary. ' +
           'NAME every unit you could not spec, in `refused`, with the reason in your summary. ' +
           'Name every unit in `authored`, `alreadyPresent` and `refused` by its unit id, exactly as this ' +
-          'roster spells it, never by a path.',
-        renderStageOpts('specWriter', {
-          label: writerLabel,
-          phase: 'Spec',
-          schema: SPEC_SCHEMA,
-        }),
-      )
+          'roster spells it, never by a path.'
+      const writerOpts = renderStageOpts('specWriter', {
+        label: writerLabel,
+        phase: 'Spec',
+        schema: SPEC_SCHEMA,
+      })
+      // TOOL-dWellOiledMachine-74 S2/S3 - a return kept under this group's label AND this input is its result.
+      const writerPrint = deriveInputPrint(writerPrompt, writerOpts)
+      const keptWriter = readKeptReturn(a, writerLabel, writerPrint)
+      if (keptWriter !== undefined) return Promise.resolve(keptWriter)
+      return agent(writerPrompt, Object.assign({}, writerOpts, { label: renderKeptLabel(writerLabel, writerPrint) }))
     }
   }),
   SPEC_WRITERS,
@@ -1408,9 +1444,7 @@ if (!authoredIds.length) {
     'git commit --only -q -m \'spec(' + slug + '): ' + authoredIds.join(' ') + '\' -m \'Committed by the spec commit stage of the build harness.\' --trailer \'Pass: none\' --trailer \'<attribution trailer>\' -- <spec paths> "${delta[@]}"',
     'git status --porcelain -- <spec paths>',
   ].join('\n')
-  // TOOL-dWellOiledMachine-8 S5 - a return kept under the committer's label is its result.
-  const keptCommit = readKeptReturn(a, renderAgentLabel('specs', 'commit'))
-  const sc = keptCommit !== undefined ? keptCommit : await agent(
+  const commitPrompt =
     GROUND +
       // TOOL-aOrientedCast-4 S3 - the committer has no role span: only the stamp moves.
       (roles.committer ? ROLE_STAMP[0] + roles.committer + ROLE_STAMP[1] : '') +
@@ -1453,9 +1487,14 @@ if (!authoredIds.length) {
       '`committed: false` and quote those porcelain lines in `why`.\n' +
       '5. Return `sha` as the full 40-hex `git rev-parse HEAD`.\n' +
       '6. Run `' + SPEC_COMMIT_CHECKLIST + '` over the commit just made and return its stdout VERBATIM as ' +
-      '`checklist`, whatever its exit status; an empty selection returns an empty string.',
-    renderStageOpts('committer', { label: renderAgentLabel('specs', 'commit'), phase: 'Spec', schema: SPEC_COMMIT_SCHEMA }),
-  )
+      '`checklist`, whatever its exit status; an empty selection returns an empty string.'
+  const commitOpts = renderStageOpts('committer', { label: renderAgentLabel('specs', 'commit'), phase: 'Spec', schema: SPEC_COMMIT_SCHEMA })
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the committer's label is its result;
+  // TOOL-dWellOiledMachine-74 S2/S3 - and under this input's print.
+  const commitPrint = deriveInputPrint(commitPrompt, commitOpts)
+  const keptCommit = readKeptReturn(a, commitOpts.label, commitPrint)
+  const sc = keptCommit !== undefined ? keptCommit : await agent(
+    commitPrompt, Object.assign({}, commitOpts, { label: renderKeptLabel(commitOpts.label, commitPrint) }))
   // S3 — FIVE REFUSALS, in the order the spec's table states, each before the resolver can spawn and
   // each ending in the one remedy. Nothing past this line can verify the commit, so a return that
   // does not read as one is refused by name rather than trusted.
@@ -2137,10 +2176,7 @@ async function writeRound(disposition, adjudicated, tally) {
   const roundMinors = au.confirmed - au.blockers - au.highs
   // TOOL-dWellOiledMachine-8 S5 - a return kept under the recorder's label is its result.
   const recordLabel = renderAgentLabel('audit round ' + roundNo, auTarget > 0 && tally ? 'record-exit' : 'record')
-  const keptRecord = readKeptReturn(a, recordLabel)
-  const rv = attended
-    ? { token: au.blockers === 0 ? 'CONVERGED' : 'CONVERGING', exitCode: 0 }
-    : keptRecord !== undefined ? keptRecord : await agent(
+  const recordPrompt =
     GROUND +
       'Record AUDIT round ' + roundNo + ' with the driver and return its convergence token.\n\n' +
       'Run exactly:\n  ' + DRIVER + ' --review ' + slug + ' --round-highs ' + au.highs + ' --round-minors ' + roundMinors +
@@ -2161,9 +2197,15 @@ async function writeRound(disposition, adjudicated, tally) {
             'and return THAT run\'s token and exit code. ') +
       'If the command REFUSES saying the subject already carries a terminal review ' +
       'round, return terminalSubject: true with its stderr and no token — do not retry under another ' +
-      'subject. If the command fails for any other reason, return its stderr rather than a token.',
-    { label: recordLabel, phase: 'Audit', schema: REVIEW_RECORD_SCHEMA },
-  )
+      'subject. If the command fails for any other reason, return its stderr rather than a token.'
+  const recordOpts = { label: recordLabel, phase: 'Audit', schema: REVIEW_RECORD_SCHEMA }
+  // TOOL-dWellOiledMachine-74 S2/S3 - kept under the recorder's label and this input's print.
+  const recordPrint = deriveInputPrint(recordPrompt, recordOpts)
+  const keptRecord = readKeptReturn(a, recordLabel, recordPrint)
+  const rv = attended
+    ? { token: au.blockers === 0 ? 'CONVERGED' : 'CONVERGING', exitCode: 0 }
+    : keptRecord !== undefined ? keptRecord : await agent(
+    recordPrompt, Object.assign({}, recordOpts, { label: renderKeptLabel(recordLabel, recordPrint) }))
   if (attended) log('attended mode: verdict computed from the blocker count; no round was recorded')
   // THE TERMINAL-SUBJECT REFUSAL IS ITS OWN THROW. It used to surface as "the round was not
   // recorded", which names the symptom; the cause is a subject key that was not re-keyed after a
@@ -2680,9 +2722,7 @@ if (!specAudit) {
     '`review-dispose: gate` line it prints as an ask in `memory/builds/' + slug + '/BACKLOG.md` naming the slug, the ' +
     'records and `item.review.dispose`' + (reviewPolicy.leftShift === 'owner-selects' ? ', each an owner item' : '') +
     '; it exits 2 only where it cannot read this report, which you name in `summary`. '
-  // TOOL-dWellOiledMachine-8 S5 - a return kept under the disposal's label is its result.
-  const keptDisposal = readKeptReturn(a, renderAgentLabel('audit round ' + roundNo, 'dispose'))
-  const d = keptDisposal !== undefined ? keptDisposal : await agent(
+  const disposalPrompt =
     GROUND +
       (roles.disposal ? ROLE_STAMP[0] + roles.disposal + ROLE_STAMP[1] : '') +
       'BEFORE ANY UNIT IS DISPATCHED, DISPOSE of every CONFIRMED and every UNVERIFIED finding in `' +
@@ -2762,9 +2802,14 @@ if (!specAudit) {
           '`unit` the spec folded into or the unit promoted to, and `rev` that spec\'s rev now. A refuted finding ' +
           'has no entry.' +
           (byNature ? '' : ' Every entry\'s `nature` is `new-mechanism`, because nothing folds under this rule.')
-        : ''),
-    renderStageOpts('disposal', { label: renderAgentLabel('audit round ' + roundNo, 'dispose'), phase: 'Disposal', schema: DISPOSAL_SCHEMA }),
-  )
+        : '')
+  const disposalOpts = renderStageOpts('disposal', { label: renderAgentLabel('audit round ' + roundNo, 'dispose'), phase: 'Disposal', schema: DISPOSAL_SCHEMA })
+  // TOOL-dWellOiledMachine-8 S5 - a return kept under the disposal's label is its result;
+  // TOOL-dWellOiledMachine-74 S2/S3 - and under this input's print.
+  const disposalPrint = deriveInputPrint(disposalPrompt, disposalOpts)
+  const keptDisposal = readKeptReturn(a, disposalOpts.label, disposalPrint)
+  const d = keptDisposal !== undefined ? keptDisposal : await agent(
+    disposalPrompt, Object.assign({}, disposalOpts, { label: renderKeptLabel(disposalOpts.label, disposalPrint) }))
   // NO PARTIAL HAND-OUT. Deciding which units a standing finding touches needs the tree, which this
   // runtime does not have, so an empty roster is the honest refusal. `d.disposed !== true` covers a
   // dead stage and a negative answer alike.
