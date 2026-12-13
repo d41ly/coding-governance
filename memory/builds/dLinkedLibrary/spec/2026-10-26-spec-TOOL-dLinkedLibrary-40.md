@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-40 — `gov:legacy` registered as a `[[marker]]` row of the marker registry the markers arm reads
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 26 · advances TOOL-dLinkedLibrary-26
+**Status:** WONTDO · rev-3 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 26 · retired TOOL-dLinkedLibrary-23 built S1-S3 at 213b6ea27
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -140,6 +140,7 @@ owner = "TOOL-dLinkedLibrary-23"
 - rev-1 · 2026-10-26 · initial draft, promoted from the round-1 spec audit of the 25 unit specs, id 3
   (HIGH, item R4; id 35 shares the defect at MEDIUM, item R34).
 - rev-2 · 2026-10-27 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-64, promoted from the spec audit of units 37 to 53; nothing else moved.
+- rev-3 · 2026-12-13 · status · retired: `TOOL-dLinkedLibrary-23` as built at `213b6ea27` already writes the `legacy` row to `tools/memory-tree/marker-words.toml` with its four keys and `owner = "TOOL-dLinkedLibrary-23"`; `tools/memory-tree/annotations.py#check_marker_words` reads it clean, and unit 23's acceptance ledger AC8 records the red over a copy without the row; the `marker` row of `tools/playbook/namespaces.toml` holds no `legacy` member. S1 to S3 hold at `c78848eb8`, nothing left to build.
 
 ## 10. Reuse audit
 
