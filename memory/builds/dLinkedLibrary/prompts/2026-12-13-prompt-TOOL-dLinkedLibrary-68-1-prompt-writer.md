@@ -294,7 +294,7 @@ finding **id 18 at HIGH**, report item **H3**. No other id shares the item. Item
 same defect at medium, batched in `TOOL-dLinkedLibrary-74`.
 
 `TOOL-dLinkedLibrary-59` S1 and its §4 table class a removed line `rotated` only when it is "a row `<id>
-· …`" whose bytes sit in the literal archive `memory/archive/DECISIONS.<date>.md`. At base 213 lines of
+· …`" whose bytes sit in the literal archive `memory/archive/DECISIONS.<date>.md`. At base 213 lines (PINNED) of
 `memory/DECISIONS.md` open `- `, and 72 of them are bold-led, `- **<id>** —` or `- **<id>** -`; the
 literal also drops the same-day suffix (`DECISIONS.2026-08-17b.md`) that check 10 admits. Every bold row
 `TOOL-dLinkedLibrary-1` S8 rotates then reads `departure`, so 59's AC1 is red on a correct build, and a
@@ -340,7 +340,7 @@ It repairs `TOOL-dLinkedLibrary-59` and builds one step after it (order 29).
   date><suffix>.md`, the suffix a same-day disambiguator.
 - `tools/memory-tree/row_grammar.py@d7b2630c:141`: `load_conf(root)`, which refuses an absent conf rather than
   defaulting.
-- `memory/DECISIONS.md` at base: 213 lines opening `- `, 141 in the `<id> · ` form and 72 bold-led
+- `memory/DECISIONS.md` at base: 213 lines (PINNED) opening `- `, 141 in the `<id> · ` form and 72 bold-led
   (figure PINNED, counted at `5fede642` with `grep -c '^- \*\*'` and `grep -c '^- [A-Z]'`).
 
 ### Files touched (estimate)

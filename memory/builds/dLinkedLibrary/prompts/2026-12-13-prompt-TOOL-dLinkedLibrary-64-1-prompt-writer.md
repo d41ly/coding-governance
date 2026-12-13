@@ -300,7 +300,7 @@ Run no gate leg, no suite and no bar beyond the checks above.
 
 The spec audit of units 37 to 53
 (`memory/builds/dLinkedLibrary/reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md`) confirmed
-14 MEDIUM and 9 LOW findings. BUILD-METHOD M4 promotes them into one batch unit, and this is it; each
+14 MEDIUM and 9 LOW findings. `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` promotes them into one batch unit, and this is it; each
 finding is its own scope item below, by report id:
 
 - MEDIUM: 5 (item M1), 6 and 20 (item M2), 7 (M3), 8 (M4), 18 (M5), 19 and 25 (M6), 28 (M7), 30 (M8),
@@ -554,7 +554,7 @@ split by M6's clauses leaves two disjoint write sets of useful size.
 - **AC14** — When `python tools/memory-tree/gotchas.py --selftest` runs its `observe-clean-hang` case, a
   clean run past a 2-second ceiling records `unobservable: clean past 2s`.
   Red when: the clean-run timeout reads `clean exit`.
-- **AC15** — When `grep -n "drift_report.py:1821" <unit 43's acceptance ledger>` runs, it prints the
+- **AC15** — When `grep -n "drift_report.py" <unit 43's acceptance ledger>` runs, it prints the
   census reconciliation line.
   Red when: the ledger's population cannot be reconciled with the census output line for line.
 - **AC16** — When `grep -c "rank_harness\|replay-phrases" tools/codebase-map/kit.toml` runs at this pass's
