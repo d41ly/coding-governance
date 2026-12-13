@@ -240,6 +240,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/preflight.py"
     },
     {
@@ -396,6 +401,11 @@
       "id": "Misfiled",
       "kind": "class",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "NamedCallRefused",
+      "kind": "class",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "NeedsCycle",
@@ -6748,6 +6758,11 @@
       "file": "tools/workflows/check-review-join.test.sh"
     },
     {
+      "id": "check_allowed",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "check_ancestor",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -7771,6 +7786,11 @@
       "id": "check_delegated_fork",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_denied",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "check_derived",
@@ -10696,6 +10716,11 @@
       "id": "check_recommendation_plant",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "check_reconcile",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "check_record",
@@ -14288,6 +14313,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "deny",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "deriveActClass",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -14311,6 +14341,11 @@
       "id": "deriveAddressOrder",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "deriveArgsSha",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
     },
     {
       "id": "deriveAtOrder",
@@ -14751,6 +14786,11 @@
       "id": "derive_archive_name",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "derive_args_sha",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "derive_arm_name",
@@ -15381,6 +15421,11 @@
       "id": "derive_decision_key",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_declared_counts",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "derive_declared_empty",
@@ -23405,7 +23450,17 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "main",
@@ -26768,6 +26823,11 @@
       "file": "tools/unattended/run-lease.js"
     },
     {
+      "id": "readFacts",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "readFrontMatterKey",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -27113,6 +27173,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readWorkflowArgs",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "readWriterBound",
       "kind": "function",
       "file": "tools/workflows/script-views.js"
@@ -27146,6 +27211,11 @@
       "id": "read_act_commits",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "read_act_facts",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "read_act_fields",
@@ -30048,6 +30118,11 @@
       "file": "tools/govkit/steps/inherited_red.py"
     },
     {
+      "id": "read_held_epoch",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "read_held_facts",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -31511,6 +31586,11 @@
       "id": "read_msys_identities",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
+    },
+    {
+      "id": "read_named_call",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "read_named_hold",
@@ -33903,6 +33983,11 @@
       "file": "tools/runtime/session_node.py"
     },
     {
+      "id": "read_session_file",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "read_session_headers",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
@@ -34406,6 +34491,11 @@
       "id": "read_stage_review",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
+    },
+    {
+      "id": "read_stage_rows",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "read_staged",
@@ -35843,6 +35933,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "real",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "rec",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
@@ -37248,6 +37343,11 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "renderCanonicalJson",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "renderCardPreconditions",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -37391,6 +37491,11 @@
       "id": "renderDeny",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "renderDeny",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
     },
     {
       "id": "renderDeny",
@@ -39908,6 +40013,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "resolveActCall",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "resolveAllowedRoots",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -40061,6 +40171,11 @@
       "id": "resolveRunPhase",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "resolveScriptKey",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
     },
     {
       "id": "resolveSessionCommon",
@@ -41583,6 +41698,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "resolve_named_path",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "resolve_native",
       "kind": "function",
       "file": "tools/hooks/format-guard.test.sh"
@@ -42991,6 +43111,11 @@
       "id": "resolve_tool_path",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "resolve_top",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "resolve_transcript_path",
@@ -44780,6 +44905,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/preflight.py"
     },
     {
@@ -46563,6 +46693,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "run_plant_early_crash",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "run_plant_empty_claim",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -46673,6 +46808,16 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "run_plant_named",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "run_plant_named_call",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "run_plant_new_population",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -46686,6 +46831,11 @@
       "id": "run_plant_no_base_remedy",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_no_binding",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "run_plant_off",
@@ -46738,6 +46888,11 @@
       "file": "tools/runtime/workspace.py"
     },
     {
+      "id": "run_plant_reconcile",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "run_plant_recycled_pid",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -46788,6 +46943,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_shell",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "run_plant_skip",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -46796,6 +46956,11 @@
       "id": "run_plant_stale_claim",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_stale_epoch",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "run_plant_start",
@@ -46876,6 +47041,11 @@
       "id": "run_plant_values",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "run_plant_void_exit",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_plant_workspace",
@@ -47311,6 +47481,11 @@
       "id": "run_recommend",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_reconcile",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "run_reconcile",
@@ -56488,6 +56663,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "write_named_call",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
+    },
+    {
       "id": "write_nest_pair",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.test.sh"
@@ -57396,6 +57576,11 @@
       "id": "write_session_mail",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "write_session_plant",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "write_session_record",

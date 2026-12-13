@@ -1,0 +1,23 @@
+{
+  "name": "act-binding",
+  "purpose": "decides each gated call of an act session against its named call and the epoch the node holds",
+  "event": "PermissionRequest",
+  "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Agent|Workflow",
+  "marker": "act-binding.js",
+  "hook_path": "{here}/act-binding.js",
+  "interpreter": "node",
+  "args": ["PermissionRequest"],
+  "owner": "runtime",
+  "class": "refuse",
+  "failure": "closed",
+  "budget-ms": 5000,
+  "key": "none",
+  "refusal": [
+    {"rule": "no-binding", "remedy": "the supervisor relaunches the act, whose SessionStart writes its binding", "actor": "driver"},
+    {"rule": "stale-epoch", "remedy": "the supervisor fences or relaunches under the held epoch", "actor": "driver"},
+    {"rule": "unnamed-call", "remedy": "call only the Workflow the work order names, once", "actor": "self"},
+    {"rule": "agent-call", "remedy": "spawn agents only inside the named Workflow", "actor": "self"},
+    {"rule": "shell-allow", "remedy": "use only the shell commands the work order allows", "actor": "self"},
+    {"rule": "write-tool", "remedy": "write only from inside the named Workflow's role agents", "actor": "self"}
+  ]
+}

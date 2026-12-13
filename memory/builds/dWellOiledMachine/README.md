@@ -205,7 +205,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-976 — unit 74's handed-back test arm: the two suites' runners read the label the input print joins, and the DM74 AC2 row](spec/2026-12-13-spec-TOOL-dWellOiledMachine-976.md) | 32 | 1 | CLOSED | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-977 — unit 21's tag-index loader fix: `load_extractors` registers an extractor module before it runs it](spec/2026-12-13-spec-TOOL-dWellOiledMachine-977.md) | 32 | 1 | CLOSED | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-19 — act binding against the resolved shape's digest, `roles.shape-enforce`, the journal reconciled against the shape, and each non-review act's shape-run row](spec/2026-10-26-spec-TOOL-dWellOiledMachine-19.md) | 33 | 2 | DEFERRED | rev-6 | 2026-10-28 |
-| [TOOL-dWellOiledMachine-7 — act binding and the epoch check at the Workflow, Agent and shell call, decided in the dispatcher's PermissionRequest entry, with in-script spawns declared and reconciled](spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md) | 33 | 2 | DEFERRED | rev-8 | 2026-12-13 |
+| [TOOL-dWellOiledMachine-7 — act binding and the epoch check at the Workflow, Agent and shell call, decided in the dispatcher's PermissionRequest entry, with in-script spawns declared and reconciled](spec/2026-10-26-spec-TOOL-dWellOiledMachine-7.md) | 33 | 2 | CLOSED | rev-8 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-978 — unit 34's lexicon and install-prefix repair: four nested names in `trace.py` lead with declared verbs, and three kit paths are derived](spec/2026-12-13-spec-TOOL-dWellOiledMachine-978.md) | 33 | 1 | CLOSED | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness](spec/2026-10-26-spec-TOOL-dWellOiledMachine-30.md) | 34 | 2 | DEFERRED | rev-7 | 2026-10-29 |
 | [TOOL-dWellOiledMachine-9 — agent slots reserved under `runtime.agents-in-flight`: the slot ledger and the supervisor's reservations](spec/2026-10-26-spec-TOOL-dWellOiledMachine-9.md) | 35 | 2 | DEFERRED | rev-5 | 2026-10-28 |
@@ -289,7 +289,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 611 bound to this build, across 4 record folder(s).
+Records: 615 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -454,14 +454,14 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-13-prompt-TOOL-dWellOiledMachine-978-repair-brief.md`, `2026-12-13-prompt-TOOL-dWellOiledMachine-978-2-spec-writer.md` and 238 more under prompts/ |
+| briefs | `2026-12-13-prompt-TOOL-dWellOiledMachine-978-repair-brief.md`, `2026-12-13-prompt-TOOL-dWellOiledMachine-978-2-spec-writer.md` and 241 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-13-build-TOOL-dWellOiledMachine-89-widen-37.md`, `2026-12-13-build-TOOL-dWellOiledMachine-78-widen-35.md` and 38 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-975-acceptance-ledger.md` and 61 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-975-acceptance-ledger.md` and 62 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

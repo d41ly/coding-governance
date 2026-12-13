@@ -886,6 +886,84 @@ The journal lines are `act-launch`, `act-adopt`, `act-killed`, `act-exit`, `rela
 `limit-hold`, each keyed by `act=`. `python supervise.py --fixture` runs every case over a scratch
 install.
 
+## Act binding: the named call, the held epoch and the reconcile
+
+An act session, one the supervisor launched with `GOV_SESSION_KIND=act` and `GOV_ACT=<act>`, may make
+only the calls its act names, and only while this node holds the build's lease at the epoch the act
+was launched under. This is act binding. Attended sessions are not touched: in any other session the
+two packs below decide nothing.
+
+**The named call.** Before the act session starts, the supervisor writes
+`.git/gov/acts/<act>.named.json`, once:
+
+- `tool`: `Workflow` when the work order names a harness script, else `none` (a headless act, where
+  the session is the role agent itself);
+- `target`: the script's path from the repository top, and `workflow`: the workflow entries whose
+  harness is that script, as `handoff.py stage-rows` lists them. A script no entry names refuses the
+  launch;
+- `args-sha`: a hash of the harness args, `act` among them and `returns` left out;
+- `task-sha`, and `allow`: the shell commands the act may run from its main loop, as permission rules
+  such as `Bash(git status:*)`. No work order carries `script` or `allow` yet, so today every act is
+  headless and runs no main-loop shell command.
+
+**The held epoch.** The supervisor's pid file, `.git/gov/supervisors/<slug>.pid`, carries a second
+line, `epoch <n>`: the lease epoch this node holds. It is written when the supervisor starts and
+removed when it exits or is fenced, so with no supervisor running every gated call is denied.
+
+**The seven rules.** The `act-binding` pack, on `PermissionRequest`, <!-- usage: hook:act-binding cb843868 -->
+decides each gated call (the tools of the permission baseline); it fails closed. Its twin,
+`act-binding-early` on `PreToolUse`, <!-- usage: hook:act-binding-early c04c26b8 --> refuses the same
+calls earlier, fails open, and never allows anything. The first rule that applies
+answers:
+
+1. no session binding, or one naming another act: denied, `no-binding`;
+2. the act's published binding is missing here, malformed, or on another epoch than the held epoch:
+   denied, `stale-epoch`, for subagents' calls too;
+3. a call made by an agent inside the admitted Workflow: allowed (the guard packs judge it);
+4. a main-loop `Workflow` call: allowed once, when its `scriptPath` is the target, its `args.act` is
+   the act and its args hash to `args-sha`; a second call, or any field that differs, is denied,
+   `unnamed-call`, naming each field;
+5. a main-loop `Agent` call: denied, `agent-call`;
+6. a main-loop `Bash` or `PowerShell` call: allowed only when an `allow` entry matches it, else
+   denied, `shell-allow`; a command chained with `;`, `&`, `|` and the like never matches;
+7. a main-loop `Write`, `Edit`, `MultiEdit` or `NotebookEdit` call: allowed in a headless act, denied
+   in a Workflow act, `write-tool`.
+
+A denied call is refused with its first line naming the rule, the act and what differs, and its last
+line the dispatcher's:
+
+```
+BLOCKED by act-binding: stale-epoch · act-0123456789ab · stale epoch: the binding holds 4, the node holds 5
+refusal — act-binding · rule stale-epoch · actor driver · remedy the supervisor fences or relaunches under the held epoch
+```
+
+| rule | actor | remedy |
+|---|---|---|
+| `no-binding` | `driver` | the supervisor relaunches the act, whose SessionStart writes its binding |
+| `stale-epoch` | `driver` | the supervisor fences or relaunches under the held epoch |
+| `unnamed-call` | `self` | call only the Workflow the work order names, once |
+| `agent-call` | `self` | spawn agents only inside the named Workflow |
+| `shell-allow` | `self` | use only the shell commands the work order allows |
+| `write-tool` | `self` | write only from inside the named Workflow's role agents |
+
+**The reconcile.** No hook sees the agents a Workflow script starts, so when an act session ends the
+supervisor reconciles them, the runtime kit's `act_binding.py reconcile <act>`, before it
+journals `act-exit`. It reads the session's transcript on this node, each Workflow run under it, and
+each run's started agents and their types, and compares them with the stage rows of the named call's
+workflow entries: a role may start as many agents as its stages' `fan` adds up to in one entry, the
+larger entry where a harness serves two. It prints one line, which the supervisor's log carries:
+
+```
+reconcile — <act> · <clean|void> · <n> agent(s) · <reason>
+```
+
+`void` means an agent of a type no stage declares (or of no type), more agents of a role than
+declared, more than one run in the session, or a lookup that failed. A void act exits with
+`witness=void`, so its commits never count as its item's witness and the item runs again. A session
+with no Workflow run, or whose transcript is not on this node, reconciles `clean` with 0 agents.
+
+`act_binding.py --fixture`, beside it, runs every case over scratch repositories.
+
 ## Persisted returns: the store, `GOV_RETURN_KEY` and `deferred-platform`
 
 A role agent's return outlives the session that spawned it. When an agent inside an act stops, the

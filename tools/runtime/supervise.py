@@ -10,10 +10,12 @@ act and running command items only through their adapter rows.
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
     python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
                                                                      AC4, 80's AC1 to AC3, 83's AC2, 89's AC1 to
-                                                                     AC3, 8's AC6 and 74's AC3, over a scratch install
+                                                                     AC3, 8's AC6, 74's AC3 and 7's AC7, over a scratch
+                                                                     install
 
-THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, one line `<pid> <start utc> <image>`, the shape the
-tick's `check_pid_alive` reads. The tick writes it first with the launcher's pid, so a second tick inside the
+THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, its first line `<pid> <start utc> <image>`, the
+shape the tick's `check_pid_alive` reads, and the supervisor's own write a second, `epoch <n>`, the epoch this node
+holds, which an act session's gated call is held to (TOOL-dWellOiledMachine-7 S2). The tick writes it first with the launcher's pid, so a second tick inside the
 supervisor's start reads it live; the supervisor rewrites it with its own at start and removes it at its exit. The
 tick starts one only under its claim `<slug>.starting` beside it, taken through the unattended kit library's
 `write_dir_lock` (TOOL-dWellOiledMachine-83), and reads `unknown` as live (TOOL-dWellOiledMachine-78).
@@ -23,7 +25,8 @@ fleet tag and status through the unattended kit's `--claims` and its epoch as th
 status build <slug>`; an epoch past the one this process was started with, or a fleet tag other than the one its
 first read saw, kills every act session it launched through `reap.py --kill`, journals `act-killed` with
 `reason=fenced`, removes the pid file and exits 3. Then each act session that ended: `act-exit` with
-`witness=missing` where a commit it made has no `commit-msg` line in `<git-common-dir>/gov/commit-witness.log`, its
+`witness=missing` where a commit it made has no `commit-msg` line in `<git-common-dir>/gov/commit-witness.log`, and
+`witness=void` where `act_binding.run_reconcile` found an agent its harness declares no spawn for, its
 act record through `act.write_act_record`, the `shared_rows` its JSON result returns committed alone (S10), and a
 relaunch where it exited non-zero, as an error or at `--max-turns` (S5). Then the owner's controls: a `held` lease
 launches nothing; neither does a limit hold (S9), the newest stall line whose payload's `quotaLimits` reads
@@ -35,7 +38,7 @@ directory, since a kit imports no sibling kit.
 
 A LAUNCH (S4): the instance key live already is refused and journaled; else the workspace from
 `workspace.allocate_workspace`, the argv and env from `act.build_act_launch` (the work order's `epoch` the lease
-epoch), the binding through `bindings.sh write_binding`, `--max-turns` from RESUME_TURNS appended, the session
+epoch), the act's named call through `act_binding.write_named_call`, the binding through `bindings.sh write_binding`, `--max-turns` from RESUME_TURNS appended, the session
 started detached in the workspace, its pid appended to the slug's process ledger `<git-common-dir>/unattended/
 <slug>.procs` in `write_proc_record`'s line shape, and `act-launch` journaled with `act`, `key`, `epoch`, `pid`
 and `image`. A refused launch journals `refusal`, `act=none` where no act was minted.
@@ -397,10 +400,12 @@ class Supervisor:
 
     # -- the pid file
     def write_pid_file(self):
+        """Line one `<pid> <start utc> <image>`, the tick's liveness read; line two `epoch <n>`, the epoch this
+        node holds, which `act_binding.read_held_epoch` reads (TOOL-dWellOiledMachine-7 S2)."""
         path = resolve_pid_path(self.repo, self.slug)
         path.parent.mkdir(parents=True, exist_ok=True)
         image = read_pid_image(os.getpid()) or pathlib.Path(sys.executable).name
-        path.write_text(f"{os.getpid()} {read_utc_now()} {image}\n", encoding="utf-8", newline="\n")
+        path.write_text(f"{os.getpid()} {read_utc_now()} {image}\nepoch {self.epoch}\n", encoding="utf-8", newline="\n")
 
     def remove_pid_file(self):
         try:
@@ -537,6 +542,8 @@ class Supervisor:
             argv, env, backend, act_id = act.build_act_launch(item, order, HARNESS, dict(os.environ), repo=ws,
                                                               resume=resume)
             env = dict(env, GOV_RETURN_KEY=rkey)
+            import act_binding   # TOOL-dWellOiledMachine-7 S1: the one call the act names, before its session starts
+            act_binding.write_named_call(act_id, self.slug, dict(order, item=item), ws)
         except Exception as exc:  # noqa: BLE001 — every refusal is journaled, and the beat goes on
             self.write_line("refusal", key=key, reason=f"launch refused · {type(exc).__name__}: {exc}"[:400])
             return None
@@ -595,8 +602,13 @@ class Supervisor:
             except (OSError, ValueError, subprocess.SubprocessError, LookupError) as exc:
                 record = f"refused · {exc}"[:200]
             witness = self.read_exit_witness(a)
+            import act_binding   # TOOL-dWellOiledMachine-7 S7: a void reconcile is never the item's witness
+            verdict, line = act_binding.run_reconcile(name, a["ws"])
+            print(f"{SAY} — {self.slug} · {line}", flush=True)
+            if verdict == "void":
+                witness = "void"
             self.write_line("act-exit", act=name, key=a["key"], rc="gone" if rc is None else rc, witness=witness,
-                            record=record)
+                            record=record, reconcile=verdict)
             self.write_headless_return(name, a, result)
             if witness == "ok" and a.get("rkey"):
                 try:
@@ -1459,6 +1471,41 @@ def check_relaunch_changed_input(fx):
              again[0] != old, spawns)]
 
 
+def run_plant_void_exit(fx):
+    """TOOL-dWellOiledMachine-7 AC7: a headless act, whose named call declares no spawn, whose session ran a Workflow
+    starting one agent, exits `witness=void`; and the pid file carries the held epoch on its second line."""
+    import act_binding
+    fx.set_stub("exit0")   # no mode of the stub's: it prints its result and exits 0
+    saved = os.environ.get("CLAUDE_CONFIG_DIR")
+    os.environ["CLAUDE_CONFIG_DIR"] = str(fx.top / "cfg")
+    try:
+        sup = fx.build_supervisor()
+        sup.write_pid_file()
+        pid_lines = resolve_pid_path(fx.clone, FX_SLUG).read_text(encoding="utf-8").splitlines()
+        resolve_pid_path(fx.clone, FX_SLUG).unlink()   # it names this process, which the fixture's removal would kill
+        sup.run_beat()
+        name = next(iter(sup.acts), None)
+        sid = (act.read_act(name, fx.clone) or {}).get("session") if name else None
+        if sid:
+            act_binding.write_session_plant(fx.top / "cfg", sid, {"wf_01": ["gov-builder"]})
+        run_exit_wait(sup)
+        fx.set_position({"answer": "awaiting"})
+        sup.run_beat()
+    finally:
+        if saved is None:
+            os.environ.pop("CLAUDE_CONFIG_DIR", None)
+        else:
+            os.environ["CLAUDE_CONFIG_DIR"] = saved
+    named = act_binding.read_named_call(name, fx.clone) if name else None
+    exits = [f for f in fx.read_journal("act-exit") if f.get("act") == name]
+    return [("7 AC7 the launch wrote the act's named call, tool none",
+             isinstance(named, dict) and named.get("tool") == "none" and named.get("build") == FX_SLUG, named),
+            ("7 S2 the pid file keeps <pid> <utc> <image> on line one and holds epoch 4 on line two",
+             len(pid_lines) == 2 and len(pid_lines[0].split(" ")) == 3 and pid_lines[1] == "epoch 4", pid_lines),
+            ("7 AC7 an agent its harness declares no spawn for exits witness=void",
+             len(exits) == 1 and exits[0].get("witness") == "void" and exits[0].get("reconcile") == "void", exits)]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
@@ -1469,7 +1516,7 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
           "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True), "fresh-node": run_plant_fresh_node,
           "claim-unwritable": run_plant_claim_unwritable, "relaunch-returns": run_plant_relaunch_returns,
-          "relaunch-changed-input": lambda fx: run_plant_relaunch_returns(fx, "review")}
+          "relaunch-changed-input": lambda fx: run_plant_relaunch_returns(fx, "review"), "void-exit": run_plant_void_exit}
 
 
 def run_fixture(plant=None) -> int:
