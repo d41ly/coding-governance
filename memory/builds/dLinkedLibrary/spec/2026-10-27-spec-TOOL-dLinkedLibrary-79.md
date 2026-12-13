@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-79 — the CI census reads the credentials of every block that applies to a job, file-level blocks included
 
-**Status:** DEFERRED · rev-4 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 31 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-4 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 31 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,7 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-79-deviation-792.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-79-deviation-792.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-79-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-79-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-79-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-79-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-79-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-79-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-79-rev4-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-79-rev4-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 |
 

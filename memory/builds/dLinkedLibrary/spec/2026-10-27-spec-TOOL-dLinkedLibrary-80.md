@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-80 — the spec audit of units 65 to 74: its medium and low findings, batched
 
-**Status:** DEFERRED · rev-5 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 32 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-5 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 32 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,7 @@
 | [2026-12-13-prompt-TOOL-dLinkedLibrary-80-rev4-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-80-rev4-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-80-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-80-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-80-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-80-4-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-80-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-80-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-80-rev5-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-80-rev5-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-75-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-79 |
 

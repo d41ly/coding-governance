@@ -524,3 +524,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T22:01:31Z dispatch · item 8a3de6e6 TOOL-dLinkedLibrary-74 · reason tools/memory-tree/reuse_entries.py tools/memory-tree/adopt_program.py help/adopt.md tools/run-gates/kit.toml tools/codebase-map/dossier_move.py tools/codebase-map/selftest.py tools/memory-tree/check-verdict-epoch.sh memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-74.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-74-acceptance-ledger.md
 
 2026-12-13T22:16:53Z rescope · item retire TOOL-dLinkedLibrary-75 · reason rev-3 F2 (agent, 2026-12-14, delegated): the AC1 predicate prints nothing over tools and memory/map at a92696c8e, no .reuse.toml part is tracked under memory/map, and tools/memory-tree/reuse_entries.py already compares each part's tag exactly with its stem under the bad-tag and media-picker fixture arms; the main loop re-aligns TOOL-dLinkedLibrary-80 S5, S6 and AC3 and TOOL-dLinkedLibrary-86 S10 to S13 at their turn
+
+2026-12-13T23:07:26Z brief · item TOOL-dLinkedLibrary-79 · reason 5f6a6f96c7e1 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-79-build-brief.md
+
+2026-12-13T23:07:34Z brief · item TOOL-dLinkedLibrary-80 · reason e48f324f6d26 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-80-build-brief.md
