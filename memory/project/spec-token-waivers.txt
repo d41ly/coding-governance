@@ -40,3 +40,4 @@ spawn-guard self-test <- tools/workflows/reuse-scout.js	2	8f621a161c3343306ee349
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted) <- tools/unattended/.unattended.conf.example	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-16
 runtime session-binding fixtures <- skills/session-kickoff/manifest-check.sh	1	f699be92244331a9e9432f2737d92a2fe326d59e	widened:2026-12-13-build-TOOL-dWellOiledMachine-12-widen-36
+runtime points registry <- tools/runtime/supervise.py	1	3d18d6c89429b2f21d58fa3d26207cbc0b8a9a4a	widened:2026-12-13-build-TOOL-dWellOiledMachine-89-widen-37
