@@ -481,3 +481,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T10:18:05Z rescope · item retire TOOL-dLinkedLibrary-57 · reason rev-3 F2 (agent, 2026-12-13, delegated): TOOL-dLinkedLibrary-42 built S3 and AC1 to AC3 at 74a38311b; S1's before-image read has nothing to read until TOOL-dLinkedLibrary-74 S11 records the conf on every row, and reading it unconditionally reds every update after an operator edit, the id 4 defect; the main loop re-aligns TOOL-dLinkedLibrary-69 S2 and TOOL-dLinkedLibrary-74 S11 and S29 at their turn
 
 2026-12-13T10:31:51Z rescope · item retire TOOL-dLinkedLibrary-58 · reason rev-3 F2 (agent, 2026-12-13, delegated): TOOL-dLinkedLibrary-3 (b4199ec1c) and TOOL-dLinkedLibrary-42 (74a38311b) built S1 to S3 and AC1, AC2; S4 is one docstring sentence restating a fact tools/codebase-map/kit.toml#requires owns, and the defect it guarded, unit 42's section 5 text, is gone from its CLOSED rev
+
+2026-12-13T10:50:29Z dispatch · item 31eb055e TOOL-dLinkedLibrary-89 · reason tools/memory-tree/adopt_program.py help/adopt.md memory/project/code-purpose-pending.txt memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-89.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-89-acceptance-ledger.md
+
+2026-12-13T10:52:45Z brief · item TOOL-dLinkedLibrary-89 · reason eb8740f5ca41 memory/builds/dLinkedLibrary/prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-89-build-brief.md
