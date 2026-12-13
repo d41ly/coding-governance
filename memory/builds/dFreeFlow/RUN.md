@@ -1,0 +1,31 @@
+# dFreeFlow - run state
+
+Created by `unattended.sh --preflight`. The unit list is NOT copied here — it is DERIVED
+from the build README on every read, so it cannot go stale between them. This file holds
+only what nothing else does: the phase and its witness, the keepalive id and the lease — the
+session and pid holding the run — the pinned BASE with its anchor evidence, and the parked decisions.
+
+<!-- run:generated -->
+<!-- /run:generated -->
+
+## Run facts
+gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
+witness: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
+phase: RUNNING
+may: none
+mode: prompt
+run-branch: refs/heads/branch/silly-heisenberg-a9d159
+anchor-kind: local
+cli-version: 2.1.345
+lease-utc: 2026-12-13T23:11:55Z
+pid-image: claude.exe
+host: compeeto
+pid: 16032
+session: 2c7e26dd-be0b-472b-a18e-3227ab213130
+keepalive: 71664884
+anchor-url: https://github.com/d41ly/coding-governance
+anchor-sha: c9e179d518d2ca268d7cf1d23b3186d9826cf2fa
+anchor-ref: refs/heads/main
+base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
+
+## Parked
