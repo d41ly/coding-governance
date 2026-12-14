@@ -73,6 +73,16 @@ Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec
   rewritten by `gen_map.py --write`, and `memory/map/features/codebase-map.md`, whose `gotcha-classes` list claims the
   new key. Start from its patch `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-116-wip-pass3.patch`
   (835 lines, `git apply --check` clean at `1e53b90b2`), add those three paths, take S8's whole reading, and commit.
+- This is the unit's fifth pass. The fourth pass (run `wf_1f9264c4-084`) built every item but S8 and saved it as
+  `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-116-wip-pass4.patch` (894 lines, `git apply --check`
+  clean at `319e4ba91`); start from it. It handed back on `memory/map/generated/CARDS.md`. The dispatch now also
+  declares every generated render a pass of this build commits: `memory/map/generated/CARDS.md`,
+  `memory/map/generated/annotations.json`, `memory/LIVE.md`, `memory/backlog/TOOL.md` and
+  `memory/builds/dLinkedLibrary/README.md`. A render a generator rewrites beyond these is committed with the pass and
+  named in your return, not handed back. S8: the fourth pass read eight plants under `python` (sum 341.0 s) and
+  `ci-census` hung past 300 s under 3.12; take the whole reading one plant at a time under `python3`, and name the
+  interpreter in the row's text. Leave the spec's status `INPROGRESS`: the write gate refuses the flip from a pass
+  tree, and the main loop flips it at the merge.
 
 ### Acceptance
 
