@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-2 — the unit harness's fold order runs the fold verb first, and the spec writer only on its refusal
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
