@@ -16,7 +16,7 @@ branch may be rewritten, the replay is the route. dFreeFlow's landing was one su
 
 ## The command
 
-Run it from the branch's own work tree, with the tracked tree clean:
+Run it from the branch's own work tree, with the tracked tree clean: <!-- usage: script:tools/unattended/replay.py 2b38bc8a -->
 
 <!-- run: no — it needs a branch whose range holds the target commit, which a scratch repository lacks -->
 ```bash

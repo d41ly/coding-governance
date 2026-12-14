@@ -10,6 +10,7 @@
 | [2026-12-14-build-TOOL-dEarlyRed-7-deviation-5.md](../build/2026-12-14-build-TOOL-dEarlyRed-7-deviation-5.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md](../build/2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md](../build/2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md](../build/2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 |
 

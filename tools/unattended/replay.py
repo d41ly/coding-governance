@@ -306,7 +306,7 @@ def read_ref_state(repo: pathlib.Path) -> str:
     """Every ref, HEAD and every loose object: a refusal that wrote an object or moved a ref changes it."""
     objects = sorted(p.relative_to(repo / ".git" / "objects").as_posix()
                      for p in (repo / ".git" / "objects").glob("??/*"))
-    return "\n".join([read_text(repo, ["for-each-ref"]), (repo / ".git" / "HEAD").read_text(), *objects])
+    return "\n".join([read_text(repo, ["for-each-ref"]), (repo / ".git" / "HEAD").read_text(encoding="utf-8"), *objects])
 
 
 def run_fixture() -> int:
@@ -336,7 +336,7 @@ def run_fixture() -> int:
             print(f"{SAY}: fixture · {case} · " + (f"FAIL, {why}" if why else "ok"))
 
         note = repo / "records" / "note.md"
-        check_fixture_case("the dirty tree", lambda: note.write_text("dirty\n"),
+        check_fixture_case("the dirty tree", lambda: note.write_text("dirty\n", encoding="utf-8"),
                            lambda: run_git(repo, ["checkout", "-q", "--", "records/note.md"]), "records/note.md")
         check_fixture_case("a detached HEAD", lambda: run_git(repo, ["checkout", "-q", "--detach"]),
                            lambda: run_git(repo, ["checkout", "-q", fx["branch"]]), "HEAD is detached")
@@ -385,7 +385,7 @@ def run_fixture() -> int:
                 (log == f"fixed at {new_target[:7]}, in full {new_target}\n", f"records/log.md reads {log!r}"),
                 ("remapped records/log.md" in out and "frozen spec records/builds/tFx/spec/one.md · 1 stale" in out,
                  "the remap did not print the record remapped and the spec frozen"),
-                ((repo / "README.md").read_text() == f"outside the root: {fx['target'][:8]}\n",
+                ((repo / "README.md").read_text(encoding="utf-8") == f"outside the root: {fx['target'][:8]}\n",
                  "a file outside the memory root was remapped"),
                 (not run_git(repo, ["status", "--porcelain", "--untracked-files=no", "--", ".", ":!records"]).strip(),
                  "the work tree outside the remapped records is not clean"),

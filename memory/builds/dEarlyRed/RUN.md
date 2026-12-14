@@ -68,3 +68,6 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T16:51:33Z draw · re-dispatch · TOOL-dEarlyRed-1 · 6/18 · 20261214T165133Z-6c8eb7
 
 2026-12-14T16:51:33Z dispatch · item 79417e92 TOOL-dEarlyRed-1 · reason tools/run-gates/pass_shell.py tools/run-gates/pass-legs.sh tools/run-gates/run-gates.test.sh tools/run-gates/README.md help/pass-legs.md memory/project/shell-role.txt memory/map/features/run-gates.md memory/map/generated/symbols.json memory/map/generated/CARDS.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-1-widen-2.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-1-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-1.md
+2026-12-14T17:19:14Z draw · fix-pass · TOOL-dEarlyRed-7 · 7/18 · 20261214T171914Z-3e2dec
+
+2026-12-14T17:19:14Z dispatch · item 7828735c TOOL-dEarlyRed-7 · reason tools/unattended/replay.py tools/unattended/unattended.test.sh tools/unattended/README.md help/replay.md help/README.md memory/map/features/unattended.md memory/map/generated/symbols.json memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-7.md tools/govkit/usage.toml memory/project/shell-role.txt memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md

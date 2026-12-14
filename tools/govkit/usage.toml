@@ -262,6 +262,12 @@ entry = "{prefix}/run-gates/pass_legs.py"
 flags = ["--write", "--apply", "--check", "--report", "--budget", "--figures", "--scope-check", "--scope-prove="]
 
 [[usage]]
+id = "script:{prefix}/unattended/replay.py"
+shape = "verb"
+entry = "{prefix}/unattended/replay.py"
+flags = ["--plan", "--fixture", "--base=", "--commit=", "--trailer-from=", "--trailer-to=", "--body=", "--map="]
+
+[[usage]]
 id = "script:{prefix}/policy/policy.py#get"
 shape = "verb"
 entry = "{prefix}/policy/policy.py"
