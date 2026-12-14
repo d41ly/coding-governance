@@ -9,21 +9,30 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · park · 0 touching
+units-at-landing: DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dBlankedReceipt-4
+hold-run: 
+hold-streak: 1 · at dbca7bc8
+resume-owed: none · owner
+held-at: 2026-12-14T19:42:30Z
+hold-reason: the rework budget is spent at 8/8 with DEPL-dBlankedReceipt-4 built but its pass uncommitted (stash a53e33c02); a unit this run added is never carried forward, so the run cannot land units 1-3 alone; the owner raises flow.rework-budget to land all four, or decides to land 1-3 and carry the minors as asks
+hold-until: owner
+hold-code: owner-decision
+held-from: BUILDING
+refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 99e630970d8c2c7590d7b4196579beae7ce42bc2
+witness: dbca7bc868cb1c7262876b321d57b1e46669123f
 phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/focused-blackwell-020491
 anchor-kind: local
 cli-version: 2.1.345
-lease-utc: 2026-12-14T14:40:40Z
+lease-utc: 2026-12-14T19:56:40Z
 pid-image: claude.exe
 host: compeeto
 pid: 44196
 session: ea2bf7e0-7438-4486-bdab-37cf14ce1d12
-keepalive: 59a043b4
+keepalive: 05068f84
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: cbfe5ed878d6ae8cebf9abdd681591252f7791f4
 anchor-ref: refs/heads/main
@@ -34,7 +43,7 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T15:12:41Z brief · item DEPL-dBlankedReceipt-1 · reason deadab96da2f memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md
 
 2026-12-14T15:15:59Z dispatch · item 99e63097 DEPL-dBlankedReceipt-1 · reason tools/memory-tree/kit.toml
-2026-12-14T15:36:24Z budget · frozen · 2 unit(s) · 8
+2026-12-14T15:36:24Z budget · frozen · 2 unit(s) · 9
 2026-12-14T15:36:24Z draw · re-dispatch · DEPL-dBlankedReceipt-1 · 1/8 · 20261214T153624Z-0b05de
 
 2026-12-14T15:36:24Z dispatch · item 7ad1bd01 DEPL-dBlankedReceipt-1 · reason memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-1-1-acceptance-ledger.md memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-1.md
@@ -81,3 +90,9 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T19:30:57Z decision · item flow.on-exhausted · reason ending descope · spent 8/8 · open DEPL-dBlankedReceipt-4
 
 2026-12-14T19:31:47Z decision · item rework budget spent with DEPL-dBlankedReceipt-4 built but uncommitted: raise flow.rework-budget so the unit's write set can be re-declared and its staged pass committed, or land units 1-3 without it · reason options: (a) the owner raises flow.rework-budget by one; the run re-runs the widening --dispatch for DEPL-dBlankedReceipt-4 (its full write set plus memory/map/generated/symbols.json), applies stash a53e33c02 (tag dBlankedReceipt-DEPL-dBlankedReceipt-4-built-uncommitted-20261214), commits it as the unit's pass, then runs the close and lands all four units; (b) land units 1-3 as they stand and carry the closing review's minors (round 1 M1/L1-L3, round 2 M1/L1) as asks in a later build. Refused for the run: the builder's extra --dispatch drew the last of 8 rework draws and replaced the declared write set, so commit-msg check 49 refuses the pass and --dispatch refuses the widening; --exhausted reads descope, but a unit this run added as a promoted finding is never carried forward (UNATTENDED-STOPS §15 term 2), so --close cannot land a partial build. Recommend (a): the unit is built, its acceptance probes ran green, and it closes the closing review's six minors.
+
+2026-12-14T19:42:33Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dBlankedReceipt && bash tools/push-main.sh --land --slug dBlankedReceipt && bash tools/unattended/unattended.sh --settle dBlankedReceipt
+
+2026-12-14T19:42:33Z hold · item owner-decision · reason until owner · reaped 59a043b4 · resume none(owner)
+
+2026-12-14T19:57:00Z resume · item dBlankedReceipt · reason held · keepalive 05068f84 · manual
