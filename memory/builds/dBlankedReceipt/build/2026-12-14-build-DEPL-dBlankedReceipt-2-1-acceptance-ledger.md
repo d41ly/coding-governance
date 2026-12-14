@@ -12,7 +12,7 @@ the close.
 
 S8's further key: `[config] owner`, spelled by nine descriptors and read by no tracked tool, took
 the disposition rule's rule 2 and is declared `DOC_ONLY`: its value names, for a person, the kit
-that owns a shared conf file. Deviation 2 records it. No other key reds.
+that owns a shared conf file. The record `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-2` holds it. No other key reds.
 
 **Evidences:** DEPL-dBlankedReceipt-2
 - AC1 — `K .` — printed no finding and `graded 3518`; `W .` printed 3518 over 30 descriptors and 32 tables

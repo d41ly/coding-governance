@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-2 — `govkit selfcheck` refuses a descriptor key its table does not declare, and a `[[files]]` rule that names no source
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 2a194c4b · streams deployer · order 2 · advances TOOL-aScouredKit-18
+**Status:** CLOSED · rev-3 · 2026-12-14 · node d · Tier-2 · base 2a194c4b · streams deployer · order 2 · advances TOOL-aScouredKit-18
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,9 @@
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-2-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-2-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-3-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-3-spec-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-2-4-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-4-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-2-5-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-5-spec-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-2-fold.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-fold.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -100,7 +103,7 @@ with no `include`. It owns the brief's D3, D4 and D5 and its testing criterion T
 `selfcheck` reads descriptors through `tools/govkit/govkit.py#read_descriptors`, which is
 `load_toml` and path resolution only. Arm 3b grades a rule's `role` against `ROLE_KINDS`, and no arm
 grades a key name. A walk over the 30 registry descriptors at the base finds 32 tables and 3520 key
-occurrences. Four keys are read by nothing:
+occurrences. Five keys are read by nothing:
 
 | Key | Where | Measured |
 |---|---|---|
@@ -108,9 +111,14 @@ occurrences. Four keys are read by nothing:
 | `[adopt] requires_config_first` | `tools/unattended/kit.toml@852e460c:197` | `true`; no tool quotes it |
 | `[[files]] delegate` | `tools/govkit/entries/settings-merge.kit.toml@1bb2cc3c:25` | `true`; delegation is read from `marker_style == "json-pointer"` in `tools/govkit/govkit.py#_cmd_apply` |
 | `[[optional]] fallback` | 13 descriptors | prose for a person; `tools/playbook/check_layers.py` names it only in its docstring and fixtures |
+| `[config] owner` | nine descriptors | prose for a person, naming the kit that owns a shared conf file; govkit, `tools/govkit/step_gate.py` and `tools/check-kit-placeholders.py` read only the key lists, `defaults` and `file` |
 
 The brief's crude probe missed `fallback` for the reason it missed `path`: the word is quoted
-elsewhere for other tables. The two `[[files]] path` keys at
+elsewhere for other tables. The builder found `owner` when it confirmed each reader, and it is
+declared `DOC_ONLY` by the disposition rule's rule 2 and recorded in the unit's acceptance ledger.
+The nine descriptors are `memory-tree`, `codebase-map`, `memory-recall`, `drift-audit`,
+`process-monitor`, `runlog`, `roles`, `unattended` and `lexicon`, PINNED on 2026-12-14 at
+`09ecc844e` by a `tomllib` walk over the registry's descriptor paths. The two `[[files]] path` keys at
 `tools/memory-tree/kit.toml@9089ba0b:23-31` are unit 1's. Figures PINNED on 2026-12-14 at
 `2a194c4b`, by a `tomllib` walk over the registry's descriptor paths.
 
@@ -139,6 +147,14 @@ built from it, never retyped:
 | `outcome.probe` | `tools/govkit/govkit.py#OUTCOME_PROBE_KEYS`, reader `govkit.py` |
 | `files` | its own keys plus `tools/govkit/govkit.py#FORK_RULE_KEYS`, reader `govkit.py` |
 
+Two further tables have a declared tuple in their own reader, which govkit does not import:
+`drive` in `tools/playbook/render_playbook.py#DRIVE_FIELDS` and `ledger` in
+`tools/lib/legacy_ledger.py#LEDGER_FIELDS`. `DESCRIPTOR_KEYS` is built at import, and importing the
+playbook renderer or the gov-internal lib into the deployer to read two tuples would couple its load
+to two other kits. So those two tables' keys are spelled in `DESCRIPTOR_KEYS` with those files as
+their readers. S4's reader check reds a declared `drive` or `ledger` key its reader stops spelling,
+and arm 3e reds a key a descriptor adds that the declaration lacks.
+
 `OUTCOME_PROBE_KEYS` moves up from beside `classify_outcome` to sit above `DESCRIPTOR_KEYS`, with its
 comment. Its name does not change, so `classify_outcome` and `tools/govkit/matrix.py` read it as before.
 
@@ -151,12 +167,12 @@ adds to `files`, `direction` and `record`, is in no descriptor today and is decl
 
 | Table | Keys | Reader estimate |
 |---|---|---|
-| `<top>` | `adopt`, `block`, `check`, `command`, `config`, `contract`, `drive`, `files`, `gate_leg`, `gate_runner_seed`, `generated`, `hole`, `home`, `home_root_relative`, `id`, `kind`, `layer`, `ledger`, `lf_pin`, `marker_carriers`, `optional`, `outcome`, `placeholder`, `regenerate`, `requires`, `requires_if`, `scope`, `selectable`, `sentinel`, `test_runner`, `upgrade`, `verdict_backend`, `version_from`, `why_conditional`, `why_two_ids` | `govkit.py`; `layer` and `optional` in `check_layers.py`; `block`, `drive` and `placeholder` in `render_playbook.py`; `ledger` in `tools/lib/legacy_ledger.py`; `test_runner` in `tools/run-gates/product_tests.py`; `verdict_backend` in `tools/run-gates/verdict_backends.py`; `why_two_ids` doc |
+| `<top>` | `adopt`, `block`, `check`, `command`, `config`, `contract`, `drive`, `files`, `gate_leg`, `gate_runner_seed`, `generated`, `hole`, `home`, `home_root_relative`, `id`, `kind`, `layer`, `ledger`, `lf_pin`, `marker_carriers`, `optional`, `outcome`, `placeholder`, `regenerate`, `requires`, `requires_if`, `scope`, `selectable`, `sentinel`, `test_runner`, `upgrade`, `verdict_backend`, `version_from`, `why_conditional`, `why_two_ids` | `govkit.py`; `layer` and `optional` in `check_layers.py`; `block`, `drive` and `placeholder` in `render_playbook.py`; `ledger` in `tools/lib/legacy_ledger.py`; `test_runner` in `tools/run-gates/product_tests.py`; `verdict_backend` in `tools/run-gates/verdict_backends.py`; `command` in `tools/loop/factories.py`; `why_two_ids` doc |
 | `adopt` | `argv`, `mutates_index`, `requires_config_first`, `via`, `why_no_adopter`, `why_no_regenerate` | `govkit.py`; `why_no_adopter` in `tools/check-kit-placeholders.py` |
 | `block` | `legacy`, `name`, `why` | `render_playbook.py` |
 | `check` | `argv`, `none` | `govkit.py` |
-| `command` | `run`, `verb` | `govkit.py` |
-| `config` | `conditional_keys`, `defaults`, `file`, `optional_keys`, `owner`, `required_keys_gate`, `required_keys_render` | `govkit.py` |
+| `command` | `run`, `verb` | `tools/loop/factories.py`, whose `check_commands` reads every `[[command]]` row |
+| `config` | `conditional_keys`, `defaults`, `file`, `optional_keys`, `owner`, `required_keys_gate`, `required_keys_render` | `govkit.py`; `owner` doc |
 | `config.defaults` | `*` | `govkit.py` |
 | `contract` | `clause`, `id`, `source` | `govkit.py` |
 | `contract.clause` | `consumer`, `expect`, `imports`, `probe` | `govkit.py` |
@@ -167,7 +183,7 @@ adds to `files`, `direction` and `record`, is in no descriptor today and is decl
 | `gate_leg.gov.reads` | `base`, `clock`, `history` | `govkit.py` and `leg_factory.py` |
 | `gate_leg.reads` | `base`, `history`, `remote` | `govkit.py` and `leg_factory.py` |
 | `gate_runner_seed` | `command`, `dedupe_key`, `file`, `grammar`, `kind`, `observed_failed`, `observed_held`, `observed_ran`, `observed_reused`, `observed_skipped`, `run_all_env` | `govkit.py` |
-| `generated` | `check`, `generator`, `path`, `stage`, `when`, `why`, `write` | `govkit.py` and `tools/run-gates/regen.py` |
+| `generated` | `check`, `generator`, `path`, `stage`, `when`, `why`, `write` | `govkit.py` |
 | `hole` | `blocks_adopt`, `blocks_gate`, `discharge`, `id`, `kind`, `stands_down`, `why` | `govkit.py` |
 | `hole.discharge` | `command` | `govkit.py` |
 | `hole.stands_down` | `when_owned`, `why` | `govkit.py` |
@@ -177,7 +193,7 @@ adds to `files`, `direction` and `record`, is in no descriptor today and is decl
 | `outcome` | `code`, `means`, `ok`, `probe` | `govkit.py` |
 | `outcome.probe` | `must_exist`, `must_not_exist`, `must_not_resolve` | `govkit.py`, from `OUTCOME_PROBE_KEYS` |
 | `placeholder` | `class`, `default`, `key`, `kit`, `legacy`, `probe`, `why` | `render_playbook.py` |
-| `regenerate` | `argv`, `check`, `stage`, `writes` | `govkit.py` and `regen.py` |
+| `regenerate` | `argv`, `check`, `stage`, `writes` | `govkit.py` |
 | `requires_if` | `kit`, `when_any_key_set`, `why` | `govkit.py` |
 | `test_runner` | `argv`, `detect`, `levels`, `runner` | `tools/run-gates/product_tests.py` |
 | `upgrade` | `down`, `id`, `needs-target`, `resume`, `surfaces`, `up`, `witness`, and `reverted` from `STEP_KEYS` | `upgrade_steps.py`, from `STEP_KEYS` |
@@ -185,7 +201,10 @@ adds to `files`, `direction` and `record`, is in no descriptor today and is decl
 | `version_from` | `file`, `none`, `pattern` | `govkit.py` |
 
 The reader column is an ESTIMATE. The builder confirms each key's reader by reading it, and S4's
-liveness check refuses a citation that does not spell the key.
+liveness check refuses a citation that does not spell the key. `govkit.py` reads no `[[command]]`
+row: its command reads are the hole discharge and the gate-runner seed. So `tools/run-gates/regen.py`
+is cited by no key, and the distinct readers stay eleven, with `tools/loop/factories.py` in and
+`regen.py` out.
 
 ### The disposition rule for a key the arm reds
 
@@ -201,11 +220,12 @@ Applied in this order, first match wins, over every key the arm reds on the real
 `delegate` take rule 3: each is a boolean that looks like an install input and orders nothing.
 `apply` runs one phase order for every entry, `tools/govkit/govkit.py#STEPS`, and reads no key that
 could change it for one entry. A key past these five is recorded in the unit's acceptance ledger with its
-rule.
+rule: the builder found one, `[config] owner`, which takes rule 2.
 
-### `check_descriptor_keys(root, descs) -> tuple[list[str], int]`
+### `check_descriptor_keys(root, descs, ungraded=None) -> tuple[list[str], int]`
 
-It returns the findings, in descriptor order, and the number of key occurrences it graded. It reads
+It returns the findings, in descriptor order, and the number of key occurrences it graded. The
+optional `ungraded` list collects the readers it skips, below. It reads
 `descs` as `read_descriptors` returns them and walks each descriptor from its top:
 
 - Each key of a table instance is one occurrence, graded against `DESCRIPTOR_KEYS[<table>]`. A
@@ -219,7 +239,14 @@ It returns the findings, in descriptor order, and the number of key occurrences 
 
 The reader check runs once over `DESCRIPTOR_KEYS`, independent of the descriptors. Each reader other
 than `DOC_ONLY` is resolved through `resolve_prefix_token` against `derive_tool_root(root)`, read
-once, and must spell the key as `"<key>"` or `'<key>'`. The `*` key is not graded.
+once, and must spell the key as `"<key>"` or `'<key>'`. The `*` key is not graded. A reader whose
+kit is absent from the tree, meaning its first path segment below the tool root does not exist, is
+skipped and not graded. When the caller passes `ungraded`, each skipped reader path is appended to it
+once. govkit's selftest builds minimal scratch govs that hold govkit and one demo kit and asserts
+selfcheck green over them. Grading every reader there would red each one, and copying the readers in
+would red selfcheck's surface arm, which refuses a tracked path no entry claims. AC5's missing reader
+sits in the govkit kit's directory, which is present, so it is still named. Over gov the list is
+empty.
 
 The finding texts, which the criteria grep:
 
@@ -234,10 +261,12 @@ DESCRIPTOR_KEYS table <table> key '<key>': its reader <path> never spells '<key>
 
 ### Selfcheck arm 3e
 
-After arm 3d, `selfcheck` calls `check_descriptor_keys(root, descs)`, calls `r.fail` once per
-finding, and notes `descriptor keys: <n> occurrence(s) graded in <m> descriptor(s) against <t>
-declared table(s)`. The note is the arm's liveness: an empty walk prints `0` and never reads as a
-pass. Arm 3b is unchanged.
+After arm 3d, `selfcheck` calls `check_descriptor_keys(root, descs, ungraded)` with an empty list,
+calls `r.fail` once per finding, and notes `descriptor keys: <n> occurrence(s) graded in <m>
+descriptor(s) against <t> declared table(s); <u> reader(s) of a kit absent from this tree not
+graded`, followed by `: ` and the skipped paths when `<u>` is not zero. The note is the arm's
+liveness: an empty walk prints `0` and never reads as a pass, and a skipped reader is counted and
+named, never silently passed. Arm 3b is unchanged.
 
 ### What the arm does not check
 
@@ -245,7 +274,8 @@ That a cited reader reads the key from THAT table: the liveness check is a floor
 quoted in `govkit.py` for `[[generated]]`, so it could not catch a wrong citation for `[[files]]`
 `path`. A value's type or shape, or a key a table requires. A declared key that no descriptor
 spells, which is legal ahead of use, as `direction` and `record` are. A reader that reads a key
-built at runtime, which must be cited at a file that spells it. The registry, `steps.toml` and
+built at runtime, which must be cited at a file that spells it. A reader whose kit is absent from
+the tree, which the note counts and names but does not grade. The registry, `steps.toml` and
 `deploy.toml`.
 
 ### Writers of descriptor keys
@@ -294,6 +324,10 @@ lands red-free once S6, S7 and S8 are applied in the same commit as the arm.
   `.claude/skills/unattended/SKILL.md`: the unattended version and its markers
 - every other tracked file under the unattended kit carrying its version marker, which
   `tools/check-kit-versions.sh` enumerates: its templates, fixtures and hook scripts
+- the five renders of the unattended kit's templates under `memory/guides`: `PLAYBOOK-TEMPLATE.md`,
+  `UNATTENDED-ASKS.md`, `UNATTENDED-PROTOCOL.md`, `UNATTENDED-STOPS.md` and `UNATTENDED-VERBS.md`.
+  Each carries the `unattended@1.146` marker on its first line and moves to `1.147` with the
+  templates, as the last unattended mint moved them, declared in a widened dispatch
 - `tools/govkit/entries/settings-merge.kit.toml`: S7
 - `tools/settings-merge.py`: `KIT_SETTINGS_MERGE_VERSION`
 - `WIRE-INTO-PROJECT.md`: S9
@@ -489,6 +523,24 @@ none
   `writing practice` leg's two unpinned facts pinned on their own lines after re-measuring at `2c8d04dc`. The
   §5 reader-file estimate is corrected from about 20 to 11, the distinct readers in §4's inventory. AC3's
   `<table> ok` count is unchanged at 31: the walk still finds 32 tables. No design text changed.
+- rev-3 · 2026-12-14 · §4 The defect, measured · folds
+  `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-2` (additive): a fifth key read by nothing,
+  `[config] owner`, spelled by nine descriptors, is declared `DOC_ONLY` by rule 2 and recorded in the
+  acceptance ledger; the inventory's `config` row and the disposition paragraph name it too.
+- rev-3 · 2026-12-14 · §4 Inventory of the tables and their keys · folds
+  `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-3` (editorial): `command`, `run` and `verb` cite
+  `tools/loop/factories.py`; `generated` and `regenerate` cite `govkit.py` alone, so `regen.py`
+  leaves the reader set and §5's distinct-reader count stays eleven.
+- rev-3 · 2026-12-14 · §4 Data model · folds `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-4`
+  (editorial): `drive` and `ledger`, whose keys `DRIVE_FIELDS` and `LEDGER_FIELDS` also declare, are
+  spelled in `DESCRIPTOR_KEYS` and graded against those readers by S4, not imported.
+- rev-3 · 2026-12-14 · §4 check_descriptor_keys · folds
+  `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5` (loosening): a reader whose kit is absent
+  from the tree is skipped and collected in an optional `ungraded` list; arm 3e's note counts and
+  names those readers, and "What the arm does not check" lists them.
+- rev-3 · 2026-12-14 · §4 Files touched · folds `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6`
+  (editorial): the five unattended renders under `memory/guides` move their version marker with the
+  kit's templates. No status, criterion label or criterion number moves in rev-3.
 
 ## 10. Reuse audit
 
