@@ -234,8 +234,8 @@ dispatch, as specs 19 and 30 were for the same hit.
    - unit 981 (CLOSED at `7ff87b1bc`), only where the spec reads the reconcile's per-role count.
 
    Change only what a landed unit makes false. Record each fold in §9.
-3. A citation of a line in a file that has moved since the spec's base (`tools/policy/policy.py:912`,
-   `tools/policy/catalogue.toml:478`, `run-gates.sh:1734`) is pinned to the spec's base, `path@<blob>:<line>`, or
+3. A citation of a line in a file that has moved since the spec's base (`tools/policy/policy.py@345437d4:912`,
+   `tools/policy/catalogue.toml@79782691:478`, `run-gates.sh#ts_try_reap`) is pinned to the spec's base, `path@<blob>:<line>`, or
    re-pointed to `path#symbol`.
 4. Record the revision in §9, citing this brief.
 ```
