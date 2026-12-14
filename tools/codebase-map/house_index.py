@@ -43,6 +43,7 @@ are true; a bench case's ground truth, which the scorer grades.
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import json
 import os
 import re
@@ -56,6 +57,36 @@ from pathlib import Path
 KIT = Path(os.path.abspath(__file__)).parent
 sys.path.insert(0, str(KIT))
 import map_lib as m  # noqa: E402
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
 
 #: The whole document's ceiling: the M1c trial's largest index (33 KB) rounded to 34 KiB (S4, PINNED).
 HOUSE_INDEX_MAX_BYTES = 34816
@@ -655,7 +686,7 @@ def check_sections(add_result) -> None:
         for t in SECTIONS:
             add_result(f"\n### {t}: absent — " in text, f"`### {t}` prints its absent line on an empty tree")
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
 
 
 def check_ranked(add_result) -> None:
@@ -684,7 +715,7 @@ def check_ranked(add_result) -> None:
         add_result(len(text.encode("utf-8")) < HOUSE_INDEX_MAX_BYTES, f"the document stays under {HOUSE_INDEX_MAX_BYTES}")
         add_result(re.search(r"^… \d+ more$", text, re.M) is not None, "a cut section ends `… <n> more`")
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
 
 
 def build_kit_copies(top) -> Path:
@@ -767,7 +798,7 @@ def check_slot(add_result) -> None:
         p = run_cli(top, kit, "--slot", "tFix", "TOOL-tFix-1", "--role", "gov-builder")
         add_result(p.returncode == 2 and DELIVERY_KEY in p.stderr, f"no policy reader exits 2 naming {DELIVERY_KEY}")
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
 
 
 def check_bench(add_result) -> None:
@@ -801,7 +832,7 @@ def check_bench(add_result) -> None:
                    and not check_inside(builds, builds), "check_inside refuses a path out of the builds folder "
                    "and the folder itself, and admits one under it")
     finally:
-        shutil.rmtree(top, ignore_errors=True)
+        remove_tree(top)
 
 
 PLANTS = {"sections": check_sections, "ranked": check_ranked, "slot": check_slot, "bench": check_bench}

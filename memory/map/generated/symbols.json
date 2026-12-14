@@ -4995,6 +4995,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/govkit/fixture_target.py"
     },
     {
@@ -36346,6 +36351,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "remove_tree",
