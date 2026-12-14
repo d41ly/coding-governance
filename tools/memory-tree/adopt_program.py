@@ -261,8 +261,10 @@ def read_ci_jobs(text, path) -> list:
     (TOOL-dLinkedLibrary-76, TOOL-dLinkedLibrary-91 S6). The
     nested `read_flow_step` reads the `default:` line's own value, a flow collection to its closing bracket, and
     each line's whole value below it, for a `!reference`, alias or merge key at a node's start; on the line's own
-    value `<child>` is the nearest key before the token at its flow depth, empty where the token is the whole
-    value (TOOL-dLinkedLibrary-83). The same test runs over every block of `GITLAB_JOB_WIDE_KEYS`, the
+    value `<child>` is the nearest key before the token at its flow depth (TOOL-dLinkedLibrary-83), else at the
+    nearest enclosing depth holding one, so a token in a flow sequence or a keyless nested flow mapping names the key
+    holding the collection, and empty where no depth holds one, as where the token is the whole value
+    (TOOL-dLinkedLibrary-95 S1). The same test runs over every block of `GITLAB_JOB_WIDE_KEYS`, the
     top-level blocks reaching every job, each reading `opaque step <key> <block>:<child>`, and a top-level
     `before_script:` or `after_script:` joins every job as `default:`'s does (TOOL-dLinkedLibrary-84). An Azure
     stage template or job template, a `- template: <value>` item whose parent key is `stages:` or `jobs:`, is a row
@@ -384,7 +386,8 @@ def read_ci_jobs(text, path) -> list:
                 elif t == "," or t == "-":
                     start = True
                 elif re.fullmatch(r"<<\s*:", t) or (start and (t == "!reference" or re.fullmatch(r"\*[\w-]+", t))):
-                    return ("<<" if t.startswith("<<") else "!reference" if t[0] == "!" else "alias"), keys[depth]
+                    return (("<<" if t.startswith("<<") else "!reference" if t[0] == "!" else "alias"),
+                            next((keys[d] for d in range(depth, -1, -1) if keys[d]), ""))   # TOOL-dLinkedLibrary-95 S1
                 elif t.endswith(":"):   # S2: the nearest key before the token at its own flow depth
                     keys[depth], start = t[:-1], True
                 else:
@@ -1234,7 +1237,9 @@ FX_CI_GITLAB_DEFAULTS = {
 #: an indirection on the `default:` line's own value, block or flow style, and a flow value holding none, each a
 #: scratch tree of its own whose plain jobs `test` and `lint` read the `State` named (TOOL-dLinkedLibrary-83 AC1 to AC4);
 #: a `!reference` two flow depths down, named by its innermost key, one after a flow mapping's line break, and a glob
-#: in a plain scalar, no alias (TOOL-dLinkedLibrary-91 AC7, AC9 and AC11)
+#: in a plain scalar, no alias (TOOL-dLinkedLibrary-91 AC7, AC9 and AC11); and an alias in each node-start position
+#: but `key: `, after `- ` and alone on a continuation line under `before_script:`, and after `[`, `,` and `{` on the
+#: `default:` line, each named by the key holding it (TOOL-dLinkedLibrary-95 AC1 and AC2)
 FX_CI_DEFAULT_LINES = {
     "TOOL-dLinkedLibrary-83 AC1": (".base: &base\n  script:\n    - npm publish\ndefault: *base\n",
                                    "refused: opaque step alias default:"),
@@ -1249,7 +1254,18 @@ FX_CI_DEFAULT_LINES = {
     "TOOL-dLinkedLibrary-91 AC9": ("default: { before_script:\n  !reference [.publish, script] }\n"
                                    ".publish:\n  script:\n    - npm publish\n",
                                    "refused: opaque step !reference default:before_script"),
-    "TOOL-dLinkedLibrary-91 AC11 default": ("default: { before_script: [cp build/*.jar out] }\n", "importable")}
+    "TOOL-dLinkedLibrary-91 AC11 default": ("default: { before_script: [cp build/*.jar out] }\n", "importable"),
+    "TOOL-dLinkedLibrary-95 AC1 list": (".setup_cmd: &setup npm publish\ndefault:\n  before_script:\n    - *setup\n",
+                                        "refused: opaque step alias default:before_script"),
+    "TOOL-dLinkedLibrary-95 AC1 value": (".setup_cmd: &setup npm publish\ndefault:\n  before_script:\n    *setup\n",
+                                         "refused: opaque step alias default:before_script"),
+    "TOOL-dLinkedLibrary-95 AC2 bracket": (".setup_cmd: &setup npm publish\ndefault: { before_script: [*setup] }\n",
+                                           "refused: opaque step alias default:before_script"),
+    "TOOL-dLinkedLibrary-95 AC2 comma": (".setup_cmd: &setup npm publish\n"
+                                         "default: { before_script: [echo, *setup] }\n",
+                                         "refused: opaque step alias default:before_script"),
+    "TOOL-dLinkedLibrary-95 AC2 brace": (".setup_cmd: &setup npm publish\ndefault: { cache: {*setup : x} }\n",
+                                         "refused: opaque step alias default:cache")}
 #: an indirection or a publish in a job-wide top-level block other than `default:`, and such blocks holding
 #: neither, each a scratch tree of its own whose plain jobs `FX_CI_PLAIN_JOBS` names read the `State` named
 #: (TOOL-dLinkedLibrary-84 AC1 to AC4); a glob in a plain scalar, no alias (TOOL-dLinkedLibrary-91 AC11)
@@ -1265,7 +1281,8 @@ FX_CI_JOB_WIDE = {
 #: the plain jobs either side of each `FX_CI_DEFAULT_LINES` and `FX_CI_JOB_WIDE` tree, and the command each runs
 FX_CI_PLAIN_JOBS = {"TOOL-dLinkedLibrary-83": (("test", "npm test"), ("lint", "npm run lint")),
                     "TOOL-dLinkedLibrary-84": (("release", "./release.sh"), ("test", "npm test")),
-                    "TOOL-dLinkedLibrary-91": (("test", "npm test"), ("lint", "npm run lint"))}
+                    "TOOL-dLinkedLibrary-91": (("test", "npm test"), ("lint", "npm run lint")),
+                    "TOOL-dLinkedLibrary-95": (("test", "npm test"), ("lint", "npm run lint"))}
 #: a GitLab `spec:` header document, then `---` and the jobs, each the whole file of a scratch tree of its own, and
 #: the `State` each job reads: an interpolation in a job, one in a job-wide block, and none (TOOL-dLinkedLibrary-89 S6)
 FX_CI_HEADERS = {
@@ -1600,6 +1617,8 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a scratch tree of its own, between a
     `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
     TOOL-dLinkedLibrary-91 AC7, AC9 and AC11, cases of both constants, each between a `test` and a `lint` job; and
+    TOOL-dLinkedLibrary-95 AC1 and AC2, cases of `FX_CI_DEFAULT_LINES` holding an alias at each node-start position
+    but `key: `, each between a `test` and a `lint` job; and
     TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
     rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
     TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2, TOOL-dLinkedLibrary-87 AC1 and AC2 and
