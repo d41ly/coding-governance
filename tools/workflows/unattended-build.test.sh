@@ -3536,6 +3536,11 @@ hasnt_ "FF2 AC4 ...before any spawn" "$o" "agent:"
 o=$(run_wf "${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","divergence":"hand-back",'}" '{}' "$C")
 has    "FF2 AC4 an untyped call carrying divergence throws" "$o" 'THROW unattended-unit: args carry `divergence` "hand-back" and no `roles.builder`'
 hasnt_ "FF2 AC4 ...before any spawn" "$o" "agent:"
+# The fourth refusal (spec section 4): under proceed-recorded a specPath outside builds/<slug>/spec/ names no record
+# folder. OC_CT's specPath is `s1`; against the refusal cut, the call spawns with an unshaped record prefix.
+o=$(run_wf "${OC_CT/'"divergence":"hand-back"'/'"divergence":"proceed-recorded"'}" '{}' "$C")
+has    "FF2 S2 proceed-recorded with a specPath outside builds/<slug>/spec/ throws" "$o" 'THROW unattended-unit: under divergence proceed-recorded the `specPath` must lie under builds/tBFix/spec/'
+hasnt_ "FF2 S2 ...before any spawn" "$o" "agent:"
 _ff2own='mem/builds/tBFix/build/2026-12-14-build-A-tBFix-1-deviation-1.md'
 o=$(run_wf "$FF2_PR" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s","deviations":["'"$_ff2own"'"]}}' "$C")
 has    "FF2 AC5 the unit's own record reaches the return" "$(printf '%s\n' "$o" | grep '^RESULT')" '"deviations":["'"$_ff2own"'"]'
@@ -4477,9 +4482,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # RAISED 1082 -> 1085 by TOOL-dBoundRoles-92: the 3 its `DBR92` group executes. Counted by reading, not measured
 # by a run: the pass that wrote it runs no suite.
 # RAISED 1085 -> 1114 by TOOL-dFreeFlow-2: its `FF2` rows, the child's 25 (AC2's seven, AC3's four, AC4's six,
-# AC5's eight) and the hand-out's 4 (AC6). Counted by reading, not measured by a run: the pass that wrote it
-# runs no suite.
-FLOOR_ASSERTIONS=1114
+# AC5's eight) and the hand-out's 4 (AC6), and 1114 -> 1116 by its fourth refusal's 2 (S2). Counted by reading,
+# not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1116
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The
