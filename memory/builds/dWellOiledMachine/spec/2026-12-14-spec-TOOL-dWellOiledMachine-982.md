@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-982 — the roles kit's `handoff.py run-state` verb: a session's Workflow runs and their task notifications, from a byte offset
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-2 · base 0cf1d69d · streams tooling · order 35 · closes TOOL-dBoundRoles-114
+**Status:** CLOSED · rev-1 · 2026-12-14 · node a · Tier-2 · base 0cf1d69d · streams tooling · order 35 · closes TOOL-dBoundRoles-114
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-982-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-982-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-982-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-982-2-spec-writer.md) | log | — |
 

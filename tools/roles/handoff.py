@@ -17,6 +17,7 @@
     python handoff.py roster
     python handoff.py agents (--handoff <path> | --run <run-id>) [--session <file>] [--write]
     python handoff.py agents --run <run-id> [--session <file>] --json
+    python handoff.py run-state --session <file> [--from <byte>]
     python handoff.py check-return < <SubagentStop hook payload>
     python handoff.py check-return-file --role <slot> --file <return file> [--object]
     python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
@@ -190,6 +191,15 @@ order, `{"id", "label", "type", "effort", "tokens"}`: the journal's label and th
 read, `tokens` the integer and never its rendered text, each `null` where its record holds none
 (TOOL-dWellOiledMachine-975). The text and JSON forms read one walk, `load_run_agents`. It reads no
 conf, charter or role index, writes nothing, and refuses `--handoff` and `--write`.
+`handoff.py run-state --session <file>` prints one line of sorted JSON per `Workflow` call of the session,
+in call order, `{"id", "notified", "run", "status"}`: the call's tool-use id, its result's `runId` (`null`
+where it is no string), whether a `<task-notification>` names the id, and that notification's `<status>`,
+`null` where none arrived or it carries none; a notified run has ended. Its last line is `{"offset": <n>}`,
+the end of the last complete line within the file's size read at the start, so an unterminated line is
+read whole next time. `--from <byte>`, a line start (0, or a byte at most the size whose preceding byte is
+a line feed), prints only the calls whose call, result or notification sits in a complete line from it on,
+each with its whole-file values (TOOL-dWellOiledMachine-982). It reads the whole file through the same
+`handoff-calls` record as `agents`, and no conf, charter or role index.
 
 `check-return` is the direct route's return check (TOOL-dBoundRoles-5 S2, S3), run by the `SubagentStop`
 hook `return-check.sh` with the hook payload on stdin. It grades a direct spawn's return only, by a route
@@ -281,7 +291,8 @@ Exit 0 on success, 1 on a refusal naming its key, file, role or missing waiver r
 environment: no repository, no MEMORY_ROOT, no CHARTER (`roster` and `facts` need none). `agents` exits 1
 on no marker in the handoff, no matching call, no run journal, a missing shape, an underived
 placeholder or two ledgers in one build, and 2 with no session file or role index as well; its `--json`
-form exits 1 on no run journal and 2 with no session file or with `--handoff` or `--write`. `stage-rows`
+form exits 1 on no run journal and 2 with no session file or with `--handoff` or `--write`. `run-state`
+exits 1 on a `--from` that is no line start, naming it, and 2 with no session file or no `--session`. `stage-rows`
 exits 1 when no workflow's harness is the script, naming it, or when no loop kit places the workflows.
 
 WHAT THIS DOES NOT CHECK: whether a card or brief value says anything true, since a value present,
@@ -308,7 +319,10 @@ from the work order it names, since the file carries no transcript. For `route-r
 refusal names can truly perform its remedy, which its writer declares, that `--budget-spent` is true of the
 build, which the driver reads, and that the work order's upstream rows are current. For `stage-rows`: that a
 row's `fan` or `cap` is a valid value, which the catalogue checker's R9 grades, and that the harness script
-exists, since `<harness>` is compared with the table's tokens and never joined to a path.
+exists, since `<harness>` is compared with the table's tokens and never joined to a path. For `run-state`:
+the transcript format is no contract, so a renamed `runId` reads `null` and a renamed notification tag reads
+as not notified; whether a notified run's work is sound, since only its `<status>` is read; and a line
+appended after the size was read can show in a printed value, so the next `--from` prints that call again.
 """
 import argparse
 import datetime
@@ -1881,6 +1895,58 @@ def load_session_calls(path, cache_dir=None):
     return state["calls"], state["notified"], state["bad"]
 
 
+def resolve_session_cache(root):
+    """The session cache folder `load_session_calls` reads and writes, `<git common dir>/handoff-calls`, or
+    None where no common dir resolves, which reads as before, with no record (TOOL-aTrimmedWait-7)."""
+    try:
+        return common_git_dir(root) / SESSION_CACHE_DIR
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def print_run_state(root, session_arg, start):
+    """The `run-state` verb (TOOL-dWellOiledMachine-982 S2, S3): one line of sorted JSON per `Workflow` call
+    of the session, in call order, `{"id", "notified", "run", "status"}`, then `{"offset": <n>}`, the end
+    of the last complete line within the file's size read first. With `start` above 0, which must be a
+    line start at or below that size, only the calls whose call, result or notification sits in a complete
+    line from `start` on print, each with its whole-file values: the slice's `by_id` is seeded with an
+    empty shell per whole-file `Workflow` call, so a result past the cut joins a call before it. Returns 2,
+    printing why, where no session file is found; RolesError on a refused `start`."""
+    session, why = resolve_session_file(root, session_arg)
+    if session is None:
+        print("handoff: %s" % why, file=sys.stderr)
+        return 2
+    size, line_start = os.path.getsize(session), start == 0
+    if 0 < start <= size:
+        with open(session, "rb") as fh:
+            fh.seek(start - 1)
+            line_start = fh.read(1) == b"\n"
+    if not line_start:
+        raise lib.RolesError("--from %d is no line start of %s, whose size is %d" % (start, session.as_posix(), size))
+    calls, notified, _ = load_session_calls(session, resolve_session_cache(root))
+    calls = [c for c in calls if c["name"] == "Workflow"]
+    shells = {c["id"]: {"id": c["id"], "result": None} for c in calls}
+    part = {"calls": [], "by_id": dict(shells), "notified": {}, "bad": 0}
+    offset = 0
+    with open(session, "rb") as fh:
+        for raw in fh:
+            if not raw.endswith(b"\n") or offset + len(raw) > size:
+                break
+            if start and offset >= start:
+                parse_session_line(raw, part)
+            offset += len(raw)
+    touched = {c["id"] for c in part["calls"]} | set(part["notified"]) \
+        | {i for i, s in shells.items() if s["result"] is not None}
+    for c in calls:
+        if start and c["id"] not in touched:
+            continue
+        run = c["result"].get("runId") if isinstance(c["result"], dict) else None
+        write_json_line({"id": c["id"], "notified": c["id"] in notified,
+                         "run": run if isinstance(run, str) else None, "status": notified.get(c["id"])})
+    write_json_line({"offset": offset})
+    return 0
+
+
 def resolve_agent_transcript(session_dir, agent_id, run_id=None):
     """The path of one agent's transcript under a session's directory (TOOL-dBoundRoles-43 S56):
     `<session_dir>/subagents/agent-<agent_id>.jsonl` for a direct spawn, else under
@@ -2416,11 +2482,7 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
     except ValueError as e:
         raise lib.RolesError("%s is not JSON — %s; re-render it with render_agents.py --write" % (INDEX_REL, e))
     held = index.get("roles") if isinstance(index, dict) and isinstance(index.get("roles"), dict) else {}
-    try:  # TOOL-aTrimmedWait-7: no common dir reads as before, with no record
-        cache_dir = common_git_dir(root) / SESSION_CACHE_DIR
-    except (OSError, subprocess.CalledProcessError):
-        cache_dir = None
-    calls, notified, bad = load_session_calls(session, cache_dir)
+    calls, notified, bad = load_session_calls(session, resolve_session_cache(root))
     notes = ["%s: %d line(s) did not parse as JSON and were skipped" % (session.as_posix(), bad)] if bad else []
     sdir = derive_session_dir(session)
 
@@ -2579,6 +2641,10 @@ def main(argv):
     ar = sub.add_parser("agent-return")
     ar.add_argument("--agent", required=True)
     ar.add_argument("--session")
+    rs = sub.add_parser("run-state")
+    rs.add_argument("--session", required=True)
+    rs.add_argument("--from", dest="start", type=int, default=0,
+                    help="a byte offset at a line start, as a previous call's offset line printed")
     a = ap.parse_args(argv)
     if a.verb == "check-return":
         # TOOL-dBoundRoles-5 S5 - a broken return check never blocks a stop: every failure exits 0.
@@ -2681,6 +2747,13 @@ def main(argv):
         # role index, none of which it needs
         try:
             return print_agent_objects(root, a.session, a.run)
+        except lib.RolesError as e:
+            print("handoff: %s" % e, file=sys.stderr)
+            return 1
+    if a.verb == "run-state":
+        # TOOL-dWellOiledMachine-982 S4: a session's Workflow runs, reading no conf, charter or role index
+        try:
+            return print_run_state(root, a.session, a.start)
         except lib.RolesError as e:
             print("handoff: %s" % e, file=sys.stderr)
             return 1

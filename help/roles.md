@@ -326,6 +326,10 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
 - **`--json`.** A script reading a run's agents passes `--json` with `--run`, and gets one JSON
   object per started agent with its id, label, type, effort and token count, `null` where nothing
   recorded it. It writes nothing, so it refuses `--write`.
+- **`handoff.py run-state`.** A script watching its harness runs passes `--session <file>`, and gets one
+  JSON object per `Workflow` call of the session: its call id, its run id, whether its task
+  notification has arrived and its status. The last line is the byte offset it read to. Passing that
+  offset back as `--from` prints only the calls that moved since.
 - **The ledger.** A run with `--write` adds every complete line once to the build's agent ledger,
   `<memory root>/builds/<slug>/build/<date>-build-<unit id>-agent-ledger.md`. One ledger per build
   holds every agent of that build, in the order the lines were added. A run without it writes

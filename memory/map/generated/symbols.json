@@ -26543,6 +26543,11 @@
       "file": "tools/runtime/spike.py"
     },
     {
+      "id": "print_run_state",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "print_scaffold_recipe",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -43111,6 +43116,11 @@
       "id": "resolve_session_binding",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "resolve_session_cache",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "resolve_session_file",
