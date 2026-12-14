@@ -12,6 +12,7 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-4.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-4.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md) | deviation | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md) | widen | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md) | log | — |

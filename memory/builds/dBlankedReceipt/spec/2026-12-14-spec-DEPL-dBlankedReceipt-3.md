@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-3 — the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 3
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 3
 
 <!-- gen:spec-records -->
 
@@ -10,7 +10,11 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7.md) | deviation | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-3-3-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-3-4-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-4-spec-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-3-fold.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-fold.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-promotion-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-promotion-brief.md) | research | — |
+| [2026-12-14-review-DEPL-dBlankedReceipt-3-closing-diff-round2.md](../reviews/2026-12-14-review-DEPL-dBlankedReceipt-3-closing-diff-round2.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -395,7 +399,7 @@ EOF
   catalog member, so the base's two `paths` misses are AC6's to observe.
   fixture: the base worktree the setup block adds; the tree holds none today.
 - **AC4** — When the probe `P4` below runs, it prints one `<catalog> <table> ok` line per pair of a
-  `CATALOG_JOINS` row and one of its tables: 12 lines, and no `MISS`.
+  `CATALOG_JOINS` row and one of its tables, 12 DERIVED from `CATALOG_JOINS`, and no `MISS`.
   Red when: the join reads one table per catalog, so `KEY_ORDER gate_leg.gov` prints `MISS`; or it
   compares against the module's table instead of `declared`, so every line prints `MISS`.
   figure: 12 is DERIVED from `CATALOG_JOINS` at the run, and 12 at writing: nine rows, three of them
@@ -421,8 +425,10 @@ EOF
 
 - **AC5** — When a `python -` probe calls `st.derive_catalog_gaps(st.GOV_ROOT, gk.DESCRIPTOR_KEYS,
   joins)`, it prints exactly four findings, one per row of `joins`, each the expected text:
-  - `KEY_ORDER` at the leg factory's `{prefix}` path, excluding `zz_gone`, gives the line ending
-    `which it does not hold — the exclusion is stale`.
+  - `KEY_ORDER` at the leg factory's `{prefix}` path, excluding `pass_leg` and `zz_gone`, gives the
+    line ending `which it does not hold — the exclusion is stale`, and that line alone. `pass_leg` is
+    excluded as `CATALOG_JOINS`' own `KEY_ORDER` row excludes it, because S1 declares it for no
+    `gate_leg` table. The S6 arm's `KEY_ORDER` refusal row carries the same two exclusions.
   - `NO_SUCH_KEYS` at the same path gives a line containing `does not load:`.
   - `KEY_ORDER` at the `{prefix}` path of a file named no_such.py beside the leg factory gives a
     line containing `does not load:`.
@@ -513,8 +519,12 @@ none
   `2026-12-14-prompt-DEPL-dBlankedReceipt-3-promotion-brief`, closing H1 of the review
   `2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1`, grounded at `85bb5374`. Its Fix and
   Left-shift lines are the design. The join widens past the brief's five catalogs to `OBSERVED_KEYS`,
-  `DRIVE_FIELDS` and `LEDGER_FIELDS`, by the predicate §4 records. The selftest leg's guard gains the
+  `DRIVE_FIELDS` and `LEDGER_FIELDS`, by the predicate section 4 states. The selftest leg's guard gains the
   four catalog files the join reads, so a catalog-only commit runs it.
+- rev-2 · 2026-12-14 · fold of the deviation record `2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7`:
+  AC5's stale-exclusion `KEY_ORDER` row, in the probe and in the S6 arm, excludes `pass_leg` beside
+  `zz_gone`, as `CATALOG_JOINS`' own `KEY_ORDER` row does, so the row prints the stale line alone and
+  the probe's exactly four findings hold.
 
 ## 10. Reuse audit
 

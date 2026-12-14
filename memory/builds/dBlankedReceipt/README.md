@@ -58,11 +58,11 @@ ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dB
 |---|---|---|---|---|---|
 | [DEPL-dBlankedReceipt-1 — the memory-tree kit's two seed rules name their files through `include`, and an adopter's `engine` row for either re-roles to `seed` at its next `update`](spec/2026-12-14-spec-DEPL-dBlankedReceipt-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [DEPL-dBlankedReceipt-2 — `govkit selfcheck` refuses a descriptor key its table does not declare, and a `[[files]]` rule that names no source](spec/2026-12-14-spec-DEPL-dBlankedReceipt-2.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-14 |
-| [DEPL-dBlankedReceipt-3 — the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm](spec/2026-12-14-spec-DEPL-dBlankedReceipt-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, and records the owed writers grep](spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [DEPL-dBlankedReceipt-3 — the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm](spec/2026-12-14-spec-DEPL-dBlankedReceipt-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-14 |
+| [DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs](spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md) | 4 | 2 | SPECCED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 4 record folder(s).
+Records: 41 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,11 +94,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md`, `2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md` and 18 more under prompts/ |
-| reviews | `2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-14-prompt-DEPL-dBlankedReceipt-4-revision-brief.md`, `2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md` and 24 more under prompts/ |
+| reviews | `2026-12-14-review-DEPL-dBlankedReceipt-3-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7.md`, `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md` and 5 more under build/ |
 | disposition | `2026-12-14-build-DEPL-dBlankedReceipt-1-disposition-1.md` |
-| widen | `2026-12-14-build-DEPL-dBlankedReceipt-1-widen-1.md` |
+| widen | `2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md`, `2026-12-14-build-DEPL-dBlankedReceipt-1-widen-1.md` |
 | logs | `2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md`, `2026-12-14-build-DEPL-dBlankedReceipt-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/dBlankedReceipt/card` |
 <!-- /gen:build-routes -->

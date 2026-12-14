@@ -1,6 +1,6 @@
-# DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, and records the owed writers grep
+# DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
+**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
 
 <!-- gen:spec-records -->
 
@@ -8,7 +8,10 @@
 |---|---|---|
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-4-3-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-4-4-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md) | research | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-4-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-revision-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -20,6 +23,11 @@ cited under a misspelled kit segment, is reported `does not exist` instead of be
 The undeclared-key branch gets an arm that reaches it, the `DESCRIPTOR_KEYS` comment states what the
 reader check proves, and the writers grep that spec 2 owed is run and recorded. It owns the brief's
 D7 and its testing criterion T5.
+
+Round 2 of that review confirmed one MEDIUM and one LOW item against DEPL-dBlankedReceipt-3's fix,
+closed here at the class the skeptics named, D7's last two clauses. An arm derives every input the
+selftest's run loads or names by a literal path and names each one the `govkit selftest` guard
+misses. The comments and the runbook sentence that overstate the catalog join are corrected.
 
 ## 2. Scope (IN)
 
@@ -44,6 +52,22 @@ D7 and its testing criterion T5.
   L2). Observed by AC8.
 - **S7** — The writers-of-descriptor-keys grep that spec 2 §4 marked UNVERIFIED is run, and its
   commands and result are recorded in this unit's acceptance ledger (review L3). Observed by AC9.
+- **S8** — Two live readings of the selftest's inputs, in `tools/govkit/selftest.py` (round 2, M1,
+  ids 1 and 2). `scan_literal_inputs` reads the selftest's own source for every literal path join.
+  `derive_loaded_inputs` reads every module the run registered from gov or from a gov copy. Observed
+  by AC10, AC11 and AC12.
+- **S9** — `derive_guard_misses` names each input that exists in gov and that the guard does not
+  cover, through the runner's own guard predicate (round 2, M1). Observed by AC11 and AC12.
+- **S10** — `check_selftest_guard_inputs`, a selftest arm called last in `main`, and `GOV_COPIES`,
+  the gov-copy roots that `main` registers as it builds them (round 2, M1). Observed by AC13 for its
+  wiring. Its arm is declared under §7 and observed RED then GREEN by the main loop at the close.
+- **S11** — The `govkit selftest` guard in `tools/govkit/registry.toml` gains every input of S8's
+  census that it misses, and its comment names the arm that holds it. `tools/gate-legs.json` is
+  re-rendered, and `memory/guides/SESSION-KICKOFF.md`'s `last-audit` is re-stamped (round 2, M1).
+  Observed by AC11 and AC13.
+- **S12** — The two catalog-join comments in `tools/govkit/govkit.py`, and the sentence in
+  `WIRE-INTO-PROJECT.md` that says the same, state what the join checks (round 2, L1, id 3). Observed
+  by AC14.
 
 ## 3. Non-goals (OUT)
 
@@ -60,12 +84,21 @@ D7 and its testing criterion T5.
   scope, and the install semantics of any other kit.
 - Editing DEPL-dBlankedReceipt-2's CLOSED spec. Its UNVERIFIED writers line is discharged by this
   unit's ledger, not rewritten.
+- Editing DEPL-dBlankedReceipt-3's CLOSED spec, whose summary and §4 data-model block carry the
+  wording round 2's L1 corrects. A landed spec is a frozen record. The code comments and the runbook
+  are the live statements, and §4 "The catalog-join wording" records the corrected one.
+- The inputs of a child process the selftest spawns, and the gov copy's whole tree that selfcheck
+  reads there. Selfcheck's own leg grades that tree.
 
 ### Edges
 
 - **hands-off** external — the review's left-shift gates: a selfcheck red on a non-empty ungraded list
   over gov's own tree, the fail-branch listing in the harness-arms leg, and a refusal of a CLOSED spec
   whose UNVERIFIED line no ledger entry discharges. Each is left for a later build.
+- **hands-off** external — round 2's left-shift gates: widening the guard arm of
+  `tools/run-gates/py_reads.py` to follow a by-file load and a data file a suite reads, and the two
+  bug-class checklist entries, a selftest guard that omits its arms' inputs and a comment that claims
+  more coverage than its check. Each is left for a later build.
 
 ## 4. Design
 
@@ -209,7 +242,8 @@ and never in this declaration" is replaced. The new comment says:
   and only the descriptor walk grades them.
 
 If DEPL-dBlankedReceipt-3 lands a table built from leg_factory's catalogs, the comment names it among
-the tuple-built tables. The builder reads the declaration as it stands after that unit.
+the tuple-built tables. The builder reads the declaration as it stands after that unit. The block's
+closing sentence on `CATALOG_JOINS` is rewritten by S12, as §4 "The catalog-join wording" states.
 
 ### The writers grep owed by spec 2
 
@@ -239,6 +273,110 @@ builder re-runs both greps at its commit and records the commands, the counts an
 classification in the acceptance ledger. Any hit that writes a key `DESCRIPTOR_KEYS` does not declare
 is recorded as a finding of this unit.
 
+### The selftest guard and its inputs (round 2, M1)
+
+The `govkit selftest` leg is the `[[exempt_leg]]` row at `tools/govkit/registry.toml@2ede97be:846`,
+and the runner reuses its verdict while nothing its guard names has moved. The catalog-join arm
+matches the literal `name = "drift-audit wiring"` in drift-audit's `kit.toml`
+(`tools/govkit/selftest.py@5a409dca:2200`-`2210`). The leg factory it loads imports `regen`
+(`tools/run-gates/leg_factory.py@718872c3:65`) and `product_tests` (`:458`), and
+`tools/lib/legacy_ledger.py` imports five lib siblings (`tools/lib/legacy_ledger.py@07dd80f8:58`-`62`).
+None is in the guard. The class the skeptics named is a selftest guard that omits its arms' import
+closure and fixtures, so the typed guard is held to the union of two live readings.
+
+- `scan_literal_inputs(source: str) -> set[str]` reads the selftest's own source text. It returns the
+  repo-relative path of every literal join. A kit join is `KIT_NAMES["<home>"]` or
+  `KIT_DIRS["<home>"]` followed by one or more string-literal segments joined by `/`, mapped to
+  `PFX + KIT_NAMES[<home>] + "/" + <segments>`. A root join is `GOV_ROOT` followed by the same, mapped
+  to `<segments>`. The chain stops at the first segment that is not a string literal.
+- `derive_loaded_inputs(modules: dict, roots: list) -> set[str]` walks `modules`, which is
+  `sys.modules` at the call. It returns the path relative to its root of every module whose
+  `__file__` lies under one of `roots`. Both sides are compared lexically after
+  `os.path.normcase(os.path.abspath(...))`, never `resolve()`, because a gov copy is deleted by the
+  time the arm runs. A module with no `__file__` contributes nothing.
+- `GOV_COPIES: list[pathlib.Path]` is a module-level list. `main` appends the gov copy's root where
+  it builds it with `shutil.copytree(GOV_ROOT, gcopy, ...)` (`tools/govkit/selftest.py@5a409dca:9322`).
+  A module the run loads from that copy, such as `product_tests` imported by the copy's leg factory,
+  then maps back to its gov path. The arm passes `[GOV_ROOT, *GOV_COPIES]` as `roots`.
+
+**The runner's own predicate.** `derive_guard_misses(inputs: set, guard: list) -> list[str]`
+returns, sorted, each input that names a file or directory under `GOV_ROOT` and that no guard entry
+covers. It loads `{prefix}/<run-gates name>/precommit.py` through `load_catalog_module`. It resolves
+the guard with that module's `derive_trigger`, the runner's `{prefix}` resolution, and tests each
+input with its `check_guard_trips`, the runner's guard match, so no second spelling is written. An
+input naming nothing in gov, such as a scratch destination, is skipped.
+
+**The arm.** `check_selftest_guard_inputs() -> None` is called once, last in `main`, before its
+closing `print()` (`tools/govkit/selftest.py@5a409dca:22484`), when every arm has run. It reads the
+`govkit selftest` row of gov's manifest through `precommit.read_manifest`, then checks:
+
+- LIVENESS: the scan of `selftest.py` returns a non-empty set holding drift-audit's `kit.toml`, and
+  the loaded set holds the leg factory's `regen.py`.
+- The union of both readings has no miss against the row's guard. A miss prints the path and the
+  sentence `is an input of the govkit selftest and outside its guard`.
+- Staged break: the guard with drift-audit's `kit.toml` and run-gates' `regen.py` removed names
+  exactly those two.
+- Staged break: a module whose `__file__` sits under a throwaway root maps to its relative path only
+  when that root is among `roots`.
+
+**The census, measured at `731f3499`.** PINNED on 2026-12-14 by a one-segment grep of `selftest.py`
+for kit joins and root joins, and by probes that ran the catalog join, the leg factory's
+`render_rows`, `load_kit_roster` and the precommit load, each diffing `sys.modules`. The guard
+misses these inputs, each spelled through `{prefix}` unless it sits at the repo root:
+
+| Reading | Inputs the guard misses |
+|---|---|
+| loaded, lib | `compare_base.py`, `coverage_join.py`, `resolve_bash.py`, `resolve_kit_dir.py`, `resolve_prefix_token.py`, `resolve_remote.py` |
+| loaded, run-gates | `regen.py`, `product_tests.py`, and `precommit.py`, `held_halves.py`, `profile_bar.py`, which S9 itself loads |
+| loaded, memory-tree | `id_grammar.py`, imported by the roles kit's `roles_lib.py` |
+| scanned, drift-audit | `kit.toml`, `drift_signals.py` |
+| scanned, workflows | `kit.toml`, `check_by_design_parity.py`, `check-verifier-fanout.sh`, `check-protocol-parity.test.sh` |
+| scanned, memory-tree | `kit.toml`, `tree_lib.py`, `gen_build_index.py`, `kit-dogfood-parity.test.sh`, `check-verdict-epoch.test.sh`, `.memory-tree.conf.example` |
+| scanned, playbook | `kit.toml`, `README.md`, `core-pending.txt` |
+| scanned, run-gates | `kit.toml`, `run-gates.sh` |
+| scanned, other kits | `unattended/kit.toml`, `process-monitor/kit.toml`, `pytest-parallel-guardrails/kit.toml`, `codebase-map/map_extractors.py`, `hooks/scratch-guard.js`, `memory-recall/recall-opened.js` |
+| scanned, repo root | `AGENTS.md`, `WIRE-INTO-PROJECT.md`, `.governance/deploy.toml`, `.githooks/pre-push` |
+
+Each of the 39 joins the guard as an exact path after the existing entries. The S7 comment at
+`tools/govkit/registry.toml@2ede97be:863` becomes one comment above the entries outside
+`{prefix}/govkit/`, naming them the run's inputs that `check_selftest_guard_inputs` holds.
+`tools/gate-legs.json` is re-rendered by `leg_factory.py --write`, and
+`memory/guides/SESSION-KICKOFF.md`'s `last-audit` moves in the same commit, its `watch:` line naming
+the manifest. That no unprobed arm registers a further input is UNVERIFIED: the close's suite run
+names any by path, and the cure is to add it.
+
+### What the guard check does not check
+
+- A path the selftest builds from a variable or an f-string, such as the `kit_rel` join in the
+  `when`-forms arm. `CATALOG_JOINS`' `{prefix}` rows are reached by the loaded reading once loaded.
+- A by-file load that never registers in `sys.modules`, such as the `render_playbook_parity` and
+  `tree_lib_conf_parity` loads. Each is read only where it is spelled as a literal kit join.
+- What a child process loads or reads, and the gov copy's tree as a whole.
+- A literal join in a govkit module other than `selftest.py`.
+- The reverse direction, a guard entry that no reading names.
+- Whether an input moves the verdict: a literal join may name a file the arm only copies.
+- A run without the held leg. A new input arrives by an edit to a guarded file, which re-runs it.
+
+### The catalog-join wording (round 2, L1)
+
+Both comments are DEPL-dBlankedReceipt-3's (`tools/govkit/govkit.py@1fd8a34e:3870`-`3871` and
+`:3890`). `tools/govkit/selftest.py#derive_catalog_gaps` loops over every table a row names, so a
+key missing from either `gate_leg` table is already a finding. Its docstring lists a catalog no row
+names as unchecked. The corrected statements:
+
+- Above `LEG_RENDERED_KEYS`: govkit selftest's catalog join reds when the factory's `KEY_ORDER` or
+  `LEG_KEYS` holds a member that either table does not declare.
+- In the `DESCRIPTOR_KEYS` block S6 rewrites: `CATALOG_JOINS` joins each reader catalog it lists to
+  this table, and a reader catalog that no row lists is not joined.
+- The runbook paragraph "Authoring a kit" (`WIRE-INTO-PROJECT.md@8001a785:231`-`233`) says that a
+  table whose reader keeps its own key catalog is joined by `govkit selftest`. It becomes: a reader
+  catalog that `CATALOG_JOINS` lists, such as the leg factory's `LEG_KEYS`, is joined to each table
+  its row names, so a key added to it is declared there in the same change. A new reader catalog is
+  joined only once its row is added to `CATALOG_JOINS`.
+
+At `731f3499` a `git grep` for the two old phrasings over `tools`, `help` and the runbook finds only
+the two `govkit.py` lines.
+
 ### What the arm does not check
 
 - That a cited reader reads the key from that table. The reader check is a floor.
@@ -256,6 +394,11 @@ is recorded as a finding of this unit.
 |---|---|---|
 | `add_leg_reader` | function in `tools/govkit/selftest.py` | `py.function`, answered OK by `tools/lexicon/lexicon.py --suggest` |
 | `carried`, `named` | locals of `check_descriptor_keys` | none declared for locals |
+| `scan_literal_inputs` | function in `tools/govkit/selftest.py` | `py.function`, answered OK by `tools/lexicon/lexicon.py --suggest` |
+| `derive_loaded_inputs` | function in `tools/govkit/selftest.py` | `py.function`, answered OK by the same |
+| `derive_guard_misses` | function in `tools/govkit/selftest.py` | `py.function`, answered OK by the same |
+| `check_selftest_guard_inputs` | function in `tools/govkit/selftest.py` | `py.function`, answered OK by the same |
+| `GOV_COPIES` | constant in `tools/govkit/selftest.py` | none declared for constants |
 
 ### Alternatives rejected
 
@@ -274,24 +417,43 @@ is recorded as a finding of this unit.
   tuple-built tables that D7 does not ask for. D7 asks that the comment state what the check proves.
 - **Making arm 3e fail on a non-empty ungraded list.** Selfcheck cannot tell gov's own tree from a
   scratch gov, whose list is legitimately non-empty. §3 lists it as a hand-off.
+- **Round 2's finders' fix, the named files alone.** Judged INSTANCE-ONLY; the census found 27 more.
+- **Generating the guard from the two readings.** The loaded reading exists only inside a selftest
+  run, so every manifest render would need the slow suite.
+- **A selfcheck or leg-factory check, or `py_reads.py`'s static walk.** None sees what the selftest
+  loads by file or which literals it joins. Widening the walk is a §3 hand-off.
+- **Planting into a fixture leg made in the gov copy.** It cures drift-audit's `kit.toml` alone.
+- **`{prefix}/lib/` as one entry.** Exact paths keep the leg's reuse on an unrelated lib change, and
+  a new sibling still reds the arm.
+- **An audit hook on `open`.** `shutil.copytree` opens every file, so it would name the whole tree.
 
 ### Rollout
 
 DEPL-dBlankedReceipt-3 edits the same two files, so this unit is ordered after it (`order 4`). The
 narrowed skip and `add_leg_reader` land in one commit: either one alone reds the selftest's scratch
-govs or leaves them unrepaired.
+govs or leaves them unrepaired. S10's arm and S11's widening land in the same commit, with
+`tools/gate-legs.json` re-rendered and the `last-audit` stamp moved. The arm without the widening
+reds the selftest at the close, and the widening without the arm is held by nothing. The govkit version is not hand-bumped: the
+lander mints it, as DEPL-dBlankedReceipt-3's rollout records.
 
 ### Files touched (estimate)
 
-- `tools/govkit/govkit.py`: S1, S2, S3, S6
-- `tools/govkit/selftest.py`: S4, S5
+- `tools/govkit/govkit.py`: S1, S2, S3, S6, S12
+- `tools/govkit/selftest.py`: S4, S5, S8, S9, S10
+- `tools/govkit/registry.toml`: S11
+- `tools/gate-legs.json`: S11, re-rendered by `leg_factory.py --write`
+- `memory/guides/SESSION-KICKOFF.md`: its `watch:` line names `tools/gate-legs.json`, so its
+  `last-audit` stamp moves in the same commit
+- `WIRE-INTO-PROJECT.md`: S12
 
 ## 5. Production-readiness checklist
 
 - security — no new write path or surface. The function reads the registry and reader files it
-  already reads. `add_leg_reader` writes into a selftest's own temporary tree only.
+  already reads. `add_leg_reader` writes into a selftest's own temporary tree only. The guard arm
+  writes nothing.
 - perf / scale — one extra registry read per call and two set lookups per citation. That is
-  milliseconds beside selfcheck's other arms.
+  milliseconds beside selfcheck's other arms. The guard arm is one regex pass and one `sys.modules`
+  walk. The widening adds held-leg runs only.
 - error / empty / loading states — a registry row with no `descriptor` or `path` contributes nothing
   to `named`. A citation that resolves outside the tool root has its first segment as `<top>`, as
   now.
@@ -299,12 +461,16 @@ govs or leaves them unrepaired.
   table, the key and the path. The note names each skipped path.
 - risks — a scratch builder carrying `[[gate_leg]]` rows that §4 did not list reds the selftest at
   the close, naming `leg_factory.py does not exist`. The copied reader may change another selfcheck
-  arm's verdict over a scratch gov: UNVERIFIED, observed by the close's suite run.
-- testing — S4's arms in `check_descriptor_key_arms`, and the direct probes of §6.
+  arm's verdict over a scratch gov: UNVERIFIED, observed by the close's suite run. An input of the
+  run that §4's census did not probe reds the guard arm at the close, naming it. Loading
+  `precommit.py` puts the run-gates directory on `sys.path` (`tools/run-gates/precommit.py@245c835e:45`);
+  the arm runs last in `main`, so no later arm imports by bare name.
+- testing — S4's arms in `check_descriptor_key_arms`, S10's arm, and the direct probes of §6.
 - migration — none. selfcheck runs only in gov, and govkit ships to no target.
-- user docs — none changes. The runbook paragraph at `WIRE-INTO-PROJECT.md` "Authoring a kit" says
-  selfcheck checks that each cited reader exists and spells its key, and that is still true. No page
-  under `help/` names `DESCRIPTOR_KEYS` or descriptor keys, measured by `git grep` at `85bb5374`.
+- user docs — the runbook paragraph at `WIRE-INTO-PROJECT.md` "Authoring a kit" changes by S12. Its
+  statement that selfcheck checks each cited reader exists and spells its key is still true. No page
+  under `help/` names `DESCRIPTOR_KEYS`, descriptor keys or `CATALOG_JOINS`, measured by `git grep` at
+  `85bb5374` and, for `CATALOG_JOINS`, at `731f3499`.
 
 ## 6. Acceptance criteria
 
@@ -394,17 +560,91 @@ git worktree add --detach "$FIX/del" HEAD && rm "$FIX/del/tools/check-kit-placeh
   figure: 66 and 10 PINNED on 2026-12-14 at `85bb5374`. The builder's counts are DERIVED at its
   commit.
 
+The round-2 criteria run `python -` probes that open with this preamble, from the worktree root, with
+`FIX` as above. `guard` is the `govkit selftest` row's guard as the manifest renders it.
+
+```python
+import json, os, pathlib, sys, types
+sys.path.insert(0, "tools/govkit")
+import selftest as st
+gk = st.govkit_module()
+src = pathlib.Path("tools/govkit/selftest.py").read_text(encoding="utf-8")
+rows = json.loads(pathlib.Path("tools/gate-legs.json").read_text(encoding="utf-8"))
+guard = next(r for r in rows if r["name"] == "govkit selftest")["guard"]
+```
+
+The AC12 probe, after the preamble:
+
+```python
+cut = [g for g in guard if not g.endswith(("/drift-audit/kit.toml", "/run-gates/regen.py"))]
+ins = {"tools/drift-audit/kit.toml", "tools/run-gates/regen.py",
+       "tools/memory-tree/gen_build_index.renamed.py"}
+print(st.derive_guard_misses(ins, cut))
+fix = pathlib.Path(os.environ["FIX"])
+m = {"x": types.SimpleNamespace(__file__=str(fix / "tools" / "run-gates" / "x.py"))}
+print(st.derive_loaded_inputs(m, [st.GOV_ROOT, fix]))
+print(st.derive_loaded_inputs(m, [st.GOV_ROOT]))
+```
+
+- **AC10** — When the preamble prints `sorted(st.scan_literal_inputs(src))`, the list holds
+  `tools/drift-audit/kit.toml`, `tools/workflows/kit.toml`, `tools/unattended/kit.toml`,
+  `tools/memory-tree/tree_lib.py` and `.githooks/pre-push`. And
+  `st.scan_literal_inputs('KIT_DIRS["lexicon"] / "lexicon.py"\nGOV_ROOT / "a" / "b"\n')` prints
+  exactly `tools/lexicon/lexicon.py` and `a/b`.
+  Red when: a join shape is not read, so a file an arm matches a literal in, such as drift-audit's
+  `kit.toml`, never reaches the guard check.
+  figure: 36 kit joins and 4 root joins, PINNED on 2026-12-14 at `731f3499` by a one-segment grep.
+  The chain scan's count is DERIVED at the builder's commit and recorded in the ledger.
+- **AC11** — When the preamble calls `st.derive_catalog_gaps(st.GOV_ROOT, gk.DESCRIPTOR_KEYS)`, then
+  loads the leg factory with `st.load_catalog_module` and calls its `render_rows` over `st.GOV_ROOT`
+  with gov's run-gates directory first on `sys.path`, then calls
+  `st.load_kit_roster(st.KIT_DIRS["roles"])`, it prints
+  `st.derive_guard_misses(st.scan_literal_inputs(src) | st.derive_loaded_inputs(sys.modules, [st.GOV_ROOT]), guard)`
+  as `[]`. The loaded set it unions holds `tools/run-gates/regen.py`,
+  `tools/run-gates/product_tests.py`, `tools/lib/resolve_remote.py` and
+  `tools/memory-tree/id_grammar.py`.
+  Red when: the guard is the one `731f3499` renders, so the list names drift-audit's `kit.toml`,
+  `regen.py`, `product_tests.py`, the lib siblings `legacy_ledger.py` imports, and the rest of §4's
+  census.
+  figure: 39 misses PINNED on 2026-12-14 at `731f3499` by §4's census.
+- **AC12** — When the preamble runs the AC12 probe below, its first line is a list of
+  exactly `tools/drift-audit/kit.toml` and `tools/run-gates/regen.py`, without the renamed scratch
+  name. Its
+  second line is the stand-in module's path below `FIX`, mapped back to its gov spelling, and its
+  third line is `set()`.
+  Red when: the coverage test takes a bare prefix or misses the `{prefix}` token, an input naming no
+  gov file is reported, or a module loaded from a gov copy is not mapped back, so `product_tests`
+  loaded through the copy's leg factory goes unnamed.
+  fixture: `FIX` exported to the probe; the module is a stand-in object, and no file is written.
+- **AC13** — When `"$PY" tools/run-gates/leg_factory.py --check` runs, it prints its `fresh ·` line.
+  And a `"$PY" -c` probe that parses the selftest module with `ast` prints `1` for the calls to
+  `check_selftest_guard_inputs` in the body of `main`, and `1` for the calls to `GOV_COPIES.append`.
+  And `grep -n "check_selftest_guard_inputs" tools/govkit/registry.toml` prints the guard's comment
+  line.
+  Red when: the registry row moves and the manifest is not re-rendered, so `--check` prints drift; or
+  the arm is defined and never called; or the gov copy is never registered, so a module loaded from it
+  is not read.
+- **AC14** — When `grep -c "either table does not declare" tools/govkit/govkit.py` runs it prints `1`,
+  and `grep -c "each reader catalog it lists" tools/govkit/govkit.py` prints `1`. And
+  `grep -n "only once its row is added" WIRE-INTO-PROJECT.md` prints one line of the
+  descriptor-authoring paragraph. And
+  `git grep -n -e "neither table declares" -e "every reader's own key catalog" -- tools help WIRE-INTO-PROJECT.md`
+  prints nothing.
+  Red when: a comment still says the join reds only on a key neither table declares, or that it joins
+  every reader's catalog, so the next author declares a leg key in one table, or adds a reader
+  catalog, and trusts a join that is not there.
+
 ## 7. Gates
 
 The close runs the plain bar once, after the last unit is terminal. No pass runs it, and no pass runs
 a self-test suite: each criterion above is a probe of this unit's own code.
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `govkit selfcheck` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `policy fixtures` · `recall floor arms`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `govkit selfcheck` · `govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `policy fixtures` · `recall floor arms` · `kit epoch (shipped bytes move, the version moves)` · `kit version markers` · `govkit runbook parity` · `gate-leg conformance` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor`
 
-`govkit selfcheck` runs arm 3e over gov and must stay green. `govkit selftest` holds S4 and S5's
-scratch govs and is a slow suite: its run is owed at the close and starts only on the owner's typed
-opt-in. The last four legs on the line are owed because their guards name `tools/govkit/govkit.py`;
-each self-test among them runs outside any pass.
+`govkit selfcheck` runs arm 3e over gov and must stay green. `govkit selftest` holds S4, S5 and S10
+and is a slow suite: its run is owed at the close and starts only on the owner's typed opt-in. The
+legs after it are owed because their guards name a file of §4's estimate. Each self-test among them
+runs outside any pass.
 
 S7's acceptance ledger is a record under this build's `build/` folder, written by the builder, and
 not a product path.
@@ -414,6 +654,12 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · check_des
 The main loop observes the arm RED by a direct check. It runs the arm against a scratch copy of
 `govkit.py` whose skip is restored to the base's kit-directory test, then again with the `continue`
 removed. It observes the arm GREEN against the unit's `govkit.py`.
+
+New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · check_selftest_guard_inputs scans the selftest's source for literal joins, reads every module the run registered from gov or a gov copy, and asserts the govkit selftest guard covers each, with a guard missing drift-audit's kit.toml and run-gates' regen.py staged and a copy-rooted module mapped; red with the guard rendered at 731f3499 · none
+
+The main loop observes this arm RED by a direct check. It calls the arm's functions with the guard of
+the `govkit selftest` row in `git show 731f3499:tools/gate-legs.json`, and the misses name §4's
+census. It observes the arm GREEN against the re-rendered manifest.
 
 ## 8. Open questions
 
@@ -427,6 +673,12 @@ none
   `85bb5374`. The review's composite M1 cure is taken with the registry's names as the "known kit"
   test. The scratch govs that carry `[[gate_leg]]` rows, which that cure reds, are repaired by
   `add_leg_reader`.
+- rev-2 · 2026-12-14 · §1 §2 §3 §4 §5 §6 §7 · S8 S9 S10 S11 S12 · AC10 AC11 AC12 AC13 AC14 · folded
+  the closing diff review `2026-12-14-review-DEPL-dBlankedReceipt-3-closing-diff-round2`, items M1
+  (ids 1, 2) and L1 (id 3), at the class its skeptics named, grounded at `731f3499`. An arm holds the
+  `govkit selftest` guard to the selftest's live inputs, the guard gains §4's 39-path census and the
+  manifest is re-rendered. The catalog-join comments and the runbook sentence state what the join
+  checks.
 
 ## 10. Reuse audit
 
@@ -444,4 +696,17 @@ deviation `2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5`, which admitted 
 narrows, and DEPL-aBenchedProbe-3's spec brief, which records that the selftest builds minimal
 scratch govs and expects selfcheck green over them. That is the population §4's repair keeps green.
 
+Round 2's seams, read at `731f3499`: `tools/run-gates/precommit.py#check_guard_trips`, the runner's
+guard match, with `tools/run-gates/precommit.py#derive_trigger` and
+`tools/run-gates/precommit.py#read_manifest`, called rather than spelled again; and
+`tools/govkit/selftest.py#load_catalog_module`, which loads `precommit.py`.
+`python tools/codebase-map/reuse_lookup.py "whether a leg's guard covers a path, exactly or under a
+guard ending slash"` ranked `check_guard_trips` in `tools/memory-tree/design_lib.py` and in
+`precommit.py`. design_lib's trips a declared directory symmetrically, which a guard check must not
+do. No existing reader derives the modules a process loaded or a suite's literal joins, so for the
+two readings no existing seam fits. The recall probe returned round 2's record and
+KICK-dKeptSession-69 S9, which widened legs' guards by the static closure `py_reads.py` walks.
+
 Recall terms used: `python tools/memory-recall/query.py "which unit graded a cited reader path as missing instead of skipping it as an absent kit in a scratch gov" --terms "absent kit reader skip ungraded scratch gov exempt registry misspelled segment tool root descriptor key"`
+
+Recall terms used, round 2: `python tools/memory-recall/query.py "a selftest guard that omits a module its arms load by file or a kit file whose literal an arm matches" --terms "guard selftest import closure fixture kit.toml load_catalog_module sys.modules literal join reused verdict held leg"`

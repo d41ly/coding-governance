@@ -12,7 +12,7 @@ RED-first observation, its seen-red line and the suite's run are the main loop's
 The arm was also called in process over a scratch gov copy, `$TEMP/dbr3/gc`, a copy of the tree made a
 one-commit repository as `main` makes its own, with `run_selfcheck` stubbed to exit 0: every one of its
 in-process checks printed `ok` and none failed, the plant was restored byte-identically, and the arm
-took about 2 seconds beside the two selfcheck runs it makes. The two real gov-copy selfcheck runs, and
+took a few seconds beside the two selfcheck runs it makes. The two real gov-copy selfcheck runs, and
 so their time against the leg's 11750-second ceiling that §5 leaves UNVERIFIED, are owed to the close:
 a builder runs no selfcheck. §5's sys.modules risk: no arm of `tools/govkit/selftest.py` imports
 `regen`, `product_tests` or `legacy_ledger` by bare name, and `docs_leg.py`'s bare import of
