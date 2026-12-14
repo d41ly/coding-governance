@@ -1,7 +1,7 @@
 ---
 slug: dEarlyRed
 opened: 2026-12-14
-ids: TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7
+ids: TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10
 authorized-by: prompt
 ---
 
@@ -67,11 +67,14 @@ none
 | 5 | `TOOL-dEarlyRed-5` | the attributed bar reads a cached per-leg verdict at origin/main's sha and labels an inherited red INHERITED |
 | 6 | `TOOL-dEarlyRed-6` | the as-built view's deviation count leaves its header |
 | 7 | `TOOL-dEarlyRed-7` | a shipped replay verb: tree-preserving rewrite, trailer edit and hash remap, frozen records skipped by rule |
+| 8 | `TOOL-dEarlyRed-8` | closing review H1: a cached-R hit judges a silent red leg as a live R run does, so it reads DEAD PROBE and never INHERITED |
+| 9 | `TOOL-dEarlyRed-9` | closing review H2: an attribution cache entry is admitted only when the runner itself wrote it, so a planted entry cannot pass an own regression as INHERITED |
+| 10 | `TOOL-dEarlyRed-10` | closing review H3: gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
-ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7
+ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -85,7 +88,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-7 — one shipped replay verb: a tree-preserving rewrite of a branch that edits one commit's trailer, then a hash remap of the records that skips the frozen ones by rule](spec/2026-12-14-spec-TOOL-dEarlyRed-7.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 45 bound to this build, across 3 record folder(s).
+Records: 47 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -110,7 +113,8 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md`, `2026-12-14-prompt-TOOL-dEarlyRed-2-2-spec-writer.md` and 5 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md`, `2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md` and 6 more under prompts/ |
+| reviews | `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md` and 21 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md`, `2026-12-14-build-TOOL-dEarlyRed-5-widen-6.md` and 4 more under build/ |
