@@ -677,7 +677,7 @@ def run_hygiene_three(script, root) -> str:
 
 
 def check_convention_part(top) -> tuple:
-    """AC9 (TOOL-dLinkedLibrary-52 S18): a scratch clone tracks `memory/map/conventions/x.reuse.toml` under a map
+    """AC9 (TOOL-dLinkedLibrary-52 S18): a scratch clone tracks a `conventions/x.reuse.toml` part under a map
     at `memory/map`; hygiene check 3 is silent over it, and a copy of this kit whose check 3 lacks
     `D:conventions` names the part, so the staged probe can fail."""
     import shutil

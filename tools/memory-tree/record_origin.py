@@ -260,7 +260,7 @@ FIXTURE_BARE = "memory/builds/dNew/build/2026-01-01-build-bare.md"
 
 def build_fixture(top, plant) -> pathlib.Path:
     """The plant's repository at `top/repo`: a tree commit, the subject's change committed naming its unit,
-    then the record under `memory/builds/dNew/` serving that unit, its origin line the plant's, landed by a
+    then the record in the scratch build `dNew`'s folder serving that unit, its origin line the plant's, landed by a
     commit naming `TOOL-dNew-1`; `of` lands a second record with no line beside it."""
     unit, source, origin, _rc, _needle = PLANTS[plant]
     root = pathlib.Path(top, "repo")
