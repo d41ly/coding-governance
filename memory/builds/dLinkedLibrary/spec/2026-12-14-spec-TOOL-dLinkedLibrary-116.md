@@ -1,6 +1,6 @@
-# TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a re-read budget row, a contained bench removal
+# TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a contained bench removal
 
-**Status:** INPROGRESS · rev-3 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-4 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,6 +12,8 @@
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-4-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-116-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-5-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-116-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-6-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev2-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev2-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev3-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev3-brief.md) | journal | — |
@@ -24,11 +26,12 @@
 
 Close the four minor findings of the closing diff review's round 1,
 `memory/builds/dLinkedLibrary/reviews/2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md`:
-M1 (id 2), M2 (id 3), M3 (id 5) and L1 (id 1). Each closes by a mechanism where one exists. The
-`reuse-probed` item and the reuse slot read one grade of a scout record. The record-kinds leg reds a
-row whose writer program is not in the tree. The `adopt program selftest` budget row is re-declared
-from one reading. The bench refuses a case field that could steer its tree removal. The removal's
-bug class is catalogued.
+M1 (id 2), M2 (id 3) and L1 (id 1) close here, and M3 (id 5) is handed to a new unit of this build
+(section 8 F5 and F6). Each closes by a mechanism where one exists. The `reuse-probed` item and the
+reuse slot read one grade of a scout record. The record-kinds leg reds a row whose writer program is
+not in the tree. The bench refuses a case field that could steer its tree removal. The removal's bug
+class is catalogued. The `adopt program selftest` budget row is left as it stands: its re-reading
+moves to the new unit that brings the `ci-census` plant back under its leg's ceiling.
 
 ## 2. Scope (IN)
 
@@ -98,13 +101,14 @@ bug class is catalogued.
   basename of a tracked file. A miss reds the row and names the program. The module docstring's
   "WHAT IT DOES NOT CHECK" paragraph says the arm resolves the program and still never runs it. A
   `writer-gone` plant joins `PLANTS` and `run_selftest`'s want table. Observed by AC5 and AC6.
-- **S8** — The `adopt program selftest` row of `tools/run-gates/selftest-budgets.txt` is re-declared
-  from one reading. Each plant of `tools/memory-tree/adopt_program.py@0282fe3a1:1061` runs once, one at a time,
-  by `python tools/memory-tree/adopt_program.py --fixture --plant <plant>`, on the pass's node over
-  its base. The budget is the sum of those seconds, times 1.5, rounded up and floored at 60 (PINNED,
-  the file's header rule). The row's text is rewritten whole as one ESTIMATE naming each plant's
-  seconds, the node, the date and the base. That replaces the unit 47 reading and the proxies units 71
-  and 72 stacked onto it. No stale-row check joins the budget leg (section 8 F2). Observed by AC7.
+- **S8** — This unit leaves the `adopt program selftest` row of `tools/run-gates/selftest-budgets.txt`
+  as it stands at the pass's base, and runs no plant of `tools/memory-tree/adopt_program.py#PLANTS`.
+  The `ci-census` plant can no longer be read inside a pass: it projects to about 40 minutes (PINNED,
+  the rev-4 brief's R1), and a pass's command is bounded at 600000 ms (PINNED, the same R1).
+  The plant also puts the leg above its ceiling (section 8 F6). The re-reading moves to the new unit that F6 calls for, after it
+  cuts the plant's cost. That unit takes one reading of every plant and rewrites the row whole, which
+  replaces the unit 47 reading and the proxies units 71 and 72 stacked onto it (section 8 F5). No
+  stale-row check joins the budget leg (section 8 F2). Observed by AC7.
 - **S9** — The bench validates the fields it builds paths from. `read_cases` checks each case's
   `slug`, `short` and `repo` as one plain path segment, matching `[A-Za-z0-9][A-Za-z0-9._-]*` whole.
   `run_bench` exits 2 naming the case id and the field before any clone is checked or any tree is
@@ -124,8 +128,11 @@ bug class is catalogued.
 
 - No stale-row arm in `run-selftests.sh --check` (section 8 F2). The class stays a checklist class,
   `memory/gotchas/budget-row-not-remeasured-after-added-arms.md`.
-- No re-reading of any budget row but `adopt program selftest`. In particular, the unattended shard
-  rows stay as they are, since S4 adds no driver call.
+- No re-reading of any budget row. The `adopt program selftest` row's re-reading belongs to the new
+  unit of section 8 F6, and the unattended shard rows stay as they are, since S4 adds no driver call.
+- No change to `tools/memory-tree/adopt_program.py` or to `tools/gate-legs.json`. Cutting the
+  `ci-census` plant's cost is the new unit's mechanism, and the leg's ceiling is the owner's to move
+  (section 8 F6).
 - No change to `gen_build_index.py --reuse-scouts`, its row grammar or its order.
 - No change to the slot's three printed states, `reuse.delivery`, or `handoff.py`'s call of `--slot`.
 - No slug grammar from `.governance/policy.toml` in the bench. Its cases name other repositories, and
@@ -145,6 +152,11 @@ bug class is catalogued.
 - **hands-off** external — the main loop's close of this build, again. Before the close's bar on node a,
   it asks `python tools/roles/handoff.py owner-question --kind owner-write` for the disposal of node a's
   pocket (section 4, "Migration"), and runs the bar only once AC11's close half holds.
+- **hands-off** external — a new unit of this build, added by the main loop's
+  `--rescope dLinkedLibrary --act add` (section 8 F6). It cuts the `ci-census` plant's wall clock so the
+  `adopt program selftest` leg fits its ceiling of 1672 s (PINNED, `tools/gate-legs.json`), keeping every
+  case's assertion. It then re-declares that leg's budget row from one reading (section 8 F5). Until it
+  lands, the close's bar is likely to time that leg out.
 
 ## 4. Design
 
@@ -254,9 +266,9 @@ path inside a target's git directory (section 8 F4).
 ### Rollout
 
 The work is one pass, sequenced at order 3, its status header's. It shares
-`memory/map/generated/symbols.json` with TOOL-dLinkedLibrary-113 and
-`tools/run-gates/selftest-budgets.txt` with TOOL-dLinkedLibrary-115. Both were CLOSED at `0af9a4e79`.
-The pass re-reads both files as they stand at its base.
+`memory/map/generated/symbols.json` with TOOL-dLinkedLibrary-113, CLOSED at `0af9a4e79`, and the pass
+re-reads that file as it stands at its base. It no longer writes `tools/run-gates/selftest-budgets.txt`
+(S8), so it shares no budget row with TOOL-dLinkedLibrary-115 or with the new unit of section 8 F6.
 
 ### Files touched (estimate)
 
@@ -272,7 +284,6 @@ The pass re-reads both files as they stand at its base.
 - `memory/HYGIENE.md`: S6
 - `memory/project/dead-path-waivers.txt`: S6, its two rows keying the deleted lines
 - `tools/memory-tree/record_kinds.py`: S7
-- `tools/run-gates/selftest-budgets.txt`: S8
 - `memory/gotchas/tree-removal-path-from-an-unvalidated-input.md`: S10
 - `memory/gotchas/INDEX.md`: S10, rendered by `gotchas.py --write`
 - `memory/map/generated/symbols.json`: regenerated by `gen_map.py --write`, since S1, S2, S7 and S9 add
@@ -306,7 +317,9 @@ The pass re-reads both files as they stand at its base.
   reads the `record-kinds` leg red, naming the entry and the move, and this build's close cannot run
   its bar until the owner has answered the owner-write ask. A session on `main` can re-create the pocket
   before the landing, and the ask is then made again. Nodes b, c and d read the same red after pulling
-  the landing, until their owner disposes of the pocket there.
+  the landing, until their owner disposes of the pocket there. The `adopt program selftest` leg is
+  likely to time out at this build's close until the new unit of section 8 F6 lands; this unit neither
+  causes nor closes that red, and it hands it off (section 3).
 - testing — the `slot` and `bench` plants of `house_index.py`, the `writer-gone` plant, and the
   `reuse-probed` block of `unattended.test.sh`.
 - migration — no tracked data moves, and reverting the pass's commit undoes the row's deletion. The pass
@@ -355,23 +368,22 @@ The pass re-reads both files as they stand at its base.
   place, it reds `row reuse-lookups` naming `reuse_lookup.py`, and no other row.
   Red when: the arm reds a second row of the real tree, or reds none on the seeded instance.
   figure: one red over 58 graded rows, PINNED by the probe of 2026-12-14 at `0305f1b7e`.
-- **AC7** — When `grep -P "^adopt program selftest\t" tools/run-gates/selftest-budgets.txt` runs after
-  the pass, the row names the seconds of each plant of `tools/memory-tree/adopt_program.py@0282fe3a1:1061`.
-  Its budget equals the sum times 1.5, rounded up and floored at 60. Its text names the node, the date
-  and the base, and holds no `PINNED proxy scaled` clause.
-  Red when: the row keeps the stacked proxies, misses a plant, or its arithmetic disagrees with its
-  text.
-  cost: the plants run one at a time, about ten minutes, PINNED by the unit 47 reading of 557.1 s in
-  the row at base.
-  figure: DERIVED from the pass's own reading.
+- **AC7** — When `git diff --stat <the pass's base> <the pass's commit> -- tools/run-gates/selftest-budgets.txt tools/memory-tree/adopt_program.py tools/gate-legs.json`
+  runs after the pass, it prints nothing: the `adopt program selftest` row, the plants and the leg's
+  ceiling stand as they did at the pass's base, and the pass's own commands ran no plant.
+  Red when: the pass rewrites the row from a reading it cannot take inside its 600000 ms bound
+  (PINNED, the rev-4 brief's R1), prices the `ci-census` plant as a projection, or moves the ceiling the owner holds (section 8 F5 and F6).
 - **AC8** — When `python tools/codebase-map/house_index.py --fixture --plant bench` runs, it exits 0,
   and its new arms each see `--bench` exit 2 naming the case id and the field. Three cases are run: a
-  case whose `slug` is `../../x`, one whose `short` is `../h`, and one whose `repo` is `..`. In each,
-  no `--out` directory exists afterwards and a sentinel directory where `../../x` resolves is intact.
-  In-process, `check_inside` refuses `<top>/memory/builds/../../x` and admits
-  `<top>/memory/builds/a`.
-  Red when: a traversal field reaches `build_bench_tree` or `shutil.rmtree`, or the containment check
-  admits a path outside the builds folder.
+  case whose `slug` is `../../x`, one whose `short` is `../h`, and one whose `repo` is `..`. Before
+  them the plant makes a sentinel directory `<top>/x/kept`, beside the `--out` directory `<top>/out` and
+  outside it. In each case, `<top>/out` does not exist afterwards, so no tree was built and nothing under
+  it was removed, and `<top>/x/kept` is intact. The sentinel stands outside `--out` because the folder
+  where `../../x` resolves, `<top>/out/<short>/<repo>/x`, lies under `--out`, which the first half wants
+  absent. In-process, `check_inside` refuses `<top>/memory/builds/../../x` and the builds folder
+  itself, and admits `<top>/memory/builds/a`.
+  Red when: a traversal field reaches `build_bench_tree` or `shutil.rmtree`, the sentinel is gone, or
+  the containment check admits a path outside the builds folder or the folder itself.
 - **AC9** — When `python tools/memory-tree/gotchas.py --for-paths tools/codebase-map/house_index.py`
   runs, its checklist lists `tree-removal-path-from-an-unvalidated-input`, and
   `python tools/memory-tree/gotchas.py --check` exits 0.
@@ -419,7 +431,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   commit to its suite's argv file. Of 141 rows (PINNED, that probe), 115 cite no base, 9 cite a sha
   naming no commit here, and the 16 that resolve are all stale (PINNED, that probe). No row's text
   separates "added cases" from any other edit. Options: (a) no arm; the class stays the catalogued
-  checklist class `budget-row-not-remeasured-after-added-arms`, and S8 re-reads this instance; (b) the
+  checklist class `budget-row-not-remeasured-after-added-arms`, and the new unit of F6 re-reads this
+  instance; (b) the
   arm as probed, which reds 16 rows outside this unit's write set on its first run (veto 1, the budget
   leg in section 7, and veto 3, a re-reading of 16 suites) and grades nothing for 124 rows, an empty
   population read as coverage; (c) the arm with the 16 seeded as exemptions, an exemption read as
@@ -466,6 +479,61 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   nothing and acts on no node: every disposal is the owner's, held as the owner-write ask.
   options: (a) row deleted, owner disposes per node > (b) re-homed to another row · pick: (a) row deleted, owner disposes per node · admitted-by: principle.p18
   widens: none · relaxes: none
+- **F5 — Who takes the `adopt program selftest` reading, and how is `ci-census` priced?** Re-decided at
+  rev-4 on the rev-4 brief's R1. The `ci-census` plant builds 51 scratch trees (DERIVED, the builder's
+  in-process count at `e8319f496`) at about 44 s a tree after about 200 s of setup (PINNED, the builder's
+  return), so it projects to about 40 minutes. The unit 47 reading of it was 79.1 s (PINNED, the row at
+  base), and units 86 to 102 grew it (DERIVED, `git log b0836ca38..e8319f496 -- tools/memory-tree/adopt_program.py`).
+  A pass's command is bounded at 600000 ms (PINNED, the rev-4 brief's R1), so no pass can read it.
+  The other eight plants sum to 311.7 s (PINNED, the builder's return over `e8319f496`). Options:
+  (a) scope: this unit leaves the row and runs no plant. The new unit of F6 takes the one reading inside
+  its own pass, after its cost cut and before the close's bar, every plant then under the pass's bound,
+  and rewrites the row whole. AC7 observes that this pass changed neither the row, the plants nor the
+  ceiling. No reading is taken twice, and none goes stale;
+  (b) the pass reads the eight plants and prices `ci-census` as an ESTIMATE, its per-tree rate over 51
+  trees plus setup, about 2444 s (DERIVED, 200 + 44 x 51). The budget would then be about 4134 s
+  (DERIVED, (311.7 + 2444) x 1.5, rounded up). AC7 would observe that arithmetic. The figure is a
+  projection from 9 of 51 trees (PINNED, the builder's stopped run), not the one reading S8 was written
+  to restore. And F6's cost cut makes it stale on landing, which is the instance of
+  `budget-row-not-remeasured-after-added-arms` this unit set out to close, so a second re-reading is
+  left as a follow-up;
+  (c) the main loop, or an owner-run command, takes the `ci-census` reading in the background before the
+  close's bar, and a pass writes it into the row. It costs about 40 minutes on node a and an extra
+  dispatch, and it measures the plant before F6's cut, so it goes stale like (b). An owner-run reading
+  is also an owner turn the mandate does not need to spend.
+  (a) satisfies AC7 in this pass and leaves no follow-up beyond the unit F6 already adds, so it ranks
+  above (b), which ranks above (c), the more costly of the two with the same follow-up.
+  RESOLVED (agent, 2026-12-14, delegated): (a), the most feature-rich survivor. It is a scope move within
+  this build, by `doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`.
+  options: (a) the new unit reads after its cut > (b) ci-census priced per tree > (c) the main loop reads before the bar · pick: (a) the new unit reads after its cut · admitted-by: principle.p18
+  widens: none · relaxes: none
+- **F6 — How does this build close the `adopt program selftest` leg's projected ceiling breach?** The
+  projected leg cost, about 2756 s (DERIVED, 311.7 + 2444 from F5), is above the leg's ceiling of 1672 s
+  (PINNED, `tools/gate-legs.json`). The close's bar would time the leg out whatever the budget row says,
+  and that red is this build's own. Options:
+  (a) a new unit of this build, added by the main loop's `--rescope dLinkedLibrary --act add` under the
+  adoption rule of `memory/guides/UNATTENDED-PROTOCOL.md` section 11, cuts the `ci-census` plant's wall
+  clock below the ceiling. It keeps every case's assertion, for example by planting several cases in one
+  scratch tree, and then takes F5's reading. The leg costs less and no ceiling moves, so nothing this
+  repository measures gets worse. If its cut cannot fit the ceiling, its own fork on the ceiling goes to
+  the owner;
+  (b) this unit raises the leg's `ceiling` in `tools/gate-legs.json` above the projection. That relaxes a
+  gate's hang bound, and a declared ceiling is the owner's to move unless its file states which rows a
+  run may raise (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`).
+  `tools/gate-legs.json` states none, so the delegated mandate cannot make this pick (veto 2). It would
+  relax the leg's ceiling of 1672 s (PINNED, `tools/gate-legs.json`);
+  (c) this unit cuts the plant's cost itself. That adds a second mechanism, and
+  `tools/memory-tree/adopt_program.py`, to a unit whose other scope is built and probed green (the
+  rev-4 brief's R4), against `doc.build-method#m2-the-spec-set-decompose-detect-classify-act`'s one
+  mechanism per spec. It satisfies what (a) does but reopens this unit's review scope;
+  (d) hold the breach as an owner ask. It leaves the close's bar red until the owner answers, and it
+  spends an owner turn on a cut the build's own scope can make.
+  (a) is the most feature-rich survivor: it closes the breach and F5's reading with no follow-up and no
+  owner turn. (c) ranks below it for the reopened scope, and (d) below that.
+  RESOLVED (agent, 2026-12-14, delegated): (a). No ceiling moves, so the pick relaxes nothing. The new unit
+  is named in this revision's return for the main loop to add, with no id until the roster allocates it.
+  options: (a) a new unit cuts the plant's cost > (c) this unit cuts it > (d) an owner ask · pick: (a) a new unit cuts the plant's cost · admitted-by: principle.p18
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -493,6 +561,16 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   lines and AC11 are re-stated to agree, and AC11 splits into a pass half and a close half. Section 3
   gains the close's owner-write hand-off edge. Files touched gains no file. R2: S1, S2, S3, S4, S5, S7
   and S9 are unchanged. R3: S8 is unchanged.
+- rev-4 · 2026-12-14 · S8 · §1 · §3 · §4 · §5 · §8 · §10 · AC7 · AC8 · from the rev-4 brief
+  2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev4-brief, on the builder's hand-back from run
+  `wf_ebc4078c-f3d`. R1: S8 and AC7 are re-decided by the new section 8 F5 to (a). This unit leaves the
+  `adopt program selftest` row and runs no plant, and AC7 observes that. The title, section 1, the Rollout,
+  section 3's non-goals, F2's option (a) and section 10 are re-stated to agree, and Files touched drops
+  `tools/run-gates/selftest-budgets.txt`. R2: the new section 8 F6 resolves to (a), a new unit of this
+  build that cuts the `ci-census` plant's cost and takes the reading; section 3 gains its hands-off edge,
+  and section 5's risks line names the leg's red until it lands. No pick relaxes a ceiling, and Files
+  touched gains no file. R3: AC8 is re-stated with its sentinel at `<top>/x/kept`, outside `--out`, and
+  admits the built plant's refusal of the builds folder itself. R4: S1 to S7, S9 and S10 are unchanged.
 
 ## 10. Reuse audit
 
@@ -509,13 +587,12 @@ The seams extended are:
 - `tools/codebase-map/house_index.py#run_bench` and `tools/codebase-map/house_index.py#read_cases`;
 - `tools/memory-tree/record_kinds.py#check_row`'s row loop, which the new arm sits beside in
   `check_record_kinds`, and the plant table `tools/memory-tree/record_kinds.py#PLANTS`;
-- the proxy-reading practice of units 47, 71 and 72 in the `adopt program selftest` row;
 - the catalogue `memory/gotchas/`.
 
 Every claim above was read in source at `0305f1b7e`. `python tools/memory-tree/gotchas.py --for-paths`
 over the four product paths selected 35 classes (PINNED, 2026-12-14), among them
-`two-answers-to-one-question` and `budget-row-not-remeasured-after-added-arms`, the two this unit acts
-on.
+`two-answers-to-one-question`, which this unit acts on, and `budget-row-not-remeasured-after-added-arms`,
+whose instance it hands to the new unit of section 8 F6.
 
 The recall probe answered nothing: `python tools/memory-recall/query.py` outran a 400-second bound
 twice and printed no line (PINNED, 2026-12-14). Composing the terms is the costly half, so they are
