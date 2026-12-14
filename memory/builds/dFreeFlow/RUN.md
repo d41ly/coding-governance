@@ -9,12 +9,22 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+asks-at-landing: TOOL-dFreeFlow-5=OPEN TOOL-dFreeFlow-6=OPEN TOOL-dFreeFlow-7=OPEN TOOL-dFreeFlow-8=OPEN TOOL-dFreeFlow-9=OPEN TOOL-dFreeFlow-10=OPEN TOOL-dFreeFlow-11=OPEN TOOL-dFreeFlow-12=OPEN TOOL-dFreeFlow-16=OPEN TOOL-dFreeFlow-17=OPEN TOOL-dFreeFlow-18=OPEN TOOL-dFreeFlow-19=OPEN
+units-at-landing: TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15
+hold-run: 
+hold-streak: 1 · at 4c0a6a6e
+resume-owed: none · owner
+held-at: 2026-12-14T08:51:30Z
+hold-reason: all seven units are built and closed; the landing waits on four parked owner decisions: a replay of this branch so red-fix ecf7bbdb names an exact leg, the date-cutoffs row correction, the shell rows the new suite arms grew, and roles suite arms 8 and 31
+hold-until: owner
+hold-code: owner-decision
+held-from: BUILDING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: c9e179d518d2ca268d7cf1d23b3186d9826cf2fa · park · 0 touching
+refreshed-at: c9e179d518d2ca268d7cf1d23b3186d9826cf2fa · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: b87cd0976ac67dbfa34ae6a646a487155a6cd5e3
-phase: BUILDING
+witness: 4c0a6a6e8abbdb7c7c4b5d4b2b012f1a4b14ab54
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/silly-heisenberg-a9d159
@@ -110,3 +120,7 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T08:50:15Z decision · item Shrink or widen the shell rows the new suite arms grew · reason portability and shell hygiene red on adopt-roles.test.sh and five unattended-kit shell files past their shrink-only rows, plus three unregistered fork idioms; options: move the arms' logic to Python, or widen each row through the ledger with its reason; ledger widenings of a shrink-only check were refused unattended
 
 2026-12-14T08:50:18Z decision · item Fix roles suite arms 8 and 31 · reason adopt-roles.test.sh fails 4 of 277 arms: arm 31 expects 4 unit tags where the tree resolves 5, plus ac4b and ac6a, and arm 8's roster line count; diagnosing needs the suite rerun, which the gate guard allows only at VERIFYING with the owner's slow suites: opt-in
+
+2026-12-14T08:51:32Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dFreeFlow && bash tools/push-main.sh --land --slug dFreeFlow && bash tools/unattended/unattended.sh --settle dFreeFlow
+
+2026-12-14T08:51:32Z hold · item owner-decision · reason until owner · reaped 71664884 · resume none(owner)
