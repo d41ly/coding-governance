@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-114 — a red fix's leg must be seen green whole at or after its fix before the close meets gates-green
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 2 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 2 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-114-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-114-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-114-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-114-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-114-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-114-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-114-rev2-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-114-rev2-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-114-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-114-spec-brief.md) | journal | — |
@@ -32,25 +34,27 @@ VERIFYING, where the flagged bar runs on the owner's typed opt-in.
 
 ## 2. Scope (IN)
 
-Preconditions this unit calls and does not build, each read at `3ebf5bc67` unless a unit is named:
+Preconditions this unit calls and does not build, each read again at `88f70604a` unless a unit is named:
 
 | Precondition | Where | Built by | The shape this unit relies on |
 |---|---|---|---|
 | the Rerun forms and their parser | `tools/memory-tree/build_records.py#read_rerun` | TOOL-dLinkedLibrary-112 S2 | `green · run <run id> · head <40-hex>` parses as `("green", run, head)`, `OWED · VERIFYING · <reason>` as `("owed", "VERIFYING", reason)`, any other text as `("legacy", value)` |
-| the ledger row | `tools/memory-tree/build_records.py#read_ledger_row` | TOOL-dLinkedLibrary-112 S1 | `(root, leg)` to `{"status", "run", "head"}` from the worktree's `gate-ledger.tsv`, or None |
+| the ledger row | `tools/memory-tree/build_records.py#read_ledger_row` | TOOL-dLinkedLibrary-112 S1 | `(root, leg)` to `{"status", "run", "head"}` from the worktree's `gate-ledger.tsv`, or None; `status` is field 3 unchecked, any one token |
+| the ledger's statuses | `tools/run-gates/run-gates.sh#runleg` and the ledger block at `tools/run-gates/run-gates.sh@88f70604a:6080` | the runner | `runleg` writes `ok`, `fail` or `timeout`; the ledger block writes `retried` for a retry that exited 0 and the retry's own `fail` or `timeout` otherwise; a guard-skipped leg writes no row and keeps its earlier one, so no `skip` status exists |
 | the records | `tools/memory-tree/build_records.py#read_records` with `tools/memory-tree/build_records.py#read_red_fix` | TOOL-aNimbleMend-9 | every tracked red-fix record with `Leg`, `Commit`, `Rerun`, `build`, `id` and `malformed` |
 | the leg manifest | `tools/memory-tree/routed_commits.py#resolve_leg_manifest` | TOOL-aNimbleMend-15 | the conf's `LEG_MANIFEST`, else `gate-legs.json` beside the run-gates kit; a row whose `chunk` reads `selftests` is a held leg |
 | the close's bar item | `tools/unattended/unattended.sh#dod_met`, its `gates-green` arm | TOOL-dDerivedDocket-24 and its line | its MET returns: a `covered` close that ran no bar, a bar exiting 0, and the `land` row of `read_gates_record`; the bar has finished and written the ledger before each |
 | the VERIFYING notice | `tools/unattended/unattended.sh#verb_phase` and `tools/unattended/unattended.sh#print_resume_orientation` | TOOL-dAlignedCarrier-6 | each calls `print_selftests_owed` on VERIFYING, report only |
-| the sibling-kit call | `tools/unattended/unattended.sh@3ebf5bc6:17663` | the recommendation unit | `resolve_kit_dir "$py" memory-tree build_records.py "$KIT_DIR"`, then `run_bounded "$py" -B …/build_records.py` |
+| the sibling-kit call | `tools/unattended/unattended.sh@88f70604a:17663` | the recommendation unit | `resolve_kit_dir "$py" memory-tree build_records.py "$KIT_DIR"`, then `run_bounded "$py" -B …/build_records.py` |
 
 - **S1** — A verb, `build_records.py seen red-fix --build <slug> --base <rev> [--root <path>]`, through
   a new `check_red_fix_seen(root, build, base)`. Its population is every tracked red-fix record of
   `build` whose `Commit` is a descendant of `base` and an ancestor of or equal to `HEAD`. Each record
   is SEEN when its `Rerun` parses green with a head at or after its `Commit` and on `HEAD`'s history,
   or when `read_ledger_row` for its `Leg` reads `ok` or `retried` with such a head. Otherwise it is
-  RED when the ledger row is a red status with such a head, and OWED in every other case. Observed by
-  AC1 and AC2.
+  RED when the ledger row reads `fail` or `timeout` with such a head, and OWED in every other case: no
+  row, a head before the fix or off `HEAD`'s history, or a status the runner does not write (section 8
+  F4). Observed by AC1 and AC2.
 - **S2** — The verb's output and exit. One line per record, then the summary as the last line. Exit 0
   when every record is SEEN, 1 when any is OWED or RED, 2 where git, the records or the manifest
   cannot be read, naming which. Observed by AC1 and AC3.
@@ -75,8 +79,10 @@ Preconditions this unit calls and does not build, each read at `3ebf5bc67` unles
   scratch repository holding a base, fix commits of one build after it and a fix before it,
   their records written through the door, and a planted ledger, it runs the verb over: a record
   whose `Rerun` is green; an OWED record the ledger answers `ok` after its fix; an OWED record the
-  ledger answers `fail` after its fix; an OWED record of a held leg with no row; and the fix before
-  the base, which is outside the population. It prints `build-records: PASS red-fix-seen` or one
+  ledger answers `fail` after its fix; an OWED record the ledger answers `ok` at the base, a head
+  before its fix; an OWED record the ledger answers `fail` at a side commit that descends from its fix
+  and is off `HEAD`'s history; an OWED record of a held leg with no row; and the fix before the base,
+  which is outside the population. Each case is its own leg, since the ledger holds one row a leg. It prints `build-records: PASS red-fix-seen` or one
   `FAIL` line per case that did not hold. Observed by AC1 and AC2.
 - **S6** — The page: `help/red-fix-lane.md` gains the verb, its states and the close's reading of it,
   and `tools/govkit/usage.toml` a `build_records.py#seen` row with its flags. Observed by AC5.
@@ -112,8 +118,13 @@ check 31 owns its repair. The range test is `git merge-base --is-ancestor`, call
 |---|---|
 | `read_rerun` green, head descends from `Commit` and is on `HEAD`'s history | SEEN, evidence `record run <id>` |
 | ledger row `ok` or `retried`, head descends from `Commit` and is on `HEAD`'s history | SEEN, evidence `ledger run <id>` |
-| ledger row of any other status, head descends from `Commit` | RED, reason `its last run was <status> at <head8>` |
+| ledger row `fail` or `timeout`, head descends from `Commit` and is on `HEAD`'s history | RED, reason `its last run was <status> at <head8>` |
 | anything else | OWED, reason the record's own OWED reason, or `no green at or after the fix` for a legacy value |
+
+The RED row and S1 state one rule (section 8 F4): a red status, `fail` or `timeout`, the two the
+runner writes for a leg that did not pass, at a head both after the fix and on `HEAD`'s history. A
+row that misses either head clause says nothing about this branch at or after the fix, and a status
+the runner does not write says nothing about a run, so each reads OWED.
 
 The `held` or `bar` column reads the leg's manifest row `chunk`. A leg the manifest no longer holds
 reads `bar` and is graded the same, since its record still names a fix.
@@ -198,9 +209,11 @@ leg are OWED until the flagged bar runs it green, which is the finding's instanc
 
 - **AC1** — When `python tools/memory-tree/build_records.py --fixture --plant red-fix-seen` runs, it
   exits 0 printing `build-records: PASS red-fix-seen`, the green-record and ledger-`ok` cases read
-  `SEEN`, the ledger-`fail` case reads `RED`, the held no-row case reads `OWED · held`, and the fix
+  `SEEN`, the ledger-`fail` case reads `RED`, the ledger-`ok`-at-the-base case and the
+  ledger-`fail`-off-`HEAD` case read `OWED`, the held no-row case reads `OWED · held`, and the fix
   before the base is not printed.
-  Red when: a red ledger row or a legacy Rerun reads SEEN, or the base bound is not applied.
+  Red when: a red ledger row, a legacy Rerun or a green row at a head before its fix reads SEEN, a red
+  row off `HEAD`'s history reads RED, or the base bound is not applied.
 - **AC2** — When the `red-fix-seen` plant runs its exit cases, the verb exits 0 over a range whose records
   are all SEEN and 1 over one holding an OWED record, its last line the `red-fix seen` summary.
   Red when: an OWED record leaves the exit at 0.
@@ -226,7 +239,7 @@ leg are OWED until the flagged bar runs it green, which is the finding's instanc
 
 `memory hygiene` · `memory-hygiene self-test` · `policy fixtures` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `adopt program selftest` · `adopt instructions selftest` · `scratch-guard self-test` · `tier2-review self-test` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `docs` · `help page commands` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 · a `--fixture --plant red-fix-seen` call beside the `red-fix-join` one, its failing case staged by `check_red_fix_seen` reading a ledger row's status without its head · none
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 · a `--fixture --plant red-fix-seen` call beside the `red-fix-join` one, its failing case staged by `check_red_fix_seen` reading a ledger row's status without its head, under which the ledger-`ok`-at-the-base case reads SEEN where it must read OWED and the plant prints its `FAIL` line and exits 1 · none
 
 ## 8. Open questions
 
@@ -256,6 +269,17 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 · a `
   RESOLVED (agent, 2026-12-14, delegated): (a), the one survivor.
   options: (a) the carrier sentence handed to the owner · pick: (a) the carrier sentence handed to the owner · admitted-by: principle.p18
   widens: none · relaxes: none
+- **F4 — Which ledger reading is RED?** Options: (a) a `fail` or `timeout` row at a head after the
+  fix and on `HEAD`'s history, every other non-green reading OWED; (b) any status but `ok` or
+  `retried` at a head after the fix, on `HEAD`'s history or not, as rev-1's table read. The runner
+  writes `ok`, `retried`, `fail` and `timeout` alone (the section 2 table), so (b) differs where a row
+  sits off `HEAD`'s history or holds a token no runner wrote. A red run off `HEAD`'s history is no
+  run of this branch's fix, so calling it RED tells the run to fix a leg it has not seen fail, which
+  misdirects S3's remedy (veto 1). Both options exit 1 for every non-SEEN record, so the close's
+  verdict is the same and only the remedy line differs.
+  RESOLVED (agent, 2026-12-14, delegated): (a), the one survivor; S1 and the section 4 table state it.
+  options: (a) fail or timeout on HEAD's history after the fix · pick: (a) fail or timeout on HEAD's history after the fix · admitted-by: principle.p18
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -263,6 +287,12 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 · a `
   items R1 and R2, closing finding 2 (HIGH) of the review record
   2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2, read at the head `3ebf5bc67`, with
   TOOL-dLinkedLibrary-112 rev-1's Rerun forms as the contract.
+- rev-2 · 2026-12-14 · from the rev-2 brief 2026-12-14-prompt-TOOL-dLinkedLibrary-114-rev2-brief, after the
+  builder's hand-back from run `wf_6bcf12ac-c03`, read at the head `88f70604a`: R1, one RED rule, a
+  `fail` or `timeout` row after the fix and on `HEAD`'s history, stated alike in S1 and the section 4
+  table, with the ledger's statuses as a section 2 precondition (section 8 F4); R2, two S5 and AC1
+  cases, a green row at the base and a red row off `HEAD`'s history, both OWED, and the New arm's
+  failing case restated so the plant reds under it; every section 2 precondition read again at the head.
 
 ## 10. Reuse audit
 
