@@ -26,31 +26,31 @@ DETAIL = "The leg read verb offenders 1449 over pin 1448: spawn50.\n\n"
 HEX = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{7,40}(?![0-9A-Za-z])")
 
 
-def git(*a, inp=None):
+def run_git(*a, inp=None):
     r = subprocess.run(["git", *a], input=inp, capture_output=True)
     if r.returncode:
         sys.exit("git %s failed: %s" % (" ".join(a), r.stderr.decode(errors="replace")))
     return r.stdout
 
 
-def commits(base):
-    return git("rev-list", "--reverse", "--topo-order", base + "..HEAD").decode().split()
+def read_commits(base):
+    return run_git("rev-list", "--reverse", "--topo-order", base + "..HEAD").decode().split()
 
 
-def remap_text(text, mapping):
+def set_hashes(text, mapping):
     """Each hex token that prefixes exactly one rewritten commit becomes the same-length prefix of its new hash."""
-    def one(m):
+    def derive_hash(m):
         t = m.group(0)
         hits = [o for o in mapping if o.startswith(t)]
         return mapping[hits[0]][:len(t)] if len(hits) == 1 else t
-    return HEX.sub(one, text)
+    return HEX.sub(derive_hash, text)
 
 
-def write(base, out):
-    target = git("rev-parse", "--verify", "ecf7bbdb6^{commit}").decode().strip()
+def write_replay(base, out):
+    target = run_git("rev-parse", "--verify", "ecf7bbdb6^{commit}").decode().strip()
     mapping, started = {}, False
-    for old in commits(base):
-        raw = git("cat-file", "commit", old).decode("utf-8")
+    for old in read_commits(base):
+        raw = run_git("cat-file", "commit", old).decode("utf-8")
         if old == target:
             if OLD_TRAILER not in raw:
                 sys.exit("the trailer to rewrite is not in %s" % old)
@@ -63,16 +63,16 @@ def write(base, out):
         hdr, _, msg = raw.partition("\n\n")
         hdr = "\n".join(("parent " + mapping.get(l[7:], l[7:])) if l.startswith("parent ") else l
                         for l in hdr.split("\n"))
-        msg = remap_text(msg, mapping)
-        new = git("hash-object", "-t", "commit", "-w", "--stdin", inp=(hdr + "\n\n" + msg).encode("utf-8"))
+        msg = set_hashes(msg, mapping)
+        new = run_git("hash-object", "-t", "commit", "-w", "--stdin", inp=(hdr + "\n\n" + msg).encode("utf-8"))
         mapping[old] = new.decode().strip()
         print(old[:12], mapping[old][:12], raw.partition("\n\n")[2].split("\n", 1)[0][:70])
     json.dump(mapping, open(out, "w", encoding="utf-8"), indent=1)
 
 
-def remap(path):
+def set_records(path):
     mapping = json.load(open(path, encoding="utf-8"))
-    files = git("ls-files", "-z", "memory/").decode("utf-8").split("\0")
+    files = run_git("ls-files", "-z", "memory/").decode("utf-8").split("\0")
     changed = 0
     for f in filter(None, files):
         try:
@@ -80,7 +80,7 @@ def remap(path):
             text = data.decode("utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        new = remap_text(text, mapping)
+        new = set_hashes(text, mapping)
         if new != text:
             open(f, "wb").write(new.encode("utf-8"))
             changed += 1
@@ -91,11 +91,11 @@ def remap(path):
 if __name__ == "__main__":
     verb = sys.argv[1]
     if verb == "plan":
-        for c in commits(sys.argv[2]):
-            print(c[:12], git("log", "-1", "--format=%s", c).decode().strip()[:80])
+        for c in read_commits(sys.argv[2]):
+            print(c[:12], run_git("log", "-1", "--format=%s", c).decode().strip()[:80])
     elif verb == "write":
-        write(sys.argv[2], sys.argv[3])
+        write_replay(sys.argv[2], sys.argv[3])
     elif verb == "remap":
-        remap(sys.argv[2])
+        set_records(sys.argv[2])
     else:
         sys.exit("usage: plan <base> | write <base> <map> | remap <map>")

@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch
 
-**Status:** CLOSED · rev-4 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
+**Status:** CLOSED · rev-5 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,7 @@
 | [2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md) | deviation | — |
 | [2026-12-14-build-TOOL-dFreeFlow-3-deviation-13.md](../build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-13.md) | deviation | — |
+| [2026-12-14-build-TOOL-dFreeFlow-3-deviation-15.md](../build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-15.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-1-prompt-writer.md) | log | — |
@@ -18,7 +19,10 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-5-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-6-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-7-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-7-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-8-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-8-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-fold-2.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-fold-2.md) | research | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-fold-3.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-fold-3.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-fold.md) | research | — |
 | [2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md) | diff-review | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
 
@@ -448,6 +452,9 @@ none
 - rev-4 · 2026-12-14 · §5 · fold: the risks line states the role's measured size and the budget
   `TOOL-dFreeFlow-14` raised to it in place of a trim at the close bar, per
   2026-12-14-build-TOOL-dFreeFlow-3-deviation-13; no design change.
+- rev-5 · 2026-12-14 · §5 §9 · fold: each figure of the risks line, and the old budget, carries
+  its own PINNED citation on its own line, and the rev-4 line names no figure, per
+  2026-12-14-build-TOOL-dFreeFlow-3-deviation-15; no design change.
 
 ## 10. Reuse audit
 
