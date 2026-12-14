@@ -58,3 +58,7 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T16:13:38Z brief · item TOOL-dQuickFold-2 · reason c0e2c316ae04 memory/builds/dQuickFold/prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md
 
 2026-12-14T16:16:14Z dispatch · item aa0a0c26 TOOL-dQuickFold-2 · reason tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md help/deviation-close.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-2.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-2-1-acceptance-ledger.md memory/map/generated/symbols.json memory/builds/dQuickFold/README.md memory/LIVE.md
+
+2026-12-14T16:46:57Z rescope · item add TOOL-dQuickFold-5 · reason promoted at the exit of the closing diff review, round 1 (2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1): its seven MEDIUMs and two LOWs, batched into one unit
+
+2026-12-14T16:47:06Z review · item dQuickFold · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 9 · to units · disposition promote

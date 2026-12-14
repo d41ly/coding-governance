@@ -16,6 +16,7 @@
 | [2026-12-14-prompt-TOOL-dQuickFold-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-brief.md) | research | TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-fold.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-fold.md) | research | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md) | research | TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 |
+| [2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1.md) | diff-review | TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 |
 
 <!-- /gen:spec-records -->
 

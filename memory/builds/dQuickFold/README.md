@@ -1,7 +1,7 @@
 ---
 slug: dQuickFold
 opened: 2026-12-14
-ids: TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
+ids: TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL-dQuickFold-5
 authorized-by: prompt
 ---
 
@@ -49,11 +49,12 @@ none
 | 2 | `TOOL-dQuickFold-2` | the unit harness's fold order runs the verb first, the spec writer only on its refusal |
 | 3 | `TOOL-dQuickFold-3` | the agent transcript walk reads a `SubagentHandback` message as the agent's return text |
 | 4 | `TOOL-dQuickFold-4` | pinned-facts joins the spec writer's gates and the role-gate arm's allowlist for it |
+| 5 | `TOOL-dQuickFold-5` | the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5 |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
-ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
+ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL-dQuickFold-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -64,7 +65,7 @@ ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
 | [TOOL-dQuickFold-2 — the unit harness's fold order runs the fold verb first, and the spec writer only on its refusal](spec/2026-12-14-spec-TOOL-dQuickFold-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 17 bound to this build, across 3 record folder(s).
+Records: 19 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,7 +95,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dQuickFold-3-fold.md`, `2026-12-14-prompt-TOOL-dQuickFold-3-2-spec-writer.md` and 8 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dQuickFold-5-brief.md`, `2026-12-14-prompt-TOOL-dQuickFold-3-fold.md` and 9 more under prompts/ |
+| reviews | `2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-TOOL-dQuickFold-3-deviation-2.md`, `2026-12-14-build-TOOL-dQuickFold-1-deviation-1.md` |
 | disposition | `2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md` |
 | logs | `2026-12-14-build-TOOL-dQuickFold-4-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dQuickFold-3-1-acceptance-ledger.md` and 2 more under build/ |
