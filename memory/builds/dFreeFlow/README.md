@@ -72,7 +72,7 @@ ids TOOL-dFreeFlow-18 TOOL-dFreeFlow-19
 | [TOOL-dFreeFlow-15 — positional grades a handed record's text where the record lives, not in the copy a rendered handoff carries](spec/2026-12-14-spec-TOOL-dFreeFlow-15.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 89 bound to this build, across 4 record folder(s).
+Records: 90 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -112,7 +112,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 12 more under build/ |
 | red-fix | `2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` and 2 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
-| widen | `2026-12-14-build-TOOL-dFreeFlow-4-widen-5.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-4.md` and 3 more under build/ |
+| widen | `2026-12-14-build-TOOL-dFreeFlow-4-widen-5.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-6.md` and 4 more under build/ |
 | research | `2026-12-14-build-TOOL-dFreeFlow-2-revision-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md` and 3 more under build/ |
 | logs | `2026-12-14-build-TOOL-dFreeFlow-4-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md` and 6 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
