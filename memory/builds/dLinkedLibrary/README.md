@@ -180,7 +180,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-81 — the CI census reads an Azure `variables:` list as a closed set of item forms, refusing any other](spec/2026-10-27-spec-TOOL-dLinkedLibrary-81.md) | 32 | 2 | CLOSED | rev-5 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-82 — the CI census refuses the jobs an Azure variables template applies to, at every level](spec/2026-10-27-spec-TOOL-dLinkedLibrary-82.md) | 32 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-86 — the spec audit of units 75 to 80: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-86.md) | 33 | 2 | INPROGRESS | rev-4 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-87 — the CI census plants every refusal branch of the Azure `variables:` closed set: an unknown key, a scalar expression and a template item](spec/2026-10-27-spec-TOOL-dLinkedLibrary-87.md) | 33 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-87 — the CI census plants the unknown-key and scalar refusal branches of the Azure `variables:` closed set](spec/2026-10-27-spec-TOOL-dLinkedLibrary-87.md) | 33 | 2 | DEFERRED | rev-3 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-88 — the CI census refuses a flow-style Azure `variables:` value or item as an unreadable item form](spec/2026-10-27-spec-TOOL-dLinkedLibrary-88.md) | 33 | 2 | DEFERRED | rev-3 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-90 — the CI census reads every CI file through one decoder that drops a UTF-8 BOM and every line's CR, in every dialect](spec/2026-10-27-spec-TOOL-dLinkedLibrary-90.md) | 34 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-94 — the CI census reads an Azure `variables:` value written on the line after its key](spec/2026-10-27-spec-TOOL-dLinkedLibrary-94.md) | 34 | 2 | DEFERRED | rev-2 | 2026-10-27 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 730 bound to this build, across 4 record folder(s).
+Records: 733 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -302,7 +302,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-88-rev3-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-88-2-spec-writer.md` and 423 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-88-rev3-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-88-2-spec-writer.md` and 426 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |
