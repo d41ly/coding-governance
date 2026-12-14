@@ -1,11 +1,12 @@
 # KICK-dReboundCard-2 — `--card --rebind` re-points a stored card's tree cell and READY line to the tree the verb runs in
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 2
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-KICK-dReboundCard-2-1-acceptance-ledger.md](../build/2026-12-14-build-KICK-dReboundCard-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-KICK-dReboundCard-2-deviation-2.md](../build/2026-12-14-build-KICK-dReboundCard-2-deviation-2.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-2-deviation-3.md](../build/2026-12-14-build-KICK-dReboundCard-2-deviation-3.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-2-deviation-4.md](../build/2026-12-14-build-KICK-dReboundCard-2-deviation-4.md) | deviation | — |
