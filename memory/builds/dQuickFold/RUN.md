@@ -44,3 +44,6 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T15:10:28Z brief · item TOOL-dQuickFold-3 · reason f3f55d80490e memory/builds/dQuickFold/prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md
 
 2026-12-14T15:12:08Z dispatch · item e99e8bac TOOL-dQuickFold-3 · reason tools/roles/handoff.py tools/roles/render_agents.py tools/roles/README.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-3.md memory/map/generated/symbols.json
+2026-12-14T15:35:13Z draw · re-dispatch · TOOL-dQuickFold-3 · 3/12 · 20261214T153513Z-65d3a8
+
+2026-12-14T15:35:13Z dispatch · item afc634f2 TOOL-dQuickFold-3 · reason tools/roles/handoff.py tools/roles/render_agents.py tools/roles/README.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-3.md memory/map/generated/symbols.json memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-3-1-acceptance-ledger.md

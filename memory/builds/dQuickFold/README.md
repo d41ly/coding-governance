@@ -52,19 +52,19 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dQuickFold-1 — `build_records.py fold`: an editorial or additive deviation fold as one deterministic verb](spec/2026-12-14-spec-TOOL-dQuickFold-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dQuickFold-3 — the agent transcript walk reads a `SubagentHandback` message as the agent's return text](spec/2026-12-14-spec-TOOL-dQuickFold-3.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dQuickFold-3 — the agent transcript walk reads a `SubagentHandback` message as the agent's return text](spec/2026-12-14-spec-TOOL-dQuickFold-3.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dQuickFold-4 — pinned-facts joins the spec writer's gates and the role-gate arm's allowlist for it](spec/2026-12-14-spec-TOOL-dQuickFold-4.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dQuickFold-2 — the unit harness's fold order runs the fold verb first, and the spec writer only on its refusal](spec/2026-12-14-spec-TOOL-dQuickFold-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 3 record folder(s).
+Records: 9 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -95,8 +95,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md`, `2026-12-14-prompt-TOOL-dQuickFold-1-brief.md` and 2 more under prompts/ |
-| deviation | `2026-12-14-build-TOOL-dQuickFold-1-deviation-1.md` |
+| deviation | `2026-12-14-build-TOOL-dQuickFold-3-deviation-2.md`, `2026-12-14-build-TOOL-dQuickFold-1-deviation-1.md` |
 | disposition | `2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md` |
-| logs | `2026-12-14-build-TOOL-dQuickFold-1-1-acceptance-ledger.md` |
+| logs | `2026-12-14-build-TOOL-dQuickFold-3-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dQuickFold-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/dQuickFold/card` |
 <!-- /gen:build-routes -->

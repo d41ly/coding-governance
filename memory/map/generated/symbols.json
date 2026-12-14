@@ -16753,6 +16753,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "derive_record_return",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "derive_record_roots",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
