@@ -32,7 +32,7 @@ edit: a need there is an ask.
   `position.py --json` took 17.0 s. cProfile: 12.6 s of 16.3 s is `read_handover`, which runs
   `unattended.sh --plan <slug>`; that alone took 14.1 s, against 0.5 s for `--version`. The scratch
   guard starts `--card --boundary` DETACHED (`tools/hooks/scratch-guard.js@e5467b2f:3181`), so no session waits
-  on it; the 10 s bound kills it every time and the next shell call prints the skip line.
+  on it; the 10 s (DERIVED) bound kills it every time and the next shell call prints the skip line.
 
 ## Unit 1 — the startup card names the payload's tree
 
@@ -68,11 +68,11 @@ green at both, so it is a pin, not a red-first arm, and the spec says so.
 
 ## Unit 4 — the item boundary's own bound
 
-`run_item_boundary` reads a new bound, `CARD_BOUNDARY_BOUND`, defaulting to 60 s: about 2.4 times the
-slowest measured read. `CARD_POSITION_BOUND` keeps bounding the replay's `position —` cell at 10 s,
+`run_item_boundary` reads a new bound, `CARD_BOUNDARY_BOUND`, defaulting to 60 s (DERIVED): about 2.4 times the
+slowest measured read. `CARD_POSITION_BOUND` keeps bounding the replay's `position —` cell at 10 s (DERIVED),
 untouched. The skip line names the bound's variable and what the read runs, the unattended driver's
 `--plan`. A measurement record under `build/` holds the BASE figures above with their commands, and
 the tip's: the boundary verb answering on node d where BASE's was killed. File an ask on the
 unattended driver's `--plan` cost. Acceptance A4: the record exists with both figures; a stub
 position engine sleeping past an env-lowered bound prints the new skip line; `--card --boundary` on
-this node prints a `boundary — ` answer where BASE prints the 10 s skip.
+this node prints a `boundary — ` answer where BASE prints the 10 s (DERIVED) skip.

@@ -11,7 +11,7 @@ authorized-by: prompt
 
 Through dFreeFlow's run the session card named the primary tree while the run worked in a worktree, so
 scratch-guard refused every commit until card lines were cut and re-appended by hand. Route R5 refused
-a brief that was written but not committed. The item boundary's position read was killed at its 10 s
+a brief that was written but not committed. The item boundary's position read was killed at its 10 s (DERIVED)
 bound on node d and printed a skip line on nearly every hook call. The owner's prompt and the brief
 are recorded under `prompts/`.
 
@@ -62,7 +62,7 @@ ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCar
 | [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 17 bound to this build, across 3 record folder(s).
+Records: 19 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -96,8 +96,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-KICK-dReboundCard-2-2-builder.md`, `2026-12-14-prompt-KICK-dReboundCard-2-1-prompt-writer.md` and 8 more under prompts/ |
 | deviation | `2026-12-14-build-KICK-dReboundCard-2-deviation-4.md`, `2026-12-14-build-KICK-dReboundCard-2-deviation-3.md` and 2 more under build/ |
-| red-fix | `2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md` |
+| red-fix | `2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md`, `2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
+| widen | `2026-12-14-build-KICK-dReboundCard-2-widen-1.md` |
 | logs | `2026-12-14-build-KICK-dReboundCard-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |
