@@ -1,6 +1,7 @@
 # Brief — dQuickFold: a fold verb with no agent, the prompt writer's hand-back read, and pinned-facts in the spec writer's gates
 
 **Serves:** research TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
+**Caused-by:** TOOL-dQuickFold-1
 
 ## The prompt
 
