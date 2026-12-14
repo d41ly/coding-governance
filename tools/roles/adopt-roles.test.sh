@@ -3411,7 +3411,7 @@ check_arm "arm 54 AC7 roles.no-spawn added to the tuple, one R17 line names role
 build_fixture; _rc55=$?
 write_fixture_policy '[budgets]' 'enforce = "warn"' || _rc55=2
 (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git init -q --bare "$TMP_ROOT/a55-origin.git" && cd "$FX" \
-   && git remote add origin "$TMP_ROOT/a55-origin.git" && git push -q origin main && git fetch -q origin) >/dev/null 2>&1 \
+   && git remote add origin "$TMP_ROOT/a55-origin.git" && git push -q --no-verify origin main && git fetch -q origin) >/dev/null 2>&1 \
    || _rc55=2
 A55R="$FX/$FXK/agents/gov-spec-writer.agent.md"; cp "$A55R" "$TMP_ROOT/a55-role"
 _b55=$(git -C "$FX" rev-parse origin/main 2>/dev/null); _b55=${_b55:0:8}
