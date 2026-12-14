@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 8eb206180fa13319100631ec55f8ba7327cb7551
-phase: RUNNING
+witness: 885a8a0033478bb056a66e2fc6aa1096f93cee80
+phase: VERIFYING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/awesome-goodall-eb8cca
