@@ -64,7 +64,7 @@ ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCar
 | [KICK-dReboundCard-5 — the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line](spec/2026-12-14-spec-KICK-dReboundCard-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 53 bound to this build, across 4 record folder(s).
+Records: 56 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -100,9 +100,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-14-prompt-KICK-dReboundCard-5-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-5-4-builder.md` and 19 more under prompts/ |
 | reviews | `2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-KICK-dReboundCard-5-deviation-9.md`, `2026-12-14-build-KICK-dReboundCard-5-deviation-11.md` and 9 more under build/ |
-| red-fix | `2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md`, `2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md` |
+| red-fix | `2026-12-15-build-KICK-dReboundCard-5-red-fix-3.md`, `2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md` and 1 more under build/ |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
-| widen | `2026-12-14-build-KICK-dReboundCard-3-widen-2.md`, `2026-12-14-build-KICK-dReboundCard-2-widen-1.md` |
+| widen | `2026-12-15-build-KICK-dReboundCard-5-widen-4.md`, `2026-12-15-build-KICK-dReboundCard-5-widen-3.md` and 2 more under build/ |
 | leg-tail | `2026-12-15-build-KICK-dReboundCard-1-leg-tail-8.md`, `2026-12-15-build-KICK-dReboundCard-1-leg-tail-7.md` and 6 more under build/ |
 | flake | `2026-12-15-build-KICK-dReboundCard-1-flake-1.md` |
 | research | `2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md` |
