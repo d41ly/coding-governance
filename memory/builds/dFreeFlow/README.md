@@ -65,7 +65,7 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFr
 | [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | SPECCED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 3 record folder(s).
+Records: 15 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -99,7 +99,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dFreeFlow-2-2-spec-writer.md`, `2026-12-14-prompt-TOOL-dFreeFlow-2-1-prompt-writer.md` and 7 more under prompts/ |
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
-| widen | `2026-12-14-build-TOOL-dFreeFlow-1-widen-1.md` |
+| widen | `2026-12-14-build-TOOL-dFreeFlow-2-widen-2.md`, `2026-12-14-build-TOOL-dFreeFlow-1-widen-1.md` |
 | research | `2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py`, `2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md` |
 | logs | `2026-12-14-build-TOOL-dFreeFlow-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 8 open |
