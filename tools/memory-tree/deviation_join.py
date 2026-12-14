@@ -91,11 +91,23 @@ a cutoff build whose unit's spec header has not moved past the revision the reco
 `FAILED` line each, `read_unfolded_records`, and folds their count into the same exit, so a pass's
 records the fold order never reached red the leg at the close.
 
+THE FROZEN SPEC AT THE COMMIT (TOOL-dEarlyVerdict-2). `--staged`, which the `pre-commit` hook runs only
+when a staged name lies under a build's `spec/` folder, asks the cutoff arm's question of the index the
+hook was handed, `GIT_INDEX_FILE`: `check_staged_specs` refuses an edit to a spec CLOSED or WONTDO at
+HEAD that moves no header revision, is material by `check_material`, lies in a cutoff build that is no
+chain build, and has no deviation record in the index departing from `<unit>@rev-<N>`, N HEAD's header
+revision. Exit 0 admitted, 1 refused, 2 nothing measured, which the hook prints and lets through. It
+reads the unit from the spec's H1 and a record's address from its first `**Departs from:**` field
+without binding the slug grammar, whose three policy reads are past the commit's cost rule. The frozen
+status stands in for "after its first pass", so a frozen spec with no pass commit is refused here where
+the push is silent; a moved header with no record is the push's to grade.
+
 Usage (from the worktree root):
   python deviation_join.py [--policy report|refuse] [--approval author-recorded|by-risk] [--range A..B]
   python deviation_join.py --fixture [--plant <case>] [--policy ...] [--approval ...]
   python deviation_join.py [--fixture [--plant <case>]] --host routed-commits
   python deviation_join.py --selftest
+  python deviation_join.py --staged
 With no `--range` the commit join reads every commit. `--host routed-commits` calls
 `routed_commits.check_routed_commits` in-process and prints the host's lines, over the fixture with
 `GATE_PUSH_BASE` set to its base, over the tree with the process environment. `--fixture` builds a
@@ -157,11 +169,11 @@ if str(KIT) not in sys.path:
 import row_grammar  # noqa: E402  the kit's decision-row grammar
 import routed_commits  # noqa: E402  the host: its log pass, its routed-path test and its pinned git runner
 from design_lib import (  # noqa: E402  the one parser of the design, and its clause-id grammar
-    _CL, DESIGN_KEYS, DesignRefusal, check_audit_fold, read_chain_clauses, read_design_keys, read_design_view,
-    read_spec_revisions, read_tracked_builds, scan_chain_specs, write_design_fixture)
+    _CL, DESIGN_KEYS, DesignRefusal, build_spec_file_re, check_audit_fold, read_chain_clauses, read_design_keys,
+    read_design_view, read_spec_revisions, read_tracked_builds, scan_chain_specs, write_design_fixture)
 from tree_lib import (  # noqa: E402
     GIT_ENV_LEAKS, HDR_RE, parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at,
-    read_evidence_lines, resolve_kind)
+    read_evidence_lines, resolve_kind, unfenced_lines)
 from build_records import (  # noqa: E402  the typed record factory: FIELD, the grammar of deviations.py:123
     FIELD, derive_stem, read_record as read_typed_record, read_records as read_typed_records)
 
@@ -310,6 +322,12 @@ def check_deviation_fields(fields):
     return bad
 
 
+def derive_record_address(departs):
+    """A record's join address, its `**Departs from:**` value with the bracketed sections and the backticks
+    cut: the one rule `read_record` and the staged verb's record read both apply (TOOL-dEarlyVerdict-2)."""
+    return departs.split(" [")[0].strip("` ")
+
+
 def read_record(path, text):
     """One record: its fields, keyed for the join, and `malformed`, `[(field, why)]` naming each field
     the grammar refuses. The fields are returned whatever that list holds. The grammar, its name rule,
@@ -326,7 +344,7 @@ def read_record(path, text):
     return {"id": pathlib.PurePosixPath(path).stem, "path": path,
             "build": name.group("build") if name else None, "n": int(name.group("n")) if name else None,
             "departs": fields.get("Departs from", ""),
-            "address": fields.get("Departs from", "").split(" [")[0].strip("` "),
+            "address": derive_record_address(fields.get("Departs from", "")),
             "hand": fields.get("Hand-off", ""), "before": fields.get("Before"), "after": fields.get("After"),
             "cause": fields.get("Cause", ""), "reason": fields.get("Reason"), "evidence": fields.get("Evidence"),
             "risk": fields.get("Risk", ""), "approver": fields.get("Approver"),
@@ -1080,6 +1098,112 @@ def read_host_lines(repo, conf, populations):
               f"{r['address']} and {path} reads rev-{rev}: fold it, as the unit harness's fold order says"
               for r, _n, path, rev in unfolded]
     return lines, len(unrecorded) + len(unfolded)
+
+
+# --------------------------------------------------------------------------------- the staged verb
+def check_staged_specs(root, conf, index):
+    """`(exit, lines)`: the cutoff arm's question asked of the commit that stages a frozen spec's edit
+    (TOOL-dEarlyVerdict-2 S1, S2), over the index named by `index`, None for the default one. Each spec
+    the index modifies, by `build_spec_file_re`, is refused when every test holds, asked in this order:
+    CLOSED or WONTDO at HEAD; its header revision unmoved; the edit material by `check_material`; its build
+    a cutoff build, `read_cutoff_builds` naming it and `DESIGN_VIEW` not; and no deviation record in the
+    index departing from `<unit>@rev-<N>`, N HEAD's header revision. Exit 0 admitted, 1 refused, 2 nothing
+    measured, a `Refusal` or `Unmeasured` printed on its line.
+    WHAT IT DOES NOT CHECK: a chain build, a build opened before the cutoff, an added or deleted spec, and a
+    moved header with no record, which the push grades. A frozen spec with no pass commit is refused here
+    where the push is silent, because the frozen status stands in for "after its first pass"."""
+    memory_root = (conf.get("MEMORY_ROOT") or "memory").strip().strip("/")
+    lines, frozen, admitted, refused, off = [], 0, 0, 0, ""
+    try:
+        spec_re = build_spec_file_re(memory_root)
+        raw = routed_commits.run_git(root, "diff", "--cached", "--name-only", "--no-renames", "-z", "--diff-filter=M",
+                                     index=index)
+        paths = [p for p in raw.decode("utf-8", "replace").split("\0") if p and spec_re.fullmatch(p)]
+        blobs = routed_commits.read_blob_batch(root, [n for p in paths for n in (f"HEAD:{p}", f":{p}")], index=index)
+        texts = {n: (b or b"").decode("utf-8", "replace").replace("\r\n", "\n") for n, b in blobs.items()}
+        candidates = []
+        for p in paths:
+            head, staged = texts[f"HEAD:{p}"], texts[f":{p}"]
+            token = read_header_token(head, HDR_RE)
+            if token not in ("CLOSED", "WONTDO"):
+                continue
+            frozen += 1
+            rev, now = read_header_rev(head, HDR_RE), read_header_rev(staged, HDR_RE)
+            if now != rev:
+                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and its header moves from rev-{rev} to "
+                             f"rev-{now if now is not None else '?'}, a revision the push grades")
+            elif not check_material(head, staged):
+                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and the edit changes only its status line "
+                             "or a generated region, which is not material")
+            else:
+                candidates.append((p, token, rev, head))
+        admitted = frozen - len(candidates)
+        if candidates:
+            armed, why = read_join_state(root, conf)
+            if not armed:
+                off = f" · join off — {why}"
+                admitted += len(candidates)
+                candidates = []
+        chain, cutoff, h1 = None, {}, None
+        for p, token, rev, head in candidates:
+            build = p[len(memory_root) + len("/builds/"):].split("/", 1)[0]
+            if build not in cutoff:
+                cutoff[build] = bool(read_cutoff_builds(root, conf, [f"{memory_root}/builds/{build}/README.md"],
+                                                        memory_root))
+            if not cutoff[build]:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and its build {build} is no cutoff build, "
+                             "which the push never refuses")
+                continue
+            if chain is None:
+                chain = {r[0] for r in read_design_view(str(conf.get("DESIGN_VIEW") or "").strip(), root)}
+            if build in chain:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and its build {build} is a chain build, "
+                             "whose members the push reports and never refuses")
+                continue
+            if h1 is None:
+                # The H1 defining the unit, found as `tree_lib.parse_spec_h1` finds it, the first unfenced H1
+                # whose first token is an id, its slug read as letters and digits: the slug grammar's own class
+                # costs three policy reads, past the cost rule, so this reader binds no grammar.
+                alt = "|".join(sorted(set(routed_commits.extract_families(conf)))) or "(?!)"
+                h1 = re.compile(r"^#\s+[`*]*(?P<id>(?:" + alt + r")-[A-Za-z0-9]+-\d+)\b")
+            unit = next((m.group("id") for _n, ln in unfenced_lines(head, by_length=True)
+                         if ln is not None and (m := h1.match(ln))), None)
+            if not unit:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and defines no unit id, so the join reads "
+                             "no member of it")
+                continue
+            address = f"{unit}@rev-{rev}"
+            listed = routed_commits.run_git(
+                root, "ls-files", "-z", "--",
+                f":(glob){memory_root}/builds/{build}/build/*-build-{unit}-deviation-*.md", index=index)
+            recs = [r for r in listed.decode("utf-8", "replace").split("\0") if r]
+            bodies = routed_commits.read_blob_batch(root, [f":{r}" for r in recs], index=index)
+            # Each record's address by `derive_record_address` over its first `**Departs from:**` field, the
+            # value `read_record` keys, read with `build_records.FIELD` and no grade: a malformed record
+            # still cites, as the join still joins it.
+            joined = next((r for r in recs if derive_record_address(next(
+                (m.group(2).strip() for m in map(FIELD.match, (bodies.get(f":{r}") or b"").decode("utf-8", "replace")
+                                                  .replace("\r\n", "\n").split("\n"))
+                 if m and m.group(1) == "Departs from"), "")) == address), None)
+            if joined:
+                admitted += 1
+                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and the record {joined} in the index "
+                             f"departs from {address}")
+                continue
+            refused += 1
+            lines.append(f"{SAY}: REFUSED — {p} is {token} at HEAD, rev-{rev}, and this commit changes it materially "
+                         f"with its header revision unmoved and no deviation record in the index departing from "
+                         f"{address}: move the header to rev-{rev + 1} with its revision-log line, or add the record")
+    except routed_commits.Refusal as exc:
+        return 2, [f"{routed_commits.SAY} REFUSED — {exc}"]
+    except (DesignRefusal, Unmeasured) as exc:
+        return 2, [f"{SAY}: staged · nothing measured — {exc}"]
+    lines.append(f"{SAY}: staged · {len(paths)} spec(s) · {frozen} frozen · {admitted} admitted · {refused} "
+                 f"refused{off}")
+    return (1 if refused else 0), lines
 
 
 # ------------------------------------------------------------------------------------ the fixture
@@ -1906,6 +2030,88 @@ def check_composed_run(counts):
         remove_tree(root)
 
 
+def check_staged_arms(skip):
+    """`[(held, what, detail)]` of the staged verb (TOOL-dEarlyVerdict-2 AC1-AC5), each case its own temporary
+    index over one fixture: the base with the `cutoff-unrecorded`, `cutoff-recorded` and `cutoff-before`
+    plants, then a commit closing a spec in a chain build, in a cutoff build and in a build opened before the
+    cutoff, so a CLOSED spec sits in each. Each case runs `main(["--staged"])` in the fixture with
+    `GIT_INDEX_FILE` naming its index, so the arms red with the flag absent. Under `skip`, the identity strip,
+    the generated-region case is not run: that strip leaves a region in place."""
+    arms = []
+    root = tempfile.mkdtemp(prefix="dj-")
+    try:
+        fx = build_fixture(root, ["cutoff-unrecorded", "cutoff-recorded", "cutoff-before"])
+        cu, ou = CUTOFF_PLANTS["cutoff-unrecorded"][2], CUTOFF_PLANTS["cutoff-recorded"][2]
+        cut_build, old_build = CUTOFF_PLANTS["cutoff-unrecorded"][0], CUTOFF_PLANTS["cutoff-before"][0]
+        paths = {"chain": fx.derive_spec_path("FIX-dTrueNorth-1"),
+                 "cutoff": f"memory/builds/{cut_build}/spec/2026-10-21-spec-{cu}.md",
+                 "before": f"memory/builds/{old_build}/spec/2026-10-21-spec-{CUTOFF_PLANTS['cutoff-before'][2]}.md",
+                 "open": f"memory/builds/{cut_build}/spec/2026-10-21-spec-{ou}.md"}
+        files = fx.branches[fx.branch]["files"]
+        text = {k: files[p].decode("utf-8") for k, p in paths.items()}
+        for k in ("chain", "cutoff", "before"):
+            text[k] = text[k].replace("**Status:** OPEN · ", "**Status:** CLOSED · ")
+        # The chain build opens on the cutoff too, so only its chain membership admits its spec (S2).
+        chain_readme = (f"---\nslug: {FIXTURE_BUILDS[0]}\nopened: {FIXTURE_CUTOFF}\nids: FIX-dTrueNorth-1\n---\n\n"
+                        f"# {FIXTURE_BUILDS[0]} — a chain build opened on the cutoff\n")
+        fx.write_commit({**{paths[k]: text[k] for k in ("chain", "cutoff", "before")}, TN + "README.md": chain_readme},
+                        "three specs close", ["Pass: none"])
+        fx.write_tree()
+
+        def write_staged_case(case, staged):
+            """`(exit, output)` of `--staged` over a fresh index of HEAD holding each of `staged`'s texts."""
+            idx = fx.root / ".git" / f"idx-{case}"
+            routed_commits.run_git(fx.root, "read-tree", "HEAD", index=idx)
+            for p, t in staged.items():
+                blob = routed_commits.run_git(fx.root, "hash-object", "-w", "--stdin", stdin=t.encode("utf-8"))
+                routed_commits.run_git(fx.root, "update-index", "--add", "--cacheinfo",
+                                       f"100644,{blob.decode('ascii').strip()},{p}", index=idx)
+            said = io.StringIO()
+            with set_env_aside(GIT_INDEX_FILE=str(idx)), contextlib.chdir(fx.root), contextlib.redirect_stdout(said):
+                try:
+                    rc = main(["--staged"])
+                except SystemExit as exc:
+                    rc = exc.code
+            return rc, said.getvalue()
+
+        def run_staged_verb(case, staged, want, needles, what):
+            rc, out = write_staged_case(case, staged)
+            arms.append((rc == want and all(n in out for n in needles), f"TOOL-dEarlyVerdict-2 {what}: exit {want}",
+                         f"exit {rc}\n{out}"))
+
+        edit = text["cutoff"].replace("- AC1: ", "- AC1: changed, ")
+        rec_path, rec = fx.render_record(cu, f"`{cu}@rev-2` [§5]", "author", hand="spec-to-code",
+                                         follow="usage spec-revised", n=99)
+        rec_path = f"memory/builds/{cut_build}/" + rec_path[len(TN):]
+        run_staged_verb("ac1", {paths["cutoff"]: edit}, 1, [f"REFUSED — {paths['cutoff']}", f"{cu}@rev-2"],
+                        "AC1 a cutoff build's CLOSED spec changed materially, its header unmoved and no record, is refused")
+        run_staged_verb("ac2", {paths["cutoff"]: edit.replace("· rev-2 ·", "· rev-3 ·")}, 0,
+                        ["moves from rev-2 to rev-3", "0 refused"], "AC2 the same edit moving its header is admitted")
+        run_staged_verb("ac3", {paths["cutoff"]: edit, rec_path: rec}, 0, [f"in the index departs from {cu}@rev-2"],
+                        "AC3 the same edit with a record in the index departing from its revision is admitted")
+        run_staged_verb("ac3-other", {paths["cutoff"]: edit, rec_path: rec.replace(f"{cu}@rev-2", f"{cu}@rev-1")}, 1,
+                        [f"REFUSED — {paths['cutoff']}"], "AC3 a record departing from another revision admits nothing")
+        run_staged_verb("ac4", {paths["cutoff"]: text["cutoff"].replace("· 2026-10-21 · node d", "· 2026-10-22 · node d")},
+                        0, ["not material"], "AC4 a status-line edit is admitted")
+        if not skip:
+            run_staged_verb("ac4-gen", {paths["cutoff"]: text["cutoff"].replace("| Record | Kind |",
+                                                                                "| Record | Kind | Also serves |")},
+                            0, ["not material"], "AC4 a generated region's render is admitted")
+        run_staged_verb("ac5", {paths["before"]: text["before"].replace("- AC1: ", "- AC1: changed, ")}, 0,
+                        [f"its build {old_build} is no cutoff build"], "AC5 a build opened before the cutoff is admitted")
+        run_staged_verb("ac5-add", {f"memory/builds/{cut_build}/spec/2026-10-21-spec-FIX-{cut_build}-9.md": edit}, 0,
+                        ["staged · 0 spec(s)"], "AC5 an added spec path is no edit of a frozen spec")
+        run_staged_verb("chain", {paths["chain"]: text["chain"].replace("- AC1: ", "- AC1: changed, ")}, 0,
+                        ["is a chain build"], "S2 a chain build's CLOSED spec is admitted")
+        run_staged_verb("open", {paths["open"]: text["open"].replace("- AC1: ", "- AC1: changed, ")}, 0,
+                        ["1 spec(s) · 0 frozen"], "S1 a spec OPEN at HEAD is admitted unread")
+    except (Unmeasured, routed_commits.Refusal, RuntimeError) as exc:
+        arms.append((False, "TOOL-dEarlyVerdict-2 the staged verb's fixture builds", str(exc)))
+    finally:
+        remove_tree(root)
+    return arms
+
+
 @set_env_aside(("GOV_REMOTE", "GOV_DEFAULT_BRANCH"))
 def run_plant_arms(resolve=None):
     """Every arm of the join over its fixture: `[(held, what, detail)]`. Each plant is built once with the
@@ -2150,6 +2356,7 @@ def run_plant_arms(resolve=None):
             arms.append(check_strip_parity())
         arms.append(check_pickaxe_parity())
         arms.append(check_composed_run(counts))
+        arms += check_staged_arms(skip)
         # TOOL-dTrueNorth-31 S9 (AC9): the `--fixture` entry point holds the ladder's keys too, last here
         # because its `finally` clears the strip. With GOV_DEFAULT_BRANCH=trunk exported around it, the
         # rotated plant exits 0 under refuse with no `unread at trunk` line, and the export holds after the
@@ -2190,9 +2397,27 @@ def main(argv):
     ap.add_argument("--plant", choices=PLANTS)
     ap.add_argument("--host", choices=("routed-commits",))
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--staged", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
         return run_selftest()
+    if a.staged and (a.fixture or a.host or a.span or a.plant):
+        ap.error("--staged reads the index and HEAD, so it takes none of --fixture, --plant, --range or --host")
+    if a.staged:
+        # TOOL-dEarlyVerdict-2 S1: the index the pre-commit hook was handed, relative to the repository top.
+        try:
+            root = pathlib.Path(routed_commits.run_git(os.getcwd(), "rev-parse", "--show-toplevel")
+                                .decode("utf-8").strip())
+            conf = routed_commits.load_conf(root)
+        except routed_commits.Refusal as exc:
+            print(f"{routed_commits.SAY} REFUSED — {exc}")
+            return 2
+        index = os.environ.get("GIT_INDEX_FILE") or None
+        if index and not os.path.isabs(index):
+            index = str(root / index)
+        rc, lines = check_staged_specs(root, conf, index)
+        print("\n".join(lines))
+        return rc
     if a.plant and not a.fixture:
         ap.error("--plant takes --fixture")
     if a.span and (a.fixture or a.host):

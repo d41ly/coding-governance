@@ -11028,6 +11028,11 @@
       "file": "tools/loop/guard.py"
     },
     {
+      "id": "check_staged_arms",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "check_staged_backlog",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
@@ -11041,6 +11046,11 @@
       "id": "check_staged_render",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "check_staged_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "check_staged_write",
@@ -16671,6 +16681,11 @@
       "id": "derive_receipt_schema",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "derive_record_address",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "derive_record_cause",

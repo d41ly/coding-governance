@@ -40,3 +40,13 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T15:29:14Z draw · re-dispatch · TOOL-dEarlyVerdict-1 · 2/20 · 20261214T152914Z-60444c
 
 2026-12-14T15:29:14Z dispatch · item 35c5a841 TOOL-dEarlyVerdict-1 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-1-1-acceptance-ledger.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-1.md
+
+2026-12-14T15:59:11Z dispatch · item a8ca3916 TOOL-dEarlyVerdict-2 · reason tools/memory-tree/deviation_join.py .githooks/pre-commit .githooks/pre-commit.test.sh tools/memory-tree/README.md help/deviation-close.md
+
+2026-12-14T15:59:40Z brief · item TOOL-dEarlyVerdict-2 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+2026-12-14T16:13:32Z draw · re-dispatch · TOOL-dEarlyVerdict-2 · 3/20 · 20261214T161332Z-308fe5
+
+2026-12-14T16:13:32Z dispatch · item a8ca3916 TOOL-dEarlyVerdict-2 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-2-1-acceptance-ledger.md
+2026-12-14T16:21:57Z draw · re-dispatch · TOOL-dEarlyVerdict-2 · 4/20 · 20261214T162157Z-1870fe
+
+2026-12-14T16:21:57Z dispatch · item a8ca3916 TOOL-dEarlyVerdict-2 · reason memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-2.md

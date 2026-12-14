@@ -330,5 +330,43 @@ case "$out" in *"A RAN"*) r=1 ;; *"derived pre-commit leg SKIPPED — no kit roo
 ck "S4 a runner no rung resolves is an announced skip, and the commit proceeds" "$r" 0
 cd "$tmp" || exit 2
 
+# ---- the frozen-spec edit, TOOL-dEarlyVerdict-2 AC6/AC7 -------------------------------------------
+# A repository holding no kit: a commit staging a spec path under its build tB prints the leg's
+# announced skip naming the module, and one staging only README.md prints no frozen-spec line. Then a
+# stand-in under tools/, reached through GOV_KITROOT in gate-env.sh beside the tracked resolver, says how
+# it was called and exits as written: 1 refuses the commit, 2 lets it land and prints the could-not-run
+# line. The REAL verb's verdicts are the memory-tree kit's staged arms. Red with the block taken out.
+dj=deviation_join.py; sp=memory/builds/tB/spec/2026-12-14-spec-TOOL-tB-1.md
+d="$tmp/frozen-spec"; rm -rf "$d"; mkdir -p "$d"
+cd "$d" || exit 2
+git init -q --template= -b main
+mkdir hk; cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk
+mkdir -p "${sp%/*}"; echo base > README.md; echo "# TOOL-tB-1" > "$sp"
+git add -A; git commit -q --no-verify -m fixture
+echo 1 >> "$sp"; git add "$sp"
+out=$(git commit -q -m spec 2>&1); rc=$?
+case "$out" in *"pre-commit: frozen-spec edit leg SKIPPED — no kit root: no install-receipt row for $mt/$dj"*) r=$rc ;; *) r=1 ;; esac
+ck "AC6 a staged spec path and no kit: the frozen-spec edit leg's announced skip names $dj, and the commit proceeds" "$r" 0
+echo 2 >> README.md; git add README.md
+out=$(git commit -q -m readme 2>&1); rc=$?
+case "$out" in *"frozen-spec"*) r=1 ;; *) r=$rc ;; esac
+ck "AC6 a commit staging only README.md prints no frozen-spec edit line" "$r" 0
+mkdir -p "tools/$mt" tools/lib .githooks; cp "$repo_src/$resolver" tools/lib/
+printf 'GOV_KITROOT=tools\n' > .githooks/gate-env.sh
+for ex in 1 2; do
+  printf 'import sys\nprint("FROZEN RAN", *sys.argv[1:])\nsys.exit(%s)\n' "$ex" > "tools/$mt/$dj"
+  git add -A; git commit -q --no-verify -m "stand-in $ex"
+  echo "$ex" >> "$sp"; git add "$sp"
+  out=$(git commit -q -m "spec $ex" 2>&1); rc=$?
+  if [ "$ex" = 1 ]; then
+    case "$out" in *"FROZEN RAN --staged"*) r=$rc ;; *) r=0 ;; esac
+    ck "AC7 a stand-in exiting 1 refuses the commit staging a spec path" "$r" 1
+  else
+    case "$out" in *"FROZEN RAN --staged"*"could not run (exit 2)"*) r=$rc ;; *) r=1 ;; esac
+    ck "AC7 a stand-in exiting 2 lets the commit land and prints could not run (exit 2)" "$r" 0
+  fi
+done
+cd "$tmp" || exit 2
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]

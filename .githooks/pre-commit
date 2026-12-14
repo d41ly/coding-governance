@@ -323,6 +323,27 @@ else
   fi
 fi
 
+# THE FROZEN SPEC, at the commit that edits it (TOOL-dEarlyVerdict-2). The deviation join's cutoff
+# question over the index; a commit staging no spec starts no python.
+# WHAT IT DOES NOT CHECK: a chain build, a build opened before the cutoff, and a moved header with
+# no record; the push grades the last.
+if read_hook_staged | grep -qE '^memory/builds/[^/]+/spec/.+\.md$'; then
+  if g=$(resolve_kit_gate memory-tree deviation_join.py); then
+    if ! resolve_hook_python; then
+      echo "pre-commit: frozen-spec edit leg SKIPPED — no tracked python resolver, or no usable launcher, to run $g."
+    else
+      with_hook_index "$py" "$g" --staged; fs_rc=$?
+      case $fs_rc in
+        0) ;;
+        2) echo "pre-commit: frozen-spec edit leg could not run (exit 2); the push still grades it" ;;
+        *) rc=1 ;;
+      esac
+    fi
+  else
+    print_kit_miss "frozen-spec edit" memory-tree deviation_join.py
+  fi
+fi
+
 # THE DERIVED LEGS (TOOL-dWitnessedBar-10 S4). No leg is named here: every row of the leg manifest
 # carrying `precommit` runs through the run-gates kit's `--precommit`, when a staged path trips the
 # row's `guard` or at every commit when it has none, so a leg declares its own commit-time argv beside

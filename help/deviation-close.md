@@ -75,9 +75,30 @@ deviation:   FAILED — a cutoff build's deviation record is not folded into its
 Each such line reds the leg. Fold the record as the order says, and the spec's next revision clears
 it. The leg is no pass leg, so a fold that runs beside the next dispatch never waits on it.
 
+## A frozen spec's edit, at the commit
+
+The push refuses a spec of such a build that moved after its unit's first pass with no deviation
+record. The same question is asked earlier: the `pre-commit` hook runs `deviation_join.py --staged`
+whenever a commit stages a path under a build's `spec/` folder. It refuses the commit when a spec that
+is CLOSED or WONTDO at HEAD is changed materially, its header revision unmoved, in a build opened on
+or after `DEVIATION_BUILDS_CUTOFF` that is no chain build, and no deviation record in the index
+departs from the spec's revision:
+
+```text
+deviation: REFUSED — <path> is CLOSED at HEAD, rev-<N>, and this commit changes it materially with its header revision unmoved and no deviation record in the index departing from <unit>@rev-<N>: move the header to rev-<N+1> with its revision-log line, or add the record
+```
+
+Either remedy goes in the same commit. A status-line edit and a generated region's render are not
+material, and a record already committed counts as one in the index. When the check cannot measure,
+the hook prints `could not run (exit 2)` and lets the commit through, and the push still grades it.
+A commit that stages no spec starts no python for it.
+
 ## What it does not check
 
 Whether a record's `Risk` is honest, whether the owner approved it, and, beyond the spec's revision
 moving past the record's, whether the fold rewrote the sections the record names. A record of a
-build opened before the cutoff is not read. The `asks-at-landing` freeze is read before the close
+build opened before the cutoff is not read. The commit-time check does not refuse a chain build's
+spec, a spec of a build opened before the cutoff, or a moved header with no record, which the push
+grades. It reads the frozen status in place of the unit's first pass, so it refuses a frozen spec
+with no pass commit, where the push would not. The `asks-at-landing` freeze is read before the close
 writes, so the deviation asks are not in it.

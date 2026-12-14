@@ -1,12 +1,16 @@
 # TOOL-dEarlyVerdict-2 — pre-commit refuses a staged material edit to a CLOSED or WONTDO spec of a cutoff build that moves no header revision and has no deviation record departing from it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md) | log | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
+| [2026-12-14-build-TOOL-dEarlyVerdict-2-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-2.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-2.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-3.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-3.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-4.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-4.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md) | research | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
 
 <!-- /gen:spec-records -->
