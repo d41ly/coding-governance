@@ -1873,7 +1873,7 @@ check_eq "F9 ...and prints nothing" "0" "$(grep -c . "$CARD_OUT")"
 # names B, the READY line B's branch and HEAD, and every other line but the `## pockets` section, which
 # every door write re-derives, keeps its bytes. RED at 8eb20618, which refuses `--rebind` as no verb.
 RB="$NONCE-rb1"; RBCARD="$CARD_HOME/$RB.md"
-rb_strip() { awk '/^## pockets$/ || /^pockets — skipped: /{ s = 1 } /^recent —/{ s = 0 } !s' "$1" | grep -v -e '^tree — ' -e 'READY — '; }
+extract_unrebound_lines() { awk '/^## pockets$/ || /^pockets — skipped: /{ s = 1 } /^recent —/{ s = 0 } !s' "$1" | grep -v -e '^tree — ' -e 'READY — '; }
 run_card "dReboundCard-2 setup: a card in worktree A" "$CWT" 0 - --card --write --session "$RB"
 { render_task_section; printf '## read\n- `AGENTS.md:1`\n%s\n' "$(render_ready_line "$(git -C "$CWT" rev-parse HEAD)")"; } | (cd "$CWT" && bash "$CHECK" --card --append --session "$RB" > "$CARD_OUT" 2>&1); got=$?
 check_eq "dReboundCard-2 setup: the kickoff body appends in worktree A" "0" "$got"
@@ -1886,7 +1886,7 @@ check_eq "dReboundCard-2 AC1 the tree cell names worktree B, its branch and HEAD
 check_eq "dReboundCard-2 AC1 the READY line carries worktree B's branch and HEAD" \
   "READY — aTest · node a · card-wt2 · base $rb_head · Tier-2 · gates x" "$(grep '^READY — ' "$RBCARD")"
 check_eq "dReboundCard-2 AC2 every other line but the pockets section is byte-identical" \
-  "$(rb_strip "$TMP/rb1.before")" "$(rb_strip "$RBCARD")"
+  "$(extract_unrebound_lines "$TMP/rb1.before")" "$(extract_unrebound_lines "$RBCARD")"
 # The refusals: a missing card exits 2, a `READY — none yet` card exits 1 naming the kickoff, and each
 # leaves the card byte-identical. RED at 8eb20618, whose refusal is the unknown-verb line.
 run_card "dReboundCard-2 AC4 --card --rebind over a missing card exits 2" "$CWT2" 2 "so there is no card to rebind" --card --rebind --session "$NONCE-rbnosuch"
