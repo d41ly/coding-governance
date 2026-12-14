@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 6
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -19,6 +19,7 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-5-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-6-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-6-builder.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md) | research | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md) | research | — |
 
 <!-- /gen:spec-records -->

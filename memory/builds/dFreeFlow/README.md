@@ -56,7 +56,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-5 TOOL-dFreeFlow-6 TOOL-dFreeFlow-7 TOOL-dFreeFlow-8 TOOL-dFreeFlow-9 TOOL-dFreeFlow-10 TOOL-dFreeFlow-11 TOOL-dFreeFlow-12 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15
 
 <!-- gen:build-units -->
@@ -67,11 +67,11 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFr
 | [TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch](spec/2026-12-14-spec-TOOL-dFreeFlow-3.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dFreeFlow-13 — the render route hands `build.divergence` to every role whose text cites it, and the catalogue checker reds a cited policy key that a route does not hand](spec/2026-12-14-spec-TOOL-dFreeFlow-13.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule](spec/2026-12-14-spec-TOOL-dFreeFlow-14.md) | 6 | 2 | INPROGRESS | rev-2 | 2026-12-14 |
+| [TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule](spec/2026-12-14-spec-TOOL-dFreeFlow-14.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dFreeFlow-15 — positional grades a handed record's text where the record lives, not in the copy a rendered handoff carries](spec/2026-12-14-spec-TOOL-dFreeFlow-15.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 72 bound to this build, across 4 record folder(s).
+Records: 75 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -106,9 +106,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-4-fold.md`, `2026-12-14-prompt-TOOL-dFreeFlow-4-4-spec-writer.md` and 38 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-4-fold.md`, `2026-12-14-prompt-TOOL-dFreeFlow-4-4-spec-writer.md` and 40 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 10 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 11 more under build/ |
 | red-fix | `2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` and 1 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dFreeFlow-2-widen-4.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-3.md` and 2 more under build/ |
