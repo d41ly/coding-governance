@@ -1261,7 +1261,9 @@ FX_CI_AZURE_PLAIN_JOBS = ("jobs:\n- job: publish\n  steps:\n  - script: ./publis
 #: case the whole file of a scratch tree of its own at its path, and the `State` each job reads (TOOL-dLinkedLibrary-79 S4);
 #: and an Azure `variables:` item outside the closed set the census reads, a pipeline-level `${{ if }}` item and key and
 #: a stage-level `${{ each }}` item, beside a `- name:` item it reads (TOOL-dLinkedLibrary-81 S4); and an Azure
-#: pipeline-level and a stage-level `- template:` variables item (TOOL-dLinkedLibrary-82 S4)
+#: pipeline-level and a stage-level `- template:` variables item (TOOL-dLinkedLibrary-82 S4); and an Azure pipeline-level
+#: `- foo: bar` item after a readable `- name:` control and a scalar `variables:` value, the closed set's unknown-key
+#: and scalar branches (TOOL-dLinkedLibrary-87 S1, S2)
 FX_CI_APPLIED_BLOCKS = {
     "TOOL-dLinkedLibrary-79 AC1 variables": (
         ".gitlab-ci.yml", "variables:\n  TWINE_PASSWORD: $PYPI_TOKEN\nrelease:\n  script:\n    - ./release.sh\n",
@@ -1321,7 +1323,15 @@ FX_CI_APPLIED_BLOCKS = {
                                "  - job: test_b\n    steps:\n    - script: npm test\n",
         {"publish_a": "refused: unreadable credentials template stage-vars.yml",
          "test_a": "refused: unreadable credentials template stage-vars.yml",
-         "publish_b": "importable", "test_b": "importable"})}
+         "publish_b": "importable", "test_b": "importable"}),
+    "TOOL-dLinkedLibrary-87 AC1": (
+        "azure-pipelines.yml", "variables:\n- name: CONFIG\n  value: Release\n- foo: bar\n" + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "refused: unreadable variables item foo", "test": "refused: unreadable variables item foo"}),
+    "TOOL-dLinkedLibrary-87 AC2": (
+        "azure-pipelines.yml", "parameters:\n- name: vars\n  type: object\nvariables: ${{ parameters.vars }}\n"
+                               + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "refused: unreadable variables item expression",
+         "test": "refused: unreadable variables item expression"})}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
                                        "    permissions:\n      contents: read\n    steps:\n"
@@ -1502,7 +1512,8 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
     TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
     rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
-    TOOL-dLinkedLibrary-81 AC1 to AC3 and TOOL-dLinkedLibrary-82 AC1 and AC2, each case of `FX_CI_APPLIED_BLOCKS` a
+    TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2 and TOOL-dLinkedLibrary-87 AC1 and AC2,
+    each case of `FX_CI_APPLIED_BLOCKS` a
     whole-file scratch tree of its own at its path."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
