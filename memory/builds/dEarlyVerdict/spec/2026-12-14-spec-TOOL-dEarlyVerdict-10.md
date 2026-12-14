@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail
 
-**Status:** SPECCED · rev-1 · 2026-12-15 · node d · Tier-2 · base 8998faf9 · streams tooling · order 10
+**Status:** INPROGRESS · rev-1 · 2026-12-15 · node d · Tier-2 · base 8998faf9 · streams tooling · order 10
 
 <!-- gen:spec-records -->
 
