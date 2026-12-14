@@ -594,3 +594,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T08:38:28Z dispatch · item 659e4886 TOOL-dLinkedLibrary-96 · reason tools/memory-tree/adopt_program.py memory/project/code-purpose-pending.txt memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-96-acceptance-ledger.md
 
 2026-12-14T08:50:48Z rescope · item retire TOOL-dLinkedLibrary-101 · reason rev-2: unit 96 at rev-4 builds no raw read whose arms this unit stages, and unit 98 is WONTDO; the census reads through read_blob, and read_ci_jobs rstrips every line, so id 29 does not reach it
+
+2026-12-14T09:23:27Z brief · item TOOL-dLinkedLibrary-102 · reason 63be51092aca memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-102-build-brief.md
