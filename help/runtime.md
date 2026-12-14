@@ -1353,11 +1353,12 @@ a machine launcher's session writes nothing, since its prompt is a work order an
 session with no binding writes nothing and says `intake — not written · no session binding for <id>` on
 stderr. An empty prompt writes nothing.
 
-**When the record cannot be written** the pack exits 2 with one `intake — not written · <why>` line.
-The pack declares `failure` `closed`, so the prompt is meant to be refused rather than lost, with
-`BLOCKED by dispatch: pack intake failed`. It does not happen yet: the dispatcher reads a `record`
-pack's exit 2 as said and never obeyed, and TOOL-dWellOiledMachine-75 makes the write error a failed
-pack. The pack ships in the runtime kit and is not yet wired into this repository's settings.
+**When the record cannot be written** the pack exits 1 with one `intake — not written · <why>` line.
+That is a failed pack, never exit 2, because the dispatcher shows a `record` pack's exit 2 and never
+obeys it. Under `runtime.hook-failure` `closed`, the default, your prompt is refused with
+`BLOCKED by dispatch: pack intake failed (exited 1) · hook-failure closed` rather than passed with no
+record. Under `open` it is admitted and one `hook-failure` line is journaled. The pack ships in the
+runtime kit and is not yet wired into this repository's settings.
 
 `python intake.py show <key>`, from the runtime kit's folder, prints a key's receipts and its text, or
 `intake — <key> · none` with exit 1. `python intake.py log --session <id>` prints that session's

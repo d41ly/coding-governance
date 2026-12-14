@@ -23,13 +23,14 @@ own length. A prompt that is empty or whitespace writes nothing.
 
 THE HOOK writes only for the owner's sessions: it reads the session's binding (`session_binding.py`'s
 `read_binding`); `owner: yes` writes, an act's or a machine's binding writes nothing, and no binding writes
-nothing and says `intake — not written · no session binding for <id>` on stderr, exit 0. Any error exits 2 with
-one `intake — not written · <why>` line on stderr.
+nothing and says `intake — not written · no session binding for <id>` on stderr, exit 0. Any error exits 1, never
+2, with one `intake — not written · <why>` line on stderr (TOOL-dWellOiledMachine-75): the pack is a `record`
+pack, whose exit 2 the dispatcher says and never obeys, so a lost record is a failed pack, refused under
+`runtime.hook-failure` `closed` and journaled under `open`.
 
-WHAT IT DOES NOT CHECK: that the dispatcher refuses the prompt when the record cannot be written. The pack is a
-`record` pack, and the dispatcher reads a record pack's exit 2 as said and never obeyed, so the failed-pack exit
-is TOOL-dWellOiledMachine-75's; and the payload's field names, the harness's hook reference, are unmeasured on
-the claude-code adapter's `prompt-submit` row.
+WHAT IT DOES NOT CHECK: the dispatcher's refusal itself, which the dispatcher's fixture observes; and the
+payload's field names, the harness's hook reference, are unmeasured on the claude-code adapter's `prompt-submit`
+row.
 """
 from __future__ import annotations
 
@@ -194,9 +195,11 @@ def main(argv) -> int:
             return 0
         if len(argv) == 3 and argv[:2] == ["log", "--session"]:
             return run_log(session_binding.check_session_id(argv[2]))
-    except Exception as exc:  # noqa: BLE001 — any error is the one refusal line, exit 2
-        print(f"{SAY} — not written · {type(exc).__name__}: {exc}" if argv == ["hook"]
-              else f"{SAY} — refused · {exc}", file=sys.stderr)
+    except Exception as exc:  # noqa: BLE001 — any error is the one line; the hook's is a failed pack, exit 1
+        if argv == ["hook"]:
+            print(f"{SAY} — not written · {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        print(f"{SAY} — refused · {exc}", file=sys.stderr)
         return 2
     if argv[:1] == ["fixture"]:
         opts = dict(zip(argv[1::2], argv[2::2]))
@@ -363,13 +366,14 @@ def run_case_unbound(plant):
 
 
 def run_case_unwritable(plant):
-    """The hook's half of AC5: a file in place of `requests/`, so the record cannot be written: exit 2, one line."""
+    """The hook's half of AC5: a file in place of `requests/`, so the record cannot be written: exit 1, a failed
+    pack, one line (TOOL-dWellOiledMachine-75 AC1)."""
     fx = Fixture("yes")
     try:
         fx.home.write_bytes(b"a file, not the directory\n")
         rc, err = fx.run_hook_payload("please land dFoo")
-        return [("AC5 the hook exits 2 with one `intake — not written ·` line, writing nothing",
-                 rc == 2 and err.startswith("intake — not written · ") and err.count("\n") == 1
+        return [("AC5 the hook exits 1 with one `intake — not written ·` line, writing nothing",
+                 rc == 1 and err.startswith("intake — not written · ") and err.count("\n") == 1
                  and fx.home.read_bytes() == b"a file, not the directory\n", (rc, err))]
     finally:
         fx.remove()

@@ -39,10 +39,10 @@ printf '%s\n' 'const m = require("fs").readFileSync(require("path").join(process
   'if (m === "exit1") process.exit(1)' 'if (m === "sleep") setTimeout(() => {}, 8000)' 'if (m === "brace") process.stdout.write("{")' > "$FX/packs/fail.js"
 
 REMEDY='write under the session scratchpad'
-render_row() { # name class failure budget -> one pack row on Bash; a refuse row declares scratch-root and run-open
+render_row() { # name class failure budget [matcher, Bash by default] -> one pack row; a refuse row declares scratch-root and run-open
   local refusal=''
   [ "$2" = refuse ] && refusal=", \"refusal\": [{\"rule\": \"scratch-root\", \"remedy\": \"$REMEDY\", \"actor\": \"self\"}, {\"rule\": \"run-open\", \"remedy\": \"plan the next unit\", \"actor\": \"driver\"}]"
-  printf '{"name": "%s", "matcher": "Bash", "command": "node \\"${CLAUDE_PROJECT_DIR}/packs/%s.js\\"", "owner": "fixture", "class": "%s", "failure": "%s", "budget-ms": %s, "key": "none"%s}' "$1" "$1" "$2" "$3" "$4" "$refusal"
+  printf '{"name": "%s", "matcher": "%s", "command": "node \\"${CLAUDE_PROJECT_DIR}/packs/%s.js\\"", "owner": "fixture", "class": "%s", "failure": "%s", "budget-ms": %s, "key": "none"%s}' "$1" "${5:-Bash}" "$1" "$2" "$3" "$4" "$refusal"
 }
 write_table() { # event, then rows joined -> the rendered pack table
   local ev=$1; shift
@@ -129,6 +129,39 @@ check_case "AC8 allowance: a compound call behind an allowed prefix gets no deci
 seed_policy "$(printf '%s\n%s' '"attended-judge" = "person"' '"attended-allowance" = ["Bash(git status*)"]')"
 run_dispatch PermissionRequest "$(render_payload 'git status')"
 check_case "AC8 person: no call is allowed" "$([ "$(read_decision)" = none ] && echo 1 || echo 0)"
+
+# ---- TOOL-dWellOiledMachine-75 AC2, AC3: a record pack's exit 2 never blocks, so an intake that cannot be
+# ---- written exits 1, a failed pack. RED against a hook that exits 2 on a write error: the prompt passes.
+# The intake pack is this kit's own intake.py behind its pyrun.sh, run in place through a shim so its
+# sibling kits resolve; the dispatcher runs it from the fixture, so its record lands under the fixture's
+# git common dir, bound to an owner session. The budget is wide: this observes the exit, not the budget.
+seed_policy '"hook-failure" = "closed"'
+printf '%s\n' 'exec "$BASH" "$DSP_PYRUN" intake.py hook' > "$FX/packs/intake.sh"
+mkdir -p "$FX/.git/gov/session-bindings"
+printf 'session: s1\nowner: yes\nbuild: none\nact: none\nnode: fx\n' > "$FX/.git/gov/session-bindings/s1.md"
+printf '{"schema": 1, "events": {"UserPromptSubmit": [{"name": "intake", "matcher": "*", "command": "bash \\"${CLAUDE_PROJECT_DIR}/packs/intake.sh\\"", "owner": "fixture", "class": "record", "failure": "closed", "budget-ms": 20000, "key": "none"}]}}\n' > "$FX/.claude/hook-packs.json"
+PROMPT='{"session_id":"s1","prompt":"please land dFoo","hook_event_name":"UserPromptSubmit"}'
+DSP_PYRUN="$HERE/pyrun.sh" run_dispatch UserPromptSubmit "$PROMPT"
+check_case "DW75 AC2 the intake pack runs: a writable requests/ admits the prompt and holds its receipt" \
+  "$([ "$RC" = 0 ] && ls "$FX/.git/requests/"*.intake >/dev/null 2>&1 && echo 1 || echo 0)"
+rm -rf "$FX/.git/requests"
+printf 'a file, not the directory\n' > "$FX/.git/requests"
+DSP_PYRUN="$HERE/pyrun.sh" run_dispatch UserPromptSubmit "$PROMPT"
+check_case "DW75 AC2 closed: an unwritable intake exits 1 and the prompt is refused" \
+  "$([ "$RC" = 2 ] && [[ $ERR == "BLOCKED by dispatch: pack intake failed (exited 1) · hook-failure closed"* ]] && echo 1 || echo 0)"
+seed_policy '"hook-failure" = "open"'
+before=$(measure_failures)
+DSP_PYRUN="$HERE/pyrun.sh" run_dispatch UserPromptSubmit "$PROMPT"
+after=$(measure_failures)
+check_case "DW75 S1 open: an unwritable intake admits the prompt and journals one hook-failure line" \
+  "$([ "$RC" = 0 ] && [ "$after" = $((before + 1)) ] && echo 1 || echo 0)"
+seed_policy '"hook-failure" = "closed"'
+write_table UserPromptSubmit "$(render_row warn record closed 5000 '*')"
+before=$(measure_failures)
+run_dispatch UserPromptSubmit "$PROMPT"
+after=$(measure_failures)
+check_case "DW75 AC3 a record pack answering exit 2 on UserPromptSubmit is said, admitted, and journals nothing" \
+  "$([ "$RC" = 0 ] && [[ $ERR == *"warned by warn.js"* ]] && [ "$after" = "$before" ] && echo 1 || echo 0)"
 
 echo "dispatch.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
