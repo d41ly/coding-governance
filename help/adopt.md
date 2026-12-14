@@ -43,6 +43,10 @@ ranking lands.
 
 A GitLab `$[[ ... ]]` interpolation refuses the job whose lines hold it, and every job in the file when it sits outside a job, because its value comes from the pipeline's `spec:` header or from its caller.
 
+A job whose inline scalar continues on a deeper line, an item `- npm` with `publish` under it, reads `refused: unreadable multi-line scalar <key>`, `<key>` the key the scalar sits under, since the census cannot tell which command it runs; a comment-only line below an item is skipped as a blank one is, so it refuses nothing.
+
+A top-level `before_script:` or `after_script:` joins every GitLab job's lines, as `default:`'s do, and a `!reference`, alias or merge key in a top-level `variables:`, `workflow:`, `image:`, `services:`, `cache:`, `before_script:` or `after_script:` refuses every job in the file as `refused: opaque step <key> <block>:<child>`, `<block>` that top-level key and `<child>` the key holding it.
+
 The memory root and gov's own installed kits are outside every class. A record's `Paths` names at most five
 paths, then `+<n>`.
 
