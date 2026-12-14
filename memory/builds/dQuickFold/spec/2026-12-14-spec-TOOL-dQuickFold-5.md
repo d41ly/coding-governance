@@ -1,11 +1,16 @@
 # TOOL-dQuickFold-5 — the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dQuickFold-5-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dQuickFold-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dQuickFold-5-deviation-4.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-4.md) | deviation | — |
+| [2026-12-14-build-TOOL-dQuickFold-5-deviation-5.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-5.md) | deviation | — |
+| [2026-12-14-build-TOOL-dQuickFold-5-deviation-6.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-6.md) | deviation | — |
+| [2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-brief.md) | research | — |

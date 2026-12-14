@@ -1516,12 +1516,19 @@ has    "FF3 AC6 ...beside the next dispatch" "$f" 'beside the next dispatch, nev
 has    "FF14 AC3 ...or before the build's close where no dispatch follows" "$f" "never before it, or before the build's close where no dispatch follows. List them"
 hasnt_ "FF3 AC6 ...with no merge-back clause where no passBase travels" "$f" 'merged back'
 has    "FF3 AC6 the log says the fold is ordered" "$o" 'log:unit A-tBFix-1: fold: ordered'
-# TOOL-dQuickFold-2 AC1 AC2 AC3 — the kit's fold verb runs first, its exit 0 commits the spec alone, and
-# the spec writer's route opens on the verb's refusal. RED on the BASE harness, which carries none of the four.
+# TOOL-dQuickFold-2 AC1 — the kit's fold verb runs first, right after the listing. RED on the BASE harness.
+# Its AC2 rows gave way to the QF5 rows below (TOOL-dQuickFold-5 S8).
 has    "QF2 AC1 the verb runs first, right after the listing" "$f" "there is nothing to fold. Otherwise run the memory-tree kit's fold verb over every listed record first, \`build_records.py fold <each listed record>\`"
-has    "QF2 AC2 ...its exit 0 commits the spec alone" "$f" "Where it exits 0, \`git add\` the spec and commit it alone, \`git commit -- $FF3_SPEC\`, under the subject \`records(A-tBFix-1): fold <n> deviation record(s)\`"
-has    "QF2 AC2 ...the spec writer's route opens on the refusal" "$f" 'Where it refuses with a line saying the spec writer folds the records, or the kit has no `fold` verb, write a fold record at'
-has    "QF2 AC2 ...and the order ends on any other refusal" "$f|" 'Where it refuses with any other line, act on that line and spawn no agent.|'
+# TOOL-dQuickFold-5 AC6 AC7 — each fold commit names the build README, exit 3 alone owes nothing, exits 1 and
+# 2 take the spec writer's route, which survives whole to the order's end, and the branches keep their order.
+# RED on the BASE harness, and on one byte of "numbered `-fold-2`" changed.
+QF5_ROUTE="Where it exits 1, its lines saying the spec writer folds the records, or exits 2, its \`refused\` line naming what it could not fold, or the kit has no \`fold\` verb, write a fold record at \`mem/builds/tBFix/prompts/<date>-prompt-A-tBFix-1-fold.md\`, numbered \`-fold-2\` and on past the first. It holds \`**Serves:** research A-tBFix-1\`, \`**Caused-by:** A-tBFix-1\`, \`## The brief\` and no \`## The prompt\`. Its Goal opens \`FOLD:\` and names each listed record by its path; its other four sub-heads are copied from the build's brief. Render the spec writer on it as a revision's is rendered, with \`--input spec=$FF3_SPEC --input prompt=<that record>\`, and spawn it in the background. When it returns, render the build index with \`gen_build_index.py --write\`, then \`git add\` the spec, the fold record and the build README and commit those three alone, \`git commit -- $FF3_SPEC <fold record> mem/builds/tBFix/README.md\`, under the subject \`records(A-tBFix-1): fold <n> deviation record(s)\`, ending in the trailer block \`Pass: none\` beside \`Co-Authored-By:\`."
+has    "QF5 AC6 the exit-0 branch commits the spec with the build README" "$f" "Where it exits 0, render the build index with \`gen_build_index.py --write\`, then \`git add\` the spec and the build README and commit those two alone, \`git commit -- $FF3_SPEC mem/builds/tBFix/README.md\`, under the subject"
+has    "QF5 AC7 the exit-0, exit-3 and route spans are adjacent and in order" "$f" ' beside `Co-Authored-By:`. Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned. Where it exits 1, '
+has    "QF5 AC7 the route survives whole, to the order's end" "$f|" "$QF5_ROUTE|"
+has    "QF5 AC7 the opening survives through the verb sentence" "|$f" "|Fold this pass's deviation records into its spec beside the next dispatch, never before it, or before the build's close where no dispatch follows. List them with \`git diff --name-only --diff-filter=A $FF3_BASE $FF3_SHA -- ':(glob)mem/builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'\`. When it lists none, there is nothing to fold. Otherwise run the memory-tree kit's fold verb over every listed record first, \`build_records.py fold <each listed record>\`"
+has    "QF5 AC7 the verb comes before the spec writer's render" "$([[ $f == *"build_records.py fold"*"--input spec="* ]] && echo ordered)" 'ordered'
+has    "QF5 AC7 the exit-0 branch comes before the route" "$([[ $f == *"Where it exits 0"*"Where it exits 1, "* ]] && echo ordered)" 'ordered'
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" '')" '{"build":{"committed":false,"sha":"","why":"w","summary":"s"}}' "$C")
 hasnt_ "FF3 AC7 a pass that committed nothing carries no fold" "$o" '"fold":'
 has    "FF3 AC7 ...and the log says why" "$o" 'log:unit A-tBFix-1: fold: none — the builder committed nothing'
@@ -4562,7 +4569,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
 # RAISED 1136 -> 1141 by TOOL-dFreeFlow-14: its 5 `FF14` rows, AC3's one, AC15's two and AC16's two.
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1141
+# RAISED 1141 -> 1144 by TOOL-dQuickFold-5: its 6 `QF5` rows, AC6's one and AC7's five, in place of the three QF2
+# AC2 rows. Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1144
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

@@ -3656,9 +3656,16 @@ hit 'build-records: PASS pending-kind'
 # --- TOOL-dQuickFold-1 S6 (AC1 to AC5) — the spec fold: dFreeFlow's fold of deviation 15 replayed from this
 # --- repository's objects, equal to the rev-5 blob outside the generated region, its retry, its default
 # --- clause and its diff, then each refusal writing nothing. Red on another wrap width, a clock date, a
-# --- spec-to-code record admitted, or a refusal that writes.
+# --- spec-to-code record admitted, or a refusal that writes. TOOL-dQuickFold-5 S6: two arms, the synthetic
+# --- cases' PASS line, and the replay's PASS line or its SKIP counted in n_skip, since a skipped replay
+# --- prints no PASS line of its own.
 out=$("$_PY" "$HERE/build_records.py" --fixture --plant fold 2>&1)
-hit 'build-records: PASS fold'
+hit 'build-records: PASS fold refusals'
+if grep -qF 'build-records: SKIP fold replay' <<<"$out"; then
+  echo "skip the fold replay: $(grep -F 'build-records: SKIP fold replay' <<<"$out")"; n_skip=$((${n_skip:-0}+1))
+else
+  hit 'build-records: PASS fold replay'
+fi
 
 # --- TOOL-dTotalRecall-2 (AC1 to AC10) — the record door, `gov_record.py new <kind>`, each call in a clone of a
 # --- seed repository holding this kit's registry, over a bare remote, AC7's twin clones among them. Red on
@@ -6025,7 +6032,10 @@ done
 # top-level and never skipped, over main's 894. Counted by reading; OWED: observed at the close.
 # RAISED 903 -> 904 by TOOL-dQuickFold-1 on 2026-12-14: the fold plant's PASS line, one top-level hit, never
 # skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=904
+# RAISED 904 -> 905 by TOOL-dQuickFold-5 on 2026-12-14: the fold arm split in two, the refusals' PASS line and
+# the replay's PASS line, or its SKIP counted in n_skip, which the floor adds. Counted by reading; OWED: observed
+# at the close.
+FLOOR_ASSERTIONS=905
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

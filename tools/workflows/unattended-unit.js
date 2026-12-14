@@ -641,6 +641,8 @@ const foldOwed = !!(r && r.committed && typeof r.sha === 'string' && COMMIT_SHAP
 const foldCommit = 'under the subject `records(' + cfg.unitId + '): fold <n> deviation record(s)`, ' +
   'ending in the trailer block `Pass: none` beside `Co-Authored-By:`.'
 // TOOL-dQuickFold-2 S1 S3 - the kit's fold verb runs first; the spec writer only on its refusal.
+// TOOL-dQuickFold-5 S7 - each fold commit carries the build README its render moves; exit 3 alone owes
+// nothing, and exits 1 and 2 both take the spec writer's route, so no listed record is dropped.
 const fold = foldOwed
   ? 'Fold this pass\'s deviation records into its spec beside the next dispatch, never before it, or ' +
     'before the build\'s close where no dispatch follows' +
@@ -649,16 +651,20 @@ const fold = foldOwed
     'build/*-build-' + cfg.unitId + '-deviation-*.md\'`. When it lists none, there is nothing to fold. ' +
     'Otherwise run the memory-tree kit\'s fold verb over every listed record first, ' +
     '`build_records.py fold <each listed record>`, at the repository root; it spawns no agent. ' +
-    'Where it exits 0, `git add` the spec and commit it alone, `git commit -- ' + cfg.specPath + '`, ' +
-    foldCommit + ' Where it refuses with a line saying the spec writer folds the records, or the kit has ' +
-    'no `fold` verb, write a fold record at `' + buildDir + 'prompts/<date>-prompt-' + cfg.unitId + '-fold.md`, ' +
+    'Where it exits 0, render the build index with `gen_build_index.py --write`, then `git add` the spec ' +
+    'and the build README and commit those two alone, `git commit -- ' + cfg.specPath + ' ' + buildDir +
+    'README.md`, ' + foldCommit + ' Where it exits 3, every listed record is already folded, so nothing is ' +
+    'owed and no agent is spawned. Where it exits 1, its lines saying the spec writer folds the records, or ' +
+    'exits 2, its `refused` line naming what it could not fold, or the kit has no `fold` verb, write a fold ' +
+    'record at `' + buildDir + 'prompts/<date>-prompt-' + cfg.unitId + '-fold.md`, ' +
     'numbered `-fold-2` and on past the first. It holds `**Serves:** research ' + cfg.unitId + '`, ' +
     '`**Caused-by:** ' + cfg.unitId + '`, `## The brief` and no `## The prompt`. Its Goal opens `FOLD:` and ' +
     'names each listed record by its path; its other four sub-heads are copied from the build\'s brief. ' +
     'Render the spec writer on it as a revision\'s is rendered, with `--input spec=' + cfg.specPath +
-    ' --input prompt=<that record>`, and spawn it in the background. When it returns, `git add` the spec ' +
-    'and the fold record and commit those two alone, `git commit -- ' + cfg.specPath + ' <fold record>`, ' +
-    foldCommit + ' Where it refuses with any other line, act on that line and spawn no agent.'
+    ' --input prompt=<that record>`, and spawn it in the background. When it returns, render the build ' +
+    'index with `gen_build_index.py --write`, then `git add` the spec, the fold record and the build README ' +
+    'and commit those three alone, `git commit -- ' + cfg.specPath + ' <fold record> ' + buildDir +
+    'README.md`, ' + foldCommit
   : ''
 log('unit ' + cfg.unitId + ': ' + (foldOwed ? 'fold: ordered'
   : 'fold: none — ' + (!(r && r.committed) ? 'the builder committed nothing'

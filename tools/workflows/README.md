@@ -834,13 +834,17 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   ordering the main loop to list the deviation records the pass added, with `git diff --name-only
   --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to run the
   memory-tree kit's fold verb first, `build_records.py fold <each listed record>`, and on its exit 0
-  commit the spec alone under `Pass: none`, with no fold record and no agent (TOOL-dQuickFold-2). Only
-  where the verb refuses with its line saying the spec writer folds the records, or the kit has no
-  `fold` verb, does the order go on to write a fold record under `prompts/` whose Goal opens `FOLD:`,
+  render the build index with `gen_build_index.py --write` and commit the spec with the build README
+  its render moved, `git commit -- <spec> <build>README.md`, under `Pass: none`, with no fold record
+  and no agent (TOOL-dQuickFold-2, TOOL-dQuickFold-5 S7). Its exit 3, every listed record already
+  folded, owes nothing and spawns no agent. Its exit 1, the lines saying the spec writer folds the
+  records, its exit 2, a `refused` line naming what it could not fold, and a kit with no `fold` verb
+  each send the order on to write a fold record under `prompts/` whose Goal opens `FOLD:`,
   render the spec writer on it, spawn that in the background beside the next dispatch, or before the
-  build's close where no dispatch follows, the last unit's route (TOOL-dFreeFlow-14 S2), and commit the
-  spec and the record alone under `Pass: none`. Any other refusal is acted on as its line says, with
-  no agent spawned. Both commits carry one subject and trailer block, spelled once in `foldCommit`.
+  build's close where no dispatch follows, the last unit's route (TOOL-dFreeFlow-14 S2), render the
+  build index again, and commit the spec, the record and the build README alone under `Pass: none`,
+  so no listed record is dropped. Both commits carry one subject and trailer block, spelled once in
+  `foldCommit`.
   `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
   shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
   `deviations`, so it holds under either `divergence` value. One log line says `fold: ordered` or
