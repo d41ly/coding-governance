@@ -613,3 +613,13 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T11:46:30Z rescope · item add TOOL-dLinkedLibrary-115 · reason closing diff review round 1 finding 4 (HIGH), promoted at the NON-CONVERGENT exit: tools/govkit/steps/retire_reuse_lookup.py, step codebase-map/retire-reuse-lookup, is run by no suite (class observed-by-claim-no-arm-discharges)
 
 2026-12-14T11:46:33Z rescope · item add TOOL-dLinkedLibrary-116 · reason closing diff review round 1 findings 1, 2, 3 and 5 (MEDIUM, MEDIUM, MEDIUM, LOW), batched into one unit at the NON-CONVERGENT exit: house_index --bench rmtree of an unchecked slug, the reuse-probed arm and render_slot answering sha - oppositely, the reuse-lookups row naming the deleted reuse_lookup.py, and the adopt program selftest budget row not re-measured
+
+2026-12-14T12:26:00Z brief · item TOOL-dLinkedLibrary-112 · reason 79f129fdb9e1 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-112-build-brief.md
+
+2026-12-14T12:26:03Z brief · item TOOL-dLinkedLibrary-113 · reason 08c358fdd71b memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-113-build-brief.md
+
+2026-12-14T12:26:06Z brief · item TOOL-dLinkedLibrary-114 · reason db4df61d14bf memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-114-build-brief.md
+
+2026-12-14T12:26:10Z brief · item TOOL-dLinkedLibrary-115 · reason 3ad2493bf4b8 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-115-build-brief.md
+
+2026-12-14T12:26:13Z brief · item TOOL-dLinkedLibrary-116 · reason 8650a12874fe memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md
