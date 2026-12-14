@@ -198,7 +198,7 @@ ids TOOL-dLinkedLibrary-110 TOOL-dLinkedLibrary-111
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 796 bound to this build, across 4 record folder(s).
+Records: 798 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -302,10 +302,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 474 more under prompts/ |
-| reviews | `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md` (CLEAN WITH FIXES), `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED) and 7 more under reviews/ |
+| reviews | `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md`, `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |
-| red-fix | `2026-12-14-build-TOOL-dLinkedLibrary-6-red-fix-21.md`, `2026-12-14-build-TOOL-dLinkedLibrary-52-red-fix-20.md` and 21 more under build/ |
+| red-fix | `2026-12-14-build-TOOL-dLinkedLibrary-6-red-fix-21.md`, `2026-12-14-build-TOOL-dLinkedLibrary-52-red-fix-20.md` and 22 more under build/ |
 | widen | `2026-12-13-build-TOOL-dLinkedLibrary-53-widen-24.md`, `2026-12-13-build-TOOL-dLinkedLibrary-53-widen-23.md` and 23 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
 | logs | `2026-12-14-build-TOOL-dLinkedLibrary-96-acceptance-ledger.md`, `2026-12-14-build-TOOL-dLinkedLibrary-95-acceptance-ledger.md` and 87 more under build/ |
