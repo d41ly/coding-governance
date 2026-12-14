@@ -19,3 +19,11 @@
 - SEV · TOOL-dFreeFlow-10 · LOW · counted from this run alone, so the census's add test fails and it is declined from this build as an ask
 - SEV · TOOL-dFreeFlow-11 · LOW · counted from this run alone, so the census's add test fails and it is declined from this build as an ask
 - SEV · TOOL-dFreeFlow-12 · LOW · counted from this run alone, so the census's add test fails and it is declined from this build as an ask
+- KEEP · TOOL-dFreeFlow-5 · declined from this build at the census; open for a later build, as its SEV row says
+- KEEP · TOOL-dFreeFlow-6 · declined from this build at the census; open for a later build, as its SEV row says
+- KEEP · TOOL-dFreeFlow-7 · declined from this build at the census; open for a later build, as its SEV row says
+- KEEP · TOOL-dFreeFlow-8 · declined from this build at the census; open for a later build, as its SEV row says
+- KEEP · TOOL-dFreeFlow-9 · declined from this build at the census; open for a later build, as its SEV row says
+- KEEP · TOOL-dFreeFlow-10 · declined from this build at the census; open for a later build, as its SEV row says
+- KEEP · TOOL-dFreeFlow-11 · declined from this build at the census; open for a later build, as its SEV row says
+- KEEP · TOOL-dFreeFlow-12 · declined from this build at the census; open for a later build, as its SEV row says
