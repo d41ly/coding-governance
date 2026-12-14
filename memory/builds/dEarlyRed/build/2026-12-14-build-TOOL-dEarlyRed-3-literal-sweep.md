@@ -13,7 +13,7 @@ placed by the spec's classification rule.
 
 ## The population and the predicate
 
-The population is `git ls-files '*.test.sh' '*selftest.py'`: 81 files at the commit above, 72 suite
+The population is `git ls-files '*.test.sh' '*selftest.py'`: 81 files at the commit above, DERIVED by the sweep, 72 suite
 files and 9 selftest modules (DERIVED). P, verbatim from the spec's §4, is a line outside a `#` comment
 line that matches
 
@@ -71,7 +71,7 @@ Each hit counts a population the arm builds itself, or is no count assertion at 
 |---|---:|---|---|
 | .githooks/pre-push.runlog.test.sh | 1 | build | an arm label, `BYP the $1 kit resolves`; no count is asserted |
 | .githooks/pre-push.test.sh | 4 | build | `reused N leg(s)`: the arm plants the verdict record's `reused` and `reused_cache` fields |
-| skills/session-kickoff/manifest-check.test.sh | 1 | sibling | the arm writes the 101 files into its own fixture repository |
+| skills/session-kickoff/manifest-check.test.sh | 1 | sibling | the arm writes the 101 files (DERIVED from the arm) into its own fixture repository |
 | tools/branch-reconcile/selftest.py | 1 | build | fixture README text a seeded commit writes; no assertion |
 | tools/chain-packet.test.sh | 1 | build | `0 files match`: the arm removes the instrument from its scratch tree first |
 | tools/check-kit-placeholders.test.sh | 1 | build | `1 kit(s) graded`: the arm's scratch tree lays one demo kit |
