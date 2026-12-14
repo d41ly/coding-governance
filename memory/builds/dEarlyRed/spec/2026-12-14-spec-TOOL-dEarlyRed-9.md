@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 4fb28718 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 4fb28718 · streams tooling
 
 <!-- gen:spec-records -->
 

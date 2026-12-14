@@ -88,7 +88,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-6 — the as-built view's head drops its deviation-record count, so a record that amends no clause changes no byte of another build's folder](spec/2026-12-14-spec-TOOL-dEarlyRed-6.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-7 — one shipped replay verb: a tree-preserving rewrite of a branch that edits one commit's trailer, then a hash remap of the records that skips the frozen ones by rule](spec/2026-12-14-spec-TOOL-dEarlyRed-7.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-8 — a cached hit at R judges a silent red leg as a live R run does, so it reads DEAD PROBE and never INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-8.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
 Records: 50 bound to this build, across 4 record folder(s).
