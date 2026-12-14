@@ -37,7 +37,9 @@ prompt and the brief are recorded under `prompts/`.
   `tools/roles/adopt-roles.test.sh`, `tools/roles/agents/gov-tester.agent.md`,
   `tools/roles/agents/gov-prompt-writer.agent.md`, `tools/unattended/`, `tools/run-gates/`,
   the as-built instrument and its render in `tools/memory-tree/gen_build_index.py`, and
-  `tools/push-main.sh`, plus the kit suites unit 3's sweep names where no sibling owns them.
+  `tools/push-main.sh`, plus the kit suites unit 3's sweep names where no sibling owns them, and,
+  for any unit, the `help/` pages, `memory/project/` registry rows, kit versions and generated renders
+  its change owes, none of them sibling-owned.
 - Never edited here: `tools/roles/handoff.py`, `gov-spec-writer.agent.md`, `tools/hooks/scratch-guard.js`,
   `tools/memory-tree/build_records.py`, `tools/workflows/unattended-unit.js`, `skills/session-kickoff/`,
   `.githooks/commit-msg`, `.githooks/pre-commit`, `tools/memory-tree/commit_trailers.py`,
@@ -46,7 +48,8 @@ prompt and the brief are recorded under `prompts/`.
 - Generated files a sibling also changes (`AGENTS.md`, `.claude/agents/`, `.claude/roles.json`) are
   re-rendered at reconcile, never merged.
 - Each unit's acceptance is seen red on main first, then green.
-- Classification at BASE (M2): units 1 to 7 MISSING, specced from the brief under `prompts/`.
+- Classification at BASE (M2): units 1 to 7 MISSING, specced from the shared spec brief under
+  `prompts/`; units 2, 4 and 6 are disjoint and run at once, 1 and 5 sequence, 3 runs last.
 
 ## Parked decisions
 
@@ -73,7 +76,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 5 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -96,7 +99,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md`, `2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md` and 1 more under prompts/ |
+| run state | `RUN.md` |
+| briefs | `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md`, `2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md` and 2 more under prompts/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
 | card ref | `refs/gov/builds/dEarlyRed/card` |
 <!-- /gen:build-routes -->
