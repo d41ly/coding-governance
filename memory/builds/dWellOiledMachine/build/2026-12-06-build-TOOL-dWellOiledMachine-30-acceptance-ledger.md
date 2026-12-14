@@ -35,8 +35,8 @@ Folded by M3, no design change:
   `1 finding(s)`; with `labels = "variant.level#n"` it exited 0, `4 row(s) · 0 finding(s)`, 2 ok.
 - AC4 — the `reconcile-experiment` plant, at `done` `{"base.medium": 2}`, reconciled `base.medium#3` `clean`; a
   `base.medium#4`, a `base.high#1`, a `base.medium#1` at effort `high` and a cases file committed changed after
-  the named call each reconciled `void`, naming `past the 3 reruns of base.medium`, `names base.high, no reruns
-  key`, `ran at effort high, not medium` and `the cases cases/fx.jsonl moved`, 5 ok.
+  the named call each reconciled `void`, naming `past the 3 reruns of base.medium`,
+  `names base.high, no reruns key`, `ran at effort high, not medium` and `the cases cases/fx.jsonl moved`, 5 ok.
 - AC5 — the `rows` plant reconciled two `base.medium` and one `house-index.medium` agents `clean`, ending
   `shape-run written · 2 row(s)`; the stubbed door received two `new shape-run --act <act>` calls, `Variant`
   `base`, `Effort` `medium`, `Rerun` 2, and `house-index`, `medium`, 1; written as tracked records,
@@ -44,9 +44,9 @@ Folded by M3, no design change:
 - AC6 — `grep -n "experiment" runtime.md` in `help/` matched lines naming the bound corpus and `done`.
 - Beside them: `shape.py --fixture --plant` `digest`, `check-rows`, `builder-as-reviewer`, `reconcile-shape` and
   `row`, and `act_binding.py --fixture --plant` `named` and `reconcile`, passed over the changed code;
-  `shape.py --check-rows` over the tree printed `3 row(s) · 0 finding(s)`; `python tools/roles/handoff.py
-  shape-digest tier2-review closing-review` still printed `be20315b828b` (PINNED 2026-12-14), unit 19's figure,
-  so a non-experiment entry's shape did not move.
+  `shape.py --check-rows` over the tree printed `3 row(s) · 0 finding(s)`;
+  `python tools/roles/handoff.py shape-digest tier2-review closing-review` still printed `be20315b828b`
+  (PINNED 2026-12-14), unit 19's figure, so a non-experiment entry's shape did not move.
 
 Owed to the main loop at the close:
 - the `New arm:` line's RED-first observation: the experiment plants staged against a digest without the
