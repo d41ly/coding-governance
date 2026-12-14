@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: c9e179d518d2ca268d7cf1d23b3186d9826cf2fa · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: b87cd0976ac67dbfa34ae6a646a487155a6cd5e3
 phase: BUILDING
@@ -99,3 +100,11 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T06:41:09Z draw · re-dispatch · TOOL-dFreeFlow-15 · 11/12 · 20261214T064109Z-7783d3
 
 2026-12-14T06:41:09Z dispatch · item 8756bd35 TOOL-dFreeFlow-15 · reason tools/playbook/positional.py tools/playbook/gov_tag.py tools/playbook/tag_index.py tools/playbook/edge_grammar.py tools/playbook/README.md help/tags.md memory/project/positional-refs.txt memory/map/generated/symbols.json memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-15-1-acceptance-ledger.md
+
+2026-12-14T08:50:09Z decision · item Replay this branch so red-fix ecf7bbdb names an exact leg · reason routed-commits' push-boundary RANGE half reads no waiver and ecf7bbdb's Red-fix trailer names no leg of tools/gate-legs.json; options: a tree-preserving replay of origin/main..HEAD (the lane-limit recipe) with a lease force-push, or land as is through the owner-landing recipe; refused unattended because a branch history rewrite is the owner's call
+
+2026-12-14T08:50:12Z decision · item Correct the date-cutoffs row DEVIATION_BUILDS_CUTOFF from 1 to 20261214 · reason unit 2's widen wrote a count into the cutoff ledger's value column, so ratchet both-ways and drift-audit cutoff_keys_armed red; the one-cell correction was refused by the session's oversight classifier, so it waits for the owner
+
+2026-12-14T08:50:15Z decision · item Shrink or widen the shell rows the new suite arms grew · reason portability and shell hygiene red on adopt-roles.test.sh and five unattended-kit shell files past their shrink-only rows, plus three unregistered fork idioms; options: move the arms' logic to Python, or widen each row through the ledger with its reason; ledger widenings of a shrink-only check were refused unattended
+
+2026-12-14T08:50:18Z decision · item Fix roles suite arms 8 and 31 · reason adopt-roles.test.sh fails 4 of 277 arms: arm 31 expects 4 unit tags where the tree resolves 5, plus ac4b and ac6a, and arm 8's roster line count; diagnosing needs the suite rerun, which the gate guard allows only at VERIFYING with the owner's slow suites: opt-in
