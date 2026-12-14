@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dFreeFlow-1-runlog-5d74291e.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-runlog-5d74291e.md) | log | TOOL-dFreeFlow-1 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15 |
 | [2026-12-14-build-TOOL-dFreeFlow-2-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md) | red-fix | — |
 | [2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md) | research | — |
