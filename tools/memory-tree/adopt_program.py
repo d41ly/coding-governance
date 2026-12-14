@@ -1226,7 +1226,9 @@ FX_CI_GITLAB_DEFAULTS = {
         "default:\n  before_script: &setup\n    - npm ci\ntest:\n  script:\n    - npm test\n",
         [("test", None)])}
 #: an indirection on the `default:` line's own value, block or flow style, and a flow value holding none, each a
-#: scratch tree of its own whose plain jobs `test` and `lint` read the `State` named (TOOL-dLinkedLibrary-83 AC1 to AC4)
+#: scratch tree of its own whose plain jobs `test` and `lint` read the `State` named (TOOL-dLinkedLibrary-83 AC1 to AC4);
+#: a `!reference` two flow depths down, named by its innermost key, one after a flow mapping's line break, and a glob
+#: in a plain scalar, no alias (TOOL-dLinkedLibrary-91 AC7, AC9 and AC11)
 FX_CI_DEFAULT_LINES = {
     "TOOL-dLinkedLibrary-83 AC1": (".base: &base\n  script:\n    - npm publish\ndefault: *base\n",
                                    "refused: opaque step alias default:"),
@@ -1235,10 +1237,16 @@ FX_CI_DEFAULT_LINES = {
     "TOOL-dLinkedLibrary-83 AC3": ("default: { before_script: !reference [.publish, script] }\n"
                                    ".publish:\n  script:\n    - npm publish\n",
                                    "refused: opaque step !reference default:before_script"),
-    "TOOL-dLinkedLibrary-83 AC4": ("default: { image: node:20 }\n", "importable")}
+    "TOOL-dLinkedLibrary-83 AC4": ("default: { image: node:20 }\n", "importable"),
+    "TOOL-dLinkedLibrary-91 AC7": ("default: { cache: { key: !reference [.ck, key] } }\n.ck:\n  key: abc\n",
+                                   "refused: opaque step !reference default:key"),
+    "TOOL-dLinkedLibrary-91 AC9": ("default: { before_script:\n  !reference [.publish, script] }\n"
+                                   ".publish:\n  script:\n    - npm publish\n",
+                                   "refused: opaque step !reference default:before_script"),
+    "TOOL-dLinkedLibrary-91 AC11 default": ("default: { before_script: [cp build/*.jar out] }\n", "importable")}
 #: an indirection or a publish in a job-wide top-level block other than `default:`, and such blocks holding
-#: neither, each a scratch tree of its own whose plain jobs `release` and `test` read the `State` named
-#: (TOOL-dLinkedLibrary-84 AC1 to AC4)
+#: neither, each a scratch tree of its own whose plain jobs `FX_CI_PLAIN_JOBS` names read the `State` named
+#: (TOOL-dLinkedLibrary-84 AC1 to AC4); a glob in a plain scalar, no alias (TOOL-dLinkedLibrary-91 AC11)
 FX_CI_JOB_WIDE = {
     "TOOL-dLinkedLibrary-84 AC1": (".creds: &creds\n  TWINE_PASSWORD: $PYPI_TOKEN\nvariables: *creds\n",
                                    "refused: opaque step alias variables:"),
@@ -1246,10 +1254,12 @@ FX_CI_JOB_WIDE = {
     "TOOL-dLinkedLibrary-84 AC3": ("workflow:\n  rules:\n    - variables: !reference [.vars, variables]\n"
                                    ".vars:\n  variables:\n    NODE_ENV: test\n",
                                    "refused: opaque step !reference workflow:variables"),
-    "TOOL-dLinkedLibrary-84 AC4": ("image: node:20\nvariables:\n  NODE_ENV: test\n", "importable")}
+    "TOOL-dLinkedLibrary-84 AC4": ("image: node:20\nvariables:\n  NODE_ENV: test\n", "importable"),
+    "TOOL-dLinkedLibrary-91 AC11 cache": ("cache: { paths: [vendor/*.so] }\n", "importable")}
 #: the plain jobs either side of each `FX_CI_DEFAULT_LINES` and `FX_CI_JOB_WIDE` tree, and the command each runs
 FX_CI_PLAIN_JOBS = {"TOOL-dLinkedLibrary-83": (("test", "npm test"), ("lint", "npm run lint")),
-                    "TOOL-dLinkedLibrary-84": (("release", "./release.sh"), ("test", "npm test"))}
+                    "TOOL-dLinkedLibrary-84": (("release", "./release.sh"), ("test", "npm test")),
+                    "TOOL-dLinkedLibrary-91": (("test", "npm test"), ("lint", "npm run lint"))}
 #: a GitLab `spec:` header document, then `---` and the jobs, each the whole file of a scratch tree of its own, and
 #: the `State` each job reads: an interpolation in a job, one in a job-wide block, and none (TOOL-dLinkedLibrary-89 S6)
 FX_CI_HEADERS = {
@@ -1567,6 +1577,7 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     `FX_CI_DEFAULT_LINES` a scratch tree of its own, between a `test` and a `lint` job, through `adopt census`; and
     TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a scratch tree of its own, between a
     `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
+    TOOL-dLinkedLibrary-91 AC7, AC9 and AC11, cases of both constants, each between a `test` and a `lint` job; and
     TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
     rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
     TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2, TOOL-dLinkedLibrary-87 AC1 and AC2 and
