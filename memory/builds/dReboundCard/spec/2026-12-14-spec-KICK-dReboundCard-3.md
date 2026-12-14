@@ -1,6 +1,6 @@
 # KICK-dReboundCard-3 — route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 3
 
 <!-- gen:spec-records -->
 

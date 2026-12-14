@@ -1,6 +1,6 @@
 # KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
+**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 |
+| [2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -24,8 +26,8 @@ brief and acceptance A4.
   defaulting to 60, its env override the fixture's, declared beside `CARD_POSITION_BOUND` with a
   comment naming the measurement record. Observed by AC1 and AC5.
 - **S2** — `run_item_boundary` runs `position.py <slug> --boundary <pointer>` under
-  `CARD_BOUNDARY_BOUND`. `CARD_POSITION_BOUND` keeps its 10 s default and bounds the replay's
-  `position —` cell alone, untouched. Observed by AC1 and AC5.
+  `CARD_BOUNDARY_BOUND`. `CARD_POSITION_BOUND` keeps its 10 s default, PINNED 2026-11-21, and bounds
+  the replay's `position —` cell alone, untouched. Observed by AC1 and AC5.
 - **S3** — The skip reason `run_item_boundary` writes on a kill names the bound's value and
   variable and that the read runs the unattended driver's `--plan`, as §4 "The skip line" spells
   it. Observed by AC2.
@@ -95,8 +97,8 @@ On node d at BASE `8eb20618`, measured 2026-12-14 and PINNED by the spec brief
 | `unattended.sh --version` | 0.5 s |
 
 `read_handover` runs the driver's `--plan` whenever `GOV_POSITION_STATES` is unset
-(`tools/loop/position.py#read_handover`). So every boundary read on node d overran 10 s, and the
-next shell call printed the skip line.
+(`tools/loop/position.py#read_handover`). So every boundary read on node d overran the
+10 s bound, PINNED 2026-11-21, and the next shell call printed the skip line.
 
 ### The bound
 
@@ -119,8 +121,8 @@ the position read did not answer within <n>s (CARD_BOUNDARY_BOUND); it runs the 
 ```
 
 with `<n>` the bound's value, so the verb prints `boundary — skipped: ` and that reason. The reason
-is about 100 bytes against BASE's 45, and the pointers section carries it twice, on its `forks —`
-and `item —` lines. The section is already bounded by the door's cap, and a section past it is not
+is about 100 bytes, DERIVED from the fenced line above with a two-digit `<n>`, against BASE's 45,
+and the pointers section carries it twice, on its `forks —` and `item —` lines. The section is already bounded by the door's cap, and a section past it is not
 written (`print_card_unwritten`).
 
 ### The record
@@ -139,12 +141,15 @@ figure with the command that took it, under three headings:
 
 ### What this does not check
 
-- That 60 s fits another node or a larger build: the record is node d's, at one build's size.
-- A follow under the loop kit's own 120 s bound on its `--card --follow` run
-  (`tools/loop/loop_transition.py@074dc48b:1298`): the boundary read inside a follow can now take up
-  to 62 s where it took 12. A follow past that bound prints the loop kit's `card — skipped:` line,
-  and the move stands, as that function's docstring says.
-- The replay's `position —` cell, which still skips past 10 s on node d.
+- That 60 s, PINNED 2026-12-14 from the record of S4, fits another node or a larger build: the
+  record is node d's, at one build's size.
+- A follow under the loop kit's own 120 s bound, tools/loop/loop_transition.py@074dc48b:1298, on its
+  `--card --follow` run: the boundary read inside a follow can now take
+  up to 62 s, DERIVED as the bound plus `run_item_boundary`'s kill grace, where it took 12. A follow
+  past that bound prints the loop kit's `card — skipped:` line, and the move stands, as that
+  function's docstring says.
+- The replay's `position —` cell, which still skips past its 10 s bound, PINNED 2026-11-21, on
+  node d.
 
 ### Inventory
 
@@ -167,22 +172,23 @@ figure with the command that took it, under three headings:
 
 - Raising `CARD_POSITION_BOUND` to 60. The replay's `position —` cell is read while a resumed session
   waits on its hook, and the brief keeps that cell and its bound out of scope.
-- Making the read answer inside 10 s. The cost is the driver's `--plan`, in `tools/unattended/`,
-  which a sibling session owns; S6 asks its owner.
+- Making the read answer inside the 10 s bound, PINNED 2026-11-21. The cost is the driver's
+  `--plan`, in `tools/unattended/`, which a sibling session owns; S6 asks its owner.
 - Handing the read a `GOV_POSITION_STATES` the checker derives. The checker would run the driver's
   `--plan` itself and pay the same cost, plus a second reader of its output (`[one-fact]`).
 
 ## 5. Production-readiness checklist
 
 - security — no new write path or surface: a bound and a message.
-- perf / scale — the detached verb can now run up to 62 s, its bound plus the kill grace, where it
-  was killed at 12. No session waits on it. A synchronous `--card --pointers`, publish or follow
+- perf / scale — the detached verb can now run up to 62 s, DERIVED as its bound plus the kill
+  grace, where it was killed at 12. No session waits on it. A synchronous `--card --pointers`, publish or follow
   waits up to that long for its boundary read on a node as slow as node d.
 - error / empty / loading states — a read past the bound prints the new reason; a read that answers
   prints the boundary's lines as today.
 - observability — the skip line names the bound's value and variable and the `--plan` it runs; the
   record holds the figures.
-- risks — the follow's 120 s bound in the loop kit, §4 "What this does not check".
+- risks — the follow's 120 s bound in the loop kit, tools/loop/loop_transition.py@074dc48b:1298,
+  §4 "What this does not check".
 - testing — one new plant in `skills/session-kickoff/card-store.fixture.sh`, which the suite runs;
   AC1 and AC2 run it as a fixture, and AC3 runs the verb on node d.
 - migration — none.
@@ -192,28 +198,28 @@ figure with the command that took it, under three headings:
 
 `CS` is `bash skills/session-kickoff/card-store.fixture.sh --plant pointers-bound`, a fixture that
 builds its own scratch repository and stub position engine, run from the repository root at the
-unit's commit. Its plant runs `--card --boundary` twice over a stub sleeping 3 s: once with
-`CARD_POSITION_BOUND=1` and `CARD_BOUNDARY_BOUND=10`, once with `CARD_BOUNDARY_BOUND=1`.
+unit's commit. Its plant runs `--card --boundary` twice over a stub sleeping 3 s, a PINNED literal
+of the plant: once with `CARD_POSITION_BOUND=1` and `CARD_BOUNDARY_BOUND=10`, once with
+`CARD_BOUNDARY_BOUND=1`.
 
 - **AC1** — When `CS` runs, it exits 0 and prints a `held` line saying the first run printed
   `boundary — none → ` and the planted key, with no `MISSED` line.
   Red when: `run_item_boundary` still reads `CARD_POSITION_BOUND`, so the first run prints
-  `boundary — skipped: the position read did not answer within 1s`.
+  `boundary — skipped: the position read did not answer within 1s`, its bound the plant's PINNED 1.
   cost: one plant, a scratch repository and bare remote, a minute or two.
-- **AC2** — When `CS` runs, it prints a `held` line saying the second run printed `boundary —
-  skipped: the position read did not answer within 1s (CARD_BOUNDARY_BOUND); it runs the unattended
-  driver's --plan`.
+- **AC2** — When `CS` runs, it prints a `held` line saying the second run printed
+  `boundary — skipped: the position read did not answer within 1s (CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan`, its bound the plant's PINNED 1.
   Red when: the reason names no variable or no `--plan`, as BASE's does.
 - **AC3** — When `time bash skills/session-kickoff/manifest-check.sh --card --boundary --build
   dReboundCard --session <sid>` runs in the run's worktree on node d, `<sid>` the session whose card
   file there names its owner, its first line opens `boundary — ` and is not a `boundary — skipped:`
   line naming a bound.
-  Red when: the read is still killed, which at BASE printed `boundary — skipped: the position read
-  did not answer within 10s`.
+  Red when: the read is still killed, which printed
+  `boundary — skipped: the position read did not answer within 10s` at BASE 8eb20618.
   figure: the wall time is DERIVED at observation and written into the record as the tip's figure.
   permission: the verb rewrites that session card's `## pointers` section, as the scratch guard's
   detached start already does at every commit.
-  cost: up to 62 s.
+  cost: up to 62 s, DERIVED as `CARD_BOUNDARY_BOUND` plus the `timeout -k 2` kill grace.
 - **AC4** — When `git ls-files -- memory/builds/dReboundCard/build/` runs, it lists a record whose
   name ends `-boundary-measurement.md`. Over that record, `grep -c '^## At BASE 8eb20618$'` and
   `grep -c '^## At the tip$'` each print 1, `grep -c '24.6'` prints at least 1, and `grep -c --
@@ -242,7 +248,7 @@ self-test` is the other suite whose guard names `skills/session-kickoff/`, held 
 `kickoff-manifest ratchet` grades the re-stamped manifest. `docs` grades the page. `recall floor` and
 `recall floor arms` are the legs whose guards name `memory/`.
 
-New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the card-store.fixture.sh plant `pointers-bound`, which the suite runs from that fixture's `--list`: a stub sleeping 3 s answers under `CARD_POSITION_BOUND=1` with `CARD_BOUNDARY_BOUND=10`, and skips naming the variable and `--plan` under `CARD_BOUNDARY_BOUND=1`; red with `run_item_boundary`'s `timeout` reading `CARD_POSITION_BOUND` · none
+New arm: skills/session-kickoff/manifest-check.test.sh · covers AC1 AC2 · the card-store.fixture.sh plant `pointers-bound`, which the suite runs from that fixture's `--list`: a stub sleeping 3 s, a PINNED literal of the plant, answers under `CARD_POSITION_BOUND=1` with `CARD_BOUNDARY_BOUND=10`, and skips naming the variable and `--plan` under `CARD_BOUNDARY_BOUND=1`; red with `run_item_boundary`'s `timeout` reading `CARD_POSITION_BOUND` · none
 
 ## 8. Open questions
 
@@ -253,6 +259,10 @@ none
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief`, unit 4, and the prompt record
   `2026-12-14-prompt-KICK-dReboundCard-1-brief`, acceptance A4, grounded at `8eb20618`.
+- rev-2 · 2026-12-14 · §2 §4 §5 §6 §7 · S2 AC1 AC2 AC3 · each figure the work order lists as
+  having no pin now carries PINNED, DERIVED, an id or a path:line citation on its own line; the
+  design is unchanged. From the work order
+  `2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer`.
 
 ## 10. Reuse audit
 
