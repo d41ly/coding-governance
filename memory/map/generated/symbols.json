@@ -1158,6 +1158,11 @@
       "file": "tools/memory-tree/tree_lib.py"
     },
     {
+      "id": "add_leg_reader",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "add_local_scope",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -10748,6 +10753,11 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
+      "id": "check_selftest_guard_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_serves_aliases",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -15113,6 +15123,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "derive_guard_misses",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_guardable_reads",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -15881,6 +15896,11 @@
       "id": "derive_load_set",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "derive_loaded_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "derive_location",
@@ -45696,6 +45716,11 @@
       "id": "scan_legacy_records",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "scan_literal_inputs",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "scan_live_packets",

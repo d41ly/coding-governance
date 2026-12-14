@@ -1951,18 +1951,42 @@ def check_generated_attribute_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
           (out.stdout + out.stderr)[-1500:])
 
 
+def add_leg_reader(g: pathlib.Path) -> str:
+    """DEPL-dBlankedReceipt-4 S5: give the scratch gov `g` the readers of its `[[gate_leg]]` keys, and
+    return the registry row that claims them, which the caller appends to the registry it writes.
+
+    Selfcheck arm 3e grades the reader of every key a walked descriptor carries, so a scratch gov whose
+    descriptor declares a `[[gate_leg]]` row needs `leg_factory.py`. Once the run-gates directory
+    exists, every other reader `DESCRIPTOR_KEYS` cites under it is graded too, so each is copied from
+    gov's run-gates kit; arm 3e reads them as text only. The `[[exempt]]` row keeps selfcheck's surface
+    arm from refusing an unclaimed tracked path, and names the directory to arm 3e."""
+    rg = KIT_NAMES["run-gates"]
+    dest = g / PFX / rg
+    dest.mkdir(parents=True, exist_ok=True)
+    head = f"{{prefix}}/{rg}/"
+    for reader in sorted({r for keys in govkit_module().DESCRIPTOR_KEYS.values() for r in keys.values()
+                          if r.startswith(head)}):
+        shutil.copy2(KIT_DIRS["run-gates"] / reader[len(head):], dest / reader[len(head):])
+    return f'[[exempt]]\npath = "{{prefix}}/{rg}"\nwhy = "the reader of the fixture\'s gate_leg keys"\n'
+
+
 def check_descriptor_key_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
     """DEPL-dBlankedReceipt-2 S11 — selfcheck arm 3e, `check_descriptor_keys`, observed red on each
     staged break and green once restored. In process over gov's own descriptors: a planted `gaurd`
     key in one instance of EVERY declared table, a `[[files]]` row with no `include`, and declared
-    keys whose reader never spells them or does not exist. Then in a COPY of gov, a `gaurd` key in
-    the unattended kit's `[adopt]` table, which only selfcheck's own call to the function can name."""
+    keys whose reader never spells them or does not exist. DEPL-dBlankedReceipt-4 S4 adds gov's ungraded
+    list asserted empty, the narrowed skip's staged breaks (a no-such-kit reader for a carried key and
+    for an uncarried one, and the tool-root reader moved aside in the gov copy) and a table-valued
+    undeclared key. Then in a COPY of gov, a `gaurd` key in the unattended kit's `[adopt]` table,
+    which only selfcheck's own call to the function can name."""
     import copy as _copy
     gk = govkit_module()
     descs = gk.read_descriptors(GOV_ROOT, gk.load_registry(GOV_ROOT), gk.Report())
-    found, graded = gk.check_descriptor_keys(GOV_ROOT, descs)
+    u: list[str] = []
+    found, graded = gk.check_descriptor_keys(GOV_ROOT, descs, u)
     check("[dBR-2 S11] LIVENESS gov's own descriptors grade some keys, and none is refused",
           graded > 0 and not found, f"graded {graded}; {found[:3]}")
+    check("[dBR-4 S4] ...and over gov no cited reader is skipped ungraded", u == [], str(u))
 
     def read_first_table(node, parts):
         """The first instance of the table at dotted `parts` below `node`, or None."""
@@ -2023,6 +2047,59 @@ def check_descriptor_key_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
         gk.DESCRIPTOR_KEYS.update(keep)
     got, _ = gk.check_descriptor_keys(GOV_ROOT, descs)
     check("[dBR-2 S11 AC5] ...and both are absent once the declaration is restored", not got, str(got))
+
+    # DEPL-dBlankedReceipt-4 S4: the narrowed skip. A missing reader is graded unless its top path is
+    # absent, no registry row of the tree names that top path, and no descriptor carries its key.
+    nsk = f"{PFX}no-such-kit/x.py"
+    keep4 = _copy.deepcopy(gk.DESCRIPTOR_KEYS)  # its own snapshot: the restore above shares keep's tables
+    try:
+        gk.DESCRIPTOR_KEYS["adopt"]["argv"] = "{prefix}/no-such-kit/x.py"
+        u = []
+        got, _ = gk.check_descriptor_keys(GOV_ROOT, descs, u)
+        check("[dBR-4 S4 AC1] a misspelled kit segment cited for a carried key does not exist, and is not ungraded",
+              len(got) == 1 and nsk in got[0] and got[0].endswith("does not exist") and u == [], f"{got} {u}")
+    finally:
+        gk.DESCRIPTOR_KEYS.clear()
+        gk.DESCRIPTOR_KEYS.update(_copy.deepcopy(keep4))
+    try:
+        gk.DESCRIPTOR_KEYS["files"]["direction"] = "{prefix}/no-such-kit/x.py"
+        u = []
+        got, _ = gk.check_descriptor_keys(GOV_ROOT, descs, u)
+        check("[dBR-4 S4 AC4] a reader no descriptor needs and no registry row names is still skipped ungraded",
+              not got and u == [nsk], f"{got} {u}")
+    finally:
+        gk.DESCRIPTOR_KEYS.clear()
+        gk.DESCRIPTOR_KEYS.update(_copy.deepcopy(keep4))
+    ckp = gcopy / PFX / "check-kit-placeholders.py"
+    aside = ckp.with_name(ckp.name + ".aside")
+    check("[dBR-4 S4] LIVENESS the gov copy holds the tool-root reader to move aside", ckp.is_file(), str(ckp))
+    ckp.rename(aside)
+    try:
+        cdescs = gk.read_descriptors(gcopy, gk.load_registry(gcopy), gk.Report())
+        u = []
+        got, _ = gk.check_descriptor_keys(gcopy, cdescs, u)
+        check("[dBR-4 S4 AC2] a missing tool-root reader does not exist for each key cited at it",
+              len(got) == 2 and all(g.endswith("does not exist") and "check-kit-placeholders.py" in g for g in got)
+              and any("'why_no_adopter'" in g for g in got) and any("'placeholders'" in g for g in got)
+              and u == [], f"{got} {u}")
+        try:
+            gk.DESCRIPTOR_KEYS["files"]["direction"] = "{prefix}/check-kit-placeholders.py"
+            u = []
+            got, _ = gk.check_descriptor_keys(gcopy, cdescs, u)
+            check("[dBR-4 S4 AC3] ...and for a key no descriptor carries, because the registry names it",
+                  len(got) == 3 and sum("key 'direction'" in g and g.endswith("does not exist") for g in got) == 1
+                  and u == [], f"{got} {u}")
+        finally:
+            gk.DESCRIPTOR_KEYS.clear()
+            gk.DESCRIPTOR_KEYS.update(_copy.deepcopy(keep4))
+    finally:
+        aside.rename(ckp)
+    d, p = descs["settings-merge"]
+    d2 = _copy.deepcopy(d)
+    d2["gaurd"] = {"argv": [], "why": "x"}
+    got, _ = gk.check_descriptor_keys(GOV_ROOT, {"settings-merge": (d2, p)})
+    check("[dBR-4 S4 AC6] an undeclared key whose value is a table is named once, its value not walked",
+          len(got) == 1 and "entry 'settings-merge' table <top>: undeclared key 'gaurd'" in got[0], str(got))
 
     uk = gcopy / PFX / KIT_NAMES["unattended"] / "kit.toml"
     ukeep = uk.read_text(encoding="utf-8")
@@ -2251,6 +2328,117 @@ def check_descriptor_catalog_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
     out = run_selfcheck(gcopy)
     check("[dBR-3 S6] ...and the gov copy is green again once the plant is restored",
           out.returncode == 0, (out.stdout + out.stderr)[-1500:])
+
+
+#: DEPL-dBlankedReceipt-4 S10: the root of each gov copy `main` builds with
+#: `shutil.copytree(GOV_ROOT, ...)`, registered as it is built, so a module the run loads from a copy,
+#: such as `product_tests` imported by the copy's leg factory, maps back to its gov path.
+GOV_COPIES: list[pathlib.Path] = []
+
+# A `KIT_NAMES["<home>"]` / `KIT_DIRS["<home>"]` / `GOV_ROOT` join followed by string-literal segments.
+_JOIN_HEAD = _re.compile(r"""\b(?:(KIT_NAMES|KIT_DIRS)\[\s*(["'])([^"'\n]+)\2\s*\]|(GOV_ROOT)\b)""")
+_JOIN_SEGMENT = _re.compile(r"""\s*/\s*(["'])([^"'\\\n]*)\1""")
+
+
+def scan_literal_inputs(source: str) -> set[str]:
+    """DEPL-dBlankedReceipt-4 S8: the repo-relative path of every literal join in `source`.
+
+    A kit join is `KIT_NAMES["<home>"]` or `KIT_DIRS["<home>"]` followed by one or more string-literal
+    segments joined by `/`, mapped to `PFX + KIT_NAMES[<home>] + "/" + <segments>`; a root join is
+    `GOV_ROOT` followed by the same, mapped to `<segments>`. The chain stops at the first segment that
+    is not a string literal, so an f-string, a variable or a call ends it. A home `KIT_NAMES` does not
+    name contributes nothing. WHAT IT DOES NOT READ: a path built from a variable or an f-string, and
+    a join spelled through any other root."""
+    out: set[str] = set()
+    for m in _JOIN_HEAD.finditer(source):
+        segs: list[str] = []
+        at = m.end()
+        while (s := _JOIN_SEGMENT.match(source, at)) is not None:
+            segs.append(s.group(2))
+            at = s.end()
+        if not segs:
+            continue
+        if m.group(4):
+            out.add("/".join(segs))
+        elif m.group(3) in KIT_NAMES:
+            out.add(PFX + KIT_NAMES[m.group(3)] + "/" + "/".join(segs))
+    return out
+
+
+def derive_loaded_inputs(modules: dict, roots: list) -> set[str]:
+    """DEPL-dBlankedReceipt-4 S8: the path, relative to its root, of every module in `modules`, which
+    is `sys.modules` at the call, whose `__file__` lies under one of `roots`, the first that holds it.
+
+    Both sides are compared lexically after `os.path.normcase(os.path.abspath(...))`, never
+    `resolve()`, because a gov copy is deleted by the time the arm runs. A module with no `__file__`
+    contributes nothing."""
+    bases = [os.path.normcase(os.path.abspath(str(r))) for r in roots]
+    out: set[str] = set()
+    for mod in list(modules.values()):
+        f = getattr(mod, "__file__", None)
+        if not isinstance(f, str) or not f:
+            continue
+        a = os.path.abspath(f)
+        p = os.path.normcase(a)
+        for b in bases:
+            head = b.rstrip(os.sep) + os.sep
+            if p.startswith(head):
+                # Sliced from the un-normcased spelling: normcase lowercases on Windows, and the
+                # guard match is case-sensitive.
+                out.add(a[len(head):].replace(os.sep, "/"))
+                break
+    return out
+
+
+def derive_guard_misses(inputs: set, guard: list) -> list[str]:
+    """DEPL-dBlankedReceipt-4 S9: sorted, each input that names a file or directory under `GOV_ROOT`
+    and that no entry of `guard` covers. The guard is resolved with run-gates' `precommit.py`
+    `derive_trigger`, the runner's `{prefix}` resolution, and each input is tested with its
+    `check_guard_trips`, the runner's guard match, so no second spelling is written. An input naming
+    nothing in gov, such as a scratch destination, is skipped."""
+    pc = load_catalog_module(GOV_ROOT, f"{{prefix}}/{KIT_NAMES['run-gates']}/precommit.py")
+    guards = pc.derive_trigger({"guard": list(guard)}, PFX.rstrip("/"))
+    return sorted(p for p in inputs
+                  if (GOV_ROOT / p).exists() and not any(pc.check_guard_trips(p, g) for g in guards))
+
+
+def check_selftest_guard_inputs() -> None:
+    """DEPL-dBlankedReceipt-4 S10 — the `govkit selftest` leg's guard holds every input of this run.
+
+    Called last in `main`, when every arm has run: the union of the literal joins this file spells and
+    the modules the run registered from gov or a gov copy, each covered by the guard of the
+    `govkit selftest` row of gov's manifest, read through `precommit.read_manifest`. A staged break
+    cuts two entries from the guard, and a stand-in module under a throwaway root maps only when that
+    root is among the roots. WHAT IT DOES NOT CHECK: a path built from a variable or an f-string; a
+    by-file load that never registers in `sys.modules`; what a child process loads or reads, and a gov
+    copy's tree as a whole; a literal join in a govkit module other than this one; a guard entry no
+    reading names; whether an input moves the verdict; a run without the held leg."""
+    pc = load_catalog_module(GOV_ROOT, f"{{prefix}}/{KIT_NAMES['run-gates']}/precommit.py")
+    rows = pc.read_manifest(GOV_ROOT / PFX / "gate-legs.json")
+    row = next((r for r in rows if r.get("name") == "govkit selftest"), None)
+    check("[dBR-4 S10] LIVENESS gov's manifest holds the govkit selftest row", row is not None, "")
+    guard = list((row or {}).get("guard") or [])
+    scanned = scan_literal_inputs((HERE / "selftest.py").read_text(encoding="utf-8"))
+    loaded = derive_loaded_inputs(sys.modules, [GOV_ROOT, *GOV_COPIES])
+    dak = f"{PFX}{KIT_NAMES['drift-audit']}/kit.toml"
+    regen = f"{PFX}{KIT_NAMES['run-gates']}/regen.py"
+    check("[dBR-4 S10] LIVENESS the scan names drift-audit's kit.toml, and the run loaded the leg factory's regen.py",
+          dak in scanned and regen in loaded, f"scanned {len(scanned)}; loaded {len(loaded)}")
+    misses = derive_guard_misses(scanned | loaded, guard)
+    check("[dBR-4 S10] every input of the govkit selftest is inside its guard", not misses,
+          "; ".join(f"{m} is an input of the govkit selftest and outside its guard" for m in misses))
+    cut = [g for g in guard if not g.endswith((f"/{KIT_NAMES['drift-audit']}/kit.toml",
+                                               f"/{KIT_NAMES['run-gates']}/regen.py"))]
+    got = derive_guard_misses(scanned | loaded, cut)
+    check("[dBR-4 S10] a guard with drift-audit's kit.toml and regen.py cut names exactly those two",
+          got == sorted([dak, regen]), str(got))
+    throw = pathlib.Path(os.path.abspath(GOV_ROOT.parent / "dbr4-throwaway-root"))
+    stand_in = {"x": types.SimpleNamespace(__file__=str(throw / PFX / KIT_NAMES["run-gates"] / "x.py"))}
+    want = {f"{PFX}{KIT_NAMES['run-gates']}/x.py"}
+    check("[dBR-4 S10] a module under a gov copy's root maps back to its gov path",
+          derive_loaded_inputs(stand_in, [GOV_ROOT, throw]) == want, "")
+    check("[dBR-4 S10] ...and under a root that is not registered, it maps to nothing",
+          derive_loaded_inputs(stand_in, [GOV_ROOT]) == set(), "")
 
 
 def check_when_forms_agree(gcopy: pathlib.Path, run_selfcheck) -> None:
@@ -9078,7 +9266,7 @@ def main() -> int:
                 f'path = "{PFX}gate-legs.json"',
                 'why = "gov\'s own manifest"',
                 "",
-            ]), encoding="utf-8", newline=NL)
+            ]) + NL + add_leg_reader(g), encoding="utf-8", newline=NL)
             git(g, "init", "-q", "-b", "main")
             git(g, "config", "user.email", "t@e")
             git(g, "config", "user.name", "t")
@@ -9320,6 +9508,7 @@ user_skills = "/tmp/gk-fake-skills"
         # can fire, which is the "gate satisfied by its own prose" shape the charter names by hand.
         gcopy = tmp / "gov-arms"
         shutil.copytree(GOV_ROOT, gcopy, ignore=shutil.ignore_patterns(".git"))
+        GOV_COPIES.append(gcopy)  # DEPL-dBlankedReceipt-4 S10: a module loaded from it maps back to gov
         # selfcheck derives its surface from `git ls-files`, so the copy needs to BE a repo. Copying
         # gov's own .git would drag its whole history; a fresh single commit is what the other
         # scratch-gov arms in this file do and is what the surface walk actually needs.
@@ -11103,8 +11292,8 @@ user_skills = "/tmp/gk-fake-skills"
                 '[selection]\ndefault = ["demo"]\n\n'
                 '[[entry]]\nid = "demo"\ndescriptor = "{prefix}/demo/kit.toml"\n\n'
                 '[[exempt]]\npath = "{prefix}/govkit"\nwhy = "the deployer itself"\n\n'
-                '[[exempt]]\npath = "{prefix}/gate-legs.json"\nwhy = "a gov-specific leg manifest"\n',
-                encoding="utf-8", newline="\n")
+                '[[exempt]]\npath = "{prefix}/gate-legs.json"\nwhy = "a gov-specific leg manifest"\n\n'
+                + add_leg_reader(g), encoding="utf-8", newline="\n")
             # The descriptor DECLARES the manifest's leg. Without it the fixture is a gov tree whose
             # leg is claimed by nobody, which the leg correspondence reds on — correctly, and the
             # fixture's own premise is that both facts agree.
@@ -11387,8 +11576,8 @@ user_skills = "/tmp/gk-fake-skills"
                 '[selection]\ndefault = ["demo"]\n\n'
                 '[[entry]]\nid = "demo"\ndescriptor = "{prefix}/demo/kit.toml"\n\n'
                 '[[exempt]]\npath = "{prefix}/govkit"\nwhy = "the deployer itself"\n\n'
-                '[[exempt]]\npath = "{prefix}/gate-legs.json"\nwhy = "a gov-specific leg manifest"\n',
-                encoding="utf-8", newline="\n")
+                '[[exempt]]\npath = "{prefix}/gate-legs.json"\nwhy = "a gov-specific leg manifest"\n\n'
+                + add_leg_reader(g), encoding="utf-8", newline="\n")
             body = ('id = "demo"\nhome = "demo"\n'
                     'version_from = { none = "fixture" }\n\n'
                     '[check]\nnone = "a fixture kit"\n\n'
@@ -19469,8 +19658,8 @@ user_skills = "/tmp/gk-fake-skills"
             shutil.copy2(HERE / "govkit.py", g / PFX / KIT_NAMES["govkit"] / "govkit.py")
             shutil.copy2(HERE / "adopters.toml", g / PFX / KIT_NAMES["govkit"] / "adopters.toml")  # arm 10 refuses a gov without it
             shutil.copy2(HERE / "upgrade_steps.py", g / PFX / KIT_NAMES["govkit"] / "upgrade_steps.py")  # govkit.py imports its Refusal from it (TOOL-dSafePassage-1)
-            (g / PFX / KIT_NAMES["govkit"] / "registry.toml").write_text(A6_REG, encoding="utf-8",
-                                                                  newline="\n")
+            (g / PFX / KIT_NAMES["govkit"] / "registry.toml").write_text(A6_REG + "\n" + add_leg_reader(g),
+                                                                  encoding="utf-8", newline="\n")
             (g / PFX / "demo" / "kit.toml").write_text(a6_kit(leg_argv), encoding="utf-8",
                                                            newline="\n")
             (g / PFX / "demo" / "present-engine.sh").write_text("exit 0\n", encoding="utf-8",
@@ -22481,6 +22670,8 @@ user_skills = "/tmp/gk-fake-skills"
           _p.returncode == 2 and "carries an [[upgrade]] row at" in _p.stdout,
           f"exit {_p.returncode}: {_p.stdout[-1500:]}{_p.stderr[-400:]}")
 
+    # DEPL-dBlankedReceipt-4 S10: last, once every arm has loaded and joined what it reads.
+    check_selftest_guard_inputs()
     print()
     if FAILURES:
         print(f"govkit-selftest: {len(FAILURES)} FAILED — {', '.join(FAILURES)}")

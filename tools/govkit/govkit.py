@@ -1847,14 +1847,20 @@ def check_descriptor_keys(root: pathlib.Path, descs: dict,
 
     The reader half runs once over the declaration: each reader other than DOC_ONLY must exist under
     `root` and spell its key in quotes. That is a FLOOR, not proof the reader reads the key from that
-    table. A reader whose KIT is absent from the tree, the first path segment below the tool root, is
-    not graded: a scratch gov holding govkit and one demo kit cannot hold the playbook kit's reader,
-    and must not hold it untracked-and-unclaimed either. Each such reader path is appended once to
-    `ungraded` when the caller passes a list, so selfcheck prints the count instead of a silent pass.
+    table. A missing reader is skipped, not graded, only when all three hold (DEPL-dBlankedReceipt-4
+    S2): its top path below the tool root, a kit directory or a tool-root file, does not exist; no
+    `[[entry]]` descriptor and no `[[exempt]]` path of this tree's registry sits at that top path; and
+    no walked descriptor carries the key at the table it is cited for. That is the reader of a kit a
+    scratch gov holding govkit and one demo kit neither holds nor needs, which it must not hold
+    untracked-and-unclaimed either. Any other missing reader, a misspelled kit segment or a missing
+    tool-root file among them, is the finding `does not exist`. The skip is decided per citation, and
+    each skipped reader path is appended once to `ungraded` when the caller passes a list, so
+    selfcheck prints the count instead of a silent pass.
     Returns the findings, descriptors first, and the number of key occurrences graded.
     """
     found: list[str] = []
     graded = 0
+    carried: set[tuple[str, str]] = set()
     for eid, (d, _dpath) in descs.items():
         todo: list[tuple[str, int | None, dict]] = [("", None, d)]
         while todo:
@@ -1864,6 +1870,7 @@ def check_descriptor_keys(root: pathlib.Path, descs: dict,
             nested: list[tuple[str, int | None, dict]] = []
             for key, val in node.items():
                 graded += 1
+                carried.add((table, key))
                 if "*" not in declared and key not in declared:
                     found.append(f"{where}: undeclared key '{key}' — DESCRIPTOR_KEYS names no reader "
                                  f"for it, so nothing reads its value. Declare it with its reader, "
@@ -1880,6 +1887,12 @@ def check_descriptor_keys(root: pathlib.Path, descs: dict,
                              f"`include`; an empty list declares a rule with no gov bytes")
             todo[0:0] = nested
     troot = derive_tool_root(root)
+    head = f"{troot}/" if troot else ""
+    reg = load_registry(root)
+    named = {p[len(head):].split("/", 1)[0]
+             for p in ([e.get("descriptor") for e in reg.get("entry", []) or []]
+                       + [x.get("path") for x in reg.get("exempt", []) or []])
+             if isinstance(p, str) and p.startswith(head)}
     texts: dict[str, str | None] = {}
     for table, keys in DESCRIPTOR_KEYS.items():
         for key, reader in keys.items():
@@ -1887,8 +1900,9 @@ def check_descriptor_keys(root: pathlib.Path, descs: dict,
                 continue
             path = resolve_prefix_token(reader, troot)
             rel = path[len(troot) + 1:] if troot and path.startswith(f"{troot}/") else path
-            kit = rel.split("/", 1)[0]
-            if not (root / (f"{troot}/{kit}" if troot else kit)).exists():
+            top = rel.split("/", 1)[0]
+            if (not (root / (f"{troot}/{top}" if troot else top)).exists() and top not in named
+                    and (table, key) not in carried):
                 if ungraded is not None and path not in ungraded:
                     ungraded.append(path)
                 continue
@@ -2135,8 +2149,9 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     for _dk in _dk_found:
         r.fail(_dk)
     r.note(f"descriptor keys: {_dk_graded} occurrence(s) graded in {len(descs)} descriptor(s) "
-           f"against {len(DESCRIPTOR_KEYS)} declared table(s); {len(_dk_absent)} reader(s) of a kit "
-           f"absent from this tree not graded{': ' + ', '.join(_dk_absent) if _dk_absent else ''}")
+           f"against {len(DESCRIPTOR_KEYS)} declared table(s); {len(_dk_absent)} reader(s) that no "
+           f"descriptor here carries a key for and no registry row names, not graded"
+           f"{': ' + ', '.join(_dk_absent) if _dk_absent else ''}")
 
     # ---- 4: no two file rules across the whole registry write the SAME destination.
     #         One source reaching two destinations is legal; two sources contending for one is not.
@@ -3868,7 +3883,7 @@ DOC_ONLY = "doc"
 #: row, from the row or from its [gate_leg.gov] table: every member but `pass_leg`, which pass_legs.py
 #: derives and the factory refuses on a declaration, and `precommit`, which govkit.py reads.
 #: govkit selftest's catalog join reds when the factory's KEY_ORDER or LEG_KEYS holds a member that
-#: neither table declares (DEPL-dBlankedReceipt-3).
+#: either table does not declare (DEPL-dBlankedReceipt-3, DEPL-dBlankedReceipt-4).
 LEG_RENDERED_KEYS = ("argv ceiling chunk doc_reads enforces guard impure level name pack purpose "
                      "reads scope_of signature stage subject tag tests")
 #: Every member a leg's `reads` table admits, on the row or under [gate_leg.gov]: the leg factory's
@@ -3882,12 +3897,18 @@ LEG_READ_MEMBERS = "base clock history paths remote"
 #: single key "*". A key that holds a table or an array of tables is declared in its parent too.
 #: DEPL-dBlankedReceipt-2: a key no reader reads shipped silently (memory-tree's two seed rules
 #: spelled `path`, which govkit never read), and `check_descriptor_keys`, selfcheck arm 3e, now
-#: refuses any key this table does not declare. Each row below is (reader, keys); the keys are
-#: SPELLED BARE, space-separated, so that arm's reader check finds a key quoted in its READER and
-#: never in this declaration. The `upgrade`, `outcome.probe` and fork-rule keys come from the tuples
-#: that already declare them, so a key set has one spelling. The four `gate_leg` sets are the leg
-#: factory's, spelled once above as LEG_RENDERED_KEYS and LEG_READ_MEMBERS, and `govkit selftest`'s
-#: CATALOG_JOINS joins every reader's own key catalog to this table (DEPL-dBlankedReceipt-3).
+#: refuses any key this table does not declare. Each row below is (reader, keys). A key SPELLED
+#: BARE here, space-separated, is quoted nowhere in this declaration, so that arm's reader check
+#: finds it only where its reader quotes it. A table built from a declared tuple takes its keys from
+#: that tuple, so a key set has one spelling: `upgrade` from upgrade_steps.STEP_KEYS, `outcome.probe`
+#: from OUTCOME_PROBE_KEYS, and the fork-rule keys from FORK_RULE_KEYS. That tuple's own quoted
+#: spelling satisfies the reader check, and for `must_exist`, `must_not_exist` and every STEP_KEYS
+#: key it is the only one, so for those keys the check proves only that the cited file declares the
+#: key, not that it reads it, and only the descriptor walk grades them (DEPL-dBlankedReceipt-4). The
+#: four `gate_leg` sets are the leg factory's, spelled once above as LEG_RENDERED_KEYS and
+#: LEG_READ_MEMBERS, bare strings like the rest. `govkit selftest`'s CATALOG_JOINS joins
+#: each reader catalog it lists to this table, and a reader catalog that no row lists is not
+#: joined (DEPL-dBlankedReceipt-3).
 DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
     table: {key: reader for reader, keys in rows
             for key in (keys.split() if isinstance(keys, str) else keys)}

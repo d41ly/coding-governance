@@ -1,11 +1,14 @@
 # DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-DEPL-dBlankedReceipt-4-1-acceptance-ledger.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-8.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-8.md) | deviation | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-9.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-9.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md) | override | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md) | log | — |
