@@ -62,7 +62,7 @@ ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2 DEPL-dBlankedReceipt-3 DEPL-dB
 | [DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs](spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 47 bound to this build, across 4 record folder(s).
+Records: 53 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -100,7 +100,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | override | `2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md` |
 | red-fix | `2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md` |
 | disposition | `2026-12-14-build-DEPL-dBlankedReceipt-1-disposition-2.md`, `2026-12-14-build-DEPL-dBlankedReceipt-1-disposition-1.md` |
-| widen | `2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md`, `2026-12-14-build-DEPL-dBlankedReceipt-1-widen-1.md` |
+| widen | `2026-12-15-build-DEPL-dBlankedReceipt-4-widen-3.md`, `2026-12-14-build-DEPL-dBlankedReceipt-2-widen-2.md` and 1 more under build/ |
+| leg-tail | `2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-4.md`, `2026-12-15-build-DEPL-dBlankedReceipt-1-leg-tail-3.md` and 2 more under build/ |
+| flake | `2026-12-15-build-DEPL-dBlankedReceipt-1-flake-1.md` |
 | logs | `2026-12-14-build-DEPL-dBlankedReceipt-4-1-acceptance-ledger.md`, `2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/dBlankedReceipt/card` |
 <!-- /gen:build-routes -->
