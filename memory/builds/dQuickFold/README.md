@@ -3,7 +3,6 @@ slug: dQuickFold
 opened: 2026-12-14
 ids: TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
 authorized-by: prompt
-status: OPEN
 ---
 
 # dQuickFold — a spec fold with no agent, a hand-back the renderer can read, and pinned-facts in the spec writer's gates
@@ -53,25 +52,35 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dQuickFold-1 — `build_records.py fold`: an editorial or additive deviation fold as one deterministic verb](spec/2026-12-14-spec-TOOL-dQuickFold-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dQuickFold-3 — the agent transcript walk reads a `SubagentHandback` message as the agent's return text](spec/2026-12-14-spec-TOOL-dQuickFold-3.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dQuickFold-4 — pinned-facts joins the spec writer's gates and the role-gate arm's allowlist for it](spec/2026-12-14-spec-TOOL-dQuickFold-4.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dQuickFold-2 — the unit harness's fold order runs the fold verb first, and the spec writer only on its refusal](spec/2026-12-14-spec-TOOL-dQuickFold-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 2 record folder(s).
+Records: 5 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-dQuickFold-1`, `TOOL-dQuickFold-3`, `TOOL-dQuickFold-4` | yes |
+| 2 | `TOOL-dQuickFold-2` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -84,6 +93,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
+| the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md`, `2026-12-14-prompt-TOOL-dQuickFold-1-brief.md` and 2 more under prompts/ |
 | disposition | `2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md` |
 | card ref | `refs/gov/builds/dQuickFold/card` |
