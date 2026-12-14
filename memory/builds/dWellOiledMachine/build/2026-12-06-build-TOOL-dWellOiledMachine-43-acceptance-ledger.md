@@ -31,14 +31,14 @@ Folded by M3, no design change:
   `mode --check` over a file reading `ledger` against rows deriving `split` exited 1, and after `mode --write` it
   exited 0. At the worktree root `inflight.py mode --check` exited 1 on the absent file, `mode --write` wrote
   `split`, and `--check` then exited 0.
-- AC2 — `--plant six`: at a limit of 6 with a three-agent Workflow running, the direct spawn's admit exited 0 in under 5 s and
+- AC2 — `--plant six`: at a limit of 6 with a three-agent Workflow running, the direct spawn's admit exited 0 in under 5 s and <!-- PINNED 2026-12-14 -->
   `status` printed `inflight — ledger · 4 in flight · 0 reserved · limit 6`, and in a `split` scratch
   `inflight — split · 4 in flight · 0 reserved · limit 6`.
-- AC3 — `--plant total`: six direct admits answered `0 0 0 2 2 2`, the fourth after a 3 s hold, the slot total peaking at 6; the
+- AC3 — `--plant total`: six direct admits answered `0 0 0 2 2 2`, the fourth after a 3 s hold, the slot total peaking at 6; the <!-- PINNED 2026-12-14 -->
   same plant with no admit run peaked at 9.
-- AC4 — `--plant second-run`: under `split` the second `Workflow` admit was still running 4 s in, exited 0 within 6 s of the first
+- AC4 — `--plant second-run`: under `split` the second `Workflow` admit was still running 4 s in, exited 0 within 6 s of the first <!-- PINNED 2026-12-14 -->
   run's notification landing, and a third call with `hook-hold-seconds` 20 and no notification exited 2 between
-  10 and 20 s later, its stderr holding `admission — waiting · ` and ending `rule — held-past-hold`.
+  10 and 20 s later, its stderr holding `admission — waiting · ` and ending `rule — held-past-hold`. <!-- PINNED 2026-12-14 -->
 - AC5 — `--plant convert`: the cap-3 call read `0 in flight · 3 reserved`, its slots re-keyed to `run:wf_r1`; three starts found
   through the run's journal read `3 in flight · 0 reserved`; one stop read `2 in flight · 1 reserved`; after the
   notification a pack run read `0 in flight · 0 reserved`.
@@ -49,8 +49,8 @@ Folded by M3, no design change:
   and 1 over `3`/`3` with the mode file absent. At the worktree root `policy.py settings --write` rendered
   `.claude/settings.json` at 3 and 3; the spawn guard's `checkSettingsInForce` allowed it and denied a hand-edited
   `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` of 6, naming `(split expects 3)`.
-- AC8 — `grep -n "inflight\|hook-hold-seconds" runtime.md`, run in `help/`, printed 14 lines, inside the new section "The in-flight
-  ledger".
+- AC8 — `grep -n "inflight\|hook-hold-seconds" runtime.md`, run in `help/`, printed 14 lines, inside the new section <!-- PINNED 2026-12-14 -->
+  "The in-flight ledger".
 - AC9 — `python tools/settings-merge.py --resolve-pack tools/runtime/inflight-admit.fragment.json` exited 0
   printing
   `refusal.held-past-hold=driver · the admission queue takes the call over and re-asks once a slot frees`;
@@ -58,6 +58,13 @@ Folded by M3, no design change:
 
 Also observed: `scope.py --self-chain` printed this session's chain, and `derive_harness_pid` answered the
 session's `claude.exe` pid; `slots.py --fixture` still printed `slots: PASS — 0 failed`.
+
+Fix pass, at base `dfa010909` (leg: lexicon naming predicates, docs, writing practice): the fixture class's
+`git`, `admit_workflow`, `admit_agent`, `launched`, `agent_event` and `start_pack` became `run_git`,
+`build_workflow_admit`, `build_agent_admit`, `build_launched`, `build_agent_event` and `run_pack_background`;
+`.lexicon.conf` declares `mode::dark`; `help/runtime.md` anchors the four packs' hooks. `inflight.py --fixture`
+printed `inflight: PASS — 0 failed` again, and `lexicon.py --offenders` listed no name in `inflight.py` and a
+verb count equal to the pin (PINNED 2026-12-14).
 
 Owed to the main loop at the close: §7's legs at the bar, and the RED-first observation of the two `New arm:`
 lines. The `tools/runtime/inflight.py` arm is this file's `--fixture`. The `tools/policy/check_policy.py` arm

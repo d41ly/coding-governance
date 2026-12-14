@@ -535,8 +535,8 @@ class Fixture:
         self.write_mode(mode)
         self.env = dict(os.environ, GOV_HARNESS_TABLES=str(self.tables))
         self.env.pop("GOV_ACT", None)
-        self.git("init", "-q", "--template=")
-        self.git("symbolic-ref", "HEAD", "refs/heads/main")
+        self.run_git("init", "-q", "--template=")
+        self.run_git("symbolic-ref", "HEAD", "refs/heads/main")
         self.write_limit(limit)
         self.ledger = slots.resolve_ledger(self.top)
         self.sdir = self.top / "sess" / FX_SESSION
@@ -547,7 +547,7 @@ class Fixture:
         self.image = supervise.read_pid_image(os.getpid()) or ""
         self.write_harness(FX_SESSION, os.getpid(), self.image)   # a live session, so no pack walks the census
 
-    def git(self, *args):
+    def run_git(self, *args):
         return subprocess.run(["git", "-c", "user.name=fx", "-c", "user.email=fx@example.invalid", *args],
                               cwd=str(self.top), capture_output=True, timeout=slots.BOUND)
 
@@ -555,8 +555,8 @@ class Fixture:
         policy = self.top / ".governance" / "policy.toml"
         policy.parent.mkdir(exist_ok=True)
         policy.write_text(f"[runtime]\nagents-in-flight = {limit}\n", encoding="utf-8", newline="\n")
-        self.git("add", ".governance/policy.toml")
-        self.git("commit", "-q", "--no-verify", "-m", f"limit {limit}")
+        self.run_git("add", ".governance/policy.toml")
+        self.run_git("commit", "-q", "--no-verify", "-m", f"limit {limit}")
 
     def write_rows(self, stops, hold):
         rows = list(zip(STOP_ROWS, stops)) + [(HOLD_ROW, hold)]
@@ -597,18 +597,18 @@ class Fixture:
         return dict({"hook_event_name": event, "session_id": FX_SESSION, "transcript_path": str(self.transcript),
                      "cwd": str(self.top)}, **extra)
 
-    def admit_workflow(self, call):
+    def build_workflow_admit(self, call):
         return self.build_payload("PreToolUse", tool_name="Workflow", tool_use_id=call,
                                   tool_input={"scriptPath": "fx-harness.js"})
 
-    def admit_agent(self, call):
+    def build_agent_admit(self, call):
         return self.build_payload("PreToolUse", tool_name="Agent", tool_use_id=call,
                                   tool_input={"subagent_type": "fx-role", "prompt": "x"})
 
-    def launched(self, call, run):
+    def build_launched(self, call, run):
         return self.build_payload("PostToolUse", tool_name="Workflow", tool_use_id=call, tool_response={"runId": run})
 
-    def agent_event(self, event, agent, run=None, path=True):
+    def build_agent_event(self, event, agent, run=None, path=True):
         extra = {"agent_id": agent, "agent_type": "fx-role"}
         if path:
             folder = self.sdir / "subagents" / ("workflows/" + run if run else "")
@@ -623,7 +623,7 @@ class Fixture:
                               env=self.env, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=300)
 
-    def start_pack(self, verb, payload):
+    def run_pack_background(self, verb, payload):
         p = subprocess.Popen([sys.executable, str(self.kit / "inflight.py"), verb], stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=str(self.top), env=self.env,
                              text=True, encoding="utf-8", errors="replace")
@@ -664,12 +664,12 @@ def run_plant_mode(fx):
 
 def run_workflow_up(fx, call, run, agents=3, path=True):
     """A Workflow call admitted, launched as `run`, and `agents` of its agents started."""
-    rcs = [fx.run_pack("admit", fx.admit_workflow(call)).returncode]
+    rcs = [fx.run_pack("admit", fx.build_workflow_admit(call)).returncode]
     fx.add_call(call, run)
-    rcs.append(fx.run_pack("launched", fx.launched(call, run)).returncode)
+    rcs.append(fx.run_pack("launched", fx.build_launched(call, run)).returncode)
     for i in range(1, agents + 1):
         fx.add_started(run, f"a{i}")
-        rcs.append(fx.run_pack("start", fx.agent_event("SubagentStart", f"a{i}", run, path)).returncode)
+        rcs.append(fx.run_pack("start", fx.build_agent_event("SubagentStart", f"a{i}", run, path)).returncode)
     return rcs
 
 
@@ -680,9 +680,9 @@ def run_plant_six(fx):
         for mode, f in (("ledger", fx), ("split", split)):
             up = run_workflow_up(f, "toolu_w1", "wf_r1")
             t0 = time.monotonic()
-            admit = f.run_pack("admit", f.admit_agent("toolu_d1"))
+            admit = f.run_pack("admit", f.build_agent_admit("toolu_d1"))
             took = time.monotonic() - t0
-            f.run_pack("start", f.agent_event("SubagentStart", "ad1"))
+            f.run_pack("start", f.build_agent_event("SubagentStart", "ad1"))
             status = f.read_status()[0]
             out.append((f"AC2 {mode}: the direct spawn is admitted at once and status prints 4 in flight",
                         up == [0] * 5 and admit.returncode == 0 and took < POLL_SECONDS + 3
@@ -702,16 +702,16 @@ def run_plant_total(fx, wired=True):
         fx.add_call("toolu_w1", "wf_r1")
         for i in (1, 2, 3):
             fx.add_started("wf_r1", f"a{i}")
-            fx.run_pack("start", fx.agent_event("SubagentStart", f"a{i}", "wf_r1"))
+            fx.run_pack("start", fx.build_agent_event("SubagentStart", f"a{i}", "wf_r1"))
     rcs, held, peak = [], None, fx.measure_total()
     for i in range(1, 7):
         t0 = time.monotonic()
-        rc = fx.run_pack("admit", fx.admit_agent(f"toolu_d{i}")).returncode if wired else 0
+        rc = fx.run_pack("admit", fx.build_agent_admit(f"toolu_d{i}")).returncode if wired else 0
         if i == 4 and wired:
             held = round(time.monotonic() - t0, 1)
         rcs.append(rc)
         if rc == 0:
-            fx.run_pack("start", fx.agent_event("SubagentStart", f"ad{i}"))
+            fx.run_pack("start", fx.build_agent_event("SubagentStart", f"ad{i}"))
         peak = max(peak, fx.measure_total())
     if not wired:
         return [("AC3 with the admission pack unwired the same plant reaches 9", peak == 9, (peak, rcs))]
@@ -727,10 +727,10 @@ def run_plant_total(fx, wired=True):
 def run_plant_second_run(fx):
     """AC4: under `split` a second Workflow call is held while the first run has no saved result, admitted within
     a poll of its notification; with `hook-hold-seconds` 20 and no notification, denied after 10 s, exit 2."""
-    first = fx.run_pack("admit", fx.admit_workflow("toolu_w1")).returncode
+    first = fx.run_pack("admit", fx.build_workflow_admit("toolu_w1")).returncode
     fx.add_call("toolu_w1", "wf_r1")
-    fx.run_pack("launched", fx.launched("toolu_w1", "wf_r1"))
-    p = fx.start_pack("admit", fx.admit_workflow("toolu_w2"))
+    fx.run_pack("launched", fx.build_launched("toolu_w1", "wf_r1"))
+    p = fx.run_pack_background("admit", fx.build_workflow_admit("toolu_w2"))
     time.sleep(POLL_SECONDS + 2)
     still = p.poll() is None
     fx.add_notice("toolu_w1")
@@ -742,9 +742,9 @@ def run_plant_second_run(fx):
         rc2 = None
     took = round(time.monotonic() - t0, 1)
     fx.add_call("toolu_w2", "wf_r2")
-    fx.run_pack("launched", fx.launched("toolu_w2", "wf_r2"))
+    fx.run_pack("launched", fx.build_launched("toolu_w2", "wf_r2"))
     t1 = time.monotonic()
-    third = fx.run_pack("admit", fx.admit_workflow("toolu_w3"))
+    third = fx.run_pack("admit", fx.build_workflow_admit("toolu_w3"))
     waited = round(time.monotonic() - t1, 1)
     last = (third.stderr.strip().splitlines() or [""])[-1]
     return [("AC4 the second call is held while the first run has no saved result", first == 0 and still,
@@ -760,19 +760,19 @@ def run_plant_second_run(fx):
 def run_plant_convert(fx):
     """AC5: a Workflow call of cap 3 reserved, re-keyed at PostToolUse and three of its agents started, each found
     through its run's journal, counted once; one stopped returns its slot; the run's notification clears the rest."""
-    fx.run_pack("admit", fx.admit_workflow("toolu_w1"))
+    fx.run_pack("admit", fx.build_workflow_admit("toolu_w1"))
     reserved = fx.read_status()[0]
     fx.add_call("toolu_w1", "wf_r1")
-    fx.run_pack("launched", fx.launched("toolu_w1", "wf_r1"))
+    fx.run_pack("launched", fx.build_launched("toolu_w1", "wf_r1"))
     keyed = sorted({slots.read_slot_file(d, "run") for _k, d in slots.read_slot_dirs(fx.ledger)})
     for i in (1, 2, 3):
         fx.add_started("wf_r1", f"a{i}")
-        fx.run_pack("start", fx.agent_event("SubagentStart", f"a{i}", "wf_r1", path=False))
+        fx.run_pack("start", fx.build_agent_event("SubagentStart", f"a{i}", "wf_r1", path=False))
     started = fx.read_status()[0]
-    fx.run_pack("stop", fx.agent_event("SubagentStop", "a1", "wf_r1"))
+    fx.run_pack("stop", fx.build_agent_event("SubagentStop", "a1", "wf_r1"))
     stopped = fx.read_status()[0]
     fx.add_notice("toolu_w1")
-    fx.run_pack("stop", fx.agent_event("SubagentStop", "zz"))
+    fx.run_pack("stop", fx.build_agent_event("SubagentStop", "zz"))
     saved = fx.read_status()[0]
     line = f"{SAY} — ledger · %s · limit 6"
     return [("AC5 the call reserves 3, re-keyed to its run", line % "0 in flight · 3 reserved" in reserved
@@ -796,7 +796,7 @@ def run_plant_dead_session(fx):
                           repo=fx.top, here=fx.kit)
     fx.write_harness(gone, dead.pid, fx.image)
     before = sorted(slots.read_slot_file(d, "owner") for _k, d in slots.read_slot_dirs(fx.ledger))
-    fx.run_pack("stop", fx.agent_event("SubagentStop", "zz"))
+    fx.run_pack("stop", fx.build_agent_event("SubagentStop", "zz"))
     after = sorted(slots.read_slot_file(d, "owner") for _k, d in slots.read_slot_dirs(fx.ledger))
     return [("AC6 the dead session's slots are cleared and the live session's kept",
              before == [f"session:{FX_SESSION}"] + [f"session:{gone}"] * 2 and after == [f"session:{FX_SESSION}"]

@@ -929,10 +929,10 @@ the agents of each `Workflow` run, are bounded together on the same slot ledger 
 
 | pack | event | what it does |
 |---|---|---|
-| `inflight-admit` | `PreToolUse` on `Agent\|Workflow` | reserves the call's slots, or holds the call until they fit |
-| `inflight-launched` | `PostToolUse` on `Workflow` | keys the call's slots to the run its response names |
-| `inflight-start` | `SubagentStart` | counts a starting agent once |
-| `inflight-stop` | `SubagentStop` | returns or clears a stopping agent's slot |
+| `inflight-admit` <!-- usage: hook:inflight-admit bdb587b4 --> | `PreToolUse` on `Agent\|Workflow` | reserves the call's slots, or holds the call until they fit |
+| `inflight-launched` <!-- usage: hook:inflight-launched e33ab4a9 --> | `PostToolUse` on `Workflow` | keys the call's slots to the run its response names |
+| `inflight-start` <!-- usage: hook:inflight-start 8b8e97fa --> | `SubagentStart` | counts a starting agent once |
+| `inflight-stop` <!-- usage: hook:inflight-stop 2329c48d --> | `SubagentStop` | returns or clears a stopping agent's slot |
 
 **What a call reserves.** An `Agent` call reserves one slot. A `Workflow` call reserves its harness's cap: the
 largest stage `cap` the roles kit's `handoff.py stage-rows <script>` prints, the most of a stage's agents in
