@@ -49,7 +49,7 @@ follow-fixed snapshot-terminal snapshot-every lookup lookup-offline lookup-upstr
 context-always-fresh context-fixture-red context-transcript-absent partial-continue partial-restart
 partial-ask terminal-route close-follow-twice follow-offline-publish follow-offline-publish-online
 follow-foreign-after-cached follow-foreign-after-offline fixture-stale fixture-run fixture-run-cli worktree-named replay-order
-fixture-cli-path-differs fixture-cli-unknown fixture-cli-short pointers-render pointers-boundary pointers-at-transitions pointers-cap pointers-replay
+fixture-cli-path-differs fixture-cli-unknown fixture-cli-short pointers-render pointers-boundary pointers-bound pointers-at-transitions pointers-cap pointers-replay
 budget-open budget-spent budget-unfrozen budget-omitted budget-no-kit
 position-act position-awaiting position-disagrees position-skips lead-compact lead-resume
 fill-fresh-past fill-under fill-compact fill-replay fill-slow
@@ -767,6 +767,19 @@ case "$PLANT" in
     print_card_held "AC2 with --out the stdout is empty and the file holds the lines" "$([ ! -s "$OUT" ] && grep -qxF "boundary — none crossed · item $K2" "$S/boundary.out"; echo $?)"
     run_card_engine "$R" --card --boundary --build tFix --session t1 --out "$S/nowhere/boundary.out"; rc=$?
     print_card_held "AC2 an --out whose directory does not exist is refused, exit 2" "$([ "$rc" = 2 ] && [ ! -e "$S/nowhere" ]; echo $?)" ;;
+  pointers-bound)
+    # KICK-dReboundCard-4 AC1, AC2: the item boundary reads its own bound. A stub sleeping 3 s, PINNED by
+    # this plant, answers under CARD_POSITION_BOUND=1 with CARD_BOUNDARY_BOUND=10; under CARD_BOUNDARY_BOUND=1
+    # the verb skips, naming the variable and the driver's --plan. Staged against run_item_boundary's
+    # timeout reading CARD_POSITION_BOUND, the first row reds.
+    run_card_append; set_card_position key "$K1"; set_card_position delay 3
+    CARD_POSITION_BOUND=1 CARD_BOUNDARY_BOUND=10 run_card_engine "$R" --card --boundary --build tFix --session t1
+    print_card_held "AC1 under CARD_POSITION_BOUND=1 and CARD_BOUNDARY_BOUND=10 a 3 s read crosses none → K1" \
+      "$(grep -qxF "boundary — none → $K1" "$OUT"; echo $?)"
+    CARD_BOUNDARY_BOUND=1 run_card_engine "$R" --card --boundary --build tFix --session t1
+    set_card_position delay 0
+    print_card_held "AC2 under CARD_BOUNDARY_BOUND=1 the skip names the bound's value and variable and the driver's --plan" \
+      "$(tr -d '\r' < "$OUT" | grep -qxF "boundary — skipped: the position read did not answer within 1s (CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan"; echo $?)" ;;
   pointers-at-transitions)
     # KICK-dKeptSession-13 AC3: under at-transitions a crossing publishes nothing and the follow re-renders.
     set_card_policy card.pointers at-transitions

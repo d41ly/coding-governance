@@ -301,11 +301,17 @@ CARD_CLI_BOUND=${CARD_CLI_BOUND:-5}
 # The `memory —` cell's bound on the playbook kit's index measure, in seconds (PLAY-dOrderedCharter-14);
 # the env override exists for the self-test's slow-stub arm and is not an adopter knob.
 CARD_MEMORY_BOUND=${CARD_MEMORY_BOUND:-5}
-# The `## pointers` section's two bounds, in seconds (KICK-dKeptSession-13): the loop kit's item boundary,
-# `position.py --boundary`, PINNED 2026-11-21 at KICK-dKeptSession-15's figure for the same read, above the
-# 7.3 s measured over dKeptSession; and the records reader, `gen_build_index.py --latest-records`. The env
-# overrides exist for the self-test's slow-stub arms, as CARD_CLI_BOUND's does; neither is an adopter knob.
+# Two bounds in seconds: the replay's `position —` cell, `position.py <slug> --json` (KICK-dKeptSession-15),
+# PINNED 2026-11-21 above the 7.3 s measured over dKeptSession; and the `## pointers` section's records
+# reader, `gen_build_index.py --latest-records` (KICK-dKeptSession-13). The env overrides exist for the
+# self-test's slow-stub arms, as CARD_CLI_BOUND's does; neither is an adopter knob.
 CARD_POSITION_BOUND=${CARD_POSITION_BOUND:-10}
+# The item boundary's bound, `position.py <slug> --boundary <pointer>` run by `run_item_boundary`, in seconds
+# (KICK-dReboundCard-4), PINNED 2026-12-14 from the record
+# 2026-12-14-build-KICK-dReboundCard-4-boundary-measurement: about 2.4 times the slowest read measured on
+# node d, 24.6 s, most of it the unattended driver's `--plan`. The env override exists for the card-store
+# fixture's slow-stub plant, as CARD_CLI_BOUND's does, and is not an adopter knob.
+CARD_BOUNDARY_BOUND=${CARD_BOUNDARY_BOUND:-60}
 CARD_RECORDS_BOUND=${CARD_RECORDS_BOUND:-5}
 # The `budget —` line's bound on the loop kit's `budget.py state`, in seconds (KICK-dKeptSession-26),
 # PINNED 2026-11-21: the module reads the build's homes with no remote call, and its `ending` verb, the
@@ -3134,7 +3140,10 @@ write_card_follow() { # slug · state · terminal 0|1 -> its card — lines; 0 a
 #                                     --ids`, under CARD_CLAIMS_BOUND (KICK-dKeptSession-5 S13)
 # A source that does not resolve is its line's `<word> — skipped: <why>`, the `item —` line still ending
 # ` · at <sha8>`. THE ITEM BOUNDARY, I12, is the loop kit's `position.py <slug> --boundary <pointer>`, run by
-# `run_item_boundary` under CARD_POSITION_BOUND, once per process: its file is kept for every later write.
+# `run_item_boundary` under CARD_BOUNDARY_BOUND, once per process: its file is kept for every later write.
+# A read killed at that bound writes its why as `the position read did not answer within <n>s
+# (CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan`, since the read's cost is the driver's
+# `--plan`, which `position.py`'s `read_handover` runs (KICK-dReboundCard-4).
 # `card.pointers` decides what a crossing publishes: `every-item` the build card, `at-transitions`
 # nothing, a follow re-rendering the section under both. WHAT THIS DOES NOT CHECK: that a record's text or
 # a fork is current between two boundaries; the section is as fresh as its last write.
@@ -3145,12 +3154,12 @@ run_item_boundary() { # slug · pointer · file -> 0 with the boundary's two lin
   py=$(resolve_python 2>/dev/null) || { printf 'no Python resolves on this node\n' > "$3"; return 1; }
   timeout -k 1 5 true </dev/null >/dev/null 2>&1 \
     || { printf 'this node has no working timeout -k, so the read would be unbounded and none ran\n' > "$3"; return 1; }
-  timeout -k 2 "$CARD_POSITION_BOUND" "$py" "$pos" "$1" --boundary "$2" </dev/null > "$3.raw" 2>&1; rc=$?
+  timeout -k 2 "$CARD_BOUNDARY_BOUND" "$py" "$pos" "$1" --boundary "$2" </dev/null > "$3.raw" 2>&1; rc=$?
   if { [ "$rc" = 0 ] || [ "$rc" = 2 ]; } && tr -d '\r' < "$3.raw" | head -n 1 | grep -q '^boundary — '; then
     tr -d '\r' < "$3.raw" > "$3"; rm -f "$3.raw"; return 0
   fi
   case "$rc" in
-    124|137) printf 'the position read did not answer within %ss\n' "$CARD_POSITION_BOUND" > "$3" ;;
+    124|137) printf "the position read did not answer within %ss (CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan\n" "$CARD_BOUNDARY_BOUND" > "$3" ;;
     *) LC_ALL=C awk -v rc="$rc" '{ sub(/\r$/, "") }
          NF && f == "" { f = $0 }
          END { if (f == "") f = "position.py --boundary exited " rc " and printed nothing"

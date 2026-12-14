@@ -191,6 +191,12 @@ decides whether the build's card is published too: <!-- usage: policy:card.point
 - `at-transitions`: only your session card is rewritten; the build's card gets a fresh section at the
   next stage move.
 
+The read of the build's current item has its own bound, `CARD_BOUNDARY_BOUND`, 60 seconds by
+default, since the read runs the unattended driver's `--plan` and took up to 24.6 s on one node. A
+read past it prints `boundary — skipped: the position read did not answer within 60s
+(CARD_BOUNDARY_BOUND); it runs the unattended driver's --plan`, and the section's `forks —` and
+`item —` lines read `skipped:` with the same reason.
+
 The verb's lines are reported to the session at the shell call after it finishes. Run
 `manifest-check.sh --card --pointers --build <slug> --session <sid>` to write the section by hand.
 A card the section would push past `CARD_CAP_BYTES` is not written and prints `card — pointers not
