@@ -11,6 +11,7 @@
 | [2026-12-14-build-TOOL-dFreeFlow-4-deviation-3.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-deviation-3.md) | deviation | — |
 | [2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md) | deviation | — |
 | [2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md) | deviation | — |
+| [2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md) | red-fix | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md) | log | — |

@@ -65,7 +65,7 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFr
 | [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 38 bound to this build, across 3 record folder(s).
+Records: 39 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -99,7 +99,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dFreeFlow-4-2-builder.md`, `2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md` and 16 more under prompts/ |
 | deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 3 more under build/ |
-| red-fix | `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` |
+| red-fix | `2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dFreeFlow-2-widen-4.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-3.md` and 2 more under build/ |
 | research | `2026-12-14-build-TOOL-dFreeFlow-2-revision-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md` and 3 more under build/ |
