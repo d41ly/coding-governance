@@ -60,7 +60,7 @@ ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 5 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,7 +83,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-14-prompt-TOOL-dQuickFold-1-brief.md`, `2026-12-14-prompt-TOOL-dQuickFold-1-2-orienter.md` and 1 more under prompts/ |
+| run state | `RUN.md` |
+| briefs | `2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md`, `2026-12-14-prompt-TOOL-dQuickFold-1-brief.md` and 2 more under prompts/ |
 | disposition | `2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md` |
 | card ref | `refs/gov/builds/dQuickFold/card` |
 <!-- /gen:build-routes -->

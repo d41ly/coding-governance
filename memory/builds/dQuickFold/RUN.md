@@ -1,0 +1,31 @@
+# dQuickFold - run state
+
+Created by `unattended.sh --preflight`. The unit list is NOT copied here — it is DERIVED
+from the build README on every read, so it cannot go stale between them. This file holds
+only what nothing else does: the phase and its witness, the keepalive id and the lease — the
+session and pid holding the run — the pinned BASE with its anchor evidence, and the parked decisions.
+
+<!-- run:generated -->
+<!-- /run:generated -->
+
+## Run facts
+gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
+witness: dccec423989b37efd0f67397a1d8b70fa4d726ea
+phase: SPECCING
+may: none
+mode: prompt
+run-branch: refs/heads/branch/vibrant-mestorf-45cddc
+anchor-kind: local
+cli-version: 2.1.345
+lease-utc: 2026-12-14T14:10:02Z
+pid-image: claude.exe
+host: compeeto
+pid: 29300
+session: e8dc286d-1d71-489a-a15f-1669b053915b
+keepalive: 35a5711e
+anchor-url: https://github.com/d41ly/coding-governance
+anchor-sha: cbfe5ed878d6ae8cebf9abdd681591252f7791f4
+anchor-ref: refs/heads/main
+base: dccec423989b37efd0f67397a1d8b70fa4d726ea
+
+## Parked
