@@ -9,13 +9,22 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+units-at-landing: TOOL-dQuickFold-1 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL-dQuickFold-2 TOOL-dQuickFold-5
+hold-run: 
+hold-streak: 1 · at aab2e41a
+resume-owed: none · owner
+held-at: 2026-12-14T21:16:18Z
+hold-reason: the work is sound and the close's full bar is green but for leak shapes, which is red at main too and reads MIXED; the owner decides whether to land over it
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
 parked-surfaced: yes
 keepalive-reaped: yes
-refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · park · 0 touching
+refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · handoff · 0 touching
 gates-run: unattended-179727896985608930668-1090471 69efc198
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: e58e79816ce9002d098c524d0f97f599326785a3
-phase: VERIFYING
+witness: aab2e41a9b2f254ca77580397d0719ce2946516c
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/vibrant-mestorf-45cddc
@@ -75,3 +84,7 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T17:54:57Z dispatch · item e9d79b56 TOOL-dQuickFold-5 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/roles/render_agents.py help/deviation-close.md memory/gotchas/INDEX.md memory/gotchas/record-address-trusted-over-its-file-name.md memory/gotchas/one-crlf-line-sets-the-whole-file-ending.md memory/map/features/memory-tree-hygiene.md memory/map/generated/symbols.json memory/map/generated/inventories.json memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-5.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-5-1-acceptance-ledger.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-4-deviation-3.md memory/builds/dQuickFold/README.md memory/LIVE.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-4.md memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md
 
 2026-12-14T21:14:40Z decision · item land dQuickFold over the inherited leak-shapes red? · reason The close's full bar at 69efc1986 reads 3 of 128 legs red: positional and tags were this run's own leg-tail records quoting path:line output, now pinned and green when run directly; leak shapes reads every case blind (the tether's git-bash read does not answer within 20s) and is red at main cbfe5ed8 too (32 red, scratch clone), carried by OPEN asks TOOL-aTetheredBrood-19 and -47, but gates-green attributes it MIXED because the leg's output varies run to run, so the run cannot close or hand off owner-landing itself. Options: land as is through push-main.sh --land (the pre-push bar may red on the same leg); or hold until the git-bash reader is fixed (aTetheredBrood-19). Recommendation: land as is; the leg is red on main without this build's change.
+
+2026-12-14T21:16:21Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dQuickFold && bash tools/push-main.sh --land --slug dQuickFold && bash tools/unattended/unattended.sh --settle dQuickFold
+
+2026-12-14T21:16:21Z hold · item owner-decision · reason until owner · reaped 35a5711e · resume none(owner)
