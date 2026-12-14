@@ -1237,7 +1237,8 @@ FX_CI_GITLAB_DEFAULTS = {
         "default:\n  before_script: &setup\n    - npm ci\ntest:\n  script:\n    - npm test\n",
         [("test", None)])}
 #: an indirection on the `default:` line's own value, block or flow style, and a flow value holding none, each a
-#: scratch tree of its own whose plain jobs `test` and `lint` read the `State` named (TOOL-dLinkedLibrary-83 AC1 to AC4);
+#: commit of its own over one scratch adopter, read by `scan_practices` in process, whose plain jobs `test` and
+#: `lint` read the `State` named (TOOL-dLinkedLibrary-83 AC1 to AC4);
 #: a `!reference` two flow depths down, named by its innermost key, one after a flow mapping's line break, and a glob
 #: in a plain scalar, no alias (TOOL-dLinkedLibrary-91 AC7, AC9 and AC11); and an alias in each node-start position
 #: but `key: `, after `- ` and alone on a continuation line under `before_script:`, and after `[`, `,` and `{` on the
@@ -1269,7 +1270,8 @@ FX_CI_DEFAULT_LINES = {
     "TOOL-dLinkedLibrary-95 AC2 brace": (".setup_cmd: &setup npm publish\ndefault: { cache: {*setup : x} }\n",
                                          "refused: opaque step alias default:cache")}
 #: an indirection or a publish in a job-wide top-level block other than `default:`, and such blocks holding
-#: neither, each a scratch tree of its own whose plain jobs `FX_CI_PLAIN_JOBS` names read the `State` named
+#: neither, each a commit of its own over one scratch adopter, read by `scan_practices` in process, whose plain
+#: jobs `FX_CI_PLAIN_JOBS` names read the `State` named
 #: (TOOL-dLinkedLibrary-84 AC1 to AC4); a glob in a plain scalar, no alias (TOOL-dLinkedLibrary-91 AC11)
 FX_CI_JOB_WIDE = {
     "TOOL-dLinkedLibrary-84 AC1": (".creds: &creds\n  TWINE_PASSWORD: $PYPI_TOKEN\nvariables: *creds\n",
@@ -1285,7 +1287,8 @@ FX_CI_PLAIN_JOBS = {"TOOL-dLinkedLibrary-83": (("test", "npm test"), ("lint", "n
                     "TOOL-dLinkedLibrary-84": (("release", "./release.sh"), ("test", "npm test")),
                     "TOOL-dLinkedLibrary-91": (("test", "npm test"), ("lint", "npm run lint")),
                     "TOOL-dLinkedLibrary-95": (("test", "npm test"), ("lint", "npm run lint"))}
-#: a GitLab `spec:` header document, then `---` and the jobs, each the whole file of a scratch tree of its own, and
+#: a GitLab `spec:` header document, then `---` and the jobs, each the whole file of a commit of its own over one
+#: scratch adopter, read by `scan_practices` in process, and
 #: the `State` each job reads: an interpolation in a job, one in a job-wide block, and none (TOOL-dLinkedLibrary-89 S6);
 #: and a `spec:` header with no `---` after it, a job-wide block and never a job (TOOL-dLinkedLibrary-96 S15)
 FX_CI_HEADERS = {
@@ -1308,7 +1311,8 @@ FX_CI_AZURE_PLAIN_JOBS = ("jobs:\n- job: publish\n  steps:\n  - script: ./publis
                           "- job: test\n  steps:\n  - script: npm test\n")
 #: a credential in a block applied to a job rather than on its lines: a GitLab top-level `variables:` and `default:`'s
 #: `id_tokens:`, an Azure pipeline-level `variables:` and three stages' own, and a GitHub workflow-level `env:`, each
-#: case the whole file of a scratch tree of its own at its path, and the `State` each job reads (TOOL-dLinkedLibrary-79 S4);
+#: case the whole file at its path of a commit of its own over one scratch adopter, read by `scan_practices` in
+#: process, and the `State` each job reads (TOOL-dLinkedLibrary-79 S4);
 #: and an Azure `variables:` item outside the closed set the census reads, a pipeline-level `${{ if }}` item and key and
 #: a stage-level `${{ each }}` item, beside a `- name:` item it reads (TOOL-dLinkedLibrary-81 S4); and an Azure
 #: pipeline-level and a stage-level `- template:` variables item (TOOL-dLinkedLibrary-82 S4); and an Azure pipeline-level
@@ -1412,8 +1416,8 @@ FX_CI_APPLIED_BLOCKS = {
         "azure-pipelines.yml", "variables:\n  {}\n" + FX_CI_AZURE_PLAIN_JOBS,
         {"publish": "importable", "test": "importable"})}
 #: a CI file opening with U+FEFF and ending every line with CR LF, one per dialect, its first line a key that
-#: refuses or holds every job, each case the whole file of a scratch tree of its own at its path, and the `State`
-#: each job reads (TOOL-dLinkedLibrary-90 S3)
+#: refuses or holds every job, each case the whole file at its path of a commit of its own over one scratch
+#: adopter, read by `scan_practices` in process, and the `State` each job reads (TOOL-dLinkedLibrary-90 S3)
 FX_CI_BOM_TREES = {
     "TOOL-dLinkedLibrary-90 AC1": (
         ".gitlab-ci.yml", "﻿before_script: [npm publish]\r\ntest:\r\n  script:\r\n    - npm test\r\n"
@@ -1429,9 +1433,9 @@ FX_CI_BOM_TREES = {
                                          "      contents: read\r\n    steps:\r\n      - run: npm test\r\n",
         {"release": "refused: npm publish", "test": "importable"})}
 #: a CI file LF-ended but for one planted U+0085, U+2028 or U+2029 hiding a top-level key in the line before it,
-#: spelled as escapes so this file holds none, each case the whole file of a scratch tree of its own at its path,
-#: and the `State` each job reads (TOOL-dLinkedLibrary-93 S3), the row `(file)` among them; the break hides a
-#: job head in the `header` case and every head in the `only` case, whose lines U+2028 alone ends
+#: spelled as escapes so this file holds none, each case the whole file at its path of a commit of its own over one
+#: scratch adopter, read by `scan_practices` in process, and the `State` each job reads (TOOL-dLinkedLibrary-93 S3),
+#: the row `(file)` among them; the break hides a job head in the `header` case and every head in the `only` case, whose lines U+2028 alone ends
 #: (TOOL-dLinkedLibrary-102 S4, S5)
 FX_CI_BREAK_TREES = {
     **{f"TOOL-dLinkedLibrary-93 AC1 U+{ord(c):04X}": (
@@ -1627,22 +1631,29 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     `read_build_records`, no row for the hidden `.publish`; and `FX_CI_DEFAULT`, `FX_CI_INCLUDE` and each case of
     `FX_CI_AZURE_TEMPLATES` read in process; and TOOL-dLinkedLibrary-76 AC1 to AC3, each case of
     `FX_CI_GITLAB_DEFAULTS` read in process; and TOOL-dLinkedLibrary-83 AC1 to AC4, each case of
-    `FX_CI_DEFAULT_LINES` a scratch tree of its own, between a `test` and a `lint` job, through `adopt census`; and
-    TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a scratch tree of its own, between a
+    `FX_CI_DEFAULT_LINES` a commit of its own over one scratch adopter, read by `scan_practices` in process,
+    between a `test` and a `lint` job; and
+    TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a commit of its own over one scratch
+    adopter, read by `scan_practices` in process, between a
     `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
     TOOL-dLinkedLibrary-91 AC7, AC9 and AC11, cases of both constants, each between a `test` and a `lint` job; and
     TOOL-dLinkedLibrary-95 AC1 and AC2, cases of `FX_CI_DEFAULT_LINES` holding an alias at each node-start position
     but `key: `, each between a `test` and a `lint` job; and
-    TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
+    TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` the whole file of a commit of its own over one
+    scratch adopter, read by `scan_practices` in process, its only
     rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-96 AC15, a case of
     `FX_CI_HEADERS` whose `spec:` has no `---` after it, its only rows `release` and `test`, so a
     separator-less header is graded as a job-wide block, never a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
     TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2, TOOL-dLinkedLibrary-87 AC1 and AC2 and
     TOOL-dLinkedLibrary-88 AC1 to AC3 and AC5 and TOOL-dLinkedLibrary-94 AC1, AC2 and AC4, each case of
-    `FX_CI_APPLIED_BLOCKS` a
-    whole-file scratch tree of its own at its path; and TOOL-dLinkedLibrary-90 AC1 to AC3, each case of
+    `FX_CI_APPLIED_BLOCKS` the
+    whole file at its path of a commit of its own over one scratch adopter, read by `scan_practices` in process;
+    and TOOL-dLinkedLibrary-90 AC1 to AC3, each case of
     `FX_CI_BOM_TREES` one too; and TOOL-dLinkedLibrary-93 AC1 and AC2 and TOOL-dLinkedLibrary-102 AC3, each case of
-    `FX_CI_BREAK_TREES` one too, its `(file)` row beside its jobs, and in the `only` case alone."""
+    `FX_CI_BREAK_TREES` one too, its `(file)` row beside its jobs, and in the `only` case alone. Each case's
+    commit holds the seed and its own file alone, and is reset to the seed after its read (TOOL-dLinkedLibrary-117).
+    NOT CHECKED: the 51 cases run neither `adopt census`, its exit, the record door, its authority nor its mint; the
+    plant's first census over `FX_CI_TREE` and the `census` plant observe those."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
@@ -1674,11 +1685,17 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     trees.update(FX_CI_APPLIED_BLOCKS)
     trees.update(FX_CI_BOM_TREES)
     trees.update(FX_CI_BREAK_TREES)
+    b = write_fixture(top / "cases", {})   # one seed-only adopter; each case a commit over it, then reset
+    seed = run_fixture_git(b, "rev-parse", "HEAD").strip()
     for case, (path, text, states) in trees.items():
-        b = write_fixture(top / case.replace(" ", "-"), {path: text})
-        rc, out = run_tool(b, core, "adopt", "census", *unit)
-        by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(b, FX_BUILD, "census")}
-        check(case, rc == 0 and by == {f"{path}#{job}": s for job, s in states.items()}, out + str(by))
+        pathlib.Path(b, path).parent.mkdir(parents=True, exist_ok=True)
+        pathlib.Path(b, path).write_bytes(text.encode("utf-8"))
+        run_fixture_git(b, "add", "--", path)
+        run_fixture_git(b, "commit", "-qm", case)
+        sha = run_fixture_git(b, "rev-parse", "HEAD").strip()
+        said = {p["practice"]: p["state"] for p in scan_practices(b, sha)}
+        check(case, said == {f"{path}#{job}": s for job, s in states.items()}, str(said))
+        run_fixture_git(b, "reset", "-q", "--hard", seed)
 
 
 def check_practices_plant(a, top, core, me, budget, unit, check):
