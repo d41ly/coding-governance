@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-48 — owner items: a deadline on every question left to the owner, the silence rule past it, and the push to an absent owner
 
-**Status:** DEFERRED · rev-8 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-12-15 · node a · Tier-2 · base 0689e7fa · streams tooling · order 43 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0326@9cee3bd1 whole
 **Carries:** node:item.life.notify
@@ -25,6 +25,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md](../prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-54 |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.md) | journal | TOOL-dWellOiledMachine-32 |
+| [2026-12-15-prompt-TOOL-dWellOiledMachine-48-1-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-48-1-prompt-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-dWellOiledMachine-48-2-spec-writer.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-48-2-spec-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-dWellOiledMachine-48-deadline-brief.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-48-deadline-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -49,14 +52,17 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   `tools/runtime/owner_items.py`, and its verb
   `python owner_items.py raise <kind> <build> --option <name>… --recommend <name> [--change <key>=<value>] [--flow-change] [--attended] [--key <text>]`.
   It posts one mailbox `question` through
-  `unattended.sh --mail post <build> --to project --kind question --subject "owner item <kind> <build> <key>" --item owner.<kind> --default <recommended> <body file>`
-  (KICK-dKeptSession-5 S5, KICK-dKeptSession-24 S2, KICK-dKeptSession-28's `project` recipient), the
-  body the `key: value` lines of §4 "The item". It prints the I28 line
-  `owner item — <kind> · <build> · deadline <utc>`, the deadline the raise's time plus
-  `run.owner-deadline` hours. A second raise with the same kind, build and key is the mailbox's
+  `unattended.sh --mail post <build> --to project --kind question --subject "owner item <kind> <build> <key>" --item owner.<kind> --default <recommended> --deadline <utc> <body file>`
+  (KICK-dKeptSession-5 S5, KICK-dKeptSession-24 S2, KICK-dKeptSession-28's `project` recipient, S13's
+  `--deadline`), the body the `key: value` lines of §4 "The item". It prints the I28 line
+  `owner item — <kind> · <build> · deadline <utc>`, the same `<utc>` the post's `--deadline` passes:
+  the raise's time in whole seconds plus `run.owner-deadline × 3600` rounded as
+  `derive_bound_seconds` rounds, the first six fraction digits kept and any part of a second
+  truncated, spelled as `2026-12-15T09:30:00Z`, so the fixture's 0.0003 h still yields a deadline that
+  passes. A second raise with the same kind, build and key is the mailbox's
   duplicate (KICK-dKeptSession-22) and exits 0 printing `owner item — already open · <id>`. A kind
   outside `OWNER_ITEM_KINDS`, a `--recommend` not among the options, and no option are refused, exit
-  2, before any post. Observed by AC1, AC4.
+  2, before any post. Observed by AC1, AC4, AC13.
 - **S2** — Which questions become items: `python owner_items.py ask <kind> <build> [--attended] …`
   runs `handoff.py owner-question --kind <kind> [--attended]` (TOOL-dBoundRoles-11 S5) and raises an
   item through S1 for every answer but `resolve`, so a question `run.on-owner-question` left open, and
@@ -84,18 +90,20 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   `read_mailbox` reads an `open` row past it as `expired`, the asker's `default` its answer
   (`tools/unattended/unattended.sh#write_mail_post`, `#read_mailbox`; KICK-dKeptSession-24 S5), so an
   item stops reading `open` at `flow.wait-ceiling` with its recommended option as the mailbox's answer,
-  whatever `run.owner-deadline` says. So the raise posts `run.owner-deadline` as the record's own
-  `deadline`, through the per-post deadline asked of dKeptSession, and this step reads an `expired`
-  row as past it (§8 F6). As built the word `project` reaches no reader (§8 F9), so S13 makes it one,
-  and this step reads, acks and answers as `project` (§8 F8). For each `open` row of `--mail read project` whose
-  subject opens `owner item`, it calls
-  `check_deadline_passed <ref> <commit> <run.owner-deadline × 3600>` (TOOL-dPlacedRequest-17 S4): rc 1
-  and rc 2 leave the item open, so an unsighted item is never decided; rc 0 applies §4 "The silence
+  whatever `run.owner-deadline` says. So S1 posts `run.owner-deadline` as the record's own
+  `deadline` through the per-post `--deadline` S13 adds, and this step reads an `expired` row as past
+  it (§8 F6). As built the word `project` reaches no reader (§8 F9), so S13 makes it one,
+  and this step reads, acks and answers as `project` (§8 F8). For each row of `--mail read project`
+  whose subject opens `owner item`, the item is past its deadline when `read_mailbox` reads that row
+  `expired`, its judgment over the row's own `deadline`, and this step adds no second clock: an `open`
+  row, an unsighted one among them since `read_mailbox` never expires it, is left open, and
+  `owner_items.py` never reaches `check_deadline_passed`, which has no CLI verb, by sourcing the shell.
+  An `expired` row takes §4 "The silence
   table" under `run.on-owner-silence`, read by a `policy.py get` subprocess as S3 reads, whose refusal,
   exit 2, decides nothing that tick and prints its line. A decision posts `--mail answer`
   (KICK-dKeptSession-25) with the body `decided <option> · witness deadline <utc> ·
-  run.on-owner-silence <value>`. A park runs `unattended.sh --park <build>` (`verb_park`,
-  `tools/unattended/unattended.sh:12872`), releases the build's lease as a hand-over through `--lease
+  run.on-owner-silence <value>`. A park runs `unattended.sh --park <build> --item <id> --reason <text>`
+  (`tools/unattended/unattended.sh#verb_park`), releases the build's lease as a hand-over through `--lease
   release build <build>` (TOOL-dPlacedRequest-16 S1), and posts `--mail ack`, body-less, so the item
   reads `held` and stays unanswered for the owner, the witness `parked at deadline <utc>` carried by
   `verb_park`'s line and S8's push (§8 F7). As built,
@@ -106,7 +114,7 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   one reading `answered`, `acked` or `expired` (`#write_mail_answer`, KICK-dKeptSession-25). The ack,
   the decision and the owner's answer are all posted as `project`, and S13 lets an acked or expired
   item still take an answer (§8 F8). Observed by
-  AC1, AC2, AC5, AC7.
+  AC1, AC2, AC5, AC7, AC13.
 - **S5** — Owner-only kinds. `OWNER_ONLY_KINDS = ("ratification", "owner-write")`: under every value of
   `run.on-owner-silence` such an item is never decided; under `apply-recommendation` it parks its build
   as `remind-then-park` does. Observed by AC7.
@@ -117,11 +125,11 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
 - **S7** — The notification point and channel. `point.notification-adapters` is a `[[point]]` row of
   `tools/runtime/points.toml` (I4): its contract is that each `[[adapter]]` row at it declares `run`,
   an argv taking the item's text on stdin, beside the `grant` TOOL-dWellOiledMachine-17 enforces.
-  `notify.channel` (`tools/policy/catalogue.toml:549`) names `terminal`, which prints the I28 line where
+  `notify.channel`, a `[[key]]` row of `tools/policy/catalogue.toml`, names `terminal`, which prints the I28 line where
   the raising verb runs, or a registered row. `push_owner_item(item, repo)` runs `secret_scan.py
   payload adapter` (TOOL-dWellOiledMachine-57 S1) over the text first; a refused scan pushes nothing
   and prints its refusal line. Observed by AC3, AC9.
-- **S8** — The push rule: `notify.owner-items` (`catalogue.toml:555`) read by a `policy.py get`
+- **S8** — The push rule: `notify.owner-items`, its `[[key]]` row in `tools/policy/catalogue.toml`, read by a `policy.py get`
   subprocess as S3 reads, a refusal, exit 2, taking the catalogue default with its line printed.
   `push-when-away`, the default, pushes each owner item through the channel while
   `check_owner_present(repo)` answers `no`; `turn-end-only` never pushes; `push-items-and-parks` also
@@ -140,25 +148,37 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
 - **S11** — The fixture, `tools/runtime/owner_fixture.py --case <name>`: a bare remote and one clone
   under `%TEMP%` with short names, the unattended kit resolved through `resolve_kit_dir`, a planted
   policy file per case, `run.owner-deadline` planted at `0.0003` hours, a recording channel row at the
-  point, and a planted owner binding whose transcript is fresh or stale. It prints the verbs' last lines
-  and their exit codes. Observed by AC1 to AC9, AC11, AC12.
+  point, and a planted owner binding whose transcript is fresh or stale; one case plants
+  `run.owner-deadline` above `flow.wait-ceiling`. It prints the verbs' last lines
+  and their exit codes. Observed by AC1 to AC9, AC11 to AC13.
 - **S12** — `item.life.notify`, the lifecycle's notice to dependents (flow-steps' `[lifecycle]` row
   `life.notify`, "command, idempotent"): `notify_dependents(slug, verb, by)` and `python owner_items.py
   notify-dependents <slug> withdrawn|superseded [--by <slug>]` post one mail of that kind to
   `build:<dependent>` for each build whose README `parents:` front matter names `<slug>`, the subject
   `<slug>` and, for `superseded`, the body `by: <slug>`. The mailbox's duplicate check makes a re-run
   post nothing new; it prints `notify — <slug> · <verb> · <n> dependent(s)`. Observed by AC11.
-- **S13** — The mailbox reads the item's recipient (§8 F8). Two edits to
-  `tools/unattended/unattended.sh`. `read_mailbox` tests its `who` against the recipient word
+- **S13** — The mailbox reads the item's recipient (§8 F8) and takes its per-post deadline (§8 F6).
+  Three edits to `tools/unattended/unattended.sh`. First, `read_mailbox` tests its `who` against the recipient word
   `project` before `check_slug_shape`, so `--mail read project`, `--mail ack project` and `--mail answer
   project` read the rows addressed to `project`, never to `build:project`; a build whose slug is
-  `project` reads its own mail as `build:project`. `write_mail_answer` refuses a question reading
+  `project` reads its own mail as `build:project`. Second, `write_mail_answer` refuses a question reading
   `answered` alone, exit 1 as today, so a question reading `acked`, an item a park held, or `expired`,
   an item past its per-post deadline (§8 F6), takes S4's decision and S6's later answer, and then reads
   `answered`, since `read_mailbox` ranks an answer over an ack. `derive_mail_answer_outcome` is
-  unchanged. The posts' own refs, `refs/gov/mail/project/…`, pass `check_slug_shape` as built. The
-  `--mail` verbs' section of `tools/unattended/VERBS.template.md`, rendered to
-  `memory/guides/UNATTENDED-VERBS.md`, and of `help/loop.md` say both. Observed by AC12.
+  unchanged. The posts' own refs, `refs/gov/mail/project/…`, pass `check_slug_shape` as built.
+  Third, the per-post deadline, in the accept terms of the ask KICK-dKeptSession-91: `--mail post`
+  takes `--deadline <utc>`, `<utc>` a UTC stamp in whole seconds such as `2026-12-15T09:30:00Z`, and `write_mail_post` writes it as
+  the row's `deadline`, its positional chain form unmoved; `read_mailbox` reads that row `expired`
+  past it, `check_mail_deadline` reading a `deadline` of that shape as passed once the row is sighted
+  and this node's clock reads past the stamp, an unsighted row still never expiring; with no
+  `--deadline` the `flow.wait-ceiling` hours are written and judged as today; and a malformed
+  `--deadline`, no such stamp or one `date -u` cannot read, is refused `mail — not written · …`, exit
+  2, before any fetch or post. The `--mail` usage line in the script's header, the post form's refusal
+  line, and the `--mail` verbs' section of `tools/unattended/VERBS.template.md`, rendered to
+  `memory/guides/UNATTENDED-VERBS.md`, and of `help/loop.md` say all three. This unit closes
+  KICK-dKeptSession-91 under §8 F6's grant PLAY-dClosedLoop-3; the main loop records that disposition
+  in `memory/builds/dKeptSession/BACKLOG.md` after the pass, the one write in another build's folder,
+  which the build README's writes rule admits as an ask row. Observed by AC12, AC13.
 
 ## 3. Non-goals (OUT)
 
@@ -180,27 +200,34 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
 - **hands-off** `TOOL-dWellOiledMachine-47` — `raise_owner_item`, which the hold ceiling, the restarts cap and `invalid-input` raise
 - **hands-off** `TOOL-dWellOiledMachine-50` — `raise_owner_item`, which a cycle across builds raises once
 - **hands-off** `TOOL-dWellOiledMachine-18` — `raise_owner_item`, which the wait sweep calls for a wait whose declared outcome is an owner item
-- **consumes-from** external — KICK-dKeptSession-5's `--mail post`, `--mail read` and `--mail ack`, -22's duplicate check, -24's `--default`, -25's `--mail answer` and -28's `project` recipient
-- **consumes-from** external — TOOL-dBoundRoles-11 S5's `owner-question`, TOOL-dPlacedRequest-17 S4's `check_deadline_passed`, -16 S1's hand-over and TOOL-dDeclaredLoop-2 S5's `check_terminal_proof`
+- **consumes-from** external — KICK-dKeptSession-5's `--mail post`, `--mail read` and `--mail ack`, -22's duplicate check, -24's `--default` and `expired` state, -25's `--mail answer` and -28's `project` recipient
+- **consumes-from** external — TOOL-dBoundRoles-11 S5's `owner-question`, TOOL-dPlacedRequest-16 S1's hand-over and TOOL-dDeclaredLoop-2 S5's `check_terminal_proof`
 
 ## 4. Design
 
 ### Evidence
 
 - No owner item exists: `git grep -n "owner item" -- tools` finds no producer, and the only owner hold
-  is `run_hold`'s `owner-decision` code (`tools/unattended/unattended.sh:1029`), which waits for a person
-  with no deadline.
-- The four keys are rows already: `notify.channel` (`tools/policy/catalogue.toml:549`, an enum of
-  `terminal` with `registry = "another registered channel"`), `notify.owner-items` (:555),
-  `run.owner-deadline` (:561, `direction = "raise-loosens"`) and `run.on-owner-silence` (:568);
-  `run.on-owner-question` (:574) is dBoundRoles'.
-- `read_catalogue_row` (`tools/policy/policy.py:219`) reads a row's `direction` inside the policy kit,
+  is `run_hold`'s `owner-decision` code (`tools/unattended/unattended.sh#run_hold`, its codes listed in `HOLD_CODES_HANDOFF`),
+  which waits for a person with no deadline.
+- The four keys are rows already, each a `[[key]]` row of `tools/policy/catalogue.toml` matched by its
+  `name`: `notify.channel` (an enum of `terminal` with `registry = "another registered channel"`),
+  `notify.owner-items`, `run.owner-deadline` (`direction = "raise-loosens"`) and
+  `run.on-owner-silence`; `run.on-owner-question` is dBoundRoles'.
+- `read_catalogue_row` (`tools/policy/policy.py#read_catalogue_row`) reads a row's `direction` inside the policy kit,
   and `get`, its one seam to a sibling kit, prints only the value and, under `--explain`, the source and
-  reason (`:1330-1360`), so the row's `direction` reaches this unit through the `get --row` flag §8 F4 adds; `check_direction`
-  (:307) holds every loop bound and deadline to `raise-loosens` (TOOL-dGroundRules-11), so a raise of
+  reason (`tools/policy/policy.py#cmd_get`), so the row's `direction` reaches this unit through the `get --row` flag §8 F4 adds; `check_direction`
+  (`tools/policy/policy.py#check_direction`) holds every loop bound and deadline to `raise-loosens` (TOOL-dGroundRules-11), so a raise of
   such a key is the loosening v2:1230 names.
-- `verb_park` (`unattended.sh:12872`) prints `already parked, unchanged` on a second park (:12904), so
-  a park repeated by a second node changes nothing.
+- `verb_park` (`tools/unattended/unattended.sh#verb_park`) prints `decision already parked,
+  unchanged` on a second park with the same item and reason, so a park repeated by a second node
+  changes nothing.
+- No post carries its own deadline: `write_mail_post` writes the hours `read_lease_policy
+  flow.wait-ceiling` reads as every row's `deadline`, the `--mail post` arm takes no `--deadline`, and
+  `check_mail_deadline` reads that field as hours through `derive_bound_seconds`
+  (`tools/unattended/unattended.sh#write_mail_post`, `#check_mail_deadline`); the ask
+  KICK-dKeptSession-91 is kept by dKeptSession as outside its goal
+  (`memory/builds/dKeptSession/BACKLOG.md:72`).
 
 ### The item
 
@@ -256,6 +283,7 @@ deadline`, sent whatever `notify.owner-items` says unless its value is `turn-end
 | `raise`, `ask`, `decide`, `answer`, `channel`, `notify-dependents` | `owner_items.py` verbs | none |
 | `owner_fixture.py` | fixture script | none |
 | `--row` | `policy.py get` flag | none |
+| `--deadline` | `unattended.sh --mail post` flag | none |
 
 ### Files touched (estimate)
 
@@ -265,9 +293,12 @@ deadline`, sent whatever `notify.owner-items` says unless its value is `turn-end
 - `tools/unattended/resume-tick.sh`: one `owner_items.py decide` call per tick
 - `tools/policy/policy.py`: `get --row`, printing the matched catalogue row (§8 F4)
 - `help/runtime.md`: the owner-items section
-- `tools/unattended/unattended.sh`: `read_mailbox`'s recipient word and `write_mail_answer`'s guard (S13)
+- `tools/unattended/unattended.sh`: `read_mailbox`'s recipient word, `write_mail_answer`'s guard, and
+  the new `--deadline <utc>` flag on `--mail post`, written by `write_mail_post` and judged by
+  `check_mail_deadline` (S13)
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`, and
-  `help/loop.md`: the `--mail` verbs as S13 leaves them
+  `help/loop.md`: the `--mail` verbs as S13 leaves them, the `--mail post` row gaining
+  `--deadline <utc>`
 
 ### Alternatives rejected
 
@@ -281,13 +312,15 @@ deadline`, sent whatever `notify.owner-items` says unless its value is `turn-end
 - security — the owner's answer needs the terminal proof; every push is secret-scanned under
   `adapter` first; a loosening is never applied by silence; an owner-only kind is never decided. S13
   widens the mailbox: an `acked` or `expired` question takes one answer, and an `answered` one still
-  refuses a second.
-- perf / scale — one `--mail read project` and one `check_deadline_passed` per open item per tick.
+  refuses a second. A post's `--deadline` is validated once, at the post, before any write.
+- perf / scale — one `--mail read project` per tick, whose reader judges each row's own deadline.
 - error / empty / loading states — an unsighted item is never decided; a channel with no row reports
   and never refuses; a refused scan pushes nothing and says so.
 - observability — the I28 line at the raise, the `decided` answer with its witness, the `held` ack.
 - risks — an owner who works with no transcript write for ten minutes reads as away and gets a push;
   the cost is one notification. A build whose slug is `project` reads its mail only as `build:project`.
+  A `--deadline` stamp is the raiser's clock, so a reading node whose clock is offset from it expires
+  the item early or late by that offset; the mailbox's sighting rule still keeps an unseen item open.
 - testing — the fixture cases under AC1 to AC9 and the arm in §7.
 - migration — none: no item exists to migrate, and the four rows are already catalogued.
 - user docs — `help/runtime.md`.
@@ -351,6 +384,15 @@ repository's mailbox.
   and takes an answer the same way.
   Red when: `--mail read project` prints no row addressed to `project`, an acked or expired item
   refuses an answer, or an answered one takes a second.
+- **AC13** — When `--case owner-deadline` plants `run.owner-deadline` at `0.003` hours above a
+  `flow.wait-ceiling` of `0.0003` and raises a `fork` item, the raise's post carries `--deadline <utc>`
+  equal to the I28 line's; past `flow.wait-ceiling` and before its own deadline `--mail read project`
+  reads the row `open`, not `expired`, and `decide` posts no answer; past its own deadline the row
+  reads `expired` and `decide` answers `decided <recommended>`. A `--mail post … --deadline
+  2026-13-40T99:00:00Z` exits 2 printing `mail — not written` and posts nothing, and a post with no
+  `--deadline` reads `expired` past `flow.wait-ceiling`.
+  Red when: a post ignores `--deadline`, so the item reads `expired` or defaulted at
+  `flow.wait-ceiling`, or a malformed `--deadline` is posted.
 
 ## 7. Gates
 
@@ -359,7 +401,7 @@ repository's mailbox.
 The broad guards `{prefix}/` and `{prefix}/lib/` leave the line by the checker's floor. The unattended
 kit's self-test suites are waived for this build's landing (README rule 8).
 
-New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC11 AC12 · each planted case staged against an `owner_items.py` whose silence table always applies the recommendation and whose push ignores presence, and against the base mailbox, which reads `project` as `build:project` and refuses an answer to an acked or expired question · none
+New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC11 AC12 AC13 · each planted case staged against an `owner_items.py` whose silence table always applies the recommendation and whose push ignores presence, against the base mailbox, which reads `project` as `build:project` and refuses an answer to an acked or expired question, and against a `--mail post` whose deadline is always `flow.wait-ceiling` · none
 
 ## 8. Open questions
 
@@ -491,22 +533,25 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
 - rev-6 · 2026-12-04 · §2 S4, S11, S13 (added) · §4 Files touched · §5 · §6 AC12 (added) · §7 · §8 F8 · §10 · F8 resolved (d) under rung 5: the mailbox reads `project` as its recipient and answers an acked or expired item, built by this unit, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-32-rung-sweep-brief.
 - rev-7 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-8 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/owner_items.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
+- rev-9 · 2026-12-15 · §2 S1, S4, S11, S13 · §3 Edges · §4 Evidence, Inventory, Files touched · §5 · §6 AC13 (added) · §7 · §10 · the builder handed the unit back unbuilt: the per-post deadline F6 (b) needs was asked of dKeptSession as KICK-dKeptSession-91 and kept there, so this unit builds it under F6's grant PLAY-dClosedLoop-3, F6 still (b): S13 gains `--mail post --deadline <utc>`, S1 passes the I28 line's `<utc>`, S4 reads `read_mailbox`'s `expired` state with no second clock, AC13 observes it, and the stale catalogue, `policy.py` and `verb_park` citations are re-cited, the park's form with them, by the brief 2026-12-15-prompt-TOOL-dWellOiledMachine-48-deadline-brief.
 
 ## 10. Reuse audit
 
 The seams extended are the mailbox (KICK-dKeptSession-5 S5 to S8, -22, -24, -25), which holds every
 item, its states and its duplicate check; TOOL-dBoundRoles-11 S5's `owner-question`, which decides
-which questions become items; `check_deadline_passed` (TOOL-dPlacedRequest-17 S4), the one deadline
-judgment; `verb_park` (`tools/unattended/unattended.sh:12872`) and the hand-over release
+which questions become items; the mailbox's own expiry, `read_mailbox`'s `expired` state through
+`check_mail_deadline` (KICK-dKeptSession-24 S5), the one deadline judgment, which S13 extends to a
+per-post `<utc>` in place; `verb_park` (`tools/unattended/unattended.sh#verb_park`) and the hand-over release
 (TOOL-dPlacedRequest-16 S1); the mailbox's own reader and answer guard, `read_mailbox` and
 `write_mail_answer` (`tools/unattended/unattended.sh`), which S13 extends in place rather than beside
 them; the policy kit's `get` and `read_catalogue_row`
-(`tools/policy/policy.py:219`), through §8 F4, for the loosening
+(`tools/policy/policy.py#read_catalogue_row`), through §8 F4, for the loosening
 direction; and TOOL-dWellOiledMachine-57's `scan_payload`. The probe `python
 tools/codebase-map/reuse_lookup.py "raise an owner item with a deadline and push it to the owner when
 away"` ranked `owners_of`, `build_owner_positions` and `write_claim_push_lock` by name stem only; none
 holds a question, a deadline or a channel, so no existing seam fits the push channel, which this unit
-adds as a point. Scout B's row cites `park` at `unattended.sh:12537`, which holds at this base.
+adds as a point. Scout B's row cites `park` at `unattended.sh:12537`, a line since moved, so `verb_park` is cited by
+symbol.
 
 Recall terms used: `python tools/memory-recall/query.py "what happens to an owner question when the
 owner stays silent past its deadline" --terms "owner item deadline silence recommendation park remind
