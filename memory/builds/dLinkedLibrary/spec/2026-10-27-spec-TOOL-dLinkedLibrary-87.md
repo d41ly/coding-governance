@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-87 — the CI census plants the unknown-key and scalar refusal branches of the Azure `variables:` closed set
 
-**Status:** DEFERRED · rev-3 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 33 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-3 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 33 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,7 @@
 | [2026-10-27-prompt-TOOL-dLinkedLibrary-87-promoted-fix-brief.md](../prompts/2026-10-27-prompt-TOOL-dLinkedLibrary-87-promoted-fix-brief.md) | research | TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-87-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-87-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-87-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-87-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-87-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-87-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-87-rev3-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-87-rev3-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 |
 
