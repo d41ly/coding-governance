@@ -1597,22 +1597,23 @@ ALIEN=$(git commit-tree "$(git rev-parse HEAD^{tree})" -m alien </dev/null)
 sed -i "s/^base: .*/base: $ALIEN/" memory/builds/tRun/RUN.md
 hit "$(run --close tRun)" "the BASE recorded in the run-state file is not an ancestor of the base this history derives"
 
-# ---- reuse-probed (TOOL-aProvenReuse-2, re-pointed by TOOL-dLinkedLibrary-3 S4). It reads the build's
-# ---- reuse scout records through the memory-tree generator's `--reuse-scouts <slug>`, never a query
-# ---- log. The fixture conf declares no MAP_CLI, so EVERY other close arm in this suite meets this
-# ---- item through the not-adopted skip and none of them changes.
+# ---- reuse-probed (TOOL-aProvenReuse-2, re-pointed by TOOL-dLinkedLibrary-3 S4 and graded by
+# ---- TOOL-dLinkedLibrary-116 S3). It reads the build's reuse scout records as the map kit's
+# ---- `--graded-scouts <slug>` grades them, never a query log. The fixture conf declares no MAP_CLI,
+# ---- so EVERY other close arm in this suite meets this item through the not-adopted skip and none
+# ---- of them changes.
 # ----
 # ---- THE CLI IS A DECLARATION, and that is what makes this testable: a conf key can be set to a
 # ---- scratch path, so every outcome is reachable and none of them needs a kit literal.
 # ----
-# ---- THE GENERATOR IS A STUB AT THE PATH THE LIBRARY RESOLVER ANSWERS. The driver reads that path
-# ---- repo-relative from the tree under test, so the stub sits there in this scratch tree and lists
-# ---- each `*-reuse-scout*.md` under the build's `build/` folder with the ids its first line names,
-# ---- in the generator's own `<record> TAB <ids> TAB <sha>` row; the real reader's grammar is the
-# ---- memory-tree kit's suites'. What this grades is the item's count over those rows.
+# ---- THE HOUSE INDEX IS A STUB AT MAP_CLI. It lists each `*-reuse-scout*.md` under the build's
+# ---- `build/` folder with the ids its first line names and the grade its `state:` line names, in the
+# ---- verb's own `<record> TAB <ids> TAB <state> TAB <why>` row; the real grade is the map kit's
+# ---- `slot` fixture's. What this grades is the item's count over those rows.
 _rp_close() { run --close tRun --override closing-review-recorded --reason r --override build-complete --reason r; }
-_rp_gen=$(resolve_index_generator) || _rp_gen=""
 _rp_rec=memory/builds/tRun/build/2026-08-01-build-ARCH-tRun-1-reuse-scout-a.md
+_rp_old=memory/builds/tRun/build/2026-08-01-build-ARCH-tRun-1-reuse-scout-b.md
+_rp_none=memory/builds/tRun/build/2026-08-01-build-ARCH-tRun-2-reuse-scout-a.md
 
 reset_tree; git push -q -f origin unit:main
 run --preflight tRun --keepalive-id k1 >/dev/null
@@ -1629,42 +1630,40 @@ out=$(_rp_close)
 hit "$out" "declares no readable MAP_CLI"
 hit "$out" "no/such/cli.py"
 
-# From here the map is adopted: MAP_CLI names a file in the scratch tree, the build has TWO units,
-# and the generator stub stands where the resolver points.
+# From here the map is adopted: MAP_CLI names the house index stub in the scratch tree, and the
+# build has TWO units.
 sed -i 's|^MAP_CLI=.*|MAP_CLI="mapkit/house_index.py"|' .unattended.conf
-mkdir -p mapkit; : > mapkit/house_index.py
+mkdir -p mapkit
+printf '%s\n' 'import glob, re, sys' \
+  'if sys.argv[1:2] != ["--graded-scouts"]: sys.exit(0)' \
+  'for p in sorted(glob.glob("memory/builds/%s/build/*-reuse-scout*.md" % sys.argv[2]), reverse=True):' \
+  '    text = open(p, encoding="utf-8").read()' \
+  '    ids = " ".join(re.findall(r"[A-Z]+-[A-Za-z0-9]+-[0-9]+", text.split("\n", 1)[0]))' \
+  '    print(p.replace("\\", "/") + "\t" + ids + "\t" + re.search(r"^state: (\S+)", text, re.M).group(1) + "\t")' \
+  > mapkit/house_index.py
 sed -i 's#^| \[ARCH-tRun-1 — the unit\](spec/one.md) | OPEN | rev-1 | 2026-08-01 |$#&\n| [ARCH-tRun-2 — two](spec/two.md) | OPEN | rev-1 | 2026-08-01 |#' memory/builds/tRun/README.md
-n=$((n+1))
-if [ -z "$_rp_gen" ]; then
-  echo "FAIL reuse-probed: no memory-tree generator path resolves beside the driver, so the stub has no place to stand"; st=1
-else
-  mkdir -p "$(dirname "$_rp_gen")"
-  printf '%s\n' 'import glob, re, sys' \
-    'if sys.argv[1:2] != ["--reuse-scouts"]: sys.exit(0)' \
-    'for p in sorted(glob.glob("memory/builds/%s/build/*-reuse-scout*.md" % sys.argv[2]), reverse=True):' \
-    '    head = open(p, encoding="utf-8").read().split("\n", 1)[0]' \
-    '    print(p.replace("\\", "/") + "\t" + " ".join(re.findall(r"[A-Z]+-[A-Za-z0-9]+-[0-9]+", head)) + "\t-")' \
-    > "$_rp_gen"
-fi
 mkdir -p "$(dirname "$_rp_rec")"
-printf '**Serves:** research ARCH-tRun-1\n\n## Matches\n\nnone\n' > "$_rp_rec"
+printf '**Serves:** research ARCH-tRun-1\n\nstate: matched\n' > "$_rp_rec"
+printf '**Serves:** research ARCH-tRun-1\n\nstate: stale\n' > "$_rp_old"
+printf '**Serves:** research ARCH-tRun-2\n\nstate: not-searched\n' > "$_rp_none"
 fixture
 
-# 2. MET — one record naming one of the two units. The counts ride the message.
+# 2. MET — a `matched` and a `stale` record naming unit 1 count, and unit 2's `not-searched` record
+#    does not (the failing case this arm stages: every row naming a unit counted, `3 ... 2 of 2`).
 out=$(_rp_close)
-hit "$out" "1 reuse scout record(s) name 1 of 2 unit(s)"
+hit "$out" "2 reuse scout record(s) name 1 of 2 unit(s)"
 miss "$out" "no reuse scout record names"
 
-# 3. THE RECORD REMOVED — UNMET, naming the build. A query log is no evidence: one naming THIS tree
-#    is planted where the retired reader looked, and the item still reads no probe (the failing case
-#    this arm stages: a log's row counted as a probe).
-git rm -q "$_rp_rec"; fixture
+# 3. THE GRADED RECORDS REMOVED — UNMET, naming the build and the one record that read no index. A
+#    query log is no evidence: one naming THIS tree is planted where the retired reader looked, and
+#    the item still reads no probe (a log's row counted as a probe).
+git rm -q "$_rp_rec" "$_rp_old"; fixture
 _rp_cd=$(cd "$(git rev-parse --git-common-dir)" && pwd)
 mkdir -p "$_rp_cd/codebase-map" "$_rp_cd/recall"
 printf '{"type": "lookup", "query": "q", "worktree": "%s"}\n' "$(git rev-parse --show-toplevel)" > "$_rp_cd/codebase-map/lookups.jsonl"
 printf '{"type": "query", "query": "q", "worktree": "%s"}\n' "$(git rev-parse --show-toplevel)" > "$_rp_cd/recall/queries.jsonl"
 out=$(_rp_close)
-hit "$out" "no reuse scout record names a unit of build tRun (2 unit(s))"
+hit "$out" "no reuse scout record names a unit of build tRun (2 unit(s)); 1 record(s) name one and read no house index"
 miss "$out" "reuse scout record(s) name"
 rm -f "$_rp_cd/codebase-map/lookups.jsonl" "$_rp_cd/recall/queries.jsonl"
 

@@ -646,20 +646,6 @@ check = "record-kinds"
 purpose = { pending = "TOOL-dTotalRecall-110" }
 
 [[record-kind]]
-name = "reuse-lookups"
-tag = "record.reuse-lookups"
-layer = "layer.memory.map"
-home = ["<git-common-dir>/codebase-map/*"]
-id-rule = ""
-schema = { form = "generated", fields = [] }
-writer = "reuse_lookup.py"
-readers = []
-readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
-lifecycle = "out"
-check = "record-kinds"
-purpose = { pending = "TOOL-dTotalRecall-110" }
-
-[[record-kind]]
 name = "recall-cache"
 tag = "record.recall-cache"
 layer = "layer.memory.recall"

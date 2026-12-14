@@ -63,7 +63,8 @@ not resolve or a definition that does not read is `unarmed` naming it: red under
 cells under `--write` and `new`.
 
 THE GATE, `--check`, reds: no row; a row missing a required column or carrying an unknown one; a
-column outside its grammar; a reader key outside `READ_KEYS` or read by no role; an empty `writer`;
+column outside its grammar; a reader key outside `READ_KEYS` or read by no role; an empty `writer`, or
+one naming a program that is no tracked file (`check_writer_programs`, TOOL-dLinkedLibrary-116 S7);
 a `check` naming no leg of the tool root's `gate-legs.json`; a `source` whose literal does not hold
 the row's `fields` both ways; a member of the typed kind list (`tree_lib.TYPED_RECORD_KINDS`) with no
 row, and a factory row (its `source` the factory's `KINDS.<kind>.required`) naming no member. It
@@ -145,7 +146,10 @@ typed kind list gets the factory's `KINDS.<name>.required` as its schema `source
 `<date>-build-<unit id>-<name>-<n>.md` as its `id-rule`. `--print-gap-keys` exits 3 where no
 gap register is tracked, the native class's not-armed answer.
 
-WHAT IT DOES NOT CHECK. Whether a row's `writer` writes the kind: the cell is read, never run. A
+WHAT IT DOES NOT CHECK. Whether a row's `writer` writes the kind: the writer-resolves arm resolves a
+`generator:<path>` cell to a tracked file and a cell's first word ending `.py`, `.js` or `.sh` to a
+tracked file's basename, anywhere in the tree, and still never runs the program; a cell naming no such
+program, `hand` among them, it does not resolve at all. A
 field's value, only its line. A `gap-key` at an edge site, since no edge type names the class. A
 `header`, `rows` or `generated` row's records, which its `check` leg's owner grades. Whether a stream
 plan's unit id names a spec, or agrees with the specs' `order` verbs. Whether a
@@ -1171,6 +1175,32 @@ def check_readers(rows: list[dict], joins: dict) -> list[str]:
     return reds
 
 
+def check_writer_programs(rows: list[dict], root, tool_rel: str) -> list[str]:
+    """TOOL-dLinkedLibrary-116 S7, the writer-resolves arm: a red per row whose `writer` names a program not in
+    the tree. `hand` is skipped; a `generator:<path>` cell's path, `{prefix}` resolved, must be a tracked file;
+    any other cell's first word, where it ends `.py`, `.js` or `.sh`, must be the basename of a tracked file
+    anywhere, since the cell names a program and not a path. The program is resolved, never run."""
+    p = run_git(root, "ls-files", "-z")
+    if p.returncode != 0:
+        return [f"writer: {UNARMED} — git ls-files refused: {p.stderr.strip()}"]
+    tracked = {x for x in p.stdout.split("\0") if x}
+    names = {x.rsplit("/", 1)[-1] for x in tracked}
+    reds = []
+    for row in rows:
+        cell = row.get("writer")
+        if not isinstance(cell, str) or not cell.strip() or cell.strip() == "hand":
+            continue
+        if cell.startswith("generator:"):
+            path = resolve_prefix(cell[len("generator:"):].strip(), tool_rel)
+            if path not in tracked:
+                reds.append(f"row {row.get('name')}: its writer {cell!r} names {path}, which is no tracked file")
+            continue
+        program = cell.split()[0]
+        if program.endswith((".py", ".js", ".sh")) and program.rsplit("/", 1)[-1] not in names:
+            reds.append(f"row {row.get('name')}: its writer program {program} is the basename of no tracked file")
+    return reds
+
+
 def check_pockets(root, rows: list[dict]) -> tuple[list[str], list[str]]:
     """S6's pocket arm: `(lines, reds)` over the top-level entries of the common git dir, git's own
     (`GIT_OWN`) skipped, each other entry matched against every row's `<git-common-dir>/` home glob on its
@@ -1442,6 +1472,7 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
     names = [r.get("name") for r in rows]
     for n, row in enumerate(rows, 1):
         reds += check_row(row, n, legs, root, tool_rel)
+    reds += check_writer_programs(rows, root, tool_rel)
     reds += [f"row {k}: declared twice" for k in sorted({x for x in names if isinstance(x, str) and names.count(x) > 1})]
     ledger_lines, ledger_reds = check_ledger_homes(root, rows, legs)
     reds += ledger_reds
@@ -2135,7 +2166,7 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "homeless-record", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
-          "form-generated", "claims-unknown", "claims-on-spec")
+          "form-generated", "claims-unknown", "claims-on-spec", "writer-gone")
 #: TOOL-dTotalRecall-56 S1: `unkept-build-alias`'s build-folder script, its raw compare below the binding head and
 #: no row for its path, since its fixture holds no `census-kept-paths.txt`
 FIXTURE_BUILD_ALIAS = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-07-build-TOOL-{FIXTURE_BUILD}-1-probe.py"
@@ -2249,7 +2280,8 @@ def build_fixture(tmp, plant: str | None = None):
          "readers-none": "no fixture role reads a brief", "lifecycle": "append-only", "check": "memory hygiene"},
         {"name": "research", "tag": "record.research", "layer": "layer.memory", "home": "memory/builds/*/build/*.md",
          "id-rule": "", "schema": {"form": "fields", "fields": ["Serves"]},
-         "writer": "a | b" if plant == "pipe-cell" else "hand", "readers": ["input:diff"], "lifecycle": "append-only",
+         "writer": {"pipe-cell": "a | b", "writer-gone": "gone_writer.py"}.get(plant, "hand"), "readers": ["input:diff"],
+         "lifecycle": "append-only",
          "check": "no such leg" if plant == "check-unknown" else "memory hygiene"},
         {"name": "deviation", "tag": "record.deviation", "layer": "layer.memory",
          "home": "memory/builds/*/build/*-build-*-deviation-*.md", "id-rule": "<date>-build-<unit id>-deviation-<n>.md",
@@ -2570,7 +2602,8 @@ def run_selftest() -> int:
             "stream-name-twice": (FIXTURE_PLAN, "stream tooling is named 2 times"),
             "stream-foreign-unit": (FIXTURE_PLAN, f"unit TOOL-{FIXTURE_BUILD}-9 is not in the ids:"),
             "stream-two-fences": (FIXTURE_PLAN, "2 ```toml fences"), "claims-unknown": ("row log", "`claims` 'all'"),
-            "claims-on-spec": ("row spec", "`claims`", "admitted only")}
+            "claims-on-spec": ("row spec", "`claims`", "admitted only"),
+            "writer-gone": ("row research", "gone_writer.py")}
     refusals = {"value-ledger-unregistered": PURPOSE_PENDING, "value-refused": "memory.map-purpose",
                 "bad-field-key": "registry unchanged"}
 

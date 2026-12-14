@@ -191,6 +191,7 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [trailer-parse-reads-only-the-final-block](trailer-parse-reads-only-the-final-block.md) | class | 3 |  | a reader that selects trailers through git interpret-trailers --parse sees only the message's final trailer block, so a trailer followed by any plain line reads as absent |
 | [trailing-comma-counted-as-an-element](trailing-comma-counted-as-an-element.md) | class | 5 |  | a counter scoring one-plus-every-top-level-comma reads a trailing comma as a real item, so every multi-line literal measures one too many |
 | [trapped-signal-waits-for-the-foreground-child](trapped-signal-waits-for-the-foreground-child.md) | class | 4 |  | a bash script that TRAPS TERM, HUP or INT runs the handler only after its foreground child returns, so a killed script outlives the kill for as long as that child runs |
+| [tree-removal-path-from-an-unvalidated-input](tree-removal-path-from-an-unvalidated-input.md) | class | 5 |  | a recursive removal joins a field read from an input file into the path it deletes, unchecked, so a field holding `..` or a separator steers the removal outside the folder it was meant for |
 | [two-answers-to-one-question](two-answers-to-one-question.md) | class | 40 | yes | a fact stated in two places drifts, and the copies need not disagree loudly to be wrong |
 | [two-guards-one-question-two-answers](two-guards-one-question-two-answers.md) | class | 3 |  | two guards that ask one question different ways become jointly unsatisfiable, and the tree they wedge has no legal move left |
 | [two-readers-of-one-config-one-re-derived](two-readers-of-one-config-one-re-derived.md) | class | 5 |  | one reader of a config file re-parses what the others source, so a legal spelling gives the guard a value nothing can match while it reports itself armed |
@@ -205,6 +206,6 @@ python tools/memory-tree/gotchas.py --for-paths <path>...
 | [worktree-crlf-outside-the-gated-population](worktree-crlf-outside-the-gated-population.md) | class | 3 |  | a worktree checkout lands CRLF on eol-pinned files, no wiring gate sees it, and the reader that breaks is a consumer no gate byte-compares |
 | [zero-witness-over-an-unnamed-population](zero-witness-over-an-unnamed-population.md) | class | 5 |  | a scan whose zero is the witness names no population, so a skipped scan and a scan over less than the guarded boundary publishes both read as clean |
 
-189 record(s): 186 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
+190 record(s): 187 class, 3 invariant, 0 superseded · 7 universal · 0 unanchored
 
 <!-- END GENERATED -->

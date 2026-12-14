@@ -16444,30 +16444,38 @@ $_bcopen"
         DOD_OUT="skipped — this project declares no readable MAP_CLI in its .unattended.conf, so the codebase map is not adopted and no reuse scout record can be asked for${MAP_CLI:+ (MAP_CLI declared: $MAP_CLI)}"
         return 0
       fi
-      # 3. THE SCOUT'S RECORDS, read by the memory-tree generator's `--reuse-scouts` (TOOL-dLinkedLibrary-2
-      #    S6), one `<record> TAB <ids> TAB <index sha>` line per tracked record. No query log is read:
-      #    a log lives in the common dir, untracked, and counted a probe whether or not anyone read
-      #    its answer. WHAT IT DOES NOT OBSERVE: that a record's matches are right, or were read.
-      local _rs_py _rs_gen _rs_rows _rs_ids _rs_n _rs_k _rs_m _rs_rc
-      if ! _rs_py=$(resolve_python 2>/dev/null) || [ -z "$_rs_py" ] || ! _rs_gen=$(resolve_index_generator) || [ ! -f "$_rs_gen" ]; then
-        DOD_OUT="no memory-tree generator resolves beside this kit, so build $slug's reuse scout records cannot be read — repair: $(derive_index_repair)"
+      # 3. THE SCOUT'S RECORDS, GRADED by the map kit's `--graded-scouts` (TOOL-dLinkedLibrary-116 S3), one
+      #    `<record> TAB <ids> TAB <state> TAB <why>` row per row of the memory-tree generator's
+      #    `--reuse-scouts`: the one grade the slot renders, so the item and the slot never grade a record
+      #    two ways. A record counts where it read an index naming a commit here, `matched`, `searched` or
+      #    `stale`: whether a scout read an index is a fact a later commit cannot undo, so `stale` counts
+      #    here and only the slot, asking whether the advice is current, reads it as not searched. No query
+      #    log is read. WHAT IT DOES NOT OBSERVE: that a record's matches are right, or were read.
+      local _rs_py _rs_rows _rs_ids _rs_n _rs_k _rs_j _rs_m _rs_rc
+      if ! _rs_py=$(resolve_python 2>/dev/null) || [ -z "$_rs_py" ]; then
+        DOD_OUT="no python resolves, so build $slug's reuse scout records cannot be graded by $MAP_CLI --graded-scouts"
         return 1
       fi
-      RB_BOUND=60 run_bounded "$_rs_py" -B "$_rs_gen" --reuse-scouts "$slug"; _rs_rc=$?
+      RB_BOUND=60 run_bounded "$_rs_py" -B "$ROOT/$MAP_CLI" --graded-scouts "$slug"; _rs_rc=$?
       if [ "$_rs_rc" -ne 0 ]; then
-        DOD_OUT="the generator refused, or outran its 60 s bound, listing build $slug's reuse scout records (exit $_rs_rc): ${RB_ERR//$'\n'/ }"
+        DOD_OUT="the house index refused, or outran its 60 s bound, grading build $slug's reuse scout records (exit $_rs_rc): ${RB_ERR//$'\n'/ }"
         return 1
       fi
       _rs_rows=$RB_STDOUT
       _rs_ids=$(unit_ids_of "$slug")
       _rs_m=$(printf '%s\n' "$_rs_ids" | grep -c . || true)
-      # A record counts where it names a unit of THIS build; k is the distinct units so named.
-      read -r _rs_n _rs_k < <(printf '%s\n' "$_rs_rows" | tr -d '\r' | awk -F'\t' -v ids="$(printf '%s\n' "$_rs_ids" | tr '\n' ' ')" '
+      # n counts a record naming a unit of THIS build and graded as having read an index; k is the
+      # distinct units those name; j the records naming one that read none.
+      read -r _rs_n _rs_k _rs_j < <(printf '%s\n' "$_rs_rows" | tr -d '\r' | awk -F'\t' -v ids="$(printf '%s\n' "$_rs_ids" | tr '\n' ' ')" '
         BEGIN { n = split(ids, a, " "); for (i = 1; i <= n; i++) if (a[i] != "") u[a[i]] = 1 }
-        NF >= 2 { hit = 0; c = split($2, s, " "); for (i = 1; i <= c; i++) if (s[i] in u) { hit = 1; seen[s[i]] = 1 }; recs += hit }
-        END { k = 0; for (x in seen) k++; print recs + 0, k }')
+        NF >= 3 { hit = 0; c = split($2, s, " "); for (i = 1; i <= c; i++) if (s[i] in u) hit = 1
+                  if (!hit) next
+                  if ($3 != "matched" && $3 != "searched" && $3 != "stale") { none++; next }
+                  recs++; for (i = 1; i <= c; i++) if (s[i] in u) seen[s[i]] = 1 }
+        END { k = 0; for (x in seen) k++; print recs + 0, k, none + 0 }')
       if [ "${_rs_n:-0}" -lt 1 ]; then
-        DOD_OUT="no reuse scout record names a unit of build $slug (${_rs_m:-0} unit(s)), so no reuse probe is recorded as having run for it — dispatch the reuse scout for a unit, or override with a reason"
+        [ "${_rs_j:-0}" -gt 0 ] && _rs_j="; $_rs_j record(s) name one and read no house index" || _rs_j=""
+        DOD_OUT="no reuse scout record names a unit of build $slug (${_rs_m:-0} unit(s))$_rs_j, so no reuse probe is recorded as having run for it — dispatch the reuse scout for a unit, or override with a reason"
         return 1
       fi
       DOD_OUT="$_rs_n reuse scout record(s) name $_rs_k of $_rs_m unit(s)"
