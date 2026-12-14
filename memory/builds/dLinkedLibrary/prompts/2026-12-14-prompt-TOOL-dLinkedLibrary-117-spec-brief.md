@@ -32,7 +32,7 @@ from one reading. Write it against the run branch's head `6e6e5f183`.
   builder's return). It projects to about 40 minutes, above the leg's ceiling of 1672 s (PINNED,
   `tools/gate-legs.json`). Units 86 to 102 grew it (DERIVED, `git log b0836ca38..e8319f496 --
   tools/memory-tree/adopt_program.py`). Cut the plant's wall clock below that ceiling with headroom, keeping every
-  case's assertion: read the plant's loop and `adopt census`'s per-tree cost first, and say where the 44 s goes.
+  case's assertion: read the plant's loop and `adopt census`'s per-tree cost first, and say where the 44 s goes (PINNED, TOOL-dLinkedLibrary-116's fifth builder).
   Moving the ceiling is not this unit's to pick (TOOL-dLinkedLibrary-116 F6 option (b), veto 2); if no cut fits,
   that is a fork held for the owner.
 - **R2 — the reading.** After the cut, the pass runs each plant once, one at a time, by direct `--fixture --plant`,

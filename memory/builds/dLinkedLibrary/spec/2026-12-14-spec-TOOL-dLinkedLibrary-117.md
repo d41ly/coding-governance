@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-117 — the ci-census plant's cases read in process over one adopter, and the adopt program row from one reading
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 6e6e5f18 · streams tooling · order 4 · ratified 2026-12-14
+**Status:** CLOSED · rev-1 · 2026-12-14 · node a · Tier-2 · base 6e6e5f18 · streams tooling · order 4 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dLinkedLibrary-117-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dLinkedLibrary-117-acceptance-ledger.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-117-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-117-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-117-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-117-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-117-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-117-build-brief.md) | journal | — |
@@ -162,8 +163,8 @@ ESTIMATE, not a --selftest reading: the pass that re-declared the leg may not ru
 
 The budget is `ceil(sum x 1.5)`, or 60 where that is less. `<sha9>` is the commit the plants ran over.
 
-Where a plant's run is cut by the bound, or a plant ends `MISSED`, or the budget comes out above 1672 s
-(PINNED, `tools/gate-legs.json`), the pass writes no row. It hands back to the main loop with the readings
+Where a plant's run is cut by the bound, or a plant ends `MISSED`, or the budget comes out above
+1672 s (PINNED, `tools/gate-legs.json`), the pass writes no row. It hands back to the main loop with the readings
 it took, and the ceiling question goes to the owner as `handoff.py owner-question --kind fork`
 (`doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority`).
 
@@ -211,8 +212,8 @@ Section 8 F1 holds the cuts weighed, and F2 the class mechanisms.
 
 - security — N/A: the change is to a self-test's scratch fixture and a cost declaration. No write path,
   input or grant moves.
-- perf / scale — the subject of the unit: the plant projects from about 40 minutes to about 310 s on node a
-  (DERIVED, section 4, "The projection"), and each later case adds about one second (PINNED, the probe).
+- perf / scale — the subject of the unit: the plant projects from about 40 minutes to about
+  310 s on node a (DERIVED, section 4, "The projection"), and each later case adds about one second (PINNED, the probe).
 - error / empty / loading states — a fixture git command that fails raises, and `run_fixture` already
   reports that as `not built`, exit 2. An empty scan misses, since every want names a row (section 4).
 - observability — each case still prints its own `held` or `MISSED` line under its unchanged label.
