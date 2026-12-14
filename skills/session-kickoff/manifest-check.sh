@@ -1057,6 +1057,7 @@ if [ -n "$CARD" ]; then
   CARD_FILE="$CARD_DIR/$CARD_SID.md"
   [ "$CARD_VERB" = path ] && { printf '%s\n' "$CARD_FILE"; exit 0; }
   # The session's own tree, resolved once: the payload's `cwd` when git places it in a repository.
+  # The card file lands in it, and the card's `tree —` cell names it (KICK-dReboundCard-1).
   CARD_TREE=$ROOT
   if [ -n "$CARD_CWD" ] && _ct=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CARD_CWD" rev-parse --show-toplevel 2>/dev/null) && [ -n "$_ct" ]; then
     CARD_TREE=${_ct%$'\r'}
@@ -1233,11 +1234,11 @@ derive_drift_line() {
 # `--overlaps`, which reads local remote-tracking refs and never the network. The `claims —` cell,
 # after `live —`, is `derive_claims_line`, and the `health —` cell after it, above `recent —`, is
 # `render_health_cell`. The `memory —` cell, between `live —` and `claims —`, is `derive_memory_line`.
-derive_head_state() {   # → HEAD_BRANCH HEAD_SHA HEAD_DIRTY, read once by the card and once by the `now —` line
+derive_head_state() {   # [tree] → HEAD_BRANCH HEAD_SHA HEAD_DIRTY read in that tree, else the current directory
   local n
-  HEAD_BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) || HEAD_BRANCH=HEAD
-  HEAD_SHA=$(git rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null) || HEAD_SHA=unborn
-  n=$(git status --porcelain 2>/dev/null | wc -l | tr -d '[:space:]')
+  HEAD_BRANCH=$(git -C "${1:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null) || HEAD_BRANCH=HEAD
+  HEAD_SHA=$(git -C "${1:-.}" rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null) || HEAD_SHA=unborn
+  n=$(git -C "${1:-.}" status --porcelain 2>/dev/null | wc -l | tr -d '[:space:]')
   if [ "$n" -eq 0 ]; then HEAD_DIRTY=clean; else HEAD_DIRTY="dirty $n"; fi
 }
 # The memory tree's root, the one read of `MEMORY_ROOT` in this script: the `live —` cell and the
@@ -1952,13 +1953,21 @@ print_card_said() { # -> the card file's lines not printed yet; 0 always
 CARD_ID_ERE_KEY='# id-ere: '
 CARD_ID_ERE=""; CARD_TOKENS=0; CARD_TMP=""
 
-# The one spelling of the `tree —` line. `render_card` writes it at session start and `add_card_body`
-# re-renders it in the tree the append runs in, so the deny that compares the cell to the commit's
-# toplevel sees the tree the kickoff ran in. Callers run `derive_head_state` first.
+# The one spelling of the `tree —` line. It names `CARD_TREE`, the tree the session-start payload's
+# `cwd` resolves to, so a desktop hook run from the primary tree still names the session's worktree
+# (KICK-dReboundCard-1). `render_card` writes it at session start and `add_card_body` re-renders it in
+# the tree the append runs in, so the deny that compares the cell to the commit's toplevel sees the
+# tree the kickoff ran in. Callers run `derive_head_state` first: where `CARD_TREE` is neither `ROOT`
+# nor `TOPLEVEL` the head state is read again in it, into locals, so the caller's `HEAD_SHA`, which
+# the `drift —` cell compares, stays the hook's own tree's.
 render_tree_cell() {
-  local kind
-  if [ -f "$ROOT/.git" ]; then kind=worktree; else kind=primary; fi
-  printf 'tree — %s · %s · branch %s · BASE %s · %s\n' "$TOPLEVEL" "$kind" "$HEAD_BRANCH" "$HEAD_SHA" "$HEAD_DIRTY"
+  local top=$TOPLEVEL kind HEAD_BRANCH=$HEAD_BRANCH HEAD_SHA=$HEAD_SHA HEAD_DIRTY=$HEAD_DIRTY
+  if [ -n "${CARD_TREE:-}" ] && [ "$CARD_TREE" != "$ROOT" ] && [ "$CARD_TREE" != "$TOPLEVEL" ]; then
+    top=$CARD_TREE
+    derive_head_state "$CARD_TREE"
+  fi
+  if [ -f "${CARD_TREE:-$ROOT}/.git" ]; then kind=worktree; else kind=primary; fi
+  printf 'tree — %s · %s · branch %s · BASE %s · %s\n' "$top" "$kind" "$HEAD_BRANCH" "$HEAD_SHA" "$HEAD_DIRTY"
 }
 
 # The python that spawns the id reader. INLINED from the shared resolver named on the marker line

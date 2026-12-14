@@ -1245,6 +1245,11 @@ run_card_file() {   # $1=verb: the verb from the primary tree with the payload o
 }
 run_card_file write
 check_eq "card file AC2: --card --write with a payload exits 0" "0" "$got"
+# KICK-dReboundCard-1 AC1: the stored card's tree cell names the payload's worktree, not the primary
+# tree the verb ran in. RED at 8eb20618, whose cell names the clone's primary tree.
+check_eq "dReboundCard AC1: the tree cell names the payload's worktree" \
+  "tree — $(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT2" rev-parse --show-toplevel) · worktree · branch card-wt2 · BASE $(git -C "$CWT2" rev-parse HEAD) · " \
+  "$(grep -m1 '^tree — ' "$CARD_HOME/$CF_SID.md" | grep -o '^tree — .* · BASE [0-9a-f]* · ')"
 check_card_file "card file AC2: the payload's worktree holds the envelope around the stored card"
 [ ! -e "$CCLONE/$CF_REL" ] && { echo "ok   card file AC2: the primary tree, where the verb ran, holds no card file"; pass=$((pass+1)); } \
   || { echo "FAIL card file AC2: the primary tree, where the verb ran, holds no card file"; fail=$((fail+1)); }

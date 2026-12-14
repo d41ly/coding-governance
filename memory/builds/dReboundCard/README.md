@@ -62,7 +62,7 @@ ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCar
 | [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 3 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -95,6 +95,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-1-brief.md` and 4 more under prompts/ |
+| deviation | `2026-12-14-build-KICK-dReboundCard-1-deviation-1.md` |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |

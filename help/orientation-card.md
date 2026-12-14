@@ -11,6 +11,13 @@ The `node —` cell names your machine's row of the node registry: the row whose
 when you set it, as the gate runner and the unattended driver read it, else the row whose user is
 yours; a `GOV_NODE` that names no row reads `node — UNKNOWN:` with the reason.
 
+The `tree —` cell names the tree the session-start payload's `cwd` resolves to: its toplevel,
+`worktree` or `primary`, and the branch, HEAD and dirt read there. So a desktop session started in a
+worktree gets a card naming that worktree, though its hooks run from the primary tree, and the
+scratch guard admits its commits there without a hand edit. With no payload, as for `--session`, or
+a `cwd` git places in no repository, the cell names the tree the verb runs in. The `now —` line and
+the `drift —` cell still read the tree the hook runs in.
+
 ## The `## pockets` section
 
 The card carries the repository's orientation facts under `## pockets`, immediately above
