@@ -72,6 +72,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   (TOOL-dWellOiledMachine-52 AC1-AC3).
 - `intake.py fixture`: the intake record's eleven cases over scratch repositories, seven of them under the planted
   break each reds on (TOOL-dWellOiledMachine-4 AC1-AC4, TOOL-dWellOiledMachine-27 AC1-AC5).
+- `ratify.py fixture`: the ratification witness's five cases over scratch repositories, four of them under the planted
+  break each reds on; a fallback's own command reads `owed` until the loop kit's `disposition` verb lands
+  (TOOL-dWellOiledMachine-5 AC1-AC5).
 - `session_node.py show`, `ring` and `sessions` over a bare remote and its clone holding two session bindings of
   one build, a `Gov-Session` commit, an act record and a foreign act's I16 binding, under fixture adapter tables
   whose `live-inbox` row reads `yes` then `no`; `build_index` over that clone; the `act` and `session` native
@@ -1394,6 +1397,28 @@ def test_intake():
               rc == 1 and f"intake: FAIL · {case} · " in out, (rc, out[-800:]))
 
 
+def test_ratify():
+    """TOOL-dWellOiledMachine-5 AC1-AC5: `ratify.py fixture`, every case over a scratch repository: claude-code's drain
+    derived and a codex build's fallback read `undrained`; a disposition before the drain accepted and one after it
+    refused; an owner hook receipt releasing the plan gate with no disposition record; an act's mailbox receipt
+    holding it; and a disposition read from the intake record and from a claim commit. Red against each case's
+    `--plant`: the drain read globally, the ancestry test inverted, the intake branch skipped, a non-ratifying
+    receipt admitted. It does not check a fallback's own `check` command: that reads `owed` until the loop kit's
+    `disposition` verb lands (TOOL-dDeclaredLoop-122), and an owed line is never a pass."""
+    def run_ratify(*args):
+        p = subprocess.run([sys.executable, str(HERE / "ratify.py"), "fixture", *args], cwd=HERE, env=SCRATCH_ENV,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        return p.returncode, p.stdout.replace("\r", "")
+    rc, out = run_ratify()
+    check("5 AC1-AC5 ratify.py fixture holds every case, exit 0",
+          rc == 0 and "ratify: PASS — 0 failed" in out and "ratify: FAIL" not in out, (rc, out[-1200:]))
+    for plant, case in (("drain-global", "codex"), ("ancestry-inverted", "crossing"), ("skip-intake", "intake"),
+                        ("admit-receipt", "act-proposes")):
+        rc, out = run_ratify("--case", case, "--plant", plant)
+        check(f"5 ratify.py fixture --case {case} reds under --plant {plant}, exit 1",
+              rc == 1 and f"ratify: FAIL · {case} · " in out, (rc, out[-800:]))
+
+
 def test_launch_role():
     """TOOL-dWellOiledMachine-56 AC1, AC3-AC5: `launch.py --fixture`, a judge resolving codex first, a resolver
     handing the judge the builder's reference, a credential-read naming no setup-token part and each bare-default
@@ -1999,7 +2024,8 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake, test_session_node,
+                test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
+                test_ratify, test_session_node,
                 test_build_push, test_lease_store,
                 test_queue_fence):
         arm()

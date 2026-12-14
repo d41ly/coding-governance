@@ -759,3 +759,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T20:42:44Z fix-of · item 29a3f0ed TOOL-dWellOiledMachine-27 · reason leg:record-kinds
 
 2026-12-14T21:06:13Z fix-pass · item TOOL-dWellOiledMachine-27 · reason reds 0 · CONVERGED
+
+2026-12-14T21:20:25Z dispatch · item 7ed982d9 TOOL-dWellOiledMachine-5 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/loop/breakpoints.py tools/loop/placement.py tools/runtime/intake.py tools/runtime/ratify.py tools/runtime/selftest.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-5-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-5.md .lexicon.conf memory/map/generated/symbols.json tools/runtime/README.md
+
+2026-12-14T21:28:24Z brief · item TOOL-dWellOiledMachine-5 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

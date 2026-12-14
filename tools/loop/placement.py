@@ -118,7 +118,11 @@ BASE by `check_authorization`.
 
 RECORD. `record` prints the newest block's `disposition`, its `reenters` where it is not `none`, `build`,
 `playbook`, `reason`, `scenarios` and `facts` lines, the lines the claim commit carries, when its `check:`
-reads `pass` or `recorded`; any other block prints nothing and exits 1.
+reads `pass` or `recorded`; any other block prints nothing and exits 1. Its `disposition`, `build`, `playbook`
+and `reason` are read through the runtime kit's `ratify.py disposition --build <the block's build> --request
+<key>`, found by `resolve_kit_dir` and run as a subprocess, so a build placed on another node, whose disposition
+only its claim commit carries, reads as placed (TOOL-dWellOiledMachine-5 S5); a verb answering none, or not
+within its bound, refuses, exit 1, and with no runtime kit the block's own lines print.
 
 Exit 0 placed, passed, recorded, held or declared · 1 a refusal, named · 2 a usage error, a kit that does not
 resolve or a pre-claim draw that drew nothing · 3 the pre-claim budget exhausted.
@@ -202,6 +206,8 @@ VERB_BOUND = 300
 #: owner's breakpoint, or an ask; and the bound on the runtime kit's `intake.py ratifies`, one proof check inside it.
 UNRATIFIED_DISPOSITIONS = ("breakpoint", "ask")
 INTAKE_BOUND = 180
+#: The claim lines `record` reads through the runtime kit's `ratify.py disposition` (TOOL-dWellOiledMachine-5 S5).
+RATIFY_LINES = ("disposition", "build", "playbook", "reason")
 #: The dispositions that open or reopen a build, the ones a claim carries.
 NO_VALUE = "none"
 #: One row per route a passed placement enters while its step's items are unbuilt (C2-F7): the dispositions
@@ -1077,6 +1083,32 @@ def print_claim_lines(block):
     return 0, ["%s: %s" % (k, block.get(k, NO_VALUE)) for k in keys]
 
 
+def read_record_lines(root, key, block):
+    """`record`'s lines: `print_claim_lines` of `block`, its `disposition`, `build`, `playbook` and `reason` read
+    through the runtime kit's `ratify.py disposition --build <block's build> --request <key>`, found by
+    `resolve_kit_dir` and run in `root` (TOOL-dWellOiledMachine-5 S5), the block's own where the runtime kit does
+    not resolve. -> `(exit, lines)`: 1 and one refusal line where that verb answers none or not within its bound."""
+    rc, lines = print_claim_lines(block)
+    if rc != 0:
+        return rc, lines
+    try:
+        script = resolve_kit_dir("runtime", "ratify.py", KIT) / "ratify.py"
+    except LookupError:
+        return rc, lines
+    try:
+        p = subprocess.run([sys.executable, str(script), "disposition", "--build", block.get("build", NO_VALUE),
+                            "--request", key], cwd=str(root), stdin=subprocess.DEVNULL, capture_output=True,
+                           encoding="utf-8", errors="replace", timeout=INTAKE_BOUND, env=read_clean_env())
+    except subprocess.TimeoutExpired:
+        return 1, ["%s — refused · the disposition of %s was not read within %d s" % (SAY, key, INTAKE_BOUND)]
+    read = dict(ln.split(": ", 1) for ln in p.stdout.replace("\r", "").splitlines() if ": " in ln)
+    if p.returncode != 0 or not set(RATIFY_LINES) <= set(read):
+        said = p.stdout.strip() or p.stderr.strip() or "exit %d" % p.returncode
+        return 1, ["%s — refused · the disposition of %s was not read: %s" % (SAY, key, said[-200:])]
+    return 0, [("%s: %s" % (k, read[k])) if k in RATIFY_LINES else line
+               for line, k in ((ln, ln.split(": ", 1)[0]) for ln in lines)]
+
+
 # ------------------------------------------------------------------------------------------ the breakpoint
 def check_position_passed(root, build, position):
     """True where `build`'s newest transition record is in a step after the one item tag `position` sits in,
@@ -1920,7 +1952,8 @@ def main(argv):
         elif args.verb == "breakpoint":
             rc, lines = write_breakpoint_declaration(root, store, args.request)
         else:
-            rc, lines = print_claim_lines(read_placement(store / ("%s.placement" % args.request)))
+            block = read_placement(store / ("%s.placement" % args.request))
+            rc, lines = read_record_lines(root, args.request, block)
         for line in lines:
             print(line)
         return rc

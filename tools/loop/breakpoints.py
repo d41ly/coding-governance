@@ -31,7 +31,12 @@ once, and the list is sorted by the position item's place among the composed row
 THE RELEASE. An owner line's last field is its release: `authorization` for the plan gate, which the
 unattended driver's `check_authorization` verifies at the pinned BASE; `released <stem> <word>` where the
 owner's newest disposition record whose `Item` is the line's tag answers, read by `adapt.py`'s
-`read_disposition_release`; else `held`. `run.on-owner-question` is not read here. An owner GATE of a build
+`read_disposition_release`; else `held`. The plan gate of a build whose claim carries a `content-key` reads its
+witness from the runtime kit's `ratify.py check --build <slug> --request <key>`, run as a subprocess
+(TOOL-dWellOiledMachine-5 S4): an `intake` witness releases it `ratified intake · <origin>` with no disposition
+record, an accepted `fallback` keeps `authorization`, and a refused `fallback` or `none` holds it, `list` printing
+`breakpoints: held at item.plan.exit · <the verb's line>`; with no claim or no runtime kit it keeps
+`authorization`. `run.on-owner-question` is not read here. An owner GATE of a build
 opened before the placement reads `passed before placement` ahead of those answers (TOOL-dDeclaredLoop-53):
 the placement is the oldest commit adding this module's own file, the opening the oldest adding the build's
 README under the memory root, and the build was opened before it where both are found and the opening does
@@ -117,6 +122,8 @@ PLAN_GATE = "item.plan.exit"
 RATIFY = "item.build.ratify"
 RELATIONS = ("before", "at", "after")
 PRE_PLACEMENT = "passed before placement"
+#: The bound on the runtime kit's `ratify.py check`, a mailbox proof's check and two loop verbs inside it.
+RATIFY_BOUND = 300
 #: The review breakpoints an owner's request may place, each the stage whose review it is (TOOL-dPlacedRequest-5 S1).
 PLACED_REVIEWS = {row[0]: stage for stage, row in STAGE_REVIEWS.items() if stage != "plan"}
 #: The disposition record that declares a placed breakpoint: its item, its word, and the `Reason` separator
@@ -325,6 +332,34 @@ def read_build_item_rows(build, root):
     return read_composed_items(root, read_step_composition(root, read_transitions(build, root))[0])
 
 
+def read_plan_ratification(root, build):
+    """S4 (TOOL-dWellOiledMachine-5): `(release, line)` of the plan gate from the runtime kit's `ratify.py check
+    --build <build> --request <key>`, `key` the `content-key` of the build's claim, found by `resolve_kit_dir` and
+    run in `root`: an `intake` witness `ratified intake · <origin>`, an accepted `fallback` today's `authorization`,
+    and a refused `fallback`, `none` or an unread answer `held`, `line` the verb's. None where the build has no claim
+    carrying a content key or the runtime kit does not resolve, so the gate keeps today's release."""
+    from claim import REQUEST_KEY, read_claim_body
+    key = read_claim_body(root, build).get("content-key", "")
+    if not REQUEST_KEY.fullmatch(key):
+        return None
+    try:
+        script = resolve_kit_dir("runtime", "ratify.py", KIT) / "ratify.py"
+    except LookupError:
+        return None
+    try:
+        p = subprocess.run([sys.executable, str(script), "check", "--build", build, "--request", key], cwd=str(root),
+                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=RATIFY_BOUND, env=read_clean_env())
+    except subprocess.TimeoutExpired:
+        return "held", "ratify.py check gave no answer within %d s" % RATIFY_BOUND
+    line = (p.stdout.replace("\r", "").strip().splitlines() or [""])[-1]
+    if p.returncode == 0 and line.startswith("intake · "):
+        return "ratified " + line, line
+    if p.returncode == 0 and line.startswith("fallback · "):
+        return "authorization", line
+    return "held", line or (p.stderr.strip().splitlines() or ["ratify.py check exited %d" % p.returncode])[-1]
+
+
 def read_breakpoints(build, root, spec_audit=False, delegated=False):
     """`derive_breakpoints` over `build`'s policy, steps, composed tags, tiers and placed breakpoints, each
     owner line's release
@@ -366,6 +401,10 @@ def read_breakpoints(build, root, spec_audit=False, delegated=False):
     for b in out:
         if early and b["name"] == "owner gate":
             b["release"] = PRE_PLACEMENT
+        elif b["release"] == "authorization":   # the plan gate, its witness the intake record's (S4)
+            read = read_plan_ratification(root, build)
+            if read:
+                b["release"], b["ratification"] = read
         elif b["release"] == "held":
             hit = read_disposition_release(root, build, b["position"], ())
             if hit:
@@ -878,6 +917,9 @@ def main(argv):
                 print("%s: attendance · %s · adds %s%s" % (SAY, value, " ".join(adds), "".join(
                     " · %s: %s" % (m, ATTENDANCE_INTERACTIONS[m]) for m in adds
                     if ATTENDANCE_INTERACTIONS[m].startswith("stand-in "))))
+            for b in found:   # TOOL-dWellOiledMachine-5 S4: the witness line a held plan gate read
+                if b.get("ratification") and b["release"] == "held":
+                    print("%s: held at %s · %s" % (SAY, b["position"], b["ratification"]))
             held = next((b for b in found if b.get("unopened")), None)
             if held:   # TOOL-dDeclaredLoop-64: its own head, never an owner line's bytes; 75 S8: the root's source
                 print("%s: held · no commit adds %s · root from %s" % (SAY, held["unopened"], held["root_from"]))

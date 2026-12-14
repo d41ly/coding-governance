@@ -338,6 +338,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "HistoryUnread",
+      "kind": "class",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "HookFixture",
       "kind": "class",
       "file": "tools/process-monitor/selftest.py"
@@ -3781,6 +3786,11 @@
       "id": "build_fixture",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "build_fixture",
@@ -8013,6 +8023,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_disposition_verb",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "check_dl_archive",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -8276,6 +8291,11 @@
       "id": "check_failed_merge",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "check_fallback_witness",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "check_families",
@@ -9111,6 +9131,11 @@
       "id": "check_is_ancestor",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "check_is_ancestor",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "check_is_root",
@@ -10013,6 +10038,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_owed",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "check_owed_at_lander",
       "kind": "function",
       "file": "tools/memory-tree/check-verdict-epoch.sh"
@@ -10668,6 +10698,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_prompt_submit",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "check_proposal_fields",
       "kind": "function",
       "file": "tools/loop/adapt.py"
@@ -10776,6 +10811,11 @@
       "id": "check_ranked_arms",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "check_ratification_witness",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "check_rationale_apart",
@@ -15648,6 +15688,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "derive_default_tip",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "derive_defined_ids",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -15736,6 +15781,11 @@
       "id": "derive_down_verdict",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "derive_drain_commit",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "derive_drift",
@@ -16941,6 +16991,11 @@
       "id": "derive_kit_rel",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "derive_kit_rel",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "derive_kit_rows",
@@ -19846,6 +19901,11 @@
       "id": "derive_withheld_names",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_witness_adapter",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "derive_worktree_key",
@@ -23820,6 +23880,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/returns.py"
     },
     {
@@ -25706,6 +25771,11 @@
       "id": "parse_placement_blocks",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "parse_placement_blocks",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "parse_placement_facts",
@@ -28338,6 +28408,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_build_disposition",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "read_build_fence",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
@@ -28771,6 +28846,11 @@
       "id": "read_claim_body",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "read_claim_body",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "read_claim_field",
@@ -29416,6 +29496,11 @@
       "id": "read_disposition",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_disposition_path",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "read_disposition_release",
@@ -30206,6 +30291,11 @@
       "id": "read_git",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "read_git",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "read_git_blob",
@@ -32793,6 +32883,16 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "read_plan_gate",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "read_plan_ratification",
+      "kind": "function",
+      "file": "tools/loop/breakpoints.py"
+    },
+    {
       "id": "read_plant_base",
       "kind": "function",
       "file": "tools/loop/termination.py"
@@ -33436,6 +33536,11 @@
       "id": "read_record_kinds",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_record_lines",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
     },
     {
       "id": "read_record_path",
@@ -36373,6 +36478,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "read_witness_commit",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "read_witnessed_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -39133,6 +39243,11 @@
       "file": "tools/memory-tree/asbuilt_view.py"
     },
     {
+      "id": "render_fixture_base",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "render_fixture_mail",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -39151,6 +39266,11 @@
       "id": "render_fixture_stored",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "render_fixture_table",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "render_fixture_work_order",
@@ -44818,6 +44938,11 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "run_case_act_proposes",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "run_case_argv",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -44836,6 +44961,21 @@
       "id": "run_case_clamp",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_codex",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "run_case_crossing",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "run_case_dispositions",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "run_case_drain",
@@ -44861,6 +45001,11 @@
       "id": "run_case_forged",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_intake",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "run_case_intake_keys",
@@ -45825,6 +45970,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/returns.py"
     },
     {
@@ -46031,6 +46181,11 @@
       "id": "run_fixture_shell",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_fixture_verb",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "run_fixtures_guard_census",
@@ -52248,6 +52403,11 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "set_plant",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "set_preset_block",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -54456,6 +54616,11 @@
       "id": "test_rate_boundary_and_unknown",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_ratify",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_read_journal_states",
@@ -56943,6 +57108,11 @@
       "file": "tools/hooks/actions-free.fixture.sh"
     },
     {
+      "id": "write_fixture_claim",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
       "id": "write_fixture_claim_commit",
       "kind": "function",
       "file": "tools/loop/claim.py"
@@ -56980,7 +57150,17 @@
     {
       "id": "write_fixture_commit",
       "kind": "function",
+      "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "write_fixture_commit",
+      "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "write_fixture_disposition",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "write_fixture_file",
@@ -57036,6 +57216,11 @@
       "id": "write_fixture_policy",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "write_fixture_receipt",
+      "kind": "function",
+      "file": "tools/runtime/ratify.py"
     },
     {
       "id": "write_fixture_record",

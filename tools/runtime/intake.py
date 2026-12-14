@@ -20,7 +20,9 @@ appended with one write:
     origin=hook session=<id> received-utc=<utc> redacted=<n> bytes=<n> capped=<yes|no>
 
 `<key>` is what the loop kit's `request.py key -` prints for the prompt as typed, the prompt piped on its stdin,
-so an unredacted prompt never touches disk; any failure of that verb is a write error. `write_intake`, the one
+so an unredacted prompt never touches disk; any failure of that verb is a write error. `read_intake` reads the
+loop kit's `<key>.placement` blocks beside them, so one key's record is its text, its receipts and its placements
+(TOOL-dWellOiledMachine-5 S5); this kit writes no placement. `write_intake`, the one
 write path, renders the text through the redactor's `render_redacted`, counting `scan_secrets`' spans as
 `redacted`, then cuts the result to INTAKE_CAP_BYTES at a UTF-8 boundary, `capped=yes`; `bytes` is the prompt's
 own length. A prompt that is empty or whitespace writes nothing.
@@ -181,17 +183,35 @@ def write_intake(text, origin, fields, root=None):
     return key
 
 
+def parse_placement_blocks(text) -> list:
+    """The blocks of a `<key>.placement` file, oldest first, each `{key: value}`: `key: value` lines ending at a
+    blank line, as the loop kit's `placement.py` writes them (TOOL-dPlacedRequest-4 S4)."""
+    blocks, cur = [], {}
+    for line in text.replace("\r\n", "\n").split("\n") + [""]:
+        if not line.strip():
+            if cur:
+                blocks.append(cur)
+            cur = {}
+            continue
+        key, sep, value = line.partition(": ")
+        if sep:
+            cur[key.strip()] = value.strip()
+    return blocks
+
+
 def read_intake(key, root=None):
-    """S3: (the text or None, the parsed receipts) of `key`, or None where the key has no record."""
+    """S3: (the text or None, the parsed receipts, the placement blocks oldest first) of `key`, or None where the key
+    has no record; the placements are the request's `<key>.placement` blocks (TOOL-dWellOiledMachine-5 S5)."""
     if not (isinstance(key, str) and KEY_RE.fullmatch(key)):
         raise ValueError(f"key {key!r} is not twelve hex digits")
     home = resolve_requests_dir(root)
-    md, receipts = home / f"{key}.md", home / f"{key}.intake"
-    if not md.is_file() and not receipts.is_file():
+    md, receipts, placed = home / f"{key}.md", home / f"{key}.intake", home / f"{key}.placement"
+    if not md.is_file() and not receipts.is_file() and not placed.is_file():
         return None
     text = md.read_bytes().decode("utf-8") if md.is_file() else None
     lines = receipts.read_bytes().decode("utf-8").splitlines() if receipts.is_file() else []
-    return text, [parse_receipt(ln) for ln in lines if ln.strip()]
+    blocks = parse_placement_blocks(placed.read_bytes().decode("utf-8", "replace")) if placed.is_file() else []
+    return text, [parse_receipt(ln) for ln in lines if ln.strip()], blocks
 
 
 def read_session_owner(sid, root=None):
@@ -312,7 +332,7 @@ def main(argv) -> int:
             if held is None:
                 print(f"{SAY} — {argv[1]} · none")
                 return 1
-            text, receipts = held
+            text, receipts, _placed = held
             print(f"{SAY} — {argv[1]} · {len(receipts)} receipt(s)")
             for r in receipts:
                 print(render_receipt(r), end="")
@@ -433,7 +453,7 @@ def run_case_owner(plant):
         r1 = [ln for ln in shown.splitlines() if ln.startswith("origin=")]
         rc2, _ = fx.run_hook_payload(prompt)
         rc3, _ = fx.run_hook_payload("Please  land DFOO")
-        held = read_intake(key, fx.top) or (None, [])
+        held = read_intake(key, fx.top) or (None, [], [])
         return [("AC1 the hook exits 0 and the .md holds the prompt's bytes", rc == 0 and first == prompt.encode("utf-8"),
                  (rc, err, first)),
                 ("AC1 the key is what request.py key prints for the .md", KEY_RE.fullmatch(key) is not None

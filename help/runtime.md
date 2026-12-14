@@ -1410,6 +1410,48 @@ memory-tree kit's folder lists them), an act or a session. `gov_record.py new bu
 `caused-by:` for you: the claim's content key where it carries one, else your session's id. Anything
 dated before the drain date stays a root, so nothing already landed turns red.
 
+## Plan's ratification: the intake record, and the fallback drained per harness
+
+A build leaves Plan only once you have ratified it. The witness is read by `python ratify.py check --build
+<slug> --request <key>`, from the runtime kit's folder, and the loop kit's plan gate runs it for any build
+whose claim carries a `content-key`. Its answer, in this order:
+
+- **`intake · <origin>`** (exit 0) when a receipt of the request's intake record ratifies, as `intake.py
+  ratifies` judges it. The plan gate then reads `ratified intake · <origin>` and needs no disposition record.
+- **The fallback**, your disposition record that releases the gate at `item.plan.exit`. Before the intake
+  hook existed this was the only witness, and it still is on a harness with no prompt-submit event.
+- **`none`** (exit 1) when neither holds. The gate reads `held`, and `breakpoints.py list` prints
+  `breakpoints: held at item.plan.exit · none`.
+
+**The fallback is drained per harness, never globally.** Each harness is drained at its own commit: the
+oldest commit on the default branch's first-parent line at which `ratify.py` exists and that harness's
+`harnesses/<adapter>.toml` reads `prompt-submit` `yes`. Nobody types that commit; it is derived from the
+history, so a harness whose table lacks the event, Codex's today, is never drained and keeps the
+fallback. The harness a disposition is judged under is `runtime.owner-harness` at the commit that added
+it. Under `auto`, the default, it is judged against every registered harness's drain.
+
+```text
+fallback · codex undrained                          accepted: codex is not drained at any commit
+fallback · before drain 3f2a9c01                    accepted: committed before claude-code drained at 3f2a9c01
+fallback refused · claude-code drained at 3f2a9c01  refused: committed after that harness's drain
+```
+
+**A build that crosses the drain keeps its witness.** A disposition committed before the drain reads
+`before drain` at any later time, so a build ratified under the fallback is never re-read as unratified.
+Only a disposition committed after its harness's drain is refused. A `runtime.owner-harness` that does not
+read at that commit refuses too: `fallback refused · runtime.owner-harness unreadable at <commit>`.
+
+**Not yet live.** The fallback reads your disposition record through the loop kit's `loop_lib.py
+disposition` verb, which has not landed yet (ask TOOL-dDeclaredLoop-122). Until it does, every fallback
+reads `none`, so only an intake witness releases a claimed build's plan gate. A build with no claim keeps
+today's `authorization` release.
+
+**The disposition a request was placed with.** `python ratify.py disposition --build <slug> --request
+<key>` prints the `disposition`, `build`, `playbook` and `reason` lines. They come from the newest passed
+placement in the request's intake record, else from the build's claim commit, which is what another node
+sees, since the intake record never leaves the machine. It prints `disposition — <slug> · none` (exit 1)
+when neither holds one. `placement.py record` reads its lines through this verb.
+
 ## Session bindings: every start, the card's delivery and each compaction
 
 Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,
