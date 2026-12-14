@@ -716,3 +716,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T13:40:24Z brief · item TOOL-dWellOiledMachine-52 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-14T14:14:03Z rescope · item add TOOL-dWellOiledMachine-984 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 4's pack keys the owner's prompt through request.py key -, which reads no stdin yet; the unit closes ask TOOL-dPlacedRequest-113 ahead of unit 4
+
+2026-12-14T14:48:11Z dispatch · item 3cefb001 TOOL-dWellOiledMachine-984 · reason help/loop.md memory/builds/dWellOiledMachine/README.md tools/loop/request.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-984.md .lexicon.conf memory/map/generated/symbols.json memory/builds/dPlacedRequest/BACKLOG.md
+
+2026-12-14T14:53:15Z brief · item TOOL-dWellOiledMachine-984 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

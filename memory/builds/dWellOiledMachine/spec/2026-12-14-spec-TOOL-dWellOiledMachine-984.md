@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-984 — the loop kit's `request.py key -`: a request's content key from the bytes on stdin
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-2 · base c2a3d2c6 · streams tooling · order 39 · closes TOOL-dPlacedRequest-113
+**Status:** CLOSED · rev-1 · 2026-12-14 · node a · Tier-2 · base c2a3d2c6 · streams tooling · order 39 · closes TOOL-dPlacedRequest-113
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-984-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-984-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-984-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-984-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-984-adopt-brief.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-984-adopt-brief.md) | journal | — |

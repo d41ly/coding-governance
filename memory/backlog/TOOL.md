@@ -658,7 +658,6 @@ Cite ids, never line numbers.
 | [TOOL-dPlacedRequest-110](../builds/dPlacedRequest/BACKLOG.md) | OPEN | HIGH | — | 2026-11-21 | held red: suite loop termination red at a0ae4dca on the daily held job,… |
 | [TOOL-dPlacedRequest-111](../builds/dPlacedRequest/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY GUARDS THE PRE-PUSH HOOK. TOOL-dWitnessedBar-73 S6 put… |
 | [TOOL-dPlacedRequest-112](../builds/dPlacedRequest/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | A LEASE'S node- KEYS HAVE NO READER. TOOL-dWellOiledMachine-52 §8 F3… |
-| [TOOL-dPlacedRequest-113](../builds/dPlacedRequest/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-984 | 2026-12-14 | request.py key READS NO STDIN. TOOL-dWellOiledMachine-4 §8 F3 (owner,… |
 | [TOOL-dPolishedVitrine-3](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | tools/memory-recall/adopt-memory-recall.sh probes for the settings… |
 | [TOOL-dPolishedVitrine-4](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | derive_gate_runner in tools/playbook/render_playbook.py tries four… |
 | [TOOL-dPolishedVitrine-7](../builds/dPolishedVitrine/BACKLOG.md) | OPEN | — | — | 2026-09-12 | tools/check-kit-placeholders.py EXEMPTS the review-harness kit because… |

@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 147 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 147 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -220,7 +220,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-66 — refusal rows and rule lines for the act-binding and in-flight admission packs](spec/2026-10-27-spec-TOOL-dWellOiledMachine-66.md) | 37 | 2 | WONTDO | rev-3 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-53 — admission under `runtime.admission-scope`: the node's plan and hardware ledgers, charged by every project and weighed by the profile's shares](spec/2026-10-26-spec-TOOL-dWellOiledMachine-53.md) | 38 | 2 | CLOSED | rev-4 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-52 — the node beat: the supervisor's beat carrying the node's capacity, free slots, load, holds and plan allowance, and nothing of another project](spec/2026-10-26-spec-TOOL-dWellOiledMachine-52.md) | 39 | 2 | CLOSED | rev-6 | 2026-12-14 |
-| [TOOL-dWellOiledMachine-984 — the loop kit's `request.py key -`: a request's content key from the bytes on stdin](spec/2026-12-14-spec-TOOL-dWellOiledMachine-984.md) | 39 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-984 — the loop kit's `request.py key -`: a request's content key from the bytes on stdin](spec/2026-12-14-spec-TOOL-dWellOiledMachine-984.md) | 39 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped](spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md) | 40 | 2 | DEFERRED | rev-8 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained](spec/2026-10-26-spec-TOOL-dWellOiledMachine-27.md) | 41 | 2 | DEFERRED | rev-7 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt](spec/2026-10-27-spec-TOOL-dWellOiledMachine-75.md) | 41 | 2 | DEFERRED | rev-4 | 2026-12-14 |
@@ -295,7 +295,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 666 bound to this build, across 4 record folder(s).
+Records: 667 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -468,7 +468,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-45.md`, `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-44.md` and 43 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-981-acceptance-ledger.md` and 72 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md` and 73 more under build/ |
 | open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->
