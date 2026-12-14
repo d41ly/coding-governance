@@ -9,6 +9,15 @@
 | [2026-12-14-build-KICK-dReboundCard-1-1-acceptance-ledger.md](../build/2026-12-14-build-KICK-dReboundCard-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-KICK-dReboundCard-1-deviation-1.md](../build/2026-12-14-build-KICK-dReboundCard-1-deviation-1.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-1-disposition-1.md](../build/2026-12-14-build-KICK-dReboundCard-1-disposition-1.md) | disposition | — |
+| [2026-12-15-build-KICK-dReboundCard-1-flake-1.md](../build/2026-12-15-build-KICK-dReboundCard-1-flake-1.md) | flake | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-1.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-2.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-2.md) | leg-tail | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-3.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-3.md) | leg-tail | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-4.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-5.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-5.md) | leg-tail | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-6.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-6.md) | leg-tail | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-7.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-7.md) | leg-tail | — |
+| [2026-12-15-build-KICK-dReboundCard-1-leg-tail-8.md](../build/2026-12-15-build-KICK-dReboundCard-1-leg-tail-8.md) | leg-tail | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-2-orienter.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-3-prompt-writer.md) | log | — |

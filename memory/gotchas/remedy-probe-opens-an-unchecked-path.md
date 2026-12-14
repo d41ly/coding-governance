@@ -38,6 +38,7 @@ tests `[ -f "$ROOT/<candidate>" ]` before printing `git add -- '<candidate>'`.
 [[unvalidated-arg-reaches-an-agent-shell-line]] is the printing half on its own: a caller's value
 pasted into a command an agent runs. [[remedy-offered-before-the-check-that-refuses-it]] is the
 ordering half: a remedy offered for input a later check still refuses.
+- It coexists-with TOOL-aUnmannedHelm-9, the adopter path that refuses a foreign repo before it adopts: that unit checks its input first, and this class is the remedy probe that opens the input before any check.
 
 ## Gating
 

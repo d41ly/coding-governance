@@ -33,6 +33,7 @@ refusals, from KICK-aRoutedQuill-1, is unchanged.
 
 [[remedy-probe-opens-an-unchecked-path]] is the sibling on the same line: how the remedy decides,
 where this record is about which input it may be offered for.
+- It coexists-with TOOL-aUnmannedHelm-9, the adopter path that refuses a foreign repo before it adopts: that unit refuses first, and this class is the remedy printed before a later check refuses the same input.
 
 ## Gating
 
