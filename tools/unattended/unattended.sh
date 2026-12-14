@@ -10146,6 +10146,7 @@ verb_phase() { # slug · phase · witness
   # `--close` exports. No other target announces.
   [ "$want" = VERIFYING ] && print_touched_asks "$rel"
   [ "$want" = VERIFYING ] && print_selftests_owed "$rel"
+  [ "$want" = VERIFYING ] && print_red_fixes_seen "$rel"
   [ "$want" = VERIFYING ] && print_stale_dossiers "$rel"
   return 0
 }
@@ -13125,6 +13126,7 @@ print_resume_orientation() { # run-state file · phase
   # compaction or a process death, reads the owed-bar notice again: it never saw the move's.
   [ "$2" = VERIFYING ] && print_touched_asks "$1"
   [ "$2" = VERIFYING ] && print_selftests_owed "$1"
+  [ "$2" = VERIFYING ] && print_red_fixes_seen "$1"
   [ "$2" = VERIFYING ] && print_stale_dossiers "$1"
   return 0
 }
@@ -14978,6 +14980,52 @@ print_selftests_owed() { # run-state file -> announces when the run's range owes
   echo "unattended: the run's range ${_b:0:8}..HEAD touches a declared self-test surface (${_hit# }), so the kit Definition of Done owes the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this run's one --close, whose bar inherits both, only on the owner's typed opt-in (slow suites: all); without it, warn the owner it is owed and close with the plain bar; this driver never sets GATE_SELFTESTS"
 }
 
+# TOOL-dLinkedLibrary-114 S3 - A RED FIX'S LEG MUST BE SEEN GREEN WHOLE AT OR AFTER ITS FIX. The memory-tree
+# kit's `build_records.py seen red-fix` grades every red-fix record of the run's range, the pinned base fact
+# to HEAD, SEEN, RED or OWED against its Rerun and the gate ledger. Called at each MET return of the
+# gates-green arm, after the bar wrote the ledger: 0 every record SEEN, its lines printed; 1 otherwise, with
+# DOD_OUT holding the verb's lines and one remedy line per state, or naming what could not be read. It runs
+# no leg: a held OWED leg is the flagged bar's, on the owner's typed opt-in. Where no memory-tree kit
+# resolves, no red-fix record can exist, and it is met saying so.
+check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record of the range is seen green
+  local _py _d _kr _b _rc _out
+  _kr=$KIT_DIR
+  while [ -n "$_kr" ] && [ ! -e "$_kr/.git" ]; do _kr=${_kr%/*}; done
+  if ! _py=$(resolve_python 2>/dev/null) || [ -z "$_py" ] \
+     || ! _d=$(resolve_kit_dir "$_py" memory-tree build_records.py "$KIT_DIR" 2>/dev/null) || [ -z "$_d" ]; then
+    echo "unattended: red-fix seen — no memory-tree kit's build_records.py resolves beside this kit, so no red-fix record can exist and none is owed"
+    return 0
+  fi
+  fact "$2" base >/dev/null; _b=$_fact
+  if [ -z "$_b" ]; then
+    DOD_OUT="unattended: red-fix seen — the record pins no base, so the range's red-fix records cannot be read; whether a red fix's leg is owed is unknown, not no"
+    return 1
+  fi
+  RB_BOUND=120 run_bounded "$_py" -B "${_kr:-.}/$_d/build_records.py" seen red-fix --root . --build "$1" --base "$_b"; _rc=$?
+  _out=$(printf '%s\n' "$RB_OUT" | sed -e 's/\r$//' -e '/^$/d' -e 's/^/unattended: /')
+  # exit 1 counts only beside the verb's summary, since a capture run_bounded could not start exits 1 too
+  case "$_rc:$_out" in
+    0:*) printf '%s\n' "$_out"; return 0 ;;
+    1:*" record(s) · "*) DOD_OUT=$_out
+       case "$_out" in *" · OWED · held · "*)
+         DOD_OUT="$DOD_OUT"$'\n'"unattended: red-fix seen — a held OWED leg is paid by the flagged bar: export GATE_FULL=1 GATE_SELFTESTS=1 into this --close only on the owner's typed opt-in; without it, park the question and hand off: bash $DRIVER_ARGV0 --handoff $1 --code owner-decision" ;;
+       esac
+       case "$_out" in *" · RED · "*|*" · OWED · bar · "*)
+         DOD_OUT="$DOD_OUT"$'\n'"unattended: red-fix seen — a RED leg, or an OWED leg the bar runs, is this run's to fix: its fix takes the red-fix lane again, and the next --close reads it" ;;
+       esac ;;
+    *)   DOD_OUT="unattended: red-fix seen — the verb exited $_rc, so whether a red fix's leg is owed is unknown, not no: ${_out:-it printed nothing}" ;;
+  esac
+  return 1
+}
+
+# TOOL-dLinkedLibrary-114 S4 - THE SAME LIST AT VERIFYING, report only, so a held OWED leg reaches the owner's
+# opt-in question before the one --close. A verb that cannot run prints that the answer is unknown.
+print_red_fixes_seen() { # run-state file -> prints the range's red-fix records not seen green
+  local DOD_OUT="" _s=${1%/*}
+  check_red_fixes_seen "${_s##*/}" "$1" || printf '%s\n' "$DOD_OUT"
+  return 0
+}
+
 # S4 - THE CARRY CHECK, ASKED BEFORE ANY WRITE. A landing that would publish another build's
 # unpushed commits is refused while the record still reads what it read before the close, so there
 # is no LANDING record left behind that cannot land. The list is the LANDER's, quoted rather than
@@ -15658,7 +15706,9 @@ dod_met() { # slug · run-state file · item · checker
       # TOOL-aFrugalTurnstile-9 S5 - a `covered` close ran no bar, so it writes no `gates-run` fact.
       if [ "$_gdec" = covered ]; then
         echo "unattended: gates-green — met without a bar: the boundary reads this tree as covered by $_grec"
-        GG_RUN_FACT=""; DOD_OUT=""; return 0
+        GG_RUN_FACT=""; DOD_OUT=""
+        check_red_fixes_seen "$slug" "$rel" || return 1
+        return 0
       fi
       GG_RUN_FACT="$_gid ${_gh:0:8}"
       if [ "$_grc" = 0 ]; then
@@ -15672,7 +15722,9 @@ dod_met() { # slug · run-state file · item · checker
           run_leg_records "$slug" verdict_flow.py flake flakes --record-only --run "$_gdir" || :
           RB_OUT=${_grb[0]}; RB_STDOUT=${_grb[1]}; RB_TOOK=${_grb[2]}; RB_ERR=${_grb[3]}
         fi
-        DOD_OUT=""; return 0
+        DOD_OUT=""
+        check_red_fixes_seen "$slug" "$rel" || return 1
+        return 0
       fi
       fact "$rel" gates-run >/dev/null; if { [ -n "$_gdir" ] && [ -d "$_gdir" ]; } || [ -n "$_fact" ]; then
         set_fact "$rel" gates-run "$GG_RUN_FACT" && stage_or_fail "$rel"
@@ -15777,6 +15829,7 @@ dod_met() { # slug · run-state file · item · checker
                   _gesc="none aged past the ${GP_MAX_AGE}-landing age bound"
                 fi
                 DOD_OUT="gates-green MET over a red every row of which passes under verdict.blocks $GP_POLICY: $GR_LEGS red at ${_gr:0:8}; $_gesc"
+                check_red_fixes_seen "$slug" "$rel" || return 1
                 return 0
               fi
               if [ "$GR_STATE" = hold ]; then

@@ -10623,6 +10623,21 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_red_fix_seen",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "check_red_fix_seen_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "check_red_fixes_seen",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_redraw_plant",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
@@ -26051,6 +26066,11 @@
       "id": "print_recomputed",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "print_red_fixes_seen",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "print_refusal",

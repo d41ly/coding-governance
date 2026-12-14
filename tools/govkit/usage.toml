@@ -216,6 +216,14 @@ entry = "{prefix}/memory-tree/build_records.py"
 verb = "join"
 flags = ["--staged", "--root="]
 
+# `build_records.py seen red-fix`, the red-fix records of a range not seen green after the fix (TOOL-dLinkedLibrary-114 S6)
+[[usage]]
+id = "script:{prefix}/memory-tree/build_records.py#seen"
+shape = "verb"
+entry = "{prefix}/memory-tree/build_records.py"
+verb = "seen"
+flags = ["--build=", "--base=", "--root="]
+
 [[usage]]
 id = "script:{prefix}/memory-tree/routed_commits.py"
 shape = "verb"
