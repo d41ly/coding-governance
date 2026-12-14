@@ -64,7 +64,7 @@ TOOL-dPlacedRequest-113, built by the adopted unit TOOL-dWellOiledMachine-984.
 
 ### Acceptance
 
-`python tools/check-spec-tokens.py --spec <path>` reports 0 unwaived hits for each of the 29 specs, and
+`python tools/check-spec-tokens.py --spec <path>` reports 0 unwaived hits for each of the 29 specs (DERIVED: the per-spec list in brief:items), and
 `bash tools/memory-tree/check-memory-hygiene.sh --only 12 --spec <path>` exits 0 for each.
 
 ### Gates
@@ -79,7 +79,7 @@ The spec-token checker and hygiene check 12 over each spec. No code is written, 
 
 ### Limitations
 
-Write only the 29 specs listed, under `memory/builds/dWellOiledMachine/spec/`.
+Write only the 29 specs listed (DERIVED: the per-spec list in Items), under `memory/builds/dWellOiledMachine/spec/`.
 
 ### Reuse
 
