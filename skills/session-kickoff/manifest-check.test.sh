@@ -1900,7 +1900,7 @@ check_eq "F9 ...and prints nothing" "0" "$(grep -c . "$CARD_OUT")"
 RB="$NONCE-rb1"; RBCARD="$CARD_HOME/$RB.md"
 extract_unrebound_lines() { awk '/^## pockets$/ || /^pockets — skipped: /{ s = 1 } /^recent —/{ s = 0 } !s' "$1" | grep -v -e '^tree — ' -e 'READY — '; }
 run_card "dReboundCard-2 setup: a card in worktree A" "$CWT" 0 - --card --write --session "$RB"
-{ render_task_section; printf '## read\n- `AGENTS.md:1`\n%s\n' "$(render_ready_line "$(git -C "$CWT" rev-parse HEAD)")"; } | (cd "$CWT" && bash "$CHECK" --card --append --session "$RB" > "$CARD_OUT" 2>&1); got=$?
+{ render_task_section; printf '## read\n- `AGENTS.md:1`\n'; render_ready_line "$(git -C "$CWT" rev-parse HEAD)"; echo; } | (cd "$CWT" && bash "$CHECK" --card --append --session "$RB" > "$CARD_OUT" 2>&1); got=$?
 check_eq "dReboundCard-2 setup: the kickoff body appends in worktree A" "0" "$got"
 cp "$RBCARD" "$TMP/rb1.before"
 rb_a=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT" rev-parse --show-toplevel); rb_b=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT2" rev-parse --show-toplevel)

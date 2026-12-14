@@ -2664,7 +2664,7 @@ write_card_rebind() { # -> one rebound — line; exit 1 for a none-yet card, 2 f
   new=$(LC_ALL=C sed -n '1{s/^tree — //;s/ · .*//;p;}' "$CARD_TMP/rebind.tree")
   ! grep -q ' · BASE unborn · ' "$CARD_TMP/rebind.tree" \
     || { echo "MANIFEST env ERROR — $new has no commit, so the READY line has no base to re-point to"; exit 2; }
-  LC_ALL=C awk -v tl="$(cat "$CARD_TMP/rebind.tree")" "$CARD_REBIND_AWK" "$CARD_TMP/tail" > /dev/null \
+  LC_ALL=C awk -v tl="$(<"$CARD_TMP/rebind.tree")" "$CARD_REBIND_AWK" "$CARD_TMP/tail" > /dev/null \
     || { echo "MANIFEST env ERROR — the READY line carries no '<branch> · base <sha>' pair, so nothing was rebound"; exit 2; }
   old=$(LC_ALL=C sed -n '/^tree — /{s/^tree — //;s/ · .*//;p;q;}' "$CARD_TMP/startup")
   if ! write_session_card - rebind "$CARD_TMP/rebind.tree"; then
