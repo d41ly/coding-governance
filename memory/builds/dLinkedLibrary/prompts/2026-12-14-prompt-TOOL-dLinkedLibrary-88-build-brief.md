@@ -24,7 +24,7 @@ Build `TOOL-dLinkedLibrary-88` from its spec `memory/builds/dLinkedLibrary/spec/
 
 - This is dLinkedLibrary's build run, building its specs in the build-order table's order. You build in a pass tree of your own, on the branch the harness gives you, cut from the records commit `passBase` names; the main loop writes spec records in the run's own tree meanwhile, never under your write set. Touch nothing outside your write set. Commit on your pass branch only.
 - This unit is at rev-3 and INPROGRESS at this dispatch's records commit; it was DEFERRED only until its dispatch.
-  All five of its section 2 rows stay to build: S1 to S5, observed by AC1 to AC5.
+  Every row of its scope section stays to build: S1 to S5, observed by AC1 to AC5.
 - S1 to S4 are tests in the nested `read_ci_credential` of `tools/memory-tree/adopt_program.py#read_ci_jobs`, in
   the order the spec gives: S4's empty collection first, then S1's flow value, then 81 S2's scalar branch; S2's
   flow item before 81 S2's first-key branch. The spec was re-read at `e94e7af5a`, before units 82 and 87 merged:
