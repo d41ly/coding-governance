@@ -1284,7 +1284,8 @@ FX_CI_PLAIN_JOBS = {"TOOL-dLinkedLibrary-83": (("test", "npm test"), ("lint", "n
                     "TOOL-dLinkedLibrary-91": (("test", "npm test"), ("lint", "npm run lint")),
                     "TOOL-dLinkedLibrary-95": (("test", "npm test"), ("lint", "npm run lint"))}
 #: a GitLab `spec:` header document, then `---` and the jobs, each the whole file of a scratch tree of its own, and
-#: the `State` each job reads: an interpolation in a job, one in a job-wide block, and none (TOOL-dLinkedLibrary-89 S6)
+#: the `State` each job reads: an interpolation in a job, one in a job-wide block, and none (TOOL-dLinkedLibrary-89 S6);
+#: and a `spec:` header with no `---` after it, a job-wide block and never a job (TOOL-dLinkedLibrary-96 S15)
 FX_CI_HEADERS = {
     "TOOL-dLinkedLibrary-89 AC1": ("spec:\n  inputs:\n    cmd:\n      default: npm publish\n---\n"
                                    "release:\n  script:\n    - \"$[[ inputs.cmd ]]\"\ntest:\n  script:\n    - npm test\n",
@@ -1296,7 +1297,10 @@ FX_CI_HEADERS = {
                                     "test": "refused: opaque step inputs cmd"}),
     "TOOL-dLinkedLibrary-89 AC3": ("spec:\n  inputs:\n    stage:\n      default: test\n---\n"
                                    "release:\n  script:\n    - ./release.sh\ntest:\n  script:\n    - npm test\n",
-                                   {"release": "importable", "test": "importable"})}
+                                   {"release": "importable", "test": "importable"}),
+    "TOOL-dLinkedLibrary-96 AC15": ("spec:\n  inputs:\n    stage:\n      default: test\n"
+                                    "release:\n  script:\n    - ./release.sh\ntest:\n  script:\n    - npm test\n",
+                                    {"release": "importable", "test": "importable"})}
 #: an Azure file's two plain jobs after a pipeline-level block, `publish` and `test` (TOOL-dLinkedLibrary-81 S4)
 FX_CI_AZURE_PLAIN_JOBS = ("jobs:\n- job: publish\n  steps:\n  - script: ./publish.sh\n"
                           "- job: test\n  steps:\n  - script: npm test\n")
@@ -1620,7 +1624,9 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     TOOL-dLinkedLibrary-95 AC1 and AC2, cases of `FX_CI_DEFAULT_LINES` holding an alias at each node-start position
     but `key: `, each between a `test` and a `lint` job; and
     TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
-    rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
+    rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-96 AC15, a case of
+    `FX_CI_HEADERS` whose `spec:` has no `---` after it, its only rows `release` and `test`, so a
+    separator-less header is graded as a job-wide block, never a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
     TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2, TOOL-dLinkedLibrary-87 AC1 and AC2 and
     TOOL-dLinkedLibrary-88 AC1 to AC3 and AC5 and TOOL-dLinkedLibrary-94 AC1, AC2 and AC4, each case of
     `FX_CI_APPLIED_BLOCKS` a
