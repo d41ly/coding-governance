@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-14-spec-TOOL-dLinkedLibrary-116.md` (rev-3) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-14-spec-TOOL-dLinkedLibrary-116.md` (rev-4) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -83,6 +83,12 @@ Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec
   `ci-census` hung past 300 s under 3.12; take the whole reading one plant at a time under `python3`, and name the
   interpreter in the row's text. Leave the spec's status `INPROGRESS`: the write gate refuses the flip from a pass
   tree, and the main loop flips it at the merge.
+- This is the unit's sixth pass; the spec is rev-4. Its F5 moved S8 to TOOL-dLinkedLibrary-117: run no
+  `adopt_program.py` plant, and leave `tools/run-gates/selftest-budgets.txt`, `tools/memory-tree/adopt_program.py` and
+  `tools/gate-legs.json` as they are (AC7). Its AC8 now keeps the sentinel at `<top>/x/kept`. Start from the fifth
+  pass's patch `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-116-wip-pass5.patch` (1002 lines, `git
+  apply --check` clean at `e8319f496`): it holds every other item; re-probe it against rev-4, drop its draft AC7
+  slot, write the ledger, and commit.
 
 ### Acceptance
 

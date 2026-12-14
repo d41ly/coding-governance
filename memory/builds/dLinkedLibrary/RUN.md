@@ -642,3 +642,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T18:15:47Z draw · re-dispatch · TOOL-dLinkedLibrary-116 · 62/186 · 20261214T181547Z-9ff5cd
 
 2026-12-14T18:15:47Z dispatch · item 319e4ba9 TOOL-dLinkedLibrary-116 · reason memory/map/generated/CARDS.md memory/map/generated/annotations.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md
+
+2026-12-14T18:53:26Z rescope · item add TOOL-dLinkedLibrary-117 · reason TOOL-dLinkedLibrary-116 rev-4 F6: the ci-census plant of tools/memory-tree/adopt_program.py grew to 51 scratch trees (~40 min, units 86-102), past its adopt program selftest leg's 1672 s ceiling; a new unit cuts the plant's wall clock under the ceiling, keeps every case's assertion, and re-declares the budget row from one reading (F5)
