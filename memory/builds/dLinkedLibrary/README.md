@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -186,7 +186,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-94 — the CI census reads an Azure `variables:` value written on the line after its key](spec/2026-10-27-spec-TOOL-dLinkedLibrary-94.md) | 34 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-91 — the spec audit of units 81 to 86: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-91.md) | 35 | 2 | CLOSED | rev-4 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-92 — the census fixture commits every planted file byte for byte, and proves it by object id before any plant is graded](spec/2026-10-27-spec-TOOL-dLinkedLibrary-92.md) | 35 | 2 | WONTDO | rev-3 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-93 — the CI decoder splits on LF alone and refuses every job of a file holding any other line break](spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md) | 35 | 2 | INPROGRESS | rev-3 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-93 — the CI decoder splits on LF alone and refuses every job of a file holding any other line break](spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md) | 35 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-99 — the `variables:` locator reads a block list at the key's own indentation as the value](spec/2026-10-27-spec-TOOL-dLinkedLibrary-99.md) | 35 | 2 | WONTDO | rev-2 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-95 — the CI census plants a GitLab alias in every node-start position its alias search admits](spec/2026-10-27-spec-TOOL-dLinkedLibrary-95.md) | 36 | 2 | DEFERRED | rev-3 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-96 — the spec audit of units 87 to 91: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md) | 37 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 766 bound to this build, across 4 record folder(s).
+Records: 767 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -308,7 +308,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-13-build-TOOL-dLinkedLibrary-64-red-fix-19.md`, `2026-12-13-build-TOOL-dLinkedLibrary-64-red-fix-18.md` and 17 more under build/ |
 | widen | `2026-12-13-build-TOOL-dLinkedLibrary-53-widen-24.md`, `2026-12-13-build-TOOL-dLinkedLibrary-53-widen-23.md` and 23 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
-| logs | `2026-12-14-build-TOOL-dLinkedLibrary-94-acceptance-ledger.md`, `2026-12-14-build-TOOL-dLinkedLibrary-91-acceptance-ledger.md` and 83 more under build/ |
+| logs | `2026-12-14-build-TOOL-dLinkedLibrary-94-acceptance-ledger.md`, `2026-12-14-build-TOOL-dLinkedLibrary-93-acceptance-ledger.md` and 84 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->
