@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step
 
-**Status:** DEFERRED · rev-1 · 2026-12-14 · node d · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
+**Status:** DEFERRED · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 1 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -276,7 +276,7 @@ in-process checks during the build pass, and the suite runs once at the close.
   (`doc.build-method#m2-the-spec-set-decompose-detect-classify-act`), and S1 is what it demands to read
   green. It is also an arm in an existing suite, so it adds no public surface and changes no governance
   carrier, which veto 2 would catch. RESOLVED (agent, 2026-12-14, delegated): (a).
-  options: (a) (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — How does the census see that a phase ran?** Options: (a) a `subprocess.Popen` subclass armed
   at `main`'s start, which records every step spawn this process makes; (b) a name census over suite
   sources; (c) one shared recording `run_step` helper that the eight arm closures call. (b) misses
@@ -284,11 +284,11 @@ in-process checks during the build pass, and the suite runs once at the close.
   a run, the very gap the finding names. So veto 1 discards it. (c) sees only the spawns routed through
   it and rewrites eight arms. (a) sees every spawn in the process, `run_step_isolated`'s too, and
   changes no arm. RESOLVED (agent, 2026-12-14, delegated): (a).
-  options: (a) (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+  options: (a) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F3 — What does an exemption name?** Options: (a) a `(program, verb)` pair; (b) a program. Under
   (b), `memory_journal_alias.py`'s armed `up` would stop being graded once its unarmed `down` was
   exempted. RESOLVED (agent, 2026-12-14, delegated): (a).
-  options: (a) (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
