@@ -9,6 +9,7 @@
     python <prefix>/memory-tree/ratchet.py rename               # ratchet (rename)
     python <prefix>/memory-tree/ratchet.py keys-not-scalar [--measure]   # ratchet (keys, not a scalar)
     python <prefix>/memory-tree/ratchet.py measure-cutoffs      # the `date-cutoffs` seed
+    python <prefix>/memory-tree/ratchet.py cutoff-dates --staged   # the pre-commit row grade of every `cutoff` home
     python <prefix>/memory-tree/ratchet.py key-shape            # ratchet (key shape)
     python <prefix>/memory-tree/ratchet.py widen <population> --key <k> [--key <k>] --reason <text> --unit <id>
     python <prefix>/memory-tree/ratchet.py --list               # each pack row, its leg and whether it is armed
@@ -41,7 +42,12 @@ too. `keys-not-scalar --measure` is the `conf-scalar-pins` seed: one TAB row per
 that key, so a conf copied before the first commit is seeded; an ignored one is never read (TOOL-dWitnessedBar-52).
 `measure-cutoffs` is the `date-cutoffs` seed over the same conf walk: one TAB row per `*_CUTOFF` key, its
 count the date as eight digits, a blank date `99991231` (TOOL-dWitnessedBar-17 S6), and so a value that is
-no real day, `none` say, with one stderr line naming it (TOOL-dWitnessedBar-51 S37). A base leg's
+no real day, `none` say, with one stderr line naming it (TOOL-dWitnessedBar-51 S37). `cutoff-dates
+--staged` is the commit-time grade of those rows, which the pre-commit hook runs when a staged path's
+last segment is `date-cutoffs.txt`: it reads each `cutoff`-keyed home from the index git hands it and
+prints `cutoff-dates · <home> · <conf> TAB <key> · <value> is not a YYYYMMDD calendar day` for a row whose
+raw value field is not eight digits naming a real day, and each row the factory's parser refuses; exit 1
+on either (TOOL-dEarlyVerdict-4). A base leg's
 `unresolved` line with no base names the remedy, and no `GATE_` knob passes it (S33).
 
 WHAT IT DOES NOT CHECK. A widened row's count, which the record does not name. That a leg another
@@ -49,7 +55,9 @@ registration names exists in the manifest. The rows a first seed writes, which a
 (unit 15). The touch join, which is `build.scope`'s (dScopedBuild) and printed unarmed by `--list`.
 An empty armed population is admitted on any seen-red line naming its registration's leg, read through
 `seen_red.read_seen_red_records` (unit 7): that the leg has been seen red, never that this population's
-emptiness is right.
+emptiness is right. `cutoff-dates` does not check that a row's date is its conf's date, which `both ways`
+grades at the bar, nor a conf's own `*_CUTOFF` value; and the hook does not select a `cutoff` home whose
+last segment is not `date-cutoffs.txt`, nor a path only a temporary index stages.
 """
 from __future__ import annotations
 
@@ -248,6 +256,7 @@ SCALAR_POPULATION = "conf-scalar-pins"
 PIN_RE = re.compile(r"([A-Z_]+_PIN)=")
 CUTOFF_RE = re.compile(r"([A-Z0-9_]+_CUTOFF)=")
 BLANK_CUTOFF = 99991231  # a blank cutoff reads as the latest date, so disarming its rule is a raise
+CONF_DAY_FORM, ROW_DAY_FORM = "%Y-%m-%d", "%Y%m%d"  # a conf's cutoff spelling, and a date-cutoffs row's
 UNIT_RE = SlugPattern(lambda g: r"[A-Za-z]+-((?:" + g.slug_class + r"))-\d+")   # the slug grammar's (TOOL-dTotalRecall-5 S7)
 EMPTY_TEXT = "reads unarmed, no seen-red line names its leg"
 # THE REMEDY a base leg with no compare base prints on its `unresolved` line (TOOL-dWitnessedBar-51 S33).
@@ -739,6 +748,57 @@ def measure_scalar_pins(root):
     return counts
 
 
+def parse_cutoff_day(text, form):
+    """-> the day `text` names in `form`, as eight digits read as an int; ValueError otherwise. The one
+    day parser of the seed and of the row grade (TOOL-dEarlyVerdict-4 S1)."""
+    return int(datetime.datetime.strptime(text, form).strftime("%Y%m%d"))
+
+
+def check_cutoff_count(text):
+    """True when a cutoff row's raw value field is a YYYYMMDD calendar day. The eight-digit test is
+    this predicate's, not the parser's: `strptime` reads `%Y%m%d` leniently, so `2026121` parses.
+    `BLANK_CUTOFF` passes as the day 9999-12-31."""
+    if not re.fullmatch(r"[0-9]{8}", text):
+        return False
+    try:
+        parse_cutoff_day(text, ROW_DAY_FORM)
+    except ValueError:
+        return False
+    return True
+
+
+def run_cutoff_dates(root):
+    """`cutoff-dates --staged`: every row of each `cutoff`-keyed registration's home, read from the index
+    git hands it, whose raw value field is no YYYYMMDD calendar day, and every row the factory's parser
+    refuses, one finding each. -> 0 clean, 1 on a finding; a git that cannot run is ValueError, exit 2
+    through `main` (TOOL-dEarlyVerdict-4 S3)."""
+    regs = [r for r in LL.read_registrations(root) if r.key == "cutoff"]
+    if not regs:
+        print_line("unarmed", "cutoff-dates", "no cutoff registration")
+        return 0
+    red = 0
+    for reg in regs:
+        rc, text = LL._run_git(root, "show", ":%s" % reg.home)
+        if rc == 127:
+            raise ValueError(text)
+        if rc != 0:
+            print_line("cutoff-dates", reg.home, "not in the index")
+            continue
+        arity = len(reg.fields)
+        at = tuple(i for i, f in enumerate(reg.fields) if f in reg.verbatim)
+        rows, bad = LL._parse_rows(text.split("\n"), arity, ("sha", "disposition"), at)
+        for entry in bad:
+            print_line("cutoff-dates", reg.home, LL.render_malformed(entry))
+            red = 1
+        for key, (_count, _values, _number, row) in sorted(rows.items()):
+            value = row.split("\t")[arity]
+            if not check_cutoff_count(value):
+                print_line("cutoff-dates", reg.home, render_key(key), "%s is not a YYYYMMDD calendar day" % value)
+                red = 1
+        print_line("cutoff-dates", reg.home, "%d rows" % len(rows))
+    return red
+
+
 def measure_cutoffs(root):
     """-> {(conf, key): date}: every `*_CUTOFF` key assigned at a line's start in the
     root confs in the working tree that `read_root_confs` lists, its date the last assignment's `YYYY-MM-DD` as eight digits and a blank one
@@ -755,7 +815,7 @@ def measure_cutoffs(root):
             dates[(conf, key)] = BLANK_CUTOFF
             continue
         try:
-            dates[(conf, key)] = int(datetime.datetime.strptime(value, "%Y-%m-%d").strftime("%Y%m%d"))
+            dates[(conf, key)] = parse_cutoff_day(value, CONF_DAY_FORM)
         except ValueError:
             print("%s: %s: %s=%r is neither a YYYY-MM-DD date nor blank, read as %d"
                   % (SAY, conf, key, value, BLANK_CUTOFF), file=sys.stderr)
@@ -1179,6 +1239,32 @@ def run_plant_cutoff_none(top, results):
                      ["measure-cutoffs"], 0, [".fix.conf: FIX_CUTOFF='2026-02-30'", ".fix.conf\tFIX_CUTOFF\t99991231"])
 
 
+def run_plant_cutoff_row(top, results):
+    """TOOL-dEarlyVerdict-4 AC1: `cutoff-dates --staged` over a staged row value: `1`, a non-day, a
+    seven-digit and a nine-digit value and a count the parser refuses exit 1; a real day and
+    `BLANK_CUTOFF` exit 0; a worktree `1` over a staged real day exits 0, because the verb reads the index."""
+    write_cutoff_fixture(top)
+
+    def write_row(value):
+        write_files(top, {"pop/rows.txt": render_rows([((".fix.conf", "FIX_CUTOFF"), value, SHA_A, "seeded")],
+                                                      population="fix-cutoffs", key="cutoff",
+                                                      fields=("conf", "key"), direction="ceiling")})
+    for value, want, needle in (("1", 1, ".fix.conf\tFIX_CUTOFF · 1 is not a YYYYMMDD calendar day"),
+                                ("20260230", 1, "FIX_CUTOFF · 20260230 is not"),
+                                ("2026121", 1, "FIX_CUTOFF · 2026121 is not"),
+                                ("020261214", 1, "FIX_CUTOFF · 020261214 is not"),
+                                ("0", 1, "cutoff-dates · pop/rows.txt · line 2: "),
+                                (str(BLANK_CUTOFF), 0, "cutoff-dates · pop/rows.txt · 1 rows"),
+                                ("20260102", 0, "cutoff-dates · pop/rows.txt · 1 rows")):
+        write_row(value)
+        run_git_in(top, "add", "--", "pop/rows.txt")
+        check_plant_case(results, "cutoff-row", "a staged row value %s" % value, top, ["cutoff-dates", "--staged"],
+                         want, [needle], ["is not a YYYYMMDD"] if want == 0 else ())
+    write_row("1")
+    check_plant_case(results, "cutoff-row", "a worktree row 1 over a staged 20260102", top,
+                     ["cutoff-dates", "--staged"], 0, ["cutoff-dates · pop/rows.txt · 1 rows"], ["is not a YYYYMMDD"])
+
+
 def run_plant_no_base_remedy(top, results):
     """TOOL-dWitnessedBar-51 S33: a live base leg with its remote ref deleted exits 1 printing
     `unresolved`, its reason and the remedy."""
@@ -1440,7 +1526,7 @@ PLANTS = {
     "append-removed": run_plant_append_removed, "gain-widened": run_plant_gain_widened, "gain-refused": run_plant_gain_refused,
     "ceiling-widened": run_plant_ceiling_widened, "both-ways": run_plant_both_ways,
     "cutoff-later": run_plant_cutoff_later, "cutoff-blank": run_plant_cutoff_blank,
-    "cutoff-none": run_plant_cutoff_none, "no-base-remedy": run_plant_no_base_remedy,
+    "cutoff-none": run_plant_cutoff_none, "cutoff-row": run_plant_cutoff_row, "no-base-remedy": run_plant_no_base_remedy,
     "unarmed-green": run_plant_unarmed_green, "populated-empty-armed": run_plant_populated_empty_armed,
     "populated-seen-red": run_plant_populated_seen_red,
     "laundering": run_plant_laundering, "rename": run_plant_rename, "key-number": run_plant_key_number,
@@ -1471,7 +1557,7 @@ def run_fixture(cases):
     return 1 if failed or not results else 0
 
 
-USAGE = ("usage: ratchet.py (%s) | keys-not-scalar --measure | measure-cutoffs | widen <population> --key <k> --reason <text> "
+USAGE = ("usage: ratchet.py (%s) | keys-not-scalar --measure | measure-cutoffs | cutoff-dates --staged | widen <population> --key <k> --reason <text> "
          "--unit <id> | --list | --fixture [--plant <case>]" % " | ".join(LEGS))
 
 
@@ -1489,7 +1575,7 @@ def main(argv=None):
         print("%s: --fixture [--plant <case>], the cases: %s" % (SAY, ", ".join(PLANTS)), file=sys.stderr)
         return 2
     verb = args[0] if args else ""
-    if not (args == ["--list"] or args == ["measure-cutoffs"]
+    if not (args == ["--list"] or args == ["measure-cutoffs"] or args == ["cutoff-dates", "--staged"]
             or (verb in LEGS and (len(args) == 1 or args == ["keys-not-scalar", "--measure"])) or verb == "widen"):
         print(USAGE, file=sys.stderr)
         return 2
@@ -1501,6 +1587,8 @@ def main(argv=None):
             return run_widen(root, args[1:])
         if verb == "measure-cutoffs":
             return run_measure_cutoffs(root)
+        if verb == "cutoff-dates":
+            return run_cutoff_dates(root)
         if verb == "keys-not-scalar":
             return run_keys_not_scalar(root, measure=len(args) == 2)
         return {"never-gains": run_never_gains, "both-ways": run_both_ways, "unarmed": run_unarmed,

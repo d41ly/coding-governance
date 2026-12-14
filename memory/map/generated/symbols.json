@@ -7253,6 +7253,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "check_cutoff_count",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "check_cutoff_relation",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -23601,6 +23606,11 @@
       "id": "parse_cpu_clock",
       "kind": "function",
       "file": "tools/process-monitor/census.py"
+    },
+    {
+      "id": "parse_cutoff_day",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "parse_dead_path",
@@ -41033,6 +41043,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_cutoff_dates",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "run_deadline_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -43069,6 +43084,11 @@
     },
     {
       "id": "run_plant_cutoff_none",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_cutoff_row",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },

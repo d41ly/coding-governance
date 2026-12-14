@@ -268,6 +268,17 @@ eight digits and a blank one `99991231`: a date moved later reds in `both ways` 
 in `never gains` as `above ceiling` unless a widen record admits it. A seed argv spells its program
 `{prefix}/<kit>/<file>`, which the factory resolves against the tool root above its own copy.
 
+**A cutoff row's value is graded at commit** (TOOL-dEarlyVerdict-4). The pre-commit hook runs
+`ratchet.py cutoff-dates --staged` when a staged path's last segment is `date-cutoffs.txt`. It reads
+each `cutoff`-keyed registration's home from the index git hands it and refuses the commit, naming the
+home, the conf, the key and the value, for a row whose value field is not eight digits naming a real
+calendar day (`1`, `20260230`, `2026121` and `020261214` are refused; `20260102` and the blank
+`99991231` pass), and for a row the ledger parser refuses. The field is graded as the row spells it,
+not as its integer. A commit staging no such path starts no python. It does not check that the date
+is its conf's date, which `both ways` grades at the bar, nor a conf's own `*_CUTOFF` value; and the
+hook does not select a `cutoff` home under another file name, nor a path only a temporary index
+stages under `git commit -a` or `git commit <path>`.
+
 **The widen route.** A raise is admitted only with its reason on record:
 
 ```bash

@@ -368,5 +368,30 @@ for ex in 1 2; do
 done
 cd "$tmp" || exit 2
 
+# ---- the date-cutoffs row grade, TOOL-dEarlyVerdict-4 AC4 -----------------------------------------
+# A stand-in ratchet.py under tools/, reached through GOV_KITROOT in gate-env.sh beside the tracked
+# resolver, prints how it was called. A commit staging the cutoff home runs it as `cutoff-dates
+# --staged`; a commit staging only README.md starts no stand-in. The REAL verb's verdicts are the
+# memory-tree kit's `cutoff-row` plant. Red with the block taken out of the hook.
+rt=ratchet.py; dc=memory/project/date-cutoffs.txt
+d="$tmp/cutoff-dates"; rm -rf "$d"; mkdir -p "$d"
+cd "$d" || exit 2
+git init -q --template= -b main
+mkdir hk; cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk
+mkdir -p "tools/$mt" "tools/$lb" .githooks "${dc%/*}"; cp "$repo_src/$resolver" "tools/$lb/"
+printf 'GOV_KITROOT=tools\n' > .githooks/gate-env.sh
+printf 'import sys\nprint("RATCHET STUB", *sys.argv[1:])\n' > "tools/$mt/$rt"
+echo base > README.md; echo "# the cutoff home" > "$dc"
+git add -A; git commit -q --no-verify -m fixture
+echo 1 >> "$dc"; git add "$dc"
+out=$(git commit -q -m cutoffs 2>&1); rc=$?
+case "$out" in *"RATCHET STUB cutoff-dates --staged"*) r=$rc ;; *) r=1 ;; esac
+ck "AC4 a commit staging $dc runs ratchet.py cutoff-dates --staged" "$r" 0
+echo 2 >> README.md; git add README.md
+out=$(git commit -q -m readme 2>&1); rc=$?
+case "$out" in *"RATCHET STUB"*) r=1 ;; *) r=$rc ;; esac
+ck "AC4 a commit staging only README.md starts no ratchet.py" "$r" 0
+cd "$tmp" || exit 2
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]
