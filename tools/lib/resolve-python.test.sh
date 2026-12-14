@@ -675,7 +675,8 @@ while IFS='|' read -r stem canon excl; do
   [ -n "$copies" ] || bad "no inline copy of '$stem' found — this row would be judging an empty population"; ok
   while IFS= read -r rel; do
     [ -n "$rel" ] || continue
-    case $rel in *.py) pyhosts+="$stem|$rel"$'\n' ;; esac
+    # every host of a row whose canonical is Python, the hosts outside `*.py` too (TOOL-dLinkedLibrary-86 S24)
+    if [[ $rel == *.py || $canon == *.py ]]; then pyhosts+="$stem|$rel"$'\n'; fi
     nblk=$(grep -cE "^(# |// )>>> $stem" "$ROOT/$rel")
     k=1
     while [ "$k" -le "$nblk" ]; do
@@ -692,10 +693,12 @@ done <<<"$PARITY_ROWS"
 # imports compiles, passes the compare above, and raises NameError only when the block runs. For every
 # `*.py` file the loop above read a block of, the canonical included, Python's `symtable` reads each
 # block and names any name the block references at global scope that neither the block binds, the host
-# binds at module level, nor `builtins` holds, with its row and file. A host with a star import is
-# named, never passed, and a read of no block is its own red. WHAT THIS DOES NOT CHECK: a Python block
-# inside a shell, Markdown or JavaScript host, a name bound at run time through `globals()` or
-# `setattr`, nor that the name the host binds is the one the block means.
+# binds at module level, nor `builtins` holds, with its row and file. Every host outside `*.py` of a row
+# whose canonical is `*.py` is read too, each block as its own host, `builtins` its only other binder
+# (TOOL-dLinkedLibrary-86 S24, S25): such a block binds every name it reads itself, and the program
+# around it, a heredoc, a `-c` argument or a fenced block, is not read. A host with a star import is
+# named, never passed, and a read of no block is its own red. WHAT THIS DOES NOT CHECK: a name bound at
+# run time through `globals()` or `setattr`, nor that the name the host binds is the one the block means.
 fn_out=$(cd "$ROOT" && "$REALPY" -I -c 'import ast, builtins, symtable, sys
 def read_bindings(t):
     return {s.get_name() for s in t.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}
@@ -724,14 +727,16 @@ for row in sys.stdin.read().splitlines():
     stem, path = row.split("|", 1)
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    try:
-        host = symtable.symtable(text, path, "exec")
-        star = any(isinstance(x, ast.ImportFrom) and any(a.name == "*" for a in x.names) for x in ast.walk(ast.parse(text, path)))
-    except SyntaxError as e:
-        print(f"{stem} {path}: the host does not compile ({e.msg})"); continue
-    if star:
-        print(f"{stem} {path}: a star import binds names no read can name"); continue
-    have = read_bindings(host) | set(dir(builtins)) | {"__file__"}
+    have, by = set(dir(builtins)), "the block nor builtins"   # a host outside *.py: the block is its own host
+    if path.endswith(".py"):
+        try:
+            host = symtable.symtable(text, path, "exec")
+            star = any(isinstance(x, ast.ImportFrom) and any(a.name == "*" for a in x.names) for x in ast.walk(ast.parse(text, path)))
+        except SyntaxError as e:
+            print(f"{stem} {path}: the host does not compile ({e.msg})"); continue
+        if star:
+            print(f"{stem} {path}: a star import binds names no read can name"); continue
+        have, by = have | read_bindings(host) | {"__file__"}, "the block, the host at module level, nor builtins"
     for k, b in enumerate(extract_blocks(text, stem), 1):
         n += 1
         try:
@@ -739,7 +744,7 @@ for row in sys.stdin.read().splitlines():
         except SyntaxError as e:
             print(f"{stem} {path} block {k}: does not compile ({e.msg})"); continue
         for name in sorted(derive_free_names(t, t) - read_bindings(t) - have):
-            print(f"{stem} {path} block {k}: {name} is bound neither by the block, the host at module level, nor builtins")
+            print(f"{stem} {path} block {k}: {name} is bound neither by {by}")
 if not n:
     print("no Python block read: the free-name read would be judging an empty population")' 2>&1 <<<"$pyhosts"); rc=$?
 fn_out=${fn_out//$'\r'/}

@@ -271,7 +271,8 @@ def read_ci_jobs(text, path) -> list:
     first `template:` (TOOL-dLinkedLibrary-72). Before any test, the nested `derive_block_lines` folds each `>`
     block's same-indent run into one line and joins each backslash-continued line in a block to the next; an
     inline scalar continued on a deeper line refuses the job, after the patterns, as `unreadable multi-line
-    scalar <key>` (TOOL-dLinkedLibrary-78). A header on a list item opening with a key, `- run: |`, ends its block
+    scalar <key>` (TOOL-dLinkedLibrary-78), a comment-only line skipped as a blank one is (TOOL-dLinkedLibrary-86
+    S3). A header on a list item opening with a key, `- run: |`, ends its block
     at the key's column, so a sibling key of the step stays outside it (TOOL-dLinkedLibrary-85). A GitLab file
     whose lines before its first column-0 `---` hold a top-level `spec:` has a header document, read as blank lines,
     and a `spec:` with no `---` after it is a block of `GITLAB_JOB_WIDE_KEYS`; a job line holding `$[[` refuses the
@@ -321,8 +322,9 @@ def read_ci_jobs(text, path) -> list:
             ln, k = blk[k], k + 1
             out.append(ln)
             head = re.match(r"^\s*(?:-\s+)?(?:[\w.-]+:\s+)?(?:[&!]\S*\s+)*([|>])[-+1-9]{0,2}(?:\s+#.*)?$", ln)
-            if not head:   # S3: an inline scalar continued on a deeper line that opens no item and no key
-                nxt = next((n for n in blk[k:] if n.strip()), None)
+            if not head:   # S3: an inline scalar continued on a deeper line that opens no item and no key;
+                # a comment-only line is skipped as a blank one is (TOOL-dLinkedLibrary-86 S3)
+                nxt = next((n for n in blk[k:] if n.strip() and not n.lstrip().startswith("#")), None)
                 m = re.match(r"^\s*(?:-\s+(?:([\w.-]+):\s+)?|([\w.-]+):\s+)(?!#)(\S.*)$", ln)
                 if (split is None and m and nxt is not None and read_indent(nxt) > read_indent(ln)
                         and not re.fullmatch(r"(?:[&!]\S*\s*)+", m.group(3))
@@ -1045,7 +1047,8 @@ PLANTS = ("census", "practices", "split", "floor", "decline", "trailers", "recon
 #: a list-item header carrying an anchor and a comment, that unit's AC2; its GitLab `fold-script` and
 #: `fold-tagged`, a `>` block under a bare header and under one with properties, are TOOL-dLinkedLibrary-78's AC1,
 #: its GitHub `continued-run`, a backslash-continued command, that unit's AC2, its GitLab `fold-blank`, a `>`
-#: block split by an empty line, its AC3, and its GitLab `split-item`, an item continued on a deeper line, its AC4;
+#: block split by an empty line, its AC3, and its GitLab `split-item`, an item continued on a deeper line, its AC4,
+#: and its GitLab `comment-item`, an item followed by a deeper comment-only line, is TOOL-dLinkedLibrary-86's AC3;
 #: its GitHub `comment-run` and `anchor-run`, a `- run:` step header carrying a comment or an anchor, are
 #: TOOL-dLinkedLibrary-85's AC1, `next-run`, a `- run: |` block ended by the next step, its AC3, and
 #: `fold-sibling`, a `- run: >` block ended by the step's sibling key `shell:`, its AC4; its GitHub `ungranted`, a
@@ -1071,6 +1074,7 @@ FX_CI_TREE = {
                       "fold-tagged:\n  script: &ship >- # ship\n    npm\n    publish\n"
                       "fold-blank:\n  script: >\n    npm\n\n    publish\n"
                       "split-item:\n  script:\n    - npm\n      publish\n"
+                      "comment-item:\n  script:\n    - npm test\n      # note\n"
                       "oidc:\n  id_tokens:\n    ID_TOKEN_1:\n      aud: https://gitlab.com\n  script:\n    - ./release.sh\n"
                       "vault:\n  secrets:\n    DB_PASS:\n      vault: production/db@ops\n  script:\n    - ./release.sh\n",
     "azure-pipelines.yml": "jobs:\n"
@@ -1124,7 +1128,8 @@ FX_CI_TREE = {
 #: AC2 hold a job's block across a blank line and through a `- |` item; and of TOOL-dLinkedLibrary-77, whose AC1
 #: and AC2 hold it under a key header and a list-item header carrying properties or a comment; and of
 #: TOOL-dLinkedLibrary-78, whose AC1 to AC4 read a `>` block folded, a continued command joined, an empty line
-#: kept, and a scalar split over lines refused; and of TOOL-dLinkedLibrary-85, whose AC1, AC3 and AC4 read a
+#: kept, and a scalar split over lines refused; and of TOOL-dLinkedLibrary-86, whose AC3 reads an item followed by
+#: a deeper comment-only line importable; and of TOOL-dLinkedLibrary-85, whose AC1, AC3 and AC4 read a
 #: `- run:` step's block to its key's column, and whose AC2, no `ci.yml` job read as a split scalar, is graded beside
 FX_CI_STATES ={"AC1": {".github/workflows/release.yaml#release": "refused: npm publish"},
                 "AC2": {".github/workflows/ci.yml#block": "refused: npm publish"},
@@ -1162,6 +1167,7 @@ FX_CI_STATES ={"AC1": {".github/workflows/release.yaml#release": "refused: npm p
                 "TOOL-dLinkedLibrary-78 AC3": {".gitlab-ci.yml#fold-blank": "importable"},
                 "TOOL-dLinkedLibrary-78 AC4": {
                     ".gitlab-ci.yml#split-item": "refused: unreadable multi-line scalar script"},
+                "TOOL-dLinkedLibrary-86 AC3": {".gitlab-ci.yml#comment-item": "importable"},
                 "TOOL-dLinkedLibrary-85 AC1": {".github/workflows/ci.yml#comment-run": "refused: npm publish",
                                                ".github/workflows/ci.yml#anchor-run": "refused: npm publish"},
                 "TOOL-dLinkedLibrary-85 AC3": {".github/workflows/ci.yml#next-run": "importable"},
@@ -1486,7 +1492,7 @@ def check_census_plant(a, top, core, me, budget, unit, check):
 def check_ci_census_plant(a, top, core, me, budget, unit, check):
     """TOOL-dLinkedLibrary-51 AC1 to AC5, TOOL-dLinkedLibrary-63 AC1 to AC6, TOOL-dLinkedLibrary-71 AC1 to AC3,
     TOOL-dLinkedLibrary-72 AC1 to AC3, TOOL-dLinkedLibrary-73 AC1 and AC2, TOOL-dLinkedLibrary-77 AC1 and AC2,
-    TOOL-dLinkedLibrary-78 AC1 to AC4 and TOOL-dLinkedLibrary-85 AC1 to AC4:
+    TOOL-dLinkedLibrary-78 AC1 to AC4, TOOL-dLinkedLibrary-85 AC1 to AC4 and TOOL-dLinkedLibrary-86 AC3:
     `core.py adopt census` over GitHub workflows, a `.gitlab-ci.yml` and an `azure-pipelines.yml`, each job's and job template's `State` as `FX_CI_STATES` names it, read back through
     `read_build_records`, no row for the hidden `.publish`; and `FX_CI_DEFAULT`, `FX_CI_INCLUDE` and each case of
     `FX_CI_AZURE_TEMPLATES` read in process; and TOOL-dLinkedLibrary-76 AC1 to AC3, each case of
