@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-117 — the ci-census plant's cases read in process over one adopter, and the adopt program row from one reading
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-2 · base 6e6e5f18 · streams tooling · order 4 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 6e6e5f18 · streams tooling · order 4 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
