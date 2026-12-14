@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
