@@ -299,7 +299,8 @@ def read_ci_jobs(text, path) -> list:
     dialect (TOOL-dLinkedLibrary-90 S1). Before that split the text is scanned for the first U+0085, U+2028 or
     U+2029, which YAML 1.1 reads as a line break and YAML 1.2 does not, and a file holding one refuses every job as
     `unreadable line break U+<hex>` through `derive_ci_file_refusal`, ahead of every other return
-    (TOOL-dLinkedLibrary-93 S1, S2)."""
+    (TOOL-dLinkedLibrary-93 S1, S2), a row `(file)` first, so a break that hides every job head still prints
+    one row naming the file (TOOL-dLinkedLibrary-102 S5)."""
     brk = re.search("[\u0085\u2028\u2029]", text)   # S1: the text, since each line's rstrip drops one at its end
     lines =[ln.rstrip() for ln in text.removeprefix("﻿").replace("\r\n", "\n").split("\n")]
     azure = path.endswith("azure-pipelines.yml")
@@ -552,8 +553,9 @@ def read_ci_jobs(text, path) -> list:
             return "no permissions block — default token grant unknown"
         return None
 
-    if brk:   # S2: a hidden key leaves every other file-wide reading unknown
-        return derive_ci_file_refusal([job for _i, job in heads], f"unreadable line break U+{ord(brk.group(0)):04X}")
+    if brk:   # S2: a hidden key leaves every other file-wide reading unknown; 102 S5: the file is always a row
+        return derive_ci_file_refusal(["(file)", *(job for _i, job in heads)],
+                                      f"unreadable line break U+{ord(brk.group(0)):04X}")
     if include is not None:   # an included file may define or override any job by name
         return derive_ci_file_refusal([job for _i, job in heads], f"opaque step include {include}".rstrip())
     if extends is not None:   # the extended template supplies the whole pipeline
@@ -1428,20 +1430,28 @@ FX_CI_BOM_TREES = {
         {"release": "refused: npm publish", "test": "importable"})}
 #: a CI file LF-ended but for one planted U+0085, U+2028 or U+2029 hiding a top-level key in the line before it,
 #: spelled as escapes so this file holds none, each case the whole file of a scratch tree of its own at its path,
-#: and the `State` each job reads (TOOL-dLinkedLibrary-93 S3)
+#: and the `State` each job reads (TOOL-dLinkedLibrary-93 S3), the row `(file)` among them; the break hides a
+#: job head in the `header` case and every head in the `only` case, whose lines U+2028 alone ends
+#: (TOOL-dLinkedLibrary-102 S4, S5)
 FX_CI_BREAK_TREES = {
     **{f"TOOL-dLinkedLibrary-93 AC1 U+{ord(c):04X}": (
         ".gitlab-ci.yml", f"test:\n  script: [npm test]{c}include: remote.yml\nlint:\n  script: [npm run lint]\n",
-        dict.fromkeys(("test", "lint"), f"refused: unreadable line break U+{ord(c):04X}"))
+        dict.fromkeys(("(file)", "test", "lint"), f"refused: unreadable line break U+{ord(c):04X}"))
        for c in ("\u0085", "\u2028", "\u2029")},
     "TOOL-dLinkedLibrary-93 AC2 GitHub": (
         ".github/workflows/ci.yml", "on: push\njobs:\n  test:\n    permissions:\n      contents: read\n    steps:\n"
                                     "      - run: npm test\u0085permissions: write-all\n",
-        {"test": "refused: unreadable line break U+0085"}),
+        dict.fromkeys(("(file)", "test"), "refused: unreadable line break U+0085")),
     "TOOL-dLinkedLibrary-93 AC2 Azure": (
         "azure-pipelines.yml", "trigger: none\u0085extends:\n  template: base.yml\njobs:\n- job: test\n  steps:\n"
                                "  - script: npm test\n",
-        {"test": "refused: unreadable line break U+0085"})}
+        dict.fromkeys(("(file)", "test"), "refused: unreadable line break U+0085")),
+    "TOOL-dLinkedLibrary-102 AC3 header": (
+        ".gitlab-ci.yml", "test:\n  script: [npm test]\u2028lint:\n  script: [npm run lint]\n",
+        dict.fromkeys(("(file)", "test"), "refused: unreadable line break U+2028")),
+    "TOOL-dLinkedLibrary-102 AC3 only": (
+        ".gitlab-ci.yml", "test:\u2028  script: [npm test]\u2028lint:\u2028  script: [npm run lint]\u2028",
+        {"(file)": "refused: unreadable line break U+2028"})}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
                                        "    permissions:\n      contents: read\n    steps:\n"
@@ -1631,7 +1641,8 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     TOOL-dLinkedLibrary-88 AC1 to AC3 and AC5 and TOOL-dLinkedLibrary-94 AC1, AC2 and AC4, each case of
     `FX_CI_APPLIED_BLOCKS` a
     whole-file scratch tree of its own at its path; and TOOL-dLinkedLibrary-90 AC1 to AC3, each case of
-    `FX_CI_BOM_TREES` one too; and TOOL-dLinkedLibrary-93 AC1 and AC2, each case of `FX_CI_BREAK_TREES` one too."""
+    `FX_CI_BOM_TREES` one too; and TOOL-dLinkedLibrary-93 AC1 and AC2 and TOOL-dLinkedLibrary-102 AC3, each case of
+    `FX_CI_BREAK_TREES` one too, its `(file)` row beside its jobs, and in the `only` case alone."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
