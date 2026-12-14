@@ -1,12 +1,15 @@
 # TOOL-dFreeFlow-1 — the drag census: what slows the spec, build and review flow, measured from history and each drag disposed
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-1 · base c9e179d5 · streams tooling · records-only · order 1
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-1 · base c9e179d5 · streams tooling · records-only · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dFreeFlow-1-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md) | disposition | — |
+| [2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md) | research | — |
+| [2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py](../build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-4-orienter.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-4-orienter.md) | log | — |

@@ -33,3 +33,10 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-13T23:44:05Z brief · item TOOL-dFreeFlow-1 · reason a3e6692cab69 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md
 
 2026-12-13T23:45:41Z dispatch · item b87cd097 TOOL-dFreeFlow-1 · reason memory/builds/dFreeFlow/build memory/builds/dFreeFlow/BACKLOG.md memory/builds/dFreeFlow/README.md
+2026-12-14T00:02:09Z budget · frozen · 4 unit(s) · 12
+2026-12-14T00:02:09Z draw · re-dispatch · TOOL-dFreeFlow-1 · 1/12 · 20261214T000209Z-beca47
+
+2026-12-14T00:02:09Z dispatch · item 5252557e TOOL-dFreeFlow-1 · reason memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-1.md
+2026-12-14T00:06:37Z draw · re-dispatch · TOOL-dFreeFlow-1 · 2/12 · 20261214T000637Z-a5208e
+
+2026-12-14T00:06:37Z dispatch · item 5252557e TOOL-dFreeFlow-1 · reason memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-1.md memory/builds/dFreeFlow/BACKLOG.md memory/builds/dFreeFlow/README.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-1-acceptance-ledger.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py
