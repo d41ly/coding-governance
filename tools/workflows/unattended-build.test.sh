@@ -1496,6 +1496,50 @@ for v in 7 '""' '"a\nb"' '"a`b"'; do
   hasnt_ "passLegs: ...before any spawn for $v" "$o" "agent:build"
 done
 
+# TOOL-dFreeFlow-3 AC6 AC7 AC8 — `fold` is returned on a committed pass whose `sha` is a commit and whose
+# `specPath` lies in its own build folder, and never otherwise. Its range opens at `passFrom`, the base
+# `nextAction` reads, so `nextAction` keeps every byte. RED with `fold` deleted from the return.
+CHILD_FF3='{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s","unitId":"A-tBFix-1","specPath":"%s","briefPath":"b1","driver":"bash drv.sh","ground":"G. goes under /tmp/s. ","checklist":"CK","mode":"unattended"%s}'
+FF3_SHA=1111111111111111111111111111111111111111
+FF3_BASE=2222222222222222222222222222222222222222
+FF3_SPEC='mem/builds/tBFix/spec/s1.md'
+FF3_OK='{"build":{"committed":true,"sha":"'$FF3_SHA'","base":"'$FF3_BASE'","why":"","summary":"s"}}'
+read_fold() { printf '%s\n' "$1" | sed -n 's/^RESULT .*"fold":"\([^"]*\)".*/\1/p'; }
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" '')" "$FF3_OK" "$C")
+f=$(read_fold "$o")
+has    "FF3 AC6 fold lists the records the pass added, over its own build folder" "$f" "\`git diff --name-only --diff-filter=A $FF3_BASE $FF3_SHA -- ':(glob)mem/builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'\`"
+has    "FF3 AC6 ...orders a record whose Goal opens FOLD:" "$f" 'Its Goal opens `FOLD:`'
+has    "FF3 AC6 ...renders the spec writer on the unit's own spec" "$f" "\`--input spec=$FF3_SPEC --input prompt=<that record>\`"
+has    "FF3 AC6 ...commits the two paths under Pass: none" "$f" 'ending in the trailer block `Pass: none` beside `Co-Authored-By:`'
+has    "FF3 AC6 ...beside the next dispatch" "$f" 'beside the next dispatch, never before it'
+hasnt_ "FF3 AC6 ...with no merge-back clause where no passBase travels" "$f" 'merged back'
+has    "FF3 AC6 the log says the fold is ordered" "$o" 'log:unit A-tBFix-1: fold: ordered'
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" '')" '{"build":{"committed":false,"sha":"","why":"w","summary":"s"}}' "$C")
+hasnt_ "FF3 AC7 a pass that committed nothing carries no fold" "$o" '"fold":'
+has    "FF3 AC7 ...and the log says why" "$o" 'log:unit A-tBFix-1: fold: none — the builder committed nothing'
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" '')" '{"build":{"committed":true,"sha":"a b`c","base":"'$FF3_BASE'","why":"","summary":"s"}}' "$C")
+hasnt_ "FF3 AC7 a sha that names no commit carries no fold" "$o" '"fold":'
+o=$(run_wf "$(printf "$CHILD_FF3" 's1' '')" "$FF3_OK" "$C")
+hasnt_ "FF3 AC7 a spec in no build folder carries no fold" "$o" '"fold":'
+has    "FF3 AC7 ...and the log says fold: none" "$o" 'log:unit A-tBFix-1: fold: none — the spec path "s1" lies under no builds/tBFix/ folder'
+o=$(run_wf "$(printf "$CHILD_FF3" 'mem/builds/tOther/spec/s1.md' '')" "$FF3_OK" "$C")
+hasnt_ "FF3 AC7 a spec in another build's folder carries no fold" "$o" '"fold":'
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passBase":"fedcba9","writes":"w"')" "$FF3_OK" "$C")
+has    "FF3 AC7 with passBase the range opens at passBase" "$(read_fold "$o")" "--diff-filter=A fedcba9 $FF3_SHA -- "
+has    "FF3 AC7 ...once the pass's worktree is merged back" "$(read_fold "$o")" "never before it, once the pass's worktree is merged back."
+# AC8: inside a build folder, where `fold` and `nextAction` share `passFrom`, each base case reads as it
+# did before the share: the builder's base, the fallback for none and for one prefixing the pass
+# commit, and passBase.
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" "$PL_OK" "$C")
+has    "FF3 AC8 nextAction opens at the builder's usable base" "$(read_next_action "$o")" 'Run `PL --base def5678` at the main loop before the next dispatch'
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}' "$C")
+has    "FF3 AC8 ...the fallback for no base" "$o" "$PL_FALLBACK"
+has    "FF3 AC8 ...which the fold's range names too" "$(read_fold "$o")" '--diff-filter=A <rev> abc1234 -- '
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL"')" '{"build":{"committed":true,"sha":"abc1234ff","base":"abc1234","why":"","summary":"s"}}' "$C")
+has    "FF3 AC8 ...the fallback for a base prefixing the pass commit" "$o" "$PL_FALLBACK"
+o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passLegs":"PL","passBase":"fedcba9","writes":"w"')" "$FF3_OK" "$C")
+has    "FF3 AC8 ...and passBase where it travels" "$(read_next_action "$o")" 'Run `PL --base fedcba9` at the main loop with its working directory at '
+
 # TOOL-aTwinnedPass-1 — `passBase` IS OPTIONAL: the commit a pass starts from. With it the one spawn
 # asks for a runtime-cut worktree, the prompt's first order is the hard reset to it, the unattended
 # driver steps name the main loop's declared `writes` and order no recording verb, and the return
@@ -4484,7 +4528,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # RAISED 1085 -> 1114 by TOOL-dFreeFlow-2: its `FF2` rows, the child's 25 (AC2's seven, AC3's four, AC4's six,
 # AC5's eight) and the hand-out's 4 (AC6), and 1114 -> 1116 by its fourth refusal's 2 (S2). Counted by reading,
 # not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1116
+# RAISED 1116 -> 1136 by TOOL-dFreeFlow-3: its 20 `FF3` rows, AC6's seven, AC7's eight and AC8's five.
+# Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1136
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

@@ -626,6 +626,38 @@ if (divergence === 'proceed-recorded' && r && !(Array.isArray(r.deviations) && r
     cfg.unitId + '-deviation-<n>.md, one per line: ' + String(JSON.stringify(r.deviations)).slice(0, 200))
 }
 
+// TOOL-dFreeFlow-3 S4 - THE PASS'S OWN START, derived once for `nextAction` and `fold`: `passBase`
+// where given, else the builder's `base` where it is a commit and not the pass commit, else ''.
+const passFrom = cfg.passBase !== undefined ? cfg.passBase
+  : r && typeof r.base === 'string' && COMMIT_SHAPE.test(r.base) &&
+    String(r.sha || '').indexOf(r.base) !== 0 && r.base.indexOf(String(r.sha || '')) !== 0 ? r.base : ''
+const buildAt = String(cfg.specPath).indexOf('/builds/' + cfg.slug + '/')
+const buildDir = buildAt === -1 ? '' : String(cfg.specPath).slice(0, buildAt + cfg.slug.length + 9)
+// TOOL-dFreeFlow-3 S4 - THE FOLD ORDER, on a committed return with a shaped `sha` inside a build folder.
+// Its record list is derived from the pass's own commits, never from the builder's `deviations`, so a
+// record committed under either `divergence` value is folded. The fold record's Goal opens `FOLD:`, not
+// `DIVERGENCE:`, so the deviation join never reads it as a hand-back.
+const foldOwed = !!(r && r.committed && typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha) && buildDir)
+const fold = foldOwed
+  ? 'Fold this pass\'s deviation records into its spec beside the next dispatch, never before it' +
+    (cfg.passBase === undefined ? '' : ', once the pass\'s worktree is merged back') + '. List them with ' +
+    '`git diff --name-only --diff-filter=A ' + (passFrom || '<rev>') + ' ' + r.sha + ' -- \':(glob)' + buildDir +
+    'build/*-build-' + cfg.unitId + '-deviation-*.md\'`. When it lists none, there is nothing to fold. ' +
+    'Otherwise write a fold record at `' + buildDir + 'prompts/<date>-prompt-' + cfg.unitId + '-fold.md`, ' +
+    'numbered `-fold-2` and on past the first. It holds `**Serves:** research ' + cfg.unitId + '`, ' +
+    '`**Caused-by:** ' + cfg.unitId + '`, `## The brief` and no `## The prompt`. Its Goal opens `FOLD:` and ' +
+    'names each listed record by its path; its other four sub-heads are copied from the build\'s brief. ' +
+    'Render the spec writer on it as a revision\'s is rendered, with `--input spec=' + cfg.specPath +
+    ' --input prompt=<that record>`, and spawn it in the background. When it returns, `git add` the spec ' +
+    'and the fold record and commit those two alone, `git commit -- ' + cfg.specPath + ' <fold record>`, ' +
+    'under the subject `records(' + cfg.unitId + '): fold <n> deviation record(s)`, ending in the trailer ' +
+    'block `Pass: none` beside `Co-Authored-By:`.'
+  : ''
+log('unit ' + cfg.unitId + ': ' + (foldOwed ? 'fold: ordered'
+  : 'fold: none — ' + (!(r && r.committed) ? 'the builder committed nothing'
+    : !(typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha)) ? 'the returned sha names no commit'
+    : 'the spec path ' + JSON.stringify(String(cfg.specPath)) + ' lies under no builds/' + cfg.slug + '/ folder')))
+
 // S8 - `diverged` is a field, so a caller branches on it rather than on the prose of `why`.
 return {
   identity: identity,
@@ -652,11 +684,8 @@ return {
     ? {
         nextAction:
           'Run `' + cfg.passLegs + ' --base ' +
-          (cfg.passBase !== undefined
-            ? cfg.passBase + '`'
-            : typeof r.base === 'string' && COMMIT_SHAPE.test(r.base) &&
-              String(r.sha || '').indexOf(r.base) !== 0 && r.base.indexOf(String(r.sha || '')) !== 0
-            ? r.base + '`'
+          (passFrom
+            ? passFrom + '`'
             : '<rev>`, where the builder returned no usable base, so `<rev>` is the commit HEAD named ' +
               'before the dispatch,') +
           (cfg.passBase === undefined
@@ -671,4 +700,6 @@ return {
           'command runs nothing where `pass.fast-legs` is `off`.',
       }
     : {}),
+  // TOOL-dFreeFlow-3 S4 - THE FOLD ORDER, only where a commit exists inside a build folder.
+  ...(foldOwed ? { fold: fold } : {}),
 }

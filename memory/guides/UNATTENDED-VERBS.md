@@ -1386,6 +1386,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
     section its `why` names: have that spec revised by the spec-writer role through a rendered
     handoff, as the `/build` Skill's stage 5 does, then dispatch the unit again.
     A child return carrying `nextAction` is acted on first, before that re-read and the next dispatch.
+    A child return carrying `fold` is acted on as it says, beside the next dispatch: launching the spec
+    writer is the act, and waiting on it is not.
     Any other `committed:false` stops the loop. Nothing refuses the next dispatch for you: the one refusal of an early stop is `build-complete` at `--close`, and its
     escapes are a unit carried forward against an open ask or a recorded `--override build-complete`.
 - **Run the bug-class checklist after every commit**, before the next pass: the memory-tree kit's
@@ -1540,7 +1542,9 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    verb**, never by editing the record: `--attest <slug> --item keepalive-reaped` once
    `KEEPALIVE_DELETE` reaped the idle-wake, and `--item parked-decisions-surfaced`, optionally
    `--value "yes, <n> surfaced"`, a count `--close` checks against the record's surfaced lines,
-   `history` rows and this close's own overrides excluded.
+   `history` rows and this close's own overrides excluded. On a landing node the close then files one
+   HIGH ask per loosening or breaking deviation record of the build, its `deviations:` lines naming
+   each; it never refuses for them, and the staged asks ride the close's records commit.
 6. **A bar exiting 3, TREE MOVED, is re-run once by the item**; a second is unmet and yours to find.
 7. **An INHERITED red is not yours to override.** Under `land`, the kit default, an inherited-only
    red is met at any age, and a leg older than the age bound has its ask filed BLOCKER; under a

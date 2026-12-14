@@ -17135,6 +17135,23 @@ out=$(IH_ASK_EMPTY=1 run_ih --close tRun $IHOVR)
 hit  "$out" "gates-green: the rows for leg x leg were REMOVED — the declared ask generator did not read ARCH-tRun-2 back as one OPEN HIGH ask homed at tRun"
 n=$((n+1)); [ ! -f "$ih_dir/memory/builds/tRun/BACKLOG.md" ] || { echo "FAIL AC9 the rows the witness did not read back were kept"; st=1; }
 
+# TOOL-dFreeFlow-3 AC4 - THE CLOSE FILES THE DEVIATION ASK on the MET path. A committed loosening record
+# of the build's unit is filed HIGH beside the inherited leg's ask and staged with it, through the real
+# memory-tree kit the driver's own kit resolves, and the phase still reads LANDING: the asks never refuse.
+# RED with the call deleted from `verb_close`: no `deviations:` line and no deviation row staged.
+build_ih_policy "$IH_LAND"; write_ih_asks
+mkdir -p "$ih_dir/memory/builds/tRun/build"
+printf '# ARCH-tRun-1 deviation 1 — a fixture record\n\n**Serves:** deviation ARCH-tRun-1\n\n- **Departs from:** `ARCH-tRun-1@rev-1`\n- **Hand-off:** spec-to-code\n- **Before:** the spec says one thing.\n- **After:** the build does another.\n- **Cause:** builder discovery\n- **Reason:** a fixture.\n- **Evidence:** `fx/x.sh#x`\n- **Risk:** loosening\n- **Approver:** author, a fixture\n- **Follow-through:** usage spec-revised\n- **Caused-by:** ARCH-tRun-1\n' \
+  > "$ih_dir/memory/builds/tRun/build/2026-08-02-build-ARCH-tRun-1-deviation-1.md"
+run_ih_repo add -A >/dev/null; run_ih_repo commit -q -m "a pass with a loosening record" --no-verify
+ff3_rsha=$(run_ih_repo rev-parse HEAD)
+out=$(run_ih --close tRun $IHOVR)
+hit  "$out" "deviations: 1 record(s) of tRun, 1 loosening or breaking, 1 filed or reused"
+hit  "$out" "phase LANDING"
+hit  "$(read_ih_facts)" "phase: LANDING"
+hit  "$(run_ih_repo diff --cached -- memory/builds/tRun/BACKLOG.md)" "loosening deviation: record 2026-08-02-build-ARCH-tRun-1-deviation-1 of unit ARCH-tRun-1; revert with \`git revert --no-edit $ff3_rsha\`"
+hit  "$(run_ih_repo diff --cached -- memory/builds/tRun/BACKLOG.md)" " · HIGH · a loosening deviation landed with the build and awaits the owner's approval or revert"
+
 # CLOSING REVIEW F4: the rollback's precondition is its BACKUP, and a BACKLOG.md that existed before
 # the write is never deleted by it. SLICED out of the shipped driver, because the failure needs the
 # temp store to fail AFTER the bar has run and written its record, which no whole-verb fixture can
@@ -17222,6 +17239,79 @@ unset -f write_inherited_asks write_backlog_rows write_ask_rows read_leg_argv de
 rm -rf "$f4_dir" "$TMP/f4-authored.md" "$TMP/f4-not-a-dir" "$TMP/f4-shim"
 # TOOL-aSparedSpawn-6: the block above left doubles of driver functions in this shell, or unset
 # them. Re-sourcing the driver restores every definition before an in-process call can meet one.
+. "$SCRIPT"
+
+# TOOL-dFreeFlow-3 AC1 AC2 AC3 AC5 - THE CLOSE'S DEVIATION ASKS, SLICED with the leg-ask factory and the
+# two row writers beside it, over a fixture whose build holds an editorial, a loosening and a breaking
+# record of one unit, each added by its own commit. The four neighbours are doubled as F4 doubles them;
+# the memory-tree kit that reads each record is the real one. RED under a selector admitting every
+# `Risk`: three asks, one naming the editorial record. The ask names the commit that ADDED its record.
+ff3_dir=$(mktemp -d)
+ff3_bl="$ff3_dir/memory/builds/tFix/BACKLOG.md"
+write_ff3_record() { # risk · n -> record n of TOOL-tFix-1 in the fixture's build folder, at that risk
+  printf '# TOOL-tFix-1 deviation %s — a fixture record\n\n**Serves:** deviation TOOL-tFix-1\n\n- **Departs from:** `TOOL-tFix-1@rev-1`\n- **Hand-off:** spec-to-code\n- **Before:** the spec says one thing.\n- **After:** the build does another.\n- **Cause:** builder discovery\n- **Reason:** a fixture.\n- **Evidence:** `x.sh#f`\n- **Risk:** %s\n- **Approver:** author, a fixture\n- **Follow-through:** usage spec-revised\n- **Caused-by:** TOOL-tFix-1\n' \
+    "$2" "$1" > "memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-$2.md"
+}
+( cd "$ff3_dir" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+    && git config core.autocrlf false && mkdir -p memory/builds/tFix/build \
+    && git commit -q --allow-empty -m base --no-verify \
+    && write_ff3_record editorial 1 && git add -A && git commit -q -m r1 --no-verify \
+    && write_ff3_record loosening 2 && git add -A && git commit -q -m r2 --no-verify \
+    && write_ff3_record breaking 3 && git add -A && git commit -q -m r3 --no-verify ) >/dev/null 2>&1
+ff3_sha2=$(git -C "$ff3_dir" log --format=%H -1 -- memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-2.md)
+ff3_sha3=$(git -C "$ff3_dir" log --format=%H -1 -- memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-3.md)
+slice_fn write_deviation_asks; slice_fn write_leg_ask; slice_fn write_ask_rows; slice_fn write_backlog_rows
+read_roster_family() { printf 'TOOL'; }
+derive_ask_seq() { local c; c=$(grep -c "^- $1-$2-" "$M/builds/$2/BACKLOG.md" 2>/dev/null); printf '%s' "$(( ${c:-0} + 1 ))"; }
+read_ask_back() { AB_WHY="the double reads nothing back"; [ "${FF3_READBACK:-yes}" = yes ]; }
+write_ask_views() { echo "ff3-views-double: $1 filed"; }
+run_ff3_filer() { # [ASKS_CMD, default armed] -> the sliced filer's output over the fixture, then its status
+  local M=memory ASKS_CMD="${1-bash asks.sh}" RB_OUT="" WI_STAGED="" AV_STAGED=""
+  ( cd "$ff3_dir" || exit 2; write_deviation_asks tFix; echo "ff3-rc=$?" ) 2>&1
+}
+out=$(run_ff3_filer)
+hit  "$out" "deviations: 3 record(s) of tFix, 2 loosening or breaking, 2 filed or reused"
+hit  "$out" "ff3-rc=0"
+same "FF3 AC1 exactly two asks are filed" "$(grep -c '^- TOOL-tFix-[0-9]* · filed ' "$ff3_bl")" "2"
+same "FF3 AC1 ...each HIGH" "$(grep -c '^- SEV · TOOL-tFix-[0-9]* · HIGH · ' "$ff3_bl")" "2"
+hit  "$(cat "$ff3_bl")" "loosening deviation: record 2026-12-14-build-TOOL-tFix-1-deviation-2 of unit TOOL-tFix-1; revert with \`git revert --no-edit $ff3_sha2\`"
+hit  "$(cat "$ff3_bl")" "breaking deviation: record 2026-12-14-build-TOOL-tFix-1-deviation-3 of unit TOOL-tFix-1; revert with \`git revert --no-edit $ff3_sha3\`"
+miss "$(cat "$ff3_bl")" "deviation-1 of unit"
+# AC2: a second close over the tree the first left reuses each OPEN ask and writes nothing.
+cp "$ff3_bl" "$TMP/ff3-first.md"
+out=$(run_ff3_filer)
+same "FF3 AC2 a second close reuses each ask" "$(printf '%s\n' "$out" | grep -c '^deviations: ask TOOL-tFix-[0-9]* already OPEN HIGH for record .* · reused$')" "2"
+n=$((n+1)); cmp -s "$ff3_bl" "$TMP/ff3-first.md" || { echo "FAIL FF3 AC2 a second close changed the backlog file"; st=1; }
+# AC3: a blank ASKS_CMD prints the rows under `deviations:` and writes nothing; an unresolved kit
+# prints one not-read line. The slug class is loaded first, so the kit double reaches the filer's
+# own resolution and not the slug grammar's.
+git -C "$ff3_dir" reset -q --hard; git -C "$ff3_dir" clean -qfd
+out=$(run_ff3_filer "")
+hit  "$out" "deviations: ASKS_CMD is blank, so the held auto-file is DARK and writes nothing"
+hit  "$out" "deviations: 3 record(s) of tFix, 2 loosening or breaking, 0 filed or reused"
+hit  "$out" "ff3-rc=0"
+same "FF3 AC3 a blank ASKS_CMD writes nothing" "$(git -C "$ff3_dir" status --porcelain)" ""
+load_slug_class >/dev/null 2>&1 || :
+resolve_kit_dir() { return 1; }
+out=$(run_ff3_filer)
+same "FF3 AC3 an unresolved kit prints one not-read line" "$(printf '%s\n' "$out" | grep -c '^deviations: not read — ')" "1"
+hit  "$out" "ff3-rc=0"
+same "FF3 AC3 ...and writes nothing" "$(git -C "$ff3_dir" status --porcelain)" ""
+# AC5: the prefix is `ASK_SAY`'s where a caller sets it, `gates-green` where none does (F4's filed
+# line above is the unset case through `write_inherited_asks`).
+run_ff3_rows() { # [ASK_SAY] -> the row writer's line over the fixture
+  local M=memory WI_STAGED="" ASK_SAY=${1-}
+  [ -n "$ASK_SAY" ] || unset ASK_SAY
+  ( cd "$ff3_dir" || exit 2
+    write_ask_rows memory/builds/tFix/BACKLOG.md tFix TOOL-tFix-9 "leg x" "" "- TOOL-tFix-9 · filed 2026-12-14 · x" \
+      "- SEV · TOOL-tFix-9 · HIGH · y" "- KEEP · TOOL-tFix-9 · z" ) 2>&1
+}
+hit  "$(run_ff3_rows)" "gates-green: filed ask TOOL-tFix-9 for leg x, HIGH, staged in memory/builds/tFix/BACKLOG.md"
+git -C "$ff3_dir" reset -q --hard; git -C "$ff3_dir" clean -qfd
+hit  "$(run_ff3_rows deviations)" "deviations: filed ask TOOL-tFix-9 for leg x, HIGH, staged in memory/builds/tFix/BACKLOG.md"
+unset -f write_deviation_asks write_leg_ask write_ask_rows write_backlog_rows read_roster_family derive_ask_seq \
+  read_ask_back write_ask_views resolve_kit_dir run_ff3_filer run_ff3_rows write_ff3_record
+rm -rf "$ff3_dir" "$TMP/ff3-first.md"
 . "$SCRIPT"
 
 # TOOL-aMendedFleet-9: THE DAILY HELD JOB'S REDS. SLICED, with the reader shadowed and ASKS_CMD blank,
@@ -25962,7 +26052,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # `same`, and its ten matrix verbs, 115 region-two assertions - 90 across the loop's three forms, 10
 # in the exit-status loop, 7 in the exemption-member loop and S5's 8 `hit`. Counted off the diff's
 # lines; no suite ran, and its RED-first observation is the close's.
-FLOOR_ASSERTIONS=4358
+# RAISED 4358 -> 4381 by TOOL-dFreeFlow-3: its 23 region-eight `FF3` assertions, the sliced filer's 18
+# (AC1's seven, AC2's two, AC3's seven, AC5's two) and the close's 5 (AC4). Counted by reading; no suite ran.
+FLOOR_ASSERTIONS=4381
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26279,7 +26371,8 @@ FLOOR_SHARD_7=311
 # RAISED 1429 -> 1434 by KICK-dKeptSession-65: the same 5 region-eight sent-ack skip and strict-fetch assertions, see FLOOR_ASSERTIONS.
 # RAISED 1434 -> 1440 by KICK-dKeptSession-79: the same 6 region-eight hook-and-marker assertions, see FLOOR_ASSERTIONS.
 # RAISED 1440 -> 1445 by TOOL-dTotalRecall-115: the same 5 region-eight merge-landing assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1445
+# RAISED 1445 -> 1468 by TOOL-dFreeFlow-3: the same 23 region-eight deviation-ask assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1468
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

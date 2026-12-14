@@ -1,11 +1,13 @@
 # TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
 

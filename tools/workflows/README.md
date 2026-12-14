@@ -829,6 +829,16 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   harness's hand-out names the read in `dispatch.readDivergence`, beside `cutFacts`, only where it
   carries a builder role. It does not check whether a builder recorded every mismatch it met, nor
   whether a record's `Risk` class is honest.
+- **The fold order** (TOOL-dFreeFlow-3). On every committed return whose `sha` passes the commit
+  shape and whose `specPath` holds `/builds/<slug>/`, the unit harness returns `fold`: a sentence
+  ordering the main loop to list the deviation records the pass added, with `git diff --name-only
+  --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to write a
+  fold record under `prompts/` whose Goal opens `FOLD:`, render the spec writer on it, spawn that in
+  the background beside the next dispatch, and commit the spec and the record alone under `Pass: none`.
+  `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
+  shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
+  `deviations`, so it holds under either `divergence` value. One log line says `fold: ordered` or
+  `fold: none —` with the reason. It does not check that the main loop acts on it.
 - **The builder's facts** (TOOL-dBoundRoles-13 S6). Wherever `roles.builder` travels, the unit harness
   requires `facts`: the one JSON list `python <prefix>/roles/handoff.py facts --build <slug> --unit
   <unitId> --input prompt=<briefPath> --input spec=<specPath>` prints, `[{name, key, class, text}]`. Its

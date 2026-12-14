@@ -93,7 +93,8 @@ Until `--plan --paths` prints `next: none - every tracked spec is terminal`, for
    dispatch, and `divergence` from `policy.py get build.divergence`, read once before the first
    dispatch, as the hand-out's `dispatch.readDivergence` orders;
 4. act on the return's `nextAction`, where it carries one, before the next dispatch;
-5. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
+5. on a return carrying `fold`, act on it as it says, beside the next dispatch and never before it;
+6. on `diverged: true`, write a revision record under the build's `prompts/` holding `## The brief`
    and no `## The prompt`, its Goal the builder's `why` verbatim and its other four sub-heads copied
    from the build's brief; spawn `gov-spec-writer` on it with `--input spec=<path> --input
    prompt=<that record>`; then dispatch the unit again. On any other `committed: false`, stop and bring

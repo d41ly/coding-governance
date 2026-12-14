@@ -60,3 +60,9 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T02:28:52Z brief · item TOOL-dFreeFlow-3 · reason d500de0f0a07 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md
 
 2026-12-14T02:31:05Z dispatch · item 1c89c757 TOOL-dFreeFlow-3 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/roles/agents/gov-spec-writer.agent.md .claude/agents/gov-spec-writer.md help/deviation-close.md help/README.md
+2026-12-14T02:57:17Z draw · re-dispatch · TOOL-dFreeFlow-3 · 7/12 · 20261214T025717Z-e18ee0
+
+2026-12-14T02:57:17Z dispatch · item 7e41cac0 TOOL-dFreeFlow-3 · reason memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md
+2026-12-14T02:59:26Z draw · re-dispatch · TOOL-dFreeFlow-3 · 8/12 · 20261214T025926Z-2f0d28
+
+2026-12-14T02:59:26Z dispatch · item 7e41cac0 TOOL-dFreeFlow-3 · reason memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md .claude/skills/build/SKILL.md help/README.md help/deviation-close.md memory/guides/UNATTENDED-VERBS.md tools/roles/SKILL.template.md tools/roles/agents/gov-spec-writer.agent.md tools/unattended/README.md tools/unattended/VERBS.template.md tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/workflows/README.md tools/workflows/unattended-build.test.sh tools/workflows/unattended-unit.js

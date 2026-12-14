@@ -14193,19 +14193,21 @@ read_roster_family() { # slug -> the first family of the build's DERIVED roster;
 # deletion into the close's records commit. A `cp` that failed or stopped short left a backup the
 # restore then copied over the file. `cmp` is the proof: a backup that is not byte for byte the
 # file is not a backup.
+# TOOL-dFreeFlow-3 S3 - THE LINE PREFIX IS `ASK_SAY`'s, here and in `write_leg_ask`, `gates-green` when
+# unset: bash scope is dynamic, so a caller's `local ASK_SAY=...` reaches both and no other caller.
 write_ask_rows() { # BACKLOG.md path · slug · ask id · subject · sha8 or empty · ask row · SEV row · KEEP row · [SEV, HIGH] -> 0 filed
   local bl=$1 slug=$2 id=$3 what=$4 at8=$5 sev=${9:-HIGH} prior="" had=0 restored rc=0
   if [ -f "$bl" ]; then
     had=1
     if ! prior=$(mktemp) || ! cp -- "$bl" "$prior" || ! cmp -s "$bl" "$prior"; then
       [ -z "$prior" ] || rm -f -- "$prior"
-      echo "gates-green: no ask filed for $what — $bl could not be backed up before the write, so a rollback could not put it back, and it is left exactly as it was"
+      echo "${ASK_SAY:-gates-green}: no ask filed for $what — $bl could not be backed up before the write, so a rollback could not put it back, and it is left exactly as it was"
       return 1
     fi
   fi
   mkdir -p "${bl%/*}" && write_backlog_rows "$bl" "$slug" "$6" "$7" "$8" && GIT add -- "$bl" 2>/dev/null
   if read_ask_back "$id" "$slug" "$sev"; then
-    echo "gates-green: filed ask $id for $what${at8:+ red at $at8}, $sev, staged in $bl"
+    echo "${ASK_SAY:-gates-green}: filed ask $id for $what${at8:+ red at $at8}, $sev, staged in $bl"
     case " $WI_STAGED " in *" $bl "*) ;; *) WI_STAGED="$WI_STAGED${WI_STAGED:+ }$bl" ;; esac
   else
     rc=1
@@ -14218,9 +14220,9 @@ write_ask_rows() { # BACKLOG.md path · slug · ask id · subject · sha8 or emp
       if cp -- "$prior" "$bl"; then GIT add -- "$bl" 2>/dev/null; else restored=0; fi
     else GIT rm -q --cached -f -- "$bl" >/dev/null 2>&1; rm -f -- "$bl"; fi
     if [ "$restored" = 1 ]; then
-      echo "gates-green: the rows for $what were REMOVED — the declared ask generator did not read $id back as one OPEN $sev ask homed at $slug: $AB_WHY"
+      echo "${ASK_SAY:-gates-green}: the rows for $what were REMOVED — the declared ask generator did not read $id back as one OPEN $sev ask homed at $slug: $AB_WHY"
     else
-      echo "gates-green: the rows for $what could NOT be removed — $bl was not put back from its backup, which is KEPT at $prior; restore it by hand before committing. The declared ask generator did not read $id back as one OPEN $sev ask homed at $slug: $AB_WHY"
+      echo "${ASK_SAY:-gates-green}: the rows for $what could NOT be removed — $bl was not put back from its backup, which is KEPT at $prior; restore it by hand before committing. The declared ask generator did not read $id back as one OPEN $sev ask homed at $slug: $AB_WHY"
       prior=""
     fi
     [ -z "${RB_OUT:-}" ] || printf '%s\n' "$RB_OUT" | sed 's/^/    /'
@@ -14346,7 +14348,7 @@ write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP
       while IFS= read -r cand; do
         [ -n "$cand" ] || continue
         if read_ask_back "$cand" "$home" "$sev"; then
-          echo "gates-green: ask $cand already OPEN $sev for ${form#*: } $leg in $f · reused"; return 0
+          echo "${ASK_SAY:-gates-green}: ask $cand already OPEN $sev for ${form#*: } $leg in $f · reused"; return 0
         fi
       done < <(WLA_KEY="$form $leg ${text%% *} " awk -v idre="^- $UNIT_ID_ERE · filed [^ ]+ · " '
                  $0 ~ idre {
@@ -14357,7 +14359,7 @@ write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP
   fi
   fam=$(read_roster_family "$slug")
   if [ -z "$fam" ]; then
-    echo "gates-green: no ask filed for ${form#*: } $leg — the build README names no roster family, so there is no family to mint the id in"
+    echo "${ASK_SAY:-gates-green}: no ask filed for ${form#*: } $leg — the build README names no roster family, so there is no family to mint the id in"
     return 1
   fi
   id="$fam-$slug-$(derive_ask_seq "$fam" "$slug")"
@@ -14365,7 +14367,7 @@ write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP
   s="- SEV · $id · $sev · $6"
   k="- KEEP · $id · $7"
   if [ -z "${ASKS_CMD:-}" ]; then
-    echo "gates-green: ASKS_CMD is blank, so the held auto-file is DARK and writes nothing; it would have filed, in $bl:"
+    echo "${ASK_SAY:-gates-green}: ASKS_CMD is blank, so the held auto-file is DARK and writes nothing; it would have filed, in $bl:"
     printf '    %s\n' "$a" "$s" "$k"
     return 1
   fi
@@ -14374,6 +14376,69 @@ write_leg_ask() { # slug · leg · form · ask text · SEV · SEV reason · KEEP
   write_ask_rows "$bl" "$slug" "$id" "${form#*: } $leg" "$at8" "$a" "$s" "$k" "$sev" || return 1
   write_ask_views 1 || :
   [ -z "$AV_STAGED" ] || WI_STAGED="$WI_STAGED $AV_STAGED"
+  return 0
+}
+
+# TOOL-dFreeFlow-3 S1 - THE OWNER'S DEVIATIONS, filed at the close. One HIGH ask per loosening or
+# breaking deviation record of the build, through the leg-ask factory, so a second close reuses it.
+# The records are the build's TRACKED ones. `GIT grep` on the field regex's shape for `Risk` selects
+# the candidates and only spares a spawn per record: each candidate is read through the memory-tree
+# kit's `build_records.py read`, resolved as `run_recommend` resolves it, and that reading decides.
+# The ask names the unit, the record's stem and the revert of the oldest commit adding the record.
+# HIGH, as a red that lands is filed: BLOCKER would read as a hold, and the close never refuses for a
+# deviation (D4), so every path returns 0.
+# WHAT IT DOES NOT CHECK: whether a record's risk is honest, or whether the owner approved it.
+write_deviation_asks() { # slug -> 0 always; one line per record read, then the count line
+  local slug=$1 ASK_SAY=deviations py="" d="" kr rec out risk stem unit sha n c=0 f=0 why="" glob
+  local -a cands=()
+  if ! load_slug_class; then
+    echo "deviations: not read — the memory-tree kit's slug grammar did not answer, so no record of $slug is filed"
+    return 0
+  fi
+  glob=":(glob)$M/builds/$slug/build/*-build-*-deviation-*.md"
+  n=$(GIT ls-files -- "$glob" 2>/dev/null | grep -c .)
+  while IFS= read -r rec; do
+    [ -n "$rec" ] && cands+=("$rec")
+  done < <(GIT grep -lE '^- \*\*Risk:\*\* (loosening|breaking)[[:space:]]*$' -- "$glob" 2>/dev/null)
+  if [ "${#cands[@]}" -gt 0 ]; then
+    kr=$KIT_DIR
+    while [ -n "$kr" ] && [ ! -e "$kr/.git" ]; do kr=${kr%/*}; done
+    if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ]; then
+      why="no python launcher resolves"
+    elif ! d=$(resolve_kit_dir "$py" memory-tree build_records.py "$KIT_DIR" 2>/dev/null) || [ -z "$d" ]; then
+      why="the memory-tree kit's build_records.py does not resolve beside this kit"
+    fi
+    if [ -n "$why" ]; then
+      echo "deviations: not read — $why, so the ${#cands[@]} candidate record(s) of $slug are not filed"
+      return 0
+    fi
+  fi
+  for rec in ${cands[@]+"${cands[@]}"}; do
+    stem=${rec##*/}; stem=${stem%.md}
+    risk=""
+    run_bounded "$py" -B "${kr:-.}/$d/build_records.py" read "$rec"
+    while IFS= read -r out; do
+      out=${out%$'\r'}
+      case "$out" in "build-records: $rec · Risk: "*) risk=${out#"build-records: $rec · Risk: "}; break ;; esac
+    done <<< "$RB_STDOUT"
+    risk=${risk%"${risk##*[![:space:]]}"}
+    case "$risk" in
+      loosening | breaking) ;;
+      *) echo "deviations: $stem · Risk reads '$risk', not filed"; continue ;;
+    esac
+    unit=${stem#*-build-}; unit=${unit%-deviation-*}
+    sha=$(GIT log --format=%H --diff-filter=A -- "$rec" 2>/dev/null | tail -1)
+    if [ -z "$sha" ]; then
+      echo "deviations: $stem · in no commit, so no revert names its pass; not filed"
+      continue
+    fi
+    c=$((c + 1))
+    write_leg_ask "$slug" "$stem" "$risk deviation: record" \
+      "of unit $unit; revert with \`git revert --no-edit $sha\`, then the fold commit whose section 9 line names this record · accept the owner approves the record by a decision row naming $unit, or the pass is reverted" \
+      HIGH "a $risk deviation landed with the build and awaits the owner's approval or revert" \
+      "filed by the close for the owner's review of a deviation; outside this build's goal" && f=$((f + 1))
+  done
+  echo "deviations: $n record(s) of $slug, $c loosening or breaking, $f filed or reused"
   return 0
 }
 
@@ -15324,6 +15389,9 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   fi
   if [ -n "$GG_INH_FACT" ]; then set_fact "$rel" gates-inherited "$GG_INH_FACT" || return 1; fi
   if [ -n "$RF_FACT" ]; then set_fact "$rel" refreshed-at "$RF_FACT" || return 1; fi
+  # TOOL-dFreeFlow-3 S2 - the deviation asks, filed on a landing node once every item is met. They
+  # never refuse the close: the owner approves or reverts after the landing.
+  write_deviation_asks "$slug" || :
   i=0
   while [ "$i" -lt "$n" ]; do
     ov=${OV_ITEMS[$i]}
