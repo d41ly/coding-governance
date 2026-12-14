@@ -1222,6 +1222,7 @@ tools/govkit/refusal_join.py::enumerate_branches	none	1	a052fc6b1c3de8f630a8aa83
 tools/govkit/refusal_join.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/refusal_join.py::population	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::StepSpawnPopen.__init__	none	1	e4cb610f4a5680646285de7b2f5fdbea8f930f28	seeded
 tools/govkit/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_adopter_owned.build_own_target	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_adopter_owned.run_govkit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1278,6 +1279,10 @@ tools/govkit/selftest.py::check_receipt_schema.run_step	none	1	a052fc6b1c3de8f63
 tools/govkit/selftest.py::check_receipt_schema.write_plant	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_requires_vintage.run_gk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_requires_vintage.write_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_retire_reuse_step.build_lookup_target	none	1	e4cb610f4a5680646285de7b2f5fdbea8f930f28	seeded
+tools/govkit/selftest.py::check_retire_reuse_step.cli	none	1	e4cb610f4a5680646285de7b2f5fdbea8f930f28	seeded
+tools/govkit/selftest.py::check_retire_reuse_step.read_tree	none	1	e4cb610f4a5680646285de7b2f5fdbea8f930f28	seeded
+tools/govkit/selftest.py::check_retire_reuse_step.run_step	none	1	e4cb610f4a5680646285de7b2f5fdbea8f930f28	seeded
 tools/govkit/selftest.py::check_review_rounds_step.build_bounded	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_review_rounds_step.read_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_review_rounds_step.read_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
