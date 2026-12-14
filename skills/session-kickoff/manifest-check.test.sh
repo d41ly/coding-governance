@@ -1972,6 +1972,11 @@ grep -q 'is not a tracked file' "$CARD_OUT" && ! grep -q UNVERIFIED "$KQCARD" &&
 print_route_body TOOL-zCardOther-1 "$QSO" > "$TMP/qb"; check_route_refusal "KQ AC4 R4 a spec outside the build's spec/ folder is refused" "$KQ" 1 "is outside $QB/spec/" < "$TMP/qb"
 print_route_body TOOL-zCardFixture-10 "$QS10" AGENTS.md > "$TMP/qb"; check_route_refusal "KQ AC4 R5 a brief outside the build folder is refused" "$KQ" 1 "route R5 REFUSED — line 4: - brief: AGENTS.md" < "$TMP/qb"
 print_route_body TOOL-zCardFixture-10 "$QS10" "$QS10" > "$TMP/qb"; check_route_refusal "KQ AC4 R5 the unit's own spec as its brief is refused" "$KQ" 1 "is neither under $QB/prompts/ nor $QB/README.md" < "$TMP/qb"
+# KICK-dReboundCard-3 AC1 — a brief written and not added is refused with the git add that admits it;
+# RED at 8eb20618, whose refusal names no remedy. The brief stays untracked for AC2's pin below.
+QBUN="$QB/prompts/2026-09-14-prompt-TOOL-zCardFixture-10-unstaged.md"; printf '# an unstaged brief\n' > "$CWT2/$QBUN"
+print_route_body TOOL-zCardFixture-10 "$QS10" "$QBUN" > "$TMP/qb"; check_route_refusal "RB3 AC1 R5 an untracked brief in the tree is refused naming git add -- <path>" "$KQ" 1 \
+  "route R5 REFUSED — line 4: - brief: $QBUN — $QBUN is not a tracked file: it is in this tree untracked, and git add -- $QBUN admits it;" < "$TMP/qb"
 # AC5 — a malformed route names its shape and --brief-skeleton.
 printf '## route\n- unit: TOOL-zCardFixture-10 · spec %s\n- brief: %s\n' "$QS10" "$QBRIEF" > "$TMP/qb"
 check_route_refusal "KQ AC5 R2 a route with no - build: line is refused" "$KQ" 1 "the section carries 0 - build: lines, and takes exactly one; the shape is what manifest-check.sh --brief-skeleton prints, and nothing was appended" < "$TMP/qb"
@@ -2010,6 +2015,14 @@ KQ6="$NONCE-kq6"
 run_card "KQ AC6 setup: a fresh card with the sentinel" "$CWT2" 0 - --card --write --session "$KQ6"
 cp "$CARD_HOME/$KQ6.md" "$TMP/$KQ6.before"
 print_route_body TOOL-zCardFixture-10 "$QS10" > "$TMP/qb"; check_route_refusal "KQ AC6 R6 a route on a card still reading READY — none yet is refused" "$KQ6" 1 "route R6 REFUSED — the card still reads READY — none yet: no kickoff has appended to it" < "$TMP/qb"
+# KICK-dReboundCard-3 AC2 — the same brief, staged and not committed, appends: a pin, green at 8eb20618
+# and at the tip, never red-first. After the last byte-identity arm, since it moves the KQ card; the
+# brief is unstaged and removed after, so worktree B's index and HEAD are as the arms below expect.
+git -C "$CWT2" add -- "$QBUN"
+print_route_body TOOL-zCardFixture-10 "$QS10" "$QBUN" | run_route_append "$KQ"; got=$?
+check_eq "RB3 AC2 a staged brief appends" "0" "$got"
+check_eq "RB3 AC2 ...and the card names it once" "1" "$(grep -cxF -- "- brief: $QBUN" "$KQCARD")"
+git -C "$CWT2" rm -q --cached -- "$QBUN"; rm -f "$CWT2/$QBUN"
 
 # ---- KICK-aOrientedCast-1: the eight task fields, graded at the append ---------------------------
 # Worktree B's HEAD is still q_head, so print_route_ready's line is real, and the KQ helpers append

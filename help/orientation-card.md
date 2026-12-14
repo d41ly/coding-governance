@@ -91,6 +91,10 @@ card — dExample · step unrecorded · published 2026-11-19T10:00:00+0000 · by
 Below that line come the card's cells, rendered afresh, then your session card's `## task`,
 `## route` and `READY` line. The card has the same cap as the session card, `CARD_CAP_BYTES`.
 
+A route's brief must be in the index, staged or committed, before the append takes the route.
+A brief you wrote and have not added is refused with `route R5 REFUSED`, and the refusal names the
+`git add -- <path>` that admits it.
+
 The card is written to each store the `card.store` policy key selects. All three are selected by
 default:
 

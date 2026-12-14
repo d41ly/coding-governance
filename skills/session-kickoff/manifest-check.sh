@@ -2405,7 +2405,9 @@ CARD_READY_RE='^\(- \)\{0,1\}READY — '
 # the write gate and handed to subagents, so an annotated miss would hand both a line naming nothing.
 # The section runs from `## route` to the line before the next `## ` heading, READY line or the end.
 # R3 to R5 read the two sets `check_card_citations` already holds, so no rule spawns git or the id
-# reader; R4 reads one spec file per unit line. Sets CARD_ROUTE=1 when the body carries a route.
+# reader; R4 reads one spec file per unit line, and R5 opens the brief's path when it is untracked,
+# so a brief written and not added is refused with the `git add -- <path>` that admits it (a route's
+# brief is in the index, staged or committed). Sets CARD_ROUTE=1 when the body carries a route.
 # WHAT THIS DOES NOT CHECK: the brief's content, a routed unit's status (the write gate's question,
 # asked at write time), or that the owner said go — existence and pairing only.
 # R7 (TOOL-dPlacedRequest-2 S9), `check_card_terminal`: a route whose build's card, as this node's cache
@@ -2478,7 +2480,13 @@ check_card_route() {
         if (!hit) out("R4", un[i], us[i], usp[i] " carries no unfenced H1 whose first token is " uid[i])
       }
       if (done) exit
-      if (!(brief in T)) out("R5", bn, bs, brief " is not a tracked file")
+      if (!(brief in T)) {
+        # A brief written but not added opens as a file under root, as R4 opens a spec: its refusal
+        # names the git add that admits it. `why`, since the H1 scan above holds `w` as an array.
+        why = brief " is not a tracked file"; f = root "/" brief
+        if ((getline l < f) >= 0) { close(f); why = why ": it is in this tree untracked, and git add -- " brief " admits it" }
+        out("R5", bn, bs, why)
+      }
       else if (index(brief, dir "prompts/") != 1 && brief != dir "README.md") out("R5", bn, bs, brief " is neither under " dir "prompts/ nor " dir "README.md")
     }' "$body")
   if [ -z "$verdict" ] && [ "$nready" = 0 ] && grep "$CARD_READY_RE" "$CARD_TMP/tail" | grep -q 'READY — none yet$'; then

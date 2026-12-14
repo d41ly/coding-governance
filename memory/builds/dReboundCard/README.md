@@ -59,10 +59,10 @@ ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCar
 | [KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to](spec/2026-12-14-spec-KICK-dReboundCard-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [KICK-dReboundCard-2 — `--card --rebind` re-points a stored card's tree cell and READY line to the tree the verb runs in](spec/2026-12-14-spec-KICK-dReboundCard-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [KICK-dReboundCard-3 — route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends](spec/2026-12-14-spec-KICK-dReboundCard-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
-| [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | SPECCED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 22 bound to this build, across 3 record folder(s).
+Records: 24 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -95,7 +95,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md`, `2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md` and 10 more under prompts/ |
-| deviation | `2026-12-14-build-KICK-dReboundCard-2-deviation-4.md`, `2026-12-14-build-KICK-dReboundCard-2-deviation-3.md` and 2 more under build/ |
+| deviation | `2026-12-14-build-KICK-dReboundCard-3-deviation-6.md`, `2026-12-14-build-KICK-dReboundCard-3-deviation-5.md` and 4 more under build/ |
 | red-fix | `2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md`, `2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
 | widen | `2026-12-14-build-KICK-dReboundCard-2-widen-1.md` |
