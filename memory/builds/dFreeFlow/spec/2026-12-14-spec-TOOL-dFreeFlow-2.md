@@ -7,8 +7,12 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-14-build-TOOL-dFreeFlow-2-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md) | red-fix | — |
+| [2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md) | research | — |
+| [2026-12-14-build-TOOL-dFreeFlow-2-revision-2.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-revision-2.md) | research | — |
 | [2026-12-14-build-TOOL-dFreeFlow-2-widen-2.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-widen-2.md) | widen | — |
 | [2026-12-14-build-TOOL-dFreeFlow-2-widen-3.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-widen-3.md) | widen | — |
+| [2026-12-14-build-TOOL-dFreeFlow-2-widen-4.md](../build/2026-12-14-build-TOOL-dFreeFlow-2-widen-4.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-1-prompt-writer.md) | log | — |

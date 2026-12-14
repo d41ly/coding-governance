@@ -10,6 +10,7 @@
 | [2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md) | disposition | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md) | research | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py](../build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py) | research | — |
+| [2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix.md) | research | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-widen-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-widen-1.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-3-prompt-writer.md) | log | — |

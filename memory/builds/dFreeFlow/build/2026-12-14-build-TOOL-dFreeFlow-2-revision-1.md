@@ -1,6 +1,6 @@
 # the rev-2 of TOOL-dFreeFlow-2, from its builder's hand-back
 
-**Serves:** TOOL-dFreeFlow-2
+**Serves:** research TOOL-dFreeFlow-2
 **Made-by:** lease-dFreeFlow
 **Caused-by:** TOOL-dFreeFlow-2
 

@@ -1,6 +1,6 @@
 # the pass-leg fix of two specs' unpinned facts
 
-**Serves:** TOOL-dFreeFlow-1
+**Serves:** research TOOL-dFreeFlow-1
 **Made-by:** lease-dFreeFlow
 **Caused-by:** TOOL-dFreeFlow-1
 
