@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-3 — the agent transcript walk reads a `SubagentHandback` message as the agent's return text
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1 · closes TOOL-dFreeFlow-10
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1 · closes TOOL-dFreeFlow-10
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,9 @@
 | [2026-12-14-build-TOOL-dQuickFold-3-deviation-2.md](../build/2026-12-14-build-TOOL-dQuickFold-3-deviation-2.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-brief.md) | research | TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-4 |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md) | research | TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-4 |
+| [2026-12-14-prompt-TOOL-dQuickFold-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-3-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-3-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-3-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-3-fold.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-3-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -42,9 +45,12 @@ and the roles half of D6 of the build's brief.
   hand-back transcripts: one returning only through a hand-back, one whose hand-back follows a text
   that fails the template, and one whose hand-back `message` is no string, plus one `agent-return`
   call over the first. Observed by AC1, AC2, AC3 and AC4.
-- **S5** — The docs: the `handoff.py` module docstring's `--framed-by` and `agent-return` passages, and
-  the `tools/roles/README.md` paragraph on `--framed-by` and `agent-return`, each say that a
-  `SubagentHandback` message counts as the agent's last assistant text. Observed by AC5.
+- **S5** — The docs: the `handoff.py` module docstring's `--framed-by` and `agent-return` passages
+  each say that a `SubagentHandback` message counts as the agent's last assistant text. In
+  `tools/roles/README.md`, which held no `agent-return` passage, the paragraph on `--framed-by` gains
+  that hand-back rule and a new sentence on `agent-return` printing the same `last`, which
+  `placement.py place --agent` binds; the `check-return` passage names the hand-back too. Observed
+  by AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -219,6 +225,10 @@ there on main first. The close runs the merge bar once, after every unit is term
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief`, its unit 3, grounded at `dccec423`.
+- rev-2 · 2026-12-14 · §2 S5 · folds `2026-12-14-build-TOOL-dQuickFold-3-deviation-2` (additive):
+  the roles README held no `agent-return` passage to amend, so its `--framed-by` paragraph gains the
+  hand-back rule and a new `agent-return` sentence, and its `check-return` passage names the
+  hand-back too. No criterion's observation moves.
 
 ## 10. Reuse audit
 
