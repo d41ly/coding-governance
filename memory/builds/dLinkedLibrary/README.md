@@ -194,10 +194,10 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-101 — the raw blob read's two arms each fail on their own staged break](spec/2026-10-27-spec-TOOL-dLinkedLibrary-101.md) | 38 | 2 | WONTDO | rev-2 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-97 — the census's decode walk counts every standard-library decode spelling, each planted red](spec/2026-10-27-spec-TOOL-dLinkedLibrary-97.md) | 38 | 2 | WONTDO | rev-2 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-98 — the raw blob read is observed over a blob proved to hold its CR LF bytes](spec/2026-10-27-spec-TOOL-dLinkedLibrary-98.md) | 38 | 2 | WONTDO | rev-2 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 785 bound to this build, across 4 record folder(s).
+Records: 788 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -300,7 +300,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 470 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 473 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |
