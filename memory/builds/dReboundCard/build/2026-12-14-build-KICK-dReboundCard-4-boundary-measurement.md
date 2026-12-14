@@ -6,7 +6,7 @@
 
 Node d of `tools/playbook/fleet.toml` (user `d41ly`), host `COMPEETO`, Windows 11 with Git Bash, over
 this repository's build `dReboundCard`. Every figure is a wall time from bash's `time`, measured
-2026-12-14. `CARD_BOUNDARY_BOUND`'s 60 s default in `skills/session-kickoff/manifest-check.sh` is
+2026-12-14. `CARD_BOUNDARY_BOUND`'s 60 s (PINNED) default in `skills/session-kickoff/manifest-check.sh` is
 sized from this record: about 2.4 times the slowest read below, 24.6 s.
 
 ## At BASE 8eb20618
@@ -23,7 +23,7 @@ figures from the orientation's runs.
 | `time bash tools/unattended/unattended.sh --version` | 0.5 s |
 
 `read_handover` runs the driver's `--plan` whenever `GOV_POSITION_STATES` is unset, so the driver
-is most of the read. `run_item_boundary` bounded the read by `CARD_POSITION_BOUND`, 10 s, and the
+is most of the read. `run_item_boundary` bounded the read by `CARD_POSITION_BOUND`, 10 s (PINNED), and the
 verb, `bash skills/session-kickoff/manifest-check.sh --card --boundary --build dReboundCard
 --session <sid>`, printed at BASE:
 
@@ -34,7 +34,7 @@ boundary — skipped: the position read did not answer within 10s
 ## At the tip
 
 Measured in the run's worktree at HEAD `baed25f1` with KICK-dReboundCard-4's working change, the
-read now under `CARD_BOUNDARY_BOUND`, 60 s.
+read now under `CARD_BOUNDARY_BOUND`, 60 s (PINNED).
 
 | Command | Wall |
 |---|---|
@@ -50,7 +50,7 @@ boundary — none → item.build.base@KICK-dReboundCard-4#d227f12e
 The verb's 77.6 s is the boundary read and what a crossing runs after it under `card.pointers`
 `every-item`: the build card's publish to its remote ref, and the mail notice and interrupt reads.
 The read itself stays within its bound; the verb runs detached from the scratch guard, so no session
-waits on it. A follow, under the loop kit's own 120 s bound on its `--card --follow` run, takes the
+waits on it. A follow, under the loop kit's own 120 s (PINNED, tools/loop/loop_transition.py@074dc48b:1298) bound on its `--card --follow` run, takes the
 same read.
 
 ## What this does not measure

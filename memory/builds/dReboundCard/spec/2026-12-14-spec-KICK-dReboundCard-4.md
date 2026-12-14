@@ -13,6 +13,8 @@
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 |
 | [2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-KICK-dReboundCard-4-3-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
