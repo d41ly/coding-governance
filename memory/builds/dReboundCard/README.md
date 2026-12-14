@@ -1,7 +1,7 @@
 ---
 slug: dReboundCard
 opened: 2026-12-14
-ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6
+ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6
 authorized-by: prompt
 ---
 
@@ -47,11 +47,12 @@ none
 | 2 | `KICK-dReboundCard-2` | `--card --rebind`: the stored card's tree cell and READY line re-pointed to the tree the verb runs in |
 | 3 | `KICK-dReboundCard-3` | route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends |
 | 4 | `KICK-dReboundCard-4` | the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs |
+| 5 | `KICK-dReboundCard-5` | the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 4 unit(s) · node d · opened 2026-12-14 · streams kickoff+tooling
-ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6
+ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -62,7 +63,7 @@ ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCar
 | [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 34 bound to this build, across 3 record folder(s).
+Records: 36 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,7 +95,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md`, `2026-12-14-prompt-KICK-dReboundCard-4-3-prompt-writer.md` and 14 more under prompts/ |
+| briefs | `2026-12-14-prompt-KICK-dReboundCard-5-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md` and 15 more under prompts/ |
+| reviews | `2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-KICK-dReboundCard-4-deviation-8.md`, `2026-12-14-build-KICK-dReboundCard-4-deviation-7.md` and 6 more under build/ |
 | red-fix | `2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md`, `2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |

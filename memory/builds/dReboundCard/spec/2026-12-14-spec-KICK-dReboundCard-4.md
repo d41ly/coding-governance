@@ -16,6 +16,7 @@
 | [2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-4-3-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-4-4-builder.md) | log | — |
+| [2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1.md) | diff-review | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 |
 
 <!-- /gen:spec-records -->
 
