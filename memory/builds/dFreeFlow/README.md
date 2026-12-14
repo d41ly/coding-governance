@@ -53,7 +53,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-5 TOOL-dFreeFlow-6 TOOL-dFreeFlow-7 TOOL-dFreeFlow-8 TOOL-dFreeFlow-9 TOOL-dFreeFlow-10 TOOL-dFreeFlow-11 TOOL-dFreeFlow-12
 
 <!-- gen:build-units -->
@@ -62,10 +62,10 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFr
 | [TOOL-dFreeFlow-1 — the drag census: what slows the spec, build and review flow, measured from history and each drag disposed](spec/2026-12-14-spec-TOOL-dFreeFlow-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building](spec/2026-12-14-spec-TOOL-dFreeFlow-2.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch](spec/2026-12-14-spec-TOOL-dFreeFlow-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | SPECCED | rev-2 | 2026-12-14 |
+| [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | INPROGRESS | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 3 record folder(s).
+Records: 29 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -97,7 +97,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-2-4-spec-writer.md`, `2026-12-14-prompt-TOOL-dFreeFlow-2-3-prompt-writer.md` and 9 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-3-fold.md`, `2026-12-14-prompt-TOOL-dFreeFlow-3-2-builder.md` and 12 more under prompts/ |
 | deviation | `2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md` |
 | red-fix | `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |

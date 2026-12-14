@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned
 
-**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
 
 <!-- gen:spec-records -->
 

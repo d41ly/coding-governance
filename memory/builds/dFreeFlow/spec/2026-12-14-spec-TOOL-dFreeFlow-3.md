@@ -10,6 +10,9 @@
 | [2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-2-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-2-builder.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 

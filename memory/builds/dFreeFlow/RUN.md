@@ -66,3 +66,7 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T02:59:26Z draw · re-dispatch · TOOL-dFreeFlow-3 · 8/12 · 20261214T025926Z-2f0d28
 
 2026-12-14T02:59:26Z dispatch · item 7e41cac0 TOOL-dFreeFlow-3 · reason memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md .claude/skills/build/SKILL.md help/README.md help/deviation-close.md memory/guides/UNATTENDED-VERBS.md tools/roles/SKILL.template.md tools/roles/agents/gov-spec-writer.agent.md tools/unattended/README.md tools/unattended/VERBS.template.md tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/workflows/README.md tools/workflows/unattended-build.test.sh tools/workflows/unattended-unit.js
+
+2026-12-14T03:11:08Z brief · item TOOL-dFreeFlow-4 · reason d500de0f0a07 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md
+
+2026-12-14T03:13:11Z dispatch · item a5868d60 TOOL-dFreeFlow-4 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/catalogue.toml tools/policy/presets.toml .governance/policy.json help/reference/policy.md help/roles.md
