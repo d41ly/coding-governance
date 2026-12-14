@@ -1,6 +1,6 @@
 # KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs
 
-**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
 
 <!-- gen:spec-records -->
 
