@@ -17,7 +17,7 @@ background to re-verify against the code before a spec cites it.
 | 1 | `TOOL-dQuickFold-4` | `tools/roles/agents/gov-spec-writer.agent.md` (and its rendered `.claude/agents/gov-spec-writer.md` and `.claude/roles.json`), `tools/hooks/scratch-guard.js` only if its observation needs it, `help/roles.md` |
 | 2 | `TOOL-dQuickFold-2` | `tools/workflows/unattended-unit.js`, `tools/workflows/README.md` |
 
-Units 1, 3 and 4 have disjoint write sets and build in parallel; unit 2 calls unit 1's verb and follows it.
+Units 1, 3 and 4 have disjoint write sets and build in parallel; unit 2 invokes unit 1's verb and follows it.
 No unit writes `tools/roles/adopt-roles.test.sh`, any other role description, `tools/unattended/` or
 `tools/gate-legs.json`: four sibling sessions own disjoint files, and those are another session's or
 no one's to move here.
@@ -48,7 +48,7 @@ Design questions the spec decides, each from evidence, not preference:
 - **The §9 line's text.** The spec writer's fold-3 line paraphrases the record's `After`. A
   deterministic verb cannot paraphrase, so D1's "identical" needs either a caller-supplied text
   (an option) or a line derived from the record's fields; the spec states which, and how D1's fixture
-  reproduces `103e3e831`'s spec bytes, the generated region apart. Measure the existing §9 lines'
+  reproduces `103e3e831`'s spec bytes, the generated region apart. Measure the existing revision-log lines'
   wrapping before choosing a wrap rule.
 - **The date.** A fixture run on a later day must still reproduce 2026-12-14: derive the date from
   something the record carries, or take it as an option, never from the clock alone.
@@ -100,7 +100,7 @@ three legs, and its text tells it to run three, none of them pinned-facts.
 
 **What is already true.** pinned-facts is a sub-check of the manifest leg `writing practice (records
 and units)`, argv `python {prefix}/playbook/writing_practice.py check` (`tools/gate-legs.json` near line
-4372); `python tools/playbook/writing_practice.py check pinned-facts` alone took 26 s over the tree at
+4372); `python tools/playbook/writing_practice.py check pinned-facts` alone took 26 s (PINNED, 2026-12-14) over the tree at
 BASE and reds a new unpinned figure against its seed list. A role's `gates:` names must be manifest leg
 names (`roles_lib.py` `check_gate_names`), and the role index's `gates` list for a type is the
 allowlist scratch-guard's role-gate arm reads (`checkRoleGate`, `tools/hooks/scratch-guard.js` near
@@ -118,7 +118,7 @@ the budget moves and by whose authority.
 
 - Every spec is Tier-2 (a shipped kit edit) with `order` as the table above gives it.
 - Each spec names its own `New arm:` lines; no criterion's command is a gate, a suite or the bar.
-- Each spec's §10 records the reuse probe and the recall terms it used.
+- Each spec's reuse audit names the reuse probe and the recall terms it used.
 - `help/` and the kit README for each changed surface are part of the unit that changes it ([docs]).
 - Every figure a spec states carries PINNED, DERIVED or an id on its own line, red-when lines
   included, and each writer runs `python tools/playbook/writing_practice.py check pinned-facts` and
