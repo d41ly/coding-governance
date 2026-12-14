@@ -2893,6 +2893,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "buildGrantGitEnv",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "buildHarnessKey",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -6133,6 +6138,11 @@
       "file": "tools/unattended/gate-guard.js"
     },
     {
+      "id": "checkSuiteOwned",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "checkThrottled",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -8131,6 +8141,11 @@
       "id": "check_grant",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "check_grant_absent",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
     },
     {
       "id": "check_grant_suite",
@@ -25338,6 +25353,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readGrantAuthority",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "readHandoffLines",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -25401,6 +25421,11 @@
       "id": "readLandedRevision",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "readLine",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
     },
     {
       "id": "readLiveSlugs",
@@ -47058,6 +47083,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "set_grant_authority",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
       "id": "set_grant_phase",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
@@ -51771,6 +51801,11 @@
       "id": "write_grade_spec",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "write_grant_authority",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_grant_case",

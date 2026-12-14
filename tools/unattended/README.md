@@ -185,8 +185,17 @@ so the close runs the suites it owes with no typed `slow suites:` line. On a sui
 ending `.test.sh` or `selftest.py` or a manifest leg's script word, it resolves the word against
 the payload's `cwd` to a file inside the repository, and grants it when the file carries
 `check_suite_grant`, the nearest `kit.toml` above it marks a kit, `git diff --name-only <base>
-HEAD -- <kit dir>` from the record's `base:` fact prints a line, and the payload's `session_id` has
-the block's shape. The grant is one line, `<epoch> TAB <session> TAB <file name>`, appended to
+HEAD -- <kit dir>` prints a line, `checkSuiteOwned` finds the file tracked at HEAD with no tracked
+path outside its kit sharing its file name (`TOOL-dEarlyRed-12`; the block keys a grant by name, so
+a shared name such as `selftest.py` keeps needing the owner's line), and the payload's `session_id`
+has the block's shape. The run's branch, phase and base come from the driver's grant authority,
+`<git common dir>/suite-grants/runs/<slug>`: `write_grant_authority` writes its `run-branch:`,
+`phase:` and `base:` lines at `--phase`, `--close` and a take-over that releases a hold, under a
+path scratch-guard already refuses to an agent's write, and the hook grants for a record only when
+those three equal the record's own, the branch is the worktree's and the phase is `VERIFYING` or
+`LANDING`. The `<base>` above is the one the authority file holds, so a hand-written `RUN.md`
+grants nothing; a failed write prints one `unattended: grant authority` line and the verb goes on.
+The grant is one line, `<epoch> TAB <session> TAB <file name>`, appended to
 `<git common dir>/suite-grants/<session>.tsv`, the file the block reads, and the hook prints
 `gate-guard: granted <name> to session <id> — kit <dir> touched since <base> at <phase>` on stderr
 and exits 0. Every other suite still needs the owner's line: a runner of many kits' suites, a suite

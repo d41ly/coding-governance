@@ -57,19 +57,35 @@ time, when an agent starts it. It grants a suite only when all of these hold:
 - the command runs one suite file, a `.test.sh` or `selftest.py` file, or a script the gate
   manifest declares, inside the repository;
 - the file carries `check_suite_grant`;
+- the file is tracked at `HEAD`, and no tracked file outside its kit has the same file name;
 - a directory above the file, inside the repository, holds a `kit.toml`, and the run's diff from
-  the `base:` its run-state record pinned touched that directory;
+  the base the driver's grant authority holds touched that directory;
+- the driver's grant authority for the run agrees with its run-state record (below);
 - the session id has the block's shape.
+
+**The grant authority.** The run-state record, `RUN.md`, is a file any session can edit, so the hook
+does not take the run's phase from it alone. Each time the unattended driver moves a run's phase
+with `--phase`, `--close`, or a take-over that releases a hold, it writes
+`<git common dir>/suite-grants/runs/<slug>` with three lines: `run-branch:`, `phase:` and `base:`.
+The hook grants only when those three equal the record's own, the branch is the one checked out in
+the worktree, and the phase is `VERIFYING` or `LANDING`. The diff it reads starts at that file's
+`base:`. Agents cannot write under `suite-grants/`, so a record written by hand grants nothing. A
+run preflighted before this file existed has none until its next `--phase` move. If the driver
+cannot write it, the driver prints an `unattended: grant authority` line and goes on, and the close
+needs your line.
 
 The grant is the same line the phrase writes, naming that one suite, and the hook prints a line
 such as `gate-guard: granted ka.test.sh to session <id> — kit tools/ka touched since 0ce348c9 at
 VERIFYING`. Every other suite still needs your line: a runner that starts many kits' suites, a suite
-with no `kit.toml` above it, and a suite whose kit the run did not touch. Before `VERIFYING` the
-hook refuses every suite, and grants nothing.
+with no `kit.toml` above it, a suite whose kit the run did not touch, an untracked file, and a suite
+whose file name another kit's tracked file shares, such as `selftest.py`. The grant names a file
+name only, so granting a shared name would let the other kit's suite run too. Before `VERIFYING`
+the hook refuses every suite, and grants nothing.
 
 It does not check that the session it grants is the one that will run the suite, that the kit's
 diff came from the run rather than a merge, or that the session holds the run's lease. It does not
-see a suite launched through a path built at run time.
+see a suite launched through a path built at run time. A session that runs the driver itself can
+still move its own run to `VERIFYING` with `--phase`.
 
 ## Your own terminal
 

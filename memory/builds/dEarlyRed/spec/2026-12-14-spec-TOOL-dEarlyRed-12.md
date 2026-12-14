@@ -1,11 +1,19 @@
 # TOOL-dEarlyRed-12 — the suite grant admits only the kit's own tracked suite, on authority the driver records where an agent cannot write
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-15 · node d · Tier-2 · base 79b244c0 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyRed-12-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-12-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyRed-12-deviation-18.md](../build/2026-12-14-build-TOOL-dEarlyRed-12-deviation-18.md) | deviation | — |
+| [2026-12-15-build-TOOL-dEarlyRed-12-deviation-19.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-deviation-19.md) | deviation | — |
+| [2026-12-15-build-TOOL-dEarlyRed-12-deviation-20.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-deviation-20.md) | deviation | — |
+| [2026-12-15-build-TOOL-dEarlyRed-12-deviation-21.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-deviation-21.md) | deviation | — |
+| [2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-12.md) | widen | — |
+| [2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-13.md) | widen | — |
+| [2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md](../build/2026-12-15-build-TOOL-dEarlyRed-12-widen-14.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md) | research | TOOL-dEarlyRed-13 |
 
 <!-- /gen:spec-records -->

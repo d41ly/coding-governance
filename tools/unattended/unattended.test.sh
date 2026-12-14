@@ -1730,6 +1730,9 @@ run --preflight tRun --keepalive-id k1 >/dev/null
 add_facts memory/builds/tRun/RUN.md "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes\n')"
 fixture
 git push -q -f origin HEAD:main
+# TOOL-dEarlyRed-12 - the gate-guard's grant authority this close must write, cleared first: .git
+# outlives reset_tree, so a file an earlier close left would pass the check below unwritten.
+gac=$(git rev-parse --git-common-dir); rm -f "$gac/suite-grants/runs/tRun"
 out=$(run --close tRun --override closing-review-recorded --reason "fixture build records no review" --override build-complete --reason "fixture build is one OPEN unit with no roster, by construction")
 miss "$out" "the recorded BASE equals HEAD"
 miss "$out" "an absent discriminator is a refusal"
@@ -1739,6 +1742,7 @@ hit "$out" "close OK"
 # then refused by a check 31 that was right. TOOL-dUnstalledConvoy-24.
 hit "$out" "COMMIT the run-state file"
 same "the landed run reached LANDING" "$(sed -n 's/^phase: //p' memory/builds/tRun/RUN.md)" "LANDING"
+same "the close wrote the grant authority at LANDING" "$(sed -n 's/^phase: //p' "$gac/suite-grants/runs/tRun" 2>/dev/null)" "LANDING"
 git push -q -f origin "$BASE":main
 
 # ---- check 9, both branches: the marker pair is malformed in the SOURCE and in the TARGET. The
@@ -26089,7 +26093,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4386 -> 4394 by TOOL-dEarlyRed-7: its 8 region-eight assertions over `replay.py --fixture`, one `same` on
 # the exit and one `hit` per staged case's `ok` line. Counted by reading; no suite ran, and the arm's RED-first
 # observation is the close's.
-FLOOR_ASSERTIONS=4394
+# RAISED 4394 -> 4395 by TOOL-dEarlyRed-12: its 1 region-one `same` beside the close arm's `the landed run reached
+# LANDING`, reading the grant authority's phase under the fixture's common dir. Counted by reading; no suite ran,
+# and its RED-first observation, with verb_close's call removed as a staged break, is the close's.
+FLOOR_ASSERTIONS=4395
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26242,7 +26249,8 @@ PROLOGUE_ARMS=20
 # RAISED 742 -> 754 by TOOL-dPlacedRequest-8: the same 12 region-one `--path-tokens` assertions, see FLOOR_ASSERTIONS.
 # LOWERED 754 -> 702 at aHoistedArms' merge of origin/main d2b98b96e: the parity loop's 50 and the init-block arm's 2.
 # RAISED 702 -> 738 by TOOL-aHoistedArms-5: the same 36 region-one parity assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=738
+FLOOR_SHARD_1=739
+# RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
 # +61 for the TOOL-dDerivedDocket-28 process-ledger arms, all in region two - see FLOOR_ASSERTIONS.
