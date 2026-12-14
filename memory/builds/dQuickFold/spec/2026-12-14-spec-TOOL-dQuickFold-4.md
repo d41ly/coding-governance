@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-4 — pinned-facts joins the spec writer's gates and the role-gate arm's allowlist for it
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,9 @@
 | [2026-12-14-build-TOOL-dQuickFold-4-deviation-3.md](../build/2026-12-14-build-TOOL-dQuickFold-4-deviation-3.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-brief.md) | research | TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md) | research | TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 |
+| [2026-12-14-prompt-TOOL-dQuickFold-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-4-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-4-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-4-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-4-fold.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-4-fold.md) | research | — |
 | [2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1.md) | diff-review | TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 |
 
 <!-- /gen:spec-records -->
@@ -178,12 +181,15 @@ N/A — the unit mints no identifier: the grant names an existing leg, and the a
   scratch worktree at `dccec423`, the `gov-spec-writer` payload exits 2.
   Red when: the index's row for `gov-spec-writer` does not carry the leg.
   fixture: the BASE worktree goes under the host temp folder, at a short path.
-- **AC5** — When, in a scratch clone of the unit's commit, one line
-  `- rev-6 · 2026-12-14 · §5 · fold: the old budget was 8660 bytes.` is appended to the Revision log
-  of the tracked `memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md`, then
-  `python tools/playbook/writing_practice.py check` exits 1 printing a `pinned-facts: red` line naming
-  that spec and `8660 bytes`.
-  Red when: the leg the spec writer now runs does not grade a tracked spec's fold.
+- **AC5** — When, in a scratch clone of the unit's commit, the `PreToolUse` payload of §4 for
+  `gov-spec-writer`, its `cwd` the clone, running `python tools/playbook/writing_practice.py check` is
+  piped into `node tools/hooks/scratch-guard.js`, it exits 0 (the guard half). When, in the same
+  clone, one line `- rev-6 · 2026-12-14 · §5 · fold: the old budget was 8660 bytes.` is appended to
+  the Revision log of the tracked `memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md`,
+  that leg's command exits 1 printing a `pinned-facts: red` line naming that spec and `8660 bytes`
+  (the leg half). At BASE the guard half exits 2; the leg half exits 1 there too, its pinned-facts arm
+  predating this unit.
+  Red when: the spec writer may not run the leg that grades a tracked spec's fold.
   fixture: the clone goes under the host temp folder, at a short path, and is removed after.
   figure: the planted figure is the probe's own literal, unpinned on purpose.
 - **AC6** — When `grep` reads `help/roles.md`, it names `writing practice (records and units)` as a
@@ -194,8 +200,10 @@ N/A — the unit mints no identifier: the grant names an existing leg, and the a
 
 `roles catalogue` · `roles render wiring` · `roles render selftest` · `writing practice (records and units)` · `check-wiring self-test` · `spawn-guard self-test` · `lexicon naming predicates` · `docs` · `memory hygiene`
 
-No arm is added or moved: AC4 and AC5 are direct probes, each observed red at BASE and green after
-by the main loop. The close runs the merge bar once, after every unit is terminal.
+No arm is added or moved: AC4 and AC5 are direct probes the main loop observes. AC4 and AC5's guard
+half are each red at BASE and green after. AC5's leg half was red before the unit, since the
+pinned-facts arm predates it, so it shows only that the leg the guard now admits grades the fold.
+The close runs the merge bar once, after every unit is terminal.
 
 ## 8. Open questions
 
@@ -205,6 +213,10 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief`, its unit 4, grounded at `dccec423`.
+- rev-2 · 2026-12-14 · §6 AC5 §7 · fold: AC5 gains a guard half, the spec writer's payload for the
+  leg's argv admitted by scratch-guard.js, beside its leg half, which was red before the unit; §7
+  says AC4 and AC5's guard half are each red at BASE, per
+  2026-12-14-build-TOOL-dQuickFold-4-deviation-3 (editorial, review id 15); no design change.
 
 ## 10. Reuse audit
 

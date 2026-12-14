@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-5 — the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -13,7 +13,10 @@
 | [2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-5-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-5-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-brief.md) | research | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-5-fold.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -167,11 +170,11 @@ spec bytes writes them first and restores the held bytes after, so later cases c
 | slug | `dFoldPlant [§4]` | exit 1, spec unchanged |
 | clause | `cl-dFoldPlant-0001@0123abcd [§4]` | exit 1, spec unchanged |
 | slug-folded | the slug record against a log naming its stem | exit 3 |
-| digit-boundary | records 7 and 17, own and additive, against a log naming `2026-01-02-build-TOOL-tFold-1-deviation-17`; record 7 alone | exit 0, `rev-4 -> rev-5` |
-| partial | records 7 and 17 together, on the restored bytes | exit 2, `names 2026-01-02-build-TOOL-tFold-1-deviation-17 and not 2026-01-02-build-TOOL-tFold-1-deviation-7`, spec unchanged |
+| digit-boundary | records 7 and 71, own and additive, against a log naming `2026-01-02-build-TOOL-tFold-1-deviation-71`; record 7 alone | exit 0, `rev-4 -> rev-5` |
+| partial | records 7 and 71 together, on the restored bytes | exit 2, `names 2026-01-02-build-TOOL-tFold-1-deviation-71 and not 2026-01-02-build-TOOL-tFold-1-deviation-7`, spec unchanged |
 | fallback | records 8 (dated 2026-01-02) and 9 (dated 2026-01-03), own, with no tail | exit 0, the entry equal to `FOLD_SMALL_ENTRY` below, the header dated 2026-01-03 |
 | mixed-ending | the small spec with only its header line ending in CRLF; an own record | exit 0; every line but the header and the entry keeps its bytes; the header keeps CRLF, and the entry lines end in LF |
-| one per key | each `FOLD_REFUSALS` key, staged as the paragraph below says | exit 2, `refused`, the key's reason text up to its first field, spec unchanged |
+| one per key | each `FOLD_REFUSALS` key, staged as the paragraph below says | exit 2, `refused`, the reason's first literal segment holding a non-blank character, spec unchanged |
 
 The refusal keys and where each is staged: `says` (blank, and spanning lines), `outside`,
 `not-deviation`, `unreadable` (a deviation-named file holding a byte that is no UTF-8), `malformed`
@@ -182,6 +185,14 @@ today) and `no-scope`. Units TOOL-tFold-3 to TOOL-tFold-7 stage the spec refusal
 own record: TOOL-tFold-3 has no spec, TOOL-tFold-4 has two, TOOL-tFold-5's spec has no status
 header, TOOL-tFold-6's has no Revision log, and TOOL-tFold-7's log heading is an unnumbered
 `## Revision log` with a record carrying no tail.
+
+Each key's case asserts its reason's first literal segment holding a non-blank character. For every
+key but `spec-count` that is the text up to the first field; the `spec-count` reason opens on its
+count field, so its text up to the first field is empty and would match every output.
+
+Records 7 and 71 stage the digit-boundary rule because the stem of deviation-7 is a prefix of the
+stem of deviation-71. A stem search without its digit lookarounds reads record 7 as named inside 71,
+so the staged break reds both digit-boundary and partial.
 
 `FOLD_SMALL_ENTRY`, a module constant beside `FOLD_DEFAULT_ENTRY`:
 
@@ -425,6 +436,14 @@ removed after. The order criteria read the harness with `fold-probe.js`, the pro
 - `memory/gotchas/INDEX.md`, and the two class records beside it
 - the deviation record of S10 under `memory/builds/dQuickFold/build/`, and the fold of
   `memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-4.md`
+- the gotcha-classes claim in `memory/map/features/memory-tree-hygiene.md`, which claims the two new
+  classes, and the generated map files `gen_map.py` re-renders from it
+- the acceptance ledger of this unit under `memory/builds/dQuickFold/build/`, which hygiene check 23
+  requires of a CLOSED unit
+- `memory/builds/dQuickFold/README.md` and `memory/LIVE.md`, which the build index renders the unit's
+  status into
+
+The commit declares each of these paths through `--dispatch`.
 
 ### Alternatives rejected
 
@@ -489,7 +508,8 @@ removed after. The order criteria read the harness with `fold-probe.js`, the pro
   `build-records: fold · <case> · exit` line for each case of §4's plant table and each of the
   fourteen keys. Two staged breaks in the scratch worktree of this unit's commit each turn it red: the
   stem search without its digit lookarounds prints `FAIL fold · digit-boundary`, and one key's case
-  row taken out of the table prints `FAIL fold · refusal <key> has no case`. Over the BASE kit, under
+  row taken out of the table prints `FAIL fold · refusal <key> has no case`. The first break also
+  prints `FAIL fold · partial`, since records 7 and 71 stage both cases. Over the BASE kit, under
   the first break, the plant still prints `build-records: PASS fold`.
   Red when: a refusal has no case, or the plant stays green with the lookarounds gone.
   fixture: the two breaks are made in a scratch worktree under the host temp directory and removed
@@ -501,12 +521,15 @@ removed after. The order criteria read the harness with `fold-probe.js`, the pro
   ``commit those three alone, `git commit -- mem/builds/tBFix/spec/s1.md <fold record> mem/builds/tBFix/README.md`,``
   followed by the subject. Over the BASE copy neither span is present. In a scratch clone, an
   editorial `spec-revised` record of `TOOL-dQuickFold-1`, departing from the rev its spec reads, is
-  committed and folded with `build_records.py fold`, and `gen_build_index.py --write` runs. With the
-  spec alone staged, `gen_build_index.py --check --staged` exits non-zero; with the README staged
-  too, it exits 0.
+  committed and folded with `build_records.py fold`. With the spec alone staged and the README left
+  at HEAD in the worktree, `gen_build_index.py --check --staged` exits 1 naming the README stale.
+  After `gen_build_index.py --write` renders the README and it is staged too, the check exits 0.
+  With the README rendered but left unstaged, the check also exits 0: `check_staged_render` decides
+  from the index whether a render is owed, but the renderer reads the worktree, so a partial commit
+  is refused by the pre-commit hook through `check_staged_write` instead.
   Red when: a fold commit leaves out the README its render moved.
   fixture: the clone goes under the host temp directory, at a short path, and is removed after.
-  cost: the clone and two index checks, about a minute.
+  cost: the clone and three index checks, about a minute.
 - **AC7** — When the AC6 probe runs, the `fold` value ends with the route line of §4 byte for byte,
   and holds `` beside `Co-Authored-By:`. Where it exits 3, every listed record is already folded, so nothing is owed and no agent is spawned. Where it exits 1, ``.
   The offset of `build_records.py fold` is below that of `--input spec=`, and the offset of
@@ -580,6 +603,13 @@ bar runs once at the close, after every unit is terminal.
 - rev-1 · 2026-12-14 · initial draft from the promotion brief
   `2026-12-14-prompt-TOOL-dQuickFold-5-brief` and the review record
   `2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1`, grounded at `34c33c0f`.
+- rev-2 · 2026-12-14 · §4 §6 AC5 AC6 · fold: the digit-boundary and partial cases use records 7
+  and 71, so the lookaround break reds both; each key case asserts its reason's first non-blank
+  literal; AC6's staged check reads the worktree, so its probe leaves the README at HEAD; Files
+  touched names the map, ledger, README and LIVE paths, per
+  2026-12-14-build-TOOL-dQuickFold-5-deviation-4, 2026-12-14-build-TOOL-dQuickFold-5-deviation-5,
+  2026-12-14-build-TOOL-dQuickFold-5-deviation-6, 2026-12-14-build-TOOL-dQuickFold-5-deviation-7;
+  no criterion's label or number moves.
 
 ## 10. Reuse audit
 
