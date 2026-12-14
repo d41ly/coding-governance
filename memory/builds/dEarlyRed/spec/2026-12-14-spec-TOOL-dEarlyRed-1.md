@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 

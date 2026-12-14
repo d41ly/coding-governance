@@ -57,3 +57,11 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T15:58:59Z draw · re-dispatch · TOOL-dEarlyRed-2 · 5/18 · 20261214T155859Z-dcb5b0
 
 2026-12-14T15:58:59Z dispatch · item 9079772d TOOL-dEarlyRed-2 · reason tools/roles/agents/gov-tester.agent.md tools/roles/agents/gov-prompt-writer.agent.md tools/roles/adopt-roles.test.sh .claude/agents/gov-tester.md .claude/agents/gov-prompt-writer.md AGENTS.md .governance/instructions.lock memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-2-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-2.md
+
+2026-12-14T16:16:58Z brief · item TOOL-dEarlyRed-1 · reason 023e006ef24e memory/builds/dEarlyRed/prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md
+
+2026-12-14T16:17:01Z brief · item TOOL-dEarlyRed-7 · reason 023e006ef24e memory/builds/dEarlyRed/prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md
+
+2026-12-14T16:19:50Z dispatch · item 187a42c7 TOOL-dEarlyRed-1 · reason tools/run-gates/pass_shell.py tools/run-gates/pass-legs.sh tools/run-gates/run-gates.test.sh tools/run-gates/README.md help/pass-legs.md memory/project/shell-role.txt memory/map/features/run-gates.md memory/map/generated/symbols.json memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-1-widen-1.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-1-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-1.md
+
+2026-12-14T16:22:13Z dispatch · item 187a42c7 TOOL-dEarlyRed-7 · reason tools/unattended/replay.py tools/unattended/unattended.test.sh tools/unattended/README.md help/replay.md help/README.md memory/map/features/unattended.md memory/map/generated/symbols.json memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-7.md
