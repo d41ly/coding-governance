@@ -76,7 +76,7 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 44 bound to this build, across 3 record folder(s).
+Records: 45 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -113,6 +113,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-8-fold.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-7-fold.md` and 14 more under prompts/ |
+| reviews | `2026-12-14-review-TOOL-dEarlyVerdict-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-14.md`, `2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-13.md` and 12 more under build/ |
 | red-fix | `2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md`, `2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
