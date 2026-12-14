@@ -41,15 +41,18 @@ named call carries `shape` (TOOL-dWellOiledMachine-19 S5) it adds `shape efforts
 where a role's agents outnumber the sum of `F` over its stages; under `roles.shape-enforce` `refuse`, or a read
 of it that refuses, either voids, and under `record` it stands, said with `, recorded`. For an experiment act
 (TOOL-dWellOiledMachine-30 S4) it adds one `experiment <cause>` per agent whose `<variant>.<level>#<n>` label
-does not parse, names no listed variant or no `reruns` key, runs at another effort than `<level>`, or is past
-its key's `reruns`, and one for a cases file whose blob at HEAD is not the named one, held the same way. Its
-last step, for such an act, is `shape.py`'s row (S6), whose outcome ends the line.
+does not parse, names no listed variant or no `reruns` key, runs at another effort than `<level>`, is past
+its key's `reruns`, or repeats a label an earlier agent carries, and one for a cases file whose blob at HEAD is
+not the named one, held the same way. Such an act is held to its table alone and not held to `E`, `F` or the
+stages' `fan` count (TOOL-dWellOiledMachine-981): its runs are bounded by `reruns` and its efforts by each
+label's `<level>`. Its last step, for such an act, is `shape.py`'s row (S6), whose outcome ends the line.
 
 WHAT IT DOES NOT CHECK: the args the act session's prompt hands its Workflow, which `launch.py`'s
 `render_session_text` renders before the act id is minted and so without `act`; until that renderer takes the
 named call's args, a Workflow act's call is denied by S4's fourth rule, failing closed. A transcript this node
 does not hold, which reconciles `clean` with 0 agents as a missing run directory does. A stage with no `fan`,
-counted as one agent. Non-ASCII or float args, whose JSON the JavaScript side may spell otherwise.
+counted as one agent. An experiment table's `fan`, a bound on runs in flight at once, which no agent object
+carries a time for: the harness's contract, held to the stage `fan` at its row. Non-ASCII or float args, whose JSON the JavaScript side may spell otherwise.
 """
 from __future__ import annotations
 
@@ -255,8 +258,9 @@ def derive_declared_counts(rows) -> dict:
     return counts
 
 
-def check_reconcile(runs, declared):
-    """S7: `(verdict, agents, reasons)` of `runs`, `{run id: [agent objects]}`, against `declared`."""
+def check_reconcile(runs, declared, counted=True):
+    """S7: `(verdict, agents, reasons)` of `runs`, `{run id: [agent objects]}`, against `declared`; with `counted`
+    false the per-role count is not judged, the type and one-run clauses still are (TOOL-dWellOiledMachine-981)."""
     reasons = [f"{len(runs)} runs in one act session"] if len(runs) > 1 else []
     agents = [a for run in runs.values() for a in run]
     seen = {}
@@ -266,7 +270,8 @@ def check_reconcile(runs, declared):
             seen[kind] = seen.get(kind, 0) + 1
         else:
             reasons.append(f"agent {a.get('id') if isinstance(a, dict) else '?'} of type {kind or 'null'} is no stage's role")
-    reasons += [f"{n} {k} agent(s) past the declared {declared[k]}" for k, n in sorted(seen.items()) if n > declared[k]]
+    reasons += [f"{n} {k} agent(s) past the declared {declared[k]}" for k, n in sorted(seen.items())
+                if counted and n > declared[k]]
     return ("void" if reasons else "clean"), len(agents), reasons
 
 
@@ -315,7 +320,10 @@ def read_act_runs(act, repo=None, here=HERE):
 def check_shape_agents(runs, parts) -> list:
     """S5 (TOOL-dWellOiledMachine-19): the parts, `efforts` then `fan`, in which the agents of `runs` differ from
     the named call's `shape-parts`: an agent whose `effort` is no level `E` gives a stage whose role is its type,
-    and a role whose agents outnumber the sum of `F` over its stages, a stage with no `fan` counted as one."""
+    and a role whose agents outnumber the sum of `F` over its stages, a stage with no `fan` counted as one. `[]`
+    where `parts` carry `experiment`: `check_experiment_agents` judges that act (TOOL-dWellOiledMachine-981)."""
+    if isinstance((parts or {}).get("experiment"), dict):
+        return []
     roles, efforts, fan = ((parts or {}).get(k) or {} for k in ("roles", "efforts", "fan"))
     agents = [a for run in runs.values() for a in run if isinstance(a, dict)]
     differs, seen = [], {}
@@ -354,19 +362,23 @@ def read_cases_blob(repo, path):
 def check_experiment_agents(runs, named, repo=None, here=HERE) -> list:
     """S4 (TOOL-dWellOiledMachine-30): for an act whose `shape-parts` carry `experiment`, one cause per agent of
     `runs` whose label does not parse, whose variant is not in `variants`, whose `<variant>.<level>` is no
-    `reruns` key, whose `effort` is not `<level>` or whose `<n>` exceeds the key's `reruns`; and one for a cases
-    file whose blob at HEAD differs from the named one, a moved corpus. `[]` for any other act."""
+    `reruns` key, whose `effort` is not `<level>`, whose `<n>` exceeds the key's `reruns` or whose label an earlier
+    agent carries (TOOL-dWellOiledMachine-981), so no key runs past its `reruns`; and one for a cases file whose
+    blob at HEAD differs from the named one, a moved corpus. `[]` for any other act."""
     table = ((named or {}).get("shape-parts") or {}).get("experiment")
     if not isinstance(table, dict):
         return []
     variants = table.get("variants") if isinstance(table.get("variants"), list) else []
     reruns = table.get("reruns") if isinstance(table.get("reruns"), dict) else {}
-    causes = []
+    causes, seen = [], set()
     for a in (a for run in runs.values() for a in run if isinstance(a, dict)):
         who, label = f"agent {a.get('id') or '?'} label {a.get('label')}", parse_experiment_label(a.get("label"))
         if label is None:
             causes.append(f"{who} does not parse as <variant>.<level>#<n>")
             continue
+        if label in seen:
+            causes.append(f"{who} repeats a label an earlier agent carries")
+        seen.add(label)
         variant, level, n = label
         key = f"{variant}.{level}"
         if variant not in variants:
@@ -409,7 +421,8 @@ def run_reconcile(act, repo=None, here=HERE):
         if runs:
             declared = derive_declared_counts(read_stage_rows(named["target"], repo, here)) \
                 if named.get("tool") == WORKFLOW else {}
-            verdict, n, reasons = check_reconcile(runs, declared)
+            experiment = isinstance((named.get("shape-parts") or {}).get("experiment"), dict)
+            verdict, n, reasons = check_reconcile(runs, declared, counted=not experiment)
         else:
             verdict, n, reasons = "clean", 0, [why]
         differs = check_shape_agents(runs, named.get("shape-parts")) if named.get("shape") else []
@@ -515,12 +528,13 @@ class Fixture:
         table.parent.mkdir(parents=True, exist_ok=True)
         table.write_text(json.dumps({"events": rows}, indent=2), encoding="utf-8")
 
-    def write_policy(self, enforce):
-        """`.governance/policy.toml` setting `roles.shape-enforce`, committed on `main`, the landed revision."""
+    def write_policy(self, enforce, roles_lines=()):
+        """`.governance/policy.toml` setting `roles.shape-enforce` and each of `roles_lines` under `[roles]`,
+        committed on `main`, the landed revision."""
         path = self.repo / ".governance" / "policy.toml"
         path.parent.mkdir(exist_ok=True)
-        path.write_text(f'[policy-file]\non-invalid = "last-valid"\n\n[roles]\nshape-enforce = "{enforce}"\n',
-                        encoding="utf-8", newline="\n")
+        path.write_text(f'[policy-file]\non-invalid = "last-valid"\n\n[roles]\nshape-enforce = "{enforce}"\n'
+                        + "".join(f"{line}\n" for line in roles_lines), encoding="utf-8", newline="\n")
         self.run_git("add", "-A")
         self.run_git("commit", "-q", "--no-verify", "-m", f"shape-enforce {enforce}")
 

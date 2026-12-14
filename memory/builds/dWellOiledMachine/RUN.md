@@ -652,3 +652,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T02:01:40Z dispatch · item 8ac4ed39 TOOL-dWellOiledMachine-30 · reason memory/map/generated/symbols.json
 
 2026-12-14T02:18:47Z rescope · item add TOOL-dWellOiledMachine-981 · reason unit 30's reconcile holds an experiment act to the stage's fan and effort level through check_shape_agents before check_experiment_agents runs, so spec 30's own worked example (fan 4, six runs at medium) reconciles void under refuse; a discovery, adopted as a repair of the CLOSED unit 30
+
+2026-12-14T02:46:19Z dispatch · item 45223aac TOOL-dWellOiledMachine-981 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/runtime/act_binding.py tools/runtime/shape.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-981-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-981.md
+
+2026-12-14T02:50:46Z brief · item TOOL-dWellOiledMachine-981 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

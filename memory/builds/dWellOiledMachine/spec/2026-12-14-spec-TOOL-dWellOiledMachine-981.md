@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-981 — unit 30's reconcile repair: an experiment act is held to its table, not to the stage's level and fan
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-1 · base d7fdde28 · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-14 · node a · Tier-1 · base d7fdde28 · streams tooling · order 34 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-981-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-981-acceptance-ledger.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-981-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-981-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-981-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-981-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dWellOiledMachine-981-repair-brief.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-981-repair-brief.md) | journal | — |

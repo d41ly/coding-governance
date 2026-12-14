@@ -29,13 +29,16 @@ THE EXPERIMENT (TOOL-dWellOiledMachine-30). A row whose script an `experiment` e
 tracked act-form shape-run records of the entry, one `git ls-files`, which `write_named_call` hands the harness
 as `done` (S2). An experiment act's row is one row per `<variant>.<level>` its agents' labels name, with
 `Variant`, `Effort`, `Rerun` and `Agents` that key's count and `Out-tokens` its agents' tokens, in place of
-`Efforts`; an agent whose label does not parse is in no row (S5).
+`Efforts`; an agent whose label does not parse is in no row (S5). Its `Shape-match` is held to the table alone,
+not held to `E` and `F` (TOOL-dWellOiledMachine-981): the reconcile's `experiment` causes, a repeated label
+among them, and never `efforts` or `fan`.
 
 WHAT IT DOES NOT CHECK: that a script spawns no more than its row's `fan`, which the reconcile reads after the
 run; a declared harness whose entries have no stage rows, whose row `fan` is compared with nothing; a workflow
 entry of the overlay, since the table read is the kit's own file; a row's `grant`, `grants.py`'s; that an
 experiment harness honours `done` and labels its calls as its row says, which the reconcile reads after the run;
-a shape-run record outside the build's tracked tree, which `done` does not count.
+a shape-run record outside the build's tracked tree, which `done` does not count; an experiment table's `fan` as
+a bound on runs in flight at once, which no agent object the reconcile reads carries a time for.
 """
 from __future__ import annotations
 
@@ -640,6 +643,33 @@ def run_plant_reconcile_experiment():
         fx.remove()
 
 
+def run_plant_reconcile_worked():
+    """981 AC1-AC3: under refuse with the stage level `high`, the worked table's six runs at medium reconcile
+    clean; one at the stage's level is void naming its label's level; a repeated label is void naming it."""
+    fx = ExperimentFixture()
+    try:
+        fx.write_policy("refuse", roles_lines=(f'effort.{FX_EXPERIMENT}.arm = "high"',))
+        role = "gov-reviewer"
+        six = [(role, "medium", 5, f"{v}.medium#{n}") for v in ("base", "house-index") for n in (1, 2, 3)]
+        cases = (("the worked example", six, "clean", None),
+                 ("one agent at another level", [(role, "high", 5, "base.medium#1")] + six[1:], "void",
+                  "ran at effort high, not medium"),
+                 ("a repeated label", six + [(role, "medium", 5, "base.medium#3")], "void",
+                  "repeats a label an earlier agent carries"))
+        out = []
+        for label, agents, verdict, naming in cases:
+            act, _args = fx.write_act(agents)
+            got = act_binding.run_reconcile(act, fx.repo, fx.kit)
+            line = got[1].split(" · shape-run")[0]
+            ok = got[0] == verdict and (line.endswith("· clean · 6 agent(s) · every agent declared") if naming is None
+                                        else "experiment agent" in line and naming in line
+                                        and "shape efforts differs" not in line)
+            out.append((f"981 {label} reconciles {verdict}" + (f", naming {naming}" if naming else ""), ok, got))
+        return out
+    finally:
+        fx.remove()
+
+
 def run_plant_rows():
     """30 AC5: a clean run of two base.medium and one house-index.medium agents writes two act-form rows through
     the stubbed door, Rerun 2 and 1 with their Variant and Effort; measure_experiment_runs reads them back."""
@@ -672,7 +702,7 @@ PLANTS = {"digest": run_plant_digest, "check-rows": run_plant_check_rows,
           "builder-as-reviewer": run_plant_builder_as_reviewer, "reconcile-shape": run_plant_reconcile_shape,
           "row": run_plant_row, "experiment-digest": run_plant_experiment_digest, "done": run_plant_done,
           "experiment-rows": run_plant_experiment_rows, "reconcile-experiment": run_plant_reconcile_experiment,
-          "rows": run_plant_rows}
+          "rows": run_plant_rows, "reconcile-worked": run_plant_reconcile_worked}
 
 
 def run_fixture(plant=None) -> int:

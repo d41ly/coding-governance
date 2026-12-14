@@ -990,7 +990,8 @@ For an act whose named call carries `shape`, the reconcile also reads each agent
 the run to the shape: an agent's effort must be the level `E` gives a stage whose role is its type, and
 a role may start no more agents than its stages' `F` adds up to. A difference adds
 `shape efforts differs` or `shape fan differs` to the line; under `roles.shape-enforce` `refuse` it makes the act
-`void`, and under `record` the act stands and the line says `, recorded`.
+`void`, and under `record` the act stands and the line says `, recorded`. An experiment act, below, is the
+exception: it is held to its `[workflow.experiment]` table alone.
 
 **The shape-run row.** The reconcile's last step, for an act with a shape whose workflow's kind is not
 `panel` (a review harness writes its own row from its `review-shape` line), runs the runtime kit's
@@ -1017,9 +1018,12 @@ says. One act runs every rerun still owed, in one call of the entry's harness:
   reds where absent;
 - **the reconcile**: each agent is held to its label. A label that does not parse, a variant the table
   does not list, a key with no `reruns` entry, an effort other than `<level>`, an `<n>` past the key's
-  `reruns`, or a cases file whose blob at HEAD is no longer the bound one (a moved corpus) adds
-  `experiment <cause>` to the line: `void` under `roles.shape-enforce` `refuse`, and under `record` the
-  act stands and its rows say `experiment` in `Shape-match`;
+  `reruns`, a label that repeats a label an earlier agent carries, or a cases file whose blob at HEAD is
+  no longer the bound one (a moved corpus) adds `experiment <cause>` to the line: `void` under
+  `roles.shape-enforce` `refuse`, and under `record` the act stands and its rows say `experiment` in
+  `Shape-match`. An experiment act is not held to `E` and `F`, nor to its stages' agent count: its
+  efforts are its labels' levels and its runs at most each key's `reruns`. The table's `fan`, a bound on
+  runs in flight at once, is the harness's contract and is not checked here;
 - **the rows**: one shape-run row per `<variant>.<level>` the run started, with `Variant`, `Effort`
   (the level), `Rerun` (the runs of that key this act started), `Agents` and `Out-tokens` in place of
   `Efforts`. The next act's `done` is their sum.
