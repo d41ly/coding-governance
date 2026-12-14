@@ -632,3 +632,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T23:44:11Z draw · re-dispatch · TOOL-dWellOiledMachine-19 · 88/258 · 20261213T234411Z-426087
 
 2026-12-13T23:44:11Z dispatch · item 78f29ee1 TOOL-dWellOiledMachine-19 · reason tools/roles/adopt-roles.test.sh tools/runtime/dispatch.js tools/runtime/act-binding.fragment.json tools/runtime/act-binding-early.fragment.json memory/map/generated/symbols.json
+
+2026-12-14T00:16:39Z fix-pass · item TOOL-dWellOiledMachine-19 · reason reds 2
+
+2026-12-14T00:16:43Z rescope · item add TOOL-dWellOiledMachine-980 · reason unit 19's pass legs went red: two nested fixture helpers in tools/runtime/shape.py, plant and calls, lift the verb offenders to 1467 over the pin of 1465, and unit 19's acceptance ledger carries one unpinned figure; unit 19 is CLOSED, so the lexicon repair is this Tier-1 unit

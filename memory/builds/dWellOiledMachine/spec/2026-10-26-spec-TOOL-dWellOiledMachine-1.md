@@ -43,6 +43,7 @@
 | [2026-12-13-build-TOOL-dWellOiledMachine-1-widen-40.md](../build/2026-12-13-build-TOOL-dWellOiledMachine-1-widen-40.md) | widen | — |
 | [2026-12-14-build-TOOL-dWellOiledMachine-1-widen-41.md](../build/2026-12-14-build-TOOL-dWellOiledMachine-1-widen-41.md) | widen | — |
 | [2026-12-14-build-TOOL-dWellOiledMachine-1-widen-42.md](../build/2026-12-14-build-TOOL-dWellOiledMachine-1-widen-42.md) | widen | — |
+| [2026-12-14-build-TOOL-dWellOiledMachine-1-widen-43.md](../build/2026-12-14-build-TOOL-dWellOiledMachine-1-widen-43.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md) | journal | — |

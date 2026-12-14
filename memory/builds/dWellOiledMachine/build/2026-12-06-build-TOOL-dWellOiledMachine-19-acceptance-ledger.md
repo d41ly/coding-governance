@@ -41,7 +41,7 @@ Folded by M3, no design change:
 - AC6 — the `row` plant's per-unit act reached the stubbed door once with
   `new shape-run --act <act> --build fx --unit TOOL-fx-1` and `Workflow`, `Shape`, `Shape-match=yes`, `Agents=1`, `Efforts`, `Out-tokens=512`; a second
   run and a closing-review act made no call.
-- AC7 — `grep -n "roles.shape-enforce\|shape-digest" runtime.md` in `help/` matched 3 lines naming both.
+- AC7 — `grep -n "roles.shape-enforce\|shape-digest" runtime.md` in `help/` matched 3 lines (PINNED 2026-12-14) naming both.
 - Beside them: `python tools/runtime/act_binding.py --fixture` passed every one of its plants with the named call,
   facts and reconcile changed; arm 30's new case, extracted from `tools/roles/adopt-roles.test.sh`, parsed, and
   `shape-digest` answered in a scratch repository holding no policy kit, as that arm's fixture does at that point.
