@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
-phase: RUNNING
+witness: 6d4c540863e97b901fa337aa3aea09223a257176
+phase: SPECCING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/focused-blackwell-020491
