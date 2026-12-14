@@ -8,8 +8,11 @@
 |---|---|---|
 | [2026-12-14-build-KICK-dReboundCard-3-deviation-5.md](../build/2026-12-14-build-KICK-dReboundCard-3-deviation-5.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-3-deviation-6.md](../build/2026-12-14-build-KICK-dReboundCard-3-deviation-6.md) | deviation | — |
+| [2026-12-14-build-KICK-dReboundCard-3-widen-2.md](../build/2026-12-14-build-KICK-dReboundCard-3-widen-2.md) | widen | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-4 |
+| [2026-12-14-prompt-KICK-dReboundCard-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-3-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-KICK-dReboundCard-3-2-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-3-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

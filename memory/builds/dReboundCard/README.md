@@ -1,7 +1,7 @@
 ---
 slug: dReboundCard
 opened: 2026-12-14
-ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4
+ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5
 authorized-by: prompt
 ---
 
@@ -51,7 +51,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-14 · streams kickoff+tooling
-ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4
+ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -62,7 +62,7 @@ ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCar
 | [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | SPECCED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 24 bound to this build, across 3 record folder(s).
+Records: 27 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,12 +94,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md`, `2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md` and 10 more under prompts/ |
+| briefs | `2026-12-14-prompt-KICK-dReboundCard-4-2-spec-writer.md`, `2026-12-14-prompt-KICK-dReboundCard-4-1-prompt-writer.md` and 12 more under prompts/ |
 | deviation | `2026-12-14-build-KICK-dReboundCard-3-deviation-6.md`, `2026-12-14-build-KICK-dReboundCard-3-deviation-5.md` and 4 more under build/ |
 | red-fix | `2026-12-14-build-KICK-dReboundCard-2-red-fix-2.md`, `2026-12-14-build-KICK-dReboundCard-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
-| widen | `2026-12-14-build-KICK-dReboundCard-2-widen-1.md` |
+| widen | `2026-12-14-build-KICK-dReboundCard-3-widen-2.md`, `2026-12-14-build-KICK-dReboundCard-2-widen-1.md` |
 | logs | `2026-12-14-build-KICK-dReboundCard-2-1-acceptance-ledger.md`, `2026-12-14-build-KICK-dReboundCard-1-1-acceptance-ledger.md` |
-| open asks | `BACKLOG.md`, 4 open |
+| open asks | `BACKLOG.md`, 5 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |
 <!-- /gen:build-routes -->
