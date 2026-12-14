@@ -6,7 +6,7 @@
 ## The prompt
 
 The closing diff review of dFreeFlow, round 1, converged with no blocker; its exit promotes each confirmed
-finding by severity (BUILD-METHOD M4). Spec this unit from the review record and the brief below.
+finding by severity (`doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`). Spec this unit from the review record and the brief below.
 
 ## The brief
 
