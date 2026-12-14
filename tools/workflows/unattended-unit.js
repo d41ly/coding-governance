@@ -323,22 +323,22 @@ if (cfg.divergence !== undefined && divergence !== 'proceed-recorded' && diverge
       'build.divergence key, got ' + JSON.stringify(cfg.divergence) + '.',
   )
 }
-// Under `proceed-recorded` the build folder is the spec's own, `<prefix>builds/<slug>/`, read off
-// `specPath`; the unit's deviation records sit under its `build/`, so a path that names no build folder
-// of this slug leaves the record path unnamed, and that is the fourth refusal. Each literal is escaped
-// before it joins a pattern, with no helper, under the one-definition rule above.
-const RECORD_FOLDER = divergence === 'proceed-recorded'
-  ? new RegExp('^(.*?(?:^|/)builds/' + String(cfg.slug).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/)spec/')
-    .exec(String(cfg.specPath))
-  : null
-if (divergence === 'proceed-recorded' && !RECORD_FOLDER) {
+// TOOL-dFreeFlow-14 S11 - THE BUILD FOLDER, derived once from `specPath`: `<prefix>builds/<slug>/`, the
+// prefix empty where the spec path opens at `builds/`. Group 2 is the `spec/` the record refusal needs.
+// Under `proceed-recorded` the unit's deviation records sit under its `build/`, so a path that names no
+// `spec/` of a build folder of this slug leaves the record path unnamed, and that is the fourth refusal;
+// the fold order reads the same folder under either value. Each literal is escaped before it joins a
+// pattern, with no helper, under the one-definition rule above.
+const BUILD_FOLDER = new RegExp('^(.*?(?:^|/)builds/' + String(cfg.slug).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+  '/)(spec/)?').exec(String(cfg.specPath))
+if (divergence === 'proceed-recorded' && !(BUILD_FOLDER && BUILD_FOLDER[2])) {
   throw new Error(
     'unattended-unit: under divergence proceed-recorded the `specPath` must lie under builds/' + cfg.slug +
       '/spec/, so the unit\'s deviation records can be named under that build\'s build/ folder; got ' +
       JSON.stringify(cfg.specPath) + '.',
   )
 }
-const recordPrefix = RECORD_FOLDER ? RECORD_FOLDER[1] : ''
+const recordPrefix = divergence === 'proceed-recorded' ? BUILD_FOLDER[1] : ''
 // One record path of this unit in its own build, and the whole joined list of them, one per line.
 const RECORD_ONE = recordPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 'build/[0-9]{4}-[0-9]{2}-[0-9]{2}-build-' +
   String(cfg.unitId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-deviation-[0-9]+\\.md'
@@ -631,15 +631,15 @@ if (divergence === 'proceed-recorded' && r && !(Array.isArray(r.deviations) && r
 const passFrom = cfg.passBase !== undefined ? cfg.passBase
   : r && typeof r.base === 'string' && COMMIT_SHAPE.test(r.base) &&
     String(r.sha || '').indexOf(r.base) !== 0 && r.base.indexOf(String(r.sha || '')) !== 0 ? r.base : ''
-const buildAt = String(cfg.specPath).indexOf('/builds/' + cfg.slug + '/')
-const buildDir = buildAt === -1 ? '' : String(cfg.specPath).slice(0, buildAt + cfg.slug.length + 9)
+const buildDir = BUILD_FOLDER ? BUILD_FOLDER[1] : ''
 // TOOL-dFreeFlow-3 S4 - THE FOLD ORDER, on a committed return with a shaped `sha` inside a build folder.
 // Its record list is derived from the pass's own commits, never from the builder's `deviations`, so a
 // record committed under either `divergence` value is folded. The fold record's Goal opens `FOLD:`, not
 // `DIVERGENCE:`, so the deviation join never reads it as a hand-back.
 const foldOwed = !!(r && r.committed && typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha) && buildDir)
 const fold = foldOwed
-  ? 'Fold this pass\'s deviation records into its spec beside the next dispatch, never before it' +
+  ? 'Fold this pass\'s deviation records into its spec beside the next dispatch, never before it, or ' +
+    'before the build\'s close where no dispatch follows' +
     (cfg.passBase === undefined ? '' : ', once the pass\'s worktree is merged back') + '. List them with ' +
     '`git diff --name-only --diff-filter=A ' + (passFrom || '<rev>') + ' ' + r.sha + ' -- \':(glob)' + buildDir +
     'build/*-build-' + cfg.unitId + '-deviation-*.md\'`. When it lists none, there is nothing to fold. ' +

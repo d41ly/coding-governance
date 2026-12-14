@@ -830,15 +830,20 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   carries a builder role. It does not check whether a builder recorded every mismatch it met, nor
   whether a record's `Risk` class is honest.
 - **The fold order** (TOOL-dFreeFlow-3). On every committed return whose `sha` passes the commit
-  shape and whose `specPath` holds `/builds/<slug>/`, the unit harness returns `fold`: a sentence
+  shape and whose `specPath` lies in a build folder of its slug, the unit harness returns `fold`: a sentence
   ordering the main loop to list the deviation records the pass added, with `git diff --name-only
   --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to write a
   fold record under `prompts/` whose Goal opens `FOLD:`, render the spec writer on it, spawn that in
-  the background beside the next dispatch, and commit the spec and the record alone under `Pass: none`.
+  the background beside the next dispatch, or before the build's close where no dispatch follows, the
+  last unit's route (TOOL-dFreeFlow-14 S2), and commit the spec and the record alone under `Pass: none`.
   `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
   shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
   `deviations`, so it holds under either `divergence` value. One log line says `fold: ordered` or
-  `fold: none —` with the reason. It does not check that the main loop acts on it.
+  `fold: none —` with the reason. THE BUILD FOLDER is derived once, `BUILD_FOLDER`, the pattern
+  `<prefix>builds/<slug>/` read off `specPath` with its optional `spec/`, and the record prefix, the
+  proceed-recorded refusal and the fold's folder all read it, so a spec path opening at `builds/` is
+  inside its folder for each (TOOL-dFreeFlow-14 S11). It does not check that the main loop acts on it;
+  the deviation join's host names a cutoff build's record whose spec never moved past it.
 - **The builder's facts** (TOOL-dBoundRoles-13 S6). Wherever `roles.builder` travels, the unit harness
   requires `facts`: the one JSON list `python <prefix>/roles/handoff.py facts --build <slug> --unit
   <unitId> --input prompt=<briefPath> --input spec=<specPath>` prints, `[{name, key, class, text}]`. Its

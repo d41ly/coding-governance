@@ -9,7 +9,8 @@ builder:
 - the unattended `--close` files one ask per loosening or breaking record, for the owner to review
   after the landing;
 - after each pass, the unit harness orders the main loop to have the spec writer fold that pass's
-  records into the unit's spec, beside the next dispatch.
+  records into the unit's spec, beside the next dispatch, or before the build's close where no
+  dispatch follows.
 
 ## The asks the close files
 
@@ -49,17 +50,34 @@ git diff --name-only --diff-filter=A <from> <sha> -- ':(glob)<build>/build/*-bui
 
 When that lists none, there is nothing to fold. Otherwise the main loop writes a fold record under
 the build's `prompts/`, its Goal opening `FOLD:`. It spawns the spec writer on it in the background
-beside the next dispatch, never before it. When the spec writer returns, the main loop commits the
+beside the next dispatch, never before it. The build's last unit has no next dispatch, so its fold
+runs before the build's close, and there the fold commit lands before `--close` runs. When the spec
+writer returns, the main loop commits the
 spec and the fold record alone under `Pass: none`. The spec writer bumps the rev once, writes one
 section 9 line naming each record, and rewrites each section a record departs from to the record's
 `After`. It may edit a CLOSED spec for a fold and for nothing else, and it changes no status and no
 criterion.
 
 The harness logs `fold: ordered`, or `fold: none —` with the reason: nothing committed, a returned
-sha that names no commit, or a spec outside the build folder.
+sha that names no commit, or a spec outside the build folder. The build folder is read once from the
+spec path, `<prefix>builds/<slug>/`, so a spec path that opens at `builds/` is inside it too.
+
+## A record the fold never reached
+
+The `routed commits name a specced unit` leg hosts the deviation join, and at the close's bar and the
+push it names each builder's `spec-to-code` record of a build opened on or after
+`DEVIATION_BUILDS_CUTOFF` whose unit's spec has not moved past the revision the record departs from:
+
+```text
+deviation:   FAILED — a cutoff build's deviation record is not folded into its spec, <stem> departs from <unit>@rev-<N> and <spec path> reads rev-<M>: fold it, as the unit harness's fold order says
+```
+
+Each such line reds the leg. Fold the record as the order says, and the spec's next revision clears
+it. The leg is no pass leg, so a fold that runs beside the next dispatch never waits on it.
 
 ## What it does not check
 
-Whether a record's `Risk` is honest, whether the owner approved it, and whether the main loop
-acted on `fold`. The `asks-at-landing` freeze is read before the close writes, so the deviation asks
-are not in it.
+Whether a record's `Risk` is honest, whether the owner approved it, and, beyond the spec's revision
+moving past the record's, whether the fold rewrote the sections the record names. A record of a
+build opened before the cutoff is not read. The `asks-at-landing` freeze is read before the close
+writes, so the deviation asks are not in it.

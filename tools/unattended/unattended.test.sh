@@ -17244,8 +17244,10 @@ rm -rf "$f4_dir" "$TMP/f4-authored.md" "$TMP/f4-not-a-dir" "$TMP/f4-shim"
 # TOOL-dFreeFlow-3 AC1 AC2 AC3 AC5 - THE CLOSE'S DEVIATION ASKS, SLICED with the leg-ask factory and the
 # two row writers beside it, over a fixture whose build holds an editorial, a loosening and a breaking
 # record of one unit, each added by its own commit. The four neighbours are doubled as F4 doubles them;
-# the memory-tree kit that reads each record is the real one. RED under a selector admitting every
-# `Risk`: three asks, one naming the editorial record. The ask names the commit that ADDED its record.
+# the memory-tree kit that reads each record is the real one. AC1's arms RED with the `write_leg_ask` call
+# removed, which files no ask, or with the revert sha wrong, which names another commit. A selector widened
+# to every `Risk` stays green here, since the reader's `case` declines the editorial record; the
+# TOOL-dFreeFlow-14 block below reds with that `case` removed. The ask names the commit that ADDED its record.
 ff3_dir=$(mktemp -d)
 ff3_bl="$ff3_dir/memory/builds/tFix/BACKLOG.md"
 write_ff3_record() { # risk · n -> record n of TOOL-tFix-1 in the fixture's build folder, at that risk
@@ -17309,6 +17311,23 @@ run_ff3_rows() { # [ASK_SAY] -> the row writer's line over the fixture
 hit  "$(run_ff3_rows)" "gates-green: filed ask TOOL-tFix-9 for leg x, HIGH, staged in memory/builds/tFix/BACKLOG.md"
 git -C "$ff3_dir" reset -q --hard; git -C "$ff3_dir" clean -qfd
 hit  "$(run_ff3_rows deviations)" "deviations: filed ask TOOL-tFix-9 for leg x, HIGH, staged in memory/builds/tFix/BACKLOG.md"
+# TOOL-dFreeFlow-14 AC10 AC11 - THE FILER'S TWO DECLINES, over the same sliced filer and the fixture at its three
+# committed records, with `resolve_kit_dir` restored from the library, which AC3 above doubled: deviation-4, whose
+# `Risk` lines read `editorial` then `loosening`, committed, which the selector picks by its second line and the
+# record reader declines by its first; and deviation-5, `loosening`, staged and never committed. RED with the
+# reader's `case` removed, which files deviation-4 as a third ask, and with the `[ -z "$sha" ]` branch removed,
+# which files deviation-5 with an empty revert sha. WHAT IT DOES NOT CHECK: a record the selector misses.
+git -C "$ff3_dir" reset -q --hard; git -C "$ff3_dir" clean -qfd
+unset -f resolve_kit_dir; . "$HERE/lib-unattended.sh"
+( cd "$ff3_dir" && write_ff3_record 'editorial
+- **Risk:** loosening' 4 && git add -A && git commit -q -m r4 --no-verify \
+    && write_ff3_record loosening 5 && git add -- memory/builds/tFix/build/2026-12-14-build-TOOL-tFix-1-deviation-5.md ) >/dev/null 2>&1
+out=$(run_ff3_filer)
+hit  "$out" "deviations: 2026-12-14-build-TOOL-tFix-1-deviation-4 · Risk reads 'editorial', not filed"
+hit  "$out" "deviations: 2026-12-14-build-TOOL-tFix-1-deviation-5 · in no commit, so no revert names its pass; not filed"
+hit  "$out" "deviations: 5 record(s) of tFix, 2 loosening or breaking, 2 filed or reused"
+miss "$(cat "$ff3_bl" 2>/dev/null)" "deviation-4 of unit"
+miss "$(cat "$ff3_bl" 2>/dev/null)" "deviation-5 of unit"
 unset -f write_deviation_asks write_leg_ask write_ask_rows write_backlog_rows read_roster_family derive_ask_seq \
   read_ask_back write_ask_views resolve_kit_dir run_ff3_filer run_ff3_rows write_ff3_record
 rm -rf "$ff3_dir" "$TMP/ff3-first.md"
@@ -26054,7 +26073,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # lines; no suite ran, and its RED-first observation is the close's.
 # RAISED 4358 -> 4381 by TOOL-dFreeFlow-3: its 23 region-eight `FF3` assertions, the sliced filer's 18
 # (AC1's seven, AC2's two, AC3's seven, AC5's two) and the close's 5 (AC4). Counted by reading; no suite ran.
-FLOOR_ASSERTIONS=4381
+# RAISED 4381 -> 4386 by TOOL-dFreeFlow-14: its 5 region-eight assertions over the sliced filer's two declines,
+# three `hit` and two `miss`. Counted by reading; no suite ran, and their RED-first observation is the close's.
+FLOOR_ASSERTIONS=4386
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26372,7 +26393,8 @@ FLOOR_SHARD_7=311
 # RAISED 1434 -> 1440 by KICK-dKeptSession-79: the same 6 region-eight hook-and-marker assertions, see FLOOR_ASSERTIONS.
 # RAISED 1440 -> 1445 by TOOL-dTotalRecall-115: the same 5 region-eight merge-landing assertions, see FLOOR_ASSERTIONS.
 # RAISED 1445 -> 1468 by TOOL-dFreeFlow-3: the same 23 region-eight deviation-ask assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1468
+# RAISED 1468 -> 1473 by TOOL-dFreeFlow-14: the same 5 region-eight decline assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1473
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

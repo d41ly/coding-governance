@@ -22793,6 +22793,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "measure_source_bytes",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "measure_spawn_cost",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -32853,6 +32858,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "read_unfolded_records",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "read_unheld_anchors",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
@@ -34469,6 +34479,11 @@
     },
     {
       "id": "render37",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
+      "id": "render51",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
     },

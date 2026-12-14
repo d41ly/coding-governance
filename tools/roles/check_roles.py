@@ -73,7 +73,10 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       front-matter key, read by `roles_lib.read_role_budget`, whether `agent` is true or false; a role
       with no `budget`, or one that is no decimal integer, names the slot. The budget half obeys
       the policy kit's size switch for the family cap `role-body` (TOOL-dGroundRules-9): under `warn` it prints a `BUDGET WARN` line and
-      is no defect; with no policy kit, or a refusing reader, it is a defect as before
+      is no defect, unless the role's source, its `budget:` line dropped, grew since the compare base, which
+      is a defect naming both byte counts and the base; a base that does not resolve is named on the warn
+      line as growth not graded (TOOL-dFreeFlow-14 S5); with no policy kit, or a refusing reader, it is a
+      defect as before
   R6  a workflow entry with an unknown, missing or repeated key or name, an unknown `driver`, or a
       `trigger` carrying a newline; a gov workflow no `[[workflow]]` row of the loop definition places,
       a loop row naming no workflow here that `instructions.exclude` did not take out, the one walk a
@@ -274,6 +277,26 @@ def resolve_display_path(root, p):
     """`p` relative to the root, forward-slashed; absolute when it lies outside it."""
     p, root = pathlib.Path(p).absolute(), pathlib.Path(root).absolute()
     return p.relative_to(root).as_posix() if root in p.parents else p.as_posix()
+
+
+BUDGET_LINE_RE = re.compile(r"^budget:[^\n]*(?:\n|$)", re.M)
+
+
+def measure_source_bytes(root, p, rev=None):
+    """The bytes of the role source `p`, its `budget:` line dropped and carriage returns removed, so raising a
+    budget is never read as growth (TOOL-dFreeFlow-14 S5): the working copy's, or at `rev` through `git show`,
+    zero where `rev` holds no such file. Raises ValueError naming why where `p` lies outside the repository
+    at `root`, since `git show` reads only a tracked path."""
+    path, top = pathlib.Path(p).absolute(), pathlib.Path(root).absolute()
+    if top not in path.parents:
+        raise ValueError("%s lies outside the repository at %s" % (path.as_posix(), top.as_posix()))
+    if rev is None:
+        text = path.read_bytes()
+    else:
+        g = subprocess.run(["git", "-C", str(top), "show", "%s:%s" % (rev, path.relative_to(top).as_posix())],
+                           capture_output=True, stdin=subprocess.DEVNULL)
+        text = g.stdout if g.returncode == 0 else b""
+    return len(BUDGET_LINE_RE.sub("", text.decode("utf-8", "replace").replace("\r", "")).encode("utf-8"))
 
 
 def render_cell(v):
@@ -958,6 +981,12 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
         rows = False
         defects.append("roles: %s; R5 measures no static block" % e)
     body_mode = None  # the `role-body` cap's (mode, rule), asked at the first block over its budget
+    # TOOL-dFreeFlow-14 S5 - THE GROWTH RULE under `warn`: a role over its budget whose source grew since the
+    # compare base is a defect. The base is read once, at the first such role, through the policy kit's
+    # `resolve_compare_base`, reached through the `budgets` module `read_cap_answer` loaded. WHAT IT DOES NOT
+    # CHECK: growth through the charter excerpt or a rules line, which no role diff makes, or a diff raising
+    # a budget beside the growth it covers, which is the explicit act the defect asks for.
+    growth_base = None  # (sha or None, why)
     for slot, r in roles.items() if rows is not False else ():
         p = r["path"]
         try:
@@ -985,7 +1014,24 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
             # where the notes print (TOOL-dWitnessedBar-29 S2); `read_cap_answer` loaded its factory.
             budgets = sys.modules.get("budgets")
             shown = resolve_display_path(root, p)
+            if growth_base is None:
+                growth_base = (budgets.policy.resolve_compare_base(root) if budgets
+                               else (None, "no policy kit answered the compare base"))
+            base, why = growth_base
+            grew = None
+            if base:
+                try:
+                    was, now = measure_source_bytes(root, p, base), measure_source_bytes(root, p)
+                    grew = (was, now) if now > was else None
+                except (OSError, ValueError) as e:
+                    base, why = None, str(e)
+            if grew:
+                add_defect(p, "R5", "static block is %d bytes, over its %d-byte ceiling, and its source grew from %d "
+                           "to %d bytes since %s (%s): trim it or raise its budget"
+                           % (size, budget, grew[0], grew[1], base[:8], why))
+                continue
             notes.append("BUDGET WARN — role-body · %s · %d bytes over %d · %s" % (shown, size, budget, body_mode[1])
+                         + ("" if base else "; growth not graded: %s" % why)
                          + ("\n" + budgets.render_warn_marker(shown, "role-body · %d bytes over %d" % (size, budget))
                             if budgets else ""))
         else:

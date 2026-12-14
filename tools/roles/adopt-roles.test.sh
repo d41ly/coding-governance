@@ -168,7 +168,8 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # +2 for arm 46's declaration of its patched item, for the repository role and for gov's (TOOL-dBoundRoles-91).
 # +5 for arm 50, +2 for arm 51 and +1 for arm 52 (TOOL-dFreeFlow-4); arm 50's SKIP takes its five back off the floor.
 # +2 for arm 53 and +4 for arm 54 (TOOL-dFreeFlow-13).
-FLOOR_ASSERTIONS=261
+# +2 for arm 51's two rows and +2 for arm 55 (TOOL-dFreeFlow-14).
+FLOOR_ASSERTIONS=265
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3255,6 +3256,37 @@ check_arm "arm 51 AC4 the builder's item work order renders and check passes it"
 check_arm "arm 51 AC4 ...its ### inputs block hands no field again and names each on one Handed above: line" \
    "$([ "$A51" = 'fields 0'$'\n''above Handed above: `input:spec`, `card:route`, `brief:non-goals`.' ] && echo 1 || echo 0)"
 [ "$rc" = 0 ] && [ "$_ck" = 0 ] && [[ $A51 == "fields 0"* ]] || { printf '    exit %s check %s: %s\n' "$rc" "$_ck" "${A51//$'\n'/ | }"; sed 's/^/    /' "$TMP_ROOT/a51.err"; }
+# ---- arm 51's two rows of TOOL-dFreeFlow-14 AC1 AC2: the skip tests the `reads` keys whose block was handed, never the
+# ---- declared ones. Over a brief with no `### Non-goals`, the same work order's `### inputs` body names `input:spec` and
+# ---- `card:route` above and its `Not supplied, optional:` line names `brief:non-goals`; and `item.build.tstrict`,
+# ---- whose inputs declare `field.brief.non-goals` with no `?`, refuses naming it. The loop kit refuses an item input
+# ---- naming no layer tag wherever the playbook kit's layer register resolves, so that item is declared, and rendered,
+# ---- with the fixture's register moved aside (deviation of TOOL-dFreeFlow-14). The failing case, owed at the close
+# ---- and not observed by the pass that wrote this: the skip testing the declared `reads` keys, under which the first
+# ---- names `brief:non-goals` above and the second exits 0. WHAT IT DOES NOT CHECK: a pointer key left unresolved.
+printf '%s\n' '# Brief' '' '## The prompt' '' '> owner words' '' '## The brief' '' '### Goal' '' '- a goal' > "$FX/$A51B"
+render51() { # <item> -> the work order's path on stdout, the render's stderr in a51.err, its exit status
+  (cd "$FX" && env -u CLAUDE_CODE_SESSION_ID "$PY" -B "$FXK/handoff.py" render --role gov-builder --build tFix \
+     --unit TOOL-tFix-1 --item "$1" --allowance "$FXK/handoff.py" --input "spec=$A51S" --input "prompt=$A51B" \
+     2>"$TMP_ROOT/a51.err")
+}
+A51W=$(render51 item.build.tpass); rc=$?; A51W=${A51W%$'\r'}
+A51=$([ -n "$A51W" ] && "$PY" -B -c 'import sys
+t = open(sys.argv[1], encoding="utf-8").read().replace("\r\n", "\n")
+print("above %s" % t.split("\n### inputs\n\n", 1)[-1].split("\n")[0])
+print("absent %s" % next((l for l in t.split("\n") if l.startswith("Not supplied, optional: ")), ""))' "$FX/$A51W" 2>&1)
+A51=${A51//$'\r'/}
+check_arm "arm 51 FF14 AC1 over a brief with no Non-goals, the inputs name the two handed keys above and brief:non-goals as not supplied" \
+   "$([ "$rc" = 0 ] && [[ $A51 == 'above Handed above: `input:spec`, `card:route`.'$'\n''absent Not supplied, optional: '*'`brief:non-goals`'* ]] && echo 1 || echo 0)"
+[ "$rc" = 0 ] && [[ $A51 == *'`card:route`.'$'\n'* ]] || { printf '    exit %s: %s\n' "$rc" "${A51//$'\n'/ | }"; sed 's/^/    /' "$TMP_ROOT/a51.err"; }
+mv "$FX/$FXP/layers.toml" "$TMP_ROOT/a51-layers.toml"
+printf '\n[[item]]\ntag = "item.build.tstrict"\nstep = "step.build"\nactor = "role:gov-builder"\nneeds = []\ninputs = ["field.input.spec", "field.brief.non-goals"]\noutcomes = ["committed"]\nwitness = { class = "history", by = "the unit'"'"'s commit" }\nowner = "tFix"\nroutes = { committed = "transition" }\n' >> "$FX/$FXL/loop.toml"
+render51 item.build.tstrict >/dev/null; rc=$?
+mv "$TMP_ROOT/a51-layers.toml" "$FX/$FXP/layers.toml"
+check_arm "arm 51 FF14 AC2 an item requiring field.brief.non-goals the role reads as optional refuses, naming it" \
+   "$([ "$rc" = 1 ] && grep -qF 'field.brief.non-goals' "$TMP_ROOT/a51.err" && echo 1 || echo 0)"
+[ "$rc" = 1 ] || { printf '    exit %s\n' "$rc"; sed 's/^/    /' "$TMP_ROOT/a51.err"; }
+unset -f render51
 
 # ---- arm 52 (TOOL-dFreeFlow-4 AC7): `handoff.py facts` cuts as `render` hands under `reference`. In a fixture with no
 # ---- policy kit, the builder's render of a scratch spec and brief, then `facts` over the same two inputs: two entries,
@@ -3369,6 +3401,33 @@ check_arm "arm 54 AC6 the unit harness stub's spelling removed, one R17 line nam
 check_arm "arm 54 AC7 roles.no-spawn added to the tuple, one R17 line names roles_lib.py and the uncited key" \
    "$([[ $A54 == *'uncited 1'* ]] && echo 1 || echo 0)"
 [ "$A54" = $'clean 1\nemptied 1\nunspelled 1\nuncited 1' ] || printf '    %s\n' "${A54//$'\n'/$'\n'    }"
+
+# ---- arm 55 (TOOL-dFreeFlow-14 AC8): R5's growth rule under `budgets.enforce = "warn"`. The fixture holds the policy
+# ---- kit with the key committed on `main`, pushed to a bare `origin` and fetched, so the compare base is `origin/main`'s
+# ---- tip. gov-spec-writer's source grown by a body line past its budget is one R5 defect naming the role, `grew from`
+# ---- and the base, exit 1; restored, with only its `budget:` lowered below its block, it is a `BUDGET WARN` note and
+# ---- exit 0. The failing case, owed at the close and not observed by the pass that wrote this: the growth rule cut
+# ---- from R5's warn branch, under which the grown role exits 0. WHAT IT DOES NOT CHECK: a base that does not resolve.
+build_fixture; _rc55=$?
+write_fixture_policy '[budgets]' 'enforce = "warn"' || _rc55=2
+(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; git init -q --bare "$TMP_ROOT/a55-origin.git" && cd "$FX" \
+   && git remote add origin "$TMP_ROOT/a55-origin.git" && git push -q origin main && git fetch -q origin) >/dev/null 2>&1 \
+   || _rc55=2
+A55R="$FX/$FXK/agents/gov-spec-writer.agent.md"; cp "$A55R" "$TMP_ROOT/a55-role"
+_b55=$(git -C "$FX" rev-parse origin/main 2>/dev/null); _b55=${_b55:0:8}
+# 64 body lines of 64 bytes, 4096 bytes in all: past the budget whatever the fixture's charter excerpt measures
+for _l in $(seq 64); do printf '%s\n' 'A body line the source grew by since the compare base, past budget.'; done >> "$A55R"
+(cd "$FX" && "$PY" -B "$FXK/check_roles.py" > "$TMP_ROOT/a55.out" 2>&1); rc=$?
+A55=$(grep -F ': R5 ' "$TMP_ROOT/a55.out" | tr -d '\r')
+check_arm "arm 55 AC8 a role over its budget whose source grew since the base is one R5 defect naming it, its growth and the base" \
+   "$([ "$_rc55" = 0 ] && [ "$rc" = 1 ] && [ "$(printf '%s\n' "$A55" | grep -c .)" = 1 ] && [[ $A55 == *gov-spec-writer* ]] \
+      && [[ $A55 == *'grew from'*" since $_b55 "* ]] && echo 1 || echo 0)"
+[ "$rc" = 1 ] && [ -n "$A55" ] || { printf '    setup %s exit %s\n' "$_rc55" "$rc"; sed 's/^/    /' "$TMP_ROOT/a55.out" | tail -n 8; }
+sed 's/^budget: [0-9]*$/budget: 100/' "$TMP_ROOT/a55-role" > "$A55R"
+(cd "$FX" && "$PY" -B "$FXK/check_roles.py" > "$TMP_ROOT/a55.out" 2>&1); rc=$?
+check_arm "arm 55 AC8 ...and with only its budget lowered below its block, a BUDGET WARN note and exit 0" \
+   "$([ "$rc" = 0 ] && grep -q 'BUDGET WARN — role-body · .*gov-spec-writer' "$TMP_ROOT/a55.out" && echo 1 || echo 0)"
+[ "$rc" = 0 ] || sed 's/^/    /' "$TMP_ROOT/a55.out" | tail -n 8
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -86,6 +86,11 @@ that is not a real ISO date, and a README whose header opened and does not parse
 exit 2; so is the key set with every DESIGN_* key blank, because the population rides the design
 join's history read. The audit-pin, ledger, hand-back, rescope and clause arms stay chain-only.
 
+THE UNFOLDED RECORD (TOOL-dFreeFlow-14 S3). The host also names each builder's `spec-to-code` record of
+a cutoff build whose unit's spec header has not moved past the revision the record departs from, one
+`FAILED` line each, `read_unfolded_records`, and folds their count into the same exit, so a pass's
+records the fold order never reached red the leg at the close.
+
 Usage (from the worktree root):
   python deviation_join.py [--policy report|refuse] [--approval author-recorded|by-risk] [--range A..B]
   python deviation_join.py --fixture [--plant <case>] [--policy ...] [--approval ...]
@@ -860,7 +865,37 @@ def read_population(root, conf, commits):
     for m in members:
         m.setdefault("scope", "chain")                  # every member but a cutoff build's revision (S6)
     return members, {"pin": pin, "baseline": old is not None, "specs": len(specs), "memory_root": memory_root,
-                     "nopin": [u for _b, _p, u in specs if u and u not in pins], "cutoff": len(cut)}
+                     "nopin": [u for _b, _p, u in specs if u and u not in pins], "cutoff": len(cut),
+                     "cutoff_specs": {u: p for _b, p, u in cut_specs if u}}     # TOOL-dFreeFlow-14 S3
+
+
+ADDRESS_REV = re.compile(r"(?P<unit>[^@\s]+)@rev-(?P<n>[0-9]+)")     # a record's `<unit>@rev-<N>` address
+UNFOLDED_NEEDLE = "is not folded into its spec"     # the host's line for an unfolded record, and its plant's needle
+
+
+def read_unfolded_records(root, records, cutoff_specs):
+    """[(record, departed rev, spec path, spec rev)] for each builder's record of a cutoff build whose
+    unit's spec has not moved past the revision it departs from (TOOL-dFreeFlow-14 S3).
+    WHAT IT DOES NOT CHECK: that a fold rewrote the sections a record names; a spec moved past the
+    revision by anything else satisfies it. A record whose hand is not `spec-to-code`, whose address is
+    no `<unit>@rev-<N>`, or whose unit has no spec in `cutoff_specs` is not read, nor is a spec whose
+    header carries no revision."""
+    out, revs = [], {}
+    for r in records:
+        hit = ADDRESS_REV.fullmatch(r["address"]) if r["hand"] == "spec-to-code" else None
+        if not hit or hit.group("unit") not in cutoff_specs:
+            continue
+        path = cutoff_specs[hit.group("unit")]
+        if path not in revs:
+            try:
+                revs[path] = read_header_rev((pathlib.Path(root) / path).read_bytes().decode("utf-8", "replace")
+                                             .replace("\r\n", "\n"), HDR_RE)
+            except OSError:
+                revs[path] = None
+        n = int(hit.group("n"))
+        if revs[path] is not None and revs[path] <= n:
+            out.append((r, n, path, revs[path]))
+    return out
 
 
 # --------------------------------------------------------------------------------------- the join
@@ -1022,9 +1057,10 @@ def read_host_lines(repo, conf, populations):
     is Unmeasured, which the host raises as its Refusal.
 
     Returns `(lines, findings)`. `findings` is the WHOLE half's members of `"scope": "cutoff"` that no
-    record joins (TOOL-dFreeFlow-2 S6), each named on one more line: the one count the host folds into its
-    exit. A chain member, a late record and a refused approver list and count nothing, under the chain's
-    values."""
+    record joins (TOOL-dFreeFlow-2 S6), each named on one more line, plus each record
+    `read_unfolded_records` names over the cutoff builds' specs (TOOL-dFreeFlow-14 S3): the one count the
+    host folds into its exit. A chain member, a late record and a refused approver list and count nothing,
+    under the chain's values."""
     whole = next(c for mode, _label, c in populations if mode == "WHOLE")
     result = measure_join(repo, conf, whole)
     lines = []
@@ -1039,7 +1075,11 @@ def read_host_lines(repo, conf, populations):
     lines += [f"{SAY}:   FAILED — a cutoff build's spec moved after its unit's first pass and no deviation record "
               f"joins it, {m['address']} at {m['sha'][:8]}: record it, departing from {m['address']}"
               for m in unrecorded]
-    return lines, len(unrecorded)
+    unfolded = read_unfolded_records(repo, result["records"], result["facts"].get("cutoff_specs", {}))
+    lines += [f"{SAY}:   FAILED — a cutoff build's deviation record {UNFOLDED_NEEDLE}, {r['id']} departs from "
+              f"{r['address']} and {path} reads rev-{rev}: fold it, as the unit harness's fold order says"
+              for r, _n, path, rev in unfolded]
+    return lines, len(unrecorded) + len(unfolded)
 
 
 # ------------------------------------------------------------------------------------ the fixture
@@ -1055,7 +1095,10 @@ EPOCH = 1792576800         # 2026-10-21T10:00Z, after the fixture's ROUTED_COMMI
 UNMEASURED_PIN = "0123456789abcdef0123456789abcdef01234567"
 # TOOL-dTrueNorth-16 S23: each "nothing measured" cause on its own, superseding TOOL-dTrueNorth-4 S8's
 # conjunction — a pin naming no commit over the base's specs, and a readable pin with no chain spec.
-UNMEASURED_PLANTS = ("unmeasured-pin", "unmeasured-specs")
+DESIGN_KEY_PLANTS = ("unmeasured-pin", "unmeasured-specs")
+# TOOL-dFreeFlow-14 S9: `cutoff-stale` is nothing measured too, so it stays out of the composed run; it is
+# written over the base as every plant but the two design-key ones is.
+UNMEASURED_PLANTS = DESIGN_KEY_PLANTS + ("cutoff-stale",)
 PLANTS = ("baseline", "clause", "subject-pass", "pass-none", "status-flip", "two-branch", "header-rev", "gen",
           "status-gen", "gen-text", "quote", "amended", "amended-joined", "approver-none", "owner-bare", "owner-er",
           "owner-row5", "owner-row1-added", "owner-unknown-id", "approver", "add", "handback", "audit-pin", "defer",
@@ -1068,14 +1111,24 @@ PLANTS = ("baseline", "clause", "subject-pass", "pass-none", "status-flip", "two
           "audit-fold", "audit-fold-pass", "audit-fold-stranger", "audit-fold-foreign",
           "audit-fold-norev",                                # TOOL-dFoldedAudit-6's
           "audit-fold-closed",                               # TOOL-dFoldedAudit-15's
-          "cutoff-unrecorded", "cutoff-recorded", "cutoff-before") + UNMEASURED_PLANTS   # TOOL-dFreeFlow-2's
+          "cutoff-unrecorded", "cutoff-recorded", "cutoff-before",   # TOOL-dFreeFlow-2's
+          "cutoff-unfolded", "cutoff-nofm") + UNMEASURED_PLANTS      # with `cutoff-stale`, TOOL-dFreeFlow-14's
 # TOOL-dFreeFlow-2 S6: the fixture conf's DEVIATION_BUILDS_CUTOFF, and each cutoff plant's non-chain build,
 # the `opened:` its README carries and the unit it specs, passes and revises after the pass. `cutoff-recorded`
 # writes its record in the revising commit; `cutoff-before`'s build opened the day before the cutoff.
+# TOOL-dFreeFlow-14 S3 S9: `cutoff-unfolded` passes its unit and then commits a `spec-to-code` record departing
+# from rev-1 with no revision; `cutoff-stale`'s README opens a header whose key is indented, and
+# `cutoff-nofm`'s carries no front matter, each over a unit revised after its pass with no record.
 FIXTURE_CUTOFF = "2026-10-21"
 CUTOFF_PLANTS = {"cutoff-unrecorded": ("dFixC", FIXTURE_CUTOFF, "FIX-dFixC-1"),
                  "cutoff-recorded": ("dFixC", FIXTURE_CUTOFF, "FIX-dFixC-2"),
-                 "cutoff-before": ("dFixD", "2026-10-20", "FIX-dFixD-1")}
+                 "cutoff-before": ("dFixD", "2026-10-20", "FIX-dFixD-1"),
+                 "cutoff-unfolded": ("dFixE", FIXTURE_CUTOFF, "FIX-dFixE-1"),
+                 "cutoff-stale": ("dFixS", FIXTURE_CUTOFF, "FIX-dFixS-1"),
+                 "cutoff-nofm": ("dFixN", FIXTURE_CUTOFF, "FIX-dFixN-1")}
+# The README text of the two TOOL-dFreeFlow-14 S9 plants whose header is not the well-formed one.
+CUTOFF_READMES = {"cutoff-stale": "---\n  slug: {build}\nopened: {opened}\nids: {ids}\n---\n\n# {build}\n",
+                  "cutoff-nofm": "# {build}\n"}
 # The subject-trailer plant's second unit, Y, whose `Pass:` trailer rides a commit whose subject names X.
 SUBJECT_TRAILER_Y = "FIX-dTrueNorth-97"
 # The successor the rotated plant's supersede row names; no spec carries it, as none carries the base's.
@@ -1487,16 +1540,20 @@ def add_plant(fx, plant):
         folder = f"memory/builds/{build}/"
         spec = f"{folder}spec/2026-10-21-spec-{cu}.md"
         ids = " ".join(v[2] for v in CUTOFF_PLANTS.values() if v[0] == build)
-        readme = f"---\nslug: {build}\nopened: {opened}\nids: {ids}\n---\n\n# {build} — a fixture build of no chain\n"
+        readme = CUTOFF_READMES.get(plant, "---\nslug: {build}\nopened: {opened}\nids: {ids}\n---\n\n"
+                                           "# {build} — a fixture build of no chain\n").format(build=build,
+                                                                                            opened=opened, ids=ids)
         fx.write_commit({folder + "README.md": readme, spec: fx.render_spec(cu, 1)}, f"spec({build}): {cu} rev-1",
                         ["Pass: none"])
         fx.write_commit({f"{FIXTURE_ROUTED}fix-{cu}.txt": "built\n"}, f"build {cu} from its spec", [f"Pass: {cu}"])
-        files = {spec: fx.render_spec(cu, 2, line="the fixture line, revised after its pass")}
-        if plant == "cutoff-recorded":
+        files = {} if plant == "cutoff-unfolded" else {
+            spec: fx.render_spec(cu, 2, line="the fixture line, revised after its pass")}
+        if plant in ("cutoff-recorded", "cutoff-unfolded"):
             path, text = fx.render_record(cu, f"`{cu}@rev-1` [acceptance]", "author", hand="spec-to-code",
                                           follow="usage spec-revised")
             files[folder + path[len(TN):]] = text
-        fx.write_commit(files, f"spec({build}): {cu} rev-2", ["Pass: none"])
+        fx.write_commit(files, f"spec({build}): {cu} rev-2" if spec in files else f"records({build}): {cu}'s record",
+                        ["Pass: none"])
 
 
 def build_fixture(root, plants):
@@ -1521,7 +1578,7 @@ def build_fixture(root, plants):
     if "unmeasured-specs" not in plants:
         add_base(fx)
         for p in plants:
-            if p not in UNMEASURED_PLANTS:
+            if p not in DESIGN_KEY_PLANTS:
                 add_plant(fx, p)
     fx.write_tree()
     return fx
@@ -1619,7 +1676,10 @@ PLANT_EXITS = dict({p: 1 for p in ("baseline", "clause", "subject-pass", "two-br
                                      "amended-joined", "approver", "defer", "fix-record", "audit-nopin",
                                      "below-risk", "owner-cause", "status-only", "subject-trailer", "rotated",
                                      "spec-notes", "audit-fold", "audit-fold-pass", "cutoff-recorded",
-                                     "cutoff-before")},
+                                     "cutoff-before", "cutoff-nofm",
+                                     # the join alone renders no unfolded record: its host exits 1, the
+                                     # cutoff host arm's (TOOL-dFreeFlow-14 S3)
+                                     "cutoff-unfolded")},
                    **{p: 2 for p in UNMEASURED_PLANTS})
 
 
@@ -1649,6 +1709,8 @@ def derive_plant_needle(plant):
             "record-late": "recorded after its departure at",
             "unmeasured-pin": f"DESIGN_BASELINE {UNMEASURED_PIN} names no commit",
             "unmeasured-specs": "reads, and no chain build of memory/design/view.md holds a spec",
+            "cutoff-stale": f"memory/builds/{CUTOFF_PLANTS['cutoff-stale'][0]}/README.md opens a front-matter header "
+                            "that does not parse",
             "pipe-after": "After holds a `|`: the as-built view renders **After:** as the Text cell",
             "subject-trailer": f"at {SUBJECT_TRAILER_Y}@rev-1 (spec-revised): joins ",
             "rotated": f"at {u}@rev-1 (spec-revised): joins ",
@@ -2032,19 +2094,28 @@ def run_plant_arms(resolve=None):
                     # its recorded twin leaves it 0, and so does a chain member no record joins; a build
                     # opened the day before the cutoff is no member at all. Red against `read_cutoff_builds`
                     # returning no build, under which the unrecorded plant's host exits 0.
+                    # TOOL-dFreeFlow-14 S3 S9: an unfolded record moves it to 1 with no member, naming the record
+                    # and its address, red with the host's call of `read_unfolded_records` removed; a README with
+                    # no front matter is no cutoff build, read as `cutoff-before` is, red with that handler raising.
                     cu = CUTOFF_PLANTS.get(plant, (None, None, PLANT_UNITS.get(plant)))[2]
                     try:
                         rc, host = routed_commits.check_routed_commits(fx.root, {"GATE_PUSH_BASE": fx.read_sha(fx.base)})
                     except routed_commits.Refusal as exc:
                         rc, host = 2, [str(exc)]
                     out = "\n".join(host)
-                    want = 1 if plant == "cutoff-unrecorded" else 0
+                    want = 1 if plant in ("cutoff-unrecorded", "cutoff-unfolded") else 0
+                    outside = plant in ("cutoff-before", "cutoff-nofm")
                     named = any(cu in m["address"] for m in result["members"])
-                    arms.append((rc == want and named == (plant != "cutoff-before")
+                    arms.append((rc == want and named == (not outside and plant != "cutoff-unfolded")
                                  and (plant != "cutoff-unrecorded" or f"no deviation record joins it, {cu}@rev-1" in out)
-                                 and (plant not in CUTOFF_PLANTS or result["facts"]["cutoff"] == (plant != "cutoff-before")),
+                                 and (plant != "cutoff-unfolded" or any(
+                                     UNFOLDED_NEEDLE in ln and f"-build-{cu}-deviation-" in ln
+                                     and f"departs from {cu}@rev-1 and " in ln for ln in host))
+                                 and (plant not in CUTOFF_PLANTS or result["facts"]["cutoff"] == (not outside)),
                                  f"TOOL-dFreeFlow-2 AC9 plant {plant}: the host exits {want}"
-                                 + (", no member naming " + cu if plant == "cutoff-before" else ", its member at " + cu),
+                                 + (", no member naming " + cu if outside else ", naming its record "
+                                    f"`{UNFOLDED_NEEDLE}` at {cu}@rev-1" if plant == "cutoff-unfolded"
+                                    else ", its member at " + cu),
                                  f"exit {rc}; cutoff builds {result['facts']['cutoff']}\n{out}"))
                 if plant in RISK_PLANTS:
                     lines, findings = render_lines(result, "refuse", "author-recorded", f"plant {plant} · ", commit)

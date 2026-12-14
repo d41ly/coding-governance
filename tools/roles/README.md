@@ -865,7 +865,12 @@ R10. R5 also measures every role's whole static block, `render_static_block`'s b
 `## Charter`, its granted gate legs and its registry envelopes, against the role's `budget`
 front-matter key, the byte ceiling a role file declares, `agent: false` roles included; a role with no
 `budget` reds by name, and the `role-body` cap's `budgets.enforce` mode makes a breach a defect or a
-`BUDGET WARN` line (TOOL-dBoundRoles-15). The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
+`BUDGET WARN` line (TOOL-dBoundRoles-15). Under `warn`, R5's growth rule still reds a role over its budget
+whose source grew since the compare base, `budgets.py`'s policy module's `resolve_compare_base` read once, the
+source measured at the base and in the tree with its `budget:` line dropped and carriage returns removed, so a
+raised budget is never growth; the defect names both byte counts and the base, and a base that does not resolve
+adds `growth not graded: <why>` to the warn line, which is why the leg declares `reads.base`
+(TOOL-dFreeFlow-14 S5). The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
 `unenforced — <why>` clause, reds as R13, as does a `never` entry naming no enforcer, a script no
 kit holds or a leg the manifest lacks; a writer role whose `output` lacks its class's folder reds
 as R14. The workflow table is joined with the loop definition by workflow name, both ways, as R6: a

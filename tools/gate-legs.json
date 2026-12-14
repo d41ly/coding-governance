@@ -1652,6 +1652,9 @@
       "python",
       "{prefix}/roles/check_roles.py"
     ],
+    "reads": {
+      "base": "R5 reads the role sources at the compare base to grade an over-budget role's growth under warn (TOOL-dFreeFlow-14 S5)."
+    },
     "chunk": "declarations",
     "subject": "repo",
     "ceiling": 120,

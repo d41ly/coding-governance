@@ -1387,6 +1387,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     # slot is the frame's (TOOL-dBoundRoles-23 S1), and the role's parsed return template feeds slots 6 and 9.
     # TOOL-dBoundRoles-24 S3: the keys of the facts this work order hands, each added where its block is placed
     blocks, absent, reasons, handed_keys = [], [], [], set()
+    # TOOL-dFreeFlow-14 S1: the `reads` keys whose block this loop appended, the set the item loop's skip tests
+    handed_reads = set()
     try:
         template = lib.parse_return_template(keys.get("return"))
     except lib.RolesError:   # the catalogue checker's R2 names it; the frame then states no bound and no set
@@ -1397,6 +1399,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         if key in pointers and not check_placeholder(v):
             # TOOL-dFreeFlow-4 S4: a route or pointer line is authored text under its heading, no fact line above it
             blocks.append((FRAME_BLOCK_SLOTS.get("### " + key, "material"), "### %s\n\n%s" % (key, v), None))
+            handed_reads.add(key)
             continue
         if not check_placeholder(v):
             # TOOL-dBoundRoles-13 S3: the fact line, then the content, under the `reads` key's heading; the content
@@ -1412,6 +1415,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
             part = "### %s\n\n%s\n\n%s" % (key, lib.render_fact_line(fact, root), v if typed else fence)
             # TOOL-dBoundRoles-23 S1: each block carries its frame slot and its handed fences
             blocks.append((FRAME_BLOCK_SLOTS.get("### " + key, "material"), part, None if typed else [(0, fence)]))
+            handed_reads.add(key)
             continue
         src, path = sources[key.split(":")[0]]
         what = ("no %s: %s" % (src, why[src])) if why.get(src) else (
@@ -1430,12 +1434,13 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         # TOOL-dBoundRoles-3 S2: each input of the item handed as content under its own level-3 heading, a `reads`
         # key spelled as its `field.` tag, its fact line two below; one it cannot resolve refuses or is not supplied.
         # TOOL-dFreeFlow-4 S5: an input the role's `reads` blocks already handed is left out, each one named, in the
-        # item's order, on the one `Handed above:` line the block opens with; a pointer key is authored, unfenced
-        read_keys = {k.rstrip("?") for k in reads}
+        # item's order, on the one `Handed above:` line the block opens with; a pointer key is authored, unfenced.
+        # TOOL-dFreeFlow-14 S1: the skip tests the keys whose block was handed, never the declared `reads`, so an
+        # unresolved key falls through to the refusal or the `Not supplied, optional:` line below
         above, subs, fences = [], [], []
         for k in item_keys:
             key = k.rstrip("?")
-            if key in read_keys:
+            if key in handed_reads:
                 above.append(key)
                 continue
             head = lib.derive_field_tag(key) if key in lib.READ_KEYS else key

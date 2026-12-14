@@ -1512,6 +1512,8 @@ has    "FF3 AC6 ...orders a record whose Goal opens FOLD:" "$f" 'Its Goal opens 
 has    "FF3 AC6 ...renders the spec writer on the unit's own spec" "$f" "\`--input spec=$FF3_SPEC --input prompt=<that record>\`"
 has    "FF3 AC6 ...commits the two paths under Pass: none" "$f" 'ending in the trailer block `Pass: none` beside `Co-Authored-By:`'
 has    "FF3 AC6 ...beside the next dispatch" "$f" 'beside the next dispatch, never before it'
+# TOOL-dFreeFlow-14 AC3: the last unit's route. RED with the clause cut from the fold text.
+has    "FF14 AC3 ...or before the build's close where no dispatch follows" "$f" "never before it, or before the build's close where no dispatch follows. List them"
 hasnt_ "FF3 AC6 ...with no merge-back clause where no passBase travels" "$f" 'merged back'
 has    "FF3 AC6 the log says the fold is ordered" "$o" 'log:unit A-tBFix-1: fold: ordered'
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" '')" '{"build":{"committed":false,"sha":"","why":"w","summary":"s"}}' "$C")
@@ -1526,7 +1528,7 @@ o=$(run_wf "$(printf "$CHILD_FF3" 'mem/builds/tOther/spec/s1.md' '')" "$FF3_OK" 
 hasnt_ "FF3 AC7 a spec in another build's folder carries no fold" "$o" '"fold":'
 o=$(run_wf "$(printf "$CHILD_FF3" "$FF3_SPEC" ',"passBase":"fedcba9","writes":"w"')" "$FF3_OK" "$C")
 has    "FF3 AC7 with passBase the range opens at passBase" "$(read_fold "$o")" "--diff-filter=A fedcba9 $FF3_SHA -- "
-has    "FF3 AC7 ...once the pass's worktree is merged back" "$(read_fold "$o")" "never before it, once the pass's worktree is merged back."
+has    "FF3 AC7 ...once the pass's worktree is merged back" "$(read_fold "$o")" "where no dispatch follows, once the pass's worktree is merged back."
 # AC8: inside a build folder, where `fold` and `nextAction` share `passFrom`, each base case reads as it
 # did before the share: the builder's base, the fallback for none and for one prefixing the pass
 # commit, and passBase.
@@ -3571,6 +3573,22 @@ same   "FF2 AC3 ...and with passBase, prompt and options too" \
   "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep -E '^(promptjson|type|isolation):')" \
   "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | grep -E '^(promptjson|type|isolation):')"
 rm -f "$_ff2b"
+# TOOL-dFreeFlow-14 AC15 - the passBase paragraph's proceed-recorded value, the row the hand-back one above
+# lacked a twin of: the prompt admits the unit's own deviation records under the fixture build's build/
+# folder. RED with the ternary collapsed to the hand-back text.
+_p=$(run_wf "${FF2_PR/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep '^prompt:')
+has    "FF14 AC15 proceed-recorded with passBase: the prompt admits the unit's own deviation records" "$_p" \
+  "Write no path outside it but this unit's own deviation records, \`mem/builds/tBFix/build/<date>-build-A-tBFix-1-deviation-<n>.md\`."
+hasnt_ "FF14 AC15 ...and not the hand-back sentence" "$_p" "Write no path outside it. Where"
+# TOOL-dFreeFlow-14 AC16 - ONE BUILD FOLDER: a spec path opening at `builds/`, with no memory-root prefix, is read
+# inside its build folder as the record prefix reads it, so the fold is ordered over that folder. RED with
+# `buildDir` derived from `indexOf('/builds/')`, under which no fold is returned and the log says the path lies
+# under no builds/tBFix/ folder.
+_ff14r=${FF2_PR//'mem/builds/tBFix/spec/s1.md'/'builds/tBFix/spec/s1.md'}
+o=$(run_wf "$_ff14r" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}' "$C")
+has    "FF14 AC16 a root-level spec path folds over builds/tBFix/" "$(printf '%s\n' "$o" | grep '^RESULT')" \
+  "':(glob)builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md'"
+has    "FF14 AC16 ...and the log says the fold is ordered" "$o" 'log:unit A-tBFix-1: fold: ordered'
 o=$(run_wf "$_ff2n" '{}' "$C")
 has    "FF2 AC4 a typed call with no divergence throws naming the read that fills it" "$o" 'THROW unattended-unit: args must carry `divergence` where `roles.builder` travels: the value `policy.py get build.divergence`'
 hasnt_ "FF2 AC4 ...before any spawn" "$o" "agent:"
@@ -4536,7 +4554,9 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # not measured by a run: the pass that wrote it runs no suite.
 # RAISED 1116 -> 1136 by TOOL-dFreeFlow-3: its 20 `FF3` rows, AC6's seven, AC7's eight and AC8's five.
 # Counted by reading, not measured by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1136
+# RAISED 1136 -> 1141 by TOOL-dFreeFlow-14: its 5 `FF14` rows, AC3's one, AC15's two and AC16's two.
+# Counted by reading, not measured by a run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1141
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The
