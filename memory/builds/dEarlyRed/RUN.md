@@ -96,3 +96,7 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T18:57:19Z rescope · item add TOOL-dEarlyRed-9 · reason closing review round 1 H2 (finding 3): the attribution cache can be planted to pass an own regression as INHERITED
 
 2026-12-14T18:57:23Z rescope · item add TOOL-dEarlyRed-10 · reason closing review round 1 H3 (finding 11): gate-guard suite arm GR4 can never fail, its fixture lacking the runner it excludes
+
+2026-12-14T19:37:41Z dispatch · item 10c6f821 TOOL-dEarlyRed-8 · reason tools/run-gates/run-gates.sh tools/run-gates/run-gates.test.sh tools/run-gates/README.md help/bar-attribution.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-8.md
+
+2026-12-14T19:38:42Z dispatch · item 10c6f821 TOOL-dEarlyRed-10 · reason tools/unattended/gate-guard.test.sh memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-10-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-10.md

@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-10 — gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-1 · base 4fb28718 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-1 · base 4fb28718 · streams tooling
 
 <!-- gen:spec-records -->
 

@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-8 — a cached hit at R judges a silent red leg as a live R run does, so it reads DEAD PROBE and never INHERITED
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 4fb28718 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 4fb28718 · streams tooling
 
 <!-- gen:spec-records -->
 
