@@ -3603,6 +3603,12 @@ hasnt_ "FF2 AC5 hand-back: the return carries no deviations key" "$(printf '%s\n
 # ---- control, the same prompt over the text with its fence lines dropped. WHAT IT DOES NOT CHECK: a facts list an
 # ---- older roles kit printed, which the harness still hands as it stands.
 DBR92=$(mktemp -d); git init -q "$DBR92"; printf 'MEMORY_ROOT=mem\n' > "$DBR92/.memory-tree.conf"
+# TOOL-dFreeFlow-4: the cut's subject is the brief's copied text, so the tree commits `roles.handoff-inputs = "content"`
+# on `main`, the landed revision `policy.py get` reads in a tree with no remote; under the key's default, `reference`,
+# `facts` hands each file as one reference line and no `## Task` of the brief reaches the prompt.
+mkdir -p "$DBR92/.governance" && printf '%s\n' 'roles.handoff-inputs = "content"' > "$DBR92/.governance/policy.toml"
+( unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$DBR92" && git symbolic-ref HEAD refs/heads/main && git add .governance/policy.toml \
+  && git -c user.name=fx -c user.email=fx@fx commit -q --no-verify -m policy ) >/dev/null 2>&1
 mkdir -p "$DBR92/mem/builds/tBFix/prompts" "$DBR92/mem/builds/tBFix/spec" "$DBR92/sess/subagents"
 printf '%s\n' 'The brief.' '' '## Task' '' '### allowance' '' '- handed/' '' '````' 'x' '````' > "$DBR92/mem/builds/tBFix/prompts/b.md"
 printf '%s\n' '# A-tBFix-1' '' 'The spec line.' > "$DBR92/mem/builds/tBFix/spec/s.md"

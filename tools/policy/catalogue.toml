@@ -1569,6 +1569,14 @@ default = "handed"
 owner = "dFurnishedOrders"
 
 [[key]]
+name = "roles.handoff-inputs"
+allowed = ["reference", "content"]
+default = "reference"
+summary = "How a rendered handoff hands its spec and its brief, and the session card: by reference, each file as its pinned blob and one line telling the role to read it, the card neither copied nor pinned, so a card change re-renders nothing; or as content, each file and the card copied into the task, as before this key."
+usage = 'roles.handoff-inputs = "content"'
+owner = "dFreeFlow"
+
+[[key]]
 name = "memory.default-load"
 allowed = ["card", "card-and-live", "card-and-map"]
 default = "card-and-map"

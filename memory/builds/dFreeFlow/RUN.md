@@ -70,3 +70,6 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T03:11:08Z brief · item TOOL-dFreeFlow-4 · reason d500de0f0a07 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md
 
 2026-12-14T03:13:11Z dispatch · item a5868d60 TOOL-dFreeFlow-4 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/catalogue.toml tools/policy/presets.toml .governance/policy.json help/reference/policy.md help/roles.md
+2026-12-14T03:56:20Z draw · re-dispatch · TOOL-dFreeFlow-4 · 9/12 · 20261214T035620Z-3daf06
+
+2026-12-14T03:56:20Z dispatch · item 7ee83bc3 TOOL-dFreeFlow-4 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/catalogue.toml tools/policy/presets.toml .governance/policy.json help/reference/policy.md help/roles.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-4-1-acceptance-ledger.md memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-4.md tools/workflows/unattended-build.test.sh

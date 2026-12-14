@@ -1,11 +1,16 @@
 # TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dFreeFlow-4-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dFreeFlow-4-deviation-2.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-deviation-2.md) | deviation | — |
+| [2026-12-14-build-TOOL-dFreeFlow-4-deviation-3.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-deviation-3.md) | deviation | — |
+| [2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md) | deviation | — |
+| [2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md](../build/2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md) | log | — |

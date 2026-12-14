@@ -201,6 +201,26 @@ order the inputs were given, each `text` inside its handed fence, refusing as `r
 holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
 a fact is true, only where it was cut from; a `cmd:` key is never re-run.
 
+**The handoff by reference** (TOOL-dFreeFlow-4). The policy key `roles.handoff-inputs` chooses what the
+two verbs hand for a path input and the card, read once per `render` and once per `facts` by
+`handoff.read_handoff_mode` with its catalogue default; no policy kit reads `reference`, and any other
+value refuses naming the key. Under `reference`, the default, `input:spec` and `input:prompt` keep the
+`record:` fact line above and hand, inside the fence, one line in place of the file: `Handed by reference,
+not copied: read <path> whole before you act on it; the fact key above names the blob it was cut at.`
+`derive_input_facts` makes that cut, so `facts` prints the same fenced line and the unit harness hands it
+unedited. The card is neither copied nor pinned: no key is cut from it and the task carries no `## Card`
+block, so appending to the card no longer refuses a rendered handoff. `card:route` is the derived line
+`build <slug> · unit <unit> · spec <path>`, `-` for a missing unit or spec, card or no card; any other
+`card:` or `task:` value the card holds is one line naming the section or field and the card's path. Both
+are authored text with no fact line, and the card is resolved only where such a pointer needs its path,
+so the builder's render runs no kickoff checker. A `brief:` value, `input:code`, `upstream:rows` and
+`input:work-order` are content under both values. Under `content` the render is the one before the key,
+byte for byte: set `roles.handoff-inputs = "content"` in `.governance/policy.toml` to keep it. What
+`reference` does not check: that the role reads the file the line names, that the file is unchanged
+between the spawn and that read (on the harness route no spawn guard re-cuts it, as before), and that a
+pointer's card still holds its section when the role reads it. The session card still reaches every
+spawned agent through the hooks kit's SubagentStart context, its path and its `## route` lines.
+
 **The builder's divergence rule** (TOOL-dFreeFlow-2). `gov-builder`'s text states what it does where its
 spec and the code disagree under each value of the policy key `build.divergence`, which its task names:
 under `proceed-recorded`, the default, it builds what the spec's goal and acceptance criteria require,
@@ -288,7 +308,9 @@ another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, an
 task then closes, after the `reads` blocks, with the five blocks of `roles_lib.WORK_ORDER_BLOCKS`: `### item`
 (the tag, its step and its outcome set), `### inputs` (each of the item's inputs handed as content, one
 sub-block each on a level-3 `### <field tag>` heading with its fact line two lines below, an optional one
-the render cannot resolve named on the `Not supplied` line), `### allowance`, `### return` (the item's
+the render cannot resolve named on the `Not supplied` line, and an input the role's `reads` blocks already
+handed left out, each named in the item's order on the one ``Handed above: `<key>`.`` line the block then
+opens with, TOOL-dFreeFlow-4), `### allowance`, `### return` (the item's
 resolved `returns`) and `### witness` (its witness class and `by`). They sit inside `## Task`, so the
 marker's `task-sha` covers them. THE ALLOWANCE RULE: `roles_lib.derive_allowance` turns the item's write
 class into repo-relative path prefixes, read from `WRITE_FOLDERS` with `{{MEMORY_ROOT}}` and `<slug>`

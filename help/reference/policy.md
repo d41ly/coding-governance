@@ -373,6 +373,14 @@ What the render gate does with the list of instruction files not yet rendered fr
 instructions.legacy = "refuse"
 ```
 
+## `roles.handoff-inputs`
+<!-- usage: policy:roles.handoff-inputs 5327d65e -->
+How a rendered handoff hands its spec and its brief, and the session card: by reference, each file as its pinned blob and one line telling the role to read it, the card neither copied nor pinned, so a card change re-renders nothing; or as content, each file and the card copied into the task, as before this key.
+
+```text
+roles.handoff-inputs = "content"
+```
+
 ## `memory.code-languages`
 <!-- usage: policy:memory.code-languages f7fa6adb -->
 Which extractors the code record reads a tree with: builtin takes Python, shell and JavaScript definitions and calls and every other file at file level, builtin+ctags adds the definitions of every other language from the ctags on PATH, and ctags takes every language's definitions from it, the built-in extractors still giving calls; under either ctags value a missing ctags stops the run.

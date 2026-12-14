@@ -51,8 +51,19 @@ reference; this page is the short version.
    `used`, `bypassed` or `not-applicable` in its return. Without `--upstream` the task names the key as
    not supplied; for a role not reading it, `--upstream` is refused. A required input that is missing
    or still a placeholder refuses by name. The prompt carries no charter text: the charter rides once, in the agent file.
-   Every value is handed as its content, never as a path the agent must open: `--input spec=<path>`
-   and `--input prompt=<path>` hand the file's text. Each block opens with one fact line,
+   What a render hands for the spec, the brief and the session card is the policy key
+   `roles.handoff-inputs`. Under `reference`, the default in every preset, `--input spec=<path>` and
+   `--input prompt=<path>` are each handed as the fact line pinning the file's blob and one line
+   inside the fence telling the agent to read that file whole, never a copy of it; the card is
+   neither copied nor pinned, so the task carries no `## Card` block, `card:route` is the line
+   `build <slug> · unit <unit> · spec <path>`, and any other card or task field the role reads is one
+   line naming the card's path and the section to read. Appending to your card then no longer refuses
+   a rendered handoff, while a spec that moved after the render is still refused at the spawn. Under
+   `content`, every value is handed as its content, as before the key: set `roles.handoff-inputs =
+   "content"` in `.governance/policy.toml` to keep the copies. Under `reference` nothing checks that the
+   agent reads the file, that the file is unchanged when it does, or that the card still holds the
+   section a pointer names. A brief section, `input:code` and the upstream rows are content under both.
+   Each handed block opens with one fact line,
    `<!-- gov:fact key=<key> class=<class> -->`. The key names what the value was cut from:
    `record:<path>@<12 hex>` for a record or the card, `blob:<path>@<12 hex>:1-<n>` for `input:code`,
    `cmd:` for a typed argument. The class, `witnessed`, `decided` or `claimed`, is derived from the key
@@ -78,7 +89,8 @@ reference; this page is the short version.
    for it. The item must be declared there and its actor must be the role you render, else it is
    refused and nothing is written; so is a render with no loop kit installed. The task then ends
    with five blocks: `### item` (the tag, its step and its outcomes), `### inputs` (each input the
-   item reads, handed as content under its own heading), `### allowance` (the paths the role may
+   item reads, handed under its own heading, but one the blocks above already handed, which the
+   block names on one `Handed above:` line instead), `### allowance` (the paths the role may
    write), `### return` (what to hand back) and `### witness` (what proves the work was done). The
    allowance follows the role's write class: a role writing specs gets the build's `spec/` folder,
    one writing reviews its `reviews/` folder, one writing records the memory root, and an item
