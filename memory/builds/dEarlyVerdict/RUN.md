@@ -50,3 +50,10 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T16:21:57Z draw · re-dispatch · TOOL-dEarlyVerdict-2 · 4/20 · 20261214T162157Z-1870fe
 
 2026-12-14T16:21:57Z dispatch · item a8ca3916 TOOL-dEarlyVerdict-2 · reason memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-2.md
+
+2026-12-14T16:50:19Z dispatch · item aef96bf9 TOOL-dEarlyVerdict-3 · reason tools/memory-tree/deviation_join.py tools/memory-tree/README.md help/deviation-close.md
+
+2026-12-14T16:50:59Z brief · item TOOL-dEarlyVerdict-3 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+2026-12-14T17:02:04Z draw · re-dispatch · TOOL-dEarlyVerdict-3 · 5/20 · 20261214T170204Z-ba9f30
+
+2026-12-14T17:02:04Z dispatch · item aef96bf9 TOOL-dEarlyVerdict-3 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-3-1-acceptance-ledger.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-3.md memory/map/generated/symbols.json

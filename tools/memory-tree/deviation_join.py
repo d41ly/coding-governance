@@ -45,6 +45,14 @@ generated region are stripped, the strip being the unattended kit's `GEN_REGION_
 caller injects (`read_gen_region_awk`, TOOL-dTrueNorth-12). The strip resolves as the population's
 first act, once per process, so a kit that does not resolve is nothing measured whatever the history
 holds: a population read without it would count a status-only revision as a member.
+Both revision arms, and the staged verb, compare the two stripped texts in their citation form, the
+normalisation `derive_cited_form` (TOOL-dEarlyVerdict-3): it drops a `(PINNED …)` or `(DERIVED …)`
+parenthesis, a parenthesis holding one backticked `path:n`, `path@oid:n` or `path#symbol`, a backticked
+`path:n` or `path@oid:n`, a sha of 7 to 40 lowercase hex holding a letter and a digit, and the bare marks,
+each with the whitespace before it, then squeezes whitespace, so a re-pin moving no value is no revision.
+In the citation form a changed figure stays material, and so does every other changed word: a digit run
+outside a dropped form is kept. It does not see a word changed inside a dropped parenthesis, a sha written as a design value, or a
+whitespace-only change; a digits-only sha, an extensionless path and a bare `path#symbol` stay material.
 Both revision arms also exempt an audit's own fold, asked of `design_lib.check_audit_fold` once per
 material revision before either arm appends a member, so a fold joins neither (TOOL-dFoldedAudit-6
 S2): a commit moving the header, every revision it moved holding a §9 entry citing, by file stem, a
@@ -583,9 +591,35 @@ def extract_authored_set(texts):
         extract_authored(t)
 
 
+# THE CITATION FORM (TOOL-dEarlyVerdict-3 S1): what a re-pin moves and no figure is. `_PATH` is the pinned-facts
+# arm's path shape (`writing_practice.derive_facts`), `_HEX` an abbreviated or full object id. The forms, tried
+# in this order: a `(PINNED …)` or `(DERIVED …)` parenthesis holding no other parenthesis and no blank line; a
+# parenthesis holding one backticked `path:n`, `path@oid:n` or `path#symbol` and nothing else; a backticked
+# `path:n` or `path@oid:n` anywhere; a sha of 7 to 40 lowercase hex holding a letter and a digit, bare or
+# backticked; and the marks `PINNED` and `DERIVED` alone. Each is taken with the whitespace run before it.
+_PATH = r"[A-Za-z0-9_./-]+\.[A-Za-z0-9]+"
+_HEX = r"[0-9a-f]{7,40}"
+CITATION_FORM = re.compile(r"\s*(?:" + "|".join((
+    r"\((?:PINNED|DERIVED)\b(?:[^()\n]|\n(?![ \t]*\n))*\)",
+    r"\([ \t]*`" + _PATH + r"(?:(?:@" + _HEX + r")?:\d+(?:-\d+)?|#[A-Za-z_][A-Za-z0-9_.]*)`[ \t]*\)",
+    r"`" + _PATH + r"(?:@" + _HEX + r")?:\d+(?:-\d+)?`",
+    r"(`?)(?<![A-Za-z0-9_])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])" + _HEX + r"(?![A-Za-z0-9_])\1",
+    r"\b(?:PINNED|DERIVED)\b")) + r")")
+
+
+def derive_cited_form(text):
+    """`text`, `extract_authored`'s bytes or a string, as a string less every `CITATION_FORM` match and the
+    whitespace run before it, every remaining whitespace run squeezed to one space and both ends stripped. A
+    digit run outside a dropped form is kept, and so is every word, so a changed figure still differs."""
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", "replace")
+    return " ".join(CITATION_FORM.sub("", text).split())
+
+
 def check_material(before, after):
-    """True when a revision changes text outside its `**Status:**` line and every generated region."""
-    return extract_authored(before) != extract_authored(after)
+    """True when a revision changes text outside its `**Status:**` line, every generated region and
+    every citation form `derive_cited_form` drops."""
+    return derive_cited_form(extract_authored(before)) != derive_cited_form(extract_authored(after))
 
 
 def read_header_rev(text, hdr):
@@ -1133,8 +1167,8 @@ def check_staged_specs(root, conf, index):
                 lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and its header moves from rev-{rev} to "
                              f"rev-{now if now is not None else '?'}, a revision the push grades")
             elif not check_material(head, staged):
-                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and the edit changes only its status line "
-                             "or a generated region, which is not material")
+                lines.append(f"{SAY}: admitted — {p} is {token} at HEAD and the edit changes only its status line, "
+                             "a generated region or a citation form, which is not material")
             else:
                 candidates.append((p, token, rev, head))
         admitted = frozen - len(candidates)
@@ -1236,7 +1270,8 @@ PLANTS = ("baseline", "clause", "subject-pass", "pass-none", "status-flip", "two
           "audit-fold-norev",                                # TOOL-dFoldedAudit-6's
           "audit-fold-closed",                               # TOOL-dFoldedAudit-15's
           "cutoff-unrecorded", "cutoff-recorded", "cutoff-before",   # TOOL-dFreeFlow-2's
-          "cutoff-unfolded", "cutoff-nofm") + UNMEASURED_PLANTS      # with `cutoff-stale`, TOOL-dFreeFlow-14's
+          "cutoff-unfolded", "cutoff-nofm",                  # with `cutoff-stale`, TOOL-dFreeFlow-14's
+          "cite-only", "cite-figure") + UNMEASURED_PLANTS    # TOOL-dEarlyVerdict-3's
 # TOOL-dFreeFlow-2 S6: the fixture conf's DEVIATION_BUILDS_CUTOFF, and each cutoff plant's non-chain build,
 # the `opened:` its README carries and the unit it specs, passes and revises after the pass. `cutoff-recorded`
 # writes its record in the revising commit; `cutoff-before`'s build opened the day before the cutoff.
@@ -1283,7 +1318,12 @@ PLANT_UNITS = {p: f"FIX-dTrueNorth-{n}" for n, p in enumerate(
      "fix-record", "audit-nopin", "record-late", "pass-revision", "status-only", "malformed-field",
      "malformed-risk", "malformed-follow", "duplicate-n", "malformed-supersedes", "subject-trailer",
      "pipe-after", "rotated", "spec-notes", "audit-fold", "audit-fold-pass", "audit-fold-stranger",
-     "audit-fold-foreign", "audit-fold-norev", "audit-fold-closed"), 10)}
+     "audit-fold-foreign", "audit-fold-norev", "audit-fold-closed", "cite-only", "cite-figure"), 10)}
+# TOOL-dEarlyVerdict-3 S3: the section 5 line a cite plant's spec holds at its pass, and each plant's revision of
+# it: `cite-only` re-pins the figure's citation, wrapped onto a second line, and `cite-figure` changes the figure.
+CITE_SECTION = "\n## 5. Production-readiness checklist\n\n- **risks** — the table is {}"
+CITE_LINES = {None: "12 rows (PINNED, measured).", "cite-only": "12 rows\n  (PINNED: memory/x.md@0123abc:9).",
+              "cite-figure": "13 rows (PINNED, measured)."}
 DECISIONS_TEXT = "\n".join([
     "# Decisions", "",
     "- FIX-dClosedLoop-2 · the spec-run close by carry-forward, and dTrueNorth's extra unit FIX-dTrueNorth-99 approved "
@@ -1657,6 +1697,12 @@ def add_plant(fx, plant):
         fx.write_spec(u, 2, line="the fixture line, folded", extra=log)
         if plant == "audit-fold-norev":
             fx.write_spec(u, 2, line="the fixture line, edited in place", extra=log)
+    elif plant in ("cite-only", "cite-figure"):
+        # TOOL-dEarlyVerdict-3 S3: the spec passed, then revised in place, its header unmoved as a re-pin
+        # leaves it. Only the citation form moves in `cite-only`, so it is no member; `cite-figure`'s is one.
+        fx.write_spec(u, 1, extra=CITE_SECTION.format(CITE_LINES[None]))
+        fx.write_pass(u)
+        fx.write_spec(u, 1, extra=CITE_SECTION.format(CITE_LINES[plant]))
     elif plant in CUTOFF_PLANTS:
         # TOOL-dFreeFlow-2 S6: a build of no chain, its README opened on or before the cutoff, whose unit's
         # spec is revised after its first pass. Both dFixC plants write one README text, so they compose.
@@ -1795,12 +1841,12 @@ PLANT_EXITS = dict({p: 1 for p in ("baseline", "clause", "subject-pass", "two-br
                                    "malformed-field", "malformed-risk", "malformed-follow",
                                    "malformed-supersedes", "duplicate-n", "record-late", "pipe-after",
                                    "audit-fold-stranger", "audit-fold-foreign", "audit-fold-norev",
-                                   "audit-fold-closed", "cutoff-unrecorded")},
+                                   "audit-fold-closed", "cutoff-unrecorded", "cite-figure")},
                    **{p: 0 for p in ("pass-none", "status-flip", "header-rev", "gen", "status-gen", "quote",
                                      "amended-joined", "approver", "defer", "fix-record", "audit-nopin",
                                      "below-risk", "owner-cause", "status-only", "subject-trailer", "rotated",
                                      "spec-notes", "audit-fold", "audit-fold-pass", "cutoff-recorded",
-                                     "cutoff-before", "cutoff-nofm",
+                                     "cutoff-before", "cutoff-nofm", "cite-only",
                                      # the join alone renders no unfolded record: its host exits 1, the
                                      # cutoff host arm's (TOOL-dFreeFlow-14 S3)
                                      "cutoff-unfolded")},
@@ -1840,6 +1886,7 @@ def derive_plant_needle(plant):
             "rotated": f"at {u}@rev-1 (spec-revised): joins ",
             "cutoff-unrecorded": f"at {CUTOFF_PLANTS['cutoff-unrecorded'][2]}@rev-1 (spec-revised): {nobody}",
             "cutoff-recorded": f"at {CUTOFF_PLANTS['cutoff-recorded'][2]}@rev-1 (spec-revised): joins ",
+            "cite-figure": f"at {u}@rev-1 (spec-revised): {nobody}",
             "below-risk": "below owner, the least approver its risk loosening requires",
             "owner-cause": "below owner, the least approver its cause owner ruling requires"}.get(plant)
 
@@ -2278,6 +2325,14 @@ def run_plant_arms(resolve=None):
                                  f"and of no {x}", "\n".join(lines)))
                 if plant == "rotated":
                     arms.append(check_rotated_dates(fx, result))
+                if plant in ("cite-only", "cite-figure"):
+                    # TOOL-dEarlyVerdict-3 AC3: the re-pinned citation is no member of its unit, the changed
+                    # figure exactly one. Red against `check_material` without `derive_cited_form`.
+                    u = PLANT_UNITS[plant]
+                    own = [m["address"] for m in result["members"] if m["address"].startswith(f"{u}@")]
+                    want_own = [] if plant == "cite-only" else [f"{u}@rev-1"]
+                    arms.append((own == want_own, f"TOOL-dEarlyVerdict-3 AC3 plant {plant}: its unit's members are "
+                                 f"{want_own}", f"members {own}"))
                 if plant == "owner-unknown-id":
                     # TOOL-dTrueNorth-31 S8 (AC8): with the same remote, a row of the cited id committed on
                     # the run branch alone is on no mainline, so the report render still refuses the

@@ -14168,6 +14168,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "derive_cited_form",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "derive_claim_ago",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"

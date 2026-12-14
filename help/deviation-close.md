@@ -88,8 +88,30 @@ departs from the spec's revision:
 deviation: REFUSED — <path> is CLOSED at HEAD, rev-<N>, and this commit changes it materially with its header revision unmoved and no deviation record in the index departing from <unit>@rev-<N>: move the header to rev-<N+1> with its revision-log line, or add the record
 ```
 
-Either remedy goes in the same commit. A status-line edit and a generated region's render are not
-material, and a record already committed counts as one in the index. When the check cannot measure,
+Either remedy goes in the same commit. A status-line edit, a generated region's render and a
+change of citation form alone are not material, and a record already committed counts as one in the
+index.
+
+### A re-pinned citation is no revision
+
+The commit check and the push read a spec's edit through one test, `check_material`. Past the status
+line and the generated regions, it compares the two texts in their citation form, `derive_cited_form`,
+which drops:
+
+- a `(PINNED …)` or `(DERIVED …)` parenthesis, with no other parenthesis or blank line inside it;
+- a parenthesis holding one backticked `path:n`, `path@oid:n` or `path#symbol` and nothing else;
+- a backticked `path:n` or `path@oid:n` anywhere;
+- a sha of 7 to 40 lowercase hex digits holding a letter and a digit, bare or backticked;
+- the words `PINNED` and `DERIVED` alone;
+
+each with the whitespace before it, and then treats every whitespace run as one space. So a figure
+re-pinned to a new citation, its value unchanged, needs no rev bump and no record. In the citation form
+a changed figure stays material, and so does every other changed word, the revision log's included.
+
+It does not see a word changed inside a dropped parenthesis, `(PINNED, node a)` against
+`(PINNED, node d)`; a sha written as a design value; or a change of whitespace alone. A sha of digits
+only, a citation whose path has no extension, and a `path#symbol` outside a parenthesis stay material,
+so a re-pin to or from one of them is still a revision. When the check cannot measure,
 the hook prints `could not run (exit 2)` and lets the commit through, and the push still grades it.
 A commit that stages no spec starts no python for it.
 
