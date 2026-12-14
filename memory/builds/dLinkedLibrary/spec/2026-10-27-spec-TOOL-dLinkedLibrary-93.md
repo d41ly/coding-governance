@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-93 — the CI decoder splits on LF alone and refuses every job of a file holding any other line break
 
-**Status:** DEFERRED · rev-3 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 35 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-3 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 35 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,6 +12,7 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-93-deviation-931.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-93-deviation-931.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-93-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-93-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-93-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-93-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-93-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-93-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-93-rev3-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-93-rev3-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 |
 
