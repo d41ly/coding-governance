@@ -290,7 +290,9 @@ def read_ci_jobs(text, path) -> list:
     `- template:`, or a plain mapping key; any other item, a mapping key opening `${{`, or a scalar on the key's line
     refuses the jobs the block applies to, in the credential's slot and scope, as `unreadable variables item <form>`,
     `<form>` `expression` for `${{` or a scalar and the item's first key otherwise; within a block the first item in
-    file order giving a reason names it (TOOL-dLinkedLibrary-81)."""
+    file order giving a reason names it (TOOL-dLinkedLibrary-81). A value on the key's line opening `[` or `{`, or a
+    list item opening one after its dash, reads `<form>` `flow`, and a value that is `[]` or `{}` declares no
+    variable and refuses nothing (TOOL-dLinkedLibrary-88)."""
     lines =[ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
     azure = path.endswith("azure-pipelines.yml")
 
@@ -391,8 +393,11 @@ def read_ci_jobs(text, path) -> list:
                      if (m.group(1) or m.group(2)) != "github_token"), None)
 
     def read_ci_credential(at, names=True):   # the first reason the `variables:` block at line `at` gives (TOOL-dLinkedLibrary-79 S2)
-        if azure and re.sub(r"(?:^|\s)#.*$", "", lines[at].split(":", 1)[1]).strip():   # a scalar on the key's line
-            return "unreadable variables item expression"   # TOOL-dLinkedLibrary-81 S2
+        value = re.sub(r"(?:^|\s)#.*$", "", lines[at].split(":", 1)[1]).strip() if azure else ""
+        if value in ("[]", "{}"):   # an empty flow collection declares no variable (TOOL-dLinkedLibrary-88 S4)
+            return None
+        if value:   # a flow value (TOOL-dLinkedLibrary-88 S1), else a scalar on the key's line (TOOL-dLinkedLibrary-81 S2)
+            return f"unreadable variables item {'flow' if value[0] in '[{' else 'expression'}"
         found = []   # [a variable's name, a group's or an unread form's reason, its lines], one per item at the first child indent
         body = [ln for ln in read_block(at)[1:] if ln.strip() and not ln.lstrip().startswith("#")]
         least = min((read_indent(ln) for ln in body), default=0)
@@ -406,8 +411,9 @@ def read_ci_jobs(text, path) -> list:
             if m:   # a group's or a template's values live outside the file, a credential whatever its name
                 found.append([None, f"unreadable credentials {m.group(1)} {m.group(2)}".rstrip(), [ln]]
                              if m.group(1) in ("group", "template") else [m.group(2), None, [ln]])
-            else:   # TOOL-dLinkedLibrary-81 S1, S2: an Azure item outside the closed set, its form `expression` or its first key
-                form = "expression" if re.match(r"^\s*(?:-\s*)?\$\{\{", ln) else re.match(r"^\s*(?:-\s*)?([^:]*)", ln).group(1)
+            else:   # TOOL-dLinkedLibrary-81 S1, S2: an Azure item outside the closed set, its form `expression`, `flow`
+                form = ("expression" if re.match(r"^\s*(?:-\s*)?\$\{\{", ln)   # (TOOL-dLinkedLibrary-88 S2) or its first key
+                        else "flow" if re.match(r"^\s*-\s*[\[{]", ln) else re.match(r"^\s*(?:-\s*)?([^:]*)", ln).group(1))
                 found.append([None, f"unreadable variables item {form.strip()}".rstrip() if azure else None, [ln]])
         for name, said, text in found:   # the first item in file order whose read gives a reason (TOOL-dLinkedLibrary-81 F2)
             refs = (next(g for g in m.groups() if g) for ln in text for m in CI_VARIABLE_RE.finditer(ln))
@@ -1263,7 +1269,8 @@ FX_CI_AZURE_PLAIN_JOBS = ("jobs:\n- job: publish\n  steps:\n  - script: ./publis
 #: a stage-level `${{ each }}` item, beside a `- name:` item it reads (TOOL-dLinkedLibrary-81 S4); and an Azure
 #: pipeline-level and a stage-level `- template:` variables item (TOOL-dLinkedLibrary-82 S4); and an Azure pipeline-level
 #: `- foo: bar` item after a readable `- name:` control and a scalar `variables:` value, the closed set's unknown-key
-#: and scalar branches (TOOL-dLinkedLibrary-87 S1, S2)
+#: and scalar branches (TOOL-dLinkedLibrary-87 S1, S2); and an Azure pipeline-level flow sequence and flow mapping value,
+#: a stage-level flow item and an empty `variables: {}` (TOOL-dLinkedLibrary-88 S5)
 FX_CI_APPLIED_BLOCKS = {
     "TOOL-dLinkedLibrary-79 AC1 variables": (
         ".gitlab-ci.yml", "variables:\n  TWINE_PASSWORD: $PYPI_TOKEN\nrelease:\n  script:\n    - ./release.sh\n",
@@ -1331,7 +1338,24 @@ FX_CI_APPLIED_BLOCKS = {
         "azure-pipelines.yml", "parameters:\n- name: vars\n  type: object\nvariables: ${{ parameters.vars }}\n"
                                + FX_CI_AZURE_PLAIN_JOBS,
         {"publish": "refused: unreadable variables item expression",
-         "test": "refused: unreadable variables item expression"})}
+         "test": "refused: unreadable variables item expression"}),
+    "TOOL-dLinkedLibrary-88 AC1": (
+        "azure-pipelines.yml", "variables: [ { group: release-vars } ]\n" + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "refused: unreadable variables item flow", "test": "refused: unreadable variables item flow"}),
+    "TOOL-dLinkedLibrary-88 AC2": (
+        "azure-pipelines.yml", "variables: { CONFIG: Release }\n" + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "refused: unreadable variables item flow", "test": "refused: unreadable variables item flow"}),
+    "TOOL-dLinkedLibrary-88 AC3": (
+        "azure-pipelines.yml", "stages:\n- stage: a\n  variables:\n  - { group: stage-vars }\n  jobs:\n"
+                               "  - job: publish_a\n    steps:\n    - script: ./publish.sh\n"
+                               "  - job: test_a\n    steps:\n    - script: npm test\n"
+                               "- stage: b\n  jobs:\n  - job: publish_b\n    steps:\n    - script: ./publish.sh\n"
+                               "  - job: test_b\n    steps:\n    - script: npm test\n",
+        {"publish_a": "refused: unreadable variables item flow", "test_a": "refused: unreadable variables item flow",
+         "publish_b": "importable", "test_b": "importable"}),
+    "TOOL-dLinkedLibrary-88 AC5": (
+        "azure-pipelines.yml", "variables: {}\n" + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "importable", "test": "importable"})}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
                                        "    permissions:\n      contents: read\n    steps:\n"
@@ -1512,8 +1536,8 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
     TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
     rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
-    TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2 and TOOL-dLinkedLibrary-87 AC1 and AC2,
-    each case of `FX_CI_APPLIED_BLOCKS` a
+    TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2, TOOL-dLinkedLibrary-87 AC1 and AC2 and
+    TOOL-dLinkedLibrary-88 AC1 to AC3 and AC5, each case of `FX_CI_APPLIED_BLOCKS` a
     whole-file scratch tree of its own at its path."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
