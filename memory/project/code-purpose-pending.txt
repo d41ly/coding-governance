@@ -2124,6 +2124,11 @@ tools/memory-tree/build_records.py::check_door_header_plant.read_header	none	1	a
 tools/memory-tree/build_records.py::check_door_header_plant.run_door	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::check_door_header_plant.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::check_red_fix_rerun_plant.write_commit	none	1	d5d557a749d2909025379b67452ce5a8a5e8b7c9	seeded
+tools/memory-tree/build_records.py::check_red_fix_seen.check_after	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
+tools/memory-tree/build_records.py::check_red_fix_seen.check_ancestor	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
+tools/memory-tree/build_records.py::check_red_fix_seen_plant.run_seen	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
+tools/memory-tree/build_records.py::check_red_fix_seen_plant.write_commit	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
+tools/memory-tree/build_records.py::check_red_fix_seen_plant.write_ledger	none	1	442aecb11773c02846b9b2b20bc1e248c39c5e78	seeded
 tools/memory-tree/build_records.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::read_acceptance.check_fields	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/build_records.py::read_card.check_fields	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
