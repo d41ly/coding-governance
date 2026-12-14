@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 8
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 8
 
 <!-- gen:spec-records -->
 
@@ -42,7 +42,11 @@ halves. It waives c9e179d5 by name, and files the lander's half as an ask.
 - **S4** — c9e179d5 listed in `ROUTED_COMMIT_WAIVED`, its reason appended to the key's comment, and
   the kickoff manifest's `last-audit` re-stamped in the same commit. Observed by AC6.
 - **S5** — An ask in this build's `BACKLOG.md`, filed through the record door, for the lander to
-  write the trailer. Observed by AC7.
+  write the trailer, and a `KEEP · TOOL-dEarlyVerdict-9` row beside it naming `tools/push-main.sh` as
+  a sibling session's file. This unit is the build's last, so its CLOSED header finishes the build;
+  the build index's V10 verdict refuses a finished build holding an ask that derives OPEN with no
+  status row, and KEEP is the row that answers V10 and derives no status, so the ask stays live past
+  the close. Observed by AC7.
 - **S6** — The docs: `help/tags.md` lists the key among the value-only keys, and the
   `routed_commits.py` row of `tools/memory-tree/README.md` names the admission. Observed by AC8.
 
@@ -142,13 +146,15 @@ commit also re-stamps `memory/guides/SESSION-KICKOFF.md`'s `last-audit`.
 
 ```bash
 python tools/memory-tree/gov_record.py new ask --build dEarlyVerdict --family TOOL \
-  --text "the attended lander writes Gov-Mint: <full sha of the tip it minted onto> in the mint commit's last paragraph, beside Pass: none, so routed-commits admits an id-less mint (TOOL-dEarlyVerdict-8)" \
+  --text "the attended lander, tools/push-main.sh, writes Gov-Mint: <full sha of the tip it minted onto> in the mint commit's last paragraph, beside Pass: none, so routed-commits admits an id-less mint (TOOL-dEarlyVerdict-8)" \
   --sev MED "an id-less mint reds the routed-commits leg in WHOLE until the lander writes the trailer" \
   --clause accept "a lander run whose range attributes no unit commits a mint whose git log -1 --format=%B ends in a paragraph holding Pass: none and Gov-Mint: <40 hex>, and routed_commits.py admits it"
 ```
 
 The two trailer lines go in one `-m` value, `$'Pass: none\nGov-Mint: '"$mt"`, so both sit in the
-last paragraph git reads as the trailer block. The ask's id is recorded in the pass commit's message.
+last paragraph git reads as the trailer block. The `--text` names `tools/push-main.sh`, so the row
+it writes is the one AC7's grep finds. The ask is filed as TOOL-dEarlyVerdict-9, and its id is
+recorded in the pass commit's message.
 
 ### Inventory
 
@@ -165,9 +171,14 @@ last paragraph git reads as the trailer block. The ask's id is recorded in the p
 - `tools/playbook/edges.toml`
 - `.memory-tree.conf`
 - `memory/guides/SESSION-KICKOFF.md`, its `last-audit` re-stamp
-- this build's BACKLOG.md, created by the ask the door writes
+- this build's BACKLOG.md, created by the ask the door writes, with its KEEP row
 - `help/tags.md`
 - `tools/memory-tree/README.md`
+- `memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md`,
+  the log record memory hygiene's acceptance-ledger check wants evidencing AC1 to AC8 of a CLOSED
+  unit, declared by `--dispatch`
+- `memory/map/generated/symbols.json`, regenerated because the codebase-map freshness test reads it
+  stale for the new `check_lander_mint`, declared by `--dispatch`
 
 ### Alternatives rejected
 
@@ -249,6 +260,15 @@ none
 
 - rev-1 · 2026-12-14 · initial draft, from the brief's item 8 and the framing of
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer`, grounded at `527e0c25`.
+- rev-2 · 2026-12-14 · §4 The ask · S5 · AC7 · folds `2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-12`
+  (editorial): the ask's `--text` opens "the attended lander, tools/push-main.sh, writes Gov-Mint:",
+  so the row names the lander's file as AC7 grades; filed as TOOL-dEarlyVerdict-9.
+- rev-2 · 2026-12-14 · §2 S5 · folds `2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-13`
+  (additive): BACKLOG.md also carries `KEEP · TOOL-dEarlyVerdict-9`, so the closed build's open ask
+  answers V10 and stays live past the close.
+- rev-2 · 2026-12-14 · §4 Files touched · folds `2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-14`
+  (additive): the list gains the unit's acceptance ledger and the regenerated
+  `memory/map/generated/symbols.json`, each declared by `--dispatch`.
 
 ## 10. Reuse audit
 

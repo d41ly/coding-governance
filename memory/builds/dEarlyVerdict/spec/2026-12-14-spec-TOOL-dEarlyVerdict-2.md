@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-2 — pre-commit refuses a staged material edit to a CLOSED or WONTDO spec of a cutoff build that moves no header revision and has no deviation record departing from it
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -39,8 +39,8 @@ commit. It moves the verdict earlier and never widens what the push refuses.
   tree is opened on or after `DEVIATION_BUILDS_CUTOFF`, so only the New arm's fixture plants one.
   The cutoff half is observed by AC5.
 - **S3** — A block in `.githooks/pre-commit` that runs the verb only when a staged name matches
-  `^memory/builds/[^/]+/spec/.+\.md$`, a shell test before any python starts. Exit 1 refuses the
-  commit; exit 2 prints one line and lets it through. Observed by AC6 and AC7.
+  `^memory/builds/[^/]+/spec/.+\.md$`, a shell test before any python starts. Exit 2 prints one line
+  and lets the commit through; every exit but 0 and 2 refuses it. Observed by AC6 and AC7.
 - **S4** — The added wall time, measured by AC8 and recorded in the unit's acceptance ledger.
   Observed by AC8.
 - **S5** — The docs: a section of `help/deviation-close.md`, the `deviation_join.py` row of
@@ -112,11 +112,16 @@ is `routed_commits.load_conf(root)`.
    admits every candidate. The build is the slug after `<memory_root>/builds/`. Admit it where
    `read_cutoff_builds(root, conf, [<its README path>], memory_root)` does not name it, or where
    `read_design_view` over `DESIGN_VIEW` lists it as a chain build.
-7. The unit is `parse_spec_h1` over the HEAD text, with `routed_commits.extract_families(conf)`. List
-   the index's records with `git ls-files -z` over
+7. The unit is the first unfenced H1 of the HEAD text whose first token is
+   `<FAMILY>-<letters and digits>-<n>`, the families read by `routed_commits.extract_families(conf)`.
+   The verb binds no slug grammar, so a spec defining no unit by this match is admitted with a line
+   saying the join reads no member of it. List the index's records with `git ls-files -z` over
    `:(glob)<memory_root>/builds/<build>/build/*-build-<unit>-deviation-*.md`, with `index`, read each
-   from `:<path>` in one batch, and admit the spec where `read_record(path, text)["address"]` is
-   `<unit>@rev-<N>` for one of them. A malformed record still cites, as the join still joins it.
+   from `:<path>` in one batch, and admit the spec where a record's address is `<unit>@rev-<N>`. The
+   address is `derive_record_address` over the record's first `**Departs from:**` field, read with
+   `build_records.FIELD` and no grade; `read_record` keys its own address through the same
+   `derive_record_address`, so the verb and the join apply one rule. A malformed record still cites,
+   as the join still joins it.
 8. Otherwise refuse it.
 
 Each refused spec prints one line:
@@ -136,6 +141,13 @@ the unit's first pass. The verb reads the frozen status instead. The two differ 
 with no pass commit, a records-only unit, which the verb refuses and the push would not. The remedy
 is the same rev bump or record.
 
+**No slug grammar.** `tree_lib.parse_spec_h1` and `read_record` each bind the slug grammar, whose
+first use runs three `policy.py get` processes (`tools/memory-tree/id_grammar.py#read_slug_policy`).
+With them AC1's command read a median of 2212 ms on node d, past AC8's bound, and without them a
+median of 524 ms (PINNED, 2026-12-14, the readings of
+`2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-2`). The looser match can refuse a spec whose H1 slug
+the grammar refuses, where the push reads no unit; the remedy is the same rev bump or record.
+
 **Index, not "the staged set".** A record already committed and departing from `<unit>@rev-<N>`
 joins the member at the push, so the verb reads every record in the index. Reading only the staged
 paths would refuse what the push admits.
@@ -154,8 +166,11 @@ if read_hook_staged | grep -qE '^memory/builds/[^/]+/spec/.+\.md$'; then
 
 Inside it, `resolve_kit_gate memory-tree deviation_join.py` finds the module, and a miss is
 `print_kit_miss "frozen-spec edit" memory-tree deviation_join.py`. A launcher that does not resolve
-prints one SKIPPED line. The verb runs under `with_hook_index`. Exit 1 sets `rc=1`; exit 2 prints
-`pre-commit: frozen-spec edit leg could not run (exit 2); the push still grades it` and leaves `rc`.
+prints one SKIPPED line. The verb runs under `with_hook_index`, and its exit is read by
+`.githooks/pre-commit#fs_rc`. Exit 0 leaves `rc`. Exit 2 prints `pre-commit: frozen-spec edit leg
+could not run (exit 2); the push still grades it` and leaves `rc`. Every other exit sets `rc=1`: a
+module that crashes on import, or a launcher killed by a signal, exits with another code, and deny by
+default refuses it rather than reading it as admitted.
 
 ### Cost (S4)
 
@@ -163,14 +178,16 @@ A commit staging no spec pays one `grep` over names the hook already holds. A co
 pays a python start and the module's import, 228 ms on node d at BASE (PINNED, 2026-12-14,
 `python -c "import deviation_join"` timed by `date +%s%N`), one `diff --cached` and one
 `cat-file --batch`. Every git call here is `routed_commits.run_git` with `index`.
-A frozen spec moved materially with no header move also pays one strip, the key rule's `cat-file -e`,
-the front-matter parser's import and one `ls-files` with its batch. AC8 measures the frozen path.
+A frozen spec moved materially with no header move also pays one strip, the key rule's `cat-file -e`
+and one `ls-files` with its batch. It pays no slug grammar's policy reads, because the unit and each
+record's address are read with no grammar bound. AC8 measures the frozen path.
 
 ### Inventory
 
 | Identifier | Kind | Graded by |
 |---|---|---|
 | `check_staged_specs` | function | the lexicon's `py.function` cell (`--suggest`: OK) |
+| `derive_record_address` | function, the address rule `read_record` and the verb share | the lexicon's `py.function` cell (`--suggest`: OK) |
 | `--staged` | flag of `deviation_join.py` | none |
 | `frozen-spec edit` | the hook's leg label in its skip lines | none |
 
@@ -253,7 +270,8 @@ then runs `GIT_INDEX_FILE=$T "$PY" tools/memory-tree/deviation_join.py --staged`
   prints no such line.
   Red when: the base hook prints no line for the spec path, or the README commit prints one.
 - **AC7** — When the same repository commits a stand-in under `tools/memory-tree` named
-  `deviation_join.py` that exits 1, and the tracked resolver from `tools/lib`, a commit staging a spec
+  `deviation_join.py` that exits 1, the tracked resolver from `tools/lib`, and `.githooks/gate-env.sh`
+  holding `GOV_KITROOT=tools`, the rung that reaches a kit under `tools/`, a commit staging a spec
   path is refused. With the stand-in exiting 2, the commit lands and prints `could not run (exit 2)`.
   Red when: exit 2 refuses the commit, or exit 1 lets it through.
 - **AC8** — When AC1's command runs five times, timed by `date +%s%N`, the median is under 1000 ms.
@@ -283,6 +301,17 @@ none
 
 - rev-1 · 2026-12-14 · initial draft, from the brief's item 2 and the framing of
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer`, grounded at `527e0c25`.
+- rev-2 · 2026-12-14 · §4 · S1 · AC8 · folds `2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-2`
+  (stricter): step 7 reads the unit by the first unfenced H1 whose first token is an id and a
+  record's address by `derive_record_address` over its first `**Departs from:**` field, binding no slug
+  grammar, whose policy reads broke AC8's bound; Cost drops the grammar and the front-matter import,
+  and the Inventory gains `derive_record_address`.
+- rev-2 · 2026-12-14 · §6 AC7 · folds `2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-3`
+  (editorial): the AC7 fixture also commits `.githooks/gate-env.sh` holding `GOV_KITROOT=tools`, so
+  the hook reaches its stand-in under `tools/memory-tree`.
+- rev-2 · 2026-12-14 · §4 · S3 · folds `2026-12-14-build-TOOL-dEarlyVerdict-2-deviation-4`
+  (stricter): the hook's frozen-spec block leaves `rc` on exit 0 and 2 and sets `rc=1` on every other
+  exit, not on exit 1 alone.
 
 ## 10. Reuse audit
 

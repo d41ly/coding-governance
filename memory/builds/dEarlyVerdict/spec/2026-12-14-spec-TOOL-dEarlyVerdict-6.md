@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 6
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -102,13 +102,19 @@ the usage refusal, exit 2. `check_staged_names(root, paths)`:
 4. Reads `read_defs_at(root, "index", set(paths), ...)` and `read_defs_at(root, "HEAD", set(paths) |
    sources, ...)`. `None` from the index read is a refusal, exit 2. An unborn HEAD, where `git rev-parse
    --verify -q HEAD` fails, reads as holding no definition.
-5. For each path, in the order given: a path the index does not hold prints `lexicon: staged · <path> ·
-   not in the index`; otherwise the added functions are the index blob's function names less those of
-   the HEAD blob at its rename source or its own path, and likewise the added types.
+5. For each path, in the order given: a path whose extension `.lexicon.conf` does not arm prints
+   `lexicon: staged · <path> · .<ext> is not armed in .lexicon.conf`, because `read_defs_at` drops
+   every such path and would otherwise read it as absent; a path the index does not hold prints
+   `lexicon: staged · <path> · not in the index`; otherwise the added functions are the index blob's
+   function names less those of the HEAD blob at its rename source or its own path, and likewise the
+   added types.
 6. Each added function whose `leading_verb` is non-empty, outside the verbs and not a verb waiver is a
    P1 offender, and each added type ending with a banned suffix and not a suffix waiver is a P2
-   offender. Each prints `lexicon: staged · <path>:<line> · <name> · <detail>`, the detail the text
-   `measure_pass` builds for that offender, DEBT rename included.
+   offender. Each prints `lexicon: staged · <path>:<line> · <name> · <detail>`. A P1 detail is
+   `render_verb_detail`'s text, the bar's exactly, DEBT rename included. An UNRULED offender's tail is
+   `render_unruled_tail` with no census, so it omits the `<n> definition(s) corpus-wide lead with it`
+   clause the bar's line carries: `measure_pass` counts that census over the whole corpus, which the
+   staged mode does not read.
 7. Prints `lexicon: staged · <n> path(s) · <a> definition(s) added · <k> offender(s)` and exits 1 when
    `k` is above zero.
 
@@ -158,15 +164,22 @@ the hook; the mode grades whatever paths it is given.
 |---|---|---|
 | `check_staged_names` | `py.function` | lexicon, answered OK on 2026-12-14 |
 | `read_rename_sources` | `py.function` | lexicon, answered OK on 2026-12-14 |
+| `render_verb_detail` | `py.function` | lexicon, answered OK on 2026-12-14 |
+| `render_unruled_tail` | `py.function` | lexicon, answered OK on 2026-12-14 |
 | `--staged` | lexicon CLI mode | `main`'s mode test |
 | `st_instruments` | hook array | none declared |
+
+`render_verb_detail` and `render_unruled_tail` hold the P1 refusal text once: `measure_pass` and
+`check_staged_names` both call them, so the bar's text is byte-identical to what it was and the staged
+mode copies none of it.
 
 `check_staged_names` is the name TOOL-dMindYourWords-9 S5 gives its commit arm, so that unit widens
 this function's population and adds its policy read rather than minting a second one.
 
 ### Files touched (estimate)
 
-- `tools/lexicon/lexicon.py` — the mode, the two functions, `main`'s mode list and usage block.
+- `tools/lexicon/lexicon.py` — the mode, the four functions of the Inventory, `main`'s mode list and
+  usage block.
 - `tools/lexicon/selftest.py` — the staged arm.
 - `tools/lexicon/README.md` — the mode and its population.
 - `.githooks/pre-commit` — the array, the case and the block.
@@ -274,6 +287,15 @@ New arm: .githooks/pre-commit.test.sh · covers AC4 · a stub lexicon.py printin
 
 - rev-1 · 2026-12-14 · initial draft from the work order
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer`, grounded at `527e0c25`.
+- rev-2 · 2026-12-14 · §4 Inventory · folds `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-10`
+  (additive): the P1 detail text moves into `render_verb_detail` and `render_unruled_tail`, which
+  `measure_pass` and `check_staged_names` both call; the bar's text is byte-identical.
+- rev-2 · 2026-12-14 · §4 The staged mode · S1 · folds
+  `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-8` (additive): step 5 names a given path whose
+  extension `.lexicon.conf` does not arm, and only a path the index lacks prints not in the index.
+- rev-2 · 2026-12-14 · §4 The staged mode · S1 · folds
+  `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-9` (editorial): step 6's UNRULED tail omits the
+  corpus-wide site census the bar's line carries; the DEBT detail is the bar's text exactly.
 
 ## 10. Reuse audit
 

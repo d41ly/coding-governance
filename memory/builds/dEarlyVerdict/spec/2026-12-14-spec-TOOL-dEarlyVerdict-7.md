@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 7 · closes TOOL-aHonedLegs-10
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 7 · closes TOOL-aHonedLegs-10
 
 <!-- gen:spec-records -->
 
@@ -145,11 +145,18 @@ each held key at its row and refuses: the declaration is wrong there, and the re
 | `measure_widened_rows` | `py.function` | lexicon, answered OK on 2026-12-14 |
 | `COUNT_KEY`, `COUNT_KINDS`, `COUNT_DEFAULT` | module constants | none declared |
 | `widen-measured` | `--fixture` plant | the plant table |
+| `check_widened_rows` | `py.function`, the plant's row check | lexicon, answered OK on 2026-12-14 |
+
+`check_widened_rows` sits beside `check_plant_case` and holds each widened row of the fixture's ledger
+at its count with its `widened:` disposition; four of the plant's checks read a row back by key, so
+one helper serves all four. `write_cutoff_fixture` takes the same optional `count` as `render_table`,
+so the measured-cutoff case reuses the cutoff fixture rather than copying it.
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/ratchet.py` — the constants, the two functions, `run_widen`, the docstring, and the
-  `widen-measured` plant; `render_table` takes an optional extra field for it.
+- `tools/memory-tree/ratchet.py` — the constants, the three functions of the Inventory, `run_widen`,
+  the docstring, and the `widen-measured` plant; `render_table` and `write_cutoff_fixture` take an
+  optional `count` for it.
 - `tools/memory-tree/kit.toml` — `count = "measured"` on `date-cutoffs`.
 - `tools/gate-lint/kit.toml` — `count = "measured"` on `shell-role`.
 - `tools/memory-tree/README.md` — "The widen route".
@@ -239,6 +246,9 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the work order
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer`, grounded at `527e0c25`.
+- rev-2 · 2026-12-14 · §4 Inventory · folds `2026-12-14-build-TOOL-dEarlyVerdict-7-deviation-11`
+  (additive): the `widen-measured` plant also mints `check_widened_rows`, which holds each widened row
+  at its count, and `write_cutoff_fixture` takes the same optional `count` as `render_table`.
 
 ## 10. Reuse audit
 

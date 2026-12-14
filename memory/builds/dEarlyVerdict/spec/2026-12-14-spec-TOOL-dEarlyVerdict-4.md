@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-4 — pre-commit grades each staged date-cutoffs row's value as a YYYYMMDD calendar date
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -194,9 +194,11 @@ for every leg of this hook.
 
 ### Rollout
 
-The block adds code lines to `.githooks/pre-commit`, whose `shell-role` row is shrink-only and graded
-only by `portability (shell lines only shrink)` at the bar, which is no pass leg. This pass writes no
-widen record; the build's close admits the grown row once, through `ratchet.py widen shell-role`.
+The block adds code lines to `.githooks/pre-commit`, and the AC4 selection arm adds shell lines to
+`.githooks/pre-commit.test.sh`. Each file holds its own shrink-only `shell-role` row in
+`memory/project/shell-role.txt`, graded only by `portability (shell lines only shrink)` at the bar,
+which is no pass leg. This pass writes no widen record for either row; the build's close admits both
+grown rows once, through one `ratchet.py widen shell-role` naming both.
 
 ### Alternatives rejected
 
@@ -240,9 +242,10 @@ The probes run from the repository root at the unit's commit unless a criterion 
   Red when: the verb passes the value dFreeFlow committed.
   fixture: a scratch clone; the tree holds no such row today.
 - **AC4** — When, in a scratch repository holding `.githooks/pre-commit`, a tracked resolver
-  `tools/lib/resolve-python.sh` and a stub `tools/memory-tree/ratchet.py` that prints its argv, a
-  commit staging `memory/project/date-cutoffs.txt` runs `git commit`, the output names
-  `cutoff-dates --staged`; a commit staging only another path prints no stub line.
+  `tools/lib/resolve-python.sh`, a stub `tools/memory-tree/ratchet.py` that prints its argv, and
+  `.githooks/gate-env.sh` declaring `GOV_KITROOT=tools`, as the frozen-spec arm does, so the stub
+  under `tools/` resolves, a commit staging `memory/project/date-cutoffs.txt` runs `git commit`, the
+  output names `cutoff-dates --staged`; a commit staging only another path prints no stub line.
   Red when: the block is absent, as at the base, or it starts the stub on an unrelated commit.
   fixture: the scratch repository the branch-guard suite's new arm builds; the tree holds none.
 - **AC5** — When `python tools/memory-tree/ratchet.py --fixture --plant cutoff-none` and
@@ -278,6 +281,12 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the work order
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer`, grounded at `527e0c25`.
+- rev-2 · 2026-12-14 · §4 Rollout · S5 · folds `2026-12-14-build-TOOL-dEarlyVerdict-4-deviation-6`
+  (additive): the AC4 selection arm also grows the `shell-role` row of `.githooks/pre-commit.test.sh`,
+  so the close's one widen names both rows; this pass writes no widen record for either.
+- rev-2 · 2026-12-14 · §6 AC4 · folds `2026-12-14-build-TOOL-dEarlyVerdict-4-deviation-7`
+  (editorial): the AC4 scratch repository also holds `.githooks/gate-env.sh` declaring
+  `GOV_KITROOT=tools`, so its stub under `tools/` resolves instead of the block printing its skip.
 
 ## 10. Reuse audit
 

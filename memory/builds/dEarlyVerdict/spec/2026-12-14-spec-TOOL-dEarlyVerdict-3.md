@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-3 — the deviation join reads a spec edit that only re-pins a citation, every figure kept, as no revision
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -73,8 +73,14 @@ Every citation was read at BASE `527e0c25`.
 `derive_cited_form(text)` takes `extract_authored`'s bytes, decoded as UTF-8 with `replace`, and
 returns a string:
 
-1. Remove each match of `CITATION_FORM`, with the run of spaces and tabs before it.
+1. Remove each match of `CITATION_FORM`, with the whole whitespace run before it, line breaks
+   included: the pattern opens with `\s*`.
 2. Squeeze every whitespace run, line breaks included, to one space, and strip both ends.
+
+Step 1 takes the line break too because a citation wrapped onto its own line otherwise leaves that
+break, which step 2 squeezes to a space before the closing full stop: the cite-only plant's text
+would read `12 rows .` against `12 rows.`, material, and AC3 could not hold. The wider run differs
+from spaces and tabs alone only where a dropped match is followed directly by a non-space character.
 
 `CITATION_FORM` is the alternation of five forms, tried in the table's order, `PATH` being
 `[A-Za-z0-9_./-]+\.[A-Za-z0-9]+`, the path shape of the pinned-facts arm, and `HEX` being
@@ -257,6 +263,10 @@ opt-in.
 
 - rev-1 · 2026-12-14 · initial draft, from the brief's item 3 and the framing of
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer`, grounded at `527e0c25`.
+- rev-2 · 2026-12-14 · §4 · S1 · folds `2026-12-14-build-TOOL-dEarlyVerdict-3-deviation-5`
+  (additive): the normal form's step 1 drops the whole whitespace run before a `CITATION_FORM`
+  match, line breaks included, so a wrapped citation re-pinned leaves no space before its full stop
+  and AC3's cite-only plant reads immaterial. No criterion's observation moves.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-1 — the commit-msg hook refuses a `Red-fix:` trailer whose value names no leg of the staged leg manifest, by the routed-commits RANGE half's own predicate
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -11,12 +11,15 @@
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md) | disposition | — |
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md) | log | TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md) | widen | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-1-widen-2.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-widen-2.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-4-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-4-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dEarlyVerdict-1-7-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-7-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dEarlyVerdict-1-8-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-8-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md) | research | TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-fold.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-fold.md) | research | — |
 
@@ -308,7 +311,7 @@ subject `TOOL-tFix-1: fix a`.
 `memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `routed-commits selftest` · `transition-audit arms` · `policy fixtures` · `docs`
 
 New arm: `tools/memory-tree/routed_commits.py` · covers AC1 AC3 AC4 AC5 AC6 · its `--selftest` gains an arm over a `build_fixture` repository with a staged change and the message files above; its failing case is the verb absent, an unknown argument at exit 2 · the suite's recorded count, where one is declared
-New arm: `tools/memory-tree/transition-audit.test.sh` · covers AC7 AC8 · an F11 beside F10's commit-msg fixture, committing `m1` and `m2` through the hook with the kit beside it; its failing case is the block deleted from the hook · none
+New arm: `tools/memory-tree/transition-audit.test.sh` · covers AC7 AC8 AC9 · an F12 after F10's commit-msg fixture block, committing `m1` and `m2` through the hook with the kit beside it and tracing `m1` under a `MERGE_HEAD`; F11 stays the callables fixture it already is, so the label names one fixture; its failing case is the block deleted from the hook · none
 
 The suites are run directly by the main loop at the close, and the routed-commits suite, which is
 slow, only on the owner's typed opt-in.
@@ -321,6 +324,9 @@ none
 
 - rev-1 · 2026-12-14 · initial draft, from the brief's item 1 and the framing of
   `2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer`, grounded at `527e0c25`.
+- rev-2 · 2026-12-14 · §7 · AC9 · folds `2026-12-14-build-TOOL-dEarlyVerdict-1-deviation-1`
+  (editorial): the commit-msg red-fix arm is F12, after F10's block, since F11 already names the
+  callables fixture; F12 also asserts AC9. No criterion's observation moves.
 
 ## 10. Reuse audit
 
