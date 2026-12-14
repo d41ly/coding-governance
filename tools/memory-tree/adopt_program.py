@@ -282,8 +282,15 @@ def read_ci_jobs(text, path) -> list:
     item, else the first credential of a GitLab top-level `variables:` or an Azure pipeline-level one, or GitLab
     `default:`'s `id_tokens:` or `secrets:` key, else that of the `variables:` of the nearest `- stage:` above an Azure
     job; a credential is a variable whose name, or a reference on its lines, holds a `CI_CREDENTIAL_WORDS` word, or an
-    Azure `- group:` item, read `group <name>` (TOOL-dLinkedLibrary-79)."""
+    Azure `- group:` item, read `group <name>` (TOOL-dLinkedLibrary-79). An Azure `variables:` block, at each of
+    those levels and a job's own, is read as a closed set of item forms: a list item `- name:` or `- group:`, or a
+    plain mapping key; any other item, a mapping key opening `${{`, or a scalar on the key's line refuses the jobs
+    the block applies to, in the credential's slot and scope, as `unreadable variables item <form>`, `<form>`
+    `expression` for `${{` or a scalar and the item's first key otherwise, `- template:` included until
+    TOOL-dLinkedLibrary-82 lands; within a block the first item in file order giving a reason names it
+    (TOOL-dLinkedLibrary-81)."""
     lines =[ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
+    azure = path.endswith("azure-pipelines.yml")
 
     def read_indent(ln):
         return len(ln) - len(ln.lstrip(" "))
@@ -380,27 +387,34 @@ def read_ci_jobs(text, path) -> list:
                      for m in re.finditer(r"secrets(?:\.([\w-]+)|\[\s*['\"]([\w-]+)['\"]\s*\])", ln)
                      if (m.group(1) or m.group(2)) != "github_token"), None)
 
-    def read_ci_credential(at):   # the first credential of the `variables:` block at line `at` (TOOL-dLinkedLibrary-79 S2)
-        found = []   # [name or None, its lines], one per variable at the block's first child indent
+    def read_ci_credential(at, names=True):   # the first reason the `variables:` block at line `at` gives (TOOL-dLinkedLibrary-79 S2)
+        if azure and re.sub(r"(?:^|\s)#.*$", "", lines[at].split(":", 1)[1]).strip():   # a scalar on the key's line
+            return "unreadable variables item expression"   # TOOL-dLinkedLibrary-81 S2
+        found = []   # [a variable's name, a group's or an unread form's reason, its lines], one per item at the first child indent
         body = [ln for ln in read_block(at)[1:] if ln.strip() and not ln.lstrip().startswith("#")]
         least = min((read_indent(ln) for ln in body), default=0)
         for ln in body:
             if read_indent(ln) > least and found:
-                found[-1][1].append(ln)
+                found[-1][2].append(ln)
                 continue
             m = re.match(r"^\s*-\s+(name|group):\s*['\"]?([^'\"\s#]+)", ln) or re.match(r"^\s*()([\w.-]+):(?=\s|$)", ln)
-            found.append([(f"group {m.group(2)}" if m.group(1) == "group" else m.group(2)) if m else None, [ln]])
-        for name, text in found:
+            if m:
+                found.append([None, f"unreadable credentials group {m.group(2)}", [ln]] if m.group(1) == "group"
+                             else [m.group(2), None, [ln]])
+            else:   # TOOL-dLinkedLibrary-81 S1, S2: an Azure item outside the closed set, its form `expression` or its first key
+                form = "expression" if re.match(r"^\s*(?:-\s*)?\$\{\{", ln) else re.match(r"^\s*(?:-\s*)?([^:]*)", ln).group(1)
+                found.append([None, f"unreadable variables item {form.strip()}".rstrip() if azure else None, [ln]])
+        for name, said, text in found:   # the first item in file order whose read gives a reason (TOOL-dLinkedLibrary-81 F2)
             refs = (next(g for g in m.groups() if g) for ln in text for m in CI_VARIABLE_RE.finditer(ln))
-            if name and (name.startswith("group ") or any(w in n for n in [name, *refs] for w in CI_CREDENTIAL_WORDS)):
-                return name
+            if said or (names and name and any(w in n for n in [name, *refs] for w in CI_CREDENTIAL_WORDS)):
+                return said or f"unreadable credentials {name}"
         return None
 
     heads, github, opaque, joined, tagged, include, extends, templates = [], False, (), [], None, None, None, {}
     applied, stages = None, {}   # a file-level block's credential, each Azure stage's (TOOL-dLinkedLibrary-79 S1)
     inherited = None   # a job-wide block's hit, file-wide (TOOL-dLinkedLibrary-76 S2, TOOL-dLinkedLibrary-84 S2)
     joined_split = None   # the split scalar's key in a `joined` child (TOOL-dLinkedLibrary-78 S3)
-    if path.endswith("azure-pipelines.yml"):
+    if azure:
         opaque = CI_OPAQUE_KEYS["azure"]
         heads = [(i, m.group(2)) for i, ln in enumerate(lines)
                  if (m := re.match(r"^\s*- (job|deployment):\s*['\"]?([\w.-]+)", ln))]
@@ -445,7 +459,7 @@ def read_ci_jobs(text, path) -> list:
             joined += [ln for got, _key in reads for ln in got]
             joined_split = joined_split or next((key for _got, key in reads if key), None)
             applied = applied or (read_ci_credential(at) if name == "variables" else next(   # TOOL-dLinkedLibrary-79 S2
-                (m.group(1) for i in kids if read_indent(lines[i]) == least
+                (f"unreadable credentials {m.group(1)}" for i in kids if read_indent(lines[i]) == least
                  and (m := re.match(r"^\s*(secrets|id_tokens):(?=\s|$)", lines[i].lower()))), None)
                 if name == "default" else None)
             hit = next(((i, s) for i in kids if (s := read_opaque_step([derive_ci_line(lines[i].lower())])
@@ -476,13 +490,12 @@ def read_ci_jobs(text, path) -> list:
     def read_block_credential(i):   # the reason a block applied to the job gives, last in its chain (TOOL-dLinkedLibrary-79 S3)
         if github:
             return applied
-        group = next((f"group {m.group(1)}" for n in range(i + 1, i + len(read_block(i))) if not tagged
-                      and (m := re.match(r"^\s*-\s+group:\s*['\"]?([^'\"\s#]+)", lines[n].lower()))
-                      and read_parent_key(n) == "variables"), None)
+        own = next((said for n in range(i + 1, i + len(read_block(i))) if azure   # the job's own block: a group or an
+                    and re.match(r"^\s*variables:(?=\s|$)", lines[n])             # unread form (TOOL-dLinkedLibrary-81 S2)
+                    and (said := read_ci_credential(n, names=False))), None)
         stage = next((n for n in range(i - 1, -1, -1) if n in stages and read_indent(lines[n]) < read_indent(lines[i])),
                      None)
-        name = group or applied or stages.get(stage)
-        return f"unreadable credentials {name}" if name else None
+        return own or applied or stages.get(stage)
 
     def read_job_refusal(i):
         own, split = derive_block_lines(i)
@@ -1231,9 +1244,14 @@ FX_CI_HEADERS = {
     "TOOL-dLinkedLibrary-89 AC3": ("spec:\n  inputs:\n    stage:\n      default: test\n---\n"
                                    "release:\n  script:\n    - ./release.sh\ntest:\n  script:\n    - npm test\n",
                                    {"release": "importable", "test": "importable"})}
+#: an Azure file's two plain jobs after a pipeline-level block, `publish` and `test` (TOOL-dLinkedLibrary-81 S4)
+FX_CI_AZURE_PLAIN_JOBS = ("jobs:\n- job: publish\n  steps:\n  - script: ./publish.sh\n"
+                          "- job: test\n  steps:\n  - script: npm test\n")
 #: a credential in a block applied to a job rather than on its lines: a GitLab top-level `variables:` and `default:`'s
 #: `id_tokens:`, an Azure pipeline-level `variables:` and three stages' own, and a GitHub workflow-level `env:`, each
-#: case the whole file of a scratch tree of its own at its path, and the `State` each job reads (TOOL-dLinkedLibrary-79 S4)
+#: case the whole file of a scratch tree of its own at its path, and the `State` each job reads (TOOL-dLinkedLibrary-79 S4);
+#: and an Azure `variables:` item outside the closed set the census reads, a pipeline-level `${{ if }}` item and key and
+#: a stage-level `${{ each }}` item, beside a `- name:` item it reads (TOOL-dLinkedLibrary-81 S4)
 FX_CI_APPLIED_BLOCKS = {
     "TOOL-dLinkedLibrary-79 AC1 variables": (
         ".gitlab-ci.yml", "variables:\n  TWINE_PASSWORD: $PYPI_TOKEN\nrelease:\n  script:\n    - ./release.sh\n",
@@ -1258,7 +1276,29 @@ FX_CI_APPLIED_BLOCKS = {
         ".github/workflows/release.yml", "on: push\npermissions:\n  contents: read\n"
                                          "env:\n  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}\njobs:\n  release:\n"
                                          "    runs-on: ubuntu-latest\n    steps:\n      - run: ./release.sh\n",
-        {"release": "refused: secrets.npm_token"})}
+        {"release": "refused: secrets.npm_token"}),
+    "TOOL-dLinkedLibrary-81 AC1 list": (
+        "azure-pipelines.yml", "variables:\n- ${{ if eq(variables['Build.SourceBranchName'], 'main') }}:\n"
+                               "  - group: release-vars\n" + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "refused: unreadable variables item expression",
+         "test": "refused: unreadable variables item expression"}),
+    "TOOL-dLinkedLibrary-81 AC1 mapping": (
+        "azure-pipelines.yml", "variables:\n  ${{ if eq(parameters.release, true) }}:\n    NUGET_API_KEY: $(nugetKey)\n"
+                               + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "refused: unreadable variables item expression",
+         "test": "refused: unreadable variables item expression"}),
+    "TOOL-dLinkedLibrary-81 AC2": (
+        "azure-pipelines.yml", "stages:\n- stage: a\n  variables:\n  - ${{ each v in parameters.vars }}:\n"
+                               "    - name: ${{ v.key }}\n      value: ${{ v.value }}\n  jobs:\n"
+                               "  - job: publish_a\n    steps:\n    - script: ./publish.sh\n"
+                               "  - job: test_a\n    steps:\n    - script: npm test\n"
+                               "- stage: b\n  jobs:\n  - job: publish_b\n    steps:\n    - script: ./publish.sh\n"
+                               "  - job: test_b\n    steps:\n    - script: npm test\n",
+        {"publish_a": "refused: unreadable variables item expression",
+         "test_a": "refused: unreadable variables item expression", "publish_b": "importable", "test_b": "importable"}),
+    "TOOL-dLinkedLibrary-81 AC3": (
+        "azure-pipelines.yml", "variables:\n- name: BUILD_CONFIGURATION\n  value: Release\n" + FX_CI_AZURE_PLAIN_JOBS,
+        {"publish": "importable", "test": "importable"})}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
                                        "    permissions:\n      contents: read\n    steps:\n"
@@ -1438,8 +1478,9 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     TOOL-dLinkedLibrary-84 AC1 to AC4, each case of `FX_CI_JOB_WIDE` a scratch tree of its own, between a
     `release` and a `test` job, its only rows those two, so no job-wide block is graded as a job; and
     TOOL-dLinkedLibrary-89 AC1 to AC3, each case of `FX_CI_HEADERS` a whole-file scratch tree of its own, its only
-    rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3, each case of
-    `FX_CI_APPLIED_BLOCKS` a whole-file scratch tree of its own at its path."""
+    rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3 and
+    TOOL-dLinkedLibrary-81 AC1 to AC3, each case of `FX_CI_APPLIED_BLOCKS` a whole-file scratch tree of its own at
+    its path."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
