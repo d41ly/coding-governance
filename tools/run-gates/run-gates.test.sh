@@ -4801,9 +4801,9 @@ check_pl_value "AC6 ...and one NOTE line naming the budget" "$(printf '%s\n' "$P
 #      the record's `red` are the module's, and the gone file's untouched row is filtered out. The
 #      control takes the module out of the fixture kit: one NOTE, the record's `unarmed`, exit 0.
 #      Without the scanner beside this kit the arm is an announced skip, counted the same.
-if [ -f "$ROOT/${PFX}gate-lint/sh_hygiene.py" ]; then
-  mkdir -p "$PLR/${PFX}gate-lint"
-  cp "$ROOT/${PFX}gate-lint/sh_hygiene.py" "$ROOT/${PFX}gate-lint/legacy_ledger.py" "$ROOT/${PFX}gate-lint/coverage_join.py" "$PLR/${PFX}gate-lint/" 2>/dev/null
+if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/null); then
+  mkdir -p "$PLR/$GL_DIR"
+  cp "$ROOT/$GL_DIR/sh_hygiene.py" "$ROOT/$GL_DIR/legacy_ledger.py" "$ROOT/$GL_DIR/coverage_join.py" "$PLR/$GL_DIR/" 2>/dev/null
   printf '# ledger · shell-role · key site path · direction shrink-only · drain hunk\nfx/grow.sh\t2\t00000000\tseeded\nfx/gone.sh\t4\t00000000\tseeded\n' > "$PLR/fx/shell-role.txt"
   printf ': one\n: two\n' > "$PLR/fx/grow.sh"
   write_pl_legs '"pass_leg": true, ' ',
@@ -4826,10 +4826,10 @@ if [ -f "$ROOT/${PFX}gate-lint/sh_hygiene.py" ]; then
   check_pl_value "dEarlyRed-1 control: ...on one NOTE and no shell finding" "$_pl_hit" 1
   check_pl_value "dEarlyRed-1 control: ...and the record's shell reads unarmed" "$(read_pl_key shell)" unarmed
   mv "$PL/pass_shell.py.hidden" "$PLR/$KIT_REL/pass_shell.py"
-  rm -rf "$PLR/${PFX}gate-lint" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt"
+  rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt"
   write_pl_legs '"pass_leg": true, ' ''; write_pl_commit "the shell-role row, its scanner and its ledger gone"
 else
-  echo "canary: 14h2 SKIPPED — no ${PFX}gate-lint/sh_hygiene.py beside this kit, so the pass's shell scan was not run"
+  echo "canary: 14h2 SKIPPED — the gate-lint kit's sh_hygiene.py does not resolve beside this kit, so the pass's shell scan was not run"
   n=$((n+8))
 fi
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm

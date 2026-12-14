@@ -78,3 +78,6 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T17:59:41Z draw · re-dispatch · TOOL-dEarlyRed-5 · 8/18 · 20261214T175941Z-26e6c7
 
 2026-12-14T17:59:41Z dispatch · item 079361b1 TOOL-dEarlyRed-5 · reason tools/run-gates/attr_cache.py tools/run-gates/run-gates.sh tools/run-gates/run-gates.test.sh tools/run-gates/README.md help/bar-attribution.md help/README.md tools/govkit/usage.toml memory/project/shell-role.txt memory/map/features/run-gates.md memory/map/generated/symbols.json memory/map/generated/CARDS.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-5-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-5.md memory/guides/SESSION-KICKOFF.md
+2026-12-14T18:07:51Z draw · fix-pass · TOOL-dEarlyRed-1 · 9/18 · 20261214T180751Z-4de4d3
+
+2026-12-14T18:07:51Z dispatch · item 73cab180 TOOL-dEarlyRed-1 · reason tools/run-gates/run-gates.test.sh
