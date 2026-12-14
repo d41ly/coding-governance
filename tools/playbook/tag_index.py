@@ -246,6 +246,7 @@ def load_extractors(namespaces, registry_dir) -> dict:
             if spec is None or not src.is_file():
                 raise TagError(f"extractor {name}: no module {src.as_posix()}")
             mod = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = mod   # a dataclass resolves its module through sys.modules at class creation
             spec.loader.exec_module(mod)
         fn = getattr(mod, fn_name, None)
         if not callable(fn):
