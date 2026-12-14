@@ -222,6 +222,17 @@ committed tree, and they can only fix it by forking the descriptor. `python
 <prefix>/check-kit-placeholders.py` is the join and reds on it; a kit that legitimately has no adopter
 says so with `why_no_adopter` in its `[adopt]` block.
 
+**Authoring a kit: every descriptor key is one its table declares, in `DESCRIPTOR_KEYS` in `<prefix>/govkit/govkit.py`, and `govkit selfcheck` refuses any other, and any `[[files]]` rule with no `include`.**
+A key nothing reads is silently ignored: a seed rule that named its file with `path =` instead of
+`include` claimed nothing, so the kit's `**` rule installed that file as `engine`. `DESCRIPTOR_KEYS`
+maps each key of each table to the file that reads it, or to `DOC_ONLY` for a reason or note only a
+person reads, and selfcheck also checks each cited reader exists and spells its key. To add a key,
+declare it there with its reader in the same change. An `include = []` rule is legal: it declares a
+rule that ships no gov bytes, as a merged region does. A reader catalog that `govkit selftest`'s
+`CATALOG_JOINS` lists, such as the leg factory's `LEG_KEYS`, is joined to each table its row names, so
+a key added to it is declared there in the same change. A new reader catalog is joined
+only once its row is added to `CATALOG_JOINS`.
+
 <!-- govkit:entry check-microformats -->
 ### 2a — The micro-format definition gate
 

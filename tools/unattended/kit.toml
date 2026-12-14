@@ -194,7 +194,6 @@ defaults = { MEMORY_ROOT = "memory" }
 [adopt]
 argv = ["bash", "{kit}/adopt-unattended.sh"]
 mutates_index = false
-requires_config_first = true
 
 # THE RE-RENDER an update runs by default; GOVKIT_RERENDER=0 declines it. Every `rendered` row above
 # is written by the adopter, and without a regenerate block, or with this one and GOVKIT_RERENDER=0,
