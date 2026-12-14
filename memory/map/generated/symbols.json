@@ -10608,6 +10608,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "check_red_fix_rerun_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_redraw_plant",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
@@ -17966,6 +17971,11 @@
       "id": "derive_requires_closure",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_rerun",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "derive_resolve_sites",
@@ -30398,6 +30408,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "read_ledger_row",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "read_leftover_temps",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -32771,6 +32786,11 @@
       "id": "read_requires_at",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "read_rerun",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "read_research_returns",

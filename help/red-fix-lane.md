@@ -120,7 +120,7 @@ door, after the fix:
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries placeholders -->
 ```bash
 python tools/memory-tree/build_records.py new red-fix --build <slug> --unit <id> \
-  --leg "<leg name>" --red-line "<the failing line>" --commit <rev> --rerun "<command · result>"
+  --leg "<leg name>" --red-line "<the failing line>" --commit <rev>
 ```
 
 | Field | Value |
@@ -129,8 +129,23 @@ python tools/memory-tree/build_records.py new red-fix --build <slug> --unit <id>
 | `Red line` | the line of the failure the fix clears, from `--red-line` |
 | `Files` | the commit's paths, derived from the commit |
 | `Commit` | the fix commit's full sha, derived from `--commit` |
-| `Rerun` | the command that showed the leg green, and its result, from `--rerun` |
+| `Rerun` | derived from the bar runner's gate ledger, `gate-ledger.tsv` in the worktree's git dir, never typed |
 | `Caused-by` | one unit id |
+
+The door reads the leg's ledger row, the leg's last whole run in this worktree, and writes one of two
+forms:
+
+```text
+green · run <run id> · head <40-hex sha>
+OWED · VERIFYING · <reason>
+```
+
+It writes the green form only where that run's status is `ok` or `retried` and its head is the fix
+commit or a descendant of it that `HEAD` holds. A missing ledger or row, a red status, a head before
+the fix and a head off `HEAD`'s history each write `OWED · VERIFYING`, the reason naming which: the
+leg is then due whole at VERIFYING, where the bar runs it. Run the leg whole before you write the
+record to record it green. A record written before the door derived the line keeps its typed text,
+which reads as neither form.
 
 The door refuses, writing nothing, a rev that names no commit reachable from `HEAD`, a commit with
 no `Red-fix:` trailer or none naming `--leg`, and an empty text flag. The record is the next
