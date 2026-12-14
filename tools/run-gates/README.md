@@ -1836,13 +1836,17 @@ script misses too. `<sha>` directories older than 30 days are removed, at most o
 
 `derive_attribution` reads it AFTER the forced OWN, the row, argv and comparator rules, and before it
 makes the R worktree, for a row of `R` with no `signature`: `attr_cache.py read` keys the leg at L
-the same way, hashing its entry script from the working tree. `ok` reads OWN, `fail` is rule 5's
-byte comparison of L's run-record output and the cached one, each normalised over its own bar's
-root, INHERITED when identical and MIXED otherwise, and `timeout` or a miss re-runs the leg at `R`
-as before. So the cache buys the R run, and with it the detached worktree a leg reading history or
-the checkout can answer differently in; it never relaxes the forced OWN, because L's side is still
-captured by the grader the run edited. An INHERITED verdict from the cache is aged exactly as one
-from the R run, the worktree made then.
+the same way, hashing its entry script from the working tree. `ok` reads OWN, `fail` is rule 5,
+guards included, over L's run-record output and the cached one (TOOL-dEarlyRed-8): each copy is read
+past its `# run-gates | leg NAME | exit RC` header line and normalised over its own bar's root, a
+cached body that normalises to nothing reads DEAD PROBE naming R's exit and the cached run, then an
+L body that normalises to nothing reads DEAD PROBE under KF14, in the R run's wording, and otherwise
+the two bodies are INHERITED when byte-identical and MIXED otherwise, the MIXED counts read off the
+same header-free bodies. The exit codes are never compared, as the R run never compares them. And
+`timeout` or a miss re-runs the leg at `R` as before. So the cache buys the R run, and with it the
+detached worktree a leg reading history or the checkout can answer differently in; it never relaxes
+the forced OWN, because L's side is still captured by the grader the run edited. An INHERITED verdict
+from the cache is aged exactly as one from the R run, the worktree made then.
 
 WHAT IT DOES NOT CHECK: that the bar at `R` ran L's environment, since the reuse cache's `reads`
 classes are not in the key. A leg whose output embeds a value the normaliser does not strip reads

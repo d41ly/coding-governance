@@ -5387,7 +5387,7 @@ read_offender_set() {
 # verdict the attribution cache answered names the run that measured it in A_CRUN, empty otherwise.
 derive_attribution() {
   local i=$1 rc bound secs row rargv rce rsig f rbound rc_r t0 t1 rsecs lset rset raw src src_rc
-  local lout line cst crun croot cout
+  local lout line cst crc crun croot cout
   local -a rav rsv
   A_V="DEAD PROBE"; A_WHY=""; A_I=-; A_O=-; A_CRUN=""
   A_LSET=""; A_RARGV=""; A_RSIG=""; A_RBOUND=""
@@ -5423,17 +5423,18 @@ derive_attribution() {
   # cached R output cannot answer for: L's side is still captured by the grader this run edited. Only
   # for a row of R's with no signature, whose rule 5 compares outputs no bar at R ran. A hit replaces
   # the R run alone, so the leg is never re-run in a detached worktree, where a leg that reads history
-  # can answer otherwise than the bar on R's branch did: `ok` is OWN, `fail` is rule 5's byte
-  # comparison of the two run-record copies, each normalised over its own bar's root, and `timeout`,
+  # can answer otherwise than the bar on R's branch did: `ok` is OWN, `fail` is rule 5, guards and byte
+  # comparison, over the two run-record bodies, each normalised over its own bar's root, and `timeout`,
   # a miss or a store that cannot answer runs at R as below.
   lout="$RUNDIR/$i.out"; [ -f "$RUNDIR/$i.retry.out" ] && lout="$RUNDIR/$i.retry.out"
   if [ -z "${rsig:-}" ] && [ -n "$RUNDIR" ] && [ -f "$lout" ] && [ -n "$RG_COMMON" ] && [ -f "$KITDIR/attr_cache.py" ] \
      && "$PYBIN" -I "$KITDIR"/attr_cache.py read --common "$RG_COMMON" --sha "$ATTR_RSHA" \
           --row "${rowhashes[$i]}" --argv "${argvs[$i]}" > "$ATMP/$i.c.entry" 2>/dev/null; then
-    cst=""; crun=""; croot=""; cout=""
+    cst=""; crc=""; crun=""; croot=""; cout=""
     while IFS= read -r line; do
       case "${line%%$'\t'*}" in
         status) cst=${line#*$'\t'} ;;
+        rc)     crc=${line#*$'\t'} ;;
         run)    crun=${line#*$'\t'} ;;
         root)   croot=${line#*$'\t'} ;;
         out)    cout=${line#*$'\t'} ;;
@@ -5446,8 +5447,22 @@ derive_attribution() {
     if [ "$cst" = fail ] && [ -f "$cout" ] && write_normaliser "$ATMP/$i.c.sed" "$croot"; then
       ATTR_CACHED=$((ATTR_CACHED + 1)); A_CRUN=$crun
       lset="$ATMP/$i.cl"; rset="$ATMP/$i.cr"
-      read_offender_set "$lout" "$lset" text
-      read_offender_set "$cout" "$rset" text "$ATMP/$i.c.sed"
+      # BODIES ONLY, AND RULE 5'S GUARDS FIRST (TOOL-dEarlyRed-8). Both copies open with the run
+      # record's header line, which names the leg and its exit: kept, a silent red at both ends
+      # compared two header-only copies and read INHERITED where the R run reads DEAD PROBE (KF14),
+      # and two exits compared where the R run compares none. So the header goes from each copy
+      # before either is normalised, and an empty body on either side is refused, R's first, in
+      # the R run's own wording and test.
+      tail -n +2 "$lout" > "$ATMP/$i.cl.raw"
+      tail -n +2 "$cout" > "$ATMP/$i.cr.raw"
+      read_offender_set "$ATMP/$i.cl.raw" "$lset" text
+      read_offender_set "$ATMP/$i.cr.raw" "$rset" text "$ATMP/$i.c.sed"
+      if ! grep -q '[^[:space:]]' "$rset" 2>/dev/null; then
+        A_WHY="R's output normalises to nothing while it exits ${crc:-?}, cached from run $crun"; return 0
+      fi
+      if ! grep -q '[^[:space:]]' "$lset" 2>/dev/null; then
+        A_WHY="L's output normalises to nothing while it exits ${rc:-?} (KF14)"; return 0
+      fi
       if cmp -s "$lset" "$rset"; then
         # What the age probe re-uses is the R run's own: L's normalised output, R's row, R's bound.
         A_V=INHERITED; A_LSET="$ATMP/$i.l.set"; read_offender_set "$WORK/$i.out" "$A_LSET" text
@@ -5455,9 +5470,9 @@ derive_attribution() {
         A_RARGV=$rargv; A_RSIG=""; A_RBOUND=${rce:-$PROF_TIMEOUT}; [ "$CEILINGS_LIVE" = 1 ] || A_RBOUND=0
         A_WHY="byte-identical output at L and at R's cached run $crun"; return 0
       fi
-      # The set counts below the run record's own header line, which names the leg and its exit.
-      tail -n +2 "$lset" | grep -v '^[[:space:]]*$' | LC_ALL=C sort -u > "$lset.u"
-      tail -n +2 "$rset" | grep -v '^[[:space:]]*$' | LC_ALL=C sort -u > "$rset.u"
+      # The set counts read the same header-free bodies.
+      grep -v '^[[:space:]]*$' "$lset" | LC_ALL=C sort -u > "$lset.u"
+      grep -v '^[[:space:]]*$' "$rset" | LC_ALL=C sort -u > "$rset.u"
       A_I=$(LC_ALL=C comm -12 "$lset.u" "$rset.u" | grep -c . || true)
       A_O=$(LC_ALL=C comm -23 "$lset.u" "$rset.u" | grep -c . || true)
       A_V=MIXED; A_WHY="the output differs from R's cached run $crun"; return 0

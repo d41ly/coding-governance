@@ -385,7 +385,9 @@ fail=0
 # where no scanner sits beside the kit too. Counted off its `check_pl_value` calls; this pass runs no suite.
 # 534 -> 538, TOOL-dEarlyRed-5 AC5: arm 7c's four, the attributed bar reading a verdict the bar at R
 # kept. Counted off its two `check_attr_line` calls and two `n=$((n+1))` lines; this pass runs no suite.
-FLOOR_ASSERTIONS=538
+# 538 -> 541, TOOL-dEarlyRed-8 AC1: arm 7c's silent-red sub-case, two `check_attr_line` calls and one
+# `n=$((n+1))` line. Counted off the sub-case; this pass runs no suite.
+FLOOR_ASSERTIONS=541
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -3095,6 +3097,28 @@ printf '%s\n' "$acout" | grep -qE "^attributed 1 of 1 red legs against ${_aca:0:
 n=$((n+1))
 case "$acout" in
   *"R worktree"*) echo "canary: attribution — TOOL-dEarlyRed-5 AC5 a cached verdict still made an R worktree"; fail=1 ;;
+esac
+# 7c, A SILENT RED. TOOL-dEarlyRed-8 AC1. The same shape, with a leg that reds printing nothing. Both
+#     run-record copies open with their header line, so a cached comparison that kept it matched two
+#     header-only copies and read INHERITED · offenders 0, where the R run reads DEAD PROBE (KF14). The
+#     cache now drops the header and refuses an empty body, R's first, with no R worktree.
+AS="$AT/as"; mkdir -p "$AS/$KIT_REL" "$AS/fx" "$AS/doc"
+cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" \
+  "$KITDIR/attr_cache.py" "$AS/$KIT_REL/" 2>/dev/null
+( cd "$AS" && git init -q --template= -b main . ) >/dev/null 2>&1
+printf '#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\nexit 1\n' > "$AS/fx/silent.sh"
+printf '[\n  {"name": "silent", "argv": ["bash", "fx/silent.sh"]}\n]\n' > "$AS/$ATL"
+( cd "$AS" && git add -A && git commit -qm A ) >/dev/null 2>&1
+_asa=$(git -C "$AS" rev-parse HEAD)
+run_attr_bar "$AS" >/dev/null
+printf 'an unrelated file\n' > "$AS/doc/b.txt"
+( cd "$AS" && git add -A && git commit -qm B ) >/dev/null 2>&1
+asout=$(run_attr_bar "$AS" GATE_ATTRIBUTE="$_asa")
+check_attr_line "$asout" "silent" "DEAD PROBE · R's output normalises to nothing" "TOOL-dEarlyRed-8 AC1 a silent red the bar at R kept is a DEAD PROBE"
+check_attr_line "$asout" "silent" "cached from run" "TOOL-dEarlyRed-8 AC1 the line names the cached run"
+n=$((n+1))
+case "$asout" in
+  *"R worktree"*) echo "canary: attribution — TOOL-dEarlyRed-8 AC1 a cached silent red still made an R worktree"; fail=1 ;;
 esac
 
 # AC15 — THE WALL BOUNDS THE ATTRIBUTION TOO. The R copy sleeps 120 s under an 8 s wall; the pass

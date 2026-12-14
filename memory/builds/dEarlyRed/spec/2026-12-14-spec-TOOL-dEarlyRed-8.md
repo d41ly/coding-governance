@@ -1,11 +1,14 @@
 # TOOL-dEarlyRed-8 — a cached hit at R judges a silent red leg as a live R run does, so it reads DEAD PROBE and never INHERITED
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 4fb28718 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 4fb28718 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyRed-8-widen-7.md](../build/2026-12-14-build-TOOL-dEarlyRed-8-widen-7.md) | widen | — |
+| [2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md](../build/2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md) | research | TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 |
 
 <!-- /gen:spec-records -->

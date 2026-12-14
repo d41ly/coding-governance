@@ -60,9 +60,15 @@ When the cache holds the leg at `R`:
 | At `R` | Verdict | Reason |
 |---|---|---|
 | green | OWN | `green at R, cached from run <run id>` |
+| red, no output at `R` | DEAD PROBE | `R's output normalises to nothing while it exits <rc>, cached from run <run id>` |
+| red, no output at L | DEAD PROBE | `L's output normalises to nothing while it exits <rc> (KF14)` |
 | red, same output | INHERITED | `byte-identical output at L and at R's cached run <run id>` |
 | red, other output | MIXED | `the output differs from R's cached run <run id>` |
 | timed out, or no entry | none | the leg runs at `R` |
+
+A red entry is compared as the run at `R` compares it. The outputs are compared, not the exit codes,
+and "no output" means output that is empty or only whitespace after normalising. A red with nothing
+to compare is a DEAD PROBE, never INHERITED, whether the cache answered or the run at `R` did.
 
 A verdict from the cache needs no scratch worktree. A leg that reads git history or the checkout
 can answer differently in a detached worktree than it did on `R`'s branch, so a red cached at `R`
