@@ -1,7 +1,7 @@
 ---
 slug: dReboundCard
 opened: 2026-12-14
-ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4
+ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4
 authorized-by: prompt
 status: OPEN
 ---
@@ -50,14 +50,14 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-14 · streams kickoff
-ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-14 · streams kickoff+tooling
+ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 2 record folder(s).
+Records: 7 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,7 +81,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-1-brief.md` and 2 more under prompts/ |
+| briefs | `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-1-brief.md` and 4 more under prompts/ |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |
 <!-- /gen:build-routes -->
