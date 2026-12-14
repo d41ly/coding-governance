@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a re-read budget row, a contained bench removal
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
