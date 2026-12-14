@@ -623,3 +623,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T12:26:10Z brief · item TOOL-dLinkedLibrary-115 · reason 3ad2493bf4b8 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-115-build-brief.md
 
 2026-12-14T12:26:13Z brief · item TOOL-dLinkedLibrary-116 · reason 8650a12874fe memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md
+
+2026-12-14T13:40:40Z dispatch · item d92834dc TOOL-dLinkedLibrary-112 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/policy/check_policy.py tools/govkit/usage.toml help/red-fix-lane.md tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md

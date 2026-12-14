@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step
 
-**Status:** DEFERRED · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 1 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 1 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 

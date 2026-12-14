@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 99 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 99 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -102,9 +102,9 @@ ids TOOL-dLinkedLibrary-110 TOOL-dLinkedLibrary-111 TOOL-dLinkedLibrary-112 TOOL
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dLinkedLibrary-112 — the red-fix door derives its Rerun line from the gate ledger, green only where the leg ran whole at or after the fix](spec/2026-12-14-spec-TOOL-dLinkedLibrary-112.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-113 — the codebase-map gate and its template compared at the commit that splits them](spec/2026-12-14-spec-TOOL-dLinkedLibrary-113.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step](spec/2026-12-14-spec-TOOL-dLinkedLibrary-115.md) | 1 | 2 | DEFERRED | rev-1 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-112 — the red-fix door derives its Rerun line from the gate ledger, green only where the leg ran whole at or after the fix](spec/2026-12-14-spec-TOOL-dLinkedLibrary-112.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-113 — the codebase-map gate and its template compared at the commit that splits them](spec/2026-12-14-spec-TOOL-dLinkedLibrary-113.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step](spec/2026-12-14-spec-TOOL-dLinkedLibrary-115.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source](spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-04 |
 | [TOOL-dLinkedLibrary-114 — a red fix's leg must be seen green whole at or after its fix before the close meets gates-green](spec/2026-12-14-spec-TOOL-dLinkedLibrary-114.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-18 — the region-parser factory in `tools/lib`, and every region parser re-pointed to it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-05 |

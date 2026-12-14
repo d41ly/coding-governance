@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-112 — the red-fix door derives its Rerun line from the gate ledger, green only where the leg ran whole at or after the fix
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 1 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 1 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 

@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-113 — the codebase-map gate and its template compared at the commit that splits them
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 1
 
 **Derived:** PLAY-dClosedLoop-2
 
