@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 2
+**Status:** INPROGRESS · rev-3 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-2-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-2-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-2-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-4-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -28,7 +30,7 @@ that moves after its unit's first pass with no record reds at the close.
 - **S1** — The policy key `build.divergence` in `tools/policy/catalogue.toml`, owner `dFreeFlow`,
   values `proceed-recorded` (default) and `hand-back`, with its `summary` and `usage`; assigned
   `proceed-recorded` in each preset of `tools/policy/presets.toml`; its reader row in
-  `tools/policy/unscanned-readers.txt`. Observed by AC1.
+  `tools/policy/unscanned-readers.txt`, naming `.claude/skills/build/SKILL.md`. Observed by AC1.
 - **S2** — The unit harness `tools/workflows/unattended-unit.js` takes a `divergence` arg. It is
   required where `roles.builder` travels and refused elsewhere, and its value is one of the two key
   values. Under `proceed-recorded` the typed prompt orders the record-and-build rule of §4 in place of
@@ -57,7 +59,8 @@ that moves after its unit's first pass with no record reds at the close.
 - **S7** — A builder's write of its own deviation record is admitted by the write gate at base, and
   this unit keeps it so without editing `tools/hooks/scratch-guard.js`. Observed by AC12.
 - **S8** — The `gov-builder` role text, its render and the role index state the rule under each
-  value. Observed by AC13.
+  value. The role's `budget` front matter rises to the bytes its static block measures after the
+  edit. Observed by AC13.
 - **S9** — `help/roles.md` gains a section stating the key, both values, the record the builder
   writes and what the join does not see, carrying the key's usage anchor. `help/policy.md` and the
   rendered `help/reference/policy.md` point at it, and the roles, workflows, unattended and
@@ -143,8 +146,11 @@ and is reviewed at the close.
 
 The reader is the main loop, which runs `policy.py get build.divergence` before the first unit
 dispatch and passes the printed value. No tracked code calls the reader, so
-`tools/policy/unscanned-readers.txt` gains one row naming `tools/roles/SKILL.template.md`, a path
-the reader-coverage scan does not read.
+`tools/policy/unscanned-readers.txt` gains one row naming `.claude/skills/build/SKILL.md`, the render
+of `tools/roles/SKILL.template.md`, whose step 3 carries the same read. The row names the render
+because a `tools/<kit>/` literal in a tracked file under the tool root is rule 2 of the install-prefix
+ban (`tools/check-install-prefix.sh@8f5e3580:50`), while the tracked render lies outside that ban and
+outside the files `tools/policy/check_policy.py#derive_scanned_files` opens.
 
 ### The unit harness
 
@@ -283,6 +289,14 @@ join's history read. The facts and the summary line add `cutoff builds <n>`.
 The count is the WHOLE half's members of `"scope": "cutoff"` that no record joins.
 `check_routed_commits` folds that count into its exit. A chain member still lists and never moves the
 exit, under the chain's `report` and `author-recorded` values. A late record does not move it either.
+
+### The builder role
+
+The rule under each value grows the static block of `tools/roles/agents/gov-builder.agent.md`, whose
+front-matter `budget` it already fills (`tools/roles/agents/gov-builder.agent.md@800c115d:19`). The
+role's `budget` rises to the bytes its static block measures after the edit, as commit `db7b554c8`
+raised it when that block grew last. The value is measured by the builder at its pass, never typed
+here.
 
 ### What it does not check
 
@@ -494,6 +508,10 @@ none
   excepts the unit's own deviation records under `proceed-recorded`, and `pass-tree.sh --merge` needs
   nothing; `UNIT_SCHEMA` gains `deviations` only under `proceed-recorded`, so AC3 holds; AC13 greps the
   rendered `## Return` sentence.
+- rev-3 · 2026-12-14 · S1 · S8 · §4 · folded `2026-12-14-build-TOOL-dFreeFlow-2-revision-2`, the
+  builder's second DIVERGENCE hand-back: the reader row names `.claude/skills/build/SKILL.md`, since a
+  `tools/<kit>/` literal in the unscanned-readers list reds the install-prefix ban; the `gov-builder`
+  role's `budget` front matter rises to its static block's measured bytes after the edit.
 
 ## 10. Reuse audit
 
