@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-15 — positional grades a handed record's text where the record lives, not in the copy a rendered handoff carries
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 7
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 7
 
 <!-- gen:spec-records -->
 
@@ -12,7 +12,10 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-4-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-4-builder.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-15-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-5-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-15-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-6-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md) | research | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-15-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -318,6 +321,10 @@ The skip is on with the unit: it only removes reds and stale rows, and the summa
 - `tools/playbook/README.md`
 - `help/tags.md`
 - `memory/project/positional-refs.txt`
+- `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator with
+  `derive_handed_lines`, `read_handed_lines` and `load_roles_lib` added and no other artifact moved:
+  the freshness assertion of the `codebase-map coverage + freshness` leg, which the pre-commit hook
+  runs, reds a stale one.
 
 ### Alternatives rejected
 
@@ -439,6 +446,9 @@ none
 
 - rev-1 · 2026-12-14 · initial draft from the promotion brief `2026-12-14-prompt-TOOL-dFreeFlow-15-brief`,
   grounded at `dfd4027dd`, whose tools equal `7df155b76`'s.
+- rev-2 · 2026-12-14 · §4 Files touched · folds `2026-12-14-build-TOOL-dFreeFlow-15-deviation-14`
+  (additive): the list gains `memory/map/generated/symbols.json`, which the pass re-renders with the
+  functions S1, S2 and S3 add. No criterion's observation moves.
 
 ## 10. Reuse audit
 

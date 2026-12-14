@@ -345,11 +345,12 @@ line cites a deviation record and no spec audit, so nothing exempts it.
   file nothing. The function returns 0 on every path, and the call ignores its status.
 - **observability** — One `deviations:` line per candidate and the count line, on stdout beside
   the close's other lines. The `fold` key and its log line in the harness.
-- **risks** — The role's rendered static block was 8965 bytes at `71ac11eeb` and 9306 after this
-  unit (PINNED, 2026-12-14, the closing review of `TOOL-dFreeFlow-1`'s round 1, its M3), past the
-  `budget` of 8660. Nothing was trimmed at the close bar: `TOOL-dFreeFlow-14` raised the budget to
-  the measured 9306 bytes (`tools/roles/agents/gov-spec-writer.agent.md@57ba6756:19`), and the
-  `roles catalogue` leg measures the block against it. A fold on a
+- **risks** — The role's rendered static block was 8965 bytes at `71ac11eeb` (PINNED: memory/builds/dFreeFlow/reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md@286be885:89)
+  and 9306 bytes after this unit (PINNED: memory/builds/dFreeFlow/reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md@286be885:89),
+  past the old `budget` of 8660 (PINNED: memory/builds/dFreeFlow/reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md@286be885:86).
+  Nothing was trimmed at the close bar: `TOOL-dFreeFlow-14` raised the budget to the measured
+  9306 bytes (PINNED: tools/roles/agents/gov-spec-writer.agent.md@57ba6756:19),
+  and the `roles catalogue` leg measures the block against it. A fold on a
   spec whose unit is CLOSED departs from the frozen-spec rule; S6 makes that one edit legal and no
   other.
 - **testing** — The New arms in §7, each seen red before the change by the main loop at the close.
@@ -443,8 +444,8 @@ none
 - rev-3 · 2026-12-14 · §4 · fold: Files touched adds `.claude/roles.json`, whose `gov-spec-writer`
   row's `role-sha` the roles render rewrites, per 2026-12-14-build-TOOL-dFreeFlow-3-deviation-1;
   no design change.
-- rev-4 · 2026-12-14 · §5 · fold: the risks line states the role's measured 8965 and 9306 bytes and
-  the budget `TOOL-dFreeFlow-14` raised to 9306 in place of a trim at the close bar, per
+- rev-4 · 2026-12-14 · §5 · fold: the risks line states the role's measured size and the budget
+  `TOOL-dFreeFlow-14` raised to it in place of a trim at the close bar, per
   2026-12-14-build-TOOL-dFreeFlow-3-deviation-13; no design change.
 
 ## 10. Reuse audit
