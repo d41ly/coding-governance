@@ -8,6 +8,9 @@
 |---|---|---|
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-1 |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-2-2-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-2-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
 

@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-1 — the memory-tree kit's two seed rules name their files through `include`, and an adopter's `engine` row for either re-roles to `seed` at its next `update`
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 2a194c4b1 · streams deployer · order 1
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 2a194c4b1 · streams deployer · order 1
 
 <!-- gen:spec-records -->
 
@@ -12,7 +12,10 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-1-widen-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-1-widen-1.md) | widen | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-2-orienter.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-2-orienter.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-1-4-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md) | research | DEPL-dBlankedReceipt-2 |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-1-fold.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-fold.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-2 |
 
 <!-- /gen:spec-records -->
@@ -197,11 +200,15 @@ The fixture `F2`: `F`, then both rows of `.governance/install.json` inside `T` n
 `"role": "engine"`, every other field kept, and the change is committed. At the base `F` already
 records both `engine`, so the edit is a no-op there.
 
-- **AC1** — When `git grep -n -E '^path = ' -- tools/memory-tree/kit.toml` runs, it prints nothing;
+- **AC1** — When `awk '/^\[/{t=$0} t=="[[files]]" && /^path = /{print FNR": "$0}'
+  tools/memory-tree/kit.toml` runs, it prints nothing, so no `[[files]]` rule spells `path`;
   `git grep -n -A1 -F 'include = ["build-readme-slot-limits.txt"]' -- tools/memory-tree/kit.toml` and
   `git grep -n -A1 -F 'include = ["build-readme-slot-highwater.txt"]' -- tools/memory-tree/kit.toml`
-  each print the include line and then `role = "seed"`.
-  Red when: either rule still spells `path`, or loses its role.
+  each print the include line and then `role = "seed"`. An unscoped `git grep -n -E '^path = '`
+  still prints the five `[[generated]]` rows, whose `path` key govkit reads and S1 leaves in place
+  (`tools/memory-tree/kit.toml@9089ba0b:743`); those rows are not this criterion's.
+  Red when: either `[[files]]` rule still spells `path`, so the awk prints lines 24 and 29 as it does
+  at the base, observed at the fold; or either rule loses its role.
 - **AC2** — When a `python -c` with `tools/govkit` on `sys.path` imports `govkit`, reads the descriptors
   through `load_registry`, `Report` and `read_descriptors`, and prints the `role` and `rule` of
   `resolve_entry(root, desc, canonical_ctx("memory-tree"))["writes"]` for the two destinations under
@@ -267,6 +274,9 @@ the brief's gates say.
 - rev-1 · 2026-12-14 · initial draft from the spec brief
   `2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief`, grounded at base `2a194c4b1`, whose `tools/`
   equals HEAD `5b55d03a`.
+- rev-2 · 2026-12-14 · §6 AC1 · folds `2026-12-14-build-DEPL-dBlankedReceipt-1-deviation-1`
+  (editorial): the `path` probe is scoped to the `[[files]]` table, since the unscoped grep also
+  prints the five `[[generated]]` rows S1 leaves in place. AC1 keeps its label and number.
 
 ## 10. Reuse audit
 
