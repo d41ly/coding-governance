@@ -20,6 +20,6 @@ of the spec's Gates section; the spec's Gates section declares no `New arm:`, so
   blank `MAP_CLI` overrides byte for byte, re-pointing a single-quoted last assignment with a trailing comment
   and no final line end while keeping a non-UTF-8 byte and a CRLF on an earlier line, and
   `tools/govkit/steps/retire_reuse_lookup.py#read_map_cli` reading the last assignment past a BOM and a CR line
-  end. OWED: `govkit selftest`,
+  end. OWED: `govkit selftest` (its lookup-step- cases, check_retire_reuse_step (TOOL-dLinkedLibrary-115)),
   `govkit refusal join`, `govkit acceptance matrix`, `recall floor arms`, `memory hygiene` and
   `spec tokens (a spec's own names resolve)`, the legs of the spec's Gates section, at the close.

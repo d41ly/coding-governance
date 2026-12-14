@@ -5252,6 +5252,178 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
                                       else not got), p.stdout + p.stderr + str(got))
 
 
+def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "steps" / "retire_reuse_lookup.py") -> None:
+    """TOOL-dLinkedLibrary-115 S1, the `lookup-step-` cases, closing finding id 4 (HIGH, H1) of
+    `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1`: `steps/retire_reuse_lookup.py` deletes two
+    adopter files and rewrites `.unattended.conf` in place, and no suite ran its up, down or witness. Each phase
+    runs under `-I` as the runner runs it, over a target `build_target` makes with no template, its files given
+    as bytes, each holding the kit's `map_lib.py` where `upgrade_steps.resolve_kit_dir` probes. The cases:
+    lookup (witness 1, up, witness 0, down restoring every file outside `.git`, witness 1); dangling (a `MAP_CLI`
+    naming a missing `house_index.py` witnessed 1, then 0 once it is written); bom-override (a BOM-led conf whose
+    later `MAP_CLI` names the lookup, re-pointed alone with the BOM and both CRLFs kept, and restored by the down);
+    bom-blank (a later blank `MAP_CLI` overrides the lookup line, so the up takes the files out and leaves the conf
+    byte-identical). The failing case: the step's blob at `74a38311b^`, which reds the dangling case.
+    WHAT IT DOES NOT CHECK: a killed up, a down over a conf edited since the up, or an install-prefix kit
+    directory other than `codebase-map/`."""
+    home, conf = "codebase-map", ".unattended.conf"   # the step's home, which resolve_kit_dir probes
+    lookup, agent, house, anchor = (f"{home}/{n}" for n in (
+        "reuse_lookup.py", "reuse-lookup.agent.md", "house_index.py", "map_lib.py"))
+    bom = b"\xef\xbb\xbf"
+
+    def cli(value: str, end: bytes = b"\n") -> bytes:
+        return b'MAP_CLI="' + value.encode("utf-8") + b'"' + end
+
+    def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(step_py), verb, str(t)], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+
+    def read_tree(t: pathlib.Path) -> dict:
+        return {p.relative_to(t).as_posix(): p.read_bytes() for p in t.rglob("*")
+                if p.is_file() and ".git" not in p.relative_to(t).parts}
+
+    def build_lookup_target(name: str, files: dict) -> pathlib.Path:
+        return build_target(tmp / name, None, files={anchor: b"# the map kit\n", **files})
+
+    # ---- lookup: both files and a lookup MAP_CLI; the up retires and re-points, the down restores.
+    t = build_lookup_target("rl-lookup", {lookup: b"# lookup\n", agent: b"# agent\n", house: b"# house\n",
+                                          conf: cli(lookup)})
+    before = read_tree(t)
+    w0, up = run_step("witness", t), run_step("up", t)
+    check("lookup-step-lookup LIVENESS the witness exits 1 before the up, naming both lookup files and " + conf,
+          w0.returncode == 1 and all(n in w0.stdout for n in (lookup, agent, conf)), w0.stdout + w0.stderr)
+    check("lookup-step-lookup the up exits 0, takes both lookup files out and re-points the conf at house_index.py",
+          up.returncode == 0 and not (t / lookup).exists() and not (t / agent).exists()
+          and (t / conf).read_bytes() == cli(house), up.stdout + up.stderr)
+    w1 = run_step("witness", t)
+    check("lookup-step-lookup ...and the witness then exits 0", w1.returncode == 0, w1.stdout + w1.stderr)
+    down = run_step("down", t)
+    after = read_tree(t)
+    w2 = run_step("witness", t)
+    check("lookup-step-lookup the down exits 0, every file outside .git byte-identical to the tree before the up, "
+          "and the witness exits 1 again", down.returncode == 0 and after == before and w2.returncode == 1,
+          down.stdout + down.stderr + " differing %s" % sorted(set(after) ^ set(before)
+                                                              | {k for k in after if after.get(k) != before.get(k)}))
+    # ---- dangling: MAP_CLI names house_index.py and no such file is there.
+    t = build_lookup_target("rl-dangling", {conf: cli(house)})
+    w0 = run_step("witness", t)
+    (t / house).write_bytes(b"# house\n")
+    w1 = run_step("witness", t)
+    check("lookup-step-dangling the witness exits 1 over a MAP_CLI naming a missing house_index.py, printing that "
+          "it names no file, and exits 0 once the file is written",
+          w0.returncode == 1 and "names no file under the target" in w0.stdout and w1.returncode == 0,
+          w0.stdout + w0.stderr + " · " + w1.stdout + w1.stderr)
+    # ---- bom-override: a BOM, then house_index.py, then a later lookup MAP_CLI, each line CRLF.
+    over = bom + cli(house, b"\r\n") + cli(lookup, b"\r\n")
+    t = build_lookup_target("rl-bom-override", {house: b"# house\n", conf: over})
+    w0, up = run_step("witness", t), run_step("up", t)
+    check("lookup-step-bom-override LIVENESS the witness exits 1 naming " + conf,
+          w0.returncode == 1 and conf in w0.stdout, w0.stdout + w0.stderr)
+    got = (t / conf).read_bytes()
+    check("lookup-step-bom-override the up exits 0 and rewrites the second line alone, keeping the BOM, the first "
+          "line and both CRLFs", up.returncode == 0 and got == bom + cli(house, b"\r\n") * 2,
+          up.stdout + up.stderr + " got %r" % got)
+    w1, down = run_step("witness", t), run_step("down", t)
+    check("lookup-step-bom-override ...the witness then exits 0, and the down restores the conf byte for byte",
+          w1.returncode == 0 and down.returncode == 0 and (t / conf).read_bytes() == over,
+          w1.stdout + w1.stderr + down.stdout + down.stderr)
+    # ---- bom-blank: a BOM-led lookup line, then a later blank MAP_CLI, which is what bash leaves set.
+    blank = bom + cli(lookup) + cli("")
+    t = build_lookup_target("rl-bom-blank", {lookup: b"# lookup\n", agent: b"# agent\n", conf: blank})
+    up, w1 = run_step("up", t), run_step("witness", t)
+    check("lookup-step-bom-blank the up exits 0, takes both lookup files out and leaves the conf byte-identical, "
+          "and the witness then exits 0", up.returncode == 0 and not (t / lookup).exists()
+          and not (t / agent).exists() and (t / conf).read_bytes() == blank and w1.returncode == 0,
+          up.stdout + up.stderr + w1.stdout + w1.stderr)
+
+
+# ============ TOOL-dLinkedLibrary-115 S2 — EVERY STEP PHASE RUN, OR EXEMPTED BY NAME ============
+# The finding: a step whose up, down and witness no suite spawned was recorded `OWED: govkit selftest`.
+# The census reads the `[[upgrade]]` rows, the population the walker runs, and every step spawn this
+# process makes, recorded by a `Popen` subclass armed at `main`'s start, so an f-string argv and a spawn
+# through `run_step_isolated` are both seen. WHAT IT DOES NOT CHECK: a phase run only in a grandchild
+# process, another suite's runs, or a step program no row names.
+STEP_SPAWNS: set = set()
+
+
+class StepSpawnPopen(subprocess.Popen):
+    """`subprocess.Popen`, recording `(<file name>, <next element>)` in `STEP_SPAWNS` for each argv element
+    whose path sits in a directory named `steps` and ends `.py`; the argv is read, never changed."""
+
+    def __init__(self, args, *rest, **kw):
+        argv = [os.fsdecode(a) if isinstance(a, (str, bytes, os.PathLike)) else ""
+                for a in (args if isinstance(args, (list, tuple)) else [args])]
+        for i, el in enumerate(argv):
+            p = pathlib.PurePosixPath(el.replace("\\", "/"))
+            if p.parent.name == "steps" and p.suffix == ".py":
+                STEP_SPAWNS.add((p.name, argv[i + 1] if i + 1 < len(argv) else ""))
+        super().__init__(args, *rest, **kw)
+
+
+def arm_step_recorder() -> None:
+    """Route every `subprocess.Popen` of this process, `subprocess.run`'s included, through `StepSpawnPopen`."""
+    subprocess.Popen = StepSpawnPopen
+
+
+def derive_step_phases(rows) -> set:
+    """The `(<program file name>, <verb>)` pairs of each row's up, down and witness argv holding an element
+    ending `govkit/steps/<name>.py`, the verb the element after it; a `DOWN_EXIT` or empty down adds none."""
+    phases = set()
+    for r in rows:
+        for argv in (r.up, r.down, r.witness):
+            if not isinstance(argv, (list, tuple)):
+                continue
+            for i, el in enumerate(argv[:-1]):
+                m = _re.search(r"govkit/steps/([^/]+\.py)$", str(el).replace("\\", "/"))
+                if m:
+                    phases.add((m[1], str(argv[i + 1])))
+    return phases
+
+
+#: One row per step phase no arm of this suite spawns: `(program, verb, why, date, unit)`, shaped as
+#: `GIT_SPLIT_EXEMPT`. Each is a debt: the unit adding the arm deletes the row, and the census's `stale`
+#: line makes it. Read from each step arm's spawns at the build's base.
+_UNRUN = "pre-existing and unrun by any arm of this suite when the step census landed"
+STEP_RUN_EXEMPT = tuple((prog, verb, _UNRUN, "2026-12-14", "TOOL-dLinkedLibrary-115") for prog, verb in (
+    ("adopter_rules_to_overlay.py", "up"), ("adopter_rules_to_overlay.py", "down"),
+    ("adopter_rules_witness.py", "witness"),
+    ("conf_pins_to_ledger.py", "up"), ("conf_pins_to_ledger.py", "down"), ("conf_pins_to_ledger.py", "witness"),
+    ("registry_to_ledger.py", "up"), ("registry_to_ledger.py", "down"), ("registry_to_ledger.py", "witness"),
+    # check_memory_tree_steps runs these two programs' up, and their witness over gov's own root
+    ("memory_journal_alias.py", "down"), ("memory_front_matter.py", "down"),
+    ("kickoff_facts_to_overlay.py", "up"), ("kickoff_facts_to_overlay.py", "down"),
+    ("kickoff_facts_to_overlay.py", "witness"),
+    ("python_floor.py", "down"),
+))
+
+
+def derive_unrun_steps(phases, seen, exempt) -> list[str]:
+    """Sorted `unrun <program> <verb>` for each phase neither seen nor exempt, `stale` for each exempt pair
+    seen (the row is paid and comes out), and `unknown` for each exempt pair no phase holds."""
+    ex = {(r[0], r[1]) for r in exempt}
+    return sorted([f"unrun {p} {v}" for p, v in phases if (p, v) not in seen and (p, v) not in ex]
+                  + [f"stale {p} {v}" for p, v in ex if (p, v) in seen]
+                  + [f"unknown {p} {v}" for p, v in ex if (p, v) not in phases])
+
+
+def check_step_census() -> None:
+    """TOOL-dLinkedLibrary-115 S2 AC3 AC4 AC5: every phase of every `[[upgrade]]` row `read_steps` reads is
+    spawned by this run or exempted by name. Its failing case: `check_retire_reuse_step`'s call taken out of
+    `main`, which leaves the three `retire_reuse_lookup.py` phases unrun."""
+    rr = "retire_reuse_lookup.py"
+    rows = govkit_module().upgrade_steps.read_steps(GOV_ROOT, None, None)
+    phases = derive_step_phases(rows)
+    lines = derive_unrun_steps(phases, set(STEP_SPAWNS), STEP_RUN_EXEMPT)
+    print(f"step census: {len(phases)} phases over {len(rows)} rows, {len(phases & STEP_SPAWNS)} seen run, "
+          f"{len(STEP_RUN_EXEMPT)} exempt")
+    check(f"step-census LIVENESS the [[upgrade]] rows hold the three {rr} phases",
+          {(rr, v) for v in ("up", "down", "witness")} <= phases, str(sorted(phases)))
+    check("step-census LIVENESS the step recorder saw a step spawn", bool(STEP_SPAWNS),
+          "STEP_SPAWNS is empty: arm_step_recorder did not run first in main")
+    check(f"step-census no STEP_RUN_EXEMPT row names {rr}", not any(r[0] == rr for r in STEP_RUN_EXEMPT))
+    check("step-census every step phase is spawned by this suite or exempted by name, no exemption stale or unknown",
+          not lines, "; ".join(lines))
+
+
 #: TOOL-dTotalRecall-20's planted adopter: two `journal` records and one `log` record, the first holding two
 #: `## Notes` headings, a spec carrying a heading the retag must never touch, and a README carrying an
 #: unknown key and a typed derived one.
@@ -7879,6 +8051,7 @@ def check_source_mode(tmp: pathlib.Path) -> None:
 
 
 def main() -> int:
+    arm_step_recorder()  # TOOL-dLinkedLibrary-115 S2: before any arm, so every step spawn is recorded
     init_owned_tempdir()
     # DEPL-dGaugedVintage-10. The measurer-currency probe reads a remote advertisement, and this
     # suite spawns a fresh `update` process dozens of times — one network round-trip each, which
@@ -8047,6 +8220,7 @@ def main() -> int:
         check_reviewer_merge(tmp / "drm")
         check_house_step(tmp / "dhs")
         check_spawn_guard_step(tmp / "dsg")
+        check_retire_reuse_step(tmp / "drl")
         check_memory_tree_steps(tmp / "dmt")
         check_kickoff_facts_step()
         check_review_rounds_step(tmp / "drr")
@@ -22355,6 +22529,7 @@ user_skills = "/tmp/gk-fake-skills"
     check("[dSafePassage-5] upgrade_walk.py --list --pin HEAD exits 2 naming an [[upgrade]] row the pin carries",
           _p.returncode == 2 and "carries an [[upgrade]] row at" in _p.stdout,
           f"exit {_p.returncode}: {_p.stdout[-1500:]}{_p.stderr[-400:]}")
+    check_step_census()  # TOOL-dLinkedLibrary-115 S2: after the last arm, so every spawn is in
 
     print()
     if FAILURES:

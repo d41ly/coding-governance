@@ -843,6 +843,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "StepSpawnPopen",
+      "kind": "class",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "Stop",
       "kind": "class",
       "file": "tools/govkit/upgrade_walk.py"
@@ -2436,6 +2441,11 @@
       "id": "arm_status",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "arm_step_recorder",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "arm_strict",
@@ -10858,6 +10868,11 @@
       "file": "tools/govkit/steps/memory_retag.py"
     },
     {
+      "id": "check_retire_reuse_step",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_retired",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -11681,6 +11696,11 @@
       "id": "check_stderr",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "check_step_census",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_step_fields",
@@ -18863,6 +18883,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "derive_step_phases",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "derive_step_scenarios",
       "kind": "function",
       "file": "tools/loop/scenario.py"
@@ -19256,6 +19281,11 @@
       "id": "derive_unpurposed",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "derive_unrun_steps",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "derive_unsatisfied_requires",
