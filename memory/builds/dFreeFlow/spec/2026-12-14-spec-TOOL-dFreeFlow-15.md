@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dFreeFlow-15-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dFreeFlow-15-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dFreeFlow-15-deviation-14.md](../build/2026-12-14-build-TOOL-dFreeFlow-15-deviation-14.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md) | research | — |

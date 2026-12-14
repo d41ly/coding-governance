@@ -15103,6 +15103,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "derive_handed_lines",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "derive_harness_kind",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -20896,6 +20901,11 @@
       "id": "load_roles",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "load_roles_lib",
+      "kind": "function",
+      "file": "tools/playbook/tag_index.py"
     },
     {
       "id": "load_rows",
@@ -27991,6 +28001,11 @@
       "id": "read_handed_allowance",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "read_handed_lines",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
     },
     {
       "id": "read_handoff_edges",

@@ -138,7 +138,14 @@ tag-shaped word that is not a citation, quote it another way, with doubled backt
   `instructions-legacy.txt` (keyed by path), both under `memory/project/`, are ledger rows too. Where the list's folder,
   `<MEMORY_ROOT>/project/`, is absent too, as at a repository with no memory tree adopted, the arm
   prints `tags: positional · unarmed: <MEMORY_ROOT>/project is absent, so no memory tree is adopted
-  here` and is never red.
+  here` and is never red. A rendered handoff (a file directly under a build's `prompts/` folder that
+  carries its own `gov:handoff` marker) cannot be edited once it is sent, so a citation inside a
+  block it was handed from a record, the fenced lines under a `record:` fact line, is a copy: it is
+  printed `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red and never a
+  list row, and the summary counts `handed copies`. The record it was copied from is still graded,
+  so fix the citation there. The skip does not check that the copy matches its source, and a copy of a
+  record the repository does not hold, such as the orientation card's (`record:card/<session id>`),
+  is graded nowhere. A citation the handoff itself writes, outside every handed block, is graded.
 - **unclosed fence** — a Markdown file that opens a code fence and never closes it, printed as
   `<path>:<line> · unclosed fence ·` at the line the fence opens. Every line after it is inside the
   fence, so a citation there goes unread; close the fence. Under `memory/builds/` the file is a frozen
