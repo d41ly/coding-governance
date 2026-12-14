@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 2
 
 <!-- gen:spec-records -->
 

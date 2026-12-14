@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
+**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -121,7 +121,7 @@ commits only, so every cited blob is BASE's.
 Over the whole tree at `820bb480` on 2026-12-14 (PINNED), `git ls-files` lists 2465 deviation
 records. Their `Risk` lines read 917 `editorial`, 1361 `additive`, 113 `stricter`, 64 `loosening`
 and no `breaking`. Ten more lines are outside the closed set: `low` three times, `none` three
-times, `neutral` and `widening` twice each. The largest build holds 286 records (`dDeclaredLoop`).
+times, `neutral` and `widening` twice each. The largest build holds 286 records (DERIVED, `dDeclaredLoop`).
 The close reads one build alone, so its cost is that build's count, and it spawns a reader only
 for the candidates, never for every record.
 
@@ -331,7 +331,7 @@ line cites a deviation record and no spec audit, so nothing exempts it.
   file nothing. The function returns 0 on every path, and the call ignores its status.
 - **observability** — One `deviations:` line per candidate and the count line, on stdout beside
   the close's other lines. The `fold` key and its log line in the harness.
-- **risks** — The role text grows by about 300 bytes against its `budget` of 8660. The
+- **risks** — The role text grows by about 300 bytes (PINNED) against its `budget` of 8660. The
   `roles catalogue` leg measures it at the close bar, and a breach is trimmed there. A fold on a
   spec whose unit is CLOSED departs from the frozen-spec rule; S6 makes that one edit legal and no
   other.
@@ -420,6 +420,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-14 · initial draft, from the shared spec brief's unit 3.
+- rev-2 · 2026-12-14 · §4 §5 · marks the largest build's record count DERIVED and the role text's
+  growth PINNED on their own lines, for the pinned-facts arm, per
+  2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix; no design change.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
+**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -254,7 +254,7 @@ already committed are not touched.
 
 - security — no new write path. The spec's blob pin and the item binding hold; the change removes a
   copy and a pin and adds no surface.
-- perf / scale — the largest measured task falls from 715 lines to under 150, and a builder render
+- perf / scale — the largest measured task falls from 715 lines (DERIVED) to under 150 (PINNED), and a builder render
   runs no kickoff checker.
 - error / empty / loading states — no card resolves: `card:route` still renders from its build, unit
   and spec. No policy kit: `reference`. An unknown value: a `RolesError` naming the key.
@@ -285,13 +285,13 @@ TOOL-aTetheredBrood-46 --input spec=<spec> --input prompt=<brief> --card <card> 
   TOOL-aTetheredBrood-46 · spec <spec>`.
   Red when: the card is keyed, so the count is `1` as it is at the base.
 - **AC3** — When `R` runs at the unit's commit, `awk '/^## Task$/{t=1} t'` over its output counts at
-  most 150 lines.
+  most 150 lines (PINNED).
   Red when: a copy of the spec or of the card remains in the task.
   figure: the 150 is the brief's bound, PINNED; the base's 715 is PINNED in §4.
 - **AC4** — When `R` runs with `--item item.build.unit-pass --allowance tools/run-gates/` added,
   `grep -c '^### field\.'` over its output prints `0`, the line two below `### inputs` reads
   ``Handed above: `input:spec`, `card:route`, `brief:non-goals`.``, and the `## Task` section counts
-  at most 150 lines.
+  at most 150 lines (PINNED).
   Red when: the `### inputs` block hands the role's `reads` again, so the count is `3`.
   figure: the base's 1421 is PINNED in §4; the 150 is the brief's bound, PINNED.
 - **AC5** — When the fixture below sets `roles.handoff-inputs = "content"` and `R` runs there, its
@@ -373,6 +373,9 @@ Read from the `check_arm` labels at the base, they are arms 34, 36, 37, 38, 40 a
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief`, its unit 4, grounded at `71ac11eeb`.
+- rev-2 · 2026-12-14 · §5 AC3 AC4 · marks the base task's length DERIVED and the brief's bound
+  PINNED on their own lines, for the pinned-facts arm, per
+  2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix; no design change.
 
 ## 10. Reuse audit
 
