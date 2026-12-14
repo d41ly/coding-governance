@@ -401,21 +401,34 @@ def run_check(con, root, ctx, kit_rel, *, sets, base, as_json, state) -> int:
     return 1 if reds else 0
 
 
-def read_positional(root) -> list[str]:
-    """`<path>\\t<ref>` for every positional reference in tracked Markdown that an alias row could key."""
+def read_positional(root, handed=None) -> list[str]:
+    """`<path>\\t<ref>` for every positional reference in tracked Markdown that an alias row could key, less
+    each on a rendered handoff's handed line, which `handed`, a list, collects as (path, line, reference,
+    record path) (TOOL-dFreeFlow-15 S4)."""
     try:
         out = subprocess.run(["git", "-C", str(root), "grep", "-I", "-n", "-E",
                               r"(BUILD-METHOD|HYGIENE)(\.md)?`? (M[0-9]+|check [0-9]+)", "--", "*.md"],
                              capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     except OSError as exc:
         raise ti.TagError(f"git grep could not run: {exc}") from None
-    rows = set()
+    hits = []
     for rec in out.splitlines():
         path, _, rest = rec.partition(":")
-        _line, _, text = rest.partition(":")
+        line, _, text = rest.partition(":")
+        hits.append((path, int(line), text))
+    copies = {}
+    if any("/prompts/" in path for path, _n, _t in hits):
+        import positional
+        copies = positional.read_handed_lines(root, {path for path, _n, _t in hits}, positional.read_memory_root(root))
+    rows = set()
+    for path, n, text in hits:
         for m in POSITIONAL_RE.finditer(text):
             doc, label = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
-            rows.add(f"{path}\t{doc} {label}")
+            source = copies.get(path, {}).get(n)
+            if source is None:
+                rows.add(f"{path}\t{doc} {label}")
+            elif handed is not None:
+                handed.append((path, n, f"{doc} {label}", source))
     return sorted(rows)
 
 
@@ -501,7 +514,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "registry-ghost", "registry-missing", "registry-joined", "new-no-purpose", "two-versions",
           "served-across", "positional-seed", "positional-new", "positional-stale", "positional-listed",
           "positional-symbol", "positional-pinned", "positional-pin", "positional-forked-before",
-          "positional-edited-after", "positional-renamed-after", "positional-uncommitted", "positional-producer-new", "positional-producer-stale", "bundle-manifest", "bundle-fold",
+          "positional-edited-after", "positional-renamed-after", "positional-uncommitted", "positional-producer-new", "positional-producer-stale", "positional-handed", "bundle-manifest", "bundle-fold",
           "bundle-rows-values", "bundle-inline", "bundle-mode-values", "bundle-unregistered-type",
           "bundle-dangling-target", "bundle-empty-sections", "unclosed-fence", "unclosed-record", "git-env",
           "toml-row", "dirty-rename", "charter-warm", "charter-dirty", "retired-section",
@@ -2240,6 +2253,30 @@ def run_positional_plant(root, top, plant, say, check) -> int:
         rc = check()
         write_files(root, {guide: GUIDE + good})
         say(f"without the live bad pins: rc={check()}")
+        return rc
+    if plant == "positional-handed":  # TOOL-dFreeFlow-15 S7: a handed record's copy is graded at its source
+        folder, m9 = "memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1", "BUILD-METHOD M9"
+        brief, fold, handoff = f"{folder}-brief.md", f"{folder}-fold.md", f"{folder}-2-spec-writer.md"
+        zeros = "0" * 12
+        fact = f"<!-- gov:fact key=record:{brief}@{zeros} class=claimed -->"
+
+        def derive_block(content, bar="```"):  # a heading's handed block as the renderer lays it out
+            return f"{fact}\n\n{bar}\n{content}\n{bar}\n"
+        lines = ["**Serves:** log PLAY-x-1", "",  # census: kept cause-writer fixture: a planted handoff's head, read by no record reader
+                 f"<!-- gov:handoff role=gov-spec-writer build=x unit=PLAY-x-1 item=- path={handoff} "
+                 f"role-sha={zeros} task-sha={zeros} -->", "", "## Task", "", "### brief:goal", "",
+                 derive_block(f"see {derive_cite(1)}, per {m9}"),
+                 "### input:work-order", "", f"<!-- gov:fact key=cmd:{zeros}:{zeros} class=witnessed -->", "",
+                 "````", "### brief:items", "", derive_block(f"see {derive_cite(1)}"),
+                 f"and {derive_cite(2)}, the work order's own line", "````", "",
+                 f"and {derive_cite(3)}, outside every handed block", ""]
+        write_commit(root, {POS_CODE: POS_MOD, brief: f"see {derive_cite(1)}, per {m9}\n",
+                            fold: "### brief:goal\n\n" + derive_block(f"see {derive_cite(1)} again"),
+                            handoff: "\n".join(lines)}, "a brief, its fold, and a handoff rendered from it")
+        rc = check()
+        rows = pos.read_file_line_rows(root, mem) | pos.read_section_rows(root)
+        say("the handoff's rows: " + ", ".join(sorted(r.partition("\t")[2] for r in rows
+                                                       if r.partition("\t")[0] == handoff)))
         return rc
     record, cite = "memory/builds/x/build/record.md", "see x.py:{}\n"
     if plant == "positional-spec-revbump":  # PLAY-dOrderedCharter-55 S24: a spec added before the check, bumped after

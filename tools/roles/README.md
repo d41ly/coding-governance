@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.28 -->
+<!-- gov:kit roles@1.29 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -201,6 +201,40 @@ order the inputs were given, each `text` inside its handed fence, refusing as `r
 holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
 a fact is true, only where it was cut from; a `cmd:` key is never re-run.
 
+**The handoff by reference** (TOOL-dFreeFlow-4). The policy key `roles.handoff-inputs` chooses what the
+two verbs hand for a path input and the card, read once per `render` and once per `facts` by
+`handoff.read_handoff_mode` with its catalogue default; no policy kit reads `reference`, and any other
+value refuses naming the key. Under `reference`, the default, `input:spec` and `input:prompt` keep the
+`record:` fact line above and hand, inside the fence, one line in place of the file: `Handed by reference,
+not copied: read <path> whole before you act on it; the fact key above names the blob it was cut at.`
+`derive_input_facts` makes that cut, so `facts` prints the same fenced line and the unit harness hands it
+unedited. The card is neither copied nor pinned: no key is cut from it and the task carries no `## Card`
+block, so appending to the card no longer refuses a rendered handoff. `card:route` is the derived line
+`build <slug> · unit <unit> · spec <path>`, `-` for a missing unit or spec, card or no card; any other
+`card:` or `task:` value the card holds is one line naming the section or field and the card's path. Both
+are authored text with no fact line, and the card is resolved only where such a pointer needs its path,
+so the builder's render runs no kickoff checker. A `brief:` value, `input:code`, `upstream:rows` and
+`input:work-order` are content under both values. Under `content` the render is the one before the key,
+byte for byte: set `roles.handoff-inputs = "content"` in `.governance/policy.toml` to keep it. What
+`reference` does not check: that the role reads the file the line names, that the file is unchanged
+between the spawn and that read (on the harness route no spawn guard re-cuts it, as before), and that a
+pointer's card still holds its section when the role reads it. The session card still reaches every
+spawned agent through the hooks kit's SubagentStart context, its path and its `## route` lines.
+
+**The builder's divergence rule** (TOOL-dFreeFlow-2). `gov-builder`'s text states what it does where its
+spec and the code disagree under each value of the policy key `build.divergence`, which its task names:
+under `proceed-recorded`, the default, it builds what the spec's goal and acceptance criteria require,
+records each mismatch as one deviation record in its pass commit and returns each record's path in its
+optional `deviations` return field; under `hand-back` it returns without a commit, as before the key.
+A spec whose goal and criteria cannot hold together is returned under both. The unit harness carries
+the value as `divergence` and shape-checks `deviations`; the workflows kit's README states that half.
+Its `budget` is the bytes its static block measures with that text. The render route hands the value too
+(TOOL-dFreeFlow-13): `handoff.py render` writes a `### build.divergence` block, a blank line and the value
+`roles_lib.read_policy_setting` answers with its catalogue default, for each key of
+`roles_lib.HANDED_POLICY_KEYS` whose backticked spelling the role's text holds. The block is authored, with
+no fact line, so a policy edit after the render refuses nothing at the spawn; with no policy kit no block is
+written and the role falls back to its stated default. The catalogue checker grades the tuple as R17.
+
 **Handed content is fenced** (TOOL-dBoundRoles-38). Each handed block is its `### <key>` heading, a
 blank line, its fact line, a blank line, and the content inside a backtick fence that
 `roles_lib.render_handed_fence` writes: an opening and a closing line of backticks and nothing else, one
@@ -279,7 +313,9 @@ another slot than `--role`'s, `role:adopter.<name>` naming the slot `<name>`, an
 task then closes, after the `reads` blocks, with the five blocks of `roles_lib.WORK_ORDER_BLOCKS`: `### item`
 (the tag, its step and its outcome set), `### inputs` (each of the item's inputs handed as content, one
 sub-block each on a level-3 `### <field tag>` heading with its fact line two lines below, an optional one
-the render cannot resolve named on the `Not supplied` line), `### allowance`, `### return` (the item's
+the render cannot resolve named on the `Not supplied` line, and an input the role's `reads` blocks already
+handed left out, each named in the item's order on the one ``Handed above: `<key>`.`` line the block then
+opens with, TOOL-dFreeFlow-4), `### allowance`, `### return` (the item's
 resolved `returns`) and `### witness` (its witness class and `by`). They sit inside `## Task`, so the
 marker's `task-sha` covers them. THE ALLOWANCE RULE: `roles_lib.derive_allowance` turns the item's write
 class into repo-relative path prefixes, read from `WRITE_FOLDERS` with `{{MEMORY_ROOT}}` and `<slug>`
@@ -829,7 +865,12 @@ R10. R5 also measures every role's whole static block, `render_static_block`'s b
 `## Charter`, its granted gate legs and its registry envelopes, against the role's `budget`
 front-matter key, the byte ceiling a role file declares, `agent: false` roles included; a role with no
 `budget` reds by name, and the `role-body` cap's `budgets.enforce` mode makes a breach a defect or a
-`BUDGET WARN` line (TOOL-dBoundRoles-15). The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
+`BUDGET WARN` line (TOOL-dBoundRoles-15). Under `warn`, R5's growth rule still reds a role over its budget
+whose source grew since the compare base, `budgets.py`'s policy module's `resolve_compare_base` read once, the
+source measured at the base and in the tree with its `budget:` line dropped and carriage returns removed, so a
+raised budget is never growth; the defect names both byte counts and the base, and a base that does not resolve
+adds `growth not graded: <why>` to the warn line, which is why the leg declares `reads.base`
+(TOOL-dFreeFlow-14 S5). The playbook kit's load-set check reads the same `budget`. A role called mandatory under a workflow whose `enforced-by` names no hook script, without an
 `unenforced — <why>` clause, reds as R13, as does a `never` entry naming no enforcer, a script no
 kit holds or a leg the manifest lacks; a writer role whose `output` lacks its class's folder reds
 as R14. The workflow table is joined with the loop definition by workflow name, both ways, as R6: a
@@ -853,7 +894,14 @@ row that no longer offends is counted stale and never red. That home is seeded o
 the memory-tree kit's `legacy_ledger.py seed --home <home> -- python check_roles.py --legacy-rows
 --out {out}`, which `adopt-roles.sh --scaffold` runs; `--legacy-rows` stamps HEAD's full sha on the
 home's `#` header. With no home, one `roles: note: R16 unarmed` line names that command and nothing
-is graded. It prints one line per defect naming the file and the rule (the rules are listed in its
+is graded. A policy key a role cites is graded as R17 (TOOL-dFreeFlow-13): each backticked span of a gov
+role's rendered text naming a key of the policy kit's catalogue, read through `read_register_field` as R2
+reads the layer register, is a citation. It is red when `roles_lib.HANDED_POLICY_KEYS` does not hold the
+key, so `handoff.py render` does not hand it; when a held workflow harness whose stage row maps to the role
+never spells it; and when a member of the tuple names no catalogue key or no citation. With no catalogue,
+one `roles: note: R17 unarmed` line and nothing graded; the summary counts the citations and the routes.
+R17 grades spelling, not that a harness hands the value, and sees no route beside the render and the
+stage rows, such as the build Skill's steps. It prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its
 `CHARTER` or its `MEMORY_ROOT` is missing, or the doc is no charter this kit reads. `--write` re-renders the region below from the table and the front matter, and nothing
@@ -934,7 +982,7 @@ key holds.
 | role | workflow | writes | reads | rules | agent | return |
 |---|---|---|---|---|---|---|
 | `gov-architect` | design | records | field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse? | yagni, reuse, core, derive, verify, small, memory | true | outcome:inventoried\|decomposed\|fact-fork\|goal-fork\|probe, record:path?, reason:text |
-| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list |
+| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
 | `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped\|probe, record:path?, reason:text |
 | `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text? |

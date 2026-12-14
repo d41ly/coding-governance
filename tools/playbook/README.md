@@ -386,7 +386,17 @@ record is printed `positional — grandfathered: <path>:<line>` and never red wh
 it was written, as `git blame -M` over the working tree reads it, by a commit that does not descend
 from the commit that added `positional.py`, since it was written on a branch that never held the check
 (PLAY-dOrderedCharter-47, -53). The key is the line's commit, never the file's: a citation appended
-to an old record later, or not yet committed, is graded, and a rename keeps each line's first writer. The sources that tell a writer what to cite are a query, not a list:
+to an old record later, or not yet committed, is graded, and a rename keeps each line's first writer. A
+rendered handoff, a Markdown file directly under a build's `prompts/` folder whose own `gov:handoff` marker the
+roles kit's `extract_unfenced_marker` reads, is frozen at its spawn, so a citation on a line inside the fence of a
+block a `record:` fact line heads, nested in a `cmd:` block or not, is a copy of that record: it is no row for any
+verb, and `check` prints `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red, and counts
+`handed copies` in its summary (TOOL-dFreeFlow-15). The source record stays graded, so the citation reds once,
+where an edit clears it. The skip does not check that the copy equals its source; a copy of a record the tree does
+not hold, the card's (`record:card/<session id>`) or a record renamed since, is graded nowhere; a `blob:` or
+`cmd:` block's own lines and a copy outside every handed block are graded. The roles kit is reached through
+`tag_index.load_roles_lib`, only when a candidate file carries the marker text; a handoff with no roles kit
+installed is a refusal naming `roles_lib.py`. The sources that tell a writer what to cite are a query, not a list:
 `positional.py producers` prints every line of the directive sources (`PRODUCER_PATHSPECS`: the role and
 workflow sources, `skills/`, the charter template and the kits' `.template.` sources) spelling
 `file:line`, `path and line` or `<path>:<line>`, a render's lines carried by its `.template.` source.

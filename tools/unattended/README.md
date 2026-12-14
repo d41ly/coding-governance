@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.145 -->
+<!-- gov:kit unattended@1.146 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -47,6 +47,17 @@ open pass's commit that stages a path outside its declaration while `--dispatch`
 (`TOOL-aWindowedPass-3`). This repo's `.githooks/commit-msg` is the reference; it is not shipped
 because a hook file is copied whole and would overwrite yours. Its limits: a `--no-verify` commit
 skips it, `Pass: none` is taken at its word, and check 23 grades both at the close.
+
+**A pass's own deviation records need no declaration** (`TOOL-dFreeFlow-2`). Under the policy key
+`build.divergence: proceed-recorded` a typed builder records each spec mismatch as a deviation record,
+`<build>/build/<date>-build-<unit>-deviation-<n>.md`, in its pass commit. The library predicate
+`check_deviation_path` admits exactly the pass's own unit's records in its own build, the build being
+the folder of the run-state file, and `--check-commit`, check 23 and `pass_commit` each ask it beside
+their brief-row subtraction, so the commit check, the close and the pass selector forgive one set;
+check 23 prints a `report` line naming each record it excluded. It admits under both key values, and
+reads no git and no file, so it does not check that the file is a well-formed record: the memory
+hygiene leg and the deviation join grade that. A unit harness call whose `roles` names a `builder`
+also carries `divergence`, the value `policy.py get build.divergence` prints, as the verbs guide says.
 
 **Parallel passes come back through `pass-tree.sh`** (`TOOL-aTwinnedPass-2`), which the main loop runs
 in the run's own tree, paired with the unit harness's `passBase` key. `--merge <slug> --pass <unit>
@@ -344,6 +355,25 @@ flagged bar, and then the stale-dossier list: the dossiers that range touched an
 read through `map_diff.py <base>..HEAD --stale-dossiers --json` from the directory of the declared
 `MAP_CLI`'s kit (`TOOL-aMendedFleet-83`). Each list is a disposition worklist; none refuses and no
 exit moves.
+
+## The close's deviation asks
+
+On a landing node, once every Definition-of-Done item is met and before the override parks and the
+phase write, `--close` runs `write_deviation_asks` (`TOOL-dFreeFlow-3`). It lists the build's tracked
+deviation records, `<build>/build/<date>-build-<unit>-deviation-<n>.md`, selects those whose `Risk`
+line reads `loosening` or `breaking` with one `git grep`, and reads each candidate through the
+memory-tree kit's `build_records.py read`, which decides. For each it files one HIGH ask through the
+leg-ask factory `write_leg_ask`, naming the unit, the record's file stem and `git revert --no-edit
+<sha>` of the oldest commit adding the record; a second close reuses the OPEN ask and writes nothing.
+Its lines open `deviations:`, the prefix `ASK_SAY` hands `write_ask_rows` and `write_leg_ask`, which
+print `gates-green:` for every other caller. One line per candidate and one count line,
+`deviations: <n> record(s) of <slug>, <c> loosening or breaking, <f> filed or reused`, then the close
+goes on. It never refuses the close: an unresolved kit, a blank `ASKS_CMD`, a record in no commit and
+a risk outside the set each print one line and file nothing. The asks are staged, so under `in-place`
+they ride the close commit and under `primary` the records commit the close's OK line names. A refused
+close and a hand-off node file none. It does not check whether a record's risk is honest, or whether
+the owner approved it: the owner approves a record with a decision row naming its unit, or reverts
+its pass.
 
 ## The bar's bound — wall, queue and margin
 

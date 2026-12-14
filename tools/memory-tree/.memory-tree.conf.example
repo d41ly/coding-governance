@@ -508,6 +508,14 @@ DESIGN_BASELINE=""
 DESIGN_VIEW=""
 DESIGN_NODES=""
 
+# DEVIATION_BUILDS_CUTOFF — from this ISO date, every build whose README front matter `opened:` is on or
+# after it, and that is no chain build of DESIGN_VIEW, joins the deviation join (`deviation_join.py`)
+# under one arm: a spec revision that is not an ancestor of its unit's first pass, which the
+# routed-commits leg then reds where no deviation record joins it. It rides the design join, so it is
+# refused while the four DESIGN_* keys are blank. BLANK MEANS OFF, as here; a set value that is not a
+# real ISO date is refused, exit 2.
+DEVIATION_BUILDS_CUTOFF=""
+
 # ROUTED_PATHS — the product paths: whitespace-separated, repo-root-relative, a directory entry ending
 # in `/`. The write gate (scratch-guard) refuses an Edit, Write, MultiEdit or NotebookEdit under one
 # unless the session's card routes a buildable unit; a shell write passes the gate, and the
