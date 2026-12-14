@@ -1,11 +1,13 @@
 # DEPL-dBlankedReceipt-1 — the memory-tree kit's two seed rules name their files through `include`, and an adopter's `engine` row for either re-roles to `seed` at its next `update`
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 2a194c4b1 · streams deployer · order 1
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 2a194c4b1 · streams deployer · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-DEPL-dBlankedReceipt-1-1-acceptance-ledger.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-1-deviation-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-1-deviation-1.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-1-disposition-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-1-disposition-1.md) | disposition | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-2-orienter.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-2-orienter.md) | log | — |

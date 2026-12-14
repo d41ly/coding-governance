@@ -33,3 +33,10 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T15:12:41Z brief · item DEPL-dBlankedReceipt-1 · reason deadab96da2f memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md
 
 2026-12-14T15:15:59Z dispatch · item 99e63097 DEPL-dBlankedReceipt-1 · reason tools/memory-tree/kit.toml
+2026-12-14T15:36:24Z budget · frozen · 2 unit(s) · 8
+2026-12-14T15:36:24Z draw · re-dispatch · DEPL-dBlankedReceipt-1 · 1/8 · 20261214T153624Z-0b05de
+
+2026-12-14T15:36:24Z dispatch · item 7ad1bd01 DEPL-dBlankedReceipt-1 · reason memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-1-1-acceptance-ledger.md memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-1.md
+2026-12-14T15:38:51Z draw · re-dispatch · DEPL-dBlankedReceipt-1 · 2/8 · 20261214T153851Z-0684ad
+
+2026-12-14T15:38:51Z dispatch · item 7ad1bd01 DEPL-dBlankedReceipt-1 · reason memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-1-1-acceptance-ledger.md memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-1.md tools/memory-tree/kit.toml
