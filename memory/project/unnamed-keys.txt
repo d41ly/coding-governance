@@ -52,3 +52,4 @@ install.baseline	1	f5dc6512ffc8632c9d4cead48a17da98f4396340	widened:2026-11-24-b
 tests.fixture-templates	1	f5dc6512ffc8632c9d4cead48a17da98f4396340	widened:2026-11-24-build-KICK-dKeptSession-80-widen-5
 tests.history-verdicts	1	f5dc6512ffc8632c9d4cead48a17da98f4396340	widened:2026-11-24-build-KICK-dKeptSession-80-widen-5
 build.divergence	1	6887c45c77aff061d94794cc1f442f1f288104a5	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-2
+roles.handoff-inputs	1	3a90fd4812908cfee15bbecd3fa9752ab2b35127	widened:2026-12-14-build-TOOL-dFreeFlow-4-widen-5
