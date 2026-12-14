@@ -95,6 +95,26 @@
  * session is alive, or which branch it is on; and it sees nothing the harness does not route
  * through PreToolUse, which only a live session can observe (the spec's AC7).
  *
+ * THE GRANT ARM (TOOL-dEarlyRed-4). At VERIFYING the hook allows a suite and the suite's own
+ * `check_suite_grant` block still refused it under an agent unless the owner typed a `slow suites:`
+ * line, so an unattended close reached its end with the touched kits' suites owed and unrun. Where
+ * no matched record is live and one is at VERIFYING or LANDING — PHASES_ALLOW less PHASES_TERMINAL —
+ * `writeTouchedSuiteGrants` takes each row D4 suite token (row D5's included) and each row D6 leg's
+ * script word, resolves it against the payload's `cwd` to a file inside the root, and grants it when
+ * the file carries the block, the nearest `kit.toml` above it inside the root marks a kit, the
+ * record's `base:` fact names 7 to 40 hex digits and `git diff --name-only <base> HEAD -- <kit dir>`
+ * prints a line (GRANT_GIT_TIMEOUT_MS, every `GIT_` variable dropped), and the payload's
+ * `session_id` has the block's shape. A grant is ONE line, `<epoch> TAB <session> TAB <file name>`,
+ * appended to `<common dir>/SUITE_GRANT_DIR/<session>.tsv`, the file and grammar the block reads,
+ * and one `gate-guard: granted …` line on stderr; exit 0 stands. No grant for the runners of rows
+ * D1 to D3, a suite with no kit above it, a session whose branch keys no record, or any phase before
+ * VERIFYING, where the deny fires first. Every failure is a skip and every throw is caught.
+ * WHAT IT DOES NOT CHECK: that the payload's session is the one the suite will read, which the
+ * harness sets; that the kit's diff is the unit's rather than a merge's; a suite launched through a
+ * path assembled at run time, or run outside the payload's `cwd` tree; and whether the session is
+ * the lease's holder — it grants to any session on the run's branch at VERIFYING. A grant lives the
+ * block's twelve hours in that session, past the run's end.
+ *
  * WHAT IT NEVER DENIES. The plain bar — `run-gates.sh` with neither flag — is the scoped form the
  * owner allows at the main loop, and this hook cannot tell a child from the main loop; the child
  * prompt forbids it there by instruction. Nor the pass-leg runner `pass-legs.sh` with neither
@@ -182,6 +202,13 @@ const DIRECT_CHECK_BOUND = 300
 const DIRECT_CHECK_WORDS = ['--selftest', '--fixture', 'fixture']
 const MANIFEST_BASENAME = 'gate-legs.json'
 const MAX_NEST = 1
+// The grant arm (TOOL-dEarlyRed-4). The directory under the git common dir that `check_suite_grant`
+// reads, a second spelling of scratch-guard.js's SUITE_GRANT_DIR because a kit requires no sibling
+// kit's module; the suite pins the two equal. The bound on each `git diff` the arm spawns.
+const SUITE_GRANT_DIR = 'suite-grants'
+const GRANT_GIT_TIMEOUT_MS = 10000
+// The block's own session shape, checked before the id reaches a path.
+const GRANT_SESSION_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 
 function readStdin() {
   try {
@@ -722,7 +749,8 @@ function readHeadRef(gitDir) {
 /**
  * Walk up from `cwd` to the nearest `.git`. A worktree's `.git` is a FILE holding `gitdir: <path>`
  * and THAT directory's HEAD is the worktree's branch — the common dir's HEAD is the primary tree's,
- * which is the one difference from agent-cap's `gitCommonDir`.
+ * which is the one difference from agent-cap's `gitCommonDir`. It returns that git dir beside the
+ * root, which the grant arm reads its common dir from.
  */
 function resolveRepoRoot(cwd) {
   let dir = path.resolve(cwd)
@@ -739,7 +767,7 @@ function resolveRepoRoot(cwd) {
         gitDir = path.resolve(dir, m[1].trim())
       }
       const headRef = readHeadRef(gitDir)
-      return headRef ? { root: dir, headRef } : null
+      return headRef ? { root: dir, headRef, gitDir } : null
     }
     const up = path.dirname(dir)
     if (up === dir) return null
@@ -772,6 +800,7 @@ function readMemoryRoot(root) {
 /**
  * Every run-state record whose branch fact equals `ref`: `run-branch:` first, `branch-ref:` for a
  * record written before that fact existed. A record with neither, or with no phase, keys nothing.
+ * Each carries its `base:` fact, empty when absent, which only the grant arm reads.
  */
 function resolveRunPhase(root, memoryRoot, ref) {
   const buildsDir = path.join(root, memoryRoot, 'builds')
@@ -801,15 +830,100 @@ function resolveRunPhase(root, memoryRoot, ref) {
     const branch = readFact('run-branch') || readFact('branch-ref')
     const phase = readFact('phase')
     if (!branch || !phase || branch !== ref) continue
-    matched.push({ slug, phase, record: [memoryRoot, 'builds', slug, RECORD_BASENAME].join('/') })
+    matched.push({ slug, phase, base: readFact('base'), record: [memoryRoot, 'builds', slug, RECORD_BASENAME].join('/') })
   }
   return matched
 }
 
+/** The common dir of a git dir: its `commondir` file resolved against it, else the git dir itself,
+ * the walk `check_suite_grant` makes. */
+function readCommonDir(gitDir) {
+  let text
+  try {
+    text = fs.readFileSync(path.join(gitDir, 'commondir'), 'utf8').trim()
+  } catch {
+    return gitDir
+  }
+  return text ? path.resolve(gitDir, text) : gitDir
+}
+
+/** The nearest directory above `file`, strictly inside `root`, holding `kit.toml`, or null. The root
+ * itself is no kit: a suite with no kit above it keeps needing the owner's line. */
+function resolveSuiteKit(root, file) {
+  const top = path.resolve(root)
+  let dir = path.dirname(file)
+  for (let i = 0; i < 64; i++) {
+    const rel = path.relative(top, dir)
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null
+    if (fs.existsSync(path.join(dir, 'kit.toml'))) return dir
+    dir = path.dirname(dir)
+  }
+  return null
+}
+
+/** True when `git diff --name-only <base> HEAD -- <kit dir>` exits 0 printing a line, under
+ * GRANT_GIT_TIMEOUT_MS and with every `GIT_` variable dropped. A base that is not 7 to 40 hex
+ * digits, a spawn failure, the bound and a non-zero exit all answer false. */
+function checkKitTouched(root, base, kitRel) {
+  if (!/^[0-9a-fA-F]{7,40}$/.test(base || '')) return false
+  const env = {}
+  for (const [k, v] of Object.entries(process.env)) if (!/^GIT_/i.test(k)) env[k] = v
+  const r = require('child_process').spawnSync('git', ['-C', root, 'diff', '--name-only', base, 'HEAD', '--', kitRel], {
+    env, encoding: 'utf8', timeout: GRANT_GIT_TIMEOUT_MS, windowsHide: true,
+  })
+  return !r.error && r.status === 0 && /\S/.test(r.stdout || '')
+}
+
+/** Appends `<epoch seconds> TAB <session> TAB <name>` to `<common>/suite-grants/<session>.tsv`,
+ * the grammar `check_suite_grant` reads, creating the directory when absent. */
+function writeSuiteGrant(common, session, name) {
+  const dir = path.join(common, SUITE_GRANT_DIR)
+  fs.mkdirSync(dir, { recursive: true })
+  fs.appendFileSync(path.join(dir, session + '.tsv'), `${Math.floor(Date.now() / 1000)}\t${session}\t${name}\n`, 'utf8')
+}
+
+/**
+ * The grant arm over ONE record at VERIFYING or LANDING (TOOL-dEarlyRed-4): each suite word, resolved
+ * against `cwd` to a file inside the root, that carries `check_suite_grant`, sits under a kit whose
+ * directory the record's `base..HEAD` diff touches, for a session of the block's shape, gets one
+ * grant line and one stderr line. Every other suite is skipped, and so is every throw: the arm never
+ * denies. Returns the names granted.
+ */
+function writeTouchedSuiteGrants(repo, record, words, cwd, session) {
+  const granted = []
+  if (typeof session !== 'string' || !GRANT_SESSION_SHAPE.test(session)) return granted
+  const root = path.resolve(repo.root)
+  const seen = new Set()
+  for (const word of words) {
+    try {
+      const file = path.resolve(cwd, word)
+      const rel = path.relative(root, file)
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || seen.has(file)) continue
+      seen.add(file)
+      if (!fs.statSync(file).isFile()) continue
+      if (!fs.readFileSync(file, 'utf8').includes('check_suite_grant')) continue
+      const kit = resolveSuiteKit(root, file)
+      if (!kit) continue
+      const kitRel = path.relative(root, kit).split(path.sep).join('/')
+      if (!checkKitTouched(root, record.base, kitRel)) continue
+      const name = path.basename(file)
+      if (!/^\S+$/.test(name)) continue   // the block splits a line at tabs and its names at spaces
+      writeSuiteGrant(readCommonDir(repo.gitDir), session, name)
+      process.stderr.write(`gate-guard: granted ${name} to session ${session} — kit ${kitRel} touched since ${record.base.slice(0, 8)} at ${record.phase}\n`)
+      granted.push(name)
+    } catch {
+      continue
+    }
+  }
+  return granted
+}
+
 /** The whole decision: hits and row D6's candidates first, the filesystem only on either, and the
- * manifest only once a live run is found. Null means allow. `tool` is the payload's `tool_name`,
- * read by the walker for the one rule that differs between the two wired tools (closing round 3, T3). */
-function checkCommand(cmd, cwd, tool) {
+ * manifest only once a live run is found, or a suite word is wanted at VERIFYING or LANDING. Null
+ * means allow. `tool` is the payload's `tool_name`, read by the walker for the one rule that differs
+ * between the two wired tools (closing round 3, T3); `session` is its `session_id`, read only by the
+ * grant arm. */
+function checkCommand(cmd, cwd, tool, session) {
   const candidates = []
   const hits = scanDenyHits(cmd, buildCommandView(cmd), 0, tool, candidates)
   if (hits.length === 0 && candidates.length === 0) return null
@@ -817,8 +931,31 @@ function checkCommand(cmd, cwd, tool) {
   if (!repo) return null
   const memoryRoot = readMemoryRoot(repo.root)
   if (!memoryRoot) return null
-  const live = resolveRunPhase(repo.root, memoryRoot, repo.headRef).filter((r) => !PHASES_ALLOW.includes(r.phase))
-  if (live.length === 0) return null
+  const matched = resolveRunPhase(repo.root, memoryRoot, repo.headRef)
+  const live = matched.filter((r) => !PHASES_ALLOW.includes(r.phase))
+  if (live.length === 0) {
+    // The grant arm (TOOL-dEarlyRed-4): VERIFYING or LANDING, derived from the two lists.
+    const open = matched.filter((r) => !PHASES_TERMINAL.includes(r.phase))
+    if (open.length) {
+      try {
+        const words = hits.filter((h) => h.what === 'suite').map((h) => h.token)
+        if (candidates.length) {
+          const legs = readSuiteLegs(path.join(__dirname, '..', MANIFEST_BASENAME))
+          for (const c of candidates) {
+            // The script word is the LAST word a leg's spelling starts at: checkSuiteLeg over the
+            // tail from it holds, and over every shorter tail it does not.
+            for (let s = c.words.length - 1; s >= 0; s--) {
+              if (checkSuiteLeg({ words: c.words.slice(s) }, legs)) { words.push(c.words[s]); break }
+            }
+          }
+        }
+        if (words.length) for (const r of open) writeTouchedSuiteGrants(repo, r, words, path.resolve(cwd), session)
+      } catch {
+        // the arm never denies and never throws past here
+      }
+    }
+    return null
+  }
   if (candidates.length) {
     const legs = readSuiteLegs(path.join(__dirname, '..', MANIFEST_BASENAME))
     for (const c of candidates) {
@@ -953,7 +1090,7 @@ function main() {
   // exits 1 and surfaces noise on a command that was probably fine. Fail open.
   let verdict
   try {
-    verdict = checkCommand(String(cmd), data.cwd || process.cwd(), data.tool_name)
+    verdict = checkCommand(String(cmd), data.cwd || process.cwd(), data.tool_name, data.session_id)
   } catch {
     process.exit(0)
   }
@@ -968,6 +1105,7 @@ module.exports = {
   scanSegments, scanDenyHits, readSuiteLegs, checkSuiteLeg,
   resolveRepoRoot, readHeadRef, readMemoryRoot,
   resolveRunPhase, checkCommand, renderDeny, extractAskQuestions, checkAsk, renderAskDeny, main,
-  DIRECT_CHECK_BOUND, DIRECT_CHECK_WORDS, MANIFEST_BASENAME,
+  readCommonDir, resolveSuiteKit, checkKitTouched, writeSuiteGrant, writeTouchedSuiteGrants,
+  DIRECT_CHECK_BOUND, DIRECT_CHECK_WORDS, MANIFEST_BASENAME, SUITE_GRANT_DIR, GRANT_GIT_TIMEOUT_MS,
   PHASES_ALLOW, PHASES_TERMINAL, ASK_TOOL, ASK_QUOTE_MAX, READ_ONLY_VERBS, TOOLS, KIT_GATE_GUARD_VERSION,
 }

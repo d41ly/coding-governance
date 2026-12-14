@@ -890,6 +890,82 @@ case "$unmatched" in
 esac
 rm -f "$TMP/gate-legs.json"
 
+# ---- TOOL-dEarlyRed-4: the grant arm, a touched kit's suite at VERIFYING ---------------------------
+# A REAL repository this time, since the arm reads `git diff <base> HEAD`: branch b, two kits each a
+# kit.toml and a suite carrying the block (copied out of this kit's own unattended.test.sh, which
+# carries it inline), and a second commit touching kit ka alone. The record's base is the first
+# commit. G is the grant file the block reads. What these arms do not check: a linked worktree's
+# common dir, row D6's script word, and LANDING, each the same code path with another input.
+run_grant_git() { env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR git -C "$GR" "$@"; }
+GR=$(mktemp -d "$TMP/grant.XXXXXX")
+run_grant_git init -q -b b . && run_grant_git config user.email g@x && run_grant_git config user.name g && run_grant_git config core.autocrlf false
+printf 'MEMORY_ROOT=memory\n' > "$GR/.unattended.conf"
+GR_BLOCK=$(sed -n '/^# >>> check_suite_grant /,/^# <<< check_suite_grant$/p' "$HERE/unattended.test.sh")
+for k in ka kb; do
+  mkdir -p "$GR/tools/$k"
+  printf 'id = "%s"\n' "$k" > "$GR/tools/$k/kit.toml"
+  printf '#!/usr/bin/env bash\n%s\ncheck_suite_grant "${0##*/}" "kit %s"\necho ran\n' "$GR_BLOCK" "$k" > "$GR/tools/$k/$k.test.sh"
+done
+mkdir -p "$GR/memory/builds/x"; printf '# x\n' > "$GR/memory/builds/x/RUN.md"
+run_grant_git add -A && run_grant_git commit -q -m one
+GR_BASE=$(run_grant_git rev-parse HEAD)
+printf 'id = "ka"\n# touched\n' > "$GR/tools/ka/kit.toml"
+run_grant_git commit -q -am two
+GR_G="$GR/.git/suite-grants/s1.tsv"
+set_grant_phase() { printf '# x\n\n## Run facts\nphase: %s\nrun-branch: refs/heads/b\nbase: %s\n' "$1" "$GR_BASE" > "$GR/memory/builds/x/RUN.md"; rm -rf "$GR/.git/suite-grants"; }
+# run_grant <name> <expected_exit> <session_id> <command> — run's payload with a session_id, BUILT.
+run_grant() {
+  local payload got
+  payload=$("$TESTPY" -c 'import json,sys; print(json.dumps({"tool_name":"Bash","cwd":sys.argv[1],"session_id":sys.argv[2],"tool_input":{"command":sys.argv[3]}}))' "$(resolve_native "$GR")" "$3" "$4")
+  case "$payload" in *'"command"'*) ;; *) echo "FAIL $1 (the payload builder produced nothing)"; fail=$((fail+1)); return;; esac
+  printf '%s' "$payload" | node "$HOOK" >/dev/null 2>"$TMP/err"
+  got=$?
+  if [ "$got" = "$2" ]; then echo "ok   $1 (exit $got)"; pass=$((pass+1))
+  else echo "FAIL $1 (exit $got, want $2)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+}
+run_grant_suite() { CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=s1 bash "$GR/tools/$1/$1.test.sh" 2>&1; }
+# Arm 1 (AC1 AC2 AC3): at VERIFYING the touched kit's suite is granted and runs, the untouched
+# kit's is not and still refuses, and at BUILDING the deny fires and nothing is written.
+set_grant_phase VERIFYING
+run_grant "GR1 ka's suite at VERIFYING -> allow" 0 s1 'bash tools/ka/ka.test.sh'
+if grep -q '^gate-guard: granted ka.test.sh to session s1 ' "$TMP/err"; then echo "ok   GR1 stderr names the grant"; pass=$((pass+1))
+else echo "FAIL GR1 stderr does not name the grant"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+if [ -f "$GR_G" ] && awk -F '\t' '$2 == "s1" && $3 == "ka.test.sh" { f = 1 } END { exit !f }' "$GR_G"; then echo "ok   GR1 G holds ka.test.sh for s1"; pass=$((pass+1))
+else echo "FAIL GR1 G holds no line for ka.test.sh"; fail=$((fail+1)); fi
+case "$(run_grant_suite ka)" in *ran*) echo "ok   GR1 ka's suite runs under an agent"; pass=$((pass+1)) ;; *) echo "FAIL GR1 ka's suite did not run under an agent"; fail=$((fail+1)) ;; esac
+set_grant_phase VERIFYING
+run_grant "GR2 kb's suite at VERIFYING -> allow" 0 s1 'bash tools/kb/kb.test.sh'
+if [ ! -f "$GR_G" ] || ! grep -q 'kb\.test\.sh' "$GR_G"; then echo "ok   GR2 G holds no line for kb.test.sh"; pass=$((pass+1))
+else echo "FAIL GR2 an untouched kit's suite was granted"; fail=$((fail+1)); fi
+run_grant_suite kb >/dev/null; if [ "$?" = 77 ]; then echo "ok   GR2 kb's suite still refuses with 77"; pass=$((pass+1))
+else echo "FAIL GR2 kb's suite did not refuse with 77"; fail=$((fail+1)); fi
+set_grant_phase BUILDING
+run_grant "GR3 ka's suite at BUILDING -> deny" 2 s1 'bash tools/ka/ka.test.sh'
+if grep -qF 'memory/builds/x/RUN.md' "$TMP/err"; then echo "ok   GR3 the deny names the record"; pass=$((pass+1))
+else echo "FAIL GR3 the deny does not name the record"; fail=$((fail+1)); fi
+if [ ! -e "$GR/.git/suite-grants" ]; then echo "ok   GR3 nothing is granted at BUILDING"; pass=$((pass+1))
+else echo "FAIL GR3 a grant was written at BUILDING"; fail=$((fail+1)); fi
+# Arm 2 (AC4 AC5): the self-test runner and an unshaped session write nothing, every line written
+# parses in the block's three-field grammar, and SUITE_GRANT_DIR is scratch-guard's spelling.
+set_grant_phase VERIFYING
+run_grant "GR4 the self-test runner at VERIFYING writes nothing" 0 s1 "bash tools/${RUN_GATES}/run-selftests.sh"
+[ ! -e "$GR/.git/suite-grants" ] || { echo "FAIL GR4 the runner wrote a grant"; fail=$((fail+1)); }
+run_grant "GR4 an unshaped session id writes nothing" 0 '../x' 'bash tools/ka/ka.test.sh'
+[ ! -e "$GR/.git/suite-grants" ] || { echo "FAIL GR4 an unshaped session id wrote a grant"; fail=$((fail+1)); }
+run_grant "GR5 ka's suite twice at VERIFYING" 0 s1 'bash tools/ka/ka.test.sh' >/dev/null
+gr_parse=$("$TESTPY" -c 'import re,sys
+lines = open(sys.argv[1], encoding="utf-8").read().splitlines()
+bad = [l for l in lines if not re.fullmatch(r"\d+\ts1\t[^\t/\\\s]+", l)]
+print("ok" if lines and not bad else "bad %r" % (bad or lines))' "$GR_G" 2>&1)
+if [ "$gr_parse" = ok ]; then echo "ok   GR5 every grant line parses in the block's grammar"; pass=$((pass+1))
+else echo "FAIL GR5 a grant line the block would not read: $gr_parse"; fail=$((fail+1)); fi
+GG_ROOT="${HERE%/"$KIT_REL"}"
+HK_DIR=$(resolve_kit_dir "$TESTPY" hooks scratch-guard.js "$HERE") || HK_DIR=""
+gr_want=$(sed -n "s/^const SUITE_GRANT_DIR = '\\([^']*\\)'.*/\\1/p" "$GG_ROOT/$HK_DIR/scratch-guard.js" 2>/dev/null)
+gr_got=$(node -p "require(require('path').resolve(process.argv[1])).SUITE_GRANT_DIR" "$HOOK" 2>/dev/null | tr -d '\r')
+if [ -n "$gr_want" ] && [ "$gr_want" = "$gr_got" ]; then echo "ok   SUITE_GRANT_DIR equals scratch-guard's: $gr_got"; pass=$((pass+1))
+else echo "FAIL SUITE_GRANT_DIR [$gr_got] != scratch-guard's [$gr_want]"; fail=$((fail+1)); fi
+
 # ---- the meta-arm: prove the liveness guard itself fires ------------------------------------------
 if [ "${GG_META:-}" != "1" ]; then
   # The copy runs from $TMP, outside every repository, so its HERE is pinned to this suite's own:
@@ -908,7 +984,11 @@ n=$((pass+fail))
 # static count of the arms above at ~10% headroom, because the pass that wrote this file may not
 # run it (the hook it tests denies the invocation at BUILDING); the main loop's first green at
 # VERIFYING confirms the executed count against this floor. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=223
+FLOOR_ASSERTIONS=238
+# RAISED 223 -> 238 at TOOL-dEarlyRed-4, by the static count of the assertions the grant arm's two
+# arms added, fifteen: GR1's exit, stderr line, grant line and suite run; GR2's exit, absent line
+# and refusal; GR3's exit, record name and absent directory; GR4's two exits; GR5's exit and line
+# grammar; and the SUITE_GRANT_DIR pin. GR4's two absence checks score only when they fail.
 # RAISED 221 -> 223 at TOOL-aClearedLedger-16, by the static count of the assertions it added to the
 # arm class "a manifest suite in flag form", two: the leg with a double-quoted target glued to `>`
 # and to `2>`, each the leg with its output redirected.

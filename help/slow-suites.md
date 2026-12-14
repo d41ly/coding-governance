@@ -42,9 +42,34 @@ within 12 hours of the prompt. The lifetime is `_csg_life` in `check_suite_grant
 session's subagents carry the session's id and share the git common dir, so a grant covers them
 and every worktree of the repository. A later phrase adds a grant and never revokes an earlier one.
 
-Only the hook writes a grant. `scratch-guard.js` refuses an agent's write to a `suite-grants/` path.
+Only a hook writes a grant: this one, or the unattended kit's `gate-guard.js` for a touched kit's
+suite at `VERIFYING` (below). `scratch-guard.js` refuses an agent's write to a `suite-grants/` path.
 Reading a grant file is allowed, for example with `cat .git/suite-grants/*.tsv` in the main
 checkout.
+
+## A touched kit's suite at VERIFYING
+
+An unattended run owes the suite of every kit its build touched, and runs them at its close. So
+you need not type the phrase for those: once the run on the current branch is at `VERIFYING` or
+`LANDING`, the unattended kit's `gate-guard.js` hook writes the grant itself, for one suite at a
+time, when an agent starts it. It grants a suite only when all of these hold:
+
+- the command runs one suite file, a `.test.sh` or `selftest.py` file, or a script the gate
+  manifest declares, inside the repository;
+- the file carries `check_suite_grant`;
+- a directory above the file, inside the repository, holds a `kit.toml`, and the run's diff from
+  the `base:` its run-state record pinned touched that directory;
+- the session id has the block's shape.
+
+The grant is the same line the phrase writes, naming that one suite, and the hook prints a line
+such as `gate-guard: granted ka.test.sh to session <id> — kit tools/ka touched since 0ce348c9 at
+VERIFYING`. Every other suite still needs your line: a runner that starts many kits' suites, a suite
+with no `kit.toml` above it, and a suite whose kit the run did not touch. Before `VERIFYING` the
+hook refuses every suite, and grants nothing.
+
+It does not check that the session it grants is the one that will run the suite, that the kit's
+diff came from the run rather than a merge, or that the session holds the run's lease. It does not
+see a suite launched through a path built at run time.
 
 ## Your own terminal
 

@@ -5893,6 +5893,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "checkKitTouched",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "checkLane",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -25173,6 +25178,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readCommonDir",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "readConfKey",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -37173,6 +37183,11 @@
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
+      "id": "resolveSuiteKit",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
       "id": "resolveTargetPlace",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -42023,9 +42038,24 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "run_grant",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
+      "id": "run_grant_git",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
       "id": "run_grant_hook",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_grant_suite",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
     },
     {
       "id": "run_grant_tool",
@@ -46818,6 +46848,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "set_grant_phase",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
       "id": "set_group",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -50241,6 +50276,16 @@
       "id": "writeSuiteGrant",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "writeSuiteGrant",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
+    },
+    {
+      "id": "writeTouchedSuiteGrants",
+      "kind": "function",
+      "file": "tools/unattended/gate-guard.js"
     },
     {
       "id": "write_acceptance",

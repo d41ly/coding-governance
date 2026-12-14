@@ -48,3 +48,9 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T15:29:01Z draw · re-dispatch · TOOL-dEarlyRed-6 · 2/18 · 20261214T152901Z-4d34e3
 
 2026-12-14T15:29:01Z dispatch · item fd77f9a1 TOOL-dEarlyRed-6 · reason tools/memory-tree/asbuilt_view.py tools/memory-tree/gen_build_index.py memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-6.md
+2026-12-14T15:36:59Z draw · re-dispatch · TOOL-dEarlyRed-4 · 3/18 · 20261214T153659Z-027b14
+
+2026-12-14T15:36:59Z dispatch · item 20b8d1e3 TOOL-dEarlyRed-4 · reason tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/unattended/README.md help/slow-suites.md memory/map/generated/symbols.json memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-4-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-4.md memory/project/shell-role.txt
+2026-12-14T15:47:05Z draw · re-dispatch · TOOL-dEarlyRed-4 · 4/18 · 20261214T154705Z-71d2c7
+
+2026-12-14T15:47:05Z dispatch · item 20b8d1e3 TOOL-dEarlyRed-4 · reason tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/unattended/README.md help/slow-suites.md memory/map/generated/symbols.json memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-4-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-4.md memory/project/shell-role.txt memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-4-widen-1.md

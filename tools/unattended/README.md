@@ -180,6 +180,22 @@ it feeds the hook its payload directly. The widened matcher reaches every sessio
 next tool call, one already running included, because the harness re-reads the hooks settings on
 each call (measured 2026-08-10, and recorded as a bug class in the memory tree).
 
+At `VERIFYING` or `LANDING` the same hook GRANTS a touched kit's slow suite (`TOOL-dEarlyRed-4`),
+so the close runs the suites it owes with no typed `slow suites:` line. On a suite command, a word
+ending `.test.sh` or `selftest.py` or a manifest leg's script word, it resolves the word against
+the payload's `cwd` to a file inside the repository, and grants it when the file carries
+`check_suite_grant`, the nearest `kit.toml` above it marks a kit, `git diff --name-only <base>
+HEAD -- <kit dir>` from the record's `base:` fact prints a line, and the payload's `session_id` has
+the block's shape. The grant is one line, `<epoch> TAB <session> TAB <file name>`, appended to
+`<git common dir>/suite-grants/<session>.tsv`, the file the block reads, and the hook prints
+`gate-guard: granted <name> to session <id> — kit <dir> touched since <base> at <phase>` on stderr
+and exits 0. Every other suite still needs the owner's line: a runner of many kits' suites, a suite
+with no kit above it, an untouched kit's suite. Before `VERIFYING` the deny fires first and nothing
+is granted. It does not check that the session it grants is the one the suite reads, that the kit's
+diff is the unit's rather than a merge's, a suite launched through a path assembled at run time or
+outside the payload's `cwd` tree, or that the session holds the run's lease. A grant lives the
+block's twelve hours in that session. `help/slow-suites.md` is the page.
+
 `govkit update` and `govkit apply` wire every fragment an install lands, before the kit's own
 `[check]` runs, through the target's `settings-merge.py` (a required kit since 1.33); a verify
 rollback unwires what that run added. `GOVKIT_RERENDER=0` declines the step and says so.
