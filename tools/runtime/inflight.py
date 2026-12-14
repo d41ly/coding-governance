@@ -23,9 +23,11 @@ reservation still keyed to the act, a `Workflow` call re-keys that reservation t
 twice. Under `split` the limit `L` divides: direct slots are admitted while the session's direct slots stay
 under `ceil(L / 2)`, a `Workflow` call only while no other run of the session lacks its saved result, and each
 slot is written in flight at once, `agent` reading `split`, since no start converts it. A call that does not fit
-is HELD: `run_spawn_hold` re-asks every 2 s for at most the adapter's `hook-hold-seconds` less 10 s, then denies,
+is HELD: `run_spawn_hold` waits its turn through the admission queue (`admission.admit`, TOOL-dWellOiledMachine-45)
+for at most the adapter's `hook-hold-seconds` less 10 s, then hands the call to this session's executor and denies,
 exit 2, its stderr the notice `admission — waiting · <i> in flight · <r> reserved · limit <k>`, the hold it
-outlived and the rule line, which the dispatcher swaps for the pack's declared `refusal —` line.
+outlived, the ticket it was handed as with its `admission.py wait` remedy, and the rule line, which the dispatcher
+swaps for the pack's declared `refusal —` line.
 
 THE RUN JOINED (S4), the `inflight-launched` pack at PostToolUse on `Workflow`: the call's slots re-keyed from
 `call:<tool use id>` to `run:<run id>`, the `runId` of the tool's response.
@@ -77,7 +79,6 @@ HARNESS = "claude-code"
 STOP_ROWS = ("subagent-stop", "subagent-stop-owner-stopped", "subagent-stop-stalled", "subagent-stop-killed")
 HOLD_ROW = "hook-hold-seconds"
 HOLD_MARGIN = 10         # seconds the hold leaves inside the hook's own
-POLL_SECONDS = 2
 SWEEP_SECONDS = 60       # the liveness sweep runs at most once in this many
 SPLIT_AGENT = "split"    # the `agent` of a slot written in flight at admission under `split`
 HOLD_RULE = "held-past-hold"
@@ -364,31 +365,31 @@ def check_split_held(ledger, payload, limit, repo):
     return f"run {live[-1]} has no saved result" if live else None
 
 
-def run_spawn_hold(ledger, payload, mode, size, fields, pid, repo) -> int:
-    """S3: reserve `size` slots for the call, re-asking every POLL_SECONDS while they do not fit, for at most
-    `read_hold_seconds`; -> 0 admitted, or 2 with the deny on stderr past the hold."""
-    hold, t0 = read_hold_seconds(), time.monotonic()
-    sid = read_payload_id(payload, "session_id")
-    owner, call = f"session:{sid or 'unknown'}", read_payload_id(payload, "tool_use_id")
-    limit, why = slots.read_slot_limit(repo, HERE), None
-    while True:
-        remove_saved_runs(ledger, sid, read_payload_transcript(payload), repo)   # a saved run frees its slots first
-        why = check_split_held(ledger, payload, limit, repo) if mode == "split" else None
-        if why is None:
-            try:
-                res = slots.add_reservation(ledger, owner, f"call:{call}", size, pid, slots.SESSION_SLOT_TTL,
-                                            repo=repo, here=HERE)
-                write_reservation_fields(ledger, res, fields)
-                return 0
-            except slots.SlotsShort as short:
-                limit, why = short.limit, f"{size} slot(s) do not fit"
-        left = hold - (time.monotonic() - t0)
-        if left <= 0:
-            break
-        time.sleep(min(POLL_SECONDS, left))
-    sys.stderr.write(f"{render_admission_notice(ledger, limit)}\n"
-                     f"{SAY} — held {hold}s, {HOLD_ROW} less {HOLD_MARGIN}s, and the "
-                     f"{payload.get('tool_name')} call still waits: {why}\n" + RULE_LINE % HOLD_RULE + "\n")
+def run_spawn_hold(ledger, payload, size, fields, pid, repo) -> int:
+    """S3, TOOL-dWellOiledMachine-45 S4: wait for the call's turn through `admission.admit` for at most
+    `read_hold_seconds`; -> 0 admitted, its slot fields written, or 2 with the deny on stderr past the hold, the
+    call handed to this session's executor first, the rule line last."""
+    import admission   # here, not at the top: admission imports this module
+    import supervise
+    hold, sid, tool = read_hold_seconds(), read_payload_id(payload, "session_id"), payload.get("tool_name")
+    call = {"kind": "agent" if tool == "Agent" else "workflow", "owner": f"session:{sid or 'unknown'}",
+            "run": f"call:{read_payload_id(payload, 'tool_use_id')}", "ttl": slots.SESSION_SLOT_TTL, "origin": "hook",
+            "payload": payload, "repo": repo, "here": HERE, "pid": pid}
+    outcome, got = admission.admit(call, size, wait_s=hold)
+    if outcome == "admitted":
+        write_reservation_fields(ledger, got, fields)
+        return 0
+    lines = [render_admission_notice(ledger, slots.read_slot_limit(repo, HERE)),
+             f"{SAY} — held {hold}s, {HOLD_ROW} less {HOLD_MARGIN}s, and the {tool} call still waits its turn"]
+    try:
+        if outcome != "held" or not sid:
+            raise OSError("no session to hand it to")
+        admission.write_handed_call(ledger, got, payload, fields)
+        supervise.add_session_executor(repo, sid, HERE)
+        lines.append(f"handed to this session's executor as ticket {got}; its return: python admission.py wait {got}")
+    except OSError:   # not handed: the ticket goes, so it holds no place at the head
+        slots.remove_ticket(ledger, got)
+    sys.stderr.write("\n".join(lines + [RULE_LINE % HOLD_RULE]) + "\n")
     return 2
 
 
@@ -413,7 +414,7 @@ def run_admit(ledger, payload, repo) -> int:
         size = 1
     else:
         size = read_stage_cap(inputs.get("scriptPath") or "", repo)
-    return run_spawn_hold(ledger, payload, mode, size, fields, pid, repo)
+    return run_spawn_hold(ledger, payload, size, fields, pid, repo)
 
 
 def run_launched(ledger, payload, repo) -> int:
@@ -638,6 +639,16 @@ class Fixture:
         return slots.measure_ledger(self.ledger)[0]
 
     def remove(self):
+        import supervise   # a call denied past its hold started this session's executor (TOOL-dWellOiledMachine-45)
+        path = supervise.resolve_pid_path(self.top, f"session-{FX_SESSION}")
+        end = time.monotonic() + 30   # its log is opened before it starts, its pid file written once it runs
+        while path.with_suffix(".log").exists() and not path.exists() and time.monotonic() < end:
+            time.sleep(0.3)
+        pid = slots.read_slot_file(path.parent, path.name).split(" ")[0]
+        if pid.isdigit() and int(pid) != os.getpid():
+            supervise.run_tree_kill(int(pid))
+            time.sleep(1)
+
         def remove_readonly(func, path, _exc):   # git writes its objects read-only on Windows
             os.chmod(path, 0o700)
             func(path)
@@ -685,7 +696,7 @@ def run_plant_six(fx):
             f.run_pack("start", f.build_agent_event("SubagentStart", "ad1"))
             status = f.read_status()[0]
             out.append((f"AC2 {mode}: the direct spawn is admitted at once and status prints 4 in flight",
-                        up == [0] * 5 and admit.returncode == 0 and took < POLL_SECONDS + 3
+                        up == [0] * 5 and admit.returncode == 0 and took < 5
                         and f"{SAY} — {mode} · 4 in flight · 0 reserved · limit 6" in status,
                         (up, admit.returncode, round(took, 1), admit.stderr[-300:], status)))
     finally:
@@ -731,7 +742,7 @@ def run_plant_second_run(fx):
     fx.add_call("toolu_w1", "wf_r1")
     fx.run_pack("launched", fx.build_launched("toolu_w1", "wf_r1"))
     p = fx.run_pack_background("admit", fx.build_workflow_admit("toolu_w2"))
-    time.sleep(POLL_SECONDS + 2)
+    time.sleep(4)
     still = p.poll() is None
     fx.add_notice("toolu_w1")
     t0 = time.monotonic()
@@ -750,9 +761,9 @@ def run_plant_second_run(fx):
     return [("AC4 the second call is held while the first run has no saved result", first == 0 and still,
              (first, still)),
             ("AC4 once the first run's notification lands the call is admitted within one poll",
-             rc2 == 0 and took <= POLL_SECONDS + 4, (rc2, took)),
+             rc2 == 0 and took <= 6, (rc2, took)),
             ("AC4 with hook-hold-seconds 20 and no notification the call is denied after 10 s, exit 2, the notice "
-             "and the rule line last", third.returncode == 2 and 10 <= waited <= 10 + POLL_SECONDS + 8
+             "and the rule line last", third.returncode == 2 and 10 <= waited <= 20
              and "admission — waiting · " in third.stderr and last == RULE_LINE % HOLD_RULE,
              (third.returncode, waited, third.stderr[-400:]))]
 

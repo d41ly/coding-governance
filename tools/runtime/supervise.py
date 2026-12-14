@@ -8,6 +8,9 @@ act and running command items only through their adapter rows.
     python supervise.py --check-adapters [<points file>]             every point.command-adapters row through
                                                                      check_command_adapter_row: 0 · 1 a refused row · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
+    python supervise.py serve --session <id>                         the session's executor (TOOL-dWellOiledMachine-45
+                                                                     S5): each call its hook handed past the hold,
+                                                                     launched in its turn; exit 0 once idle
     python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
                                                                      AC4, 80's AC1 to AC3, 83's AC2, 89's AC1 to
                                                                      AC3, 8's AC6, 74's AC3, 7's AC7 and 9's AC5
@@ -60,6 +63,21 @@ the session starts each slot holds the act as its owner and run and the session'
 one's. Each beat rewrites the heartbeat of every reservation held; an `act-exit` and the fence release them. An
 adopted act's reservation is `slots.set_adopted_slots`', the reconcile's slots beaten, else rebuilt.
 
+THE ADMISSION QUEUE (TOOL-dWellOiledMachine-45 S6): the reservation is asked through `admission.admit` with no
+wait, under owner and run `act:pending`. Held, the beat prints I24's notice and the short line and keeps the
+ticket by the item's instance key, handing it back to `admit` at the next beat, so the act keeps its place; a
+kept ticket whose key no beat asks for again is dropped at that beat's end. An act whose size passes the limit is
+short at once and takes no ticket, since it would hold the queue's head forever.
+
+THE EXECUTOR (S5): `serve --session <id>`, its pid file `<git-common-dir>/gov/supervisors/session-<id>.pid`,
+started by the in-flight ledger's hold where no live one is (`add_session_executor`). Each beat of
+ADMIT_POLL_SECONDS it asks, in queue order, for each ticket of its session the hook handed under
+`<git-common-dir>/gov/admission/handed/`, through `admit` with that ticket; admitted, it launches the call as one
+act session: an `Agent` call a work order whose `role` is its `subagent_type` and whose text is its `prompt`, a
+`Workflow` call one of its `scriptPath` and its clamped size, its role its `args.role`. At the act's exit it writes
+the result's `structured_output`, else its `result`, or the failure, as the ticket's return, and releases the
+reservation. It prints I24's notice while a ticket waits and exits after EXECUTOR_IDLE_SECONDS with none.
+
 THE RETURN STORE (TOOL-dWellOiledMachine-8 S7, `returns.py`): each launch's environment carries GOV_RETURN_KEY,
 `returns.derive_return_key` of the instance key and the work order's `task-sha`, journaled as `returns=` on its
 `act-launch` line; a `fresh` relaunch hands `returns.read_returns(<key>)` to the act as its harness args' `returns`,
@@ -71,7 +89,10 @@ that an item's `script` is the one its act runs, since the work order carries no
 slots of an act whose supervisor exited 0 on an ended lease, reaped once their `ttl` passes; the hold's ceiling and lifetime relaunch counting
 (TOOL-dWellOiledMachine-47, -46); that an adopted act's exit code is known: an adopted session's exit reads its
 result line alone. A command item runs inline, so a beat waits on it at most COMMAND_BOUND seconds. The fixture's
-binding write and workspace are recorded stand-ins: `bindings.py` and `workspace.py` grade those writers.
+binding write and workspace are recorded stand-ins: `bindings.py` and `workspace.py` grade those writers. The
+executor's start: two hooks handing at once may each start one, and both ask for the same ticket, which one wins
+and the other reads gone; a `Workflow` call's `args` beyond `role` and `text`, which the in-session act does not
+carry; a pid file's pid reused by another process, read as a live executor.
 """
 from __future__ import annotations
 
@@ -90,7 +111,9 @@ import tomllib
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import act  # noqa: E402
+import admission  # noqa: E402
 import hosts  # noqa: E402
+import inflight  # noqa: E402
 import journal  # noqa: E402
 import launch  # noqa: E402
 import points  # noqa: E402
@@ -108,6 +131,7 @@ HARNESS = "claude-code"
 RESUME_ATTEMPTS_DEFAULT = 6    # resume-tick.sh's kit defaults
 RESUME_TURNS_DEFAULT = 40
 LAUNCHED = "launched"
+EXECUTOR_IDLE_SECONDS = 300    # the session executor exits once this long with no handed ticket and no act
 
 
 # ------------------------------------------------------------------------------------------ small reads
@@ -354,6 +378,115 @@ def write_binding_sh(here, cwd, act_id, epoch, node, task, digest=""):
     return p.returncode, (p.stdout.strip().splitlines() or [p.stderr.strip()[-200:]])[-1]
 
 
+def build_act_process(argv, env, ws, out):
+    """An act session started detached in `ws`, its stdout and stderr into `out` -> the process."""
+    exe = shutil.which(argv[0], path=env.get("PATH")) or argv[0]   # a `.cmd` shim resolves through PATHEXT
+    flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
+    with open(out, "wb") as fh:
+        return subprocess.Popen([exe, *argv[1:]], cwd=str(ws), env=env, stdin=subprocess.DEVNULL, stdout=fh,
+                                stderr=subprocess.STDOUT, start_new_session=os.name != "nt", creationflags=flags)
+
+
+# ------------------------------------------------------------------------------------------ the session executor
+def add_session_executor(repo, sid, here=HERE) -> int:
+    """TOOL-dWellOiledMachine-45 S4: this session's executor, started detached where no live one holds its pid
+    file -> its pid."""
+    path = resolve_pid_path(repo, f"session-{sid}")
+    head = slots.read_slot_file(path.parent, path.name).split(" ")[0]
+    if head.isdigit() and act.check_alive(int(head)):
+        return int(head)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = (getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)) \
+        if os.name == "nt" else 0
+    with open(path.with_suffix(".log"), "ab") as log:
+        proc = subprocess.Popen([sys.executable, str(pathlib.Path(here) / "supervise.py"), "serve", "--session", sid],
+                                cwd=str(repo), stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                start_new_session=os.name != "nt", creationflags=flags)
+    return proc.pid
+
+
+def build_handed_act(repo, payload, size, ticket):
+    """S5: the handed call as one act session, started -> (process, its output file). LaunchRefused where its
+    work order cannot be built: a `Workflow` call whose `args` name no `role`, or a role `launch_act` refuses."""
+    inputs = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+    if payload.get("tool_name") == "Agent":
+        order = {"role": str(inputs.get("subagent_type") or "general-purpose"), "fan": 1,
+                 "text": str(inputs.get("prompt") or "")}
+    else:
+        args = inputs.get("args") if isinstance(inputs.get("args"), dict) else {}
+        if not isinstance(args.get("role"), str) or not args["role"]:
+            raise launch.LaunchRefused("launch — refused · a Workflow call's args name no role for its act")
+        order = {"role": args["role"], "fan": int(size), "script": str(inputs.get("scriptPath") or ""),
+                 "text": args["text"] if isinstance(args.get("text"), str) else json.dumps(args)}
+    order["key"] = f"admission.{ticket}"
+    argv, env, _backend, act_id = act.build_act_launch(f"item.admission.{payload.get('tool_name')}", order, HARNESS,
+                                                       dict(os.environ), repo=repo)
+    out = act.resolve_acts_dir(repo) / f"{act_id}.out"
+    return build_act_process(argv, env, repo, out), out
+
+
+def run_serve(repo, sid, here=HERE, start=None) -> int:
+    """S5: the session executor: each handed ticket of session `sid`, in queue order, asked for through `admit` with
+    that ticket and launched once admitted; each act's return written at its exit -> 0 once idle EXECUTOR_IDLE_SECONDS,
+    or where another live executor holds the pid file."""
+    start = start or build_handed_act
+    ledger, owner = slots.resolve_ledger(repo), f"session:{sid}"
+    path = resolve_pid_path(repo, f"session-{sid}")
+    head = slots.read_slot_file(path.parent, path.name).split(" ")[0]
+    if head.isdigit() and int(head) != os.getpid() and act.check_alive(int(head)):
+        return 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{os.getpid()} {read_utc_now()} {read_pid_image(os.getpid()) or 'python'}\n", encoding="utf-8",
+                    newline="\n")
+    running, said, idle = {}, set(), time.monotonic()
+    try:
+        while True:
+            for t, (proc, res, out) in list(running.items()):
+                if proc.poll() is None:
+                    continue
+                del running[t]
+                slots.remove_reservation(ledger, res)
+                result = read_last_result(out) or {}
+                value = result.get("structured_output") or result.get("result")
+                doc = {"outcome": "return", "return": value} if proc.returncode == 0 and value not in (None, "", {}) \
+                    else {"outcome": "failed", "reason": f"its act exited {proc.returncode} with no return"}
+                admission.write_handed_return(ledger, t, doc)
+            waiting = [q for q in slots.read_queue(ledger) if q.get("owner") == owner and q["ticket"] not in running
+                       and admission.read_handed_file(ledger, f"{q['ticket']}.json") is not None]
+            for q in waiting:
+                t, handed = q["ticket"], admission.read_handed_file(ledger, f"{q['ticket']}.json")
+                payload = handed.get("payload") if isinstance(handed.get("payload"), dict) else {}
+                call = {"kind": q.get("kind") or "agent", "owner": owner, "run": q.get("run") or f"call:{t}",
+                        "ttl": slots.SESSION_SLOT_TTL, "origin": "executor", "payload": payload, "repo": repo,
+                        "here": here, "pid": os.getpid()}
+                outcome, got = admission.admit(call, q.get("size") or 1, wait_s=0, ticket=t)
+                if outcome == "held":
+                    if t not in said:
+                        said.add(t)
+                        print(inflight.render_admission_notice(ledger, slots.read_slot_limit(repo, here)), flush=True)
+                    break
+                if outcome == "gone":
+                    admission.write_handed_return(ledger, t, {"outcome": "failed", "reason": "its ticket was cleared"})
+                    continue
+                inflight.write_reservation_fields(ledger, got, handed.get("fields") or {})
+                size = sum(1 for _k, d in slots.read_slot_dirs(ledger) if slots.read_slot_file(d, "res") == got)
+                try:
+                    proc, out = start(repo, payload, size, t)
+                except Exception as exc:  # noqa: BLE001 — every refusal is the ticket's failure
+                    slots.remove_reservation(ledger, got)
+                    admission.write_handed_return(ledger, t, {"outcome": "failed", "reason": str(exc)[:400]})
+                    continue
+                running[t] = (proc, got, out)
+            if running or waiting:
+                idle = time.monotonic()
+            elif time.monotonic() - idle > EXECUTOR_IDLE_SECONDS:
+                return 0
+            time.sleep(admission.ADMIT_POLL_SECONDS)
+    finally:
+        if slots.read_slot_file(path.parent, path.name).split(" ")[0] == str(os.getpid()):
+            path.unlink(missing_ok=True)
+
+
 # ------------------------------------------------------------------------------------------ the supervisor
 class Supervisor:
     """One build lease's supervisor. `run_beat()` is one beat: None to go on, 0 the lease ended, 3 fenced."""
@@ -361,6 +494,7 @@ class Supervisor:
     def __init__(self, repo, slug, epoch, adopt=(), here=HERE):
         self.repo, self.slug, self.epoch, self.here = pathlib.Path(repo), slug, int(epoch), pathlib.Path(here)
         self.acts, self.pending, self.fleet, self.held_reset = {}, [], None, None
+        self.tickets, self.asked = {}, set()   # TOOL-dWellOiledMachine-45 S6: {instance key: kept ticket}
         self.attempts = int(os.environ.get("RESUME_ATTEMPTS") or RESUME_ATTEMPTS_DEFAULT)
         self.turns = int(os.environ.get("RESUME_TURNS") or RESUME_TURNS_DEFAULT)
         self.allocate = None          # the fixture's stand-in, else workspace.allocate_workspace
@@ -435,6 +569,7 @@ class Supervisor:
 
     # -- one beat
     def run_beat(self):
+        self.asked = set()
         for a in self.acts.values():   # first, so an unread fence does not age a live act's slots
             if a.get("res"):
                 slots.write_heartbeat(self.ledger, a["res"])
@@ -459,10 +594,17 @@ class Supervisor:
                 self.run_relaunch(a)
                 relaunched.add(a["key"])
             self.run_position(skip=relaunched)
+        self.remove_kept_tickets()
         rc, out, _err = run_kit_tool(self.here, "unattended", "unattended.sh", ["--beat", self.slug], self.repo)
         line = next((ln for ln in out.splitlines() if ln.startswith("unattended: beat — ")), f"no beat line, exit {rc}")
         print(f"{SAY} — {self.slug} · beat · {line}", flush=True)
         return None
+
+    def remove_kept_tickets(self):
+        """TOOL-dWellOiledMachine-45 S6: drop each kept ticket whose instance key this beat did not ask for, so no
+        ticket of an item the position moved past holds a place in the queue."""
+        for key in [k for k in self.tickets if k not in self.asked]:
+            slots.remove_ticket(self.ledger, self.tickets.pop(key))
 
     def run_fence(self, lease):
         for name, a in list(self.acts.items()):
@@ -552,10 +694,23 @@ class Supervisor:
         size = self.read_act_cap(nxt)
         if size is None:
             return None
+        self.asked.add(key)
         try:   # TOOL-dWellOiledMachine-9 S5: reserved before anything is minted, so a short beat leaves nothing
             slots.remove_stale_slots(self.ledger)
-            res = slots.add_reservation(self.ledger, "act:pending", "act:pending", size, os.getpid(),
-                                        3 * SUPERVISOR_BEAT_SECONDS, repo=self.repo, here=self.here)
+            limit = slots.read_slot_limit(self.repo, self.here)
+            if size > limit:   # it could never fit, so it takes no ticket that would hold the queue's head
+                raise slots.SlotsShort(*slots.measure_ledger(self.ledger), limit)
+            # TOOL-dWellOiledMachine-45 S6: asked in its turn, its ticket kept by the instance key across beats
+            call = {"kind": "workflow" if nxt.get("script") else "agent", "owner": "act:pending", "run": "act:pending",
+                    "ttl": 3 * SUPERVISOR_BEAT_SECONDS, "origin": "driver", "repo": self.repo, "here": self.here,
+                    "pid": os.getpid()}
+            outcome, got = admission.admit(call, size, wait_s=0, ticket=self.tickets.pop(key, None))
+            if outcome != "admitted":
+                if outcome == "held":
+                    self.tickets[key] = got
+                print(inflight.render_admission_notice(self.ledger, limit), flush=True)
+                raise slots.SlotsShort(*slots.measure_ledger(self.ledger), limit)
+            res = got
         except slots.SlotsShort as short:
             print(f"slots — {self.slug} · short · {short.in_flight} in flight · {short.reserved} reserved · "
                   f"need {size} · limit {short.limit}", flush=True)
@@ -634,12 +789,8 @@ class Supervisor:
         argv = argv + ["--max-turns", str(self.turns)]
         out = act.resolve_acts_dir(ws) / f"{act_id}.out"
         _rc, head = run_git(ws, "rev-parse", "HEAD")
-        exe = shutil.which(argv[0], path=env.get("PATH")) or argv[0]   # a `.cmd` shim resolves through PATHEXT
-        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
-        with open(out, "wb") as fh:
-            proc = subprocess.Popen([exe, *argv[1:]], cwd=str(ws), env=env, stdin=subprocess.DEVNULL, stdout=fh,
-                                    stderr=subprocess.STDOUT, start_new_session=os.name != "nt", creationflags=flags)
-        utc, image = read_utc_now(), read_pid_image(proc.pid) or pathlib.Path(exe).name
+        proc = build_act_process(argv, env, ws, out)
+        utc, image = read_utc_now(), read_pid_image(proc.pid) or pathlib.Path(proc.args[0]).name
         self.write_ledger_row(proc.pid, act_id)
         try:
             slots.set_reservation_act(self.ledger, res, act_id, proc.pid)
@@ -1732,6 +1883,12 @@ def main(argv) -> int:
         return check_adapters(pathlib.Path(argv[1]) if len(argv) == 2 else HERE / "points.toml")
     if argv[:1] == ["resume-argv"] and len(argv) == 4:
         return write_resume_argv(*argv[1:])
+    if argv[:2] == ["serve", "--session"] and len(argv) == 3 and inflight.ID_RE.match(argv[2]):
+        try:
+            return run_serve(os.getcwd(), argv[2])
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     if argv[:1] == ["run"] and len(argv) >= 4 and argv[2] == "--epoch" and argv[3].isdigit():
         rest, adopt = argv[4:], []
         while rest[:1] == ["--adopt"] and len(rest) >= 2 and act.ACT_RE.fullmatch(rest[1]):
@@ -1744,7 +1901,8 @@ def main(argv) -> int:
                 print(str(exc), file=sys.stderr)
                 return 2
     print("usage: python supervise.py run <slug> --epoch <n> [--adopt <act>]... | --check-adapters [<points file>]"
-          " | resume-argv <slug> <session> <payload file> | --fixture [--plant <case>]", file=sys.stderr)
+          " | resume-argv <slug> <session> <payload file> | serve --session <id> | --fixture [--plant <case>]",
+          file=sys.stderr)
     return 2
 
 

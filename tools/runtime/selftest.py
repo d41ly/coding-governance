@@ -64,6 +64,8 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
 - `launch.py --fixture`: a judge resolving codex first, a resolver handing it another role's reference, a
   `credential-read` row naming no setup-token part and each `bare-default` row; and the claude-code 2.1.332
   record's credential cases read as it claims them (TOOL-dWellOiledMachine-56 AC1, AC3-AC5).
+- `admission.py fixture`: the admission queue's six cases over scratch repositories, the calls held, ordered,
+  clamped, handed past the hook's hold and kept across the supervisor's beats (TOOL-dWellOiledMachine-45 AC1-AC7).
 - `session_node.py show`, `ring` and `sessions` over a bare remote and its clone holding two session bindings of
   one build, a `Gov-Session` commit, an act record and a foreign act's I16 binding, under fixture adapter tables
   whose `live-inbox` row reads `yes` then `no`; `build_index` over that clone; the `act` and `session` native
@@ -1308,6 +1310,20 @@ def test_act():
           (p.returncode, out[-1200:], p.stderr[-400:]))
 
 
+def test_admission():
+    """TOOL-dWellOiledMachine-45 AC1-AC7: `admission.py fixture`, every case over a scratch repository: a seventh
+    direct and Workflow call held, never refused, with `status` read while they wait; two cap-four calls in order; a
+    cap-four call clamped to a limit of 3; a call held past the hook's hold handed to the executor stub and its
+    return printed by `wait`; the `split` clamp and direct share; the supervisor's ticket kept across beats. Red
+    against each case's `--plant` (no-queue, no-limit, unclamped, as-ledger, drop-ticket)."""
+    p = subprocess.run([sys.executable, str(HERE / "admission.py"), "fixture"], cwd=HERE, env=SCRATCH_ENV,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    out = p.stdout.replace("\r", "")
+    check("45 AC1-AC7 admission.py fixture holds every case, exit 0",
+          p.returncode == 0 and "admission: PASS — 0 failed" in out and "admission: FAIL" not in out,
+          (p.returncode, out[-1200:], p.stderr[-400:]))
+
+
 def test_launch_role():
     """TOOL-dWellOiledMachine-56 AC1, AC3-AC5: `launch.py --fixture`, a judge resolving codex first, a resolver
     handing the judge the builder's reference, a credential-read naming no setup-token part and each bare-default
@@ -1913,7 +1929,7 @@ def main():
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
-                test_conformance, test_next, test_act, test_launch_role, test_session_node, test_build_push, test_lease_store,
+                test_conformance, test_next, test_act, test_launch_role, test_admission, test_session_node, test_build_push, test_lease_store,
                 test_queue_fence):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")

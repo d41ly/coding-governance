@@ -53,6 +53,11 @@
       "file": "tools/loop/review_bounds.py"
     },
     {
+      "id": "Caller",
+      "kind": "class",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "Candidate",
       "kind": "class",
       "file": "tools/codebase-map/reuse_lookup.py"
@@ -71,6 +76,11 @@
       "id": "Case",
       "kind": "class",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "Case",
+      "kind": "class",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "CensusRefused",
@@ -1448,6 +1458,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "add_session_executor",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "add_sibling_worktree",
       "kind": "function",
       "file": "tools/unattended/resume-tick.test.sh"
@@ -1483,6 +1498,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "add_ticket",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "add_to_index",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -1511,6 +1531,11 @@
       "id": "add_write_flags",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "admit",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "adopt",
@@ -3168,6 +3193,11 @@
       "file": "tools/runtime/act.py"
     },
     {
+      "id": "build_act_process",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "build_adapt_base",
       "kind": "function",
       "file": "tools/loop/adapt.py"
@@ -4001,6 +4031,11 @@
       "id": "build_h2_fixture",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "build_handed_act",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "build_harness_inert",
@@ -18228,6 +18263,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_reservation",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "derive_response_name",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
@@ -23570,6 +23610,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/bindings.py"
     },
     {
@@ -26676,6 +26721,11 @@
       "id": "print_stale_dossiers",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_status",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "print_status",
@@ -30173,6 +30223,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "read_handed_file",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "read_handoff_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -32996,6 +33051,11 @@
       "id": "read_pybin_alias",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_queue",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "read_quiesce_leases",
@@ -36808,6 +36868,11 @@
       "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
+      "id": "remove_agent",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "remove_agent_slot",
       "kind": "function",
       "file": "tools/runtime/slots.py"
@@ -37188,6 +37253,11 @@
       "file": "tools/runtime/slots.py"
     },
     {
+      "id": "remove_stale_tickets",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "remove_store_refs",
       "kind": "function",
       "file": "tools/runtime/lease_store.py"
@@ -37196,6 +37266,11 @@
       "id": "remove_stubs",
       "kind": "function",
       "file": "tools/unattended/resume-tick.test.sh"
+    },
+    {
+      "id": "remove_ticket",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "remove_tree",
@@ -41143,6 +41218,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "resolve_handed_dir",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "resolve_harness_path",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -44438,6 +44518,36 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "run_case_clamp",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_driver",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_outlives_hold",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_seventh",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_split",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_two_cap_four",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "run_cause_writers",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -45266,6 +45376,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "run_fixture",
@@ -48678,6 +48793,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "run_serve",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_session_binding",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -49243,6 +49363,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_until",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "run_update",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
@@ -49286,6 +49411,11 @@
       "id": "run_wait",
       "kind": "function",
       "file": "tools/process-monitor/wait.py"
+    },
+    {
+      "id": "run_wait",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "run_walk_case",
@@ -51638,6 +51768,11 @@
       "file": "tools/settings-merge.py"
     },
     {
+      "id": "set_plant",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
       "id": "set_preset_block",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -52149,6 +52284,11 @@
     },
     {
       "id": "test_act",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_admission",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
     },
@@ -56686,6 +56826,21 @@
       "id": "write_hand_plant",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "write_handed_call",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "write_handed_file",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "write_handed_return",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "write_handoff",

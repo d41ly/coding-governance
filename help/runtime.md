@@ -966,13 +966,15 @@ Under `split`, `python policy.py settings --write` renders `CLAUDE_CODE_MAX_CONC
 direct share and `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` as the rest. The spawn guard's settings rule bounds
 each variable by that share, not by the limit. With no runtime kit, or under `ledger`, both carry the limit.
 
-**The hold.** A call that does not fit is held inside the hook. It is asked again every 2 s for as long as the
-adapter's `hook-hold-seconds` row allows, less 10 s, and it is admitted as soon as it fits. A held call never
-starts over the limit. If it still does not fit when the hold runs out, it is denied with:
+**The hold.** A call that does not fit is held inside the hook, in its turn in the admission queue (below), for as
+long as the adapter's `hook-hold-seconds` row allows, less 10 s, and it is admitted as soon as it is first in line
+and fits. A held call never starts over the limit. If it is still waiting when the hold runs out, it is handed to
+the session's executor and denied with:
 
 ```
 admission — waiting · 6 in flight · 0 reserved · limit 6
-inflight — held 590s, hook-hold-seconds less 10s, and the Agent call still waits: 1 slot(s) do not fit
+inflight — held 590s, hook-hold-seconds less 10s, and the Agent call still waits its turn
+handed to this session's executor as ticket 01797244609431021200-13157b0a; its return: python admission.py wait 01797244609431021200-13157b0a
 refusal — inflight-admit · rule held-past-hold · actor driver · remedy the admission queue takes the call over and re-asks once a slot frees
 ```
 
@@ -993,6 +995,41 @@ session:8c1d2e3f-0a1b-4c2d-9e8f-001122334455 · 4 in flight · 0 reserved
 ```
 
 `python inflight.py --fixture` runs every case over a scratch repository.
+
+## The admission queue: `admission.py`
+
+Every agent spawn and `Workflow` call that asks for room under `runtime.agents-in-flight` waits its turn in one
+queue per clone: the in-flight ledger's hold, the session executor, and the supervisor's launches. A caller takes
+a ticket under `.git/gov/slots/queue/`, and only the first ticket asks for room, once a second, so nobody overtakes:
+a one-agent call behind a four-agent call starts after it. A waiting call is never refused for want of a slot. A
+ticket whose process has ended is cleared at the next ask.
+
+**What a call asks for.** An `Agent` call asks for one slot. A `Workflow` call asks for its largest stage `cap`,
+cut to the most it could ever hold: the limit under `ledger`, the Workflow share `L - ceil(L / 2)` under `split`.
+So a cap of 4 under a limit of 3 asks for 3, and never waits for room it cannot have. The supervisor's acts ask
+for the size it reads for them; an act larger than the limit is short at once and takes no ticket.
+
+**Past the hook's hold.** The held call's hook payload is written to `.git/gov/admission/handed/<ticket>.json`,
+and the session's executor, `python supervise.py serve --session <id>`, is started if none runs. It keeps the
+call's ticket, launches the call as one act session when its turn comes, and writes the act's return beside the
+ticket. The executor exits after five minutes with nothing to do.
+
+`python admission.py wait <ticket>`, run in the clone, blocks until that return is written and prints it, exit 0,
+or prints `admission — <ticket> · failed · <reason>`, exit 1. `python admission.py status` prints the queue:
+
+```
+admission — waiting · 6 in flight · 0 reserved · limit 6
+ticket 01797244609431021200-13157b0a · session:8c1d2e3f-0a1b-4c2d-9e8f-001122334455 · agent · size 1
+ticket 01797244610599090800-bcc56043 · session:8c1d2e3f-0a1b-4c2d-9e8f-001122334455 · workflow · size 3
+```
+
+The supervisor prints the same `admission — waiting` line, then its `slots — <slug> · short` line, on a beat whose
+act must wait, and keeps the act's place for the next beat. `python admission.py fixture` runs every case over a
+scratch repository; `--case <name> --plant <break>` stages a case's planted break.
+
+**The hook entry's timeout.** `settings-merge.py` writes `"timeout"` on each event's dispatcher entry whose packs'
+largest `budget-ms` passes 60000, that budget in seconds rounded up, so a hold is not cut short by the harness's
+default hook timeout (60 s, UNVERIFIED). `inflight-admit`'s 600000 renders `"timeout": 600`.
 
 ## Act binding: the named call, the held epoch and the reconcile
 

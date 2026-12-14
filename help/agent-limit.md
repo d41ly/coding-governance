@@ -47,6 +47,25 @@ agent-cap hook's `MAX_VERIFIERS`, unchanged by this key: see the review protocol
   limit and never raises it; `--explain` says which. A value that is not a whole number of at least 1
   makes the reader refuse, naming the line. The agent-cap hook no longer reads the file.
 
+## The admission queue: a spawn over the limit waits its turn
+
+Where the runtime kit's in-flight packs are wired, a spawn over the limit is not refused: it waits. Every
+`Agent` and `Workflow` call takes a ticket in one queue per clone, and calls start in the order they asked, each
+once the agents in flight leave room for it. A `Workflow` call asks for its largest stage `cap`, cut to the most
+it could ever hold, the limit itself (or its Workflow share under `split`), so a large run never waits for room
+it cannot have; the harness's own per-run setting then keeps that run's agents within it.
+
+A call still waiting when the hook's hold runs out is handed to the session's executor, which launches it in its
+turn, and the call is denied naming its ticket:
+
+```
+handed to this session's executor as ticket 01797244609431021200-13157b0a; its return: python admission.py wait 01797244609431021200-13157b0a
+```
+
+Run that `python admission.py wait <ticket>` from the runtime kit's directory in the clone to get the call's
+return once it has run; it prints `admission — <ticket> · failed · <reason>` and exits 1 when the act failed.
+`python admission.py status` shows who is waiting. The runtime help page's admission queue section has the rest.
+
 ## What the agent-cap hook refuses
 
 Its rule 7 checks, on every `Agent` and `Workflow` call, that the settings this checkout's harness

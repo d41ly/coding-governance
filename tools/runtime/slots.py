@@ -45,14 +45,23 @@ restore a successor's slot is absent from the count, so an `add_reservation` cou
 one reservation over the limit, and a successor still writing its claim then fails that write. A lock over the
 whole ledger would close it and serialise every reservation; the window is one reservation wide.
 
+THE TICKETS (TOOL-dWellOiledMachine-45 S2), the run-gates turnstile's FIFO extracted at its second instance: a
+caller waiting for room takes a ticket, a file `<ledger>/queue/<epoch ns>-<nonce>` holding its `owner`, `run`,
+`size`, `pid` and `kind` as one JSON object, written through a rename. The ticket that sorts first is the head, and
+only the head asks for room (`admission.py`). A ticket whose `pid` no longer runs is cleared by
+`remove_stale_tickets`, as the turnstile sweeps a dead waiter; its name is never reused, so the clear unlinks it.
+
 WHAT IT DOES NOT CHECK: a slot whose claimer died between its `mkdir` and its `heartbeat` write, which no
 heartbeat ever ages, so it is counted until removed by hand; a holder's pid, since a slot is judged by its
 heartbeat alone; a successor's slot left in the graveyard by a reaper that died before restoring it, or whose
-restore failed, which the sweep deletes once that reaper is gone (TOOL-dWellOiledMachine-90's restoring sweep).
+restore failed, which the sweep deletes once that reaper is gone (TOOL-dWellOiledMachine-90's restoring sweep);
+a dead waiter's pid reused by a live process, whose ticket stays at the head until that process exits, as the
+turnstile's queue does.
 """
 from __future__ import annotations
 
 import itertools
+import json
 import os
 import pathlib
 import secrets
@@ -74,6 +83,7 @@ BOUND = 120              # seconds the policy kit's `get` may take
 RESERVED = "-"           # an `agent` no agent has claimed yet
 FRESH = "fresh-"         # the reservation prefix of a slot an agent claimed with none to convert
 GRAVEYARD = "graveyard"  # the ledger's subdirectory a reap renames a judged slot into (TOOL-dWellOiledMachine-70)
+QUEUE = "queue"          # the ledger's subdirectory of waiting tickets (TOOL-dWellOiledMachine-45 S2)
 # The ttl of a session's slots (TOOL-dWellOiledMachine-43 §8 F7): thirty days, past any session's length, so the
 # heartbeat reaper never clears a quiet session's slot and inflight.py's liveness sweep does.
 SESSION_SLOT_TTL = 30 * 24 * 3600
@@ -405,6 +415,56 @@ def read_adopted_ttl() -> int:
     """Three supervisor beats, read off supervise.py's SUPERVISOR_BEAT_SECONDS, the ttl its own reservations carry."""
     import supervise   # here, not at the top: supervise imports this module
     return 3 * supervise.SUPERVISOR_BEAT_SECONDS
+
+
+# ------------------------------------------------------------------------------------------ the tickets
+def add_ticket(ledger, owner, run, size, pid, kind="agent") -> str:
+    """TOOL-dWellOiledMachine-45 S2: a new ticket at the queue's tail -> its name, `<epoch ns>-<nonce>`, unique to
+    it and never reused."""
+    queue = pathlib.Path(ledger) / QUEUE
+    queue.mkdir(parents=True, exist_ok=True)
+    name = f"{time.time_ns():020d}-{secrets.token_hex(4)}"
+    tmp = queue / f".{name}.tmp"
+    tmp.write_text(json.dumps({"owner": owner, "run": run, "size": int(size), "pid": int(pid), "kind": kind}) + "\n",
+                   encoding="utf-8", newline="\n")
+    os.replace(tmp, queue / name)
+    return name
+
+
+def read_queue(ledger) -> list:
+    """Every ticket in its order, head first: `{"ticket", "owner", "run", "size", "pid", "kind"}`; one unreadable is
+    skipped."""
+    try:
+        names = sorted(p.name for p in (pathlib.Path(ledger) / QUEUE).iterdir() if not p.name.startswith("."))
+    except OSError:
+        return []
+    out = []
+    for name in names:
+        try:
+            doc = json.loads((pathlib.Path(ledger) / QUEUE / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(doc, dict):
+            out.append(dict(doc, ticket=name))
+    return out
+
+
+def remove_ticket(ledger, ticket) -> bool:
+    try:
+        (pathlib.Path(ledger) / QUEUE / ticket).unlink()
+        return True
+    except OSError:
+        return False
+
+
+def remove_stale_tickets(ledger) -> int:
+    """Clear every ticket whose `pid` has exited, by `act.check_alive` -> the tickets cleared."""
+    queue = read_queue(ledger)
+    if not queue:
+        return 0
+    import act   # here, not at the top: its liveness check is needed only where a ticket waits
+    return sum(remove_ticket(ledger, q["ticket"]) for q in queue
+               if not (isinstance(q.get("pid"), int) and act.check_alive(q["pid"])))
 
 
 # ------------------------------------------------------------------------------------------ the CLI
