@@ -2262,7 +2262,7 @@ def run_positional_plant(root, top, plant, say, check) -> int:
 
         def derive_block(content, bar="```"):  # a heading's handed block as the renderer lays it out
             return f"{fact}\n\n{bar}\n{content}\n{bar}\n"
-        lines = ["**Serves:** log PLAY-x-1", "",
+        lines = ["**Serves:** log PLAY-x-1", "",  # census: kept cause-writer fixture: a planted handoff's head, read by no record reader
                  f"<!-- gov:handoff role=gov-spec-writer build=x unit=PLAY-x-1 item=- path={handoff} "
                  f"role-sha={zeros} task-sha={zeros} -->", "", "## Task", "", "### brief:goal", "",
                  derive_block(f"see {derive_cite(1)}, per {m9}"),
