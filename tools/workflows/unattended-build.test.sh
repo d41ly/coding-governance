@@ -3522,7 +3522,7 @@ _ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
 same   "FF2 AC3 ...and so are the spawn options and the schema the return is shaped by" \
   "$(RUN_WF_SCHEMA=strict run_wf "$OC_CT" "$_ff2r" "$C" | grep -E '^(type|effort|isolation):|^RESULT')" \
   "$(RUN_WF_SCHEMA=strict run_wf "$_ff2n" "$_ff2r" "$_ff2b" | grep -E '^(type|effort|isolation):|^RESULT')"
-_ff2pb='"slug":"tBFix","passBase":"abc1234","writes":"tools/x.js",'
+_ff2pb='"slug":"tBFix","passBase":"abc1234","writes":"P1",'
 same   "FF2 AC3 ...and with passBase, prompt and options too" \
   "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep -E '^(promptjson|type|isolation):')" \
   "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | grep -E '^(promptjson|type|isolation):')"
