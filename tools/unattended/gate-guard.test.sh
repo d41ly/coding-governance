@@ -893,7 +893,8 @@ rm -f "$TMP/gate-legs.json"
 # ---- TOOL-dEarlyRed-4: the grant arm, a touched kit's suite at VERIFYING ---------------------------
 # A REAL repository this time, since the arm reads `git diff <base> HEAD`: branch b, two kits each a
 # kit.toml and a suite carrying the block (copied out of this kit's own unattended.test.sh, which
-# carries it inline), and a second commit touching kit ka alone. The record's base is the first
+# carries it inline), and a second commit touching kit ka and adding the run-gates kit's runner,
+# which GR4 needs to exist to be able to fail; kb stays untouched. The record's base is the first
 # commit. G is the grant file the block reads. What these arms do not check: a linked worktree's
 # common dir, row D6's script word, and LANDING, each the same code path with another input.
 run_grant_git() { env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_COMMON_DIR git -C "$GR" "$@"; }
@@ -910,6 +911,13 @@ mkdir -p "$GR/memory/builds/x"; printf '# x\n' > "$GR/memory/builds/x/RUN.md"
 run_grant_git add -A && run_grant_git commit -q -m one
 GR_BASE=$(run_grant_git rev-parse HEAD)
 printf 'id = "ka"\n# touched\n' > "$GR/tools/ka/kit.toml"
+# TOOL-dEarlyRed-10: the run-gates kit's runner, a real file carrying the block under a kit.toml and
+# added after GR_BASE, so every grant condition holds for it but the hook's `suite` filter and GR4's
+# absence is that filter's, not a missing file's.
+mkdir -p "$GR/tools/$RUN_GATES"
+printf 'id = "%s"\n' "$RUN_GATES" > "$GR/tools/$RUN_GATES/kit.toml"
+printf '#!/usr/bin/env bash\n%s\ncheck_suite_grant "${0##*/}" "kit %s"\necho ran\n' "$GR_BLOCK" "$RUN_GATES" > "$GR/tools/$RUN_GATES/run-selftests.sh"
+run_grant_git add -A
 run_grant_git commit -q -am two
 GR_G="$GR/.git/suite-grants/s1.tsv"
 set_grant_phase() { printf '# x\n\n## Run facts\nphase: %s\nrun-branch: refs/heads/b\nbase: %s\n' "$1" "$GR_BASE" > "$GR/memory/builds/x/RUN.md"; rm -rf "$GR/.git/suite-grants"; }
@@ -946,7 +954,13 @@ else echo "FAIL GR3 the deny does not name the record"; fail=$((fail+1)); fi
 if [ ! -e "$GR/.git/suite-grants" ]; then echo "ok   GR3 nothing is granted at BUILDING"; pass=$((pass+1))
 else echo "FAIL GR3 a grant was written at BUILDING"; fail=$((fail+1)); fi
 # Arm 2 (AC4 AC5): the self-test runner and an unshaped session write nothing, every line written
-# parses in the block's three-field grammar, and SUITE_GRANT_DIR is scratch-guard's spelling.
+# parses in the block's three-field grammar, and SUITE_GRANT_DIR is scratch-guard's spelling. The
+# liveness check ahead of GR4 scores either way: a fixture that lost the runner's plant reds here
+# instead of passing GR4 by finding nothing to grant (TOOL-dEarlyRed-10).
+if [ -f "$GR/tools/$RUN_GATES/run-selftests.sh" ] && grep -q 'check_suite_grant' "$GR/tools/$RUN_GATES/run-selftests.sh" \
+   && run_grant_git diff --name-only "$GR_BASE" HEAD -- "tools/$RUN_GATES" | grep -q .; then
+  echo "ok   GR4 the planted runner is a file carrying the block under a touched kit"; pass=$((pass+1))
+else echo "FAIL GR4 the planted runner is absent, lacks the block or its kit is untouched, so GR4 cannot fail"; fail=$((fail+1)); fi
 set_grant_phase VERIFYING
 run_grant "GR4 the self-test runner at VERIFYING writes nothing" 0 s1 "bash tools/${RUN_GATES}/run-selftests.sh"
 [ ! -e "$GR/.git/suite-grants" ] || { echo "FAIL GR4 the runner wrote a grant"; fail=$((fail+1)); }
@@ -984,7 +998,10 @@ n=$((pass+fail))
 # static count of the arms above at ~10% headroom, because the pass that wrote this file may not
 # run it (the hook it tests denies the invocation at BUILDING); the main loop's first green at
 # VERIFYING confirms the executed count against this floor. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=238
+FLOOR_ASSERTIONS=239
+# RAISED 238 -> 239 at TOOL-dEarlyRed-10, by the static count of the assertion it added, one: the
+# liveness check ahead of GR4 that the planted runner is a file carrying the block under a touched
+# kit, which scores on pass and on failure.
 # RAISED 223 -> 238 at TOOL-dEarlyRed-4, by the static count of the assertions the grant arm's two
 # arms added, fifteen: GR1's exit, stderr line, grant line and suite run; GR2's exit, absent line
 # and refusal; GR3's exit, record name and absent directory; GR4's two exits; GR5's exit and line

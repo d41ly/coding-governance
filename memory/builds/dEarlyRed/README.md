@@ -80,7 +80,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass](spec/2026-12-14-spec-TOOL-dEarlyRed-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyRed-10 — gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail](spec/2026-12-14-spec-TOOL-dEarlyRed-10.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-10 — gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail](spec/2026-12-14-spec-TOOL-dEarlyRed-10.md) | — | 1 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed](spec/2026-12-14-spec-TOOL-dEarlyRed-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha](spec/2026-12-14-spec-TOOL-dEarlyRed-3.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-4 — gate-guard admits a touched kit's slow suite at VERIFYING by writing the session's grant for that suite alone](spec/2026-12-14-spec-TOOL-dEarlyRed-4.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
@@ -91,7 +91,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 50 bound to this build, across 4 record folder(s).
+Records: 52 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -118,10 +118,10 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md`, `2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md` and 6 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md` and 21 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md` and 22 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md`, `2026-12-14-build-TOOL-dEarlyRed-8-widen-7.md` and 6 more under build/ |
 | research | `2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md` |
-| logs | `2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md` and 6 more under build/ |
+| logs | `2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md` and 7 more under build/ |
 | card ref | `refs/gov/builds/dEarlyRed/card` |
 <!-- /gen:build-routes -->
