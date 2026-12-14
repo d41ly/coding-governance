@@ -590,3 +590,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T08:12:13Z rescope · item retire TOOL-dLinkedLibrary-98 · reason rev-2: unit 96 at rev-4 builds no raw read to observe; on the census route a blob with or without its CRs reads the same rows
 
 2026-12-14T08:23:47Z brief · item TOOL-dLinkedLibrary-96 · reason 2503a2cf2487 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-96-build-brief.md
+
+2026-12-14T08:38:28Z dispatch · item 659e4886 TOOL-dLinkedLibrary-96 · reason tools/memory-tree/adopt_program.py memory/project/code-purpose-pending.txt memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-96-acceptance-ledger.md
