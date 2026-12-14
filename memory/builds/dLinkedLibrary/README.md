@@ -203,7 +203,7 @@ ids TOOL-dLinkedLibrary-110 TOOL-dLinkedLibrary-111 TOOL-dLinkedLibrary-112 TOOL
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 803 bound to this build, across 4 record folder(s).
+Records: 808 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -307,7 +307,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 479 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 484 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md`, `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |
