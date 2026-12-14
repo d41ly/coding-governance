@@ -18,6 +18,7 @@
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-5-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md) | research | TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
+| [2026-12-14-prompt-TOOL-dEarlyVerdict-1-fold.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
