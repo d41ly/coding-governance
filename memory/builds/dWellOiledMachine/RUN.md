@@ -752,3 +752,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T19:30:10Z dispatch · item 49519c70 TOOL-dWellOiledMachine-27 · reason help/runtime.md tools/loop/placement.py tools/loop/position.py tools/memory-tree/gen_build_index.py tools/memory-tree/record-kinds.toml tools/memory-tree/record_causes.py tools/memory-tree/record_kinds.py tools/playbook/edge_grammar.py tools/playbook/namespaces.toml tools/runtime/intake.py tools/runtime/selftest.py tools/unattended/unattended.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-27-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-27.md .lexicon.conf memory/map/generated/symbols.json tools/memory-tree/gov_record.py tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/unattended/VERBS.template.md tools/unattended/SKILL.template.md memory/guides/UNATTENDED-VERBS.md .claude/skills/unattended/SKILL.md help/loop.md tools/template-size-limits.txt
 
 2026-12-14T19:35:56Z brief · item TOOL-dWellOiledMachine-27 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-14T20:42:44Z draw · fix-pass · TOOL-dWellOiledMachine-27 · 101/258 · 20261214T204244Z-f4b447
+
+2026-12-14T20:42:44Z dispatch · item 29a3f0ed TOOL-dWellOiledMachine-27 · reason tools/memory-tree/README.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-27-acceptance-ledger.md
+
+2026-12-14T20:42:44Z fix-of · item 29a3f0ed TOOL-dWellOiledMachine-27 · reason leg:record-kinds
+
+2026-12-14T21:06:13Z fix-pass · item TOOL-dWellOiledMachine-27 · reason reds 0 · CONVERGED
