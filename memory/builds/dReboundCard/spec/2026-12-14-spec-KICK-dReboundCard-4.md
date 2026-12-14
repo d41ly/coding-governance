@@ -1,11 +1,12 @@
 # KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 4
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-KICK-dReboundCard-4-1-acceptance-ledger.md](../build/2026-12-14-build-KICK-dReboundCard-4-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md](../build/2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md) | research | — |
 | [2026-12-14-build-KICK-dReboundCard-4-deviation-7.md](../build/2026-12-14-build-KICK-dReboundCard-4-deviation-7.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-4-deviation-8.md](../build/2026-12-14-build-KICK-dReboundCard-4-deviation-8.md) | deviation | — |
