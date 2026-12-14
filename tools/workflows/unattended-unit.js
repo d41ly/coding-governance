@@ -637,21 +637,28 @@ const buildDir = BUILD_FOLDER ? BUILD_FOLDER[1] : ''
 // record committed under either `divergence` value is folded. The fold record's Goal opens `FOLD:`, not
 // `DIVERGENCE:`, so the deviation join never reads it as a hand-back.
 const foldOwed = !!(r && r.committed && typeof r.sha === 'string' && COMMIT_SHAPE.test(r.sha) && buildDir)
+// TOOL-dQuickFold-2 S2 - THE FOLD COMMIT'S SUBJECT AND TRAILER, read by both branches of the order.
+const foldCommit = 'under the subject `records(' + cfg.unitId + '): fold <n> deviation record(s)`, ' +
+  'ending in the trailer block `Pass: none` beside `Co-Authored-By:`.'
+// TOOL-dQuickFold-2 S1 S3 - the kit's fold verb runs first; the spec writer only on its refusal.
 const fold = foldOwed
   ? 'Fold this pass\'s deviation records into its spec beside the next dispatch, never before it, or ' +
     'before the build\'s close where no dispatch follows' +
     (cfg.passBase === undefined ? '' : ', once the pass\'s worktree is merged back') + '. List them with ' +
     '`git diff --name-only --diff-filter=A ' + (passFrom || '<rev>') + ' ' + r.sha + ' -- \':(glob)' + buildDir +
     'build/*-build-' + cfg.unitId + '-deviation-*.md\'`. When it lists none, there is nothing to fold. ' +
-    'Otherwise write a fold record at `' + buildDir + 'prompts/<date>-prompt-' + cfg.unitId + '-fold.md`, ' +
+    'Otherwise run the memory-tree kit\'s fold verb over every listed record first, ' +
+    '`build_records.py fold <each listed record>`, at the repository root; it spawns no agent. ' +
+    'Where it exits 0, `git add` the spec and commit it alone, `git commit -- ' + cfg.specPath + '`, ' +
+    foldCommit + ' Where it refuses with a line saying the spec writer folds the records, or the kit has ' +
+    'no `fold` verb, write a fold record at `' + buildDir + 'prompts/<date>-prompt-' + cfg.unitId + '-fold.md`, ' +
     'numbered `-fold-2` and on past the first. It holds `**Serves:** research ' + cfg.unitId + '`, ' +
     '`**Caused-by:** ' + cfg.unitId + '`, `## The brief` and no `## The prompt`. Its Goal opens `FOLD:` and ' +
     'names each listed record by its path; its other four sub-heads are copied from the build\'s brief. ' +
     'Render the spec writer on it as a revision\'s is rendered, with `--input spec=' + cfg.specPath +
     ' --input prompt=<that record>`, and spawn it in the background. When it returns, `git add` the spec ' +
     'and the fold record and commit those two alone, `git commit -- ' + cfg.specPath + ' <fold record>`, ' +
-    'under the subject `records(' + cfg.unitId + '): fold <n> deviation record(s)`, ending in the trailer ' +
-    'block `Pass: none` beside `Co-Authored-By:`.'
+    foldCommit + ' Where it refuses with any other line, act on that line and spawn no agent.'
   : ''
 log('unit ' + cfg.unitId + ': ' + (foldOwed ? 'fold: ordered'
   : 'fold: none — ' + (!(r && r.committed) ? 'the builder committed nothing'

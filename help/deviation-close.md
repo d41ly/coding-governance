@@ -8,9 +8,10 @@ builder:
 
 - the unattended `--close` files one ask per loosening or breaking record, for the owner to review
   after the landing;
-- after each pass, the unit harness orders the main loop to have the spec writer fold that pass's
-  records into the unit's spec, beside the next dispatch, or before the build's close where no
-  dispatch follows.
+- after each pass, the unit harness orders the main loop to fold that pass's records into the unit's
+  spec, beside the next dispatch, or before the build's close where no dispatch follows. The fold
+  verb runs first, and the spec writer is spawned only when the verb refuses a record as one the
+  spec writer folds.
 
 ## The asks the close files
 
@@ -48,15 +49,31 @@ the main loop acts on. It lists the deviation records the pass added from the pa
 git diff --name-only --diff-filter=A <from> <sha> -- ':(glob)<build>/build/*-build-<unit>-deviation-*.md'
 ```
 
-When that lists none, there is nothing to fold. Otherwise the main loop writes a fold record under
-the build's `prompts/`, its Goal opening `FOLD:`. It spawns the spec writer on it in the background
-beside the next dispatch, never before it. The build's last unit has no next dispatch, so its fold
-runs before the build's close, and there the fold commit lands before `--close` runs. When the spec
-writer returns, the main loop commits the
-spec and the fold record alone under `Pass: none`. The spec writer bumps the rev once, writes one
-section 9 line naming each record, and rewrites each section a record departs from to the record's
-`After`. It may edit a CLOSED spec for a fold and for nothing else, and it changes no status and no
-criterion.
+When that lists none, there is nothing to fold. Otherwise the fold runs beside the next dispatch,
+never before it. The build's last unit has no next dispatch, so its fold runs before the build's
+close, and there the fold commit lands before `--close` runs.
+
+The main loop first runs the fold verb (below) over every listed record, at the repository root,
+with no agent:
+
+```text
+build_records.py fold <each listed record>
+```
+
+Where it exits 0, the main loop runs `git add` on the spec and commits it alone,
+`git commit -- <spec>`, under the subject `records(<unit>): fold <n> deviation record(s)` and
+`Pass: none`. That fold costs one command and one commit, with no fold record.
+
+Where the verb refuses with its `the spec writer folds it` line, or the kit has no `fold` verb, the
+main loop writes a fold record under the build's `prompts/`, its Goal opening `FOLD:`, and spawns
+the spec writer on it in the background. When the spec writer returns, the main loop commits the
+spec and the fold record alone, under the same subject and `Pass: none`. The spec writer bumps the
+rev once, writes one section 9 line naming each record, and rewrites each section a record departs
+from to the record's `After`. It may edit a CLOSED spec for a fold and for nothing else, and it
+changes no status and no criterion.
+
+Any other refusal, such as a retry the verb reports as already folded, is acted on as its line says,
+and no agent is spawned.
 
 The harness logs `fold: ordered`, or `fold: none —` with the reason: nothing committed, a returned
 sha that names no commit, or a spec outside the build folder. The build folder is read once from the

@@ -832,10 +832,15 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
 - **The fold order** (TOOL-dFreeFlow-3). On every committed return whose `sha` passes the commit
   shape and whose `specPath` lies in a build folder of its slug, the unit harness returns `fold`: a sentence
   ordering the main loop to list the deviation records the pass added, with `git diff --name-only
-  --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to write a
-  fold record under `prompts/` whose Goal opens `FOLD:`, render the spec writer on it, spawn that in
-  the background beside the next dispatch, or before the build's close where no dispatch follows, the
-  last unit's route (TOOL-dFreeFlow-14 S2), and commit the spec and the record alone under `Pass: none`.
+  --diff-filter=A <from> <sha>` over the build's `build/` folder, and, where it lists any, to run the
+  memory-tree kit's fold verb first, `build_records.py fold <each listed record>`, and on its exit 0
+  commit the spec alone under `Pass: none`, with no fold record and no agent (TOOL-dQuickFold-2). Only
+  where the verb refuses with its line saying the spec writer folds the records, or the kit has no
+  `fold` verb, does the order go on to write a fold record under `prompts/` whose Goal opens `FOLD:`,
+  render the spec writer on it, spawn that in the background beside the next dispatch, or before the
+  build's close where no dispatch follows, the last unit's route (TOOL-dFreeFlow-14 S2), and commit the
+  spec and the record alone under `Pass: none`. Any other refusal is acted on as its line says, with
+  no agent spawned. Both commits carry one subject and trailer block, spelled once in `foldCommit`.
   `<from>` is `passFrom`, the base `nextAction` reads too: `passBase` where given, else the builder's
   shaped `base`, else `<rev>`. The list comes from the pass's own commits, never from the builder's
   `deviations`, so it holds under either `divergence` value. One log line says `fold: ordered` or
