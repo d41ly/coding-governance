@@ -102,7 +102,7 @@ ids TOOL-dLinkedLibrary-110 TOOL-dLinkedLibrary-111 TOOL-dLinkedLibrary-112 TOOL
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dLinkedLibrary-112 — the red-fix door derives its Rerun line from the gate ledger, green only where the leg ran whole at or after the fix](spec/2026-12-14-spec-TOOL-dLinkedLibrary-112.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-112 — the red-fix door derives its Rerun line from the gate ledger, green only where the leg ran whole at or after the fix](spec/2026-12-14-spec-TOOL-dLinkedLibrary-112.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-113 — the codebase-map gate and its template compared at the commit that splits them](spec/2026-12-14-spec-TOOL-dLinkedLibrary-113.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step](spec/2026-12-14-spec-TOOL-dLinkedLibrary-115.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source](spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-04 |
