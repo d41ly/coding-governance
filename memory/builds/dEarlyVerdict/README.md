@@ -60,13 +60,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** INPROGRESS · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dEarlyVerdict-1 — the commit-msg hook refuses a `Red-fix:` trailer whose value names no leg of the staged leg manifest, by the routed-commits RANGE half's own predicate](spec/2026-12-14-spec-TOOL-dEarlyVerdict-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-1 — the commit-msg hook refuses a `Red-fix:` trailer whose value names no leg of the staged leg manifest, by the routed-commits RANGE half's own predicate](spec/2026-12-14-spec-TOOL-dEarlyVerdict-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-2 — pre-commit refuses a staged material edit to a CLOSED or WONTDO spec of a cutoff build that moves no header revision and has no deviation record departing from it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-3 — the deviation join reads a spec edit that only re-pins a citation, every figure kept, as no revision](spec/2026-12-14-spec-TOOL-dEarlyVerdict-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-4 — pre-commit grades each staged date-cutoffs row's value as a YYYYMMDD calendar date](spec/2026-12-14-spec-TOOL-dEarlyVerdict-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |

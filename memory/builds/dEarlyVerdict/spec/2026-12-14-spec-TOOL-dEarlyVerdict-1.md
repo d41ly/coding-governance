@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-1 — the commit-msg hook refuses a `Red-fix:` trailer whose value names no leg of the staged leg manifest, by the routed-commits RANGE half's own predicate
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
