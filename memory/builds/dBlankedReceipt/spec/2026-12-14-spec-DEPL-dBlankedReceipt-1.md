@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-1 — the memory-tree kit's two seed rules name their files through `include`, and an adopter's `engine` row for either re-roles to `seed` at its next `update`
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 2a194c4b1 · streams deployer · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 2a194c4b1 · streams deployer · order 1
 
 <!-- gen:spec-records -->
 

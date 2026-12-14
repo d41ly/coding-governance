@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 6d4c540863e97b901fa337aa3aea09223a257176
-phase: SPECCING
+witness: 99e630970d8c2c7590d7b4196579beae7ce42bc2
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/focused-blackwell-020491
@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 
 ## Parked
+
+2026-12-14T15:12:41Z brief · item DEPL-dBlankedReceipt-1 · reason deadab96da2f memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md
+
+2026-12-14T15:15:59Z dispatch · item 99e63097 DEPL-dBlankedReceipt-1 · reason tools/memory-tree/kit.toml
