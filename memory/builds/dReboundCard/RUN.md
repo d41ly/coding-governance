@@ -1,0 +1,31 @@
+# dReboundCard - run state
+
+Created by `unattended.sh --preflight`. The unit list is NOT copied here — it is DERIVED
+from the build README on every read, so it cannot go stale between them. This file holds
+only what nothing else does: the phase and its witness, the keepalive id and the lease — the
+session and pid holding the run — the pinned BASE with its anchor evidence, and the parked decisions.
+
+<!-- run:generated -->
+<!-- /run:generated -->
+
+## Run facts
+gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
+witness: 8eb206180fa13319100631ec55f8ba7327cb7551
+phase: RUNNING
+may: none
+mode: prompt
+run-branch: refs/heads/branch/awesome-goodall-eb8cca
+anchor-kind: local
+cli-version: 2.1.345
+lease-utc: 2026-12-14T14:10:02Z
+pid-image: claude.exe
+host: compeeto
+pid: 36028
+session: 98141db0-f9d3-448f-b051-4b9ef41f957d
+keepalive: 3e2c117d
+anchor-url: https://github.com/d41ly/coding-governance
+anchor-sha: cbfe5ed878d6ae8cebf9abdd681591252f7791f4
+anchor-ref: refs/heads/main
+base: 8eb206180fa13319100631ec55f8ba7327cb7551
+
+## Parked
