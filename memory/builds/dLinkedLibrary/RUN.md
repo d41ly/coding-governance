@@ -636,3 +636,6 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T16:56:05Z draw · re-dispatch · TOOL-dLinkedLibrary-116 · 60/186 · 20261214T165605Z-fe1125
 
 2026-12-14T16:56:05Z dispatch · item 3240ebcf TOOL-dLinkedLibrary-116 · reason memory/project/dead-path-waivers.txt
+2026-12-14T17:49:07Z draw · re-dispatch · TOOL-dLinkedLibrary-116 · 61/186 · 20261214T174907Z-57cdc7
+
+2026-12-14T17:49:07Z dispatch · item 1e53b90b TOOL-dLinkedLibrary-116 · reason memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/features/codebase-map.md

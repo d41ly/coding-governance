@@ -67,6 +67,12 @@ Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec
   `git apply --3way` and re-probe it at your base before building on it; where it no longer applies, build from the
   spec. Rev-3's F4 leaves the pocket `<git-common-dir>/codebase-map/` in place: move and delete nothing outside the
   tree, and observe AC11's pass half only.
+- This is the unit's fourth pass. The third pass (run `wf_3730774c-48a`) built every item but S8 and probed it
+  green, then handed back because S10's new gotcha key reaches three paths no dispatch declared. They are now
+  dispatched (`--dispatch` at `1e53b90b`): `memory/map/generated/MAP.md` and `memory/map/generated/inventories.json`,
+  rewritten by `gen_map.py --write`, and `memory/map/features/codebase-map.md`, whose `gotcha-classes` list claims the
+  new key. Start from its patch `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-116-wip-pass3.patch`
+  (835 lines, `git apply --check` clean at `1e53b90b2`), add those three paths, take S8's whole reading, and commit.
 
 ### Acceptance
 
