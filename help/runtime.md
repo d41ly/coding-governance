@@ -1325,6 +1325,45 @@ block, `gov_returns_js`, copied into each harness, and the `runtime returns bloc
 `python returns.py read <key>` prints the kept returns of one key; `python returns.py --fixture`
 runs the store's cases over a scratch repository.
 
+## The intake record: each prompt you type, redacted and capped
+
+The `intake` pack on `UserPromptSubmit` <!-- usage: hook:intake 75cbfa14 --> writes each prompt you type to
+the **intake record**, node-local under `<git-common-dir>/requests/` and never committed. The record is
+two files, named by the prompt's content key, the twelve hex digits the loop kit's `request.py key` prints
+for the words you typed:
+
+- `<key>.md` holds the prompt's text. It is written once: a prompt typed again, or typed differently in
+  case, spacing or dates only, keeps the first copy, as `--request` does.
+- `<key>.intake` holds one receipt line per arrival:
+
+```text
+origin=hook session=6c1e… received-utc=2026-10-26T21:00:00Z redacted=0 bytes=412 capped=no
+```
+
+**Secrets are redacted before anything is written.** The prompt reaches the key verb on its stdin, never
+through a file, and every secret value the redactor finds is stored as `<redacted:<class>>`. The receipt's
+`redacted` counts them. A redacted prompt's stored text differs from your words, so a later `--request`
+of the same words is refused as a collision naming the stored copy.
+
+**The cap.** The stored text is cut to `INTAKE_CAP_BYTES`, 65536 bytes, at a whole UTF-8 character, after
+redaction. The receipt then reads `capped=yes`, and `bytes` is always the length of the prompt as typed.
+
+**Only your own sessions write.** The pack reads the session's binding: `owner: yes` writes; an act's or
+a machine launcher's session writes nothing, since its prompt is a work order and not your words; a
+session with no binding writes nothing and says `intake — not written · no session binding for <id>` on
+stderr. An empty prompt writes nothing.
+
+**When the record cannot be written** the pack exits 2 with one `intake — not written · <why>` line.
+The pack declares `failure` `closed`, so the prompt is meant to be refused rather than lost, with
+`BLOCKED by dispatch: pack intake failed`. It does not happen yet: the dispatcher reads a `record`
+pack's exit 2 as said and never obeyed, and TOOL-dWellOiledMachine-75 makes the write error a failed
+pack. The pack ships in the runtime kit and is not yet wired into this repository's settings.
+
+`python intake.py show <key>`, from the runtime kit's folder, prints a key's receipts and its text, or
+`intake — <key> · none` with exit 1. `python intake.py log --session <id>` prints that session's
+receipts, one `<key> <receipt>` line each. `python intake.py fixture` runs the record's cases over
+scratch repositories.
+
 ## Session bindings: every start, the card's delivery and each compaction
 
 Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,

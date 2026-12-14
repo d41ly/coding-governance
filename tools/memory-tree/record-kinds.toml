@@ -859,6 +859,20 @@ check = "record-kinds"
 purpose = { pending = "TOOL-dTotalRecall-110" }
 
 [[record-kind]]
+name = "intake"
+tag = "record.intake"
+layer = "layer.runtime"
+home = "<git-common-dir>/requests/*.intake"
+id-rule = "<content key>.intake under <git-common-dir>/requests/"
+schema = { form = "rows" }
+writer = "intake.py"
+readers = []
+readers-none = "read by intake.py show and log and by the placement readers' code, never through a role's work-order read key"
+lifecycle = "append-only"
+check = "runtime selftest"
+purpose = { text = "one receipt per owner prompt the intake hook writes, beside the prompt's redacted, capped text", source = "tools/runtime/intake.py:11" }
+
+[[record-kind]]
 name = "session-registry"
 tag = "record.session-registry"
 layer = "layer.runtime"

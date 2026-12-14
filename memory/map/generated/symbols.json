@@ -270,6 +270,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/ledgers.py"
     },
     {
@@ -16723,6 +16728,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "derive_intake_key",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "derive_interface_listing",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -23735,6 +23745,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/journal.py"
     },
     {
@@ -25701,6 +25716,11 @@
       "id": "parse_read_key",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "parse_receipt",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "parse_record",
@@ -30803,6 +30823,11 @@
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
+      "id": "read_intake",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "read_inventory",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -30946,6 +30971,11 @@
       "id": "read_key_carriers",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "read_key_of_file",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "read_key_table",
@@ -34481,6 +34511,11 @@
       "id": "read_session_node",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "read_session_owner",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "read_session_record",
@@ -39198,6 +39233,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "render_intake_text",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "render_inventories_json",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -39771,6 +39811,11 @@
       "id": "render_ready_table",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "render_receipt",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "render_recipe",
@@ -43348,6 +43393,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "resolve_requests_dir",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "resolve_resume_fire",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -44698,6 +44748,11 @@
       "file": "tools/runtime/spike.py"
     },
     {
+      "id": "run_case_act",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "run_case_argv",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -44753,6 +44808,16 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_oversize",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_case_owner",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "run_case_render",
       "kind": "function",
       "file": "tools/runtime/beat.py"
@@ -44761,6 +44826,11 @@
       "id": "run_case_schema",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_secret",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_case_seventh",
@@ -44786,6 +44856,16 @@
       "id": "run_case_unaccounted",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_unbound",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_case_unwritable",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_cause_writers",
@@ -45640,6 +45720,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/ledgers.py"
     },
     {
@@ -46410,6 +46495,11 @@
     {
       "id": "run_hook",
       "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_hook",
+      "kind": "function",
       "file": "tools/unattended/stall-recorder.test.sh"
     },
     {
@@ -46901,6 +46991,11 @@
       "id": "run_lock_fixture",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "run_log",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_loop_verb",
@@ -52045,6 +52140,11 @@
     {
       "id": "set_plant",
       "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "set_plant",
+      "kind": "function",
       "file": "tools/runtime/ledgers.py"
     },
     {
@@ -53566,6 +53666,11 @@
       "id": "test_install_prefix_resolution",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "test_intake",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_interrupt_capture",
@@ -57236,6 +57341,16 @@
       "id": "write_installable_plant",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "write_intake",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "write_intake_text",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "write_ir_policy",
