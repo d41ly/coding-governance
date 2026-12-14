@@ -1,11 +1,14 @@
 # TOOL-dEarlyRed-6 — the as-built view's head drops its deviation-record count, so a record that amends no clause changes no byte of another build's folder
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyRed-6-deviation-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-6-deviation-1.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-6-deviation-2.md](../build/2026-12-14-build-TOOL-dEarlyRed-6-deviation-2.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-7 |
 
