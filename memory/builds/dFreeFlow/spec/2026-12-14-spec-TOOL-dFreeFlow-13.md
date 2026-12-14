@@ -14,6 +14,7 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-4-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-4-builder.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-brief.md) | research | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-13-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 
