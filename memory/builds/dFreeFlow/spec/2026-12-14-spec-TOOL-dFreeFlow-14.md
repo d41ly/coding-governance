@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 6
+**Status:** CLOSED · rev-3 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -18,6 +18,8 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-5-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-6-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-6-builder.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-14-7-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-7-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-14-8-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-8-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-fold.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md) | research | — |
@@ -162,9 +164,10 @@ refused it.
 - An unresolved-optional row. The arm's fixture is rendered over a brief record with no
   `### Non-goals` sub-head. The `### inputs` body opens ``Handed above: `input:spec`, `card:route`.``,
   and the task's opening names `brief:non-goals` on its `Not supplied, optional:` line.
-- An item-stricter-than-role row. The fixture's loop definition gains `item.build.tstrict` for
-  gov-builder, whose `inputs` declare `field.input.spec` and `field.brief.non-goals` with no `?`.
-  Rendered over the same brief, `render` exits 1 and its stderr names `field.brief.non-goals`.
+- An item-stricter-than-role row. After the first row, it appends `item.build.tstrict` for
+  gov-builder, whose `inputs` declare `field.input.spec` and `field.brief.non-goals` with no `?`, and
+  renders it with the fixture's `layers.toml` moved aside, since `loop_lib` refuses a `field.` input
+  where it resolves. Over the same brief, `render` exits 1 naming `field.brief.non-goals`.
 
 Both rows are red at `71634bc75`. The first reads `brief:non-goals` on the `Handed above:` line, and
 the second exits 0.
@@ -222,7 +225,9 @@ It adds their count to the findings it returns, so the leg reds. Under `--fixtur
 and then gains a `spec-to-code` record that departs from `FIX-dFixE-1@rev-1`, with no revision. Its
 host exits 1 naming the record. The existing plant `cutoff-recorded` is its twin: its record departs
 from rev-1 and its spec reads rev-2, so its host stays at exit 0. The plant joins `PLANTS` and
-`CUTOFF_PLANTS`, with exit 1 in `PLANT_EXITS` and its own needle, `is not folded into its spec`.
+`CUTOFF_PLANTS`, with exit 0 in `PLANT_EXITS` and no `derive_plant_needle` entry, since
+`PLANT_EXITS` grades the join's own render and only `read_host_lines` calls `read_unfolded_records`.
+The cutoff host arm asserts that exit and its `UNFOLDED_NEEDLE` line.
 
 The predicate was run over the real tree first. At HEAD, 242 deviation records across every build
 read a spec at or below the revision they depart from (DERIVED, a scratch probe over `git ls-files`).
@@ -322,10 +327,10 @@ An arm beside FF2 AC8 in `tools/unattended/check-unattended.test.sh`, over that 
 the run-state file under its build tRun and a dispatch row for `ARCH-tRun-1` naming its one work
 file. After the anchor it commits (a), touching only that unit's own deviation record, the path
 FF2 AC8 names `FF2_REC`. It then commits (b), touching that work file. Each commit's subject names
-the unit. It calls `pass_commit` with
-the anchor, `ARCH-tRun-1` and that run-state path, in a subshell that sources `lib-unattended.sh`, as
-`tools/unattended/pass-tree.test.sh@fb7f8de7:226` does, and asserts (b)'s sha. Its control gives (a)
-the record of `ARCH-tRun-2` instead and asserts (a)'s sha. It is red with `check_deviation_path` cut
+the unit. It calls `pass_commit` with the anchor, `ARCH-tRun-1` and that run-state path, in a
+subshell that sources the kit's driver `unattended.sh`, which sources `lib-unattended.sh`, as
+`tools/unattended/pass-tree.test.sh@fb7f8de7:226` does under its suite's driver, and asserts (b)'s
+sha. Its control gives (a) the record of `ARCH-tRun-2` instead and asserts (a)'s sha. It is red with `check_deviation_path` cut
 from the selector, under which (a) is printed.
 
 ### M7 — the two README plants (S9)
@@ -514,8 +519,9 @@ The reasons for each gate not built:
   Red when: `read_host_lines` does not call `read_unfolded_records`, and the unfolded plant exits 0.
   fixture: built by the join in a scratch repository; the unattended kit resolves beside it.
 - **AC6** — When `python tools/memory-tree/deviation_join.py --host routed-commits` runs over the
-  tree at the pass, it prints no `is not folded into its spec` line, and its summary counts `cutoff
-  builds 1`.
+  tree at the pass before its commit, it prints no `is not folded into its spec` line, and its summary
+  counts `cutoff builds 1`; from that commit to this spec's fold, it names only the pass's
+  records against `TOOL-dFreeFlow-14@rev-2`.
   Red when: spec 4 is still at rev-2, and the check names four records of `TOOL-dFreeFlow-4`.
   fixture: the real tree, after the main loop's fold of spec 4 (§3 Edges).
 - **AC7** — When the rendered `.claude/agents/gov-spec-writer.md` is measured with its front matter
@@ -531,8 +537,9 @@ The reasons for each gate not built:
   Red when: the growth rule is cut from R5's warn branch, and the grown role exits 0.
   fixture: built by the probe; no such repository is in the tree.
 - **AC9** — When `grep` reads the `roles catalogue` row of `tools/gate-legs.json`, it carries a
-  `reads` object with a `base` member. `memory/guides/SESSION-KICKOFF.md`'s `last-audit` names the
-  commit that changed `tools/gate-legs.json`.
+  `reads` object with a `base` member. The commit that changed it re-stamps
+  `memory/guides/SESSION-KICKOFF.md`'s `last-audit` at its parent, by the stamp rule `sha = HEAD on
+  any branch`.
   Red when: `tools/roles/kit.toml` moved and `tools/gate-legs.json` was not re-rendered.
 - **AC10** — When the sliced `write_deviation_asks tFix` runs, as spec 3's AC1 runs it, over the FF3
   fixture plus a committed deviation-4 whose `Risk` lines read `editorial` then `loosening`, it
@@ -546,9 +553,9 @@ The reasons for each gate not built:
   Red when: the `[ -z "$sha" ]` branch is removed, and an ask carries `git revert --no-edit` with an
   empty sha.
 - **AC12** — When `pass_commit` runs with an anchor, `ARCH-tRun-1` and the run-state path in a subshell
-  sourcing `tools/unattended/lib-unattended.sh`, over a scratch run whose commit (a) touches only
-  `ARCH-tRun-1`'s own deviation record and whose commit (b) touches its work file, it prints (b)'s
-  sha. When (a) carries `ARCH-tRun-2`'s record instead, it prints (a)'s sha.
+  sourcing `tools/unattended/unattended.sh`, which sources its library, over a scratch run whose
+  commit (a) touches only `ARCH-tRun-1`'s own deviation record and whose commit (b) touches its work
+  file, it prints (b)'s sha. When (a) carries `ARCH-tRun-2`'s record instead, it prints (a)'s sha.
   Red when: the selector's call to `check_deviation_path` is cut back to `*) _pleft=1; break ;;`, and
   (a) is printed.
 - **AC13** — When `python tools/memory-tree/deviation_join.py --fixture --plant cutoff-stale` runs, it
@@ -613,6 +620,16 @@ bar once after every unit is terminal.
   its own line with its source: `9306 bytes`, `300 bytes`, `8965 bytes`, `0 bytes`, `242 records`,
   `8660 bytes` and `8892 bytes`; M3's absent-source value is spelled `zero bytes`, a design value and
   no measure, per 2026-12-14-prompt-TOOL-dFreeFlow-14-pins; no design change.
+- rev-3 · 2026-12-14 · §4 · fold: the cutoff host arm asserts `cutoff-unfolded`, per
+  2026-12-14-build-TOOL-dFreeFlow-14-deviation-8; no design change.
+- rev-3 · 2026-12-14 · §4 · fold: the tstrict row moves `layers.toml` aside, per
+  2026-12-14-build-TOOL-dFreeFlow-14-deviation-9; no design change.
+- rev-3 · 2026-12-14 · §6 · AC9 · fold: `last-audit` stamps the commit's parent, per
+  2026-12-14-build-TOOL-dFreeFlow-14-deviation-10; no design change.
+- rev-3 · 2026-12-14 · §4 · §6 · AC12 · fold: the subshell sources the driver, per
+  2026-12-14-build-TOOL-dFreeFlow-14-deviation-11; no design change.
+- rev-3 · 2026-12-14 · §6 · AC6 · fold: the zero is read before the commit, per
+  2026-12-14-build-TOOL-dFreeFlow-14-deviation-12; no design change.
 
 ## 10. Reuse audit
 
