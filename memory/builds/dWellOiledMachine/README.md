@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 147 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 147 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -223,7 +223,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-984 — the loop kit's `request.py key -`: a request's content key from the bytes on stdin](spec/2026-12-14-spec-TOOL-dWellOiledMachine-984.md) | 39 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped](spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md) | 40 | 2 | CLOSED | rev-8 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained](spec/2026-10-26-spec-TOOL-dWellOiledMachine-27.md) | 41 | 2 | DEFERRED | rev-7 | 2026-12-14 |
-| [TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt](spec/2026-10-27-spec-TOOL-dWellOiledMachine-75.md) | 41 | 2 | INPROGRESS | rev-5 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt](spec/2026-10-27-spec-TOOL-dWellOiledMachine-75.md) | 41 | 2 | CLOSED | rev-5 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-5 — Plan's ratification and the placement dispositions re-pointed to the intake record, RC-9's fallback drained per harness, and fallback witnesses kept readable](spec/2026-10-26-spec-TOOL-dWellOiledMachine-5.md) | 42 | 2 | DEFERRED | rev-5 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-76 — a mailbox intake ratifies only on the proof of its own request, never a borrowed one](spec/2026-10-27-spec-TOOL-dWellOiledMachine-76.md) | 42 | 2 | DEFERRED | rev-3 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-48 — owner items: a deadline on every question left to the owner, the silence rule past it, and the push to an absent owner](spec/2026-10-26-spec-TOOL-dWellOiledMachine-48.md) | 43 | 2 | DEFERRED | rev-8 | 2026-12-14 |
