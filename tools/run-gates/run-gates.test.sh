@@ -381,7 +381,9 @@ fail=0
 # per `check_hv_line` and `check_hv_value` call. Not gated. Counted off the arm; this pass runs no suite.
 # 524 -> 526, TOOL-aLoweredFloor-10 AC3: arm 15a's and 15f's reads of the verdict record's `scoped`, one
 # `check_hv_value` call each. Counted off the arm; this pass runs no suite.
-FLOOR_ASSERTIONS=526
+# 526 -> 534, TOOL-dEarlyRed-1: arm 14h2's eight, the pass's shell scan through the adapter, counted
+# where no scanner sits beside the kit too. Counted off its `check_pl_value` calls; this pass runs no suite.
+FLOOR_ASSERTIONS=534
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -4658,10 +4660,12 @@ PL=$(mktemp -d) || { echo "canary: cannot create a scratch dir for the pass-leg 
 PLR="$PL/r"; mkdir -p "$PLR/$KIT_REL" "$PLR/fx" "$PLR/watched" "$PL/marks" "$PL/ts"
 #    The adapter writes each row behind the held tier's leg shim (TOOL-aNimbleMend-13), so the shim,
 #    the module naming it and the module that one imports sit in the fixture kit too. Each marker
-#    HOLDS what `GATE_LEGS` read when its script started, `unset` where it was not set.
+#    HOLDS what `GATE_LEGS` read when its script started, `unset` where it was not set. The shell-scan
+#    module and the sibling it imports sit there too (TOOL-dEarlyRed-1): until arm 14h2 the manifest
+#    holds neither scan's row and no commit touches a shell file, so each run reads it as one NOTE.
 cp "$KITDIR/run-gates.sh" "$KITDIR/gate-profiles.txt" "$KITDIR/gate-fingerprint.sh" "$KITDIR/pass_legs.py" \
    "$KITDIR/pass-legs.sh" "$KITDIR/run-held-wsl.sh" "$KITDIR/held_halves.py" "$KITDIR/profile_bar.py" \
-   "$PLR/$KIT_REL/" 2>/dev/null
+   "$KITDIR/pass_shell.py" "$KITDIR/precommit.py" "$PLR/$KIT_REL/" 2>/dev/null
 printf '#!/usr/bin/env bash\necho "${GATE_LEGS:-unset}" > "%s/$1"\n[ "$1" = alpha ] && { sleep "${FX_SLEEP:-0}"; exit "${FX_RC:-0}"; }\nexit 0\n' "$PL/marks" > "$PLR/fx/mark.sh"
 write_pl_legs() { # alpha's own extra fields · rows appended after gamma
   printf '[{"name": "alpha", %s"argv": ["bash", "fx/mark.sh", "alpha"]},\n {"name": "beta", "pass_leg": true, "argv": ["bash", "fx/mark.sh", "beta"], "guard": ["watched/"]},\n {"name": "gamma", "argv": ["bash", "fx/mark.sh", "gamma"]}%s]\n' "$1" "$2" > "$PLR/${PFX}gate-legs.json"
@@ -4761,6 +4765,44 @@ write_pl_figures 1 600; write_pl_commit "a limit of 600"
 run_pl_legs FX_SLEEP=4 -- --base HEAD~1
 check_pl_value "AC6 inside the tolerance there is no overrun finding" "$(printf '%s\n' "$PL_OUT" | grep -c '^pass-legs: FINDING overrun')" 0
 check_pl_value "AC6 ...and one NOTE line naming the budget" "$(printf '%s\n' "$PL_OUT" | grep -c '^pass-legs: NOTE the run took [0-9]*s, inside the tolerance above the 1s budget$') $(read_pl_key over)" "1 tolerance"
+# 14h2. TOOL-dEarlyRed-1 — a pass growing a shell file past its shell-role row reds at the pass. The
+#      fixture gains the shell-role leg's row, NOT a pass leg, the scanner beside it, and a ledger
+#      holding `fx/grow.sh` at 2 and a row whose file is gone; one commit grows the file to 3. Only the
+#      scan the adapter runs after its green runner can see it, so the finding, the remedy, exit 1 and
+#      the record's `red` are the module's, and the gone file's untouched row is filtered out. The
+#      control takes the module out of the fixture kit: one NOTE, the record's `unarmed`, exit 0.
+#      Without the scanner beside this kit the arm is an announced skip, counted the same.
+if [ -f "$ROOT/${PFX}gate-lint/sh_hygiene.py" ]; then
+  mkdir -p "$PLR/${PFX}gate-lint"
+  cp "$ROOT/${PFX}gate-lint/sh_hygiene.py" "$ROOT/${PFX}gate-lint/legacy_ledger.py" "$ROOT/${PFX}gate-lint/coverage_join.py" "$PLR/${PFX}gate-lint/" 2>/dev/null
+  printf '# ledger · shell-role · key site path · direction shrink-only · drain hunk\nfx/grow.sh\t2\t00000000\tseeded\nfx/gone.sh\t4\t00000000\tseeded\n' > "$PLR/fx/shell-role.txt"
+  printf ': one\n: two\n' > "$PLR/fx/grow.sh"
+  write_pl_legs '"pass_leg": true, ' ',
+ {"name": "portability (shell lines only shrink)", "argv": ["python3", "{prefix}/gate-lint/sh_hygiene.py", "--shell-role", "fx/shell-role.txt", ".", ":!memory/"], "ceiling": 60}'
+  write_pl_commit "the shell-role row, its scanner and its ledger"
+  printf ': three\n' >> "$PLR/fx/grow.sh"; write_pl_commit "fx/grow.sh grows past its row"
+  run_pl_legs -- --base HEAD~1
+  check_pl_value "dEarlyRed-1 a pass growing a shell file past its row exits 1" "$PL_RC" 1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: FINDING shell: portability (shell lines only shrink): fx/grow.sh: 3 code line(s), above its row's 2 "* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 ...on one FINDING shell line carrying the file, the measured figure and the row" "$_pl_hit" 1
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: remedy: raise the row with "*"ratchet.py widen shell-role --key"* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 ...followed by its remedy naming the ledger's widen door" "$_pl_hit" 1
+  _pl_hit=0; [[ $PL_OUT == *"fx/gone.sh"* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 ...and no finding naming the untouched row whose file is gone" "$_pl_hit" 0
+  check_pl_value "dEarlyRed-1 the runner itself stayed green and the record's shell reads red" "$(read_pl_key exit) $(read_pl_key shell)" "0 red"
+  mv "$PLR/$KIT_REL/pass_shell.py" "$PL/pass_shell.py.hidden"
+  run_pl_legs -- --base HEAD~1
+  check_pl_value "dEarlyRed-1 control: no module beside the kit exits with the runner's green" "$PL_RC" 0
+  _pl_hit=0; [[ $PL_OUT == *"pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit"* && $PL_OUT != *"FINDING shell"* ]] && _pl_hit=1
+  check_pl_value "dEarlyRed-1 control: ...on one NOTE and no shell finding" "$_pl_hit" 1
+  check_pl_value "dEarlyRed-1 control: ...and the record's shell reads unarmed" "$(read_pl_key shell)" unarmed
+  mv "$PL/pass_shell.py.hidden" "$PLR/$KIT_REL/pass_shell.py"
+  rm -rf "$PLR/${PFX}gate-lint" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt"
+  write_pl_legs '"pass_leg": true, ' ''; write_pl_commit "the shell-role row, its scanner and its ledger gone"
+else
+  echo "canary: 14h2 SKIPPED — no ${PFX}gate-lint/sh_hygiene.py beside this kit, so the pass's shell scan was not run"
+  n=$((n+8))
+fi
 # 14i. TOOL-aNimbleMend-15 S6 S10 — the adapter THROUGH the runner's freshness preflight. Every arm
 #      above runs with no `regen.py` beside the runner, so its preflight prints `NOT checked`. Here the
 #      fixture kit gains `regen.py` and the kit's own descriptor, whose staged row runs

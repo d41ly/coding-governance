@@ -1,12 +1,18 @@
 # TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyRed-1-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyRed-1-deviation-5.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-deviation-5.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-1-deviation-6.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-deviation-6.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-1-deviation-7.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-deviation-7.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-1-deviation-8.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-deviation-8.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md) | disposition | — |
+| [2026-12-14-build-TOOL-dEarlyRed-1-widen-2.md](../build/2026-12-14-build-TOOL-dEarlyRed-1-widen-2.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |

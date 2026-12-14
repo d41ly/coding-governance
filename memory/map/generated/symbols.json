@@ -22045,6 +22045,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/run-gates/precommit.py"
     },
     {
@@ -31373,6 +31378,11 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "read_scan_rows",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
+    },
+    {
       "id": "read_scenario_policy",
       "kind": "function",
       "file": "tools/loop/scenario.py"
@@ -32466,6 +32476,11 @@
       "id": "read_touched_paths",
       "kind": "function",
       "file": "tools/policy/guard.py"
+    },
+    {
+      "id": "read_touched_shell",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
     },
     {
       "id": "read_tracked",
@@ -43841,6 +43856,11 @@
       "id": "run_scan",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "run_scan",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
     },
     {
       "id": "run_scenario_plant",

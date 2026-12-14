@@ -25,8 +25,9 @@ base each leg's own guard decides against. Every leg's command runs behind the h
 `run-held-wsl.sh --leg`, so a leg that reads the manifest as its subject grades the whole manifest
 and never the filtered list.
 
-- **Exit code:** the bar runner's own, unchanged. It is 0 too when the switch below is `off` and
-  when no row is declared.
+- **Exit code:** the bar runner's own where it is red. Where the runner is green or did not start,
+  1 when the shell scans below found a shell file grown past its row or refused, else 0. It is 0 too
+  when the switch below is `off`.
 - **Exit 2, nothing run:** `--base` is absent or names no commit. The bar runner reads an
   unresolvable base as empty and runs every leg, so the adapter stops first.
 - **The record:** `<git-dir>/gate-pass-legs.txt`, one `key TAB value` per line, replaced on every
@@ -43,6 +44,7 @@ and never the filtered list.
 | `wall_s`, `budget_s`, `limit_s` | whole seconds around the runner call, and the two declared figures |
 | `over` | `none`, `tolerance` or `limit` |
 | `held` | the runner's count of held legs |
+| `shell` | the shell scans' word: `clean`, `red`, `refused`, `unarmed` or `none` |
 | `leg` | one line per declared leg: its name, its status and its seconds |
 
 A leg's status is `ok`, `fail` or `timeout`. A declared leg the run did not start reads `not-run`:
@@ -50,8 +52,8 @@ its guard skipped it for this diff, or the runner held it.
 
 ## What it prints
 
-The bar runner's output passes through uncaptured. The adapter adds at most these lines, and none
-of them moves the exit code:
+The bar runner's output passes through uncaptured. Besides the shell scans' lines below, the
+adapter adds at most these lines, and none of them moves the exit code:
 
 ```text
 pass-legs: FINDING overrun: the run took <wall>s, over the <limit>s limit (budget <budget>s)
@@ -62,6 +64,45 @@ pass-legs: 0 legs declared, nothing ran
 
 The first two are findings to act on. The `NOTE` line is a run over the budget and inside the
 limit, which is no finding. The last line is a manifest in which no row carries the field.
+
+## The shell scans
+
+A unit pass that grows a shell file past its row in `memory/project/shell-role.txt`, or adds a
+spawn idiom past its count in `memory/project/spawn-idiom-sites.txt`, reds at the pass. It no longer
+waits for the full bar at the close.
+
+After the bar runner, and whether or not a leg was declared, the adapter runs
+`<prefix>/run-gates/pass_shell.py` once. It runs two bar legs from their own manifest rows,
+`portability (shell lines only shrink)` and `shell hygiene (a fork spent on builtin work)`. It runs them
+over only the shell files the pass's diff from `--base` adds or changes: a `*.sh`, or a file whose
+name holds no dot. Both stay bar legs, unchanged, and the full bar still runs them over the whole
+tree at the close. Each finding on a file the pass touched is two lines:
+
+```text
+pass-legs: FINDING shell: portability (shell lines only shrink): tools/run-gates/lib-attribute.sh: 31 code line(s), above its row's 28 — …
+pass-legs: remedy: raise the row with `ratchet.py widen shell-role --key <key> --reason <text> --unit <id>` and set its count to the measured figure; growth the unit's spec does not name is also a deviation record (Risk additive)
+```
+
+The figures are the scanner's own: the file, what it measures now, and its row's count.
+
+**The remedy.** When the growth is meant, raise the row and record it:
+
+1. Run `python tools/memory-tree/ratchet.py widen shell-role --key <path> --reason <text> --unit <id>`.
+   For a spawn-idiom count, use `spawn-idiom-sites` and the key `<path><TAB><class>`. The door writes
+   a widen record and sets the row one above its old count, with a `widened:` disposition.
+2. Set that row's count by hand to the measured figure the finding printed.
+3. When the unit's spec does not name the growth, write a deviation record of risk `additive`, with
+   `gov_record.py new deviation`, in the build's `build/` folder.
+4. Commit the three together.
+
+When the growth is not meant, move the logic to Python or drain the site instead.
+
+| Line | What it means |
+|---|---|
+| `pass-legs: NOTE shell scan — no shell file touched since <base>` | the pass touched no shell file, so nothing was scanned |
+| `pass-legs: NOTE shell scan unarmed — the manifest holds no <mode> row` | the leg manifest has no row for that scan |
+| `pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit` | the scan module is not installed beside the runner |
+| `pass-legs: FINDING shell refused: <leg>: <why>` | a scan ran past its row's ceiling or refused, and the run exits 1 |
 
 ## How the list is declared
 
@@ -217,6 +258,9 @@ cat "$(git rev-parse --absolute-git-dir)/gate-pass-legs.txt"
 
 ## What it does not check
 
+- For the shell scans: growth in a shell file the pass did not touch, a deleted shell file whose row
+  stays, a malformed ledger row, whether a raised row has its deviation record, and every other
+  shell-hygiene check. The full bar checks all of these.
 - Whether the declared list is the rule's own output or inside its budget. Those are
   `pass_legs.py --check` and `pass_legs.py --budget`.
 - Whether a leg its guard skipped should have run: a guard too narrow for the diff is not seen.
