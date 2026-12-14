@@ -6,7 +6,7 @@
 ## The prompt
 
 The closing diff review of dQuickFold, round 1, converged with no blocker; its exit promotes each confirmed
-finding by severity (BUILD-METHOD M4). Spec this unit from the review record and the brief below.
+finding by severity (the build method, `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`). Spec this unit from the review record and the brief below.
 
 ## The brief
 
@@ -45,4 +45,4 @@ The merge bar `bash tools/run-gates/run-gates.sh` green at the push boundary, an
 - Removing the spec writer from section-rewriting folds.
 - The roles kit's `adopt-roles.test.sh`, the gov-tester and gov-prompt-writer role files, and `tools/unattended/`, which the bar-and-suites session owns.
 - A new gate manifest row.
-- A second review round over this unit (BUILD-METHOD M4: a converged diff review is terminal).
+- A second review round over this unit (the build method, `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`: a converged diff review is terminal).

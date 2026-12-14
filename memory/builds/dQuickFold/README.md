@@ -31,8 +31,10 @@ The owner's prompt and the brief are recorded under `prompts/`.
 ## Build-level rules
 
 - File ownership is exclusive across the sibling sessions: this build writes only the five files its
-  brief names, their kits' READMEs, `help/` pages and its own build folder; generated files are
-  re-rendered at reconcile, never merged.
+  brief names, the suites that grade them (`render_agents.py`'s self-test, `check-memory-hygiene.test.sh`
+  and `unattended-build.test.sh`), their kits' READMEs, `help/` pages, the two `memory/gotchas/` classes
+  its closing review filed and its own build folder; generated files (`.claude/agents/`,
+  `.claude/roles.json`, the codebase map) are re-rendered at reconcile, never merged.
 - No new gate manifest row: pinned-facts reaches the spec writer through a leg the manifest already has.
 - Classification at BASE (M2): units 1 to 4 MISSING; unit 2 follows unit 1, and units 1, 3 and 4 are
   disjoint.
@@ -63,10 +65,10 @@ ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL
 | [TOOL-dQuickFold-3 — the agent transcript walk reads a `SubagentHandback` message as the agent's return text](spec/2026-12-14-spec-TOOL-dQuickFold-3.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dQuickFold-4 — pinned-facts joins the spec writer's gates and the role-gate arm's allowlist for it](spec/2026-12-14-spec-TOOL-dQuickFold-4.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dQuickFold-2 — the unit harness's fold order runs the fold verb first, and the spec writer only on its refusal](spec/2026-12-14-spec-TOOL-dQuickFold-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dQuickFold-5 — the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5](spec/2026-12-14-spec-TOOL-dQuickFold-5.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-14 |
+| [TOOL-dQuickFold-5 — the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5](spec/2026-12-14-spec-TOOL-dQuickFold-5.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 4 record folder(s).
+Records: 37 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -97,9 +99,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dQuickFold-5-fold.md`, `2026-12-14-prompt-TOOL-dQuickFold-5-brief.md` and 17 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dQuickFold-5-fold.md`, `2026-12-14-prompt-TOOL-dQuickFold-5-fold-2.md` and 20 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md`, `2026-12-14-build-TOOL-dQuickFold-5-deviation-6.md` and 5 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dQuickFold-5-deviation-8.md`, `2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md` and 6 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md` |
 | logs | `2026-12-14-build-TOOL-dQuickFold-5-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dQuickFold-4-1-acceptance-ledger.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/dQuickFold/card` |

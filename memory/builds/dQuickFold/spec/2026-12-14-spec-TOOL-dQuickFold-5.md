@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-5 — the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
+**Status:** CLOSED · rev-3 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -11,11 +11,15 @@
 | [2026-12-14-build-TOOL-dQuickFold-5-deviation-5.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-5.md) | deviation | — |
 | [2026-12-14-build-TOOL-dQuickFold-5-deviation-6.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-6.md) | deviation | — |
 | [2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md) | deviation | — |
+| [2026-12-14-build-TOOL-dQuickFold-5-deviation-8.md](../build/2026-12-14-build-TOOL-dQuickFold-5-deviation-8.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-4-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-5-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-5-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-5-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-6-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-brief.md) | research | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-5-fold-2.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-fold-2.md) | research | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-5-fold.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-5-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -85,7 +89,9 @@ rules they were claimed to cover, and spec 4's AC5 is corrected by a fold.
 - `tools/roles/adopt-roles.test.sh`, the gov-tester and gov-prompt-writer role files, and
   `tools/unattended/`, which the bar-and-suites session owns.
 - A new gate manifest row, so no new leg carries a left-shift gate (§4, "The left-shift gates").
-- A second review round over this unit: BUILD-METHOD M4 makes a converged diff review terminal.
+- A second review round over this unit: the build method's spec-audit rule
+  (`doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`) makes a
+  converged diff review terminal.
 - Editing spec 4 by hand. It is CLOSED, and its correction reaches it only as a fold (S10).
 
 ### Edges
@@ -610,6 +616,9 @@ bar runs once at the close, after every unit is terminal.
   2026-12-14-build-TOOL-dQuickFold-5-deviation-4, 2026-12-14-build-TOOL-dQuickFold-5-deviation-5,
   2026-12-14-build-TOOL-dQuickFold-5-deviation-6, 2026-12-14-build-TOOL-dQuickFold-5-deviation-7;
   no criterion's label or number moves.
+- rev-3 · 2026-12-14 · §3 · fold: the second-review-round bullet cites the build method by its alias
+  row tag, not by its section number, which the positional leg reds, per
+  2026-12-14-build-TOOL-dQuickFold-5-deviation-8; no status, criterion label or number moves.
 
 ## 10. Reuse audit
 
