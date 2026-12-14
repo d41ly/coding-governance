@@ -16,7 +16,10 @@ the work order's permission-rule entries. It returns the harness args with `act`
 call also carries `shape-workflow`, the entry it runs (the work order's `workflow`, else the harness's one entry;
 a harness serving two with none named refuses), `shape` and `shape-parts`, what `handoff.py shape-digest <stem>
 <workflow> --json` prints (TOOL-dWellOiledMachine-19 S1, S2), and its args carry `roles` and `efforts`, the work
-order's where it gives them, else the shape's own.
+order's where it gives them, else the shape's own. An experiment act, whose `shape-parts` carry `experiment`,
+adds `done` to its args, inside `args-sha`: `shape.py`'s `measure_experiment_runs`, the reruns its build's
+shape-run rows hold per `<variant>.<level>`; where every `reruns` key is spent it refuses, `experiment —
+<workflow> · reruns spent`, and no act is launched (TOOL-dWellOiledMachine-30 S2).
 
 THE HELD EPOCH (S2) is the second line, `epoch <n>`, of the supervisor's pid file; `read_held_epoch` answers
 `none` where no pid file or no such line names one, so a call before the supervisor's own write is denied.
@@ -36,8 +39,11 @@ count, when the session holds more than one run, or when a verb it runs refuses;
 named call carries `shape` (TOOL-dWellOiledMachine-19 S5) it adds `shape efforts differs` where an agent's
 `effort` (a null one included) is no level `E` gives a stage whose role is its type, and `shape fan differs`
 where a role's agents outnumber the sum of `F` over its stages; under `roles.shape-enforce` `refuse`, or a read
-of it that refuses, either voids, and under `record` it stands, said with `, recorded`. Its last step, for such
-an act, is `shape.py`'s row (S6), whose outcome ends the line.
+of it that refuses, either voids, and under `record` it stands, said with `, recorded`. For an experiment act
+(TOOL-dWellOiledMachine-30 S4) it adds one `experiment <cause>` per agent whose `<variant>.<level>#<n>` label
+does not parse, names no listed variant or no `reruns` key, runs at another effort than `<level>`, or is past
+its key's `reruns`, and one for a cases file whose blob at HEAD is not the named one, held the same way. Its
+last step, for such an act, is `shape.py`'s row (S6), whose outcome ends the line.
 
 WHAT IT DOES NOT CHECK: the args the act session's prompt hands its Workflow, which `launch.py`'s
 `render_session_text` renders before the act id is minted and so without `act`; until that renderer takes the
@@ -163,6 +169,14 @@ def write_named_call(act, build, work_order, repo=None, here=HERE) -> dict:
             "schema": work_order.get("schema"), "act": act}
     if shape:
         args.update({k: work_order.get(k, shape["shape-parts"][k]) for k in ("roles", "efforts")})
+    experiment = (shape or {}).get("shape-parts", {}).get("experiment")
+    if isinstance(experiment, dict):
+        import shape as shape_mod   # here, not at the top: shape imports this module
+        done = shape_mod.measure_experiment_runs(repo or os.getcwd(), build, chosen)
+        reruns = experiment.get("reruns") if isinstance(experiment.get("reruns"), dict) else {}
+        if all(done.get(k, 0) >= n for k, n in reruns.items()):
+            raise NamedCallRefused(f"experiment — {chosen} · reruns spent")
+        args["done"] = done
     if work_order.get("returns") is not None:
         args["returns"] = work_order["returns"]
     allow = work_order.get("allow") or []
@@ -319,6 +333,62 @@ def check_shape_agents(runs, parts) -> list:
     return differs
 
 
+def parse_experiment_label(label):
+    """`(variant, level, n)` of an experiment agent's label `<variant>.<level>#<n>` (TOOL-dWellOiledMachine-30
+    S3), `n` an integer of at least 1; None where it does not parse."""
+    key, hash_, n = str(label or "").rpartition("#")
+    variant, dot, level = key.rpartition(".")
+    if not (hash_ and dot and variant and level and n.isdigit() and int(n) >= 1 and n == str(int(n))):
+        return None
+    return variant, level, int(n)
+
+
+def read_cases_blob(repo, path):
+    """The blob id of `path` at HEAD of `repo`, or None where it is no file there."""
+    p = subprocess.run(["git", "-C", str(repo or os.getcwd()), "rev-parse", "--verify", "-q", f"HEAD:{path}"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                       timeout=60, env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    return p.stdout.strip() if p.returncode == 0 and p.stdout.strip() else None
+
+
+def check_experiment_agents(runs, named, repo=None, here=HERE) -> list:
+    """S4 (TOOL-dWellOiledMachine-30): for an act whose `shape-parts` carry `experiment`, one cause per agent of
+    `runs` whose label does not parse, whose variant is not in `variants`, whose `<variant>.<level>` is no
+    `reruns` key, whose `effort` is not `<level>` or whose `<n>` exceeds the key's `reruns`; and one for a cases
+    file whose blob at HEAD differs from the named one, a moved corpus. `[]` for any other act."""
+    table = ((named or {}).get("shape-parts") or {}).get("experiment")
+    if not isinstance(table, dict):
+        return []
+    variants = table.get("variants") if isinstance(table.get("variants"), list) else []
+    reruns = table.get("reruns") if isinstance(table.get("reruns"), dict) else {}
+    causes = []
+    for a in (a for run in runs.values() for a in run if isinstance(a, dict)):
+        who, label = f"agent {a.get('id') or '?'} label {a.get('label')}", parse_experiment_label(a.get("label"))
+        if label is None:
+            causes.append(f"{who} does not parse as <variant>.<level>#<n>")
+            continue
+        variant, level, n = label
+        key = f"{variant}.{level}"
+        if variant not in variants:
+            causes.append(f"{who} names the variant {variant}, which variants does not list")
+        elif key not in reruns:
+            causes.append(f"{who} names {key}, no reruns key")
+        elif n > reruns[key]:
+            causes.append(f"{who} is past the {reruns[key]} reruns of {key}")
+        if a.get("effort") != level:
+            causes.append(f"{who} ran at effort {a.get('effort') or 'null'}, not {level}")
+    import shape   # here, not at the top: shape imports this module
+    try:
+        entry = shape.read_declared_workflows(here).get(named.get("shape-workflow")) or {}
+    except (LookupError, OSError, ValueError):
+        entry = {}
+    cases = (entry.get("experiment") or {}).get("cases") if isinstance(entry.get("experiment"), dict) else None
+    blob = read_cases_blob(repo, cases) if isinstance(cases, str) and cases else None
+    if blob != table.get("cases"):
+        causes.append(f"the cases {cases} moved: its blob at HEAD is {blob or 'none'}, the named call's {table.get('cases')}")
+    return causes
+
+
 def read_shape_enforce(repo=None) -> str:
     """`roles.shape-enforce`, `record` or `refuse`, through the policy kit's `get`; a refused read is `refuse`."""
     try:
@@ -343,9 +413,13 @@ def run_reconcile(act, repo=None, here=HERE):
         else:
             verdict, n, reasons = "clean", 0, [why]
         differs = check_shape_agents(runs, named.get("shape-parts")) if named.get("shape") else []
-        if differs:
+        causes = check_experiment_agents(runs, named, repo, here) if named.get("shape") else []
+        if differs or causes:
             enforce = read_shape_enforce(repo)
-            reasons += [f"shape {part} differs" + (", recorded" if enforce == "record" else "") for part in differs]
+            said = ", recorded" if enforce == "record" else ""
+            reasons += [f"shape {part} differs{said}" for part in differs]
+            reasons += [f"experiment {cause}{said}" for cause in causes]
+            differs += ["experiment"] * bool(causes)
             verdict = verdict if enforce == "record" else "void"
         verdict, line = build_verdict(verdict, n, reasons)
         if named.get("shape") and (runs or why == NO_RUN):
@@ -368,7 +442,8 @@ SAW_ALLOW_EARLY = []                    # every PreToolUse run that printed an a
 def write_session_plant(cfg, sid, runs):
     """A transcript of `sid` under `<cfg>/projects/p/`, and per run id its `journal.jsonl` with one `started`
     line per agent, each agent's transcript and `.meta.json`, its `agentType` the given type (None: no meta). An
-    agent given as `(type, effort, tokens)` gets one `assistant` record carrying that effort and output tokens."""
+    agent given as `(type, effort, tokens)` gets one `assistant` record carrying that effort and output tokens,
+    and `(type, effort, tokens, label)` its journal `label` too."""
     session = pathlib.Path(cfg) / "projects" / "p" / f"{sid}.jsonl"
     session.parent.mkdir(parents=True, exist_ok=True)
     session.write_text(json.dumps({"type": "user", "sessionId": sid}) + "\n", encoding="utf-8")
@@ -378,10 +453,11 @@ def write_session_plant(cfg, sid, runs):
         lines = []
         for n, kind in enumerate(types):
             aid = f"a{rid[-2:]}{n}"
-            lines.append(json.dumps({"type": "started", "agentId": aid, "label": f"fx {n}"}))
+            label = kind[3] if isinstance(kind, tuple) and len(kind) > 3 else f"fx {n}"
+            lines.append(json.dumps({"type": "started", "agentId": aid, "label": label}))
             body = [{"type": "user"}]
             if isinstance(kind, tuple):
-                kind, effort, tokens = kind
+                kind, effort, tokens = kind[:3]
                 body.append({"type": "assistant", "effort": effort,
                              "message": {"id": f"m{aid}", "usage": {"output_tokens": tokens}, "content": []}})
             (run / f"agent-{aid}.jsonl").write_text("".join(json.dumps(b) + "\n" for b in body), encoding="utf-8")

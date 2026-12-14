@@ -241,10 +241,14 @@ grant = { service = "local", scopes = [], secret = "anonymous" }
 # names, `script` spelled as its `harness` token and `fan` the most agents the script spawns at each stage key,
 # the literal its spawn loop holds. `python shape.py --check-rows` reds a declared harness with no row, a row
 # naming none, and a `fan` differing from a stage row's; act-binding.js hashes a call's fan from this row.
+# A harness an `experiment` entry names (TOOL-dWellOiledMachine-30 S3) reads `args.done`, starts at most
+# `reruns[key] - done[key]` runs of each `<variant>.<level>` key, labels each `agent()` call
+# `<variant>.<level>#<n>`, `<n>` counting from `done[key] + 1`, and its row says so with
+# `labels = "variant.level#n"`, which `--check-rows` reds where absent.
 [[point]]
 name = "point.role-harnesses"
 purpose = "a harness script a role act calls, with the most agents it spawns at each stage"
-contract = "a row names its script and a fan per stage key, equal to each stage row's fan, graded by shape.py --check-rows (TOOL-dWellOiledMachine-19 S3)"
+contract = "a row names its script and a fan per stage key, equal to each stage row's fan, graded by shape.py --check-rows (TOOL-dWellOiledMachine-19 S3); an experiment entry's harness reads args.done, starts at most reruns[key] - done[key] runs of each key, labels each agent() call <variant>.<level>#<n> from done[key] + 1, and its row carries labels = \"variant.level#n\" (TOOL-dWellOiledMachine-30 S3)"
 
 [[adapter]]
 point = "point.role-harnesses"

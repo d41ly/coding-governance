@@ -153,7 +153,9 @@ role's rendered `effort:` line (TOOL-aProfiledEffort-2). `shape-digest <harness>
 workflow's resolved shape as 12 hex, `derive_section_sha` of the sorted compact JSON `{"efforts": E, "fan": F,
 "roles": R}`: `R` what `harness-args <harness>` prints, `E` what `stage-efforts <workflow>` prints, `--model`
 passed through, and `F` each stage key's `fan` from `derive_stage_rows`, the row's own else its kind row's,
-`null` where neither gives one; `--json` prints `{"shape": <hex>, "shape-parts": <that JSON>}` instead. It
+`null` where neither gives one; `--json` prints `{"shape": <hex>, "shape-parts": <that JSON>}` instead. An
+`experiment` entry's JSON adds `"experiment": {"cases", "fan", "reruns", "variants"}`, `cases` the blob id of
+its table's cases file at HEAD (TOOL-dWellOiledMachine-30 S1). It
 exits 1 where the workflow is no entry the harness serves (TOOL-dWellOiledMachine-19 S1). `roster` prints the charter's roles
 section, one line per role, ``- `<slot>`: <description> <when>. Output: <output>.``, where `<when>`
 is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`, else `Mandatory
@@ -1612,7 +1614,11 @@ def derive_shape_digest(harness, workflow, root=".", model=None):
     `{"efforts": E, "fan": F, "roles": R}`, `R` `derive_harness_roles`, `E` `resolve_workflow_efforts`, `F`
     each stage key's `fan` from `derive_stage_rows` with the kind defaults applied, the first row of a key
     kept as `derive_stage_map` keeps it; `shape` is `derive_section_sha` of `parts` as sorted compact JSON.
-    RolesError where `workflow` is no entry `harness` serves, or a verb it composes refuses."""
+    An `experiment` entry's parts add `experiment` (TOOL-dWellOiledMachine-30 S1): `cases`, the blob id of its
+    `[workflow.experiment]` table's cases file at HEAD of `root`, and the table's `fan`, `reruns` and
+    `variants`, so the frozen corpus and the reruns are bound into the shape.
+    RolesError where `workflow` is no entry `harness` serves, an experiment's cases file is no file at HEAD,
+    or a verb it composes refuses."""
     roles, workflows = load_composition(root)
     entry = next((w for w in derive_harness_workflows(workflows, harness) if w.get("name") == workflow), None)
     if entry is None:
@@ -1623,6 +1629,16 @@ def derive_shape_digest(harness, workflow, root=".", model=None):
             fan.setdefault(row["key"], row.get("fan"))
     parts = {"efforts": resolve_workflow_efforts(roles, workflows, workflow, model, root), "fan": fan,
              "roles": derive_harness_roles(workflows, harness)}
+    if entry.get("kind") == "experiment":
+        table = entry.get("experiment") if isinstance(entry.get("experiment"), dict) else {}
+        p = subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "-q", "HEAD:%s" % table.get("cases")],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=60,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        if p.returncode != 0 or not p.stdout.strip():
+            raise lib.RolesError("the experiment %s's cases %r is no file at HEAD" % (workflow, table.get("cases")))
+        parts["experiment"] = {"cases": p.stdout.strip(), "fan": table.get("fan"), "reruns": table.get("reruns"),
+                               "variants": table.get("variants")}
     return lib.derive_section_sha(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False)), parts
 
 

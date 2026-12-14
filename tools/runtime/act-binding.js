@@ -55,7 +55,9 @@ function deriveArgsSha(args) {
 
 /** S4 of TOOL-dWellOiledMachine-19: the parts, of roles, efforts, fan, in which a call's shape differs from the
  * named call's: `args.roles`, `args.efforts` and `fan`, the harness row's value at each stage key of the named
- * `shape-parts`, hashed as `handoff.py shape-digest` hashes; `["shape"]` where the named call carries none. */
+ * `shape-parts`, hashed as `handoff.py shape-digest` hashes; `["shape"]` where the named call carries none. An
+ * experiment's `experiment` part, its cases blob and table, is no call input: it is hashed as named
+ * (TOOL-dWellOiledMachine-30 S1), and the reconcile holds the run to it. */
 function checkShapeCall(args, named, harnessFan) {
   const parts = named && named["shape-parts"];
   if (!named || !named.shape || !parts || typeof parts !== "object") return ["shape"];
@@ -63,6 +65,7 @@ function checkShapeCall(args, named, harnessFan) {
   const fan = {};
   for (const k of Object.keys(parts.fan || {})) fan[k] = row && k in row ? row[k] : null;
   const call = { efforts: args.efforts, fan, roles: args.roles };
+  if (parts.experiment !== undefined) call.experiment = parts.experiment;
   const digest = crypto.createHash("sha256").update(renderCanonicalJson(call), "utf8").digest("hex").slice(0, 12);
   if (digest === named.shape) return [];
   const differs = ["roles", "efforts", "fan"].filter((p) => renderCanonicalJson(call[p]) !== renderCanonicalJson(parts[p]));

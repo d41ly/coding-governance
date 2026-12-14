@@ -209,7 +209,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-978 — unit 34's lexicon and install-prefix repair: four nested names in `trace.py` lead with declared verbs, and three kit paths are derived](spec/2026-12-13-spec-TOOL-dWellOiledMachine-978.md) | 33 | 1 | CLOSED | rev-1 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-979 — unit 7's lexicon repair: `real` and `deny` in `act-binding.js` and `said` in `act_binding.py` lead with declared verbs](spec/2026-12-14-spec-TOOL-dWellOiledMachine-979.md) | 33 | 1 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-980 — unit 19's lexicon repair: `plant` and `calls` in `shape.py` lead with declared verbs](spec/2026-12-14-spec-TOOL-dWellOiledMachine-980.md) | 33 | 1 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness](spec/2026-10-26-spec-TOOL-dWellOiledMachine-30.md) | 34 | 2 | DEFERRED | rev-8 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-30 — act binding and shape-run rows for an experiment's acts, read at the experiment kind's harness](spec/2026-10-26-spec-TOOL-dWellOiledMachine-30.md) | 34 | 2 | CLOSED | rev-8 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-9 — agent slots reserved under `runtime.agents-in-flight`: the slot ledger and the supervisor's reservations](spec/2026-10-26-spec-TOOL-dWellOiledMachine-9.md) | 35 | 2 | DEFERRED | rev-5 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-43 — the in-flight ledger: a slot per agent at SubagentStart and SubagentStop, Workflow reservations converted by run, a sweep keyed to the session's liveness, and its split fallback](spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md) | 36 | 2 | DEFERRED | rev-8 | 2026-12-13 |
 | [TOOL-dWellOiledMachine-70 — the slot reap and the stale-lock break by rename into a graveyard, with the residual window named](spec/2026-10-27-spec-TOOL-dWellOiledMachine-70.md) | 36 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -291,7 +291,7 @@ ids TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 631 bound to this build, across 4 record folder(s).
+Records: 632 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -463,7 +463,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-43.md`, `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-42.md` and 41 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-975-acceptance-ledger.md` and 63 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-977-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-975-acceptance-ledger.md` and 64 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

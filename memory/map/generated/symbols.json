@@ -208,6 +208,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "ExperimentFixture",
+      "kind": "class",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "ExtendedLimit",
       "kind": "class",
       "file": "tools/run-gates/measure_legs.py"
@@ -8141,6 +8146,11 @@
       "id": "check_experiment",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "check_experiment_agents",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "check_experiment_table",
@@ -23963,6 +23973,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "measure_experiment_runs",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "measure_failures",
       "kind": "function",
       "file": "tools/runtime/dispatch.test.sh"
@@ -25201,6 +25216,11 @@
       "id": "parse_escaped",
       "kind": "function",
       "file": "tools/unattended/history_store.py"
+    },
+    {
+      "id": "parse_experiment_label",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "parse_fact_bullets",
@@ -28266,6 +28286,11 @@
       "id": "read_case_list",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "read_cases_blob",
+      "kind": "function",
+      "file": "tools/runtime/act_binding.py"
     },
     {
       "id": "read_catalogue_default",
@@ -39813,6 +39838,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "render_tokens",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "render_toml_scalar",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -46783,6 +46813,11 @@
       "file": "tools/runtime/shape.py"
     },
     {
+      "id": "run_plant_done",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "run_plant_double_tick",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -46816,6 +46851,16 @@
       "id": "run_plant_env",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_plant_experiment_digest",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "run_plant_experiment_rows",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "run_plant_fields",
@@ -46998,6 +47043,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "run_plant_reconcile_experiment",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
+    },
+    {
       "id": "run_plant_reconcile_shape",
       "kind": "function",
       "file": "tools/runtime/shape.py"
@@ -47041,6 +47091,11 @@
       "id": "run_plant_rows",
       "kind": "function",
       "file": "tools/playbook/adopt-playbook.sh"
+    },
+    {
+      "id": "run_plant_rows",
+      "kind": "function",
+      "file": "tools/runtime/shape.py"
     },
     {
       "id": "run_plant_second_node",

@@ -1000,6 +1000,32 @@ with `Workflow`, `Shape`, `Shape-match` (`yes`, or the parts that differed at th
 anchor unit. It is written once per act: a second run makes no door call. Its outcome ends the
 reconcile line, `shape-run written`, `skipped` or `refused` with why.
 
+**The experiment act.** A workflow entry of kind `experiment` runs variants over a frozen set of
+cases, each `<variant>.<level>` key run as many times as its `[workflow.experiment]` table's `reruns`
+says. One act runs every rerun still owed, in one call of the entry's harness:
+
+- **the bound corpus**: the entry's shape gains a fourth part, `experiment`, holding the blob id of
+  the cases file at HEAD and the table's `fan`, `reruns` and `variants`, so editing one line of the
+  cases file or changing `reruns` changes the shape;
+- **`done`**: before launch, the experiment's named call counts the reruns already run, the
+  `Rerun` of the build's tracked shape-run rows for that entry, per key, and hands them to the harness as
+  `args.done`, inside `args-sha`. No rows reads `done = {}`. When every key is spent the launch is
+  refused, `experiment — <workflow> · reruns spent`, and no act starts;
+- **the label grammar**: the harness starts at most `reruns[key] - done[key]` runs of each key and
+  labels each agent `<variant>.<level>#<n>`, `<n>` counting from `done[key] + 1`; its
+  `point.role-harnesses` row carries `labels = "variant.level#n"`, which `shape.py --check-rows`
+  reds where absent;
+- **the reconcile**: each agent is held to its label. A label that does not parse, a variant the table
+  does not list, a key with no `reruns` entry, an effort other than `<level>`, an `<n>` past the key's
+  `reruns`, or a cases file whose blob at HEAD is no longer the bound one (a moved corpus) adds
+  `experiment <cause>` to the line: `void` under `roles.shape-enforce` `refuse`, and under `record` the
+  act stands and its rows say `experiment` in `Shape-match`;
+- **the rows**: one shape-run row per `<variant>.<level>` the run started, with `Variant`, `Effort`
+  (the level), `Rerun` (the runs of that key this act started), `Agents` and `Out-tokens` in place of
+  `Efforts`. The next act's `done` is their sum.
+
+A killed act's started runs count as run, so the next act starts only the reruns no act started.
+
 `act_binding.py --fixture` and `shape.py --fixture`, beside it, run every case over scratch
 repositories.
 
