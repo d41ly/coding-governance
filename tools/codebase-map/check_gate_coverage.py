@@ -3,6 +3,7 @@
 
     python <kit>/check_gate_coverage.py            # assert; exit 1 on an uncompared artifact
     python <kit>/check_gate_coverage.py --list     # print both sets and exit 0 (authoring aid)
+    python <kit>/check_gate_coverage.py --template-twin  # also: the gate is byte-identical to the template
 
 THE HOLE THIS COVERS. `adopt-codebase-map.sh` copies the gate template into an adopting repo only
 when it is ABSENT, and leaves it alone forever after — correctly, because the project owns that
@@ -27,6 +28,10 @@ judgement about the adopter's choices.
 It also does not check that a named artifact is compared CORRECTLY. It reads which artifacts each
 side NAMES; a gate that names `symbols.json` and compares it against the wrong renderer passes here.
 That is a structural check reported as one.
+
+`--template-twin` is gov's own: here the installed gate IS the kit's file, beside the template the
+adopter copies, so the two must not split. Only gov's manifest row passes it; an adopter's gate is
+project-owned and never byte-compared.
 """
 from __future__ import annotations
 
@@ -68,9 +73,30 @@ def resolve_gate_path(root: Path) -> Path | None:
     return path if path.is_absolute() else (root / value)
 
 
+def check_template_twin(gate_path: Path, template_path: Path, root: Path) -> str | None:
+    """The stderr line naming where the installed gate and the template diverge, or `None`.
+
+    WHAT IT DOES NOT CHECK. It reads the working tree, not the staged blobs, so a commit staging one
+    file of the pair while the other is edited and unstaged passes at commit time and reds on the bar.
+    `--no-verify` skips it at commit; the bar row carries the same flag. It compares bytes, so a
+    line-ending difference is a divergence. It runs only where `--template-twin` is passed.
+    """
+    a = gate_path.read_bytes().splitlines(keepends=True)
+    b = template_path.read_bytes().splitlines(keepends=True)
+    if a == b:
+        return None
+    n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b))) + 1
+    gate, template = (p.relative_to(root).as_posix() if p.is_relative_to(root) else p.as_posix()
+                      for p in (gate_path, template_path))
+    return (f"gate-coverage: {gate} and {template} have diverged at line {n}; "
+            f"edit both in one commit, since the adopter copies the template")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.replace("<kit>", m.kit_rel()))
     parser.add_argument("--list", action="store_true", help="print both sets and exit 0")
+    parser.add_argument("--template-twin", action="store_true",
+                        help="also fail when the installed gate's bytes differ from the kit's template")
     args = parser.parse_args(argv)
 
     root = m.repo_root()
@@ -86,6 +112,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     gate_path = resolve_gate_path(root)
+    if gate_path is None and args.template_twin:
+        print("gate-coverage REFUSED — --template-twin was asked for and GATE_FILE is unset, so no "
+              "installed gate was compared with the template", file=sys.stderr)
+        return 2
     if gate_path is None:
         print(f"gate-coverage: skipped — GATE_FILE is unset in .codebase-map.conf, so this project "
               f"has not adopted a gate for this check to grade. The engine writes "
@@ -107,20 +137,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"uncompared    : {', '.join(uncompared) or '(none)'}")
         return 0
 
-    if not uncompared:
+    twin = (check_template_twin(gate_path, kit / "test_codebase_map.template.py", root)
+            if args.template_twin else None)
+
+    if not uncompared and twin is None:
+        tail = ("It is byte-identical to the kit's template." if args.template_twin else
+                "Byte differences from the template are NOT reported: a project is entitled to "
+                "customise its gate.")
         print(f"gate-coverage: ok — {rel} names every one of the {len(engine)} artifact(s) the "
-              f"engine writes. Byte differences from the template are NOT reported: a project is "
-              f"entitled to customise its gate.")
+              f"engine writes. {tail}")
         return 0
 
-    print(f"gate-coverage: {rel} does not compare {len(uncompared)} artifact(s) the engine writes: "
-          f"{', '.join(uncompared)}.", file=sys.stderr)
-    print("Each is generated, committed, and graded by nothing — a freshness gate passing over a "
-          "file it does not know about. Copy the missing tier from the kit's "
-          "`test_codebase_map.template.py`, or delete the artifact if you do not want it.",
-          file=sys.stderr)
-    print("THIS CHECK CANNOT TELL A DELIBERATE OMISSION FROM A STALE ONE. If you removed the tier "
-          "on purpose, that intent is recorded nowhere this can read.", file=sys.stderr)
+    if uncompared:
+        print(f"gate-coverage: {rel} does not compare {len(uncompared)} artifact(s) the engine writes: "
+              f"{', '.join(uncompared)}.", file=sys.stderr)
+        print("Each is generated, committed, and graded by nothing — a freshness gate passing over a "
+              "file it does not know about. Copy the missing tier from the kit's "
+              "`test_codebase_map.template.py`, or delete the artifact if you do not want it.",
+              file=sys.stderr)
+        print("THIS CHECK CANNOT TELL A DELIBERATE OMISSION FROM A STALE ONE. If you removed the tier "
+              "on purpose, that intent is recorded nowhere this can read.", file=sys.stderr)
+    if twin:
+        print(twin, file=sys.stderr)
     return 1
 
 
