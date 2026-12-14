@@ -3,6 +3,7 @@
 
     python <kit>/house_index.py [--host <tree>]... [--out <path>]
     python <kit>/house_index.py --slot <slug> <unit> --role <role>
+    python <kit>/house_index.py --graded-scouts <slug>
     python <kit>/house_index.py --bench <cases> --src-root <dir> --out <dir> [--only <ids>]
     python <kit>/house_index.py --fixture --plant <sections|ranked|slot|bench>
 
@@ -23,12 +24,19 @@ THE SLOT (S7), `--slot <slug> <unit> --role <role>`: the `task:reuse` block from
 `on-demand` only for a role whose `reads` names `field.task.reuse`, and nothing otherwise. A record's index is
 stale where a file under the map's dossier and entry homes or its symbols changed since its `**Index:**` sha.
 
-THE BENCH TREES (S10), `--bench`: every clone the cases name is checked under `--src-root` before any tree is
-built, then each case's tree is cloned at its `sha` through a transient ref (aScoutedSeam's `build_tree`,
-ported) and `<out>/<short>/house-index.md` written.
+THE GRADE (TOOL-dLinkedLibrary-116 S1, S2), `derive_scout_grade`: one record's state, `matched`, `searched`,
+`stale` or `not-searched`, which the slot renders and `--graded-scouts <slug>` prints as one
+`<record> TAB <ids> TAB <state> TAB <why>` row per row of the reader, in its order. The unattended kit's
+`reuse-probed` item counts `matched`, `searched` and `stale`; the slot prints `stale` as not searched.
+
+THE BENCH TREES (S10), `--bench`: every case's `slug`, `short` and `repo` is checked as one plain path segment
+and every clone the cases name under `--src-root` before any tree is built, then each case's tree is cloned at
+its `sha` through a transient ref (aScoutedSeam's `build_tree`, ported) and `<out>/<short>/house-index.md`
+written. A build folder is removed only where `check_inside` finds it under the tree's `memory/builds`.
 
 Sibling kits are found by the inline `resolve_kit_dir` below and run as processes; none is imported.
-Exit: 0 an answer · 1 a fixture that failed · 2 a refusal naming it: no policy reader, a missing clone, a usage.
+Exit: 0 an answer · 1 a fixture that failed · 2 a refusal naming it: no policy reader, no scout-record reader,
+a bench case field that is no plain path segment, a missing clone, a build folder outside its tree, a usage.
 WHAT IT DOES NOT CHECK: that a listed seam fits a request, which the scout judges; that a scout record's lines
 are true; a bench case's ground truth, which the scorer grades.
 """
@@ -413,18 +421,18 @@ def read_matches(text) -> list | None:
     return out
 
 
-def measure_index_staleness(root, sha) -> str:
-    """Why the index at `sha` is stale for `root`'s HEAD, or `` where no file under the dossier and entry homes
-    or the map's symbols changed since."""
+def measure_index_staleness(root, sha) -> tuple:
+    """`(resolves, why)`: whether `sha` names a commit in `root`, and why the index at it is stale for `root`'s
+    HEAD, `` where no file under the dossier and entry homes or the map's symbols changed since."""
     rc, full = run_git(root, "rev-parse", "--verify", "-q", f"{sha}^{{commit}}")
     if rc != 0:
-        return f"the index was rendered at {sha}, which names no commit here"
+        return False, f"the index was rendered at {sha}, which names no commit here"
     rel = m.map_root(root).relative_to(root).as_posix()
     _rc, out = run_git(root, "diff", "--name-only", full.strip(), "HEAD", "--", f"{rel}/features",
                        f"{rel}/conventions", f"{rel}/generated/symbols.json")
     n = len([p for p in out.splitlines() if p.strip()])
-    return (f"the index was rendered at {sha}, and {n} file(s) under the dossier and entry homes or the map's "
-            "symbols changed since") if n else ""
+    return True, (f"the index was rendered at {sha}, and {n} file(s) under the dossier and entry homes or the "
+                  "map's symbols changed since") if n else ""
 
 
 def derive_capped_lines(lines, cap) -> list:
@@ -439,34 +447,70 @@ def derive_capped_lines(lines, cap) -> list:
     return out
 
 
-def render_slot(root, slug, unit) -> str:
-    """The `task:reuse` block for `unit` from the newest scout record naming it (S7), in one of three states."""
+def read_scout_rows(root, slug) -> list:
+    """`[(record, ids, sha)]` as `gen_build_index.py --reuse-scouts <slug>` prints them, in its order;
+    LookupError where no reader resolves, ValueError naming the reader's last stderr line where it refuses."""
     try:
         p = run_kit("memory-tree", "gen_build_index.py", ["--reuse-scouts", slug], root)
     except LookupError as exc:
-        return f"not searched — no scout-record reader: {exc}"
+        raise LookupError(f"no scout-record reader: {exc}") from exc
     if p.returncode != 0:
         why = p.stderr.strip().splitlines()
-        return f"not searched — the scout records did not read: {why[-1] if why else f'exit {p.returncode}'}"
-    for line in p.stdout.splitlines():
-        rel, ids, sha = (line.split("\t") + ["", "", ""])[:3]
+        raise ValueError(f"the scout records did not read: {why[-1] if why else f'exit {p.returncode}'}")
+    return [tuple((line.split("\t") + ["", "", ""])[:3]) for line in p.stdout.splitlines() if line.strip()]
+
+
+def derive_scout_grade(root, rel, sha) -> tuple:
+    """`(state, why, seams)` of the scout record `rel` whose index sha is `sha` (TOOL-dLinkedLibrary-116 S1): the
+    one grade the slot and `--graded-scouts` both read, `matched`, `searched`, `stale` or `not-searched`, the first
+    rule that decides in its spec's order. `why` is empty for `matched` and `searched`."""
+    matches = read_matches((Path(root) / rel).read_text(encoding="utf-8", errors="replace"))
+    if matches is None:
+        return "not-searched", "the record has no Matches section", []
+    if sha == "-":
+        return "not-searched", "the record carries no **Index:** line", []
+    resolves, stale = measure_index_staleness(root, sha)
+    if not resolves:
+        return "not-searched", stale, []
+    seams = [ln for ln in matches if ln.lstrip().startswith("- ")]
+    if [ln.strip() for ln in matches] == ["none"]:
+        return ("stale", stale, []) if stale else ("searched", "", [])
+    if seams:
+        return ("stale", stale, seams) if stale else ("matched", "", seams)
+    return "not-searched", "the record's Matches section holds neither match lines nor none", []
+
+
+def render_slot(root, slug, unit) -> str:
+    """The `task:reuse` block for `unit` from the newest scout record naming it (S7), in one of three states:
+    `derive_scout_grade`'s `stale` and `not-searched` both print as not searched."""
+    try:
+        rows = read_scout_rows(root, slug)
+    except (LookupError, ValueError) as exc:
+        return f"not searched — {exc}"
+    for rel, ids, sha in rows:
         if unit not in ids.split():
             continue
-        matches = read_matches((Path(root) / rel).read_text(encoding="utf-8", errors="replace"))
-        if matches is None:
-            return f"not searched — the record has no Matches section · {rel}"
-        if sha == "-":
-            return f"not searched — the record carries no **Index:** line · {rel}"
-        stale = measure_index_staleness(root, sha)
-        if stale:
-            return f"not searched — {stale} · {rel}"
-        if [ln.strip() for ln in matches] == ["none"]:
+        state, why, seams = derive_scout_grade(root, rel, sha)
+        if state == "searched":
             return f"searched — no match · {rel}"
-        seams = [ln for ln in matches if ln.lstrip().startswith("- ")]
-        if not seams:
-            return f"not searched — the record's Matches section holds neither match lines nor none · {rel}"
-        return "\n".join([f"matched — {len(seams)} seam(s) · {rel}", *derive_capped_lines(seams, SLOT_MAX_BYTES)])
+        if state == "matched":
+            return "\n".join([f"matched — {len(seams)} seam(s) · {rel}", *derive_capped_lines(seams, SLOT_MAX_BYTES)])
+        return f"not searched — {why} · {rel}"
     return f"not searched — no reuse scout record of {slug} names {unit}"
+
+
+def print_graded_scouts(root, slug) -> int:
+    """`--graded-scouts <slug>` (S2): one `<record> TAB <ids> TAB <state> TAB <why>` row per scout record row, in
+    the reader's order; exit 2 naming why on stderr where the reader does not resolve or refuses."""
+    try:
+        rows = read_scout_rows(root, slug)
+    except (LookupError, ValueError) as exc:
+        print(f"house-index: --graded-scouts: {exc}", file=sys.stderr)
+        return 2
+    for rel, ids, sha in rows:
+        state, why, _seams = derive_scout_grade(root, rel, sha)
+        print(f"{rel}\t{ids}\t{state}\t{why}")
+    return 0
 
 
 def print_slot(root, slug, unit, role) -> int:
@@ -483,12 +527,31 @@ def print_slot(root, slug, unit, role) -> int:
 
 
 # ------------------------------------------------------------------------------------------------ the bench
+#: A bench case's `slug`, `short` and `repo`: one plain path segment, since each joins a path the bench builds
+#: and one of them a path it removes (TOOL-dLinkedLibrary-116 S9).
+CASE_SEGMENT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
 def read_cases(path) -> list:
-    """A case file's list, its leading `//` head lines skipped as aScoutedSeam's `read_json` skips them."""
+    """A case file's list, its leading `//` head lines skipped as aScoutedSeam's `read_json` skips them; ValueError
+    naming the case id and the field where a `slug`, `short` or `repo` is no plain path segment (S9)."""
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     while lines and lines[0].startswith("//"):
         lines.pop(0)
-    return json.loads("\n".join(lines))
+    cases = json.loads("\n".join(lines))
+    for c in cases:
+        for field in ("slug", "short", "repo"):
+            value = c.get(field)
+            if field == "slug" and value is None:   # a case with no build folder to blind
+                continue
+            if not (isinstance(value, str) and CASE_SEGMENT_RE.fullmatch(value)):
+                raise ValueError(f"case {c.get('id')}: {field} {value!r} is no plain path segment")
+    return cases
+
+
+def check_inside(path, top) -> bool:
+    """Whether `path`, resolved, sits strictly under `top`, resolved: the containment a tree removal asks first."""
+    return Path(top).resolve() in Path(path).resolve().parents
 
 
 def build_bench_tree(src, sha, dest) -> None:
@@ -513,8 +576,13 @@ def build_bench_tree(src, sha, dest) -> None:
 
 def run_bench(cases_path, src_root, out_root, only) -> int:
     """S10: every clone the cases name checked before any tree is built, exit 2 naming each missing one; then
-    each case's trees and its `<out>/<short>/house-index.md`."""
-    cases = [c for c in read_cases(cases_path) if not only or c["id"] in only]
+    each case's trees and its `<out>/<short>/house-index.md`. A case field that is no plain path segment exits 2
+    before either, and a build folder outside its tree's `memory/builds` exits 2 before its removal (S9)."""
+    try:
+        cases = [c for c in read_cases(cases_path) if not only or c["id"] in only]
+    except ValueError as exc:
+        print(f"house-index: --bench: {exc}", file=sys.stderr)
+        return 2
     repos = sorted({c["repo"] for c in cases} | {"incms" for c in cases if c.get("core_point_sha")})
     missing = [(src_root / r).as_posix() for r in repos if not (src_root / r).is_dir()]
     for path in missing:
@@ -529,6 +597,10 @@ def run_bench(cases_path, src_root, out_root, only) -> int:
             build_bench_tree(src_root / "incms", c["core_point_sha"], base / "incms")
         bdir = tree / "memory" / "builds" / (c.get("slug") or "-")
         if c.get("point") == "in-build" and c.get("slug") and bdir.exists():
+            if not check_inside(bdir, tree / "memory" / "builds"):
+                print(f"house-index: --bench: {bdir.as_posix()} is not under {tree.as_posix()}/memory/builds; "
+                      "nothing removed", file=sys.stderr)
+                return 2
             shutil.rmtree(bdir)
             run_git(tree, "add", "-A")
             run_git(tree, "-c", "user.name=bench", "-c", "user.email=bench@local", "commit", "-q", "-m",
@@ -645,16 +717,34 @@ def check_slot(add_result) -> None:
                   4: f"**Index:** {old}\n\n## Matches\n\n- a.py#f — a need — call f\n",
                   # TOOL-dLinkedLibrary-52 S45: a 9 KiB Matches section, a hundred 92-byte lines
                   5: f"**Index:** {new}\n\n## Matches\n\n" + "".join(f"- m{i:03d}.py#f — {'x' * 76}\n"
-                                                                    for i in range(100))}
+                                                                    for i in range(100)),
+                  # TOOL-dLinkedLibrary-116 S1: no `**Index:**` line, and an index naming no commit here
+                  6: "## Matches\n\n- a.py#f — a need — call f\n", 7: "**Index:** 0badc0de\n\n## Matches\n\nnone\n"}
         write_files(top, {build.format(n=n): rec.format(n=n, body=b) for n, b in bodies.items()})
         write_fixture_commit(top, "records")
         kit = build_kit_copies(top)
         want = {1: "matched — 2 seam(s)", 2: "searched — no match", 3: "not searched — the record has no Matches section",
-                4: "not searched — the index was rendered at", 9: "not searched — no reuse scout record",
-                5: "matched — 100 seam(s)"}
-        runs = [(f"TOOL-tFix-{n}", "gov-builder") for n in want] + [("TOOL-tFix-1", SCOUT_ROLE)]
+                4: "not searched — the index was rendered at", 6: "not searched — the record carries no **Index:** line",
+                7: "not searched — the index was rendered at 0badc0de, which names no commit here",
+                9: "not searched — no reuse scout record", 5: "matched — 100 seam(s)"}
+        runs = [("--slot", "tFix", f"TOOL-tFix-{n}", "--role", "gov-builder") for n in want] + [
+            ("--slot", "tFix", "TOOL-tFix-1", "--role", SCOUT_ROLE), ("--graded-scouts", "tFix")]
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(runs)) as pool:   # independent reads
-            done = list(pool.map(lambda r: run_cli(top, kit, "--slot", "tFix", r[0], "--role", r[1]), runs))
+            done = list(pool.map(lambda argv: run_cli(top, kit, *argv), runs))
+        graded = done.pop()
+        # S2: the verb's rows, one per record in the reader's order, each the grade the slot rendered above
+        grades = {1: ("matched", ""), 2: ("searched", ""), 3: ("not-searched", "the record has no Matches section"),
+                  4: ("stale", f"the index was rendered at {old}, and "), 5: ("matched", ""),
+                  6: ("not-searched", "the record carries no **Index:** line"),
+                  7: ("not-searched", "the index was rendered at 0badc0de, which names no commit here")}
+        rows = [ln.split("\t") for ln in graded.stdout.splitlines()]
+        got = {int(r[1].rsplit("-", 1)[1]): (r[2], r[3]) for r in rows if len(r) == 4}
+        add_result(graded.returncode == 0 and len(rows) == len(grades) == len(got),
+                   f"--graded-scouts prints one four-field row per record: exit {graded.returncode}, {len(rows)} row(s)")
+        for n, (state, why) in grades.items():
+            have = got.get(n, ("", ""))
+            add_result(have[0] == state and have[1].startswith(why) and bool(why) == bool(have[1]),
+                       f"--graded-scouts grades TOOL-tFix-{n} `{state}`: {have}")
         for (n, line), p in zip(want.items(), done):
             add_result(p.returncode == 0 and p.stdout.startswith(line), f"TOOL-tFix-{n} reads `{line}`: "
                 f"{(p.stdout or p.stderr).strip().splitlines()[:1]}")
@@ -693,6 +783,23 @@ def check_bench(add_result) -> None:
         add_result(p.returncode == 2 and f"{(top / 'src' / 'incms').as_posix()}" in p.stderr,
             f"a missing clone exits 2 naming it: {p.stderr.strip()[:160]}")
         add_result(not (top / "out").exists(), "no tree is built before every clone is found")
+        # TOOL-dLinkedLibrary-116 S9: a field that is no plain path segment exits 2 naming the case and the field,
+        # before any clone is checked, and a sentinel a traversal could reach stands
+        (top / "x" / "kept").mkdir(parents=True)
+        for cid, field, value in (("gov-s", "slug", "../../x"), ("gov-h", "short", "../h"), ("gov-r", "repo", "..")):
+            case = {"id": cid, "short": "h01", "repo": "gov", "sha": "0" * 40, "point": "in-build", "slug": "s"}
+            case[field] = value
+            (top / "cases.json").write_text(json.dumps([case]), encoding="utf-8")
+            p = run_cli(top, KIT, "--bench", str(top / "cases.json"), "--src-root", str(top / "src"),
+                        "--out", str(top / "out"))
+            add_result(p.returncode == 2 and cid in p.stderr and field in p.stderr and "no clone" not in p.stderr,
+                       f"a {field} of {value!r} exits 2 naming {cid} and {field}: {p.stderr.strip()[:160]}")
+            add_result(not (top / "out").exists() and (top / "x" / "kept").is_dir(),
+                       f"a {field} of {value!r} builds no tree and removes nothing")
+        builds = top / "memory" / "builds"
+        add_result(not check_inside(builds / ".." / ".." / "x", builds) and check_inside(builds / "a", builds)
+                   and not check_inside(builds, builds), "check_inside refuses a path out of the builds folder "
+                   "and the folder itself, and admits one under it")
     finally:
         shutil.rmtree(top, ignore_errors=True)
 
@@ -731,6 +838,8 @@ def main(argv) -> int:
     root = Path(top.strip())
     if argv[:1] == ["--slot"] and len(argv) == 5 and argv[3] == "--role":
         return print_slot(root, argv[1], argv[2], argv[4])
+    if argv[:1] == ["--graded-scouts"] and len(argv) == 2:
+        return print_graded_scouts(root, argv[1])
     hosts, out = [], None
     for flag, value in zip(argv[::2], argv[1::2] + [None]):
         if flag == "--host" and value:

@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a contained bench removal
 
-**Status:** INPROGRESS · rev-4 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
+**Status:** CLOSED · rev-4 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dLinkedLibrary-116-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dLinkedLibrary-116-acceptance-ledger.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-3-prompt-writer.md) | log | — |
@@ -196,7 +197,7 @@ from it.
 
 ### The writer-resolves arm
 
-Run over the tree at `0305f1b7e`, the predicate grades 58 of the 68 rows. Ten rows are `hand`, and
+Run over the tree at `0305f1b7e`, the predicate grades 58 of the 68 rows (PINNED, the probe of 2026-12-14). Ten rows are `hand`, and
 one row misses: `reuse-lookups`, naming `reuse_lookup.py` (PINNED, a probe on 2026-12-14). The same
 probe over the tree at `0af9a4e79` gives the same 58, 10 and one miss (PINNED, re-run 2026-12-14). The
 `record-kinds` leg is an `[[exempt_leg]]` of `tools/govkit/registry.toml`, "no adopter install holds"
@@ -433,8 +434,8 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   separates "added cases" from any other edit. Options: (a) no arm; the class stays the catalogued
   checklist class `budget-row-not-remeasured-after-added-arms`, and the new unit of F6 re-reads this
   instance; (b) the
-  arm as probed, which reds 16 rows outside this unit's write set on its first run (veto 1, the budget
-  leg in section 7, and veto 3, a re-reading of 16 suites) and grades nothing for 124 rows, an empty
+  arm as probed, which reds 16 rows (PINNED, that probe) outside this unit's write set on its first run (veto 1, the budget
+  leg in section 7, and veto 3, a re-reading of 16 suites) and grades nothing for 124 rows (DERIVED, 115 + 9), an empty
   population read as coverage; (c) the arm with the 16 seeded as exemptions, an exemption read as
   coverage, which the charter's gate rule refuses. (a) is the one survivor.
   RESOLVED (agent, 2026-12-14, delegated): (a).

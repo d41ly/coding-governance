@@ -234,9 +234,11 @@ argument for that form lives here rather than in the protocol's key table, which
 IS. A kit literal in shipped bytes resolves to nothing in a tree installed at another prefix — the
 carried-prefix ratchet reds on exactly that. `MAP_CLI` is a declaration for the same reason its sibling
 is one. It names the codebase-map kit's house index, `<prefix>/codebase-map/house_index.py`, and it is
-the declaration that the map is adopted: `reuse-probed` reads the build's reuse scout records through the
-memory-tree generator's `--reuse-scouts` where it names a file, and takes its announced skip where it is
-blank; the stale-dossier list reads `map_diff.py` as the file beside it. `reuse-probed` reads no query
+the declaration that the map is adopted: where it names a file, `reuse-probed` runs it as
+`house_index.py --graded-scouts <slug>` and counts a record graded `matched`, `searched` or `stale`, the
+grade the slot renders, so a record with no `## Matches` section, no `**Index:**` line, or an index naming
+no commit here does not count (`TOOL-dLinkedLibrary-116`); where it is blank the item takes its announced
+skip. The stale-dossier list reads `map_diff.py` as the file beside it. `reuse-probed` reads no query
 log, so no Definition-of-Done item reads `RECALL_CLI` any more (`TOOL-dLinkedLibrary-3`).
 
 ## The resume tick — registration is the owner's

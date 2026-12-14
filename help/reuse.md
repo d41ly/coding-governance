@@ -91,15 +91,19 @@ question over decisions and records; it holds no code, so it is no reuse probe.
 - **Two cases to know.** If you deleted the lookup by hand before taking the step, your cutoff is the
   date of that commit. If the kit's files were never committed, no commit deletes them, so every spec
   is past the cutoff.
-- **The close.** The unattended kit's `reuse-probed` item reads the build's scout records, never a
-  query log: it is met when a record names a unit of the build, and skipped, saying so, where
-  `MAP_CLI` is blank.
+- **The close.** The unattended kit's `reuse-probed` item reads the build's scout records as
+  `house_index.py --graded-scouts <slug>` grades them, never a query log: it is met when a record graded
+  `matched`, `searched` or `stale` names a unit of the build, the grade the slot renders, and skipped,
+  saying so, where `MAP_CLI` is blank. A record with no `## Matches` section, no `**Index:**` line, or an
+  index naming no commit here does not count, and the unmet line says how many such records there were.
 
 ## The benchmark bar
 
 The route is accepted by re-running aScoutedSeam's benchmark: its 30 cases and its 12 held-out cases.
 `house_index.py --bench <cases> --src-root <dir> --out <dir>` builds each case's tree at its recorded
-commit and writes its index beside it; it first checks that every repository the cases name has a clone
-under `--src-root`, and exits 2 naming each one missing. The workflow `reuse-bench.js` then runs one
+commit and writes its index beside it. It first checks that each case's `slug`, `short` and `repo` is one
+plain path segment, such as `incms` and never `../x`, and exits 2 naming the case and the field that is not,
+since those fields name folders the bench builds and removes. It then checks that every repository the cases
+name has a clone under `--src-root`, and exits 2 naming each one missing. The workflow `reuse-bench.js` then runs one
 scout per case, five at a time, and returns the results the `scouted-seam` scorer reads. The bar is the
 M1c trial's: at least 16 of the 24 benchmark positives solved, and at least 8 of the 12 held-out cases.

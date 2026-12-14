@@ -8833,6 +8833,11 @@
       "file": "tools/check-spec-tokens.test.sh"
     },
     {
+      "id": "check_inside",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
+    },
+    {
       "id": "check_instances",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -12871,6 +12876,11 @@
       "id": "check_write_tree_usage",
       "kind": "function",
       "file": "tools/loop/guard.py"
+    },
+    {
+      "id": "check_writer_programs",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "check_writes_intersect",
@@ -18301,6 +18311,11 @@
       "id": "derive_scope_script",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "derive_scout_grade",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "derive_scouted_evidence",
@@ -25766,6 +25781,11 @@
       "id": "print_gate_backstop",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_graded_scouts",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "print_harness_args",
@@ -33401,6 +33421,11 @@
       "id": "read_scout_return",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "read_scout_rows",
+      "kind": "function",
+      "file": "tools/codebase-map/house_index.py"
     },
     {
       "id": "read_scouted_population",
