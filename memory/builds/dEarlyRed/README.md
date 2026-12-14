@@ -85,7 +85,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-7 — one shipped replay verb: a tree-preserving rewrite of a branch that edits one commit's trailer, then a hash remap of the records that skips the frozen ones by rule](spec/2026-12-14-spec-TOOL-dEarlyRed-7.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 40 bound to this build, across 3 record folder(s).
+Records: 41 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -113,7 +113,7 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | briefs | `2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md`, `2026-12-14-prompt-TOOL-dEarlyRed-2-2-spec-writer.md` and 5 more under prompts/ |
 | deviation | `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md` and 19 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
-| widen | `2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md`, `2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md` and 3 more under build/ |
+| widen | `2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md`, `2026-12-14-build-TOOL-dEarlyRed-5-widen-6.md` and 4 more under build/ |
 | logs | `2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md` and 4 more under build/ |
 | card ref | `refs/gov/builds/dEarlyRed/card` |
 <!-- /gen:build-routes -->
