@@ -61,7 +61,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 9 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9 TOOL-dEarlyVerdict-10
 
 <!-- gen:build-units -->
@@ -75,15 +75,16 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value](spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md) | 7 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | CLOSED | rev-2 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-10 — the closing review's nine findings: the staged deviation join reads the push's record population and the amended commit, the citation form keeps a cited path, the cutoff seed reads what drift counts, and each new refusal gets an arm that can fail](spec/2026-12-14-spec-TOOL-dEarlyVerdict-10.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-15 |
 <!-- /gen:build-units -->
 
 Records: 48 bound to this build, across 4 record folder(s).
 
-Ids no record names: none — every unit id is named by a record.
+Ids no record names: TOOL-dEarlyVerdict-10.
 
-Ids no `spec-audit` record has ever named: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8.
+Ids no `spec-audit` record has ever named: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-10 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8.
 
-Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 9 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -98,6 +99,7 @@ Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry
 | 6 | `TOOL-dEarlyVerdict-6` | no |
 | 7 | `TOOL-dEarlyVerdict-7` | no |
 | 8 | `TOOL-dEarlyVerdict-8` | no |
+| 10 | `TOOL-dEarlyVerdict-10` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
