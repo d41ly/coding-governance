@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.29 -->
+<!-- gov:kit roles@1.30 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -344,7 +344,13 @@ writer's return mechanically, `handoff.read_framing`: `agent-<id>.jsonl` under t
 session `resolve_session_file` finds with no `--session`, the id in `PATH_ID_RE`'s shape, its `.meta.json`
 `agentType` `gov-prompt-writer`, its first record's marker a `gov-prompt-writer` work order of the same build,
 and its last assistant text passing `roles_lib.check_return` against that work order with `outcome` `framed`,
-`job` and `nostop`; each failed condition refuses with exit 1, writing nothing. The destination's `reads`
+`job` and `nostop`; each failed condition refuses with exit 1, writing nothing. That text is
+`handoff.load_agent_transcript`'s `last`, the one walk of an agent transcript, where a `SubagentHandback`
+tool use's string `message` counts as the agent's last assistant text, a later hand-back winning over an
+earlier text and a later text over an earlier hand-back, and a non-string message adding nothing
+(TOOL-dQuickFold-3): a prompt writer spawned in the background returns that way. `agent-return --agent <id>`
+prints the same `last` as its `text`, so the loop kit's `placement.py place --agent` binds a hand-back return
+too. The destination's `reads`
 fill then closes with `handoff.render_framing_blocks`: `### framing:job`, `### framing:population`,
 `### framing:added` and `### framing:no-stop`, one per field the return carries, `job`, `population`, `added`
 and `nostop`, each verbatim, authored text checked by the fence walk, and `### framing:job` closing with
@@ -509,7 +515,8 @@ and a direct spawn's first `user` record opens with a marker line `roles_lib.ext
 A harness stage's return is graded by its stage schema instead: its stop, and any stop failing either test,
 one with no transcript path or an unreadable first record included, exits 0 printing nothing, writes no
 record and holds no attempt. Then the role from `agent_type`, an `agent`-true slot; the return from
-`last_assistant_message`, else the agent transcript's last assistant text; the work order from the
+`last_assistant_message`, else the agent transcript's last assistant text, a `SubagentHandback` message
+counting as it; the work order from the
 marker the route test read. On defects, while the attempts recorded for the agent
 are fewer than the policy key `roles.retries` (default 3, read through `read_policy_setting`), it prints
 a `block` decision whose reason names every defect and the template and asks for one corrected `json`

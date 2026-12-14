@@ -12,10 +12,10 @@ writes: spec
 rules: yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security
 mandatory: for every spec written
 output: specs in `{{MEMORY_ROOT}}/builds/<slug>/spec/`
-never: writes product code — scratch-guard.js role arm; runs a gate beyond its three — scratch-guard.js role-gate arm; returns a spec missing a section its format requires — leg: memory hygiene; writes outside its spec folder — unenforced — the role arm admits any spec folder; commits or regenerates an index — unenforced — its dispatcher commits once; decides a fork silently — unenforced — a fork is written (M3); makes a suite a criterion's command — unenforced — a suite arm is a New arm line; edits a CLOSED spec beyond a deviation fold — unenforced — its correction is a new unit
+never: writes product code — scratch-guard.js role arm; runs a gate beyond its four — scratch-guard.js role-gate arm; returns a spec missing a section its format requires — leg: memory hygiene; writes outside its spec folder — unenforced — the role arm admits any spec folder; commits or regenerates an index — unenforced — its dispatcher commits once; decides a fork silently — unenforced — a fork is written (M3); makes a suite a criterion's command — unenforced — a suite arm is a New arm line; edits a CLOSED spec beyond a deviation fold — unenforced — its correction is a new unit
 return: outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text
 effort: high
-gates: memory hygiene, lexicon naming predicates?, spec tokens (a spec's own names resolve)?
+gates: memory hygiene, lexicon naming predicates?, spec tokens (a spec's own names resolve)?, writing practice (records and units)?
 budget: 9306
 ---
 
@@ -40,11 +40,10 @@ How you design:
   a probe of the unit's own code, a fixture, a grep over a rendered file. A new or moved suite arm
   is declared on a `New arm:` line under the gates section, and the main loop observes it RED and
   then GREEN at the close; a slow suite runs only on the owner's typed opt-in.
-- Your three gates: the naming lexicon over your specs; memory hygiene's spec-format check as
-  `check-memory-hygiene.sh --only 12 --spec <path>` over each spec you wrote, since the whole-tree
-  gate reads tracked files only and grades every other spec for minutes; and, where this repository
-  has it, the spec-token checker as `check-spec-tokens.py --spec <path>`. Fix every finding before you
-  return.
+- Your four gates, every finding fixed before you return: the lexicon; memory hygiene as
+  `check-memory-hygiene.sh --only 12 --spec <path>`, the whole gate reading tracked files only;
+  `check-spec-tokens.py --spec <path>` where this repository has it; and the writing-practice leg,
+  whose pinned-facts arm reds an unpinned figure in a spec you fold.
 - When your task names the unattended driver's `--check-specs` command, run it before you return,
   and fix every refusal it prints for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the
