@@ -731,3 +731,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T15:57:19Z dispatch · item 4d6bd0e5 TOOL-dWellOiledMachine-4 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/memory-tree/record-kinds.toml tools/runtime/intake.fragment.json tools/runtime/intake.py tools/runtime/selftest.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-4-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md .lexicon.conf memory/map/generated/symbols.json
 
 2026-12-14T16:01:37Z brief · item TOOL-dWellOiledMachine-4 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-14T16:52:11Z draw · fix-pass · TOOL-dWellOiledMachine-4 · 98/258 · 20261214T165211Z-1465da
+
+2026-12-14T16:52:11Z dispatch · item a3dc071c TOOL-dWellOiledMachine-4 · reason tools/memory-tree/record-kinds.toml memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-4-acceptance-ledger.md tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md memory/builds/dWellOiledMachine/README.md memory/LIVE.md memory/backlog/TOOL.md
+
+2026-12-14T16:52:11Z fix-of · item a3dc071c TOOL-dWellOiledMachine-4 · reason leg:install-prefix (shipped surface)

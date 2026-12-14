@@ -18,7 +18,9 @@ Folded by M3:
 - Whitespace-only prompts count as empty and write nothing.
 - `request.py` is resolved through `launch.resolve_kit_dir("loop", "request.py", HERE)`. It runs as
   `request.py key -` with `input=` and `encoding="utf-8"`, bounded by `KEY_TIMEOUT_S`, 4 s. <!-- PINNED 2026-12-14 -->
-- The `purpose` cell of the `intake` record-kind row cites `tools/runtime/intake.py:11`, the docstring's paragraph about the record. <!-- PINNED 2026-12-14 -->
+- The `purpose` cell of the `intake` record-kind row cites this unit's spec at S1, the record's definition, as the rows beside it cite theirs:
+  `purpose.source` takes `owner` or `<path>:<line>`, never a symbol. The receipt's fields are
+  `tools/runtime/intake.py#RECEIPT_KEYS`. <!-- PINNED 2026-12-14 -->
 - The claude-code adapter's `prompt-submit` row still reads `value = "unmeasured"` at this base, so the payload fields
   `session_id` and `prompt` are the harness's hook reference and have not been measured.
 
@@ -30,7 +32,7 @@ Folded by M3:
   `st_mtime_ns` unchanged. `log --session` printed all three receipts. <!-- PINNED 2026-12-14 -->
 - AC2: `--case secret` printed three `ok` lines. The `.md` carries `<redacted:github-token>`, the receipt reads `redacted=1`,
   and the token's bytes appear in no file under `requests/`. <!-- PINNED 2026-12-14 -->
-- AC3: `--case oversize` printed three `ok` lines. The prompt was 70000 bytes, with the cap falling inside a three-byte
+- AC3: `--case oversize` printed three `ok` lines. The prompt was 70000 bytes, with the cap falling inside a three-byte <!-- PINNED 2026-12-14 -->
   character. The `.md` decodes strictly, is the prompt's head, is at most 65536 bytes and above 65533. <!-- PINNED 2026-12-14 -->
   The receipt ends `bytes=70000 capped=yes`. <!-- PINNED 2026-12-14 -->
 - AC4: `--case act` (owner `act-0123456789ab`) wrote nothing and exited 0. `--case unbound` printed

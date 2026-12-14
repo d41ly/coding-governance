@@ -870,7 +870,7 @@ readers = []
 readers-none = "read by intake.py show and log and by the placement readers' code, never through a role's work-order read key"
 lifecycle = "append-only"
 check = "runtime selftest"
-purpose = { text = "one receipt per owner prompt the intake hook writes, beside the prompt's redacted, capped text", source = "tools/runtime/intake.py:11" }
+purpose = { text = "one receipt per owner prompt the intake hook writes, beside the prompt's redacted, capped text", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md:43" }
 
 [[record-kind]]
 name = "session-registry"
