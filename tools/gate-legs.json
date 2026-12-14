@@ -62,7 +62,8 @@
     "purpose": "checks the installed map gate compares every artifact",
     "argv": [
       "python3",
-      "{prefix}/codebase-map/check_gate_coverage.py"
+      "{prefix}/codebase-map/check_gate_coverage.py",
+      "--template-twin"
     ],
     "guard": [
       "{prefix}/codebase-map/",
@@ -81,6 +82,11 @@
     ],
     "stage": [
       "step.test"
+    ],
+    "precommit": [
+      "python3",
+      "{prefix}/codebase-map/check_gate_coverage.py",
+      "--template-twin"
     ]
   },
   {

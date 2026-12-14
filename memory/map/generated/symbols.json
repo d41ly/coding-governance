@@ -12148,6 +12148,11 @@
       "file": "tools/memory-tree/asbuilt_view.py"
     },
     {
+      "id": "check_template_twin",
+      "kind": "function",
+      "file": "tools/codebase-map/check_gate_coverage.py"
+    },
+    {
       "id": "check_terminal",
       "kind": "function",
       "file": "tools/loop/termination.py"
@@ -52608,6 +52613,21 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_template_twin_passes_the_identical_gate",
+      "kind": "function",
+      "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "test_template_twin_reds_a_diverged_gate",
+      "kind": "function",
+      "file": "tools/codebase-map/selftest.py"
+    },
+    {
+      "id": "test_template_twin_refuses_an_unset_gate",
+      "kind": "function",
+      "file": "tools/codebase-map/selftest.py"
+    },
+    {
       "id": "test_tether_acts_inside_its_authority",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -52666,11 +52686,6 @@
       "id": "test_tether_watcher_outlives_its_owner",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
-    },
-    {
-      "id": "test_the_gate_and_its_template_are_byte_identical",
-      "kind": "function",
-      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_the_live_log_baseline_is_taken_before_any_arm_runs",

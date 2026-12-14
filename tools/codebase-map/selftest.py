@@ -1904,14 +1904,21 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as td:
         failures += check("gate-coverage: a predicate matching nothing REFUSES",
                           lambda: test_gate_coverage_refuses_a_predicate_that_matches_nothing(Path(td)))
+    with tempfile.TemporaryDirectory() as td:
+        failures += check("gate-coverage --template-twin: a diverged gate reds, naming the line",
+                          lambda: test_template_twin_reds_a_diverged_gate(Path(td)))
+    with tempfile.TemporaryDirectory() as td:
+        failures += check("gate-coverage --template-twin: the identical gate passes",
+                          lambda: test_template_twin_passes_the_identical_gate(Path(td)))
+    with tempfile.TemporaryDirectory() as td:
+        failures += check("gate-coverage --template-twin: an unset GATE_FILE REFUSES",
+                          lambda: test_template_twin_refuses_an_unset_gate(Path(td)))
     failures += check("gate-coverage: green on this tree",
                       test_gate_coverage_is_green_on_this_tree)
     failures += check("freshness: an orphaned artifact is a refusal (AC2)",
                       test_conditional_tier_refuses_an_orphaned_artifact)
     failures += check("freshness: a NEW conditional tier reports itself (AC1/AC4)",
                       test_a_new_conditional_tier_reports_itself)
-    failures += check("gate and template are byte-identical (AC5)",
-                      test_the_gate_and_its_template_are_byte_identical)
     failures += check("gov-only files withheld on both paths (AC13)",
                       test_gov_only_files_are_withheld_on_both_paths)
     failures += check_guarded("every co-defined symbol reaches every definer (AC2)",
@@ -2133,32 +2140,50 @@ def test_a_new_conditional_tier_reports_itself():
         gate.CONDITIONAL_TIERS[:] = real
 
 
-def test_the_gate_and_its_template_are_byte_identical():
-    """AC5 — editing one and not the other ships a divergence no adopter ever sees corrected."""
-    kit = Path(os.path.abspath(__file__)).parent
-    a = (kit / "test_codebase_map.py").read_bytes()
-    b = (kit / "test_codebase_map.template.py").read_bytes()
-    assert a == b, ("the installed gate and its template have diverged; "
-                    f"{len(a)} vs {len(b)} bytes")
-
-
 # --- the adopter's frozen gate is compared against the engine (TOOL-dTracedLattice-4) -------------
-def _run_gate_coverage(gate_text, tmp: Path, *, name="test_codebase_map.py"):
+def _run_gate_coverage(gate_text, tmp: Path, *, name="test_codebase_map.py", argv=()):
     """Run the real check against a FIXTURE installed gate. Returns `(exit, stdout, stderr)`."""
     import contextlib, io as _io
     path = None
     if gate_text is not None:
         path = tmp / name
-        path.write_text(gate_text, encoding="utf-8")
+        path.write_bytes(gate_text.encode("utf-8"))  # no newline translation: --template-twin compares bytes
     real = cg.resolve_gate_path
     cg.resolve_gate_path = lambda root: path
     out, err = _io.StringIO(), _io.StringIO()
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = cg.main([])
+            code = cg.main(list(argv))
     finally:
         cg.resolve_gate_path = real
     return code, out.getvalue(), err.getvalue()
+
+
+def test_template_twin_reds_a_diverged_gate(tmp: Path):
+    """TOOL-dLinkedLibrary-113 — a gate that gained a row its template lacks reds, naming the line."""
+    kit = Path(os.path.abspath(__file__)).parent
+    template = (kit / "test_codebase_map.template.py").read_text(encoding="utf-8")
+    appended = len(template.splitlines(keepends=True)) + 1
+    code, out, err = _run_gate_coverage(template + "# a row the template lacks\n", tmp,
+                                        argv=["--template-twin"])
+    assert code == 1, (code, out, err)
+    assert "test_codebase_map.template.py" in err and f"at line {appended};" in err, err
+
+
+def test_template_twin_passes_the_identical_gate(tmp: Path):
+    """TOOL-dLinkedLibrary-113 — the gate byte-identical to its template passes under the flag."""
+    kit = Path(os.path.abspath(__file__)).parent
+    template = (kit / "test_codebase_map.template.py").read_text(encoding="utf-8")
+    code, out, err = _run_gate_coverage(template, tmp, argv=["--template-twin"])
+    assert code == 0, (code, out, err)
+    assert "byte-identical" in out, out
+
+
+def test_template_twin_refuses_an_unset_gate(tmp: Path):
+    """TOOL-dLinkedLibrary-113 — the flag with no GATE_FILE compared nothing, so it refuses."""
+    code, out, err = _run_gate_coverage(None, tmp, argv=["--template-twin"])
+    assert code == 2, (code, out, err)
+    assert "REFUSED" in err and "GATE_FILE" in err, err
 
 
 def test_gate_coverage_fails_on_an_uncompared_artifact(tmp: Path):
