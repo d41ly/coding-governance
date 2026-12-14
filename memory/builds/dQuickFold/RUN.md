@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 
 ## Parked
+
+2026-12-14T14:40:04Z brief · item TOOL-dQuickFold-1 · reason f3f55d80490e memory/builds/dQuickFold/prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md
+
+2026-12-14T14:41:41Z dispatch · item fa81982f TOOL-dQuickFold-1 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md help/deviation-close.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-1.md

@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-1 — `build_records.py fold`: an editorial or additive deviation fold as one deterministic verb
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
