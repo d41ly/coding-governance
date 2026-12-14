@@ -8613,6 +8613,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "check_lander_mint",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "check_lander_mode",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"

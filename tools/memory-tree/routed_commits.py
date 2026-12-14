@@ -45,6 +45,15 @@ a path under `ROUTED_PATHS`, against the manifest the index holds. Exit 0 admitt
 value naming no leg or a manifest that does not read, 2 a refusal. It reads neither the lane key nor
 the limits, which the push grades.
 
+THE LANDER'S MINT (TOOL-dEarlyVerdict-8). A graded commit that names no unit and is no lane candidate
+is admitted when `check_lander_mint` holds: its subject is `mint: kit versions onto <remote>/<branch>
+at <sha8>` whole, its `Pass:` values read the token `none` alone, and its one `Gov-Mint:` value is a
+full sha, 40 lowercase hex, opening with that `<sha8>`. Both halves read it and read no waiver for
+it, and each summary line counts it as `<n> lander mint(s)`. The key is read only where the trailer
+key table registers it; under the floor keys it is not requested and an id-less mint reds `no unit
+id`. It does not check that the lander wrote the commit, that the sha names the tip it minted onto,
+or what the commit changes: a hand-written commit spelling all three passes.
+
 THE LANE'S LIMITS (TOOL-aNimbleMend-10). Every non-merge commit of each population carrying a
 `Red-fix:` trailer, whether or not it names a unit, is graded against four limits, and a finding
 moves the exit to 1. L1 size: at most RED_FIX_MAX_PATHS paths under `ROUTED_PATHS` and at most
@@ -149,7 +158,7 @@ from tree_lib import read_slug_class  # noqa: E402  the slug grammar's class
 from tree_lib import (GIT_ENV_LEAKS, RED_FIX_TRAILER, SPEC_RECORDS_CLOSE, SPEC_RECORDS_OPEN,  # noqa: E402
                       build_git_env, build_spec_path_re, check_marker_line, parse_conf, parse_leg_names,
                       parse_spec_h1, read_policy_value)
-from commit_trailers import derive_attribution, read_commits, read_key_table  # noqa: E402  the kit's one trailer reader
+from commit_trailers import derive_attribution, derive_tokens, read_commits, read_key_table  # noqa: E402  the kit's one trailer reader
 from history_store import HistoryStore, resolve_store  # noqa: E402  the kit's copy of the history verdict store
 
 SAY = "routed-commits"
@@ -163,6 +172,10 @@ RED_FIX_MAX_PATHS = 3
 #: TOOL-aNimbleMend-10 F1: the most lines, added plus deleted, it may change over those paths. Raised from
 #: 60 on the owner's word, 2026-11-26, to admit d0e02120b's 69 lines rather than rewrite pushed history.
 RED_FIX_MAX_LINES = 69
+#: TOOL-dEarlyVerdict-8 S2: the lander's trailer on its mint, the full sha of the tip it minted onto.
+MINT_TRAILER = "Gov-Mint"
+#: TOOL-dEarlyVerdict-8 S3: the attended lander's mint subject, `<sha8>` its one group.
+MINT_SUBJECT = re.compile(r"mint: kit versions onto \S+ at ([0-9a-f]{8})")
 ZERO_SHA_RE = re.compile(r"^0+$")
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 #: Every git process this module starts, counted so the self-test can hold it constant (AC6).
@@ -361,17 +374,27 @@ def read_routed_commits(repo, rev_args: list, held: dict | None = None) -> list:
     the history verdict store over `git rev-list HEAD`, and each population's order is one `rev-list`
     over its revision arguments, `HEAD` reusing the fill's, its records taken from the fill's map. A
     commit no record holds is skipped, so a short log yields a short list. With the store off, and
-    with `held` absent, the read is the one log pass above."""
+    with `held` absent, the read is the one log pass above.
+
+    `mint` is the list of its `Gov-Mint:` values (TOOL-dEarlyVerdict-8 S2), read only where the trailer
+    key table registers `MINT_TRAILER`; under the floor keys it is not requested and every `mint` is
+    empty, so the lander-mint admission is off and the reader refuses nothing."""
+    try:
+        registered = read_key_table()[0]
+    except (LookupError, ValueError) as exc:
+        raise Refusal(f"the commit log cannot be read: {exc}") from None
+    keys = ("Pass", RED_FIX_TRAILER) + ((MINT_TRAILER,) if MINT_TRAILER in registered else ())
+
     def read_logged_commits(revs) -> list:
         try:
-            return read_commits(repo, revs, ("Pass", RED_FIX_TRAILER), files=True,
-                                run=lambda at, argv: run_git(at, *argv))
+            return read_commits(repo, revs, keys, files=True, run=lambda at, argv: run_git(at, *argv))
         except (LookupError, ValueError) as exc:
             raise Refusal(f"the commit log cannot be read: {exc}") from None
 
     def derive_routed_record(c) -> dict:
         c["trailer"] = " ".join(c["trailers"]["Pass"]).strip()
         c["red_fix"] = [v for v in c["trailers"][RED_FIX_TRAILER] if v]
+        c["mint"] = [v for v in c["trailers"].get(MINT_TRAILER, []) if v]
         return c
 
     def derive_bucket_fields(prefix, members) -> list:
@@ -388,7 +411,7 @@ def read_routed_commits(repo, rev_args: list, held: dict | None = None) -> list:
                     and set(row) == {"sha", "parents", "date", "subject", "trailers", "paths"}
                     and isinstance(row["sha"], str) and isinstance(row["date"], str)
                     and isinstance(row["subject"], str) and strs(row["parents"]) and strs(row["paths"])
-                    and isinstance(row["trailers"], dict) and set(row["trailers"]) == {"Pass", RED_FIX_TRAILER}
+                    and isinstance(row["trailers"], dict) and set(row["trailers"]) == set(keys)
                     and all(strs(v) for v in row["trailers"].values())):
                 raise ValueError("a bucket record is not the reader's shape")
             got[row["sha"]] = row
@@ -658,6 +681,18 @@ def check_red_fix_limits(repo, fixes: list, entries: list, memory_root: str, gua
     return found
 
 
+def check_lander_mint(c) -> bool:
+    """True when `c` is the lander's id-less mint (TOOL-dEarlyVerdict-8): its subject is
+    `MINT_SUBJECT` whole, its `Pass:` values are the token `none` alone, and its one `Gov-Mint:`
+    value is 40 lowercase hex opening with the subject's sha8.
+    WHAT IT DOES NOT CHECK: that the lander wrote the commit, that the sha names the tip it minted
+    onto, or what the commit changes; a hand-written commit spelling all three passes."""
+    m = MINT_SUBJECT.fullmatch(c["subject"])
+    mint = c.get("mint") or []
+    return bool(m and derive_tokens(" ".join(c["trailers"]["Pass"])) == ["none"] and len(mint) == 1
+                and re.fullmatch(r"[0-9a-f]{40}", mint[0]) and mint[0].startswith(m.group(1)))
+
+
 def check_routed_commits(repo, env) -> tuple:
     """`(exit code, lines)`: grade the range, and WHOLE beside a RANGE (S1, S4, S5, S8, S9). Raises Refusal on S7."""
     repo = pathlib.Path(repo)
@@ -696,7 +731,7 @@ def check_routed_commits(repo, env) -> tuple:
             raise Refusal(f"the log pass parsed {len(commits)} commit(s) and `git rev-list --count` reports {total} "
                           f"over the same range; a truncated stream is not a clean one")
         merges = exempt = not_routed = graded = 0
-        violations, pending, candidates, red_fix_n = [], [], [], 0
+        violations, pending, candidates, red_fix_n, mint_n = [], [], [], 0, 0
         for c in commits:
             if len(c["parents"]) >= 2:
                 merges += 1
@@ -712,6 +747,8 @@ def check_routed_commits(repo, env) -> tuple:
                     lane.append(read_lane_state(repo))
                 if not ids and c["red_fix"] and (mode == "WHOLE" or lane[0][0]):
                     candidates.append(c)        # a lane candidate: its trailer is graded below
+                elif not ids and check_lander_mint(c):
+                    mint_n += 1                 # TOOL-dEarlyVerdict-8 S3: the lander's id-less mint, in both halves
                 elif not ids:
                     violations.append((c, ids, "names no unit"))
                 elif not c["parents"]:
@@ -765,7 +802,8 @@ def check_routed_commits(repo, env) -> tuple:
         limit_lines.extend(f"  {c['sha'][:8]} {c['subject']} — {found}" for c in listed for found in over[c["sha"]])
         limit_shas.update(c["sha"] for c in listed)
         lines.append(f"{SAY}: {label} · graded {graded} · {exempt} exempt by the {cutoff} cutoff · {merges} merge(s) · "
-                     f"{not_routed} not routed · {waived_n} waived{f' · {red_fix_n} red-fix' if red_fix_n else ''} · "
+                     f"{not_routed} not routed · {waived_n} waived{f' · {red_fix_n} red-fix' if red_fix_n else ''}"
+                     f"{f' · {mint_n} lander mint(s)' if mint_n else ''} · "
                      f"{len(id_map)} spec id(s) at HEAD · ROUTED_PATHS {routed}")
         if mode == "RANGE" and lane and lane[0][1]:
             lines.append(f"{SAY}: {lane[0][1]}")
@@ -1188,6 +1226,45 @@ def run_selftest() -> int:
                 print_arm(rc == 1 and f"  {s[3][:8]} " in out and "no unit id" in out, "AC11 an id-less mint reds `no unit id`", out)
                 newest = read_newest_unit(repo, f"{s[1]}..HEAD")
                 print_arm(newest == "TOOL-tFix-1", f"AC11 --newest-unit reads past an id-less commit to the unit (got '{newest}')")
+        # ---- TOOL-dEarlyVerdict-8 AC2-AC5: the id-less mint carrying the lander's `Gov-Mint:` trailer is
+        # admitted in WHOLE and in RANGE and counted; without it, with another sha8 or a short value, in
+        # another subject, naming an unspecced unit, or under the floor keys, it reds.
+        import commit_trailers  # noqa: E402  the floor keys, which the floor case's table reads
+        sha40 = "1234abcd" + "0" * 32
+        lander = {"admitted": f"{mint}\n\nPass: none\nGov-Mint: {sha40}",
+                  "no trailer": f"{mint}\n\nPass: none",
+                  "another sha8": f"{mint}\n\nPass: none\nGov-Mint: {'abcd1234' + '0' * 32}",
+                  "not 40 hex": f"{mint}\n\nPass: none\nGov-Mint: 1234abcd",
+                  "another subject": f"chore: versions\n\nPass: none\nGov-Mint: {sha40}",
+                  "an unspecced unit": f"{mint}\n\nPass: TOOL-tFix-9\nGov-Mint: {sha40}"}
+        got = {}
+        for n, (case, msg) in enumerate(lander.items()):
+            repo, s = build_fixture(root, f"lander{n}", [
+                {"msg": "init", "files": {"README.md": "x\n"}},
+                {"msg": "spec TOOL-tFix-1", "files": {SPEC1: "# TOOL-tFix-1 — one\n"}},
+                {"msg": "TOOL-tFix-1: code", "files": {"src/a.txt": "a\n"}},
+                {"msg": msg, "files": {"src/VERSION": "2\n"}},
+            ])
+            set_fixture_conf(repo)
+            got[case] = (run_check(repo), run_check(repo, {"GATE_PUSH_BASE": s[1]}), s[3][:8])
+            if case == "admitted":
+                real_table = globals()["read_key_table"]
+                globals()["read_key_table"] = lambda: (set(commit_trailers.FLOOR_KEYS), None)
+                try:
+                    got["under the floor keys"] = (run_check(repo), run_check(repo, {"GATE_PUSH_BASE": s[1]}), s[3][:8])
+                finally:
+                    globals()["read_key_table"] = real_table
+        (w_rc, whole), (r_rc, rng), _ = got["admitted"]
+        print_arm(w_rc == 0 and "1 lander mint(s)" in whole.split("\n")[0] and r_rc == 0
+            and all("1 lander mint(s)" in ln for ln in rng.split("\n")[:2]) and rng.startswith(f"{SAY}: RANGE"),
+            "TOOL-dEarlyVerdict-8 AC2 an id-less mint carrying `Pass: none` and a matching `Gov-Mint:` passes, "
+            "counted `1 lander mint(s)` in WHOLE and on both RANGE lines", whole + "\n" + rng)
+        for case in [c for c in got if c != "admitted"]:
+            (w_rc, whole), (r_rc, rng), sha8 = got[case]
+            print_arm(w_rc == 1 and r_rc == 1 and f"  {sha8} " in whole and f"  {sha8} " in rng
+                and "lander mint" not in whole + rng
+                and (case not in ("no trailer", "under the floor keys") or "no unit id" in whole + rng),
+                f"TOOL-dEarlyVerdict-8 AC3-AC5 a mint with {case} reds in WHOLE and in RANGE", whole + "\n" + rng)
         # TOOL-aRoutedQuill-12 AC2: an unspecced id and a merge's id are walked past to a specced unit.
         repo, s = build_fixture(root, "newest", [
             {"msg": "init", "files": {"README.md": "x\n"}},

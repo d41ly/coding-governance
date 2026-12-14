@@ -1,7 +1,7 @@
 ---
 slug: dEarlyVerdict
 opened: 2026-12-14
-ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
+ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9
 authorized-by: prompt
 ---
 
@@ -60,8 +60,8 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
-ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
+**Build status:** CLOSED · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
+ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 TOOL-dEarlyVerdict-9
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -73,10 +73,10 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-5 — the `cutoff_keys_armed` pin is derived from the date-cutoffs ledger, so a new cutoff key needs no second widen](spec/2026-12-14-spec-TOOL-dEarlyVerdict-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value](spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md) | 7 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 30 bound to this build, across 3 record folder(s).
+Records: 34 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -113,10 +113,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md` and 5 more under prompts/ |
-| deviation | `2026-12-14-build-TOOL-dEarlyVerdict-7-deviation-11.md`, `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-9.md` and 9 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-14.md`, `2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-13.md` and 12 more under build/ |
 | red-fix | `2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md`, `2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md` |
-| logs | `2026-12-14-build-TOOL-dEarlyVerdict-7-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-6-1-acceptance-ledger.md` and 6 more under build/ |
+| logs | `2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-7-1-acceptance-ledger.md` and 7 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dEarlyVerdict/card` |
 <!-- /gen:build-routes -->

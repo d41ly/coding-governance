@@ -94,3 +94,16 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T19:49:37Z draw · re-dispatch · TOOL-dEarlyVerdict-7 · 12/20 · 20261214T194937Z-b7eecd
 
 2026-12-14T19:49:38Z dispatch · item e04aa7d4 TOOL-dEarlyVerdict-7 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-7-1-acceptance-ledger.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md
+
+2026-12-14T20:23:40Z dispatch · item c199818c TOOL-dEarlyVerdict-8 · reason tools/memory-tree/routed_commits.py tools/playbook/edges.toml .memory-tree.conf memory/guides/SESSION-KICKOFF.md memory/builds/dEarlyVerdict/BACKLOG.md help/tags.md tools/memory-tree/README.md
+
+2026-12-14T20:25:08Z brief · item TOOL-dEarlyVerdict-8 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+2026-12-14T20:26:05Z draw · re-dispatch · TOOL-dEarlyVerdict-8 · 13/20 · 20261214T202605Z-3617f4
+
+2026-12-14T20:26:05Z dispatch · item c199818c TOOL-dEarlyVerdict-8 · reason memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md
+2026-12-14T20:38:36Z draw · re-dispatch · TOOL-dEarlyVerdict-8 · 14/20 · 20261214T203836Z-eb0b01
+
+2026-12-14T20:38:36Z dispatch · item c199818c TOOL-dEarlyVerdict-8 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md memory/map/generated/symbols.json
+2026-12-14T20:53:25Z draw · re-dispatch · TOOL-dEarlyVerdict-8 · 15/20 · 20261214T205325Z-afeffc
+
+2026-12-14T20:53:25Z dispatch · item c199818c TOOL-dEarlyVerdict-8 · reason memory/builds/dEarlyVerdict/README.md

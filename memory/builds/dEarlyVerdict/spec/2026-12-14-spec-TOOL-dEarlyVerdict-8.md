@@ -1,12 +1,16 @@
 # TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 8
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 8
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md) | log | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 |
+| [2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-8-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-12.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-12.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-13.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-13.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-14.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-8-deviation-14.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md) | research | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 |
 
 <!-- /gen:spec-records -->
