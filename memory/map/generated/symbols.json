@@ -44243,6 +44243,11 @@
       "file": "tools/roles/spawn-guard.test.sh"
     },
     {
+      "id": "run_spawn_guard50",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
       "id": "run_spawn_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -47016,11 +47021,6 @@
       "id": "snippet_bytes",
       "kind": "function",
       "file": "tools/memory-recall/union.py"
-    },
-    {
-      "id": "spawn50",
-      "kind": "function",
-      "file": "tools/roles/adopt-roles.test.sh"
     },
     {
       "id": "spec_ask_verbs",

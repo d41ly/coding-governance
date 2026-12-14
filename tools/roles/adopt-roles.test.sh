@@ -3211,17 +3211,17 @@ with open(sys.argv[4], "w", encoding="utf-8") as fh:
   # As arm 6 runs it: a copy of the pack beside scratch-guard.js and no policy kit, where rule 7 adds no rule.
   A50R=${HERE##*/}; mkdir -p "$TMP_ROOT/a50-pack/hooks" "$TMP_ROOT/a50-pack/$A50R" && cp "$A50K/scratch-guard.js" "$TMP_ROOT/a50-pack/hooks/" \
     && cp "$HERE/spawn-guard.js" "$TMP_ROOT/a50-pack/$A50R/"
-  spawn50() { (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_CODE_EFFORT_LEVEL node "$TMP_ROOT/a50-pack/$A50R/spawn-guard.js" \
+  run_spawn_guard50() { (cd "$TMP_ROOT" && env -u CLAUDE_PROJECT_DIR -u CLAUDE_CODE_EFFORT_LEVEL node "$TMP_ROOT/a50-pack/$A50R/spawn-guard.js" \
      < "$TMP_ROOT/a50.json" >/dev/null 2>"$TMP_ROOT/a50.hook"); }
-  spawn50; _h0=$?
+  run_spawn_guard50; _h0=$?
   check_arm "arm 50 AC6 the reference task, named as the render printed, is admitted by the spawn guard" "$([ "$_h0" = 0 ] && echo 1 || echo 0)"
   [ "$_h0" = 0 ] || sed 's/^/    /' "$TMP_ROOT/a50.hook"
   printf '%s\n' '- a line the session appended' >> "$FX/$A50C"
-  spawn50; _h1=$?
+  run_spawn_guard50; _h1=$?
   check_arm "arm 50 AC6 ...and still admitted after a line is appended to the card it names" "$([ "$_h1" = 0 ] && echo 1 || echo 0)"
   [ "$_h1" = 0 ] || sed 's/^/    /' "$TMP_ROOT/a50.hook"
   printf '%s\n' 'A line the spec gained after the render.' >> "$FX/$A50S"
-  spawn50; _h2=$?
+  run_spawn_guard50; _h2=$?
   check_arm "arm 50 AC6 ...and refused once a line is appended to the spec, naming the spec's fact key" \
      "$([ "$_h2" = 2 ] && grep -qF -- "fact: record:$A50S@" "$TMP_ROOT/a50.hook" && echo 1 || echo 0)"
   [ "$_h2" = 2 ] || sed 's/^/    /' "$TMP_ROOT/a50.hook"
