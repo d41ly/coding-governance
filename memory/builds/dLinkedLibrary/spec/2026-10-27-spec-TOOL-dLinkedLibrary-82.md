@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-82 — the CI census refuses the jobs an Azure variables template applies to, at every level
 
-**Status:** DEFERRED · rev-3 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 32 · advances TOOL-dLinkedLibrary-26
+**Status:** INPROGRESS · rev-3 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 32 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,6 +12,7 @@
 | [2026-10-27-build-TOOL-dLinkedLibrary-82-deviation-821.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-82-deviation-821.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-82-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-82-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-82-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-82-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-82-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-82-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-82-rev3-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-82-rev3-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-81-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-81-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-86 |
 
