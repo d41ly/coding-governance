@@ -22,5 +22,5 @@ section declares no `New arm:`, so no RED-first observation is owed.
   lookup file exited 1 printing `.unattended.conf names the lookup in MAP_CLI: not applied` where the conf read
   that line, and exited 0 printing "applied" where it read `MAP_CLI="codebase-map/reuse_lookup.py"` followed by
   `MAP_CLI=""`. Red at base: the base step printed "applied" and exited 0 over the `export` conf, and exited 1
-  naming `.unattended.conf` over the overridden one. OWED: `govkit selftest`, `govkit refusal join` and
+  naming `.unattended.conf` over the overridden one. OWED: `govkit selftest` (its lookup-step- cases, check_retire_reuse_step (TOOL-dLinkedLibrary-115)), `govkit refusal join` and
   `govkit acceptance matrix`, the legs of the spec's Gates section, at the close.

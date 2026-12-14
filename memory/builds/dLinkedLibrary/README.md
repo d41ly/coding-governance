@@ -104,7 +104,7 @@ ids TOOL-dLinkedLibrary-110 TOOL-dLinkedLibrary-111 TOOL-dLinkedLibrary-112 TOOL
 |---|---|---|---|---|---|
 | [TOOL-dLinkedLibrary-112 — the red-fix door derives its Rerun line from the gate ledger, green only where the leg ran whole at or after the fix](spec/2026-12-14-spec-TOOL-dLinkedLibrary-112.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-113 — the codebase-map gate and its template compared at the commit that splits them](spec/2026-12-14-spec-TOOL-dLinkedLibrary-113.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step](spec/2026-12-14-spec-TOOL-dLinkedLibrary-115.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step](spec/2026-12-14-spec-TOOL-dLinkedLibrary-115.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source](spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-04 |
 | [TOOL-dLinkedLibrary-114 — a red fix's leg must be seen green whole at or after its fix before the close meets gates-green](spec/2026-12-14-spec-TOOL-dLinkedLibrary-114.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-18 — the region-parser factory in `tools/lib`, and every region parser re-pointed to it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-05 |
@@ -203,7 +203,7 @@ ids TOOL-dLinkedLibrary-110 TOOL-dLinkedLibrary-111 TOOL-dLinkedLibrary-112 TOOL
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 812 bound to this build, across 4 record folder(s).
+Records: 813 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -315,7 +315,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-14-build-TOOL-dLinkedLibrary-6-red-fix-21.md`, `2026-12-14-build-TOOL-dLinkedLibrary-52-red-fix-20.md` and 23 more under build/ |
 | widen | `2026-12-13-build-TOOL-dLinkedLibrary-53-widen-24.md`, `2026-12-13-build-TOOL-dLinkedLibrary-53-widen-23.md` and 23 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
-| logs | `2026-12-14-build-TOOL-dLinkedLibrary-96-acceptance-ledger.md`, `2026-12-14-build-TOOL-dLinkedLibrary-95-acceptance-ledger.md` and 90 more under build/ |
+| logs | `2026-12-14-build-TOOL-dLinkedLibrary-96-acceptance-ledger.md`, `2026-12-14-build-TOOL-dLinkedLibrary-95-acceptance-ledger.md` and 91 more under build/ |
 | open asks | `BACKLOG.md`, 14 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->
