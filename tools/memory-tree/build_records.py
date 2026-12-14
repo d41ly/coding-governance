@@ -59,6 +59,15 @@ whether a merge's resolution changed a file, that the ledger is honest, or that 
 fix's tree rather than a later one. `--fixture --plant red-fix-join` stages the door's refusals, the
 path-less cases and each finding; `--fixture --plant red-fix-rerun` each ledger reading and each form.
 
+SEEN GREEN AFTER THE FIX (TOOL-dLinkedLibrary-114): `build_records.py seen red-fix --build <slug> --base <rev>
+[--root <path>]` grades every red-fix record of `<slug>` whose `Commit` is in `<rev>..HEAD`, through
+`check_red_fix_seen`: SEEN where its `Rerun` parses green, or the leg's ledger row reads `ok` or `retried`,
+at a head at or after the fix on HEAD's history; RED where that row reads `fail` or `timeout` at such a
+head; OWED otherwise. One line per record, `held` where the leg's manifest row's `chunk` is `selftests`,
+then the summary; exit 0 all SEEN, 1 any OWED or RED, 2 where git, a record or the manifest cannot be
+read. The unattended close's `gates-green` item reads it after its bar. NOT CHECKED: that a SEEN leg is
+still green at HEAD, or a fix no record answers, J1's. `--fixture --plant red-fix-seen` stages each state.
+
 THE DISPOSITION KIND and its stand-in door (TOOL-dDeclaredLoop-16 S4): `build_records.py new disposition
 --build <slug> --unit <id> --item <tag> --disposition <word> --channel <channel> [--reason <text>]` writes the
 next `<date>-build-<unit id>-disposition-<n>.md`, the owner's disposition of one loop item: `Item` (a tag
@@ -189,7 +198,7 @@ KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from design_lib import read_design_conf, read_tracked_builds  # noqa: E402  the tracked population
-from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS  # noqa: E402  the reader's kind list, this table's keys
+from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS, parse_leg_rows  # noqa: E402  the reader's kind list, this table's keys
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
 
 FIELD_KEY = r"[A-Z][a-z-]+(?: [a-z]+)?"                        # a field's name, whole (TOOL-dTotalRecall-121 S1)
@@ -337,11 +346,13 @@ if set(KINDS) != set(TYPED_RECORD_KINDS):
     raise ImportError("build_records: the kind table and tree_lib.TYPED_RECORD_KINDS differ on "
                       + ", ".join(sorted(set(KINDS) ^ set(TYPED_RECORD_KINDS))))
 DOORS = ("exception", "change", "override", "red-fix", "disposition", "recommendation")  # the kinds `new <kind>` writes; every other kind is `write_record`'s alone
-PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "red-fix-rerun", "recommendation", "ask-door", "door-header")
+PLANTS = ("typed-kinds", "pending-kind", "red-fix-join", "red-fix-rerun", "red-fix-seen", "recommendation", "ask-door",
+          "door-header")
 SHA40 = re.compile(r"[0-9a-f]{40}")
 #: how many taken `<n>` the mint steps past before it refuses (TOOL-dTotalRecall-43 S43), a bound, not a measure
 MINT_RETRIES = 64
 SAY_JOIN = "build-records: red-fix join"
+SAY_SEEN = "build-records: red-fix seen"
 #: the bar runner's gate ledger, a file of the worktree's own git dir, and the two `Rerun` forms derived from it
 #: (TOOL-dLinkedLibrary-112 S2): `read_rerun` parses them, and any other text is legacy
 GATE_LEDGER = "gate-ledger.tsv"
@@ -759,6 +770,70 @@ def check_red_fix_join(root, staged=False):
     lines.append(f"{SAY_JOIN} · {len(fixes)} fix commit(s) · {len(records)} record(s) · {owed} owed · "
                  f"{len(bare)} path-less")
     return (1 if found else 0), lines
+
+
+def check_red_fix_seen(root, build, base):
+    """`seen red-fix` (TOOL-dLinkedLibrary-114 S1, S2): every tracked red-fix record of `build` whose `Commit`
+    is in `base..HEAD`, graded SEEN, RED or OWED, first match winning. SEEN: its `Rerun` parses green, or
+    `read_ledger_row` reads `ok` or `retried`, at a head that descends from the fix and is on HEAD's history.
+    RED: the ledger row reads `fail` or `timeout` at such a head. OWED: every other reading, a head before
+    the fix or off HEAD's history and a status the runner does not write among them. The `held` or `bar`
+    column is the leg's manifest row's `chunk`, a leg the manifest lacks reading `bar`.
+    -> (exit, lines): 0 every record SEEN, 1 any OWED or RED, 2 where git, a record of `build` or the
+    manifest cannot be read, naming which; the last line of 0 and 1 a summary."""
+    import routed_commits                  # noqa: E402  imported here so no cycle forms at load
+    from design_lib import DesignRefusal   # noqa: E402
+
+    def check_ancestor(a, b):
+        return routed_commits.run_git(root, "merge-base", "--is-ancestor", a, b, may_fail=True) is not None
+
+    def check_after(fix, head):   # a head at or after the fix, on HEAD's history
+        return check_ancestor(fix, head) and check_ancestor(head, "HEAD")
+
+    try:
+        got = routed_commits.run_git(root, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                                     base + "^{commit}", may_fail=True)
+        base_sha = (got or b"").decode("utf-8", "replace").strip()
+        if not SHA40.fullmatch(base_sha):
+            return 2, [f"{SAY_SEEN} · refused · git · --base {base!r} names no commit"]
+        conf = read_design_conf(root)
+        records = [r for r in read_records(root, conf, "red-fix", read_red_fix) if r["build"] == build]
+    except (routed_commits.Refusal, DesignRefusal, OSError, ValueError) as exc:
+        return 2, [f"{SAY_SEEN} · refused · the records · {exc}"]
+    lines, rc, held = [], 0, None
+    seen = owed = red = 0
+    for r in records:
+        if r["malformed"]:
+            lines += [f"{SAY_SEEN} · {r['id']} · unreadable · {key} {why}" for key, why in r["malformed"]]
+            rc = 2
+            continue
+        fix, leg = r["Commit"], r["Leg"]
+        if fix == base_sha or not check_ancestor(base_sha, fix) or not check_ancestor(fix, "HEAD"):
+            continue
+        if held is None:   # the manifest, read once and only for a population that holds a record
+            manifest = routed_commits.resolve_leg_manifest(root, conf)
+            try:
+                held = parse_leg_rows(pathlib.Path(root, manifest).read_text(encoding="utf-8")) if manifest else None
+            except (OSError, ValueError):
+                held = None
+            if held is None:
+                return 2, [f"{SAY_SEEN} · refused · the manifest · "
+                           + (f"{manifest} does not read as a leg manifest" if manifest else "no leg manifest resolves")]
+        where = "held" if (held.get(leg) or {}).get("chunk") == "selftests" else "bar"
+        rerun = read_rerun(r.get("Rerun", ""))
+        row = read_ledger_row(root, leg)
+        if rerun[0] == "green" and check_after(fix, rerun[2]):
+            state, why = "SEEN", f"record run {rerun[1]}"
+        elif row and row["status"] in ("ok", "retried") and check_after(fix, row["head"]):
+            state, why = "SEEN", f"ledger run {row['run']}"
+        elif row and row["status"] in ("fail", "timeout") and check_after(fix, row["head"]):
+            state, why = "RED", f"its last run was {row['status']} at {row['head'][:8]}"
+        else:
+            state, why = "OWED", rerun[2] if rerun[0] == "owed" else "no green at or after the fix"
+        seen, owed, red = seen + (state == "SEEN"), owed + (state == "OWED"), red + (state == "RED")
+        lines.append(f"{SAY_SEEN} · {r['id']} · {leg} · {state} · {where} · {why}")
+    lines.append(f"{SAY_SEEN} · {seen + owed + red} record(s) · {seen} seen · {owed} owed · {red} red")
+    return rc or (1 if owed or red else 0), lines
 
 
 # -------------------------------------------------------------------------------- the disposition kind
@@ -1753,6 +1828,85 @@ def check_red_fix_rerun_plant(root, unit, run_git):
     return bad
 
 
+def check_red_fix_seen_plant(root, unit, run_git):
+    """`--fixture --plant red-fix-seen` (TOOL-dLinkedLibrary-114 S5), over the fixture's committed build: a fix
+    before the base, the base, one fix a leg after it, a side commit off HEAD's history and a tip, each
+    fix's record written through the door, then a planted ledger and `seen red-fix` run over the range. One
+    leg a case, since the ledger holds one row a leg: a green Rerun, ledger `ok` and `fail` after the fix,
+    `ok` at the base, `fail` off HEAD and a held leg with no row; the fix before the base is not printed.
+    Then the exits: 1 over the whole range, 0 over the tail whose records are all SEEN. -> the failures."""
+    bad = []
+
+    def write_commit(name, *message):
+        (root / name).write_text(name + "\n", encoding="utf-8")
+        run_git("add", "-A")
+        run_git("-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c", "commit.gpgsign=false",
+                "commit", "-q", *(x for m in message for x in ("-m", m)))
+        return run_git("rev-parse", "HEAD").strip()
+
+    def run_seen(base):
+        p = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "seen", "red-fix", "--build",
+                            "tKinds", "--base", base, "--root", str(root)], capture_output=True, text=True,
+                           encoding="utf-8")
+        return p.returncode, (p.stdout + p.stderr).strip()
+
+    (root / "legs.json").write_text('[{"name": "seen-held", "chunk": "selftests"}, {"name": "seen-ok", "chunk": '
+                                    '"records"}]\n', encoding="utf-8")
+    with open(root / ".memory-tree.conf", "a", encoding="utf-8", newline="\n") as fh:
+        fh.write('LEG_MANIFEST="legs.json"\n')
+    early = write_commit("early.txt", "a fix before the base", f"{RED_FIX_TRAILER}: seen-early")
+    base = write_commit("base.txt", "the base")
+    # the SEEN legs last, so the range after `seen-fail`'s fix holds them alone
+    order = ("seen-base", "seen-side", "seen-held", "seen-fail", "seen-green", "seen-ok")
+    fixes = {leg: write_commit(f"{leg}.txt", f"fix {leg}", f"{RED_FIX_TRAILER}: {leg}") for leg in order}
+    run_git("checkout", "-q", "-b", "side")
+    side = write_commit("side.txt", "a side commit, after every fix and off HEAD's history")
+    run_git("checkout", "-q", "main")
+    tip = write_commit("tip.txt", "the tip")
+    ledger = pathlib.Path(run_git("rev-parse", "--absolute-git-dir").strip()) / GATE_LEDGER
+
+    def write_ledger(rows):
+        ledger.write_text("".join(f"{leg}\t1.0\t{status}\tk\t1\trun-{leg}\t\tb\t{head}\n"
+                                  for leg, status, head in rows), encoding="utf-8")
+
+    for leg, sha in (("seen-early", early), *fixes.items()):
+        write_ledger([("seen-green", "ok", tip)] if leg == "seen-green" else [])   # the green case's Rerun alone is green
+        rc, said = run_door(root, "red-fix", unit, ["--leg", leg, "--red-line", f"FAIL {leg}", "--commit", sha[:8]])
+        if rc != 0:
+            bad.append(f"door, {leg}: exited {rc}: {said.strip()[:200]}")
+    if bad:
+        return bad
+    run_git("add", "-A")
+    run_git("-c", "user.name=fx", "-c", "user.email=fx@example.invalid", "-c", "commit.gpgsign=false",
+            "commit", "-qm", "the records")
+    write_ledger([("seen-ok", "ok", tip), ("seen-fail", "fail", tip), ("seen-base", "ok", base), ("seen-side", "fail", side)])
+    rc, said = run_seen(base)
+    print("\n".join(f"build-records: red-fix-seen · {ln}" for ln in said.splitlines()))
+    for case, leg, state, where, needle in (
+            ("a green Rerun", "seen-green", "SEEN", "bar", "record run run-seen-green"),
+            ("ledger ok after the fix", "seen-ok", "SEEN", "bar", "ledger run run-seen-ok"),
+            ("ledger fail after the fix", "seen-fail", "RED", "bar", f"its last run was fail at {tip[:8]}"),
+            ("ledger ok at the base", "seen-base", "OWED", "bar", ""),
+            ("ledger fail off HEAD", "seen-side", "OWED", "bar", ""),
+            ("a held leg with no row", "seen-held", "OWED", "held", "")):
+        if not any(f" · {leg} · {state} · {where} · " in ln and needle in ln for ln in said.splitlines()):
+            bad.append(f"{case}: no line reads {leg} · {state} · {where}{' with ' + needle if needle else ''}: "
+                       f"{said[:600]}")
+    if "seen-early" in said:
+        bad.append(f"the fix before the base is printed, so the base bound is not applied: {said[:600]}")
+    last = (said.splitlines() or [""])[-1]
+    for case, at, want, summary in (
+            ("the whole range", base, 1, "6 record(s) · 2 seen · 3 owed · 1 red"),
+            ("the all-SEEN tail", fixes["seen-fail"], 0, "2 record(s) · 2 seen · 0 owed · 0 red")):
+        if at != base:
+            rc, said = run_seen(at)
+            last = (said.splitlines() or [""])[-1]
+        if rc != want or last != f"{SAY_SEEN} · {summary}":
+            bad.append(f"exit, {case}: exited {rc}, not {want}, its last line {last!r}, not the summary {summary!r}")
+        print(f"build-records: red-fix-seen · exit · {case} · {rc} · {last}")
+    return bad
+
+
 def seed_ask_repo(top, name, policy=None):
     """The `ask-door` plant's seed (TOOL-dTotalRecall-7 AC4): a git repository `top/name` whose one commit on
     `main` holds a `.memory-tree.conf` declaring `example:EXMP`, this kit's `record-kinds.toml` at its kit
@@ -2410,6 +2564,14 @@ def run_fixture(plant):
                     print(f"build-records: PASS {plant} — six ledger readings, two green and four OWED, each parsed "
                           f"back, and three typed values legacy")
                 return 1 if bad else 0
+            if plant == "red-fix-seen":   # TOOL-dLinkedLibrary-114 S5: each state, the base bound and both exits
+                bad += check_red_fix_seen_plant(root, unit, run_git)
+                for why in bad:
+                    print(f"build-records: FAIL {plant} · {why}")
+                if not bad:
+                    print(f"build-records: PASS {plant} — six legs, two SEEN, one RED and three OWED, the fix before "
+                          f"the base unprinted, and exit 1 over the range and 0 over its all-SEEN tail")
+                return 1 if bad else 0
             try:
                 read_override_value(root)
                 unarmed = set()
@@ -2507,6 +2669,11 @@ def main(argv):
     join.add_argument("joined", choices=("red-fix",))
     join.add_argument("--staged", action="store_true", help="grade HEAD alone against the records in the index")
     join.add_argument("--root", default=".")
+    seen = sub.add_parser("seen", help="list each red-fix record of a build's range whose leg is not seen green after it")
+    seen.add_argument("seen", choices=("red-fix",))
+    seen.add_argument("--build", required=True)
+    seen.add_argument("--base", required=True, help="the range's base rev; the range is <base>..HEAD")
+    seen.add_argument("--root", default=".")
     args = ap.parse_args(argv)
     if args.fixture:
         if args.verb or not args.plant:
@@ -2515,9 +2682,11 @@ def main(argv):
     if args.plant:
         ap.error("--plant takes --fixture")
     if args.verb is None:
-        ap.error("a verb, new, read or join, or --fixture --plant <case>")
-    if args.verb == "join":
-        rc, lines = check_red_fix_join(pathlib.Path(args.root).absolute(), args.staged)
+        ap.error("a verb, new, read, join or seen, or --fixture --plant <case>")
+    if args.verb in ("join", "seen"):
+        root = pathlib.Path(args.root).absolute()
+        rc, lines = (check_red_fix_join(root, args.staged) if args.verb == "join"
+                     else check_red_fix_seen(root, args.build, args.base))
         if hasattr(sys.stdout, "reconfigure"):   # check 31 reads these lines: UTF-8 and LF whatever the host
             sys.stdout.reconfigure(encoding="utf-8", newline="\n")
         print("\n".join(lines))

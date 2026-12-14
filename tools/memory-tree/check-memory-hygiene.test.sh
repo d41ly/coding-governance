@@ -4205,6 +4205,15 @@ out=$("$_PY" "$HERE/build_records.py" --fixture --plant red-fix-rerun 2>&1)
 hit 'build-records: PASS red-fix-rerun'
 miss 'build-records: FAIL'
 
+# --- TOOL-dLinkedLibrary-114 S5 (AC1, AC2) — `seen red-fix`: the plant writes a fix before a base and one fix
+# --- a leg after it through the door, plants a ledger and reads each state: a green Rerun and a ledger `ok`
+# --- after the fix SEEN, a `fail` after it RED, an `ok` at the base, a `fail` off HEAD and a held leg with no
+# --- row OWED, the fix before the base unprinted, exit 1 over the range and 0 over its all-SEEN tail. Red on
+# --- a verb that reads a ledger row's status without its head, which reads the `ok` at the base SEEN.
+out=$("$_PY" "$HERE/build_records.py" --fixture --plant red-fix-seen 2>&1)
+hit 'build-records: PASS red-fix-seen'
+miss 'build-records: FAIL'
+
 # --- TOOL-aNimbleMend-9 S5 (AC7) — CHECK 31 THROUGH THE ENGINE, in a tree of its own. A fix at HEAD with
 # --- no record is owed and passes the full run, and fails --staged, the commit that must be its
 # --- record's; one commit later the unrecorded fix is below HEAD and check 31 fails naming it; and with
