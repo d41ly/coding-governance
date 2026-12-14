@@ -603,3 +603,13 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T11:43:38Z draw · review-round · dLinkedLibrary · 59/186 · 20261214T114338Z-2751df
 
 2026-12-14T11:43:41Z review · item dLinkedLibrary · reason verdict BLOCKED · blockers 1 · round-highs 2 · round-minors 0 · NON-CONVERGENT · highs 3 · minors 4 · to units · disposition promote
+
+2026-12-14T11:46:19Z rescope · item add TOOL-dLinkedLibrary-112 · reason closing diff review round 2 finding 3 (BLOCKER), promoted at the NON-CONVERGENT exit: red-fix a28c8c611 changed the installed gate and not its template, and its record's Rerun line certified the leg fixed from three arms run by hand (class criterion-asserts-what-its-own-command-cannot-show)
+
+2026-12-14T11:46:23Z rescope · item add TOOL-dLinkedLibrary-113 · reason closing diff review round 2 finding 1 (HIGH), promoted at the NON-CONVERGENT exit: tools/codebase-map/test_codebase_map.template.py diverged from the installed gate, so adopters received a gate that compares no annotations.json (disposition gate:codebase-map kit selftest)
+
+2026-12-14T11:46:26Z rescope · item add TOOL-dLinkedLibrary-114 · reason closing diff review round 2 finding 2 (HIGH), promoted at the NON-CONVERGENT exit: a red-fix record reran hand-named arms green while its leg stayed red on the byte-identity arm (class hand-named-gate-list-green-while-the-bar-reds)
+
+2026-12-14T11:46:30Z rescope · item add TOOL-dLinkedLibrary-115 · reason closing diff review round 1 finding 4 (HIGH), promoted at the NON-CONVERGENT exit: tools/govkit/steps/retire_reuse_lookup.py, step codebase-map/retire-reuse-lookup, is run by no suite (class observed-by-claim-no-arm-discharges)
+
+2026-12-14T11:46:33Z rescope · item add TOOL-dLinkedLibrary-116 · reason closing diff review round 1 findings 1, 2, 3 and 5 (MEDIUM, MEDIUM, MEDIUM, LOW), batched into one unit at the NON-CONVERGENT exit: house_index --bench rmtree of an unchecked slug, the reuse-probed arm and render_slot answering sha - oppositely, the reuse-lookups row naming the deleted reuse_lookup.py, and the adopt program selftest budget row not re-measured
