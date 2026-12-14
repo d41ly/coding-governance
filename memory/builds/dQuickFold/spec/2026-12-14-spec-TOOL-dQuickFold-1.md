@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-1 — `build_records.py fold`: an editorial or additive deviation fold as one deterministic verb
 
-**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -11,7 +11,10 @@
 | [2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md](../build/2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md) | disposition | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-2-orienter.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-2-orienter.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dQuickFold-1-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-brief.md) | research | TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 |
+| [2026-12-14-prompt-TOOL-dQuickFold-1-fold.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-fold.md) | research | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md) | research | TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 |
 
 <!-- /gen:spec-records -->
@@ -132,7 +135,8 @@ the lines to stdout and returns the exit. Its steps, in order, each refusal writ
 5. The header is the first line `tree_lib.HDR_RE` matches; none exits 2. The Revision log is the
    `## ` heading matching `^## (?:(\d+)\. )?Revision log\s*$`, its section running to the next `## `
    line or the end; none exits 2.
-6. Each record's stem is searched for in that section's text. Every stem found exits 3, one
+6. Each record's stem is matched in that section's text only where no digit precedes or follows
+   it, so deviation-1 is not read as named inside deviation-15. Every stem found exits 3, one
    `already folded` line per record. Some found exits 2, naming the folded and the unfolded stems.
 7. A record whose `hand` is not `spec-revised`, or whose `risk` is not `editorial` or `additive`,
    exits 1 with the `the spec writer folds it` line, naming its hand-off and risk.
@@ -318,6 +322,9 @@ terminal.
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief`, its unit 1, grounded at `dccec423`.
+- rev-2 · 2026-12-14 · §4 · fold: step 6 matches a stem only where no digit precedes or follows it,
+  so deviation-1 is not read as named inside deviation-15, per
+  2026-12-14-build-TOOL-dQuickFold-1-deviation-1; no design change.
 
 ## 10. Reuse audit
 
