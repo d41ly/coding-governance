@@ -948,6 +948,7 @@ tools/codebase-map/house_index.py::read_entry_lines	none	1	bbd21cf67e732ec025842
 tools/codebase-map/house_index.py::read_reuse_paths	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/codebase-map/house_index.py::read_shared_libraries	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/codebase-map/house_index.py::read_symbol_lines	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
+tools/codebase-map/house_index.py::remove_tree.set_writable	none	1	19d1bb293b34211625b07a63bab893161c4f2149	seeded
 tools/codebase-map/house_index.py::run_cli	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/codebase-map/house_index.py::run_fixture	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/codebase-map/house_index.py::run_fixture.add_result	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded

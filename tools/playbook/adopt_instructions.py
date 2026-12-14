@@ -518,16 +518,16 @@ def write_fixture_tree(top, harness=FX_HARNESS, policy=FX_POLICY) -> pathlib.Pat
     gov_tag.write_commit(root, {rel: text for rel, (text, _n) in harness.items()}, "the install")
     remote = (pathlib.Path(top) / "r.git").as_posix()
     run_git(top, "init", "-q", "--bare", "--template=", remote)
-    run_git(root, "remote", "add", "origin", remote)
+    run_git(root, "remote", "add", "fx-remote", remote)
     write_remote_main(root)
-    run_git(root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+    run_git(root, "symbolic-ref", "refs/remotes/fx-remote/HEAD", "refs/remotes/fx-remote/main")
     return root
 
 
 def write_remote_main(root) -> None:
     """HEAD pushed as the remote's `main`: the compare base a shrink-only list is graded against, and the remote
     the record door reads the build lease from."""
-    run_git(root, "push", "-q", "origin", "HEAD:refs/heads/main")
+    run_git(root, "push", "-q", "fx-remote", "HEAD:refs/heads/main")
 
 
 def run_tool(root, script, *args) -> tuple[int, str]:

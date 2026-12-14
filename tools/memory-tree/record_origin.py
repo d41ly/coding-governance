@@ -60,7 +60,7 @@ import routed_commits  # noqa: E402  the one log pass and its attribution
 import tree_lib  # noqa: E402  the population, the header reader and the history readers
 from design_lib import read_design_conf  # noqa: E402  the conf's one reader
 
-SAY = "origin"
+SAY = pathlib.Path(__file__).stem.removeprefix("record_")
 RECONSTRUCTED_RE = re.compile(r"reconstructed@(?P<sha>[0-9a-f]{8}) (?P<sources>\S+(?: \S+)*)")
 IMPORTED_RE = re.compile(r"imported:(?P<path>\S.*)")
 UNRECORDED = "unrecorded"

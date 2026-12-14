@@ -608,7 +608,7 @@ def check_read_set(root, role: str, keys: list[str]) -> tuple[int, list[str]]:
 PLANTS = ("cap", "archive", "superseded", "over-report", "over-refuse", "over-off", "superseded-refuse",
           "superseded-mark", "unheld-blob", "blob-unknown-key", "blob-foreign-text", "blob-foreign-record",
           "missing-section", "section-outside", "section-later-row", "section-second-file", "other-tree",
-          "other-tree-unpathed", "origin")
+          "origin", "other-tree-unpathed")
 FIXTURE_BUILD = "bFix"
 #: the `origin` plant's records (TOOL-dLinkedLibrary-9 S5): a name suffix -> its origin line, None for none
 ORIGIN_RECORDS = {"origin-a": "reconstructed@0123abcd notes.md", "origin-b": None}

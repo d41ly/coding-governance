@@ -1489,7 +1489,7 @@ def write_fixture_files(root, files, message) -> None:
         pathlib.Path(root, rel).write_bytes(text.encode("utf-8"))
     run_fixture_git(root, "add", "--", *files)
     run_fixture_git(root, "commit", "-qm", message)
-    run_fixture_git(root, "push", "-q", "origin", "HEAD:refs/heads/main")
+    run_fixture_git(root, "push", "-q", run_fixture_git(root, "remote").split()[0], "HEAD:refs/heads/main")
 
 
 def write_fixture(top, tree) -> pathlib.Path:
@@ -1541,7 +1541,7 @@ def write_fixture_lease(clone) -> None:
     tree = subprocess.run(["git", "mktree"], cwd=str(clone), input="", capture_output=True, text=True,
                           encoding="utf-8", check=True).stdout.strip()
     lease = run_fixture_git(clone, "commit-tree", tree, "-m", msg).strip()
-    run_fixture_git(clone, "push", "-q", "-f", "origin", f"{lease}:refs/gov/leases/{FX_BUILD}/build")
+    run_fixture_git(clone, "push", "-q", "-f", run_fixture_git(clone, "remote").split()[0], f"{lease}:refs/gov/leases/{FX_BUILD}/build")
 
 
 def write_labels(path, rows) -> str:
@@ -1577,7 +1577,7 @@ def run_fixture(plant) -> int:
             bad.append(f"{case}: {said[-400:]}")
 
     try:
-        tree = dict(FX_TREE) if plant in ("census", "practices", "reconstruct", "origin") else {}
+        tree = dict(FX_TREE) if plant in ("origin", "census", "practices", "reconstruct") else {}
         if plant in ("split", "floor", "decline"):
             n = 20 if plant == "split" else 3
             tree = {f"docs/adr/{i:04d}-d{i}.md": f"# Decision {i}\n\nText {i}.\n" for i in range(1, n + 1)}

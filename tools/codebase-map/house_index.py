@@ -596,11 +596,11 @@ def build_bench_tree(src, sha, dest) -> None:
         raise RuntimeError(f"update-ref {branch} at {sha} in {src}")
     try:
         url = "file:///" + str(Path(src).resolve()).replace(chr(92), "/").lstrip("/")
-        out = subprocess.run(["git", "clone", "-q", "--no-local", "--single-branch", "--no-tags", "--branch", branch,
+        out = subprocess.run(["git", "clone", "-q", "--origin", "bench-src", "--no-local", "--single-branch", "--no-tags", "--branch", branch,
                               url, str(dest)], capture_output=True, encoding="utf-8", errors="replace")
         if out.returncode != 0:
             raise RuntimeError(f"clone {dest}: {out.stderr.strip()}")
-        run_git(dest, "remote", "remove", "origin")
+        run_git(dest, "remote", "remove", "bench-src")
     finally:
         run_git(src, "update-ref", "-d", f"refs/heads/{branch}")
 
