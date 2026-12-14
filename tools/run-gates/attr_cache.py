@@ -13,8 +13,19 @@ THE STORE. `<common>/gate-attr-cache/<sha[0:2]>/<sha>/<key>`, one entry per leg 
 `<sha>`, and `<key>.out` beside it for a leg that failed: the runner's own redacted copy of its
 output from the run record, so no credential the redaction strips is stored. An entry is
 `key TAB value` lines: `status` (`ok`, `fail` or `timeout`, the leg row's own, its retry's where it
-was retried), `rc`, `run` (the run id), `root` (the absolute root the bar ran in) and `when` (epoch
-seconds). It lives in the git common dir, so every worktree of a clone shares it and nothing pushes it.
+was retried), `rc`, `run` (the run id), `root` (the absolute root the bar ran in), `when` (epoch
+seconds), `index` (the leg's index in the run) and `digest` (the sha256 hex of the run record's
+output copy the leg row names, for every status). It lives in the git common dir, so every worktree
+of a clone shares it and nothing pushes it.
+
+THE BINDING (TOOL-dEarlyRed-9, `check_entry_bound`). An entry is admitted only while the run record
+that earned it still vouches for it: `run` is a plain run id and `index` digits; `resolve_run_record`
+finds `<common>/gate-run/<run>`, else the first `<common>/worktrees/*/gate-run/<run>` in sorted order,
+holding a `header`, a path git's layout and the runner define and never one an entry spells; that
+header's `head` is `--sha`, its `tree_clean` is `yes` and its `worktree` is the entry's `root`;
+`read_leg_row` at `index` reads the entry's status and rc; and `derive_output_digest` of the output
+copy that row names, and of a failed entry's cached `.out`, is the entry's `digest`. Any other entry,
+a version-1 one without `index` and `digest` included, is a miss.
 
 THE KEY (`derive_entry_key`). The first 32 hex of sha256("attr-cache v1\\n" + row hash + "\\n" +
 entry blob). The row hash is the runner's `rowhashes[$i]`, so a changed manifest row moves it. The
@@ -25,22 +36,26 @@ at `write` read from HEAD's tree, at `read --row` hashed from the working tree w
 `write` reads one line per executed leg from `--legs`, `index TAB row hash TAB argv` with the argv
 US-joined (0x1f) as the runner holds it, reads the leg's status and rc from `<run>/<i>.retry.leg`
 where it exists, else `<run>/<i>.leg`, and writes the entry, the `.out` first for a failed leg, each
-file through a temp name and `os.replace`. A leg with no readable row, or a failed one with no output
+file through a temp name and `os.replace`. A leg with no readable row, or with no readable output
 copy, writes nothing. Before it writes, it removes `<sha>` directories older than 30 days by mtime,
 at most once a day by the mtime of the store's `pruned` stamp (`remove_aged`); a store that does not
 exist yet is not walked and gets no stamp, so the write that creates it does not hold off the next
 day's prune.
 
-`read` prints the entry's five lines and, for a failed leg, `out TAB <absolute path>`, exit 0. A
-miss, a malformed entry or a failed leg's missing `.out` exits 1 printing nothing. `--row` and
-`--argv` derive the key here, so the runner spells no second derivation of it.
+`read` prints the entry's seven lines and, for a failed leg, `out TAB <absolute path>`, exit 0. A
+miss, a malformed entry or an entry the binding refuses exits 1 printing nothing, the reason unsaid.
+`--row` and `--argv` derive the key here, so the runner spells no second derivation of it.
 
-Any I/O failure in either verb exits 2 with one line on stderr: it costs the saving, never a verdict.
-The read resolves no path from an entry's text; its only file besides the entry is its own `.out`.
+Any I/O failure in either verb other than a missing file exits 2 with one line on stderr: it costs
+the saving, never a verdict. The read resolves no path from an entry's text beyond a run id the
+binding shape-checks first, looked up only inside the two run-record directories above.
 
 WHAT IT DOES NOT CHECK. That the bar at `<sha>` ran L's environment: the reuse cache's `reads`
-classes are not part of the key. That the sha's tree is the tree the bar graded: the runner's
-clean-and-unmoved condition is what holds that, and this module trusts its caller for it.
+classes are not part of the key. That the run record itself is the runner's: the store and the run
+records are both ordinary directories under the common dir, so a session that forges a header, a
+leg row and an output copy that agree with its entry still passes; denying agent writes to those
+stores is the hook's half, filed as an ask. A run record the runner's `GATE_RUN_KEEP` sweep removed
+takes its entries with it: they miss, which costs the saving and never a verdict.
 """
 import argparse
 import hashlib
@@ -55,7 +70,10 @@ import time
 
 STORE = "gate-attr-cache"
 KEY_SALT = "attr-cache v1\n"
-FIELDS = ("status", "rc", "run", "root", "when")
+FIELDS = ("status", "rc", "run", "root", "when", "index", "digest")
+RUN_DIR = "gate-run"
+RUN_ID_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]*\Z")
+INDEX_RE = re.compile(r"\A[0-9]+\Z")
 STATUSES = ("ok", "fail", "timeout")
 US = "\x1f"
 AGE_SECONDS = 30 * 86400
@@ -193,18 +211,20 @@ def write_entries(common, sha, run, root, legs_file):
             if got is None:
                 continue
             status, rc, out = got
+            digest = derive_output_digest(out)
+            if digest is None:
+                continue
             key = derive_entry_key(row_hash, derive_entry_blob(argv, blobs))
             shadir.mkdir(parents=True, exist_ok=True)
             if status == "fail":
-                if not out.is_file():
-                    continue
                 write_replaced(shadir / (key + ".out"), out.read_bytes())
             else:
                 try:
                     (shadir / (key + ".out")).unlink()
                 except FileNotFoundError:
                     pass
-            body = "".join("%s\t%s\n" % kv for kv in zip(FIELDS, (status, rc, run.name, root, str(now))))
+            values = (status, rc, run.name, root, str(now), index, digest)
+            body = "".join("%s\t%s\n" % kv for kv in zip(FIELDS, values))
             write_replaced(shadir / key, body.encode("utf-8", "surrogateescape"))
             n += 1
     except OSError as e:
@@ -249,8 +269,60 @@ def parse_entry(text):
     return got
 
 
+def derive_output_digest(path):
+    """The sha256 hex of the file at `path`, or None when it is missing; any other I/O failure is StoreError."""
+    try:
+        return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+    except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
+        return None
+    except OSError as e:
+        raise StoreError("the output copy %s could not be read: %s" % (path, e))
+
+
+def resolve_run_record(common, run):
+    """The directory of run record `run` in git's layout, the common dir's own `gate-run/<run>` first,
+    then each linked worktree's in sorted order, the first holding a `header`; None where none does."""
+    base = pathlib.Path(common)
+    found = [base / RUN_DIR / run]
+    try:
+        found += [d / RUN_DIR / run for d in sorted((base / "worktrees").iterdir()) if d.is_dir()]
+    except (FileNotFoundError, NotADirectoryError):
+        pass
+    for d in found:
+        if (d / "header").is_file():
+            return d
+    return None
+
+
+def check_entry_bound(common, sha, entry, key):
+    """None when the run record `entry` names still vouches for it, else the reason, never printed: the
+    run id's shape, the record found by `resolve_run_record`, its header's head, clean tree and root, its
+    leg row's status and rc, and the digest of its output copy and of a failed entry's cached `.out`."""
+    if not RUN_ID_RE.match(entry["run"]) or not INDEX_RE.match(entry["index"]):
+        return "the run id or the index is malformed"
+    record = resolve_run_record(common, entry["run"])
+    if record is None:
+        return "no run record %s holds a header" % entry["run"]
+    head = {}
+    for line in (record / "header").read_text(encoding="utf-8", errors="surrogateescape").split("\n"):
+        k, tab, v = line.rstrip("\r").partition("\t")
+        if tab and k not in head:
+            head[k] = v
+    if head.get("head") != sha or head.get("tree_clean") != "yes" or head.get("worktree") != entry["root"]:
+        return "the run record's header names another sha, a dirty tree or another root"
+    row = read_leg_row(record, entry["index"])
+    if row is None or row[0] != entry["status"] or row[1] != entry["rc"]:
+        return "the run record's leg row is not the entry's status and rc"
+    if derive_output_digest(row[2]) != entry["digest"]:
+        return "the run record's output copy is not the entry's digest"
+    cached = pathlib.Path(common) / STORE / sha[:2] / sha / (key + ".out")
+    if entry["status"] == "fail" and derive_output_digest(cached) != entry["digest"]:
+        return "the cached output is not the entry's digest"
+    return None
+
+
 def read_entry(common, sha, key):
-    """The `read` verb's lines for one entry, or None on a miss or a malformed entry."""
+    """The `read` verb's lines for one entry, or None on a miss, a malformed entry or one the binding refuses."""
     entry = pathlib.Path(common) / STORE / sha[:2] / sha / key
     try:
         text = entry.read_text(encoding="utf-8", errors="surrogateescape")
@@ -261,11 +333,14 @@ def read_entry(common, sha, key):
     got = parse_entry(text)
     if got is None:
         return None
+    try:
+        if check_entry_bound(common, sha, got, key) is not None:
+            return None
+    except OSError as e:
+        raise StoreError("the run record of the entry %s could not be read: %s" % (entry, e))
     lines = ["%s\t%s" % (k, got[k]) for k in FIELDS]
     if got["status"] == "fail":
         out = entry.parent / (key + ".out")
-        if not out.is_file():
-            return None
         lines.append("out\t%s" % pathlib.Path(os.path.abspath(str(out))).as_posix())
     return lines
 

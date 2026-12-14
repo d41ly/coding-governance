@@ -387,7 +387,9 @@ fail=0
 # kept. Counted off its two `check_attr_line` calls and two `n=$((n+1))` lines; this pass runs no suite.
 # 538 -> 541, TOOL-dEarlyRed-8 AC1: arm 7c's silent-red sub-case, two `check_attr_line` calls and one
 # `n=$((n+1))` line. Counted off the sub-case; this pass runs no suite.
-FLOOR_ASSERTIONS=541
+# 541 -> 545, TOOL-dEarlyRed-9 AC7: arm 7c's no-run-record case, one `check_attr_line` call and three
+# `n=$((n+1))` lines. Counted off the case; this pass runs no suite.
+FLOOR_ASSERTIONS=545
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -3077,17 +3079,28 @@ check_attr_line "$(run_attr_bar "$AT/rc" GATE_ATTRIBUTE=HEAD)" "lexicon naming p
 #     plain bar at A keeps the leg's verdict under the common dir; the bar at B, attributed against A,
 #     reads it there and labels the red INHERITED with no R worktree. With the reader's call removed
 #     from `derive_attribution` the leg re-runs detached at A, reads green, and is OWN.
-AC="$AT/ac"; mkdir -p "$AC/$KIT_REL" "$AC/fx" "$AC/doc"
-cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" \
-  "$KITDIR/attr_cache.py" "$AC/$KIT_REL/" 2>/dev/null
-( cd "$AC" && git init -q --template= -b main . ) >/dev/null 2>&1
-printf '#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\necho bad\nexit 1\n' > "$AC/fx/branch.sh"
-printf '[\n  {"name": "branch only", "argv": ["bash", "fx/branch.sh"]}\n]\n' > "$AC/$ATL"
-( cd "$AC" && git add -A && git commit -qm A ) >/dev/null 2>&1
-_aca=$(git -C "$AC" rev-parse HEAD)
-run_attr_bar "$AC" >/dev/null
-printf 'an unrelated file\n' > "$AC/doc/b.txt"
-( cd "$AC" && git add -A && git commit -qm B ) >/dev/null 2>&1
+# build_cache_fixture — 7c's shape, the factory of its three cases: the kit with its cache module, one
+#     leg named $2 running the script $3 (printf %b escapes), committed as A, and the plain bar at A
+#     that keeps the leg's verdict; CF_A is A's sha. add_cache_b commits B, an unrelated file.
+build_cache_fixture() { # dir · leg name · leg script
+  local d=$1
+  mkdir -p "$d/$KIT_REL" "$d/fx" "$d/doc"
+  cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" \
+    "$KITDIR/attr_cache.py" "$d/$KIT_REL/" 2>/dev/null
+  ( cd "$d" && git init -q --template= -b main . ) >/dev/null 2>&1
+  printf '%b' "$3" > "$d/fx/leg.sh"
+  printf '[\n  {"name": "%s", "argv": ["bash", "fx/leg.sh"]}\n]\n' "$2" > "$d/$ATL"
+  ( cd "$d" && git add -A && git commit -qm A ) >/dev/null 2>&1
+  CF_A=$(git -C "$d" rev-parse HEAD)
+  run_attr_bar "$d" >/dev/null
+}
+add_cache_b() { # dir
+  printf 'an unrelated file\n' > "$1/doc/b.txt"
+  ( cd "$1" && git add -A && git commit -qm B ) >/dev/null 2>&1
+}
+CF_BRANCH='#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\necho bad\nexit 1\n'
+AC="$AT/ac"; build_cache_fixture "$AC" "branch only" "$CF_BRANCH"; _aca=$CF_A
+add_cache_b "$AC"
 acout=$(run_attr_bar "$AC" GATE_ATTRIBUTE="$_aca")
 check_attr_line "$acout" "branch only" "INHERITED" "TOOL-dEarlyRed-5 AC5 a red the bar at R kept reads INHERITED"
 check_attr_line "$acout" "branch only" "from R's cached run" "TOOL-dEarlyRed-5 AC5 the line names the cached run"
@@ -3102,23 +3115,38 @@ esac
 #     run-record copies open with their header line, so a cached comparison that kept it matched two
 #     header-only copies and read INHERITED · offenders 0, where the R run reads DEAD PROBE (KF14). The
 #     cache now drops the header and refuses an empty body, R's first, with no R worktree.
-AS="$AT/as"; mkdir -p "$AS/$KIT_REL" "$AS/fx" "$AS/doc"
-cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" \
-  "$KITDIR/attr_cache.py" "$AS/$KIT_REL/" 2>/dev/null
-( cd "$AS" && git init -q --template= -b main . ) >/dev/null 2>&1
-printf '#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\nexit 1\n' > "$AS/fx/silent.sh"
-printf '[\n  {"name": "silent", "argv": ["bash", "fx/silent.sh"]}\n]\n' > "$AS/$ATL"
-( cd "$AS" && git add -A && git commit -qm A ) >/dev/null 2>&1
-_asa=$(git -C "$AS" rev-parse HEAD)
-run_attr_bar "$AS" >/dev/null
-printf 'an unrelated file\n' > "$AS/doc/b.txt"
-( cd "$AS" && git add -A && git commit -qm B ) >/dev/null 2>&1
-asout=$(run_attr_bar "$AS" GATE_ATTRIBUTE="$_asa")
+AS="$AT/as"
+build_cache_fixture "$AS" "silent" '#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\nexit 1\n'
+add_cache_b "$AS"
+asout=$(run_attr_bar "$AS" GATE_ATTRIBUTE="$CF_A")
 check_attr_line "$asout" "silent" "DEAD PROBE · R's output normalises to nothing" "TOOL-dEarlyRed-8 AC1 a silent red the bar at R kept is a DEAD PROBE"
 check_attr_line "$asout" "silent" "cached from run" "TOOL-dEarlyRed-8 AC1 the line names the cached run"
 n=$((n+1))
 case "$asout" in
   *"R worktree"*) echo "canary: attribution — TOOL-dEarlyRed-8 AC1 a cached silent red still made an R worktree"; fail=1 ;;
+esac
+# 7c, AN ENTRY NO RUN RECORD VOUCHES FOR. TOOL-dEarlyRed-9 AC7. The first case's shape, with the
+#     fixture's run records removed after the bar at A: its entry stays in the store, the shape a
+#     planted entry has, and `attr_cache.py read` now admits an entry only while the run record that
+#     earned it agrees with it. So the cache misses and the leg re-runs at R in an R worktree, green on
+#     the detached HEAD, and is OWN. Before the binding the entry alone answered, INHERITED from the cache.
+#     The first case above, records retained, is this one's control: there a bound entry still hits.
+AP="$AT/ap"; build_cache_fixture "$AP" "branch only" "$CF_BRANCH"
+n=$((n+1))
+[ -n "$(ls -A "$AP/.git/gate-attr-cache/${CF_A:0:2}/$CF_A" 2>/dev/null)" ] \
+  || { echo "canary: attribution — TOOL-dEarlyRed-9 AC7 the bar at A kept no entry, so the arm grades nothing"; fail=1; }
+rm -rf "$AP"/.git/gate-run/*/
+add_cache_b "$AP"
+apout=$(run_attr_bar "$AP" GATE_ATTRIBUTE="$CF_A")
+check_attr_line "$apout" "branch only" "OWN · green at R" "TOOL-dEarlyRed-9 AC7 an entry whose run record is gone misses and the leg runs at R"
+n=$((n+1))
+case "$apout" in
+  *"R worktree"*) : ;;
+  *) echo "canary: attribution — TOOL-dEarlyRed-9 AC7 an entry with no run record still answered: no R worktree was made"; fail=1 ;;
+esac
+n=$((n+1))
+case "$apout" in
+  *" from the cache"*) echo "canary: attribution — TOOL-dEarlyRed-9 AC7 the summary still counts a leg from the cache"; fail=1 ;;
 esac
 
 # AC15 — THE WALL BOUNDS THE ATTRIBUTION TOO. The R copy sleeps 120 s under an 8 s wall; the pass

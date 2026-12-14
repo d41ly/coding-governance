@@ -1827,8 +1827,10 @@ Every bar whose tree was clean when it started and did not move already measured
 at its `HEAD`. It keeps them (TOOL-dEarlyRed-5): after the reuse cache's block the runner hands
 `attr_cache.py write` one line per leg that executed, and the module writes
 `<common dir>/gate-attr-cache/<sha[0:2]>/<sha>/<key>` per leg, `status` (`ok`, `fail` or `timeout`,
-the retry's where the leg was retried), `rc`, `run`, `root` and `when`, with the run record's redacted
-output copy beside a failed leg's entry as `<key>.out`. The key is the first 32 hex of
+the retry's where the leg was retried), `rc`, `run`, `root`, `when`, `index` (the leg's index in the
+run) and `digest` (the sha256 of the run record's output copy the leg row names), with that output
+copy beside a failed leg's entry as `<key>.out`. A leg whose run-record output copy does not read
+writes no entry. The key is the first 32 hex of
 `sha256("attr-cache v1\n" + row hash + "\n" + entry blob)`: the runner's row hash, so a changed
 manifest row misses, and the blob of the first argv word naming a tracked file, so a changed entry
 script misses too. `<sha>` directories older than 30 days are removed, at most once a day by a
@@ -1836,7 +1838,13 @@ script misses too. `<sha>` directories older than 30 days are removed, at most o
 
 `derive_attribution` reads it AFTER the forced OWN, the row, argv and comparator rules, and before it
 makes the R worktree, for a row of `R` with no `signature`: `attr_cache.py read` keys the leg at L
-the same way, hashing its entry script from the working tree. `ok` reads OWN, `fail` is rule 5,
+the same way, hashing its entry script from the working tree. An entry is admitted only while the
+run record that earned it is retained and agrees with it (TOOL-dEarlyRed-9): its `run` is a plain run
+id found at `<common dir>/gate-run/<run>` or a linked worktree's `<common dir>/worktrees/*/gate-run/<run>`,
+never a path the entry spells; that record's `header` names the sha, `tree_clean yes` and the entry's
+`root`; its leg row at `index` holds the entry's status and rc; and its output copy, and a failed
+entry's `<key>.out`, hash to the entry's `digest`. Anything else, a version-1 entry without the two
+fields included, is a miss. So a planted entry alone no longer answers. `ok` reads OWN, `fail` is rule 5,
 guards included, over L's run-record output and the cached one (TOOL-dEarlyRed-8): each copy is read
 past its `# run-gates | leg NAME | exit RC` header line and normalised over its own bar's root, a
 cached body that normalises to nothing reads DEAD PROBE naming R's exit and the cached run, then an
@@ -1851,7 +1859,10 @@ from the cache is aged exactly as one from the R run, the worktree made then.
 WHAT IT DOES NOT CHECK: that the bar at `R` ran L's environment, since the reuse cache's `reads`
 classes are not in the key. A leg whose output embeds a value the normaliser does not strip reads
 MIXED, the safe way. Until a clean bar has run at a given `R`, attribution against it re-runs at
-`R`. The store is per clone, in the common dir, and is never pushed.
+`R`, and so does it once `GATE_RUN_KEEP` has swept the run record that earned the entry. That the run
+record is the runner's: a session that forges an entry and a run record that agree still passes, and
+denying agent writes to the verdict stores under the common dir is the hook's half, filed as the ask
+TOOL-dEarlyRed-11. The store is per clone, in the common dir, and is never pushed.
 
 ### The optional `signature` key
 

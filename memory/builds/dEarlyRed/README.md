@@ -1,7 +1,7 @@
 ---
 slug: dEarlyRed
 opened: 2026-12-14
-ids: TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10
+ids: TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-11
 authorized-by: prompt
 ---
 
@@ -74,7 +74,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** INPROGRESS · 10 unit(s) · node d · opened 2026-12-14 · streams tooling
-ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10
+ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-11
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -88,10 +88,10 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-6 — the as-built view's head drops its deviation-record count, so a record that amends no clause changes no byte of another build's folder](spec/2026-12-14-spec-TOOL-dEarlyRed-6.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-7 — one shipped replay verb: a tree-preserving rewrite of a branch that edits one commit's trailer, then a hash remap of the records that skips the frozen ones by rule](spec/2026-12-14-spec-TOOL-dEarlyRed-7.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-8 — a cached hit at R judges a silent red leg as a live R run does, so it reads DEAD PROBE and never INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-8.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 50 bound to this build, across 4 record folder(s).
+Records: 53 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -118,10 +118,11 @@ Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carr
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md`, `2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md` and 6 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md` and 21 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dEarlyRed-9-deviation-17.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md` and 22 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
-| widen | `2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md`, `2026-12-14-build-TOOL-dEarlyRed-8-widen-7.md` and 6 more under build/ |
+| widen | `2026-12-14-build-TOOL-dEarlyRed-9-widen-9.md`, `2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md` and 7 more under build/ |
 | research | `2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md` |
-| logs | `2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md` and 6 more under build/ |
+| logs | `2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md` and 7 more under build/ |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dEarlyRed/card` |
 <!-- /gen:build-routes -->
