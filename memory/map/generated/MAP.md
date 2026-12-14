@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 190 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -357,6 +357,7 @@ Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · 
 | `a-runner-knob-owes-a-push-class.md` | run-gates |
 | `a-spec-run-close-owes-the-closing-review-override.md` | unattended-stops |
 | `a-spelling-change-strands-its-readers.md` | install-prefix |
+| `a-suite-types-a-count-the-tree-grows.md` | govkit |
 | `a-terminal-spec-named-by-a-pass-splits-the-waiver-joins.md` | spec-tokens |
 | `a-view-fix-trades-one-blindness-for-another.md` | agent-cap |
 | `ab-arm-never-did-the-work.md` | run-gates |

@@ -70,7 +70,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** CLOSED · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7
 
 <!-- gen:build-units -->
@@ -78,14 +78,14 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 |---|---|---|---|---|---|
 | [TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass](spec/2026-12-14-spec-TOOL-dEarlyRed-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed](spec/2026-12-14-spec-TOOL-dEarlyRed-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha](spec/2026-12-14-spec-TOOL-dEarlyRed-3.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha](spec/2026-12-14-spec-TOOL-dEarlyRed-3.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-4 — gate-guard admits a touched kit's slow suite at VERIFYING by writing the session's grant for that suite alone](spec/2026-12-14-spec-TOOL-dEarlyRed-4.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-5 — the attributed bar reads a per-leg verdict cached at R's sha by a bar that ran there, and labels a red INHERITED without a re-run](spec/2026-12-14-spec-TOOL-dEarlyRed-5.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-6 — the as-built view's head drops its deviation-record count, so a record that amends no clause changes no byte of another build's folder](spec/2026-12-14-spec-TOOL-dEarlyRed-6.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-7 — one shipped replay verb: a tree-preserving rewrite of a branch that edits one commit's trailer, then a hash remap of the records that skips the frozen ones by rule](spec/2026-12-14-spec-TOOL-dEarlyRed-7.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 41 bound to this build, across 3 record folder(s).
+Records: 45 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -111,9 +111,10 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md`, `2026-12-14-prompt-TOOL-dEarlyRed-2-2-spec-writer.md` and 5 more under prompts/ |
-| deviation | `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md` and 19 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-6.md` and 21 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md`, `2026-12-14-build-TOOL-dEarlyRed-5-widen-6.md` and 4 more under build/ |
-| logs | `2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md` and 4 more under build/ |
+| research | `2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md` |
+| logs | `2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-6-1-acceptance-ledger.md` and 5 more under build/ |
 | card ref | `refs/gov/builds/dEarlyRed/card` |
 <!-- /gen:build-routes -->
