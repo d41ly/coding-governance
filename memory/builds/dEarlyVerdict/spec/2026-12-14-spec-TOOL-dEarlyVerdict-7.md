@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 7 · closes TOOL-aHonedLegs-10
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 7 · closes TOOL-aHonedLegs-10
 
 <!-- gen:spec-records -->
 
