@@ -41,3 +41,7 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T15:04:24Z dispatch · item 12d10b81 TOOL-dEarlyRed-2 · reason tools/roles/agents/gov-tester.agent.md tools/roles/agents/gov-prompt-writer.agent.md tools/roles/adopt-roles.test.sh .claude/agents/gov-tester.md .claude/agents/gov-prompt-writer.md AGENTS.md
 
 2026-12-14T15:06:01Z dispatch · item 12d10b81 TOOL-dEarlyRed-6 · reason tools/memory-tree/asbuilt_view.py tools/memory-tree/gen_build_index.py
+2026-12-14T15:17:35Z budget · frozen · 7 unit(s) · 18
+2026-12-14T15:17:35Z draw · re-dispatch · TOOL-dEarlyRed-2 · 1/18 · 20261214T151735Z-11104d
+
+2026-12-14T15:17:35Z dispatch · item 8de8eda2 TOOL-dEarlyRed-2 · reason tools/roles/agents/gov-tester.agent.md tools/roles/agents/gov-prompt-writer.agent.md tools/roles/adopt-roles.test.sh .claude/agents/gov-tester.md .claude/agents/gov-prompt-writer.md AGENTS.md .governance/instructions.lock
