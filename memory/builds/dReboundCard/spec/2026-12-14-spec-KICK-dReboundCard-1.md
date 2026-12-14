@@ -1,6 +1,6 @@
 # KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 1
 
 <!-- gen:spec-records -->
 
