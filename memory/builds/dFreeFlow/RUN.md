@@ -92,3 +92,10 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T06:21:43Z draw · re-dispatch · TOOL-dFreeFlow-14 · 10/12 · 20261214T062143Z-cd8c03
 
 2026-12-14T06:21:43Z dispatch · item cc4f6621 TOOL-dFreeFlow-14 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/check_roles.py tools/roles/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/roles/agents/gov-spec-writer.agent.md tools/roles/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/unattended.test.sh tools/unattended/check-unattended.test.sh tools/memory-tree/deviation_join.py tools/memory-tree/README.md memory/map/generated/symbols.json help/deviation-close.md help/size-caps.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-14-1-acceptance-ledger.md
+
+2026-12-14T06:37:32Z brief · item TOOL-dFreeFlow-15 · reason ca9a6cf0a9d7 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md
+
+2026-12-14T06:40:14Z dispatch · item 8756bd35 TOOL-dFreeFlow-15 · reason tools/playbook/positional.py tools/playbook/gov_tag.py tools/playbook/tag_index.py tools/playbook/edge_grammar.py tools/playbook/README.md help/tags.md memory/project/positional-refs.txt
+2026-12-14T06:41:09Z draw · re-dispatch · TOOL-dFreeFlow-15 · 11/12 · 20261214T064109Z-7783d3
+
+2026-12-14T06:41:09Z dispatch · item 8756bd35 TOOL-dFreeFlow-15 · reason tools/playbook/positional.py tools/playbook/gov_tag.py tools/playbook/tag_index.py tools/playbook/edge_grammar.py tools/playbook/README.md help/tags.md memory/project/positional-refs.txt memory/map/generated/symbols.json memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-15-1-acceptance-ledger.md

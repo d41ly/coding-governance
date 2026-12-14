@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-15 — positional grades a handed record's text where the record lives, not in the copy a rendered handoff carries
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 7
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 7
 
 <!-- gen:spec-records -->
 

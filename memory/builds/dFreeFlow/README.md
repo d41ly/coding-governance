@@ -56,7 +56,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** INPROGRESS · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-5 TOOL-dFreeFlow-6 TOOL-dFreeFlow-7 TOOL-dFreeFlow-8 TOOL-dFreeFlow-9 TOOL-dFreeFlow-10 TOOL-dFreeFlow-11 TOOL-dFreeFlow-12 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15
 
 <!-- gen:build-units -->
@@ -68,7 +68,7 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFr
 | [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dFreeFlow-13 — the render route hands `build.divergence` to every role whose text cites it, and the catalogue checker reds a cited policy key that a route does not hand](spec/2026-12-14-spec-TOOL-dFreeFlow-13.md) | 5 | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule](spec/2026-12-14-spec-TOOL-dFreeFlow-14.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [TOOL-dFreeFlow-15 — positional grades a handed record's text where the record lives, not in the copy a rendered handoff carries](spec/2026-12-14-spec-TOOL-dFreeFlow-15.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dFreeFlow-15 — positional grades a handed record's text where the record lives, not in the copy a rendered handoff carries](spec/2026-12-14-spec-TOOL-dFreeFlow-15.md) | 7 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
 Records: 75 bound to this build, across 4 record folder(s).
