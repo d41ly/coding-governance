@@ -708,6 +708,10 @@ Cite ids, never line numbers.
 | [TOOL-dQuietDisk-52](../builds/dQuietDisk/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | held red: suite run-gates evidence red at 35d0dc3f on the daily held… |
 | [TOOL-dRankedPlan-17](../builds/dRankedPlan/BACKLOG.md) | DEFERRED | MED | TOOL-dRankedPlan-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dRankedPlan-18](../builds/dRankedPlan/BACKLOG.md) | DEFERRED | MED | TOOL-dRankedPlan-6 | 2026-10-26 | A PLAN REVIEW'S FINDINGS HAVE NO DISPOSAL ROUTE. review.dispose… |
+| [TOOL-dReboundCard-1](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | the unattended driver's --plan <slug> takes 14.1 s on node d against… |
+| [TOOL-dReboundCard-2](../builds/dReboundCard/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | handoff.py render --framed-by and placement.py place --agent read the… |
+| [TOOL-dReboundCard-3](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | handoff.py render --for <role> with --read <key> writes the reads: list… |
+| [TOOL-dReboundCard-4](../builds/dReboundCard/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | scratch-guard's tree deny, renderOrientationDeny, names cd <tree> &&… |
 | [TOOL-dRemeasuredRender-2](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | LOW | — | 2026-10-11 | the location-probe scanner does not see a probe whose cd <dir> carries… |
 | [TOOL-dRemeasuredRender-3](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | inherited red: leg lexicon naming predicates red at 9b743831,… |
 | [TOOL-dRemeasuredRender-4](../builds/dRemeasuredRender/BACKLOG.md) | OPEN | HIGH | — | 2026-10-11 | inherited red: leg playbook render wiring red at 9b743831, introduced… |
