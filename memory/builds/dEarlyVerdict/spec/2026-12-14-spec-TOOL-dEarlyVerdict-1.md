@@ -1,11 +1,13 @@
 # TOOL-dEarlyVerdict-1 — the commit-msg hook refuses a `Red-fix:` trailer whose value names no leg of the staged leg manifest, by the routed-commits RANGE half's own predicate
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyVerdict-1-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-1-deviation-1.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-deviation-1.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md) | disposition | — |
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md) | log | TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md) | widen | — |

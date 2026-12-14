@@ -64,6 +64,20 @@ manifest, are violations that say so, and the grader's summary line counts the a
 `<n> red-fix`. A commit that names a unit as well is routed by its unit as ever, and its trailer is
 still graded against the limits.
 
+The trailer is graded at the commit that writes it, too. Where a message holds a `Red-fix:` line,
+the `commit-msg` hook runs `routed_commits.py --red-fix-message` over it, asking the push's question
+of the message and the index. It grades only a message that names no unit and a commit that stages
+a path under `ROUTED_PATHS`, as the push does, and reads the manifest the index holds. A value that
+names no leg, such as `Red-fix: docs (the stale anchor)`, is refused, and the commit is not made:
+
+```text
+routed-commits FAILED — `Red-fix: docs (the stale anchor)` names no leg of tools/gate-legs.json at the index
+```
+
+The hook lets the commit through, and says so, where the kit or a python launcher is missing or the
+verb cannot run; the push still grades the trailer then. A message with no `Red-fix:` line starts no
+python, and a merge's message is not graded at the commit.
+
 The grader finds the manifest by the conf key `LEG_MANIFEST` of `.memory-tree.conf`. With the key
 blank it falls back to `gate-legs.json` beside the run-gates kit installed beside the memory-tree
 kit. Where no such kit resolves inside the repository, a lane commit is a violation that reads
@@ -229,3 +243,6 @@ With the key `off` both still print, and both can still red.
   path-less commit should carry the trailer at all: nothing refuses it at commit time.
 - A leg manifest moved since a `Red-fix:` commit is looked for at the path `HEAD`'s conf names, and
   reads as absent.
+- The `commit-msg` hook's grading does not read the switch or the limits, which the push grades. It
+  does not see a merge's message, a commit made with `--no-verify`, a message whose comment character
+  is not `#`, or a cleanup mode that keeps comment lines.

@@ -10,6 +10,7 @@ must name a unit id whose spec existed at that commit's first parent.
     python routed_commits.py --newest-unit <range> [<path>]  # the newest unit id <range>'s commits
                                                       # attribute, those touching <path> alone if named
     python routed_commits.py --red-fix-limits <rev>   # one `Red-fix:` commit against the lane's limits
+    python routed_commits.py --red-fix-message <file> # a message's `Red-fix:` values, at the commit-msg hook
     python routed_commits.py --selftest               # the arms, over scratch repositories
 
 THE RANGE. `$GATE_PUSH_BASE..HEAD` (RANGE) when that variable is set, not all zeros, and names a
@@ -37,7 +38,12 @@ with no such kit inside the repository, and a commit holding no manifest are vio
 key `bar.inline-red-fixes` gates the pushed RANGE and never the history: off, a `Red-fix:` commit in
 RANGE is `names no unit`, and WHOLE still admits it, so turning the key off reds nothing that
 landed. The key is read once, by `read_lane_state`, and only when a RANGE commit is a candidate; a
-history with no trailer costs no spawn it did not cost before.
+history with no trailer costs no spawn it did not cost before. `--red-fix-message <file>`, which the
+`commit-msg` hook runs where a message holds a `Red-fix:` line, asks the same `check_red_fix_legs` of
+a message not yet committed (TOOL-dEarlyVerdict-1): only where it names no unit and the index stages
+a path under `ROUTED_PATHS`, against the manifest the index holds. Exit 0 admitted or not graded, 1 a
+value naming no leg or a manifest that does not read, 2 a refusal. It reads neither the lane key nor
+the limits, which the push grades.
 
 THE LANE'S LIMITS (TOOL-aNimbleMend-10). Every non-merge commit of each population carrying a
 `Red-fix:` trailer, whether or not it names a unit, is graded against four limits, and a finding
@@ -169,16 +175,20 @@ class Refusal(Exception):
     """S7: the leg cannot give an answer worth reading. Exit 2, never a reassuring zero."""
 
 
-def run_git(repo, *args, stdin: bytes | None = None, may_fail: bool = False):
+def run_git(repo, *args, stdin: bytes | None = None, may_fail: bool = False, index=None):
     """One pinned git call in `repo`, its stdout as bytes; None on failure when `may_fail`.
 
     Its env is `build_git_env` less `tree_lib.GIT_ENV_LEAKS`, the kit's one list, `GIT_NAMESPACE`
     included (TOOL-dTrueNorth-26 S1): every call here names its repository explicitly, so dropping the
     variables a hook exports is always correct, and it is what keeps a self-test fixture from reading
-    the real repository when the bar runs inside a hook."""
+    the real repository when the bar runs inside a hook. `index`, where given, is set back as
+    `GIT_INDEX_FILE` after that drop, so a caller reading the index a hook was handed names it
+    (TOOL-dEarlyVerdict-1 S2)."""
     with GIT_SPAWN_LOCK:
         GIT_SPAWNS[0] += 1
     env = {k: v for k, v in build_git_env().items() if k not in GIT_ENV_LEAKS}
+    if index:
+        env["GIT_INDEX_FILE"] = str(index)
     argv = ["git", "--no-replace-objects", "-c", "log.showSignature=false", "-C", str(repo), *args]
     proc = subprocess.run(argv, input=stdin, capture_output=True, env=env)
     if proc.returncode != 0:
@@ -277,15 +287,15 @@ def test_routed_path(path: str, entries: list):
     return None
 
 
-def read_blob_batch(repo, names: list) -> dict:
+def read_blob_batch(repo, names: list, index=None) -> dict:
     """`{name: the blob's bytes, or None}` for every object name of `names`, in ONE `git cat-file --batch`
     and no call for an empty list. None where the answer is not a blob with a size, a body of another
     type skipped so the next header is read where it starts. A stream that ends early is a Refusal
-    (TOOL-aTemperedLane-1 S3)."""
+    (TOOL-aTemperedLane-1 S3). `index` is `run_git`'s, so a `:<path>` name reads that index."""
     names = list(dict.fromkeys(names))
     if not names:
         return {}
-    raw = run_git(repo, "cat-file", "--batch", stdin="".join(f"{n}\n" for n in names).encode("utf-8"))
+    raw = run_git(repo, "cat-file", "--batch", stdin="".join(f"{n}\n" for n in names).encode("utf-8"), index=index)
     got, pos = {}, 0
     for name in names:
         end = raw.find(b"\n", pos)
@@ -485,6 +495,25 @@ def resolve_leg_manifest(repo, conf: dict) -> str:
         return beside.resolve().relative_to(pathlib.Path(repo).resolve()).as_posix()
     except (LookupError, OSError, ValueError):
         return ""
+
+
+def check_red_fix_legs(values, body, manifest, where) -> str:
+    """'' when every value of `values` is a leg name of the manifest `body` holds; else the violation
+    the RANGE half prints. `body` None, or not a leg manifest by `parse_leg_names`, is a manifest that
+    does not read. `where` is the place the manifest was read, `that commit` or `the index`
+    (TOOL-dEarlyVerdict-1 S1): the RANGE half's candidate loop and `--red-fix-message` both ask it."""
+    if not manifest:
+        return f"its `{RED_FIX_TRAILER}:` trailer cannot be checked: LEG_MANIFEST is blank"
+    try:
+        names = None if body is None else parse_leg_names(body.decode("utf-8", "replace"))
+    except ValueError:
+        names = None                            # not a leg manifest: read as absent
+    if names is None:
+        return f"its `{RED_FIX_TRAILER}:` trailer cannot be checked: no leg manifest reads at {manifest} in {where}"
+    strays = [v for v in values if v not in names]
+    if strays:
+        return f"`{RED_FIX_TRAILER}: {strays[0]}` names no leg of {manifest} at {where}"
+    return ""
 
 
 def read_guarded_paths():
@@ -702,25 +731,11 @@ def check_routed_commits(repo, env) -> tuple:
         if candidates:
             # TOOL-aNimbleMend-8 S6: each candidate's manifest, in ONE batched read made only when a
             # candidate exists. Every value a leg name at its own commit admits; anything else says so.
-            legs = {}
-            if manifest:
-                bodies = read_blob_batch(repo, [f"{c['sha']}:{manifest}" for c in candidates])
-                for c in candidates:
-                    body = bodies[f"{c['sha']}:{manifest}"]
-                    if body is None:
-                        continue                # `missing`: no manifest at that commit
-                    try:
-                        legs[c["sha"]] = parse_leg_names(body.decode("utf-8", "replace"))
-                    except ValueError:
-                        pass                    # not a leg manifest: read as absent
+            bodies = read_blob_batch(repo, [f"{c['sha']}:{manifest}" for c in candidates]) if manifest else {}
             for c in candidates:
-                names = legs.get(c["sha"])
-                strays = [v for v in c["red_fix"] if names is not None and v not in names]
-                if names is None:
-                    violations.append((c, [], f"its `{RED_FIX_TRAILER}:` trailer cannot be checked: " + (
-                        f"no leg manifest reads at {manifest} in that commit" if manifest else "LEG_MANIFEST is blank")))
-                elif strays:
-                    violations.append((c, [], f"`{RED_FIX_TRAILER}: {strays[0]}` names no leg of {manifest} at that commit"))
+                why = check_red_fix_legs(c["red_fix"], bodies.get(f"{c['sha']}:{manifest}"), manifest, "that commit")
+                if why:
+                    violations.append((c, [], why))
                 else:
                     red_fix_n += 1
         # TOOL-aNimbleMend-10 S1: every non-merge `Red-fix:` commit of the population against the lane's
@@ -1370,6 +1385,69 @@ def run_selftest() -> int:
             and policy_get not in pathlib.Path(__file__).read_text(encoding="utf-8"),
             "TOOL-aNimbleMend-8 AC6 the policy read lives once, in tree_lib, the override door calls it, and "
             "this file spells no policy reader of its own")
+
+        # ---- TOOL-dEarlyVerdict-1 AC3-AC6: `--red-fix-message` over a fixture whose index stages a routed
+        # change, each message a file. The index is named through GIT_INDEX_FILE, as the commit-msg hook
+        # hands it, and restored after by the join's `set_env_aside`. Against a module with no verb every
+        # call exits 2 for an unknown argument, and every arm here reads RED.
+        import deviation_join  # noqa: E402  the join's core, a sibling: its one environment holder
+
+        def run_message_verb(repo, msg: str, index) -> tuple:
+            path = root / "rfmsg.txt"
+            path.write_bytes(msg.encode("utf-8"))
+            here, said = os.getcwd(), io.StringIO()
+            os.chdir(repo)
+            try:
+                with deviation_join.set_env_aside(GIT_INDEX_FILE=str(index)), contextlib.redirect_stdout(said):
+                    rc = main(["routed_commits.py", "--red-fix-message", str(path)])
+            finally:
+                os.chdir(here)
+            return rc, said.getvalue()
+
+        rf_msgs = {"m1": "fix: a\n\nRed-fix: leg one (the detail)\n", "m2": "fix: a\n\nRed-fix: leg one\n",
+                   "m3": "fix: a\n\nRed-fix: leg one\nRed-fix: leg nine\n",
+                   "m4": "fix: a\n\nRed-fix: leg nine\n\nPass: none\n",
+                   "m5": "TOOL-tFix-1: fix a\n\nRed-fix: leg one (the detail)\n"}
+        repo, s = build_fixture(root, "rfmsg", [
+            {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n', "src/a.txt": "0\n"}}])
+        set_fixture_conf(repo, LEG_MANIFEST="legs.json")
+        index = repo / ".git" / "index"
+        (repo / "src").mkdir()
+        (repo / "src" / "a.txt").write_bytes(b"a\n")
+        run_git(repo, "read-tree", "HEAD", index=index)
+        run_git(repo, "add", "src/a.txt", index=index)
+        got = {k: run_message_verb(repo, m, index) for k, m in rf_msgs.items()}
+        said = "\n".join(f"{k}: rc {rc} · {out.strip()}" for k, (rc, out) in got.items())
+        print_arm(got["m1"][0] == 1 and f"{SAY} FAILED — `{RED_FIX_TRAILER}: leg one (the detail)` names no leg of "
+            "legs.json at the index" in got["m1"][1],
+            "TOOL-dEarlyVerdict-1 AC3 a `Red-fix:` value with a parenthesised detail is refused, exit 1, naming it, "
+            "the manifest and the index", said)
+        print_arm(got["m2"][0] == 0 and "1 value(s), each a leg of legs.json in the index" in got["m2"][1]
+            and got["m3"][0] == 1 and f"`{RED_FIX_TRAILER}: leg nine`" in got["m3"][1]
+            and got["m4"][0] == 0 and f"no {RED_FIX_TRAILER}: trailer in the final trailer block" in got["m4"][1],
+            "TOOL-dEarlyVerdict-1 AC4 a leg admits, every value of one block is graded, and a body line above the "
+            "final trailer block is no trailer", said)
+        (repo / "notes.txt").write_bytes(b"n\n")
+        run_git(repo, "reset", "-q", "HEAD", "--", "src/a.txt", index=index)
+        run_git(repo, "add", "notes.txt", index=index)
+        unrouted = run_message_verb(repo, rf_msgs["m1"], index)
+        print_arm(got["m5"][0] == 0 and "names TOOL-tFix-1" in got["m5"][1]
+            and unrouted[0] == 0 and "stages no path under ROUTED_PATHS" in unrouted[1],
+            "TOOL-dEarlyVerdict-1 AC5 a unit-naming message and one staging no routed path are not graded, as the "
+            "RANGE half reads neither", said + f"\nunrouted: rc {unrouted[0]} · {unrouted[1].strip()}")
+        run_git(repo, "reset", "-q", "HEAD", "--", "notes.txt", index=index)
+        run_git(repo, "add", "src/a.txt", index=index)
+        (repo / "legs.json").write_bytes(b'[{"name": "leg two"}]\n')
+        run_git(repo, "add", "legs.json", index=index)
+        moved = run_message_verb(repo, rf_msgs["m2"], index)
+        alt = root / "rfalt-index"
+        run_git(repo, "read-tree", "HEAD", index=alt)
+        run_git(repo, "add", "src/a.txt", index=alt)
+        other = run_message_verb(repo, rf_msgs["m2"], alt)
+        print_arm(moved[0] == 1 and f"`{RED_FIX_TRAILER}: leg one` names no leg of legs.json at the index" in moved[1]
+            and other[0] == 0 and "each a leg of legs.json in the index" in other[1],
+            "TOOL-dEarlyVerdict-1 AC6 the manifest is the one the named index stages, never HEAD's or the working "
+            "tree's", f"staged: rc {moved[0]} · {moved[1].strip()}\nalt: rc {other[0]} · {other[1].strip()}")
 
         # ---- TOOL-aNimbleMend-10 AC1-AC5 AC7: the inline lane's limits. One history, c1 before the cutoff
         # and trailer-free, c2 inside every limit, c3 to c7 one commit per limit; each fix names the unit,
@@ -2068,9 +2146,48 @@ def main(argv: list) -> int:
             for found in over:
                 print(f"  {fix['sha'][:8]} {fix['subject']} — {found}")
             return 1
+        if len(args) == 2 and args[0] == "--red-fix-message":
+            # TOOL-dEarlyVerdict-1 S3: the RANGE half's own question of a message not yet committed, at
+            # the commit-msg hook: its `Red-fix:` values, graded only where it names no unit and stages a
+            # routed path, against the manifest the index holds. Each exit is the first that applies.
+            index = os.environ.get("GIT_INDEX_FILE") or None
+            if index and not os.path.isabs(index):
+                index = str(repo / index)       # git starts a hook at the repository top
+            try:
+                raw = pathlib.Path(args[1]).read_bytes()
+            except OSError as exc:
+                raise Refusal(f"--red-fix-message {args[1]} does not read: {exc}") from None
+            said = run_git(repo, "interpret-trailers", "--parse", stdin=raw).decode("utf-8", "replace").split("\n")
+            values = [m.group(1).strip() for ln in said if (m := re.match(r"(?i)^red-fix[ \t]*:[ \t]*(.*)$", ln.rstrip("\r")))]
+            values = [v for v in values if v]
+            if not values:
+                print(f"{SAY}: red-fix message · no {RED_FIX_TRAILER}: trailer in the final trailer block")
+                return 0
+            conf = load_conf(repo)
+            tracked = [p for p in run_git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD").decode("utf-8", "replace").split("\0") if p]
+            entries, _cutoff, families, _memory_root, _waived = check_conf(conf, tracked)
+            kept = run_git(repo, "stripspace", "--strip-comments", stdin=raw).decode("utf-8", "replace")
+            subject = " ".join(ln.strip() for ln in kept.replace("\r\n", "\n").split("\n\n", 1)[0].split("\n") if ln.strip())
+            passes = [m.group(1).strip() for ln in said if (m := re.match(r"(?i)^pass[ \t]*:[ \t]*(.*)$", ln.rstrip("\r")))]
+            ids = derive_attribution({"subject": subject, "trailers": {"Pass": passes}}, "union", build_id_re(families))
+            if ids:
+                print(f"{SAY}: red-fix message · names {' '.join(ids)}, so its trailer is not read, as the RANGE half reads it")
+                return 0
+            staged = run_git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", index=index)
+            if not any(test_routed_path(p, entries) for p in staged.decode("utf-8", "replace").split("\0") if p):
+                print(f"{SAY}: red-fix message · stages no path under ROUTED_PATHS, so its trailer is not graded")
+                return 0
+            manifest = resolve_leg_manifest(repo, conf)
+            body = read_blob_batch(repo, [":" + manifest], index=index)[":" + manifest] if manifest else None
+            why = check_red_fix_legs(values, body, manifest, "the index")
+            if why:
+                print(f"{SAY} FAILED — {why}")
+                return 1
+            print(f"{SAY}: red-fix message · {len(values)} value(s), each a leg of {manifest} in the index")
+            return 0
         if args:
             print(f"{SAY}: unknown arguments {' '.join(args)}; the verbs are none, --newest-unit <range> [<path>], "
-                  f"--red-fix-limits <rev> and --selftest")
+                  f"--red-fix-limits <rev>, --red-fix-message <file> and --selftest")
             return 2
         rc, lines = check_routed_commits(repo, os.environ)
     except Refusal as exc:

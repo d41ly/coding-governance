@@ -29,3 +29,14 @@ anchor-ref: refs/heads/main
 base: 527e0c25c343d626cf793e5531dd115abfce5469
 
 ## Parked
+
+2026-12-14T15:01:46Z dispatch · item 35c5a841 TOOL-dEarlyVerdict-1 · reason tools/memory-tree/routed_commits.py .githooks/commit-msg tools/memory-tree/transition-audit.test.sh tools/memory-tree/README.md help/red-fix-lane.md
+
+2026-12-14T15:02:17Z brief · item TOOL-dEarlyVerdict-1 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+2026-12-14T15:20:14Z budget · frozen · 8 unit(s) · 20
+2026-12-14T15:20:14Z draw · re-dispatch · TOOL-dEarlyVerdict-1 · 1/20 · 20261214T152014Z-007aac
+
+2026-12-14T15:20:14Z dispatch · item 35c5a841 TOOL-dEarlyVerdict-1 · reason memory/LIVE.md memory/builds/dEarlyVerdict/README.md memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md memory/map/generated/symbols.json
+2026-12-14T15:29:14Z draw · re-dispatch · TOOL-dEarlyVerdict-1 · 2/20 · 20261214T152914Z-60444c
+
+2026-12-14T15:29:14Z dispatch · item 35c5a841 TOOL-dEarlyVerdict-1 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-1-1-acceptance-ledger.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-1.md

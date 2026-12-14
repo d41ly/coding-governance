@@ -10093,6 +10093,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_red_fix_legs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "check_red_fix_limits",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
