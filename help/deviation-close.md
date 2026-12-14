@@ -62,6 +62,44 @@ The harness logs `fold: ordered`, or `fold: none —` with the reason: nothing c
 sha that names no commit, or a spec outside the build folder. The build folder is read once from the
 spec path, `<prefix>builds/<slug>/`, so a spec path that opens at `builds/` is inside it too.
 
+## The fold verb
+
+A fold that changes only the spec's header and its revision log needs no agent. The memory-tree
+kit's record factory makes it as one command:
+
+```text
+python <prefix>/memory-tree/build_records.py fold <record> [<record> ...] [--says <text>] [--root <dir>]
+```
+
+It reads each deviation record and finds the one spec under the records' build's `spec/` whose H1
+defines their unit. It bumps the status header's rev and date and appends one entry after the last
+line of the Revision log:
+
+```text
+- rev-<N+1> · <date> · <scope> · fold: <clause>, per <stem>[, <stem>]; no design change.
+```
+
+The date is the newest record's file-name date, never the clock, so a fold run on a later day
+writes the same bytes. The scope is the `§`, `AC` and `S` tokens of the records' `Departs from`
+tails, or the Revision log's own section number where no tail holds one. The clause is `--says`, one
+line, or `the spec already carries each record's After`. The entry wraps at 98 characters with a
+two-space indent. The verb writes no other byte, keeps the file's line ending, commits nothing and
+renders no index: you commit the spec, and `gen_build_index.py --write` renders its records region.
+
+It takes only a record reading `Hand-off: spec-revised` with `Risk` editorial or additive. That
+hand-off says the spec's text already moved, so the fold rewrites no section. Every line it prints
+opens `build-records: fold · `, and it exits:
+
+| Exit | Line | Meaning |
+|---|---|---|
+| 0 | `<spec> · rev-<N> -> rev-<N+1> · per <stem>` | folded |
+| 1 | `<record> · the spec writer folds it · Hand-off <h>, Risk <r>: the fold rewrites a section` | any other record: the spec writer folds it |
+| 2 | `<record or spec> · refused · <why>` | a malformed record, records of two units, builds or revisions, no spec or two, a header rev other than the departed one, a log naming only some of the stems, or a `--says` that is blank or spans lines |
+| 3 | `<record> · already folded · <spec> section <n> names <stem>` | a retry: every stem is already in the log |
+
+Every exit but 0 writes nothing. The verb does not check that the spec already carries each
+record's `After`, nor the record's approval.
+
 ## A record the fold never reached
 
 The `routed commits name a specced unit` leg hosts the deviation join, and at the close's bar and the

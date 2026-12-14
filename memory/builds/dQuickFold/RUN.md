@@ -33,3 +33,10 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T14:40:04Z brief · item TOOL-dQuickFold-1 · reason f3f55d80490e memory/builds/dQuickFold/prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md
 
 2026-12-14T14:41:41Z dispatch · item fa81982f TOOL-dQuickFold-1 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md help/deviation-close.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-1.md
+2026-12-14T15:01:46Z budget · frozen · 4 unit(s) · 12
+2026-12-14T15:01:46Z draw · re-dispatch · TOOL-dQuickFold-1 · 1/12 · 20261214T150146Z-6fe06e
+
+2026-12-14T15:01:46Z dispatch · item 2c3422d5 TOOL-dQuickFold-1 · reason memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-1-1-acceptance-ledger.md
+2026-12-14T15:04:07Z draw · re-dispatch · TOOL-dQuickFold-1 · 2/12 · 20261214T150407Z-46b415
+
+2026-12-14T15:04:07Z dispatch · item 2c3422d5 TOOL-dQuickFold-1 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md help/deviation-close.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-1.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-1-1-acceptance-ledger.md

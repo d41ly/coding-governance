@@ -7853,6 +7853,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_fold_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_fold_refused",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -14906,6 +14911,11 @@
       "id": "derive_fold_files",
       "kind": "function",
       "file": "tools/playbook/tag_bundle.py"
+    },
+    {
+      "id": "derive_fold_line",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "derive_folded_text",
@@ -27681,6 +27691,11 @@
       "id": "read_fold_cutoff",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_fold_spec",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "read_foreign_field",
@@ -53016,6 +53031,11 @@
       "id": "write_spec_cache",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "write_spec_fold",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "write_specimen",
