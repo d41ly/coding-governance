@@ -66,11 +66,11 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFr
 | [TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building](spec/2026-12-14-spec-TOOL-dFreeFlow-2.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch](spec/2026-12-14-spec-TOOL-dFreeFlow-3.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-14 |
-| [TOOL-dFreeFlow-13 — the render route hands `build.divergence` to every role whose text cites it, and the catalogue checker reds a cited policy key that a route does not hand](spec/2026-12-14-spec-TOOL-dFreeFlow-13.md) | 5 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
-| [TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule](spec/2026-12-14-spec-TOOL-dFreeFlow-14.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dFreeFlow-13 — the render route hands `build.divergence` to every role whose text cites it, and the catalogue checker reds a cited policy key that a route does not hand](spec/2026-12-14-spec-TOOL-dFreeFlow-13.md) | 5 | 2 | INPROGRESS | rev-2 | 2026-12-14 |
+| [TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule](spec/2026-12-14-spec-TOOL-dFreeFlow-14.md) | 6 | 2 | SPECCED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 57 bound to this build, across 4 record folder(s).
+Records: 63 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,7 +104,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-4-fold.md`, `2026-12-14-prompt-TOOL-dFreeFlow-4-4-spec-writer.md` and 30 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dFreeFlow-4-fold.md`, `2026-12-14-prompt-TOOL-dFreeFlow-4-4-spec-writer.md` and 36 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 5 more under build/ |
 | red-fix | `2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` and 1 more under build/ |

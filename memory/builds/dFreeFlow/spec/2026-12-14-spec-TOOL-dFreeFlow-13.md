@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-13 — the render route hands `build.divergence` to every role whose text cites it, and the catalogue checker reds a cited policy key that a route does not hand
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 5
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
@@ -13,6 +13,8 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-4-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-4-builder.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-13-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-5-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-13-6-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-6-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-brief.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-fold.md) | research | — |
 
@@ -143,7 +145,9 @@ R17 runs after R16 in `check_roles` (`tools/roles/check_roles.py@9559d38b:999`).
   <slot> as stage <key>, whose text cites the policy key `<k>`, and this harness never spells it`. An
   unheld harness is R9's note and is not graded here.
 - **The both-ways half.** One defect per member of `lib.HANDED_POLICY_KEYS` that names no catalogue
-  key, and one per member that no citation names, each against `tools/roles/roles_lib.py`.
+  key, and, for a member that names one, one defect where no citation names it, each against
+  `tools/roles/roles_lib.py`. The uncited arm is an `elif` after the catalogue arm: a member naming no
+  catalogue key is uncited by construction, so it takes the one defect, not two.
 - **The summary.** The segment `R17 <c> citation(s) over <r> route(s)`, where `c` is the citation
   count and `r` is the number of routes graded: one render route per citation, plus each graded
   workflow per citation.
@@ -207,6 +211,10 @@ committed are not touched, and R16 grades their markers as before.
 - `tools/roles/README.md`
 - `tools/policy/unscanned-readers.txt`
 - `help/roles.md`
+- `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator with
+  `read_register_field` and `render_policy_blocks` added and `read_layer_tags` removed: the freshness
+  assertion of the `codebase-map coverage + freshness` leg, which the pre-commit hook runs, reds a
+  stale one.
 
 ### Alternatives rejected
 
@@ -233,7 +241,8 @@ committed are not touched, and R16 grades their markers as before.
 - security — no new write path or surface. The block is a policy value the renderer reads at the
   landed revision and writes as authored text.
 - perf / scale — the render adds one policy read per handed key a role cites, and none for any other
-  role. R17 renders each gov role's text once more; `roles catalogue` has a ceiling of 120 seconds.
+  role. R17 renders each gov role's text once more; `roles catalogue` has a ceiling of
+  120 seconds, declared at tools/gate-legs.json@efb03a53:1657.
 - error / empty / loading states — no policy kit: no block, and R17 unarmed with a note. A refused
   policy read: `RolesError`, as today. A tuple member naming no catalogue key: an R17 defect.
 - observability — the block's heading names the key; R17's summary segment counts citations and
@@ -316,7 +325,7 @@ and prints each defect holding `R17`, each note holding `R17`, and the summary l
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles adopter self-test` · `spawn-guard self-test` · `policy fixtures` · `unattended-build self-test` · `policy check` · `docs`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles adopter self-test` · `spawn-guard self-test` · `policy fixtures` · `unattended-build self-test` · `policy check` · `docs` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms`
 
 `roles catalogue` runs R17 over the repository. `roles adopter self-test` holds the new arms.
 `spawn-guard self-test`, `policy fixtures` and `unattended-build self-test` are the legs whose guards
@@ -324,6 +333,8 @@ name `tools/roles/handoff.py`, `tools/roles/roles_lib.py`, `tools/roles/check_ro
 `tools/policy/`. All four self-test legs run outside any pass. The close runs the suites of the roles
 and policy kits directly, as the brief's gates say, and `spawn-guard self-test` is a slow suite, run
 only on the owner's typed opt-in. `policy check` grades the unscanned row. `docs` grades the pages.
+`codebase-map coverage + freshness` grades the re-rendered `memory/map/generated/symbols.json`, and
+`recall floor` and `recall floor arms` are the legs whose guards name it.
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC2 AC3 · a fixture committing `build.divergence = "hand-back"` whose `gov-builder` render carries the block naming `hand-back` and whose `gov-tester` render carries none; red with the `render_policy_blocks` call removed from `render_handoff` · FLOOR_ASSERTIONS +2
 New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 AC6 AC7 · `check_roles.py` over a fixture holding the policy kit and a stub harness at each of the two harness paths, each spelling the key: clean, then the fixture's tuple emptied, then one stub's spelling removed, then an uncited member added; red with R17's halves removed · FLOOR_ASSERTIONS +4
@@ -339,6 +350,13 @@ none
 - rev-1 · 2026-12-14 · initial draft from the promotion brief
   `2026-12-14-prompt-TOOL-dFreeFlow-13-brief`, item H1 (review id 4), grounded at `a16aceacb`, whose
   tools equal `71634bc75`.
+- rev-2 · 2026-12-14 · §4 Files touched · folds `2026-12-14-build-TOOL-dFreeFlow-13-deviation-6`
+  (additive): the list gains `memory/map/generated/symbols.json`, which the pass re-renders, and §7
+  gains the three legs that grade or guard it; and §5 pins the `roles catalogue` ceiling to the leg
+  manifest's line, for the pinned-facts arm.
+- rev-2 · 2026-12-14 · §4 "R17" · folds `2026-12-14-build-TOOL-dFreeFlow-13-deviation-7`
+  (editorial): the both-ways half reads the uncited arm only for a member that names a catalogue key,
+  so AC7's tuple prints exactly two defects. No criterion's observation moves.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 6
+**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-14-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-14-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md) | research | — |
 
@@ -224,10 +226,10 @@ and its fold. A fold beside the next dispatch therefore never waits on it.
 
 ### M3 — the spec writer's budget, and the growth rule (S4, S5)
 
-**The budget (S4).** The static block measures 9306 bytes at `71634bc75`, front matter and carriage
-returns removed (PINNED, 2026-12-14; the review measured the same). Of that, 4419 bytes are the
-charter excerpt and 3222 the role's body (PINNED, 2026-12-14). The `budget` line becomes the measured
-bytes at the pass, read off R5's own measure. No other byte of the role moves, and its render does
+**The budget (S4).** The static block measures 9306 bytes at `71634bc75` (PINNED, 2026-12-14),
+front matter and carriage returns removed; the review measured the same.
+Of that, 4419 bytes are the charter excerpt and 3222 the role's body (PINNED, 2026-12-14). The
+`budget` line becomes the measured bytes at the pass, read off R5's own measure. No other byte of the role moves, and its render does
 not change, since `budget` does not render.
 
 **The growth rule (S5).** In R5's warn branch, a role over its budget is graded once more:
@@ -237,7 +239,7 @@ not change, since `budget` does not render.
    `budgets` module `read_cap_answer` already loaded to answer the mode, so no second copy is made.
 2. The role source's bytes are compared at the base and in the tree. The `budget:` line is dropped
    and carriage returns are removed on both sides, so raising a budget is never read as growth. A
-   source absent at the base reads 0 bytes there.
+   source absent at the base reads zero bytes there.
 3. Where the source grew, R5 adds the defect `static block is <bytes> bytes, over its <budget>-byte
    ceiling, and its source grew from <base bytes> to <bytes> bytes since <base8> (<why>): trim it or
    raise its budget`. Otherwise the `BUDGET WARN` line prints as it does today.
@@ -265,8 +267,8 @@ TOOL-dFreeFlow-14`, with these fields:
 |---|---|
 | Departs from | `TOOL-dFreeFlow-3@rev-3` [§5] |
 | Hand-off | `spec-to-code` |
-| Before | §5 risks says the role grows by about 300 bytes against its budget of 8660, and that a breach is trimmed at the close bar |
-| After | the static block was 8965 bytes at `71ac11eeb` and 9306 after unit 3; nothing was trimmed, and TOOL-dFreeFlow-14 raised the budget to the measured bytes |
+| Before | §5 risks says the role grows by about 300 bytes against its budget of 8660 (PINNED: memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-3.md@c76758a0:344), and that a breach is trimmed at the close bar |
+| After | the static block was 8965 bytes at `71ac11eeb` and 9306 after unit 3 (PINNED: memory/builds/dFreeFlow/reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md@286be885:89); nothing was trimmed, and TOOL-dFreeFlow-14 raised the budget to the measured bytes |
 | Cause | `review finding` |
 | Risk | `loosening` |
 | Follow-through | `usage spec-revised` |
@@ -432,8 +434,8 @@ The reasons for each gate not built:
 ### Alternatives rejected
 
 - **Pin `role-body` in `budgets.pinned` as M3's gate.** It needs no code, but it reds any role over
-  its budget, and the budget prices the charter excerpt too. At HEAD, gov-builder sits at 0 bytes of
-  headroom and gov-orienter at 1 (DERIVED, the rendered blocks against each `budget`). An `AGENTS.md`
+  its budget, and the budget prices the charter excerpt too. At HEAD, the rendered blocks against
+  each `budget` put gov-builder at 0 bytes of headroom and gov-orienter at 1 (DERIVED). An `AGENTS.md`
   facts edit would then red the bar for a role nobody touched. It would also change the owner's
   policy file for one cap.
 - **Carry the compare-base block inline in the roles kit.** The policy kit already carries it, and
@@ -445,8 +447,8 @@ The reasons for each gate not built:
   the dispatch could not name its path. A builder records its own spec's mismatches, and this record
   is about spec 3. The main loop already writes fold records, so the record rides that commit.
 - **A duplicated non-`Risk` field for M4's fixture.** Measured above: it is filed.
-- **Grade every build's records with S3's check.** 242 records outside the cutoff population would
-  red, from builds that never had a fold route.
+- **Grade every build's records with S3's check.** 242 records (DERIVED, the probe under M2) outside
+  the cutoff population would red, from builds that never had a fold route.
 
 ## 5. Production-readiness checklist
 
@@ -581,8 +583,8 @@ bar once after every unit is terminal.
 
 ## 8. Open questions
 
-- **F1** — Does M3 trim the spec-writer role back under 8660 bytes, or raise its budget to the
-  measured block?
+- **F1** — Does M3 trim the spec-writer role back under 8660 bytes (PINNED: tools/roles/agents/gov-spec-writer.agent.md@de295813:19),
+  or raise its budget to the measured block?
   (a) Raise the budget to the measured bytes, as unit 2 raised gov-builder's. Every line of the role
   stays, the ceiling becomes explicit, and S5 then reds any further growth under warn. The record
   handed off in §3 is `loosening`, so the close files its ask for the owner.
@@ -598,6 +600,10 @@ bar once after every unit is terminal.
 - rev-1 · 2026-12-14 · initial draft from the promotion brief `2026-12-14-prompt-TOOL-dFreeFlow-14-brief`
   and the review record `2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1`, grounded at
   `a16aceacb`.
+- rev-2 · 2026-12-14 · §4 §8 §10 · pins the seven facts the pinned-facts arm found unpinned, each on
+  its own line with its source: `9306 bytes`, `300 bytes`, `8965 bytes`, `0 bytes`, `242 records`,
+  `8660 bytes` and `8892 bytes`; M3's absent-source value is spelled `zero bytes`, a design value and
+  no measure, per 2026-12-14-prompt-TOOL-dFreeFlow-14-pins; no design change.
 
 ## 10. Reuse audit
 
@@ -616,8 +622,8 @@ check is a new function over the records the join already reads. Every arm reuse
 existing fixture: arm 51's, FF3's sliced filer, FF2 AC8's run, the cutoff plants' writer and
 `run_wf`. The recall query below found `TOOL-aSparedSpawn-14`'s growth budget beside the arms
 floors, a ratchet over refusal counts rather than role bytes, and the deviation record
-`2026-11-23-build-TOOL-dBoundRoles-26-deviation-262`'s measure of the spec writer at 8892 bytes over
-its 8660 budget, so the breach S4 closes predates unit 3, and gov-builder's and gov-orienter's
+`2026-11-23-build-TOOL-dBoundRoles-26-deviation-262`'s measure of the spec writer at 8892 bytes (PINNED: memory/builds/dBoundRoles/build/2026-11-23-build-TOOL-dBoundRoles-26-deviation-262.md@b98e1ff8:8)
+over its 8660 budget, so the breach S4 closes predates unit 3, and gov-builder's and gov-orienter's
 budgets were raised to their measures after it.
 
 Recall terms used: deviation fold spec revision rev budget role-body BUDGET WARN compare base cutoff build arm plant
