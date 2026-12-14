@@ -720,3 +720,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T14:48:11Z dispatch · item 3cefb001 TOOL-dWellOiledMachine-984 · reason help/loop.md memory/builds/dWellOiledMachine/README.md tools/loop/request.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-984.md .lexicon.conf memory/map/generated/symbols.json memory/builds/dPlacedRequest/BACKLOG.md
 
 2026-12-14T14:53:15Z brief · item TOOL-dWellOiledMachine-984 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-14T15:26:24Z draw · fix-pass · TOOL-dWellOiledMachine-984 · 97/258 · 20261214T152624Z-042715
+
+2026-12-14T15:26:24Z dispatch · item 7a9df9bd TOOL-dWellOiledMachine-984 · reason tools/run-gates/selftest-budgets.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md memory/builds/dWellOiledMachine/README.md memory/LIVE.md memory/backlog/TOOL.md
+
+2026-12-14T15:26:24Z fix-of · item 7a9df9bd TOOL-dWellOiledMachine-984 · reason leg:every held leg is budgeted, every budget row resolves
+
+2026-12-14T15:47:32Z fix-pass · item TOOL-dWellOiledMachine-984 · reason reds 0 · CONVERGED
