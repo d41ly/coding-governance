@@ -16,6 +16,8 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-4-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-14-5-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-5-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-14-6-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-6-builder.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md) | research | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-pins.md) | research | — |
 
