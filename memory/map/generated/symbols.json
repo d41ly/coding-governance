@@ -7358,6 +7358,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "check_deviation_path",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "check_dir_lock_stale",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -26841,6 +26846,11 @@
       "id": "read_ctags_defs",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "read_cutoff_builds",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
     },
     {
       "id": "read_cutoff_key",

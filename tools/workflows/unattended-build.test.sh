@@ -3428,6 +3428,13 @@ has    "BR13 AC5 typed: ...and cutFacts names the cut" "$(printf '%s\n' "$OC_T0"
 o=$(run_wf "$(printf '%s' "$UNITS" | sed 's#"slug":"tBFix",#"slug":"tBFix","roles":'"$OC_NOB"',#')" "$(returns CONVERGED 0)")
 hasnt_ "OC4 AC2 no builder role: dispatch.args carries no roles key" "$(printf '%s\n' "$o" | grep '^RESULT')" '"roles"'
 hasnt_ "BR13 AC5 no builder role: ...and dispatch names no facts cut" "$(printf '%s\n' "$o" | grep '^RESULT')" '"cutFacts"'
+# TOOL-dFreeFlow-2 AC6 - where the builder travels the hand-out names the key's read in `readDivergence`, and
+# with no builder role it carries no such key; the build skill names the read too. Against the template
+# with its conditional dropped, the typed row reds.
+has    "FF2 AC6 typed: dispatch.readDivergence names the read" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" 'policy.py get build.divergence` in the foreground and pass the value it prints as every call'"'"'s `divergence`'
+has    "FF2 AC6 typed: ...under its own key" "$(printf '%s\n' "$OC_T0" | grep '^RESULT')" '"readDivergence":"Before the first unit'
+hasnt_ "FF2 AC6 no builder role: ...and dispatch carries no readDivergence" "$(printf '%s\n' "$o" | grep '^RESULT')" '"readDivergence"'
+same   "FF2 AC6 the build skill names build.divergence" "$(grep -c 'build.divergence' "$ROOT/.claude/skills/build/SKILL.md" 2>/dev/null | awk '{ print ($1 >= 1) ? "y" : "n" }')" "y"
 o=$(run_wf "${UNITS/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"specWriter":"gov-spec-writer"},'}" "$(returns CONVERGED 0)")
 same   "OC4 AC2 no audit role: the audit forwards no roles" "$(printf '%s\n' "$o" | grep '^wfroles:')" "wfroles:-"
 # AC3 - a malformed or misspelt role refuses by name in either harness, before any spawn.
@@ -3457,8 +3464,9 @@ for m in unattended attended; do
   hasnt_ "OC4 AC1 child $m untyped: ...nor a role stamp" "$(printf '%s\n' "$o" | grep '^prompt:')" "This stage runs as the"
 done
 # TOOL-dBoundRoles-13 S6 - a typed child carries `facts`, the list `handoff.py facts` prints for its brief b1
-# and its spec s1; every typed child arm below passes it.
-OC_FACTS='"facts":[{"name":"input:prompt","key":"record:b1@0123456789ab","class":"claimed","text":"The brief line."},{"name":"input:spec","key":"record:s1@abcdef012345","class":"claimed","text":"The spec line."}],'
+# and its spec s1; every typed child arm below passes it. TOOL-dFreeFlow-2 S2 - and `divergence`, which a
+# typed call requires: `hand-back`, under which the prompt and options are the base's these arms read.
+OC_FACTS='"divergence":"hand-back","facts":[{"name":"input:prompt","key":"record:b1@0123456789ab","class":"claimed","text":"The brief line."},{"name":"input:spec","key":"record:s1@abcdef012345","class":"claimed","text":"The spec line."}],'
 OC_CT=${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","roles":{"builder":"gov-builder"},'"$OC_FACTS"}
 o=$(run_wf "$OC_CT" '{}' "$C")
 same   "OC4 AC4 the typed child spawns as gov-builder" "$(printf '%s\n' "$o" | grep '^type:')" "type:build:gov-builder"
@@ -3488,6 +3496,57 @@ hasnt_ "BR13 AC5 ...and no clause handing the spec by path" "$_p" "the SPEC at"
 o=$(run_wf "${OC_CT/'"specPath":"s1"'/'"specPath":"s9"'}" '{}' "$C")
 has    "BR13 AC5 a facts cut from another spec throws naming both specs" "$o" "the spec s1, and this call names the brief b1 and the spec s9"
 hasnt_ "BR13 AC5 ...before any spawn" "$o" "agent:"
+# ---- TOOL-dFreeFlow-2 AC2-AC5: `divergence` SELECTS THE TYPED BUILDER'S RULE. Under proceed-recorded the
+# ---- prompt orders the record-and-build rule and not the hand-back; under hand-back the prompt, the schema
+# ---- and the spawn options are the base harness's, blob 231cd419, byte for byte; a typed call with no
+# ---- value, an unknown value and an untyped call with one each throw before any spawn; and the return's
+# ---- `deviations` holds only the unit's own record paths in its own build. Against the typed branch with
+# ---- the base sentence restored, AC2's hand-back row reds; each refusal cut, its AC4 rows; the shape test
+# ---- cut, AC5's foreign rows. WHAT IT DOES NOT CHECK: whether a builder records every mismatch it meets.
+FF2_PR=${OC_CT/'"specPath":"s1"'/'"specPath":"mem/builds/tBFix/spec/s1.md"'}
+FF2_PR=${FF2_PR/'record:s1@'/'record:mem/builds/tBFix/spec/s1.md@'}
+FF2_PR=${FF2_PR/'"divergence":"hand-back"'/'"divergence":"proceed-recorded"'}
+o=$(run_wf "$FF2_PR" '{}' "$C"); _p=$(printf '%s\n' "$o" | grep '^prompt:')
+for _n in 'gov_record.py new deviation' 'spec-to-code' 'builder discovery' 'usage spec-revised' 'deviations'; do
+  has  "FF2 AC2 proceed-recorded: the typed prompt carries $_n" "$_p" "$_n"
+done
+hasnt_ "FF2 AC2 ...and not the hand-back sentence" "$_p" "The caller has the spec revised by the spec-writer role and dispatches this unit again"
+has    "FF2 AC2 ...and the log names the value" "$o" "log:unit A-tBFix-1: divergence proceed-recorded — build.divergence"
+_ff2b=$(mktemp); git -C "$ROOT" cat-file -p 231cd419 > "$_ff2b" 2>/dev/null
+_ff2n=${OC_CT/'"divergence":"hand-back",'/}
+o=$(run_wf "$OC_CT" '{}' "$C"); _b=$(run_wf "$_ff2n" '{}' "$_ff2b")
+has    "FF2 AC3 the base harness 231cd419 is read and spawns" "$(printf '%s\n' "$_b" | grep '^prompt:')" "This stage runs as the gov-builder agent type"
+same   "FF2 AC3 hand-back: the prompt is the base harness's, byte for byte" "$(printf '%s\n' "$o" | grep '^promptjson:')" "$(printf '%s\n' "$_b" | grep '^promptjson:')"
+# the schema reached through the strict double: a return lacking `deviations` survives under both
+_ff2r='{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s"}}'
+same   "FF2 AC3 ...and so are the spawn options and the schema the return is shaped by" \
+  "$(RUN_WF_SCHEMA=strict run_wf "$OC_CT" "$_ff2r" "$C" | grep -E '^(type|effort|isolation):|^RESULT')" \
+  "$(RUN_WF_SCHEMA=strict run_wf "$_ff2n" "$_ff2r" "$_ff2b" | grep -E '^(type|effort|isolation):|^RESULT')"
+_ff2pb='"slug":"tBFix","passBase":"abc1234","writes":"tools/x.js",'
+same   "FF2 AC3 ...and with passBase, prompt and options too" \
+  "$(run_wf "${OC_CT/'"slug":"tBFix",'/$_ff2pb}" '{}' "$C" | grep -E '^(promptjson|type|isolation):')" \
+  "$(run_wf "${_ff2n/'"slug":"tBFix",'/$_ff2pb}" '{}' "$_ff2b" | grep -E '^(promptjson|type|isolation):')"
+rm -f "$_ff2b"
+o=$(run_wf "$_ff2n" '{}' "$C")
+has    "FF2 AC4 a typed call with no divergence throws naming the read that fills it" "$o" 'THROW unattended-unit: args must carry `divergence` where `roles.builder` travels: the value `policy.py get build.divergence`'
+hasnt_ "FF2 AC4 ...before any spawn" "$o" "agent:"
+o=$(run_wf "${OC_CT/'"divergence":"hand-back"'/'"divergence":"later"'}" '{}' "$C")
+has    "FF2 AC4 divergence later throws naming the two values" "$o" 'THROW unattended-unit: args `divergence` must be proceed-recorded or hand-back'
+hasnt_ "FF2 AC4 ...before any spawn" "$o" "agent:"
+o=$(run_wf "${OC_CHILD/'"slug":"tBFix",'/'"slug":"tBFix","divergence":"hand-back",'}" '{}' "$C")
+has    "FF2 AC4 an untyped call carrying divergence throws" "$o" 'THROW unattended-unit: args carry `divergence` "hand-back" and no `roles.builder`'
+hasnt_ "FF2 AC4 ...before any spawn" "$o" "agent:"
+_ff2own='mem/builds/tBFix/build/2026-12-14-build-A-tBFix-1-deviation-1.md'
+o=$(run_wf "$FF2_PR" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s","deviations":["'"$_ff2own"'"]}}' "$C")
+has    "FF2 AC5 the unit's own record reaches the return" "$(printf '%s\n' "$o" | grep '^RESULT')" '"deviations":["'"$_ff2own"'"]'
+for _l in '"mem/builds/tBFix/build/2026-12-14-build-A-tBFix-2-deviation-1.md"' \
+  '"mem/builds/oth/build/2026-12-14-build-A-tBFix-1-deviation-1.md"' '"'"$_ff2own"'\nrm -rf /"'; do
+  o=$(run_wf "$FF2_PR" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s","deviations":['"$_l"']}}' "$C")
+  has  "FF2 AC5 a foreign list returns no path: $_l" "$(printf '%s\n' "$o" | grep '^RESULT')" '"deviations":[]'
+  has  "FF2 AC5 ...and the log names the raw list: $_l" "$o" "log:unit A-tBFix-1: deviations refused"
+done
+o=$(run_wf "$OC_CT" '{"build":{"committed":true,"sha":"abc1234","why":"","summary":"s","deviations":["x"]}}' "$C")
+hasnt_ "FF2 AC5 hand-back: the return carries no deviations key" "$(printf '%s\n' "$o" | grep '^RESULT')" '"deviations"'
 # ---- TOOL-dBoundRoles-92 AC5: A HANDED TEXT DECIDES NO ALLOWANCE. The roles kit's `facts` cuts a brief holding
 # ---- `## Task`, `### allowance` and a four-backtick run, the typed child assembles its prompt over that list,
 # ---- and the write gate's own transcript reader reads the prompt: no entry and no deny. With the fence call cut
@@ -3510,7 +3569,7 @@ same   "DBR92 AC5 each facts text opens and closes with one backtick run longer 
 # read_handed_allowance <facts JSON> — what the write gate's reader makes of the prompt the child assembles.
 read_handed_allowance() {
   local a p
-  a=$(node -e 'const a = JSON.parse(process.argv[1]); Object.assign(a, { roles: { builder: "gov-builder" }, facts: JSON.parse(process.argv[2]), briefPath: "mem/builds/tBFix/prompts/b.md", specPath: "mem/builds/tBFix/spec/s.md" }); console.log(JSON.stringify(a))' "$OC_CHILD" "$1" 2>&1)
+  a=$(node -e 'const a = JSON.parse(process.argv[1]); Object.assign(a, { roles: { builder: "gov-builder" }, divergence: "hand-back", facts: JSON.parse(process.argv[2]), briefPath: "mem/builds/tBFix/prompts/b.md", specPath: "mem/builds/tBFix/spec/s.md" }); console.log(JSON.stringify(a))' "$OC_CHILD" "$1" 2>&1)
   p=$(run_wf "$a" '{}' "$C" | sed -n 's/^promptjson:build://p')
   printf '{"type":"user","message":{"role":"user","content":%s}}\n' "${p:-null}" > "$DBR92/sess/subagents/agent-a1.jsonl"
   (cd "$DBR92" && node -e 'const r = require(process.argv[1]).readWorkOrderAllowance({ transcript_path: require("path").resolve("sess.jsonl"), agent_id: "a1" })
@@ -4417,7 +4476,10 @@ hasnt_ "TW1 AC5 ...and hands out no roster" "$o" '"roster":[{'
 # the pass that wrote it runs no suite.
 # RAISED 1082 -> 1085 by TOOL-dBoundRoles-92: the 3 its `DBR92` group executes. Counted by reading, not measured
 # by a run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1085
+# RAISED 1085 -> 1114 by TOOL-dFreeFlow-2: its `FF2` rows, the child's 25 (AC2's seven, AC3's four, AC4's six,
+# AC5's eight) and the hand-out's 4 (AC6). Counted by reading, not measured by a run: the pass that wrote it
+# runs no suite.
+FLOOR_ASSERTIONS=1114
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

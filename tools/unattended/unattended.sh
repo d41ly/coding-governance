@@ -19140,6 +19140,8 @@ check_commit_message() { # commit message file
       [ -n "$p" ] || continue
       [ "$p" = "$rel" ] && continue
       case "$briefs" in *$'\n'"$p"$'\n'*) continue ;; esac
+      # TOOL-dFreeFlow-2 S5 - the pass's own deviation records, forgiven as check 23 and `pass_commit` forgive them.
+      check_deviation_path "$p" "$u" "$rel" && continue
       ok=0
       for q in $decl; do covers "$q" "$p" && { ok=1; break; }; done
       for q in ${GENERATED_INDEXES:-}; do [ "$ok" = 1 ] && break; covers "${q%%:*}" "$p" && ok=1; done

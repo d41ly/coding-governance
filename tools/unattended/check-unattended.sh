@@ -4808,6 +4808,13 @@ DSSIBS
         report "check 23 excluded $dsq for $dsunit in $f — the path its brief row names, staged by --brief rather than written by the pass"
         continue ;;
       esac
+      # TOOL-dFreeFlow-2 S5 - THE PASS'S OWN DEVIATION RECORDS, by the library predicate `--check-commit` and
+      # `pass_commit` ask too, so the selector and both graders forgive one set: a builder under
+      # build.divergence proceed-recorded commits them outside its declaration.
+      if check_deviation_path "$dsq" "$dsunit" "$f"; then
+        report "check 23 excluded $dsq for $dsunit in $f — its own deviation record, which a pass commits outside its declaration"
+        continue
+      fi
       dsok=0
       for dsp in $dsdecl; do
         # THROUGH THE LIBRARY, which normalises. A bare `case` graded the recorded spelling as a

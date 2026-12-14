@@ -323,6 +323,9 @@ verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6
 ## `help.enforce`
 Documented on [help/docs-leg.md](../docs-leg.md).
 
+## `build.divergence`
+Documented on [help/roles.md](../roles.md).
+
 ## `budgets.enforce`
 Documented on [help/size-caps.md](../size-caps.md).
 

@@ -53,19 +53,19 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 4 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-5 TOOL-dFreeFlow-6 TOOL-dFreeFlow-7 TOOL-dFreeFlow-8 TOOL-dFreeFlow-9 TOOL-dFreeFlow-10 TOOL-dFreeFlow-11 TOOL-dFreeFlow-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dFreeFlow-1 — the drag census: what slows the spec, build and review flow, measured from history and each drag disposed](spec/2026-12-14-spec-TOOL-dFreeFlow-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building](spec/2026-12-14-spec-TOOL-dFreeFlow-2.md) | 2 | 2 | INPROGRESS | rev-3 | 2026-12-14 |
+| [TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building](spec/2026-12-14-spec-TOOL-dFreeFlow-2.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-14 |
 | [TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch](spec/2026-12-14-spec-TOOL-dFreeFlow-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-12-14 |
 | [TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned](spec/2026-12-14-spec-TOOL-dFreeFlow-4.md) | 4 | 2 | SPECCED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 3 record folder(s).
+Records: 19 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -101,7 +101,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dFreeFlow-2-widen-3.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-2.md` and 1 more under build/ |
 | research | `2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py`, `2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md` |
-| logs | `2026-12-14-build-TOOL-dFreeFlow-1-1-acceptance-ledger.md` |
+| logs | `2026-12-14-build-TOOL-dFreeFlow-2-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dFreeFlow-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 8 open |
 | card ref | `refs/gov/builds/dFreeFlow/card` |
 <!-- /gen:build-routes -->

@@ -1238,6 +1238,14 @@ owner = "dShippedRelease"
 direction = "raise-loosens"
 
 [[key]]
+name = "build.divergence"
+allowed = ["proceed-recorded", "hand-back"]
+default = "proceed-recorded"
+summary = "What a typed builder does when its spec and the code disagree: builds what the spec's goal and acceptance require and records each mismatch as a deviation record in its pass commit, or returns without a commit so the spec writer revises the spec first."
+usage = 'build.divergence = "hand-back"'
+owner = "dFreeFlow"
+
+[[key]]
 name = "kits.cadence"
 allowed = ["every-landing", "daily", "weekly", "owner-cut"]
 default = "weekly"

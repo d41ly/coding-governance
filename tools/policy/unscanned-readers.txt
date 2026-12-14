@@ -4,3 +4,4 @@
 # it as read. A row the scan now reads, a path not tracked, a path the scan reads, a key no catalogue
 # row names and a key on two rows are each a finding. Withheld from installs by this kit's kit.toml.
 deviation.approval memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-deviations.py the chain applies the approval route in this instrument at the value PLAY-dClosedLoop-4 fixed, author-recorded; no tracked code passes the key to a policy reader
+build.divergence .claude/skills/build/SKILL.md the main loop runs policy.py get build.divergence before the first unit dispatch, as the build skill's step 3 orders, and passes the printed value to the unit harness as `divergence`; no tracked code calls the reader

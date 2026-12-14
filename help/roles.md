@@ -367,6 +367,45 @@ until an owner writes its first row.
 
 A fork a role meets while you are away is answered by the policy key `run.on-owner-question`, which `handoff.py owner-question --kind fork` prints: under the default, `best-effort-recorded`, it prints `resolve`, and the role resolves the fork by `principle.p18` and writes its record in the spec's open-questions item, `options: <o1> > <o2> · pick: <o1> · admitted-by: principle.<tag>`; `park-item`, `park-build` and `stop-run` print themselves. `--kind owner-gate` and `--kind refusal`, an `owner` refusal's, read the same key, while `--kind ratification`, `--kind owner-write` and `--attended` always print `owner`, and an unknown kind exits 2. `unattended.sh --dispatch` refuses a FORKED unit with check 49 under every answer: `resolve` names the record each open fork owes, `park-item` parks the unit as a decision row naming its open forks, `park-build` parks the build as one decision row naming every FORKED unit, and `stop-run` names `--abort` as the next verb. <!-- usage: policy:run.on-owner-question c89d20e3 -->
 
+## When a builder's spec and the code disagree
+
+A typed builder, the `gov-builder` role spawned by the unit harness, often finds that its spec and
+the code disagree: a path that moved, a symbol renamed, a count, a line, a files-touched entry, a
+criterion. The policy key `build.divergence` decides what it does. The main loop reads it once with <!-- usage: policy:build.divergence c6cf0e36 -->
+`python tools/policy/policy.py get build.divergence` before the first unit dispatch and passes the
+value to every unit harness call as `divergence`. The harness refuses a typed call without it, a
+value outside the two below, and an untyped call that carries it, since an untyped builder changes
+its spec first.
+
+- `proceed-recorded`, the default in every preset: the builder builds what the spec's goal and
+  acceptance criteria require, and writes one deviation record per mismatch through
+  `gov_record.py new deviation`, in its build's `build/` folder, in the same pass commit. The record
+  departs from `<unit>@rev-N`, its hand-off is `spec-to-code`, its cause `builder discovery`, its
+  approver the author under this key, its follow-through `usage spec-revised`, and its `Risk` is the
+  builder's own class: editorial, additive, stricter, loosening or breaking. The builder returns
+  `committed` and lists the records in `deviations`; the harness passes on only the paths shaped as
+  that unit's own records in its own build. No spec revision and no re-dispatch comes before the
+  commit. The commit check, check 23 of the unattended leg and the pass selector each admit those
+  records without a `--dispatch`, and only that unit's own.
+- `hand-back`: the builder returns without a commit and a `why` opening `DIVERGENCE:`, and the spec
+  writer revises the spec before the unit is dispatched again. This is the behaviour before the key.
+
+Under either value, a spec whose goal and acceptance criteria cannot hold together is still handed
+back. Set `build.divergence = "hand-back"` through the policy file's door, `policy_edit.py`, to keep
+every mismatch for the spec writer.
+
+The deviation join checks what was recorded. With `DEVIATION_BUILDS_CUTOFF` set in
+`.memory-tree.conf`, every build whose README `opened:` date is on or after it joins the join's
+population: a spec revised after its unit's first pass, with no deviation record departing from that
+revision, reds the routed-commits leg at the close. The join does not see:
+
+- a mismatch the builder met and did not record, where the spec never moves after the pass. The
+  closing diff review judges code that silently departs.
+- whether a record's `Risk` class is honest, or whether a loosening or breaking record should stand:
+  read the build's `build/` folder for them, and revert the unit where one should not.
+- a build opened before the cutoff, which reads as it did, and whether a README's `opened:` date is
+  true.
+
 ## When a role refuses its item
 
 Every role's return carries one more shape beside its own: the refusal. An agent that cannot do its

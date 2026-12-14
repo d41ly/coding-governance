@@ -201,6 +201,15 @@ order the inputs were given, each `text` inside its handed fence, refusing as `r
 holding whitespace refuses, since `FACT_RE` could not read its key back. What it does not check: that
 a fact is true, only where it was cut from; a `cmd:` key is never re-run.
 
+**The builder's divergence rule** (TOOL-dFreeFlow-2). `gov-builder`'s text states what it does where its
+spec and the code disagree under each value of the policy key `build.divergence`, which its task names:
+under `proceed-recorded`, the default, it builds what the spec's goal and acceptance criteria require,
+records each mismatch as one deviation record in its pass commit and returns each record's path in its
+optional `deviations` return field; under `hand-back` it returns without a commit, as before the key.
+A spec whose goal and criteria cannot hold together is returned under both. The unit harness carries
+the value as `divergence` and shape-checks `deviations`; the workflows kit's README states that half.
+Its `budget` is the bytes its static block measures with that text.
+
 **Handed content is fenced** (TOOL-dBoundRoles-38). Each handed block is its `### <key>` heading, a
 blank line, its fact line, a blank line, and the content inside a backtick fence that
 `roles_lib.render_handed_fence` writes: an opening and a closing line of backticks and nothing else, one
@@ -934,7 +943,7 @@ key holds.
 | role | workflow | writes | reads | rules | agent | return |
 |---|---|---|---|---|---|---|
 | `gov-architect` | design | records | field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.task.reuse? | yagni, reuse, core, derive, verify, small, memory | true | outcome:inventoried\|decomposed\|fact-fork\|goal-fork\|probe, record:path?, reason:text |
-| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list |
+| `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
 | `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped\|probe, record:path?, reason:text |
 | `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order | small, ids, tokens | true | outcome:framed, job:text?, population:text?, added:text?, nostop:text? |

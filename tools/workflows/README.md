@@ -794,8 +794,10 @@ under `workerType` in the review harness, and each harness logs one line per sta
 // dispatch.args to each unit; specFinder, skeptic and synthesis are forwarded to the audit's review call
 args: { repo, slug, scratch, units, roles: { specWriter: 'gov-spec-writer', disposal: 'gov-spec-writer',
         builder: 'gov-builder', specFinder: 'gov-reviewer', skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
-// unattended-unit.js: its one key, with the `facts` list `handoff.py facts` prints beside it
-args: { ..., roles: { builder: 'gov-builder' }, facts: [{ name: 'input:prompt', ... }, { name: 'input:spec', ... }] }
+// unattended-unit.js: its one key, with the `facts` list `handoff.py facts` prints beside it and the
+// `divergence` value `policy.py get build.divergence` prints
+args: { ..., roles: { builder: 'gov-builder' }, facts: [{ name: 'input:prompt', ... }, { name: 'input:spec', ... }],
+        divergence: 'proceed-recorded' }
 // tier2-review.js: its four keys, only the running kind's finder key read
 args: { repo, base, head, reviewDir, roles: { diffFinder: 'gov-reviewer', specFinder: 'gov-reviewer',
         skeptic: 'gov-skeptic', synthesis: 'gov-synthesizer' } }
@@ -810,6 +812,23 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   commits nothing and returns `why` opening `DIVERGENCE:`. The unit harness returns `diverged: true`
   exactly then, so the caller branches on a field: it has the spec-writer role revise the spec and
   dispatches the unit again. Untyped, the builder keeps today's order to change the spec first.
+- **The builder's divergence rule** (TOOL-dFreeFlow-2). Wherever `roles.builder` travels, the unit
+  harness requires `divergence`, the value of the policy key `build.divergence`, which the main loop
+  reads with `policy.py get build.divergence` because a workflow script reads no file. It refuses,
+  before any spawn, a typed call without it, naming that read; a value other than `proceed-recorded` or
+  `hand-back`; an untyped call carrying it; and, under `proceed-recorded`, a `specPath` outside
+  `builds/<slug>/spec/`, since the records could not be named. Under `hand-back` the prompt, the schema
+  and the spawn options are the file's before the key, the hand-back above. Under `proceed-recorded` the
+  typed builder builds what the spec's goal and acceptance criteria require, writes one deviation
+  record per mismatch through `gov_record.py new deviation` in its pass commit, and returns their paths
+  in `deviations`, which the schema then requires; the passBase sentence excepts those records from the
+  declared write set. The return carries `deviations` only under `proceed-recorded`, and only a list
+  whose newline-joined form matches `<build folder>build/<date>-build-<unitId>-deviation-<n>.md` line by
+  line; any other list returns `[]` and one log line names the raw value, cut at 200 characters. A spec
+  whose goal and criteria cannot hold together still returns `DIVERGENCE:` under both values. The build
+  harness's hand-out names the read in `dispatch.readDivergence`, beside `cutFacts`, only where it
+  carries a builder role. It does not check whether a builder recorded every mismatch it met, nor
+  whether a record's `Risk` class is honest.
 - **The builder's facts** (TOOL-dBoundRoles-13 S6). Wherever `roles.builder` travels, the unit harness
   requires `facts`: the one JSON list `python <prefix>/roles/handoff.py facts --build <slug> --unit
   <unitId> --input prompt=<briefPath> --input spec=<specPath>` prints, `[{name, key, class, text}]`. Its

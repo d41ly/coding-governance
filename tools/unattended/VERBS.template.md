@@ -1355,7 +1355,10 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   `facts`**: the JSON list `handoff.py facts --build <slug> --unit <unit-id> --input prompt=<briefPath>
   --input spec=<specPath>` prints, cut immediately before that call, after its `--dispatch`, which the
   hand-out's `dispatch.cutFacts` names. The child hands the brief and the spec as that content, and
-  refuses a typed call without `facts` or with a list cut from another brief or spec. With no
+  refuses a typed call without `facts` or with a list cut from another brief or spec. **A typed call
+  also carries `divergence`**: the value `policy.py get build.divergence` prints, read once before the
+  first unit dispatch, which the hand-out's `dispatch.readDivergence` names; the child refuses a typed
+  call without it, and an untyped call with it. With no
   `.claude/roles.json` the roles kit is not installed: pass no `roles` and no `efforts`, and each
   harness logs its per-stage fallback. A session started
   before the rendered agent types existed cannot spawn them: it passes none too, and once the spawn

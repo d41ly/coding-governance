@@ -143,7 +143,7 @@ python {{MEMORY_TREE_DIR}}/gotchas.py --for-diff HEAD~1..HEAD
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`. Drive by
-`scriptPath`: `{{TOOL_ROOT}}workflows/unattended-build.js`, then `{{TOOL_ROOT}}workflows/unattended-unit.js` with `facts` from `handoff.py facts`.
+`scriptPath`: `{{TOOL_ROOT}}workflows/unattended-build.js`, then `{{TOOL_ROOT}}workflows/unattended-unit.js` with `facts` from `handoff.py facts` and `divergence` from `policy.py get build.divergence`.
 
 ## Resume
 

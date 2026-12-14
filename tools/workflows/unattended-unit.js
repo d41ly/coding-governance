@@ -82,6 +82,15 @@
 // pass running beside another must not touch. The return carries `branch` and `worktree` after a
 // shape check, and `nextAction` takes its base from `passBase` and names that worktree. Absent, the
 // prompt, options, log and return are unchanged.
+//
+// `divergence` IS REQUIRED WHERE `roles.builder` TRAVELS (TOOL-dFreeFlow-2 S2), and refused elsewhere:
+// the value `policy.py get build.divergence` prints, which the main loop reads, since this file reads no
+// file. Under `hand-back` the prompt, the schema and the spawn options are the base's, the typed
+// hand-back above. Under `proceed-recorded` the typed builder builds what the spec's goal and acceptance
+// require, records each mismatch as a deviation record in its pass commit, and returns their paths in
+// `deviations`, shape-checked against its own unit's record name in its own build before any of it
+// reaches the return; a spec whose goal and criteria cannot hold together still hands back. An untyped
+// builder keeps its order to change the spec first, so the key selects nothing there and is refused.
 export const meta = {
   name: 'unattended-unit',
   version: '1.2', // gov:kit unattended-unit@1.2 — engine identity (deployed verbatim)
@@ -290,6 +299,51 @@ const HANDED = facts === null ? ''
     briefFact.text + '\n\n### input:spec\n\n<!-- gov:fact key=' + specFact.key + ' class=' + specFact.class +
     ' -->\n\n' + specFact.text + '\n\n'
 
+// TOOL-dFreeFlow-2 S2 - `divergence` IS NOT A `check()` CALL: it is required only where `roles.builder`
+// travels, and its set is closed, so a misspelt value never falls through a ternary to the other text.
+// An absent key is refused rather than defaulted, as `mode` is: a caller that forgot it would get the
+// default silently. The value is the one `policy.py get build.divergence` prints, read by the main loop.
+const divergence = cfg.divergence === undefined ? '' : cfg.divergence
+if (builder && cfg.divergence === undefined) {
+  throw new Error(
+    'unattended-unit: args must carry `divergence` where `roles.builder` travels: the value ' +
+      '`policy.py get build.divergence` prints, read by the main loop before the first unit dispatch. ' +
+      'Refusing rather than defaulting, since a forgotten key would select a rule nobody chose.',
+  )
+}
+if (cfg.divergence !== undefined && !builder) {
+  throw new Error(
+    'unattended-unit: args carry `divergence` ' + JSON.stringify(cfg.divergence) + ' and no `roles.builder`. ' +
+      'An untyped builder changes its spec first, so the key selects nothing; leave it out of an untyped call.',
+  )
+}
+if (cfg.divergence !== undefined && divergence !== 'proceed-recorded' && divergence !== 'hand-back') {
+  throw new Error(
+    'unattended-unit: args `divergence` must be proceed-recorded or hand-back, the two values of the ' +
+      'build.divergence key, got ' + JSON.stringify(cfg.divergence) + '.',
+  )
+}
+// Under `proceed-recorded` the build folder is the spec's own, `<prefix>builds/<slug>/`, read off
+// `specPath`; the unit's deviation records sit under its `build/`, so a path that names no build folder
+// of this slug leaves the record path unnamed, and that is the fourth refusal. Each literal is escaped
+// before it joins a pattern, with no helper, under the one-definition rule above.
+const RECORD_FOLDER = divergence === 'proceed-recorded'
+  ? new RegExp('^(.*?(?:^|/)builds/' + String(cfg.slug).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/)spec/')
+    .exec(String(cfg.specPath))
+  : null
+if (divergence === 'proceed-recorded' && !RECORD_FOLDER) {
+  throw new Error(
+    'unattended-unit: under divergence proceed-recorded the `specPath` must lie under builds/' + cfg.slug +
+      '/spec/, so the unit\'s deviation records can be named under that build\'s build/ folder; got ' +
+      JSON.stringify(cfg.specPath) + '.',
+  )
+}
+const recordPrefix = RECORD_FOLDER ? RECORD_FOLDER[1] : ''
+// One record path of this unit in its own build, and the whole joined list of them, one per line.
+const RECORD_ONE = recordPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + 'build/[0-9]{4}-[0-9]{2}-[0-9]{2}-build-' +
+  String(cfg.unitId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-deviation-[0-9]+\\.md'
+const RECORD_LIST = new RegExp('^' + RECORD_ONE + '(?:\\n' + RECORD_ONE + ')*$')
+
 // `efforts` IS OPTIONAL TOO (TOOL-aOrientedCast-10), keyed as `roles` is and independent of it: an
 // untyped builder still takes its level. Its one legal key is `builder`, a level of lower-case letters
 // the parent forwards in `dispatch.args`. The vocabulary is the roles library's; this file grades the
@@ -321,9 +375,15 @@ const effort = effortKeys === 'builder' ? efforts.builder : ''
 const UNIT_SCHEMA = {
   type: 'object',
   // TOOL-aTwinnedPass-1 - two literal lists and not a `concat`: this file carries no array method.
+  // TOOL-dFreeFlow-2 S3 - four now, chosen by two nested ternaries: `deviations` is required exactly
+  // under `proceed-recorded`, so under `hand-back` the schema is the base's.
   required: cfg.passBase === undefined
-    ? ['committed', 'sha', 'why', 'summary']
-    : ['committed', 'sha', 'why', 'summary', 'branch', 'worktree'],
+    ? (divergence === 'proceed-recorded'
+      ? ['committed', 'sha', 'why', 'summary', 'deviations']
+      : ['committed', 'sha', 'why', 'summary'])
+    : (divergence === 'proceed-recorded'
+      ? ['committed', 'sha', 'why', 'summary', 'branch', 'worktree', 'deviations']
+      : ['committed', 'sha', 'why', 'summary', 'branch', 'worktree']),
   additionalProperties: true,
   properties: Object.assign({
     committed: { type: 'boolean' },
@@ -331,7 +391,8 @@ const UNIT_SCHEMA = {
     base: { type: 'string' },
     why: { type: 'string' },
     summary: { type: 'string' },
-  }, cfg.passBase === undefined ? {} : { branch: { type: 'string' }, worktree: { type: 'string' } }),
+  }, cfg.passBase === undefined ? {} : { branch: { type: 'string' }, worktree: { type: 'string' } },
+  divergence === 'proceed-recorded' ? { deviations: { type: 'array', items: { type: 'string' } } } : {}),
 }
 
 // TOOL-aOrientedCast-27 - the builder's label and the run's identity, one string: its first log line
@@ -368,7 +429,14 @@ const DRIVER_STEPS =
     ? 'The main loop declared this pass\'s write set with --dispatch and recorded this brief with ' +
       '--brief, on the run\'s branch at `' + cfg.passBase + '`, the commit you reset to, so you call ' +
       'neither: both write the run-state file, which a pass running beside another must not touch. The ' +
-      'declared write set is `' + cfg.writes + '`. Write no path outside it. Where you need one, stop, ' +
+      'declared write set is `' + cfg.writes + '`. ' +
+      // TOOL-dFreeFlow-2 - under `proceed-recorded` the unit's own deviation records lie outside it,
+      // named by the shape the return's `deviations` is graded by; under `hand-back` the base's words.
+      (divergence === 'proceed-recorded'
+        ? 'Write no path outside it but this unit\'s own deviation records, `' + recordPrefix + 'build/<date>-build-' +
+          cfg.unitId + '-deviation-<n>.md`. '
+        : 'Write no path outside it. ') +
+      'Where you need one, stop, ' +
       'restore every path you changed, commit nothing, and return committed:false with a why naming each ' +
       'such path: a declaration widens only before its pass commits, and only the main loop may widen ' +
       'this one.\n'
@@ -411,7 +479,27 @@ const PROMPT =
     : ', each below as its content under its key and class: the BRIEF, cut from ' + cfg.briefPath +
       ', and the SPEC, cut from ' + cfg.specPath + '.\n\n' + HANDED) +
   // TOOL-aLightenedLoop-4 - the feasibility check is reading craft: the role carries it for a typed builder, and the untyped arm carries it inline.
-  (builder
+  // TOOL-dFreeFlow-2 S2 - under `proceed-recorded` the typed hand-back becomes the record-and-build rule;
+  // under `hand-back` the sentence is the base's, byte for byte.
+  (builder && divergence === 'proceed-recorded'
+    ? 'The spec is the design and you edit it only in its status header. Where the spec and the code ' +
+      'disagree, for example on a path, a symbol, a count, a line, a files-touched entry or a criterion, ' +
+      'build what the spec\'s goal and acceptance criteria require, and record each mismatch as one ' +
+      'deviation record through the memory-tree kit\'s record door, `gov_record.py new deviation --build ' +
+      cfg.slug + ' --unit ' + cfg.unitId + ' --title <text> --caused-by ' + cfg.unitId + '`, with one ' +
+      '`--field <Name>=<value>` for each of these fields: `Departs from`, the unit at the rev-N its status ' +
+      'header carries, backticked, as `' + cfg.unitId + '@rev-N`, with an optional ` [<section>]` tail; ' +
+      '`Hand-off`, `spec-to-code`; `Before`, what the spec says, on one line; `After`, what you built, on ' +
+      'one line with no `|`; `Cause`, `builder discovery`; `Reason`; `Evidence`, a `path#symbol` or a ' +
+      'blob-pinned line; `Risk`, your class, one of editorial, additive, stricter, loosening and breaking; ' +
+      '`Approver`, `author, the ' + builder + ' pass of ' + cfg.slug + ' under build.divergence ' +
+      'proceed-recorded`; and `Follow-through`, `usage spec-revised`. Commit each record in the pass ' +
+      'commit: these records are admitted outside the declared write set and need no `--dispatch`. Return ' +
+      'committed:true and list every record path in `deviations`, or an empty list when the spec and the ' +
+      'code agreed; no spec revision and no re-dispatch happens before your commit. Where no build can ' +
+      'satisfy the goal and the acceptance criteria together, return committed:false with a why that ' +
+      'opens DIVERGENCE: and names the spec section and what it would have to say.\n'
+    : builder
     ? 'The spec is the design and you do not edit it. Where the code you are about to write would diverge ' +
       'from it, stop before writing that code, restore every path you changed, commit nothing, and return ' +
       'committed:false with a why that opens DIVERGENCE: and names the spec section and what it would have ' +
@@ -488,6 +576,7 @@ if (cfg.passBase !== undefined) log('unit ' + cfg.unitId + ': own worktree from 
   (cfg.writes === undefined ? '' : ', declared writes `' + cfg.writes + '`'))
 
 if (facts !== null) log('unit ' + cfg.unitId + ': handed as content `' + briefFact.key + '` and `' + specFact.key + '`')
+if (divergence) log('unit ' + cfg.unitId + ': divergence ' + divergence + ' — build.divergence')
 
 log('unit ' + cfg.unitId + ': builder ' + (builder
   ? 'spawns as the ' + builder + ' agent type'
@@ -524,6 +613,19 @@ const BRANCH_SHAPE = new RegExp('^worktree-(?:' + PASS_NAME + ')$')
 const ownBranch = r && typeof r.branch === 'string' && BRANCH_SHAPE.test(r.branch) ? r.branch : ''
 const ownTree = r && typeof r.worktree === 'string' && TREE_SHAPE.test(r.worktree) ? r.worktree : ''
 
+// TOOL-dFreeFlow-2 S3 - THE RECORD PATHS AN AGENT RETURNED reach the return only through RECORD_LIST: the
+// list joined by newlines is tested whole, as `roleKeys` is, so no loop is needed and an entry naming
+// another unit, another build or carrying a second line fails the whole list. The list is a role
+// agent's free text; a refused one returns `[]` and its raw value is logged, cut as the `facts` refusal cuts.
+const deviationsJoined = divergence === 'proceed-recorded' && r && Array.isArray(r.deviations)
+  ? r.deviations.join('\n') : ''
+const deviations = deviationsJoined !== '' && RECORD_LIST.test(deviationsJoined) ? deviationsJoined.split('\n') : []
+if (divergence === 'proceed-recorded' && r && !(Array.isArray(r.deviations) && r.deviations.length === 0) &&
+    deviations.length === 0) {
+  log('unit ' + cfg.unitId + ': deviations refused, not shaped as ' + recordPrefix + 'build/<date>-build-' +
+    cfg.unitId + '-deviation-<n>.md, one per line: ' + String(JSON.stringify(r.deviations)).slice(0, 200))
+}
+
 // S8 - `diverged` is a field, so a caller branches on it rather than on the prose of `why`.
 return {
   identity: identity,
@@ -535,6 +637,8 @@ return {
   // TOOL-aTwinnedPass-1 - on every return of a `passBase` call, `committed:false` included, because
   // the worktree outlives the pass either way.
   ...(cfg.passBase === undefined ? {} : { branch: ownBranch, worktree: ownTree }),
+  // TOOL-dFreeFlow-2 S3 - only under `proceed-recorded`, and only the shaped list.
+  ...(divergence === 'proceed-recorded' ? { deviations: deviations } : {}),
   // TOOL-aNimbleMend-7 - THE RUN POINT. Present only when the caller handed `passLegs` AND a commit
   // exists to run it over; it orders the main loop, and says nothing about how a red is fixed.
   // TOOL-aNimbleMend-15 - the command's base is the commit the builder STARTED from, never a relative

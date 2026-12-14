@@ -4859,6 +4859,27 @@ mkdir -p work/sub && printf 'a\n' > work/sub/x.txt && printf 'b\n' > work/elsewh
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 hit "$(run)" "a pass of the run this branch drives committed outside the set it declared before dispatch while its window overlapped a sibling pass, and that declaration is the disjointness proof two concurrent passes rest on"
 
+# ---- TOOL-dFreeFlow-2 AC8: THE PASS'S OWN DEVIATION RECORD LEAVES THE POPULATION, by the predicate
+# ---- `--check-commit` and `pass_commit` ask, so the three forgive one set. F is the exclusion, announced
+# ---- on the report channel; G is its control, another unit's record in the same commit, which still
+# ---- reports while the own record does not. Against `check_deviation_path` cut from check 23, F reds.
+FF2_REC=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md
+FF2_OTH=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-2-deviation-1.md
+reset_tree
+write_overlapping_dispatch ARCH-tRun-1 "work/one.txt"
+mkdir -p work memory/builds/tRun/build && printf 'a\n' > work/one.txt && printf '# d\n' > "$FF2_REC"
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+miss "$(run)" "check 23 FAILED"
+hit "$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)" "check 23 excluded $FF2_REC for ARCH-tRun-1 in memory/builds/tRun/RUN.md — its own deviation record"
+reset_tree
+drow ARCH-tRun-1 "work/one.txt"
+mkdir -p work memory/builds/tRun/build && printf 'a\n' > work/one.txt && printf '# d\n' > "$FF2_REC" \
+  && printf '# d\n' > "$FF2_OTH"
+git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
+out=$(run)
+hit  "$out" "wrote $FF2_OTH in memory/builds/tRun/RUN.md"
+miss "$out" "wrote $FF2_REC"
+
 # ---- THE BRIEF ROW'S PATH LEAVES THE POPULATION (TOOL-aLeakedHandle-7, TOOL-aRatifiedRulings-2).
 # ---- `--brief` stages only the run-state file and the brief is already tracked, so the pass's one
 # ---- commit carries a file the pass never wrote and never declared. Five fixtures, one shape: the

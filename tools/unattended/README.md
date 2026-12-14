@@ -48,6 +48,17 @@ open pass's commit that stages a path outside its declaration while `--dispatch`
 because a hook file is copied whole and would overwrite yours. Its limits: a `--no-verify` commit
 skips it, `Pass: none` is taken at its word, and check 23 grades both at the close.
 
+**A pass's own deviation records need no declaration** (`TOOL-dFreeFlow-2`). Under the policy key
+`build.divergence: proceed-recorded` a typed builder records each spec mismatch as a deviation record,
+`<build>/build/<date>-build-<unit>-deviation-<n>.md`, in its pass commit. The library predicate
+`check_deviation_path` admits exactly the pass's own unit's records in its own build, the build being
+the folder of the run-state file, and `--check-commit`, check 23 and `pass_commit` each ask it beside
+their brief-row subtraction, so the commit check, the close and the pass selector forgive one set;
+check 23 prints a `report` line naming each record it excluded. It admits under both key values, and
+reads no git and no file, so it does not check that the file is a well-formed record: the memory
+hygiene leg and the deviation join grade that. A unit harness call whose `roles` names a `builder`
+also carries `divergence`, the value `policy.py get build.divergence` prints, as the verbs guide says.
+
 **Parallel passes come back through `pass-tree.sh`** (`TOOL-aTwinnedPass-2`), which the main loop runs
 in the run's own tree, paired with the unit harness's `passBase` key. `--merge <slug> --pass <unit>
 --branch <branch> --from <sha>` takes the branch the harness returned and the commit that key carried,

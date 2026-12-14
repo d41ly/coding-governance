@@ -10052,6 +10052,26 @@ same "--check-commit refuses an amend that widens a committed pass, exit code" "
 hit  "$out" ". An amend cannot widen a committed pass: unstage those paths, or commit them as a new commit after a fresh --dispatch for them"
 miss "$out" "--dispatch tRun"
 git reset -q --hard; rm -f ${PFX}stray.sh
+# TOOL-dFreeFlow-2 AC7: the open pass's OWN deviation record, staged undeclared, is admitted by the predicate
+# check 23 and `pass_commit` ask too; another unit's record and a stray file in the same `build/` folder are
+# still refused, naming the path. Against `check_deviation_path` cut from `check_commit_message`, the first
+# row reds. WHAT IT DOES NOT CHECK: whether the record is well formed, which hygiene and the join grade.
+build_check_commit_fixture
+FF2_OWN=memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md
+mkdir -p memory/builds/tRun/build
+printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_OWN"; git add -A >/dev/null
+printf 'ARCH-tRun-1 builds its lane\n\nPass: ARCH-tRun-1\n' > "$CCM"
+out=$(run --check-commit "$CCM"); rc=$?
+same "FF2 AC7 --check-commit admits the pass's own deviation record undeclared, exit code" "$rc" "0"
+git reset -q --hard
+for FF2_P in memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-2-deviation-1.md memory/builds/tRun/build/notes.md; do
+  mkdir -p memory/builds/tRun/build
+  printf 'a\n' > ${PFX}a.sh; printf '# d\n' > "$FF2_P"; git add -A >/dev/null
+  out=$(run --check-commit "$CCM"); rc=$?
+  same "FF2 AC7 --check-commit refuses $FF2_P, exit code" "$rc" "1"
+  hit  "$out" "pass ARCH-tRun-1 stages paths outside the set it declared before dispatch, and the declaration can still be widened because the pass has not committed: $FF2_P"
+  git reset -q --hard
+done
 # M5: THE HOOK, run as git runs it - before its merge-only exit, blocking on 1 alone
 build_check_commit_fixture
 REAL_ROOT=${HERE%/"$KIT_REL"}
