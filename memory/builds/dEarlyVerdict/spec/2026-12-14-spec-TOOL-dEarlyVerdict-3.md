@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-3 — the deviation join reads a spec edit that only re-pins a citation, every figure kept, as no revision
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
