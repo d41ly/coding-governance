@@ -1892,7 +1892,7 @@ check_eq "dReboundCard-2 AC2 every other line but the pockets section is byte-id
 run_card "dReboundCard-2 AC4 --card --rebind over a missing card exits 2" "$CWT2" 2 "so there is no card to rebind" --card --rebind --session "$NONCE-rbnosuch"
 run_card "dReboundCard-2 AC4 setup: a none-yet card in worktree B" "$CWT2" 0 - --card --write --session "$NONCE-rb5"
 cp "$CARD_HOME/$NONCE-rb5.md" "$TMP/rb5.before"
-run_card "dReboundCard-2 AC4 --card --rebind over a none-yet card exits 1 naming /session-kickoff" "$CWT2" 1 "/session-kickoff" --card --rebind --session "$NONCE-rb5"
+run_card "dReboundCard-2 AC4 --card --rebind over a none-yet card exits 1 naming /session-kickoff" "$CWT2" 1 "still reads READY — none yet: no kickoff has appended to it, so there is nothing to re-point; run /session-kickoff in this tree" --card --rebind --session "$NONCE-rb5"
 cmp -s "$TMP/rb5.before" "$CARD_HOME/$NONCE-rb5.md" && { echo "ok   dReboundCard-2 AC4 ...and the none-yet card is byte-identical"; pass=$((pass+1)); } \
   || { echo "FAIL dReboundCard-2 AC4 ...and the none-yet card is byte-identical"; diff "$TMP/rb5.before" "$CARD_HOME/$NONCE-rb5.md" | sed 's/^/    /'; fail=$((fail+1)); }
 
