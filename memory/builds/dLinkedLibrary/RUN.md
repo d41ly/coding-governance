@@ -550,3 +550,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T02:47:00Z proposal · item tools/lib/resolve-python.test.sh free-name read: a host the parity loop lists that yields zero blocks drops out silently (class parser-drops-rows-it-cannot-place); add a per-host 'no block read' red · step close: red-fix lane or a follow-up unit · reason TOOL-dLinkedLibrary-86's builder found it after its pass commit; the write gate refused the edit because 86 is CLOSED; today every listed host yields at least one block, so nothing is red yet
 
 2026-12-14T03:03:35Z brief · item TOOL-dLinkedLibrary-87 · reason 629e38439480 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-87-build-brief.md
+
+2026-12-14T03:14:26Z dispatch · item 3db9b5de TOOL-dLinkedLibrary-87 · reason tools/memory-tree/adopt_program.py memory/project/code-purpose-pending.txt memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-87.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-87-acceptance-ledger.md
