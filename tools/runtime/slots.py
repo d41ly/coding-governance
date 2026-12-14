@@ -280,8 +280,15 @@ def add_reservation(ledger, owner, run, size, pid, ttl, repo=None, here=HERE) ->
 
 
 def remove_reservation(ledger, res) -> int:
-    """S4: clear every slot of `res`, nonce-guarded -> the slots removed."""
-    return sum(remove_guarded(d, lambda s: read_slot_file(s, "res") == res) for _k, d in read_slot_dirs(ledger))
+    """S4: clear every slot of `res`, nonce-guarded -> the slots removed; and release `res` from the node ledgers
+    (TOOL-dWellOiledMachine-53 S4), the project derived from the clone `ledger` sits in."""
+    n = sum(remove_guarded(d, lambda s: read_slot_file(s, "res") == res) for _k, d in read_slot_dirs(ledger))
+    import ledgers   # here, not at the top: ledgers imports this module
+    try:
+        ledgers.release_reservation(res, pathlib.Path(ledger).parent.parent)
+    except (ledgers.Refused, TimeoutError, OSError, ValueError) as exc:   # its expires-utc releases it instead
+        print(f"{SAY} — {res} · not released from the node ledgers · {exc}"[:400], file=sys.stderr, flush=True)
+    return n
 
 
 def write_heartbeat(ledger, res) -> int:

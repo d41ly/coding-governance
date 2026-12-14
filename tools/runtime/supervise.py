@@ -33,7 +33,8 @@ first read saw, kills every act session it launched through `reap.py --kill`, jo
 act record through `act.write_act_record`, the `shared_rows` its JSON result returns committed alone (S10), and a
 relaunch where it exited non-zero, as an error or at `--max-turns` (S5). Then the owner's controls: a `held` lease
 launches nothing; neither does a limit hold (S9), the newest stall line whose payload's `quotaLimits` reads
-`rejected` with a `resetsAt` still ahead, journaled `limit-hold` once per reset. Then the pending relaunches and
+`rejected` with a `resetsAt` still ahead, journaled `limit-hold` once per reset and written to the node's plan
+ledger as the act harness's pool read at 0 hours until the reset (TOOL-dWellOiledMachine-53 S8). Then the pending relaunches and
 the position engine's answer, `position.py <slug> --json` of the loop kit: an `act` whose actor is `role:<name>`
 launches one act session (S4), `command:<name>` runs through its adapter row (S8). Last, `unattended.sh --beat
 <slug>`, the lease's liveness. Every sibling kit is a process found by `launch.resolve_kit_dir` from this kit's
@@ -116,6 +117,7 @@ import hosts  # noqa: E402
 import inflight  # noqa: E402
 import journal  # noqa: E402
 import launch  # noqa: E402
+import ledgers  # noqa: E402
 import points  # noqa: E402
 import returns  # noqa: E402
 import slots  # noqa: E402
@@ -640,9 +642,20 @@ class Supervisor:
                 owner = next((n for n, a in self.acts.items()
                               if (act.read_act(n, a["ws"]) or {}).get("session") == session), None)
                 self.write_line("limit-hold", act=owner, session=session, reset=reset.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                self.write_limit_reading(reset)
             print(f"{SAY} — {self.slug} · limit hold until {reset:%Y-%m-%dT%H:%M:%SZ} · nothing launched", flush=True)
             return True
         return False
+
+    def write_limit_reading(self, reset) -> None:
+        """TOOL-dWellOiledMachine-53 S8: the act harness's pool read at 0 hours until `reset`, so every project on
+        the node stops admitting on it; nothing where the profile names no pool for the harness."""
+        try:
+            pool = ledgers.resolve_act_pool(self.repo, self.here)
+            if pool:
+                ledgers.write_plan_reading(pool, 0, "limit-hold", reset)
+        except (ledgers.Refused, TimeoutError, OSError) as exc:
+            print(f"ledgers — {self.slug} · no limit-hold reading · {exc}"[:400], flush=True)
 
     def run_position(self, skip=()):
         """The position engine's answer, acted on; a key this beat's relaunch took, or tried, is not launched again."""
@@ -701,7 +714,8 @@ class Supervisor:
             if size > limit:   # it could never fit, so it takes no ticket that would hold the queue's head
                 raise slots.SlotsShort(*slots.measure_ledger(self.ledger), limit)
             # TOOL-dWellOiledMachine-45 S6: asked in its turn, its ticket kept by the instance key across beats
-            call = {"kind": "workflow" if nxt.get("script") else "agent", "owner": "act:pending", "run": "act:pending",
+            call = {"kind": "workflow" if nxt.get("script") else "agent", "item": nxt.get("item"),
+                    "owner": "act:pending", "run": "act:pending",
                     "ttl": 3 * SUPERVISOR_BEAT_SECONDS, "origin": "driver", "repo": self.repo, "here": self.here,
                     "pid": os.getpid()}
             outcome, got = admission.admit(call, size, wait_s=0, ticket=self.tickets.pop(key, None))
@@ -985,7 +999,7 @@ def write_resume_argv(slug, session, payload_file) -> int:
 FX_SLUG, FX_KEY = "fx", "item.build.unit@TOOL-fx-1#0a1b2c3d"
 FX_POSITION = {"answer": "act", "next": {"item": "item.build.unit", "unit": "TOOL-fx-1", "actor": "role:gov-builder",
                                          "key": FX_KEY}}
-FX_POLICY = {"run.host": "requesting-node", "runtime.relaunch": "fresh", "runtime.spawn-backend": "headless",
+FX_POLICY = {"runtime.admission-scope": "pool", "runtime.act-ceiling": "1.5", "run.host": "requesting-node", "runtime.relaunch": "fresh", "runtime.spawn-backend": "headless",
              "trace.identity": "session", "trace.cost": "tokens+wall", "runtime.journal": "60",
              "build.worktree": "shared"}
 FX_STUB = r'''import json, os, pathlib, subprocess, sys, time
@@ -1154,7 +1168,8 @@ class Fixture:
         run(*git, "fetch", "-q", "origin", cwd=self.clone)
         run(*git, "remote", "set-head", "origin", "main", cwd=self.clone)
         self.env = {"PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
-                    "GOV_HARNESS_TABLES": str(self.top / "tables"), "GOV_DEFAULT_BRANCH": "main"}
+                    "GOV_HARNESS_TABLES": str(self.top / "tables"), "GOV_DEFAULT_BRANCH": "main",
+                    "GOV_NODE_HOME": str(self.top / "node")}   # no plant charges this node's ledgers
         self.saved = {k: os.environ.get(k) for k in self.env}
         os.environ.update(self.env)
 

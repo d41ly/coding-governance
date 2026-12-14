@@ -265,6 +265,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/preflight.py"
     },
     {
@@ -691,6 +696,11 @@
       "id": "Refused",
       "kind": "class",
       "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "Refused",
@@ -4793,6 +4803,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "build_record_stub",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "build_records",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -5953,6 +5968,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "charge_reservation",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "check",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
@@ -6776,6 +6796,11 @@
       "id": "check_adapters",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "check_admission_scope",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "check_admit",
@@ -9313,6 +9338,11 @@
       "file": "tools/memory-tree/convert_registry.py"
     },
     {
+      "id": "check_ledgers_admission",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "check_leg_claimable",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -10581,6 +10611,11 @@
       "id": "check_program_rows",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "check_project_forged",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "check_projection",
@@ -15793,6 +15828,11 @@
       "file": "tools/runtime/trace.py"
     },
     {
+      "id": "derive_estimate_hours",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "derive_ev_only_terms",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -17773,6 +17813,11 @@
       "file": "tools/run-gates/product_tests.py"
     },
     {
+      "id": "derive_project_caps",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "derive_project_dirs",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -17781,6 +17826,11 @@
       "id": "derive_project_name",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "derive_project_name",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "derive_prompt_name",
@@ -18536,6 +18586,11 @@
       "id": "derive_scope",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
+    },
+    {
+      "id": "derive_scope_checks",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "derive_scope_digest",
@@ -23680,6 +23735,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/next.py"
     },
     {
@@ -25875,6 +25935,11 @@
     {
       "id": "parse_utc",
       "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "parse_utc",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -25891,6 +25956,11 @@
       "id": "parse_waiver",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
+      "id": "parse_wall_seconds",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "parse_widen_keys",
@@ -26576,6 +26646,11 @@
       "id": "print_refusal",
       "kind": "function",
       "file": "tools/run-gates/run-held-wsl.sh"
+    },
+    {
+      "id": "print_refusal",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "print_refusal_route",
@@ -27428,6 +27503,11 @@
       "file": "tools/runtime/preflight.py"
     },
     {
+      "id": "read_act_ceiling",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "read_act_commits",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
@@ -27456,6 +27536,11 @@
       "id": "read_act_policy",
       "kind": "function",
       "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "read_act_records",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "read_act_records",
@@ -27531,6 +27616,11 @@
       "id": "read_adding_commits",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_admission_scope",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "read_adopted_ttl",
@@ -31193,6 +31283,11 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "read_ledger_file",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "read_ledger_lines",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -31461,6 +31556,11 @@
       "id": "read_live_readmes",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
+    },
+    {
+      "id": "read_live_reservations",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "read_live_row",
@@ -31941,6 +32041,11 @@
       "id": "read_node_floor",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "read_node_ledgers",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "read_node_profile",
@@ -32738,6 +32843,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "read_policy_text",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "read_policy_usage",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
@@ -32786,6 +32896,11 @@
       "id": "read_policy_values",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
+    },
+    {
+      "id": "read_pool_reading",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "read_population",
@@ -33006,6 +33121,11 @@
       "id": "read_product_value",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
+    },
+    {
+      "id": "read_profile_doc",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "read_profile_doc",
@@ -35945,6 +36065,11 @@
     {
       "id": "read_utc_now",
       "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "read_utc_now",
+      "kind": "function",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -36858,6 +36983,11 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
+      "id": "release_reservation",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "release_write_lock",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -36946,6 +37076,11 @@
       "id": "remove_dead_regions",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "remove_dead_rows",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "remove_dead_session_slots",
@@ -37131,6 +37266,11 @@
       "id": "remove_procs_ledger",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "remove_project_waiting",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "remove_recall_pairs",
@@ -37536,6 +37676,11 @@
       "id": "remove_unit_row",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "remove_waiting_row",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "remove_wall_watcher",
@@ -39133,6 +39278,11 @@
       "file": "tools/memory-tree/merge-rows.test.sh"
     },
     {
+      "id": "render_ledger_status",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "render_leg_line",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
@@ -40260,6 +40410,11 @@
     {
       "id": "render_utc",
       "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "render_utc",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -40636,6 +40791,11 @@
       "id": "resolve_act_anchor",
       "kind": "function",
       "file": "tools/runtime/act.py"
+    },
+    {
+      "id": "resolve_act_pool",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "resolve_active_practices",
@@ -42041,6 +42201,11 @@
       "id": "resolve_ledger_factory",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "resolve_ledgers_dir",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "resolve_leg_manifest",
@@ -44518,6 +44683,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "run_case_charge",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "run_case_clamp",
       "kind": "function",
       "file": "tools/runtime/admission.py"
@@ -44528,14 +44698,39 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_estimate",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_forged",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_one_plan",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "run_case_outlives_hold",
       "kind": "function",
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_schema",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "run_case_seventh",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_shares",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "run_case_split",
@@ -44546,6 +44741,11 @@
       "id": "run_case_two_cap_four",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_unaccounted",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "run_cause_writers",
@@ -44596,6 +44796,11 @@
       "id": "run_chain",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_charge_cli",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "run_charter_scope",
@@ -45390,6 +45595,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/preflight.py"
     },
     {
@@ -45436,6 +45646,11 @@
       "id": "run_fixture_call",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "run_fixture_cases",
+      "kind": "function",
+      "file": "tools/runtime/admission.py"
     },
     {
       "id": "run_fixture_child",
@@ -48131,6 +48346,11 @@
       "id": "run_reconcile",
       "kind": "function",
       "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "run_record_cli",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "run_record_deviation",
@@ -51773,6 +51993,11 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "set_plant",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "set_preset_block",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -53351,6 +53576,11 @@
       "id": "test_leaves_are_killed_first",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_ledgers",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_leg_rows",
@@ -55398,6 +55628,11 @@
       "file": "tools/memory-tree/gov_record.py"
     },
     {
+      "id": "write_admitted_charge",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "write_after",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
@@ -57143,6 +57378,16 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "write_ledger_files",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "write_ledgers",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
+    },
+    {
       "id": "write_leg_ask",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -57586,6 +57831,11 @@
       "id": "write_placement_fixture",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "write_plan_reading",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "write_plant",
@@ -58741,6 +58991,11 @@
       "id": "write_vintage_receipt",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "write_waiting_row",
+      "kind": "function",
+      "file": "tools/runtime/ledgers.py"
     },
     {
       "id": "write_waiver",

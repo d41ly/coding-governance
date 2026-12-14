@@ -1031,6 +1031,55 @@ scratch repository; `--case <name> --plant <break>` stages a case's planted brea
 largest `budget-ms` passes 60000, that budget in seconds rounded up, so a hold is not cut short by the harness's
 default hook timeout (60 s, UNVERIFIED). `inflight-admit`'s 600000 renders `"timeout": 600`.
 
+## The node ledgers: `runtime.admission-scope`, the shares and `ledgers.py status`
+
+Every project the node serves draws on the same plan and the same cores, so admission keeps two ledgers at the
+node home (`GOV_NODE_HOME`, else the per-user state directory + `gov`), outside every repository:
+
+- `ledgers/hardware.json`: the `reservations` (each `id`, `project`, `slots`, `kind`, `act`, `charged-utc`,
+  `expires-utc`, and the plan reading it was admitted against, `plan-source` and `plan-age-seconds`), the projects
+  `waiting` for room, and `projects-seen`, each project's last charge.
+- `ledgers/plan.json`: the `pools`, each read as `allowance-hours`, its `source`, `read-utc` and `hold-until`, and
+  the `reservations`' hours on each pool.
+
+Each file carries `schema = "<major>.<minor>"`. An install that finds a major newer than its own (`1`) admits
+nothing, prints `ledgers — refused · <file> · schema <v> is newer than 1`, and journals a `ledger-refused` line, so
+an older install never counts blind on a node a newer one has migrated. A reservation past its `expires-utc` reads
+as released. A charge or release carries the project as the basename of the repository's main worktree, and one
+naming another project is refused `ledgers — refused · forged · …`.
+
+**Every project charges both ledgers before each launch, whatever its scope.** The admission queue charges each
+reservation it admits under the slot reservation's id; `slots.py release` and every removal through
+`remove_reservation` release it. Its hours are its slots times the estimate for its item kind: the nearest-rank p90
+of the `Wall` of that kind's act records once 10 of them exist, `runtime.act-ceiling` hours (1.5 by default) until
+then. A `trace.cost` of `tokens` or `none` writes no `Wall`, so its estimate stays at the ceiling.
+
+**`runtime.admission-scope`, one of `session`, `project`, `node` or `pool`, narrows only what this project's own
+admission checks**, each value adding to the one before it, on top of the agents in flight under
+`runtime.agents-in-flight`:
+
+| `runtime.admission-scope` | checks before admitting |
+|---|---|
+| `session` | nothing more |
+| `project` | this project's slots against its share of the profile's `capacity` |
+| `node` | every project's slots against the profile's `capacity` |
+| `pool` (the default) | the hours drawn on the act harness's pool (the profile's `[[harness]] pool`) against its `allowance-hours`, and nothing while its `hold-until` lies ahead |
+
+A call that fails a check waits in the queue, its `ledgers — waiting · …` line printed once. A pool with no reading,
+or whose hold has passed, is checked against nothing. The only reading today is the supervisor's limit hold: a
+stall line naming a rejected limit writes the pool at 0 hours until its reset, so every project on the node stops
+admitting on it until then.
+
+**The shares.** A project contends while it holds a live reservation or waits. With one contending project its
+cap is the capacity; with more, each one's is `floor(capacity * share / sum of the contending shares)`, at least
+1, the shares the profile's `[[project]] share`, 1 where absent. Capacity 8 and shares 3 and 1 admit 6 and 2.
+
+`python ledgers.py checks --scope <value>` prints the checks a value names, `admission-scope — pool · checks session
+project node pool`. `python ledgers.py status` prints the pools, the reservations by project, the waiting projects,
+and one `unaccounted — <project>` line for each profile project that has never charged, a project whose gov
+predates the ledgers. `python ledgers.py fixture` runs every case over a scratch node home; `--case <name> --plant
+<break>` stages a case's planted break.
+
 ## Act binding: the named call, the held epoch and the reconcile
 
 An act session, one the supervisor launched with `GOV_SESSION_KIND=act` and `GOV_ACT=<act>`, may make

@@ -348,7 +348,9 @@ def resolve_journal_root(start=None) -> pathlib.Path:
 JOURNAL_CLASSES = ("no-progress", "repeat", "budget-spent", "deadline-passed", "breaker-open", "cycle",
                    "refusal", "stall", "compaction", "map-read-outside-slice", "secret-hit", "hook-failure",
                    # the supervisor's (TOOL-dWellOiledMachine-6 S12), each line keyed by act=
-                   "act-launch", "act-adopt", "act-killed", "act-exit", "relaunch", "limit-hold")
+                   "act-launch", "act-adopt", "act-killed", "act-exit", "relaunch", "limit-hold",
+                   # the node ledgers' refused read (TOOL-dWellOiledMachine-53 S3), keyed by act= or session= and file=
+                   "ledger-refused")
 # Every runtime line names the act or the session it is about, so a reader can find it by key.
 SCOPE_KEYS = ("act", "session")
 PRODUCER = "runtime"

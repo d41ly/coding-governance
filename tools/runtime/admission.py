@@ -18,7 +18,11 @@ over the call's hook payload, which keeps it waiting while it names a reason; th
 the clamped size, `SlotsShort` keeping it waiting. The mode is `inflight.read_inflight_mode` and the limit
 `slots.read_slot_limit`, both re-read at each attempt. -> `("admitted", <reservation id>)`, its ticket given up;
 `("held", <ticket>)` at `wait_s`, its ticket kept; `("gone", <ticket>)` where the ticket left the queue, a dead
-waiter's sweep. It never refuses for want of a slot, and nobody overtakes. `call` is a dict: `kind` (`agent` or
+waiter's sweep. Before the slots, the node ledgers (TOOL-dWellOiledMachine-53, `ledgers.py`) are asked:
+`ledgers.check_ledgers_admission` runs the checks `runtime.admission-scope` names, and a refused read or a check
+that fails keeps the call waiting, its line printed once on standard error; an admitted reservation is charged to
+both ledgers under its id by `ledgers.write_admitted_charge`, under every scope, and while a call waits its project holds
+a `waiting` row. It never refuses for want of a slot, and nobody overtakes. `call` is a dict: `kind` (`agent` or
 `workflow`), `owner` (`session:<id>` or `act:pending`), `run`, `ttl`, `origin` (`hook`, `driver` or
 `executor`), `payload` (the hook payload, from a hook), and the ledger's `repo`, the kit directory `here` the
 limit and the mode are read from, and the `pid` its ticket and slots carry.
@@ -46,8 +50,10 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import types
@@ -55,6 +61,7 @@ import types
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import inflight  # noqa: E402
+import ledgers  # noqa: E402
 import slots  # noqa: E402
 
 SAY = "admission"
@@ -80,11 +87,12 @@ def admit(call, reservation, wait_s=None, ticket=None):
     owner, run, pid = call["owner"], call["run"], int(call.get("pid") or os.getpid())
     payload = call.get("payload") or {}
     t = ticket or slots.add_ticket(ledger, owner, run, reservation, pid, call.get("kind", "agent"))
-    t0 = time.monotonic()
+    t0, seen, waiting = time.monotonic(), set(), False
     while True:
         slots.remove_stale_tickets(ledger)
         queue = [q["ticket"] for q in slots.read_queue(ledger)]
         if t not in queue:
+            remove_project_waiting(ledger, repo)
             return "gone", t
         if queue[0] == t:
             mode = inflight.read_inflight_mode(here)
@@ -94,18 +102,36 @@ def admit(call, reservation, wait_s=None, ticket=None):
                 inflight.remove_saved_runs(ledger, inflight.read_payload_id(payload, "session_id"),
                                            inflight.read_payload_transcript(payload), repo)
                 why = inflight.check_split_held(ledger, payload, limit, repo) if mode == "split" else None
+            if why is None:   # TOOL-dWellOiledMachine-53 S4-S6: the node ledgers' checks, then the charge
+                size = derive_reservation(call, reservation, limit, mode)
+                draft, why = ledgers.check_ledgers_admission(call, size, ledger, seen)
             if why is None:
                 try:
-                    res = slots.add_reservation(ledger, owner, run, derive_reservation(call, reservation, limit, mode),
-                                                pid, call.get("ttl") or slots.SESSION_SLOT_TTL, repo=repo, here=here)
-                    slots.remove_ticket(ledger, t)
-                    return "admitted", res
+                    res = slots.add_reservation(ledger, owner, run, size, pid, call.get("ttl") or slots.SESSION_SLOT_TTL,
+                                                repo=repo, here=here)
                 except slots.SlotsShort:
-                    pass
+                    res = None
+                if res is not None and ledgers.write_admitted_charge(draft, res, call, ledger, seen) is None:
+                    slots.remove_ticket(ledger, t)
+                    remove_project_waiting(ledger, repo)
+                    return "admitted", res
+                if res is not None:   # the charge failed: nothing launched holds the slots
+                    slots.remove_reservation(ledger, res)
+        if not waiting:   # S6: this project contends while a call of it waits
+            waiting = True
+            with contextlib.suppress(ledgers.Refused, TimeoutError, OSError):
+                ledgers.write_waiting_row(repo)
         left = None if wait_s is None else wait_s - (time.monotonic() - t0)
         if left is not None and left <= 0:
             return "held", t
         time.sleep(ADMIT_POLL_SECONDS if left is None else min(ADMIT_POLL_SECONDS, left))
+
+
+def remove_project_waiting(ledger, repo) -> None:
+    """S6: this project's `waiting` row taken out once no ticket of this clone waits."""
+    if not slots.read_queue(ledger):
+        with contextlib.suppress(ledgers.Refused, TimeoutError, OSError):
+            ledgers.remove_waiting_row(repo)
 
 
 # ------------------------------------------------------------------------------------------ the hand-off
@@ -511,7 +537,21 @@ def set_plant(plant):
 
 
 def run_fixture(name=None, plant=None, pause=False) -> int:
-    """Each case over a fresh scratch repository: one `admission: ok|FAIL · <case> · <check>` line per check."""
+    """Each case over a fresh scratch repository: one `admission: ok|FAIL · <case> · <check>` line per check. The
+    node home is a scratch one, so no case charges this node's ledgers."""
+    saved_home, home = os.environ.get("GOV_NODE_HOME"), tempfile.mkdtemp(prefix="ah-")
+    os.environ["GOV_NODE_HOME"] = home
+    try:
+        return run_fixture_cases(name, plant, pause)
+    finally:
+        if saved_home is None:
+            os.environ.pop("GOV_NODE_HOME", None)
+        else:
+            os.environ["GOV_NODE_HOME"] = saved_home
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def run_fixture_cases(name, plant, pause) -> int:
     bad = 0
     for case_name in [name] if name else list(CASE_RUNS):
         run, limit, mode, hold = CASE_RUNS[case_name]
