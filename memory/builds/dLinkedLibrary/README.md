@@ -189,7 +189,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-93 — the CI decoder splits on LF alone and refuses every job of a file holding any other line break](spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md) | 35 | 2 | INPROGRESS | rev-3 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-99 — the `variables:` locator reads a block list at the key's own indentation as the value](spec/2026-10-27-spec-TOOL-dLinkedLibrary-99.md) | 35 | 2 | WONTDO | rev-2 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-95 — the CI census plants a GitLab alias in every node-start position its alias search admits](spec/2026-10-27-spec-TOOL-dLinkedLibrary-95.md) | 36 | 2 | DEFERRED | rev-3 | 2026-12-14 |
-| [TOOL-dLinkedLibrary-96 — the spec audit of units 87 to 91: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md) | 37 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dLinkedLibrary-96 — the spec audit of units 87 to 91: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md) | 37 | 2 | DEFERRED | rev-4 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-100 — the census's decode walk classifies every helper it calls from another module](spec/2026-10-27-spec-TOOL-dLinkedLibrary-100.md) | 38 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-101 — the raw blob read's two arms each fail on their own staged break](spec/2026-10-27-spec-TOOL-dLinkedLibrary-101.md) | 38 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dLinkedLibrary-97 — the census's decode walk counts every standard-library decode spelling, each planted red](spec/2026-10-27-spec-TOOL-dLinkedLibrary-97.md) | 38 | 2 | DEFERRED | rev-1 | 2026-10-27 |
@@ -197,7 +197,7 @@ ids TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-d
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 <!-- /gen:build-units -->
 
-Records: 766 bound to this build, across 4 record folder(s).
+Records: 769 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -301,7 +301,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 453 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 456 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md` (BLOCKED) and 6 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1.md` |

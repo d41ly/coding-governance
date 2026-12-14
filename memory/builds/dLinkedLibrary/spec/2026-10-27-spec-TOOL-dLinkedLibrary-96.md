@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-96 — the spec audit of units 87 to 91: its medium and low findings, batched
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 37 · advances TOOL-dLinkedLibrary-26
+**Status:** DEFERRED · rev-4 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 37 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,9 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-96-deviation-961.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-96-deviation-961.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-96-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-96-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-96-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-96-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-96-rev4-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-96-rev4-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-92-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-95 |
 
 <!-- /gen:spec-records -->
@@ -19,168 +22,187 @@
 
 The spec audit of units 87 to 91
 (`memory/builds/dLinkedLibrary/reviews/2026-10-27-review-TOOL-dLinkedLibrary-87-spec-audit.md`) confirmed
-14 MEDIUM and 7 LOW findings. BUILD-METHOD M4 promotes them into one batch unit, and this is it; each
-finding is its own scope item below, by report id:
+14 MEDIUM and 7 LOW findings (PINNED, that review record).
+`doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` promotes them
+into one batch unit, and this is it; each finding is its own scope row below, by report id.
 
-- MEDIUM: 1 and 25 (item M1), 2 (M2), 3 (M3), 4, 18 and 28 (M4), 8 and 14 (M5), 9 (M6), 10 (M7), 11
-  (M8), 24 (M9), 26 (M10).
-- LOW: 5 (L1), 6 (L2), 13 (L3), 15 (L4), 19 (L5), 20 (L6), 27 (L7).
+**One row stays to build at rev-4: S15.** Rev-4 re-read every row against the run head `47b60d6cb`,
+where units 87, 88, 89, 90 and 91 are CLOSED, each at its own last revision, unit 92 is WONTDO and unit 93
+is in its pass at rev-3. Twenty of the 21 rows carry no build (DERIVED, §2's table): the built tree holds the reading
+they ask for, a closed sibling's revision moved their target, or their whole work was a line in a CLOSED
+unit's ledger or a plant whose break no verdict shows.
 
-L2 (id 6) is M6's defect at the low grade a second skeptic bound; each id takes its own item, and S10
-and S16 each stage one half of the corrected criterion. The findings land on five units, 87 to 91, so
-this unit repairs none in particular and builds after every unit of the build (order 37).
-
-One unit and not two. The census items write `adopt_program.py` and `help/adopt.md`, and S8 writes
-`tools/memory-tree/tree_lib.py`, whose `read_blobs_at` the census then reads as a contract, which
-BUILD-METHOD M6's clause 2 forbids across concurrent passes. S11 writes
-`tools/lib/resolve-python.test.sh` alone, but every half adds functions and re-renders the generated
-map with its generator, a shared generated index clause 3 forbids, and the halves write amendment lines
-into the same units' acceptance ledgers. No split leaves two disjoint write sets.
+S15 stays because `TOOL-dLinkedLibrary-89` S1 built a reading no case observes: a top-level `spec:` with
+no `---` after it is a job-wide block, never a job. Every case of
+`tools/memory-tree/adopt_program.py#FX_CI_HEADERS` writes a `---`, so the header's blanking keeps the
+`spec:` key out of the rows whatever `tools/memory-tree/adopt_program.py#GITLAB_JOB_WIDE_KEYS` holds. The
+pass adds one separator-less case to that constant.
 
 ## 2. Scope (IN)
 
-Each item lands at the pass §4 "Where each item lands" states. An item landing at an earlier unit's
-pass is built by that pass, which writes an amendment line in its acceptance ledger citing this unit
-and the item; no item lands at a pass ordered before a unit it names.
+Each row of rev-3, re-read at `47b60d6cb` by this revision's probes (§4 Evidence). S15 stays to build. Every
+other row is NOT OBSERVED here and carries no criterion, and a pass writes nothing for it.
+
+| Row | Verdict | Evidence |
+|---|---|---|
+| S1 | held by the built tree | The flow and empty tests run inside the scalar branch, ahead of its `expression` reading. |
+| S2 | target moved by 88 rev-3 | 88 AC4's staged copy now reads `expression`, which 88's ledger records. |
+| S3 | held, both halves | 87's ledger AC5 line holds 91 S2; 91's pass landed 91 S3's paragraph at `42e7eeb69`. |
+| S4 | no subject | 91 rev-4 gives S17 and AC17 no row. |
+| S5 | no subject | 90 rev-4 holds its S2 and builds no `ci_lines`. |
+| S6 | no subject | 90 rev-4 gives AC4 no row, and no `ci_lines` is built. |
+| S7 | held by the built tree | The BOM drop precedes the one split, and 90 AC1 reds a BOM hiding a file-wide key. |
+| S8 | no consumer | The census reads no blob through `read_blobs_at`. |
+| S9 | held by the built tree | `run_git` decodes with replacement, so a stray byte grades. |
+| S10 | no subject | 91 rev-4 gives S29 and AC29 no row. |
+| S11 | no subject | 91 rev-4 gives S22, S24 and AC22 no row. |
+| S12 | held by the history | Only 89's pass added a function, and its build commit re-rendered the map. |
+| S13 | no verdict to guard, §8 F3 | Every non-empty value opening neither `[` nor `{` reads `expression`, quoted or not. |
+| S14 | held; no verdict to guard, §8 F3 | A commented separator matches, and no separator break moves a verdict. |
+| S15 | **stays to build** | No case plants a separator-less `spec:`. |
+| S16 | no subject | 91 rev-4 gives S29 and AC29 no row. |
+| S17 | no subject | 91 rev-4 gives S29 and AC29 no row. |
+| S18 | settled by the built order, §8 F3 | A job's opaque step comes before its `$[[`, in one chain. |
+| S19 | no subject | 91 rev-4 gives S18 and AC18 no row. |
+| S20 | no subject | 91 rev-4 gives S17 and AC17 no row. |
+| S21 | settled by 89 S3 as built, §8 F3 | A `$[[` outside every job refuses every job with one reason. |
 
 ### Unit 88: the order of the flow test and the scalar branch
 
-- **S1** — id 1, M1. At 88's pass, 88 S1's flow test and S4's empty-collection test run before
-  `TOOL-dLinkedLibrary-81` S2's scalar branch, and the scalar branch reads only a `variables:` value
-  opening neither `[` nor `{`. 88's ledger records that order in an amendment line naming 81 S2 as the
-  branch 88 narrows. Observed by AC1.
-- **S2** — id 25, M1. 88 AC4's staged copy keeps 81's scalar branch and lacks only 88 S1's flow test,
-  so AC1's tree reads `importable` because nothing reads a flow value; a second scratch copy that runs
-  the scalar branch first gives the same tree `refused: unreadable variables item expression`. Observed
-  by AC2.
+- **S1** — id 1, M1. Held. `tools/memory-tree/adopt_program.py#read_ci_jobs`'s nested `read_ci_credential`
+  returns nothing for a value of `[]` or `{}` (`tools/memory-tree/adopt_program.py@8f88bccd078c:400`), then
+  reads a value opening `[` or `{` as `flow` and any other as `expression` in one expression
+  (`tools/memory-tree/adopt_program.py@8f88bccd078c:403`). §4's probe read 88 AC1's tree `flow` for both
+  jobs and `variables: {}` with no reason. NOT OBSERVED: 88's cases `TOOL-dLinkedLibrary-88 AC1` and
+  `TOOL-dLinkedLibrary-88 AC5` observe it, and the order line in 88's ledger was a line in a CLOSED unit.
+- **S2** — id 25, M1. Target moved. 88 rev-3 rewrote AC4: its staged copy, lacking the flow test, reads
+  `expression`, and 88's ledger AC4 line records exactly that. The rev-3 claim this row corrected, that
+  the copy reads `importable`, is no longer 88's. NOT OBSERVED: no criterion of 88 is left to restage.
 
 ### Units 87 and 88: where 91's Azure items land
 
-- **S3** — id 2, M2. 91 S2's amendment line in 81's acceptance ledger lands at 87's pass, written by
-  87, whose AC1 to AC3 it names. 91 S3's page sentence, which 91 S4 placed at 81's pass, lands at 88's
-  pass, the latest of 81, 82 and 88: 88's files gain `help/adopt.md`, and 91 AC4 reads the page at 88's
-  pass start and at its last pass commit. Observed by AC3.
+- **S3** — id 2, M2. Held, both halves. 91 rev-4 marks its S2 held by 87's ledger AC5 line, which names
+  81 S2's branches observed by 87 AC1 and AC2. 91 rev-4 moved its S3 to its own pass, which wrote the
+  paragraph into `help/adopt.md` at `42e7eeb69`, the commit `git log -S 'unreadable variables item'` names.
+  NOT OBSERVED: nothing lands at 87's or 88's pass, and both passes are done.
 
 ### Unit 91: the file-wide function's population
 
-- **S4** — id 3, M3. 91 S17's predicate, stated: the file-wide function is the one each file-wide hit
-  site calls, 71 S2's `include:`, 76 S2's `default:`, 84 S2's blocks, 89 S3's out-of-job `$[[` and
-  `TOOL-dLinkedLibrary-93` S2's line break. The class 91 AC17 counts is every function holding a `for`
-  loop over a file's whole job list whose body stores a refusal reason reading no name the loop target
-  binds. The per-job grader of 63 and 51, whose reason reads the job, and 79 S3's stage-scoped loop,
-  whose iterable is one stage's jobs, are outside the class. Observed by AC4.
+- **S4** — id 3, M3. No subject. 91 rev-4 gives S17 and AC17 no row, so no criterion counts the class
+  this row stated. `tools/memory-tree/adopt_program.py#derive_ci_file_refusal` stays the one function
+  every file-wide refusal calls. NOT OBSERVED: no population is left to print.
 
 ### Unit 90: one decode, every reader
 
-- **S5** — id 4, M4. At 90's pass, 90 S2's one path names its readers: the GitHub, GitLab and Azure job
-  readers, 71 S2's `include:` reader, 84's job-wide block reader and 89's header split, each taking its
-  lines from `ci_lines` and decoding a CI file nowhere else. Observed by AC5.
-- **S6** — id 18, M4. 90 AC4's walk covers exactly S5's named functions and every function they call
-  inside `adopt_program.py`, and finds a decode in any spelling outside `ci_lines`: a `.decode(` call, an
-  `encoding=` keyword, `text=True`, `read_text`, `open` in text mode, `str` with an encoding argument, or
-  `codecs.decode`. The walk runs on `adopt_program.py`'s arm. Observed by AC6.
-- **S7** — id 28, M4. At 90's pass, a case of `adopt_program.py --fixture --plant ci-census`: a BOM-led
-  CRLF `.gitlab-ci.yml` whose first line is `include: remote.yml`, over two plain jobs, `test` running
-  `npm test` and `lint` running `npm run lint`. Observed by AC7.
-- **S8** — id 8, M5. At 90's pass, `read_blobs_at` (`tools/memory-tree/tree_lib.py:328`) gains an opt-in
-  `raw` keyword. With it a blob's body comes back as bytes, neither decoded nor CRLF-folded, and None
-  stays only for an object the rev does not hold or one that is not a blob. 90 S1's `ci_lines` takes its
-  bytes from `read_blobs_at` with `raw` set, so the kit keeps one `<rev>:<path>` bytes reader. Observed
-  by AC8.
-- **S9** — id 14, M5. A CI file that is not valid UTF-8 is graded, not lost: at 90's pass, a case of the
-  same plant holds a `.gitlab-ci.yml` whose comment line carries the byte `FF`, over the two plain jobs,
-  and 90's ledger names `read_blobs_at` as the seam 90 §10 left out, in an amendment line. Observed by
-  AC9.
+- **S5** — id 4, M4. No subject. 90 rev-4 holds its S2: `tools/memory-tree/adopt_program.py#read_ci_jobs`
+  splits a CI file's text once, before any dialect branch, and builds no `ci_lines`. NOT OBSERVED: there
+  is no second path to name readers for.
+- **S6** — id 18, M4. No subject. 90 rev-4 gives AC4 no row, and no `ci_lines` is built, so the decode walk
+  has no boundary to walk to. NOT OBSERVED: §3's hands-off to units 97 and 100 states what moved.
+- **S7** — id 28, M4. Held. `tools/memory-tree/adopt_program.py#read_ci_jobs` reads past one leading U+FEFF before
+  its one split (`tools/memory-tree/adopt_program.py@8f88bccd078c:298`), and the `include:` test reads the
+  split lines. §4's probe read S7's BOM-led CRLF tree's `test` and `lint` each
+  `opaque step include remote.yml`. The case `TOOL-dLinkedLibrary-90 AC1` already reds a split that keeps
+  the U+FEFF, through a top-level `before_script:` that reaches every job. NOT OBSERVED: an `include:` case
+  would be a second instance of that class, and its staged red, a self-decoding reader, has no subject.
+- **S8** — id 8, M5. No consumer. `tools/memory-tree/tree_lib.py#read_blobs_at` carries no `raw` keyword
+  at the head, and no census reader calls it: `tools/memory-tree/adopt_program.py#read_blob` reads through
+  `tools/memory-tree/adopt_program.py#run_git`. NOT OBSERVED: a keyword no caller passes is the charter's
+  yagni case, and §3's hands-off to units 98, 100, 101 and 102 states what moved.
+- **S9** — id 14, M5. Held. `tools/memory-tree/adopt_program.py#run_git` decodes git's output as UTF-8 with
+  `errors="replace"` (`tools/memory-tree/adopt_program.py@8f88bccd078c:151`). §4's probe committed S9's
+  `.gitlab-ci.yml` with the byte `FF` in a comment, read it through
+  `tools/memory-tree/adopt_program.py#read_blob`, and both plain jobs read with no reason. NOT OBSERVED: no
+  read returns None for that file, and the seam line in 90's ledger was a line in a CLOSED unit.
 
 ### Unit 91: the codebase-map criterion
 
-- **S10** — id 9, M6. 91 AC29 reads the constant it claims to equal: S29's grep prints one distinct
-  value, compared with the value of `KIT_CODEBASE_MAP_VERSION` parsed from
-  `tools/codebase-map/map_lib.py:49`. Staged in a scratch clone with only the constant moved, the one
-  printed value differs from the constant. Observed by AC10.
-- **S16** — id 6, L2. 91 AC29's second staged half: in a scratch clone with only the `map_lib.py:47`
-  marker moved, the grep prints two distinct values. Observed by AC16.
-- **S17** — id 13, L3. 91 AC29's scratch clone lives in a directory made by `mktemp -d` under an absolute
-  short scratch root that bash expands, never `%TEMP%`, which Git Bash leaves literal, and `rm -rf`
-  clears the directory after the read. Observed by AC17.
+- **S10** — id 9, M6. No subject: 91 rev-4 gives S29 and AC29 no row. NOT OBSERVED: no grep is left to
+  compare with the constant.
+- **S16** — id 6, L2. No subject, as S10. NOT OBSERVED: AC29's second half has no criterion to stage.
+- **S17** — id 13, L3. No subject, as S10. NOT OBSERVED: no scratch clone of 91's is left to place.
 
 ### Unit 91: the runbook host
 
-- **S11** — id 10, M7. 91 S24's free-name read slices the runbook host in two steps: the fenced block
-  as the lines `unfenced_lines` (`tools/memory-tree/tree_lib.py:149`) does not yield, then the `<<'PY'`
-  heredoc inside it with `extract_heredoc_body` (`tools/gate-lint/sh_hygiene.py:274`). The fence plus
-  heredoc container joins 91 S22's container list, and the host at `WIRE-INTO-PROJECT.md:1686` joins 91
-  AC22's hosts. Observed by AC11.
+- **S11** — id 10, M7. No subject. 91 rev-4 gives S22, S24 and AC22 no row. The built free-name read in
+  `tools/lib/resolve-python.test.sh` reads a host outside `*.py` block by block, each block its own host,
+  by `TOOL-dLinkedLibrary-86` S24 and S25, and its comment states that a heredoc or a fenced block around a
+  block is not read. NOT OBSERVED: no slicing read is left to correct.
 
 ### Units 87 to 90: the map freshness leg
 
-- **S12** — id 11, M8. At the passes of 87, 88, 89 and 90, a pass that adds a function to
-  `adopt_program.py` re-renders the generated map with `python tools/codebase-map/gen_map.py --write`
-  where its `--check` exits 1, in the same pass commit, and its ledger names the `codebase-map coverage
-  + freshness` leg in an amendment line. Units 92 to 95 name the leg in their own section 7. Observed by
-  AC12.
+- **S12** — id 11, M8. Held by the history. Of the build commits of units 87 to 91 that touch
+  `tools/memory-tree/adopt_program.py`, only 89's, `6b04232d5`, adds a function, and it re-renders
+  `memory/map/generated/` in the same commit (DERIVED, `git show` of each). NOT OBSERVED: the passes are
+  done, and the ledger lines were lines in CLOSED units. S15 adds no function, so this unit's pass owes
+  no re-render.
 
 ### Unit 87: the quoted scalar
 
-- **S13** — id 24, M9. At 87's pass, a case of the same plant: an Azure file whose pipeline-level line
-  is `variables: '${{ parameters.vars }}'`, beside a `parameters:` list holding `- name: vars` with
-  `type: object` and the two plain jobs, `publish` running `./publish.sh` and `test` running `npm test`.
-  87 S4's scalar red is staged with a scratch copy whose scalar test matches only values opening `${{`.
-  Observed by AC13.
+- **S13** — id 24, M9. No verdict to guard. The built scalar branch reads every non-empty value opening
+  neither `[` nor `{` as `expression`, quoted or not, and §4's probe read S13's quoted tree `expression`
+  for both jobs. 87's own pass staged its scalar red as a copy lacking the branch, which its ledger AC4
+  line records. NOT OBSERVED: §8 F3 gives the quoted plant no build.
 
 ### Unit 89: the header document and its interpolations
 
-- **S14** — id 26, M10. At 89's pass, 89 S1's separator is a column-0 `---` followed by the end of the
-  line, whitespace or ` #`, and 89 S3 refuses a `$[[` on any non-job line outside a detected header
-  document, whether or not the file has one. A case of the same plant repeats 89 AC2's tree with its
-  separator spelled `--- # end of header`. Observed by AC14.
-- **S15** — id 5, L1. At 89's pass, a case of the same plant holds a top-level `spec:` block whose
-  `inputs:` gives `stage` the default `test`, with no `---` after it, over the two plain jobs `release`
-  running `./release.sh` and `test` running `npm test`. Observed by AC15.
-- **S18** — id 15, L4. At 89's pass, 89 S2's test is one more key of 71 S1's per-job test, spelled
-  `inputs`, not a second per-job scan. A job holding both a 71 S1 token and a `$[[` reads the reason of
-  the first in its line order. 89's ledger names 71 S1 as the seam 89 §10 left out, in an amendment line.
-  A case of the same plant holds a job `release` whose `extends: .base` line precedes a `script:` running
-  `"$[[ inputs.cmd ]]"`, over a hidden `.base` running `./release.sh`, and a plain job `test`. Observed by
-  AC18.
-- **S20** — id 20, L6. 89 S3's call into 71 S2's file-wide function is a call site 91 S17 enumerates:
-  S4 lists it, and 89's ledger records it in an amendment line citing this unit. Observed by AC4 and
-  AC20.
-- **S21** — id 27, L7. At 89's pass, the first `$[[` in file order names `<name>`, and a job's own-line
-  hit (89 S2) wins over a file-wide one (89 S3). A case of the same plant holds the header of 89 S6, a
-  top-level `variables:` mapping `DEPLOY_CMD: $[[ inputs.cmd ]]`, a job `release` whose `script:` runs
-  `"$[[ inputs.env ]] $[[ inputs.cmd ]]"`, and a plain job `test` running `npm test`. Observed by AC21.
+- **S14** — id 26, M10. Held, and no verdict to guard. The separator test
+  (`tools/memory-tree/adopt_program.py@8f88bccd078c:455`) matches `---` followed by whitespace or the line's
+  end, so `--- # end of header` is a separator. A `$[[` on any line outside every job refuses every job,
+  header or none. §4's probe read both trees so. A scratch copy whose separator never matches, and one
+  matching only a bare `---`, read every `FX_CI_HEADERS` case and S14's tree unchanged. NOT OBSERVED:
+  §8 F3 gives the commented-separator plant no build.
+- **S15** — id 5, L1. **Stays to build.** A case of
+  `tools/memory-tree/adopt_program.py#FX_CI_HEADERS`, keyed `TOOL-dLinkedLibrary-96 AC15`: a top-level
+  `spec:` block whose `inputs:` gives `stage` the default `test`, with no `---` after it, over the two
+  plain jobs `release` running `./release.sh` and `test` running `npm test`, each reading `importable`. The
+  plant writes it as a whole-file scratch tree and compares its rows with exactly those two, so a `spec` or
+  `inputs` row reds it. The comment above the constant and the docstring of
+  `tools/memory-tree/adopt_program.py#check_ci_census_plant` name the new case. Observed by AC15.
+- **S18** — id 15, L4. Settled by the built order. 89's pass made the `$[[` test one more step of the one
+  per-job chain, after its opaque steps
+  (`tools/memory-tree/adopt_program.py@8f88bccd078c:525`), as the docstring of
+  `tools/memory-tree/adopt_program.py#read_ci_jobs` states. §4's probe read S18's `release`
+  `opaque step extends .base`, with its `extends:` line before the `$[[` and after it. NOT OBSERVED: the
+  reason no longer depends on a builder's order, §8 F3 weighs the order the built chain chose, and the
+  seam line in 89's ledger was a line in a CLOSED unit.
+- **S20** — id 20, L6. No subject: 91 rev-4 gives S17 and AC17 no row, so no enumeration is left to list
+  89 S3's call in. NOT OBSERVED: as S4.
+- **S21** — id 27, L7. Settled by 89 S3 as built. 89 S3 refuses every job with the same reason when a `$[[`
+  sits outside every job, and the file-wide reason returns before any job's own chain
+  (`tools/memory-tree/adopt_program.py@8f88bccd078c:552`). §4's probe read S21's tree's `release` and
+  `test` each `opaque step inputs cmd`; within a line the first `$[[` names `<name>`. NOT OBSERVED: the
+  printed name no longer depends on a builder's order, and §8 F3 weighs the precedence.
 
 ### Unit 91: the ledger absence grep
 
-- **S19** — id 19, L5. 91 AC18's absence grep reads only lines that are not this build's amendment
-  lines: `grep -v 'TOOL-dLinkedLibrary-91'` over 86's acceptance ledger, then `grep -c 'census refuse a
-  ci'`, so the line recording the set-aside half of 86 AC26 cannot turn it red. Observed by AC19.
+- **S19** — id 19, L5. No subject: 91 rev-4 gives S18 and AC18 no row. NOT OBSERVED: no absence grep is
+  left to scope.
 
 ## 3. Non-goals (OUT)
 
 - The HIGH findings of the same audit: units 92 to 95, one per id.
-- Re-opening any unit's design: each item corrects a plant, a criterion's observation, a reading rule a
-  spec left ambiguous, a landing pass or a record.
+- Re-opening any unit's design: S18's and S21's precedences stay as 89's pass built them (§8 F3).
+- A plant for a reading the built tree holds and no probed break moves: S7, S13 and S14 (§8 F3).
 - A gate per left-shift the report proposes, among them a spec-tokens refusal of `%[A-Z_]+%` in a
-  criterion and a records check of landing rows: every item lands on an existing arm, plant, reader,
-  criterion or record.
-- The `%TEMP%` spellings of units 23, 37 and 80: outside the audited set; S17 corrects 91's.
+  criterion and a records check of landing rows.
+- Lines in the acceptance ledgers of CLOSED units: no row of this unit writes one.
+- The rescope of the rows other units hold against this unit: the main loop's `--rescope`.
 
 ### Edges
 
-- **consumes-from** `TOOL-dLinkedLibrary-71` — S1's per-job test and S2's one file-wide function, which S4, S18 and S20 name as the seams 89 and 91 extend (ids 3, 15, 20)
-- **consumes-from** `TOOL-dLinkedLibrary-87` — its pass, which writes 91 S2's line into 81's ledger, the quoted-scalar plant and its restaged red, and the map re-render, by S3, S12 and S13 (ids 2, 11, 24)
-- **consumes-from** `TOOL-dLinkedLibrary-88` — S1, S3 and S4 with AC4, which S1 and S2 order and restage, and its pass, which lands 91 S3's page sentence and the map re-render, by S3 and S12 (ids 1, 25, 2, 11)
-- **consumes-from** `TOOL-dLinkedLibrary-89` — S1 to S3 and S6, which S14, S15, S18, S20 and S21 settle and plant, and the map re-render, by S12 (ids 26, 5, 15, 20, 27, 11)
-- **consumes-from** `TOOL-dLinkedLibrary-90` — S1, S2, S3, AC4, §7 and §10, which S5 to S9 widen, plant and seam, and the map re-render, by S12 (ids 4, 18, 28, 8, 14, 11)
-- **consumes-from** `TOOL-dLinkedLibrary-91` — S2 to S4, S17, S18, S22, S24, S29 with AC4, AC17, AC18, AC22 and AC29, which S3, S4, S10, S11, S16, S17 and S19 re-land and restate (ids 2, 3, 9, 10, 6, 13, 19)
-- **consumes-from** `TOOL-dLinkedLibrary-93` — S2's call into 71 S2's file-wide function, which S4 lists among the call sites 91 AC17 prints (id 3)
-- **hands-off** `TOOL-dLinkedLibrary-97` — S6's walk and AC6's structural check, which unit 97 gives a closed decode table and one planted red per spelling (id 9)
-- **hands-off** `TOOL-dLinkedLibrary-98` — S8's `raw` keyword and AC8's probe, which unit 98 observes over a blob written filter-free and proved to hold its CRs (id 10)
-- **hands-off** `TOOL-dLinkedLibrary-100` — S6's walk, S8's `raw` keyword and AC6's structural check, which unit 100 extends to every helper the walked readers import (id 27)
-- **hands-off** `TOOL-dLinkedLibrary-101` — S8's `raw` keyword and AC8's red clause, whose two named breaks unit 101 stages (id 29)
-- **hands-off** `TOOL-dLinkedLibrary-102` — S4, S8, S20, AC4 and AC20, which unit 102 restates and re-lands, its S15, S16, S18 and S19 at this unit's pass, and §4's cites and Inventory, by its S20 and S21 (ids 2, 31, 15, 6, 7, 8, 20)
+- **consumes-from** `TOOL-dLinkedLibrary-71` — S1's per-job test and S2's one file-wide function, `tools/memory-tree/adopt_program.py#derive_ci_file_refusal`, as built; at rev-4 S4, S18 and S20 carry no row, so this unit names neither as a seam another unit extends (ids 3, 15, 20)
+- **consumes-from** `TOOL-dLinkedLibrary-87` — its ledger's AC5 line, which holds S3's ledger half; at rev-4 its pass wrote no line, plant or re-render for this unit, and S12 and S13 carry no row (ids 2, 11, 24)
+- **consumes-from** `TOOL-dLinkedLibrary-88` — S1, S4 and AC4 as rev-3 built them, which hold S1 and move S2's target; at rev-4 its pass landed no page sentence and added no function (ids 1, 25, 2, 11)
+- **consumes-from** `TOOL-dLinkedLibrary-89` — S1's separator-less `spec:` reading and S6's `FX_CI_HEADERS`, which S15 plants at this unit's pass; S14, S18, S20 and S21 carry no row, and S12 is held by 89's build commit (ids 5, 26, 15, 20, 27, 11)
+- **consumes-from** `TOOL-dLinkedLibrary-90` — S1's BOM drop and S3's `FX_CI_BOM_TREES`, which hold S7; at rev-4 no `ci_lines` is built and S2 and AC4 carry no row, so S5, S6, S8 and S9 carry none (ids 4, 18, 28, 8, 14, 11)
+- **consumes-from** `TOOL-dLinkedLibrary-91` — S3's paragraph, which its own pass landed, holding S3; at rev-4 S17, S18, S22, S24 and S29 with AC17, AC18, AC22 and AC29 carry no row, so S4, S10, S11, S16, S17 and S19 have no subject (ids 2, 3, 9, 10, 6, 13, 19)
+- **consumes-from** `TOOL-dLinkedLibrary-93` — S2's call to `tools/memory-tree/adopt_program.py#derive_ci_file_refusal`; at rev-4 S4 carries no row, so this unit lists no call site (id 21)
+- **hands-off** `TOOL-dLinkedLibrary-97` — at rev-4 S6 and AC6 carry no row and no `ci_lines` is built, so no decode walk is left for unit 97's closed decode table and planted reds (id 9)
+- **hands-off** `TOOL-dLinkedLibrary-98` — at rev-4 S8 and AC8 carry no row and `tools/memory-tree/tree_lib.py#read_blobs_at` gains no `raw` keyword, so unit 98's filter-free blob has no probe to observe (id 10)
+- **hands-off** `TOOL-dLinkedLibrary-100` — at rev-4 S6, S8 and AC6 carry no row, so no walk or keyword is left for unit 100 to extend to imported helpers (id 27)
+- **hands-off** `TOOL-dLinkedLibrary-101` — at rev-4 S8 and AC8 carry no row, so AC8's red clause has no break for unit 101 to stage (id 29)
+- **hands-off** `TOOL-dLinkedLibrary-102` — at rev-4 S4, S8 and S20 with AC4, AC8 and AC20 carry no row and §4 mints no identifier, so unit 102's rows that restate them, land at this unit's pass or correct §4's cites and Inventory have no subject (ids 2, 31, 15, 6, 7, 8, 20)
 
 ## 4. Design
 
@@ -188,181 +210,98 @@ and the item; no item lands at a pass ordered before a unit it names.
 
 | Lands at the pass of | Items |
 |---|---|
-| `TOOL-dLinkedLibrary-87` (order 33) | S3's ledger line, S12, S13 |
-| `TOOL-dLinkedLibrary-88` (order 33) | S1, S2, S3's page sentence, S12 |
-| `TOOL-dLinkedLibrary-89` (order 26) | S12, S14, S15, S18, S20's ledger line, S21 |
-| `TOOL-dLinkedLibrary-90` (order 34) | S5 to S9, S12 |
-| this unit (order 37) | S4, S10, S11, S16, S17, S19, and every observation |
+| this unit (order 37) | S15, observed by AC15 |
 
-S3's two halves land where every unit they name is already built: 87's line names 87's own criteria,
-and the page sentence names 82's template reason and 88's `flow` form. S4, S10 and S16 to S19 restate
-91's criteria and are observed here, after 93's call site exists. S11 changes the parity suite 86 S25
-builds, at this unit's pass, before the close runs the suite.
+Every other row carries no row (§2). `doc.build-method#m6-passes-commits-parallelism` sequences the passes;
+S15 writes `tools/memory-tree/adopt_program.py` after unit 93's pass, which writes the same file, and
+neither reads the other's case.
 
 ### Evidence
 
-- S1, S2: 81 S2 (`2026-10-27-spec-TOOL-dLinkedLibrary-81.md`, S2) refuses "a scalar on its own line"
-  and gives no test telling a scalar from a flow value; 88 S3 (`2026-10-27-spec-TOOL-dLinkedLibrary-88.md:41-43`)
-  orders the flow test before the item readings only.
-- S3: 91 §4's table puts S1 to S4 at 81's pass (order 32), while 87 and 88 sit at order 33 and 82 shares
-  order 32 (README build order, steps 32 and 33).
-- S4: 91 S17 (`2026-10-27-spec-TOOL-dLinkedLibrary-91.md:113-115`) counts every loop storing a job's
-  `refused` reason; 79 S3 scopes a stage-level hit to that stage's jobs.
-- S5 to S7: 90 S2 (`2026-10-27-spec-TOOL-dLinkedLibrary-90.md:40-42`) names no function list; 90 AC4
-  (`:124-128`) counts `decode` calls only; 90 S3's plants open with `before_script:` and `jobs:`.
-- S8, S9: `read_blobs_at` (`tools/memory-tree/tree_lib.py:328-367`) is the kit's one `<rev>:<path>` bytes
-  reader; it decodes strict UTF-8, folds CRLF and returns None for a blob that is not UTF-8.
-- S10, S16, S17: `tools/codebase-map/map_lib.py:47` holds `#: gov:kit codebase-map@1.30` and `:49` holds
-  `KIT_CODEBASE_MAP_VERSION = "1.30"`, which no `codebase-map@` grep matches; 91 AC29 spells
-  `%TEMP%/cm91`.
-- S11: `WIRE-INTO-PROJECT.md:1686` holds the runbook's `# >>> resolve_prefix_token` host, inside the
-  `cat > "$G/harness-migration.py" <<'PY'` heredoc opened at `:1649` and closed at `:1869`, inside the
-  bash fence opened at `:1642` and closed at `:1897`; `tools/lib/resolve-python.test.sh:226` includes
-  `WIRE-INTO-PROJECT.md` in the parity population.
-- S12: the `codebase-map coverage + freshness` leg (`tools/gate-legs.json:833-842`) carries no `guard`
-  key, so no Files-touched join owes it, and it byte-compares the four renders.
-- S14, S15, S18, S20, S21: 89 S1 to S3 (`2026-10-27-spec-TOOL-dLinkedLibrary-89.md:35-46`) and 89 §10
-  (`:167-171`); 71 S1 (`2026-10-27-spec-TOOL-dLinkedLibrary-71.md`, S1) defines `refused: opaque step
-  <key> <value>` per job.
-- S19: 86 AC26's set-aside half is exactly the `census refuse a ci` grep.
+Each probe ran on 2026-12-14 at `47b60d6cb`, by `python -I` over a scratch script that loaded
+`tools/memory-tree/adopt_program.py` by its path and passed each tree to
+`tools/memory-tree/adopt_program.py#read_ci_jobs`, unless the line says otherwise (each DERIVED, this
+revision's probe).
+
+| Tree or copy | Read at the head |
+|---|---|
+| 88 AC1's `variables: [ { group: release-vars } ]` over `FX_CI_AZURE_PLAIN_JOBS` | both jobs `unreadable variables item flow` |
+| `variables: {}` over the same jobs | both jobs no reason |
+| S13's `variables: '${{ parameters.vars }}'` beside a `parameters:` list | both jobs `unreadable variables item expression` |
+| S14's header, `--- # end of header`, `DEPLOY_CMD: $[[ inputs.cmd ]]` | both jobs `opaque step inputs cmd` |
+| the same `variables:` and jobs with no header | both jobs `opaque step inputs cmd` |
+| S15's separator-less `spec:` over `release` and `test` | rows `release` and `test` alone, no reason |
+| S15's tree, a copy with `spec` out of `GITLAB_JOB_WIDE_KEYS` | rows `spec`, `release` and `test`, no reason |
+| every `FX_CI_HEADERS` case, the same copy | each case held |
+| every `FX_CI_HEADERS` case and S14's tree, a copy whose separator never matches | each held, S14's unchanged |
+| the same, a copy whose separator is a bare `---` only | each held, S14's unchanged |
+| S18's `release`, `extends: .base` before the `$[[` line, and after it | `opaque step extends .base` both ways |
+| S21's tree | `release` and `test` each `opaque step inputs cmd` |
+| S7's BOM-led CRLF `include: remote.yml` over `test` and `lint` | both `opaque step include remote.yml` |
+| S9's `FF` comment, committed with `core.autocrlf` false, read by `read_blob` | the byte as U+FFFD, both jobs no reason |
+
+- The S15 copy is the red of AC15's failing case: no existing case sees it, and the separator-less tree
+  does, as a `spec` row graded with no reason.
+- `git log --format=%h --grep='TOOL-dLinkedLibrary-<n>)' -- tools/memory-tree/adopt_program.py` for each
+  of units 87 to 91 names one build commit each; `git show` counts added `def` lines as 0, 0, 1, 0 and 0,
+  and only 89's `6b04232d5` touches `memory/map/generated/` (DERIVED, this revision's probe).
+- `grep -n 'TOOL-dLinkedLibrary-96'` over the acceptance ledgers of units 71, 81 and 86 to 91 prints
+  nothing (DERIVED): no pass wrote a line for this unit.
+- `git grep -n 'read_blobs_at' -- tools/memory-tree/adopt_program.py` prints nothing (DERIVED), and
+  `tools/memory-tree/tree_lib.py#read_blobs_at` takes `root` and `requests` alone.
 
 ### Inventory
 
-S8 mints the `raw` keyword of `read_blobs_at`. No other identifier is minted.
-
-### Rollout
-
-The plants of S7, S9, S13 to S15, S18 and S21 add cases to `adopt_program.py` at the passes §4 names,
-each re-rendering the map by S12 where it adds a function. This unit's own pass re-renders the
-generated map with `python tools/codebase-map/gen_map.py --write` where its `--check` exits 1.
+No identifier is minted. The case key `TOOL-dLinkedLibrary-96 AC15` is a new entry of an existing constant.
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/adopt_program.py`: S1, S2, S5 to S7, S9, S13 to S15, S18, S21
-- `tools/memory-tree/tree_lib.py`: S8
-- `help/adopt.md`: S3
-- `tools/lib/resolve-python.test.sh`: S11
-- `memory/builds/dLinkedLibrary/build/`: the amendment lines of S1, S3, S9, S12, S18 and S20
-- `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md`,
-  `memory/map/generated/CARDS.md`, `memory/map/generated/symbols.json`: S12 and the Rollout re-render
+- `tools/memory-tree/adopt_program.py`: S15's case, the constant's comment and the plant's docstring
 
 ### Alternatives rejected
 
-- **One unit per finding.** M4 forbids it.
+- **One unit per finding.** The M4 section cited in §1 forbids it.
 - **Folding each item into its unit's spec.** The owner's 2026-10-05 ruling promotes every minor and
   folds none.
-- **S8 by a second bytes reader beside `read_blobs_at`.** It breaks the kit's one-reader rule
-  (TOOL-dTrueNorth-20 S33); an opt-in keyword keeps one.
-- **S19 by forbidding the amendment line to quote the pattern.** It lands at 86's pass and relies on a
-  writer's wording; the scoped grep holds whatever the line says.
-- **S3 by moving 91 S2 and S3 to 91's own pass.** 81's ledger would certify 81 S2 and S3 by nothing
-  until order 35; 87's pass is the first at which the plants exist.
+- **S15 as an in-process check beside `FX_CI_DEFAULT`.** The whole-file tree through `adopt census` is
+  where 89's cases already read their rows exactly, so a stray `spec` row reds it there.
+- **Retiring the unit with S15.** §8 F3 weighs it.
 
 ## 5. Production-readiness checklist
 
-- security — S5 to S9 close a BOM-led or non-UTF-8 file escaping a file-wide refusal; S13 and S14 close
-  a quoted expression and a commented separator grading `importable`.
-- perf / scale — S6 adds one `ast` walk to the arm; S8 skips a decode.
-- error / empty / loading states — S9 grades a file holding a stray byte; S11 fails naming a host whose
-  container chain it cannot slice.
-- observability — each refusal names its reason as its unit states; S1, S3, S9, S12, S18 and S20 leave
-  a ledger line naming what moved.
-- risks — S8 changes a shared reader; its default stays the decoded text every existing caller reads.
-- testing — AC1 to AC21 by plant, scratch copy, `ast` walk, probe and ledger grep.
-- migration — none: a census re-run at a new SHA re-reads.
-- user docs — `help/adopt.md`, S3's sentence at 88's pass.
+- security — N/A: a fixture case, no read path or write path moves.
+- perf / scale — one more scratch tree in the `ci-census` plant, as each `FX_CI_HEADERS` case adds.
+- error / empty / loading states — N/A: the case grades two plain jobs `importable`.
+- observability — the plant prints the case by its key, held or missed.
+- risks — none beyond a fixture case; §7 states what the arm does not check.
+- testing — AC15, by the plant and a staged copy.
+- migration — N/A: no data moves.
+- user docs — none under `help/`: the census's reading does not move.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python adopt_program.py --fixture --plant ci-census` runs `adopt census`, both jobs of
-  88's `variables: [ { group: release-vars } ]` tree read `refused: unreadable variables item flow`, both
-  of its `variables: {}` tree read `importable`, and `grep -n 'TOOL-dLinkedLibrary-96'` over 88's
-  ledger prints the line naming 81 S2 as the branch 88 narrows.
-  Red when: the scalar branch catches a flow value first.
-- **AC2** — When the scratch copy of `adopt_program.py` lacking 88 S1's flow test runs the same plant by
-  `python -I`, both jobs of 88 AC1's tree print `importable`; when the copy running 81's scalar branch
-  first runs it, they print `refused: unreadable variables item expression`.
-  Red when: neither copy changes the reason, so 88 AC4 cannot tell S1 from the scalar branch.
-- **AC3** — When `git show` reads the help page `adopt.md` at 88's pass start and at its last pass commit, each
-  commit found by `git log --format=%H --grep` on its `build(dLinkedLibrary): TOOL-dLinkedLibrary-88 `
-  subject, `grep -c 'unreadable variables item'` prints 0 and then 1; and `git log --format=%s` over
-  81's ledger names a `TOOL-dLinkedLibrary-87` pass commit as the one adding 91 S2's line.
-  Red when: a sentence or ledger line lands before the units it names.
-- **AC4** — When `python -I -c` walks `adopt_program.py` with `ast` at this tip, it prints, for each of
-  S4's five hit sites, the function it calls, one distinct name; it prints S4's class as exactly that
-  function; and it prints the per-job grader and 79 S3's stage-scoped loop as `not counted`. Over a
-  scratch copy inlining a second loop that refuses every job for `default:`, the class prints two.
-  Red when: a correct build prints two members, or the inlined loop is missed.
-- **AC5** — When `python -I -c` walks with `ast` the `adopt_program.py` of 90's last pass commit, read
-  with `git show`, it prints a `ci_lines` call inside each of S5's six named readers.
-  Red when: a file-wide reader takes its text from another path.
-- **AC6** — When `python adopt_program.py --fixture --plant ci-census` runs its structural check, it walks
-  S5's readers and their callees and prints no decode outside `ci_lines`; over a scratch copy whose
-  Azure reader takes text from `subprocess.run` with `git show` and `text=True`, it names that reader.
-  Red when: a decode in a spelling other than `.decode(` passes the walk.
-- **AC7** — When the same plant runs, both plain jobs of S7's BOM-led CRLF `include:` tree read `refused:
-  opaque step include remote.yml`; over a scratch copy whose file-wide `include:` check decodes its own
-  bytes with `utf-8`, they read `importable`.
-  Red when: the BOM hides the first line's `include:` from a file-wide reader.
-- **AC8** — When `python -I -c` imports `tree_lib` and calls `read_blobs_at` over a scratch repository's
-  blob holding `EF BB BF`, CR LF line ends and a byte `FF`, with `raw` set it returns exactly the
-  committed bytes, and without it returns None, as before.
-  Red when: the raw mode decodes or folds, or the default changes for an existing caller.
-- **AC9** — When the same plant runs, both plain jobs of S9's `FF` tree print rows reading `importable`,
-  and `grep -n 'read_blobs_at'` over 90's ledger prints the amendment line.
-  Red when: a non-UTF-8 CI file reads None and its jobs print no row.
-- **AC10** — When S29's grep runs at this tip it prints one distinct value, equal to the constant parsed
-  from `map_lib.py:49`; in a scratch clone with only the constant moved, the printed value differs from
-  the constant.
-  Red when: the criterion stays green on a constant that moved alone.
-- **AC11** — When 91 S24's free-name read runs by hand with `python -I` at this tip, it prints the
-  `WIRE-INTO-PROJECT.md:1686` host as read, with its container chain, fence at `:1642` then heredoc at
-  `:1649`, and no unbound name; over a scratch copy of the runbook whose heredoc body loses an import
-  the host uses, it names that name.
-  Red when: the host is read as bash, raises, or is skipped.
-- **AC12** — When `python tools/codebase-map/gen_map.py --check` runs in a scratch worktree at the last
-  pass commit of each of 87, 88, 89 and 90, it exits 0, and `grep -n 'codebase-map coverage'` over each
-  of their ledgers prints the amendment line.
-  Red when: a pass adds a function and leaves the map stale for the bar.
-  cost: four scratch worktrees under a short scratch root, deleted after the read.
-- **AC13** — When the plant runs, both jobs of S13's quoted tree read `refused: unreadable variables item
-  expression`; over the scratch copy whose scalar test matches only values opening `${{`, they read
-  `importable`.
-  Red when: a quoted expression scalar reads as an empty block.
-- **AC14** — When the plant runs, both plain jobs of S14's `--- # end of header` tree read `refused:
-  opaque step inputs cmd`.
-  Red when: a commented separator hides the header and the out-of-job `$[[` refuses nothing.
-- **AC15** — When the plant runs, S15's separator-less tree prints no row named `spec` or `inputs`, and
-  its two plain jobs read `importable`.
+Every other criterion of rev-3 carries no row at rev-4; §2 names why for each row.
+
+- **AC15** — When `python tools/memory-tree/adopt_program.py --fixture --plant ci-census` runs at the pass
+  tip, it prints `TOOL-dLinkedLibrary-96 AC15 · held`: the separator-less tree's `adopt census` rows are
+  `release` and `test` alone, each `importable`, and no row is named `spec` or `inputs`. When `python -I`
+  loads a scratch copy of `tools/memory-tree/adopt_program.py` whose `GITLAB_JOB_WIDE_KEYS` lacks `spec`
+  and reads the case's tree through `read_ci_jobs`, it prints a row `spec`, and every `FX_CI_HEADERS` case
+  of 89 still reads its own rows.
   Red when: a separator-less `spec:` is graded as a job.
-- **AC16** — When S29's grep runs in a scratch clone with only the `map_lib.py:47` marker moved, it
-  prints two distinct `codebase-map@` values.
-  Red when: the staged half cannot fire on a correct build.
-- **AC17** — When AC10's and AC16's probes run, each clone directory path begins with the expanded
-  scratch root, and `git status --porcelain` at the worktree afterwards prints no path holding `%TEMP%`.
-  Red when: the probe writes a literal `%TEMP%` directory into the worktree.
-- **AC18** — When the plant runs, the job `release` of S18's tree reads `refused: opaque step extends
-  .base`, and `grep -n 'TOOL-dLinkedLibrary-96'` over 89's ledger prints the line naming 71 S1 as the
-  seam.
-  Red when: a second per-job scan gives the job a reason by its own order.
-- **AC19** — When S19's scoped grep, `grep -v 'TOOL-dLinkedLibrary-91'` piped to `grep -c 'census refuse a ci'`,
-  runs over 86's acceptance ledger at this tip it prints `0`.
-  Red when: the retirement record itself turns the absence check red.
-- **AC20** — When `grep -n '71 S2'` runs over 89's ledger, it prints the amendment line naming S3's call
-  as a call site 91 S17 enumerates.
-  Red when: 89's routing stays invisible from 91's population.
-- **AC21** — When the plant runs, the job `release` of S21's tree reads `refused: opaque step inputs
-  env`, and the plain job `test` reads `refused: opaque step inputs cmd`.
-  Red when: the printed name depends on the builder's order.
 
 ## 7. Gates
 
-`policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `codebase-map coverage + freshness` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
+`adopt program selftest` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/memory-tree/adopt_program.py · covers AC1 AC6 AC7 AC9 AC13 AC14 AC15 AC18 AC21 · the `ci-census` plant's flow-order, BOM-led `include:`, stray-byte, quoted-scalar, commented-separator, separator-less, extends-before-input and two-input trees, and the one-decode walk, the failing case staged by a scalar branch run first, a self-decoding file-wide reader and a `text=True` Azure reader · none
-New arm: tools/lib/resolve-python.test.sh · covers AC11 · the free-name read over the runbook's fence-plus-heredoc host, the failing case staged by a heredoc body losing an import · none
+New arm: tools/memory-tree/adopt_program.py · covers AC15 · the `ci-census` plant's separator-less header tree, the failing case staged by `spec` left out of `GITLAB_JOB_WIDE_KEYS` · none
+
+What the arm does not check: the header's separator. §4's probe shows no separator break moves any case's
+rows, because `spec` among the job-wide keys keeps the header out of them; nor a header holding an opaque
+key or a `$[[`, which no case plants.
 
 ## 8. Open questions
+
 
 - **F1 — Which binding line does a unit the spec audit promoted carry?** Options: (a) `**Derived:**`
   naming `PLAY-dClosedLoop-2`; (b) a `part k/n` carry of a repaired unit's clause. (b) splits clauses the
@@ -371,7 +310,18 @@ New arm: tools/lib/resolve-python.test.sh · covers AC11 · the free-name read o
 - **F2 — Which reason wins when one job holds a 71 S1 token and a `$[[`?** Options: (a) the first in the
   job's line order; (b) 71 S1's keys always; (c) `$[[` always. (a) is the rule the report's corrected
   fix for id 27 states for two `$[[` hits, so one rule covers both; (b) and (c) each add a precedence no
-  spec states. RESOLVED (agent, 2026-10-27, delegated): (a), S18. widens: none · relaxes: none
+- **F3 — Which rows earn a build at `47b60d6cb`?** Options: (a) S15 alone; (b) none, and the unit retires
+  `WONTDO`; (c) S15 with the plants of S7, S13 and S14, and S18 and S21 rebuilt to F2's line order and an
+  own-line hit first. (c)'s plants guard no verdict a probed break moves, S14's, or a narrowing no reader
+  asks for, S7's and S13's, so the charter's yagni rule vetoes them. Its rebuilds re-open 89's design,
+  which §3 excludes: the built chain reads a job's opaque steps before its `$[[`, as F2's option (b), and
+  89 S3 gives every job one reason for a `$[[` outside every job. The question F2 and S21 answered, a
+  reason depending on a builder's order, is settled by that one built order. (b) leaves 89 S1's
+  separator-less reading with no case that reds it, and §4's probe shows a copy without it grades a
+  `spec` row; the charter's gate rule vetoes that. The rows other units hold against this unit's dropped
+  rows are the main loop's to rescope. RESOLVED (agent, 2026-12-14, delegated): (a), the one surviving
+  option. options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+
 
 ## 9. Revision log
 
@@ -382,16 +332,26 @@ New arm: tools/lib/resolve-python.test.sh · covers AC11 · the free-name read o
   no scope or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest` and `scratch-guard self-test`, whose guard `tools/memory-tree/tree_lib.py` trips, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
 
+- rev-4 · 2026-12-14 · §1, §2 S1 to S21 and its row table, §3 and its Edges, §4, §5, §6 AC1 to AC14 and
+  AC16 to AC21 given no row and AC15 rewritten, §7, §8 F3 added and resolved, §10 · re-read at
+  `47b60d6cb` by the brief 2026-12-14-prompt-TOOL-dLinkedLibrary-96-rev4-brief, items R1 to R3. R1: units
+  87 to 91 are CLOSED and no pass wrote a line for this unit; S1, S3, S7, S9, S12 and S14 are held by the
+  built tree or its history, S2's target moved with 88 rev-3, S13 and S14 guard no verdict, and S18 and
+  S21 are settled by 89's built order (F3). R2: unit 92's retirement touches no row; unit 93 rev-3 names
+  no `ci_lines`, and unit 91 rev-4's dropped AC17, AC18 and AC29 and S17, S22, S24 and S29 leave S4,
+  S10, S11, S16, S17, S19 and S20 with no subject; every consumes-from edge is re-worded. R3: the
+  hands-off edges to units 97, 98, 100, 101 and 102 no longer read true, since S6, S8, AC4, AC6, AC8 and
+  AC20 carry no row. Mirrors moved: the consumes-from edges and rows of units 97, 98, 100, 101 and 102,
+  and the hands-off edges of units 71, 87, 88 and 89. Rows that stay to build: S15, observed by AC15; the
+  unit does not retire.
+
 ## 10. Reuse audit
 
-Every item extends the seam its finding names: the census's reader and plants in
-`tools/memory-tree/adopt_program.py`, 71 S1's per-job test and S2's file-wide function, 90 S1's
-`ci_lines`, `read_blobs_at` in `tools/memory-tree/tree_lib.py`, `unfenced_lines` in the same module,
-`extract_heredoc_body` in `tools/gate-lint/sh_hygiene.py`, the parity loop of
-`tools/lib/resolve-python.test.sh`, and `gen_map.py --write`; no item mints a second implementation of
-any. `python tools/codebase-map/reuse_lookup.py "read a blob at a revision as bytes"` ranked `read`,
-`read_text`, `read_conf` and `read_journal` and did not surface `read_blobs_at`, which `grep -n 'def
-read_blobs_at'` finds at `tree_lib.py:328`; the lookup's miss is recorded here and the grep is the
-evidence S8 rests on.
+S15 extends `tools/memory-tree/adopt_program.py#FX_CI_HEADERS`, the constant whose cases
+`tools/memory-tree/adopt_program.py#check_ci_census_plant` writes as whole-file trees and compares row
+for row; no existing seam fits beyond it. `git grep -n 'spec:\\n' -- tools/memory-tree/adopt_program.py`
+finds the header document only in that constant's three cases (DERIVED, this revision's probe), and no
+other plant constant reads a GitLab header. No reuse scout record of this build names this unit, and
+`tools/codebase-map/reuse_lookup.py` is not in the tree at the head.
 
-Recall terms used: `python tools/memory-recall/query.py "how does the census read a ci blob at a sha and which readers decode it" --terms "census read_blobs_at ci_lines decode bom one reader blob sha codebase-map freshness"`
+Recall terms used: `python tools/memory-recall/query.py "how does the census keep a gitlab spec header out of its job rows" --terms "census spec header gitlab job-wide keys separator FX_CI_HEADERS plant whole-file tree"`, which raised in `tools/playbook/tag_index.py#derive_context` at the head and returned no ranking.
