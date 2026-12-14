@@ -69,7 +69,7 @@ ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFr
 | [TOOL-dFreeFlow-14 — the closing review's eight mediums and one low, batched: the handed-above skip, the last unit's fold, the spec-writer budget, the missing arms and the build-folder rule](spec/2026-12-14-spec-TOOL-dFreeFlow-14.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 46 bound to this build, across 4 record folder(s).
+Records: 48 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -105,7 +105,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dFreeFlow-4-2-builder.md`, `2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md` and 22 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 3 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dFreeFlow-4-deviation-5.md`, `2026-12-14-build-TOOL-dFreeFlow-4-deviation-4.md` and 5 more under build/ |
 | red-fix | `2026-12-14-build-TOOL-dFreeFlow-4-red-fix-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dFreeFlow-2-widen-4.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-3.md` and 2 more under build/ |

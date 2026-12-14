@@ -402,6 +402,21 @@ its spec first.
 - `hand-back`: the builder returns without a commit and a `why` opening `DIVERGENCE:`, and the spec
   writer revises the spec before the unit is dispatched again. This is the behaviour before the key.
 
+A builder rendered by hand, `handoff.py render --role gov-builder`, finds the
+same value in its task, under its own heading:
+
+```
+### build.divergence
+
+proceed-recorded
+```
+
+The render writes that block for every policy key the role's text names in backticks that
+`roles_lib.HANDED_POLICY_KEYS` holds, today `build.divergence` alone, with the value the policy kit
+answers, its default where the file sets none. With no policy kit no block is written, and the builder
+takes its stated default. The catalogue checker's rule R17 (`check_roles.py`) is red when a role's text
+names a policy key that the render or a harness spawning the role does not hand.
+
 Under either value, a spec whose goal and acceptance criteria cannot hold together is still handed
 back. Set `build.divergence = "hand-back"` through the policy file's door, `policy_edit.py`, to keep
 every mismatch for the spec writer.

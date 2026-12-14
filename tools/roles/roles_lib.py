@@ -1895,6 +1895,10 @@ def extract_upstream_item(text):
 
 #: The policy key bounding how often an item goes back to the agent that returned it (TOOL-dBoundRoles-5 S3).
 RETRIES_KEY = "roles.retries"
+#: The policy keys `handoff.py render` hands to a role whose text cites one, backticked, each under its own
+#: `### <key>` heading with the value the policy kit answers (TOOL-dFreeFlow-13 S1). The catalogue checker's
+#: R17 grades this tuple both ways against the catalogue and the roles' citations.
+HANDED_POLICY_KEYS = ("build.divergence",)
 
 
 def resolve_refusal_route(refusal, role, build, repo, budget_spent=False):

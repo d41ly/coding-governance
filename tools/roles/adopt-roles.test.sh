@@ -167,7 +167,8 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 # arm 6, and of PLAY-dOrderedCharter-21, two in arm 10, whose arm lines moved no floor (TOOL-dBoundRoles-64).
 # +2 for arm 46's declaration of its patched item, for the repository role and for gov's (TOOL-dBoundRoles-91).
 # +5 for arm 50, +2 for arm 51 and +1 for arm 52 (TOOL-dFreeFlow-4); arm 50's SKIP takes its five back off the floor.
-FLOOR_ASSERTIONS=255
+# +2 for arm 53 and +4 for arm 54 (TOOL-dFreeFlow-13).
+FLOOR_ASSERTIONS=261
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3282,6 +3283,90 @@ print("facts %d" % ok)' "$TMP_ROOT/a52.json" "$TMP_ROOT/a52.out" "$A52B" "$A52S"
 check_arm "arm 52 AC7 handoff.py facts hands each path input as the reference line, keyed as the render keys it" \
    "$([ "$_rc52" = 0 ] && [ "$rc" = 0 ] && [ "$_rf" = 0 ] && [ "$A52" = 'facts 1' ] && echo 1 || echo 0)"
 [ "$rc" = 0 ] && [ "$_rf" = 0 ] && [ "$A52" = 'facts 1' ] || { printf '    exit %s facts %s: %s\n' "$rc" "$_rf" "$A52"; sed 's/^/    /' "$TMP_ROOT/a52.err"; }
+
+# ---- arm 53 (TOOL-dFreeFlow-13 AC2 AC3): the render hands `build.divergence` to a role whose text cites it. The
+# ---- fixture commits `build.divergence = "hand-back"` on `main` through `write_fixture_policy`; gov-builder's render
+# ---- of a scratch spec carries `### build.divergence`, a blank line and `hand-back`, and gov-tester's, whose text
+# ---- cites no policy key, carries no such heading. The failing case, owed at the close and not observed by the pass
+# ---- that wrote this: `render_handoff` with its `render_policy_blocks` call removed, under which the builder's render
+# ---- hands no block. WHAT IT DOES NOT CHECK: that the builder reads or obeys the block, or a key other than this one.
+build_fixture; _rc53=$?
+write_fixture_policy '[build]' 'divergence = "hand-back"' || _rc53=2
+A53S="$MR/builds/tFix/spec/2026-12-14-spec-TOOL-tFix-1.md"
+mkdir -p "$FX/$MR/builds/tFix/spec" "$FX/$MR/builds/tFix/prompts"
+printf '%s\n' '# TOOL-tFix-1' '' 'The spec line one.' > "$FX/$A53S"
+for _r53 in gov-builder gov-tester; do
+  (cd "$FX" && env -u CLAUDE_CODE_SESSION_ID "$PY" -B "$FXK/handoff.py" render --role "$_r53" --build tFix --unit TOOL-tFix-1 \
+     --input "spec=$A53S" --stdout) > "$TMP_ROOT/a53.$_r53.out" 2>"$TMP_ROOT/a53.$_r53.err"
+  printf -v "_rc53_${_r53//-/_}" '%s' "$?"
+done
+A53=$("$PY" -B -c 'import sys
+for role, path in zip(("builder", "tester"), sys.argv[1:3]):
+    t = open(path, encoding="utf-8").read().replace("\r\n", "\n").split("\n")
+    at = [i for i, ln in enumerate(t) if ln == "### build.divergence"]
+    print("%s %s" % (role, "none" if not at else "|".join(t[at[0] + 1:at[0] + 3]) if len(at) == 1 else "twice"))' \
+   "$TMP_ROOT/a53.gov-builder.out" "$TMP_ROOT/a53.gov-tester.out" 2>&1); A53=${A53//$'\r'/}
+check_arm "arm 53 AC2 the builder's render, its fixture committing build.divergence = hand-back, hands the block naming hand-back" \
+   "$([ "$_rc53" = 0 ] && [ "$_rc53_gov_builder" = 0 ] && [[ $A53 == *'builder |hand-back'* ]] && echo 1 || echo 0)"
+check_arm "arm 53 AC3 ...and gov-tester, whose text cites no policy key, renders no build.divergence block" \
+   "$([ "$_rc53_gov_tester" = 0 ] && [[ $A53 == *'tester none'* ]] && echo 1 || echo 0)"
+[ "$A53" = $'builder |hand-back\ntester none' ] || { printf '    exit %s %s %s: %s\n' "$_rc53" "$_rc53_gov_builder" \
+   "$_rc53_gov_tester" "${A53//$'\n'/ | }"; sed 's/^/    /' "$TMP_ROOT/a53.gov-builder.err" "$TMP_ROOT/a53.gov-tester.err"; }
+
+# ---- arm 54 (TOOL-dFreeFlow-13 AC4 AC5 AC6 AC7): R17 over a fixture holding the policy kit and a stub harness at each
+# ---- of the two harness paths whose stage rows spawn gov-builder, each stub spelling `build.divergence`. Clean, no R17
+# ---- line and the summary's `R17 1 citation(s) over 3 route(s)`; the fixture's tuple emptied, one R17 line naming
+# ---- gov-builder.agent.md; restored and the unit harness stub's spelling removed, one naming that stub, the workflow
+# ---- build and the stage builder; restored and `roles.no-spawn` added to the tuple, one naming roles_lib.py and that
+# ---- key. The failing case, owed at the close and not observed by the pass that wrote this: `check_roles` with R17's
+# ---- three halves removed, under which no planted case prints an R17 line. WHAT IT DOES NOT CHECK: a tuple member
+# ---- naming no catalogue key, or the unarmed note with no policy kit, which the spec's probes observe.
+build_fixture; _rc54=$?
+write_fixture_policy '# arm 54' || _rc54=2
+_t54=$FX; [[ $FXK == */* ]] && _t54=$FX/${FXK%/*}
+mkdir -p "$_t54/workflows" && printf '%s\n' '// stub: reads build.divergence' > "$_t54/workflows/unattended-build.js" \
+  && cp "$_t54/workflows/unattended-build.js" "$_t54/workflows/unattended-unit.js" || _rc54=2
+A54=$("$PY" -B -c 'import pathlib, subprocess, sys
+fx, kit, tools = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+lib, unit = kit / "roles_lib.py", tools / "workflows" / "unattended-unit.js"
+def grade():
+    p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(kit),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = p.stdout.splitlines()
+    return [ln for ln in lines if ": R17 — " in ln], [ln for ln in lines if ln.startswith("roles: graded ")]
+def plant(path, old, new):
+    before = path.read_bytes()
+    text = before.decode("utf-8")
+    if old not in text:
+        return before, False
+    path.write_bytes(text.replace(old, new).encode("utf-8"))
+    return before, True
+got, summary = grade()
+print("clean %d" % int(not got and len(summary) == 1 and "; R17 1 citation(s) over 3 route(s);" in summary[0]))
+tuple_line = "HANDED_POLICY_KEYS = (\"build.divergence\",)"
+for case, path, new, want in (
+        ("emptied", lib, "HANDED_POLICY_KEYS = ()", ("agents/gov-builder.agent.md", "`build.divergence`")),
+        ("unspelled", unit, None, ("unattended-unit.js", "workflow build", "stage builder")),
+        ("uncited", lib, "HANDED_POLICY_KEYS = (\"build.divergence\", \"roles.no-spawn\")", ("roles_lib.py", "`roles.no-spawn`"))):
+    old = tuple_line if path == lib else "build.divergence"
+    before, ok = plant(path, old, new if new is not None else "build.elsewhere")
+    try:
+        got, _summary = grade()
+    finally:
+        path.write_bytes(before)
+    print("%s %d" % (case, int(ok and len(got) == 1 and all(w in got[0] for w in want))))
+    if not (ok and len(got) == 1):
+        print("  got: %s" % " | ".join(got))
+' "$FX" "$FX/$FXK" "$_t54" 2>&1); A54=${A54//$'\r'/}
+check_arm "arm 54 AC4 R17 over the fixture prints no R17 line and counts 1 citation over 3 routes" \
+   "$([ "$_rc54" = 0 ] && [[ $A54 == *'clean 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 AC5 the fixture's tuple emptied, one R17 line names gov-builder.agent.md and build.divergence" \
+   "$([[ $A54 == *'emptied 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 AC6 the unit harness stub's spelling removed, one R17 line names it, the workflow build and the stage builder" \
+   "$([[ $A54 == *'unspelled 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 54 AC7 roles.no-spawn added to the tuple, one R17 line names roles_lib.py and the uncited key" \
+   "$([[ $A54 == *'uncited 1'* ]] && echo 1 || echo 0)"
+[ "$A54" = $'clean 1\nemptied 1\nunspelled 1\nuncited 1' ] || printf '    %s\n' "${A54//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -228,7 +228,12 @@ records each mismatch as one deviation record in its pass commit and returns eac
 optional `deviations` return field; under `hand-back` it returns without a commit, as before the key.
 A spec whose goal and criteria cannot hold together is returned under both. The unit harness carries
 the value as `divergence` and shape-checks `deviations`; the workflows kit's README states that half.
-Its `budget` is the bytes its static block measures with that text.
+Its `budget` is the bytes its static block measures with that text. The render route hands the value too
+(TOOL-dFreeFlow-13): `handoff.py render` writes a `### build.divergence` block, a blank line and the value
+`roles_lib.read_policy_setting` answers with its catalogue default, for each key of
+`roles_lib.HANDED_POLICY_KEYS` whose backticked spelling the role's text holds. The block is authored, with
+no fact line, so a policy edit after the render refuses nothing at the spawn; with no policy kit no block is
+written and the role falls back to its stated default. The catalogue checker grades the tuple as R17.
 
 **Handed content is fenced** (TOOL-dBoundRoles-38). Each handed block is its `### <key>` heading, a
 blank line, its fact line, a blank line, and the content inside a backtick fence that
@@ -884,7 +889,14 @@ row that no longer offends is counted stale and never red. That home is seeded o
 the memory-tree kit's `legacy_ledger.py seed --home <home> -- python check_roles.py --legacy-rows
 --out {out}`, which `adopt-roles.sh --scaffold` runs; `--legacy-rows` stamps HEAD's full sha on the
 home's `#` header. With no home, one `roles: note: R16 unarmed` line names that command and nothing
-is graded. It prints one line per defect naming the file and the rule (the rules are listed in its
+is graded. A policy key a role cites is graded as R17 (TOOL-dFreeFlow-13): each backticked span of a gov
+role's rendered text naming a key of the policy kit's catalogue, read through `read_register_field` as R2
+reads the layer register, is a citation. It is red when `roles_lib.HANDED_POLICY_KEYS` does not hold the
+key, so `handoff.py render` does not hand it; when a held workflow harness whose stage row maps to the role
+never spells it; and when a member of the tuple names no catalogue key or no citation. With no catalogue,
+one `roles: note: R17 unarmed` line and nothing graded; the summary counts the citations and the routes.
+R17 grades spelling, not that a harness hands the value, and sees no route beside the render and the
+stage rows, such as the build Skill's steps. It prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its
 `CHARTER` or its `MEMORY_ROOT` is missing, or the doc is no charter this kit reads. `--write` re-renders the region below from the table and the front matter, and nothing

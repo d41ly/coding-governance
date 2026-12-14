@@ -46,6 +46,13 @@ and only an `inline` task carries the blocks. Every route of today's one adapter
 `when-not-static`, the default, puts no charter in any task, and `always` refuses with exit 1, naming the
 key, the role and the file that carries its charter, since the charter would reach it twice. With no
 policy kit the render prints one `instructions.task-charter unread` note and takes `when-not-static`.
+THE HANDED POLICY KEYS (TOOL-dFreeFlow-13): each key of `roles_lib.HANDED_POLICY_KEYS` whose backticked
+spelling the role's rendered text holds is handed in the task as an authored `material` block, `### <key>`, a
+blank line and the value `roles_lib.read_policy_setting` answers with its catalogue default, so a builder
+rendered here finds the `build.divergence` value its text names. The block carries no fact line, so a policy
+edit after the render refuses nothing at the spawn; with no policy kit no block is written; a refused read
+refuses the render as the reader raises it. `render_policy_blocks` writes them, and the catalogue checker's
+R17 grades the tuple against the roles' citations.
 Where the playbook kit's document registry reads, each block sits in the envelope of its level
 (PLAY-dOrderedCharter-5 S2), opened under its section's heading: the `## Role` body in the agent file's row,
 level 5; first under `## Task` the practices block at level 0, doc `<charter>#practices-at-<step>` and the
@@ -788,6 +795,21 @@ def read_handoff_mode(root):
     return value
 
 
+def render_policy_blocks(root, role_text):
+    """The `### <key>` blocks the task hands for the policy keys the role cites (TOOL-dFreeFlow-13 S2): for each
+    member of `lib.HANDED_POLICY_KEYS`, in order, whose backticked spelling `role_text` holds, its heading, a blank
+    line and the value `lib.read_policy_setting` answers with its catalogue default. A value of None, which no
+    policy kit answers, adds no block; a refused read raises RolesError as the reader raises it."""
+    blocks = []
+    for key in lib.HANDED_POLICY_KEYS:
+        if "`%s`" % key not in role_text:
+            continue
+        value = lib.read_policy_setting(key, root, with_default=True)
+        if value is not None:
+            blocks.append("### %s\n\n%s" % (key, value))
+    return blocks
+
+
 def render_reference_line(rel):
     """The one line a `reference` block hands in place of the file `rel` names, no trailing newline (TOOL-dFreeFlow-4
     §4 "The reference line"): the role reads the file itself, and the block's fact line names the blob it was cut at."""
@@ -1402,6 +1424,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
         else:
             absent.append(key)
             reasons += [what] if why.get(src) and what not in reasons else []
+    # TOOL-dFreeFlow-13 S2: each policy key the role's text cites, its value an authored material block with no fact line
+    blocks += [("material", block, None) for block in render_policy_blocks(root, role_text)]
     if declaration is not None:
         # TOOL-dBoundRoles-3 S2: each input of the item handed as content under its own level-3 heading, a `reads`
         # key spelled as its `field.` tag, its fact line two below; one it cannot resolve refuses or is not supplied.

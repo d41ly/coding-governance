@@ -165,6 +165,13 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       path that no longer offends is counted stale in the summary and never red. With no home, or a
       failed seed's unarmed one, one `roles: note: R16 unarmed` line names the seed command and
       nothing is graded
+  R17 a policy key a gov role's rendered text cites, a backticked span whose whole content names a key
+      of the policy kit's catalogue, that a route spawning the role does not hand: one defect per
+      citation `roles_lib.HANDED_POLICY_KEYS`, read at call time, does not hold, the `handoff.py
+      render` route; one per held workflow harness whose stage row maps to the citing role and whose
+      text never spells the key; and one per member of that tuple naming no catalogue key, else
+      named by no citation (TOOL-dFreeFlow-13 S3). With no catalogue read, one `roles: note: R17
+      unarmed` line and nothing is graded; the summary counts the citations and the routes graded
 
 WHAT THIS DOES NOT CHECK, because a structural check reads as a semantic one to everybody who did not
 write it: the MEANING of a body; the truth of an `enforced-by` entry; a `tools:` name, which moves
@@ -189,6 +196,11 @@ unit's status, so a retired tag still joins; or that an experiment's `cases` fil
 R16 does not see a work order written under another name, a return recorded under another kind,
 naming its work order by no file name or naming two, nor whether an `item=` tag names an item the
 loop defines; the renderer checks the tag's shape alone.
+R17 grades the tuple, not that `render_handoff` honours it, which the roles suite's arm observes; a
+harness's spelling of the key, not that it reads the key, hands its value or hands it on the right
+branch; and it does not see a citation outside backticks, a key the overlay declares outside gov's
+catalogue, or a route that is neither `handoff.py render` nor a stage row's harness, such as the build
+Skill's steps.
 """
 import json
 import os
@@ -299,19 +311,21 @@ def check_catalogue_region(text, region):
     return None
 
 
-def read_layer_tags(kit_dir):
-    """`(tags, "")`, the `tag` of each `[[layer]]` row of the playbook kit's `layers.toml`, the kit found from
-    `kit_dir` through `resolve_kit_dir`; `(None, why)` where it does not resolve or does not read, so R2's
-    layer join is a note and never a pass (TOOL-dBoundRoles-1 S1)."""
+def read_register_field(home, name, table, field, kit_dir):
+    """`(values, "")`, the string `field` of each `[[<table>]]` row of the TOML register `name` of the kit gov
+    homes at `home`, the kit found from `kit_dir` through `resolve_kit_dir`; `(None, why)` where it does not
+    resolve or does not read, so the join over it is a note and never a pass. The factory of a sibling kit's
+    register read (TOOL-dFreeFlow-13 S4): R2's layer join reads the playbook kit's layers (TOOL-dBoundRoles-1
+    S1), R17 the policy kit's catalogue key names."""
     try:
-        path = lib.resolve_kit_dir("playbook", "layers.toml", kit_dir) / "layers.toml"
+        path = lib.resolve_kit_dir(home, name, kit_dir) / name
         with open(path, "rb") as fh:
-            rows = tomllib.load(fh).get("layer") or []
+            rows = tomllib.load(fh).get(table) or []
     except LookupError as e:
         return None, str(e)
     except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
-        return None, "the layer register does not read: %s" % e
-    return {r.get("tag") for r in rows if isinstance(r, dict) and isinstance(r.get("tag"), str)}, ""
+        return None, "the %s register does not read: %s" % (table, e)
+    return {r.get(field) for r in rows if isinstance(r, dict) and isinstance(r.get(field), str)}, ""
 
 
 def read_unit_tags(root, kit_dir):
@@ -442,7 +456,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
 
     roles, n_reads, n_rules, n_outputs, n_mandatory, cited = {}, 0, 0, 0, 0, set()
     n_never, n_unenforced = 0, 0
-    layer_tags, layer_why = read_layer_tags(kit_dir)
+    layer_tags, layer_why = read_register_field("playbook", "layers.toml", "layer", "tag", kit_dir)
     if layer_tags is None:
         notes.append("roles: note: no layer register answered, so each role's layer is not joined to a row: %s"
                      % layer_why)
@@ -1000,6 +1014,58 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     defects.extend(r16_defects)
     notes.extend(r16_notes)
 
+    # R17 — every policy key a gov role's rendered text cites, a backticked span naming a catalogue key, is handed
+    # on each route that spawns the role: by `handoff.py render` through `lib.HANDED_POLICY_KEYS`, read at call
+    # time, and by each held workflow harness a stage row of the role names, which spells it; and the tuple both
+    # ways against the catalogue and the citations (TOOL-dFreeFlow-13 S3).
+    catalogue, catalogue_why = read_register_field("policy", "catalogue.toml", "key", "name", kit_dir)
+    if catalogue is None:
+        notes.append("roles: note: R17 unarmed — %s, so no policy key a role cites is graded" % catalogue_why)
+        r17_summary = "R17 unarmed"
+    else:
+        citations, n_routes = [], 0
+        for slot, r in roles.items():
+            if r.get("origin") != "gov":
+                continue   # a repository row carries no body and cites nothing
+            try:
+                role_text = lib.render_role(kit_dir, slot, memory_root, granted.get(slot, ()))
+            except lib.RolesError:
+                continue   # a role that does not render: R5's skip, its defect named above
+            citations += [(slot, k) for k in sorted(set(re.findall(r"`([^`\n]+)`", role_text)) & catalogue)]
+        for slot, key in citations:
+            n_routes += 1
+            if key not in lib.HANDED_POLICY_KEYS:
+                add_defect(roles[slot]["path"], "R17", "cites the policy key `%s`, which handoff.py render does not "
+                           "hand: roles_lib.HANDED_POLICY_KEYS does not hold it" % key)
+        for w in workflows:
+            harness, stages = w.get("harness"), w.get("stages")
+            if (w.get("driver") != "workflow" or not isinstance(harness, str) or not JS_HARNESS_RE.match(harness)
+                    or not isinstance(stages, list)):
+                continue
+            path, held = lib.resolve_harness_path(tool_root, harness)
+            if not held:
+                continue   # R9's note
+            spawned = {}
+            for row in stages:
+                if isinstance(row, dict) and isinstance(row.get("role"), str):
+                    spawned.setdefault(row["role"], row.get("key"))
+            graded = [(slot, key) for slot, key in citations if slot in spawned]
+            text = lib.load_text(path) if graded else ""
+            for slot, key in graded:
+                n_routes += 1
+                if key not in text:
+                    add_defect(path, "R17", "the workflow %s spawns %s as stage %s, whose text cites the policy key "
+                               "`%s`, and this harness never spells it" % (w.get("name"), slot, spawned[slot], key))
+        cited_keys = {key for _slot, key in citations}
+        for key in lib.HANDED_POLICY_KEYS:
+            if key not in catalogue:
+                add_defect(lib.__file__, "R17", "HANDED_POLICY_KEYS holds `%s`, which names no key of the policy "
+                           "catalogue" % key)
+            elif key not in cited_keys:
+                add_defect(lib.__file__, "R17", "HANDED_POLICY_KEYS holds `%s`, which no citation names: no gov "
+                           "role's text cites it, so no render hands it" % key)
+        r17_summary = "R17 %d citation(s) over %d route(s)" % (len(citations), n_routes)
+
     readme = kit_dir / "README.md"
     region = render_catalogue_region(parsed, own_workflows)   # the kit's README renders gov's own catalogue
     text = lib.load_text(readme) if readme.is_file() else ""
@@ -1017,7 +1083,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                "runtime.agents-in-flight %s, %d reads keys, %d mandatory roles, "
                "%d writer outputs, %d never entries (%d unenforced), %d rule tags and %d protocol file "
                "names against %s, a %s charter; roles by layer %s, by acts-as %s; "
-               "role unit bytes %s; %d stand-in waiver(s), %d stand-in declaration(s); %s; %d defect(s)" % (
+               "role unit bytes %s; %d stand-in waiver(s), %d stand-in declaration(s); %s; %s; %d defect(s)" % (
                    len(files) + sum(1 for r in roles.values() if r.get("origin") != "gov"), len(overlays),
                    len(workflows),
                    ", ".join("%s=%d" % kv for kv in sorted(by_kind.items())) or "none",
@@ -1030,7 +1096,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                    ", ".join("%s=%d" % kv for kv in sorted(by_layer.items())) or "none",
                    ", ".join("%s=%d" % kv for kv in sorted(by_acts.items())) or "none",
                    ", ".join("%s=%d" % kv for kv in overlays.items()) or "none",
-                   len(waivers), len(declared), r16_summary, len(defects)))
+                   len(waivers), len(declared), r16_summary, r17_summary, len(defects)))
     return defects, notes, summary
 
 

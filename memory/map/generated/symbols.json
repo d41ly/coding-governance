@@ -28703,11 +28703,6 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
-      "id": "read_layer_tags",
-      "kind": "function",
-      "file": "tools/roles/check_roles.py"
-    },
-    {
       "id": "read_layers",
       "kind": "function",
       "file": "tools/playbook/check_layers.py"
@@ -30691,6 +30686,11 @@
       "id": "read_register",
       "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "read_register_field",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
     },
     {
       "id": "read_registration",
@@ -36111,6 +36111,11 @@
       "id": "render_pointers",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "render_policy_blocks",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_policy_bytes",
