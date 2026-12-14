@@ -11048,6 +11048,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_staged_names",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
+    },
+    {
       "id": "check_staged_render",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -30883,6 +30888,11 @@
       "file": "tools/run-gates/remote_verdict.py"
     },
     {
+      "id": "read_rename_sources",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
+    },
+    {
       "id": "read_renames",
       "kind": "function",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -36913,6 +36923,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "render_unruled_tail",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
+    },
+    {
       "id": "render_utc",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -36921,6 +36936,11 @@
       "id": "render_value",
       "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
+    },
+    {
+      "id": "render_verb_detail",
+      "kind": "function",
+      "file": "tools/lexicon/lexicon.py"
     },
     {
       "id": "render_view",

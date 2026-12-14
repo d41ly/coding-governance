@@ -60,7 +60,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
 
 <!-- gen:build-units -->
@@ -71,12 +71,12 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-3 — the deviation join reads a spec edit that only re-pins a citation, every figure kept, as no revision](spec/2026-12-14-spec-TOOL-dEarlyVerdict-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-4 — pre-commit grades each staged date-cutoffs row's value as a YYYYMMDD calendar date](spec/2026-12-14-spec-TOOL-dEarlyVerdict-4.md) | 4 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-5 — the `cutoff_keys_armed` pin is derived from the date-cutoffs ledger, so a new cutoff key needs no second widen](spec/2026-12-14-spec-TOOL-dEarlyVerdict-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value](spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 23 bound to this build, across 3 record folder(s).
+Records: 27 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -113,10 +113,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md` and 5 more under prompts/ |
-| deviation | `2026-12-14-build-TOOL-dEarlyVerdict-4-deviation-7.md`, `2026-12-14-build-TOOL-dEarlyVerdict-4-deviation-6.md` and 5 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-9.md`, `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-8.md` and 8 more under build/ |
 | red-fix | `2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md` |
-| logs | `2026-12-14-build-TOOL-dEarlyVerdict-5-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-4-1-acceptance-ledger.md` and 4 more under build/ |
+| logs | `2026-12-14-build-TOOL-dEarlyVerdict-6-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-5-1-acceptance-ledger.md` and 5 more under build/ |
 | card ref | `refs/gov/builds/dEarlyVerdict/card` |
 <!-- /gen:build-routes -->

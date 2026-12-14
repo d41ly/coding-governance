@@ -215,12 +215,14 @@ print_kit_miss() { # <leg> <kit dir, or ""> <file> [home] -> the announced skip,
 # runs again at the next leg and prints its diagnosis there as it did.
 st_list=$(git diff --cached --name-status --no-renames)
 st_names="" st_memory="" st_cutoffs=""
+st_instruments=()
 while IFS=$'\t' read -r st_status st_path; do
   [ -n "$st_path" ] || continue
   st_names+=$st_path$'\n'
   st_bare=$st_path; case $st_bare in \"*\") st_bare=${st_bare#\"}; st_bare=${st_bare%\"} ;; esac
   case $st_status:$st_bare in [AM]:memory/*) st_memory=1 ;; esac
   case $st_status:$st_bare in [AM]:date-cutoffs.txt|[AM]:*/date-cutoffs.txt) st_cutoffs=1 ;; esac
+  case $st_status:$st_bare in [AM]:memory/builds/*/build/*.py|[AM]:memory/builds/*/build/*.sh) st_instruments+=("$st_bare") ;; esac
 done <<< "$st_list"
 read_hook_staged() { # the names staged in the index git handed this hook (TOOL-dGroundRules-72)
   if [ -z "$hook_index" ] || [ "$hook_index" -ef "${gd:-}/index" ]; then printf '%s' "$st_names"
@@ -359,6 +361,24 @@ if [ -n "$st_cutoffs" ]; then
     fi
   else
     print_kit_miss "cutoff-dates" memory-tree ratchet.py
+  fi
+fi
+
+# THE STAGED BUILD INSTRUMENTS' NAMES (TOOL-dEarlyVerdict-6): each added or modified `.py` or `.sh`
+# under a build's `build/` folder, selected by the staged read above, is graded by the lexicon kit's
+# `--staged` mode for the definitions its index blob adds over HEAD, by the bar's verb and suffix
+# predicates. A commit staging no such path starts no python. The paths follow `--`.
+# WHAT IT DOES NOT CHECK: a `.js` instrument, a path only a temporary index stages, a name git
+# C-quotes, and the pin's equality, which `lexicon naming predicates` grades at the bar.
+if [ "${#st_instruments[@]}" -gt 0 ]; then
+  if g=$(resolve_kit_gate lexicon lexicon.py); then
+    if ! resolve_hook_python; then
+      echo "pre-commit: lexicon staged leg SKIPPED — no tracked python resolver, or no usable launcher, to run $g."
+    elif ! with_hook_index "$py" "$g" --staged -- "${st_instruments[@]}"; then
+      rc=1
+    fi
+  else
+    print_kit_miss "lexicon staged" lexicon lexicon.py
   fi
 fi
 

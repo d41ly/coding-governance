@@ -39,3 +39,41 @@ cutoff key.
   grades it when run, and the bar still grades it.
 - A path staged only in a temporary index, under `git commit -a` or `git commit <path>`: the hook
   selects from the real index.
+
+## The names a build instrument adds
+
+A program saved under a build's `build/` folder, a replay or a probe kept at the bytes that ran, is
+graded by the lexicon like product code. The bar's `lexicon naming predicates` leg counts its
+offenders; this check refuses a new one at the commit that adds it.
+
+**When it runs.** On a commit that stages an added or modified `.py` or `.sh` file under
+`memory/builds/*/build/`, the hook runs the lexicon kit's `lexicon.py --staged -- <path>...` over
+exactly those paths. A commit staging no such path starts no python.
+
+**What it refuses.** For each path, the check reads the functions and types the staged copy holds
+that the committed copy does not, and grades each by the bar's two predicates: a function whose
+leading word is not in the declared verb table, and a type whose name ends with a banned suffix such
+as `Manager`. Each offender prints one line naming the path, line, name and, where the canon knows
+it, the rename it owes, then the commit is refused:
+
+```text
+lexicon: staged · memory/builds/dX/build/replay.py:36 · commits · leading token 'commits' is not in the declared VERBS table — UNRULED: no canon cluster holds 'commits', so this is a scoping question and not a rename
+lexicon: staged · 1 path(s) · 6 definition(s) added · 5 offender(s)
+```
+
+A name already in the committed copy is not graded again, so an edit to an instrument that holds
+old offenders passes. A file moved with `git mv` is compared with its source, so a move adds nothing.
+The kit's verb and suffix waiver files waive here as they do at the bar.
+
+**How to answer it.** Rename the function so it leads with a verb the table declares (the line names
+the rename when the canon holds one), or the type so it ends with no banned suffix, stage it and
+commit again. Where the instrument must stay at the bytes
+that ran, `git commit --no-verify` keeps it, and the bar's pin still counts its offenders.
+
+**What it does not check.**
+
+- A `.js` instrument, or any file outside `memory/builds/*/build/`.
+- The naming-convention and vocabulary cells, the pin's count, and a name the commit removes.
+- A file whose staged copy does not parse: it reads as holding no definition, and the bar grades it.
+- A path staged only in a temporary index, or a name git quotes because it holds non-ASCII
+  characters: the hook selects from the real index by the unquoted spelling.

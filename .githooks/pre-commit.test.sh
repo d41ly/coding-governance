@@ -393,5 +393,30 @@ case "$out" in *"RATCHET STUB"*) r=1 ;; *) r=$rc ;; esac
 ck "AC4 a commit staging only README.md starts no ratchet.py" "$r" 0
 cd "$tmp" || exit 2
 
+# ---- the staged build instruments' names, TOOL-dEarlyVerdict-6 AC4 --------------------------------
+# A stand-in lexicon.py under tools/, reached through GOV_KITROOT in gate-env.sh beside the tracked
+# resolver, prints how it was called. A commit staging a `.py` under a build's build/ folder runs it as
+# `--staged -- <that path>`; a commit staging only a `.md` in the same folder starts no stand-in. The
+# REAL mode's verdicts are the lexicon kit's `dEV6` arms. Red with the block taken out of the hook.
+lx=lexicon; bi=memory/builds/tB/build
+d="$tmp/staged-names"; rm -rf "$d"; mkdir -p "$d"
+cd "$d" || exit 2
+git init -q --template= -b main
+mkdir hk; cp "$HOOK" hk/pre-commit; chmod +x hk/pre-commit; git config core.hooksPath hk
+mkdir -p "tools/$lx" "tools/$lb" .githooks "$bi"; cp "$repo_src/$resolver" "tools/$lb/"
+printf 'GOV_KITROOT=tools\n' > .githooks/gate-env.sh
+printf 'import sys\nprint("LEXICON STUB", *sys.argv[1:])\n' > "tools/$lx/$lx.py"
+echo base > README.md; echo "# the build log" > "$bi/log.md"
+git add -A; git commit -q --no-verify -m fixture
+printf 'def frobnicate_rows(): pass\n' > "$bi/zz-probe.py"; git add "$bi/zz-probe.py"
+out=$(git commit -q -m instrument 2>&1); rc=$?
+case "$out" in *"LEXICON STUB --staged -- $bi/zz-probe.py"*) r=$rc ;; *) r=1 ;; esac
+ck "AC4 a commit staging $bi/zz-probe.py runs lexicon.py --staged -- with that path" "$r" 0
+echo more >> "$bi/log.md"; git add "$bi/log.md"
+out=$(git commit -q -m log 2>&1); rc=$?
+case "$out" in *"LEXICON STUB"*) r=1 ;; *) r=$rc ;; esac
+ck "AC4 a commit staging only a .md under the same folder starts no lexicon.py" "$r" 0
+cd "$tmp" || exit 2
+
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ]

@@ -77,3 +77,13 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T18:17:53Z draw · re-dispatch · TOOL-dEarlyVerdict-5 · 9/20 · 20261214T181753Z-eabf43
 
 2026-12-14T18:17:53Z dispatch · item 3e474b26 TOOL-dEarlyVerdict-5 · reason memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-5.md
+
+2026-12-14T18:36:31Z dispatch · item 768f41dc TOOL-dEarlyVerdict-6 · reason tools/lexicon/lexicon.py tools/lexicon/selftest.py tools/lexicon/README.md .githooks/pre-commit .githooks/pre-commit.test.sh help/commit-checks.md help/README.md
+
+2026-12-14T18:37:17Z brief · item TOOL-dEarlyVerdict-6 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+2026-12-14T18:52:41Z draw · re-dispatch · TOOL-dEarlyVerdict-6 · 10/20 · 20261214T185241Z-e39907
+
+2026-12-14T18:52:41Z dispatch · item 768f41dc TOOL-dEarlyVerdict-6 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-6-1-acceptance-ledger.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md memory/map/generated/symbols.json memory/LIVE.md memory/builds/dEarlyVerdict/README.md
+2026-12-14T19:01:04Z draw · re-dispatch · TOOL-dEarlyVerdict-6 · 11/20 · 20261214T190104Z-0c36fa
+
+2026-12-14T19:01:04Z dispatch · item 768f41dc TOOL-dEarlyVerdict-6 · reason memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md
