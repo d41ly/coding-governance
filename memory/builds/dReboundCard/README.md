@@ -1,7 +1,7 @@
 ---
 slug: dReboundCard
 opened: 2026-12-14
-ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8
+ids: KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8 TOOL-dReboundCard-9
 authorized-by: prompt
 ---
 
@@ -52,7 +52,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 5 unit(s) · node d · opened 2026-12-14 · streams kickoff+tooling
-ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8
+ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 KICK-dReboundCard-5 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4 TOOL-dReboundCard-5 TOOL-dReboundCard-6 TOOL-dReboundCard-7 TOOL-dReboundCard-8 TOOL-dReboundCard-9
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -105,6 +105,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-14-build-KICK-dReboundCard-3-widen-2.md`, `2026-12-14-build-KICK-dReboundCard-2-widen-1.md` |
 | research | `2026-12-14-build-KICK-dReboundCard-4-boundary-measurement.md` |
 | logs | `2026-12-14-build-KICK-dReboundCard-5-1-acceptance-ledger.md`, `2026-12-14-build-KICK-dReboundCard-4-1-acceptance-ledger.md` and 3 more under build/ |
-| open asks | `BACKLOG.md`, 8 open |
+| open asks | `BACKLOG.md`, 9 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |
 <!-- /gen:build-routes -->
