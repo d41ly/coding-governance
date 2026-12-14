@@ -9,7 +9,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-179727326439220918045-803452 299d69ee
+refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · park · 0 touching
+gates-run: unattended-179727896985608930668-1090471 69efc198
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: e58e79816ce9002d098c524d0f97f599326785a3
 phase: VERIFYING
@@ -70,3 +71,5 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T17:54:57Z draw · fix-pass · TOOL-dQuickFold-5 · 5/12 · 20261214T175457Z-f8f185
 
 2026-12-14T17:54:57Z dispatch · item e9d79b56 TOOL-dQuickFold-5 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/roles/render_agents.py help/deviation-close.md memory/gotchas/INDEX.md memory/gotchas/record-address-trusted-over-its-file-name.md memory/gotchas/one-crlf-line-sets-the-whole-file-ending.md memory/map/features/memory-tree-hygiene.md memory/map/generated/symbols.json memory/map/generated/inventories.json memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-5.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-5-1-acceptance-ledger.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-4-deviation-3.md memory/builds/dQuickFold/README.md memory/LIVE.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-4.md memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md
+
+2026-12-14T21:14:40Z decision · item land dQuickFold over the inherited leak-shapes red? · reason The close's full bar at 69efc1986 reads 3 of 128 legs red: positional and tags were this run's own leg-tail records quoting path:line output, now pinned and green when run directly; leak shapes reads every case blind (the tether's git-bash read does not answer within 20s) and is red at main cbfe5ed8 too (32 red, scratch clone), carried by OPEN asks TOOL-aTetheredBrood-19 and -47, but gates-green attributes it MIXED because the leg's output varies run to run, so the run cannot close or hand off owner-landing itself. Options: land as is through push-main.sh --land (the pre-push bar may red on the same leg); or hold until the git-bash reader is fixed (aTetheredBrood-19). Recommendation: land as is; the leg is red on main without this build's change.

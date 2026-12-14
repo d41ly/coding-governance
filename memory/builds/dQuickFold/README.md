@@ -68,7 +68,7 @@ ids TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 TOOL-dQuickFold-4 TOOL
 | [TOOL-dQuickFold-5 — the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5](spec/2026-12-14-spec-TOOL-dQuickFold-5.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 45 bound to this build, across 4 record folder(s).
+Records: 49 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,8 +104,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-14-build-TOOL-dQuickFold-5-deviation-8.md`, `2026-12-14-build-TOOL-dQuickFold-5-deviation-7.md` and 6 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dQuickFold-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dQuickFold-5-widen-1.md` |
-| leg-tail | `2026-12-14-build-TOOL-dQuickFold-1-leg-tail-6.md`, `2026-12-14-build-TOOL-dQuickFold-1-leg-tail-5.md` and 4 more under build/ |
-| flake | `2026-12-14-build-TOOL-dQuickFold-1-flake-1.md` |
+| leg-tail | `2026-12-14-build-TOOL-dQuickFold-1-leg-tail-9.md`, `2026-12-14-build-TOOL-dQuickFold-1-leg-tail-8.md` and 7 more under build/ |
+| flake | `2026-12-14-build-TOOL-dQuickFold-1-flake-2.md`, `2026-12-14-build-TOOL-dQuickFold-1-flake-1.md` |
 | logs | `2026-12-14-build-TOOL-dQuickFold-5-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dQuickFold-4-1-acceptance-ledger.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/dQuickFold/card` |
 <!-- /gen:build-routes -->
