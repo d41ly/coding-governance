@@ -36,6 +36,7 @@ Exit: 0 green, 1 a fixture case that failed, 2 a refused plant or a fixture tree
 from __future__ import annotations
 
 import itertools
+import os
 import pathlib
 import posixpath
 import re
@@ -379,7 +380,8 @@ def write_view_fixture(top, plant) -> pathlib.Path:
 def run_gen(root, verb) -> tuple:
     """`gen_build_index.py <verb>` run in the fixture tree, as `check_host_plant` runs it: `(exit, output)`."""
     p = subprocess.run([sys.executable, str(KIT / "gen_build_index.py"), verb], cwd=root, capture_output=True,
-                       text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+                       text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                       env=dict(os.environ, PYTHONIOENCODING="utf-8"))   # a piped child takes the locale codec else
     return p.returncode, p.stdout + p.stderr
 
 
@@ -487,7 +489,7 @@ def check_holds_now_plant(root, plant) -> tuple:
         return lines, (rc_w == 0 and rc_c == 0 and rows[HOLD["A"]][1] == "[fLib](../builds/fLib/README.md)"
                        and rows[BARE_ID][1] == "fBare" and links == [f"{SECOND}/README.md"]
                        and all(p in tracked for p in links))
-    ok = (rc_w == 0 and rc_c == 0 and "4 rows hold now · 1 superseded · 1 narrowed" in s[""]
+    ok = (rc_w == 0 and rc_c == 0 and "4 rows hold now · 1 superseded · 1 narrowed · DERIVED" in s[""]
           and [r[0] for r in s["TOOL — tooling"]] == [HOLD["B"], HOLD["C"]]
           and [r[0] for r in s["PLAY — playbook"]] == [HOLD["D"], HOLD["E"]]
           and rows[HOLD["C"]][4] == NARROWER and rows[HOLD["B"]][4] == "—"

@@ -245,8 +245,8 @@ def render_routing_record(date, rows, labels_a, labels_b, settled, moved, archiv
 
 def render_pointer_row(n, archive, record) -> str:
     """The pointer row the log gains, ending in its `decides=` segment."""
-    return (f"- **{UNIT}** — the log keeps major decisions only: {n} rows (DERIVED) rotated to {archive}, which resolves at "
-            f"the declared home TOOL-dHomedResolver-4 names; each row's home in builds/{BUILD}/build/{record} · "
+    return (f"- **{UNIT}** — the log keeps major decisions only: {n} rows (DERIVED) rotated to {archive}, homed per "
+            f"TOOL-dHomedResolver-4; each row's home in builds/{BUILD}/build/{record} · "
             f"decides=record-kind.decision")
 
 
@@ -391,13 +391,13 @@ def check_route_plant(root, plant) -> tuple:
     research_returns.write_files(root, {"a.md": render_labels(lab_a), "b.md": render_labels(lab_b)})
     lines, rc = run_route(root, root / "a.md", root / "b.md", date="2026-12-05")
     rec = root / f"memory/builds/{BUILD}/build/2026-12-05-build-{UNIT}-decision-routing.md"
-    table = [ln for ln in rec.read_text(encoding="utf-8").splitlines() if ln.startswith("| TOOL-")]
+    table = [ln for ln in rec.read_text(encoding="utf-8").splitlines() if re.match(r"\| \d+ \| TOOL-", ln)]   # an ordinal leads each row
     if plant != "route":
         held = [ln for ln in table if f"| {AWAIT} |" in ln]
         ok = rc == 0 and len(held) == 2 and log.read_bytes() == before
         research_returns.write_files(root, {"rulings.md": f"| TOOL-tFix-1 | ratified |\n| TOOL-tFix-2 | ratified |\n"})
         more, rc2 = run_route(root, root / "a.md", root / "b.md", root / "rulings.md", date="2026-12-05")
-        table2 = [ln for ln in rec.read_text(encoding="utf-8").splitlines() if ln.startswith("| TOOL-")]
+        table2 = [ln for ln in rec.read_text(encoding="utf-8").splitlines() if re.match(r"\| \d+ \| TOOL-", ln)]   # an ordinal leads each row
         ok &= rc2 == 0 and sum("| major |" in ln for ln in table2) == 2 and AWAIT not in "".join(table2)
         return lines + table + more + table2, ok
     archive = (root / "memory/archive/DECISIONS.2026-12-05.md").read_bytes()

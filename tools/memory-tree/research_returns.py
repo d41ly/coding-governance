@@ -442,7 +442,8 @@ def check_host_plant(root) -> tuple:
 
     def run_gen(verb):
         p = subprocess.run([sys.executable, gen, verb], cwd=root, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", stdin=subprocess.DEVNULL)
+                           errors="replace", stdin=subprocess.DEVNULL,
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))   # a piped child takes the locale codec else
         return p.returncode, p.stdout + p.stderr
 
     rc, out = run_gen("--write")
