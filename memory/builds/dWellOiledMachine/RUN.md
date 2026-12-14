@@ -650,3 +650,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T02:01:40Z draw · re-dispatch · TOOL-dWellOiledMachine-30 · 90/258 · 20261214T020140Z-1ea53e
 
 2026-12-14T02:01:40Z dispatch · item 8ac4ed39 TOOL-dWellOiledMachine-30 · reason memory/map/generated/symbols.json
+
+2026-12-14T02:18:47Z rescope · item add TOOL-dWellOiledMachine-981 · reason unit 30's reconcile holds an experiment act to the stage's fan and effort level through check_shape_agents before check_experiment_agents runs, so spec 30's own worked example (fan 4, six runs at medium) reconciles void under refuse; a discovery, adopted as a repair of the CLOSED unit 30
