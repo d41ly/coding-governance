@@ -30,6 +30,8 @@ Folded by M3:
   and 32; `key --help` printed `file  the request file, or - to key the bytes on stdin`. <!-- PINNED 2026-12-14 -->
 - A file named `-` keyed as `./-` printed the key of its bytes, exit 0, not stdin's. <!-- PINNED 2026-12-14 -->
 
+Fix pass, at base `7a9df9bdd` (leg: every held leg is budgeted, every budget row resolves): the `loop request fixtures` row of `tools/run-gates/selftest-budgets.txt` is re-priced over all six plants, each run by `python tools/loop/request.py --fixture --plant <case>` on node a, each printing a line ending `held`, exit 0, at 0.14s to 0.22s, 1.2s summed, x1.5 floored at 60, and carries `plants=6`. <!-- PINNED 2026-12-14 -->
+
 Owed at the close: the `loop request fixtures` leg's new arm (`stdin-pair` and `stdin-empty-refused` read RED
 with the `-` branch of `read_request_text` removed, `stdin-pair` also with that branch reading text-mode
 `sys.stdin`), `memory hygiene` and `docs`.
