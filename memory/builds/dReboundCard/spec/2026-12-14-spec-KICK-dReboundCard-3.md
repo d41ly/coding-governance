@@ -1,11 +1,12 @@
 # KICK-dReboundCard-3 — route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 3
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-KICK-dReboundCard-3-1-acceptance-ledger.md](../build/2026-12-14-build-KICK-dReboundCard-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-KICK-dReboundCard-3-deviation-5.md](../build/2026-12-14-build-KICK-dReboundCard-3-deviation-5.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-3-deviation-6.md](../build/2026-12-14-build-KICK-dReboundCard-3-deviation-6.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-3-widen-2.md](../build/2026-12-14-build-KICK-dReboundCard-3-widen-2.md) | widen | — |
