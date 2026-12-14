@@ -501,6 +501,24 @@ learned when the second one merges. The summary line always prints, opening
   it once per session start, bounded, and prints its answer as the `overlaps —` cell
   (`KICK-aMendedFleet-2`).
 
+## The replay verb
+
+`replay.py` (`TOOL-dEarlyRed-7`) is for a landing that waits on one commit's trailer. It rewrites
+`<base>..HEAD` from `--commit` on, keeping every tree. In the target's trailer block it replaces the
+`--trailer-from` line with `--trailer-to`, and an optional `--body` line goes in before the block.
+Each later commit keeps its tree, author, committer and message, with its parents mapped and each
+commit hash its message cites remapped. A hex token of 7 to 40 characters that prefixes exactly one
+rewritten commit becomes the same-length prefix of its new hash. This is dFreeFlow's replay program,
+byte for byte, and it reproduces that program's head and map in a clone. The old head is kept at
+`refs/heads/backup/<branch>-pre-replay`, and the branch moves only over its old value. Then every
+tracked text file under `MEMORY_ROOT` is remapped by the same rule, unless a class of the declared
+`FROZEN_CLASSES` holds it: a spec, a `prompts/` record or an acceptance ledger. Those keep their old
+hashes, and each is printed with its stale count. It refuses a dirty tracked tree, a detached HEAD, a
+target outside the range, a missing trailer line, a signed or non-UTF-8 commit and an existing backup
+ref, each before any write. `--plan` writes nothing, and `--fixture` stages every refusal and one
+rewrite. It never pushes and never commits the remap. Git reads go through `commit_trailers.run_git`,
+the kit's pinned runner. The user's page is gov's `help/replay.md`.
+
 ## Running the kit's own checks
 
 ```
