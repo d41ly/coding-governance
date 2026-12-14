@@ -710,3 +710,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T11:58:34Z dispatch · item 95c80254 TOOL-dWellOiledMachine-53 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/admission.py tools/runtime/journal.py tools/runtime/ledgers.py tools/runtime/selftest.py tools/runtime/slots.py tools/runtime/supervise.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-53-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-53.md .lexicon.conf memory/map/generated/symbols.json
 
 2026-12-14T12:09:59Z brief · item TOOL-dWellOiledMachine-53 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-14T13:24:22Z dispatch · item 98c3b43a TOOL-dWellOiledMachine-52 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/beat.py tools/runtime/facts.py tools/runtime/selftest.py tools/unattended/unattended.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-52-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-52.md .lexicon.conf memory/map/generated/symbols.json
+
+2026-12-14T13:40:24Z brief · item TOOL-dWellOiledMachine-52 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
