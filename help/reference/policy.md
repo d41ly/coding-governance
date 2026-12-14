@@ -323,6 +323,9 @@ verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6
 ## `help.enforce`
 Documented on [help/docs-leg.md](../docs-leg.md).
 
+## `build.divergence`
+Documented on [help/roles.md](../roles.md).
+
 ## `budgets.enforce`
 Documented on [help/size-caps.md](../size-caps.md).
 
@@ -368,6 +371,14 @@ What the render gate does with the list of instruction files not yet rendered fr
 
 ```text
 instructions.legacy = "refuse"
+```
+
+## `roles.handoff-inputs`
+<!-- usage: policy:roles.handoff-inputs 5327d65e -->
+How a rendered handoff hands its spec and its brief, and the session card: by reference, each file as its pinned blob and one line telling the role to read it, the card neither copied nor pinned, so a card change re-renders nothing; or as content, each file and the card copied into the task, as before this key.
+
+```text
+roles.handoff-inputs = "content"
 ```
 
 ## `memory.code-languages`

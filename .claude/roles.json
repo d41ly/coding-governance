@@ -153,7 +153,7 @@
         "lexicon naming predicates"
       ],
       "layer": "layer.roles",
-      "role-sha": "07eb89e2d354",
+      "role-sha": "59de6019c4fb",
       "shapes": [
         "per-unit"
       ],
@@ -267,7 +267,7 @@
         "spec tokens (a spec's own names resolve)"
       ],
       "layer": "layer.roles",
-      "role-sha": "f481a5bda682",
+      "role-sha": "727020cd4553",
       "shapes": [
         "per-unit"
       ],

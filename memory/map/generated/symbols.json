@@ -7358,6 +7358,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "check_deviation_path",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "check_dir_lock_stale",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -15098,6 +15103,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "derive_handed_lines",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "derive_harness_kind",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -20893,6 +20903,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "load_roles_lib",
+      "kind": "function",
+      "file": "tools/playbook/tag_index.py"
+    },
+    {
       "id": "load_rows",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -22786,6 +22801,11 @@
       "id": "measure_slot_sizes",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "measure_source_bytes",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
     },
     {
       "id": "measure_spawn_cost",
@@ -26843,6 +26863,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "read_cutoff_builds",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "read_cutoff_key",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -27648,6 +27673,11 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "read_fold",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "read_fold_cutoff",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -27973,9 +28003,19 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "read_handed_lines",
+      "kind": "function",
+      "file": "tools/playbook/positional.py"
+    },
+    {
       "id": "read_handoff_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_handoff_mode",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_handoff_row",
@@ -28681,11 +28721,6 @@
       "id": "read_layer_tags",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
-    },
-    {
-      "id": "read_layer_tags",
-      "kind": "function",
-      "file": "tools/roles/check_roles.py"
     },
     {
       "id": "read_layers",
@@ -30673,6 +30708,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "read_register_field",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
+    },
+    {
       "id": "read_registration",
       "kind": "function",
       "file": "tools/govkit/steps/conf_pins_to_ledger.py"
@@ -31111,6 +31151,11 @@
       "id": "read_roster_family",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_roster_family",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_rot_lib",
@@ -32828,6 +32873,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "read_unfolded_records",
+      "kind": "function",
+      "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
       "id": "read_unheld_anchors",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
@@ -34444,6 +34494,11 @@
     },
     {
       "id": "render37",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
+    },
+    {
+      "id": "render51",
       "kind": "function",
       "file": "tools/roles/adopt-roles.test.sh"
     },
@@ -36088,6 +36143,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "render_policy_blocks",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "render_policy_bytes",
       "kind": "function",
       "file": "tools/govkit/steps/conf_to_policy.py"
@@ -36243,6 +36303,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "render_reference_line",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "render_reference_page",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -36346,6 +36411,11 @@
       "id": "render_roles_index",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "render_route_line",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_routes",
@@ -41213,6 +41283,16 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "run_ff3_filer",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_ff3_rows",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_find",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -44196,6 +44276,11 @@
       "id": "run_spawn",
       "kind": "function",
       "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
+      "id": "run_spawn_guard50",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
     },
     {
       "id": "run_spawn_scan",
@@ -50703,6 +50788,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "write_deviation_asks",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "write_dir_lock",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -51028,6 +51118,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "write_ff3_record",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_file",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -51166,6 +51261,11 @@
       "id": "write_fixture_plant",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "write_fixture_policy",
+      "kind": "function",
+      "file": "tools/roles/adopt-roles.test.sh"
     },
     {
       "id": "write_fixture_record",

@@ -122,6 +122,7 @@ argv = ["python", "{kit}/check_roles.py"]
 guard = []
 ceiling = 120
 stage = ["step.test"]
+reads = { base = "R5 reads the role sources at the compare base to grade an over-budget role's growth under warn (TOOL-dFreeFlow-14 S5)." }
 
 [gate_leg.gov]
 guard = []
