@@ -12,8 +12,9 @@
 # `pass_shell.py --base <base>` beside it ONCE: the shell-role and spawn-idiom legs' own manifest rows,
 # over only the shell files the diff from the base touches, each finding on a touched file one
 # `pass-legs: FINDING shell:` line in the scanner's own words and figures, followed by its
-# `pass-legs: remedy:` line: raise the row through the ratchet's widen door to the measured figure, and
-# record growth the unit's spec does not name as a deviation record of risk `additive`. Those two legs
+# `pass-legs: remedy:` line: for growth, raise the row through the ratchet's widen door to the measured
+# figure and record growth the unit's spec does not name as a deviation record of risk `additive`; for
+# a shrink, lower or delete the row (TOOL-dEarlyRed-13). A scan that crashed reads refused. Those two legs
 # stay bar legs with their ceilings; neither carries `pass_leg`. No module beside the kit is a NOTE and
 # reads unarmed. The scans do not check growth in a file the pass did not touch, a deleted file whose
 # row stays, a raised row's deviation record, or any other scanner mode: the bar does.
@@ -382,10 +383,12 @@ fi
 
 # ---- 7b. the shell scans over the pass's own shell files, whether or not a leg was declared --------
 # TOOL-dEarlyRed-1. The module's output passes through uncaptured; its exit spells the record's word.
+# The words sit on 10 to 14 and every other code reads refused, so a traceback's exit 1 is never a red
+# scan (TOOL-dEarlyRed-13).
 PL_SHELL=unarmed
 if [ -f "$KITDIR/pass_shell.py" ]; then
   "$PYBIN" -B "$KITDIR/pass_shell.py" --base "$PL_BASE" --verdict-exit
-  case $? in 0) PL_SHELL=clean ;; 1) PL_SHELL=red ;; 3) PL_SHELL=unarmed ;; 4) PL_SHELL=none ;; *) PL_SHELL=refused ;; esac
+  case $? in 10) PL_SHELL=clean ;; 11) PL_SHELL=red ;; 13) PL_SHELL=unarmed ;; 14) PL_SHELL=none ;; *) PL_SHELL=refused ;; esac
 else
   echo "pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit"
 fi

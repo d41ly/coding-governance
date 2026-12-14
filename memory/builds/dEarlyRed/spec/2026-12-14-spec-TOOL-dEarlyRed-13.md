@@ -1,11 +1,16 @@
 # TOOL-dEarlyRed-13 — every attribution-cache and pass-shell verdict armed, a scan crash reads refused, and a shrink is told to lower its row
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyRed-13-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyRed-13-deviation-19.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-deviation-19.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-13-deviation-20.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-deviation-20.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-13-deviation-21.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-deviation-21.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-13-widen-11.md](../build/2026-12-14-build-TOOL-dEarlyRed-13-widen-11.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-12-spec-brief.md) | research | TOOL-dEarlyRed-12 |
 
 <!-- /gen:spec-records -->

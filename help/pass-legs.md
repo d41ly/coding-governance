@@ -97,12 +97,24 @@ The figures are the scanner's own: the file, what it measures now, and its row's
 
 When the growth is not meant, move the logic to Python or drain the site instead.
 
+**A shrink gets a different remedy.** When the finding is a file that shrank under its row (`count
+fell`), a row whose file is gone, a registry site the scan no longer finds, or a registry count
+measured below its row, the line after it reads:
+
+```text
+pass-legs: remedy: lower or delete the row in this commit, as the finding says; a shrink owes no raise and no deviation record
+```
+
+Lower the row to the figure the finding printed, or delete the row, in the same commit. Do not run
+the widen door for a shrink.
+
 | Line | What it means |
 |---|---|
 | `pass-legs: NOTE shell scan — no shell file touched since <base>` | the pass touched no shell file, so nothing was scanned |
 | `pass-legs: NOTE shell scan unarmed — the manifest holds no <mode> row` | the leg manifest has no row for that scan |
 | `pass-legs: NOTE shell scan unarmed — no pass_shell.py beside the kit` | the scan module is not installed beside the runner |
 | `pass-legs: FINDING shell refused: <leg>: <why>` | a scan ran past its row's ceiling or refused, and the run exits 1 |
+| `pass-legs: FINDING shell refused: <error>: <message>` | the scan module crashed or could not import a sibling; the record reads `refused`, never `red`, and the run exits 1 |
 
 ## How the list is declared
 

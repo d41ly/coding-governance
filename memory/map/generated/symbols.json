@@ -6398,6 +6398,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "check_ad_read",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "check_admit",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -6791,6 +6796,11 @@
       "id": "check_byp_refused",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
+    },
+    {
+      "id": "check_cache_wt",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "check_cadence_segment",
@@ -9591,6 +9601,11 @@
       "id": "check_pins",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "check_pl_refused",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "check_pl_value",
@@ -16956,6 +16971,11 @@
       "id": "derive_release_engine",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "derive_remedy",
+      "kind": "function",
+      "file": "tools/run-gates/pass_shell.py"
     },
     {
       "id": "derive_rename_map",
@@ -40773,6 +40793,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_cache_case",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "run_callers_probe",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -46923,6 +46948,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "set_ad_field",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "set_ak_pristine",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -50478,6 +50508,16 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_ad_header",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_ad_row",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "write_after",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
@@ -52436,6 +52476,11 @@
       "id": "write_pl_orphan",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_pl_scan_row",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "write_placement",

@@ -1754,17 +1754,24 @@ widen door writes the widen record and the `widened:` row at one above the old c
 by hand to the measured figure. Growth the unit's spec does not name is also a deviation record of
 risk `additive`, written through `gov_record.py new deviation` in the build's `build/` folder.
 
+The remedy follows the finding's kind (`derive_remedy`, TOOL-dEarlyRed-13). A shrink or a gone site
+(`count fell`, `the file is gone`, `no longer finds`, or a registry count measured below its row)
+prints `pass-legs: remedy: lower or delete the row in this commit, as the finding says; a shrink owes
+no raise and no deviation record`. Only growth and an undeclared site print the widen line above.
+
 | Module exit | Record `shell` | When |
 |---|---|---|
 | 0 | `clean` | every touched file is at its rows |
 | 1 | `red` | a finding on a touched file was kept |
-| 2 | `refused` | a scan ran past its ceiling, exited 2 for any reason but grading nothing, or outside 0 to 2 |
+| 2 | `refused` | a scan ran past its ceiling, exited 2 for any reason but grading nothing, or outside 0 to 2; or the module's sibling import failed, or an exception escaped it, one `FINDING shell refused:` line naming it |
 | 0 | `unarmed` | the manifest holds no row for a mode, one `NOTE shell scan unarmed` line each |
 | 0 | `none` | no shell file was touched, or the touched paths held no shell source, one `NOTE` line |
 
-The adapter calls the module with `--verdict-exit`, which spells the word as the code (0 to 4 in the
-order `clean`, `red`, `refused`, `unarmed`, `none`) so the record can keep it without capturing the
-module's output. No module beside the kit prints `pass-legs: NOTE shell scan unarmed — no pass_shell.py
+The adapter calls the module with `--verdict-exit`, which spells the word as the code (10 to 14 in the
+order `clean`, `red`, `refused`, `unarmed`, `none`: 10 `clean`, 11 `red`, 12 `refused`, 13 `unarmed`,
+14 `none`) so the record can keep it without capturing the module's output. The codes sit off 1, the
+exit of an uncaught traceback, and the adapter reads every code but 10, 11, 13 and 14 as `refused`, so
+a crashed scan never records `red` (TOOL-dEarlyRed-13). No module beside the kit prints `pass-legs: NOTE shell scan unarmed — no pass_shell.py
 beside the kit` and records `unarmed`. The adapter's exit is the runner's where it is red; otherwise
 1 where the record reads `red` or `refused`, else 0.
 

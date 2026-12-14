@@ -84,7 +84,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass](spec/2026-12-14-spec-TOOL-dEarlyRed-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-10 — gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail](spec/2026-12-14-spec-TOOL-dEarlyRed-10.md) | — | 1 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-12 — the suite grant admits only the kit's own tracked suite, on authority the driver records where an agent cannot write](spec/2026-12-14-spec-TOOL-dEarlyRed-12.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyRed-13 — every attribution-cache and pass-shell verdict armed, a scan crash reads refused, and a shrink is told to lower its row](spec/2026-12-14-spec-TOOL-dEarlyRed-13.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-13 — every attribution-cache and pass-shell verdict armed, a scan crash reads refused, and a shrink is told to lower its row](spec/2026-12-14-spec-TOOL-dEarlyRed-13.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed](spec/2026-12-14-spec-TOOL-dEarlyRed-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha](spec/2026-12-14-spec-TOOL-dEarlyRed-3.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-4 — gate-guard admits a touched kit's slow suite at VERIFYING by writing the session's grant for that suite alone](spec/2026-12-14-spec-TOOL-dEarlyRed-4.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
@@ -95,7 +95,7 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 | [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 58 bound to this build, across 4 record folder(s).
+Records: 64 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -122,11 +122,11 @@ Ids whose spec moved past its audited revision: none — 0 of 12 unit id(s) carr
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md`, `2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md` and 7 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dEarlyRed-8-landing-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-14-review-TOOL-dEarlyRed-1-landing-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-14-build-TOOL-dEarlyRed-9-deviation-17.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md` and 23 more under build/ |
+| deviation | `2026-12-14-build-TOOL-dEarlyRed-9-deviation-17.md`, `2026-12-14-build-TOOL-dEarlyRed-7-deviation-7.md` and 27 more under build/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyRed-1-disposition-1.md` |
-| widen | `2026-12-14-build-TOOL-dEarlyRed-9-widen-9.md`, `2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md` and 8 more under build/ |
+| widen | `2026-12-14-build-TOOL-dEarlyRed-9-widen-9.md`, `2026-12-14-build-TOOL-dEarlyRed-8-widen-8.md` and 9 more under build/ |
 | research | `2026-12-14-build-TOOL-dEarlyRed-3-literal-sweep.md` |
-| logs | `2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md` and 8 more under build/ |
+| logs | `2026-12-14-build-TOOL-dEarlyRed-9-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyRed-8-1-acceptance-ledger.md` and 9 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dEarlyRed/card` |
 <!-- /gen:build-routes -->
