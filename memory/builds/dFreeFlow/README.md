@@ -1,7 +1,7 @@
 ---
 slug: dFreeFlow
 opened: 2026-12-14
-ids: TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-5 TOOL-dFreeFlow-6 TOOL-dFreeFlow-7 TOOL-dFreeFlow-8 TOOL-dFreeFlow-9 TOOL-dFreeFlow-10 TOOL-dFreeFlow-11 TOOL-dFreeFlow-12 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15 TOOL-dFreeFlow-16 TOOL-dFreeFlow-17 TOOL-dFreeFlow-18 TOOL-dFreeFlow-19
+ids: TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-5 TOOL-dFreeFlow-6 TOOL-dFreeFlow-7 TOOL-dFreeFlow-8 TOOL-dFreeFlow-9 TOOL-dFreeFlow-10 TOOL-dFreeFlow-11 TOOL-dFreeFlow-12 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15 TOOL-dFreeFlow-16 TOOL-dFreeFlow-17 TOOL-dFreeFlow-18 TOOL-dFreeFlow-19 TOOL-dFreeFlow-20
 authorized-by: prompt
 ---
 
@@ -58,7 +58,7 @@ none
 <!-- gen:build-index -->
 **Build status:** CLOSED · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-5 TOOL-dFreeFlow-6 TOOL-dFreeFlow-7 TOOL-dFreeFlow-8 TOOL-dFreeFlow-9 TOOL-dFreeFlow-10 TOOL-dFreeFlow-11 TOOL-dFreeFlow-12 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15 TOOL-dFreeFlow-16 TOOL-dFreeFlow-17
-ids TOOL-dFreeFlow-18 TOOL-dFreeFlow-19
+ids TOOL-dFreeFlow-18 TOOL-dFreeFlow-19 TOOL-dFreeFlow-20
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -115,6 +115,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-14-build-TOOL-dFreeFlow-4-widen-5.md`, `2026-12-14-build-TOOL-dFreeFlow-2-widen-7.md` and 6 more under build/ |
 | research | `2026-12-14-build-TOOL-dFreeFlow-2-revision-2.md`, `2026-12-14-build-TOOL-dFreeFlow-2-revision-1.md` and 3 more under build/ |
 | logs | `2026-12-14-build-TOOL-dFreeFlow-4-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dFreeFlow-3-1-acceptance-ledger.md` and 7 more under build/ |
-| open asks | `BACKLOG.md`, 12 open |
+| open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/dFreeFlow/card` |
 <!-- /gen:build-routes -->
