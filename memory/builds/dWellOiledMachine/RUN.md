@@ -736,3 +736,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T16:52:11Z dispatch · item a3dc071c TOOL-dWellOiledMachine-4 · reason tools/memory-tree/record-kinds.toml memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-4-acceptance-ledger.md tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md memory/builds/dWellOiledMachine/README.md memory/LIVE.md memory/backlog/TOOL.md
 
 2026-12-14T16:52:11Z fix-of · item a3dc071c TOOL-dWellOiledMachine-4 · reason leg:install-prefix (shipped surface)
+
+2026-12-14T17:13:00Z fix-pass · item TOOL-dWellOiledMachine-4 · reason reds 0 · CONVERGED
