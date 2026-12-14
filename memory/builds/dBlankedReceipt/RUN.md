@@ -69,3 +69,7 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T18:29:55Z draw · review-round · dBlankedReceipt · 7/8 · 20261214T182955Z-eccbf7
 
 2026-12-14T18:29:56Z review · item dBlankedReceipt · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 3 · CONVERGED · highs 0 · minors 9 · to units · disposition promote
+
+2026-12-14T18:52:49Z brief · item DEPL-dBlankedReceipt-4 · reason 1c2713c8d7a6 memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md
+
+2026-12-14T18:58:10Z dispatch · item 686199f3 DEPL-dBlankedReceipt-4 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md WIRE-INTO-PROJECT.md memory/map/generated/symbols.json memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-4-1-acceptance-ledger.md

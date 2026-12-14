@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-4 — arm 3e grades a missing or misspelled reader as missing, arms its undeclared-key branch, states what its reader check proves, records the owed writers grep, and holds the govkit selftest guard to its arms' inputs
 
-**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 4
 
 <!-- gen:spec-records -->
 
