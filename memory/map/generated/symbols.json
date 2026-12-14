@@ -1453,6 +1453,11 @@
       "file": "tools/unattended/resume-tick.test.sh"
     },
     {
+      "id": "add_slot_back",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "add_source_read",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -10294,6 +10299,11 @@
     },
     {
       "id": "check_plant_sources",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "check_plant_stale_break_race",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
@@ -30113,6 +30123,11 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "read_graveyard_dirs",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "read_groups",
       "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
@@ -36983,6 +36998,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "remove_graveyard_entries",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "remove_group_residue",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
@@ -37151,6 +37171,11 @@
       "id": "remove_spent",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "remove_stale_lock",
+      "kind": "function",
+      "file": "tools/runtime/locks.py"
     },
     {
       "id": "remove_stale_signer_temps",
@@ -47153,6 +47178,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_graveyard_sweep",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "run_plant_home_moved",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -47308,6 +47338,11 @@
       "file": "tools/runtime/slots.py"
     },
     {
+      "id": "run_plant_reaper_race",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "run_plant_reconcile",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -47446,6 +47481,11 @@
       "id": "run_plant_start",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_successor_restore",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "run_plant_sweep",
@@ -48861,6 +48901,11 @@
       "id": "run_stage_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "run_stale_break_round",
+      "kind": "function",
+      "file": "tools/runtime/session_binding.py"
     },
     {
       "id": "run_stale_plant",
@@ -51641,6 +51686,11 @@
       "id": "set_share_rule",
       "kind": "function",
       "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "set_slot_dir",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "set_sr_landed",

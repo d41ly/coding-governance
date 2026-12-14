@@ -685,3 +685,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T07:52:58Z fix-of · item dfa01090 TOOL-dWellOiledMachine-43 · reason leg:lexicon naming predicates
 
 2026-12-14T08:17:58Z fix-pass · item TOOL-dWellOiledMachine-43 · reason reds 0 · CONVERGED
+
+2026-12-14T08:28:16Z dispatch · item 03c15b1d TOOL-dWellOiledMachine-70 · reason memory/builds/dWellOiledMachine/README.md tools/runtime/locks.py tools/runtime/session_binding.py tools/runtime/slots.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-70-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-70.md
+
+2026-12-14T08:32:59Z brief · item TOOL-dWellOiledMachine-70 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-14T08:51:21Z draw · re-dispatch · TOOL-dWellOiledMachine-70 · 94/258 · 20261214T085121Z-4bf0b5
+
+2026-12-14T08:51:22Z dispatch · item 03c15b1d TOOL-dWellOiledMachine-70 · reason help/runtime.md

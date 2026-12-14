@@ -3,11 +3,12 @@
 `runtime.agents-in-flight`, against which the supervisor reserves each act's agents before it launches the act.
 
     python slots.py status                       `slots — <i> in flight · <r> reserved · limit <k>`, then one line
-                                                 per slot: `slot.<k> · <owner> · <run> · <agent> · heartbeat <age>s`
+                                                 per slot: `slot.<k> · <owner> · <run> · <agent> · heartbeat <age>s`,
+                                                 then `graveyard · <n>` where reaps' entries await a sweep
     python slots.py reap                         remove_stale_slots: `slots — reaped <n>`
     python slots.py adopt <act> <size> <pid>     set_adopted_slots, run by the tick's reconcile for an adopted act
     python slots.py release <res>                remove_reservation, run by the tick's reconcile for a killed act
-    python slots.py --fixture [--plant <case>]   AC1 to AC4 over scratch repositories
+    python slots.py --fixture [--plant <case>]   each plant over scratch repositories
 
 THE LEDGER is `<git-common-dir>/gov/slots/`, one per clone, so every session and supervisor of the clone counts
 against one ledger. A slot is a directory `slot.<k>`, claimed by one `mkdir` in index order, as the run-gates
@@ -29,17 +30,29 @@ THE LIMIT is `runtime.agents-in-flight`, read once per reserve through the polic
 process found by `launch.resolve_kit_dir`, since a kit imports no sibling kit; on `get`'s refusal, or with no
 policy kit, the read takes the catalogue default and prints the refusal's line.
 
-A REMOVAL IS NONCE-GUARDED in the turnstile's order: the `nonce` is read first, the slot judged, the `nonce` read
-again, and the directory removed only when both reads agree, so a slot re-claimed between the judgement and the
-removal survives.
+A REMOVAL IS A REAP BY RENAME (TOOL-dWellOiledMachine-70), the turnstile's holder reap: the `nonce` is read and
+the slot judged, then the slot is renamed into `<ledger>/graveyard/slot.<k>.<pid>-<hex>`, a name unique to that
+reap, so of two reapers exactly one wins and the other's rename fails and counts nothing. The winner reads the
+`nonce` there: the one it judged, it deletes the entry; another, a successor's claim made between the judgement
+and the rename, it renames back to `slot.<k>` or, that index claimed again, to the first free one, and counts
+nothing. Each rename takes its target only where it is absent: Windows' rename refuses an existing target, and on
+POSIX, whose rename replaces an empty directory, the target is first made by an exclusive `mkdir`. A slot with no
+`nonce` is never taken. `remove_stale_slots` first deletes each graveyard entry whose reaper's pid no longer runs
+and whose `nonce` is absent or names no live slot.
+
+SLOT_REAP_WINDOW (TOOL-dWellOiledMachine-70, the spec audit round 1's finding 38): between a reap's rename and its
+restore a successor's slot is absent from the count, so an `add_reservation` counting in that instant may admit
+one reservation over the limit, and a successor still writing its claim then fails that write. A lock over the
+whole ledger would close it and serialise every reservation; the window is one reservation wide.
 
 WHAT IT DOES NOT CHECK: a slot whose claimer died between its `mkdir` and its `heartbeat` write, which no
 heartbeat ever ages, so it is counted until removed by hand; a holder's pid, since a slot is judged by its
-heartbeat alone; the instant between the second `nonce` read and the removal, which the guard narrows and does
-not close.
+heartbeat alone; a successor's slot left in the graveyard by a reaper that died before restoring it, or whose
+restore failed, which the sweep deletes once that reaper is gone (TOOL-dWellOiledMachine-90's restoring sweep).
 """
 from __future__ import annotations
 
+import itertools
 import os
 import pathlib
 import secrets
@@ -47,6 +60,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -59,6 +73,7 @@ LIMIT_DEFAULT = 6        # the policy kit's catalogue default for LIMIT_KEY
 BOUND = 120              # seconds the policy kit's `get` may take
 RESERVED = "-"           # an `agent` no agent has claimed yet
 FRESH = "fresh-"         # the reservation prefix of a slot an agent claimed with none to convert
+GRAVEYARD = "graveyard"  # the ledger's subdirectory a reap renames a judged slot into (TOOL-dWellOiledMachine-70)
 # The ttl of a session's slots (TOOL-dWellOiledMachine-43 §8 F7): thirty days, past any session's length, so the
 # heartbeat reaper never clears a quiet session's slot and inflight.py's liveness sweep does.
 SESSION_SLOT_TTL = 30 * 24 * 3600
@@ -116,6 +131,14 @@ def read_slot_dirs(ledger) -> list:
     return sorted(out)
 
 
+def read_graveyard_dirs(ledger) -> list:
+    """Every entry a reap renamed into `<ledger>/graveyard/`, by name."""
+    try:
+        return sorted(p for p in (pathlib.Path(ledger) / GRAVEYARD).iterdir() if p.is_dir())
+    except OSError:
+        return []
+
+
 def measure_ledger(ledger):
     """-> (in flight, reserved): every slot present, and those whose `agent` is still RESERVED."""
     dirs = read_slot_dirs(ledger)
@@ -140,14 +163,81 @@ def write_slot_claim(slot, res, owner, run, pid, ttl) -> str:
     return nonce
 
 
-def remove_guarded(slot, judge) -> bool:
-    """Remove `slot` where `judge(slot)` holds between two agreeing reads of its `nonce`; an unfinished claim, no
-    nonce, is never removed here."""
-    first = read_slot_file(slot, "nonce")
-    if not first or not judge(slot) or read_slot_file(slot, "nonce") != first:
+def set_slot_dir(src, target) -> bool:
+    """Rename the directory `src` to `target` only where `target` is absent -> whether it moved. Windows' rename
+    refuses an existing target; POSIX's replaces an empty one, so there `target` is first made by an exclusive
+    `mkdir`, which the rename then replaces. A taken `target` is False; any other OSError, `src` gone among them,
+    is raised."""
+    src, target = pathlib.Path(src), pathlib.Path(target)
+    if os.name == "nt":
+        try:
+            os.rename(src, target)
+        except FileExistsError:
+            return False
+        return True
+    try:
+        target.mkdir()
+    except FileExistsError:
         return False
-    shutil.rmtree(slot, ignore_errors=True)
+    try:
+        os.rename(src, target)
+    except OSError:
+        target.rmdir()
+        raise
     return True
+
+
+def add_slot_back(entry, ledger, k) -> None:
+    """S2: a successor's slot a reap renamed into the graveyard goes back to `slot.<k>` or, that index claimed again,
+    to the first free index, up to the limit and then above it; a rename failing on anything but a taken index
+    leaves the entry for the sweep."""
+    for i in itertools.chain([k], (i for i in itertools.count(1) if i != k)):
+        try:
+            if set_slot_dir(entry, pathlib.Path(ledger) / f"slot.{i}"):
+                return
+        except OSError:
+            return
+
+
+def remove_guarded(slot, judge) -> bool:
+    """Reap `slot` where `judge(slot)` holds after a first read of its `nonce`, by a rename into the graveyard that
+    exactly one reaper wins; the winner deletes the entry when its `nonce` is the one judged and renames it back
+    when it is not -> whether a slot was removed. An unfinished claim, no nonce, is never taken."""
+    slot = pathlib.Path(slot)
+    first = read_slot_file(slot, "nonce")
+    if not first or not judge(slot):
+        return False
+    grave = slot.parent / GRAVEYARD
+    entry = grave / f"{slot.name}.{os.getpid()}-{secrets.token_hex(4)}"
+    try:
+        grave.mkdir(exist_ok=True)
+        if not set_slot_dir(slot, entry):
+            return False
+    except OSError:   # the slot is gone, another reaper's win, or held open for a moment on Windows
+        return False
+    if read_slot_file(entry, "nonce") == first:
+        shutil.rmtree(entry, ignore_errors=True)
+        return True
+    add_slot_back(entry, slot.parent, int(slot.name[5:]))
+    return False
+
+
+def remove_graveyard_entries(ledger) -> int:
+    """S3: delete every graveyard entry whose reaper, the pid its name carries, no longer runs and whose `nonce` is
+    absent or names no live slot -> the entries deleted."""
+    entries = read_graveyard_dirs(ledger)
+    if not entries:
+        return 0
+    import act   # here, not at the top: its liveness check is needed only where an entry waits
+    live = {read_slot_file(d, "nonce") for _k, d in read_slot_dirs(ledger)} - {""}
+    n = 0
+    for entry in entries:
+        pid = entry.name.rsplit(".", 1)[-1].split("-")[0]
+        if (pid.isdigit() and act.check_alive(int(pid))) or read_slot_file(entry, "nonce") in live:
+            continue
+        shutil.rmtree(entry, ignore_errors=True)
+        n += 1
+    return n
 
 
 def add_reservation(ledger, owner, run, size, pid, ttl, repo=None, here=HERE) -> str:
@@ -204,7 +294,9 @@ def check_slot_stale(slot, now=None) -> bool:
 
 
 def remove_stale_slots(ledger) -> int:
-    """S4: clear, nonce-guarded, every slot whose heartbeat is older than its own ttl -> the slots removed."""
+    """S4: clear, by a reap, every slot whose heartbeat is older than its own ttl -> the slots removed; the graveyard
+    is swept first."""
+    remove_graveyard_entries(ledger)
     return sum(remove_guarded(d, check_slot_stale) for _k, d in read_slot_dirs(ledger))
 
 
@@ -325,6 +417,9 @@ def print_status(ledger, repo=None) -> int:
         age = f"{now - int(hb)}s" if hb.isdigit() else "-"
         print(f"slot.{k} · {read_slot_file(d, 'owner') or '-'} · {read_slot_file(d, 'run') or '-'} · "
               f"{read_slot_file(d, 'agent') or '-'} · heartbeat {age}")
+    graves = len(read_graveyard_dirs(ledger))
+    if graves:
+        print(f"graveyard · {graves}")
     return 0
 
 
@@ -447,7 +542,7 @@ def run_plant_race(fx):
 
 
 def run_plant_nonce_swap(fx):
-    """AC3: a slot's nonce rewritten between remove_reservation's two reads survives; unchanged, it is removed."""
+    """AC3: a slot's nonce rewritten between remove_reservation's two reads is restored; unchanged, it is removed."""
     res = fx.add(1)
     real, reads = read_slot_file, []
 
@@ -464,7 +559,7 @@ def run_plant_nonce_swap(fx):
         globals()["read_slot_file"] = real
     kept = fx.read_names()
     plain = remove_reservation(fx.ledger, res)
-    return [("AC3 a slot whose nonce moved between the two reads survives", swapped == 0 and kept == ["slot.1"],
+    return [("AC3 a slot whose nonce moved between the two reads is restored", swapped == 0 and kept == ["slot.1"],
              (swapped, kept)),
             ("AC3 with the nonce unchanged it is removed", plain == 1 and not fx.read_names(), (plain, fx.read_names()))]
 
@@ -479,8 +574,103 @@ def run_plant_stale(fx):
              f"{SAY} — reaped 1" in out and fx.read_names() == ["slot.2"], (out, fx.read_names()))]
 
 
+def run_plant_reaper_race(fx):
+    """TOOL-dWellOiledMachine-70 AC1: two remove_stale_slots against one stale slot, each past its judgement before
+    either removes, twenty times: one reap and no error each time, and nothing left in the ledger."""
+    real, rounds = check_slot_stale, []
+    for _round in range(20):
+        fx.add(1, ttl=60)
+        write_slot_file(fx.ledger / "slot.1", "heartbeat", int(time.time()) - 600)
+        gate, got = threading.Barrier(2, timeout=10), []
+
+        def check_stale_then_wait(slot, now=None):
+            judged = real(slot, now)
+            gate.wait()   # both reapers judged before either removes
+            return judged
+
+        def run_reaper():
+            try:
+                got.append(remove_stale_slots(fx.ledger))
+            except Exception as exc:  # noqa: BLE001 — a reaper that raised is the error AC1 names
+                got.append(f"{type(exc).__name__}: {exc}")
+        globals()["check_slot_stale"] = check_stale_then_wait
+        try:
+            reapers = [threading.Thread(target=run_reaper) for _ in range(2)]
+            for t in reapers:
+                t.start()
+            for t in reapers:
+                t.join(60)
+        finally:
+            globals()["check_slot_stale"] = real
+        rounds.append((sorted(got, key=str), fx.read_names(), [p.name for p in read_graveyard_dirs(fx.ledger)]))
+    bad = [r for r in rounds if r != ([0, 1], [], [])]
+    return [("AC1 two reapers of one stale slot, twenty times: one reap each, no error, nothing left",
+             not bad, bad[:3])]
+
+
+def run_plant_successor_restore(fx):
+    """TOOL-dWellOiledMachine-70 AC2: a successor claims the judged slot's index between the judgement and the
+    rename; the winner finds its nonce in the graveyard and renames it back, to slot.1, or, with slot.1 claimed
+    again meanwhile, to slot.2, and status counts it."""
+    real_stale, real_read, out = check_slot_stale, read_slot_file, []
+    for again in (False, True):
+        shutil.rmtree(fx.ledger, ignore_errors=True)
+        fx.add(1, ttl=60)
+        write_slot_file(fx.ledger / "slot.1", "heartbeat", int(time.time()) - 600)
+        successor = {}
+
+        def check_stale_then_swap(slot, now=None):
+            judged = real_stale(slot, now)
+            shutil.rmtree(slot)   # the judged slot reaped by another, and its index claimed by a successor
+            pathlib.Path(slot).mkdir()
+            successor["nonce"] = write_slot_claim(slot, "res-successor", "act:successor", "act:successor",
+                                                  os.getpid(), 180)
+            return judged
+
+        def read_then_claim(slot, name):
+            got = real_read(slot, name)
+            if again and name == "nonce" and pathlib.Path(slot).parent.name == GRAVEYARD and "third" not in successor:
+                successor["third"] = fx.ledger / "slot.1"   # slot.1 claimed again before the restore
+                successor["third"].mkdir()
+                write_slot_claim(successor["third"], "res-third", "act:third", "act:third", os.getpid(), 180)
+            return got
+        globals().update(check_slot_stale=check_stale_then_swap, read_slot_file=read_then_claim)
+        try:
+            reaped = remove_stale_slots(fx.ledger)
+        finally:
+            globals().update(check_slot_stale=real_stale, read_slot_file=real_read)
+        held = {d.name: (read_slot_file(d, "nonce"), read_slot_file(d, "res")) for _k, d in read_slot_dirs(fx.ledger)}
+        at = "slot.2" if again else "slot.1"
+        status = fx.run_cli("status")
+        want = f"{SAY} — {2 if again else 1} in flight"
+        out.append((f"AC2 the successor's slot is restored at {at} with its nonce and res, and status counts it",
+                    reaped == 0 and held.get(at) == (successor.get("nonce"), "res-successor") and want in status
+                    and not read_graveyard_dirs(fx.ledger), (reaped, held, status)))
+    return out
+
+
+def run_plant_graveyard_sweep(fx):
+    """TOOL-dWellOiledMachine-70 AC3: a graveyard entry from a killed reaper, its nonce naming no live slot, is
+    deleted by the next remove_stale_slots; a live reaper's entry and a live slot are kept."""
+    fx.add(1)
+    dead = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True,
+                          timeout=BOUND)
+    orphan = fx.ledger / GRAVEYARD / f"slot.2.{int(dead.stdout)}-{secrets.token_hex(4)}"
+    kept = fx.ledger / GRAVEYARD / f"slot.3.{os.getpid()}-{secrets.token_hex(4)}"
+    for entry in (orphan, kept):
+        entry.mkdir(parents=True)
+        write_slot_file(entry, "nonce", secrets.token_hex(8))
+    status = fx.run_cli("status")
+    reaped = remove_stale_slots(fx.ledger)
+    left = [p.name for p in read_graveyard_dirs(fx.ledger)]
+    return [("AC3 status names both entries awaiting a sweep", "graveyard · 2" in status, status),
+            ("AC3 the killed reaper's entry is swept; the live reaper's entry and the live slot are kept",
+             reaped == 0 and left == [kept.name] and fx.read_names() == ["slot.1"], (reaped, left, fx.read_names()))]
+
+
 PLANTS = {"reserve": run_plant_reserve, "race": run_plant_race, "nonce-swap": run_plant_nonce_swap,
-          "stale": run_plant_stale}
+          "stale": run_plant_stale, "reaper-race": run_plant_reaper_race,
+          "successor-restore": run_plant_successor_restore, "graveyard-sweep": run_plant_graveyard_sweep}
 
 
 def run_fixture(plant=None) -> int:

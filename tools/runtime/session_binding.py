@@ -67,6 +67,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -479,6 +480,7 @@ PLANTS = {
     "precompact": "AC6: one compaction line, a checkpoint ref holding both edits, and the tree, index and branch unmoved",
     "card-cap": "AC8: a measured reattach-cap-bytes under the card refuses the append naming it; unmeasured, the cap — line names CARD_CAP_BYTES",
     "race": "AC9: bind and put-section started together twenty times keep both writes",
+    "stale-break-race": "70 AC5: two writers against one stale lock, one judging it as the other breaks and takes it, twenty times keep both writes",
     "resume-tick-env": "77 AC1, AC2: the tick launcher's exports bind owner machine, an empty marker too; neither marker binds yes; GOV_ACT the act",
 }
 
@@ -664,6 +666,59 @@ def check_plant_race() -> tuple[bool, str]:
     return locked == 20, f"locked: {locked} of 20 kept both writes · unlocked control: {20 - unlocked} of 20 lost one"
 
 
+def run_stale_break_round(repo, sid) -> str:
+    """One round of TOOL-dWellOiledMachine-70 AC5: writer b judges `<sid>.lock`, planted stale, and before it breaks
+    it writer a breaks it and takes it, holding it 0.3 s while it writes -> '' where the record holds both writes,
+    else what went wrong."""
+    lock = resolve_binding_path(sid, repo).with_name(f"{sid}.lock")
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    lock.write_bytes(b"pid 1\nstarted 2000-01-01T00:00:00Z\n")
+    os.utime(lock, (time.time() - 600,) * 2)
+    inside, real_stat, said = threading.Event(), pathlib.Path.stat, []
+
+    def add_section_a(_header, sections):
+        inside.set()
+        time.sleep(0.3)
+        set_section(sections, "a", ["a"])
+
+    def run_writer(name, change):
+        try:
+            set_binding(sid, change, repo)
+        except Exception as exc:  # noqa: BLE001 — a writer that raised is a missed round, named
+            said.append(f"{name} {type(exc).__name__}: {exc}")
+
+    writer_a = threading.Thread(target=run_writer, args=("a", add_section_a))
+    writer_b = threading.Thread(target=run_writer, args=("b", lambda _h, sections: set_section(sections, "b", ["b"])))
+
+    def read_stat_then_take(self, *args, **kwargs):
+        got = real_stat(self, *args, **kwargs)
+        if self == lock and threading.current_thread() is writer_b and writer_a.ident is None:
+            writer_a.start()   # b has judged the stale lock; a breaks it and holds it before b goes on
+            inside.wait(10)
+        return got
+
+    pathlib.Path.stat = read_stat_then_take
+    try:
+        writer_b.start()
+        writer_b.join(60)
+    finally:
+        pathlib.Path.stat = real_stat
+    if writer_a.ident is not None:
+        writer_a.join(60)
+    held = read_binding(sid, repo)
+    if not held or not read_section(held[1], "a") or not read_section(held[1], "b"):
+        said.append("the record lost a write" if held else "no record")
+    return "; ".join(said)
+
+
+def check_plant_stale_break_race() -> tuple[bool, str]:
+    """TOOL-dWellOiledMachine-70 AC5: two writers against one stale lock, twenty times."""
+    repo = build_scratch_repo()
+    missed = [m for m in (run_stale_break_round(repo, f"s-stale-{i}") for i in range(20)) if m]
+    return not missed, (f"{20 - len(missed)} of 20 kept both writes, the live lock unbroken"
+                        f"{' · ' + missed[0] if missed else ''}")
+
+
 # The card plants run the kickoff kit's manifest-check.sh in a local clone of the repository holding this kit,
 # the working tree's copies of this kit and of that script laid over the clone, its remote removed so no
 # card ref can be pushed anywhere, and its `.unattended.conf` dropped so no card write starts the driver.
@@ -821,7 +876,7 @@ def run_fixture(plant=None) -> int:
     funcs = {"sources": check_plant_sources, "silent-replay": check_plant_silent_replay,
              "miss": check_plant_miss, "compact-card": check_plant_compact_card,
              "precompact": check_plant_precompact, "card-cap": check_plant_card_cap, "race": check_plant_race,
-             "resume-tick-env": check_plant_resume_tick_env}
+             "stale-break-race": check_plant_stale_break_race, "resume-tick-env": check_plant_resume_tick_env}
     bad = 0
     for name in [plant] if plant else list(PLANTS):
         try:
