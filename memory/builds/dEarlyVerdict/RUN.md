@@ -109,3 +109,5 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T20:53:25Z dispatch · item c199818c TOOL-dEarlyVerdict-8 · reason memory/builds/dEarlyVerdict/README.md
 
 2026-12-14T21:40:09Z review · item dEarlyVerdict · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 9 · CONVERGED · highs 0 · minors 9 · to units · disposition promote
+
+2026-12-14T21:44:49Z rescope · item add TOOL-dEarlyVerdict-10 · reason the closing diff review's round 1 converged with eight MEDIUM and one LOW confirmed; M8 promotes the minors batched into one unit, and their write sets do not split into two disjoint sets
