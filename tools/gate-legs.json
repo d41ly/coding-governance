@@ -2711,7 +2711,11 @@
       "{prefix}/process-monitor/census.py",
       "{prefix}/roles/",
       "{prefix}/policy/",
-      "{prefix}/lib/template_cache.py"
+      "{prefix}/lib/template_cache.py",
+      "{prefix}/run-gates/leg_factory.py",
+      "{prefix}/run-gates/run-gates.test.sh",
+      "{prefix}/playbook/render_playbook.py",
+      "{prefix}/lib/legacy_ledger.py"
     ],
     "chunk": "selftests",
     "subject": "kit",

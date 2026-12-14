@@ -228,7 +228,9 @@ A key nothing reads is silently ignored: a seed rule that named its file with `p
 maps each key of each table to the file that reads it, or to `DOC_ONLY` for a reason or note only a
 person reads, and selfcheck also checks each cited reader exists and spells its key. To add a key,
 declare it there with its reader in the same change. An `include = []` rule is legal: it declares a
-rule that ships no gov bytes, as a merged region does.
+rule that ships no gov bytes, as a merged region does. A table whose reader keeps its own key catalog,
+such as the leg factory's `LEG_KEYS`, is joined to it by `govkit selftest` through `CATALOG_JOINS`, so a
+key added to such a catalog is declared in `DESCRIPTOR_KEYS` in the same change.
 
 <!-- govkit:entry check-microformats -->
 ### 2a — The micro-format definition gate

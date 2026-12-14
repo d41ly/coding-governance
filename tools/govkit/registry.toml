@@ -860,6 +860,11 @@ guard = [
   "{prefix}/roles/",
   "{prefix}/policy/",
   "{prefix}/lib/template_cache.py",
+  # DEPL-dBlankedReceipt-3 S7: the reader catalogs outside govkit that the selftest's catalog join reads.
+  "{prefix}/run-gates/leg_factory.py",
+  "{prefix}/run-gates/run-gates.test.sh",
+  "{prefix}/playbook/render_playbook.py",
+  "{prefix}/lib/legacy_ledger.py",
 ]
 chunk = "selftests"
 subject = "kit"

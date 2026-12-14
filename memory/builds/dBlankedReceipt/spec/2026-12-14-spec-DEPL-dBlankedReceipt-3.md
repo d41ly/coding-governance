@@ -1,11 +1,13 @@
 # DEPL-dBlankedReceipt-3 — the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 3
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-3-deviation-7.md) | deviation | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-3-promotion-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-promotion-brief.md) | research | — |

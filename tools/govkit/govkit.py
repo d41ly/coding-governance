@@ -3864,6 +3864,17 @@ OUTCOME_PROBE_KEYS = {"must_exist": True, "must_not_exist": False, "must_not_res
 #: The reader of a key only a person reads: a reason, a note, a fallback described in prose.
 DOC_ONLY = "doc"
 
+#: The LEG_KEYS members the leg factory renders from a [[gate_leg]] declaration onto gov's manifest
+#: row, from the row or from its [gate_leg.gov] table: every member but `pass_leg`, which pass_legs.py
+#: derives and the factory refuses on a declaration, and `precommit`, which govkit.py reads.
+#: govkit selftest's catalog join reds when the factory's KEY_ORDER or LEG_KEYS holds a member that
+#: neither table declares (DEPL-dBlankedReceipt-3).
+LEG_RENDERED_KEYS = ("argv ceiling chunk doc_reads enforces guard impure level name pack purpose "
+                     "reads scope_of signature stage subject tag tests")
+#: Every member a leg's `reads` table admits, on the row or under [gate_leg.gov]: the leg factory's
+#: READ_CLASSES, and `paths`, the one member that is no class (TOOL-aLoweredFloor-7).
+LEG_READ_MEMBERS = "base clock history paths remote"
+
 #: Every key each descriptor table admits, mapped to the repo file that reads it, spelled through
 #: the `{prefix}` token, or to DOC_ONLY. A table is named by its dotted path from the descriptor's
 #: top: "" for the top level, "files" for every [[files]] row, "gate_leg.gov.reads" for the table
@@ -3874,7 +3885,9 @@ DOC_ONLY = "doc"
 #: refuses any key this table does not declare. Each row below is (reader, keys); the keys are
 #: SPELLED BARE, space-separated, so that arm's reader check finds a key quoted in its READER and
 #: never in this declaration. The `upgrade`, `outcome.probe` and fork-rule keys come from the tuples
-#: that already declare them, so a key set has one spelling.
+#: that already declare them, so a key set has one spelling. The four `gate_leg` sets are the leg
+#: factory's, spelled once above as LEG_RENDERED_KEYS and LEG_READ_MEMBERS, and `govkit selftest`'s
+#: CATALOG_JOINS joins every reader's own key catalog to this table (DEPL-dBlankedReceipt-3).
 DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
     table: {key: reader for reader, keys in rows
             for key in (keys.split() if isinstance(keys, str) else keys)}
@@ -3910,15 +3923,13 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
                   ("{prefix}/govkit/govkit.py", FORK_RULE_KEYS),
                   ("{prefix}/check-kit-placeholders.py", "placeholders"),
                   (DOC_ONLY, "note why")),
-        "gate_leg": (("{prefix}/run-gates/leg_factory.py",
-                      "argv ceiling doc_reads enforces gov guard name pack purpose reads stage "
-                      "subject tag tests unguarded_why"),
+        "gate_leg": (("{prefix}/run-gates/leg_factory.py", LEG_RENDERED_KEYS),
+                     ("{prefix}/run-gates/leg_factory.py", "gov unguarded_why"),
                      ("{prefix}/govkit/govkit.py", "history_depth precommit red_after_land")),
-        "gate_leg.gov": (("{prefix}/run-gates/leg_factory.py",
-                          "argv ceiling chunk guard reads signature"),
+        "gate_leg.gov": (("{prefix}/run-gates/leg_factory.py", LEG_RENDERED_KEYS),
                          ("{prefix}/govkit/govkit.py", "precommit")),
-        "gate_leg.gov.reads": (("{prefix}/run-gates/leg_factory.py", "base clock history"),),
-        "gate_leg.reads": (("{prefix}/run-gates/leg_factory.py", "base history remote"),),
+        "gate_leg.gov.reads": (("{prefix}/run-gates/leg_factory.py", LEG_READ_MEMBERS),),
+        "gate_leg.reads": (("{prefix}/run-gates/leg_factory.py", LEG_READ_MEMBERS),),
         "gate_runner_seed": (("{prefix}/govkit/govkit.py",
                               "command dedupe_key file grammar kind observed_failed observed_held "
                               "observed_ran observed_reused observed_skipped run_all_env"),),

@@ -2040,6 +2040,219 @@ def check_descriptor_key_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
           out.returncode == 0 and "descriptor keys: " in out.stdout, (out.stdout + out.stderr)[-1500:])
 
 
+#: DEPL-dBlankedReceipt-3 S3: every reader that keeps its OWN catalog of a descriptor table's keys,
+#: joined to `DESCRIPTOR_KEYS` by `derive_catalog_gaps`, so the two spellings cannot drift apart
+#: unseen. Each row is (catalog, where it is read, the tables DESCRIPTOR_KEYS must declare it for,
+#: {excluded key: why}). `where` is `govkit`, `govkit.upgrade_steps`, or a `{prefix}` path loaded by
+#: file. The rows were found by a grep for module constants named *KEYS, *FIELDS, *CLASSES or *ORDER
+#: over the files DESCRIPTOR_KEYS cites, each hit kept only where it lists a descriptor table's keys.
+#: Nothing re-runs that grep: a new reader catalog joins only once its row is added here.
+CATALOG_JOINS = (
+    ("FORK_RULE_KEYS", "govkit", ("files",), {}),
+    ("OUTCOME_PROBE_KEYS", "govkit", ("outcome.probe",), {}),
+    ("OBSERVED_KEYS", "govkit", ("gate_runner_seed",), {}),
+    ("STEP_KEYS", "govkit.upgrade_steps", ("upgrade",), {}),
+    ("KEY_ORDER", f"{{prefix}}/{KIT_NAMES['run-gates']}/leg_factory.py", ("gate_leg", "gate_leg.gov"),
+     {"pass_leg": "pass_legs.py derives it at the render, and the leg factory refuses it on a declaration"}),
+    ("LEG_KEYS", f"{{prefix}}/{KIT_NAMES['run-gates']}/leg_factory.py", ("gate_leg", "gate_leg.gov"),
+     {"pass_leg": "pass_legs.py derives it at the render, and the leg factory refuses it on a declaration"}),
+    ("READ_CLASSES", f"{{prefix}}/{KIT_NAMES['run-gates']}/leg_factory.py",
+     ("gate_leg.reads", "gate_leg.gov.reads"), {}),
+    ("DRIVE_FIELDS", f"{{prefix}}/{KIT_NAMES['playbook']}/render_playbook.py", ("drive",), {}),
+    ("LEDGER_FIELDS", "{prefix}/lib/legacy_ledger.py", ("ledger",), {}),
+)
+
+
+def load_catalog_module(root, where: str):
+    """DEPL-dBlankedReceipt-3 S4: the module a `CATALOG_JOINS` row's `where` names, under `root`.
+
+    `govkit` answers the held engine, `govkit.upgrade_steps` that engine's `upgrade_steps`: govkit is
+    never loaded a second time, for the reason `govkit_module` gives, so `root` does not move either.
+    Any other `where` is a `{prefix}` path, resolved against the tool root `PFX` names and loaded by
+    file as `catalog_<stem>`, its own directory first on `sys.path` while it loads, and `sys.path`
+    restored afterwards, `govkit.derive_kit_attestations`' pattern. A sibling the module imports at
+    load stays cached in `sys.modules` under its bare name. Raises LookupError naming why a file is
+    absent or will not load."""
+    if where == "govkit":
+        return govkit_module()
+    if where == "govkit.upgrade_steps":
+        return govkit_module().upgrade_steps
+    path = pathlib.Path(root) / resolve_prefix_token(where, PFX.rstrip("/"))
+    if not path.is_file():
+        raise LookupError(f"{path.as_posix()} does not exist")
+    name = f"catalog_{path.stem}"
+    saved = list(sys.path)
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    except Exception as e:  # any failure to load is "does not load", named
+        sys.modules.pop(name, None)
+        raise LookupError(f"{path.as_posix()} will not load: {type(e).__name__}: {e}") from None
+    finally:
+        sys.path[:] = saved
+    return mod
+
+
+def read_catalog_keys(root, where: str, name: str) -> set[str]:
+    """DEPL-dBlankedReceipt-3 S4: the keys of catalog `name`, read from the module `where` names.
+
+    `LEG_KEYS` lives on the run-gates canary's line, so it is read through the loaded module's
+    `read_leg_keys`, the one reader of that line. Every other name is a module attribute: a tuple,
+    list or set gives its members, a dict its keys. Raises LookupError on a module that will not load,
+    an attribute it lacks, or any other value."""
+    mod = load_catalog_module(root, where)
+    if name == "LEG_KEYS":
+        reader = getattr(mod, "read_leg_keys", None)
+        if reader is None:
+            raise LookupError(f"{where} holds no read_leg_keys to read LEG_KEYS through")
+        root = pathlib.Path(root)
+        try:
+            return {str(k) for k in reader(root, govkit_module().derive_tool_root(root))}
+        except Exception as e:  # the factory's own Refusal is a class of the loaded module
+            raise LookupError(f"read_leg_keys refused: {e}") from None
+    if not hasattr(mod, name):
+        raise LookupError(f"{where} holds no attribute {name}")
+    val = getattr(mod, name)
+    if isinstance(val, dict):
+        return {str(k) for k in val}
+    if isinstance(val, (tuple, list, set, frozenset)):
+        return {str(k) for k in val}
+    raise LookupError(f"{name} is a {type(val).__name__}, neither a tuple, list, set nor dict")
+
+
+def derive_catalog_gaps(root, declared: dict, joins=CATALOG_JOINS) -> tuple[list[str], int]:
+    """DEPL-dBlankedReceipt-3 S5: (findings in row order, joined pairs) of each reader catalog in
+    `joins` against `declared`, a `DESCRIPTOR_KEYS`-shaped table passed in so a staged break hands a
+    modified copy and never mutates the module's. A pair is one catalog key, excluded keys taken out,
+    against one of its row's tables; a key the table does not declare is a finding. A catalog that
+    does not load, joins no key, or excludes a key it does not hold is a finding, never a skip.
+    WHAT IT DOES NOT CHECK: the reverse direction, a declared key no catalog holds; a catalog no row
+    names; and whether an exclusion's reason is true."""
+    found: list[str] = []
+    pairs = 0
+    for name, where, tables, excluded in joins:
+        at = f"catalog {name} ({where})"
+        try:
+            keys = read_catalog_keys(root, where, name)
+        except LookupError as e:
+            found.append(f"{at} does not load: {e}")
+            continue
+        found += [f"{at} excludes '{k}', which it does not hold — the exclusion is stale"
+                  for k in sorted(set(excluded) - keys)]
+        joined = sorted(keys - set(excluded))
+        if not joined:
+            found.append(f"{at} joins no key — it is empty, or every key it holds is excluded")
+            continue
+        for table in tables:
+            have = declared.get(table, {})
+            for key in joined:
+                pairs += 1
+                if "*" not in have and key not in have:
+                    found.append(f"{at} holds '{key}', and DESCRIPTOR_KEYS does not declare it for table "
+                                 f"{table} — arm 3e would refuse a key its reader reads and tell the author "
+                                 f"to remove it. Declare it there with its reader")
+    return found, pairs
+
+
+def check_descriptor_catalog_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
+    """DEPL-dBlankedReceipt-3 S6 — the catalog join, `derive_catalog_gaps`, observed green over gov,
+    red on one catalog key deleted from each joined table and on each of the join's own refusals;
+    then `reads = { paths = [...] }` planted on the drift-audit wiring leg's row and gov table in a
+    COPY of gov, which selfcheck arm 3e and the copy's leg factory both accept, with a control
+    showing each half can fire. WHAT IT DOES NOT CHECK: a reader catalog `CATALOG_JOINS` does not
+    name, and a declared key no catalog holds."""
+    import copy as _copy
+    gk = govkit_module()
+    found, pairs = derive_catalog_gaps(GOV_ROOT, gk.DESCRIPTOR_KEYS)
+    check("[dBR-3 S6] LIVENESS every catalog joins DESCRIPTOR_KEYS with no gap, over some pairs",
+          not found and pairs > 0, f"pairs {pairs}; {found[:3]}")
+    got, _ = derive_catalog_gaps(GOV_ROOT, _copy.deepcopy(gk.DESCRIPTOR_KEYS))
+    check("[dBR-3 S6] ...and an unmodified copy of the declaration names nothing", not got, str(got[:3]))
+
+    for name, where, tables, excluded in CATALOG_JOINS:
+        key = sorted(read_catalog_keys(GOV_ROOT, where, name) - set(excluded))[0]
+        for table in tables:
+            d = _copy.deepcopy(gk.DESCRIPTOR_KEYS)
+            del d[table][key]
+            got, _ = derive_catalog_gaps(GOV_ROOT, d)
+            check(f"[dBR-3 S6] {name} '{key}' deleted from table {table} is named, the catalog among the namers",
+                  bool(got) and all(f"'{key}'" in f and f"for table {table} — " in f for f in got)
+                  and any(f.startswith(f"catalog {name} ") for f in got), str(got[:3]))
+
+    lf_where = f"{{prefix}}/{KIT_NAMES['run-gates']}/leg_factory.py"
+    classes = read_catalog_keys(GOV_ROOT, lf_where, "READ_CLASSES")
+    refusals = (
+        (("KEY_ORDER", lf_where, ("gate_leg",), {"pass_leg": "derived", "zz_gone": "stale"}),
+         "which it does not hold — the exclusion is stale"),
+        (("NO_SUCH_KEYS", lf_where, ("gate_leg",), {}), "does not load:"),
+        (("KEY_ORDER", f"{{prefix}}/{KIT_NAMES['run-gates']}/no_such.py", ("gate_leg",), {}), "does not load:"),
+        (("READ_CLASSES", lf_where, ("gate_leg.reads",), dict.fromkeys(classes, "all")),
+         "every key it holds is excluded"),
+    )
+    for row, want in refusals:
+        got, _ = derive_catalog_gaps(GOV_ROOT, gk.DESCRIPTOR_KEYS, (row,))
+        check(f"[dBR-3 S6] the join's own refusal for {row[0]} at {row[1]} prints its finding once",
+              len(got) == 1 and want in got[0] and got[0].startswith(f"catalog {row[0]} ({row[1]})"), str(got))
+
+    kt = gcopy / PFX / KIT_NAMES["drift-audit"] / "kit.toml"
+    kbytes = kt.read_bytes()
+    keep = kbytes.decode("utf-8")
+    plant = 'reads = { paths = ["{kit}/"] }\n'
+    head = 'name = "drift-audit wiring"\n'
+    at = keep.find(head)
+    gov_at = keep.find("[gate_leg.gov]\n", at) if at >= 0 else -1
+    staged = (keep[:at + len(head)] + plant + keep[at + len(head):gov_at + len("[gate_leg.gov]\n")] + plant
+              + keep[gov_at + len("[gate_leg.gov]\n"):]) if at >= 0 and gov_at >= 0 else keep
+    check("[dBR-3 S6] LIVENESS both reads.paths plants matched, on the row and in its [gate_leg.gov] table",
+          at >= 0 and gov_at >= 0 and staged.count(plant) == keep.count(plant) + 2, f"no match in {kt}")
+    kt.write_bytes(staged.encode("utf-8"))
+    try:
+        out = run_selfcheck(gcopy)
+        check("[dBR-3 S6] selfcheck accepts reads.paths on a leg's row and its gov table",
+              out.returncode == 0 and "undeclared key" not in out.stdout, (out.stdout + out.stderr)[-1500:])
+        lfc = load_catalog_module(gcopy, lf_where)
+        saved = list(sys.path)
+        sys.path.insert(0, str(gcopy / PFX / KIT_NAMES["run-gates"]))
+        try:
+            decls = lfc.read_declarations(gcopy, gk)
+
+            def read_wiring_findings():
+                rows, f1 = lfc.render_rows(gcopy, gk, decls)
+                return [m for _a, n, m in f1 + lfc.check_declarations(decls, rows) if n == "drift-audit wiring"]
+            dc = next((x for x in decls if x["name"] == "drift-audit wiring"), None)
+            check("[dBR-3 S6] LIVENESS the copy's leg factory reads the planted reads.paths on both sides",
+                  dc is not None and "paths" in (dc["base"].get("reads") or {})
+                  and "paths" in (dc["gov"].get("reads") or {}), str(dc))
+            got = read_wiring_findings()
+            check("[dBR-3 S6] the copy's leg factory renders and grades the planted leg with no finding",
+                  not got, str(got))
+            if dc is not None:
+                dc["gov"]["reads"] = {"history": "h", "paths": ["{kit}/"]}
+                got = read_wiring_findings()
+                check("[dBR-3 S6] control: the leg factory names reads.paths beside history",
+                      any("reads.paths beside history" in m for m in got), str(got))
+        finally:
+            sys.path[:] = saved
+        dkeep = _copy.deepcopy(gk.DESCRIPTOR_KEYS)
+        try:
+            del gk.DESCRIPTOR_KEYS["gate_leg.reads"]["paths"]
+            descs = gk.read_descriptors(gcopy, gk.load_registry(gcopy), gk.Report())
+            got, _ = gk.check_descriptor_keys(gcopy, {"drift-audit": descs["drift-audit"]})
+            check("[dBR-3 S6] control: with paths undeclared, arm 3e names the planted key",
+                  any("table gate_leg.reads: undeclared key 'paths'" in g for g in got), str(got))
+        finally:
+            gk.DESCRIPTOR_KEYS.clear()
+            gk.DESCRIPTOR_KEYS.update(dkeep)
+    finally:
+        kt.write_bytes(kbytes)
+    out = run_selfcheck(gcopy)
+    check("[dBR-3 S6] ...and the gov copy is green again once the plant is restored",
+          out.returncode == 0, (out.stdout + out.stderr)[-1500:])
+
+
 def check_when_forms_agree(gcopy: pathlib.Path, run_selfcheck) -> None:
     """TOOL-dWitnessedBar-54 S3, TOOL-dWitnessedBar-62 S1 to S3 and S22 — a `[[generated]]` row's `when`
     has three readers: run-gates' `regen.check_when` through `build_items`, the unattended kit's
@@ -9207,6 +9420,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         check_halved_install_arms(gcopy, _run_selfcheck)
         check_descriptor_key_arms(gcopy, _run_selfcheck)
+        check_descriptor_catalog_arms(gcopy, _run_selfcheck)
         check_benched_probe_arms(gcopy, _run_selfcheck)
         check_generated_attribute_arms(gcopy, _run_selfcheck)
         # --- PLAY-dOrderedCharter-70 S10: a shipped engine file planted with one row citing gov's records.
