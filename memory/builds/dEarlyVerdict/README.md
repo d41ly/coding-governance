@@ -1,0 +1,97 @@
+---
+slug: dEarlyVerdict
+opened: 2026-12-14
+ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
+authorized-by: prompt
+status: OPEN
+---
+
+# dEarlyVerdict — cheap push-boundary predicates graded at the commit that would break them
+
+## The problem this build exists to solve
+
+dFreeFlow's run met five predicates that read only one commit's own diff or message, yet ran only at
+the push boundary or the full bar. A `Red-fix:` trailer with a parenthesised detail passed pre-commit and
+cost an owner-approved replay of 32 commits. A CLOSED spec re-pinned with no rev bump cost a deviation
+record and a fold. A date-cutoffs value of `1` cost an owner grant. A new `*_CUTOFF` key and a
+line-count population each needed a hand widen. The lander's mint commit c9e179d5 reds main's own
+history today. The owner's prompt and the brief are recorded under `prompts/`.
+
+## Expected improvements
+
+- A commit that would need a history rewrite, a deviation fold or an owner grant is refused when it is made.
+- Each check reads only the commit's own diff or message and adds under about one second to a commit.
+- A measured population widens to its measured value, and a new cutoff key arms its pin in the same commit.
+
+## Detriments if this is not built
+
+- Each of these reds keeps surfacing at a 22-minute bar or a push, after the commits it grades are stacked.
+- main's own history keeps redding the routed-commits leg on every lander mint.
+
+## Build-level rules
+
+- The cost rule binds every unit: a commit-time check reads only the commit's staged diff or its message,
+  runs only when a staged path or a message line selects it, and adds under one second; each unit
+  records its measured wall time. A heavier check stays at the push boundary.
+- Nothing here changes what a gate accepts, only when it runs, except units 3, 7 and 8.
+- Files this build may edit: `.githooks/commit-msg`, `.githooks/pre-commit`, and under
+  `tools/memory-tree/` `commit_trailers.py`, `deviation_join.py`, `ratchet.py`, `routed_commits.py`,
+  plus `tools/drift-audit/` and `tools/lexicon/`, with the records and registries their units name.
+  Three sibling sessions own `tools/roles/`, `tools/hooks/scratch-guard.js`,
+  `tools/memory-tree/build_records.py`, `tools/workflows/`, `skills/session-kickoff/`,
+  `tools/run-gates/`, `tools/unattended/` and `tools/push-main.sh`: a need there is an ask, never an edit.
+- Classification at BASE (M2): units 1 to 8 MISSING, specced from the brief under `prompts/`.
+
+## Parked decisions
+
+none
+
+<!-- roster:units -->
+
+| # | Unit | Mechanism |
+|---|---|---|
+| 1 | `TOOL-dEarlyVerdict-1` | commit-msg grades a `Red-fix:` trailer against the leg manifest by the RANGE half's own predicate |
+| 2 | `TOOL-dEarlyVerdict-2` | pre-commit refuses a staged CLOSED or WONTDO spec edit that bumps no revision and cites no deviation record |
+| 3 | `TOOL-dEarlyVerdict-3` | the deviation join reads a citation-only edit, the same value re-pinned, as immaterial |
+| 4 | `TOOL-dEarlyVerdict-4` | pre-commit grades a staged date-cutoffs row's value as YYYYMMDD |
+| 5 | `TOOL-dEarlyVerdict-5` | the `cutoff_keys_armed` drift pin is derived from the conf's `*_CUTOFF` keys |
+| 6 | `TOOL-dEarlyVerdict-6` | lexicon grades staged `.py` and `.sh` files under `memory/builds/*/build/` at commit |
+| 7 | `TOOL-dEarlyVerdict-7` | `ratchet.py widen` on a measured population sets the row to its measured value |
+| 8 | `TOOL-dEarlyVerdict-8` | routed_commits exempts a lander mint commit by a trailer the lander writes |
+<!-- /roster:units -->
+
+<!-- gen:build-index -->
+**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-14 · streams tooling
+ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
+
+<!-- gen:build-units -->
+*No spec under this build carries a status header; the status above is declared in the front matter.*
+<!-- /gen:build-units -->
+
+Records: 4 bound to this build, across 2 record folder(s).
+
+Ids no record names: none — every unit id is named by a record.
+
+Ids no `spec-audit` record has ever named: none — every unit id has one.
+
+Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+<!-- /gen:build-index -->
+
+<!-- gen:build-order -->
+
+*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+<!-- /gen:build-order -->
+
+<!-- gen:build-edges -->
+
+*This build declares no parent and no build declares it as one.*
+<!-- /gen:build-edges -->
+
+<!-- gen:build-routes -->
+
+| Purpose | Read |
+|---|---|
+| briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-1-2-orienter.md` and 1 more under prompts/ |
+| disposition | `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
+| card ref | `refs/gov/builds/dEarlyVerdict/card` |
+<!-- /gen:build-routes -->
