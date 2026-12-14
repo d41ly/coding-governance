@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-13 — every attribution-cache and pass-shell verdict armed, a scan crash reads refused, and a shrink is told to lower its row
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
 
 <!-- gen:spec-records -->
 

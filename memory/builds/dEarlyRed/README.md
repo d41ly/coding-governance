@@ -75,7 +75,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 12 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** INPROGRESS · 12 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10 TOOL-dEarlyRed-11 TOOL-dEarlyRed-12 TOOL-dEarlyRed-13
 
 <!-- gen:build-units -->
@@ -83,8 +83,8 @@ ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEa
 |---|---|---|---|---|---|
 | [TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass](spec/2026-12-14-spec-TOOL-dEarlyRed-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-10 — gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail](spec/2026-12-14-spec-TOOL-dEarlyRed-10.md) | — | 1 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyRed-12 — the suite grant admits only the kit's own tracked suite, on authority the driver records where an agent cannot write](spec/2026-12-14-spec-TOOL-dEarlyRed-12.md) | — | 2 | SPECCED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyRed-13 — every attribution-cache and pass-shell verdict armed, a scan crash reads refused, and a shrink is told to lower its row](spec/2026-12-14-spec-TOOL-dEarlyRed-13.md) | — | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-12 — the suite grant admits only the kit's own tracked suite, on authority the driver records where an agent cannot write](spec/2026-12-14-spec-TOOL-dEarlyRed-12.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-13 — every attribution-cache and pass-shell verdict armed, a scan crash reads refused, and a shrink is told to lower its row](spec/2026-12-14-spec-TOOL-dEarlyRed-13.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed](spec/2026-12-14-spec-TOOL-dEarlyRed-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha](spec/2026-12-14-spec-TOOL-dEarlyRed-3.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-4 — gate-guard admits a touched kit's slow suite at VERIFYING by writing the session's grant for that suite alone](spec/2026-12-14-spec-TOOL-dEarlyRed-4.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |

@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-12 — the suite grant admits only the kit's own tracked suite, on authority the driver records where an agent cannot write
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 79b244c0 · streams tooling
 
 <!-- gen:spec-records -->
 
