@@ -18,8 +18,8 @@ hold-until: owner
 hold-code: host-owner-action
 held-from: RUNNING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 89ebe99d180593b8519d75c4ba28683ebd9ba362
-phase: RUNNING
+witness: 45f0f83b6cb1f25e1f500b52338ad367b81e97fd
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
