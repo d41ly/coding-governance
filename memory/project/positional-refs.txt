@@ -35734,7 +35734,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md	tools/policy/policy.py:143-159	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-45.md	tools/hooks/agent-cap.js:1775	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-45.md	tools/policy/policy.py:912	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-45.md	tools/run-gates/run-gates.sh:1474-1515	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-46.md	tools/policy/catalogue.toml:451	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-46.md	tools/unattended/resume-tick.sh:228	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-46.md	tools/unattended/resume-tick.sh:70-74	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

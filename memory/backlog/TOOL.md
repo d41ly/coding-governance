@@ -822,6 +822,7 @@ Cite ids, never line numbers.
 | [TOOL-dWellOiledMachine-131](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | HIGH | — | 2026-11-23 | THE ACT IS THE NINTH FIELD OF derive_message_id. The act joins… |
 | [TOOL-dWellOiledMachine-961](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | TOOL-dTotalRecall-17's map replay lost on recall, so no map is built:… |
 | [TOOL-dWellOiledMachine-963](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | SIXTEEN HOOKS HAVE NO DERIVABLE PURPOSE. purposes.py review… |
+| [TOOL-dWellOiledMachine-983](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | TOOL-dWellOiledMachine-43'S FOUR PACKS ARE BUILT BUT NOT WIRED.… |
 | [TOOL-dWitnessedBar-31](../builds/dWitnessedBar/BACKLOG.md) | DEFERRED | MED | TOOL-dWitnessedBar-28 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWitnessedBar-32](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE enforces EDGE ROW OMITS principle. PLAY-dOrderedCharter-7 S2 admits… |
 | [TOOL-dWitnessedBar-33](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE DOSSIERS' gate-legs CLAIMS AND THE LEGS' tests EDGES ARE ONE FACT… |
