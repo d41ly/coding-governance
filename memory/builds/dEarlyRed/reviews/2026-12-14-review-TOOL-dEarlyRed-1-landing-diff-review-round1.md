@@ -299,7 +299,7 @@ Python also exits 1 on any uncaught exception.
 pass_shell.py has no top-level handler, so a failed module-level import of `pass_legs` or `precommit` (lines 48-49), an `os.path.relpath` ValueError across Windows drives, or a FileNotFoundError from the `git` call at :155 all exit 1.
 Finding 10's integer-argv path is wrong (`resolve_prefix_token` begins with `str(spelled)`); its other paths stand.
 
-**Consequence:** the record reads `shell TAB red` with no `FINDING shell` line, only a traceback, where Spec 1 §4, in its step 5, calls a failure to scan `refused`.
+**Consequence:** the record reads `shell TAB red` with no `FINDING shell` line, only a traceback, where the step of Spec 1 §4 that handles a failure to scan calls it `refused`.
 The exit is 1 either way (lines 449-451), so only the record word and the report are wrong: LOW.
 
 **Fix (judged SOUND on findings 7 and 10, INSTANCE-ONLY on finding 20; this is the skeptic's class-level fix from finding 20):** move the `--verdict-exit` codes off 1 (for example 10 clean, 11 red, 12 refused, 13 unarmed, 14 none), and map every other code, 1 included, to refused in pass-legs.sh:388.
