@@ -16,8 +16,8 @@ Folded by M3:
 **Evidences:** TOOL-dWellOiledMachine-984
 - AC1 — `--fixture --plant stdin-pair` printed `request: stdin-pair · 7a2dd7b36ba2 · 7a2dd7b36ba2 · equal · held`, <!-- PINNED 2026-12-14 -->
   exit 0. <!-- PINNED 2026-12-14 -->
-- AC2 — `--fixture --plant stdin-empty-refused` printed `request: stdin-empty-refused · exit 2 · request — refused: <!-- PINNED 2026-12-14 -->
-  -: the request is empty once normalised · held`, exit 0. <!-- PINNED 2026-12-14 -->
+- AC2 — `--fixture --plant stdin-empty-refused` printed one line holding `exit 2`, <!-- PINNED 2026-12-14 -->
+  `request — refused: -: the request is empty once normalised` and `held`, exit 0. <!-- PINNED 2026-12-14 -->
 - AC3 — `python tools/loop/request.py key - < <scratch>/r.md`,
   `cat <scratch>/r.md | python tools/loop/request.py key -` and `python tools/loop/request.py key <scratch>/r.md`
   each printed `7a2dd7b36ba2`, each exit 0. <!-- PINNED 2026-12-14 -->
