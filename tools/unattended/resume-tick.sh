@@ -902,11 +902,14 @@ check_run_host() { # slug
 # `<git-common-dir>/unattended/<slug>.procs`, reads `yes` to `check_pid_alive` under its image and
 # stamp, and was launched under the lease's current epoch is adopted, journaled `act-adopt` and passed
 # on as `--adopt <act>`; every other live candidate has its tree killed and is journaled `act-killed`.
-# A dead one is left to the process monitor's sweep. The slot reservation an adoption rebuilds is
-# TOOL-dWellOiledMachine-9's to add here. -> RC_ADOPT, `--adopt <act>` pairs, and RC_NKILLED.
+# A dead one is left to the process monitor's sweep. THE SLOTS (TOOL-dWellOiledMachine-9 S7, §8 F3):
+# an adopted act's agent slots are rebuilt by the runtime kit's `slots.py adopt <act> <size> <pid>`,
+# its size the `slots=` field of its `act-launch` line, 1 where the line carries none; a killed act's
+# are released by `slots.py release <res>`, its `res=` field. -> RC_ADOPT, `--adopt <act>` pairs, and
+# RC_NKILLED.
 RC_ADOPT=(); RC_NKILLED=0
 run_reconcile() { # slug · epoch
-  local jf ledger candf a pid ep img utc key alive
+  local jf ledger candf a pid ep img utc key nslots res alive
   RC_ADOPT=(); RC_NKILLED=0
   jf="$RS_COMMON/runlog/runtime.log"; ledger="$RS_COMMON/unattended/$1.procs"
   [ -f "$jf" ] || return 0
@@ -915,19 +918,23 @@ run_reconcile() { # slug · epoch
     { split("", f); for (i = 1; i <= NF; i++) { k = $i; sub(/=.*/, "", k); f[k] = substr($i, length(k) + 2) } }
     f["slug"] != s { next }
     f["class"] == "act-launch" { if (!(f["act"] in row)) order[++n] = f["act"]
-                                 row[f["act"]] = f["pid"] "\t" f["epoch"] "\t" f["image"] "\t" f["utc"] "\t" f["key"]; done[f["act"]] = 0 }
+                                 row[f["act"]] = f["pid"] "\t" f["epoch"] "\t" f["image"] "\t" f["utc"] "\t" f["key"] "\t" \
+                                   (f["slots"] == "" ? "-" : f["slots"]) "\t" (f["res"] == "" ? "-" : f["res"]); done[f["act"]] = 0 }
     f["class"] == "act-exit" || f["class"] == "act-killed" { done[f["act"]] = 1 }
     END { for (i = 1; i <= n; i++) if (!done[order[i]]) print order[i] "\t" row[order[i]] }' "$jf" > "$candf"
-  while IFS=$'\t' read -r -u 6 a pid ep img utc key; do
+  while IFS=$'\t' read -r -u 6 a pid ep img utc key nslots res; do
     case "$pid" in ""|*[!0-9]*) continue ;; esac
     alive=$(check_pid_alive "$pid" "$img" "$utc")
     [ "$alive" = yes ] || continue
     if [ "$ep" = "$2" ] && grep -q "^$pid " "$ledger" 2>/dev/null; then
       RC_ADOPT+=(--adopt "$a")
       (cd "$ROOT" && "$RK_PY" "$RK_DIR/journal.py" write act-adopt "act=$a" "slug=$1" "key=$key" "epoch=$2" "pid=$pid" </dev/null >/dev/null 2>&1)
+      case "$nslots" in ""|*[!0-9]*|0) nslots=1 ;; esac
+      (cd "$ROOT" && "$RK_PY" "$RK_DIR/slots.py" adopt "$a" "$nslots" "$pid" </dev/null 2>/dev/null)
     else
       run_kill_tree "$pid"; RC_NKILLED=$((RC_NKILLED + 1))
       (cd "$ROOT" && "$RK_PY" "$RK_DIR/journal.py" write act-killed "act=$a" "slug=$1" "key=$key" "epoch=$ep" "pid=$pid" reason=reconcile </dev/null >/dev/null 2>&1)
+      case "$res" in res-*) (cd "$ROOT" && "$RK_PY" "$RK_DIR/slots.py" release "$res" </dev/null >/dev/null 2>&1) ;; esac
     fi
   done 6<"$candf"
   rm -f "$candf"

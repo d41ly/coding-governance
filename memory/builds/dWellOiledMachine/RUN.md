@@ -656,3 +656,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T02:46:19Z dispatch · item 45223aac TOOL-dWellOiledMachine-981 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/runtime/act_binding.py tools/runtime/shape.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-981-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-981.md
 
 2026-12-14T02:50:46Z brief · item TOOL-dWellOiledMachine-981 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-14T03:44:38Z dispatch · item 09f870ca TOOL-dWellOiledMachine-9 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/kit.toml tools/runtime/slots.py tools/runtime/supervise.py tools/unattended/resume-tick.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-9-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-9.md
+
+2026-12-14T03:53:24Z brief · item TOOL-dWellOiledMachine-9 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-14T04:10:49Z draw · re-dispatch · TOOL-dWellOiledMachine-9 · 91/258 · 20261214T041049Z-12ada5
+
+2026-12-14T04:10:49Z dispatch · item 09f870ca TOOL-dWellOiledMachine-9 · reason memory/map/generated/symbols.json

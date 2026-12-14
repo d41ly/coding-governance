@@ -260,6 +260,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -801,6 +806,11 @@
       "id": "SlotRefused",
       "kind": "class",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "SlotsShort",
+      "kind": "class",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "SlugGrammar",
@@ -1386,6 +1396,11 @@
       "id": "add_record_kind",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "add_reservation",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "add_resolver_layout",
@@ -11681,6 +11696,11 @@
       "id": "check_slot",
       "kind": "function",
       "file": "tools/policy/presets.py"
+    },
+    {
+      "id": "check_slot_stale",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "check_slot_table",
@@ -23615,6 +23635,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/spike.py"
     },
     {
@@ -24076,6 +24101,11 @@
       "id": "measure_known_set",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "measure_ledger",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "measure_ledger_keys",
@@ -26573,6 +26603,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_status",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "print_summary",
       "kind": "function",
       "file": "tools/run-gates/profile_bar.py"
@@ -27366,6 +27401,11 @@
       "id": "read_adding_commits",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_adopted_ttl",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "read_adopter_declarations",
@@ -34338,6 +34378,21 @@
       "file": "tools/runlog/memory_measure.py"
     },
     {
+      "id": "read_slot_dirs",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "read_slot_file",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "read_slot_limit",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "read_slot_mode",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -36808,6 +36863,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "remove_guarded",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "remove_held_rows",
       "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
@@ -36881,6 +36941,11 @@
       "id": "remove_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "remove_reservation",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "remove_reset_rows",
@@ -36961,6 +37026,11 @@
       "id": "remove_stale_signer_temps",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "remove_stale_slots",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "remove_store_refs",
@@ -41723,6 +41793,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "resolve_ledger",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "resolve_ledger_factory",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -45045,6 +45120,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -46988,6 +47068,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "run_plant_nonce_swap",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "run_plant_off",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
@@ -47038,6 +47123,11 @@
       "file": "tools/runtime/workspace.py"
     },
     {
+      "id": "run_plant_race",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "run_plant_reconcile",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -47083,6 +47173,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_plant_reserve",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "run_plant_rewrite",
       "kind": "function",
       "file": "tools/runtime/returns.py"
@@ -47126,6 +47221,21 @@
       "id": "run_plant_skip",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_plant_slots_adopt",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_slots_short",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_stale",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "run_plant_stale_claim",
@@ -51103,6 +51213,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "set_adopted_slots",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "set_ak_pristine",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -51271,6 +51386,11 @@
       "id": "set_reads",
       "kind": "function",
       "file": "tools/chain-packet.py"
+    },
+    {
+      "id": "set_reservation_act",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "set_row_block",
@@ -56313,6 +56433,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "write_heartbeat",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "write_held_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -57831,6 +57956,16 @@
       "id": "write_skill",
       "kind": "function",
       "file": "tools/playbook/core.py"
+    },
+    {
+      "id": "write_slot_claim",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "write_slot_file",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "write_slot_files",

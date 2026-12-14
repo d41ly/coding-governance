@@ -874,6 +874,41 @@ nothing until that time and journals `limit-hold`; its beat goes on.
 epoch moved, so the supervisor kills every act session it launched, journals `act-killed` with
 `reason=fenced` and exits 3.
 
+**Agent slots: `runtime.agents-in-flight`.** Every session and supervisor of a clone counts its agents
+against one **slot ledger**, `.git/gov/slots/`: one directory `slot.<k>` per agent in flight, holding
+the reservation it belongs to, its owner (`act:<act>`), its run, its agent (`-` while only reserved),
+a pid, a heartbeat and a ttl. Before each launch, a relaunch's too, the supervisor clears every slot
+whose heartbeat is older than its ttl, then **reserves** the act's agents: the largest stage `cap` of
+the workflow its item names (the most of a stage's agents in flight at once, never its `fan`), or one
+agent for an item that names none. A reservation is all or nothing. When the slots in flight plus the
+act's size pass the limit, nothing launches that beat and the supervisor prints
+
+```
+slots — <slug> · short · <i> in flight · <r> reserved · need <n> · limit <k>
+```
+
+and the act waits for a later beat. The supervisor beats each reservation it holds every beat, with a
+ttl of three beats, and releases it when the act exits or the fence kills it; a supervisor that died
+leaves slots whose heartbeat stops, and they are cleared once their ttl passes. The tick's reconcile
+rebuilds an adopted act's slots, from the `slots=` its `act-launch` line carries, and releases a
+killed act's, by its `res=`; a rebuild that passes the limit still happens, since the act already
+runs, and prints `slots — <act> · rebuilt · over limit <k>`.
+
+```toml
+[runtime]
+agents-in-flight = 4
+```
+
+`python slots.py status` in the clone prints the ledger, and `python slots.py reap` clears its stale
+slots:
+
+```
+slots — 3 in flight · 3 reserved · limit 6
+slot.1 · act:act-0a1b2c3d4e5f · act:act-0a1b2c3d4e5f · - · heartbeat 12s
+```
+
+If the policy kit cannot answer, the limit is the default, 6, and the line names why.
+
 **Command adapters.** An item run by a command rather than a role runs only through its row at
 `point.command-adapters` in `points.toml`. A row names the commands it serves, `run` and its `class`:
 `idempotent`, safe to run twice, or `reconcile`, which adds a `probe` that exits 0 when the effect has

@@ -10,8 +10,8 @@ act and running command items only through their adapter rows.
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
     python supervise.py --fixture [--plant <case>]                   AC1 to AC8, TOOL-dWellOiledMachine-78's AC1 to
                                                                      AC4, 80's AC1 to AC3, 83's AC2, 89's AC1 to
-                                                                     AC3, 8's AC6, 74's AC3 and 7's AC7, over a scratch
-                                                                     install
+                                                                     AC3, 8's AC6, 74's AC3, 7's AC7 and 9's AC5
+                                                                     and AC6, over a scratch install
 
 THE PID FILE is `<git-common-dir>/gov/supervisors/<slug>.pid`, its first line `<pid> <start utc> <image>`, the
 shape the tick's `check_pid_alive` reads, and the supervisor's own write a second, `epoch <n>`, the epoch this node
@@ -50,6 +50,16 @@ over its `relaunch · launched` lines: past it `cap reached`. A key whose relaun
 nothing more. RESUME_ATTEMPTS and RESUME_TURNS ride the environment the tick starts this process with, the values
 its `read_bound_key` read, else the tick's kit defaults.
 
+THE SLOTS (TOOL-dWellOiledMachine-9, `slots.py`): before each launch, a relaunch's too, the stale slots are
+reaped and the act's agents reserved against `runtime.agents-in-flight`, its size the largest stage `cap` of the
+workflows `handoff.py stage-rows` prints for the script its position item names, narrowed to the item's
+`workflow`, and 1, the headless form, for an item naming no script; `ttl` three beats. A short reserve launches
+nothing that beat, printing `slots — <slug> · short · <i> in flight · <r> reserved · need <n> · limit <k>`. Once
+the session starts each slot holds the act as its owner and run and the session's pid, and `act-launch` carries
+`slots=<n>` and `res=<id>`, which the tick's reconcile reads to rebuild an adopted act's slots or release a killed
+one's. Each beat rewrites the heartbeat of every reservation held; an `act-exit` and the fence release them. An
+adopted act's reservation is `slots.set_adopted_slots`', the reconcile's slots beaten, else rebuilt.
+
 THE RETURN STORE (TOOL-dWellOiledMachine-8 S7, `returns.py`): each launch's environment carries GOV_RETURN_KEY,
 `returns.derive_return_key` of the instance key and the work order's `task-sha`, journaled as `returns=` on its
 `act-launch` line; a `fresh` relaunch hands `returns.read_returns(<key>)` to the act as its harness args' `returns`,
@@ -57,7 +67,8 @@ so it re-pays only the sites with no return; a `headless` act's `structured_outp
 `headless`; and an `act-exit` with `witness=ok` clears the key's directory.
 
 WHAT IT DOES NOT CHECK: the work order's text, a fixed sentence naming the item until dBoundRoles' renderer lands;
-slot reservations (TOOL-dWellOiledMachine-9); the hold's ceiling and lifetime relaunch counting
+that an item's `script` is the one its act runs, since the work order carries none and every act is headless; the
+slots of an act whose supervisor exited 0 on an ended lease, reaped once their `ttl` passes; the hold's ceiling and lifetime relaunch counting
 (TOOL-dWellOiledMachine-47, -46); that an adopted act's exit code is known: an adopted session's exit reads its
 result line alone. A command item runs inline, so a beat waits on it at most COMMAND_BOUND seconds. The fixture's
 binding write and workspace are recorded stand-ins: `bindings.py` and `workspace.py` grade those writers.
@@ -84,6 +95,7 @@ import journal  # noqa: E402
 import launch  # noqa: E402
 import points  # noqa: E402
 import returns  # noqa: E402
+import slots  # noqa: E402
 
 SAY = "supervisor"
 SUPERVISOR_BEAT_SECONDS = 60   # a sixth of the tick's ten-minute period, so a moved fence is read within a minute
@@ -353,15 +365,23 @@ class Supervisor:
         self.turns = int(os.environ.get("RESUME_TURNS") or RESUME_TURNS_DEFAULT)
         self.allocate = None          # the fixture's stand-in, else workspace.allocate_workspace
         self.write_binding = None     # the fixture's stand-in, else write_binding_sh
+        self.ledger = slots.resolve_ledger(self.repo)
         launches = {f.get("act"): f for f in self.read_journal_fields("act-launch")}
         for a in adopt:
             f = launches.get(a)
             if f and str(f.get("pid", "")).isdigit():
+                size = int(f["slots"]) if str(f.get("slots", "")).isdigit() and int(f["slots"]) >= 1 else 1
                 self.acts[a] = {"key": f.get("key"), "item": f.get("item"), "unit": f.get("unit"),
                                 "actor": f.get("actor"), "pid": int(f["pid"]), "proc": None, "out": f.get("out"),
                                 "head": f.get("head"), "ws": pathlib.Path(f.get("workspace") or self.repo),
                                 "epoch": int(f.get("epoch") or self.epoch), "rkey": f.get("returns"),
-                                "backend": f.get("backend")}
+                                "backend": f.get("backend"), "script": f.get("script"), "workflow": f.get("workflow"),
+                                "res": None}
+                try:   # the reconcile's slots beaten, else rebuilt (TOOL-dWellOiledMachine-9 S7)
+                    self.acts[a]["res"] = slots.set_adopted_slots(self.ledger, a, size, f["pid"], repo=self.repo,
+                                                                  here=self.here)
+                except OSError as exc:
+                    print(f"slots — {a} · not adopted · {exc}", flush=True)
 
     # -- the journal
     def write_line(self, cls, **fields):
@@ -415,6 +435,9 @@ class Supervisor:
 
     # -- one beat
     def run_beat(self):
+        for a in self.acts.values():   # first, so an unread fence does not age a live act's slots
+            if a.get("res"):
+                slots.write_heartbeat(self.ledger, a["res"])
         lease = read_build_lease(self.here, self.repo, self.slug)
         if lease is None:
             print(f"{SAY} — {self.slug} · fence unread · nothing launched this beat", flush=True)
@@ -447,6 +470,8 @@ class Supervisor:
                 self.run_act_kill(a["pid"])
                 self.write_line("act-killed", act=name, key=a["key"], pid=a["pid"], reason="fenced",
                                 epoch=self.epoch, moved=lease["epoch"])
+            if a.get("res"):   # this process exits, so nothing beats a reservation it leaves
+                slots.remove_reservation(self.ledger, a["res"])
         self.remove_pid_file()
         print(f"{SAY} — {self.slug} · fenced · epoch {self.epoch} → {lease['epoch']} · fleet {lease['fleet']}", flush=True)
         return 3
@@ -524,6 +549,52 @@ class Supervisor:
             self.write_line("refusal", act=live, key=key,
                             reason="a live act session holds the instance key" if live else "its relaunch was refused or capped")
             return None
+        size = self.read_act_cap(nxt)
+        if size is None:
+            return None
+        try:   # TOOL-dWellOiledMachine-9 S5: reserved before anything is minted, so a short beat leaves nothing
+            slots.remove_stale_slots(self.ledger)
+            res = slots.add_reservation(self.ledger, "act:pending", "act:pending", size, os.getpid(),
+                                        3 * SUPERVISOR_BEAT_SECONDS, repo=self.repo, here=self.here)
+        except slots.SlotsShort as short:
+            print(f"slots — {self.slug} · short · {short.in_flight} in flight · {short.reserved} reserved · "
+                  f"need {size} · limit {short.limit}", flush=True)
+            return None
+        except OSError as exc:   # a slot file unwritable: refused, and what it claimed ages out past its ttl
+            self.write_line("refusal", key=nxt["key"], reason=f"slots · {type(exc).__name__}: {exc}"[:400])
+            return None
+        act_id = None
+        try:
+            act_id = self.run_launch_reserved(nxt, resume, kept, size, res)
+        finally:
+            if act_id is None:   # refused, or raised: nothing launched holds them
+                slots.remove_reservation(self.ledger, res)
+        return act_id
+
+    def read_act_cap(self, nxt):
+        """TOOL-dWellOiledMachine-9 S5: the act's reservation size, the most of its agents in flight at once: the
+        largest stage `cap` `handoff.py stage-rows` prints for the script `nxt` names, over its `workflow` where it
+        names one, a stage with no `cap` counted as one agent; 1, the headless form, where it names no script. None
+        where the verb refuses or names no such workflow, journaled as a refusal."""
+        script, wf = nxt.get("script"), nxt.get("workflow")
+        if not script:
+            return 1
+        import act_binding
+        try:
+            rows = act_binding.read_stage_rows(str(script), self.repo, self.here)
+        except act_binding.NamedCallRefused as exc:
+            self.write_line("refusal", key=nxt["key"], reason=f"slots · {exc}"[:400])
+            return None
+        if wf and wf not in rows:
+            self.write_line("refusal", key=nxt["key"], reason=f"slots · {script} serves no workflow {wf}"[:400])
+            return None
+        caps = [row.get("cap") for entry in ([rows[wf]] if wf else rows.values()) if isinstance(entry, dict)
+                for row in (entry.get("keys") or {}).values() if isinstance(row, dict)]
+        return max([c if isinstance(c, int) and not isinstance(c, bool) and c >= 1 else 1 for c in caps] or [1])
+
+    def run_launch_reserved(self, nxt, resume, kept, size, res):
+        """`run_launch`'s launch once its slots are reserved under `res` -> the act id, or None where refused."""
+        key = nxt["key"]
         unit, item = nxt.get("unit") or "none", nxt.get("item") or "none"
         role = str(nxt.get("actor") or "")[len("role:"):]
         lease_ref = f"refs/gov/leases/{self.slug}/build"
@@ -570,12 +641,18 @@ class Supervisor:
                                     stderr=subprocess.STDOUT, start_new_session=os.name != "nt", creationflags=flags)
         utc, image = read_utc_now(), read_pid_image(proc.pid) or pathlib.Path(exe).name
         self.write_ledger_row(proc.pid, act_id)
+        try:
+            slots.set_reservation_act(self.ledger, res, act_id, proc.pid)
+        except OSError as exc:   # the session runs: its slots stay reserved under `res`, owned `act:pending`
+            print(f"slots — {self.slug} · {act_id} not written into {res} · {exc}", flush=True)
         self.acts[act_id] = {"key": key, "item": item, "unit": unit, "actor": nxt.get("actor"), "pid": proc.pid,
                              "proc": proc, "out": str(out), "head": head, "ws": ws, "epoch": self.epoch,
-                             "rkey": rkey, "backend": backend}
+                             "rkey": rkey, "backend": backend, "script": nxt.get("script"),
+                             "workflow": nxt.get("workflow"), "res": res}
+        where = {k: nxt[k] for k in ("script", "workflow") if nxt.get(k)}
         self.write_line("act-launch", act=act_id, key=key, epoch=self.epoch, pid=proc.pid, image=image, utc=utc,
                         item=item, unit=unit, actor=nxt.get("actor"), head=head, workspace=ws.as_posix(),
-                        out=pathlib.Path(out).as_posix(), returns=rkey, backend=backend)
+                        out=pathlib.Path(out).as_posix(), returns=rkey, backend=backend, slots=size, res=res, **where)
         print(f"{SAY} — {self.slug} · act-launch · {act_id} · {key} · pid {proc.pid}", flush=True)
         return act_id
 
@@ -592,6 +669,8 @@ class Supervisor:
             if self.check_live(a):
                 continue
             del self.acts[name]
+            if a.get("res"):   # TOOL-dWellOiledMachine-9 S6: released at the act's end
+                slots.remove_reservation(self.ledger, a["res"])
             rc = a["proc"].returncode if a.get("proc") is not None else None
             result = read_last_result(a["out"]) if a.get("out") else None
             res_path = pathlib.Path(a["out"] or name).with_suffix(".result.json")
@@ -705,8 +784,8 @@ class Supervisor:
         # TOOL-dWellOiledMachine-8 S7 - a fresh act is handed every return its sites persisted, so it re-pays
         # only the sites with none; a resumed session still holds its own.
         kept = returns.read_returns(a["rkey"], a["ws"]) if value == "fresh" and a.get("rkey") else None
-        new = self.run_launch({"key": key, "item": a.get("item"), "unit": a.get("unit"), "actor": a.get("actor")},
-                              resume=resume, kept=kept)
+        new = self.run_launch({"key": key, "item": a.get("item"), "unit": a.get("unit"), "actor": a.get("actor"),
+                               "script": a.get("script"), "workflow": a.get("workflow")}, resume=resume, kept=kept)
         if new:
             self.write_line("relaunch", act=new, prior=a["act"], key=key, outcome=LAUNCHED, value=value)
         return new
@@ -854,6 +933,15 @@ if sys.argv[1:2] != ["get"] or len(sys.argv) < 3 or sys.argv[2] in vals.get("ref
 v = vals[sys.argv[2]]
 print(json.dumps({"key": sys.argv[2], "value": v}) if "--json" in sys.argv else v)
 '''
+# TOOL-dWellOiledMachine-9 AC5, AC6 - the roles kit's `stage-rows` answered from a file beside it, and an item
+# naming the script whose stage rows those are.
+FX_HANDOFF_PY = r'''import pathlib, sys
+if sys.argv[1:2] != ["stage-rows"]:
+    print("handoff: refused · %s · the fixture's roles kit" % sys.argv[1:2], file=sys.stderr)
+    sys.exit(2)
+print((pathlib.Path(__file__).parent / "stage-rows.json").read_text())
+'''
+FX_SLOTS_POSITION = dict(FX_POSITION, next=dict(FX_POSITION["next"], script="fx-harness.js", workflow="fx-wf"))
 FX_TABLE = ('[install]\nskill = ".claude/skills"\n\n[[capability]]\nname = "preset-session-id"\nvalue = "yes"\n'
             'measured-on = "2026-12-08"\nbinary-version = "9.9.9"\n\n'
             # TOOL-dWellOiledMachine-56 S6's launch refuses an unmeasured `bare-default`; the stub reads no login
@@ -933,6 +1021,24 @@ class Fixture:
     def set_stub(self, mode):
         (self.top / "stub.mode").write_text(mode, encoding="utf-8")
 
+    def set_stage_cap(self, cap, fan=5):
+        """A stand-in roles kit whose `stage-rows` prints workflow `fx-wf`, one stage of `cap` and `fan`."""
+        roles = self.runtime.parent / launch.resolve_kit_dir("roles", "handoff.py", HERE).name
+        roles.mkdir(parents=True, exist_ok=True)
+        (roles / "handoff.py").write_text(FX_HANDOFF_PY, encoding="utf-8")
+        rows = {"fx-wf": {"driver": "fx", "order": 1, "keys": {"build": {"role": "gov-builder", "fan": fan, "cap": cap}}}}
+        (roles / "stage-rows.json").write_text(json.dumps(rows), encoding="utf-8")
+
+    def read_slot_owners(self):
+        ledger = slots.resolve_ledger(self.clone)
+        return [slots.read_slot_file(d, "owner") for _k, d in slots.read_slot_dirs(ledger)]
+
+    def read_slot_status(self):
+        p = subprocess.run([sys.executable, str(self.runtime / "slots.py"), "status"], cwd=str(self.clone),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=BOUND)
+        return p.stdout
+
     def read_stub_log(self):
         try:
             return [json.loads(ln) for ln in (self.top / "stub.log").read_text(encoding="utf-8").splitlines() if ln]
@@ -955,8 +1061,9 @@ class Fixture:
     def read_journal(self, cls):
         return read_journal_fields(self.clone, FX_SLUG, cls)
 
-    def add_candidate(self, epoch, key):
-        """A live stub session journaled `act-launch` under `epoch` with its ledger row, as a supervisor would."""
+    def add_candidate(self, epoch, key, res=None):
+        """A live stub session journaled `act-launch` under `epoch` with its ledger row, as a supervisor would;
+        given `res`, the line carries it as the act's slot reservation."""
         exe = shutil.which("claude", path=os.environ["PATH"])
         flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
         proc = subprocess.Popen([exe, "-p", "planted"], cwd=str(self.clone), stdin=subprocess.DEVNULL,
@@ -966,7 +1073,8 @@ class Fixture:
         act_id = act.derive_act_id("a", key, utc)
         sup.write_ledger_row(proc.pid, act_id)
         sup.write_line("act-launch", act=act_id, key=key, epoch=epoch, pid=proc.pid, utc=utc,
-                       image=read_pid_image(proc.pid) or pathlib.Path(exe).name, workspace=self.clone.as_posix())
+                       image=read_pid_image(proc.pid) or pathlib.Path(exe).name, workspace=self.clone.as_posix(),
+                       **({"res": res} if res else {}))
         return proc
 
     def read_pid_file(self):
@@ -1506,6 +1614,82 @@ def run_plant_void_exit(fx):
              len(exits) == 1 and exits[0].get("witness") == "void" and exits[0].get("reconcile") == "void", exits)]
 
 
+def run_plant_slots_short(fx):
+    """9 AC5: at a limit of 2, an act whose stage declares `cap` 3 and `fan` 5 is short and launches nothing; at `cap`
+    2 it launches holding 2 slots owned by the act, and its exit releases them."""
+    import contextlib
+    import io
+    fx.set_policy(**{"runtime.agents-in-flight": 2})
+    fx.set_stage_cap(3)
+    fx.set_position(FX_SLOTS_POSITION)
+    fx.set_stub("exit0")   # no mode of the stub's: it prints its result and exits 0
+    sup = fx.build_supervisor()
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        sup.run_beat()
+    short = [ln for ln in said.getvalue().splitlines() if ln.startswith("slots — ")]
+    none = fx.read_stub_log()
+    fx.set_stage_cap(2)
+    sup.run_beat()
+    name = next(iter(sup.acts), None)
+    owners = fx.read_slot_owners()
+    launches = [f for f in fx.read_journal("act-launch") if f.get("act") == name]
+    run_exit_wait(sup)
+    fx.set_position({"answer": "awaiting"})
+    sup.run_beat()
+    status = fx.read_slot_status()
+    return [("9 AC5 cap 3 over a limit of 2 prints the short line naming need 3 and launches nothing",
+             short == ["slots — fx · short · 0 in flight · 0 reserved · need 3 · limit 2"] and not none, (short, none)),
+            ("9 AC5 cap 2 launches holding 2 slots owned by the act, journaled slots=2 and its res",
+             bool(name) and owners == [f"act:{name}"] * 2 and len(launches) == 1 and launches[0].get("slots") == "2"
+             and str(launches[0].get("res", "")).startswith("res-"), (name, owners, launches)),
+            ("9 AC5 after the act's exit slots.py status prints 0 in flight",
+             "slots — 0 in flight · 0 reserved · limit 2" in status, status)]
+
+
+def run_plant_slots_adopt(fx):
+    """9 AC6: the supervisor dies while an act of `cap` 2 runs and its slots are gone; the tick's reconcile rebuilds
+    exactly 2 slots owned by the act, and the restarted supervisor adopting it adds none."""
+    fx.set_policy(**{"runtime.agents-in-flight": 2})
+    fx.set_stage_cap(2)
+    fx.set_position(FX_SLOTS_POSITION)
+    fx.set_stub("hold")
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    sup = fx.build_supervisor()
+    sup.run_beat()
+    name = next(iter(sup.acts), None)
+    held = fx.read_slot_owners()
+    run_stub_wait(fx, 1)
+    # The supervisor is killed: this one is dropped, never releasing, and its slots go as a reap past ttl takes them.
+    if name:
+        slots.remove_reservation(sup.ledger, sup.acts[name]["res"])
+    gone = fx.read_slot_owners()
+    fx.set_position({"answer": "awaiting"})
+    out = fx.run_tick()
+    log = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".log")
+    end = time.monotonic() + 60   # the restarted supervisor's own adoption, which must add no slot
+    while f"{SAY} — fx · running" not in (log.read_text(encoding="utf-8", errors="replace") if log.exists() else "") \
+            and time.monotonic() < end:
+        time.sleep(0.3)
+    time.sleep(1)
+    after = fx.read_slot_owners()
+    # S7's release: the restarted supervisor dies too, and a candidate of an older epoch holding a slot is killed.
+    pid = fx.read_pid_file()
+    if pid:
+        run_tree_kill(pid)
+    old = slots.set_adopted_slots(slots.resolve_ledger(fx.clone), "act-0123456789ab", 1, os.getpid())
+    fx.add_candidate(3, FX_KEY + "-old", res=old)
+    run_stub_wait(fx, 2)
+    two = fx.run_tick()
+    released = fx.read_slot_owners()
+    return [("9 AC6 the act held 2 slots, removed before the restart",
+             bool(name) and held == [f"act:{name}"] * 2 and gone == [], (name, held, gone)),
+            ("9 AC6 the restart adopts the act and the ledger again holds exactly 2 slots owned by it",
+             "adopted 1 · killed 0" in out and after == [f"act:{name}"] * 2, (out[-600:], after)),
+            ("9 S7 a killed candidate's slots are released and the adopted act's kept",
+             "killed 1" in two and released == [f"act:{name}"] * 2, (two[-600:], released))]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
@@ -1516,7 +1700,8 @@ PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregist
           "torn-claim": run_plant_torn_claim, "young-empty-claim": run_plant_young_empty_claim,
           "stale-claim-race": lambda fx: run_plant_double_tick(fx, stale=True), "fresh-node": run_plant_fresh_node,
           "claim-unwritable": run_plant_claim_unwritable, "relaunch-returns": run_plant_relaunch_returns,
-          "relaunch-changed-input": lambda fx: run_plant_relaunch_returns(fx, "review"), "void-exit": run_plant_void_exit}
+          "relaunch-changed-input": lambda fx: run_plant_relaunch_returns(fx, "review"), "void-exit": run_plant_void_exit,
+          "slots-short": run_plant_slots_short, "slots-adopt": run_plant_slots_adopt}
 
 
 def run_fixture(plant=None) -> int:
