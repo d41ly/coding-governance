@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-2 — `build.divergence`: a builder records each spec mismatch as a deviation record and keeps building
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 2
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
+| [2026-12-14-prompt-TOOL-dFreeFlow-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-2-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-2-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -35,7 +37,14 @@ that moves after its unit's first pass with no record reds at the close.
   own record name in its own build. Observed by AC5.
 - **S4** — The parent harness `tools/workflows/unattended-build.js`, and its template, hand the main
   loop a `readDivergence` instruction in `dispatch` wherever `roles.builder` travels, and the build
-  skill's dispatch step names the same read. Observed by AC6.
+  skill's dispatch step names the same read. The unattended kit's two carriers that order the unit
+  harness call each say a typed call also carries `divergence` from `policy.py get build.divergence`:
+  `tools/unattended/VERBS.template.md`, in the paragraph opening "A unit harness call whose `roles`
+  names a `builder` also carries `facts`" (`tools/unattended/VERBS.template.md@989e577f:1354`),
+  rendered to `memory/guides/UNATTENDED-VERBS.md`; and `tools/unattended/SKILL.template.md`, in the
+  line naming `unattended-unit.js` with `facts` from `handoff.py facts`
+  (`tools/unattended/SKILL.template.md@0094873f:146`), rendered to `.claude/skills/unattended/SKILL.md`.
+  Observed by AC6.
 - **S5** — The pass-commit write-set grade admits the unit's own deviation records without a
   declaration, at all three of its sites: `--check-commit`, check 23 and `pass_commit`, through one
   library predicate. Observed by AC7 and AC8.
@@ -50,7 +59,10 @@ that moves after its unit's first pass with no record reds at the close.
 - **S9** — `help/roles.md` gains a section stating the key, both values, the record the builder
   writes and what the join does not see, carrying the key's usage anchor. `help/policy.md` and the
   rendered `help/reference/policy.md` point at it, and the roles, workflows, unattended and
-  memory-tree kit READMEs state their part. Observed by AC14.
+  memory-tree kit READMEs state their part. The unattended kit's `tools/unattended/VERBS.template.md`
+  and its render `memory/guides/UNATTENDED-VERBS.md`, and its `tools/unattended/SKILL.template.md` and
+  its render `.claude/skills/unattended/SKILL.md`, carry S4's sentence that a typed unit-harness call
+  also carries `divergence` from `policy.py get build.divergence`. Observed by AC14.
 
 ## 3. Non-goals (OUT)
 
@@ -109,7 +121,7 @@ At HEAD `820bb480`, whose `tools/` tree is the base's.
   committing it (`tools/memory-tree/gov_record.py`, its docstring).
 - Builders of other builds already write records in this shape, with `Hand-off` `spec-to-code`,
   `Cause` `builder discovery`, an `author` approver and `Follow-through` `usage spec-revised`, for
-  example `memory/builds/dBoundRoles/build/2026-11-22-build-TOOL-dBoundRoles-18-deviation-183.md`.
+  example `memory/builds/dBoundRoles/build/2026-11-23-build-TOOL-dBoundRoles-18-deviation-183.md`.
 
 ### The key
 
@@ -175,9 +187,28 @@ base sentence, unchanged. Under `proceed-recorded` it carries, in this order:
 
 The return's `diverged` field is computed as at base under both values.
 
-`UNIT_SCHEMA` adds the property `deviations` (`{ type: 'array', items: { type: 'string' } }`). Its
+The passBase branch of `tools/workflows/unattended-unit.js#DRIVER_STEPS` says "Write no path outside
+it." of the declared write set (`tools/workflows/unattended-unit.js@231cd419:371`). Under
+`proceed-recorded` that sentence becomes a ternary on `divergence` that excepts the unit's own
+deviation records, named by the shape the return's pattern uses:
+`<prefix>build/<date>-build-<unitId>-deviation-<n>.md`, with `<prefix>` the build-folder prefix the
+fourth refusal derives from `specPath`. Under `hand-back` it reads as at base. The attended branch
+and the branch with no `passBase` are unchanged under both values.
+
+`pass-tree.sh --merge` needs nothing for the records. `tools/unattended/pass-tree.sh#cmd_merge_tree`
+refuses a pass branch only for a change to the run-state file, a foreign fork point and a conflict it
+cannot resolve to this side (`tools/unattended/pass-tree.sh@3f0e24af:53`). A record's name carries
+its own unit id, so no two passes of a parallel group write one record path and no conflict arises
+from them. The merge commit ends `Pass: none`, which `--check-commit` takes at its word
+(`tools/unattended/unattended.sh@816b63a1:19079`), and check 23 grades the builder's own commit on
+the merge's second parent, where S5's predicate admits the records.
+
+`UNIT_SCHEMA` gains the property `deviations` (`{ type: 'array', items: { type: 'string' } }`) only
+under `proceed-recorded`, as one more conditional object in its existing `Object.assign`, and its
 `required` list carries `deviations` exactly under `proceed-recorded`. That makes four literal lists
-chosen by two nested ternaries, kept literal and never joined by `concat`.
+chosen by two nested ternaries, kept literal and never joined by `concat`. Under `hand-back` the
+schema gains neither, so the schema, the prompt and the spawn options are the base's, which AC3
+compares.
 
 The return carries `deviations` only under `proceed-recorded`. Its value is the agent's list when that
 list is an array and its joined form passes one whole-string pattern, and `[]` otherwise. The joined
@@ -313,6 +344,11 @@ exit, under the chain's `report` and `author-recorded` values. A late record doe
 - `tools/unattended/unattended.test.sh`
 - `tools/unattended/check-unattended.test.sh`
 - `tools/unattended/README.md`
+- `tools/unattended/VERBS.template.md`
+- `memory/guides/UNATTENDED-VERBS.md`, re-copied from its template by
+  `bash tools/unattended/adopt-unattended.sh`
+- `tools/unattended/SKILL.template.md`
+- `.claude/skills/unattended/SKILL.md`, re-rendered by `bash tools/unattended/adopt-unattended.sh`
 - `tools/memory-tree/deviation_join.py`
 - `tools/memory-tree/routed_commits.py`
 - `tools/memory-tree/.memory-tree.conf.example`
@@ -422,7 +458,8 @@ args of that suite's `OC_CT` with `"divergence"` added, and run from the reposit
   spec with a body change prints `BLOCKED`.
   Red when: the role arm stops placing the build folder in the `other` class.
 - **AC13** — When `grep -c "deviation record" .claude/agents/gov-builder.md` runs, it prints at least
-  1, and the rendered `return:` line carries `deviations`.
+  1, and `grep -n "Return one object holding these fields, in this order:"
+  .claude/agents/gov-builder.md` prints the `## Return` sentence carrying `deviations (a list`.
   Red when: the role source changed and the render was not re-run.
 - **AC14** — When `grep -n "usage: policy:build.divergence" help/roles.md` and `grep -n
   "help/roles.md" help/reference/policy.md help/policy.md` run, each prints a line naming the key's
@@ -449,6 +486,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-14 · initial draft.
+- rev-2 · 2026-12-14 · S4 · S9 · §4 · AC13 · folded `2026-12-14-build-TOOL-dFreeFlow-2-revision-1`, the
+  builder's DIVERGENCE hand-back: the cited `dBoundRoles` record path corrected; the unattended kit's
+  verb carrier and skill, with their renders, carry `divergence`; the passBase write-set sentence
+  excepts the unit's own deviation records under `proceed-recorded`, and `pass-tree.sh --merge` needs
+  nothing; `UNIT_SCHEMA` gains `deviations` only under `proceed-recorded`, so AC3 holds; AC13 greps the
+  rendered `## Return` sentence.
 
 ## 10. Reuse audit
 
