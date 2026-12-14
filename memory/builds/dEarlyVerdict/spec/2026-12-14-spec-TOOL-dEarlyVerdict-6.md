@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 6
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 6
 
 <!-- gen:spec-records -->
 

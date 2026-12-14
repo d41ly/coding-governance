@@ -60,7 +60,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** INPROGRESS · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
 
 <!-- gen:build-units -->
@@ -71,7 +71,7 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-3 — the deviation join reads a spec edit that only re-pins a citation, every figure kept, as no revision](spec/2026-12-14-spec-TOOL-dEarlyVerdict-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-4 — pre-commit grades each staged date-cutoffs row's value as a YYYYMMDD calendar date](spec/2026-12-14-spec-TOOL-dEarlyVerdict-4.md) | 4 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-5 — the `cutoff_keys_armed` pin is derived from the date-cutoffs ledger, so a new cutoff key needs no second widen](spec/2026-12-14-spec-TOOL-dEarlyVerdict-5.md) | 5 | 2 | CLOSED | rev-1 | 2026-12-14 |
-| [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value](spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
