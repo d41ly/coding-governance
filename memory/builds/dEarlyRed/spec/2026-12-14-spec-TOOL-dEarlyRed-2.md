@@ -1,6 +1,6 @@
 # TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling · closes TOOL-dFreeFlow-20
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling · closes TOOL-dFreeFlow-20 · ratified 2026-12-14
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,9 @@
 |---|---|---|
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
+| [2026-12-14-prompt-TOOL-dEarlyRed-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-2-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dEarlyRed-2-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-2-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-2-fork.md) | research | — |
 
 <!-- /gen:spec-records -->
 
@@ -18,7 +21,8 @@ under ask `TOOL-dFreeFlow-20`. Arm 8 reds because two shipped roster lines run p
 characters the roster verb refuses at when no policy kit answers. Arm 31's `ac6b` asserts a literal
 `4 unit tag(s) resolved` where the catalogue now resolves five, and its `ac4b` and `ac6a` red beside
 it for a cause nobody confirmed. This unit makes the lines fit, reads the count from the catalogue
-the arm grades, and diagnoses and fixes the other two.
+the arm grades, and makes the other two print the evidence that names their cause, which the main
+loop's suite run at VERIFYING reads (F1).
 
 ## 2. Scope (IN)
 
@@ -37,9 +41,10 @@ the arm grades, and diagnoses and fixes the other two.
   the distinct `checklist` and `orientation` values of its `[[workflow]]` entries other than `none`,
   parsed with `tomllib` inside the arm's own program and never through the checker's code. The case
   also asserts that count is above zero. Observed by AC4.
-- **S5** — `ac4b` and `ac6a`: the cause F1's probe observes is fixed in the arm, or in the role or
-  catalogue text the arm copies, as F1's recommendation states, and arm 31's comment block names
-  the cause. Observed by AC5.
+- **S5** — `ac4b` and `ac6a`: this pass changes nothing for either beyond S6's evidence lines,
+  since no cause is confirmed (F1). The main loop's suite run at VERIFYING reads that evidence; a
+  cause it names is fixed by the unit F1's resolution adds, and where both read `1` nothing more is
+  owed. Observed by AC5.
 - **S6** — Each of arm 31's cases that fails prints its evidence after its `<case> 0` line: the
   checker's or renderer's exit code and its first three R9 lines, or its first three output lines
   where it printed none. A red then names its cause instead of only its label. Observed by AC5.
@@ -95,7 +100,9 @@ with each role file's `shapes` line (`tools/roles/adopt-roles.test.sh@4fe02356:1
 `unit.orient.nothing` by a literal text replace of the first entry holding
 `orientation = "unit.orient.verifier-cold"` followed by `enforced-by = ["spawn-guard.js spawn
 guard"]`, which is the `closing-review` entry at BASE (`tools/roles/workflows.toml@402150f9:239`),
-and asserts one R9 line naming it. Reading the code does not decide why either reds; F1's probe does.
+and asserts one R9 line naming it. Reading the code does not decide why either reds, and no suite
+run may decide it before VERIFYING, the first phase gate-guard admits a suite in
+(`tools/unattended/gate-guard.js@e42921a2:166`); the main loop's suite run there does, through S6.
 S6 makes every later red of the arm name its evidence, the left-shift of the same class.
 
 ### Files touched (estimate)
@@ -154,10 +161,11 @@ S6 makes every later red of the arm name its evidence, the left-shift of the sam
   Red when: the literal count stays, so the next tag the catalogue gains reds the arm again.
   permission: the arm itself is observed green by the main loop's suite run at VERIFYING, the
   `New arm:` line of §7.
-- **AC5** — When `git grep -nE 'ac4b|ac6a' -- tools/roles/adopt-roles.test.sh` runs, arm 31's comment
-  block names the cause F1's probe observed for each, and `git grep -nF 'evidence' --
-  tools/roles/adopt-roles.test.sh` prints a line inside arm 31's program.
-  Red when: the arm's reds still name only their labels, so the next cause needs another diagnosis.
+- **AC5** — When `git grep -nF 'evidence' -- tools/roles/adopt-roles.test.sh` runs, it prints a line
+  inside arm 31's program, and `git grep -nE 'ac4b|ac6a' -- tools/roles/adopt-roles.test.sh` shows
+  each case's failing branch printing that evidence after its `0` line.
+  Red when: the arm's reds still name only their labels, so the VERIFYING run F1 defers to reads no
+  cause.
 
 ## 7. Gates
 
@@ -168,31 +176,48 @@ legs whose guards name `.claude/` and `AGENTS.md`. The two playbook legs grade t
 render. `roles adopter self-test` is the roles suite, which the close runs directly at VERIFYING.
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 · arm 8, moved: its roster case seen red at BASE, where gov-tester's line refuses, and green at the unit's commit · none
-New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · arm 31, moved: `ac6b`, `ac4b` and `ac6a` seen red at BASE and green at the unit's commit · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC4 AC5 · arm 31, moved: `ac6b`, `ac4b` and `ac6a` seen red at BASE; `ac6b` green at the unit's commit, `ac4b` and `ac6a` green at the close, by this unit or the unit F1's resolution adds · none
 
 ## 8. Open questions
 
-- **FACT-QUESTION · F1 — What reds `ac4b` and `ac6a` on main?** The probe: the main loop clones the
-  BASE commit under `%TEMP%`, a branch no run-state record names so gate-guard admits the suite, runs
-  the roles suite there with S6's evidence lines applied to arm 31 in that clone alone, and reads
-  arm 31's block. The observation that decides it is the evidence line under each `0` case.
-  Liveness: the probe can print `ac4b 1` and `ac6a 1` at BASE, which answers "no cause on main" and
-  makes the fix none.
+- **FACT-QUESTION · F1 — What reds `ac4b` and `ac6a` on main?** The probe first written here, the
+  roles suite run in a clone of BASE on a branch no run-state record names, is withdrawn: while the
+  run is at BUILDING, `tools/unattended/gate-guard.js` refuses a self-test suite on the run's branch,
+  and running it on another branch routes around that refusal. A direct `check_roles.py` run over a
+  scratch kit copy proves nothing, since the copy is no git repository, the unit join is unarmed and
+  no R9 line can print. The probe is the main loop's run of `bash tools/roles/adopt-roles.test.sh` at
+  VERIFYING, the first phase gate-guard admits a suite in, and for a touched kit's slow suite with no
+  typed grant once TOOL-dEarlyRed-4 lands. The observation that decides it is S6's evidence line
+  under each `0` case of arm 31. Liveness: that run can print `ac4b 1` and `ac6a 1`, which answers
+  "no cause on main" and makes the fix none.
+  The causes that evidence may name, each fixed where it lies:
   - (a) The plant no longer lands, so `ac6a` checks a clean catalogue: locate the entry by parsing
     for `name = "closing-review"` and assert the text changed before the check.
   - (b) A second R9 line beside the planted one: assert the planted line is present and count R9
     lines against the clean run's set rather than against one.
   - (c) The renderer or the checker exits non-zero in the fixture for a reason outside the case:
-    fix the role or catalogue text that reason names, within this unit's files, or file an ask
-    naming a sibling's file.
+    fix the role or catalogue text that reason names, or file an ask naming a sibling's file.
   - (d) Any other cause: the fix the evidence names, or an ask where it lies in a sibling's file.
-  Recommendation: the option the evidence names; (a) and (b) are the literal-text class of `ac6b`
-  and are fixed by deriving, as S4 is.
+  - (e) The pass owes no cause: this unit builds S1 to S6 as written and changes nothing for `ac4b`
+    or `ac6a` beyond S6's evidence lines. Where the VERIFYING run shows either red, the cause its
+    evidence names, one of (a) to (d), is fixed by a unit the main loop adds to the roster with
+    `--rescope dEarlyRed --act add` (`tools/unattended/PROTOCOL.template.md@e42921a2:676`), specced
+    from that evidence and built before the close; where both read `1`, nothing more is owed.
+  Recommendation: (e); (a) to (d) each presuppose a cause observed before the build, which no run
+  this phase admits can observe.
+  RESOLVED (agent, 2026-12-14, delegated): (e), the VERIFYING suite run reads S6's evidence and an
+  added unit fixes any cause it names.
+  options: (e) · pick: (e) · admitted-by: principle.p18
 
 ## 9. Revision log
 
 - rev-1 · 2026-12-14 · initial draft from the shared spec brief
   `2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief`, unit 2, grounded at `0ce348c9`.
+- rev-2 · 2026-12-14 · §1 S5 §4 AC5 §7 §8 · fold: F1 resolved by
+  `2026-12-14-prompt-TOOL-dEarlyRed-2-fork`. Its probe moves to the main loop's roles suite run at
+  VERIFYING, reading S6's evidence; this pass changes nothing for `ac4b` or `ac6a` beyond S6, and a
+  cause that run names is fixed by a unit added with `--rescope`. No status and no criterion's label
+  or number changes.
 
 ## 10. Reuse audit
 

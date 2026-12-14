@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
-phase: RUNNING
+witness: 12d10b811f5053870e99f8b0a60c1b5003703f5d
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/zealous-shannon-2de8ff
@@ -29,3 +29,15 @@ anchor-ref: refs/heads/main
 base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 
 ## Parked
+
+2026-12-14T14:59:51Z brief · item TOOL-dEarlyRed-4 · reason 023e006ef24e memory/builds/dEarlyRed/prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md
+
+2026-12-14T14:59:53Z brief · item TOOL-dEarlyRed-6 · reason 023e006ef24e memory/builds/dEarlyRed/prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md
+
+2026-12-14T15:02:07Z dispatch · item 12d10b81 TOOL-dEarlyRed-4 · reason tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/unattended/README.md help/slow-suites.md memory/map/generated/symbols.json
+
+2026-12-14T15:02:31Z brief · item TOOL-dEarlyRed-2 · reason 023e006ef24e memory/builds/dEarlyRed/prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md
+
+2026-12-14T15:04:24Z dispatch · item 12d10b81 TOOL-dEarlyRed-2 · reason tools/roles/agents/gov-tester.agent.md tools/roles/agents/gov-prompt-writer.agent.md tools/roles/adopt-roles.test.sh .claude/agents/gov-tester.md .claude/agents/gov-prompt-writer.md AGENTS.md
+
+2026-12-14T15:06:01Z dispatch · item 12d10b81 TOOL-dEarlyRed-6 · reason tools/memory-tree/asbuilt_view.py tools/memory-tree/gen_build_index.py
