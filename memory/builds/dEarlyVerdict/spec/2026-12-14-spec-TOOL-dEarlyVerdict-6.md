@@ -11,6 +11,7 @@
 | [2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-10.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-10.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-8.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-8.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-9.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-9.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md) | red-fix | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md) | research | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8 |
 
 <!-- /gen:spec-records -->

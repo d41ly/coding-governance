@@ -16,7 +16,7 @@ failed its first check on the usage text); and the two `AC4` checks in `.githook
 red on the base, whose hook has no such block.
 
 **Evidences:** TOOL-dEarlyVerdict-6
-- AC1 — `check_staged_names` — `<probe>` holding `def frobnicate_rows(): pass` exited 1 printing `zz-probe.py:1 · frobnicate_rows · leading token 'frobnicate' is not in the declared VERBS table` and `1 definition(s) added · 1 offender(s)`.
+- AC1 — `check_staged_names` — `<probe>` holding `def frobnicate_rows(): pass` exited 1 printing `<probe>:1 · frobnicate_rows · leading token 'frobnicate' is not in the declared VERBS table` and `1 definition(s) added · 1 offender(s)`.
 - AC2 — `check_staged_names` — restaged holding `def read_rows(): pass`, it exited 0 printing `1 path(s) · 1 definition(s) added · 0 offender(s)`.
 - AC3 — `read_rename_sources` — `--offenders` at the base listed 11 keys in the dWitnessedBar replay program; with a comment line appended and staged it exited 0 printing `0 definition(s) added · 0 offender(s)`; moved by `git mv` to `...-replay-moved.py`, `git diff --cached -M` printing `R099`, it exited 0 the same; with `read_rename_sources` patched to return no rename it exited 1 with `15 definition(s) added · 11 offender(s)`.
 - AC4 — `.githooks/pre-commit` — a commit staging `memory/builds/tB/build/zz-probe.py` and `-dash.sh` printed `LEXICON STUB --staged -- memory/builds/tB/build/-dash.sh memory/builds/tB/build/zz-probe.py` and committed; a commit staging only `memory/builds/tB/build/log.md` printed no stub line; a stub exiting 1 refused the commit.

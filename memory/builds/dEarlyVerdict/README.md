@@ -76,7 +76,7 @@ ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVe
 | [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 27 bound to this build, across 3 record folder(s).
+Records: 28 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -114,7 +114,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md` and 5 more under prompts/ |
 | deviation | `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-9.md`, `2026-12-14-build-TOOL-dEarlyVerdict-6-deviation-8.md` and 8 more under build/ |
-| red-fix | `2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md` |
+| red-fix | `2026-12-14-build-TOOL-dEarlyVerdict-6-red-fix-2.md`, `2026-12-14-build-TOOL-dEarlyVerdict-2-red-fix-1.md` |
 | disposition | `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md` |
 | logs | `2026-12-14-build-TOOL-dEarlyVerdict-6-1-acceptance-ledger.md`, `2026-12-14-build-TOOL-dEarlyVerdict-5-1-acceptance-ledger.md` and 5 more under build/ |
