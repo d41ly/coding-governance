@@ -19,6 +19,7 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-2-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-2-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-2-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-2-4-spec-writer.md) | log | — |
+| [2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md) | diff-review | TOOL-dFreeFlow-1 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 |
 
 <!-- /gen:spec-records -->
 

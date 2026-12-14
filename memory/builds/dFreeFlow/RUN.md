@@ -73,3 +73,9 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T03:56:20Z draw · re-dispatch · TOOL-dFreeFlow-4 · 9/12 · 20261214T035620Z-3daf06
 
 2026-12-14T03:56:20Z dispatch · item 7ee83bc3 TOOL-dFreeFlow-4 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/catalogue.toml tools/policy/presets.toml .governance/policy.json help/reference/policy.md help/roles.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-4-1-acceptance-ledger.md memory/builds/dFreeFlow/spec/2026-12-14-spec-TOOL-dFreeFlow-4.md tools/workflows/unattended-build.test.sh
+
+2026-12-14T04:29:31Z review · item dFreeFlow · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 9
+
+2026-12-14T04:30:10Z rescope · item add TOOL-dFreeFlow-13 · reason promoted at the exit of the closing diff review, round 1 (2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1): its one HIGH, H1, as a unit of its own
+
+2026-12-14T04:30:12Z rescope · item add TOOL-dFreeFlow-14 · reason promoted at the exit of the closing diff review, round 1 (2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1): its eight MEDIUMs and one LOW, batched into one unit
