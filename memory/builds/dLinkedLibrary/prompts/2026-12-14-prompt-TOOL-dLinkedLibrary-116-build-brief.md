@@ -18,7 +18,7 @@ You build ONE unit from its spec; the spec is the contract and this brief only a
 
 ### Goal
 
-Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-14-spec-TOOL-dLinkedLibrary-116.md` (rev-1) and commit it as one pass, so its section 6 criteria hold at the pass tip.
+Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec/2026-12-14-spec-TOOL-dLinkedLibrary-116.md` (rev-3) and commit it as one pass, so its section 6 criteria hold at the pass tip.
 
 ### Items
 
@@ -61,6 +61,12 @@ Build `TOOL-dLinkedLibrary-116` from its spec `memory/builds/dLinkedLibrary/spec
   `every held leg is budgeted, every budget row resolves` leg). It is not yours; leave that row alone.
 - On this node `python` is 3.12; where a kit tool crashes under it at base, run it under `python3` (3.15) and do not
   fix that crash here.
+- This is the unit's third pass; the spec is rev-3. The second pass (run `wf_ea09c674-13f`) built S1, S2, S3, S4, S5,
+  S7 and S9, probed them green, and saved its work as a patch at
+  `C:/Temp/claude/s/585128233364/scratchpad/TOOL-dLinkedLibrary-116-wip.patch` (616 lines). Apply it with
+  `git apply --3way` and re-probe it at your base before building on it; where it no longer applies, build from the
+  spec. Rev-3's F4 leaves the pocket `<git-common-dir>/codebase-map/` in place: move and delete nothing outside the
+  tree, and observe AC11's pass half only.
 
 ### Acceptance
 
