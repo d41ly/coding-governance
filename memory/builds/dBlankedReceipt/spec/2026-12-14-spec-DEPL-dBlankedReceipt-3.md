@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-3 — the `gate_leg` key sets in `DESCRIPTOR_KEYS` cover every key the runner reads, joined to its own catalogs by a selftest arm
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 85bb5374 · streams deployer · order 3
 
 <!-- gen:spec-records -->
 

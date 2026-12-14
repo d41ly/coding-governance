@@ -56,3 +56,7 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T17:25:29Z rescope · item add DEPL-dBlankedReceipt-3 · reason closing diff review round 1 HIGH H1 promoted to its own unit (memory/builds/dBlankedReceipt/reviews/2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md)
 
 2026-12-14T17:25:32Z rescope · item add DEPL-dBlankedReceipt-4 · reason closing diff review round 1 MEDIUM M1 and LOW L1-L3 promoted as one batched unit (memory/builds/dBlankedReceipt/reviews/2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md)
+
+2026-12-14T17:52:06Z brief · item DEPL-dBlankedReceipt-3 · reason bb31ebd5c870 memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-3-promotion-brief.md
+
+2026-12-14T17:56:31Z dispatch · item fe94f4da DEPL-dBlankedReceipt-3 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md WIRE-INTO-PROJECT.md memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-3.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-3-1-acceptance-ledger.md
