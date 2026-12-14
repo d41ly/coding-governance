@@ -4197,6 +4197,14 @@ out=$("$_PY" "$HERE/build_records.py" --fixture --plant red-fix-join 2>&1)
 hit 'build-records: PASS red-fix-join'
 miss 'build-records: FAIL'
 
+# --- TOOL-dLinkedLibrary-112 S4 (AC1, AC2) — the red-fix door's derived Rerun: the plant plants a gate
+# --- ledger per case and runs the door, `ok` and `retried` at the fix's child writing the green form and a
+# --- `fail` row, a head before the fix, a head on a side branch and no ledger each the OWED form, then
+# --- parses each value back and two typed values as legacy. Red on a door that grades the status alone.
+out=$("$_PY" "$HERE/build_records.py" --fixture --plant red-fix-rerun 2>&1)
+hit 'build-records: PASS red-fix-rerun'
+miss 'build-records: FAIL'
+
 # --- TOOL-aNimbleMend-9 S5 (AC7) — CHECK 31 THROUGH THE ENGINE, in a tree of its own. A fix at HEAD with
 # --- no record is owed and passes the full run, and fails --staged, the commit that must be its
 # --- record's; one commit later the unrecorded fix is below HEAD and check 31 fails naming it; and with
@@ -4220,7 +4228,7 @@ n=$((n+1)); [ "$rf31rc" = 1 ] || { echo "FAIL check 31 through the engine: an un
 chit 31 'the fixture leg · the fix commit has no red-fix record'
 chit 31 'a Red-fix: commit and its red-fix record disagree; write the record with build_records.py new red-fix'
 "$_PY" "$HERE/build_records.py" new red-fix --root "$RF31" --build tFix --unit ARCH-tFix-1 --leg 'the fixture leg' \
-  --red-line 'FAIL the fixture leg' --commit 'HEAD~1' --rerun 'the fixture leg, green' >/dev/null 2>&1
+  --red-line 'FAIL the fixture leg' --commit 'HEAD~1' >/dev/null 2>&1
 git -C "$RF31" add -A >/dev/null 2>&1
 out=$(run_rf31_gate --only 31); rf31rc=$?
 n=$((n+1)); [ "$rf31rc" = 0 ] || { echo "FAIL check 31 through the engine: a fix with its record staged exited $rf31rc, not 0"; st=1; }

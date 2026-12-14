@@ -824,11 +824,13 @@ after the fix by a `red-fix` record named `<date>-build-<unit id>-red-fix-<n>.md
 folder, under the unit whose pass the red followed, or a unit of the build that last changed the fixed
 file. Its fields are `- **<Key>:** <value>` bullets, one line each and all required: Leg (the leg's
 name as the trailer spells it), Red line (the line of the failure the fix clears), Files (the commit's
-paths, sorted, joined by a comma and a space), Commit (the fix commit's full 40-hex sha), Rerun (the
-command that showed the leg green, and its result) and Caused-by (one id). Write it through the door,
-`build_records.py new red-fix --build <slug> --unit <id> --leg <leg name> --red-line <line> --commit
-<rev> --rerun <command and result>`, which derives Files and Commit from the commit and refuses a
-commit carrying no trailer naming that leg. Check 31 joins every such commit to its record. A path-less
+paths, sorted, joined by a comma and a space), Commit (the fix commit's full 40-hex sha), Rerun
+(derived, never typed, from the leg's row of the bar runner's gate ledger, `gate-ledger.tsv` in the
+worktree's git dir: `green · run <run id> · head <sha>` only where that run is `ok` or `retried` at the
+fix or a descendant of it on HEAD's history, else `OWED · VERIFYING · <reason>`, the leg then due whole
+at VERIFYING) and Caused-by (one id). Write it through the door, `build_records.py new red-fix --build
+<slug> --unit <id> --leg <leg name> --red-line <line> --commit <rev>`, which derives Files, Commit and
+Rerun and refuses a commit carrying no trailer naming that leg. Check 31 joins every such commit to its record. A path-less
 commit carrying the trailer, an empty commit or any merge, owes no red-fix record: its `Files` would be
 the change it accounts for and it holds none, so the door refuses it saying so and check 31 asks none.
 
