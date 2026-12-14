@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-5 — Plan's ratification and the placement dispositions re-pointed to the intake record, RC-9's fallback drained per harness, and fallback witnesses kept readable
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0283@b08404fd whole
 
@@ -209,7 +209,7 @@ scratch repository under `%TEMP%` whose first-parent history the case names.
 
 ## 7. Gates
 
-`memory hygiene` · `runtime selftest`
+`memory hygiene` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture repository, staged by its planted break: the drain read globally, the ancestry test inverted, the intake branch skipped, a non-ratifying receipt admitted · none
 
@@ -249,6 +249,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture rep
   path, by the brief `prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md`; S3 reads C
   from that path.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-5 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/ratify.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
 
 ## 10. Reuse audit
 

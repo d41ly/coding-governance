@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-64 — the moved hooks' message renderer and table moved with them into the runtime kit
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 62 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 62 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -128,7 +128,7 @@ still names its rule.
 
 ## 7. Gates
 
-`check-wiring self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `runtime selftest`
+`check-wiring self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `runtime selftest` · `runtime points registry`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
@@ -148,6 +148,7 @@ none
   tripped, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-5 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/render-message.js` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
 
 ## 10. Reuse audit
 

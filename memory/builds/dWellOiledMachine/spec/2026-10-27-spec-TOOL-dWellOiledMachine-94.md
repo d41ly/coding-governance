@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-94 — the round-2 promotions audit's 37 medium and low findings, batched: verbs, stores, claim layout, coverage lists, renders and citations
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 67 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -430,12 +430,12 @@ the items cite the clause they correct. Probes re-run for this spec at base `068
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `recall floor` · `recall floor arms` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `codebase-map coverage + freshness` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `recall floor` · `recall floor arms` · `unattended kit gate` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `runtime selftest` · `commit-keys selftest` · `runtime points registry`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
 New arm: tools/govkit/selftest.py · covers AC1 AC11 AC26 · the cases staged against a probe that skips the table without a settings file and ignores the `--unwire` exit · none
-New arm: tools/runtime/commit_keys.py · covers AC2 AC23 AC28 · the salt cases staged against a fixture writing `env-injected`, inheriting `GOV_NODE_SALT` and failing on a refused copy · none
+New arm: tools/runtime/commit_keys.py · covers AC2 AC23 AC28 · the salt cases staged against a fixture writing `env-injected`, inheriting `GOV_NODE_SALT` and failing on a refused copy, run by the `commit-keys selftest` leg · none
 New arm: tools/runtime/supervise.py · covers AC4 AC6 AC18 · the plants staged against a claim with no `pid` written after the factory, the absent-claim arm deleted and a payload-planted limit · none
 New arm: tools/memory-tree/door_fixture.py · covers AC7 AC27 · the cases staged against an exempt list of `refs/gov/bar-red` alone and a door admitting an absent keepalive · none
 New arm: tools/runlog/selftest.py · covers AC17 · the CRLF case staged against a head rule that reads an all-unparseable file as empty · none
@@ -462,6 +462,7 @@ New arm: tools/runtime/stall-recorder.test.sh · covers AC22 · the payload case
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit of the round-3
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-97.
 - rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-4 · 2026-12-14 · §7 · names the commit-keys selftest and runtime points registry legs that §4's `tools/runtime/commit_keys.py` trips; the `New arm:` line for `tools/runtime/commit_keys.py` names the leg that runs it, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
 
 ## 10. Reuse audit
 

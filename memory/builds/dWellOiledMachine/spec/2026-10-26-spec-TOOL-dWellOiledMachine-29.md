@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-29 — the measured `browser` row and the `visual.capture` command adapter: a pinned tree served, the cache busted, the viewports taken, screenshots kept by hash after the scan
 
-**Status:** DEFERRED · rev-2 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 58 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 58 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0307@7b420e28 whole
 
@@ -213,7 +213,7 @@ offline plant sets `GOV_VISUAL_DRIVER` to a stub that replays recorded driver re
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `runtime selftest`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `runtime selftest` · `runtime points registry`
 
 New arm: tools/runtime/visual_capture.py · covers AC2 AC3 AC4 · the offline plants run by `--fixture`, staged against a scan that finds nothing and a `resolve_browser` that returns a missing path as found · none
 
@@ -241,6 +241,7 @@ arm; AC5's offline arm is a case of unit 36's conformance arm.
 
 - rev-1 · 2026-10-26 · initial draft.
 - rev-2 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-3 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/visual_capture.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says
 
-**Status:** DEFERRED · rev-5 · 2026-12-07 · node a · Tier-2 · base 0689e7fa · streams tooling · order 54 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 54 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0329@4e8f519b whole
 **Carries:** node:policy-key.build.spend-cap
@@ -176,7 +176,7 @@ build `hz`, each with planted act records.
 
 ## 7. Gates
 
-`policy check` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry`
+`policy check` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime selftest` · `runtime points registry` · `commit-keys selftest`
 
 New arm: tools/runtime/spend.py · covers AC1 AC2 AC3 · each plant staged against a spend that counts withheld fields as zero and a cap check that never runs `--exhausted` · none
 
@@ -210,6 +210,7 @@ New arm: tools/runtime/spend.py · covers AC1 AC2 AC3 · each plant staged again
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows none.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-5 · 2026-12-07 · S2, §3 Edges and AC2, §7 · the consumed act record fields respelled as TOOL-dWellOiledMachine-32 rev-12 writes them inside `FIELD_KEY`, `Tokens-in` and `Tokens-out`, and §7 names the runtime points registry leg its files touched trip, by the brief 2026-12-07-prompt-TOOL-dWellOiledMachine-32-handback-brief.
+- rev-6 · 2026-12-14 · §7 · names the commit-keys selftest leg that §4's `tools/runtime/act.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
 
 ## 10. Reuse audit
 

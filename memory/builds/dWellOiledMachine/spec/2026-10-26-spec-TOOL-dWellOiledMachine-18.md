@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-18 — event waits woken by their record, and one sweep raising each wait past its declared deadline once
 
-**Status:** DEFERRED · rev-3 · 2026-10-26 · node a · Tier-2 · base 0689e7fa · streams tooling · order 44 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 44 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0296@6f945b2c whole
 
@@ -230,7 +230,7 @@ Each case runs `python waits_fixture.py --case <name>` in its scratch clones.
 
 ## 7. Gates
 
-`unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `runtime selftest`
+`unattended kit gate` · `memory hygiene` · `python resolver (behaviour + inline parity + idiom ban)` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `runtime selftest` · `runtime points registry`
 
 The broad guard `{prefix}/` leaves the line by the checker's floor. The unattended kit's self-test
 suites are waived for this build's landing (README rule 8).
@@ -262,6 +262,7 @@ New arm: tools/runtime/waits_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 ·
 - rev-2 · 2026-12-03 · §6 · AC7 moved ahead of AC8, every label kept, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.
 - rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
+- rev-4 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/waits.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
 
 ## 10. Reuse audit
 
