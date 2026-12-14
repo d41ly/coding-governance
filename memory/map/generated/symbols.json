@@ -943,6 +943,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "add_cache_b",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
       "id": "add_card_body",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -3176,6 +3181,11 @@
       "id": "build_broken_kit",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "build_cache_fixture",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "build_cap_repo",
@@ -7566,6 +7576,11 @@
       "id": "check_engine_rows",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
+    },
+    {
+      "id": "check_entry_bound",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "check_entry_files",
@@ -16221,6 +16236,11 @@
       "id": "derive_outcome_set",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "derive_output_digest",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "derive_outside_probe_plant",
@@ -39761,6 +39781,11 @@
       "id": "resolve_rule_pool",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "resolve_run_record",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "resolve_run_sessions",

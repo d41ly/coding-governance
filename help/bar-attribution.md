@@ -55,6 +55,15 @@ worktree of a clone shares them and nothing is pushed.
 Each entry is keyed by the leg's manifest row and its entry script's contents. A changed row or a
 changed script misses the cache and the leg runs at `R`, as it would without the cache.
 
+An entry is used only while the run record that wrote it is still kept and agrees with it. The bar
+keeps only its most recent run records per worktree, as many as `GATE_RUN_KEEP` says, under
+`<git dir>/gate-run/`. The entry names its run
+and its leg, and holds a digest of the leg's output. The cache checks four things in that run record.
+Its header names the same commit, a clean tree and the same root. Its leg row has the same status
+and exit code. Its output copy matches the digest. A red entry's own saved output must match it too.
+If the run record is gone, or any check fails, the cache misses and the leg runs at `R`. An entry
+copied into the store by hand is not enough to make a red read INHERITED.
+
 When the cache holds the leg at `R`:
 
 | At `R` | Verdict | Reason |
@@ -83,7 +92,9 @@ like any other, so the worktree is made for that probe.
 - It does not check that the bar at `R` ran in your environment. A leg whose output differs in a way
   the normaliser does not strip reads MIXED, which is the safe direction.
 - It does not fill itself. Until a clean bar has run at a given `R`, attribution against it runs at
-  `R`. Entries older than 30 days are removed.
+  `R`. Entries older than 30 days are removed. An entry whose run record was cleared away misses.
+- It does not prove the run record is real. Someone who forges an entry and a matching run record
+  can still pass a red as INHERITED. Blocking agent writes to those stores is filed as an ask.
 - A failed write prints one `run-gates: attr-cache — <reason>` line and costs only the saving.
 
 The full rules are in [the run-gates kit's README](../tools/run-gates/README.md), under "Whose red
