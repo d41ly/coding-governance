@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-4 — the handoff by reference: a path input as its pinned blob, the card neither copied nor pinned
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
+**Status:** CLOSED · rev-3 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,9 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-4-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-4-2-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-4-2-builder.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-4-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-4-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-4-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-4-4-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-4-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-4-fold.md) | research | — |
 | [2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md](../reviews/2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1.md) | diff-review | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 |
 
 <!-- /gen:spec-records -->
@@ -246,6 +249,15 @@ already committed are not touched.
   this unit
 - `help/reference/policy.md`, re-rendered by `python tools/playbook/render_playbook.py --reference`
 - `help/roles.md`
+- `tools/workflows/unattended-build.test.sh`: its TOOL-dBoundRoles-92 arm commits
+  `roles.handoff-inputs = "content"` on `main` in its scratch tree before it runs `handoff.py facts`.
+  `print_input_facts` reads the key through `read_policy_setting`, which refuses in a tree with no
+  commit, and the arm's subject is a brief handed as copied content, the S8 rule. The harness itself
+  is not edited (§3).
+- `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator, gen_map.py run
+  with `--write`, for the rows of `read_handoff_mode`, `render_reference_line` and `render_route_line`, since the
+  pre-commit hook's map freshness check refuses a commit whose new symbols the map does not list; no
+  other map file moves
 
 ### Alternatives rejected
 
@@ -313,19 +325,25 @@ TOOL-aTetheredBrood-46 --input spec=<spec> --input prompt=<brief> --card <card> 
   `policy.py get` reads the local `main`, as its landed-revision rule reads a clone with no remote.
   The tree holds no such fixture today.
   cost: one clone of the repository.
-- **AC6** — When, in the fixture of AC5 before its policy commit, the builder handoff is rendered
-  with `--out` under `memory/builds/aTetheredBrood/prompts/` and `--card <fixture card>`, and its task
-  part is sent to `node tools/roles/spawn-guard.js` as an `Agent` payload with the rendered
-  description, the output holds no `## Card` line and the guard exits `0`; after one line is appended
-  to `<fixture card>` it still exits `0`; after one line is appended to `<spec>` it exits `2` with
-  stderr naming `fact: record:<spec>@`.
+- **AC6** — When, in the fixture of AC5 with its policy file committing
+  `prompts.author = "requesting-worker-rendered"` and before its `roles.handoff-inputs` commit, the
+  builder handoff is rendered with `--out` under `memory/builds/aTetheredBrood/prompts/` and
+  `--card <fixture card>`, and its task part is sent to `node tools/roles/spawn-guard.js` as an
+  `Agent` payload with the rendered description, the output holds no `## Card` line and the guard
+  exits `0`; after one line is appended to `<fixture card>` it still exits `0`; after one line is
+  appended to `<spec>` it exits `2` with stderr naming `fact: record:<spec>@`.
   Red when: the handoff keys the card, so the second spawn exits `2` naming `record:<fixture card>@`,
   as the same steps do once AC5's policy commit sets `content`.
   fixture: AC5's clone, its orientation card file holding a `## route` section so the base would
   render the `## Card` block, and `<fixture card>` a card file inside the clone, which the render keys
-  by its own path. The payload's shape is `tools/roles/adopt-roles.test.sh@dfde03a3:344-352`.
+  by its own path. The `prompts.author` line is there because gov's default for that key,
+  `prompt-writer`, has the guard's rule 6 refuse a task carrying no `### framing:job` block before it
+  reads a fact key, so without it the first spawn exits `2` whatever the card does. The payload's
+  shape is `tools/roles/adopt-roles.test.sh@dfde03a3:344-352`.
   The guard's rule 7 reads the clone's tracked `.claude/settings.json`, which the live tree's
-  spawns pass; that the clone's read agrees is UNVERIFIED here.
+  spawns pass; that the clone's read agrees is UNVERIFIED here. The suite's arm for this criterion,
+  arm 50, runs a copy of the guard with no policy kit beside it, where `prompts.author` is unarmed,
+  as arm 6 does.
   cost: one node run per spawn.
 - **AC7** — When `python tools/roles/handoff.py facts --build aTetheredBrood --unit
   TOOL-aTetheredBrood-46 --input prompt=<brief> --input spec=<spec>` runs at the unit's commit, it
@@ -351,21 +369,27 @@ TOOL-aTetheredBrood-46 --input spec=<spec> --input prompt=<brief> --card <card> 
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles adopter self-test` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `policy check` · `docs` · `help reference pages`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles adopter self-test` · `spawn-guard self-test` · `unattended-build self-test` · `policy fixtures` · `policy check` · `docs` · `help reference pages` · `verifier fan-out self-test` · `tier2-review self-test` · `review-join self-test` · `recall floor` · `recall floor arms`
 
 `roles adopter self-test` holds the new arms. `spawn-guard self-test`, `unattended-build self-test`
 and `policy fixtures` are the legs whose guards name `tools/roles/handoff.py`. All four are self-test
 legs, so none runs inside a pass: the close runs the roles suite directly, as the brief's gates say,
 and `spawn-guard self-test` is a slow suite, run only on the owner's typed opt-in. `policy check`
 grades the row, the presets and the mirror; `docs` and `help reference pages` grade the key's page.
+`verifier fan-out self-test`, `tier2-review self-test` and `review-join self-test` are the further
+legs whose guards name `tools/workflows/unattended-build.test.sh`, and `recall floor` and
+`recall floor arms` the legs whose guards name `memory/map/generated/symbols.json`.
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC2 AC6 · a reference render, then a card append and a spec append before the rendered task is sent to the spawn guard; red with the fixture's policy set to `content` · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC4 · a builder item render whose role reads every input its item declares; red with the skip removed · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC7 · `handoff.py facts` beside `render` under `reference`; red with `derive_input_facts` copying the file · none
 
 The arms whose subject today is copied content are re-pointed to `content`, committed in their
-fixture's policy file as the arm at `tools/roles/adopt-roles.test.sh@dfde03a3:1804` commits its own.
-Read from the `check_arm` labels at the base, they are arms 34, 36, 37, 38, 40 and 48.
+fixture's policy file through the suite's `write_fixture_policy` helper, as the arm at
+`tools/roles/adopt-roles.test.sh@dfde03a3:1804` commits its own. Read from the `check_arm` labels at
+the base, they are arms 34, 36, 37, 38, 40, 42 and 48. Half of arm 42's subject is the handed copy of
+its `input:prompt` file, left out of the graded text, which under `reference` holds only the
+reference line.
 
 ## 8. Open questions
 
@@ -385,6 +409,18 @@ Read from the `check_arm` labels at the base, they are arms 34, 36, 37, 38, 40 a
 - rev-2 · 2026-12-14 · §5 AC3 AC4 · marks the base task's length DERIVED and the brief's bound
   PINNED on their own lines, for the pinned-facts arm, per
   2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix; no design change.
+- rev-3 · 2026-12-14 · §4 · §7 · fold: Files touched adds `tools/workflows/unattended-build.test.sh`,
+  whose TOOL-dBoundRoles-92 arm commits the key as `content` before `handoff.py facts`, and the leg
+  line adds the three legs its guards trip, per 2026-12-14-build-TOOL-dFreeFlow-4-deviation-2; no
+  design change.
+- rev-3 · 2026-12-14 · §7 · fold: arm 42 joins the arms re-pointed to `content` through
+  `write_fixture_policy`, per 2026-12-14-build-TOOL-dFreeFlow-4-deviation-3; no design change.
+- rev-3 · 2026-12-14 · §6 · AC6 · fold: the clone also commits `prompts.author =
+  "requesting-worker-rendered"`, and arm 50 runs a guard copy with no policy kit, per
+  2026-12-14-build-TOOL-dFreeFlow-4-deviation-4; no design change.
+- rev-3 · 2026-12-14 · §4 · §7 · fold: Files touched adds `memory/map/generated/symbols.json`,
+  re-rendered for the three new functions, and the leg line adds the two recall legs its guards
+  trip, per 2026-12-14-build-TOOL-dFreeFlow-4-deviation-5; no design change.
 
 ## 10. Reuse audit
 

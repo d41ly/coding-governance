@@ -103,7 +103,7 @@ The code was read at HEAD `a16aceacb`. The cited blobs are those at HEAD.
 |---|---|
 | The reads loop names an unresolved optional key in `absent` | `tools/roles/handoff.py@1de36e6d:1403` |
 | The item loop's skip tests the declared `reads` keys, `read_keys` | `tools/roles/handoff.py@1de36e6d:1410`, `tools/roles/handoff.py@1de36e6d:1414` |
-| The item loop's refusal for a required key, and its `absent` branch | `tools/roles/handoff.py@1de36e6d:1428`, `tools/roles/handoff.py@1de36e6d:1431` |
+| The item loop's refusal for a required key, and its `absent` branch | `tools/roles/handoff.py@1de36e6d:1427`, `tools/roles/handoff.py@1de36e6d:1430` |
 | A role item with no `inputs` takes its role's `reads` | `tools/loop/loop_lib.py#resolve_item_declaration` |
 | Arm 51 and the roles suite's floor | `tools/roles/adopt-roles.test.sh@b7e296e5:3230`, `tools/roles/adopt-roles.test.sh@b7e296e5:170` |
 | The fold text, its owing test and its log | `tools/workflows/unattended-unit.js@3abb6488:642`, `tools/workflows/unattended-unit.js@3abb6488:640`, `tools/workflows/unattended-unit.js@3abb6488:656` |
@@ -114,7 +114,7 @@ The code was read at HEAD `a16aceacb`. The cited blobs are those at HEAD.
 | FF2's proceed-recorded call, and its hand-back passBase row | `tools/workflows/unattended-build.test.sh@aee0b222:3550`, `tools/workflows/unattended-build.test.sh@aee0b222:3570` |
 | FF3's fold rows, the merge-back row, and the suite's floor | `tools/workflows/unattended-build.test.sh@aee0b222:1507`, `tools/workflows/unattended-build.test.sh@aee0b222:1529`, `tools/workflows/unattended-build.test.sh@aee0b222:4539` |
 | The filer's selector, its reader's `case`, and its `in no commit` branch | `tools/unattended/unattended.sh@426ecf51:14402`, `tools/unattended/unattended.sh@426ecf51:14426`, `tools/unattended/unattended.sh@426ecf51:14431` |
-| The FF3 block, its false stated red, and its fixture | `tools/unattended/unattended.test.sh@59287d66:17247`, `tools/unattended/unattended.test.sh@59287d66:17250` |
+| The FF3 block, its false stated red, and its fixture | `tools/unattended/unattended.test.sh@59287d66:17247`, `tools/unattended/unattended.test.sh@59287d66:17249` |
 | The record reader's field pattern | `tools/memory-tree/build_records.py@588abac6:190` |
 | The selector's forgiveness of the pass's own records | `tools/unattended/lib-unattended.sh@6e34fa2e:1234`, `tools/unattended/lib-unattended.sh#check_deviation_path` |
 | FF2 AC8, the graders' arm, and the in-process call of `pass_commit` | `tools/unattended/check-unattended.test.sh@8fba6a2d:4862`, `tools/unattended/pass-tree.test.sh@fb7f8de7:226` |
@@ -124,7 +124,7 @@ The code was read at HEAD `a16aceacb`. The cited blobs are those at HEAD.
 | The plant exits, the needle arm and the cutoff host arm | `tools/memory-tree/deviation_join.py@a24b32d2:1611`, `tools/memory-tree/deviation_join.py@a24b32d2:1880`, `tools/memory-tree/deviation_join.py@a24b32d2:2030` |
 | The host's lines, and the cutoff builds' spec scan | `tools/memory-tree/deviation_join.py#read_host_lines`, `tools/memory-tree/deviation_join.py@a24b32d2:721` |
 | A record's join fields, `address`, `hand` and `build` | `tools/memory-tree/deviation_join.py#read_record` |
-| R5's budget arm, its warn branch and its defect | `tools/roles/check_roles.py@9559d38b:935`, `tools/roles/check_roles.py@9559d38b:970`, `tools/roles/check_roles.py@9559d38b:978` |
+| R5's budget arm, its warn branch and its defect | `tools/roles/check_roles.py@9559d38b:935`, `tools/roles/check_roles.py@9559d38b:969`, `tools/roles/check_roles.py@9559d38b:978` |
 | The roles kit's reach into the policy kit's caps module | `tools/roles/roles_lib.py#read_cap_answer` |
 | The compare base, inlined in the policy kit | `tools/policy/policy.py#resolve_compare_base` |
 | The spec writer's budget | `tools/roles/agents/gov-spec-writer.agent.md@de295813:19` |
@@ -307,10 +307,11 @@ that the new block reds with the reader's `case` removed.
 ### M6 — the selector's forgiveness (S8)
 
 An arm beside FF2 AC8 in `tools/unattended/check-unattended.test.sh`, over that fixture's run with
-`memory/builds/tRun/RUN.md` and a dispatch row for `ARCH-tRun-1` naming `work/one.txt`. After the
-anchor it commits (a), touching only `memory/builds/tRun/build/2026-12-14-build-ARCH-tRun-1-deviation-1.md`,
-then (b), touching `work/one.txt`, each with a subject naming the unit. It calls `pass_commit
-<anchor> ARCH-tRun-1 memory/builds/tRun/RUN.md` in a subshell that sources `lib-unattended.sh`, as
+the run-state file under its build tRun and a dispatch row for `ARCH-tRun-1` naming its one work
+file. After the anchor it commits (a), touching only that unit's own deviation record, the path
+FF2 AC8 names `FF2_REC`. It then commits (b), touching that work file. Each commit's subject names
+the unit. It calls `pass_commit` with
+the anchor, `ARCH-tRun-1` and that run-state path, in a subshell that sources `lib-unattended.sh`, as
 `tools/unattended/pass-tree.test.sh@fb7f8de7:226` does, and asserts (b)'s sha. Its control gives (a)
 the record of `ARCH-tRun-2` instead and asserts (a)'s sha. It is red with `check_deviation_path` cut
 from the selector, under which (a) is printed.
@@ -319,13 +320,14 @@ from the selector, under which (a) is printed.
 
 | Plant | Build and unit | README | Exit | Assertion |
 |---|---|---|---|---|
-| `cutoff-stale` | `dFixS`, `FIX-dFixS-1` | opens `---`, then `  slug: dFixS` indented | 2 | needle `memory/builds/dFixS/README.md opens a front-matter header that does not parse` |
+| `cutoff-stale` | `dFixS`, `FIX-dFixS-1` | opens `---`, then `  slug: dFixS` indented | 2 | needle "memory/builds/dFixS/README.md opens a front-matter header that does not parse" |
 | `cutoff-nofm` | `dFixN`, `FIX-dFixN-1` | `# dFixN` with no front matter | 0 | no member names `FIX-dFixN-1`, and the host exits 0 |
 
-`cutoff-stale` joins `UNMEASURED_PLANTS`, so it is left out of the composed run and expects exit 2.
-`build_fixture` still writes its plant over the base: it skips `add_plant` only for the two design-key
-plants. `cutoff-nofm` joins `PLANTS` and `CUTOFF_PLANTS` with exit 0, and the cutoff host arm reads
-it as it reads `cutoff-before`. Each plant specs its unit at rev-1, passes it and revises it to rev-2
+`cutoff-stale` joins `CUTOFF_PLANTS`, whose branch of `add_plant` writes its README, and
+`UNMEASURED_PLANTS`, so it is left out of the composed run and expects exit 2. `build_fixture` still
+writes its plant over the base: it skips `add_plant` only for the two design-key plants.
+`cutoff-nofm` joins `PLANTS` and `CUTOFF_PLANTS` with exit 0, and the cutoff host arm reads it as
+it reads `cutoff-before`. Each plant specs its unit at rev-1, passes it and revises it to rev-2
 with no record, so a README read as a member would red. The first is red with the StaleHeader
 handler changed to `continue`. The second is red with the `Problem` handler raising.
 
@@ -333,10 +335,11 @@ handler changed to `continue`. The second is red with the `Problem` handler rais
 
 A row after FF2 AC3 in `tools/workflows/unattended-build.test.sh` runs `FF2_PR` with
 `"passBase":"abc1234","writes":"P1"`. It asserts that the prompt carries ``Write no path outside it
-but this unit's own deviation records, `mem/builds/tBFix/build/<date>-build-A-tBFix-1-deviation-<n>.md`.``
-and does not carry `Write no path outside it. Where`. With FF2 AC3's hand-back passBase row, which
-is byte-identical to the base harness, both values of the paragraph now have a row. It is red with
-the ternary collapsed to the hand-back text.
+but this unit's own deviation records,`` followed by the record path under the fixture build's
+`build/` folder, ending `-build-A-tBFix-1-deviation-<n>.md`. It also asserts that the prompt does
+not carry `Write no path outside it. Where`. With FF2 AC3's hand-back passBase row, which is
+byte-identical to the base harness, both values of the paragraph now have a row. It is red with the
+ternary collapsed to the hand-back text.
 
 ### L1 — one build folder (S11)
 
@@ -353,7 +356,7 @@ today. `buildDir` is `BUILD_FOLDER ? BUILD_FOLDER[1] : ''`, and `buildAt` goes. 
 holds the folder twice is read at its first, where `buildAt` read it at its first too.
 
 The new row in `tools/workflows/unattended-build.test.sh` runs the proceed-recorded child with
-`specPath` `builds/tBFix/spec/s1.md` and a committed return. It expects `fold` naming
+`specPath` "builds/tBFix/spec/s1.md" and a committed return. It expects `fold` naming
 `:(glob)builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md` and the log `fold: ordered`. At
 `71634bc75` the return carries no `fold`, and the log says the path lies under no `builds/tBFix/`
 folder.
@@ -420,7 +423,7 @@ The reasons for each gate not built:
 - `tools/unattended/check-unattended.test.sh`
 - `tools/memory-tree/deviation_join.py`
 - `tools/memory-tree/README.md`
-- `memory/map/generated/symbols.json`, re-rendered by `python tools/codebase-map/gen_map.py --write`
+- `memory/map/generated/symbols.json`, re-rendered by the codebase map's generator with `--write`
   for the new function
 - `help/deviation-close.md`
 - `help/size-caps.md`
@@ -448,7 +451,7 @@ The reasons for each gate not built:
 
 - **security** — No new write path. The join, the roles checker and the harness each read more and
   write nothing new. R5's `git show` takes a base sha and a tracked path that git resolves.
-- **perf / scale** — S3 reads one spec text per cutoff unit holding a builder's record, three units
+- **perf / scale** — S3 reads one spec text per cutoff unit holding a builder's record, two units
   at HEAD (DERIVED). S5 spawns one `git show` per over-budget role under warn, none at HEAD once S4
   lands (DERIVED). The harness change is string work.
 - **error / empty / loading states** — An unresolved compare base prints its reason on the warn line.
@@ -457,8 +460,10 @@ The reasons for each gate not built:
 - **observability** — One `FAILED` line per unfolded record under the host's `deviation:` lines. R5's
   growth defect names both byte counts and the base. The harness logs `fold: ordered` for a
   root-level spec path.
-- **risks** — The write sets of this unit and `TOOL-dFreeFlow-13` meet at `tools/roles/handoff.py` and
-  `tools/roles/adopt-roles.test.sh`. Order 6 after 13's order 5 sequences them. Unit 13 may also move
+- **risks** — The write sets of this unit and `TOOL-dFreeFlow-13` meet at `tools/roles/handoff.py`,
+  `tools/roles/check_roles.py`, `tools/roles/adopt-roles.test.sh` and `tools/roles/README.md`, as
+  13's spec lists them. Order 6 after 13's order 5 sequences them, so this pass reads 13's landed
+  edits and its citations above are re-read there. Unit 13 may also move
   gov-builder's block, which sits at its budget. S5 only reds growth under warn, so a block that 13
   left over budget with its source unchanged since the base stays a warning here. S3 reds the bar
   until the folds §3 names land.
@@ -485,8 +490,8 @@ The reasons for each gate not built:
   build's close where no dispatch follows`. With `passBase` given, it carries `where no dispatch
   follows, once the pass's worktree is merged back.`
   Red when: the fold text names no route for the last unit.
-- **AC4** — When `grep -c` counts `before the build's close` in `tools/roles/SKILL.template.md` and
-  `.claude/skills/build/SKILL.md`, and `before --close` in `tools/unattended/VERBS.template.md` and
+- **AC4** — When `grep -c` counts `where no dispatch follows` in `tools/roles/SKILL.template.md`,
+  `.claude/skills/build/SKILL.md`, `tools/unattended/VERBS.template.md` and
   `memory/guides/UNATTENDED-VERBS.md`, each prints 1 or more. `bash tools/roles/adopt-roles.sh
   --check` and `bash tools/unattended/adopt-unattended.sh --check` each exit 0.
   Red when: a template moved and its render did not.
@@ -528,25 +533,25 @@ The reasons for each gate not built:
   `deviations: 5 record(s) of tFix, 2 loosening or breaking, 2 filed or reused`.
   Red when: the `[ -z "$sha" ]` branch is removed, and an ask carries `git revert --no-edit` with an
   empty sha.
-- **AC12** — When `pass_commit <anchor> ARCH-tRun-1 memory/builds/tRun/RUN.md` runs in a subshell
+- **AC12** — When `pass_commit` runs with an anchor, `ARCH-tRun-1` and the run-state path in a subshell
   sourcing `tools/unattended/lib-unattended.sh`, over a scratch run whose commit (a) touches only
-  `ARCH-tRun-1`'s own deviation record and whose commit (b) touches `work/one.txt`, it prints (b)'s
+  `ARCH-tRun-1`'s own deviation record and whose commit (b) touches its work file, it prints (b)'s
   sha. When (a) carries `ARCH-tRun-2`'s record instead, it prints (a)'s sha.
   Red when: the selector's call to `check_deviation_path` is cut back to `*) _pleft=1; break ;;`, and
   (a) is printed.
 - **AC13** — When `python tools/memory-tree/deviation_join.py --fixture --plant cutoff-stale` runs, it
-  exits 2 and names `memory/builds/dFixS/README.md opens a front-matter header that does not parse`.
+  exits 2 and names "memory/builds/dFixS/README.md opens a front-matter header that does not parse".
   Red when: the StaleHeader handler of `read_cutoff_builds` is changed to `continue`.
 - **AC14** — When the same command runs with `--plant cutoff-nofm`, it exits 0, no member's address
   names `FIX-dFixN-1`, and the plant's host exits 0.
   Red when: the `gen_build_index.Problem` handler raises, and the plant exits 2.
 - **AC15** — When the AC3 probe runs `FF2_PR`'s arguments with `"passBase":"abc1234","writes":"P1"`,
-  the prompt carries ``Write no path outside it but this unit's own deviation records,
-  `mem/builds/tBFix/build/<date>-build-A-tBFix-1-deviation-<n>.md`.`` and does not carry `Write no
-  path outside it. Where`.
+  the prompt carries ``Write no path outside it but this unit's own deviation records,`` followed by
+  a record path under the fixture build's `build/` folder ending `-build-A-tBFix-1-deviation-<n>.md`.
+  It does not carry `Write no path outside it. Where`.
   Red when: the passBase paragraph's ternary is collapsed to the hand-back text.
 - **AC16** — When the AC3 probe runs the proceed-recorded child with `specPath`
-  `builds/tBFix/spec/s1.md` and a committed return, the result carries `fold` naming
+  "builds/tBFix/spec/s1.md" and a committed return, the result carries `fold` naming
   `:(glob)builds/tBFix/build/*-build-A-tBFix-1-deviation-*.md`, and the log carries `fold: ordered`.
   Red when: `buildDir` is derived from `indexOf('/builds/')`, as at `71634bc75`, and no `fold` is
   returned.
@@ -559,7 +564,7 @@ The reasons for each gate not built:
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `workflow script syntax` · `unattended-build self-test` · `routed commits name a specced unit` · `routed-commits selftest` · `spawn-guard self-test` · `kickoff-manifest ratchet` · `docs`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `roles catalogue` · `roles render wiring` · `roles adopter self-test` · `unattended kit gate` · `unattended skill wiring` · `workflow script syntax` · `unattended-build self-test` · `routed commits name a specced unit` · `routed-commits selftest` · `spawn-guard self-test` · `policy fixtures` · `kickoff-manifest ratchet` · `docs` · `check-wiring self-test` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `recall floor` · `recall floor arms` · `run-gates gov canary` · `run-gates canary` · `measure-legs selftest` · `verifier fan-out self-test` · `tier2-review self-test` · `review-join self-test`
 
 New arm: `tools/roles/adopt-roles.test.sh` · covers AC1 AC2 · arm 51's fixture over a brief with no Non-goals, and an item stricter than its role; red with the skip testing the declared `reads` keys · `FLOOR_ASSERTIONS`, by the rows added
 New arm: `tools/roles/adopt-roles.test.sh` · covers AC8 · a fixture with a fetched `origin/main`, a grown over-budget role and a role over budget by its lowered `budget:` alone; red with the growth rule cut · `FLOOR_ASSERTIONS`, by the rows added
@@ -608,6 +613,10 @@ fold owed"` ranked the record readers, `read_records` and `read_record` in
 `tools/memory-tree/deviation_join.py` among them, and no join of a record to a later revision, so the
 check is a new function over the records the join already reads. Every arm reuses its suite's
 existing fixture: arm 51's, FF3's sliced filer, FF2 AC8's run, the cutoff plants' writer and
-`run_wf`.
+`run_wf`. The recall query below found `TOOL-aSparedSpawn-14`'s growth budget beside the arms
+floors, a ratchet over refusal counts rather than role bytes, and the deviation record
+`2026-11-23-build-TOOL-dBoundRoles-26-deviation-262`'s measure of the spec writer at 8892 bytes over
+its 8660 budget, so the breach S4 closes predates unit 3, and gov-builder's and gov-orienter's
+budgets were raised to their measures after it.
 
 Recall terms used: deviation fold spec revision rev budget role-body BUDGET WARN compare base cutoff build arm plant
