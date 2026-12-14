@@ -54,3 +54,6 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T15:47:05Z draw · re-dispatch · TOOL-dEarlyRed-4 · 4/18 · 20261214T154705Z-71d2c7
 
 2026-12-14T15:47:05Z dispatch · item 20b8d1e3 TOOL-dEarlyRed-4 · reason tools/unattended/gate-guard.js tools/unattended/gate-guard.test.sh tools/unattended/README.md help/slow-suites.md memory/map/generated/symbols.json memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-4-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-4.md memory/project/shell-role.txt memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-4-widen-1.md
+2026-12-14T15:58:59Z draw · re-dispatch · TOOL-dEarlyRed-2 · 5/18 · 20261214T155859Z-dcb5b0
+
+2026-12-14T15:58:59Z dispatch · item 9079772d TOOL-dEarlyRed-2 · reason tools/roles/agents/gov-tester.agent.md tools/roles/agents/gov-prompt-writer.agent.md tools/roles/adopt-roles.test.sh .claude/agents/gov-tester.md .claude/agents/gov-prompt-writer.md AGENTS.md .governance/instructions.lock memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-2-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-2.md

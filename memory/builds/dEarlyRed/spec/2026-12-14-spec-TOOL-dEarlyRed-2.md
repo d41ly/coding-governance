@@ -1,11 +1,14 @@
 # TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling · closes TOOL-dFreeFlow-20 · ratified 2026-12-14
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling · closes TOOL-dFreeFlow-20 · ratified 2026-12-14
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyRed-2-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyRed-2-deviation-1.md](../build/2026-12-14-build-TOOL-dEarlyRed-2-deviation-1.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-2-deviation-2.md](../build/2026-12-14-build-TOOL-dEarlyRed-2-deviation-2.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-2-1-prompt-writer.md) | log | — |
