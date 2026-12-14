@@ -643,6 +643,11 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "ReplayRefused",
+      "kind": "class",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "Report",
       "kind": "class",
       "file": "tools/govkit/govkit.py"
@@ -3608,6 +3613,11 @@
       "file": "tools/run-gates/owed_rows.py"
     },
     {
+      "id": "build_fixture_repo",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "build_fixture_result",
       "kind": "function",
       "file": "tools/runlog/memory_measure.py"
@@ -3706,6 +3716,11 @@
       "id": "build_gitfixture",
       "kind": "function",
       "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
+      "id": "build_glob_re",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "build_gov_commit",
@@ -14958,6 +14973,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "derive_frozen_class",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "derive_fx_composition",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
@@ -22130,6 +22150,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/unattended/stall-recorder.js"
     },
     {
@@ -23466,6 +23491,11 @@
       "id": "parse_args",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "parse_args",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "parse_baseline",
@@ -26056,6 +26086,11 @@
       "id": "read_block",
       "kind": "function",
       "file": "tools/playbook/fixtures/composition.py"
+    },
+    {
+      "id": "read_block_start",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "read_body_ceiling",
@@ -29298,6 +29333,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_memory_root",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "read_memory_rows",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -30458,6 +30498,11 @@
       "file": "tools/playbook/tag_bundle.py"
     },
     {
+      "id": "read_range",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "read_raw_output",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -30676,6 +30721,11 @@
       "id": "read_ref_card",
       "kind": "function",
       "file": "skills/session-kickoff/card-store.fixture.sh"
+    },
+    {
+      "id": "read_ref_state",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "read_refreshed",
@@ -32346,6 +32396,11 @@
       "id": "read_text",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "read_text",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "read_text_exact",
@@ -41488,6 +41543,11 @@
       "file": "tools/unattended/fix_keeps.py"
     },
     {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "run_fixture_acts",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
@@ -43651,6 +43711,11 @@
       "id": "run_render_probe",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "run_replay",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "run_report",
@@ -46763,6 +46828,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "set_branch",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "set_builds_mode",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"
@@ -46856,6 +46926,11 @@
       "id": "set_group",
       "kind": "function",
       "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "set_hashes",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "set_ih_tip",
@@ -52653,6 +52728,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "write_remap",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
+    },
+    {
       "id": "write_render_target",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -52701,6 +52781,11 @@
       "id": "write_rev_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_rewrite",
+      "kind": "function",
+      "file": "tools/unattended/replay.py"
     },
     {
       "id": "write_rf31_commit",
