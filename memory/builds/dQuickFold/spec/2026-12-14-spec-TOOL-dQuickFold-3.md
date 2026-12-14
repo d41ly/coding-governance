@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-3 — the agent transcript walk reads a `SubagentHandback` message as the agent's return text
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1 · closes TOOL-dFreeFlow-10
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1 · closes TOOL-dFreeFlow-10
 
 <!-- gen:spec-records -->
 
