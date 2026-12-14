@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: cbfe5ed878d6ae8cebf9abdd681591252f7791f4 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 99e630970d8c2c7590d7b4196579beae7ce42bc2
 phase: BUILDING
@@ -73,3 +74,10 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T18:52:49Z brief · item DEPL-dBlankedReceipt-4 · reason 1c2713c8d7a6 memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-promotion-brief.md
 
 2026-12-14T18:58:10Z dispatch · item 686199f3 DEPL-dBlankedReceipt-4 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/registry.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md WIRE-INTO-PROJECT.md memory/map/generated/symbols.json memory/builds/dBlankedReceipt/spec/2026-12-14-spec-DEPL-dBlankedReceipt-4.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-4-1-acceptance-ledger.md
+2026-12-14T19:21:54Z draw · re-dispatch · DEPL-dBlankedReceipt-4 · 8/8 · 20261214T192154Z-ad6818
+
+2026-12-14T19:21:54Z dispatch · item a5cc06df DEPL-dBlankedReceipt-4 · reason memory/LIVE.md memory/builds/dBlankedReceipt/README.md memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-8.md memory/builds/dBlankedReceipt/build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-9.md
+
+2026-12-14T19:30:57Z decision · item flow.on-exhausted · reason ending descope · spent 8/8 · open DEPL-dBlankedReceipt-4
+
+2026-12-14T19:31:47Z decision · item rework budget spent with DEPL-dBlankedReceipt-4 built but uncommitted: raise flow.rework-budget so the unit's write set can be re-declared and its staged pass committed, or land units 1-3 without it · reason options: (a) the owner raises flow.rework-budget by one; the run re-runs the widening --dispatch for DEPL-dBlankedReceipt-4 (its full write set plus memory/map/generated/symbols.json), applies stash a53e33c02 (tag dBlankedReceipt-DEPL-dBlankedReceipt-4-built-uncommitted-20261214), commits it as the unit's pass, then runs the close and lands all four units; (b) land units 1-3 as they stand and carry the closing review's minors (round 1 M1/L1-L3, round 2 M1/L1) as asks in a later build. Refused for the run: the builder's extra --dispatch drew the last of 8 rework draws and replaced the declared write set, so commit-msg check 49 refuses the pass and --dispatch refuses the widening; --exhausted reads descope, but a unit this run added as a promoted finding is never carried forward (UNATTENDED-STOPS §15 term 2), so --close cannot land a partial build. Recommend (a): the unit is built, its acceptance probes ran green, and it closes the closing review's six minors.
