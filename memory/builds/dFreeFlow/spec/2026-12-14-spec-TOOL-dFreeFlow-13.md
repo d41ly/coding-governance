@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-14-build-TOOL-dFreeFlow-13-deviation-6.md](../build/2026-12-14-build-TOOL-dFreeFlow-13-deviation-6.md) | deviation | — |
 | [2026-12-14-build-TOOL-dFreeFlow-13-deviation-7.md](../build/2026-12-14-build-TOOL-dFreeFlow-13-deviation-7.md) | deviation | — |
+| [2026-12-14-build-TOOL-dFreeFlow-13-red-fix-3.md](../build/2026-12-14-build-TOOL-dFreeFlow-13-red-fix-3.md) | red-fix | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-13-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-3-prompt-writer.md) | log | — |
