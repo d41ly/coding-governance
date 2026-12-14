@@ -214,6 +214,11 @@ The commit grader's limits pass grades every commit carrying the trailer and pri
 join grades every `Red-fix:` commit against its record and prints its summary line on every run.
 With the key `off` both still print, and both can still red.
 
+The `commit-msg` hook's grading does not read the key either. With the key `off` it still prints
+its one `routed-commits` line for a message holding a `Red-fix:` line, and still refuses a value
+that names no leg. It refuses nothing the push would admit: with the key `off` the push refuses
+every pushed `Red-fix:` commit that names no unit.
+
 ## What it does not check
 
 - Whether the write fixes the red. While any leg is open the write gate admits any product path,
