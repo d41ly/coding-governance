@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt
 
-**Status:** INPROGRESS · rev-4 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-5 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,9 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-75-deviation-751.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-75-deviation-751.md) | deviation | — |
 | [2026-12-06-build-TOOL-dWellOiledMachine-75-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-75-acceptance-ledger.md) | journal | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-75-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-75-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-75-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-75-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-75-sketch-brief.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-75-sketch-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-79 |
 
 <!-- /gen:spec-records -->
@@ -35,9 +38,12 @@ by the minors batch TOOL-dWellOiledMachine-79.
   exits 2. Under `runtime.hook-failure` `closed` the dispatcher then refuses the prompt with
   `BLOCKED by dispatch: pack intake failed (<why>) · hook-failure closed` (10 S6); under `open` it
   admits the prompt and journals `hook-failure`, the owner's chosen trade. Observed by AC1, AC2.
-- **S2** — The sketch corrected. Spec 4's §4 "The hook" reads `any error -> exit 2, the dispatcher
-  refuses the prompt`; spec 4 takes a rev bump at this unit's pass reading `any error -> exit 1, a
-  failed pack`, its §9 line naming this unit and finding 60. Observed by AC4.
+- **S2** — The sketch corrected, carried here. The intake hook's sketch line for a write error reads
+  `write_intake(prompt, "hook", {session}) ; any error -> exit 1, a failed pack` (finding 60).
+  This line supersedes spec 4's §4 "The hook" sketch line, `any error -> exit 2, the dispatcher
+  refuses the prompt` (`spec-4.md:147`). Spec 4 is CLOSED at `7347fd686` and is not edited, since
+  built work is never rewritten in place (P19); the main loop resolved this by M3, recorded in unit
+  75's acceptance ledger. Observed by AC4.
 - **S3** — The dispatcher pins the rule. The dispatcher fixture of TOOL-dWellOiledMachine-10 gains a
   case in which a `record` pack exits 2 on `UserPromptSubmit`: the prompt is admitted and no
   `hook-failure` line is written, so a record pack can never be relied on to block by exit 2.
@@ -71,7 +77,7 @@ by the minors batch TOOL-dWellOiledMachine-79.
 
 - `tools/runtime/intake.py`: S1
 - `tools/runtime/dispatch.test.sh`: S3's case
-- `memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md` (S2's rev bump)
+- `help/runtime.md`: the intake section's failed-pack text (§5 user docs)
 
 ### Alternatives rejected
 
@@ -100,9 +106,11 @@ by the minors batch TOOL-dWellOiledMachine-79.
 - **AC3** — When the dispatcher fixture runs a planted `record` pack that exits 2 on
   `UserPromptSubmit`, the prompt is admitted and no `hook-failure` journal line is written.
   Red when: a `record` pack's exit 2 blocks.
-- **AC4** — When `grep -n "exit 1, a failed pack" 2026-10-26-spec-TOOL-dWellOiledMachine-4.md` runs over
-  spec 4, it prints the corrected sketch line, and §9 names this unit.
-  Red when: the sketch still promises a refusal by exit 2.
+- **AC4** — When `grep -n "exit 1, a failed pack" 2026-10-27-spec-TOOL-dWellOiledMachine-75.md` runs
+  over this spec, it prints S2's sketch line; and when `grep -n "spec 4 §4"` and
+  `grep -n "finding 60"` run over `2026-12-06-build-TOOL-dWellOiledMachine-75-acceptance-ledger.md`,
+  each prints a line of unit 75's acceptance ledger.
+  Red when: this spec's S2 no longer carries the corrected sketch line.
 
 ## 7. Gates
 
@@ -128,6 +136,7 @@ New arm: tools/runtime/dispatch.test.sh · covers AC2 AC3 · the intake pack's f
   promotions' promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-90.
 - rev-3 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-4 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/intake.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
+- rev-5 · 2026-12-14 · §2 S2, §4 Files touched, §6 AC4 · S2 carries the corrected sketch line and supersedes spec 4's §4 sketch line, since spec 4 is CLOSED (P19, M3); AC4 greps this spec and the acceptance ledger; Files touched drops spec 4 and adds `help/runtime.md`, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-75-sketch-brief.
 
 ## 10. Reuse audit
 

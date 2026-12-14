@@ -223,7 +223,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-984 — the loop kit's `request.py key -`: a request's content key from the bytes on stdin](spec/2026-12-14-spec-TOOL-dWellOiledMachine-984.md) | 39 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped](spec/2026-10-26-spec-TOOL-dWellOiledMachine-4.md) | 40 | 2 | CLOSED | rev-8 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained](spec/2026-10-26-spec-TOOL-dWellOiledMachine-27.md) | 41 | 2 | DEFERRED | rev-7 | 2026-12-14 |
-| [TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt](spec/2026-10-27-spec-TOOL-dWellOiledMachine-75.md) | 41 | 2 | INPROGRESS | rev-4 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-75 — an intake that cannot be written fails its pack, so the dispatcher refuses the prompt](spec/2026-10-27-spec-TOOL-dWellOiledMachine-75.md) | 41 | 2 | INPROGRESS | rev-5 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-5 — Plan's ratification and the placement dispositions re-pointed to the intake record, RC-9's fallback drained per harness, and fallback witnesses kept readable](spec/2026-10-26-spec-TOOL-dWellOiledMachine-5.md) | 42 | 2 | DEFERRED | rev-5 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-76 — a mailbox intake ratifies only on the proof of its own request, never a borrowed one](spec/2026-10-27-spec-TOOL-dWellOiledMachine-76.md) | 42 | 2 | DEFERRED | rev-3 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-48 — owner items: a deadline on every question left to the owner, the silence rule past it, and the push to an absent owner](spec/2026-10-26-spec-TOOL-dWellOiledMachine-48.md) | 43 | 2 | DEFERRED | rev-8 | 2026-12-14 |
@@ -295,7 +295,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 670 bound to this build, across 4 record folder(s).
+Records: 673 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -461,7 +461,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dWellOiledMachine-984-adopt-brief.md`, `2026-12-14-prompt-TOOL-dWellOiledMachine-984-2-spec-writer.md` and 277 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dWellOiledMachine-984-adopt-brief.md`, `2026-12-14-prompt-TOOL-dWellOiledMachine-984-2-spec-writer.md` and 280 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
