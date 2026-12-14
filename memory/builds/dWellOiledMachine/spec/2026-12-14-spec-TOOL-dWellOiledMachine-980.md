@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-980 — unit 19's lexicon repair: `plant` and `calls` in `shape.py` lead with declared verbs
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-1 · base 820c3a82 · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-14 · node a · Tier-1 · base 820c3a82 · streams tooling · order 33 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->

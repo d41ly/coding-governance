@@ -337,7 +337,7 @@ def run_plant_row():
     door.write_text(STUB_DOOR, encoding="utf-8")
     log = door.with_name("door-calls.jsonl")
     try:
-        def plant(script, workflow, agents):
+        def write_plant(script, workflow, agents):
             act, sid = "act-" + uuid.uuid4().hex[:12], str(uuid.uuid4())
             act_mod.write_act_pending({"act": act, "item": "i", "work-order": "k·task-sha x", "harness": "claude-code",
                                        "session": sid, "node": "a", "cause": "k", "epoch": "4",
@@ -347,26 +347,26 @@ def run_plant_row():
             act_binding.write_session_plant(cfg, sid, {"wf_01": agents})
             return act, act_binding.read_named_call(act, fx.repo) or {}
 
-        def calls():
+        def read_door_calls():
             try:
                 return [json.loads(ln) for ln in log.read_text(encoding="utf-8").splitlines() if ln.strip()]
             except OSError:
                 return []
-        act, named = plant("unattended-unit.js", "build", [])
+        act, named = write_plant("unattended-unit.js", "build", [])
         level = named["shape-parts"]["efforts"]["builder"]
-        act, named = plant("unattended-unit.js", "build", [("gov-builder", level, 512)])
+        act, named = write_plant("unattended-unit.js", "build", [("gov-builder", level, 512)])
         one = write_shape_row(act, fx.repo, fx.kit, anchor="TOOL-fx-1")
-        got = calls()
+        got = read_door_calls()
         two = write_shape_row(act, fx.repo, fx.kit, anchor="TOOL-fx-1")
-        pact, _pn = plant("tier2-review.js", "closing-review", [])
+        pact, _pn = write_plant("tier2-review.js", "closing-review", [])
         panel = write_shape_row(pact, fx.repo, fx.kit, anchor="TOOL-fx-1")
         want = ["new", "shape-run", "--act", act, "--build", act_binding.FX_BUILD, "--unit", "TOOL-fx-1",
                 "--field", "Workflow=build", "--field", f"Shape={named['shape']}", "--field", "Shape-match=yes",
                 "--field", "Agents=1", "--field", f"Efforts={level}=1", "--field", "Out-tokens=512"]
         return [("AC6 a per-unit act's row reaches the door once, act form, every field", one.startswith(
                  "shape-run written") and got == [want], (one, got)),
-                ("AC6 a second run makes no call", two.startswith("shape-run skipped") and calls() == got, (two, calls())),
-                ("AC6 a panel act makes none", panel.startswith("shape-run skipped") and calls() == got, panel)]
+                ("AC6 a second run makes no call", two.startswith("shape-run skipped") and read_door_calls() == got, (two, read_door_calls())),
+                ("AC6 a panel act makes none", panel.startswith("shape-run skipped") and read_door_calls() == got, panel)]
     finally:
         if saved is None:
             os.environ.pop("CLAUDE_CONFIG_DIR", None)
