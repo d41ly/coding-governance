@@ -12,6 +12,7 @@
 | [2026-12-14-build-TOOL-dEarlyRed-5-deviation-12.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-12.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-deviation-13.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-13.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-deviation-14.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-14.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-deviation-18.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-18.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-deviation-9.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-9.md) | deviation | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md) | widen | — |
 | [2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md) | widen | — |

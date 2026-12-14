@@ -23,13 +23,17 @@ shell-role row, or adds a spawn idiom past its registry count, reds at the pass 
 4. THE FILTER. A finding is a line two spaces in under the scanner's `sh-hygiene: <n> ... finding(s).`
    header, and is kept only when it opens with a touched path and `:`. Each kept one prints
    `pass-legs: FINDING shell: <leg name>: <finding>`, the scanner's own words and figures, then one
-   `pass-legs: remedy:` line naming the widen door of the ledger the row grades.
+   `pass-legs: remedy:` line picked by the finding's kind (`derive_remedy`): a shrink or a gone site
+   is told to lower or delete its row, and only growth or an undeclared site is named the widen door
+   of the ledger the row grades.
 5. THE EXITS (`main`). 0 clean, unarmed, or no shell file touched; 1 a kept finding; 2 a refusal: a
    scan that ran past its ceiling, exited 2 for any reason but grading nothing, or exited outside 0
    to 2, each one `pass-legs: FINDING shell refused:` line. A scan that exits 1 with no kept finding is
-   clean: every finding it printed names a file this pass did not touch.
-   `--verdict-exit` is the runner's, and spells the word its record keeps as the code: 0 clean, 1 red,
-   2 refused, 3 unarmed, 4 none.
+   clean: every finding it printed names a file this pass did not touch. A failed import of the two
+   siblings, or any exception escaping `main`, is one `pass-legs: FINDING shell refused:` line naming
+   it, and a refusal (TOOL-dEarlyRed-13): a crash never reads as a red scan.
+   `--verdict-exit` is the runner's, and spells the word its record keeps as the code: 10 clean, 11
+   red, 12 refused, 13 unarmed, 14 none. None of them is 1, the exit of an uncaught traceback.
 
 WHAT IT DOES NOT CHECK. A deleted shell file whose row stays, which the bar's `unmeasured row` finding
 still catches. Growth in a shell file the pass did not touch. A malformed ledger row, which names a
@@ -45,8 +49,14 @@ import sys
 
 HERE = pathlib.Path(os.path.abspath(__file__)).parent
 sys.path.insert(0, str(HERE))
-import pass_legs  # noqa: E402  the sibling: the manifest it reads and the tool root it resolves against
-from precommit import resolve_prefix_token  # noqa: E402  the sibling's inline copy of the token rule
+# The sibling's exception, or None: `main` prints it as one refusal, so a kit copied without a
+# sibling reads `refused` and never a red scan's exit 1 (TOOL-dEarlyRed-13).
+IMPORT_FAILURE = None
+try:
+    import pass_legs  # noqa: E402  the sibling: the manifest it reads and the tool root it resolves against
+    from precommit import resolve_prefix_token  # noqa: E402  the sibling's inline copy of the token rule
+except Exception as e:  # noqa: BLE001  any import failure is the same refusal
+    IMPORT_FAILURE = e
 
 SAY = "pass-legs"
 SCANNER = "sh_hygiene.py"
@@ -59,8 +69,9 @@ LEDGER_HEADER = re.compile(r"^# ledger · ([^ ]+) · ")
 REMEDY = ("pass-legs: remedy: raise the row with `ratchet.py widen %s --key <key> --reason <text> --unit <id>` "
           "and set its count to the measured figure; growth the unit's spec does not name is also a deviation "
           "record (Risk additive)")
-# The record's word per verdict, as `--verdict-exit` spells it, and the order one word wins in.
-VERDICT_CODES = {"clean": 0, "red": 1, "refused": 2, "unarmed": 3, "none": 4}
+# The record's word per verdict, as `--verdict-exit` spells it, and the order one word wins in. Off
+# 1, so a traceback's exit can never spell `red`; the adapter reads every other code as `refused`.
+VERDICT_CODES = {"clean": 10, "red": 11, "refused": 12, "unarmed": 13, "none": 14}
 VERDICT_ORDER = ("refused", "red", "unarmed", "clean", "none")
 
 
@@ -138,8 +149,21 @@ def run_scan(leg: dict, mode: str, touched: list, troot: str) -> tuple:
         if FINDINGS_HEADER.match(line):
             under = True
         elif under and line.startswith("  ") and any(line[2:].startswith(p + ":") for p in touched):
-            lines += ["%s: FINDING shell: %s: %s" % (SAY, name, line[2:]), REMEDY % population]
+            lines += ["%s: FINDING shell: %s: %s" % (SAY, name, line[2:]), derive_remedy(line[2:], population)]
     return ("red" if lines else "clean"), lines
+
+
+def derive_remedy(finding: str, population: str) -> str:
+    """The one `pass-legs: remedy:` line for one kept finding, picked by its kind (TOOL-dEarlyRed-13).
+    A shrink or a gone site — `count fell`, `the file is gone`, `no longer finds`, or a registry count
+    declared at W and measured at H below it — is told to lower or delete its row. Growth and an
+    undeclared site keep the widen door of `population`."""
+    counts = re.search(r"declares (\d+) site\(s\) at .*?the scan measures (\d+)", finding)
+    if any(word in finding for word in ("count fell", "the file is gone", "no longer finds")) \
+            or (counts and int(counts.group(2)) < int(counts.group(1))):
+        return ("%s: remedy: lower or delete the row in this commit, as the finding says; a shrink owes "
+                "no raise and no deviation record" % SAY)
+    return REMEDY % population
 
 
 def main(argv: list) -> int:
@@ -152,38 +176,47 @@ def main(argv: list) -> int:
         return 2
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
     words = []
-    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
-                         encoding="utf-8", errors="replace")
-    base = ""
-    if top.returncode == 0 and top.stdout.strip():
-        os.chdir(top.stdout.strip())
-        said = subprocess.run(["git", "rev-parse", "--verify", "-q", args[1] + "^{commit}"],
-                              capture_output=True, text=True, encoding="utf-8", errors="replace")
-        base = said.stdout.strip() if said.returncode == 0 else ""
-    if not base:
-        print("%s: FINDING shell refused: --base '%s' resolves to no commit in a repository here" % (SAY, args[1]))
+    if IMPORT_FAILURE is not None:
+        print("%s: FINDING shell refused: %s: %s" % (SAY, type(IMPORT_FAILURE).__name__, IMPORT_FAILURE))
         words.append("refused")
     else:
         try:
-            touched = read_touched_shell(base)
-            rows = read_scan_rows() if touched else {}
-        except OSError as e:
-            print("%s: FINDING shell refused: %s" % (SAY, e))
-            touched, rows = [], {}
+            top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace")
+            base = ""
+            if top.returncode == 0 and top.stdout.strip():
+                os.chdir(top.stdout.strip())
+                said = subprocess.run(["git", "rev-parse", "--verify", "-q", args[1] + "^{commit}"],
+                                      capture_output=True, text=True, encoding="utf-8", errors="replace")
+                base = said.stdout.strip() if said.returncode == 0 else ""
+            if not base:
+                print("%s: FINDING shell refused: --base '%s' resolves to no commit in a repository here"
+                      % (SAY, args[1]))
+                words.append("refused")
+            else:
+                try:
+                    touched = read_touched_shell(base)
+                    rows = read_scan_rows() if touched else {}
+                except OSError as e:
+                    print("%s: FINDING shell refused: %s" % (SAY, e))
+                    touched, rows = [], {}
+                    words.append("refused")
+                if not touched and not words:
+                    print("%s: NOTE shell scan — no shell file touched since %s" % (SAY, base[:8]))
+                    words.append("none")
+                troot = pass_legs.derive_scope_root() if touched else ""
+                for mode, _population in MODES if touched else ():
+                    if mode not in rows:
+                        print("%s: NOTE shell scan unarmed — the manifest holds no %s row" % (SAY, mode))
+                        words.append("unarmed")
+                        continue
+                    word, lines = run_scan(rows[mode], mode, touched, troot)
+                    for line in lines:
+                        print(line)
+                    words.append(word)
+        except Exception as e:  # noqa: BLE001  a crash is one refusal, never a traceback's exit 1
+            print("%s: FINDING shell refused: %s: %s" % (SAY, type(e).__name__, e))
             words.append("refused")
-        if not touched and not words:
-            print("%s: NOTE shell scan — no shell file touched since %s" % (SAY, base[:8]))
-            words.append("none")
-        troot = pass_legs.derive_scope_root() if touched else ""
-        for mode, _population in MODES if touched else ():
-            if mode not in rows:
-                print("%s: NOTE shell scan unarmed — the manifest holds no %s row" % (SAY, mode))
-                words.append("unarmed")
-                continue
-            word, lines = run_scan(rows[mode], mode, touched, troot)
-            for line in lines:
-                print(line)
-            words.append(word)
     verdict = next(w for w in VERDICT_ORDER if w in words)
     if words_exit:
         return VERDICT_CODES[verdict]
