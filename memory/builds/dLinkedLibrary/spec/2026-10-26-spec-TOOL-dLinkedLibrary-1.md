@@ -41,6 +41,7 @@
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b4.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-labels-b4.md) | journal | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md) | log | — |
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-red-fix-9.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-red-fix-9.md) | red-fix | — |
+| [2026-12-14-build-TOOL-dLinkedLibrary-1-seen-red-ledger.md](../build/2026-12-14-build-TOOL-dLinkedLibrary-1-seen-red-ledger.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md) | journal | — |
