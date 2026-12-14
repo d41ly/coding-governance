@@ -154,7 +154,7 @@ empty by declaration wherever there is none.
 | `legs_retried_after_timeout` | how many legs did the merge bar retry, once and alone, after their own ceiling fired, over the run records every git dir of the clone still holds — the common dir and each linked worktree's — and which legs, how often each failed on its retry? A removed worktree takes its records with it. | no |
 | `fleet_over_budget` | which builds hold more undeclared writes than the unattended kit's per-build `UNDECLARED_WRITE_BUDGET`, read from the `check 23 fleet` line of the newest bar run any git dir of the clone holds? A line reading `over unjudged` is DEAD PROBE, never 0. Not asked without `.unattended.conf`. | no |
 | `remote_ci_red_streak` | how many consecutive completed runs of the declared remote CI workflow on the default branch failed, newest first? Read through `gh`; DEAD PROBE when `gh` cannot answer, not asked under `--check` or with no workflow declared. | no |
-| `cutoff_keys_armed` | how many `_CUTOFF` keys carry a non-blank value across the tracked root-level `.<name>.conf` files? `of` counts every such assignment. | only where `PINS` declares it |
+| `cutoff_keys_armed` | how many `_CUTOFF` keys carry a non-blank value across the tracked root-level `.<name>.conf` files? `of` counts every such assignment. | where a `drift-pins` row declares its pin, or else where the memory-tree kit's `date-cutoffs` ledger is registered and seeded, whose armed rows are the pin |
 | `source_cited_ids_resolving_to_no_record` | does every id cited in tracked source resolve to a record, an anchor line under the memory root or a spec's own H1? | no |
 | `dossiers_older_than_their_paths` | how many codebase-map feature dossiers are older than their paths — a commit touching a path the dossier claims is not an ancestor of the dossier's own last commit? Read from the map kit's own `map_diff.py --stale-dossiers --json`, so the attribution is spelled once; map-root paths are never a claim, and a merge commit carries no paths, so a change made only in a conflict resolution is not seen. The detail is the refresh worklist, most-behind first. A dossier whose `[paths]` carries `symbols` grades its anchored files by their definitions' hashes and its other claimed paths by ancestry. An anchor HEAD does not define makes `map_diff.py` exit 1, which this signal reads as DEAD PROBE for every dossier. Not asked where the map kit is absent or unadopted; DEAD PROBE on a shallow clone or when nothing touched a claimed path. | no |
 | `live_builds_without_activity` | how many live builds are dormant? Counts the `dormant` cells of the `Activity` column the memory-tree generator renders into `LIVE.md` against its `LIVE_DORMANT_DAYS`, found by header name, and defines no dormancy rule of its own; `of` counts the `active` and `dormant` rows, any other cell is unjudgeable, and the detail names each dormant build with its `Last record`. Not asked where `LIVE.md` or its `Activity` column is absent. | no |
@@ -167,7 +167,20 @@ Every armed `_CUTOFF` key makes a record's required shape depend on a filename d
 counting in the same change. A key stops counting in one of three ways. Its rule becomes
 unconditional, and the key goes with its readers' date guards. Two keys merge into one. Or the key
 is blanked or unassigned, which disarms its rule. The signal cannot tell the third from the first
-two; the diff shows which one happened. With no `drift-pins` row the signal reports and never gates,
+two; the diff shows which one happened.
+
+The pin comes from one of two places. A `drift-pins` row for the signal decides where one exists.
+With none, the pin is derived from the memory-tree kit's `date-cutoffs` ledger, where that
+population is registered and its home is a file: the count of its rows whose value is not the
+ratchet pack's blank sentinel, `BLANK_CUTOFF` in `ratchet.py`, read from that file's source. A new
+key therefore costs one record, the `date-cutoffs` widen that admits its row, and no second
+`drift-pins` widen. The signal still reds `--check` when a conf arms a key the ledger holds no armed
+row for: a key with no `date-cutoffs` row, a key whose row reads the blank sentinel, or a value the
+seed reads as blank because it is no real day. What it no longer prices is the blank-arming path:
+arming a key seeded blank lowers its `date-cutoffs` row from 99991231 to the date, a fall the
+`ceiling` population admits with no record, and that same edit clears the red. A `date-cutoffs` home
+whose `ratchet.py` does not resolve, or holds no `BLANK_CUTOFF` literal, is refused with exit 2.
+With neither a `drift-pins` row nor a seeded `date-cutoffs` home the signal reports and never gates,
 because the shipped example confs arm a key. When no tracked root conf assigns any `_CUTOFF` key
 the signal reads DEAD PROBE, never 0.
 

@@ -14408,6 +14408,11 @@
       "file": "tools/loop/loop_table.py"
     },
     {
+      "id": "derive_cutoff_pin",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
       "id": "derive_dead_streaks",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -25981,6 +25986,11 @@
       "id": "read_bindings",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_blank_cutoff",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
     },
     {
       "id": "read_blind_ab_arms",

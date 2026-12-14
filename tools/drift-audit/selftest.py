@@ -97,7 +97,9 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 494
+CHECK_FLOOR = 498
+# 494 -> 498, TOOL-dEarlyVerdict-5: the four checks `test_cutoff_keys_armed` gains for the pin derived
+# from the date-cutoffs ledger, COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 486 -> 494, TOOL-dWitnessedBar-1: the eight checks of `test_gate_health`, two per `--fixture` case,
 # COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 482 + 482 -> 486, TOOL-aSparedSpawn-34, the merge of local main into aSparedSpawn: base 478, plus 4
@@ -3232,6 +3234,42 @@ def test_cutoff_keys_armed(tmp: pathlib.Path) -> None:
     out = run([sys.executable, REPORT_REL, "--check"], r)
     check("cutoffs: arming a third key over a pin of 2 reds --check naming the signal",
           out.returncode == 1 and f"{name} = 3 (pin 2)" in out.stderr, out.stderr.strip()[-300:])
+
+    # TOOL-dEarlyVerdict-5: with no drift-pins row the pin is DERIVED from the date-cutoffs ledger's
+    # armed rows, so a key its one date-cutoffs widen admitted reads green with no second widen, and a
+    # key armed with no row, or a row reading the blank sentinel, still reds. The registration and the
+    # ratchet pack the sentinel is read from are this arm's alone, so no other fixture carries them.
+    ledger_kit = resolve_kit_dir(LEDGER_KIT_HOME, "legacy_ledger.py", KIT)
+    (r / ledger_kit.name / "ratchet.py").write_bytes((ledger_kit / "ratchet.py").read_bytes())
+    cutoffs_home = "memory/project/date-cutoffs.txt"
+    with (r / KIT_NAME / "kit.toml").open("a", encoding="utf-8", newline=NL) as fh:
+        fh.write(NL + "[[ledger]]" + NL + 'population = "date-cutoffs"' + NL + 'leg = "l"' + NL
+                 + "seed = []" + NL + 'key = "cutoff"' + NL + 'fields = ["conf", "key"]' + NL
+                 + 'drain = "none"' + NL + 'direction = "ceiling"' + NL + f'home = "{cutoffs_home}"' + NL)
+
+    def write_cutoffs(rows: dict) -> None:
+        body = "".join(f"{conf}\t{key}\t{day}\tabcdef12\tseeded{NL}" for (conf, key), day in rows.items())
+        (r / cutoffs_home).write_text("# ledger · date-cutoffs · key cutoff conf,key · direction ceiling · "
+                                      "drain none" + NL + body, encoding="utf-8", newline=NL)
+
+    two = {(".memory-tree.conf", "A_CUTOFF"): 20260101, (".other.conf", "D_CUTOFF"): 20260202}
+    write_cutoffs({**two, (".other.conf", "G_CUTOFF"): 20260404})
+    got = report(r).get(name, {})
+    check("cutoffs: a drift-pins row beside a date-cutoffs home still decides the pin",
+          (got.get("value"), got.get("tolerance"), got.get("gateable")) == (3, 2, True), f"row {got}")
+    write_pins(r, {})
+    got = report(r).get(name, {})
+    check("cutoffs: with no drift-pins row the pin is the date-cutoffs ledger's armed rows, so a key "
+          "with its row needs no second widen",
+          (got.get("value"), got.get("tolerance"), got.get("gateable")) == (3, 3, True), f"row {got}")
+    write_cutoffs(two)
+    out = run([sys.executable, REPORT_REL, "--check"], r)
+    check("cutoffs: a key armed with no date-cutoffs row reds --check over the derived pin",
+          out.returncode == 1 and f"{name} = 3 (pin 2)" in out.stderr, out.stderr.strip()[-300:])
+    write_cutoffs({**two, (".other.conf", "G_CUTOFF"): 99991231})   # ratchet.py's BLANK_CUTOFF
+    got = report(r).get(name, {})
+    check("cutoffs: a date-cutoffs row reading the blank sentinel is no armed row of the pin",
+          (got.get("value"), got.get("tolerance"), got.get("gateable")) == (3, 2, True), f"row {got}")
 
 
 def _build_ci_rows(*conclusions) -> list:

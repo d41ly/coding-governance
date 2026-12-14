@@ -67,3 +67,13 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T17:41:13Z draw · re-dispatch · TOOL-dEarlyVerdict-4 · 7/20 · 20261214T174113Z-f4e086
 
 2026-12-14T17:41:13Z dispatch · item e9c5025a TOOL-dEarlyVerdict-4 · reason memory/map/generated/symbols.json memory/LIVE.md memory/builds/dEarlyVerdict/README.md memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md
+
+2026-12-14T18:00:06Z dispatch · item 3e474b26 TOOL-dEarlyVerdict-5 · reason tools/drift-audit/drift_report.py tools/drift-audit/selftest.py tools/drift-audit/README.md memory/project/drift-pins.txt
+
+2026-12-14T18:00:39Z brief · item TOOL-dEarlyVerdict-5 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+2026-12-14T18:10:28Z draw · re-dispatch · TOOL-dEarlyVerdict-5 · 8/20 · 20261214T181028Z-91d49a
+
+2026-12-14T18:10:28Z dispatch · item 3e474b26 TOOL-dEarlyVerdict-5 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-5-1-acceptance-ledger.md memory/map/generated/symbols.json
+2026-12-14T18:17:53Z draw · re-dispatch · TOOL-dEarlyVerdict-5 · 9/20 · 20261214T181753Z-eabf43
+
+2026-12-14T18:17:53Z dispatch · item 3e474b26 TOOL-dEarlyVerdict-5 · reason memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-5.md
