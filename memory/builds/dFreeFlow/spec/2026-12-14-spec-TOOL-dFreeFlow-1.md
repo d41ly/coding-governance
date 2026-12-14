@@ -10,6 +10,7 @@
 | [2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-disposition-1.md) | disposition | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.md) | research | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py](../build/2026-12-14-build-TOOL-dFreeFlow-1-drag-census.py) | research | — |
+| [2026-12-14-build-TOOL-dFreeFlow-1-override-1.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-override-1.md) | override | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix.md) | research | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-replay.py](../build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py) | journal | — |
 | [2026-12-14-build-TOOL-dFreeFlow-1-runlog-5d74291e.md](../build/2026-12-14-build-TOOL-dFreeFlow-1-runlog-5d74291e.md) | log | TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15 |
