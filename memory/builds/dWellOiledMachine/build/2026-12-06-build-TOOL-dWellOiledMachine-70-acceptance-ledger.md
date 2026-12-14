@@ -50,3 +50,7 @@ lines, `tools/runtime/slots.py` (`reaper-race`, `successor-restore`, `graveyard-
 `tools/runtime/session_binding.py` (`stale-break-race`). `help/runtime.md`'s ledger section names the window and
 the `graveyard · <n>` line in a commit after the pass's, since the `--dispatch` declaring it returned only after
 the pass's commit.
+
+Fix pass (leg: encoding posture): `run_plant_graveyard_sweep`'s `subprocess.run` names `encoding="utf-8"`, the one
+text-mode IO call in `slots.py` that named none; at base `a2ffd6b0e`, `slots.py --fixture` printed
+`slots: PASS — 0 failed` over 12 checks and `inflight.py --fixture` printed `inflight: PASS — 0 failed` over 20 (PINNED 2026-12-14).

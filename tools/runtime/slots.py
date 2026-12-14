@@ -654,7 +654,7 @@ def run_plant_graveyard_sweep(fx):
     deleted by the next remove_stale_slots; a live reaper's entry and a live slot are kept."""
     fx.add(1)
     dead = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, text=True,
-                          timeout=BOUND)
+                          encoding="utf-8", errors="replace", timeout=BOUND)
     orphan = fx.ledger / GRAVEYARD / f"slot.2.{int(dead.stdout)}-{secrets.token_hex(4)}"
     kept = fx.ledger / GRAVEYARD / f"slot.3.{os.getpid()}-{secrets.token_hex(4)}"
     for entry in (orphan, kept):
