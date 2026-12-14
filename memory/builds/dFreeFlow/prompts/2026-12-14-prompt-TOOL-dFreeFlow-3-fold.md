@@ -3,6 +3,11 @@
 **Serves:** research TOOL-dFreeFlow-3
 **Caused-by:** TOOL-dFreeFlow-3
 
+## The prompt
+
+The pass of TOOL-dFreeFlow-3 committed one deviation record under `build.divergence: proceed-recorded`. Fold it
+into the unit's spec beside the next dispatch, as the unit's own fold order says, and return.
+
 ## The brief
 
 ### Goal
@@ -10,6 +15,12 @@
 FOLD: the pass of TOOL-dFreeFlow-3 at `a5868d60e` committed one deviation record, `memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-3-deviation-1.md`. Fold it into the
 spec of TOOL-dFreeFlow-3: one rev bump, one section 9 line naming the record by its file stem, and each section its
 `Departs from` names rewritten to agree with its `After`. Change no status and no criterion's label or number.
+
+### Items
+
+1. `2026-12-14-build-TOOL-dFreeFlow-3-deviation-1`, editorial: section 4's Files touched omits `.claude/roles.json`,
+   which the pass commits because the roles render rewrites the `gov-spec-writer` row's `role-sha` [planned
+   TOOL-dFreeFlow-3]
 
 ### Acceptance
 
@@ -43,11 +54,3 @@ The merge bar `bash tools/run-gates/run-gates.sh` green at the push boundary, an
 - Removing the hand-back route: it stays reachable under `build.divergence: hand-back`.
 - The spec audit, the closing review protocol and the prompt-writer cycle, except where unit 1 measures a clear drag and the build adds a unit for it.
 - Gate ceilings, held self-tests, Claude Code itself, and other repositories.
-
-### Limitations
-
-- dClosedLoop is the frame: the deviation record and its join are dTrueNorth's landed kind and module, extended here and never forked; dDeclaredLoop later inherits `build.divergence` as a separate key and owes nothing to this build.
-- A builder still never edits a spec beyond its status header; a deviation is a record beside the spec, and the spec writer folds it after.
-- The owner is absent during the run: a loosening or breaking deviation lands with its ask filed, and the owner's later review approves it or reverts the unit.
-- Every unit editing a shipped kit is Tier-2, with its spec audited per the build method.
-- No foreign build is counted on: a live build sharing a file is reconciled at the merge.

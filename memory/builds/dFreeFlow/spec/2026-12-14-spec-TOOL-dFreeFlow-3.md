@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch
 
-**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
+**Status:** CLOSED · rev-3 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-spec-brief.md) | research | TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-4 |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-2-builder.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-2-builder.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dFreeFlow-3-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-3-fold.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-3-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -296,6 +298,8 @@ line cites a deviation record and no spec audit, so nothing exempts it.
 - `.claude/skills/build/SKILL.md`
 - `tools/roles/agents/gov-spec-writer.agent.md`
 - `.claude/agents/gov-spec-writer.md`
+- `.claude/roles.json`, the role index the same `render_agents.py --write` rewrites: the
+  `gov-spec-writer` row's `role-sha` moves with the S6 edit, and no other byte of it
 - `help/deviation-close.md`
 - `help/README.md`
 
@@ -428,6 +432,9 @@ none
 - rev-2 · 2026-12-14 · §4 §5 · marks the largest build's record count DERIVED and the role text's
   growth PINNED on their own lines, for the pinned-facts arm, per
   2026-12-14-build-TOOL-dFreeFlow-1-pass-leg-fix; no design change.
+- rev-3 · 2026-12-14 · §4 · fold: Files touched adds `.claude/roles.json`, whose `gov-spec-writer`
+  row's `role-sha` the roles render rewrites, per 2026-12-14-build-TOOL-dFreeFlow-3-deviation-1;
+  no design change.
 
 ## 10. Reuse audit
 
