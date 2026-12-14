@@ -383,7 +383,9 @@ fail=0
 # `check_hv_value` call each. Counted off the arm; this pass runs no suite.
 # 526 -> 534, TOOL-dEarlyRed-1: arm 14h2's eight, the pass's shell scan through the adapter, counted
 # where no scanner sits beside the kit too. Counted off its `check_pl_value` calls; this pass runs no suite.
-FLOOR_ASSERTIONS=534
+# 534 -> 538, TOOL-dEarlyRed-5 AC5: arm 7c's four, the attributed bar reading a verdict the bar at R
+# kept. Counted off its two `check_attr_line` calls and two `n=$((n+1))` lines; this pass runs no suite.
+FLOOR_ASSERTIONS=538
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -3067,6 +3069,33 @@ check_attr_line "$(run_attr_bar "$AT/lb" GATE_ATTRIBUTE=HEAD)" "lexicon naming p
 build_replay_fixture "$AT/rc" '382 1000 384' '429 1000 384'
 check_attr_line "$(run_attr_bar "$AT/rc" GATE_ATTRIBUTE=HEAD)" "lexicon naming predicates" "OWN · green at R" \
   "AC9 the dCarriedReceipt red measured against pristine R"
+
+# 7c. THE ATTRIBUTION CACHE. TOOL-dEarlyRed-5 AC5. The leg reds on a branch checkout and passes on a
+#     detached HEAD, the shape of the false ratchet red a re-run at R met in its detached worktree. A
+#     plain bar at A keeps the leg's verdict under the common dir; the bar at B, attributed against A,
+#     reads it there and labels the red INHERITED with no R worktree. With the reader's call removed
+#     from `derive_attribution` the leg re-runs detached at A, reads green, and is OWN.
+AC="$AT/ac"; mkdir -p "$AC/$KIT_REL" "$AC/fx" "$AC/doc"
+cp "$KITDIR/run-gates.sh" "$KITDIR/lib-attribute.sh" "$KITDIR/lib-verdict.sh" "$KITDIR/gate-profiles.txt" \
+  "$KITDIR/attr_cache.py" "$AC/$KIT_REL/" 2>/dev/null
+( cd "$AC" && git init -q --template= -b main . ) >/dev/null 2>&1
+printf '#!/usr/bin/env bash\ngit symbolic-ref -q HEAD >/dev/null || exit 0\necho bad\nexit 1\n' > "$AC/fx/branch.sh"
+printf '[\n  {"name": "branch only", "argv": ["bash", "fx/branch.sh"]}\n]\n' > "$AC/$ATL"
+( cd "$AC" && git add -A && git commit -qm A ) >/dev/null 2>&1
+_aca=$(git -C "$AC" rev-parse HEAD)
+run_attr_bar "$AC" >/dev/null
+printf 'an unrelated file\n' > "$AC/doc/b.txt"
+( cd "$AC" && git add -A && git commit -qm B ) >/dev/null 2>&1
+acout=$(run_attr_bar "$AC" GATE_ATTRIBUTE="$_aca")
+check_attr_line "$acout" "branch only" "INHERITED" "TOOL-dEarlyRed-5 AC5 a red the bar at R kept reads INHERITED"
+check_attr_line "$acout" "branch only" "from R's cached run" "TOOL-dEarlyRed-5 AC5 the line names the cached run"
+n=$((n+1))
+printf '%s\n' "$acout" | grep -qE "^attributed 1 of 1 red legs against ${_aca:0:8} · .* · 1 from the cache$" \
+  || { echo "canary: attribution — TOOL-dEarlyRed-5 AC5 the summary does not end \` · 1 from the cache\`"; printf '%s\n' "$acout" | grep -E '^(GATE attr|attributed)' | sed 's/^/    /'; fail=1; }
+n=$((n+1))
+case "$acout" in
+  *"R worktree"*) echo "canary: attribution — TOOL-dEarlyRed-5 AC5 a cached verdict still made an R worktree"; fail=1 ;;
+esac
 
 # AC15 — THE WALL BOUNDS THE ATTRIBUTION TOO. The R copy sleeps 120 s under an 8 s wall; the pass
 # must read it DEAD PROBE `cut by the wall`, count it, and the runner must return near the wall

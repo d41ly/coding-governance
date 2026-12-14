@@ -1,11 +1,20 @@
 # TOOL-dEarlyRed-5 — the attributed bar reads a per-leg verdict cached at R's sha by a bar that ran there, and labels a red INHERITED without a re-run
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 0ce348c9 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dEarlyRed-5-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-deviation-10.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-10.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-deviation-11.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-11.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-deviation-12.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-12.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-deviation-13.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-13.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-deviation-14.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-14.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-deviation-9.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-deviation-9.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md) | widen | — |
+| [2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md](../build/2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 | [2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md) | research | TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 |
 

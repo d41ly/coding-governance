@@ -296,8 +296,8 @@ The gate runner, its harnesses, and the adopter that keeps a target's verdict re
 - kits 1
 - gotcha-classes 19
 - guides 1
-- globs 32
-- cut 58 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 33
+- cut 59 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## run-gates-turnstile
 

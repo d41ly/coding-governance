@@ -230,6 +230,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `run-gates.sh` | the runner. Legs run through a bounded pool, at the width `gate-profiles.txt` declares for the detected hardware; `GATE_JOBS` overrides the width alone |
 | `gate-profiles.txt` | the DECLARED knob table: rows of name, minimum cores, minimum RAM MB, knobs, most-capable-first with a zero-threshold catch-all last. `GATE_PROFILE=<row>` selects one by name and skips detection; `GATE_PROFILES=<path>` reads a different table, and an absent path falls back to the built-in formula — which is the rollback. `GATE_CORES` / `GATE_RAM_MB` replace the detected readings and bypass detection, and `GATE_CGROUP_ROOT` relocates the cgroup files the RAM chain reads |
 | `lib-attribute.sh` | the attribution's two shared halves, SOURCED and never run: the normaliser (`write_normaliser`) and the detached scratch worktree at a base (`add_scratch_worktree` / `remove_scratch_worktree`). The runner sources it only when `GATE_ATTRIBUTE` is set and a leg is red, and `run-selftests.sh` only under `--attribute`, so a copy of either runner without it still runs every other mode |
+| `attr_cache.py` | the attribution cache: `write` keeps each leg's verdict and redacted output a clean bar measured at its `HEAD` under `<common dir>/gate-attr-cache/`, and `read` answers an attributed bar's red leg from it before any re-run at `R`; a runner copied without it writes and reads nothing. See "The attribution cache" |
 | `lib-verdict.sh` | the block table, SOURCED and never run: `derive_red_blocks <value> <class>` prints `block` or `pass` for one attributed red under a `verdict.blocks` value. The runner sources it beside `lib-attribute.sh`, and it is in KF3's list; see "Which red blocks" |
 | `verdict_flow.py` | a red bar's reds routed (`route --run <run dir>`, the routing record) and the tester's judgment of an `attribute` route recorded (`judge`), see "Which red blocks"; and the selection record a bar holds legs by, written at R (`select --rev <R> --out <path>`) and re-derived there (`select --check --run <run dir> --rev <R>`, or `--selection <path>` for a per-tree verdict's rebuilt rows), see "Held by policy"; and a red bar's `flake` record with the holds it justifies (`flakes --run <run dir> --build <slug> --unit <id>`, and `flakes --check`), see "Which red blocks" |
 | `post-merge.sh` | the post-merge bar: the full bar on a landed sha, run through `--hold` in a scratch worktree, its verdict published as the remote ref `refs/gov/bar-red`; see "The post-merge bar" |
@@ -1796,8 +1797,11 @@ GATE attr  <leg>  MIXED · inherited <i> · own <o> · at <R8> · blocks
 GATE attr  <leg>  OWN · <reason> · blocks
 GATE attr  <leg>  CONTENDED · timed out after <n>s; not re-run at R · blocks
 GATE attr  <leg>  DEAD PROBE · <reason> · blocks
-attributed <N> of <M> red legs against <R8>[ · DEAD PROBE <k>] · verdict.blocks <value>[, none handed] · <b> blocking
+attributed <N> of <M> red legs against <R8>[ · DEAD PROBE <k>] · verdict.blocks <value>[, none handed] · <b> blocking[ · <c> from the cache]
 ```
+
+An INHERITED or MIXED line whose verdict the attribution cache answered adds `· from R's cached run
+<run id>` before its `passes` or `blocks`, and an OWN one reads `green at R, cached from run <run id>`.
 
 The same rows land in the run record as `attribution`, TAB-separated: leg, verdict, inherited, own,
 the full `R` sha, age, owner sha8, owner id, blocks, reason — the reason LAST, the three age columns
@@ -1816,6 +1820,34 @@ leg's own output at L normalises to nothing. Otherwise **INHERITED** or **MIXED*
 
 `R` is meant to be the LANDING base. `.githooks/pre-push` exports the remote sha it reads for the
 default branch; an `R` that is a merge-base or a local ref buys an attribution only as fresh as it.
+
+### The attribution cache — `<common dir>/gate-attr-cache/`
+
+Every bar whose tree was clean when it started and did not move already measured each leg's verdict
+at its `HEAD`. It keeps them (TOOL-dEarlyRed-5): after the reuse cache's block the runner hands
+`attr_cache.py write` one line per leg that executed, and the module writes
+`<common dir>/gate-attr-cache/<sha[0:2]>/<sha>/<key>` per leg, `status` (`ok`, `fail` or `timeout`,
+the retry's where the leg was retried), `rc`, `run`, `root` and `when`, with the run record's redacted
+output copy beside a failed leg's entry as `<key>.out`. The key is the first 32 hex of
+`sha256("attr-cache v1\n" + row hash + "\n" + entry blob)`: the runner's row hash, so a changed
+manifest row misses, and the blob of the first argv word naming a tracked file, so a changed entry
+script misses too. `<sha>` directories older than 30 days are removed, at most once a day by a
+`pruned` stamp. A failed write is one `run-gates: attr-cache — <reason>` line on stderr.
+
+`derive_attribution` reads it AFTER the forced OWN, the row, argv and comparator rules, and before it
+makes the R worktree, for a row of `R` with no `signature`: `attr_cache.py read` keys the leg at L
+the same way, hashing its entry script from the working tree. `ok` reads OWN, `fail` is rule 5's
+byte comparison of L's run-record output and the cached one, each normalised over its own bar's
+root, INHERITED when identical and MIXED otherwise, and `timeout` or a miss re-runs the leg at `R`
+as before. So the cache buys the R run, and with it the detached worktree a leg reading history or
+the checkout can answer differently in; it never relaxes the forced OWN, because L's side is still
+captured by the grader the run edited. An INHERITED verdict from the cache is aged exactly as one
+from the R run, the worktree made then.
+
+WHAT IT DOES NOT CHECK: that the bar at `R` ran L's environment, since the reuse cache's `reads`
+classes are not in the key. A leg whose output embeds a value the normaliser does not strip reads
+MIXED, the safe way. Until a clean bar has run at a given `R`, attribution against it re-runs at
+`R`. The store is per clone, in the common dir, and is never pushed.
 
 ### The optional `signature` key
 

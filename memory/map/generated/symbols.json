@@ -753,6 +753,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "StoreError",
+      "kind": "class",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "StructureDrift",
       "kind": "class",
       "file": "tools/memory-tree/merge-rows.py"
@@ -916,6 +921,11 @@
       "id": "add_arm_seen",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "add_attr_worktree",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.sh"
     },
     {
       "id": "add_bad_mode",
@@ -14033,6 +14043,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "derive_candidate_words",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "derive_candidates",
       "kind": "function",
       "file": "tools/lexicon/scaffold_lexicon.py"
@@ -14623,9 +14638,19 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "derive_entry_blob",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "derive_entry_fact",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "derive_entry_key",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "derive_entry_ops",
@@ -18388,6 +18413,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_worktree_blob",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "derive_worktree_key",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -22025,6 +22055,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
     },
     {
@@ -23641,6 +23676,11 @@
       "id": "parse_edge_target",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "parse_entry",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "parse_escaped",
@@ -26058,6 +26098,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_blob_types",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "read_blobs",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -27271,6 +27316,11 @@
       "id": "read_engine_conf_reader",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "read_entry",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "read_entry_members",
@@ -28896,6 +28946,11 @@
       "id": "read_leg_payloads",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "read_leg_row",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "read_leg_tests",
@@ -33921,6 +33976,11 @@
       "id": "remedy",
       "kind": "function",
       "file": "tools/memory-tree/check-verdict-epoch.sh"
+    },
+    {
+      "id": "remove_aged",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "remove_announcements",
@@ -41996,6 +42056,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "run_git",
@@ -51098,6 +51163,11 @@
       "file": "tools/playbook/pins.py"
     },
     {
+      "id": "write_entries",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
+    },
+    {
       "id": "write_entry_file",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -52766,6 +52836,11 @@
       "id": "write_replace",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "write_replaced",
+      "kind": "function",
+      "file": "tools/run-gates/attr_cache.py"
     },
     {
       "id": "write_repo",
