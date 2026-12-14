@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-5 — the `cutoff_keys_armed` pin is derived from the date-cutoffs ledger, so a new cutoff key needs no second widen
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
