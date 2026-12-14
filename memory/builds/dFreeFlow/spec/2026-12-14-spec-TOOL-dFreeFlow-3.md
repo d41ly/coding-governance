@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-3 — the close files an ask for each loosening or breaking deviation record, and the unit harness orders the spec fold beside the next dispatch
 
-**Status:** SPECCED · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 71ac11ee · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
