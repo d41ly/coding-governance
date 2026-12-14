@@ -576,3 +576,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T06:38:47Z rescope · item retire TOOL-dLinkedLibrary-99 · reason rev-2 F2: TOOL-dLinkedLibrary-84 built S1 at 40b6a0a87 (read_block keeps a same-indent - list in a bare key's block); S2, S3 and S5 held by the built reader, S4's trees already built or vetoed by yagni
 
 2026-12-14T06:55:14Z brief · item TOOL-dLinkedLibrary-93 · reason a5a3232ddfab memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-93-build-brief.md
+
+2026-12-14T07:04:58Z dispatch · item 62f3ec4d TOOL-dLinkedLibrary-93 · reason tools/memory-tree/adopt_program.py help/adopt.md memory/project/code-purpose-pending.txt memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-93-acceptance-ledger.md
