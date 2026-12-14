@@ -3324,11 +3324,13 @@ check_arm "arm 53 AC3 ...and gov-tester, whose text cites no policy key, renders
 build_fixture; _rc54=$?
 write_fixture_policy '# arm 54' || _rc54=2
 _t54=$FX; [[ $FXK == */* ]] && _t54=$FX/${FXK%/*}
-mkdir -p "$_t54/workflows" && printf '%s\n' '// stub: reads build.divergence' > "$_t54/workflows/unattended-build.js" \
-  && cp "$_t54/workflows/unattended-build.js" "$_t54/workflows/unattended-unit.js" || _rc54=2
+_h54=$("$PY" -B -c "$HARNESS_PAIRS_READ" "$HERE" 2>/dev/null | grep -m1 '/unattended-build\.js$'); _h54=${_h54%$'\r'}
+_h54=${_h54%/*}; [ -n "$_h54" ] || _rc54=2
+mkdir -p "$_t54/$_h54" && printf '%s\n' '// stub: reads build.divergence' > "$_t54/$_h54/unattended-build.js" \
+  && cp "$_t54/$_h54/unattended-build.js" "$_t54/$_h54/unattended-unit.js" || _rc54=2
 A54=$("$PY" -B -c 'import pathlib, subprocess, sys
 fx, kit, tools = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
-lib, unit = kit / "roles_lib.py", tools / "workflows" / "unattended-unit.js"
+lib, unit = kit / "roles_lib.py", tools / sys.argv[4] / "unattended-unit.js"
 def grade():
     p = subprocess.run([sys.executable, "-B", str(kit / "check_roles.py"), "--root", str(fx)], cwd=str(kit),
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -3357,7 +3359,7 @@ for case, path, new, want in (
     print("%s %d" % (case, int(ok and len(got) == 1 and all(w in got[0] for w in want))))
     if not (ok and len(got) == 1):
         print("  got: %s" % " | ".join(got))
-' "$FX" "$FX/$FXK" "$_t54" 2>&1); A54=${A54//$'\r'/}
+' "$FX" "$FX/$FXK" "$_t54" "$_h54" 2>&1); A54=${A54//$'\r'/}
 check_arm "arm 54 AC4 R17 over the fixture prints no R17 line and counts 1 citation over 3 routes" \
    "$([ "$_rc54" = 0 ] && [[ $A54 == *'clean 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 54 AC5 the fixture's tuple emptied, one R17 line names gov-builder.agent.md and build.divergence" \
