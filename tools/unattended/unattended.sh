@@ -3281,6 +3281,9 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
     printf -v msg 'gov-claim %s\n\nslug: %s\nnode: %s\nhost: %s\nsession: %s\nkeepalive: %s\nstatus: %s\nlease-utc: %s\nbeat-utc: %s\nepoch: %s\nkind: %s\nfleet-tag: %s\nrenews: %s\nwitness: %s\noffer: %s\noffer-deadline: %s\nlast-fetch: %s\nclock-offset: %s' \
       "${ref#"$LEASE_NS"/}" "$sl" "${node//[$'\n\r\t']/ }" "${host:-absent}" "${sid//[$'\n\r\t']/ }" "${ka//[$'\n\r\t']/ }" "$st" "$lease" "$WC_BEAT" \
       "$ep" "$kd" "${tag:--}" "${ren:--}" "${wit:--}" "${WL_OFFER:--}" "${WL_ODL:--}" "$lf" "$co"
+    # THE NODE BEAT (TOOL-dWellOiledMachine-52 S4): the `node-` lines `write_claim_beat` rendered, on that
+    # beat's record and on no other write's, after every key above.
+    [ -z "${WC_NODE:-}" ] || msg+=$'\n'"${WC_NODE//$'\r'/}"
     msg=${msg%"${msg##*[!$'\n']}"}
     if ! c=$(build_gov_commit "$pt" "$msg"); then
       WC_WHY="the claim commit could not be built in this clone"; rc=2
@@ -3356,6 +3359,10 @@ write_claim_beat() { # slug -> exactly one `beat —` line
   # node's `[clock]` before the write, whose record then carries it as `clock-offset`; a miss leaves the
   # last measurement, or `-`, and never stops the beat.
   run_node_facts measure-clock >/dev/null || :
+  # THE NODE BEAT (TOOL-dWellOiledMachine-52 S4): `beat.py render`'s lines, kept only on its exit 0, so a
+  # refused payload carries no node line and the renewal stands; `local` keeps them off every other write.
+  local WC_NODE
+  WC_NODE=$(run_runtime_tool beat.py render) || WC_NODE=""
   LR_WAIT=""; write_claim "$slug" live "$ka" quiet "$rel"
   case "$?" in
     0) echo "unattended: beat — $slug · renewed $WC_BEAT${LR_WAIT:+ · wait question $LR_WAIT}" ;;

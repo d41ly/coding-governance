@@ -480,6 +480,45 @@ So a holder whose clock runs an hour fast cannot keep its lease an hour too long
 reports a wrong offset still loses its lease once this node sees no renewal. When either offset is
 `-`, the observer rule judges alone.
 
+## The node beat: what a heartbeat publishes about this node
+
+Each lease heartbeat, `unattended.sh --beat`, also publishes this node to the project whose lease it renews,
+as seven more lines on the lease record after `clock-offset`. The node's fleet tag is the record's own
+`fleet-tag`. No other write of a lease record carries them.
+
+```
+node-capacity: 6
+node-free-slots: 2
+node-load: 0.25
+node-load-source: system-times
+node-hold: none
+node-plan: claude-code · unknown · none · - · personal
+node-unaccounted: 0
+```
+
+- `node-capacity`: the profile's `capacity`.
+- `node-free-slots`: the capacity less the slots of every live reservation in the node ledgers, every
+  project's together, never below 0.
+- `node-load`: how busy the CPUs are, a fraction from 0 to 1. `node-load-source` says how it was read:
+  `loadavg`, the one-minute load average over the CPU count, where the system has one; `system-times` on
+  Windows, the busy share of CPU time since the previous heartbeat, whose sample the facts file keeps as
+  `[load]`. The first heartbeat with no sample prints `-`. Neither runs a command.
+- `node-hold`: `none`, or one `<pool>@<reset utc>` line per pool of the plan ledger under a limit hold.
+- `node-plan`: one line per profile harness, `<harness> · <allowance hours, or unknown> · <reading source> ·
+  <reading age in seconds, or -> · <pool>`.
+- `node-unaccounted`: how many of the profile's projects have never charged the ledgers.
+
+With no profile every value is `-`. Only counts, decimals, UTC times, `none`, `-` and the profile's own
+harness and pool names are published: no project name, build, unit, act or path. A line outside that,
+such as a pool named for another project's build, refuses the whole set, `beat — refused · <key> · not a
+node value`, and the heartbeat renews the lease with no node line.
+
+From the kit directory, `python beat.py render` prints the lines the next heartbeat publishes, and
+`python beat.py fixture` runs its cases over a scratch node home.
+
+`python beat.py members`, one line per node whose lease records carry a live node beat, is not yet
+available: it waits on the lease reader's read-only verb for a record's `node-` fields (TOOL-dPlacedRequest-112).
+
 ## Grants and secrets: `runtime.secret-scan` and `runtime.secret-home`
 
 Every adapter row of the point registry, `points.toml`, says what it may reach with a `grant`:

@@ -10,6 +10,8 @@ committed. `schema = "1.0"`, then:
     [process]      start-ms (the median of five `python -c pass` launches), measured-utc
     [[user-guard]] event, command, on-failure: one row per hook in the user's harness settings
     [[binary]]     binary, version, os, shell, bash, path, interpreters, measured-utc (TOOL-dWellOiledMachine-36)
+    [load]         idle, kernel, user (GetSystemTimes' 100 ns units), read-utc: the Windows load sample the
+                   node beat's next reading is taken against (`beat.measure_node_load`, TOOL-dWellOiledMachine-52)
 
 `write_node_fact(section, value)` is the one writer: it reads the whole file, replaces that section, or
 the `[[binary]]` row keyed by `binary` and `path`, and writes through a temp file and an atomic replace.

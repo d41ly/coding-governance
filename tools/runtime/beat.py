@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""beat.py — the node beat: the node's capacity, free slots, load, holds and plan allowance, carried on the
+supervisor's lease beat to every project the node serves (TOOL-dWellOiledMachine-52).
+
+    python beat.py render                    one `<key>: <value>` line per NODE_BEAT_KEYS member, exit 0;
+                                             `beat — refused · <key> · not a node value`, exit 1
+    python beat.py fixture [--case <name>] [--plant <break>]
+                                             AC1-AC3 over a scratch node home
+
+`render_node_beat` reads the node profile (`profile.read_node_profile`, I6) and the node ledgers
+(`ledgers.read_node_ledgers`, I23): `node-capacity` the profile's `capacity`; `node-free-slots` that less every
+live reservation's `slots` across the node's projects, floored at 0; `node-load` and `node-load-source`
+(`measure_node_load`); one `node-hold` per pool whose `hold-until` lies ahead, `<pool>@<reset utc>`, else `none`;
+one `node-plan` per profile harness, `<harness> · <allowance hours or unknown> · <source> · <age seconds or -> ·
+<pool>`; and `node-unaccounted`, the profile projects that never charged. With no profile every value is `-`.
+`check_node_beat` then refuses a key outside NODE_BEAT_KEYS, a value outside its key's grammar, or a harness or
+pool the profile does not declare, and the beat carries no node line at all. No project name, build, unit, act or
+path is read into a value. The fleet tag is the lease record's own `fleet-tag`.
+
+THE LOAD is read with the standard library and never a subprocess: `os.getloadavg()`'s one-minute figure over
+`os.cpu_count()` where it exists, source `loadavg`; on Windows the busy fraction since the previous beat from
+`GetSystemTimes` through `ctypes`, source `system-times`, the previous sample kept as the node facts' `[load]`
+(`facts.write_node_fact`), and `-` on a first beat with no sample.
+
+THE WIRING: `unattended.sh`'s `write_claim_beat` runs `render` before it writes, and `write_claim` appends the
+lines of an exit 0 to the record of that beat and of no other write.
+
+WHAT IT DOES NOT CHECK: `members`, membership read from live beats (S5), waits on the read-only `read_claims`
+verb asked of dPlacedRequest (TOOL-dPlacedRequest-112) and is not built; a plan source naming a project, since
+the source is a lowercase word the node's own plan reader writes; a load above one CPU's worth, clamped to 1.
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import facts  # noqa: E402
+import ledgers  # noqa: E402
+import profile  # noqa: E402
+
+SAY = "beat"
+NODE_BEAT_KEYS = ("node-capacity", "node-free-slots", "node-load", "node-load-source", "node-hold", "node-plan",
+                  "node-unaccounted")
+DASH = "-"
+COUNT_RE = re.compile(r"[0-9]+")
+DECIMAL_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
+UTC_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+WORD_RE = re.compile(r"[a-z][a-z-]*")
+LOAD_SOURCES = ("loadavg", "system-times")
+
+
+# ------------------------------------------------------------------------------------------ the load
+def measure_node_load(home=None):
+    """S2: -> (load, source), the load a decimal text or `-`. Windows keeps its previous sample in the facts' `[load]`."""
+    if hasattr(os, "getloadavg"):
+        return f"{min(os.getloadavg()[0] / (os.cpu_count() or 1), 1.0):.2f}", "loadavg"  # ponytail: clamped at 1
+    if not sys.platform.startswith("win"):
+        return DASH, DASH
+    import ctypes
+    idle, kernel, user = ctypes.c_ulonglong(), ctypes.c_ulonglong(), ctypes.c_ulonglong()
+    if not ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)):
+        return DASH, DASH
+    now = {"idle": idle.value, "kernel": kernel.value, "user": user.value, "read-utc": facts.read_utc_now()}
+    try:
+        prev = facts.read_node_facts(home).get("load") or {}
+    except ValueError:
+        prev = {}
+    try:
+        facts.write_node_fact("load", now, home)
+    except (ValueError, OSError):
+        pass
+    try:
+        d_idle, d_total = now["idle"] - int(prev["idle"]), now["kernel"] - int(prev["kernel"]) + now["user"] - int(prev["user"])
+    except (KeyError, TypeError, ValueError):
+        return DASH, "system-times"
+    if d_total <= 0:
+        return DASH, "system-times"
+    return f"{min(max(1 - d_idle / d_total, 0.0), 1.0):.2f}", "system-times"
+
+
+# ------------------------------------------------------------------------------------------ the payload
+def render_node_beat(home=None, repo=None) -> list:
+    """S1, S3: the node beat's `key: value` lines, checked; `[refusal line]` where `check_node_beat` refuses them."""
+    state, doc, _why = profile.read_node_profile(home, repo)
+    if state != "read" or doc is None:
+        return [f"{k}: {DASH}" for k in NODE_BEAT_KEYS]
+    try:
+        led = ledgers.read_node_ledgers(home)
+    except ledgers.Refused:
+        led = None
+    capacity = doc.get("capacity")
+    lines = [f"node-capacity: {capacity if capacity else DASH}"]
+    if capacity and led is not None:
+        held = sum(int(r.get("slots") or 0) for r in led["hardware"]["reservations"])
+        lines.append(f"node-free-slots: {max(capacity - held, 0)}")
+    else:
+        lines.append(f"node-free-slots: {DASH}")
+    load, source = measure_node_load(home)
+    lines += [f"node-load: {load}", f"node-load-source: {source}"]
+    if led is None:
+        lines += [f"node-hold: {DASH}", f"node-plan: {DASH}", f"node-unaccounted: {DASH}"]
+        return lines
+    now = ledgers.read_utc_now()
+    holds = [f"node-hold: {pool}@{ledgers.render_utc(at)}" for pool, r in sorted(led["plan"]["pools"].items())
+             if isinstance(r, dict) and (at := ledgers.parse_utc(r.get("hold-until"))) is not None and at > now]
+    lines += holds or ["node-hold: none"]
+    plans = []
+    for h in doc.get("harness") or []:
+        pool = h.get("pool")
+        reading = ledgers.read_pool_reading(led, pool) or {}
+        hours = reading.get("allowance-hours")
+        read_at = ledgers.parse_utc(reading.get("read-utc"))
+        plans.append(f"node-plan: {h['name']} · {DASH if pool is None else ('unknown' if hours is None else f'{float(hours):g}')}"
+                     f" · {reading.get('source') or 'none'} · {int((now - read_at).total_seconds()) if read_at else DASH}"
+                     f" · {pool or DASH}")
+    lines += plans or [f"node-plan: {DASH}"]
+    seen = led["hardware"]["projects-seen"]
+    lines.append(f"node-unaccounted: {sum(1 for r in doc.get('project') or [] if r.get('name') not in seen)}")
+    why = check_node_beat(lines, doc)
+    return [why] if why else lines
+
+
+def check_node_beat(lines, profile_doc) -> str:
+    """S3: '' where every line is a NODE_BEAT_KEYS member inside its grammar, its harness and pool the profile's;
+    else `beat — refused · <key> · not a node value`."""
+    rows = (profile_doc or {}).get("harness") or []
+    harnesses, pools = {r.get("name") for r in rows}, {r.get("pool") for r in rows} - {None}
+
+    def check_value(key, v):
+        if v == DASH:
+            return True
+        if key in ("node-capacity", "node-free-slots", "node-unaccounted"):
+            return bool(COUNT_RE.fullmatch(v))
+        if key == "node-load":
+            return bool(DECIMAL_RE.fullmatch(v))
+        if key == "node-load-source":
+            return v in LOAD_SOURCES
+        if key == "node-hold":
+            pool, _at, at = v.partition("@")
+            return v == "none" or (pool in pools and bool(UTC_RE.fullmatch(at)))
+        parts = v.split(" · ")   # node-plan
+        return (len(parts) == 5 and parts[0] in harnesses and (parts[1] == "unknown" or parts[1] == DASH
+                or bool(DECIMAL_RE.fullmatch(parts[1]))) and bool(WORD_RE.fullmatch(parts[2]))
+                and (parts[3] == DASH or bool(COUNT_RE.fullmatch(parts[3]))) and (parts[4] == DASH or parts[4] in pools))
+    for line in lines:
+        key, sep, value = line.partition(": ")
+        if not sep or key not in NODE_BEAT_KEYS or not check_value(key, value):
+            return f"{SAY} — refused · {key if sep else line[:40]} · not a node value"
+    return ""
+
+
+def main(argv) -> int:
+    if hasattr(sys.stdout, "reconfigure"):   # the fixture runs a verb under a captured stdout
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if argv == ["render"]:
+        lines = render_node_beat()
+        print("\n".join(lines))
+        return 1 if lines[0].startswith(f"{SAY} — refused") else 0
+    if argv[:1] == ["fixture"]:
+        opts = dict(zip(argv[1::2], argv[2::2]))
+        if len(argv) % 2 and set(opts) <= {"--case", "--plant"} and opts.get("--case") in (None, *CASE_RUNS) \
+                and opts.get("--plant") in (None, *PLANTS):
+            return run_fixture(opts.get("--case"), opts.get("--plant"))
+    print(__doc__.split("\n\n")[1], file=sys.stderr)
+    return 2
+
+
+# ------------------------------------------------------------------------------------------ the fixture
+FX_PROJECTS = ("pa-proj", "pb-proj")
+FX_ACTS = ("act-pa-build", "act-pb-build")
+
+
+class Fixture:
+    """A scratch node home, GOV_NODE_HOME, holding a planted profile of capacity 6 and one harness on pool
+    `personal`, and the two projects' reservations of 3 and 1 slots."""
+
+    def __init__(self):
+        self.top = pathlib.Path(tempfile.mkdtemp(prefix="bt-"))
+        self.saved = os.environ.get("GOV_NODE_HOME")
+        os.environ["GOV_NODE_HOME"] = str(self.top)
+        rows = "".join(f'\n[[project]]\nname = "{n}"\n' for n in FX_PROJECTS)
+        (self.top / profile.PROFILE_NAME).write_text(
+            f'schema = "1.0"\ncapacity = 6\n\n[[harness]]\nname = "claude-code"\npool = "personal"\n{rows}',
+            encoding="utf-8", newline="\n")
+        now = ledgers.read_utc_now()
+        later = ledgers.render_utc(now + ledgers.datetime.timedelta(hours=1))
+        res = [{"id": f"r-{i}", "project": p, "slots": n, "kind": "item.build.unit", "act": a,
+                "charged-utc": ledgers.render_utc(now), "expires-utc": later}
+               for i, (p, n, a) in enumerate(zip(FX_PROJECTS, (3, 1), FX_ACTS))]
+        self.led = {"hardware": {"schema": "1.0", "reservations": res, "waiting": [],
+                                 "projects-seen": {p: ledgers.render_utc(now) for p in FX_PROJECTS}},
+                    "plan": {"schema": "1.0", "pools": {}, "reservations": [
+                        {"id": r["id"], "project": r["project"], "pool": "personal", "hours": 1.0} for r in res]}}
+        self.write()
+
+    def write(self):
+        ledgers.write_ledger_files(ledgers.resolve_ledgers_dir(), self.led)
+
+    def run_render(self):
+        """`beat.py render` in this process -> (exit, stdout)."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = main(["render"])
+        return rc, out.getvalue()
+
+    def remove(self):
+        if self.saved is None:
+            os.environ.pop("GOV_NODE_HOME", None)
+        else:
+            os.environ["GOV_NODE_HOME"] = self.saved
+        shutil.rmtree(self.top, ignore_errors=True)
+
+
+def run_case_render(plant):
+    """AC1: capacity 6, reservations of 3 and 1, pool `personal` with no reading."""
+    fx = Fixture()
+    try:
+        rc, out = fx.run_render()
+        names = [n for n in (*FX_PROJECTS, *FX_ACTS, "item.build.unit") if n in out]
+        return [("AC1 render prints node-capacity: 6 and node-free-slots: 2", rc == 0 and "node-capacity: 6\n" in out
+                 and "node-free-slots: 2\n" in out, (rc, out)),
+                ("AC1 render prints the plan line with no reading",
+                 "node-plan: claude-code · unknown · none · - · personal\n" in out, out),
+                ("AC1 no line names either project, its build or its act", not names, names)]
+    finally:
+        fx.remove()
+
+
+def run_case_load(plant):
+    """AC2: two renders a second apart; the first with no `[load]` sample, no render spawning a subprocess."""
+    fx = Fixture()
+    spawned, real = [], subprocess.Popen
+
+    class CountedPopen(real):
+        def __init__(self, *a, **k):
+            spawned.append(a[:1])
+            super().__init__(*a, **k)
+    subprocess.Popen = CountedPopen
+    try:
+        rc1, first = fx.run_render()
+        time.sleep(1)
+        rc2, second = fx.run_render()
+    finally:
+        subprocess.Popen = real
+        fx.remove()
+    want = "system-times" if sys.platform.startswith("win") else "loadavg"
+    load = next((ln.split(": ", 1)[1] for ln in second.splitlines() if ln.startswith("node-load: ")), "")
+    posix = hasattr(os, "getloadavg")
+    return [("AC2 the first render, no sample planted, prints node-load: -", rc1 == 0 and (posix or "node-load: -\n" in first),
+             first),
+            ("AC2 the second prints a node-load between 0 and 1 and its source", rc2 == 0
+             and bool(DECIMAL_RE.fullmatch(load)) and 0 <= float(load or -1) <= 1 and f"node-load-source: {want}\n" in second,
+             second),
+            ("AC2 no render spawned a subprocess", not spawned, spawned)]
+
+
+def run_case_foreign_build(plant):
+    """AC3: a plan-ledger pool named for another project's build, `fy-TOOL-fy-1`, with a hold ahead."""
+    fx = Fixture()
+    try:
+        ahead = ledgers.read_utc_now() + ledgers.datetime.timedelta(hours=1)
+        fx.led["plan"]["pools"]["fy-TOOL-fy-1"] = {"allowance-hours": 0, "source": "limit-hold",
+                                                   "read-utc": ledgers.render_utc(ledgers.read_utc_now()),
+                                                   "hold-until": ledgers.render_utc(ahead)}
+        fx.write()
+        rc, out = fx.run_render()
+        return [("AC3 render refuses the hold, exit 1", rc == 1 and out == "beat — refused · node-hold · not a node value\n",
+                 (rc, out)),
+                ("AC3 no node- line and no `fy` is printed", not any(ln.startswith("node-") for ln in out.splitlines()) and "fy" not in out,
+                 out)]
+    finally:
+        fx.remove()
+
+
+CASE_RUNS = {"render": run_case_render, "load": run_case_load, "foreign-build": run_case_foreign_build}
+# Each case's planted break, the arm's red: a project name read into the payload, a subprocess load read, a foreign
+# build passed by the check.
+PLANTS = {"project-name": "render", "subprocess-load": "load", "pass-check": "foreign-build"}
+
+
+@contextlib.contextmanager
+def set_plant(plant):
+    g = globals()
+    saved = {n: g[n] for n in ("render_node_beat", "measure_node_load", "check_node_beat")}
+    if plant == "project-name":
+        g["render_node_beat"] = lambda home=None, repo=None: saved["render_node_beat"](home, repo) + [
+            f"node-unaccounted: {r.get('project')}" for r in ledgers.read_node_ledgers(home)["hardware"]["reservations"]]
+    elif plant == "subprocess-load":
+        def measure_spawned(home=None):
+            subprocess.run([sys.executable, "-c", "pass"], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+            return saved["measure_node_load"](home)
+        g["measure_node_load"] = measure_spawned
+    elif plant == "pass-check":
+        g["check_node_beat"] = lambda lines, profile_doc: ""
+    try:
+        yield
+    finally:
+        g.update(saved)
+
+
+def run_fixture(name=None, plant=None) -> int:
+    """Each case over a fresh scratch node home: one `beat: ok|FAIL · <case> · <check>` line per check."""
+    bad = 0
+    for case_name in [name] if name else list(CASE_RUNS):
+        try:
+            with set_plant(plant):
+                results = CASE_RUNS[case_name](plant)
+        except Exception as exc:  # noqa: BLE001 — a case that raised is a failed case, named
+            results = [(f"{case_name} ran", False, f"{type(exc).__name__}: {exc}")]
+        for check, ok, got in results:
+            bad += not ok
+            print(f"{SAY}: {'ok' if ok else 'FAIL'} · {case_name} · {check}{'' if ok else ' · %s' % (got,)}", flush=True)
+    print(f"{SAY}: {'FAIL' if bad else 'PASS'} — {bad} failed")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

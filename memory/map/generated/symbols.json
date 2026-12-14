@@ -260,6 +260,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/inflight.py"
     },
     {
@@ -9811,6 +9816,11 @@
       "id": "check_no_spawn_arm",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "check_node_beat",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
     },
     {
       "id": "check_node_case",
@@ -23670,6 +23680,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/bindings.py"
     },
     {
@@ -24351,6 +24366,11 @@
       "id": "measure_node_facts",
       "kind": "function",
       "file": "tools/runtime/facts.py"
+    },
+    {
+      "id": "measure_node_load",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
     },
     {
       "id": "measure_note_files",
@@ -39468,6 +39488,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "render_node_beat",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
       "id": "render_offender_keys",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -44703,9 +44728,19 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "run_case_foreign_build",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
       "id": "run_case_forged",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_load",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
     },
     {
       "id": "run_case_one_plan",
@@ -44716,6 +44751,11 @@
       "id": "run_case_outlives_hold",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_render",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
     },
     {
       "id": "run_case_schema",
@@ -45586,6 +45626,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/beat.py"
     },
     {
       "id": "run_fixture",
@@ -51995,6 +52040,11 @@
     {
       "id": "set_plant",
       "kind": "function",
+      "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "set_plant",
+      "kind": "function",
       "file": "tools/runtime/ledgers.py"
     },
     {
@@ -52696,6 +52746,11 @@
       "id": "test_baselines",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_beat",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_blank_roots_refuses",
