@@ -16,7 +16,7 @@
 Spec 75's S2 asks spec 4 to take a rev bump at unit 75's pass, so that spec 4's §4 sketch line reads
 `any error -> exit 1, a failed pack`. AC4 observes that line by a grep over spec 4. Spec 4 went CLOSED at
 `7347fd686`, and a CLOSED spec is frozen (P19: built work is never rewritten in place), so neither can be built as
-written. The main loop resolved this fork by BUILD-METHOD M3: spec 75 carries the corrected sketch line itself and
+written. The main loop resolved this fork by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority: spec 75 carries the corrected sketch line itself and
 supersedes spec 4's §4 sketch line, and spec 4 is not edited. Unit 75's pass `5aaf0ad8e` built S1 and S3. This
 revision rewrites S2 and AC4 so that the unit's builder can observe AC4 and close the unit.
 

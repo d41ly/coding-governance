@@ -74,7 +74,7 @@ Owed at the close:
   `runtime points registry`.
 - `tools/memory-tree/README.md` needs `root-until` in its admitted-columns paragraph. The column-parity arm of
   `record_kinds.py --selftest` (`check_column_docs`) reds without it. That path is outside this pass's dispatch,
-  and its `--dispatch --writes` declaration ran past its 120 s bound, so it was skipped and the file was not
+  and its `--dispatch --writes` declaration ran past its 120 s bound, so it was skipped and the file was not <!-- PINNED 2026-12-14 -->
   written. <!-- PINNED 2026-12-14 -->
 - `.claude/skills/unattended/SKILL.md` renders 11622 bytes CR-stripped against its row of 11495 in <!-- DERIVED -->
   `tools/template-size-limits.txt`. At the base it already rendered 11586, before this pass's 36-byte <!-- DERIVED -->

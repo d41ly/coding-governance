@@ -295,7 +295,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 677 bound to this build, across 4 record folder(s).
+Records: 674 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -466,7 +466,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
-| widen | `2026-12-14-build-TOOL-dWellOiledMachine-75-widen-49.md`, `2026-12-14-build-TOOL-dWellOiledMachine-75-widen-48.md` and 47 more under build/ |
+| widen | `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-46.md`, `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-45.md` and 44 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
 | logs | `2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md` and 76 more under build/ |
 | open asks | `BACKLOG.md`, 7 open |
