@@ -32,7 +32,7 @@
 - SEV · TOOL-dLinkedLibrary-35 · MED · an unproven class is left off the review's checklist
 - SEV · TOOL-dLinkedLibrary-36 · LOW · a review owes a gate for a class that has one or cannot take one
 - SEV · TOOL-dLinkedLibrary-103 · HIGH · the build's units consume a record that will not exist
-- DEFERRED · TOOL-dLinkedLibrary-26 · until TOOL-dLinkedLibrary-102 · the spec run carries every unit forward DEFERRED against this ask, each spec header advancing it; the build run builds them, and its last unit in build order, TOOL-dLinkedLibrary-102 at order 39 today, closes it (README rule 1)
+- CLOSED · TOOL-dLinkedLibrary-26 · by TOOL-dLinkedLibrary-102 · every roster unit is terminal, CLOSED or retired WONTDO, and TOOL-dLinkedLibrary-102, the last in build order, closed it as its deferral row names
 - DEFERRED · TOOL-dLinkedLibrary-27 · until TOOL-dLinkedLibrary-1 · TOOL-dLinkedLibrary-1's build run writes each reuse entry as a level-3 part beside its dossier, so dOrderedCharter's overlay reader is answered or re-pointed there at the latest (the spec run carries it forward with the unit it waits on)
 - DEFERRED · TOOL-dLinkedLibrary-28 · until TOOL-dLinkedLibrary-2 · TOOL-dLinkedLibrary-2's build run lands `house_index.py`, so TOOL-aScoutedSeam-1 S10 is re-pointed or retired there at the latest (the spec run carries it forward with the unit it waits on)
 - DEFERRED · TOOL-dLinkedLibrary-29 · until TOOL-dLinkedLibrary-3 · TOOL-dLinkedLibrary-3's build run retires `reuse_lookup.py` with its `[[retired]]` row, so dSafePassage's row grammar is answered there at the latest (the spec run carries it forward with the unit it waits on)
@@ -47,3 +47,6 @@
 - DEFERRED · TOOL-dLinkedLibrary-104 · until TOOL-dGroundRules-113 · the policy kit's `--allowed` mode is another build's verb
 - SEV · TOOL-dLinkedLibrary-108 · LOW · the read hook's value stays voluntary until the verdict is read
 - SEV · TOOL-dLinkedLibrary-109 · MED · two owner-only policy writes hold S26 and S27 of TOOL-dLinkedLibrary-52
+- KEEP · TOOL-dLinkedLibrary-103 · awaiting the owner: re-designing the code record is dTotalRecall's, and the run cannot widen its grant to it
+- KEEP · TOOL-dLinkedLibrary-108 · awaiting the follow-through window its accept line names, which opens only after the annotations leg has landed on main
+- KEEP · TOOL-dLinkedLibrary-109 · awaiting the owner: both policy writes are owner-only
