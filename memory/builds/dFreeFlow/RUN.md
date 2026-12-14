@@ -85,3 +85,7 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T04:54:08Z dispatch · item b3bcd74c TOOL-dFreeFlow-13 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/unscanned-readers.txt help/roles.md
 
 2026-12-14T05:31:14Z rescope · item add TOOL-dFreeFlow-15 · reason TOOL-dFreeFlow-13's pass legs redded positional on four spawned handoffs copying a brief's citation; a spawned handoff cannot be re-cited without breaking its task-sha and the Framed-by chain, so positional grades a handed copy at its source (M10 discovery)
+
+2026-12-14T05:44:15Z brief · item TOOL-dFreeFlow-14 · reason 01d541d4e613 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md
+
+2026-12-14T05:46:22Z dispatch · item 695ac785 TOOL-dFreeFlow-14 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/check_roles.py tools/roles/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/roles/agents/gov-spec-writer.agent.md tools/roles/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/unattended.test.sh tools/unattended/check-unattended.test.sh tools/memory-tree/deviation_join.py tools/memory-tree/README.md memory/map/generated/symbols.json help/deviation-close.md help/size-caps.md
