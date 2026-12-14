@@ -83,3 +83,5 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T04:51:45Z brief · item TOOL-dFreeFlow-13 · reason 609b08efe0a1 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-brief.md
 
 2026-12-14T04:54:08Z dispatch · item b3bcd74c TOOL-dFreeFlow-13 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/unscanned-readers.txt help/roles.md
+
+2026-12-14T05:31:14Z rescope · item add TOOL-dFreeFlow-15 · reason TOOL-dFreeFlow-13's pass legs redded positional on four spawned handoffs copying a brief's citation; a spawned handoff cannot be re-cited without breaking its task-sha and the Framed-by chain, so positional grades a handed copy at its source (M10 discovery)
