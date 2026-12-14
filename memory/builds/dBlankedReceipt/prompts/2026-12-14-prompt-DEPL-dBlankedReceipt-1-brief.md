@@ -21,7 +21,7 @@ disposition: new
 build: dBlankedReceipt
 playbook: none
 reason: The prompt asks for new two-unit work. memory-tree's seed rules spell path=, but govkit reads include. Selfcheck refuses no descriptor key it does not read. No live build holds this work.
-evidence: memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md:6-39; tools/memory-tree/kit.toml:23-35; tools/govkit/govkit.py:421-438; memory/LIVE.md:15-52
+evidence: memory/builds/dBlankedReceipt/prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md:6-39; tools/memory-tree/kit.toml@2ef1a5d9:23-35; tools/govkit/govkit.py@3a0eeb2c:421-438; memory/LIVE.md:15-52
 observations: 0
 placer: agent
 scenarios: scenario.feature

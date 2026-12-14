@@ -10,20 +10,20 @@ unit your handoff names.
 
 ## The defect, measured at BASE `2a194c4b1`
 
-- `tools/memory-tree/kit.toml:23-31` declares two `[[files]]` rules with `path = "<file>"` and
+- `tools/memory-tree/kit.toml@2ef1a5d9:23-31` declares two `[[files]]` rules with `path = "<file>"` and
   `role = "seed"`: `build-readme-slot-limits.txt` and `build-readme-slot-highwater.txt`.
-- govkit reads a rule's sources through `rule_sources` (`tools/govkit/govkit.py:421-438`), which reads
+- govkit reads a rule's sources through `rule_sources` (`tools/govkit/govkit.py@3a0eeb2c:421-438`), which reads
   `include` and `root_relative` only. Both rules therefore name no source, claim nothing, and the
   kit's `include = "**"` engine rule installs both files as `engine`.
-- `apply`'s writes channel (`govkit.py:8195-8222`) records each engine row with the `sha256` of gov's
-  bytes. The kit's adopter, `tools/memory-tree/adopt-memory-tree.sh:796-825`, then blanks every
+- `apply`'s writes channel (`tools/govkit/govkit.py@3a0eeb2c:8195-8222`) records each engine row with the `sha256` of gov's
+  bytes. The kit's adopter, `tools/memory-tree/adopt-memory-tree.sh@a125ead8:796-825`, then blanks every
   ceiling value in the installed `build-readme-slot-limits.txt`, as the `slot-budget-ceilings` hole
-  (`kit.toml:221-226`) says it must.
+  (`tools/memory-tree/kit.toml@2ef1a5d9:221-226`) says it must.
 - `tools/run-gates/check-receipt.py` grades every `engine` row's bytes against its `sha256` and skips
   `seed` rows by contract (its docstring, lines 16-17). So the blanked file reds the adopter's
   `receipt sync` leg permanently. The high-water file reds the same way the first time
   `gen_build_index.py --bump` writes it in an adopter.
-- `selfcheck` grades a rule's `role` against `ROLE_KINDS` (check 3b, `govkit.py:1879-1890`) and no
+- `selfcheck` grades a rule's `role` against `ROLE_KINDS` (check 3b, `tools/govkit/govkit.py@3a0eeb2c:1879-1890`) and no
   rule's keys, so nothing refused the typo. The deferred ask **TOOL-aScouredKit-18** measured the
   class on 2026-08-30: `read_descriptors` is `load_toml` and nothing else, a `bogus_key` and a
   `gaurd` typo both left `selfcheck` at exit 0, and it named dead declarations
@@ -51,7 +51,7 @@ sequence (M6 clause 1): unit 2 depends on unit 1.
 - The two rules spell `include`, keeping `role = "seed"` and their `why`. Confirm by a fixture, not by
   reading, that a `seed` rule beside the `**` engine rule takes the file out of the engine pool.
 - The adopter already holding a receipt that says `engine` for either file: `cmd_update` re-resolves
-  a row's role from the descriptor rule (`govkit.py:10829-10836` reads `role` there). The spec must
+  a row's role from the descriptor rule (`tools/govkit/govkit.py@3a0eeb2c:10829-10836` reads `role` there). The spec must
   establish from source whether the re-resolved role is written back onto the receipt row. If it is,
   unit 1 writes no govkit code and D2 is a fixture over the existing path. If it is not, the spec
   chooses between extending `update` and an upgrade step under `tools/govkit/steps.toml`, by M12:
