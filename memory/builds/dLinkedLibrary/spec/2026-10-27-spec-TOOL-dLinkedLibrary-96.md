@@ -311,6 +311,7 @@ key or a `$[[`, which no case plants.
 - **F2 — Which reason wins when one job holds a 71 S1 token and a `$[[`?** Options: (a) the first in the
   job's line order; (b) 71 S1's keys always; (c) `$[[` always. (a) is the rule the report's corrected
   fix for id 27 states for two `$[[` hits, so one rule covers both; (b) and (c) each add a precedence no
+  spec states. RESOLVED (agent, 2026-10-27, delegated): (a), S18. widens: none · relaxes: none
 - **F3 — Which rows earn a build at `47b60d6cb`?** Options: (a) S15 alone; (b) none, and the unit retires
   `WONTDO`; (c) S15 with the plants of S7, S13 and S14, and S18 and S21 rebuilt to F2's line order and an
   own-line hit first. (c)'s plants guard no verdict a probed break moves, S14's, or a narrowing no reader
