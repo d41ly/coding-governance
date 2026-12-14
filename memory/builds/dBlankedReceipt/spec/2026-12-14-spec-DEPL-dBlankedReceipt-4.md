@@ -10,6 +10,7 @@
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-8.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-8.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-9.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-deviation-9.md) | deviation | — |
 | [2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-override-1.md) | override | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-4-red-fix-1.md) | red-fix | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-4-3-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-4-3-prompt-writer.md) | log | — |
