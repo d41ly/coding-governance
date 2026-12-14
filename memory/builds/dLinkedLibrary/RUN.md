@@ -556,3 +556,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T03:51:43Z brief · item TOOL-dLinkedLibrary-88 · reason 1307a4cc3142 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-88-build-brief.md
 
 2026-12-14T03:54:26Z brief · item TOOL-dLinkedLibrary-88 · reason b6312516de57 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-88-build-brief.md
+
+2026-12-14T04:04:07Z dispatch · item a80e0de6 TOOL-dLinkedLibrary-88 · reason tools/memory-tree/adopt_program.py memory/project/code-purpose-pending.txt memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-88.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-88-acceptance-ledger.md
