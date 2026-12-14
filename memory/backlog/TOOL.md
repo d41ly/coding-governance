@@ -578,6 +578,10 @@ Cite ids, never line numbers.
 | [TOOL-dFreeFlow-10](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE HARNESS'S HAND-BACK TOOL LEAVES NO PLAIN-TEXT RETURN FOR THE… |
 | [TOOL-dFreeFlow-11](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A FENCED PROMPT COPY TRIPS UNATTENDED CHECK 119. The drag census… |
 | [TOOL-dFreeFlow-12](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | EVERY COMMIT AFTER THE README-CREATING ONE WAITS ON A KICKOFF THAT RUNS… |
+| [TOOL-dFreeFlow-16](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE FILER'S DECLINE LINES HAVE NO ARM THAT REQUIRES EACH ONE. The… |
+| [TOOL-dFreeFlow-17](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | ONE FORGIVEN SET NAMED FOR SEVERAL SITES HAS NO ARM PER SITE. The… |
+| [TOOL-dFreeFlow-18](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | THE DEVIATION JOIN'S EXCEPT HANDLERS ARE OUTSIDE THE ARMS GATE. The… |
+| [TOOL-dFreeFlow-19](../builds/dFreeFlow/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | A PROMPT THAT BRANCHES ON THE DIVERGENCE VALUE HAS NO ROW-PER-VALUE… |
 | [TOOL-dFurnishedOrders-21](../builds/dFurnishedOrders/BACKLOG.md) | DEFERRED | MED | TOOL-dFurnishedOrders-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dFurnishedOrders-62](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-11-22 | THE CODE SLOT HAS NO RECORD. TOOL-dFurnishedOrders-17 renders the work… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
