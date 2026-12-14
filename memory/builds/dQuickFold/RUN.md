@@ -62,3 +62,7 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T16:46:57Z rescope · item add TOOL-dQuickFold-5 · reason promoted at the exit of the closing diff review, round 1 (2026-12-14-review-TOOL-dQuickFold-1-closing-diff-review-round1): its seven MEDIUMs and two LOWs, batched into one unit
 
 2026-12-14T16:47:06Z review · item dQuickFold · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 9 · to units · disposition promote
+
+2026-12-14T17:14:20Z brief · item TOOL-dQuickFold-5 · reason a15bde756a0f memory/builds/dQuickFold/prompts/2026-12-14-prompt-TOOL-dQuickFold-5-brief.md
+
+2026-12-14T17:19:00Z dispatch · item 9a6cf262 TOOL-dQuickFold-5 · reason tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/roles/render_agents.py help/deviation-close.md memory/gotchas/INDEX.md memory/gotchas/record-address-trusted-over-its-file-name.md memory/gotchas/one-crlf-line-sets-the-whole-file-ending.md memory/map/features/memory-tree-hygiene.md memory/map/generated/symbols.json memory/map/generated/inventories.json memory/map/generated/CARDS.md memory/map/generated/MAP.md memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-5.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-5-1-acceptance-ledger.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-4-deviation-3.md memory/builds/dQuickFold/README.md memory/LIVE.md

@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-5 — the closing review's seven mediums and two lows, batched: the fold verb's unit and routing, the fold commit's README, the plant's and arms' coverage, and AC5
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 34c33c0f · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
