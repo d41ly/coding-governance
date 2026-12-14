@@ -673,3 +673,8 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T06:03:28Z dispatch · item 2ac0968d TOOL-dWellOiledMachine-982 · reason help/roles.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/roles/handoff.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-14-spec-TOOL-dWellOiledMachine-982.md memory/builds/dBoundRoles/README.md memory/builds/dBoundRoles/BACKLOG.md
 
 2026-12-14T06:07:59Z brief · item TOOL-dWellOiledMachine-982 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-14T06:55:22Z draw · re-dispatch · TOOL-dWellOiledMachine-43 · 92/258 · 20261214T065522Z-104e0e
+
+2026-12-14T06:55:22Z dispatch · item c29f90ee TOOL-dWellOiledMachine-43 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/policy/policy.py tools/process-monitor/scope.py tools/roles/spawn-guard.js tools/runtime/inflight-admit.fragment.json tools/runtime/inflight-launched.fragment.json tools/runtime/inflight-start.fragment.json tools/runtime/inflight-stop.fragment.json tools/runtime/inflight.mode tools/runtime/inflight.py tools/runtime/kit.toml tools/runtime/slots.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-43-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-43.md
+
+2026-12-14T06:59:25Z brief · item TOOL-dWellOiledMachine-43 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

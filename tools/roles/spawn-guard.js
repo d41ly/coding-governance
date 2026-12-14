@@ -915,6 +915,21 @@ function checkEffortLevel(data, index, root) {
 // it restarts. Read: every layer readSettingsLayers returns (TOOL-dGroundRules-61 S1); a cwd in no checkout, or a throw at any step, refuses, naming it (TOOL-dGroundRules-21 S38). A refused policy read is no settings fault, so it denies under its own text, printing the reader's line and never the settings remedy (TOOL-dGroundRules-73). null = allow · string = deny.
 const SETTINGS_VARS = ['CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS', 'CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS']
 
+// TOOL-dWellOiledMachine-43 S9 — each variable's bound is the value `policy.py settings` renders for it, never the
+// limit twice: where the runtime kit's `inflight.mode`, found through `resolveKitDir`, reads `split`, the direct
+// setting is `ceil(limit / 2)` and the Workflow setting the rest, as the policy kit's `derive_settings_values`
+// splits it; the limit twice where it reads anything else or no runtime kit resolves.
+function deriveSettingsBounds(limit) {
+  let mode = ''
+  try {
+    const file = path.join(resolveKitDir('runtime', 'inflight.mode', __dirname), 'inflight.mode')
+    mode = require('fs').readFileSync(file, 'utf8').trim()
+  } catch { mode = '' }
+  if (mode !== 'split') return [limit, limit]
+  const direct = Math.ceil(limit / 2)
+  return [direct, limit - direct]
+}
+
 function checkSettingsInForce(data) {
   const fs = require('fs')
   const { renderRefusal } = loadMessages()
@@ -945,7 +960,8 @@ function checkSettingsInForce(data) {
   // exported variable (F2). A shadowed lower layer above the limit refuses too, naming its remedy.
   const layers = readSettingsLayers(root)
   const bad = []
-  for (const v of SETTINGS_VARS) {
+  const bounds = deriveSettingsBounds(limit)
+  for (const [i, v] of SETTINGS_VARS.entries()) {
     const set = layers.filter((l) => Object.prototype.hasOwnProperty.call(l.env, v))
     if (!set.length) {
       bad.push(`.claude/settings.json: env.${v} = absent`)
@@ -955,7 +971,7 @@ function checkSettingsInForce(data) {
       const got = env[v]
       const s = typeof got === 'number' ? String(got) : got
       const whole = typeof s === 'string' && /^[1-9][0-9]*$/.test(s)
-      if (!whole || Number(s) > limit) { bad.push(`${name}: env.${v} = ${whole ? s : JSON.stringify(got)}`); break }
+      if (!whole || Number(s) > bounds[i]) { bad.push(`${name}: env.${v} = ${whole ? s : JSON.stringify(got)}${bounds[i] !== limit ? ` (split expects ${bounds[i]})` : ''}`); break }
     }
   }
   return bad.length ? renderSettingsDeny(layers.map((l) => l.name).join(', '), bad.join('\n')) : null

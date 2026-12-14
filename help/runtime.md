@@ -921,6 +921,72 @@ The journal lines are `act-launch`, `act-adopt`, `act-killed`, `act-exit`, `rela
 `limit-hold`, each keyed by `act=`. `python supervise.py --fixture` runs every case over a scratch
 install.
 
+## The in-flight ledger: one session's spawns under `runtime.agents-in-flight`
+
+The supervisor's reservations cover the acts it launches. A session's own spawns, its direct `Agent` calls and
+the agents of each `Workflow` run, are bounded together on the same slot ledger by four hook packs, each running
+`inflight.py` through the kit's `pyrun.sh`:
+
+| pack | event | what it does |
+|---|---|---|
+| `inflight-admit` | `PreToolUse` on `Agent\|Workflow` | reserves the call's slots, or holds the call until they fit |
+| `inflight-launched` | `PostToolUse` on `Workflow` | keys the call's slots to the run its response names |
+| `inflight-start` | `SubagentStart` | counts a starting agent once |
+| `inflight-stop` | `SubagentStop` | returns or clears a stopping agent's slot |
+
+**What a call reserves.** An `Agent` call reserves one slot. A `Workflow` call reserves its harness's cap: the
+largest stage `cap` the roles kit's `handoff.py stage-rows <script>` prints, the most of a stage's agents in
+flight at once. Where the script serves no workflow, the call reserves one slot. Any of its agents past that
+take a fresh slot when they start, so the total is never undercounted. Each slot is owned `session:<session id>`.
+In an act session, the `Workflow` call takes over the reservation the supervisor already made for the act, so
+the act is not reserved twice.
+
+**The arming: `ledger` or `split`.** The ledger needs SubagentStop to fire for every agent, however the agent
+ends. `python inflight.py mode` reads the harness adapter's four rows `subagent-stop`,
+`subagent-stop-owner-stopped`, `subagent-stop-stalled` and `subagent-stop-killed`. All four `yes` gives
+`ledger`. Anything else gives `split`, and so does a row it cannot read. The answer is the one line of the tracked
+`inflight.mode` beside it: `mode --write` writes it, and `mode --check` exits 1 when the file and the rows
+disagree.
+
+| | `ledger` | `split` |
+|---|---|---|
+| direct spawn | admitted while the total plus one stays within the limit | admitted while the session's direct slots stay under `ceil(L / 2)` |
+| `Workflow` call | admitted while the total plus its cap stays within the limit | one live run per session: held while an earlier run has no saved result |
+| harness settings | `L` and `L` | `ceil(L / 2)` and `L - ceil(L / 2)` |
+| an agent's slot | converted at its start, returned at its stop | none: each slot counts as in flight from admission, and a direct agent's stop clears one |
+
+Under `split`, `python policy.py settings --write` renders `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` as the
+direct share and `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` as the rest. The spawn guard's settings rule bounds
+each variable by that share, not by the limit. With no runtime kit, or under `ledger`, both carry the limit.
+
+**The hold.** A call that does not fit is held inside the hook. It is asked again every 2 s for as long as the
+adapter's `hook-hold-seconds` row allows, less 10 s, and it is admitted as soon as it fits. A held call never
+starts over the limit. If it still does not fit when the hold runs out, it is denied with:
+
+```
+admission — waiting · 6 in flight · 0 reserved · limit 6
+inflight — held 590s, hook-hold-seconds less 10s, and the Agent call still waits: 1 slot(s) do not fit
+refusal — inflight-admit · rule held-past-hold · actor driver · remedy the admission queue takes the call over and re-asks once a slot frees
+```
+
+**Releases.** A run's slots are freed when its `Workflow` call's task notification reaches the session's
+transcript. Every pack reads that through `handoff.py run-state`, from a byte cursor kept per session. A
+direct agent's slot is freed when it stops.
+
+**The sweep.** Once per session, a pack finds the harness process it runs under through process-monitor's
+`scope.py --self-chain` and caches its pid and image under `.git/gov/slots/sessions/`. At most once a minute,
+any pack clears every slot of a session whose cached pid no longer runs that image. These slots carry a ttl of
+thirty days, so the supervisor's heartbeat reaper leaves them to this sweep.
+
+`python inflight.py status` prints the ledger, then one line per owner:
+
+```
+inflight — split · 4 in flight · 0 reserved · limit 6
+session:8c1d2e3f-0a1b-4c2d-9e8f-001122334455 · 4 in flight · 0 reserved
+```
+
+`python inflight.py --fixture` runs every case over a scratch repository.
+
 ## Act binding: the named call, the held epoch and the reconcile
 
 An act session, one the supervisor launched with `GOV_SESSION_KIND=act` and `GOV_ACT=<act>`, may make

@@ -1160,15 +1160,35 @@ def check_mirror_text(want, have):
 
 SETTINGS_REL = ".claude/settings.json"
 # The harness's own two concurrency settings: a direct spawn over the first is refused, a Workflow
-# agent over the second queues. Both carry the one limit.
+# agent over the second queues. Both carry the one limit, unless the runtime kit's in-flight ledger
+# reads `split` and the limit divides between them (TOOL-dWellOiledMachine-43 S9).
 SETTINGS_VARS = ("CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS")
+INFLIGHT_MODE_FILE = "inflight.mode"   # the runtime kit's one-line `ledger` or `split`, which inflight.py derives
 
 
-def render_settings(obj, n):
-    """A copy of the parsed settings object `obj` whose `env` sets both SETTINGS_VARS to the limit
-    `n` as a decimal string, every other key and its order kept, `env` created when absent."""
+def derive_settings_values(n):
+    """(direct, workflow), the values SETTINGS_VARS render for the limit `n`: `ceil(n / 2)` and the
+    rest where the runtime kit's `inflight.mode`, found by the inline `resolve_kit_dir` as this kit
+    already reaches that kit's point registry, reads `split`; `n` twice where it reads anything else
+    or no runtime kit resolves (TOOL-dWellOiledMachine-43 S9). WHAT IT DOES NOT CHECK: a limit of 1
+    under `split`, whose Workflow share is 0, a value the spawn guard's rule 7 refuses."""
+    try:
+        kit = resolve_kit_dir("runtime", INFLIGHT_MODE_FILE, Path(__file__).parent)
+        mode = (kit / INFLIGHT_MODE_FILE).read_text(encoding="utf-8").strip()
+    except (LookupError, OSError):
+        mode = ""
+    if mode != "split":
+        return n, n
+    direct = -(-n // 2)
+    return direct, n - direct
+
+
+def render_settings(obj, values):
+    """A copy of the parsed settings object `obj` whose `env` sets SETTINGS_VARS to `values`,
+    `derive_settings_values`' pair, as decimal strings, every other key and its order kept, `env`
+    created when absent."""
     out = dict(obj)
-    out["env"] = {**(out.get("env") or {}), **{v: str(n) for v in SETTINGS_VARS}}
+    out["env"] = {**(out.get("env") or {}), **{v: str(x) for v, x in zip(SETTINGS_VARS, values)}}
     return out
 
 
@@ -1176,7 +1196,9 @@ def cmd_settings(argv):
     """`settings [--write|--check] [<settings-file>]`, run in the repository: both SETTINGS_VARS of
     the settings file in force, resolved as `check-wiring.sh` resolves it: the file named, else
     `GOV_SETTINGS_JSON`, else `.claude/settings.json` under the repository root (TOOL-dGroundRules-21
-    S34), against the limit `resolve` gives for runtime.agents-in-flight at HEAD. The variable steers
+    S34), against the limit `resolve` gives for runtime.agents-in-flight at HEAD, split between them
+    by `derive_settings_values` where the runtime kit's in-flight mode reads `split`, a stale line then
+    ending `· split expects <value>` (TOOL-dWellOiledMachine-43 S9). The variable steers
     only a call naming no file, so the landing's `[[generated]]` row, which names the tracked file,
     never renders elsewhere; a declared `GOV_SETTINGS_JSON` that is not a file refuses, exit 2, as
     `check-wiring.sh` refuses it, never a fallthrough (TOOL-dGroundRules-25 S32). `--check`, the
@@ -1210,12 +1232,14 @@ def cmd_settings(argv):
     except Refusal as exc:
         print(exc, file=sys.stderr)
         return 2
-    env = obj.get("env", {})
-    stale = [v for v in SETTINGS_VARS if env.get(v) != str(n)]
+    env, values = obj.get("env", {}), derive_settings_values(n)
+    want = dict(zip(SETTINGS_VARS, values))
+    stale = [v for v in SETTINGS_VARS if env.get(v) != str(want[v])]
     if mode == "--check":
         for v in stale:
             have = f'"{env[v]}"' if v in env else "absent"
-            print(f"policy: settings · {rel} · env.{v} is {have}, {'.'.join(AGENTS_PATH)} resolves {n}")
+            split = f" · split expects {want[v]}" if want[v] != n else ""
+            print(f"policy: settings · {rel} · env.{v} is {have}, {'.'.join(AGENTS_PATH)} resolves {n}{split}")
         if not stale:
             print(f"policy: settings fresh · {rel}")
         return 1 if stale else 0
@@ -1224,12 +1248,13 @@ def cmd_settings(argv):
         fd, tmp = tempfile.mkstemp(prefix=".settings-", suffix=".tmp", dir=path.parent)
         try:
             with os.fdopen(fd, "wb") as f:
-                f.write((json.dumps(render_settings(obj, n), indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+                f.write((json.dumps(render_settings(obj, values), indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
             os.replace(tmp, path)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)
             raise
-        print(f"policy: settings written · {rel} · both variables at {n}")
+        print(f"policy: settings written · {rel} · " + (f"both variables at {n}" if values == (n, n) else
+              f"the variables at {values[0]} and {values[1]}, the split of {n}"))
     else:
         print(f"policy: settings fresh · {rel}")
     return 0

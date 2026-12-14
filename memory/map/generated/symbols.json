@@ -250,6 +250,11 @@
     {
       "id": "Fixture",
       "kind": "class",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
       "file": "tools/runtime/preflight.py"
     },
     {
@@ -996,6 +1001,11 @@
       "id": "addTarget",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "add_agent_slot",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
     },
     {
       "id": "add_ak_commit",
@@ -11828,6 +11838,11 @@
       "file": "tools/loop/splice.py"
     },
     {
+      "id": "check_split_held",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "check_ssh_keepalive",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -14613,6 +14628,11 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "deriveSettingsBounds",
+      "kind": "function",
+      "file": "tools/roles/spawn-guard.js"
+    },
+    {
       "id": "deriveSidecarPath",
       "kind": "function",
       "file": "tools/unattended/run-lease.js"
@@ -14781,6 +14801,11 @@
       "id": "derive_age",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "derive_agent_run",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "derive_agent_scratch",
@@ -16238,6 +16263,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "derive_harness_pid",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "derive_harness_roles",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -16486,6 +16516,11 @@
       "id": "derive_index_repair",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "derive_inflight_mode",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "derive_injected_breaches",
@@ -18826,6 +18861,11 @@
       "id": "derive_settings",
       "kind": "function",
       "file": "tools/govkit/steps/review_rounds.py"
+    },
+    {
+      "id": "derive_settings_values",
+      "kind": "function",
+      "file": "tools/policy/policy.py"
     },
     {
       "id": "derive_shape_digest",
@@ -23565,6 +23605,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/journal.py"
     },
     {
@@ -24076,6 +24121,11 @@
       "id": "measure_index",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
+    },
+    {
+      "id": "measure_inflight",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "measure_injected",
@@ -26273,6 +26323,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "print_mode",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "print_name_hits",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -26563,6 +26618,11 @@
       "file": "tools/workflows/review_replay.py"
     },
     {
+      "id": "print_self_chain",
+      "kind": "function",
+      "file": "tools/process-monitor/scope.py"
+    },
+    {
       "id": "print_selftests_owed",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -26606,6 +26666,11 @@
       "id": "print_stale_dossiers",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_status",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "print_status",
@@ -30308,6 +30373,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_hold_seconds",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "read_hole_probe",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -30526,6 +30596,11 @@
       "id": "read_inert_kits",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "read_inflight_mode",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "read_info_merge",
@@ -32130,7 +32205,22 @@
     {
       "id": "read_payload",
       "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "read_payload",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "read_payload_id",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "read_payload_transcript",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "read_peer_verdict",
@@ -33813,6 +33903,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "read_run_agents",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "read_run_base",
       "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
@@ -33906,6 +34001,11 @@
       "id": "read_rx_fact",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_saved_result",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "read_sb_run",
@@ -34116,6 +34216,11 @@
       "id": "read_session_file",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "read_session_file",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "read_session_headers",
@@ -34621,6 +34726,11 @@
       "id": "read_stage_calls",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "read_stage_cap",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "read_stage_events",
@@ -36683,6 +36793,11 @@
       "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
+      "id": "remove_agent_slot",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "remove_announcements",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
@@ -36751,6 +36866,11 @@
       "id": "remove_dead_regions",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "remove_dead_session_slots",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "remove_dead_versions",
@@ -36971,6 +37091,11 @@
       "id": "remove_run_state_writes",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "remove_saved_runs",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "remove_scratch",
@@ -38141,6 +38266,11 @@
       "id": "render_adapter_argv",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "render_admission_notice",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "render_affordance_exempt",
@@ -43853,6 +43983,11 @@
       "file": "tools/runtime/session_node.py"
     },
     {
+      "id": "run_admit",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_adopter",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -45110,6 +45245,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/preflight.py"
     },
     {
@@ -45893,6 +46033,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_housekeeping",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_hv_bar",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -46088,6 +46233,11 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "run_kit_verb",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_ladder_terms",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -46116,6 +46266,11 @@
       "id": "run_launch_fixture",
       "kind": "function",
       "file": "tools/runtime/launch.py"
+    },
+    {
+      "id": "run_launched",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_layout",
@@ -46868,6 +47023,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_convert",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_plant_credentials",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -46886,6 +47046,11 @@
       "id": "run_plant_cutoff_none",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_dead_session",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_plant_deleted_conf",
@@ -47046,6 +47211,11 @@
       "id": "run_plant_merge_main",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_plant_mode",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_plant_named",
@@ -47213,6 +47383,11 @@
       "file": "tools/runtime/workspace.py"
     },
     {
+      "id": "run_plant_second_run",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_plant_session",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
@@ -47228,6 +47403,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "run_plant_six",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_plant_skip",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -47241,6 +47421,11 @@
       "id": "run_plant_slots_short",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_split_render",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_plant_stale",
@@ -47276,6 +47461,11 @@
       "id": "run_plant_torn_claim",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_total",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_plant_trust",
@@ -48608,6 +48798,11 @@
       "file": "tools/roles/spawn-guard.test.sh"
     },
     {
+      "id": "run_spawn_hold",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_spawn_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -48678,6 +48873,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "run_start",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "run_step_gate_fixture",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -48701,6 +48901,11 @@
       "id": "run_stop",
       "kind": "function",
       "file": "tools/hooks/format-guard.test.sh"
+    },
+    {
+      "id": "run_stop",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_stop",
@@ -49106,6 +49311,11 @@
       "id": "run_worker",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "run_workflow_up",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_workspace_fixture",
@@ -51399,6 +51609,11 @@
     },
     {
       "id": "set_reservation_act",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "set_reservation_run",
       "kind": "function",
       "file": "tools/runtime/slots.py"
     },
@@ -57603,6 +57818,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_reservation_fields",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
+    },
+    {
       "id": "write_responses",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
@@ -57886,6 +58106,11 @@
       "id": "write_session_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "write_session_file",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "write_session_mail",

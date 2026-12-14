@@ -22,6 +22,10 @@ WHAT THIS CANNOT DO, and it is a limit rather than a bug: a process whose comman
 declared root AND whose ancestry is dead is UNATTRIBUTABLE. The count is reported. On the build
 machine that population was real — a 7.5-hour `sleep 27200` and three `tail -f /tmp/...`.
 
+`python scope.py --self-chain` prints the calling process's own chain, `build_self_chain` over a fresh
+census, one `<winpid>` TAB `<command>` line per process, youngest first; it reads no conf. The runtime
+kit's in-flight ledger runs it to find the harness a hook runs under (TOOL-dWellOiledMachine-43 §8 F5).
+
 EXIT CODES, because three outcomes shared one integer until they were written down here:
 
   0  the question was answered — for `--check-conf`, the declared roots admit live work.
@@ -280,8 +284,27 @@ def build_self_chain(rows, winpid):
     return chain
 
 
+def print_self_chain(census):
+    """`--self-chain` (TOOL-dWellOiledMachine-43 §8 F5): the calling process and its ancestors over
+    `build_self_chain`, one `<winpid>` TAB `<command>` line each, youngest first, so the process itself
+    leads and the oldest ancestor ends; a tab or line break in a command prints as a space. It reads no
+    conf: the chain is a property of the tree, not of any declared root."""
+    rows, _counts = census.scan_processes(os.environ.get("PROCMON_BACKEND", ""))
+    by_win = {r["winpid"]: r for r in rows}
+    for pid in sorted(build_self_chain(rows, os.getpid()), key=lambda p: (by_win[p]["age_s"], p)):
+        command = re.sub(r"[\t\r\n]", " ", str(by_win[pid].get("command") or ""))
+        print("%d\t%s" % (pid, command))
+    return 0
+
+
 def main(argv):
     import census
+    if "--self-chain" in argv:
+        try:
+            return print_self_chain(census)
+        except (ScopeRefused, census.CensusRefused) as exc:
+            sys.stderr.write("scope: REFUSED — %s\n" % exc)
+            return 1
     root_dir = os.environ.get("PROCMON_ROOT", os.getcwd())
     try:
         roots = load_conf(root_dir)

@@ -1,0 +1,18 @@
+{
+  "name": "inflight-admit",
+  "purpose": "holds a direct or Workflow spawn until the session's agents in flight leave room under the limit",
+  "event": "PreToolUse",
+  "matcher": "Agent|Workflow",
+  "marker": "inflight.py",
+  "hook_path": "{here}/pyrun.sh",
+  "interpreter": "bash",
+  "args": ["inflight.py", "admit"],
+  "owner": "runtime",
+  "class": "refuse",
+  "failure": "open",
+  "budget-ms": 600000,
+  "key": "runtime.agents-in-flight",
+  "refusal": [
+    {"rule": "held-past-hold", "remedy": "the admission queue takes the call over and re-asks once a slot frees", "actor": "driver"}
+  ]
+}

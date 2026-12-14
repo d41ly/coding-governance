@@ -16,6 +16,15 @@ turnstile claims its beacons, holding one-line files: `res` (its reservation's i
 slot directory with no `nonce` is an unfinished claim and is counted. Every slot present is in flight; the ones
 whose `agent` reads `-` are reserved.
 
+THE IN-FLIGHT LEDGER'S SLOTS (TOOL-dWellOiledMachine-43, `inflight.py`) are the same directories, owned
+`session:<session id>` and keyed by run `call:<tool use id>` until a Workflow call's run is known, `run:<run id>`
+after. `add_agent_slot` converts one reserved slot of a run by writing the agent's id, taking the slot's `claim`
+file with an exclusive create so two starts never convert one slot; with none to convert it claims a fresh slot,
+reservation `fresh-<hex>`, past the limit if it must. `remove_agent_slot` returns a converted slot of a `res-`
+reservation to it, `agent` back to `-`, and clears a direct or fresh one. A direct call's slot carries `type`,
+its `subagent_type`. These slots carry SESSION_SLOT_TTL, longer than any session, so `remove_stale_slots` leaves
+them to the in-flight ledger's own sweep, keyed to the session's liveness.
+
 THE LIMIT is `runtime.agents-in-flight`, read once per reserve through the policy kit's `get`, run as a bounded
 process found by `launch.resolve_kit_dir`, since a kit imports no sibling kit; on `get`'s refusal, or with no
 policy kit, the read takes the catalogue default and prints the refusal's line.
@@ -49,6 +58,10 @@ LIMIT_KEY = "runtime.agents-in-flight"
 LIMIT_DEFAULT = 6        # the policy kit's catalogue default for LIMIT_KEY
 BOUND = 120              # seconds the policy kit's `get` may take
 RESERVED = "-"           # an `agent` no agent has claimed yet
+FRESH = "fresh-"         # the reservation prefix of a slot an agent claimed with none to convert
+# The ttl of a session's slots (TOOL-dWellOiledMachine-43 §8 F7): thirty days, past any session's length, so the
+# heartbeat reaper never clears a quiet session's slot and inflight.py's liveness sweep does.
+SESSION_SLOT_TTL = 30 * 24 * 3600
 
 
 class SlotsShort(Exception):
@@ -203,6 +216,68 @@ def set_reservation_act(ledger, res, act, pid) -> int:
             for name, value in (("owner", f"act:{act}"), ("run", f"act:{act}"), ("pid", pid)):
                 write_slot_file(d, name, value)
             n += 1
+    return n
+
+
+def set_reservation_run(ledger, res, run) -> int:
+    """TOOL-dWellOiledMachine-43 S2, S4: `run` as the run of every slot of `res` -> the slots written."""
+    n = 0
+    for _k, d in read_slot_dirs(ledger):
+        if read_slot_file(d, "res") == res:
+            write_slot_file(d, "run", run)
+            n += 1
+    return n
+
+
+def add_agent_slot(ledger, owner, run, agent, pid, ttl, match=None) -> str:
+    """TOOL-dWellOiledMachine-43 S5: count `agent` once -> the name of the slot it holds. The first reserved slot
+    whose run is `run`, or for a direct agent, `run` None, whose run is a `call:`, and with `match` whose files
+    hold its values, its `claim` taken by an exclusive create, gets `agent` written; with none, a fresh slot at
+    the first free index, past the limit if it must, since a start cannot be refused, owned `owner` under
+    reservation `fresh-<hex>`, its run `run` or `direct`."""
+    ledger = pathlib.Path(ledger)
+    for _k, d in read_slot_dirs(ledger):
+        held = read_slot_file(d, "run")
+        if (held != run if run else not held.startswith("call:")) or read_slot_file(d, "agent") != RESERVED \
+                or not read_slot_file(d, "nonce"):
+            continue
+        if match and any(read_slot_file(d, name) != value for name, value in match.items()):
+            continue
+        try:
+            os.close(os.open(d / "claim", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except OSError:   # another start converted it first, or it was removed under us
+            continue
+        write_slot_file(d, "agent", agent)
+        return d.name
+    ledger.mkdir(parents=True, exist_ok=True)
+    k, res = 0, FRESH + secrets.token_hex(6)
+    while True:
+        k += 1
+        slot = ledger / f"slot.{k}"
+        try:
+            slot.mkdir()
+        except FileExistsError:
+            continue
+        write_slot_claim(slot, res, owner, run or "direct", pid, ttl)
+        os.close(os.open(slot / "claim", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        write_slot_file(slot, "agent", agent)
+        return slot.name
+
+
+def remove_agent_slot(ledger, agent) -> int:
+    """TOOL-dWellOiledMachine-43 S6: the slot `agent` holds -> 1 where found. A converted slot of a `res-`
+    reservation keyed to a run goes back to it, `agent` `-` and its `claim` dropped, since the run may start more
+    agents; a direct call's or a fresh slot is cleared, nonce-guarded."""
+    n = 0
+    for _k, d in read_slot_dirs(ledger):
+        if read_slot_file(d, "agent") != agent:
+            continue
+        if read_slot_file(d, "res").startswith("res-") and read_slot_file(d, "run").startswith("run:"):
+            write_slot_file(d, "agent", RESERVED)
+            (d / "claim").unlink(missing_ok=True)
+            n += 1
+        else:
+            n += remove_guarded(d, lambda s: read_slot_file(s, "agent") == agent)
     return n
 
 
