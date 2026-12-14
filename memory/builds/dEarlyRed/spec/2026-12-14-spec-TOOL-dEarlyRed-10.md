@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-14-build-TOOL-dEarlyRed-10-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyRed-10-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-TOOL-dEarlyRed-10-deviation-17.md](../build/2026-12-14-build-TOOL-dEarlyRed-10-deviation-17.md) | deviation | — |
+| [2026-12-14-build-TOOL-dEarlyRed-10-widen-10.md](../build/2026-12-14-build-TOOL-dEarlyRed-10-widen-10.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyRed-8-spec-brief.md) | research | TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 |
 
 <!-- /gen:spec-records -->
