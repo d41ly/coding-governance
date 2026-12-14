@@ -20,3 +20,4 @@ the verb do not exist, and the `.githooks/pre-commit.test.sh` selection arm, red
 - AC5 — `measure-cutoffs` — its stdout and stderr at this pass were byte-identical to the base's, 41 rows (PINNED, 2026-12-14) and no stderr line.
 - AC6 — `time` — the verb's real time over the real index was 0.404 s on its first run, then 0.272 s, 0.264 s and 0.278 s; the bound is one second.
 - AC7 — `cutoff-dates` — the grep names line 272 of `tools/memory-tree/README.md` and lines of `help/commit-checks.md`; `commit-checks` names the index line of `help/README.md`.
+- seen-red — `ratchet selftest` — red `527e0c25c` — green `f2500596a` — `ratchet.py --fixture --plant cutoff-row` run directly: on the base it exits 2, no such plant and no `cutoff-dates` verb; restored, it passes 8 checks

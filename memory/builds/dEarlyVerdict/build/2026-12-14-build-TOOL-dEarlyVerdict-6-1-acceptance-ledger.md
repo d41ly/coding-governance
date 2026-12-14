@@ -23,3 +23,4 @@ red on the base, whose hook has no such block.
 - AC5 — `check_staged_names` — `time` over AC2's probe measured real 0.289 s, 0.305 s and 0.379 s, and 0.501 s on the first, cold run: under one second.
 - AC6 — `check_staged_names` — `<probe>` holding the blob at `cb7b7019c` exited 1 naming `git`, `commits`, `remap_text`, `remap` and `one`, `6 definition(s) added · 5 offender(s)`.
 - AC7 — `tools/lexicon/README.md` — `git grep -n -e '--staged' -- tools/lexicon/README.md` printed lines 448 and 450; `git grep -n 'lexicon' -- help/commit-checks.md` printed lines 46, 50 and 60; `lexicon.py --help` exited 2 with a usage block naming `--staged -- <path>...`.
+- seen-red — `lexicon selftest` — red `527e0c25c` — green `f2500596a` — a slow suite's arm observed by a direct check: a staged build instrument defining `frobnicate_rows`, graded by the base's `lexicon.py --staged`, exits 2, no such mode; by this build's, it exits 1 naming the offender
