@@ -30,3 +30,4 @@ of its breaks.
 - AC15 — `gotchas.py --for-paths` over the checker and its test — named all five classes.
 - AC16 — `memory/builds/dReboundCard/BACKLOG.md` — holds TOOL-dReboundCard-7 and TOOL-dReboundCard-8.
 - AC17 — `git grep "git add -- '" -- help/orientation-card.md` — printed the help sentence naming `prompts/`.
+- seen-red — `manifest-check self-test` — red `e2b506d8` — green `30651640` — this build's new arms observed by direct check, a slow suite held without the owner's opt-in: each arm's row run against the checker at e2b506d8 and under its staged break read red, and at 30651640 green
