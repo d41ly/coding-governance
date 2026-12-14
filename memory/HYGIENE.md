@@ -855,7 +855,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-64 kinds · 29 purposes pending
+65 kinds · 29 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -915,6 +915,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `shape-run` | `record.shape-run` | `memory/builds/*/build/*-build-*-shape-run-*.md` | `gov_record.py new shape-run` | — | `gov-architect`, `gov-planner` | `shape-run records (each record equals its review line)` | one review exit's review-shape line as typed fields, compared back to that line by shape_run.py |
 | `code` | `record.code` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/playbook/code_record.py` | — | — | `code record` | what a tree's code defines, calls, invokes and registers, derived per blob and cached by tree hash |
 | `request-records` | `record.request-records` | `<git-common-dir>/requests/*` | `request.py` | — | — | `record-kinds` | — |
+| `intake` | `record.intake` | `<git-common-dir>/requests/*.intake` | `intake.py` | — | — | `runtime selftest` | one receipt per owner prompt the intake hook writes, beside the prompt's redacted, capped text |
 | `session-registry` | `record.session-registry` | `<git-common-dir>/procmon/*` | `tether.py` | — | — | `record-kinds` | — |
 | `lander-marker` | `record.lander-marker` | `<git-common-dir>/push-main-active` | `push-main.sh` | — | — | `record-kinds` | — |
 | `return-check` | `record.return-check` | `<git-common-dir>/return-check/*` | `return-check.sh` | — | — | `record-kinds` | the SubagentStop return check's per-agent attempts and verdict, bounding a re-run at roles.retries |
