@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 189 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · workflow-scripts: 15 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 191 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -459,6 +459,7 @@ Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · 
 | `observation-before-the-last-fold-of-the-same-commit.md` | build-method |
 | `observed-by-claim-no-arm-discharges.md` | review-harnesses |
 | `off-switch-leaves-new-output-standing.md` | policy |
+| `one-crlf-line-sets-the-whole-file-ending.md` | memory-tree-hygiene |
 | `one-run-claim-recorded-as-agreed.md` | build-method |
 | `one-value-field-records-a-mixed-outcome.md` | build-method |
 | `orchestrator-hand-off-owed-a-disposition.md` | unattended-stops |
@@ -479,6 +480,7 @@ Inventories: gate-legs: 234 · kits: 20 · git-hooks: 4 · harness-hooks: 17 · 
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |
 | `rate-quoted-without-its-denominator.md` | build-method |
 | `read-allowlist-admits-a-writing-option.md` | review-harnesses |
+| `record-address-trusted-over-its-file-name.md` | memory-tree-hygiene |
 | `record-citing-a-foreign-id-defines-or-orphans-it.md` | memory-tree-hygiene |
 | `record-file-read-by-line-position.md` | run-gates-turnstile |
 | `record-omits-a-figure-its-spec-names.md` | review-harnesses |

@@ -242,3 +242,4 @@ memory/builds/aMendedHold/README.md	bound	1	5fb2e0e47d9d0a642e878ac496dfa5d490b0
 memory/builds/aLoweredFloor/README.md	bound	1	33ca56dfda9e2246f5ac8cd5d11d37baf15c0dbb	seeded
 memory/builds/aHonedLegs/README.md	bound	1	958edb8a078349862f3499565dfee0c51ab8b361	seeded
 memory/builds/dFreeFlow/README.md	bound	1	63edb29943ede84586ecdb70bdff7ed5e297f8d8	seeded
+memory/builds/dQuickFold/README.md	bound	1	e99e8bac3b23eceb0fe342cd86ce8634c762a9d1	seeded
