@@ -1,6 +1,6 @@
 # KICK-dReboundCard-2 — `--card --rebind` re-points a stored card's tree cell and READY line to the tree the verb runs in
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 2
 
 <!-- gen:spec-records -->
 
