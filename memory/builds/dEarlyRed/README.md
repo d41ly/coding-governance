@@ -73,28 +73,31 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 7 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 10 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9 TOOL-dEarlyRed-10
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-dEarlyRed-1 — the pass-leg runner runs the shell-role and spawn-idiom scans over the pass's own shell files, so growth past a row reds at the pass](spec/2026-12-14-spec-TOOL-dEarlyRed-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-10 — gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail](spec/2026-12-14-spec-TOOL-dEarlyRed-10.md) | — | 1 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-2 — the roles suite's inherited reds: two roster lines within the 200 cap, arm 31's tag count read from the catalogue it grades, and ac4b and ac6a diagnosed](spec/2026-12-14-spec-TOOL-dEarlyRed-2.md) | — | 2 | CLOSED | rev-2 | 2026-12-14 |
 | [TOOL-dEarlyRed-3 — kit suites swept for literal counts of tree facts, each derived or filed, and the class left-shifted as a gotcha](spec/2026-12-14-spec-TOOL-dEarlyRed-3.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-4 — gate-guard admits a touched kit's slow suite at VERIFYING by writing the session's grant for that suite alone](spec/2026-12-14-spec-TOOL-dEarlyRed-4.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-5 — the attributed bar reads a per-leg verdict cached at R's sha by a bar that ran there, and labels a red INHERITED without a re-run](spec/2026-12-14-spec-TOOL-dEarlyRed-5.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-6 — the as-built view's head drops its deviation-record count, so a record that amends no clause changes no byte of another build's folder](spec/2026-12-14-spec-TOOL-dEarlyRed-6.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [TOOL-dEarlyRed-7 — one shipped replay verb: a tree-preserving rewrite of a branch that edits one commit's trailer, then a hash remap of the records that skips the frozen ones by rule](spec/2026-12-14-spec-TOOL-dEarlyRed-7.md) | — | 2 | CLOSED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-8 — a cached hit at R judges a silent red leg as a live R run does, so it reads DEAD PROBE and never INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-8.md) | — | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyRed-9 — an attribution cache entry is admitted only when the run record that earned it still vouches for it, so a planted entry cannot pass an own regression as INHERITED](spec/2026-12-14-spec-TOOL-dEarlyRed-9.md) | — | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
 Records: 47 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dEarlyRed-1 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7.
+Ids no `spec-audit` record has ever named: TOOL-dEarlyRed-1 TOOL-dEarlyRed-10 TOOL-dEarlyRed-2 TOOL-dEarlyRed-3 TOOL-dEarlyRed-4 TOOL-dEarlyRed-5 TOOL-dEarlyRed-6 TOOL-dEarlyRed-7 TOOL-dEarlyRed-8 TOOL-dEarlyRed-9.
 
-Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 10 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
