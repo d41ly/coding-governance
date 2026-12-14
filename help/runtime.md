@@ -1371,7 +1371,7 @@ A request can reach a machine with no owner session to type it: as an `intake` m
 mailbox, sent by a session that does not hold the build's lease, or filed by a cadence item. Each still
 gets an intake record, in the same `<key>.md` and `<key>.intake`, its receipt marking where it came from.
 
-Three origins write receipts, and only two can ratify: `origin=hook` ratifies, `origin=mailbox` ratifies only when its `proof` names a request ref whose owner-binding proof checks, and `origin=cadence` never ratifies.
+Three origins write receipts, and only two can ratify: `origin=hook` ratifies, `origin=mailbox` ratifies only when its `proof` is its own content key and names a request ref whose owner-binding proof checks, and `origin=cadence` never ratifies.
 
 ```text
 origin=hook session=6c1e… received-utc=… redacted=0 bytes=412 capped=no                     ratifies
@@ -1395,6 +1395,9 @@ reason on stderr. A hook receipt ratifies because the pack writes one only for a
 reads `owner: yes`. A mailbox receipt ratifies only through `unattended.sh --request-check <proof>`, the
 check a claiming machine runs on the request ref, so a request an act proposes, whose session can never
 publish a proof, stays unratified. A proof whose fetch fails reads as not ratifying, with the reason.
+The proof must also be the receipt's own key: a mailbox message carrying an owner's published request
+verbatim ratifies, and one carrying other words under that request's ref does not, its reason
+`intake — <key> · does not ratify · mailbox · proof names <other key>`.
 
 **Where an unratified request goes.** `placement.py check` refuses every disposition but `breakpoint`
 and `ask` for a request whose intake holds receipts and none ratifies, printing `placement: refused —

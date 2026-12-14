@@ -39,7 +39,8 @@ THE OTHER ORIGINS (TOOL-dWellOiledMachine-27). A request that reaches no owner s
 `origin=cadence filer=<item tag>`, then the four cells every receipt carries; a mailbox message already filed is
 refused by its id, exit 2. The loop kit's position engine files each open `intake` mail row this way. `ratifies`
 asks `check_intake_ratifies` of each receipt: a `hook` receipt ratifies; a `mailbox` one only where its `proof`
-names a request ref the unattended driver's `--request-check` proves; a `cadence` one never. The placement check
+is its own record's key, never another request's (TOOL-dWellOiledMachine-76), and names a request ref the
+unattended driver's `--request-check` proves; a `cadence` one never. The placement check
 admits only a `breakpoint` or an `ask` for a request whose intake holds no ratifying receipt.
 
 WHAT IT DOES NOT CHECK: the dispatcher's refusal itself, which the dispatcher's fixture observes; and the
@@ -262,8 +263,9 @@ def run_request_check(key, repo):
 def check_intake_ratifies(receipt, repo):
     """S3 (TOOL-dWellOiledMachine-27): why `receipt` does not ratify its request, or None where it does. A `hook`
     receipt ratifies, written only for a session whose binding reads `owner: yes`; a `mailbox` receipt only where
-    its `proof` names a request ref whose owner-binding proof `unattended.sh --request-check` proves; a `cadence`
-    receipt, and any other, never."""
+    its `proof` is the key of the intake record that files it, so the request ref proves this text and never a
+    borrowed one (TOOL-dWellOiledMachine-76 S1), and `unattended.sh --request-check` proves that ref's
+    owner-binding proof; a `cadence` receipt, and any other, never."""
     origin = receipt.get("origin")
     if origin == "hook":
         return None
@@ -272,6 +274,10 @@ def check_intake_ratifies(receipt, repo):
     proof = receipt.get("proof", "none")
     if not KEY_RE.fullmatch(proof):
         return "the mailbox receipt names no request ref as its proof"
+    # the record's key is its file's stem, which `write_intake` derived from the text: one compare, no re-hash
+    own = read_filed_message(receipt.get("message"), repo)
+    if own != proof:
+        return f"does not ratify · mailbox · proof names {proof}"
     try:
         rc, line = run_request_check(proof, repo)
     except LookupError as exc:
@@ -623,6 +629,31 @@ def run_case_proof(plant):
         fx.remove()
 
 
+def run_case_borrowed_proof(plant):
+    """TOOL-dWellOiledMachine-76 AC1: a mailbox intake whose text differs from a published owner request and whose
+    `proof` names that request's valid ref does not ratify; the owner's own intake, the ref's liveness, does."""
+    fx = Fixture(None)
+    try:
+        owner_text, borrowed_text = "please land dFoo, the owner's words", "open dBar, other words"
+        owner_key = derive_intake_key(owner_text)
+        fx.run_verb("file", "--origin", "mailbox", "--message", "m-31", "--sender", "9a2b-sender", "--tag", "b",
+                    "--proof", owner_key, stdin=owner_text)
+        write_request_ref(fx, owner_key)
+        owned = fx.run_verb("ratifies", owner_key)
+        rc, said = fx.run_verb("file", "--origin", "mailbox", "--message", "m-32", "--sender", "act-0a1b2c3d4e5f",
+                               "--tag", "a", "--proof", owner_key, stdin=borrowed_text)
+        key = read_filed_key(said)
+        r, s = fx.run_verb("ratifies", key)
+        return [("AC1 the owner's request ref checks: its own intake ratifies · mailbox",
+                 owned == (0, f"intake — {owner_key} · ratifies · mailbox\n"), owned),
+                ("AC1 other words under that ref print does not ratify · mailbox · proof names it, exit 1",
+                 rc == 0 and key not in ("none", owner_key) and r == 1
+                 and f"intake — {key} · does not ratify · mailbox · proof names {owner_key}\n" in s + fx.err,
+                 (rc, said, r, s, fx.err))]
+    finally:
+        fx.remove()
+
+
 def run_case_act_proposes(plant):
     """TOOL-dWellOiledMachine-27 AC3: an `intake` an act session posted proposing a new build: no proof, so it does
     not ratify, and the loop kit's `placement.py check` refuses a `new` placement for it, never a `breakpoint` one
@@ -737,20 +768,21 @@ def run_case_intake_keys(plant):
 
 CASE_RUNS = {"owner": run_case_owner, "secret": run_case_secret, "oversize": run_case_oversize, "act": run_case_act,
              "unbound": run_case_unbound, "unwritable": run_case_unwritable, "origins": run_case_origins,
-             "proof": run_case_proof, "act-proposes": run_case_act_proposes, "drain": run_case_drain,
-             "intake-keys": run_case_intake_keys}
+             "proof": run_case_proof, "borrowed-proof": run_case_borrowed_proof, "act-proposes": run_case_act_proposes,
+             "drain": run_case_drain, "intake-keys": run_case_intake_keys}
 # Each case's planted break, the arm's red: the text rewritten on a repeat, the redaction skipped, the cap skipped,
 # the binding check skipped; TOOL-dWellOiledMachine-27's: a receipt written with no origin, a forged proof accepted,
-# the native row missing.
+# the native row missing; TOOL-dWellOiledMachine-76's: a ratification that checks only the named ref.
 PLANTS = {"rewrite-repeat": "owner", "skip-redaction": "secret", "skip-cap": "oversize", "skip-binding": "act",
-          "no-origin": "origins", "accept-forged": "proof", "drop-native-row": "intake-keys"}
+          "no-origin": "origins", "accept-forged": "proof", "drop-native-row": "intake-keys",
+          "check-named-ref-only": "borrowed-proof"}
 
 
 @contextlib.contextmanager
 def set_plant(plant):
     g = globals()
     saved = {n: g[n] for n in ("write_intake_text", "INTAKE_CAP_BYTES", "read_session_owner", "render_receipt",
-                               "run_request_check")}
+                               "run_request_check", "check_intake_ratifies")}
     scan = redaction.scan_secrets
     if plant == "rewrite-repeat":
         def write_always(path, stored):
@@ -767,6 +799,14 @@ def set_plant(plant):
         g["render_receipt"] = lambda fields: saved["render_receipt"]({k: v for k, v in fields.items() if k != "origin"})
     elif plant == "accept-forged":
         g["run_request_check"] = lambda key, repo: (0, f"request — {key} · proven")
+    elif plant == "check-named-ref-only":   # 27 S3 alone: any proven ref ratifies, whatever text it proves
+        def check_named_ref_only(receipt, repo):
+            proof = receipt.get("proof", "none")
+            if receipt.get("origin") != "mailbox" or not KEY_RE.fullmatch(proof):
+                return saved["check_intake_ratifies"](receipt, repo)
+            rc, line = run_request_check(proof, repo)
+            return None if rc == 0 else line
+        g["check_intake_ratifies"] = check_named_ref_only
     try:
         yield
     finally:

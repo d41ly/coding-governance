@@ -70,8 +70,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   five of them under the planted break each reds on (TOOL-dWellOiledMachine-53 AC1-AC7).
 - `beat.py fixture`: the node beat's three cases over a scratch node home, each under the planted break it reds on
   (TOOL-dWellOiledMachine-52 AC1-AC3).
-- `intake.py fixture`: the intake record's eleven cases over scratch repositories, seven of them under the planted
-  break each reds on (TOOL-dWellOiledMachine-4 AC1-AC4, TOOL-dWellOiledMachine-27 AC1-AC5).
+- `intake.py fixture`: the intake record's twelve cases over scratch repositories, eight of them under the planted
+  break each reds on (TOOL-dWellOiledMachine-4 AC1-AC4, TOOL-dWellOiledMachine-27 AC1-AC5,
+  TOOL-dWellOiledMachine-76 AC1 AC2).
 - `ratify.py fixture`: the ratification witness's five cases over scratch repositories, four of them under the planted
   break each reds on; a fallback's own command reads `owed` until the loop kit's `disposition` verb lands
   (TOOL-dWellOiledMachine-5 AC1-AC5).
@@ -1381,7 +1382,8 @@ def test_intake():
     repeat, the redaction skipped, the cap skipped, the binding check skipped. TOOL-dWellOiledMachine-27 AC1-AC5: the
     mailbox and cadence origins filed, a forged proof refused, an act's proposal placed nowhere but a breakpoint or an
     ask, the interim root drained, the intake-key class; red against a receipt with no origin, a forged proof
-    accepted and the native row missing."""
+    accepted and the native row missing. TOOL-dWellOiledMachine-76 AC1 AC2: other words under an owner's proven
+    ref refused, the verbatim request ratifying; red against a ratification that checks only the named ref."""
     def run_intake(*args):
         p = subprocess.run([sys.executable, str(HERE / "intake.py"), "fixture", *args], cwd=HERE, env=SCRATCH_ENV,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
@@ -1391,7 +1393,8 @@ def test_intake():
           rc == 0 and "intake: PASS — 0 failed" in out and "intake: FAIL" not in out, (rc, out[-1200:]))
     for plant, case in (("rewrite-repeat", "owner"), ("skip-redaction", "secret"), ("skip-cap", "oversize"),
                         ("skip-binding", "act"), ("no-origin", "origins"), ("accept-forged", "proof"),
-                        ("drop-native-row", "intake-keys")):   # the last three TOOL-dWellOiledMachine-27 AC1 AC2 AC5
+                        ("drop-native-row", "intake-keys"),    # those three TOOL-dWellOiledMachine-27 AC1 AC2 AC5
+                        ("check-named-ref-only", "borrowed-proof")):   # TOOL-dWellOiledMachine-76 AC1 AC2
         rc, out = run_intake("--case", case, "--plant", plant)
         check(f"4 intake.py fixture --case {case} reds under --plant {plant}, exit 1",
               rc == 1 and f"intake: FAIL · {case} · " in out, (rc, out[-800:]))
