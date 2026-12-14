@@ -260,7 +260,8 @@ Two parts of the lane run whatever the key reads, because they grade history and
 The commit grader's limits pass grades every commit carrying the trailer and prints one
 `red-fix limits · graded <n>` line per graded population on every run, `graded 0` included. The
 join grades every `Red-fix:` commit against its record and prints its summary line on every run.
-With the key `off` both still print, and both can still red.
+With the key `off` both still print, and both can still red. The `seen red-fix` verb and the
+close's reading of it ignore the key too: a red-fix record already in the range is graded either way.
 
 ## What it does not check
 
