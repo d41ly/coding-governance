@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-117-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-117-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-117-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-117-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-117-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-117-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-117-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-117-spec-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
