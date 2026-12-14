@@ -588,3 +588,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T08:12:11Z rescope · item retire TOOL-dLinkedLibrary-97 · reason rev-2: unit 96 at rev-4 builds no decode walk for its decode table to close; run_git's universal-newline fold is the reading unit 93 chose
 
 2026-12-14T08:12:13Z rescope · item retire TOOL-dLinkedLibrary-98 · reason rev-2: unit 96 at rev-4 builds no raw read to observe; on the census route a blob with or without its CRs reads the same rows
+
+2026-12-14T08:23:47Z brief · item TOOL-dLinkedLibrary-96 · reason 2503a2cf2487 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-96-build-brief.md
