@@ -37250,6 +37250,11 @@
     {
       "id": "render_annotation_index",
       "kind": "function",
+      "file": "tools/codebase-map/map_lib.py"
+    },
+    {
+      "id": "render_annotation_index",
+      "kind": "function",
       "file": "tools/memory-tree/annotations.py"
     },
     {

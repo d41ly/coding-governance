@@ -2180,7 +2180,7 @@ def test_gate_coverage_passes_a_customised_gate(tmp: Path):
     """
     customised = ('# a project comment the template does not have\n'
                   'fresh = {gen_dir / "inventories.json": x, gen_dir / "MAP.md": y,\n'
-                  '         gen_dir / "CARDS.md": z}\n'
+                  '         gen_dir / "CARDS.md": z, gen_dir / "annotations.json": w}\n'
                   'CONDITIONAL_TIERS = [\n'
                   '    ("symbol", "all_symbols", "symbols.json", "render_symbols_json"),\n'
                   ']\n'
