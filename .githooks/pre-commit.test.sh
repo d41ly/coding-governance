@@ -351,7 +351,7 @@ echo 2 >> README.md; git add README.md
 out=$(git commit -q -m readme 2>&1); rc=$?
 case "$out" in *"frozen-spec"*) r=1 ;; *) r=$rc ;; esac
 ck "AC6 a commit staging only README.md prints no frozen-spec edit line" "$r" 0
-mkdir -p "tools/$mt" tools/lib .githooks; cp "$repo_src/$resolver" tools/lib/
+lb=lib; mkdir -p "tools/$mt" "tools/$lb" .githooks; cp "$repo_src/$resolver" "tools/$lb/"
 printf 'GOV_KITROOT=tools\n' > .githooks/gate-env.sh
 for ex in 1 2; do
   printf 'import sys\nprint("FROZEN RAN", *sys.argv[1:])\nsys.exit(%s)\n' "$ex" > "tools/$mt/$dj"
