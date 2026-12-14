@@ -532,3 +532,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-13T23:20:46Z dispatch · item 796ff9f7 TOOL-dLinkedLibrary-79 · reason tools/memory-tree/adopt_program.py help/adopt.md memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-79.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-79-acceptance-ledger.md
 
 2026-12-13T23:28:48Z dispatch · item 796ff9f7 TOOL-dLinkedLibrary-80 · reason tools/lib/resolve-python.test.sh tools/govkit/steps/retire_reuse_lookup.py memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-80.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-80-acceptance-ledger.md
+
+2026-12-14T00:38:31Z brief · item TOOL-dLinkedLibrary-81 · reason ffd0691cf7bb memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-81-build-brief.md
