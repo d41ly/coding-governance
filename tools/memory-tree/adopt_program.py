@@ -292,8 +292,9 @@ def read_ci_jobs(text, path) -> list:
     `<form>` `expression` for `${{` or a scalar and the item's first key otherwise; within a block the first item in
     file order giving a reason names it (TOOL-dLinkedLibrary-81). A value on the key's line opening `[` or `{`, or a
     list item opening one after its dash, reads `<form>` `flow`, and a value that is `[]` or `{}` declares no
-    variable and refuses nothing (TOOL-dLinkedLibrary-88)."""
-    lines =[ln.rstrip() for ln in text.replace("\r\n", "\n").split("\n")]
+    variable and refuses nothing (TOOL-dLinkedLibrary-88). One leading U+FEFF is dropped before the one split, so a
+    BOM-led first line keeps its column-0 key in every dialect (TOOL-dLinkedLibrary-90 S1)."""
+    lines =[ln.rstrip() for ln in text.removeprefix("﻿").replace("\r\n", "\n").split("\n")]
     azure = path.endswith("azure-pipelines.yml")
 
     def read_indent(ln):
@@ -1356,6 +1357,23 @@ FX_CI_APPLIED_BLOCKS = {
     "TOOL-dLinkedLibrary-88 AC5": (
         "azure-pipelines.yml", "variables: {}\n" + FX_CI_AZURE_PLAIN_JOBS,
         {"publish": "importable", "test": "importable"})}
+#: a CI file opening with U+FEFF and ending every line with CR LF, one per dialect, its first line a key that
+#: refuses or holds every job, each case the whole file of a scratch tree of its own at its path, and the `State`
+#: each job reads (TOOL-dLinkedLibrary-90 S3)
+FX_CI_BOM_TREES = {
+    "TOOL-dLinkedLibrary-90 AC1": (
+        ".gitlab-ci.yml", "﻿before_script: [npm publish]\r\ntest:\r\n  script:\r\n    - npm test\r\n"
+                          "lint:\r\n  script:\r\n    - npm run lint\r\n",
+        {"test": "refused: npm publish", "lint": "refused: npm publish"}),
+    "TOOL-dLinkedLibrary-90 AC2": (
+        "azure-pipelines.yml", "﻿extends:\r\n  template: base.yml\r\njobs:\r\n- job: test\r\n  steps:\r\n"
+                               "  - script: npm test\r\n",
+        {"test": "refused: opaque step extends base.yml"}),
+    "TOOL-dLinkedLibrary-90 AC3": (
+        ".github/workflows/release.yml", "﻿jobs:\r\n  release:\r\n    permissions:\r\n      contents: read\r\n"
+                                         "    steps:\r\n      - run: npm publish\r\n  test:\r\n    permissions:\r\n"
+                                         "      contents: read\r\n    steps:\r\n      - run: npm test\r\n",
+        {"release": "refused: npm publish", "test": "importable"})}
 FX_TREE ={".eslintrc.json": "{}\n",
            ".github/workflows/ci.yml": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
                                        "    permissions:\n      contents: read\n    steps:\n"
@@ -1538,7 +1556,8 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     rows its jobs, so no header document is graded as a job; and TOOL-dLinkedLibrary-79 AC1 to AC3,
     TOOL-dLinkedLibrary-81 AC1 to AC3, TOOL-dLinkedLibrary-82 AC1 and AC2, TOOL-dLinkedLibrary-87 AC1 and AC2 and
     TOOL-dLinkedLibrary-88 AC1 to AC3 and AC5, each case of `FX_CI_APPLIED_BLOCKS` a
-    whole-file scratch tree of its own at its path."""
+    whole-file scratch tree of its own at its path; and TOOL-dLinkedLibrary-90 AC1 to AC3, each case of
+    `FX_CI_BOM_TREES` one too."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
     by = {r["fields"].get("Practice"): r["fields"].get("State") for r in read_build_records(a, FX_BUILD, "census")}
     want = {k: v for states in FX_CI_STATES.values() for k, v in states.items()}
@@ -1568,6 +1587,7 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
     trees.update({case: (".gitlab-ci.yml", text, states)   # the header written first, so each case is the whole file
                   for case, (text, states) in FX_CI_HEADERS.items()})
     trees.update(FX_CI_APPLIED_BLOCKS)
+    trees.update(FX_CI_BOM_TREES)
     for case, (path, text, states) in trees.items():
         b = write_fixture(top / case.replace(" ", "-"), {path: text})
         rc, out = run_tool(b, core, "adopt", "census", *unit)
