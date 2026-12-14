@@ -3,7 +3,6 @@ slug: dEarlyVerdict
 opened: 2026-12-14
 ids: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
 authorized-by: prompt
-status: OPEN
 ---
 
 # dEarlyVerdict — cheap push-boundary predicates graded at the commit that would break them
@@ -12,7 +11,7 @@ status: OPEN
 
 dFreeFlow's run met five predicates that read only one commit's own diff or message, yet ran only at
 the push boundary or the full bar. A `Red-fix:` trailer with a parenthesised detail passed pre-commit and
-cost an owner-approved replay of 32 commits. A CLOSED spec re-pinned with no rev bump cost a deviation
+cost an owner-approved replay of 32 commits (DERIVED, dFreeFlow red-fix-2). A CLOSED spec re-pinned with no rev bump cost a deviation
 record and a fold. A date-cutoffs value of `1` cost an owner grant. A new `*_CUTOFF` key and a
 line-count population each needed a hand widen. The lander's mint commit c9e179d5 reds main's own
 history today. The owner's prompt and the brief are recorded under `prompts/`.
@@ -61,25 +60,45 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node d · opened 2026-12-14 · streams tooling
+**Build status:** SPECCED · 8 unit(s) · node d · opened 2026-12-14 · streams tooling
 ids TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-dEarlyVerdict-1 — the commit-msg hook refuses a `Red-fix:` trailer whose value names no leg of the staged leg manifest, by the routed-commits RANGE half's own predicate](spec/2026-12-14-spec-TOOL-dEarlyVerdict-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-2 — pre-commit refuses a staged material edit to a CLOSED or WONTDO spec of a cutoff build that moves no header revision and has no deviation record departing from it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-3 — the deviation join reads a spec edit that only re-pins a citation, every figure kept, as no revision](spec/2026-12-14-spec-TOOL-dEarlyVerdict-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-4 — pre-commit grades each staged date-cutoffs row's value as a YYYYMMDD calendar date](spec/2026-12-14-spec-TOOL-dEarlyVerdict-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-5 — the `cutoff_keys_armed` pin is derived from the date-cutoffs ledger, so a new cutoff key needs no second widen](spec/2026-12-14-spec-TOOL-dEarlyVerdict-5.md) | 5 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-6 — the lexicon grades staged build instruments at commit, so a new verb offender under a build's `build/` is refused when it is committed](spec/2026-12-14-spec-TOOL-dEarlyVerdict-6.md) | 6 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value](spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md) | 7 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dEarlyVerdict-8 — routed-commits admits the lander's id-less mint commit by a `Gov-Mint:` trailer the lander writes, and waives the one landed mint that lacks it](spec/2026-12-14-spec-TOOL-dEarlyVerdict-8.md) | 8 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 10 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-7 TOOL-dEarlyVerdict-8.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-dEarlyVerdict-1` | no |
+| 2 | `TOOL-dEarlyVerdict-2` | no |
+| 3 | `TOOL-dEarlyVerdict-3` | no |
+| 4 | `TOOL-dEarlyVerdict-4` | no |
+| 5 | `TOOL-dEarlyVerdict-5` | no |
+| 6 | `TOOL-dEarlyVerdict-6` | no |
+| 7 | `TOOL-dEarlyVerdict-7` | no |
+| 8 | `TOOL-dEarlyVerdict-8` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -91,7 +110,11 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-1-2-orienter.md` and 1 more under prompts/ |
+| run state | `RUN.md` |
+| the units | the units table above |
+| briefs | `2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md`, `2026-12-14-prompt-TOOL-dEarlyVerdict-1-6-spec-writer.md` and 5 more under prompts/ |
 | disposition | `2026-12-14-build-TOOL-dEarlyVerdict-1-disposition-1.md` |
+| widen | `2026-12-14-build-TOOL-dEarlyVerdict-1-widen-1.md` |
+| logs | `2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md` |
 | card ref | `refs/gov/builds/dEarlyVerdict/card` |
 <!-- /gen:build-routes -->
