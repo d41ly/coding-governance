@@ -582,3 +582,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T07:34:48Z brief · item TOOL-dLinkedLibrary-95 · reason 15e990184886 memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-95-build-brief.md
 
 2026-12-14T07:44:34Z dispatch · item 27478738 TOOL-dLinkedLibrary-95 · reason tools/memory-tree/adopt_program.py memory/project/code-purpose-pending.txt memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-95.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-95-acceptance-ledger.md
+
+2026-12-14T08:12:08Z rescope · item retire TOOL-dLinkedLibrary-100 · reason rev-2: unit 96 at rev-4 builds no decode walk and no raw read for its helper table to extend; the census reads through read_blob, never tree_lib
+
+2026-12-14T08:12:11Z rescope · item retire TOOL-dLinkedLibrary-97 · reason rev-2: unit 96 at rev-4 builds no decode walk for its decode table to close; run_git's universal-newline fold is the reading unit 93 chose
+
+2026-12-14T08:12:13Z rescope · item retire TOOL-dLinkedLibrary-98 · reason rev-2: unit 96 at rev-4 builds no raw read to observe; on the census route a blob with or without its CRs reads the same rows
