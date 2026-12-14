@@ -9,6 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-14-build-TOOL-dLinkedLibrary-115-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dLinkedLibrary-115-acceptance-ledger.md) | journal | — |
+| [2026-12-14-build-TOOL-dLinkedLibrary-115-widen-26.md](../build/2026-12-14-build-TOOL-dLinkedLibrary-115-widen-26.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-115-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-115-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-115-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-115-spec-brief.md) | journal | — |
 

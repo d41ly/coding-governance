@@ -5254,7 +5254,7 @@ def check_spawn_guard_step(tmp: pathlib.Path) -> None:
 
 def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "steps" / "retire_reuse_lookup.py") -> None:
     """TOOL-dLinkedLibrary-115 S1, the `lookup-step-` cases, closing finding id 4 (HIGH, H1) of
-    `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1`: `steps/retire_reuse_lookup.py` deletes two
+    `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1`: the retire step `step_py` names deletes two
     adopter files and rewrites `.unattended.conf` in place, and no suite ran its up, down or witness. Each phase
     runs under `-I` as the runner runs it, over a target `build_target` makes with no template, its files given
     as bytes, each holding the kit's `map_lib.py` where `upgrade_steps.resolve_kit_dir` probes. The cases:
@@ -5270,7 +5270,7 @@ def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "s
         "reuse_lookup.py", "reuse-lookup.agent.md", "house_index.py", "map_lib.py"))
     bom = b"\xef\xbb\xbf"
 
-    def cli(value: str, end: bytes = b"\n") -> bytes:
+    def render_cli_line(value: str, end: bytes = b"\n") -> bytes:
         return b'MAP_CLI="' + value.encode("utf-8") + b'"' + end
 
     def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
@@ -5286,14 +5286,14 @@ def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "s
 
     # ---- lookup: both files and a lookup MAP_CLI; the up retires and re-points, the down restores.
     t = build_lookup_target("rl-lookup", {lookup: b"# lookup\n", agent: b"# agent\n", house: b"# house\n",
-                                          conf: cli(lookup)})
+                                          conf: render_cli_line(lookup)})
     before = read_tree(t)
     w0, up = run_step("witness", t), run_step("up", t)
     check("lookup-step-lookup LIVENESS the witness exits 1 before the up, naming both lookup files and " + conf,
           w0.returncode == 1 and all(n in w0.stdout for n in (lookup, agent, conf)), w0.stdout + w0.stderr)
     check("lookup-step-lookup the up exits 0, takes both lookup files out and re-points the conf at house_index.py",
           up.returncode == 0 and not (t / lookup).exists() and not (t / agent).exists()
-          and (t / conf).read_bytes() == cli(house), up.stdout + up.stderr)
+          and (t / conf).read_bytes() == render_cli_line(house), up.stdout + up.stderr)
     w1 = run_step("witness", t)
     check("lookup-step-lookup ...and the witness then exits 0", w1.returncode == 0, w1.stdout + w1.stderr)
     down = run_step("down", t)
@@ -5304,7 +5304,7 @@ def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "s
           down.stdout + down.stderr + " differing %s" % sorted(set(after) ^ set(before)
                                                               | {k for k in after if after.get(k) != before.get(k)}))
     # ---- dangling: MAP_CLI names house_index.py and no such file is there.
-    t = build_lookup_target("rl-dangling", {conf: cli(house)})
+    t = build_lookup_target("rl-dangling", {conf: render_cli_line(house)})
     w0 = run_step("witness", t)
     (t / house).write_bytes(b"# house\n")
     w1 = run_step("witness", t)
@@ -5313,21 +5313,21 @@ def check_retire_reuse_step(tmp: pathlib.Path, step_py: pathlib.Path = HERE / "s
           w0.returncode == 1 and "names no file under the target" in w0.stdout and w1.returncode == 0,
           w0.stdout + w0.stderr + " · " + w1.stdout + w1.stderr)
     # ---- bom-override: a BOM, then house_index.py, then a later lookup MAP_CLI, each line CRLF.
-    over = bom + cli(house, b"\r\n") + cli(lookup, b"\r\n")
+    over = bom + render_cli_line(house, b"\r\n") + render_cli_line(lookup, b"\r\n")
     t = build_lookup_target("rl-bom-override", {house: b"# house\n", conf: over})
     w0, up = run_step("witness", t), run_step("up", t)
     check("lookup-step-bom-override LIVENESS the witness exits 1 naming " + conf,
           w0.returncode == 1 and conf in w0.stdout, w0.stdout + w0.stderr)
     got = (t / conf).read_bytes()
     check("lookup-step-bom-override the up exits 0 and rewrites the second line alone, keeping the BOM, the first "
-          "line and both CRLFs", up.returncode == 0 and got == bom + cli(house, b"\r\n") * 2,
+          "line and both CRLFs", up.returncode == 0 and got == bom + render_cli_line(house, b"\r\n") * 2,
           up.stdout + up.stderr + " got %r" % got)
     w1, down = run_step("witness", t), run_step("down", t)
     check("lookup-step-bom-override ...the witness then exits 0, and the down restores the conf byte for byte",
           w1.returncode == 0 and down.returncode == 0 and (t / conf).read_bytes() == over,
           w1.stdout + w1.stderr + down.stdout + down.stderr)
     # ---- bom-blank: a BOM-led lookup line, then a later blank MAP_CLI, which is what bash leaves set.
-    blank = bom + cli(lookup) + cli("")
+    blank = bom + render_cli_line(lookup) + render_cli_line("")
     t = build_lookup_target("rl-bom-blank", {lookup: b"# lookup\n", agent: b"# agent\n", conf: blank})
     up, w1 = run_step("up", t), run_step("witness", t)
     check("lookup-step-bom-blank the up exits 0, takes both lookup files out and leaves the conf byte-identical, "
@@ -5408,7 +5408,7 @@ def derive_unrun_steps(phases, seen, exempt) -> list[str]:
 def check_step_census() -> None:
     """TOOL-dLinkedLibrary-115 S2 AC3 AC4 AC5: every phase of every `[[upgrade]]` row `read_steps` reads is
     spawned by this run or exempted by name. Its failing case: `check_retire_reuse_step`'s call taken out of
-    `main`, which leaves the three `retire_reuse_lookup.py` phases unrun."""
+    `main`, which leaves the retire step's three phases unrun."""
     rr = "retire_reuse_lookup.py"
     rows = govkit_module().upgrade_steps.read_steps(GOV_ROOT, None, None)
     phases = derive_step_phases(rows)
