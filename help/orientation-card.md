@@ -92,8 +92,10 @@ Below that line come the card's cells, rendered afresh, then your session card's
 `## route` and `READY` line. The card has the same cap as the session card, `CARD_CAP_BYTES`.
 
 A route's brief must be in the index, staged or committed, before the append takes the route.
-A brief you wrote and have not added is refused with `route R5 REFUSED`, and the refusal names the
-`git add -- <path>` that admits it.
+A brief you wrote and have not added is refused with `route R5 REFUSED`. The refusal names the
+remedy `git add -- '<path>'`, quoted, only for a brief under the build's `prompts/` or its `README.md`
+that is a plain relative path and a regular file in the tree, since only that brief is admitted once
+added; any other untracked brief gets the refusal alone.
 
 The card is written to each store the `card.store` policy key selects. All three are selected by
 default:

@@ -47,3 +47,11 @@ base: 8eb206180fa13319100631ec55f8ba7327cb7551
 2026-12-14T17:16:31Z dispatch · item baed25f1 KICK-dReboundCard-4 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/card-store.fixture.sh skills/session-kickoff/manifest-check.test.sh help/orientation-card.md memory/builds/dReboundCard/BACKLOG.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/dReboundCard/spec/2026-12-14-spec-KICK-dReboundCard-4.md memory/builds/dReboundCard/build
 
 2026-12-14T18:13:42Z review · item dReboundCard · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 8 · to units · disposition promote
+
+2026-12-14T18:51:17Z brief · item KICK-dReboundCard-5 · reason 7e070cccc19f memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-5-brief.md
+
+2026-12-14T18:56:13Z dispatch · item b9d9d857 KICK-dReboundCard-5 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/card-store.fixture.sh help/orientation-card.md memory/gotchas memory/builds/dReboundCard/BACKLOG.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/dReboundCard/spec/2026-12-14-spec-KICK-dReboundCard-5.md memory/builds/dReboundCard/build
+2026-12-14T19:38:11Z budget · frozen · 5 unit(s) · 14
+2026-12-14T19:38:11Z draw · re-dispatch · KICK-dReboundCard-5 · 1/14 · 20261214T193811Z-5f33ef
+
+2026-12-14T19:38:11Z dispatch · item b9d9d857 KICK-dReboundCard-5 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh skills/session-kickoff/card-store.fixture.sh help/orientation-card.md memory/gotchas memory/builds/dReboundCard/BACKLOG.md memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/builds/dReboundCard/spec/2026-12-14-spec-KICK-dReboundCard-5.md memory/builds/dReboundCard/build memory/builds/dReboundCard/README.md memory/map/features/session-kickoff.md

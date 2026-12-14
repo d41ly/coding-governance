@@ -75,7 +75,25 @@ inherited `GIT_DIR` answers correctly from inside its own repository, so the ado
 compare in `tools/unattended/adopt-unattended.sh` is counted and not gated; and other subcommands
 run with `-C` into a subdirectory, whose answers move the same way.
 
+## The state-read form
+
+A tree LOCATED with the variables unset and then READ with `git -C <tree>` under an exported
+`GIT_DIR` answers for the repository `GIT_DIR` names, not the tree just located: `-C` moves the
+directory, and git still does no discovery. dReboundCard's closing diff review, round 1, item M3,
+review id 3 (`2026-12-14-review-KICK-dReboundCard-1-closing-diff-review-round1`): the card's
+`tree —` cell in `skills/session-kickoff/manifest-check.sh` located the payload's tree with both
+variables unset, then `derive_head_state` read its branch, HEAD and status with `GIT_DIR` kept, so a
+startup write under an exported `GIT_DIR` named the primary tree's branch beside the worktree's
+path. KICK-dReboundCard-5 S2 unsets both inside each of those reads when a tree is named, as the
+locator does.
+
 ## Its gate
+
+The state-read form is not read by the leg below: its predicate asks only `show-prefix`,
+`show-toplevel` and `show-cdup` (`tools/gate-lint/sh_hygiene.py`), and a `rev-parse --abbrev-ref
+HEAD` or a `status` under `-C` matches none of them. That instance is gated by the suite's GIT_DIR
+arm in `skills/session-kickoff/manifest-check.test.sh`, a write with `GIT_DIR` exported and a
+payload naming a worktree on another branch.
 
 The CLASS is **gated by** the `shell hygiene (a location probe asked from a moved directory)` leg,
 a second mode of `tools/gate-lint/sh_hygiene.py`. It bans the SPELLING rather than deciding

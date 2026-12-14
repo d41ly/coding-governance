@@ -1285,6 +1285,31 @@ done
 (cd "$CWT2" && printf -- '- TOOL-zCardFixture-10\n' | bash "$CHECK" --card --append --session "$CF_SID" > "$CARD_OUT" 2>&1); got=$?
 check_eq "card file AC3: --append over an unwritable card file exits 0 with one skipped: line" "0 1" "$got $(grep -c '^card-file — skipped: ' "$CARD_OUT")"
 rmdir "$CWT2/$CF_REL"
+# KICK-dReboundCard-5 M3 — over the third worktree DL8 AC7 added, which no later arm reads, so worktree B's
+# card files and owners stay as the arms below compare them: a write from the clone with GIT_DIR exported
+# and the payload's `cwd` naming the third worktree reads that worktree's state as it located it. RED at
+# e2b506d8, whose cell names the clone's branch.
+printf -v rb5_payload '{"session_id":"%s","cwd":"%s","hook_event_name":"SessionStart"}' "$NONCE-rb5g" "$CWT3"
+(cd "$CCLONE" && printf '%s\n' "$rb5_payload" | GIT_DIR="$CCLONE/.git" bash "$CHECK" --card --write > "$CARD_OUT" 2>&1); got=$?
+check_eq "RB5 M3 a write under an exported GIT_DIR with a payload naming the third worktree exits 0" "0" "$got"
+check_eq "RB5 M3 ...and its tree cell names that worktree's branch and HEAD" \
+  "tree — $wt3_top · worktree · branch card-wt3 · BASE $(git -C "$CWT3" rev-parse HEAD) · " \
+  "$(grep -m1 '^tree — ' "$CARD_HOME/$NONCE-rb5g.md" | grep -o '^tree — .* · BASE [0-9a-f]* · ')"
+# KICK-dReboundCard-5 M6, dReboundCard-1 AC4 — the `drift —` cell keeps the hook tree's HEAD while the
+# `tree —` cell names the payload's: a history naming the clone's HEAD, the third worktree a commit
+# further on. A pin, green at e2b506d8; red with render_tree_cell's HEAD locals removed, which leaks
+# the worktree's HEAD into the drift comparison. The history is removed after, as no other arm keeps one here.
+git -C "$CWT3" commit -q --allow-empty --no-verify -m "rb5: the third worktree a commit further on"
+rb5_dh="$CCLONE/.git/drift-history.tsv"
+{ printf '#utc\tsha\tbase_ref\tbase_sha\tsignal\tstate\tvalue\tof\tkey_hash\n'
+  printf '2026-12-14T00:00:00Z\t%s\torigin/main\tx\tsigLive\tlive\t1\t2\t-\n' "$(git -C "$CCLONE" rev-parse HEAD)"; } > "$rb5_dh"
+printf -v rb5_payload '{"session_id":"%s","cwd":"%s","hook_event_name":"SessionStart"}' "$NONCE-rb5d" "$CWT3"
+(cd "$CCLONE" && printf '%s\n' "$rb5_payload" | bash "$CHECK" --card --write > "$CARD_OUT" 2>&1); got=$?
+check_eq "RB5 M6 a write with the payload naming the third worktree over a history at the clone's HEAD exits 0" "0" "$got"
+check_eq "RB5 M6 ...and its drift — cell reads HEAD" "1" "$(grep -m1 '^drift — ' "$CARD_HOME/$NONCE-rb5d.md" | grep -c ' · HEAD · ')"
+check_eq "RB5 M6 ...while its tree — cell names the third worktree's HEAD" "1" \
+  "$(grep -m1 '^tree — ' "$CARD_HOME/$NONCE-rb5d.md" | grep -c " · BASE $(git -C "$CWT3" rev-parse HEAD) · ")"
+rm -f "$rb5_dh"
 
 # ---- the card file's owner (PLAY-dOrderedCharter-54) ----------------------------------------------
 # One scratch repository, a folder of transcripts and one payload per session. The owner line names
@@ -1895,6 +1920,37 @@ cp "$CARD_HOME/$NONCE-rb5.md" "$TMP/rb5.before"
 run_card "dReboundCard-2 AC4 --card --rebind over a none-yet card exits 1 naming /session-kickoff" "$CWT2" 1 "still reads READY — none yet: no kickoff has appended to it, so there is nothing to re-point; run /session-kickoff in this tree" --card --rebind --session "$NONCE-rb5"
 cmp -s "$TMP/rb5.before" "$CARD_HOME/$NONCE-rb5.md" && { echo "ok   dReboundCard-2 AC4 ...and the none-yet card is byte-identical"; pass=$((pass+1)); } \
   || { echo "FAIL dReboundCard-2 AC4 ...and the none-yet card is byte-identical"; diff "$TMP/rb5.before" "$CARD_HOME/$NONCE-rb5.md" | sed 's/^/    /'; fail=$((fail+1)); }
+# KICK-dReboundCard-5 M5 — the rebind's four other refusals, each leaving its card byte-identical: pins,
+# green at e2b506d8, each red under its criterion's staged break. check_card_same <name> <copy> <card>, one row.
+check_card_same() {
+  cmp -s "$2" "$3" && { echo "ok   $1"; pass=$((pass+1)); } \
+    || { echo "FAIL $1"; diff "$2" "$3" | sed 's/^/    /'; fail=$((fail+1)); }
+}
+cp "$RBCARD" "$TMP/rb1.rebound"
+run_card "RB5 M5 --card --rebind --build exits 2 naming the build card's flag" "$CWT2" 2 "--build is the build card's flag" --card --rebind --build x --session "$RB"
+check_card_same "RB5 M5 ...and the card is byte-identical" "$TMP/rb1.rebound" "$RBCARD"
+sed '/^READY — /s/ · base [0-9a-f]*//' "$RBCARD" > "$CARD_HOME/$NONCE-rbnp.md"; cp "$CARD_HOME/$NONCE-rbnp.md" "$TMP/rbnp.before"
+run_card "RB5 M5 --card --rebind over a READY line with no pair exits 2 naming it" "$CWT2" 2 "carries no '<branch> · base <sha>' pair" --card --rebind --session "$NONCE-rbnp"
+check_card_same "RB5 M5 ...and that card is byte-identical" "$TMP/rbnp.before" "$CARD_HOME/$NONCE-rbnp.md"
+{ cat "$RBCARD"; grep '^READY — ' "$RBCARD"; } > "$CARD_HOME/$NONCE-rbtwo.md"; cp "$CARD_HOME/$NONCE-rbtwo.md" "$TMP/rbtwo.before"
+run_card "RB5 M5 --card --rebind over two READY lines exits 2 naming them" "$CWT2" 2 "holds 2 READY lines" --card --rebind --session "$NONCE-rbtwo"
+check_eq "RB5 M5 ...its line is the pre-check's, ending in the rewrite remedy" "1" \
+  "$(grep -c "not one; rewrite it with --card --write --session $NONCE-rbtwo\$" "$CARD_OUT")"
+check_card_same "RB5 M5 ...and that card is byte-identical" "$TMP/rbtwo.before" "$CARD_HOME/$NONCE-rbtwo.md"
+git init -q "$TMP/rbunborn" && mkdir -p "$TMP/rbunborn/.git/orientation" && cp "$RBCARD" "$TMP/rbunborn/.git/orientation/$NONCE-rbu.md" \
+  || { echo "FAIL RB5 M5 setup: no unborn repository under $TMP"; fail=$((fail+1)); }
+run_card "RB5 M5 --card --rebind in a repository with no commit exits 2 naming it" "$TMP/rbunborn" 2 "has no commit" --card --rebind --session "$NONCE-rbu"
+check_card_same "RB5 M5 ...and that card is byte-identical" "$RBCARD" "$TMP/rbunborn/.git/orientation/$NONCE-rbu.md"
+# KICK-dReboundCard-5 L1 — the usage header's `--card` verbs and the `--card needs one of` list are each the
+# parser's set, read from the checker's own text, so a verb the parser takes and either omits reds. RED at
+# e2b506d8, whose header omits rebind. An empty parser read stands as its own text, so it never matches.
+render_verb_set() { sort -u | tr '\n' ' '; }   # stdin, one verb a line -> the set, sorted, on one line
+rb5_parser=$(grep -E '^    1--.*CARD_VERB=' "$CHECK" | grep -oE '1--[a-z-]+' | cut -c4- | render_verb_set)
+[ -n "$rb5_parser" ] || rb5_parser="(the parser's CARD_VERB lines read no verb)"
+check_eq "RB5 L1 the usage header's --card verbs are the parser's" "$rb5_parser" \
+  "$(grep -oE '^#   manifest-check\.sh --card --[a-z-]+' "$CHECK" | sed 's/.* --card --//' | render_verb_set)"
+check_eq "RB5 L1 the --card needs one of list is the parser's" "$rb5_parser" \
+  "$(grep -m1 -- '--card needs one of' "$CHECK" | sed 's/.*--card needs one of //; s/".*//' | grep -oE -- '--[a-z-]+' | cut -c3- | render_verb_set)"
 
 # ---- KICK-aRoutedQuill-1: the brief skeleton, the route rules and the `## task` refusal ----------
 # Worktree B is free after F9. One fixture commit there: a second spec defining
@@ -1975,8 +2031,27 @@ print_route_body TOOL-zCardFixture-10 "$QS10" "$QS10" > "$TMP/qb"; check_route_r
 # KICK-dReboundCard-3 AC1 — a brief written and not added is refused with the git add that admits it;
 # RED at 8eb20618, whose refusal names no remedy. The brief stays untracked for AC2's pin below.
 QBUN="$QB/prompts/2026-09-14-prompt-TOOL-zCardFixture-10-unstaged.md"; printf '# an unstaged brief\n' > "$CWT2/$QBUN"
-print_route_body TOOL-zCardFixture-10 "$QS10" "$QBUN" > "$TMP/qb"; check_route_refusal "RB3 AC1 R5 an untracked brief in the tree is refused naming git add -- <path>" "$KQ" 1 \
-  "route R5 REFUSED — line 4: - brief: $QBUN — $QBUN is not a tracked file: it is in this tree untracked, and git add -- $QBUN admits it;" < "$TMP/qb"
+print_route_body TOOL-zCardFixture-10 "$QS10" "$QBUN" > "$TMP/qb"; check_route_refusal "RB3 AC1 R5 an untracked brief in the tree is refused naming git add -- '<path>'" "$KQ" 1 \
+  "route R5 REFUSED — line 4: - brief: $QBUN — $QBUN is not a tracked file: it is in this tree untracked, and git add -- '$QBUN' admits it;" < "$TMP/qb"
+# KICK-dReboundCard-5 M1, M2, M7 — R5's remedy is offered only for a plain in-folder brief that is a
+# regular file under the root; every other untracked brief gets the bare refusal. check_route_refusal_bare
+# <name> <brief>: the refusal naming the brief bare, then no `git add` in its output, two rows. The M1 and
+# M2 arms are RED at e2b506d8, which offers the remedy; the M7 arms are pins, red with the checker's
+# `[ -f ]` test staged as `true`.
+check_route_refusal_bare() {
+  print_route_body TOOL-zCardFixture-10 "$QS10" "$2" > "$TMP/qb"
+  check_route_refusal "$1" "$KQ" 1 "route R5 REFUSED — line 4: - brief: $2 — $2 is not a tracked file;" < "$TMP/qb"
+  check_eq "$1 ...and the output offers no git add" "0" "$(grep -c 'git add' "$CARD_OUT")"
+}
+check_route_refusal_bare "RB5 M1 R5 a path out of the tree, a file in worktree A, is refused bare" ../card-wt/AGENTS.md
+check_route_refusal_bare "RB5 M1 R5 the untracked brief reached through a dot segment is refused bare" "$QB/prompts/../prompts/${QBUN##*/}"
+printf '# notes outside prompts/\n' > "$CWT2/$QB/2026-09-14-rb5-notes.md"
+check_route_refusal_bare "RB5 M2 R5 an untracked file in the build folder outside prompts/ is refused bare" "$QB/2026-09-14-rb5-notes.md"
+rm -f "$CWT2/$QB/2026-09-14-rb5-notes.md"
+check_route_refusal_bare "RB5 M7 R5 a prompts/ path naming no file is refused bare" "$QB/prompts/2026-09-14-prompt-rb5-absent.md"
+mkdir "$CWT2/$QB/prompts/rb5-dir"
+check_route_refusal_bare "RB5 M7 R5 an empty directory under prompts/ is refused bare" "$QB/prompts/rb5-dir"
+rmdir "$CWT2/$QB/prompts/rb5-dir"
 # AC5 — a malformed route names its shape and --brief-skeleton.
 printf '## route\n- unit: TOOL-zCardFixture-10 · spec %s\n- brief: %s\n' "$QS10" "$QBRIEF" > "$TMP/qb"
 check_route_refusal "KQ AC5 R2 a route with no - build: line is refused" "$KQ" 1 "the section carries 0 - build: lines, and takes exactly one; the shape is what manifest-check.sh --brief-skeleton prints, and nothing was appended" < "$TMP/qb"
@@ -2650,7 +2725,16 @@ check_eq "AC11 the suite left no card in this repository's shared common dir ($r
 # plant prints; no suite ran in the pass, each plant was run alone by direct CLI.
 # +1: RAISED by KICK-aKeptRoute-3 S3 — the plant it adds to `--list` (incident), one ok row from the loop
 # above for its three held lines; no suite ran in the pass, the plant was run alone by direct CLI.
-FLOOR_ASSERTIONS=450
+# +15: RAISED by KICK-dReboundCard-1..4 — unit 1's tree-cell row, unit 2's rebind block of ten rows, unit
+# 3's three RB3 rows and the `pointers-bound` plant's loop row, which landed with the floor unraised;
+# DERIVED by counting the ok-row emitters in `git diff 8eb20618..e2b506d8` of this file and the plant
+# that range added to `--list`.
+# +27: RAISED by KICK-dReboundCard-5 — the KQ block's five R5 arms (ten rows; the RB3 AC1 row moved to the
+# quoted remedy adds none), the M3 GIT_DIR arm (two) and the M6 drift arm (three) after the card-file
+# block, the four rebind refusals (nine), the `rebind-door` plant's loop row (one) and the L1 verb-parity
+# pair (two); DERIVED as the spec's arms-table total. No suite ran in the pass: each arm was run alone
+# over a scratch fixture.
+FLOOR_ASSERTIONS=492
 [ "$pass" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $pass assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; fail=$((fail+1)); }
 # GUARDED on the failure count. Printing PASS unconditionally meant a suite with failing arms still
 # reported success on its last line — the exact shape the floor above exists to catch, introduced

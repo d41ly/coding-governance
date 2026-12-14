@@ -38,6 +38,8 @@
 #                                         # HEAD, and a crossing written and published as card.pointers says,
 #                                         # the notice as a `notice —` line, as mailbox.notice says,
 #                                         # and the build's open mail as `interrupt — mailbox` lines, as mailbox.reads says
+#   manifest-check.sh --card --rebind --session <sid>   # re-point the stored card's tree — line and
+#                                         # READY branch and base to this tree
 #   manifest-check.sh --card --fixture-run <scratch-dir>   # run card-compaction.fixture.sh there and
 #                                         # record its verdict in <git-common-dir>/orientation/card-fixture.verdict
 #   manifest-check.sh --brief-skeleton   # the brief record's skeleton and the card's `## route`
@@ -1240,11 +1242,13 @@ derive_drift_line() {
 # `--overlaps`, which reads local remote-tracking refs and never the network. The `claims —` cell,
 # after `live —`, is `derive_claims_line`, and the `health —` cell after it, above `recent —`, is
 # `render_health_cell`. The `memory —` cell, between `live —` and `claims —`, is `derive_memory_line`.
+# A named tree is read with GIT_DIR and GIT_WORK_TREE unset, as it was located, since an exported GIT_DIR
+# overrides -C's discovery; with no argument the caller's environment is kept (KICK-dReboundCard-5 S2).
 derive_head_state() {   # [tree] → HEAD_BRANCH HEAD_SHA HEAD_DIRTY read in that tree, else the current directory
   local n
-  HEAD_BRANCH=$(git -C "${1:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null) || HEAD_BRANCH=HEAD
-  HEAD_SHA=$(git -C "${1:-.}" rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null) || HEAD_SHA=unborn
-  n=$(git -C "${1:-.}" status --porcelain 2>/dev/null | wc -l | tr -d '[:space:]')
+  HEAD_BRANCH=$([ -z "${1:-}" ] || unset GIT_DIR GIT_WORK_TREE; git -C "${1:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null) || HEAD_BRANCH=HEAD
+  HEAD_SHA=$([ -z "${1:-}" ] || unset GIT_DIR GIT_WORK_TREE; git -C "${1:-.}" rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null) || HEAD_SHA=unborn
+  n=$([ -z "${1:-}" ] || unset GIT_DIR GIT_WORK_TREE; git -C "${1:-.}" status --porcelain 2>/dev/null | wc -l | tr -d '[:space:]')
   if [ "$n" -eq 0 ]; then HEAD_DIRTY=clean; else HEAD_DIRTY="dirty $n"; fi
 }
 # The memory tree's root, the one read of `MEMORY_ROOT` in this script: the `live —` cell and the
@@ -2411,9 +2415,12 @@ CARD_READY_RE='^\(- \)\{0,1\}READY — '
 # the write gate and handed to subagents, so an annotated miss would hand both a line naming nothing.
 # The section runs from `## route` to the line before the next `## ` heading, READY line or the end.
 # R3 to R5 read the two sets `check_card_citations` already holds, so no rule spawns git or the id
-# reader; R4 reads one spec file per unit line, and R5 opens the brief's path when it is untracked,
-# so a brief written and not added is refused with the `git add -- <path>` that admits it (a route's
-# brief is in the index, staged or committed). Sets CARD_ROUTE=1 when the body carries a route.
+# reader; R4 reads one spec file per unit line. R5 opens nothing: an untracked brief that would pass
+# R5's folder check, a plain relative path of allow-listed characters with no `.`, `..` or empty
+# segment, is handed back from the awk as a candidate, and bash tests whether it is a regular file
+# under the root; only then is the refusal given the quoted `git add -- '<path>'` that admits it (a
+# route's brief is in the index, staged or committed), and every other untracked brief gets the bare
+# refusal (KICK-dReboundCard-5 S1). Sets CARD_ROUTE=1 when the body carries a route.
 # WHAT THIS DOES NOT CHECK: the brief's content, a routed unit's status (the write gate's question,
 # asked at write time), or that the owner said go — existence and pairing only.
 # R7 (TOOL-dPlacedRequest-2 S9), `check_card_terminal`: a route whose build's card, as this node's cache
@@ -2435,7 +2442,7 @@ check_card_terminal() { # body file -> R7's verdict line, or nothing
 }
 CARD_ROUTE=0; CARD_APPEND_READY=0
 check_card_route() {
-  local body="$1" nready="$2" n memroot verdict rule ln line why where="" self=${0##*/}
+  local body="$1" nready="$2" n memroot verdict rule ln line why cand where="" self=${0##*/}
   CARD_ROUTE=0
   n=$(grep -c '^[[:space:]]*## route[[:space:]]*$' "$body"); n=${n:-0}
   [ "$n" -gt 0 ] || return 0
@@ -2446,7 +2453,7 @@ check_card_route() {
   [ "$n" = 1 ] || { echo "MANIFEST route R1 REFUSED — the body carries $n '## route' sections, and a card holds one; the shape is what $self --brief-skeleton prints, and nothing was appended"; exit 1; }
   verdict=$(LC_ALL=C awk -v mr="$memroot" -v root="$ROOT" -v idf="$CARD_TMP/ids" -v trf="$CARD_TMP/tracked" '
     BEGIN { while ((getline l < idf) > 0) I[l] = 1; while ((getline l < trf) > 0) T[l] = 1 }
-    function out(r, n, s, w) { gsub(/\t/, " ", s); if (!done) printf "%s\t%s\t%s\t%s\n", r, n, s, w; done = 1 }
+    function out(r, n, s, w, c) { gsub(/\t/, " ", s); if (!done) printf "%s\t%s\t%s\t%s\t%s\n", r, n, s, w, c; done = 1 }
     /^[[:space:]]*## route[[:space:]]*$/ { inr = 1; at = NR; next }
     inr && (/^## / || /^(- )?READY — /) { inr = 0 }
     !inr || done || /^[ \t]*$/ { next }
@@ -2487,11 +2494,16 @@ check_card_route() {
       }
       if (done) exit
       if (!(brief in T)) {
-        # A brief written but not added opens as a file under root, as R4 opens a spec: its refusal
-        # names the git add that admits it. `why`, since the H1 scan above holds `w` as an array.
-        why = brief " is not a tracked file"; f = root "/" brief
-        if ((getline l < f) >= 0) { close(f); why = why ": it is in this tree untracked, and git add -- " brief " admits it" }
-        out("R5", bn, bs, why)
+        # The remedy candidate, opened by nothing here: a brief the folder check below would pass, of
+        # allow-listed characters, relative, with no `.`, `..` or empty segment, so it is the string
+        # git add stages and `brief in T` then matches; bash tests it is a regular file under root.
+        # `why`, since the H1 scan above holds `w` as an array.
+        why = brief " is not a tracked file"; cand = ""
+        if ((index(brief, dir "prompts/") == 1 || brief == dir "README.md") && brief ~ /^[A-Za-z0-9._\/-]+$/ && substr(brief, 1, 1) != "/") {
+          cand = brief; ns = split(brief, seg, "/")
+          for (j = 1; j <= ns; j++) if (seg[j] == "" || seg[j] == "." || seg[j] == "..") cand = ""
+        }
+        out("R5", bn, bs, why, cand)
       }
       else if (index(brief, dir "prompts/") != 1 && brief != dir "README.md") out("R5", bn, bs, brief " is neither under " dir "prompts/ nor " dir "README.md")
     }' "$body")
@@ -2500,7 +2512,8 @@ check_card_route() {
   fi
   [ -n "$verdict" ] || verdict=$(check_card_terminal "$body")
   [ -n "$verdict" ] || return 0
-  IFS=$'\t' read -r rule ln line why <<<"$verdict"
+  IFS=$'\t' read -r rule ln line why cand <<<"$verdict"
+  [ -z "$cand" ] || [ ! -f "$ROOT/$cand" ] || why="$why: it is in this tree untracked, and git add -- '$cand' admits it"
   [ "$ln" = - ] || where="line $ln: $line — "
   echo "MANIFEST route $rule REFUSED — $where$why; the shape is what $self --brief-skeleton prints, and nothing was appended"
   exit 1

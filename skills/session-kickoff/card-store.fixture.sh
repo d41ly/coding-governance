@@ -54,7 +54,7 @@ budget-open budget-spent budget-unfrozen budget-omitted budget-no-kit
 position-act position-awaiting position-disagrees position-skips lead-compact lead-resume
 fill-fresh-past fill-under fill-compact fill-replay fill-slow
 mail-open mail-none mail-off mail-boundary mail-notice-boundary
-tail-replay tail-lookup tail-pointers tail-race tail-lock incident"
+tail-replay tail-lookup tail-pointers tail-race tail-lock rebind-door incident"
 REF=refs/gov/builds/tFix/card
 SPEC=memory/builds/tFix/spec/2026-01-01-spec-TOOL-tFix-1.md
 BRIEF=memory/builds/tFix/prompts/2026-01-01-prompt-TOOL-tFix-1-brief.md
@@ -1189,6 +1189,38 @@ print("|".join(k for k in t.RECORD_KIND_TOKENS if k not in t.TYPED_RECORD_KINDS)
     run_card_route TOOL-tFix-1; rc=$?
     print_card_held "AC11 dead: a lock left by an ended process is broken: the append exits 0, its route written, and health.log holds card-lock-broken" \
       "$([ "$rc" = 0 ] && [ "$(measure_card_units "$T1")" = 1 ] && grep -q 'card-lock-broken' "$R/.git/health.log" 2>/dev/null && [ ! -d "$lk" ]; echo $?)" ;;
+  rebind-door)
+    # KICK-dReboundCard-5 AC12: the rebind's door, which re-reads the card under the lock, refuses a card a
+    # writer changed since the pre-check. Two rounds over the appended card: a live lock planted as
+    # tail-lock's, so the door waits; the rebind started in the background under CARD_LOCK_WAIT=60, PINNED
+    # by this plant, with a git shim first on PATH logging each call; the rendezvous is the first logged
+    # call ending ` status --porcelain`, derive_head_state's, after the pre-check's last read of the card,
+    # polled for 20 s, PINNED by this plant, MISSED when it never comes. Then the card is rewritten, round
+    # one dropping the READY line's base field (the door's `shape ready`) and round two resetting it to
+    # READY — none yet (its `shape 1`), the lock removed, and the rebind waited for. Staged against the
+    # door's `shape ready` case deleted, round one reds on `cannot write`.
+    # WHAT THIS DOES NOT CHECK: a writer landing between the rendezvous and the door's own read other than
+    # this plant's, or a door that never waits, which tail-lock's rows cover.
+    run_card_append || { echo "card-store: the card for the rebind could not be appended"; sed 's/^/    /' "$OUT"; exit 2; }
+    cp "$T1" "$S/door.card"; lk="$R/.git/orientation/t1.lock"; gs="$S/gshim"; mkdir -p "$gs"
+    printf '#!/bin/sh\necho "$*" >> "%s"\nexec "%s" "$@"\n' "$gs/git.log" "$(command -v git)" > "$gs/git"; chmod +x "$gs/git"
+    for round in ready 1; do
+      cp "$S/door.card" "$T1"; : > "$gs/git.log"
+      mkdir "$lk" && printf 'another-writer\n' > "$lk/owner" && printf '%s\n' "$((EPOCHSECONDS + 600))" > "$lk/until" \
+        || { echo "card-store: no lock could be planted at $lk"; exit 2; }
+      (cd "$R" && PATH="$gs:$PATH" CARD_LOCK_WAIT=60 bash "$CHECK" --card --rebind --session t1 </dev/null) > "$OUT" 2>&1 &
+      bp=$!; opened=1; t0=$EPOCHSECONDS
+      while [ $((EPOCHSECONDS - t0)) -lt 20 ]; do
+        if grep -q ' status --porcelain$' "$gs/git.log" 2>/dev/null; then opened=0; break; fi
+        sleep 0.2
+      done
+      if [ "$round" = ready ]; then sed '/^READY — /s/ · base [0-9a-f]*//' "$S/door.card" > "$S/door.planted"
+        want="carries no '<branch> · base <sha>' pair"
+      else sed 's/^READY — .*/READY — none yet/' "$S/door.card" > "$S/door.planted"; want="reads READY — none yet again"; fi
+      cp "$S/door.planted" "$T1"; rm -rf "$lk"; wait "$bp"; rc=$?
+      print_card_held "AC12 shape $round: a card rewritten after the pre-check is refused by the door, exit 2, the card byte-identical" \
+        "$([ "$opened" = 0 ] && [ "$rc" = 2 ] && grep -qF -- "$want" "$OUT" && cmp -s "$S/door.planted" "$T1"; echo $?)"
+    done ;;
   incident)
     # KICK-aKeptRoute-3 AC1, AC2: TOOL-aTetheredBrood-51's sequence, once, over the real card engine and
     # the real scratch-guard.js. The kickoff routes one unit and publishes; a second unit is rostered and

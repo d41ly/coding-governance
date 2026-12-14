@@ -331,7 +331,7 @@ the /session-kickoff engine, its project manifest, and the ratchet that keeps th
 - decisions 0
 - gate-legs 1: `kickoff engine size <=18KiB`
 - harness-hooks 1: `SessionStart skills/session-kickoff/manifest-check.sh`
-- gotcha-classes 3: `shipped-checker-edit-is-an-adopter-contract-change.md`, `msys-grep-counts-cr-on-every-line.md`, `global-set-and-never-read.md`
+- gotcha-classes 5: `shipped-checker-edit-is-an-adopter-contract-change.md`, `msys-grep-counts-cr-on-every-line.md`, `global-set-and-never-read.md`, `remedy-probe-opens-an-unchecked-path.md`, `remedy-offered-before-the-check-that-refuses-it.md`
 - guides 1: `SESSION-KICKOFF.md`
 - globs 1: `memory/guides/SESSION-KICKOFF.md`
 
