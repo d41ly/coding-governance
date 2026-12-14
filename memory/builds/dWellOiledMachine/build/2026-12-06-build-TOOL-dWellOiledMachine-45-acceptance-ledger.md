@@ -39,7 +39,7 @@ Folded by M3, no design change:
 - AC2 — `--case two-cap-four`: `w1 · started · size 4`, `w2 · held`, w2 started after w1's four slots were removed. <!-- PINNED 2026-12-14 -->
   `--plant no-limit` printed `w2 · started · size 4` at once, the peak 8: FAIL, 2 failed.
 - AC3 — `--case clamp`: `c4 · started · size 3 · clamped from 4` after the three agents stopped, and `c1` after <!-- PINNED 2026-12-14 -->
-  c4's three were removed. `--plant unclamped`: c4 never started within the fixture's 40 s bound: FAIL, 2 failed.
+  c4's three were removed. `--plant unclamped`: c4 never started within the fixture's 40 s bound (PINNED 2026-12-14): FAIL, 2 failed.
 - AC4 — `--case outlives-hold` (hook-hold-seconds 12, a 2 s hold, limit 1): `run_spawn_hold` exited 2, its stderr <!-- PINNED 2026-12-14 -->
   the notice, `as ticket <t>; its return: python admission.py wait <t>` and `rule — held-past-hold` last; the
   executor stub, `supervise.run_serve` in a thread, started the call only after `ad1` stopped, 1 in flight;
