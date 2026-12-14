@@ -1,6 +1,6 @@
 # KICK-dReboundCard-5 — the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base c496b0ba · streams kickoff · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base c496b0ba · streams kickoff · order 5
 
 <!-- gen:spec-records -->
 
