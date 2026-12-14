@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a re-read budget row, a contained bench removal
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-3 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,8 @@
 |---|---|---|
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-116-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-3-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-116-4-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-4-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev2-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev2-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev3-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev3-brief.md) | journal | — |
@@ -67,9 +69,11 @@ bug class is catalogued.
   `tools/memory-tree/HYGIENE.template.md`, and `memory/HYGIENE.md` carries the same region bytes. The
   row's `schema.fields` is empty, so it holds no member of the step gate's `record-kind-schema` class,
   and no `[[retired]]` row is owed. The row's home, the untracked pocket `<git-common-dir>/codebase-map/`,
-  leaves each node's common dir by the one-off move in section 4, "Migration" (section 8 F4). On the
-  pass's node the move runs before the row is deleted: with the row in place and the pocket gone,
-  `tools/memory-tree/record_kinds.py#check_pockets` reds nothing, since it only lists entries. The two
+  is not touched by the pass (section 8 F4). It stays live until this build lands, so with the row
+  deleted, `tools/memory-tree/record_kinds.py#check_pockets` reds `pocket codebase-map` on any node
+  whose common dir holds it. The owner disposes of each node's pocket as an owner write, by section 4,
+  "Migration": node a's at this build's close, before the close's bar, and each other node's after it
+  pulls the landing. The two
   rows of `memory/project/dead-path-waivers.txt` that key the deleted lines are deleted with them: the
   `{prefix}/memory-tree/record-kinds.toml` row keying `writer = "reuse_lookup.py"` and the
   `{prefix}/memory-tree/HYGIENE.template.md` row keying the region's `reuse-lookups` line (lines 72 and
@@ -137,6 +141,9 @@ bug class is catalogued.
 - **hands-off** external — the main loop's close of this build. `reuse-probed` will read UNMET over this
   build's four scout records, which carry no `**Index:**` line (DERIVED, `--reuse-scouts dLinkedLibrary`
   at `0305f1b7e`). The close dispatches a reuse scout for a unit, or overrides the item with its reason.
+- **hands-off** external — the main loop's close of this build, again. Before the close's bar on node a,
+  it asks `python tools/roles/handoff.py owner-question --kind owner-write` for the disposal of node a's
+  pocket (section 4, "Migration"), and runs the bar only once AC11's close half holds.
 
 ## 4. Design
 
@@ -201,22 +208,47 @@ declared verbs, and were renamed. The flag, the plant and the class slug sit in 
 
 ### Migration
 
-No tracked data moves. The retired row's home, the pocket `<git-common-dir>/codebase-map/`, is
-untracked and node-local. It holds `lookups.jsonl`, the query log of the retired lookup, which no tracked
-program writes or reads. Each node of this repository moves the pocket out of its common dir once
-(section 8 F4). The up, run from any worktree of the node's clone:
+No tracked data moves. The tracked change, the row and its two waiver rows deleted (S6), is undone by
+reverting the pass's commit. The retired row's home, the pocket `<git-common-dir>/codebase-map/`, is
+untracked and node-local. It holds `lookups.jsonl`, the query log of the retired lookup. On the run
+branch no tracked program writes or reads it, but `tools/codebase-map/reuse_lookup.py` is still
+tracked on `main`, so a session on a node's `main` checkout writes the pocket until this build lands
+(the rev-3 brief, R1). The pass leaves the pocket where it is (section 8 F4).
 
-`d="$(git rev-parse --path-format=absolute --git-common-dir)/codebase-map"; if [ -d "$d" ]; then mv "$d" "$HOME/codebase-map-pocket.retired"; fi`
+The owner disposes of it, once per node, as an owner write, because a pass cannot: the hook
+`tools/hooks/scratch-guard.js` admits a command's writes under the node's scratch roots alone, and a
+backup there can be cleared by a reboot (R1). Keeping the log or deleting it is the owner's choice at
+that ask. A kept log moves to a destination the owner names, outside the common dir. The up, run
+from any worktree of the node's clone:
+
+`d="$(git rev-parse --path-format=absolute --git-common-dir)/codebase-map"; if [ -d "$d" ]; then mv "$d" "<dest>"; fi`
 
 The down moves it back:
 
-`mv "$HOME/codebase-map-pocket.retired" "$(git rev-parse --path-format=absolute --git-common-dir)/codebase-map"`
+`mv "<dest>" "$(git rev-parse --path-format=absolute --git-common-dir)/codebase-map"`
 
-The pass runs the up on its own node before it deletes the row (S6). A node the up has not reached reads
-the `record-kinds` leg red with `pocket codebase-map: no row's <git-common-dir>/ home matches this
-entry`, whose remedy names the move, as the builder's probe printed it at `cbf65951d`. No upgrade
-step is shipped: the `record-kinds` leg is gov's alone (section 4, "The writer-resolves arm"), so an
-adopter's pocket reds nothing.
+A deletion has no down, and only the owner decides one.
+
+The order, node by node:
+
+- **During the pass, node a.** The pass deletes the row and reads its own node's `record-kinds` leg
+  red with `pocket codebase-map: no row's <git-common-dir>/ home matches this entry`, whose remedy
+  names the move, as the builder's probe printed it at `cbf65951d`. That red is the pocket arm working,
+  and AC11's pass half observes it.
+- **At the close, node a.** Before the close's bar, the main loop asks
+  `python tools/roles/handoff.py owner-question --kind owner-write`, which always answers `owner`
+  (`tools/roles/roles_lib.py#resolve_owner_question`). The owner stops any session on the primary
+  tree's `main` checkout, then runs the up or deletes the pocket. The main loop observes AC11's close
+  half and runs the bar. If a session re-creates the pocket before the bar, the leg reds naming it, and
+  the ask is made again. After the landing, `main` holds no writer, so the pocket stays gone.
+- **Nodes b, c and d.** Each one gets the row's deletion by pulling the landing. A node whose common dir
+  holds the pocket reads the same red and remedy on its `record-kinds` leg, and its owner runs the up,
+  or deletes the pocket, there. A node with no pocket has nothing to do.
+
+No upgrade step carries this. The `record-kinds` leg is gov's alone (section 4, "The writer-resolves
+arm"), so an adopter's pocket reds nothing. The shipped step `codebase-map/retire-reuse-lookup`
+cannot reach the pocket either, because `tools/govkit/upgrade_steps.py#check_contained` refuses any
+path inside a target's git directory (section 8 F4).
 
 ### Rollout
 
@@ -269,12 +301,18 @@ The pass re-reads both files as they stand at its base.
 - observability — the item's MET line counts graded rows, and its UNMET line names how many records
   read no index.
 - risks — This build's own close reads `reuse-probed` UNMET (the external hands-off in section 3).
-  That close is the place the main loop learns it. A node whose pocket has not moved reads the
-  `record-kinds` leg red, naming the entry and the move, until its up runs.
+  That close is the place the main loop learns it. From the pass until the owner's disposal, node a
+  reads the `record-kinds` leg red, naming the entry and the move, and this build's close cannot run
+  its bar until the owner has answered the owner-write ask. A session on `main` can re-create the pocket
+  before the landing, and the ask is then made again. Nodes b, c and d read the same red after pulling
+  the landing, until their owner disposes of the pocket there.
 - testing — the `slot` and `bench` plants of `house_index.py`, the `writer-gone` plant, and the
   `reuse-probed` block of `unattended.test.sh`.
-- migration — no tracked data moves. Each node moves its untracked pocket `<git-common-dir>/codebase-map/`
-  out of the common dir once, by the up and down of section 4, "Migration" (section 8 F4).
+- migration — no tracked data moves, and reverting the pass's commit undoes the row's deletion. The pass
+  leaves the untracked pocket `<git-common-dir>/codebase-map/` in place. The owner disposes of it once
+  per node as an owner write, by the up and down of section 4, "Migration", or by a deletion only the
+  owner decides: node a's at the close, before its bar, and each other node's after it pulls the
+  landing (section 8 F4).
 - user docs — `help/reuse.md`, its close bullet and its bench paragraph (S5, S9).
 
 ## 6. Acceptance criteria
@@ -340,11 +378,15 @@ The pass re-reads both files as they stand at its base.
 - **AC10** — When `grep -n "exits 2" help/reuse.md` runs, the bench paragraph names the refusal of a
   case field that is not one plain path segment.
   Red when: the page describes only the missing-clone refusal.
-- **AC11** — After the pass, on the pass's node, `ls "$(git rev-parse --git-common-dir)"` lists no
-  `codebase-map`, and `python tools/memory-tree/record_kinds.py --check` prints no
-  `pocket codebase-map` red. `grep -nE 'reuse-lookups|writer = "reuse_lookup\.py"' memory/project/dead-path-waivers.txt`
-  prints nothing.
-  Red when: the row is deleted while the pocket stands, or a waiver row keys a line the pass deleted.
+- **AC11** — Two halves, each observed by whoever runs it. The pass half: after the pass, on the pass's
+  node, where `ls "$(git rev-parse --git-common-dir)"` lists `codebase-map`, the pocket reds printed by
+  `python tools/memory-tree/record_kinds.py --check` are `pocket codebase-map` and no other, and where it
+  does not list it they are none. `grep -nE 'reuse-lookups|writer = "reuse_lookup\.py"' memory/project/dead-path-waivers.txt`
+  prints nothing. The close half: the main loop runs it on node a after the owner-write ask is
+  answered and before the close's bar. The same `ls` lists no `codebase-map`, and the same `--check`
+  prints no `pocket codebase-map` red.
+  Red when: the pass moves or deletes the pocket, the close runs its bar while the pocket stands, or a
+  waiver row keys a line the pass deleted.
   figure: the two waiver rows are PINNED by `memory/project/dead-path-waivers.txt` at `0af9a4e79`.
 
 ## 7. Gates
@@ -397,16 +439,31 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   common dir holds `codebase-map/`, holding `lookups.jsonl`, and `reuse-lookups` is the one row whose
   `<git-common-dir>/` home matches it (PINNED, `tools/memory-tree/record-kinds.toml` at `0af9a4e79`). With
   the row dropped, `tools/memory-tree/record_kinds.py#check_pockets` reds `pocket codebase-map` (PINNED,
-  the builder's probe at `cbf65951d`). Options: (a) keep the row and re-point its `writer` to one that
-  resolves; no tracked program writes the pocket, and the row surviving fails AC5 and S6 (veto 1);
-  (b) move the pocket out of each node's common dir by the one-off up and down of section 4,
-  "Migration", and delete the row; (c) re-home the pocket to another row, whose writer would then be
-  declared for a log it never writes, leaving that dead log as a follow-up; (d) an upgrade step, a new
-  public surface shipped to adopters whose pockets the gov-only `record-kinds` leg never reads (veto 2),
-  and whose `surfaces` name target files, not a common dir. (b) leaves no follow-up open, so it ranks
-  above (c).
-  RESOLVED (agent, 2026-12-14, delegated): (b), the most feature-rich survivor.
-  options: (b) one-off move, row deleted > (c) re-homed to another row · pick: (b) one-off move, row deleted · admitted-by: principle.p18
+  the builder's probe at `cbf65951d`). Re-decided at rev-3 on three facts of the rev-3 brief's R1. The
+  hook `tools/hooks/scratch-guard.js` refuses rev-2's destination, since a command writes only under the
+  node's scratch roots. The pocket is live until the landing, because `main` still tracks the writer.
+  And the upgrade step `codebase-map/retire-reuse-lookup` already ships, its row in
+  `tools/codebase-map/kit.toml`. Options:
+  (a) the pass deletes the row and leaves the pocket; the owner disposes of each node's pocket as an
+  owner write by section 4, "Migration": node a's at the close, asked by
+  `python tools/roles/handoff.py owner-question --kind owner-write` before the close's bar, and nodes b,
+  c and d's after each pulls the landing. Node a's leg reads red from the pass to that answer, and the
+  close's bar runs after it. Keeping or deleting the log is the owner's choice at the ask;
+  (b) re-home the pocket to another row, whose writer would then be declared for a log no tracked program
+  writes after the landing, leaving that dead log as a follow-up;
+  (c) the pass moves the pocket under a scratch root the hook admits; a reboot can clear it, so the owner's
+  log is lost without the owner's decision, and a session on `main` re-creates the pocket before the
+  close, so the move does not hold to AC11 (veto 1);
+  (d) keep the row until a unit after the landing; S7's arm reds `reuse-lookups` on the run branch (AC6),
+  so this build's bar reds unless the row is exempted, an exemption read as coverage, which the charter's
+  gate rule refuses (veto 1);
+  (e) widen the shipped upgrade step to move the pocket; `tools/govkit/upgrade_steps.py#check_contained`
+  refuses every path inside a target's git directory, and the step runs on a node only after the
+  landing, so it cannot clear node a's close (veto 1). Rev-2's (d) is superseded by this fact.
+  (a) leaves no follow-up and declares no false writer, so it ranks above (b).
+  RESOLVED (agent, 2026-12-14, delegated): (a), the most feature-rich survivor. The pick moves or deletes
+  nothing and acts on no node: every disposal is the owner's, held as the owner-write ask.
+  options: (a) row deleted, owner disposes per node > (b) re-homed to another row · pick: (a) row deleted, owner disposes per node · admitted-by: principle.p18
   widens: none · relaxes: none
 
 ## 9. Revision log
@@ -427,6 +484,14 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   and section 7 names the `dead-path carriers` leg. R3: AC3 runs build `tRun`, units `ARCH-tRun-1` and
   `ARCH-tRun-2`. S6's readers and section 4's writer-resolves arm were re-read at `0af9a4e79`; the
   Rollout's stale order figures were corrected to the status header's.
+- rev-3 · 2026-12-14 · S6 · §3 · §4 · §5 · §8 · AC11 · from the rev-3 brief
+  2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev3-brief, on the builder's hand-back from run
+  `wf_ea09c674-13f`. R1: section 8 F4 is re-decided to (a). The pass deletes the row and leaves the pocket,
+  and the owner disposes of each node's pocket as an owner write: node a's at the close, before its bar,
+  and each other node's after the landing. S6, section 4's Migration, section 5's migration and risks
+  lines and AC11 are re-stated to agree, and AC11 splits into a pass half and a close half. Section 3
+  gains the close's owner-write hand-off edge. Files touched gains no file. R2: S1, S2, S3, S4, S5, S7
+  and S9 are unchanged. R3: S8 is unchanged.
 
 ## 10. Reuse audit
 
