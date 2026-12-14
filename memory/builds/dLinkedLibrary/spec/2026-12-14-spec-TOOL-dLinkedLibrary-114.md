@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-114 — a red fix's leg must be seen green whole at or after its fix before the close meets gates-green
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 2 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 2 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 

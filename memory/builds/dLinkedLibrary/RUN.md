@@ -629,3 +629,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T13:54:50Z dispatch · item 1cbf43a7 TOOL-dLinkedLibrary-113 · reason tools/codebase-map/check_gate_coverage.py tools/codebase-map/selftest.py tools/codebase-map/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json
 
 2026-12-14T14:02:19Z dispatch · item 1cbf43a7 TOOL-dLinkedLibrary-115 · reason tools/govkit/selftest.py memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-42-acceptance-ledger.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-69-acceptance-ledger.md memory/builds/dLinkedLibrary/build/2026-12-13-build-TOOL-dLinkedLibrary-70-acceptance-ledger.md tools/run-gates/selftest-budgets.txt
+
+2026-12-14T14:53:13Z dispatch · item bf40f25d TOOL-dLinkedLibrary-114 · reason tools/memory-tree/build_records.py tools/unattended/unattended.sh tools/memory-tree/check-memory-hygiene.test.sh tools/govkit/usage.toml help/red-fix-lane.md
