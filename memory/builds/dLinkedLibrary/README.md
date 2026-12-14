@@ -87,7 +87,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 94 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** SPECCED · 99 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13
 ids TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25
 ids TOOL-dLinkedLibrary-26 TOOL-dLinkedLibrary-27 TOOL-dLinkedLibrary-28 TOOL-dLinkedLibrary-29 TOOL-dLinkedLibrary-30 TOOL-dLinkedLibrary-31 TOOL-dLinkedLibrary-32 TOOL-dLinkedLibrary-33 TOOL-dLinkedLibrary-34 TOOL-dLinkedLibrary-35 TOOL-dLinkedLibrary-36 TOOL-dLinkedLibrary-37
@@ -102,11 +102,16 @@ ids TOOL-dLinkedLibrary-110 TOOL-dLinkedLibrary-111 TOOL-dLinkedLibrary-112 TOOL
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
+| [TOOL-dLinkedLibrary-112 — the red-fix door derives its Rerun line from the gate ledger, green only where the leg ran whole at or after the fix](spec/2026-12-14-spec-TOOL-dLinkedLibrary-112.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [TOOL-dLinkedLibrary-114 — a red fix's leg must be seen green whole at or after its fix before the close meets gates-green](spec/2026-12-14-spec-TOOL-dLinkedLibrary-114.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-25 — eight records that contradict the code, each corrected at its source](spec/2026-10-26-spec-TOOL-dLinkedLibrary-25.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-04 |
+| [TOOL-dLinkedLibrary-113 — the codebase-map gate and its template compared at the commit that splits them](spec/2026-12-14-spec-TOOL-dLinkedLibrary-113.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-18 — the region-parser factory in `tools/lib`, and every region parser re-pointed to it](spec/2026-10-26-spec-TOOL-dLinkedLibrary-18.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-05 |
+| [TOOL-dLinkedLibrary-115 — every upgrade step's phases are run by the govkit selftest or exempted by name, starting with the retire-reuse-lookup step](spec/2026-12-14-spec-TOOL-dLinkedLibrary-115.md) | 3 | 2 | DEFERRED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-12 — the `marker` namespace's members, one per existing `gov:` word, and the check that refuses an unregistered one](spec/2026-10-26-spec-TOOL-dLinkedLibrary-12.md) | 3 | 2 | CLOSED | rev-8 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-43 — the region census stated exactly, its exclusions written as rules, and the parsers it finds outside the factory re-pointed](spec/2026-10-26-spec-TOOL-dLinkedLibrary-43.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-45 — govkit's `find_block` and `write_block` re-pointed to the factory, and a census arm that sees a parser with no marker constant](spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-05 |
+| [TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a re-read budget row, a contained bench removal](spec/2026-12-14-spec-TOOL-dLinkedLibrary-116.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [TOOL-dLinkedLibrary-22 — `decides` on every decision row, `Decided:` trailers read as decision rows, and every bug class naming its cause, language and platform](spec/2026-10-26-spec-TOOL-dLinkedLibrary-22.md) | 4 | 2 | CLOSED | rev-7 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-48 — the marker registry in an adopter: a reader resolved through the install, and "appears nowhere" graded only on this repository's own rows](spec/2026-10-26-spec-TOOL-dLinkedLibrary-48.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-05 |
 | [TOOL-dLinkedLibrary-54 — the shipped micro-format gate carries the `region_sh` block inline, so it runs where `<prefix>/lib/` never travels](spec/2026-10-27-spec-TOOL-dLinkedLibrary-54.md) | 4 | 2 | WONTDO | rev-3 | 2026-12-05 |
@@ -202,7 +207,8 @@ Records: 803 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107.
+Ids no `spec-audit` record has ever named: TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107 TOOL-dLinkedLibrary-112
+TOOL-dLinkedLibrary-113 TOOL-dLinkedLibrary-114 TOOL-dLinkedLibrary-115 TOOL-dLinkedLibrary-116.
 
 Ids whose spec moved past its audited revision: TOOL-dLinkedLibrary-1@rev-1 TOOL-dLinkedLibrary-10@rev-1 TOOL-dLinkedLibrary-11@rev-1 TOOL-dLinkedLibrary-12@rev-1 TOOL-dLinkedLibrary-13@rev-1 TOOL-dLinkedLibrary-14@rev-1 TOOL-dLinkedLibrary-15@rev-1 TOOL-dLinkedLibrary-16@rev-1
 TOOL-dLinkedLibrary-17@rev-1 TOOL-dLinkedLibrary-18@rev-1 TOOL-dLinkedLibrary-19@rev-1 TOOL-dLinkedLibrary-2@rev-1 TOOL-dLinkedLibrary-20@rev-1 TOOL-dLinkedLibrary-21@rev-1 TOOL-dLinkedLibrary-22@rev-1 TOOL-dLinkedLibrary-23@rev-1 TOOL-dLinkedLibrary-24@rev-1 TOOL-dLinkedLibrary-25@rev-1
@@ -217,7 +223,7 @@ TOOL-dLinkedLibrary-90@rev-1 TOOL-dLinkedLibrary-91@rev-1 TOOL-dLinkedLibrary-92
 
 <!-- gen:build-coverage -->
 
-Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 78 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
+Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 83 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 24
 - carried in parts: 1 (cl-dClosedLoop-0261)
@@ -238,7 +244,7 @@ Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 78 spec(s) 
   `spec/2026-10-27-spec-TOOL-dLinkedLibrary-81.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-82.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-83.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-84.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dLinkedLibrary-85.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-86.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-87.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-88.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dLinkedLibrary-89.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-90.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-91.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-93.md` (PLAY-dClosedLoop-2),
-  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-94.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-95.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md` (PLAY-dClosedLoop-2)
+  `spec/2026-10-27-spec-TOOL-dLinkedLibrary-94.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-95.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dLinkedLibrary-96.md` (PLAY-dClosedLoop-2), `spec/2026-12-14-spec-TOOL-dLinkedLibrary-115.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0242, cl-dClosedLoop-0243, cl-dClosedLoop-0247, cl-dClosedLoop-0248, cl-dClosedLoop-0256, cl-dClosedLoop-0261
 <!-- /gen:build-coverage -->
 
@@ -246,10 +252,10 @@ Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 78 spec(s) 
 
 | Step | Units | Parallel |
 |---|---|---|
-| 1 | `TOOL-dLinkedLibrary-25` | no |
-| 2 | `TOOL-dLinkedLibrary-18` | no |
-| 3 | `TOOL-dLinkedLibrary-12`, `TOOL-dLinkedLibrary-43`, `TOOL-dLinkedLibrary-45` | no |
-| 4 | `TOOL-dLinkedLibrary-22`, `TOOL-dLinkedLibrary-48`, `TOOL-dLinkedLibrary-54`, `TOOL-dLinkedLibrary-55`, `TOOL-dLinkedLibrary-56` | yes |
+| 1 | `TOOL-dLinkedLibrary-112`, `TOOL-dLinkedLibrary-114`, `TOOL-dLinkedLibrary-25` | no |
+| 2 | `TOOL-dLinkedLibrary-113`, `TOOL-dLinkedLibrary-18` | yes |
+| 3 | `TOOL-dLinkedLibrary-115`, `TOOL-dLinkedLibrary-12`, `TOOL-dLinkedLibrary-43`, `TOOL-dLinkedLibrary-45` | no |
+| 4 | `TOOL-dLinkedLibrary-116`, `TOOL-dLinkedLibrary-22`, `TOOL-dLinkedLibrary-48`, `TOOL-dLinkedLibrary-54`, `TOOL-dLinkedLibrary-55`, `TOOL-dLinkedLibrary-56` | no |
 | 5 | `TOOL-dLinkedLibrary-24`, `TOOL-dLinkedLibrary-62`, `TOOL-dLinkedLibrary-65`, `TOOL-dLinkedLibrary-66` | no |
 | 6 | `TOOL-dLinkedLibrary-13`, `TOOL-dLinkedLibrary-49` | no |
 | 7 | `TOOL-dLinkedLibrary-6`, `TOOL-dLinkedLibrary-61` | yes |

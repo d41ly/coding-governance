@@ -1,0 +1,388 @@
+# TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a re-read budget row, a contained bench removal
+
+**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 3ebf5bc6 · streams tooling · order 4 · ratified 2026-12-14
+
+<!-- gen:spec-records -->
+
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-116-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-spec-brief.md) | journal | — |
+
+<!-- /gen:spec-records -->
+
+## 1. Goal
+
+Close the four minor findings of the closing diff review's round 1,
+`memory/builds/dLinkedLibrary/reviews/2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md`:
+M1 (id 2), M2 (id 3), M3 (id 5) and L1 (id 1). Each closes by a mechanism where one exists. The
+`reuse-probed` item and the reuse slot read one grade of a scout record. The record-kinds leg reds a
+row whose writer program is not in the tree. The `adopt program selftest` budget row is re-declared
+from one reading. The bench refuses a case field that could steer its tree removal. The removal's
+bug class is catalogued.
+
+## 2. Scope (IN)
+
+- **S1** — One grade of a scout record. `tools/codebase-map/house_index.py` gains
+  `derive_scout_grade(root, rel, sha)`. It returns a state, a reason and the record's seam lines. The
+  state is one of four: `matched`, `searched`, `stale` and `not-searched`. The rules sit in section 4,
+  "The grade". `render_slot` renders from it and keeps every line it prints today: a `stale` record
+  still prints `not searched — <why> · <record>`. `measure_index_staleness` returns whether the sha
+  resolves as well as why it is stale. The grade then reads an index naming no commit as
+  `not-searched` without matching on text. Observed by AC1 and AC2.
+- **S2** — The grade as a verb, `house_index.py --graded-scouts <slug>`. It prints one
+  `<record> TAB <ids> TAB <state> TAB <why>` row per row of `gen_build_index.py --reuse-scouts <slug>`,
+  in that reader's order, and exits 0. Where the reader does not resolve, or refuses, it exits 2 and
+  names why on stderr. The module docstring's usage block names the verb. Observed by AC1.
+- **S3** — `reuse-probed` reads the grade. In `tools/unattended/unattended.sh`, the item's third arm runs
+  `"$_rs_py" -B "$ROOT/$MAP_CLI" --graded-scouts "$slug"` under the same 60-second `run_bounded` bound
+  (PINNED, the arm's `RB_BOUND=60` at base). It stops calling `resolve_index_generator`, and the awk
+  counts a row only where its third field is `matched`, `searched` or `stale` (section 8 F1). MET
+  prints `<n> reuse scout record(s) name <k> of <m> unit(s)` over the counted rows. UNMET keeps
+  `no reuse scout record names a unit of build <slug> (<m> unit(s))` and, where rows went uncounted,
+  adds `; <j> record(s) name one and read no house index`. A non-zero exit from the verb is UNMET
+  naming its exit and stderr, as the generator's is today. Observed by AC3.
+- **S4** — The suite's `reuse-probed` block in `tools/unattended/unattended.test.sh` changes its stub.
+  The stub at `MAP_CLI` becomes a Python script answering `--graded-scouts`, and the block writes no
+  generator stub at the resolver's path. Case 2 has the stub print three rows: `matched` and
+  `stale` for unit 1, and `not-searched` for unit 2. The case asserts
+  `2 reuse scout record(s) name 1 of 2 unit(s)`. Case 3 prints only the `not-searched` row and asserts
+  UNMET. The block makes no more `_rp_close` calls than it does today, so the shard's budget row does
+  not move. Observed by AC3.
+- **S5** — The definition is aligned in four places. The `reuse-probed` row of
+  `tools/unattended/PROTOCOL.template.md` and its render `memory/guides/UNATTENDED-PROTOCOL.md` say the item
+  counts a record graded `matched`, `searched` or `stale` by `house_index.py --graded-scouts`, the
+  grade the slot renders. A record with no `## Matches` section, no `**Index:**` line, or an index
+  naming no commit here does not count. The same holds for the `MAP_CLI` sentence of
+  `tools/unattended/README.md` and the close bullet of `help/reuse.md`. Observed by AC4.
+- **S6** — The row kind `reuse-lookups` is retired. Its `[[record-kind]]` row in
+  `tools/memory-tree/record-kinds.toml` is deleted, and its writer `reuse_lookup.py` no longer ships.
+  `record_kinds.py --write` re-renders the `gen:record-kinds` region of
+  `tools/memory-tree/HYGIENE.template.md`, and `memory/HYGIENE.md` carries the same region bytes. The
+  row's `schema.fields` is empty, so it holds no member of the step gate's `record-kind-schema` class,
+  and no `[[retired]]` row is owed. Observed by AC5.
+  **Readers:** by name: `tools/memory-tree/record-kinds.toml`, the row itself;
+  `tools/memory-tree/HYGIENE.template.md` and `memory/HYGIENE.md`, each its region row.
+  by value: `tools/memory-tree/record_kinds.py`, whose `--write` region counts the rows on its kinds
+  line, and whose `read_kind_schema_members` reads no member of this row.
+- **S7** — The writer-resolves arm joins the `record-kinds` leg. A new function,
+  `check_writer_programs(rows, root, tool_rel)` in `tools/memory-tree/record_kinds.py`, is called from
+  `check_record_kinds`. It reads each row's `writer` cell and skips `hand`. A
+  `generator:<path>` cell must resolve through `resolve_prefix` to a tracked file. For any other
+  cell, the first word is the program. Where it ends `.py`, `.js` or `.sh`, its basename must be the
+  basename of a tracked file. A miss reds the row and names the program. The module docstring's
+  "WHAT IT DOES NOT CHECK" paragraph says the arm resolves the program and still never runs it. A
+  `writer-gone` plant joins `PLANTS` and `run_selftest`'s want table. Observed by AC5 and AC6.
+- **S8** — The `adopt program selftest` row of `tools/run-gates/selftest-budgets.txt` is re-declared
+  from one reading. Each plant of `tools/memory-tree/adopt_program.py@0282fe3a1:1061` runs once, one at a time,
+  by `python tools/memory-tree/adopt_program.py --fixture --plant <plant>`, on the pass's node over
+  its base. The budget is the sum of those seconds, times 1.5, rounded up and floored at 60 (PINNED,
+  the file's header rule). The row's text is rewritten whole as one ESTIMATE naming each plant's
+  seconds, the node, the date and the base. That replaces the unit 47 reading and the proxies units 71
+  and 72 stacked onto it. No stale-row check joins the budget leg (section 8 F2). Observed by AC7.
+- **S9** — The bench validates the fields it builds paths from. `read_cases` checks each case's
+  `slug`, `short` and `repo` as one plain path segment, matching `[A-Za-z0-9][A-Za-z0-9._-]*` whole.
+  `run_bench` exits 2 naming the case id and the field before any clone is checked or any tree is
+  built. Before its `shutil.rmtree`, a new `check_inside(path, top)` checks that the resolved build
+  folder sits strictly under the resolved `memory/builds` of the bench tree. Where it does not,
+  `run_bench` exits 2 naming the path and leaves the tree as it was. The bench paragraph of `help/reuse.md`
+  states the refusal. Observed by AC8 and AC10.
+- **S10** — The bug class `tree-removal-path-from-an-unvalidated-input` gets its catalogue entry,
+  `memory/gotchas/tree-removal-path-from-an-unvalidated-input.md`. It is a `kind: class` record in
+  the front matter and sections checks 17 to 19 of `tools/memory-tree/gotchas.py` grade. Its `from:`
+  is `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1#L1`, and its body anchors
+  `tools/codebase-map/house_index.py`. It names no `gate:`, because the bench arm covers this
+  instance and not the class. `memory/gotchas/INDEX.md` is re-rendered by `gotchas.py --write`.
+  Observed by AC9.
+
+## 3. Non-goals (OUT)
+
+- No stale-row arm in `run-selftests.sh --check` (section 8 F2). The class stays a checklist class,
+  `memory/gotchas/budget-row-not-remeasured-after-added-arms.md`.
+- No re-reading of any budget row but `adopt program selftest`. In particular, the unattended shard
+  rows stay as they are, since S4 adds no driver call.
+- No change to `gen_build_index.py --reuse-scouts`, its row grammar or its order.
+- No change to the slot's three printed states, `reuse.delivery`, or `handoff.py`'s call of `--slot`.
+- No slug grammar from `.governance/policy.toml` in the bench. Its cases name other repositories, and
+  their slug grammars are not this repository's (section 4, "Alternatives rejected").
+- No edit to the CLOSED specs of units 2 and 3. Their S4 wording is superseded by this unit's S3 and
+  S5, not rewritten.
+- No retrofit of this build's four scout records. They carry no `**Index:**` line, and that is
+  exactly what S3 now reports.
+
+### Edges
+
+- **consumes-from** external — `gen_build_index.py --reuse-scouts`, the scout-record row reader units 2
+  and 3 landed. S2 reads it unchanged, and without it the verb exits 2.
+- **hands-off** external — the main loop's close of this build. `reuse-probed` will read UNMET over this
+  build's four scout records, which carry no `**Index:**` line (DERIVED, `--reuse-scouts dLinkedLibrary`
+  at `0305f1b7e`). The close dispatches a reuse scout for a unit, or overrides the item with its reason.
+
+## 4. Design
+
+### The grade
+
+`derive_scout_grade(root, rel, sha)` reads the record once. Its checks run in this order, and the
+first one that decides is the answer:
+
+| order | condition | state | why |
+|---|---|---|---|
+| 1 | `read_matches` is None | `not-searched` | the record has no Matches section |
+| 2 | sha is `-` | `not-searched` | the record carries no `**Index:**` line |
+| 3 | sha names no commit here | `not-searched` | the index was rendered at `<sha>`, which names no commit here |
+| 4 | Matches is `none` | `searched`, else `stale` | stale: the index was rendered at `<sha>`, and files under the dossier and entry homes or the map's symbols changed since |
+| 5 | Matches holds `- ` lines | `matched`, else `stale` | as row 4 |
+| 6 | otherwise | `not-searched` | the record's Matches section holds neither match lines nor none |
+
+Today the slot checks staleness before the Matches body. Here, staleness grades only a record that
+would otherwise count. As a result, a stale record whose Matches section holds neither form now prints
+that reason rather than the stale one. That is the one printed change. The fixture covers no such
+record today (`tools/codebase-map/house_index.py@4b1778189:632`, records 1 to 5).
+
+`render_slot` maps the states to its current lines. `matched` prints its header and capped seam lines,
+`searched` prints `searched — no match`, and `stale` and `not-searched` print `not searched — <why>`.
+`--graded-scouts` prints every row the reader gives, `<why>` left empty for `matched` and `searched`.
+The verb is parsed after the repository root is found, beside `--slot`, in
+`tools/codebase-map/house_index.py#main`.
+
+### Why the item counts `stale` (section 8 F1)
+
+`measure_index_staleness` compares the record's index sha with HEAD over the dossier homes and
+`symbols.json`, and `symbols.json` moves with almost every code commit. Read at a build's close, a
+record written before the build's code is nearly always stale. The DoD item asks whether a scout read
+an index. That is a fact a later commit cannot undo. The slot asks whether the advice is current, so it
+keeps treating `stale` as not searched. Both read one grade, and each takes its own question's answer
+from it.
+
+### The writer-resolves arm
+
+Run over the tree at `0305f1b7e`, the predicate grades 58 of the 68 rows. Ten rows are `hand`, and
+one row misses: `reuse-lookups`, naming `reuse_lookup.py` (PINNED, a probe on 2026-12-14). The
+`record-kinds` leg is an `[[exempt_leg]]` of `tools/govkit/registry.toml`, "no adopter install holds"
+its registry, so the arm grades gov's tree alone and cannot red an adopter missing a kit. A basename
+that matches a tracked file anywhere passes. This is recall-biased by design: the cell names a program,
+not a path.
+
+### Inventory
+
+| name | kind | where |
+|---|---|---|
+| `derive_scout_grade` | function | `tools/codebase-map/house_index.py` |
+| `--graded-scouts` | CLI verb | `tools/codebase-map/house_index.py` |
+| `check_inside` | function | `tools/codebase-map/house_index.py` |
+| `check_writer_programs` | function | `tools/memory-tree/record_kinds.py` |
+| `writer-gone` | fixture plant | `tools/memory-tree/record_kinds.py#PLANTS` |
+| `tree-removal-path-from-an-unvalidated-input` | bug class | `memory/gotchas/` |
+
+Each function name was graded by `python tools/lexicon/lexicon.py --suggest <name> --as py.function`, and
+each answered OK. `grade_scout_record` and `assert_inside` were refused, since `grade` and `assert` are not
+declared verbs, and were renamed. The flag, the plant and the class slug sit in no declared cell.
+
+### Migration
+
+No data moves. The retired row's home, `<git-common-dir>/codebase-map/*`, is untracked, so nothing is
+written there or deleted.
+
+### Rollout
+
+The work is one pass, sequenced at order 4. It shares `memory/map/generated/symbols.json` with
+TOOL-dLinkedLibrary-113 (order 2) and `tools/run-gates/selftest-budgets.txt` with
+TOOL-dLinkedLibrary-115 (order 3). Each of those builds before this unit. The pass re-reads both files
+as they stand at its base.
+
+### Files touched (estimate)
+
+- `tools/codebase-map/house_index.py`: S1, S2, S9, and its `slot` and `bench` plants
+- `tools/unattended/unattended.sh`: S3
+- `tools/unattended/unattended.test.sh`: S4
+- `tools/unattended/PROTOCOL.template.md`: S5
+- `memory/guides/UNATTENDED-PROTOCOL.md`: S5
+- `tools/unattended/README.md`: S5
+- `help/reuse.md`: S5, S9
+- `tools/memory-tree/record-kinds.toml`: S6
+- `tools/memory-tree/HYGIENE.template.md`: S6
+- `memory/HYGIENE.md`: S6
+- `tools/memory-tree/record_kinds.py`: S7
+- `tools/run-gates/selftest-budgets.txt`: S8
+- `memory/gotchas/tree-removal-path-from-an-unvalidated-input.md`: S10
+- `memory/gotchas/INDEX.md`: S10, rendered by `gotchas.py --write`
+- `memory/map/generated/symbols.json`: regenerated by `gen_map.py --write`, since S1, S2, S7 and S9 add
+  definitions
+
+### Alternatives rejected
+
+- The review's instance fix, an awk test of `$3 != "-"` in `unattended.sh`, was rejected. It leaves
+  two graders of one record, so a second rule (a missing Matches section) still splits them.
+- Counting only `matched` and `searched` at the close was rejected (section 8 F1, option b).
+- The review's `BUILD_SLUG_RE` check on the bench slug was rejected. It comes from this repository's
+  policy keys through `tools/memory-tree/id_grammar.py`, but the bench's cases name the incms and
+  nicocares trees, which have grammars of their own. It would also add a cross-kit import for one
+  check. The one-segment rule refuses every traversal that grammar would.
+- A `[[retired]]` row for the kind was rejected. The step gate's `record-kind-schema` class has no
+  member for a `generated` row with no fields, so nothing witnesses it.
+
+## 5. Production-readiness checklist
+
+- security — S9 is the write boundary of the one destructive call: input is validated at read, once,
+  and containment is asserted before the removal, deny by default. `--graded-scouts` reads only.
+- perf / scale — `--graded-scouts` costs what the slot costs per record: one `rev-parse` and one
+  `git diff --name-only` for each row with an index. Today's item reads rows without them. It stays
+  under the arm's 60-second bound (PINNED, `RB_BOUND=60`) for a build of tens of records.
+- error / empty / loading states — No reader means exit 2 and the item reads UNMET naming it. No rows
+  means the existing UNMET. A refused bench case means exit 2 naming the case and its field.
+- observability — the item's MET line counts graded rows, and its UNMET line names how many records
+  read no index.
+- risks — This build's own close reads `reuse-probed` UNMET (the external hands-off in section 3).
+  That close is the place the main loop learns it.
+- testing — the `slot` and `bench` plants of `house_index.py`, the `writer-gone` plant, and the
+  `reuse-probed` block of `unattended.test.sh`.
+- migration — none: the retired row's home is untracked and holds no tracked record.
+- user docs — `help/reuse.md`, its close bullet and its bench paragraph (S5, S9).
+
+## 6. Acceptance criteria
+
+- **AC1** — When `python tools/codebase-map/house_index.py --fixture --plant slot` runs after the
+  pass, it exits 0, and the plant's new arm reads `--graded-scouts tFix` over seven records. Records
+  1, 2 and 5 read `matched`, `searched` and `matched`, and record 4 reads `stale`. Record 3 has no
+  Matches section, record 6 has no `**Index:**` line, and record 7 has an index naming no commit; each
+  reads `not-searched` with its reason.
+  Red when: the verb grades a record differently from the slot, or a record with sha `-` reads
+  anything but `not-searched`.
+  figure: the seven records are PINNED by the plant.
+- **AC2** — When the same plant runs, every line of its existing want table in
+  `tools/codebase-map/house_index.py@4b1778189:632` still holds. That includes record 4 printing
+  `not searched — the index was rendered at`. Records 6 and 7 print `not searched — ` with their
+  reasons.
+  Red when: `render_slot` stops printing a `stale` record as not searched, or prints a line the old
+  code did not for records 1 to 5.
+- **AC3** — Run `bash tools/unattended/unattended.sh --close tFix` over a preflighted fixture run
+  whose two-unit build has `MAP_CLI` naming a stub that answers `--graded-scouts` with `matched` and
+  `stale` rows for unit 1 and a `not-searched` row for unit 2. The `reuse-probed` line reads
+  `2 reuse scout record(s) name 1 of 2 unit(s)`. With the stub printing only the `not-searched` row,
+  it reads NOT MET naming `tFix` and `1 record(s) name one and read no house index`.
+  Red when: a row graded `not-searched` is counted, or the arm still calls `resolve_index_generator`.
+  cost: a preflighted fixture run, the driver sourced as unit 3's AC5 was.
+  figure: 1, 2 and the row counts are PINNED by the stub.
+- **AC4** — Running `grep -c -- "--graded-scouts"` over `tools/unattended/PROTOCOL.template.md`,
+  `memory/guides/UNATTENDED-PROTOCOL.md`, `tools/unattended/README.md` and `help/reuse.md` prints at
+  least 1 for each file. `grep -h "^| .reuse-probed. |" tools/unattended/PROTOCOL.template.md memory/guides/UNATTENDED-PROTOCOL.md | sort -u | wc -l`
+  prints `1`.
+  Red when: a copy still says any record naming a unit meets the item, or the two rows differ.
+- **AC5** — When `python tools/memory-tree/record_kinds.py --fixture --plant writer-gone` runs, it
+  reds naming `row` with the fixture row's name and `gone_writer.py`, and the baseline plant prints no
+  writer red. After the pass, `python tools/memory-tree/record_kinds.py --check` prints no writer red,
+  and `git grep -c "reuse-lookups" -- tools/memory-tree memory/HYGIENE.md` prints nothing.
+  Red when: a writer naming an untracked program passes, or the retired row survives in a copy.
+- **AC6** — When the pass runs the S7 arm over its base tree with the `reuse-lookups` row still in
+  place, it reds `row reuse-lookups` naming `reuse_lookup.py`, and no other row.
+  Red when: the arm reds a second row of the real tree, or reds none on the seeded instance.
+  figure: one red over 58 graded rows, PINNED by the probe of 2026-12-14 at `0305f1b7e`.
+- **AC7** — When `grep -P "^adopt program selftest\t" tools/run-gates/selftest-budgets.txt` runs after
+  the pass, the row names the seconds of each plant of `tools/memory-tree/adopt_program.py@0282fe3a1:1061`.
+  Its budget equals the sum times 1.5, rounded up and floored at 60. Its text names the node, the date
+  and the base, and holds no `PINNED proxy scaled` clause.
+  Red when: the row keeps the stacked proxies, misses a plant, or its arithmetic disagrees with its
+  text.
+  cost: the plants run one at a time, about ten minutes, PINNED by the unit 47 reading of 557.1 s in
+  the row at base.
+  figure: DERIVED from the pass's own reading.
+- **AC8** — When `python tools/codebase-map/house_index.py --fixture --plant bench` runs, it exits 0,
+  and its new arms each see `--bench` exit 2 naming the case id and the field. Three cases are run: a
+  case whose `slug` is `../../x`, one whose `short` is `../h`, and one whose `repo` is `..`. In each,
+  no `--out` directory exists afterwards and a sentinel directory where `../../x` resolves is intact.
+  In-process, `check_inside` refuses `<top>/memory/builds/../../x` and admits
+  `<top>/memory/builds/a`.
+  Red when: a traversal field reaches `build_bench_tree` or `shutil.rmtree`, or the containment check
+  admits a path outside the builds folder.
+- **AC9** — When `python tools/memory-tree/gotchas.py --for-paths tools/codebase-map/house_index.py`
+  runs, its checklist lists `tree-removal-path-from-an-unvalidated-input`, and
+  `python tools/memory-tree/gotchas.py --check` exits 0.
+  Red when: the record is unanchored, fails checks 17 to 19, or `INDEX.md` is stale.
+- **AC10** — When `grep -n "exits 2" help/reuse.md` runs, the bench paragraph names the refusal of a
+  case field that is not one plain path segment.
+  Red when: the page describes only the missing-clone refusal.
+
+## 7. Gates
+
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `record-kinds` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `adopt instructions selftest` · `scratch-guard self-test` · `tier2-review self-test` · `memory-hygiene self-test` · `gotchas selftest` · `adopt program selftest` · `every held leg is budgeted, every budget row resolves` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+
+The main loop runs these at the close. A slow suite's arm is observed RED by its direct check during
+the pass, and the suite itself runs only on the owner's typed opt-in.
+
+New arm: tools/codebase-map/house_index.py · covers AC1 AC2 · the `slot` plant's `--graded-scouts` rows, staged by `render_slot` restored to read `--reuse-scouts` rows itself with record 6's sha `-` counted · none
+New arm: tools/codebase-map/house_index.py · covers AC8 · the `bench` plant's three traversal cases, staged by `read_cases` restored to the base's unchecked read · none
+New arm: tools/memory-tree/record_kinds.py · covers AC5 · the `writer-gone` plant, staged by the call of `check_writer_programs` cut out of `check_record_kinds` · none
+New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed` block's `not-searched` row, staged by the base's awk counting every row · none, a slow suite's arm observed by AC3's direct run
+
+## 8. Open questions
+
+- **F1 — Which graded states meet `reuse-probed`?** The grade has four states, and the item counts
+  some of them. Options: (a) `matched`, `searched` and `stale`, every record that read an index naming
+  a commit here; (b) `matched` and `searched` alone, the slot's notion of current advice. Under (b),
+  nearly every build that commits code after scouting reads UNMET at its close, because
+  `measure_index_staleness` counts any change to `symbols.json`. That fails the PROTOCOL row's
+  definition, "a reuse scout read the house index", which S5 keeps (veto 1). (a) answers the item's
+  own question from the same grade the slot reads.
+  RESOLVED (agent, 2026-12-14, delegated): (a), the one survivor.
+  options: (a) matched, searched and stale counted · pick: (a) matched, searched and stale counted · admitted-by: principle.p18
+  widens: none · relaxes: none
+- **F2 — Does a stale-row check join the budget leg?** A candidate predicate was run over the real
+  tree on 2026-12-14 at `0305f1b7e`. It reds a row where the row's last `over base <sha>` precedes a
+  commit to its suite's argv file. Of 141 rows (PINNED, that probe), 115 cite no base, 9 cite a sha
+  naming no commit here, and the 16 that resolve are all stale (PINNED, that probe). No row's text
+  separates "added cases" from any other edit. Options: (a) no arm; the class stays the catalogued
+  checklist class `budget-row-not-remeasured-after-added-arms`, and S8 re-reads this instance; (b) the
+  arm as probed, which reds 16 rows outside this unit's write set on its first run (veto 1, the budget
+  leg in section 7, and veto 3, a re-reading of 16 suites) and grades nothing for 124 rows, an empty
+  population read as coverage; (c) the arm with the 16 seeded as exemptions, an exemption read as
+  coverage, which the charter's gate rule refuses. (a) is the one survivor.
+  RESOLVED (agent, 2026-12-14, delegated): (a).
+  options: (a) no arm, the class kept on the checklist · pick: (a) no arm, the class kept on the checklist · admitted-by: principle.p18
+  widens: none · relaxes: none
+- **F3 — Does a writer-resolves check join the `record-kinds` leg?** Options: (a) S7, the program's
+  basename resolved against the tracked tree; (b) the writer joined to the file surfaces of
+  `tools/govkit/registry.toml`'s `[[retired]]` rows, which catches only a writer retired with a row.
+  Both red exactly `reuse-lookups` at `0305f1b7e` (PINNED, the probe of 2026-12-14). (a) also catches a
+  writer deleted with no retired row. The leg is gov's alone (section 4), so (a) carries no adopter
+  risk. (a) grades 58 rows and (b) grades the 2 programs the retired rows name (PINNED, that probe).
+  RESOLVED (agent, 2026-12-14, delegated): (a), the most feature-rich survivor.
+  options: (a) resolved against the tracked tree > (b) joined to retired surfaces · pick: (a) resolved against the tracked tree · admitted-by: principle.p18
+  widens: none · relaxes: none
+
+## 9. Revision log
+
+- rev-1 · 2026-12-14 · initial draft, from the spec brief
+  2026-12-14-prompt-TOOL-dLinkedLibrary-116-spec-brief, items R1 to R4. It closes M1 (id 2), M2
+  (id 3), M3 (id 5) and L1 (id 1) of the review record
+  2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1, written against `3ebf5bc67`. The four
+  are batched into one unit by `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`.
+  They are not split, because S5 and S9 share `help/reuse.md`, and S1, S2 and S9 share
+  `tools/codebase-map/house_index.py`.
+
+## 10. Reuse audit
+
+This unit extends existing seams; it adds no new one. Units 2 and 3 landed these seams on the reuse
+scout record `2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md`. That record's clause table
+names `render_house_index`, the slot's delivery and the `reuse-probed` re-pointing, and the units built
+them. No scout ran for unit 116.
+
+The seams extended are:
+
+- `tools/codebase-map/house_index.py#render_slot`, whose grading moves into `derive_scout_grade`
+  in place;
+- `tools/codebase-map/house_index.py#measure_index_staleness`;
+- `tools/codebase-map/house_index.py#run_bench` and `tools/codebase-map/house_index.py#read_cases`;
+- `tools/memory-tree/record_kinds.py#check_row`'s row loop, which the new arm sits beside in
+  `check_record_kinds`, and the plant table `tools/memory-tree/record_kinds.py#PLANTS`;
+- the proxy-reading practice of units 47, 71 and 72 in the `adopt program selftest` row;
+- the catalogue `memory/gotchas/`.
+
+Every claim above was read in source at `0305f1b7e`. `python tools/memory-tree/gotchas.py --for-paths`
+over the four product paths selected 35 classes (PINNED, 2026-12-14), among them
+`two-answers-to-one-question` and `budget-row-not-remeasured-after-added-arms`, the two this unit acts
+on.
+
+The recall probe answered nothing: `python tools/memory-recall/query.py` outran a 400-second bound
+twice and printed no line (PINNED, 2026-12-14). Composing the terms is the costly half, so they are
+kept here for M7's re-run.
+
+Recall terms used: `--terms "reuse-probed render_slot scout record Index line house index grade stale slot DoD"`
