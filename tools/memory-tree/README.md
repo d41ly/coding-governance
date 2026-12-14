@@ -293,6 +293,27 @@ row: `never gains` admits a widened row only where that record is tracked, names
 the key, and gives a reason. Under `retrofit.widen = "refuse"` the door writes nothing and the leg
 admits only a record the compare base already tracks. A widened row's count is not checked.
 
+The count the door writes is the table's `count` kind (TOOL-dEarlyVerdict-7), an optional
+`[[ledger]]` key the ratchet pack alone reads, one of `offences` (the default) and `measured`:
+
+```toml
+[[ledger]]
+population = "shell-role"
+# ...the existing fields...
+count = "measured"
+```
+
+Under `offences` a held key's row rises by one and a new key's row is 1. Under `measured`, which
+`shell-role` (code lines) and `date-cutoffs` (a date as eight digits) declare, the door runs the
+population's seed once, through the seed run `ratchet (both ways)` reads its measurement by, and
+writes each key's row at the count it measures. It refuses, exit 2, writing neither record nor row, when the seed fails, when
+the seed measures no row for a key, when it measures a held key at or below its row (a lower count is
+a drain, not a widen), and when `count` holds any other value, the refusal naming the descriptor, the
+population and the value. Not checked: that the declared kind is true of the population, so a
+measured offence count admits every offence its seed sees under one record; that the seed and the
+population's leg measure alike. A population whose seed reads its own ledger back measures each held
+key at its row, so a measured widen there always refuses: such a population declares no `count`.
+
 ## The record-kind registry — one declaration per kind (TOOL-dTotalRecall-1, -18, -25)
 
 `<prefix>/memory-tree/record-kinds.toml` declares every kind of record the memory tree holds, and one

@@ -35,6 +35,11 @@ A RAISE IS ADMITTED ONLY THROUGH A WIDEN RECORD. `widen` is the door: it reads `
 the next `<date>-build-<unit>-widen-<n>.md` of the build the unit id names through the record factory's
 `write_record` (Population, Keys, Reason, Caused-by), then the row `widened:<record stem>` at HEAD's sha,
 count 1 for a new key and one above the row's for a key it holds; under `refuse` it writes nothing.
+That count is the `offences` kind's, the default. A `[[ledger]]` table declaring `count = "measured"`
+(`COUNT_KINDS`, read by `read_count_kind`; any other value refuses, exit 2) widens each key to the count
+its seed measures, the seed run once through `read_seed_rows` before the record is written; a failed
+seed, a key the seed measures no row for, and a held key measured at or below its row each refuse,
+exit 2, writing neither record nor row (TOOL-dEarlyVerdict-7).
 `never gains` grades every `widened:` row of a `shrink-only` or `ceiling` population against its record:
 tracked, naming the population and the key, its Reason non-empty, and under `refuse` tracked at the base
 too. `keys-not-scalar --measure` is the `conf-scalar-pins` seed: one TAB row per `.<name>.conf` and
@@ -50,7 +55,9 @@ raw value field is not eight digits naming a real day, and each row the factory'
 on either (TOOL-dEarlyVerdict-4). A base leg's
 `unresolved` line with no base names the remedy, and no `GATE_` knob passes it (S33).
 
-WHAT IT DOES NOT CHECK. A widened row's count, which the record does not name. That a leg another
+WHAT IT DOES NOT CHECK. A widened row's count, which the record does not name. That a declared
+`count` kind is true of its population: a measured offence count widens to everything its seed sees
+under one record; nor that a measured population's seed and its leg measure alike. That a leg another
 registration names exists in the manifest. The rows a first seed writes, which are `test.seed`'s
 (unit 15). The touch join, which is `build.scope`'s (dScopedBuild) and printed unarmed by `--list`.
 An empty armed population is admitted on any seen-red line naming its registration's leg, read through
@@ -71,6 +78,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 sys.dont_write_bytecode = True
 
@@ -252,6 +260,11 @@ WIDEN_DEFAULT = "record-reason"  # the catalogue default, which holds where no p
 WIDEN_KIND = "widen"
 WIDENED_LEAD = "widened:"
 WIDEN_DIRECTIONS = ("shrink-only", "ceiling")  # the directions whose growth a widen record admits
+# WHAT A ROW'S COUNT IS, the optional `[[ledger]]` key the ratchet pack alone reads (TOOL-dEarlyVerdict-7):
+# `offences` widens a row to one above it, `measured` to the count the population's seed measures.
+COUNT_KEY = "count"
+COUNT_KINDS = ("offences", "measured")
+COUNT_DEFAULT = "offences"
 SCALAR_POPULATION = "conf-scalar-pins"
 PIN_RE = re.compile(r"([A-Z_]+_PIN)=")
 CUTOFF_RE = re.compile(r"([A-Z0-9_]+_CUTOFF)=")
@@ -910,6 +923,47 @@ def derive_build_slug(unit):
     return m.group(1)
 
 
+def read_count_kind(root, reg):
+    """-> the `count` its `[[ledger]]` table declares, COUNT_DEFAULT where it declares none. The table is
+    read where the registration was, `reg.source` through `tomllib`, the one whose `home` is `reg.home`,
+    the factory's own uniqueness key. A value outside COUNT_KINDS, or no such table, is ValueError naming
+    the descriptor, the population and the value (TOOL-dEarlyVerdict-7 S1)."""
+    try:
+        data = tomllib.loads(pathlib.Path(root, reg.source).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+        raise ValueError("%s: does not read as TOML: %s" % (reg.source, exc))
+    tables = data.get("ledger", [])
+    tables = [t for t in tables if isinstance(t, dict) and t.get("home") == reg.home] if isinstance(tables, list) else []
+    if len(tables) != 1:
+        raise ValueError("%s: %d [[ledger]] tables declare home %s, not one" % (reg.source, len(tables), reg.home))
+    value = tables[0].get(COUNT_KEY, COUNT_DEFAULT)
+    if not isinstance(value, str) or value not in COUNT_KINDS:
+        raise ValueError("%s: [[ledger]] %r: %s %r is outside %s"
+                         % (reg.source, reg.population, COUNT_KEY, value, " | ".join(COUNT_KINDS)))
+    return value
+
+
+def measure_widened_rows(root, reg, keys, rows):
+    """-> {key: measured count} for each widened key of a `measured` population: its seed run once
+    through `read_seed_rows`, the measurement `ratchet (both ways)` compares. ValueError, before anything
+    is written, for a failed seed, a key the seed measures no row for, or a held key it measures at or
+    below its row in `rows`, since a widen raises a row and a lower count is a drain (TOOL-dEarlyVerdict-7 S2)."""
+    measured, reason = read_seed_rows(root, reg)
+    if reason:
+        raise ValueError("%s: seed %s; a measured widen writes nothing" % (reg.population, reason))
+    counts = {}
+    for key in keys:
+        if key not in measured:
+            raise ValueError("%s: its seed (%s) measures no row for %s; a measured widen writes nothing"
+                             % (reg.population, " ".join(reg.seed), render_key(key)))
+        have = measured[key][0]
+        if key in rows and have <= rows[key][0]:
+            raise ValueError("%s: %s is measured %d, at or below its row's %d; a widen raises a row, and a "
+                             "lower count is a drain" % (reg.population, render_key(key), have, rows[key][0]))
+        counts[key] = have
+    return counts
+
+
 def run_widen(root, args):
     """The widen door: one widen record and one `widened:<record stem>` row per key. -> exit."""
     usage = "usage: ratchet.py widen <population> --key <k> [--key <k>] --reason <text> --unit <id>"
@@ -952,6 +1006,7 @@ def run_widen(root, args):
         print("%s: %s is refuse, so no widen record and no widened row is written" % (SAY, WIDEN_KEY),
               file=sys.stderr)
         return 2
+    measured = measure_widened_rows(root, reg, parsed, rows) if read_count_kind(root, reg) == "measured" else None
     sha, no_head = LL.read_head_sha(root)
     if sha is None:
         raise ValueError(no_head)
@@ -961,7 +1016,8 @@ def run_widen(root, args):
     stem = pathlib.PurePosixPath(path).stem
     out = {k: (r[0], r[1]) for k, r in rows.items()}
     for key in parsed:
-        out[key] = (out[key][0] + 1 if key in out else 1, (sha, WIDENED_LEAD + stem))
+        count = measured[key] if measured is not None else (out[key][0] + 1 if key in out else 1)
+        out[key] = (count, (sha, WIDENED_LEAD + stem))
     LL.write_rows(root, reg, out)
     print_line("widened", population, path, "%d keys" % len(parsed))
     return 0
@@ -1002,10 +1058,13 @@ def run_git_in(top, *args):
 
 
 def render_table(population="fix-pop", leg=LEGS["never-gains"], seed=None, key="key", fields=("name",),
-                 direction="shrink-only", home="pop/rows.txt"):
-    """One `[[ledger]]` table's TOML; the seed defaults to one printing nothing."""
+                 direction="shrink-only", home="pop/rows.txt", count=None):
+    """One `[[ledger]]` table's TOML; the seed defaults to one printing nothing, and `count`, where given,
+    is its `COUNT_KEY` value."""
     table = {"population": population, "leg": leg, "seed": seed or [sys.executable, "-c", "pass"],
              "key": key, "fields": list(fields), "drain": "key", "direction": direction, "home": home}
+    if count is not None:
+        table[COUNT_KEY] = count
     return "[[ledger]]\n" + "".join("%s = %s\n" % (k, json.dumps(v)) for k, v in table.items()) + "\n"
 
 
@@ -1196,11 +1255,12 @@ def run_plant_both_ways(top, results):
                      ["unarmed · ratchet (both ways) · no registration names this leg"], ["pass"])
 
 
-def write_cutoff_fixture(top):
+def write_cutoff_fixture(top, count=None):
     """A fixture whose `ceiling` registration is seeded by `measure-cutoffs` over a tracked root conf
-    holding one cutoff, its row at that date (TOOL-dWitnessedBar-17 S6)."""
+    holding one cutoff, its row at that date (TOOL-dWitnessedBar-17 S6); `count` is its table's `count`."""
     table = render_table(population="fix-cutoffs", leg=LEGS["both-ways"], key="cutoff", fields=("conf", "key"),
-                         direction="ceiling", seed=[sys.executable, str(KIT / "ratchet.py"), "measure-cutoffs"])
+                         direction="ceiling", seed=[sys.executable, str(KIT / "ratchet.py"), "measure-cutoffs"],
+                         count=count)
     rows = render_rows([((".fix.conf", "FIX_CUTOFF"), 20260102, SHA_A, "seeded")], population="fix-cutoffs",
                        key="cutoff", fields=("conf", "key"), direction="ceiling")
     write_fixture_repo(top, [table], {".fix.conf": 'FIX_CUTOFF="2026-01-02"\n', "pop/rows.txt": rows})
@@ -1263,6 +1323,70 @@ def run_plant_cutoff_row(top, results):
     write_row("1")
     check_plant_case(results, "cutoff-row", "a worktree row 1 over a staged 20260102", top,
                      ["cutoff-dates", "--staged"], 0, ["cutoff-dates · pop/rows.txt · 1 rows"], ["is not a YYYYMMDD"])
+
+
+def check_widened_rows(results, case, what, top, want, arity=1):
+    """Hold that `top`'s `pop/rows.txt` parses and gives each key of `want` its count on a `widened:` row;
+    appends PASS or FAIL to `results`."""
+    rows, bad = LL.read_rows(pathlib.Path(top, "pop/rows.txt"), arity)
+    got = {k: rows[k][0] for k in want if k in rows and rows[k][1][1].startswith(WIDENED_LEAD)}
+    ok = not bad and got == want
+    results.append(ok)
+    print_line("PASS" if ok else "FAIL", case, what,
+               "rows %s" % ", ".join("%s %d %s" % (render_key(k), r[0], r[1][1]) for k, r in sorted(rows.items())))
+
+
+def run_plant_widen_measured(top, results):
+    """TOOL-dEarlyVerdict-7 AC1-AC4: a `count = "measured"` site population widens each key to the count
+    its seed prints, and `never gains` admits both rows; a table declaring no `count` widens a held key
+    to one above its row and a new key to 1, whatever its seed prints; a failed seed, a key the seed does
+    not measure, a held key measured at its row and `count = "bogus"` each exit 2 writing neither record
+    nor row; a measured cutoff population widens a new key to its date as eight digits."""
+    widen = ["widen", "fix-pop", "--reason", "the fixture widens it", "--unit", FIX_UNIT]
+    site = {"key": "site", "fields": ("path",)}
+    measured = pathlib.Path(top, "measured")
+    write_fixture_repo(measured, [render_table(seed=render_seed("print('a.sh\\t7'); print('b.sh\\t12')"),
+                                               count="measured", **site)],
+                       {"pop/rows.txt": render_rows([(("a.sh",), 5, SHA_A, "seeded")], **site),
+                        "a.sh": "echo a\n", "b.sh": "echo b\n"})
+    check_plant_case(results, "widen-measured", "a measured site population widened", measured,
+                     widen + ["--key", "a.sh", "--key", "b.sh"], 0, ["widened · fix-pop"])
+    check_widened_rows(results, "widen-measured", "each key at its measured count, not one above", measured,
+                       {("a.sh",): 7, ("b.sh",): 12})
+    made = read_widen_paths(measured)
+    if made:
+        run_git_in(measured, "add", "--", *made)
+    check_plant_case(results, "widen-measured", "never gains over the measured rows", measured, ["never-gains"], 0,
+                     ["admitted by", "pass"], ["not admitted"])
+    offence = pathlib.Path(top, "offences")
+    write_fixture_repo(offence, [render_table(seed=render_seed("print('a\\t9'); print('b\\t4')"))],
+                       {"pop/rows.txt": render_rows([(("a",), 1, SHA_A, "seeded")])})
+    check_plant_case(results, "widen-measured", "a population declaring no count widened", offence,
+                     widen + ["--key", "a", "--key", "b"], 0, ["widened · fix-pop"])
+    check_widened_rows(results, "widen-measured", "a held key one above its row, a new key at 1", offence,
+                       {("a",): 2, ("b",): 1})
+    refused = pathlib.Path(top, "refused")
+    held = render_rows([(("a",), 1, SHA_A, "seeded")])
+    write_fixture_repo(refused, [render_table()], {"pop/rows.txt": held})
+    for what, code, count, key, needle in (
+            ("a seed that exits non-zero", "raise SystemExit(1)", "measured", "a",
+             "fix-pop: seed exit 1; a measured widen writes nothing"),
+            ("a key the seed does not measure", "print('a\\t3')", "measured", "b", "measures no row for b"),
+            ("a held key measured at its row", "print('a\\t1')", "measured", "a", "a is measured 1, at or below its row's 1"),
+            ("a count outside the two kinds", "print('a\\t3')", "bogus", "a", "count 'bogus' is outside")):
+        write_files(refused, {"kit/kit.toml": 'id = "fix"\n\n' + render_table(seed=render_seed(code), count=count)})
+        check_plant_case(results, "widen-measured", what, refused, widen + ["--key", key], 2, [needle], ["widened ·"])
+        ok = not read_widen_paths(refused) and pathlib.Path(refused, "pop/rows.txt").read_text(encoding="utf-8") == held
+        results.append(ok)
+        print_line("PASS" if ok else "FAIL", "widen-measured", "%s wrote neither record nor row" % what)
+    cutoff = pathlib.Path(top, "cutoff")
+    write_cutoff_fixture(cutoff, count="measured")
+    write_files(cutoff, {".fix.conf": 'FIX_CUTOFF="2026-01-02"\nNEW_CUTOFF="2026-12-14"\n'})
+    check_plant_case(results, "widen-measured", "a measured cutoff population gaining a key", cutoff,
+                     ["widen", "fix-cutoffs", "--key", ".fix.conf\tNEW_CUTOFF", "--reason", "the fixture widens it",
+                      "--unit", FIX_UNIT], 0, ["widened · fix-cutoffs"])
+    check_widened_rows(results, "widen-measured", "the new cutoff at its date, not 1", cutoff,
+                       {(".fix.conf", "NEW_CUTOFF"): 20261214}, arity=2)
 
 
 def run_plant_no_base_remedy(top, results):
@@ -1526,7 +1650,8 @@ PLANTS = {
     "append-removed": run_plant_append_removed, "gain-widened": run_plant_gain_widened, "gain-refused": run_plant_gain_refused,
     "ceiling-widened": run_plant_ceiling_widened, "both-ways": run_plant_both_ways,
     "cutoff-later": run_plant_cutoff_later, "cutoff-blank": run_plant_cutoff_blank,
-    "cutoff-none": run_plant_cutoff_none, "cutoff-row": run_plant_cutoff_row, "no-base-remedy": run_plant_no_base_remedy,
+    "cutoff-none": run_plant_cutoff_none, "cutoff-row": run_plant_cutoff_row, "widen-measured": run_plant_widen_measured,
+    "no-base-remedy": run_plant_no_base_remedy,
     "unarmed-green": run_plant_unarmed_green, "populated-empty-armed": run_plant_populated_empty_armed,
     "populated-seen-red": run_plant_populated_seen_red,
     "laundering": run_plant_laundering, "rename": run_plant_rename, "key-number": run_plant_key_number,

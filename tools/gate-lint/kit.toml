@@ -528,3 +528,5 @@ fields = ["path"]
 drain = "hunk"
 direction = "shrink-only"
 home = "memory/project/shell-role.txt"
+# A row's count is a file's code lines, so `ratchet.py widen` writes the measured count (TOOL-dEarlyVerdict-7).
+count = "measured"

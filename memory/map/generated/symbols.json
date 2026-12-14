@@ -12093,6 +12093,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "check_widened_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "check_window_invariant",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -22908,6 +22913,11 @@
       "file": "tools/lexicon/lexicon.py"
     },
     {
+      "id": "measure_widened_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
       "id": "merge",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
@@ -26906,6 +26916,11 @@
       "id": "read_count",
       "kind": "function",
       "file": "tools/unattended/stop-guard.test.sh"
+    },
+    {
+      "id": "read_count_kind",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
     },
     {
       "id": "read_ctags_defs",
@@ -43239,6 +43254,11 @@
     },
     {
       "id": "run_plant_untracked_conf",
+      "kind": "function",
+      "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_widen_measured",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },

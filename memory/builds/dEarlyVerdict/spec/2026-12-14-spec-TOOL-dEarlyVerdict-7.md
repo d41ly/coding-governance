@@ -1,12 +1,14 @@
 # TOOL-dEarlyVerdict-7 — `ratchet.py widen` on a measured population sets the row to its measured value
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 7 · closes TOOL-aHonedLegs-10
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 7 · closes TOOL-aHonedLegs-10
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-1-spec-returns.md) | log | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-8 |
+| [2026-12-14-build-TOOL-dEarlyVerdict-7-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-7-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-TOOL-dEarlyVerdict-7-deviation-11.md](../build/2026-12-14-build-TOOL-dEarlyVerdict-7-deviation-11.md) | deviation | — |
 | [2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md) | research | TOOL-dEarlyVerdict-1 TOOL-dEarlyVerdict-2 TOOL-dEarlyVerdict-3 TOOL-dEarlyVerdict-4 TOOL-dEarlyVerdict-5 TOOL-dEarlyVerdict-6 TOOL-dEarlyVerdict-8 |
 
 <!-- /gen:spec-records -->

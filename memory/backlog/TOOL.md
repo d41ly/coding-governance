@@ -145,7 +145,6 @@ Cite ids, never line numbers.
 | [TOOL-aHonedLegs-7](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Replace the deviation join's per-row pickaxe logs with one history walk… |
 | [TOOL-aHonedLegs-8](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Run the acceptance matrix's install shapes concurrently, each in its… |
 | [TOOL-aHonedLegs-9](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | LOW | TOOL-aDietedBar-4 | 2026-12-03 | Profile and speed up the legs pass-order history and brief-recorded for… |
-| [TOOL-aHonedLegs-10](../builds/aHonedLegs/BACKLOG.md) | SPECCED | MED | TOOL-dEarlyVerdict-7 | 2026-12-03 | Find why ratchet.py widen wrote a shell-role row value below the count… |
 | [TOOL-aHonedLegs-11](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Stop a resume or a compaction from rewriting a worktree session's… |
 | [TOOL-aHonedLegs-12](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | HIGH | TOOL-aDietedBar-4 | 2026-12-03 | Clear the reds three bar legs carry on files this build does not touch:… |
 | [TOOL-aHonedRuleset-7](../builds/aHonedRuleset/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | tools/memory-tree/HYGIENE.template.md STATES ITS WHOLE CAP TABLE TWICE,… |

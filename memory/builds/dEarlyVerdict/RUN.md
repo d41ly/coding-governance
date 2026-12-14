@@ -87,3 +87,10 @@ base: 527e0c25c343d626cf793e5531dd115abfce5469
 2026-12-14T19:01:04Z draw · re-dispatch · TOOL-dEarlyVerdict-6 · 11/20 · 20261214T190104Z-0c36fa
 
 2026-12-14T19:01:04Z dispatch · item 768f41dc TOOL-dEarlyVerdict-6 · reason memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md
+
+2026-12-14T19:31:08Z dispatch · item e04aa7d4 TOOL-dEarlyVerdict-7 · reason tools/memory-tree/ratchet.py tools/memory-tree/kit.toml tools/gate-lint/kit.toml tools/memory-tree/README.md
+
+2026-12-14T19:32:17Z brief · item TOOL-dEarlyVerdict-7 · reason 89d8a302e664 memory/builds/dEarlyVerdict/prompts/2026-12-14-prompt-TOOL-dEarlyVerdict-1-brief.md
+2026-12-14T19:49:37Z draw · re-dispatch · TOOL-dEarlyVerdict-7 · 12/20 · 20261214T194937Z-b7eecd
+
+2026-12-14T19:49:38Z dispatch · item e04aa7d4 TOOL-dEarlyVerdict-7 · reason memory/builds/dEarlyVerdict/build/2026-12-14-build-TOOL-dEarlyVerdict-7-1-acceptance-ledger.md memory/builds/dEarlyVerdict/spec/2026-12-14-spec-TOOL-dEarlyVerdict-7.md

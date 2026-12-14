@@ -975,6 +975,8 @@ fields = ["conf", "key"]
 drain = "none"
 direction = "ceiling"
 home = "memory/project/date-cutoffs.txt"
+# A row's count is a date, so `ratchet.py widen` writes the measured date, never `1` (TOOL-dEarlyVerdict-7).
+count = "measured"
 
 # Each list this kit's adopter seeds converts at the adopter's next update (TOOL-dWitnessedBar-16 S10).
 [[upgrade]]
