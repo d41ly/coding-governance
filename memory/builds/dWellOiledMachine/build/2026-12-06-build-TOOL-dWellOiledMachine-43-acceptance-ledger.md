@@ -5,8 +5,8 @@
 No merge bar and no self-test suite ran in this pass, and no gate leg but the naming lexicon
 (`python tools/lexicon/lexicon.py --suggest <name> --as py.function`, OK for every function the pass mints, and
 `--as js.function` OK for `deriveSettingsBounds`). The criteria were observed on 2026-12-14 (PINNED 2026-12-14) at
-base `c29f90eeb` with this pass's change applied, from the worktree root, by `python tools/runtime/inflight.py
---fixture`, whose seven plants each build a scratch repository under the host temp directory: copies of the runtime
+base `c29f90eeb` with this pass's change applied, from the worktree root, by
+`python tools/runtime/inflight.py --fixture`, whose seven plants each build a scratch repository under the host temp directory: copies of the runtime
 and policy kits, a stand-in roles kit whose `stage-rows` prints one workflow of stage `cap` 3 and passes every
 other verb to the real `handoff.py`, a committed policy file at a limit of 6, an adapter table under
 `GOV_HARNESS_TABLES`, and a session transcript with its run journals. The run printed `inflight: PASS — 0 failed`
@@ -52,8 +52,9 @@ Folded by M3, no design change:
 - AC8 — `grep -n "inflight\|hook-hold-seconds" runtime.md`, run in `help/`, printed 14 lines, inside the new section "The in-flight
   ledger".
 - AC9 — `python tools/settings-merge.py --resolve-pack tools/runtime/inflight-admit.fragment.json` exited 0
-  printing `refusal.held-past-hold=driver · the admission queue takes the call over and re-asks once a slot
-  frees`; the other three packs resolved, exit 0.
+  printing
+  `refusal.held-past-hold=driver · the admission queue takes the call over and re-asks once a slot frees`;
+  the other three packs resolved, exit 0.
 
 Also observed: `scope.py --self-chain` printed this session's chain, and `derive_harness_pid` answered the
 session's `claude.exe` pid; `slots.py --fixture` still printed `slots: PASS — 0 failed`.
