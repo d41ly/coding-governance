@@ -663,16 +663,19 @@ blk() {
   [ -n "$_b" ] || _b=$(print_block "// >>> $1" "// <<< $1" "${3:-1}" "$2")
   printf '%s\n' "$_b" | tr -d '\r'
 }
+pyhosts=""
 while IFS='|' read -r stem canon excl; do
   [ -n "$stem" ] || continue
   want=$(blk "$stem" "$canon")
   [ -n "$want" ] || bad "the canonical block for '$stem' is missing from $canon"; ok
+  case $canon in *.py) pyhosts+="$stem|${canon#"$ROOT"/}"$'\n' ;; esac
   copies=$(cd "$ROOT" && git grep -l -E "^(# |// )>>> $stem" -- '*.sh' '*.py' '*.js' '.githooks/*' WIRE-INTO-PROJECT.md | grep -v "^$excl" || true)
   # NON-EMPTY POPULATION IS ITS OWN ARM, per row. A row whose copies all disappeared would otherwise
   # pass by judging nothing, which is the vacuity this whole file refuses.
   [ -n "$copies" ] || bad "no inline copy of '$stem' found — this row would be judging an empty population"; ok
   while IFS= read -r rel; do
     [ -n "$rel" ] || continue
+    case $rel in *.py) pyhosts+="$stem|$rel"$'\n' ;; esac
     nblk=$(grep -cE "^(# |// )>>> $stem" "$ROOT/$rel")
     k=1
     while [ "$k" -le "$nblk" ]; do
@@ -683,6 +686,64 @@ while IFS='|' read -r stem canon excl; do
     done
   done <<<"$copies"
 done <<<"$PARITY_ROWS"
+
+# THE FREE-NAME READ (TOOL-dLinkedLibrary-80 S11). Byte parity holds a copy to its canonical, but a
+# Python block also reads names its host must bind: a copy carried into a host that lacks one of its
+# imports compiles, passes the compare above, and raises NameError only when the block runs. For every
+# `*.py` file the loop above read a block of, the canonical included, Python's `symtable` reads each
+# block and names any name the block references at global scope that neither the block binds, the host
+# binds at module level, nor `builtins` holds, with its row and file. A host with a star import is
+# named, never passed, and a read of no block is its own red. WHAT THIS DOES NOT CHECK: a Python block
+# inside a shell, Markdown or JavaScript host, a name bound at run time through `globals()` or
+# `setattr`, nor that the name the host binds is the one the block means.
+fn_out=$(cd "$ROOT" && "$REALPY" -I -c 'import ast, builtins, symtable, sys
+def read_bindings(t):
+    return {s.get_name() for s in t.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}
+def derive_free_names(t, top):
+    out = set()
+    for s in t.get_symbols():
+        if s.is_referenced() and (s.is_global() or t is top and not (s.is_assigned() or s.is_imported())):
+            out.add(s.get_name())
+    for c in t.get_children():
+        out |= derive_free_names(c, top)
+    return out
+def extract_blocks(text, stem):
+    o, c, cur, res = "# >>> " + stem, "# <<< " + stem, None, []
+    for ln in text.splitlines():
+        if cur is None and (ln == o or ln.startswith(o + " ")):
+            cur = []
+        elif cur is not None and (ln == c or ln.startswith(c + " ")):
+            res.append("\n".join(cur) + "\n"); cur = None
+        elif cur is not None:
+            cur.append(ln)
+    return res
+n = 0
+for row in sys.stdin.read().splitlines():
+    if not row:
+        continue
+    stem, path = row.split("|", 1)
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    try:
+        host = symtable.symtable(text, path, "exec")
+        star = any(isinstance(x, ast.ImportFrom) and any(a.name == "*" for a in x.names) for x in ast.walk(ast.parse(text, path)))
+    except SyntaxError as e:
+        print(f"{stem} {path}: the host does not compile ({e.msg})"); continue
+    if star:
+        print(f"{stem} {path}: a star import binds names no read can name"); continue
+    have = read_bindings(host) | set(dir(builtins)) | {"__file__"}
+    for k, b in enumerate(extract_blocks(text, stem), 1):
+        n += 1
+        try:
+            t = symtable.symtable(b, f"{path} block {k}", "exec")
+        except SyntaxError as e:
+            print(f"{stem} {path} block {k}: does not compile ({e.msg})"); continue
+        for name in sorted(derive_free_names(t, t) - read_bindings(t) - have):
+            print(f"{stem} {path} block {k}: {name} is bound neither by the block, the host at module level, nor builtins")
+if not n:
+    print("no Python block read: the free-name read would be judging an empty population")' 2>&1 <<<"$pyhosts"); rc=$?
+fn_out=${fn_out//$'\r'/}
+{ [ "$rc" = 0 ] && [ -z "$fn_out" ]; } || bad "the free-name read over every Python copy of a parity row: rc=$rc $fn_out"; ok
 
 # THE BASH SCRUB'S NAMES ARE GIT_ENV_LEAKS (TOOL-dQuietDisk-36 S5). template_cache_sh's
 # remove_git_env_leaks unsets a list the Python canonical also spells, in a second language, and the
