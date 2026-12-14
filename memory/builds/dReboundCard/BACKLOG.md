@@ -25,3 +25,5 @@
 - KEEP · TOOL-dReboundCard-6 · its fix lies in tools/run-gates/, the bar-and-suites session's, outside this build's files; open for its owner's build
 - SEV · TOOL-dReboundCard-7 · LOW · a floor left unraised lets a later edit delete the arms it should guard with every gate green; dReboundCard raised its floor by hand in KICK-dReboundCard-5
 - SEV · TOOL-dReboundCard-8 · MED · every build's ledger can discharge a refusal with no arm behind it; dReboundCard added the missing arms by hand in KICK-dReboundCard-5
+- KEEP · TOOL-dReboundCard-7 · its fix lies in tools/check-testsuite-counts.sh, outside this build's files; open for its owner's build
+- KEEP · TOOL-dReboundCard-8 · its fix lies in tools/memory-tree/check-memory-hygiene.sh check 23, outside this build's files; open for its owner's build

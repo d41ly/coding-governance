@@ -1,11 +1,12 @@
 # KICK-dReboundCard-5 — the closing review's seven mediums and one low, batched: the R5 remedy guarded by its own checks, the tree cell's GIT_DIR, the suite floor, the missing arms and the usage line
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base c496b0ba · streams kickoff · order 5
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base c496b0ba · streams kickoff · order 5
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-KICK-dReboundCard-5-1-acceptance-ledger.md](../build/2026-12-14-build-KICK-dReboundCard-5-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-KICK-dReboundCard-5-deviation-10.md](../build/2026-12-14-build-KICK-dReboundCard-5-deviation-10.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-5-deviation-11.md](../build/2026-12-14-build-KICK-dReboundCard-5-deviation-11.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-5-deviation-9.md](../build/2026-12-14-build-KICK-dReboundCard-5-deviation-9.md) | deviation | — |
