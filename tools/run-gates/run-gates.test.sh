@@ -5095,7 +5095,7 @@ if GL_DIR=$(resolve_kit_dir "$_rkd_py" gate-lint sh_hygiene.py "$HERE" 2>/dev/nu
   mv "$PL/precommit.py.hidden" "$PLR/$KIT_REL/precommit.py"
   rm -rf "$PLR/$GL_DIR" "$PLR/fx/grow.sh" "$PLR/fx/shell-role.txt" "$PLR/fx/spawn-sites.txt" "$PLR/fx/s.test.sh" "$PLR/fx/stub"
   write_pl_legs '"pass_leg": true, ' ''; write_pl_commit "the shell-role row, its scanner and its ledger gone"
-elif git -C "$ROOT" ls-files --error-unmatch -- "${PFX}gate-lint/sh_hygiene.py" >/dev/null 2>&1; then
+elif git -C "$ROOT" ls-files --error-unmatch -- ':(glob)**/sh_hygiene.py' >/dev/null 2>&1; then
   # TOOL-dEarlyRed-13 AC10: a skip is honest only where the layout lacks the kit. Here the source
   # repository tracks the scanner and the resolution still missed it, so the skip would count arms
   # that never ran toward the floor: that is a failure, and it adds no count.

@@ -183,7 +183,7 @@ Inside 14h2's armed branch, each with `run_pl_legs` and `check_pl_value`:
 | one commit touching only a non-shell file | the `no shell file touched` NOTE, `shell` reads `none`, exit 0 |
 | the shell-role row's ledger path names no file | one `FINDING shell refused:` line, `shell` reads `refused`, exit 1 |
 | the manifest pass_shell.py reads made unparsable | the same three |
-| the shell-role row's `ceiling` 1 over a scanner stub that sleeps 5 s | the same three |
+| the shell-role row's `ceiling` 1 over a scanner stub that sleeps 5 s (PINNED by the fixture) | the same three |
 | `precommit.py` absent from the fixture kit | the same three, and no `shell red` |
 | a touched shell file shrunk below its row | a `count fell` finding, and no `widen` text after it |
 
