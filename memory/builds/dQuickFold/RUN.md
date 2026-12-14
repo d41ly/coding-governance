@@ -51,3 +51,6 @@ base: dccec423989b37efd0f67397a1d8b70fa4d726ea
 2026-12-14T15:41:01Z brief · item TOOL-dQuickFold-4 · reason f3f55d80490e memory/builds/dQuickFold/prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md
 
 2026-12-14T15:42:31Z dispatch · item b2395a2e TOOL-dQuickFold-4 · reason tools/roles/agents/gov-spec-writer.agent.md .claude/agents/gov-spec-writer.md .claude/roles.json help/roles.md tools/hooks/scratch-guard.js memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-4.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-4-1-acceptance-ledger.md memory/map/generated/symbols.json
+2026-12-14T15:50:29Z draw · re-dispatch · TOOL-dQuickFold-4 · 4/12 · 20261214T155029Z-b3828a
+
+2026-12-14T15:50:29Z dispatch · item ec41685d TOOL-dQuickFold-4 · reason tools/roles/agents/gov-spec-writer.agent.md .claude/agents/gov-spec-writer.md .claude/roles.json help/roles.md tools/hooks/scratch-guard.js memory/builds/dQuickFold/spec/2026-12-14-spec-TOOL-dQuickFold-4.md memory/builds/dQuickFold/build/2026-12-14-build-TOOL-dQuickFold-4-1-acceptance-ledger.md memory/map/generated/symbols.json memory/builds/dQuickFold/README.md memory/LIVE.md

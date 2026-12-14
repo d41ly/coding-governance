@@ -1,11 +1,12 @@
 # TOOL-dQuickFold-4 — pinned-facts joins the spec writer's gates and the role-gate arm's allowlist for it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-TOOL-dQuickFold-4-1-acceptance-ledger.md](../build/2026-12-14-build-TOOL-dQuickFold-4-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-brief.md) | research | TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 |
 | [2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dQuickFold-1-spec-brief.md) | research | TOOL-dQuickFold-1 TOOL-dQuickFold-2 TOOL-dQuickFold-3 |
 
