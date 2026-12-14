@@ -57,7 +57,7 @@ as `Manager`. Each offender prints one line naming the path, line, name and, whe
 it, the rename it owes, then the commit is refused:
 
 ```text
-lexicon: staged · memory/builds/dX/build/replay.py:36 · commits · leading token 'commits' is not in the declared VERBS table — UNRULED: no canon cluster holds 'commits', so this is a scoping question and not a rename
+lexicon: staged · memory/builds/dX/build/replay.py:<line> · commits · leading token 'commits' is not in the declared VERBS table — UNRULED: no canon cluster holds 'commits', so this is a scoping question and not a rename
 lexicon: staged · 1 path(s) · 6 definition(s) added · 5 offender(s)
 ```
 
