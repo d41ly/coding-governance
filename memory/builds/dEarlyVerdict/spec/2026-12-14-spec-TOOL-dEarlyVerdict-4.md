@@ -1,6 +1,6 @@
 # TOOL-dEarlyVerdict-4 — pre-commit grades each staged date-cutoffs row's value as a YYYYMMDD calendar date
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 4
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 527e0c25 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
