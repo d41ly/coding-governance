@@ -13,6 +13,7 @@
 | [2026-12-14-build-TOOL-dFreeFlow-14-deviation-12.md](../build/2026-12-14-build-TOOL-dFreeFlow-14-deviation-12.md) | deviation | — |
 | [2026-12-14-build-TOOL-dFreeFlow-14-deviation-8.md](../build/2026-12-14-build-TOOL-dFreeFlow-14-deviation-8.md) | deviation | — |
 | [2026-12-14-build-TOOL-dFreeFlow-14-deviation-9.md](../build/2026-12-14-build-TOOL-dFreeFlow-14-deviation-9.md) | deviation | — |
+| [2026-12-14-build-TOOL-dFreeFlow-14-widen-8.md](../build/2026-12-14-build-TOOL-dFreeFlow-14-widen-8.md) | widen | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dFreeFlow-14-3-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-3-prompt-writer.md) | log | — |
