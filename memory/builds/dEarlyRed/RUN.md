@@ -71,3 +71,7 @@ base: 0ce348c940c69bc6a66e81c17397d3941ea3ab1a
 2026-12-14T17:19:14Z draw · fix-pass · TOOL-dEarlyRed-7 · 7/18 · 20261214T171914Z-3e2dec
 
 2026-12-14T17:19:14Z dispatch · item 7828735c TOOL-dEarlyRed-7 · reason tools/unattended/replay.py tools/unattended/unattended.test.sh tools/unattended/README.md help/replay.md help/README.md memory/map/features/unattended.md memory/map/generated/symbols.json memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-7-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-7.md tools/govkit/usage.toml memory/project/shell-role.txt memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-7-widen-3.md
+
+2026-12-14T17:23:28Z brief · item TOOL-dEarlyRed-5 · reason 023e006ef24e memory/builds/dEarlyRed/prompts/2026-12-14-prompt-TOOL-dEarlyRed-1-spec-brief.md
+
+2026-12-14T17:27:08Z dispatch · item 6b7a2ca1 TOOL-dEarlyRed-5 · reason tools/run-gates/attr_cache.py tools/run-gates/run-gates.sh tools/run-gates/run-gates.test.sh tools/run-gates/README.md help/bar-attribution.md help/README.md tools/govkit/usage.toml memory/project/shell-role.txt memory/map/features/run-gates.md memory/map/generated/symbols.json memory/map/generated/CARDS.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-5-widen-4.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-5-widen-5.md memory/builds/dEarlyRed/build/2026-12-14-build-TOOL-dEarlyRed-5-1-acceptance-ledger.md memory/builds/dEarlyRed/spec/2026-12-14-spec-TOOL-dEarlyRed-5.md
