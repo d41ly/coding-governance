@@ -909,6 +909,13 @@ slot.1 · act:act-0a1b2c3d4e5f · act:act-0a1b2c3d4e5f · - · heartbeat 12s
 
 If the policy kit cannot answer, the limit is the default, 6, and the line names why.
 
+A cleared slot is never deleted in place: it is renamed into `.git/gov/slots/graveyard/` under a name
+unique to that clear, so of two clears of one slot exactly one wins, and a slot claimed again in the
+meantime is found there and renamed back. In the instant between that rename and the rename back the
+slot is not counted, so a reservation made in that instant may pass the limit by one. Each `reap` first
+deletes the entries of clears that died midway, and `status` ends with `graveyard · <n>` while any wait.
+A lock the runtime waits on (`hold_lock`) is broken the same way when it goes stale, with the same window.
+
 **Command adapters.** An item run by a command rather than a role runs only through its row at
 `point.command-adapters` in `points.toml`. A row names the commands it serves, `run` and its `class`:
 `idempotent`, safe to run twice, or `reconcile`, which adds a `probe` that exits 0 when the effect has

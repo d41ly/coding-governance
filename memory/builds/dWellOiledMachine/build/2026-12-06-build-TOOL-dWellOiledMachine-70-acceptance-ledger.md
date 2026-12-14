@@ -47,5 +47,6 @@ fresh one, and `remove_stale_lock` linked back a changed holder and deleted the 
 
 Owed to the main loop at the close: §7's legs at the bar, and the RED-first observation of the two `New arm:`
 lines, `tools/runtime/slots.py` (`reaper-race`, `successor-restore`, `graveyard-sweep`) and
-`tools/runtime/session_binding.py` (`stale-break-race`). `help/runtime.md`'s ledger section, which §5 says names
-the window, is not edited: the `--dispatch` declaring it did not return within its bound.
+`tools/runtime/session_binding.py` (`stale-break-race`). `help/runtime.md`'s ledger section names the window and
+the `graveyard · <n>` line in a commit after the pass's, since the `--dispatch` declaring it returned only after
+the pass's commit.
