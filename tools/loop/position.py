@@ -114,7 +114,7 @@ same derivation's hand-over grades `FORKED`; it exits 0, and 2 on `invalid-input
 THE MAILBOX INTERRUPT (KICK-dKeptSession-10). `--mail-interrupts` reads the positional slug, `--local`
 only beside it, and `read_mail_interrupts(repo, slug, local=False)` answers over `git rev-parse
 --show-toplevel`'s answer, each line printed, exit 0; the kickoff engine's boundary verb runs it after a
-crossing. `mailbox.reads` is read through the policy kit's `resolve`: `transitions-only` runs no read and
+crossing. `mailbox.reads` is read through the policy kit's `resolve`: `transitions-only` lists no row and
 prints `interrupt — mailbox · read at transitions (mailbox.reads: transitions-only)`; `every-item` lists
 every kind; `every-item-amendments-at-transitions` lists every kind but `intake` and prints `interrupt —
 mailbox · <n> intake held to the next transition (mailbox.reads: every-item-amendments-at-transitions)`
@@ -128,7 +128,11 @@ ordered by `first-seen` then id, a `-` sighting last, each printed `interrupt �
 the mailbox's verbs. An unarmed read, a driver that does not resolve, a repository with no
 `.unattended.conf` or `mail — off`, and an unknown one, `mail unknown: …`, print `interrupt — mailbox ·
 unarmed · <why>`. No other call reads the mailbox: `derive_interrupts` keeps its `unarmed` line, and a
-mailbox line changes no answer.
+mailbox line changes no answer. Whatever `mailbox.reads` reads, every open `intake` row is first filed into the
+runtime kit's intake record by `write_mail_intakes`, through `intake.py file --origin mailbox`, its `sender` and
+`tag` the mail commit's `from-session` and `from-tag`, its text the commit's body, its `proof` the first
+`refs/gov/requests/<key>` the message names; under `transitions-only` the rows are read for that alone, and a
+row not filed prints `interrupt — mailbox · <id> intake not filed · <why>` (TOOL-dWellOiledMachine-27 S2, F3).
 
 THE DEPENDENCY GATE (KICK-dKeptSession-7). Each `parents:` build not landed is read for its reach by
 `derive_parent_reach`: `reachable` while the unattended driver's `--lease status build <parent>` reads its
@@ -845,11 +849,55 @@ def render_boundary_lines(pos, pointer):
     return lines + ["forked — %s" % (" · ".join(forked) or "none")]
 
 
+#: A request ref a mail message names, whose content key is a mailbox intake's proof (TOOL-dWellOiledMachine-27 S2).
+MAIL_REQUEST_REF = re.compile(r"refs/gov/requests/([0-9a-f]{12})\b")
+#: The bound on the runtime kit's `intake.py file`, one append, in seconds.
+INTAKE_FILE_BOUND = 60
+
+
+def write_mail_intakes(repo, rows):
+    """S2 (TOOL-dWellOiledMachine-27): each open `intake` row of `rows` filed through the runtime kit's `intake.py
+    file --origin mailbox`, found by `resolve_kit_dir` and run in `repo`: its body, `from-session` and `from-tag`
+    read from the row's mail commit, `gov-mail <slug>/<id>`, its keys and its body (KICK-dKeptSession-5 S4), and
+    `--proof` the content key of the first `refs/gov/requests/<key>` the message names. A message already filed is
+    skipped by its id. -> one `interrupt — mailbox · <id> intake not filed · <why>` line per row not filed."""
+    out = []
+    for r in rows:
+        if r.get("kind") != "intake" or r.get("state") != "open":
+            continue
+        rc, text = read_git(repo, "log", "-1", "--format=%B", r["commit"], "--")
+        lines = text.replace("\r\n", "\n").split("\n")
+        at = next((i for i in range(2, len(lines)) if lines[i] == ""), len(lines))
+        keys = dict(ln.partition(": ")[::2] for ln in lines[2:at])
+        proof = MAIL_REQUEST_REF.search(text)
+        argv = ["--message", r["id"], "--sender", keys.get("from-session", ""), "--tag", keys.get("from-tag", "")]
+        why = None if rc == 0 else "its commit %s does not read" % r["commit"]
+        if why is None:
+            try:
+                script = resolve_kit_dir("runtime", "intake.py", KIT) / "intake.py"
+                p = subprocess.run([sys.executable, str(script), "file", "--origin", "mailbox", *argv,
+                                    *(["--proof", proof.group(1)] if proof else [])], cwd=str(repo),
+                                   input="\n".join(lines[at + 1:]).encode("utf-8"), capture_output=True,
+                                   timeout=INTAKE_FILE_BOUND)   # bytes, so no newline is translated on the way in
+            except (LookupError, OSError, subprocess.TimeoutExpired) as e:
+                why = str(e) or type(e).__name__
+            else:
+                said = (p.stderr + p.stdout).decode("utf-8", "replace").replace("\r", "").strip()
+                if p.returncode and "is already filed as" not in said:
+                    why = said.splitlines()[-1] if said else "exit %d" % p.returncode
+        if why:
+            out.append("interrupt — mailbox · %s intake not filed · %s" % (r["id"], why))
+    return out
+
+
 def read_mail_interrupts(repo, slug, local=False):
     """`--mail-interrupts`' lines (KICK-dKeptSession-10): `mailbox.reads` through the policy kit's `resolve`,
     then, unless it reads `transitions-only`, the build's open messages through `read_mail_rows`, `local`
     reading the node's cache with no fetch, each an `interrupt — mailbox` line. A refused key reads the
-    catalogue's default; no policy kit lists every kind; an unarmed or unknown read is one `unarmed` line."""
+    catalogue's default; no policy kit lists every kind; an unarmed or unknown read is one `unarmed` line.
+    Whatever the key reads, every open `intake` row is first filed into the intake record by
+    `write_mail_intakes`, under `transitions-only` through its own `read_mail_rows` (TOOL-dWellOiledMachine-27 S2,
+    F3), so a request that reaches no owner session holds a receipt at the first boundary."""
     say = "interrupt — mailbox · %s"
     out = []
     try:
@@ -862,14 +910,21 @@ def read_mail_interrupts(repo, slug, local=False):
         except policy.Refusal as e:
             reads = policy.read_catalogue_row(policy.parse_key("mailbox.reads"), policy.load_catalogue(policy.KIT))["default"]
             out = [say % ("mailbox.reads refused, read as %s: %s" % (reads, e))]
-    if reads == "transitions-only":
-        return out + [say % "read at transitions (mailbox.reads: transitions-only)"]
+    if reads == "transitions-only":   # S2 (TOOL-dWellOiledMachine-27 F3): the intake rows filed, none printed
+        try:
+            rows, unarmed = read_mail_rows(repo, slug, local=local)
+        except ValueError as e:
+            rows, unarmed = [], None
+            out.append(say % ("intake not filed · %s" % e))
+        return out + ([] if unarmed else write_mail_intakes(repo, rows)) + [
+            say % "read at transitions (mailbox.reads: transitions-only)"]
     try:
         rows, unarmed = read_mail_rows(repo, slug, local=local)
     except ValueError as e:
         return out + [say % ("unarmed · %s" % e)]
     if unarmed:
         return out + [say % ("unarmed · %s" % unarmed)]
+    out += write_mail_intakes(repo, rows)
     kept = sorted((r for r in rows if r["state"] == "open"),
                   key=lambda r: (r["first-seen"] in ("", "-"), r["first-seen"], r["id"]))
     held = [r for r in kept if r["kind"] == "intake"] if reads == "every-item-amendments-at-transitions" else []

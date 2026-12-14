@@ -378,3 +378,12 @@ class = "session"
 owner = "dWellOiledMachine"
 pattern = "record_causes:SESSION_ID_RE"
 resolver = "record_causes:--print-session-ids"
+
+# TOOL-dWellOiledMachine-27 S5: a request's content key, which keys its intake record, so a build opened on or
+# after the interim roots' `root-until` names the request it answers; members are this node's intake records
+# and the request refs this clone holds.
+[[native]]
+class = "intake-key"
+owner = "dWellOiledMachine"
+pattern = "gen_build_index:PLACED_REQUEST_KEY"
+resolver = "record_causes:--print-intake-keys"

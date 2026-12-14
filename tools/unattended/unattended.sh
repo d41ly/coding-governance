@@ -64,6 +64,7 @@
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
 #   unattended.sh --entry-claim <slug> --request <content key> [--pieces <n>]   # a placed new, patch or repeat request claimed as a build: refs/gov/claims/<slug>, its lease, plan record and first record; 0 claimed, 1 refused, 2 not written, 3 spent, 4 waiting, 5 a fresh slug owed
 #   unattended.sh --request-consent <content key>                  # the consent predicate, read-only: 0 this session typed the request here, 1 relayed
+#   unattended.sh --request-check <content key>                    # the request ref's proof checked after one bounded fetch: 0 proven, 1 unproven, 2 not read
 #   unattended.sh --beat <slug>                                    # the tick's heartbeat: renew a LIVE run's own claim when due
 #   unattended.sh --feed check [<file>]                            # the node's change feed held to the governance refs this clone holds; exit 1 naming each finding
 #   unattended.sh --feed rebuild                                   # write that feed from those refs where none is present; exit 2 naming one that is
@@ -150,7 +151,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -20928,6 +20929,21 @@ while [ $# -gt 0 ]; do
                     if [ $# = 2 ]; then
                       check_request_consent "$2" && echo "request — $2 · typed here: this session's own words"; _rl_rc=$?
                     else echo "request — not read · the form is --request-consent <content key>"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # TOOL-dWellOiledMachine-27 S3 - the owner binding's proof on a request ref, read-only, for the intake's
+    # ratification of a mailbox receipt: `check_request_proof` after its one bounded fetch, its line printed.
+    --request-check) refuse_waive_unless_preflight --request-check
+                    if [ $# = 2 ] && [[ $2 =~ ^[0123456789abcdef]{12}$ ]]; then
+                      if ! resolve_claim_remote >/dev/null; then
+                        echo "request — $2 · not read: the clone does not declare exactly one remote, check 24"; _rl_rc=2
+                      else
+                        check_request_proof "$2"; _rl_rc=$?
+                        case "$_rl_rc" in
+                          0) echo "request — $2 · proven" ;;
+                          2) echo "request — $2 · not read: ${RQ_WHY:-the proof was not judged}" ;;
+                        esac
+                      fi
+                    else echo "request — not read · the form is --request-check <content key of 12 hex digits>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-13 - this node's change feed, held to, rebuilt from or replayed over the cache
     # of governance refs this clone holds; no slug, because the feed is the node's.

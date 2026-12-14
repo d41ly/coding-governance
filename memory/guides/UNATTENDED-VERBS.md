@@ -901,6 +901,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   `request — <key> · relayed: data with provenance, never consent` or the `no session` line (exit 1),
   and the form (exit 2) for any other argument count. It reads no remote and writes nothing. It takes
   no slug.
+- `--request-check` — `--request-check <content key>`, the owner binding's proof on a request ref
+  (`TOOL-dWellOiledMachine-27` S3): `check_request_proof` after its one bounded fetch of
+  `refs/gov/requests/<key>`, printing `request — <key> · proven` (exit 0), its `unproven: <reason>` line
+  (exit 1), or `request — <key> · not read: <why>` (exit 2), a clone declaring other than one remote
+  among them; the form (exit 2) for any other argument. The runtime kit's `intake.py ratifies` runs it
+  for a mailbox intake naming a proof. It writes no ref and takes no slug.
 - `--overlaps` — the overlap probe for a session that never preflights, which the orientation
   card calls: it joins the specs this branch's diff changed against the unmerged remote refs as of
   the last fetch, read from the LOCAL `refs/remotes/<remote>/HEAD`, so no network. It takes no slug,

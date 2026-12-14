@@ -19,8 +19,9 @@
 
 ONE DECLARATION PER KIND. `record-kinds.toml` beside this file holds one `[[record-kind]]` row per
 record kind, its columns `name`, `tag`, `layer`, `home`, `id-rule`, `schema`, `writer`, `readers`,
-`readers-none`, `lifecycle`, `check` and `purpose`; `root`, `sections`, `cardinality`, `unarmed` and
-`claims` are admitted for the units that add them. Every row carries `name`, `tag` (`record.<name>`), `layer` (a `layer.<name>` tag, the
+`readers-none`, `lifecycle`, `check` and `purpose`; `root`, `sections`, `cardinality`, `unarmed`,
+`claims` and `root-until` are admitted for the units that add them, `root-until` a quoted ISO date on a
+`root = true` row alone, from which a record of the kind is graded for its cause (TOOL-dWellOiledMachine-27). Every row carries `name`, `tag` (`record.<name>`), `layer` (a `layer.<name>` tag, the
 layer of the kit whose writer writes the kind), `home`, `schema`, `writer`, `readers`, `lifecycle`
 (one of `LIFECYCLES`), `check` and `purpose`. `purpose` is `{ text, source }`, one line of at most
 `PURPOSE_BYTES` and its source `<path>:<line>`, a tracked path and a line in it, or `owner`; or
@@ -184,9 +185,9 @@ LEGACY = "record-kinds-legacy"
 REGION_OPEN, REGION_CLOSE = "<!-- gen:record-kinds -->", "<!-- /gen:record-kinds -->"
 COLUMNS = ("name", "tag", "layer", "home", "id-rule", "schema", "writer", "readers", "readers-none", "lifecycle",
            "check", "purpose")
-#: TOOL-dTotalRecall-19's, -9's, -22's and -42's, and TOOL-dUnclaimedCitation-1's `claims`, admitted and graded by
-#: their owners; `render_row` writes none
-LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed", "claims")
+#: TOOL-dTotalRecall-19's, -9's, -22's and -42's, TOOL-dUnclaimedCitation-1's `claims` and TOOL-dWellOiledMachine-27's
+#: `root-until`, admitted and graded by their owners; `render_row` writes none
+LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed", "claims", "root-until")
 #: `claims`'s one value (TOOL-dUnclaimedCitation-1 S1): an anchor in a record of the kind claims its id for the
 #: record's build folder only where the id carries that folder's slug, or no slug at all
 OWN_SLUG = "own-slug"
@@ -465,6 +466,16 @@ def check_home(home, at: str, form, root) -> list[str]:
     return reds
 
 
+def check_iso_date(text: str) -> bool:
+    """Whether `text` names a calendar day, `YYYY-MM-DD`."""
+    import datetime   # noqa: E402  the one date read, here only
+    try:
+        datetime.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
 def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
     """The reds one row earns on its own, each naming the row."""
     name = row.get("name") if isinstance(row.get("name"), str) and row.get("name") else f"#{n}"
@@ -488,6 +499,13 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
             reds.append(f"{at}: `{col}` is not a string")
     if "root" in row and not isinstance(row["root"], bool):   # TOOL-dTotalRecall-19 S3: the door's cause refusal reads it
         reds.append(f"{at}: the column `root` {row['root']!r} is not a boolean: `true` on a root kind, absent elsewhere")
+    if "root-until" in row:   # TOOL-dWellOiledMachine-27 S5: the dated drain of an interim root, read by the causes check
+        until = row["root-until"]
+        if row.get("root") is not True:
+            reds.append(f"{at}: the column `root-until` is admitted only on a row whose `root` is true: it dates the "
+                        f"end of a kind's standing as a root")
+        elif not (isinstance(until, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", until) and check_iso_date(until)):
+            reds.append(f"{at}: the column `root-until` {until!r} is not a quoted ISO date, \"YYYY-MM-DD\"")
     if "claims" in row and name not in CLAIMS_KINDS:   # TOOL-dUnclaimedCitation-2 S1: deny by default
         reds.append(f"{at}: the column `claims` is admitted only on the CLAIMS_KINDS rows ({', '.join(CLAIMS_KINDS)}): "
                     f"a foreign-slug anchor is a citation only in a record of those kinds, so check 13 keeps "

@@ -9078,6 +9078,16 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "check_intake_fact",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_intake_ratifies",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "check_interface_notice",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -9106,6 +9116,11 @@
       "id": "check_is_root",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
+    },
+    {
+      "id": "check_iso_date",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "check_item_composition",
@@ -10826,6 +10841,11 @@
       "id": "check_recall_opened",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "check_receipt_cells",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "check_receipt_prefix",
@@ -17961,6 +17981,11 @@
       "id": "derive_read_path",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_readme_cause",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "derive_readme_slot_plant",
@@ -28608,6 +28633,11 @@
       "file": "tools/run-gates/product_tests.py"
     },
     {
+      "id": "read_cause_natives",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
+    },
+    {
       "id": "read_ceilings",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -29443,6 +29473,11 @@
       "file": "tools/lib/python_floor.py"
     },
     {
+      "id": "read_drained_roots",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
+    },
+    {
       "id": "read_drift_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -29766,6 +29801,16 @@
       "id": "read_filed_days",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_filed_key",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "read_filed_message",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "read_files",
@@ -30826,6 +30871,11 @@
       "id": "read_intake",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "read_intake_keys",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "read_inventory",
@@ -32041,6 +32091,11 @@
       "id": "read_native_classes",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_native_members",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "read_native_members",
@@ -34006,6 +34061,11 @@
       "id": "read_root_exit",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_root_until",
+      "kind": "function",
+      "file": "tools/memory-tree/record_causes.py"
     },
     {
       "id": "read_rooted_units",
@@ -44753,6 +44813,11 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "run_case_act_proposes",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "run_case_argv",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -44771,6 +44836,11 @@
       "id": "run_case_clamp",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_drain",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_case_driver",
@@ -44793,6 +44863,11 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "run_case_intake_keys",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "run_case_load",
       "kind": "function",
       "file": "tools/runtime/beat.py"
@@ -44801,6 +44876,11 @@
       "id": "run_case_one_plan",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_origins",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_case_outlives_hold",
@@ -44814,6 +44894,11 @@
     },
     {
       "id": "run_case_owner",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_case_proof",
       "kind": "function",
       "file": "tools/runtime/intake.py"
     },
@@ -45516,6 +45601,11 @@
       "id": "run_fenced_push",
       "kind": "function",
       "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "run_file",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_find",
@@ -48393,6 +48483,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "run_ratifies",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "run_raw",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
@@ -48596,6 +48691,11 @@
       "id": "run_request_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_request_check",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_request_draw",
@@ -57713,6 +57813,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_mail_intakes",
+      "kind": "function",
+      "file": "tools/loop/position.py"
+    },
+    {
       "id": "write_mail_notice",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -58436,6 +58541,11 @@
       "id": "write_request_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_request_ref",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "write_request_text",

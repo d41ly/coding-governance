@@ -397,6 +397,7 @@ FRONT_MATTER_KEYS = {
     "node":           ("derived",              "word",      False),
     "roster":         ("derived",              "families",  False),
     "streams":        ("derived",              "streams",   False),
+    "caused-by":      ("authored",             "word",      False),   # TOOL-dWellOiledMachine-27 S5, F4
 }
 REQUIRED_KEYS = tuple(k for k, (role, _type, required) in FRONT_MATTER_KEYS.items()
                       if role == "authored" and required)
@@ -5217,7 +5218,15 @@ def check_slug_claimed(root: str, conf: dict, slug: str) -> str:
     return ""
 
 
-def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar: str) -> str:
+def derive_readme_cause(root: str, slug: str) -> str | None:
+    """The `caused-by:` a new build's README carries (TOOL-dWellOiledMachine-27 S5): the `content-key:` its claim
+    carries in this node's cache where it carries one, else the writing session's id, else None."""
+    cause = next((ln[len("content-key: "):].strip() for ln in read_claim_lines(root, slug) or ()
+                  if ln.startswith("content-key: ")), "") or os.environ.get("CLAUDE_CODE_SESSION_ID", "").strip()
+    return cause if re.fullmatch(r"[A-Za-z0-9._-]+", cause) else None
+
+
+def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar: str, caused_by=None) -> str:
     """The scaffolded README: front matter, a title, five GENERATED slot bodies, and the pairs.
 
     NO AUTHORED PROSE ANYWHERE. Every line below is derived from the mandate, the conf and the
@@ -5247,6 +5256,7 @@ def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar:
         "status: OPEN",
         f"authorized-by: {AUTHORIZED_BY_SLUG}",
         f"{ASKS_KEY}: {_render_id_ranges(ids)}",
+        *([f"caused-by: {caused_by}"] if caused_by else []),
         "---",
         "",
         f"# {slug} — the {len(ids)} filed ask(s) this build carries",
@@ -5442,7 +5452,8 @@ def cmd_new_build(root: str, conf: dict, args: dict) -> int:
     print(f"build-index: {write_slug_claim(root, slug, key)}")
     rel = f"{m}/builds/{slug}/README.md"
     opened = datetime.date.today().isoformat()
-    write_text(os.path.join(root, rel), render_new_build_readme(slug, ids, opened, "", grammar.record))
+    write_text(os.path.join(root, rel), render_new_build_readme(slug, ids, opened, "", grammar.record,
+                                                                derive_readme_cause(root, slug)))
     registry = os.path.join(m, CONTRACT_REGISTRY).replace(os.sep, "/")
     add_contract_row(root, conf, rel)
     run("git", "add", "--", rel, registry, cwd=root)
@@ -5504,7 +5515,8 @@ def render_placed_build_readme(slug: str, args: dict, opened: str, grammar: str)
     types no derived key (TOOL-dTotalRecall-4 S3): a patch's roster derives from its `parents:`, a
     repeat's from the conf's first `FAMILIES` pair."""
     key = args["request"]
-    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", "status: OPEN"]
+    head = ["---", f"slug: {slug}", f"slug-grammar: {grammar}", f"opened: {opened}", "ids:", "status: OPEN",
+            f"caused-by: {key}"]   # TOOL-dWellOiledMachine-27 S5: the claim's content key, its request
     if args["origin"]:
         head.append(f"parents: {args['origin']}")
         what = f"a patch of `{args['origin']}`"

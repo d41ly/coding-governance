@@ -37,7 +37,9 @@ refused where it is neither a family id the corpus defines nor a tracked record'
 an anchor the record does not carry, a second line of one type under one heading or a target the edge
 grammar cannot classify, nothing written. A kind whose
 input is not a field list takes its handler in `KIND_HANDLERS`: `build-readme` and `spec` run the
-`--new-build` and `--new-spec` scaffolds of `gen_build_index.py`, imported, every flag passed through;
+`--new-build` and `--new-spec` scaffolds of `gen_build_index.py`, imported, every flag passed through, a new
+README's front matter carrying `caused-by:`, its claim's `content-key` or else the writing session's id
+(`derive_readme_cause`, TOOL-dWellOiledMachine-27 S5);
 `ask` refuses a line break or row separator in any value and grades the clauses parsed back from the row
 it would write by `asks.acceptance` before any mint (TOOL-dTotalRecall-41), then writes its ask and `SEV` rows
 into the build's `BACKLOG.md` under an id the `--family` counter mints (TOOL-dTotalRecall-7), printing

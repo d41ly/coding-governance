@@ -67,7 +67,10 @@ by `check_breakpoint` (TOOL-dPlacedRequest-5): a `breakpoint:` name `breakpoints
 <tag>`, a live build as `continue` reads one, an `item <tag>` among the build's composed rows, and the
 request this session's own, the driver's `--request-consent` answering 0, a 1 refused `relayed`, since a
 request known by its record's id alone is data with provenance and never consent; `ask` an ask of the build the evidence names, among the
-rows the index generator's `--asks --build` prints; `none` a session card routing no unit. A claimed
+rows the index generator's `--asks --build` prints; `none` a session card routing no unit. A request whose
+intake record holds receipts none of which ratifies, the runtime kit's `intake.py ratifies` answering so, is
+refused `intake <origins> does not ratify` under every disposition but `breakpoint` and `ask`, so a request no
+owner session typed reaches an owner breakpoint or an ask and never a build (TOOL-dWellOiledMachine-27 S4). A claimed
 observation under `verify-before-place` is `observations-unverified` until its probe record carries a
 verdict. A failed fact under `placement.check` = `refuse` prints `placement: refused — <disposition> ·
 <fact>` and exits 1, the route back to `item.entry.place`; under `record` it writes `recorded <fact>` and
@@ -195,6 +198,10 @@ PLACE_ITEM = "item.entry.place"
 DRAW_BOUND = 900
 #: The bound on a driver verb that pushes nothing, the consent read and a trigger, in seconds.
 VERB_BOUND = 300
+#: The dispositions a request whose intake holds no ratifying receipt may take (TOOL-dWellOiledMachine-27 S4): the
+#: owner's breakpoint, or an ask; and the bound on the runtime kit's `intake.py ratifies`, one proof check inside it.
+UNRATIFIED_DISPOSITIONS = ("breakpoint", "ask")
+INTAKE_BOUND = 180
 #: The dispositions that open or reopen a build, the ones a claim carries.
 NO_VALUE = "none"
 #: One row per route a passed placement enters while its step's items are unbuilt (C2-F7): the dispositions
@@ -884,6 +891,28 @@ def check_disposition_fact(root, common, store, key, block):
     return "%s is no disposition this check reads" % word
 
 
+def check_intake_fact(root, key, word):
+    """None where request `key`'s intake ratifies it, holds no receipt, or `word` is one of
+    `UNRATIFIED_DISPOSITIONS`, else the fact `intake <origins> does not ratify` (TOOL-dWellOiledMachine-27 S4), read
+    from the runtime kit's `intake.py ratifies <key>`, found by `resolve_kit_dir` and run in `root`; an unread answer
+    is a fact, never a pass. LookupError where the runtime kit does not resolve."""
+    if word in UNRATIFIED_DISPOSITIONS:
+        return None
+    script = resolve_kit_dir("runtime", "intake.py", KIT) / "intake.py"
+    try:
+        p = subprocess.run([sys.executable, str(script), "ratifies", key], cwd=str(root), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=INTAKE_BOUND)
+    except subprocess.TimeoutExpired:
+        return "the intake of %s was not read within %d s" % (key, INTAKE_BOUND)
+    line = (p.stdout.replace("\r", "").strip().splitlines() or [""])[-1]
+    said = line.rpartition(" · does not ratify · ")
+    if p.returncode == 0 or (p.returncode == 1 and line.endswith("%s · none" % key)):
+        return None
+    if p.returncode == 1 and said[1]:
+        return "intake %s does not ratify" % said[2]
+    return "the intake of %s was not read: %s" % (key, line or p.stderr.strip()[-200:] or "exit %d" % p.returncode)
+
+
 def check_breakpoint(root, key, block):
     """None where a `breakpoint` block's facts hold, read from their sources now (TOOL-dPlacedRequest-5 S2,
     S3), else the fact: its `breakpoint:` name one `derive_placed_position` reads, its build live as
@@ -997,7 +1026,8 @@ def check_placement(root, common, store, key):
     if block.get("observations", "0") not in ("0", "") and value["probe.observations"] == "verify-before-place" \
             and read_probe_verdict(store, key) is None:
         fact = "observations-unverified: requests/%s.probe.md carries no verdict" % key
-    fact = fact or check_disposition_fact(root, common, store, key, block)
+    fact = fact or check_intake_fact(root, key, block.get("disposition", "")) \
+        or check_disposition_fact(root, common, store, key, block)
     try:
         failed, chosen, evaluated, notes = check_placement_scenarios(root, block)
     except ValueError as e:   # a malformed line in a block written by hand

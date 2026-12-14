@@ -70,8 +70,8 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   five of them under the planted break each reds on (TOOL-dWellOiledMachine-53 AC1-AC7).
 - `beat.py fixture`: the node beat's three cases over a scratch node home, each under the planted break it reds on
   (TOOL-dWellOiledMachine-52 AC1-AC3).
-- `intake.py fixture`: the intake record's six cases over scratch repositories, four of them under the planted break
-  each reds on (TOOL-dWellOiledMachine-4 AC1-AC4).
+- `intake.py fixture`: the intake record's eleven cases over scratch repositories, seven of them under the planted
+  break each reds on (TOOL-dWellOiledMachine-4 AC1-AC4, TOOL-dWellOiledMachine-27 AC1-AC5).
 - `session_node.py show`, `ring` and `sessions` over a bare remote and its clone holding two session bindings of
   one build, a `Gov-Session` commit, an act record and a foreign act's I16 binding, under fixture adapter tables
   whose `live-inbox` row reads `yes` then `no`; `build_index` over that clone; the `act` and `session` native
@@ -1375,7 +1375,10 @@ def test_intake():
     stored as typed under its `request.py key`, then again and re-typed, one `.md` and three receipts; a GitHub token
     redacted, `redacted=1`; 70000 bytes capped inside a character; an act's and an unbound session's prompt writing
     nothing; a file in place of `requests/` exiting 2. Red against each case's `--plant`: the text rewritten on a
-    repeat, the redaction skipped, the cap skipped, the binding check skipped."""
+    repeat, the redaction skipped, the cap skipped, the binding check skipped. TOOL-dWellOiledMachine-27 AC1-AC5: the
+    mailbox and cadence origins filed, a forged proof refused, an act's proposal placed nowhere but a breakpoint or an
+    ask, the interim root drained, the intake-key class; red against a receipt with no origin, a forged proof
+    accepted and the native row missing."""
     def run_intake(*args):
         p = subprocess.run([sys.executable, str(HERE / "intake.py"), "fixture", *args], cwd=HERE, env=SCRATCH_ENV,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
@@ -1384,7 +1387,8 @@ def test_intake():
     check("4 AC1-AC4 intake.py fixture holds every case, exit 0",
           rc == 0 and "intake: PASS — 0 failed" in out and "intake: FAIL" not in out, (rc, out[-1200:]))
     for plant, case in (("rewrite-repeat", "owner"), ("skip-redaction", "secret"), ("skip-cap", "oversize"),
-                        ("skip-binding", "act")):
+                        ("skip-binding", "act"), ("no-origin", "origins"), ("accept-forged", "proof"),
+                        ("drop-native-row", "intake-keys")):   # the last three TOOL-dWellOiledMachine-27 AC1 AC2 AC5
         rc, out = run_intake("--case", case, "--plant", plant)
         check(f"4 intake.py fixture --case {case} reds under --plant {plant}, exit 1",
               rc == 1 and f"intake: FAIL · {case} · " in out, (rc, out[-800:]))

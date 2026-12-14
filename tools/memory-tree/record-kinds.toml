@@ -16,7 +16,9 @@
 # `edge_grammar.py --cardinality --registry` (TOOL-dTotalRecall-22); `root`, after `purpose` and before
 # `cardinality`, `true` on a kind whose record is a root of the orphan walk and needs no `Caused-by`, absent
 # read as `false`, a boolean or red, read by the record door's cause refusal (TOOL-dTotalRecall-19);
-# `unarmed`, after them on a typed
+# `root-until`, after `root` on a `root = true` row alone, a quoted ISO date from which a record of the kind
+# is no root but graded for its cause by `record_causes.py --check`, one dated before it staying a root
+# (TOOL-dWellOiledMachine-27); `unarmed`, after them on a typed
 # kind's `fields` or `fence` row whose home holds no record yet, the reason its unarmed line gives, naming
 # the writer that will arm it, red once the row grades a record (TOOL-dTotalRecall-42), set by hand as
 # `cardinality` is; `sections`, after `purpose` on the spec row alone, each section's { tag, required,
@@ -26,7 +28,7 @@
 # folder only where the id carries that folder's slug or none, so memory-hygiene check 13 reads a
 # foreign-slug anchor there as a citation, absent read as every anchor claiming (TOOL-dUnclaimedCitation-1). A
 # tracked-path home names its records' glob, never a directory. Every column but
-# `id-rule`, `root`, `cardinality`, `sections`, `unarmed` and `claims` is required and non-empty. A kind
+# `id-rule`, `root`, `root-until`, `cardinality`, `sections`, `unarmed` and `claims` is required and non-empty. A kind
 # joins through `python <prefix>/memory-tree/record_kinds.py new`, a `fence` row through its
 # `--form fence --validator <module>:<function>`, a `generated` row through its `--form generated` with no
 # field and no validator (TOOL-dTotalRecall-8), and `record_kinds.py --check` grades
@@ -79,7 +81,7 @@ id-rule = "<slug>"
 schema = { form = "header", source = "{prefix}/memory-tree/gen_build_index.py:FRONT_MATTER_KEYS", fields = [
   "slug", "opened", "ids", "parents", "depends-on", "patches", "amends", "supersedes", "implements",
   "may", "spec-audit", "authorized-by", "asks", "slug-grammar", "playbook", "pieces", "status", "node",
-  "roster", "streams"] }
+  "roster", "streams", "caused-by"] }
 writer = "gov_record.py new build-readme"
 readers = []
 readers-none = "an agent reads it as its root under builds.agent-root, through no work-order read key"
@@ -87,6 +89,7 @@ lifecycle = "current-state"
 check = "memory hygiene"
 purpose = { text = "the build README's declared front-matter schema, with unknown keys refused; writer item not named", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:467" }
 root = true
+root-until = "2026-12-14"
 cardinality = { supersedes = { per-source = "many", per-target = "1" } }
 
 [[record-kind]]
@@ -533,6 +536,7 @@ lifecycle = "append-only"
 check = "build-index selftest"
 purpose = { text = "the claim ref on the remote and the ask-family counter ref (`gap-mem-13`); `entry.claim` writes the claim", source = "memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-memory.md:468" }
 root = true
+root-until = "2026-12-14"
 
 [[record-kind]]
 name = "orientation-cards"

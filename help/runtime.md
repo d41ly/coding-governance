@@ -1365,6 +1365,51 @@ runtime kit and is not yet wired into this repository's settings.
 receipts, one `<key> <receipt>` line each. `python intake.py fixture` runs the record's cases over
 scratch repositories.
 
+## Requests that reach no owner session: the mailbox and cadence origins
+
+A request can reach a machine with no owner session to type it: as an `intake` message in a build's
+mailbox, sent by a session that does not hold the build's lease, or filed by a cadence item. Each still
+gets an intake record, in the same `<key>.md` and `<key>.intake`, its receipt marking where it came from.
+
+Three origins write receipts, and only two can ratify: `origin=hook` ratifies, `origin=mailbox` ratifies only when its `proof` names a request ref whose owner-binding proof checks, and `origin=cadence` never ratifies.
+
+```text
+origin=hook session=6c1e… received-utc=… redacted=0 bytes=412 capped=no                     ratifies
+origin=mailbox sender=9a2b… tag=b message=m-17 proof=3f2a9c01b4de received-utc=… …          ratifies when the proof checks
+origin=mailbox sender=act-0a1b2c3d4e5f tag=a message=m-18 proof=none received-utc=… …        does not
+origin=cadence filer=item.maintain.sweep received-utc=… …                                    does not
+```
+
+**The mailbox files itself.** At each item boundary the loop's position engine files every open `intake`
+message of the build, whatever `mailbox.reads` says about interrupting you: the body is the text, the
+message's `from-session` and `from-tag` are its `sender` and `tag`, and a `refs/gov/requests/<key>` the
+message names becomes its `proof`. A message already filed is skipped by its id. By hand, from the runtime
+kit's folder, `python intake.py file --origin mailbox --message <id> --sender <session> --tag <tag>
+[--proof <content key>]` files the text on its stdin, and filing one message id twice exits 2 with no new
+receipt. A cadence item files with `python intake.py file --origin cadence --filer <item tag>`; no item
+registered at `point.cadence-items` files yet.
+
+**What ratifies.** `python intake.py ratifies <key>` prints `intake — <key> · ratifies · <origin>` (exit 0)
+when any receipt ratifies, else `intake — <key> · does not ratify · <origins>` (exit 1), each receipt's
+reason on stderr. A hook receipt ratifies because the pack writes one only for a session whose binding
+reads `owner: yes`. A mailbox receipt ratifies only through `unattended.sh --request-check <proof>`, the
+check a claiming machine runs on the request ref, so a request an act proposes, whose session can never
+publish a proof, stays unratified. A proof whose fetch fails reads as not ratifying, with the reason.
+
+**Where an unratified request goes.** `placement.py check` refuses every disposition but `breakpoint`
+and `ask` for a request whose intake holds receipts and none ratifies, printing `placement: refused —
+<disposition> · intake <origins> does not ratify`. Such a request reaches your breakpoint or an ask, and
+never a build of its own.
+
+**The interim roots are drained from 2026-12-14.** Until then a build README and a claim were roots of
+the record walk that needed no cause. The registry's `build-readme` and `claim` rows now carry
+`root-until = "2026-12-14"`: a README opened on or after that date needs a `caused-by:` in its front
+matter, and a claim cached after it is read through its `content-key`. The cause resolves as a family id,
+a record key, an intake key this machine holds (`python record_causes.py --print-intake-keys` from the
+memory-tree kit's folder lists them), an act or a session. `gov_record.py new build-readme` writes
+`caused-by:` for you: the claim's content key where it carries one, else your session's id. Anything
+dated before the drain date stays a root, so nothing already landed turns red.
+
 ## Session bindings: every start, the card's delivery and each compaction
 
 Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,
