@@ -1,11 +1,17 @@
 # DEPL-dBlankedReceipt-2 — `govkit selfcheck` refuses a descriptor key its table does not declare, and a `[[files]]` rule that names no source
 
-**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 2a194c4b · streams deployer · order 2 · advances TOOL-aScouredKit-18
+**Status:** CLOSED · rev-2 · 2026-12-14 · node d · Tier-2 · base 2a194c4b · streams deployer · order 2 · advances TOOL-aScouredKit-18
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-DEPL-dBlankedReceipt-2-1-acceptance-ledger.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-2.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-2.md) | deviation | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-3.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-3.md) | deviation | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-4.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-4.md) | deviation | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-5.md) | deviation | — |
+| [2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md](../build/2026-12-14-build-DEPL-dBlankedReceipt-2-deviation-6.md) | deviation | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md) | log | — |

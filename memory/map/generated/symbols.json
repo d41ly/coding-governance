@@ -7338,6 +7338,16 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "check_descriptor_key_arms",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_descriptor_keys",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "check_design_blank",
       "kind": "function",
       "file": "tools/policy/policy.py"

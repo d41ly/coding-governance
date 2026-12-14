@@ -1951,6 +1951,95 @@ def check_generated_attribute_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
           (out.stdout + out.stderr)[-1500:])
 
 
+def check_descriptor_key_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
+    """DEPL-dBlankedReceipt-2 S11 — selfcheck arm 3e, `check_descriptor_keys`, observed red on each
+    staged break and green once restored. In process over gov's own descriptors: a planted `gaurd`
+    key in one instance of EVERY declared table, a `[[files]]` row with no `include`, and declared
+    keys whose reader never spells them or does not exist. Then in a COPY of gov, a `gaurd` key in
+    the unattended kit's `[adopt]` table, which only selfcheck's own call to the function can name."""
+    import copy as _copy
+    gk = govkit_module()
+    descs = gk.read_descriptors(GOV_ROOT, gk.load_registry(GOV_ROOT), gk.Report())
+    found, graded = gk.check_descriptor_keys(GOV_ROOT, descs)
+    check("[dBR-2 S11] LIVENESS gov's own descriptors grade some keys, and none is refused",
+          graded > 0 and not found, f"graded {graded}; {found[:3]}")
+
+    def read_first_table(node, parts):
+        """The first instance of the table at dotted `parts` below `node`, or None."""
+        if not parts:
+            return node
+        v = node.get(parts[0])
+        for x in v if isinstance(v, list) else [v]:
+            hit = read_first_table(x, parts[1:]) if isinstance(x, dict) else None
+            if hit is not None:
+                return hit
+        return None
+    tables = [t for t, keys in sorted(gk.DESCRIPTOR_KEYS.items()) if "*" not in keys]
+    check("[dBR-2 S11] LIVENESS the declaration holds tables to plant in, nested ones among them",
+          len(tables) > 1 and any("." in t for t in tables), str(tables))
+    for table in tables:
+        parts = table.split(".") if table else []
+        hit = next(((e, d, p) for e, (d, p) in sorted(descs.items()) if read_first_table(d, parts) is not None), None)
+        check(f"[dBR-2 S11] LIVENESS some descriptor holds table {table or '<top>'}", hit is not None, "")
+        if hit is None:
+            continue
+        eid, d, p = hit
+        d2 = _copy.deepcopy(d)
+        read_first_table(d2, parts)["gaurd"] = 1
+        got, _ = gk.check_descriptor_keys(GOV_ROOT, {eid: (d2, p)})
+        want = (f"entry '{eid}'", f"table {table or '<top>'}", "undeclared key 'gaurd'")
+        check(f"[dBR-2 S11 AC3] a planted key in table {table or '<top>'} is named once",
+              len(got) == 1 and all(w in got[0] for w in want), str(got))
+        got, _ = gk.check_descriptor_keys(GOV_ROOT, {eid: (_copy.deepcopy(d), p)})
+        check(f"[dBR-2 S11 AC3] ...and is absent once restored", not got, str(got))
+
+    d, p = descs["settings-merge"]
+    d2 = _copy.deepcopy(d)
+    d2["files"].append({"role": "seed", "to": "x.txt"})
+    got, _ = gk.check_descriptor_keys(GOV_ROOT, {"settings-merge": (d2, p)})
+    row = len(d2["files"]) - 1
+    check("[dBR-2 S11 AC4] a [[files]] row with no include names no source",
+          len(got) == 1 and f"entry 'settings-merge' table files row {row}: names no source" in got[0], str(got))
+    check("[dBR-2 S11 AC4] LIVENESS the restored descriptor holds a rule spelling include = []",
+          any(r.get("include") == [] for r in d.get("files", [])), "")
+    got, _ = gk.check_descriptor_keys(GOV_ROOT, {"settings-merge": (_copy.deepcopy(d), p)})
+    check("[dBR-2 S11 AC4] ...and an empty include is a declared rule, not a refusal", not got, str(got))
+
+    keep = _copy.deepcopy(gk.DESCRIPTOR_KEYS)
+    try:
+        gk.DESCRIPTOR_KEYS[""]["zz_unread"] = "{prefix}/govkit/govkit.py"
+        gk.DESCRIPTOR_KEYS["adopt"]["argv"] = "{prefix}/govkit/no-such-reader.py"
+        got, _ = gk.check_descriptor_keys(GOV_ROOT, descs)
+        check("[dBR-2 S11 AC5] a declared key whose reader never spells it is named",
+              sum(g.endswith("never spells 'zz_unread' in quotes") for g in got) == 1, str(got))
+        check("[dBR-2 S11 AC5] a reader that does not exist is named",
+              sum("no-such-reader.py" in g and g.endswith("does not exist") for g in got) == 1, str(got))
+        gk.DESCRIPTOR_KEYS[""]["zz_unread"] = gk.DOC_ONLY
+        got, _ = gk.check_descriptor_keys(GOV_ROOT, descs)
+        check("[dBR-2 S11 AC5] ...and a DOC_ONLY key is not graded as a path",
+              len(got) == 1 and "no-such-reader.py" in got[0], str(got))
+    finally:
+        gk.DESCRIPTOR_KEYS.clear()
+        gk.DESCRIPTOR_KEYS.update(keep)
+    got, _ = gk.check_descriptor_keys(GOV_ROOT, descs)
+    check("[dBR-2 S11 AC5] ...and both are absent once the declaration is restored", not got, str(got))
+
+    uk = gcopy / PFX / KIT_NAMES["unattended"] / "kit.toml"
+    ukeep = uk.read_text(encoding="utf-8")
+    old = '[adopt]\nargv = ["bash", "{kit}/adopt-unattended.sh"]\n'
+    staged = ukeep.replace(old, old + "gaurd = 1\n", 1)
+    check("[dBR-2 S11] LIVENESS the staged [adopt] edit matched", staged != ukeep, f"no match in {uk}")
+    uk.write_text(staged, encoding="utf-8")
+    out = run_selfcheck(gcopy)
+    check("[dBR-2 S11] selfcheck arm 3e names a planted key in a gov copy",
+          out.returncode != 0 and "entry 'unattended' table adopt: undeclared key 'gaurd'" in out.stdout,
+          (out.stdout + out.stderr)[-1500:])
+    uk.write_text(ukeep, encoding="utf-8")
+    out = run_selfcheck(gcopy)
+    check("[dBR-2 S11] ...and the gov copy is green again once restored, its note counting the walk",
+          out.returncode == 0 and "descriptor keys: " in out.stdout, (out.stdout + out.stderr)[-1500:])
+
+
 def check_when_forms_agree(gcopy: pathlib.Path, run_selfcheck) -> None:
     """TOOL-dWitnessedBar-54 S3, TOOL-dWitnessedBar-62 S1 to S3 and S22 — a `[[generated]]` row's `when`
     has three readers: run-gates' `regen.check_when` through `build_items`, the unattended kit's
@@ -9117,6 +9206,7 @@ user_skills = "/tmp/gk-fake-skills"
         pk.write_text(pkeep, encoding="utf-8")
 
         check_halved_install_arms(gcopy, _run_selfcheck)
+        check_descriptor_key_arms(gcopy, _run_selfcheck)
         check_benched_probe_arms(gcopy, _run_selfcheck)
         check_generated_attribute_arms(gcopy, _run_selfcheck)
         # --- PLAY-dOrderedCharter-70 S10: a shipped engine file planted with one row citing gov's records.
