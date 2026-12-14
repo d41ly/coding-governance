@@ -1,17 +1,20 @@
 # KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 1
+**Status:** CLOSED · rev-1 · 2026-12-14 · node d · Tier-2 · base 8eb20618 · streams kickoff · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-KICK-dReboundCard-1-1-acceptance-ledger.md](../build/2026-12-14-build-KICK-dReboundCard-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-14-build-KICK-dReboundCard-1-deviation-1.md](../build/2026-12-14-build-KICK-dReboundCard-1-deviation-1.md) | deviation | — |
 | [2026-12-14-build-KICK-dReboundCard-1-disposition-1.md](../build/2026-12-14-build-KICK-dReboundCard-1-disposition-1.md) | disposition | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-1-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-2-orienter.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-2-orienter.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-3-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-3-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-4-spec-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-4-spec-writer.md) | log | — |
+| [2026-12-14-prompt-KICK-dReboundCard-1-5-prompt-writer.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-5-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-KICK-dReboundCard-1-6-builder.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-6-builder.md) | log | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 

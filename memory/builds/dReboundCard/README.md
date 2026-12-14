@@ -50,19 +50,19 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 4 unit(s) · node d · opened 2026-12-14 · streams kickoff+tooling
+**Build status:** SPECCED · 4 unit(s) · node d · opened 2026-12-14 · streams kickoff+tooling
 ids KICK-dReboundCard-1 KICK-dReboundCard-2 KICK-dReboundCard-3 KICK-dReboundCard-4 TOOL-dReboundCard-1 TOOL-dReboundCard-2 TOOL-dReboundCard-3 TOOL-dReboundCard-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to](spec/2026-12-14-spec-KICK-dReboundCard-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-14 |
+| [KICK-dReboundCard-1 — the startup card's tree cell names the tree the hook payload's cwd resolves to](spec/2026-12-14-spec-KICK-dReboundCard-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-14 |
 | [KICK-dReboundCard-2 — `--card --rebind` re-points a stored card's tree cell and READY line to the tree the verb runs in](spec/2026-12-14-spec-KICK-dReboundCard-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [KICK-dReboundCard-3 — route R5 names the staging remedy for an untracked brief, and an arm pins that a staged one appends](spec/2026-12-14-spec-KICK-dReboundCard-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-14 |
 | [KICK-dReboundCard-4 — the item boundary's own bound, sized from a recorded measurement, and a skip line naming what the read runs](spec/2026-12-14-spec-KICK-dReboundCard-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 3 record folder(s).
+Records: 11 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,9 +94,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-1-brief.md` and 4 more under prompts/ |
+| briefs | `2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md`, `2026-12-14-prompt-KICK-dReboundCard-1-brief.md` and 6 more under prompts/ |
 | deviation | `2026-12-14-build-KICK-dReboundCard-1-deviation-1.md` |
 | disposition | `2026-12-14-build-KICK-dReboundCard-1-disposition-1.md` |
+| logs | `2026-12-14-build-KICK-dReboundCard-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dReboundCard/card` |
 <!-- /gen:build-routes -->

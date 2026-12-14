@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: 8eb206180fa13319100631ec55f8ba7327cb7551
 
 ## Parked
+
+2026-12-14T14:55:31Z brief · item KICK-dReboundCard-1 · reason 61b678140266 memory/builds/dReboundCard/prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md
+
+2026-12-14T14:57:45Z dispatch · item e06b829c KICK-dReboundCard-1 · reason skills/session-kickoff/manifest-check.sh skills/session-kickoff/manifest-check.test.sh help/orientation-card.md memory/guides/SESSION-KICKOFF.md memory/builds/dReboundCard/spec/2026-12-14-spec-KICK-dReboundCard-1.md memory/builds/dReboundCard/build

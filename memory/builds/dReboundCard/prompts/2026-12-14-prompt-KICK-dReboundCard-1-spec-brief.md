@@ -13,25 +13,25 @@ edit: a need there is an ask.
 
 ## What the orientation measured, at BASE 8eb20618
 
-- The startup write's tree cell comes from `render_tree_cell` (`manifest-check.sh:1956-1962`), which
+- The startup write's tree cell comes from `render_tree_cell` (`skills/session-kickoff/manifest-check.sh@3863d647:1956-1962`), which
   prints `$TOPLEVEL` and `derive_head_state`'s branch, HEAD and dirt: all read in the tree the hook
   process runs in. The SessionStart hooks run `bash "${CLAUDE_PROJECT_DIR}/skills/..."`, which is the
   primary tree for a desktop session started in a worktree. The same script resolves `CARD_TREE`
-  (`manifest-check.sh:1057-1063`) from the hook payload's `cwd`, and writes the card FILE there.
+  (`skills/session-kickoff/manifest-check.sh@3863d647:1057-1063`) from the hook payload's `cwd`, and writes the card FILE there.
   Observed on this session: `.claude/orientation-card.md` in the worktree, its `tree —` cell naming
   `C:/projects/coding-governance · primary · branch main`.
 - `--card --append` with a READY line re-renders the tree cell through the door's `body` arm
-  (`manifest-check.sh:1901-1905`), in the tree the append runs in. That is the only re-point today,
+  (`skills/session-kickoff/manifest-check.sh@3863d647:1901-1905`), in the tree the append runs in. That is the only re-point today,
   and it needs a whole kickoff body.
-- R5 (`manifest-check.sh:2443`) reads the tracked set `git ls-files` builds (`manifest-check.sh:2318`),
+- R5 (`skills/session-kickoff/manifest-check.sh@3863d647:2443`) reads the tracked set `git ls-files` builds (`skills/session-kickoff/manifest-check.sh@3863d647:2318`),
   which is the index: a STAGED brief already appends at BASE, and an untracked one is refused with
   `is not a tracked file` and no remedy. Probe: a scratch clone, a route naming an untracked brief
   exits 1 with R5; after `git add` the same route exits 0.
-- `run_item_boundary` (`manifest-check.sh:3055-3076`) runs `position.py <slug> --boundary <pointer>`
+- `run_item_boundary` (`skills/session-kickoff/manifest-check.sh@3863d647:3055-3076`) runs `position.py <slug> --boundary <pointer>`
   under `CARD_POSITION_BOUND`, default 10. On node d that read took 16.0, 20.0, 20.0 and 24.6 s;
   `position.py --json` took 17.0 s. cProfile: 12.6 s of 16.3 s is `read_handover`, which runs
   `unattended.sh --plan <slug>`; that alone took 14.1 s, against 0.5 s for `--version`. The scratch
-  guard starts `--card --boundary` DETACHED (`tools/hooks/scratch-guard.js:3181`), so no session waits
+  guard starts `--card --boundary` DETACHED (`tools/hooks/scratch-guard.js@e5467b2f:3181`), so no session waits
   on it; the 10 s bound kills it every time and the next shell call prints the skip line.
 
 ## Unit 1 — the startup card names the payload's tree
@@ -55,7 +55,7 @@ a card written and made READY in primary tree A, rebound from worktree B, names 
 every other line unchanged by `diff`; and scratch-guard's tree precondition, run on a `git commit`
 PreToolUse payload in B, admits where it refused before the rebind. The SKILL's `RESUME.md` and
 `help/orientation-card.md` name the verb as the one-command re-point. File an ask for scratch-guard's
-deny remedy (`renderOrientationDeny`, `tools/hooks/scratch-guard.js:1271`) to name `--card --rebind`
+deny remedy (`renderOrientationDeny`, `tools/hooks/scratch-guard.js@e5467b2f:1271`) to name `--card --rebind`
 instead of `cd <tree> && /session-kickoff`.
 
 ## Unit 3 — R5's remedy for an untracked brief
