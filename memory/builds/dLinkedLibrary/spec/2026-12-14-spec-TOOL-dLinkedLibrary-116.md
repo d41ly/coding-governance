@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-116 — round 1's mediums and low: one scout-record grade, a writer that resolves, a re-read budget row, a contained bench removal
 
-**Status:** INPROGRESS · rev-1 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node a · Tier-2 · base 3ebf5bc6 · streams tooling · order 3 · ratified 2026-12-14
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -8,6 +8,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-116-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-2-spec-writer.md) | log | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-build-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev2-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev2-brief.md) | journal | — |
 | [2026-12-14-prompt-TOOL-dLinkedLibrary-116-spec-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-116-spec-brief.md) | journal | — |
@@ -63,11 +65,25 @@ bug class is catalogued.
   `record_kinds.py --write` re-renders the `gen:record-kinds` region of
   `tools/memory-tree/HYGIENE.template.md`, and `memory/HYGIENE.md` carries the same region bytes. The
   row's `schema.fields` is empty, so it holds no member of the step gate's `record-kind-schema` class,
-  and no `[[retired]]` row is owed. Observed by AC5.
+  and no `[[retired]]` row is owed. The row's home, the untracked pocket `<git-common-dir>/codebase-map/`,
+  leaves each node's common dir by the one-off move in section 4, "Migration" (section 8 F4). On the
+  pass's node the move runs before the row is deleted: with the row in place and the pocket gone,
+  `tools/memory-tree/record_kinds.py#check_pockets` reds nothing, since it only lists entries. The two
+  rows of `memory/project/dead-path-waivers.txt` that key the deleted lines are deleted with them: the
+  `{prefix}/memory-tree/record-kinds.toml` row keying `writer = "reuse_lookup.py"` and the
+  `{prefix}/memory-tree/HYGIENE.template.md` row keying the region's `reuse-lookups` line (lines 72 and
+  73, PINNED, that file at `0af9a4e79`). Observed by AC5 and AC11.
   **Readers:** by name: `tools/memory-tree/record-kinds.toml`, the row itself;
-  `tools/memory-tree/HYGIENE.template.md` and `memory/HYGIENE.md`, each its region row.
+  `tools/memory-tree/HYGIENE.template.md` and `memory/HYGIENE.md`, each its region row;
+  `memory/project/dead-path-waivers.txt`, the two waiver rows above, which
+  `tools/check-dead-paths.sh` reads as stale waivers once their lines are gone;
+  `tools/unattended/unattended.test.sh`, whose `reuse-probed` case 3 plants `codebase-map/lookups.jsonl`
+  in its scratch repository's own common dir and reads no node's pocket, so it is unaffected.
   by value: `tools/memory-tree/record_kinds.py`, whose `--write` region counts the rows on its kinds
-  line, and whose `read_kind_schema_members` reads no member of this row.
+  line, and whose `tools/memory-tree/record_kinds.py#read_kind_schema_members` reads no member of this
+  row; `tools/memory-tree/record_kinds.py#check_pockets`, which matches each entry of the common dir
+  against the rows' `<git-common-dir>/` homes on the first segment, and which `reuse-lookups` alone
+  homes for `codebase-map` (PINNED, `tools/memory-tree/record-kinds.toml` at `0af9a4e79`).
 - **S7** — The writer-resolves arm joins the `record-kinds` leg. A new function,
   `check_writer_programs(rows, root, tool_rel)` in `tools/memory-tree/record_kinds.py`, is called from
   `check_record_kinds`. It reads each row's `writer` cell and skips `hand`. A
@@ -160,7 +176,8 @@ from it.
 ### The writer-resolves arm
 
 Run over the tree at `0305f1b7e`, the predicate grades 58 of the 68 rows. Ten rows are `hand`, and
-one row misses: `reuse-lookups`, naming `reuse_lookup.py` (PINNED, a probe on 2026-12-14). The
+one row misses: `reuse-lookups`, naming `reuse_lookup.py` (PINNED, a probe on 2026-12-14). The same
+probe over the tree at `0af9a4e79` gives the same 58, 10 and one miss (PINNED, re-run 2026-12-14). The
 `record-kinds` leg is an `[[exempt_leg]]` of `tools/govkit/registry.toml`, "no adopter install holds"
 its registry, so the arm grades gov's tree alone and cannot red an adopter missing a kit. A basename
 that matches a tracked file anywhere passes. This is recall-biased by design: the cell names a program,
@@ -183,15 +200,29 @@ declared verbs, and were renamed. The flag, the plant and the class slug sit in 
 
 ### Migration
 
-No data moves. The retired row's home, `<git-common-dir>/codebase-map/*`, is untracked, so nothing is
-written there or deleted.
+No tracked data moves. The retired row's home, the pocket `<git-common-dir>/codebase-map/`, is
+untracked and node-local. It holds `lookups.jsonl`, the query log of the retired lookup, which no tracked
+program writes or reads. Each node of this repository moves the pocket out of its common dir once
+(section 8 F4). The up, run from any worktree of the node's clone:
+
+`d="$(git rev-parse --path-format=absolute --git-common-dir)/codebase-map"; if [ -d "$d" ]; then mv "$d" "$HOME/codebase-map-pocket.retired"; fi`
+
+The down moves it back:
+
+`mv "$HOME/codebase-map-pocket.retired" "$(git rev-parse --path-format=absolute --git-common-dir)/codebase-map"`
+
+The pass runs the up on its own node before it deletes the row (S6). A node the up has not reached reads
+the `record-kinds` leg red with `pocket codebase-map: no row's <git-common-dir>/ home matches this
+entry`, whose remedy names the move, as the builder's probe printed it at `cbf65951d`. No upgrade
+step is shipped: the `record-kinds` leg is gov's alone (section 4, "The writer-resolves arm"), so an
+adopter's pocket reds nothing.
 
 ### Rollout
 
-The work is one pass, sequenced at order 4. It shares `memory/map/generated/symbols.json` with
-TOOL-dLinkedLibrary-113 (order 2) and `tools/run-gates/selftest-budgets.txt` with
-TOOL-dLinkedLibrary-115 (order 3). Each of those builds before this unit. The pass re-reads both files
-as they stand at its base.
+The work is one pass, sequenced at order 3, its status header's. It shares
+`memory/map/generated/symbols.json` with TOOL-dLinkedLibrary-113 and
+`tools/run-gates/selftest-budgets.txt` with TOOL-dLinkedLibrary-115. Both were CLOSED at `0af9a4e79`.
+The pass re-reads both files as they stand at its base.
 
 ### Files touched (estimate)
 
@@ -205,6 +236,7 @@ as they stand at its base.
 - `tools/memory-tree/record-kinds.toml`: S6
 - `tools/memory-tree/HYGIENE.template.md`: S6
 - `memory/HYGIENE.md`: S6
+- `memory/project/dead-path-waivers.txt`: S6, its two rows keying the deleted lines
 - `tools/memory-tree/record_kinds.py`: S7
 - `tools/run-gates/selftest-budgets.txt`: S8
 - `memory/gotchas/tree-removal-path-from-an-unvalidated-input.md`: S10
@@ -236,10 +268,12 @@ as they stand at its base.
 - observability — the item's MET line counts graded rows, and its UNMET line names how many records
   read no index.
 - risks — This build's own close reads `reuse-probed` UNMET (the external hands-off in section 3).
-  That close is the place the main loop learns it.
+  That close is the place the main loop learns it. A node whose pocket has not moved reads the
+  `record-kinds` leg red, naming the entry and the move, until its up runs.
 - testing — the `slot` and `bench` plants of `house_index.py`, the `writer-gone` plant, and the
   `reuse-probed` block of `unattended.test.sh`.
-- migration — none: the retired row's home is untracked and holds no tracked record.
+- migration — no tracked data moves. Each node moves its untracked pocket `<git-common-dir>/codebase-map/`
+  out of the common dir once, by the up and down of section 4, "Migration" (section 8 F4).
 - user docs — `help/reuse.md`, its close bullet and its bench paragraph (S5, S9).
 
 ## 6. Acceptance criteria
@@ -258,11 +292,12 @@ as they stand at its base.
   reasons.
   Red when: `render_slot` stops printing a `stale` record as not searched, or prints a line the old
   code did not for records 1 to 5.
-- **AC3** — Run `bash tools/unattended/unattended.sh --close tFix` over a preflighted fixture run
-  whose two-unit build has `MAP_CLI` naming a stub that answers `--graded-scouts` with `matched` and
-  `stale` rows for unit 1 and a `not-searched` row for unit 2. The `reuse-probed` line reads
-  `2 reuse scout record(s) name 1 of 2 unit(s)`. With the stub printing only the `not-searched` row,
-  it reads NOT MET naming `tFix` and `1 record(s) name one and read no house index`.
+- **AC3** — Run `bash tools/unattended/unattended.sh --close tRun` over a preflighted fixture run
+  whose two-unit build `tRun`, units `ARCH-tRun-1` and `ARCH-tRun-2`, has `MAP_CLI` naming a stub that
+  answers `--graded-scouts` with `matched` and `stale` rows for `ARCH-tRun-1` and a `not-searched` row
+  for `ARCH-tRun-2`, the fixture S4's block stages. The
+  `reuse-probed` line reads `2 reuse scout record(s) name 1 of 2 unit(s)`. With the stub printing only
+  the `not-searched` row, it reads NOT MET naming `tRun` and `1 record(s) name one and read no house index`.
   Red when: a row graded `not-searched` is counted, or the arm still calls `resolve_index_generator`.
   cost: a preflighted fixture run, the driver sourced as unit 3's AC5 was.
   figure: 1, 2 and the row counts are PINNED by the stub.
@@ -304,10 +339,16 @@ as they stand at its base.
 - **AC10** — When `grep -n "exits 2" help/reuse.md` runs, the bench paragraph names the refusal of a
   case field that is not one plain path segment.
   Red when: the page describes only the missing-clone refusal.
+- **AC11** — After the pass, on the pass's node, `ls "$(git rev-parse --git-common-dir)"` lists no
+  `codebase-map`, and `python tools/memory-tree/record_kinds.py --check` prints no
+  `pocket codebase-map` red. `grep -nE 'reuse-lookups|writer = "reuse_lookup\.py"' memory/project/dead-path-waivers.txt`
+  prints nothing.
+  Red when: the row is deleted while the pocket stands, or a waiver row keys a line the pass deleted.
+  figure: the two waiver rows are PINNED by `memory/project/dead-path-waivers.txt` at `0af9a4e79`.
 
 ## 7. Gates
 
-`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `record-kinds` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `adopt instructions selftest` · `scratch-guard self-test` · `tier2-review self-test` · `memory-hygiene self-test` · `gotchas selftest` · `adopt program selftest` · `every held leg is budgeted, every budget row resolves` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `record-kinds` · `dead-path carriers (deleted files still named)` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `adopt instructions selftest` · `scratch-guard self-test` · `tier2-review self-test` · `memory-hygiene self-test` · `gotchas selftest` · `adopt program selftest` · `every held leg is budgeted, every budget row resolves` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 The main loop runs these at the close. A slow suite's arm is observed RED by its direct check during
 the pass, and the suite itself runs only on the owner's typed opt-in.
@@ -351,6 +392,21 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   RESOLVED (agent, 2026-12-14, delegated): (a), the most feature-rich survivor.
   options: (a) resolved against the tracked tree > (b) joined to retired surfaces · pick: (a) resolved against the tracked tree · admitted-by: principle.p18
   widens: none · relaxes: none
+- **F4 — How does the retirement treat the pocket `<git-common-dir>/codebase-map/`?** On node a the
+  common dir holds `codebase-map/`, holding `lookups.jsonl`, and `reuse-lookups` is the one row whose
+  `<git-common-dir>/` home matches it (PINNED, `tools/memory-tree/record-kinds.toml` at `0af9a4e79`). With
+  the row dropped, `tools/memory-tree/record_kinds.py#check_pockets` reds `pocket codebase-map` (PINNED,
+  the builder's probe at `cbf65951d`). Options: (a) keep the row and re-point its `writer` to one that
+  resolves; no tracked program writes the pocket, and the row surviving fails AC5 and S6 (veto 1);
+  (b) move the pocket out of each node's common dir by the one-off up and down of section 4,
+  "Migration", and delete the row; (c) re-home the pocket to another row, whose writer would then be
+  declared for a log it never writes, leaving that dead log as a follow-up; (d) an upgrade step, a new
+  public surface shipped to adopters whose pockets the gov-only `record-kinds` leg never reads (veto 2),
+  and whose `surfaces` name target files, not a common dir. (b) leaves no follow-up open, so it ranks
+  above (c).
+  RESOLVED (agent, 2026-12-14, delegated): (b), the most feature-rich survivor.
+  options: (b) one-off move, row deleted > (c) re-homed to another row · pick: (b) one-off move, row deleted · admitted-by: principle.p18
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -361,6 +417,15 @@ New arm: tools/unattended/unattended.test.sh · covers AC3 · the `reuse-probed`
   are batched into one unit by `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it`.
   They are not split, because S5 and S9 share `help/reuse.md`, and S1, S2 and S9 share
   `tools/codebase-map/house_index.py`.
+- rev-2 · 2026-12-14 · S6 · §4 · §5 · §7 · §8 · AC3 · AC11 · from the rev-2 brief
+  2026-12-14-prompt-TOOL-dLinkedLibrary-116-rev2-brief, on the builder's hand-back from run
+  `wf_fec34e2b-fb5`. R1: S6 moves the pocket `<git-common-dir>/codebase-map/` out of each node's common
+  dir by section 4's Migration one-off (section 8 F4), and names `check_pockets` among its readers. R2:
+  S6 and Files touched delete the two waiver rows of `memory/project/dead-path-waivers.txt` keying the
+  deleted lines, the `record-kinds.toml` writer row found beside the brief's `HYGIENE.template.md` row,
+  and section 7 names the `dead-path carriers` leg. R3: AC3 runs build `tRun`, units `ARCH-tRun-1` and
+  `ARCH-tRun-2`. S6's readers and section 4's writer-resolves arm were re-read at `0af9a4e79`; the
+  Rollout's stale order figures were corrected to the status header's.
 
 ## 10. Reuse audit
 
