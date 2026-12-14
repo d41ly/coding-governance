@@ -21,6 +21,7 @@
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-5-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-5-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-fold.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-fold.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md) | research | — |
+| [2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md](../reviews/2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md) | diff-review | DEPL-dBlankedReceipt-1 |
 
 <!-- /gen:spec-records -->
 

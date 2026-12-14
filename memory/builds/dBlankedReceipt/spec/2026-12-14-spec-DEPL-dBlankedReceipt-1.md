@@ -17,6 +17,7 @@
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-brief.md) | research | DEPL-dBlankedReceipt-2 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-fold.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-fold.md) | research | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-2 |
+| [2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md](../reviews/2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md) | diff-review | DEPL-dBlankedReceipt-2 |
 
 <!-- /gen:spec-records -->
 

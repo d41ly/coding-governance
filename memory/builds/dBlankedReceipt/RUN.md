@@ -50,3 +50,9 @@ base: 2a194c4b1c4945747b380695dcc10ef2b8cd9921
 2026-12-14T16:25:31Z draw · re-dispatch · DEPL-dBlankedReceipt-2 · 4/8 · 20261214T162531Z-9c12a5
 
 2026-12-14T16:25:31Z dispatch · item b170eb04 DEPL-dBlankedReceipt-2 · reason tools/govkit/govkit.py tools/govkit/selftest.py tools/unattended/kit.toml tools/govkit/entries/settings-merge.kit.toml tools/settings-merge.py WIRE-INTO-PROJECT.md .claude/skills/unattended/SKILL.md tools/unattended/ASKS.template.md tools/unattended/PLAYBOOK-TEMPLATE.template.md tools/unattended/PROTOCOL.template.md tools/unattended/README.md tools/unattended/SKILL.template.md tools/unattended/STOPS.template.md tools/unattended/VERBS.template.md tools/unattended/check-brief-recorded.sh tools/unattended/check-pass-order.sh tools/unattended/check-unattended.sh tools/unattended/fixture-record-one.template.md tools/unattended/fixture-record-two.template.md tools/unattended/fixture-records/tools~unattended~fixture-pieces~one~piece.md.md tools/unattended/fixture-records/tools~unattended~fixture-pieces~two~piece.md.md tools/unattended/gate-guard.js tools/unattended/mail-notice.js tools/unattended/playbook.fixture.md tools/unattended/playbook.fixture.template.md tools/unattended/run-lease.js tools/unattended/stall-recorder.js tools/unattended/stop-guard.js tools/unattended/unattended.sh
+
+2026-12-14T17:23:53Z review · item dBlankedReceipt · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 6
+
+2026-12-14T17:25:29Z rescope · item add DEPL-dBlankedReceipt-3 · reason closing diff review round 1 HIGH H1 promoted to its own unit (memory/builds/dBlankedReceipt/reviews/2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md)
+
+2026-12-14T17:25:32Z rescope · item add DEPL-dBlankedReceipt-4 · reason closing diff review round 1 MEDIUM M1 and LOW L1-L3 promoted as one batched unit (memory/builds/dBlankedReceipt/reviews/2026-12-14-review-DEPL-dBlankedReceipt-2-closing-diff-round1.md)
