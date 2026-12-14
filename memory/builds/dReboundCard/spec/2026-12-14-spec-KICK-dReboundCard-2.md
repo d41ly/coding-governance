@@ -6,6 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-14-build-KICK-dReboundCard-2-deviation-2.md](../build/2026-12-14-build-KICK-dReboundCard-2-deviation-2.md) | deviation | — |
+| [2026-12-14-build-KICK-dReboundCard-2-deviation-3.md](../build/2026-12-14-build-KICK-dReboundCard-2-deviation-3.md) | deviation | — |
+| [2026-12-14-build-KICK-dReboundCard-2-deviation-4.md](../build/2026-12-14-build-KICK-dReboundCard-2-deviation-4.md) | deviation | — |
 | [2026-12-14-prompt-KICK-dReboundCard-1-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 | [2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md](../prompts/2026-12-14-prompt-KICK-dReboundCard-1-spec-brief.md) | research | KICK-dReboundCard-1 KICK-dReboundCard-3 KICK-dReboundCard-4 |
 

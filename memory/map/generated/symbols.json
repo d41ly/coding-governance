@@ -25093,6 +25093,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "rb_strip",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
       "id": "rc",
       "kind": "function",
       "file": "tools/unattended/check-playbook.test.sh"
@@ -50504,6 +50509,11 @@
     },
     {
       "id": "write_card_publish",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "write_card_rebind",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
     },

@@ -1868,6 +1868,34 @@ check_eq "F9 setup: the body over that card appends" "0" "$got"
 run_card "F9 --card --check over a card whose only miss is a commit subject exits 0" "$CWT2" 0 - --card --check --session "$K2F"
 check_eq "F9 ...and prints nothing" "0" "$(grep -c . "$CARD_OUT")"
 
+# ---- KICK-dReboundCard-2: --card --rebind re-points a stored card to the tree the verb runs in -----
+# A card written in worktree A and given a kickoff body there is rebound from worktree B: the tree cell
+# names B, the READY line B's branch and HEAD, and every other line but the `## pockets` section, which
+# every door write re-derives, keeps its bytes. RED at 8eb20618, which refuses `--rebind` as no verb.
+RB="$NONCE-rb1"; RBCARD="$CARD_HOME/$RB.md"
+rb_strip() { awk '/^## pockets$/ || /^pockets — skipped: /{ s = 1 } /^recent —/{ s = 0 } !s' "$1" | grep -v -e '^tree — ' -e 'READY — '; }
+run_card "dReboundCard-2 setup: a card in worktree A" "$CWT" 0 - --card --write --session "$RB"
+{ render_task_section; printf '## read\n- `AGENTS.md:1`\n%s\n' "$(render_ready_line "$(git -C "$CWT" rev-parse HEAD)")"; } | (cd "$CWT" && bash "$CHECK" --card --append --session "$RB" > "$CARD_OUT" 2>&1); got=$?
+check_eq "dReboundCard-2 setup: the kickoff body appends in worktree A" "0" "$got"
+cp "$RBCARD" "$TMP/rb1.before"
+rb_a=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT" rev-parse --show-toplevel); rb_b=$(unset GIT_DIR GIT_WORK_TREE; git -C "$CWT2" rev-parse --show-toplevel)
+rb_head=$(git -C "$CWT2" rev-parse HEAD)
+run_card "dReboundCard-2 AC1 --card --rebind in worktree B exits 0 naming both trees" "$CWT2" 0 " · tree $rb_a → $rb_b" --card --rebind --session "$RB"
+check_eq "dReboundCard-2 AC1 the tree cell names worktree B, its branch and HEAD" \
+  "tree — $rb_b · worktree · branch card-wt2 · BASE $rb_head · " "$(grep -m1 '^tree — ' "$RBCARD" | grep -o '^tree — .* · BASE [0-9a-f]* · ')"
+check_eq "dReboundCard-2 AC1 the READY line carries worktree B's branch and HEAD" \
+  "READY — aTest · node a · card-wt2 · base $rb_head · Tier-2 · gates x" "$(grep '^READY — ' "$RBCARD")"
+check_eq "dReboundCard-2 AC2 every other line but the pockets section is byte-identical" \
+  "$(rb_strip "$TMP/rb1.before")" "$(rb_strip "$RBCARD")"
+# The refusals: a missing card exits 2, a `READY — none yet` card exits 1 naming the kickoff, and each
+# leaves the card byte-identical. RED at 8eb20618, whose refusal is the unknown-verb line.
+run_card "dReboundCard-2 AC4 --card --rebind over a missing card exits 2" "$CWT2" 2 "so there is no card to rebind" --card --rebind --session "$NONCE-rbnosuch"
+run_card "dReboundCard-2 AC4 setup: a none-yet card in worktree B" "$CWT2" 0 - --card --write --session "$NONCE-rb5"
+cp "$CARD_HOME/$NONCE-rb5.md" "$TMP/rb5.before"
+run_card "dReboundCard-2 AC4 --card --rebind over a none-yet card exits 1 naming /session-kickoff" "$CWT2" 1 "/session-kickoff" --card --rebind --session "$NONCE-rb5"
+cmp -s "$TMP/rb5.before" "$CARD_HOME/$NONCE-rb5.md" && { echo "ok   dReboundCard-2 AC4 ...and the none-yet card is byte-identical"; pass=$((pass+1)); } \
+  || { echo "FAIL dReboundCard-2 AC4 ...and the none-yet card is byte-identical"; diff "$TMP/rb5.before" "$CARD_HOME/$NONCE-rb5.md" | sed 's/^/    /'; fail=$((fail+1)); }
+
 # ---- KICK-aRoutedQuill-1: the brief skeleton, the route rules and the `## task` refusal ----------
 # Worktree B is free after F9. One fixture commit there: a second spec defining
 # `TOOL-zCardFixture-12`, a tracked brief under the fixture build's `prompts/`, and a spec in another

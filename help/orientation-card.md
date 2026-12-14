@@ -18,6 +18,16 @@ scratch guard admits its commits there without a hand edit. With no payload, as 
 a `cwd` git places in no repository, the cell names the tree the verb runs in. The `now —` line and
 the `drift —` cell still read the tree the hook runs in.
 
+A session that resumes in, or moves to, another tree of the same repository re-points its card there
+with one command run in that tree: `manifest-check.sh --card --rebind --session <sid>`. It rewrites
+the `tree —` cell for that tree and the `READY` line's branch and `base` to that tree's branch and
+HEAD, so the scratch guard admits the session's commits there, and keeps every other part of the
+card; the `## pockets` section is re-derived, as at every write. It prints
+`rebound — <card file> · tree <old> → <new>`. It refuses, leaving the card as it was, a card that
+does not exist, one that holds other than one `READY` line, one whose `READY` line carries no
+`<branch> · base <sha>` pair, a tree with no commit, and, with exit 1, a card still reading
+`READY — none yet`, which has no kickoff to re-point: run `/session-kickoff` there instead.
+
 ## The `## pockets` section
 
 The card carries the repository's orientation facts under `## pockets`, immediately above
@@ -229,7 +239,9 @@ after the lookup a replay runs.
 ## What a rewrite of your card keeps
 
 Your kickoff's `## task`, `## route`, any other section it appended and its `READY` line are the
-part of the card nothing can derive. Only `manifest-check.sh --card --append` changes them. Every
+part of the card nothing can derive. Only `manifest-check.sh --card --append` changes them, and
+`--card --rebind` is the one writer besides it that changes the `READY` line, its branch and `base`
+alone. Every
 other writer re-renders what is derived and keeps that part byte for byte: the replay and its
 re-key, the lookup, the item boundary, `--card --pointers --session`, and `--card --write`. A
 follow and a publish write the build's card and never yours.
