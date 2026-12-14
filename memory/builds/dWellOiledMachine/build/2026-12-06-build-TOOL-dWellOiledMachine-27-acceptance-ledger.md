@@ -65,6 +65,12 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
 - The planted breaks were probed once each as a check of the fixture: `--plant no-origin` (origins),
   `--plant accept-forged` (proof) and `--plant drop-native-row` (intake-keys) each printed `intake: FAIL`.
   The arm's formal RED-first observation is still owed at the close.
+- Fix pass: `tools/memory-tree/README.md`'s admitted-columns paragraph now names `root-until`, the date from which
+  `record_causes.py` grades a kind's records. A `python -c` probe called `check_column_docs` on the module
+  docstring and that README directly, and it returned no reds.
+  Reds over the fixed README: 0. <!-- PINNED 2026-12-14 -->
+  With the README's `root-until` un-backticked, it returned one red, naming `root-until` in `README.md`.
+  Reds over the un-backticked README: 1. <!-- PINNED 2026-12-14 -->
 
 Owed at the close:
 - New arm `tools/runtime/selftest.py` (AC1, AC2, AC5): `test_intake` runs `origins`, `proof` and `intake-keys`
@@ -72,10 +78,8 @@ Owed at the close:
 - The legs in §7: `govkit acceptance matrix`, `playbook render selftest`, `policy fixtures`, `memory hygiene`,
   `driver populations`, `scratch-guard self-test`, `tier2-review self-test`, `runtime selftest` and
   `runtime points registry`.
-- `tools/memory-tree/README.md` needs `root-until` in its admitted-columns paragraph. The column-parity arm of
-  `record_kinds.py --selftest` (`check_column_docs`) reds without it. That path is outside this pass's dispatch,
-  and its `--dispatch --writes` declaration ran past its 120 s bound, so it was skipped and the file was not <!-- PINNED 2026-12-14 -->
-  written. <!-- PINNED 2026-12-14 -->
+- `record_kinds.py --selftest`, whose column-parity arm the fix pass above turns green. A role pass runs no
+  `--selftest`, so the run is the close's.
 - `.claude/skills/unattended/SKILL.md` renders 11622 bytes CR-stripped against its row of 11495 in <!-- DERIVED -->
   `tools/template-size-limits.txt`. At the base it already rendered 11586, before this pass's 36-byte <!-- DERIVED -->
   `--request-check` line. A run's raise owes a `memory/DECISIONS.md` row, by that file's term 4, and that file is
