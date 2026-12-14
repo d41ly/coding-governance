@@ -12,10 +12,10 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 asks-at-landing: TOOL-dFreeFlow-5=OPEN TOOL-dFreeFlow-6=OPEN TOOL-dFreeFlow-7=OPEN TOOL-dFreeFlow-8=OPEN TOOL-dFreeFlow-9=OPEN TOOL-dFreeFlow-10=OPEN TOOL-dFreeFlow-11=OPEN TOOL-dFreeFlow-12=OPEN TOOL-dFreeFlow-16=OPEN TOOL-dFreeFlow-17=OPEN TOOL-dFreeFlow-18=OPEN TOOL-dFreeFlow-19=OPEN
 units-at-landing: TOOL-dFreeFlow-1 TOOL-dFreeFlow-2 TOOL-dFreeFlow-3 TOOL-dFreeFlow-4 TOOL-dFreeFlow-13 TOOL-dFreeFlow-14 TOOL-dFreeFlow-15
 hold-run: 
-hold-streak: 1 · at 4c0a6a6e
+hold-streak: 1 · at 77593436
 resume-owed: none · owner
 held-at: 2026-12-14T08:51:30Z
-hold-reason: all seven units are built and closed; the landing waits on four parked owner decisions: a replay of this branch so red-fix ecf7bbdb names an exact leg, the date-cutoffs row correction, the shell rows the new suite arms grew, and roles suite arms 8 and 31
+hold-reason: all seven units are built and closed; the landing waits on four parked owner decisions: a replay of this branch so red-fix 31f5bc80 names an exact leg, the date-cutoffs row correction, the shell rows the new suite arms grew, and roles suite arms 8 and 31
 hold-until: owner
 hold-code: owner-decision
 held-from: BUILDING
@@ -23,7 +23,7 @@ parked-surfaced: yes
 keepalive-reaped: yes
 refreshed-at: c9e179d518d2ca268d7cf1d23b3186d9826cf2fa · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 4c0a6a6e8abbdb7c7c4b5d4b2b012f1a4b14ab54
+witness: 775934369ab858c76fc384bc9a2212f1e2cd8334
 phase: HELD
 may: none
 mode: prompt
@@ -95,25 +95,25 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 
 2026-12-14T04:51:45Z brief · item TOOL-dFreeFlow-13 · reason 609b08efe0a1 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-brief.md
 
-2026-12-14T04:54:08Z dispatch · item b3bcd74c TOOL-dFreeFlow-13 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/unscanned-readers.txt help/roles.md
+2026-12-14T04:54:08Z dispatch · item dc108053 TOOL-dFreeFlow-13 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/unscanned-readers.txt help/roles.md
 
 2026-12-14T05:31:14Z rescope · item add TOOL-dFreeFlow-15 · reason TOOL-dFreeFlow-13's pass legs redded positional on four spawned handoffs copying a brief's citation; a spawned handoff cannot be re-cited without breaking its task-sha and the Framed-by chain, so positional grades a handed copy at its source (M10 discovery)
 
 2026-12-14T05:44:15Z brief · item TOOL-dFreeFlow-14 · reason 01d541d4e613 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-14-brief.md
 
-2026-12-14T05:46:22Z dispatch · item 695ac785 TOOL-dFreeFlow-14 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/check_roles.py tools/roles/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/roles/agents/gov-spec-writer.agent.md tools/roles/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/unattended.test.sh tools/unattended/check-unattended.test.sh tools/memory-tree/deviation_join.py tools/memory-tree/README.md memory/map/generated/symbols.json help/deviation-close.md help/size-caps.md
+2026-12-14T05:46:22Z dispatch · item 8c1dcfdc TOOL-dFreeFlow-14 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/check_roles.py tools/roles/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/roles/agents/gov-spec-writer.agent.md tools/roles/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/unattended.test.sh tools/unattended/check-unattended.test.sh tools/memory-tree/deviation_join.py tools/memory-tree/README.md memory/map/generated/symbols.json help/deviation-close.md help/size-caps.md
 2026-12-14T06:21:43Z draw · re-dispatch · TOOL-dFreeFlow-14 · 10/12 · 20261214T062143Z-cd8c03
 
-2026-12-14T06:21:43Z dispatch · item cc4f6621 TOOL-dFreeFlow-14 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/check_roles.py tools/roles/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/roles/agents/gov-spec-writer.agent.md tools/roles/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/unattended.test.sh tools/unattended/check-unattended.test.sh tools/memory-tree/deviation_join.py tools/memory-tree/README.md memory/map/generated/symbols.json help/deviation-close.md help/size-caps.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-14-1-acceptance-ledger.md
+2026-12-14T06:21:43Z dispatch · item d2694987 TOOL-dFreeFlow-14 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/check_roles.py tools/roles/kit.toml tools/gate-legs.json memory/guides/SESSION-KICKOFF.md tools/roles/agents/gov-spec-writer.agent.md tools/roles/README.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/unattended.test.sh tools/unattended/check-unattended.test.sh tools/memory-tree/deviation_join.py tools/memory-tree/README.md memory/map/generated/symbols.json help/deviation-close.md help/size-caps.md memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-14-1-acceptance-ledger.md
 
 2026-12-14T06:37:32Z brief · item TOOL-dFreeFlow-15 · reason ca9a6cf0a9d7 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-15-brief.md
 
-2026-12-14T06:40:14Z dispatch · item 8756bd35 TOOL-dFreeFlow-15 · reason tools/playbook/positional.py tools/playbook/gov_tag.py tools/playbook/tag_index.py tools/playbook/edge_grammar.py tools/playbook/README.md help/tags.md memory/project/positional-refs.txt
+2026-12-14T06:40:14Z dispatch · item 9ee66820 TOOL-dFreeFlow-15 · reason tools/playbook/positional.py tools/playbook/gov_tag.py tools/playbook/tag_index.py tools/playbook/edge_grammar.py tools/playbook/README.md help/tags.md memory/project/positional-refs.txt
 2026-12-14T06:41:09Z draw · re-dispatch · TOOL-dFreeFlow-15 · 11/12 · 20261214T064109Z-7783d3
 
-2026-12-14T06:41:09Z dispatch · item 8756bd35 TOOL-dFreeFlow-15 · reason tools/playbook/positional.py tools/playbook/gov_tag.py tools/playbook/tag_index.py tools/playbook/edge_grammar.py tools/playbook/README.md help/tags.md memory/project/positional-refs.txt memory/map/generated/symbols.json memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-15-1-acceptance-ledger.md
+2026-12-14T06:41:09Z dispatch · item 9ee66820 TOOL-dFreeFlow-15 · reason tools/playbook/positional.py tools/playbook/gov_tag.py tools/playbook/tag_index.py tools/playbook/edge_grammar.py tools/playbook/README.md help/tags.md memory/project/positional-refs.txt memory/map/generated/symbols.json memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-15-1-acceptance-ledger.md
 
-2026-12-14T08:50:09Z decision · item Replay this branch so red-fix ecf7bbdb names an exact leg · reason routed-commits' push-boundary RANGE half reads no waiver and ecf7bbdb's Red-fix trailer names no leg of tools/gate-legs.json; options: a tree-preserving replay of origin/main..HEAD (the lane-limit recipe) with a lease force-push, or land as is through the owner-landing recipe; refused unattended because a branch history rewrite is the owner's call
+2026-12-14T08:50:09Z decision · item Replay this branch so red-fix 31f5bc80 names an exact leg · reason routed-commits' push-boundary RANGE half reads no waiver and 31f5bc80's Red-fix trailer names no leg of tools/gate-legs.json; options: a tree-preserving replay of origin/main..HEAD (the lane-limit recipe) with a lease force-push, or land as is through the owner-landing recipe; refused unattended because a branch history rewrite is the owner's call
 
 2026-12-14T08:50:12Z decision · item Correct the date-cutoffs row DEVIATION_BUILDS_CUTOFF from 1 to 20261214 · reason unit 2's widen wrote a count into the cutoff ledger's value column, so ratchet both-ways and drift-audit cutoff_keys_armed red; the one-cell correction was refused by the session's oversight classifier, so it waits for the owner
 
