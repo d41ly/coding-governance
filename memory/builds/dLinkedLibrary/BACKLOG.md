@@ -58,4 +58,4 @@
 - KEEP · TOOL-dLinkedLibrary-110 · awaiting the owner: the two units' contracts conflict and a ruling changes product behaviour
 - KEEP · TOOL-dLinkedLibrary-111 · another build's checker, filed for its owner
 - SEV · TOOL-dLinkedLibrary-118 · HIGH · the close's bar waits on an owner-only delete in node a's common dir
-- KEEP · TOOL-dLinkedLibrary-118 · awaiting the owner: the pocket sits in the primary tree's common dir, an owner-write
+- CLOSED · TOOL-dLinkedLibrary-118 · by TOOL-dLinkedLibrary-116 · the owner answered "Delete it for me" on 2026-12-15, and node a's `<git-common-dir>/codebase-map/` moved out of the common dir; `record_kinds.py --check` prints no `pocket codebase-map` red

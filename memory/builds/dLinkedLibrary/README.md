@@ -318,6 +318,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-14-build-TOOL-dLinkedLibrary-115-widen-26.md`, `2026-12-13-build-TOOL-dLinkedLibrary-53-widen-24.md` and 24 more under build/ |
 | research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
 | logs | `2026-12-14-build-TOOL-dLinkedLibrary-96-acceptance-ledger.md`, `2026-12-14-build-TOOL-dLinkedLibrary-95-acceptance-ledger.md` and 94 more under build/ |
-| open asks | `BACKLOG.md`, 15 open |
+| open asks | `BACKLOG.md`, 14 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |
 <!-- /gen:build-routes -->

@@ -633,7 +633,6 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-109](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-13 | THE OWNER SETS TWO LIST KEYS. S26 and S27 of TOOL-dLinkedLibrary-52… |
 | [TOOL-dLinkedLibrary-110](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE MAP README HAS TWO CONTRACTS. TOOL-dLinkedLibrary-25 AC2 has… |
 | [TOOL-dLinkedLibrary-111](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-14 | SEEN-RED OWES A RETIRED SPEC'S ARMS. seen_red.py --build reads every… |
-| [TOOL-dLinkedLibrary-118](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | HIGH | — | 2026-12-14 | THE OWNER CLEARS NODE A'S CODEBASE-MAP POCKET. TOOL-dLinkedLibrary-116… |
 | [TOOL-dMindYourWords-18](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | MED | TOOL-dMindYourWords-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dMindYourWords-19](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | THE WORK ORDER HAS NO VOCABULARY SLOT. TOOL-dMindYourWords-9 hands the… |
 | [TOOL-dMindYourWords-20](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | NO HOOK PACK RENDERS INTO A GIT HOOK. TOOL-dWellOiledMachine-10's… |
