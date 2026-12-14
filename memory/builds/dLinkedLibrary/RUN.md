@@ -570,3 +570,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T05:56:27Z rescope · item retire TOOL-dLinkedLibrary-92 · reason rev-3 F2 (agent, 2026-12-14, delegated): TOOL-dLinkedLibrary-8 built S1 at a57b575f2, so every FX_CI_BOM_TREES blob keeps its BOM and CR bytes; S2's object-id proof guards no verdict, since run_git reads blobs in text mode and the census rows are identical with the CRs folded; S3 goes with S1 and S2
 
 2026-12-14T06:09:53Z brief · item TOOL-dLinkedLibrary-91 · reason 3201b5e624bf memory/builds/dLinkedLibrary/prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-91-build-brief.md
+
+2026-12-14T06:20:15Z dispatch · item 74bb63ce TOOL-dLinkedLibrary-91 · reason tools/memory-tree/adopt_program.py help/adopt.md memory/project/code-purpose-pending.txt memory/map/generated/symbols.json memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-91.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-91-acceptance-ledger.md
