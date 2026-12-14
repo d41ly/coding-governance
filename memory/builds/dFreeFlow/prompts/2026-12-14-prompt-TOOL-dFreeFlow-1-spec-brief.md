@@ -21,7 +21,7 @@ records"), with `Risk` and `Approver` fields. Its population covers dClosedLoop'
 **The handoff.** `tools/roles/handoff.py` copies each `input:spec` and each `card:`/`task:` value into
 the task as fenced content and keys it by sha; `tools/roles/spawn-guard.js` re-derives every
 `record:` key at spawn and refuses a moved one. A builder is told to read its spec whole anyway, so
-the copy is pure weight (793 of the 839 lines of `TOOL-aTetheredBrood-46`'s 5th render), and the
+the copy is pure weight (793 of the 839 lines of `TOOL-aTetheredBrood-46`'s 5th render), and the DERIVED
 session card moves whenever any unit flips, so the pin forces a re-render that changes nothing the
 builder needs. The spawn guard's separate route rule already checks that the card routes the unit.
 

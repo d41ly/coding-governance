@@ -367,12 +367,12 @@ def render_report(pop, m, unit=None):
     out = [f"at {pop['sha']}"]
     hb, ds, rd, pw, wt = m["handbacks"], m["dispatches"], m["renders"], m["writers"], m["waits"]
 
-    def handback_line(rows):
+    def render_handback_line(rows):
         s = {k: sum(r[k] for r in rows) for k in ("record", "predicate", "sequence", "revlog", "handbacks")}
         return (f"revision record {s['record']}, of which the join's predicate matches {s['predicate']} · "
                 f"role sequence {s['sequence']} · revision log {s['revlog']} · hand-backs {s['handbacks']}")
 
-    def causes_line(rows):
+    def render_causes_line(rows):
         c = collections.Counter()
         for r in rows:
             c.update(r["causes"])
@@ -385,14 +385,14 @@ def render_report(pop, m, unit=None):
                 f"{sum(r['moved'] + r['unmoved'] for r in rows)} renders past the first: "
                 f"spec moved {sum(r['moved'] for r in rows)}, spec unmoved {sum(r['unmoved'] for r in rows)}, "
                 f"of which card moved {sum(r['card'] for r in rows)} of the "
-                f"{sum(r['keyed'] for r in rows)} pairs whose two renders carry a spec and a card key")
+                f"{sum(r['keyed'] for r in rows)} pairs whose two renders carry a spec and a card key · DERIVED")
 
-    def dispatch_line(rows):
+    def render_dispatch_line(rows):
         return (f"{sum(r['dispatches'] for r in rows)} dispatches over {len(rows)} units · "
                 f"{sum(r['moved'] + r['unmoved'] for r in rows)} re-dispatches: "
-                f"spec moved {sum(r['moved'] for r in rows)}, spec unmoved {sum(r['unmoved'] for r in rows)}")
+                f"spec moved {sum(r['moved'] for r in rows)}, spec unmoved {sum(r['unmoved'] for r in rows)} · DERIVED")
 
-    def writer_line(rows):
+    def render_writer_line(rows):
         c = collections.Counter()
         for t in rows:
             c.update(t)
@@ -402,13 +402,13 @@ def render_report(pop, m, unit=None):
     if unit is not None:
         u = pop["units"][unit]
         out.append(f"unit {unit} · build {u['build']} · spec {u['spec']}")
-        out.append(f"hand-backs: {handback_line([hb[unit]])}")
-        out.append(f"causes: {causes_line([hb[unit]])}")
-        out.append(f"dispatches: {dispatch_line([ds[unit]] if unit in ds else [])}")
+        out.append(f"hand-backs: {render_handback_line([hb[unit]])}")
+        out.append(f"causes: {render_causes_line([hb[unit]])}")
+        out.append(f"dispatches: {render_dispatch_line([ds[unit]] if unit in ds else [])}")
         out.append(f"renders: {render_rows([rd[unit]] if unit in rd else [])}")
         for r in (rd[unit]["renders"] if unit in rd else []):
             out.append(f"render {r['name']}: {r['lines']} lines: {r['spec']} spec, {r['card']} card, {r['rest']} rest")
-        out.append(f"prompt-writer: {writer_line([pw[unit]] if unit in pw else [])}")
+        out.append(f"prompt-writer: {render_writer_line([pw[unit]] if unit in pw else [])}")
         w = wt[unit]
         out.append(f"wait: {w['minutes']} minutes, spec {w['spec'][:9]} to first pass {w['pass'][:9]}"
                    if "minutes" in w else f"wait: counted apart, {w['apart']}")
@@ -420,7 +420,7 @@ def render_report(pop, m, unit=None):
     out += ["", f"since {pop['since']} · builds {len(pop['builds'])} · units {len(pop['units'])} · "
                 f"builds opened before since {len(pop['before'])} · READMEs without opened {len(pop['keyless'])}"]
 
-    out += ["", "## Hand-backs", "", handback_line(list(hb.values())),
+    out += ["", "## Hand-backs", "", render_handback_line(list(hb.values())),
             f"units with a hand-back: {sum(1 for r in hb.values() if r['handbacks'])}", "",
             "| build | units | revision record | predicate | role sequence | revision log | hand-backs |",
             "|---|---|---|---|---|---|---|"]
@@ -435,7 +435,7 @@ def render_report(pop, m, unit=None):
     out += ["", "### Causes, lexical", "", "| kind | count |", "|---|---|"]
     out += [f"| {k} | {c[k]} |" for k in sorted(c)]
 
-    out += ["", "## Re-dispatches", "", dispatch_line(list(ds.values())), "",
+    out += ["", "## Re-dispatches", "", render_dispatch_line(list(ds.values())), "",
             "| build | dispatches | spec moved | spec unmoved |", "|---|---|---|---|"]
     for b in sorted(by_build):
         rows = [ds[u] for u in by_build[b] if u in ds]
@@ -460,7 +460,7 @@ def render_report(pop, m, unit=None):
     for r in sorted(every, key=lambda r: (-r["lines"], r["name"]))[:10]:
         out.append(f"| {r['name']} | {r['lines']} | {r['spec']} | {r['card']} | {r['rest']} |")
 
-    out += ["", "## Prompt-writer cycles", "", writer_line(list(pw.values())), "",
+    out += ["", "## Prompt-writer cycles", "", render_writer_line(list(pw.values())), "",
             "| build | cycles | role spawns |", "|---|---|---|"]
     for b in sorted(by_build):
         rows = [pw[u] for u in by_build[b] if u in pw]

@@ -22,7 +22,7 @@ disposition: new
 build: dFreeFlow
 playbook: none
 reason: A new tooling build. The request asks to fix the builder's hand-back and the size of its handoffs. The owner kept this separate from dClosedLoop. The words key to 84197c0c612e, and dFreeFlow is not at HEAD c9e179d5.
-evidence: requests/84197c0c612e.md:1-6; memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md:8-35; memory/builds/dFreeFlow/README.md:32-40; tools/loop/scenarios.toml:10-48
+evidence: requests/84197c0c612e.md:1-6; memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-1-brief.md:8-35; memory/builds/dFreeFlow/README.md:32-40; tools/loop/scenarios.toml@b1d4f7a4:10-48
 observations: 3
 placer: agent
 scenarios: scenario.feature
@@ -36,7 +36,7 @@ A builder that meets a mismatch with its spec records it as a typed deviation re
 
 ### Items
 1. Builders stop and hand back for any spec mismatch, even a typo or a count: every mismatch now proceeds under a recorded deviation, behind a new policy key `build.divergence` whose values keep today's hand-back reachable [planned TOOL-dFreeFlow-2 TOOL-dFreeFlow-3]
-2. Builder handoffs of 500 to 840 lines, re-rendered whenever the session card changes: the spec handed by pinned reference, the card neither copied nor pinned [planned TOOL-dFreeFlow-4]
+2. Builder handoffs of 500 to 840 lines, re-rendered whenever the session card changes: the spec handed by pinned reference, the card neither copied nor pinned [planned TOOL-dFreeFlow-4] (DERIVED: the census)
 3. Other drags that may slow the spec, build and review flow: measured from history first, each with clear evidence and a contained fix added to this build as a unit, the rest filed as asks [planned TOOL-dFreeFlow-1]
 
 ### Acceptance
@@ -54,7 +54,7 @@ Testing criteria, each observed red on the base first where the base can show it
 - T2 The same fixture under `build.divergence: hand-back` returns `returned`, identical to the base.
 - T3 A planted pass that departs from a non-chain build's spec with no deviation record: the base's join reports nothing; the new join reds it at the close, and the same pass with its record is green.
 - T4 A planted loosening deviation: the close's wrap-up names it and files its ask, and the landing proceeds.
-- T5 The largest recorded builder handoff's unit, `TOOL-aTetheredBrood-46`, re-rendered: its `## Task` section is at most 150 lines, against 793 today.
+- T5 The largest recorded builder handoff's unit, `TOOL-aTetheredBrood-46`, re-rendered: its `## Task` section is at most 150 lines, against 793 today. (DERIVED: the census)
 - T6 A rendered builder handoff, then a card append: the base's spawn guard refuses the spawn as moved; the new one admits it. Moving the spec's blob still refuses it.
 - T7 The drag census re-run at its recorded sha prints identical numbers.
 
@@ -89,7 +89,7 @@ The merge bar `bash tools/run-gates/run-gates.sh` green at the push boundary, an
 > No hand-back at all: every class proceeds with a record; loosening/breaking ones are surfaced to the owner at close for approval or revert.
 — agent, 2026-12-14, the option the owner chose
 
-> Hand the spec as path@blob (builder reads it; spawn guard still refuses a moved spec); drop the card body and its sha pin, keeping only the existing 'card routes this unit' check. Target: task section under ~150 lines, zero re-renders on card-only changes.
+> Hand the spec as path@blob (builder reads it; spawn guard still refuses a moved spec); drop the card body and its sha pin, keeping only the existing 'card routes this unit' check. Target: task section under ~150 lines, zero re-renders on card-only changes. (DERIVED: the census)
 — agent, 2026-12-14, the option the owner chose
 
 > Unit 1 measures from history (hand-backs by class, re-renders, spec-audit rounds, prompt-writer cycles, wait time per stage); any further drag with clear evidence and a contained fix joins the build as a unit; the rest are filed as asks.
@@ -103,7 +103,7 @@ The merge bar `bash tools/run-gates/run-gates.sh` green at the push boundary, an
 Asked: Builders currently hand back on ANY spec mismatch (247 divergence commits since Oct). dTrueNorth already landed a typed deviation record with a Risk field (Editorial / Additive-stricter / Loosening / Breaking). Which mismatches should a builder resolve itself, recording a deviation record in the same commit, instead of stopping?
 Answer: All proceed, owner reviews
 
-Asked: Builder handoffs reach 500-840 lines because the whole spec (~700 lines) and the whole session card are copied in as content and pinned by sha, so any card change forces a re-render (17 of 75 units re-rendered). How should the spec and card reach the builder?
+Asked: Builder handoffs reach 500-840 lines because the whole spec (~700 lines) and the whole session card are copied in as content and pinned by sha, so any card change forces a re-render (17 of 75 units re-rendered). How should the spec and card reach the builder? (DERIVED: the census)
 Answer: Pin by reference (Recommended)
 
 Asked: You suspect more slowdowns in the spec→build→review flow. How far should this build go beyond the two named issues?

@@ -10,9 +10,9 @@ authorized-by: prompt
 ## The problem this build exists to solve
 
 A builder that meets any mismatch with its spec stops and hands back, even for a typo or a count:
-247 commits since October name a divergence. A builder handoff copies the whole spec and the whole
-session card in as content and pins both by sha, so it reaches 840 lines and any card change forces a
-re-render: 17 of 75 units were rendered more than once. Both slow nearly every build for little gain.
+247 commits since October name a divergence (DERIVED). A builder handoff copies the whole spec and the
+whole session card in as content and pins both by sha, so it reaches 840 lines (DERIVED) and any card change
+forces a re-render: 17 of 75 units were rendered more than once (DERIVED). Both slow nearly every build.
 The owner's prompt and the brief are recorded under `prompts/`.
 
 ## Expected improvements

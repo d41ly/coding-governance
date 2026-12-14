@@ -20,8 +20,8 @@ lower bound read from the records history left: the hand-back arms, the cause sp
 `CAUSE_TERMS`), the dispatch rows of `RUN.md` and its rotations, the builder renders at their adding commits,
 the prompt-writer cycles, the spec-audit records and the waits from a spec's adding commit to its first pass.
 The wait and the line mix are reported, not ranked. At the spec's pin `c9e179d5` the instrument reads 101
-builder renders over 69 units, 17 rendered more than once and 32 past the first; the largest render,
-`2026-11-30-prompt-TOOL-aTetheredBrood-46-5-builder`, 839 lines of which 633 spec and 64 card; and for
+builder renders over 69 units, 17 rendered more than once and 32 past the first (DERIVED); the largest render,
+`2026-11-30-prompt-TOOL-aTetheredBrood-46-5-builder`, 839 lines of which 633 spec and 64 card (DERIVED); and for
 `TOOL-aTetheredBrood-4` one hand-back its revision record shows and the join's `DIVERGENCE` predicate misses.
 
 ## Measurements
@@ -115,7 +115,7 @@ units with a hand-back: 251
 
 ## Re-dispatches
 
-2925 dispatches over 1676 units · 1249 re-dispatches: spec moved 412, spec unmoved 837
+2925 dispatches over 1676 units · 1249 re-dispatches: spec moved 412, spec unmoved 837 · DERIVED
 
 | build | dispatches | spec moved | spec unmoved |
 |---|---|---|---|
@@ -185,7 +185,7 @@ units with a hand-back: 251
 
 ## Renders
 
-101 builder renders over 69 units · 17 units rendered more than once · 32 renders past the first: spec moved 19, spec unmoved 13, of which card moved 0 of the 0 pairs whose two renders carry a spec and a card key
+101 builder renders over 69 units · 17 units rendered more than once · 32 renders past the first: spec moved 19, spec unmoved 13, of which card moved 0 of the 0 pairs whose two renders carry a spec and a card key · DERIVED
 
 | build | renders | units | past the first | spec moved | spec unmoved | card moved |
 |---|---|---|---|---|---|---|
