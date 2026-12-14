@@ -79,3 +79,7 @@ base: 71ac11eebd1cecf4408dd9a171e073c12fadeda4
 2026-12-14T04:30:10Z rescope · item add TOOL-dFreeFlow-13 · reason promoted at the exit of the closing diff review, round 1 (2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1): its one HIGH, H1, as a unit of its own
 
 2026-12-14T04:30:12Z rescope · item add TOOL-dFreeFlow-14 · reason promoted at the exit of the closing diff review, round 1 (2026-12-14-review-TOOL-dFreeFlow-1-closing-diff-review-round1): its eight MEDIUMs and one LOW, batched into one unit
+
+2026-12-14T04:51:45Z brief · item TOOL-dFreeFlow-13 · reason 609b08efe0a1 memory/builds/dFreeFlow/prompts/2026-12-14-prompt-TOOL-dFreeFlow-13-brief.md
+
+2026-12-14T04:54:08Z dispatch · item b3bcd74c TOOL-dFreeFlow-13 · reason tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/check_roles.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/policy/unscanned-readers.txt help/roles.md

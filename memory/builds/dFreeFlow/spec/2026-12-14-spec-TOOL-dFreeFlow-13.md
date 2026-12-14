@@ -1,6 +1,6 @@
 # TOOL-dFreeFlow-13 — the render route hands `build.divergence` to every role whose text cites it, and the catalogue checker reds a cited policy key that a route does not hand
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base 71ac11eeb · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
