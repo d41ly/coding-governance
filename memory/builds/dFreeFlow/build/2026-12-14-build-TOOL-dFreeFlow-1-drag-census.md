@@ -185,7 +185,7 @@ units with a hand-back: 251
 
 ## Renders
 
-101 builder renders over 69 units · 17 units rendered more than once · 32 renders past the first: spec moved 19, spec unmoved 13, of which card moved 0
+101 builder renders over 69 units · 17 units rendered more than once · 32 renders past the first: spec moved 19, spec unmoved 13, of which card moved 0 of the 0 pairs whose two renders carry a spec and a card key
 
 | build | renders | units | past the first | spec moved | spec unmoved | card moved |
 |---|---|---|---|---|---|---|

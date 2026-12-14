@@ -275,7 +275,7 @@ def measure_renders(pop, handoffs):
         renders = [h for h in handoffs[unit] if h["role"] == "gov-builder"]
         if not renders:
             continue
-        row = {"renders": [], "moved": 0, "unmoved": 0, "card": 0}
+        row = {"renders": [], "moved": 0, "unmoved": 0, "card": 0, "keyed": 0}
         for i, h in enumerate(renders):
             mix = measure_line_mix(h["text"])
             row["renders"].append({"name": h["name"], **{k: mix[k] for k in ("lines", "spec", "card", "rest")}})
@@ -286,6 +286,7 @@ def measure_renders(pop, handoffs):
                 else:
                     row["unmoved"] += 1
                     keyed = all(m["spec_key"] and m["card_keys"] for m in (mix, prev_mix))
+                    row["keyed"] += keyed
                     row["card"] += bool(keyed and mix["card_keys"] != prev_mix["card_keys"])
         rows[unit] = row
     return rows
@@ -383,7 +384,8 @@ def render_report(pop, m, unit=None):
                 f"{sum(1 for r in rows if len(r['renders']) > 1)} units rendered more than once · "
                 f"{sum(r['moved'] + r['unmoved'] for r in rows)} renders past the first: "
                 f"spec moved {sum(r['moved'] for r in rows)}, spec unmoved {sum(r['unmoved'] for r in rows)}, "
-                f"of which card moved {sum(r['card'] for r in rows)}")
+                f"of which card moved {sum(r['card'] for r in rows)} of the "
+                f"{sum(r['keyed'] for r in rows)} pairs whose two renders carry a spec and a card key")
 
     def dispatch_line(rows):
         return (f"{sum(r['dispatches'] for r in rows)} dispatches over {len(rows)} units · "
