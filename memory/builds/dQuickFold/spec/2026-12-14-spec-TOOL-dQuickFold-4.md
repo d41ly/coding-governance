@@ -1,6 +1,6 @@
 # TOOL-dQuickFold-4 — pinned-facts joins the spec writer's gates and the role-gate arm's allowlist for it
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
+**Status:** INPROGRESS · rev-1 · 2026-12-14 · node d · Tier-2 · base dccec423 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
