@@ -70,6 +70,8 @@ none
 | 8 | `TOOL-dEarlyRed-8` | closing review H1: a cached-R hit judges a silent red leg as a live R run does, so it reads DEAD PROBE and never INHERITED |
 | 9 | `TOOL-dEarlyRed-9` | closing review H2: an attribution cache entry is admitted only when the runner itself wrote it, so a planted entry cannot pass an own regression as INHERITED |
 | 10 | `TOOL-dEarlyRed-10` | closing review H3: gate-guard suite arm GR4's fixture holds the runner it excludes, so the arm can fail |
+| 12 | `TOOL-dEarlyRed-12` | closing review mediums and low, grant side: the suite grant admits only the kit's own tracked suite, on authority an agent cannot write |
+| 13 | `TOOL-dEarlyRed-13` | closing review mediums and lows, run-gates side: every attribution-cache and pass-shell verdict armed, a scan crash reads refused |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
