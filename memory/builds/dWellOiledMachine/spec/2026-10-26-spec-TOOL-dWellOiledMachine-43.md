@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-43 — the in-flight ledger: a slot per agent at SubagentStart and SubagentStop, Workflow reservations converted by run, a sweep keyed to the session's liveness, and its split fallback
 
-**Status:** DEFERRED · rev-8 · 2026-12-13 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-9 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 36 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0321@f02a952d whole
 
@@ -21,6 +21,9 @@
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-16-fork-sweep-brief.md) | journal | TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dWellOiledMachine-43-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-43-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-43-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-43-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-43-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dWellOiledMachine-43-rev9-brief.md](../prompts/2026-12-14-prompt-TOOL-dWellOiledMachine-43-rev9-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -30,8 +33,8 @@
 Until an in-flight ledger arms, `runtime.agents-in-flight` binds direct spawns and each Workflow run
 separately, so one session holds the limit in direct agents plus the limit per Workflow run, and a
 direct spawn over it is refused with "Do not retry" rather than queued (gap-rt-35, gap-rt-36). The
-harness's two concurrency settings are the only in-flight counters today (`tools/policy/policy.py:912`;
-agent-cap's claim window retired with TOOL-dGroundRules-10, so gap-rt-05's 45-minute window no longer
+harness's two concurrency settings (`tools/policy/policy.py#SETTINGS_VARS`) and TOOL-dWellOiledMachine-9's
+ledger, holding the supervisor's act reservations alone, are the only in-flight counters today (agent-cap's claim window retired with TOOL-dGroundRules-10, so gap-rt-05's 45-minute window no longer
 exists at this base). This unit adds the hook pack that bounds the session's total: a direct or
 Workflow spawn admitted only while agents in flight and reservations stay under the limit, a Workflow
 call reserving its harness's declared cap, each agent's SubagentStart claim converting one slot of its
@@ -62,8 +65,9 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   The stage rows are read only through the roles kit's `load_workflows` (TOOL-dBoundRoles-22 S2), a
   row's `fan` and `cap` are `tools/roles/roles_lib.py#derive_stage_rows`' answer, its kind's default
   applied where the row declares none, and the roles kit's verbs read the composed workflows through
-  `tools/roles/handoff.py#load_composition`. No roles verb prints `cap`
-  (`tools/roles/handoff.py#print_harness_args` prints `{key: role}`), so the read is §8 F3's asked verb, `handoff.py stage-rows <harness>`, run as a bounded subprocess through the inline `resolve_kit_dir`. In an act session whose act
+  `tools/roles/handoff.py#load_composition`. `tools/roles/handoff.py#print_harness_args`
+  prints `{key: role}` alone, so the read is §8 F3's verb, `handoff.py stage-rows <harness>`, built by
+  TOOL-dWellOiledMachine-975 (`tools/roles/handoff.py#print_stage_rows`), run as a bounded subprocess through the inline `resolve_kit_dir`. In an act session whose act
   already holds a supervisor reservation, `set_reservation_run` re-keys that reservation to the call
   instead of reserving twice. Each slot's `owner` is `session:<session id>`. Observed by AC2, AC5, AC9.
 - **S3** — The hold. A reservation refused by `SlotsShort`, or in `split` mode a `Workflow` call while
@@ -85,10 +89,10 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   converts one unconverted slot of the agent's run's reservation by writing its `agent` id, so the
   agent is counted once. The run is the directory the agent's transcript sits in under
   `subagents/workflows/`, read from the payload where it names the path, else from the session's run
-  journals' `started` line naming `agent_id`, read over the runs §8 F4's verb lists through the verb
-  TOOL-dWellOiledMachine-30 §8 F3 asks for, `handoff.py agents --run <run-id> --session <file>
-  --json`, by subprocess, since the parser `load_run_journal` (`tools/roles/handoff.py:686`) is a
-  sibling kit's function; a
+  journals' `started` line naming `agent_id`, read over the runs S7's `handoff.py run-state` lists
+  (TOOL-dWellOiledMachine-982) through `handoff.py agents --run <run-id> --session <file> --json`
+  (TOOL-dWellOiledMachine-975, the verb TOOL-dWellOiledMachine-30 §8 F3 asked for), each by subprocess,
+  since the parser `tools/roles/handoff.py#load_run_journal` is a sibling kit's function; a
   direct agent converts its `Agent` call's slot, matched by `agent_type`; an agent matched to no
   reservation claims a fresh slot at the first free index, past the limit if it must, since a
   SubagentStart cannot refuse a start. Observed by AC3, AC5.
@@ -97,28 +101,34 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
   `remove_agent_slot` clears a direct or fresh slot, and returns a converted slot to its reservation by
   writing `agent` back to `-`, since a run may start more agents. Observed by AC5.
 - **S7** — Released at the run's saved result. A run's saved result is the task notification its
-  `Workflow` call receives in the session's transcript, read by `read_saved_result(transcript, run_id)`
-  from a byte cursor kept per session in the ledger, through §8 F4's asked roles verb, `handoff.py run-state`, by subprocess, since
-  the parsers `load_session_calls` and `NOTIFICATION_RE` (`tools/roles/handoff.py:576`, `:125`) are a
+  `Workflow` call receives in the session's transcript. `read_saved_result(transcript, run_id)` runs
+  §8 F4's verb, `handoff.py run-state --session <transcript> --from <byte>`, built by
+  TOOL-dWellOiledMachine-982, by subprocess from a byte cursor kept per session in the ledger: each
+  line `{"id", "notified", "run", "status"}` is one `Workflow` call, a run whose line holds
+  `"notified":true` has its result saved, and the last line `{"offset": <n>}` is the session's next
+  cursor. A call before the cursor whose notification lands past it still prints, and a call printed
+  twice is absorbed, since release is by run id (spec 982 §4 "The cursor"). The parsers
+  `tools/roles/handoff.py#load_session_calls` and `tools/roles/handoff.py#NOTIFICATION_RE` stay a
   sibling kit's. Every pack run clears, nonce-guarded, the
   reservation of each run of its session whose result is saved. Observed by AC4, AC5.
 - **S8** — The sweep keyed to the session's liveness, in place of a claim's expiry. Slots this unit
-  writes carry `ttl` 0, which TOOL-dWellOiledMachine-9's `remove_stale_slots` never judges.
+  writes carry the `ttl` §8 F7 settles, since `tools/runtime/slots.py#check_slot_stale` judges a
+  `ttl` 0 slot stale at once.
   `derive_harness_pid` walks the hook's ancestors, read through `scope.py --self-chain`, the process-monitor verb
-  this unit adds (§8 F5), by subprocess, since `scan_processes` and `build_self_chain` (`tools/process-monitor/census.py:260`,
-  `scope.py:254`) are a sibling kit's functions, to the first harness binary and caches its
+  this unit adds (§8 F5), by subprocess, since `tools/process-monitor/census.py#scan_processes` and
+  `tools/process-monitor/scope.py#build_self_chain` are a sibling kit's functions, to the first harness binary and caches its
   pid and image once per session under the ledger's `sessions/`; `remove_dead_session_slots`, run at
   most once a minute by any pack, clears every slot of a session whose cached pid no longer runs that
   image. Observed by AC6.
 - **S9** — The split, when S1 answers `split`. The limit `L` divides as `ceil(L / 2)` for direct
-  spawns and `L - ceil(L / 2)` for one live Workflow run per session. `render_settings` and
-  `cmd_settings` in `tools/policy/policy.py` (TOOL-dGroundRules-10) render
+  spawns and `L - ceil(L / 2)` for one live Workflow run per session. `tools/policy/policy.py#render_settings` and
+  `tools/policy/policy.py#cmd_settings` (TOOL-dGroundRules-10) render
   `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` as the first and `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`
   as the second when `inflight.mode` reads `split`, found through `resolve_kit_dir` as the policy kit
   already reaches the runtime kit (TOOL-dWellOiledMachine-1 S7), and as `L` each when it reads
-  `ledger` or no runtime kit resolves. The settings check of the spawn guard, rule 7 in
-  `tools/roles/spawn-guard.js` (TOOL-dBoundRoles-25 S2), compares against `policy.py settings --check`'s
-  answer rather than against `L` twice. S2's admission counts direct slots against the first half
+  `ledger` or no runtime kit resolves. The settings check of the spawn guard, rule 7,
+  `tools/roles/spawn-guard.js#checkSettingsInForce` (TOOL-dBoundRoles-25 S2), compares against
+  `policy.py settings --check`'s answer rather than bounding both by `L`. S2's admission counts direct slots against the first half
   and S3 holds the second Workflow call. Observed by AC7.
 - **S10** — `python inflight.py status` prints
   `inflight — <mode> · <i> in flight · <r> reserved · limit <k>` and one line per session; `help/runtime.md` gains the ledger, the arming, the hold, the
@@ -143,6 +153,7 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
 - **consumes-from** `TOOL-dWellOiledMachine-10` — `dispatch.js`, on which the four packs register at `PreToolUse`, `PostToolUse`, `SubagentStart` and `SubagentStop`
 - **consumes-from** `TOOL-dWellOiledMachine-9` — `slots.py`, the ledger whose slots the packs reserve, convert, return and clear
 - **consumes-from** `TOOL-dWellOiledMachine-8` — `pyrun.sh`, through which every pack runs `inflight.py`
+- **consumes-from** `TOOL-dWellOiledMachine-982` — `handoff.py run-state`, which S5 and S7 run as bounded subprocesses for a session's `Workflow` runs and their saved results
 - **hands-off** `TOOL-dWellOiledMachine-45` — `admit`, which takes a held call past the hook's hold where S3 now answers with the admission notice, and `derive_inflight_mode`, whose mode decides the room `admit` asks for
 - **consumes-from** external — TOOL-dBoundRoles-22's stage `cap`, through §8 F3's verb; TOOL-dBoundRoles-25's spawn guard and its settings rule; TOOL-dGroundRules-10's settings render
 - **hands-off** `TOOL-dWellOiledMachine-79` — `inflight.py admit` and its hold (finding 70), which the spec audit's minors batch repairs
@@ -152,16 +163,19 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
 ### Evidence
 
 - The limit is rendered into `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` and
-  `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` (`SETTINGS_VARS`, `tools/policy/policy.py:912`),
-  `render_settings` setting both to `n` (`:915`), and agent-cap's rule 7 refuses a call while
-  either differs from the limit (`checkSettingsInForce`, `tools/hooks/agent-cap.js:1779-1801`).
-- SubagentStart is wired today only for `scratch-guard.js` context (`.claude/settings.json:111-117`),
-  and its payload carries `agent_id` and `agent_type` (`tools/hooks/scratch-guard.test.sh:1193`);
-  SubagentStop is unwired (gap-rt-07).
+  `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` (`tools/policy/policy.py#SETTINGS_VARS`),
+  `tools/policy/policy.py#render_settings` setting both to `n`, and the spawn guard's rule 7 refuses
+  a call while either is absent or above the limit in a settings layer it reads
+  (`tools/roles/spawn-guard.js#checkSettingsInForce`); `tools/hooks/agent-cap.js` is gone.
+- SubagentStart and SubagentStop each reach the dispatcher's one entry
+  (`.claude/settings.json@c82b06d3:73-108`, TOOL-dWellOiledMachine-10), their packs today
+  `tools/hooks/scratch-guard-subagent.fragment.json` and `tools/runtime/returns.fragment.json`, so
+  gap-rt-07's unwired stop is closed; a SubagentStart payload carries `agent_id` and `agent_type`
+  (`tools/hooks/scratch-guard.test.sh@f2a4351c:1193`).
 - A Workflow run journals `launched`, `started` and `result` lines and no run-level end
   (`journal.jsonl` of runs `wf_7c0507f0-43d` and `wf_82c1695c-11d` on this node, read 2026-10-26), so
-  a run's end is read from its call's task notification, as `print_agent_lines` reads it
-  (`tools/roles/handoff.py:848-870`).
+  a run's end is read from its call's task notification, as
+  `tools/roles/handoff.py#print_agent_lines` reads it.
 - Night pass two measured 466 Workflow and 89 direct SubagentStart events in one session, and left
   open whether SubagentStop fires for a killed, stopped or stalled agent.
 - `load_fragment` calls `check_refusal_fields`, which refuses a `refuse` fragment whose `refusal` is
@@ -198,10 +212,12 @@ session's liveness. It arms only on the spike's four SubagentStop facts, and oth
 - `tools/runtime/slots.py`: `add_agent_slot`, `remove_agent_slot`, `set_reservation_run`
 - `tools/policy/policy.py`: the split render
 - `tools/roles/spawn-guard.js`: rule 7 compares against the render's own check
-- `.claude/settings.json`, rendered by `policy.py settings --write` and the settings merge
 - `tools/runtime/kit.toml`
 - `tools/process-monitor/scope.py`: the `--self-chain` verb over `build_self_chain` (§8 F5)
 - `help/runtime.md`
+
+`.claude/settings.json` is not declared: it is the regenerated render of `policy.py settings --write`
+and the settings merge, never edited by hand.
 
 ### Alternatives rejected
 
@@ -310,7 +326,7 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   stage rows of the workflows whose harness is that script (TOOL-dBoundRoles-22 S1, §4 "The row") and exiting 1 as
   `harness-args` does for none, run by S2 as a bounded subprocess, S2 reserving the largest `cap`; (b) a declared `requires_if` row on `tools/runtime/kit.toml` naming `roles`, S2
   importing `load_workflows` in process, a declaration `govkit selfcheck` grades and that installs
-  nothing (`tools/memory-tree/kit.toml:8`); (c) reserve the limit `L` for every `Workflow` call until
+  nothing (`tools/memory-tree/kit.toml@adff4ed2:8`); (c) reserve the limit `L` for every `Workflow` call until
   a verb exists. (c) serialises every Workflow run behind any direct spawn; (b) makes the runtime kit
   the in-process consumer of a reader the parent keeps single (TOOL-dBoundRoles-22 S2). (a) is one
   verb over the function that already returns the rows, the shape TOOL-dBoundRoles-3 F5 recommends for
@@ -324,10 +340,10 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   verb, -54 S2 filtering the entries' roles by their `driver` and `stage`. widens: none · relaxes:
   none
 - **F4 — Through which surface does `inflight.py` read a session's Workflow runs and task
-  notifications?** The parsers are `load_run_journal`, `load_session_calls` and
-  `NOTIFICATION_RE` (`tools/roles/handoff.py:686`, `:576`, `:125`); the one verb over them,
-  `handoff.py agents`, prints the governing doc's `agent` lines and needs its micro-format fence
-  (`:808-820`). A run's started agents are TOOL-dWellOiledMachine-30 §8 F3's ask, which this fork
+  notifications?** The parsers are `tools/roles/handoff.py#load_run_journal`,
+  `tools/roles/handoff.py#load_session_calls` and `tools/roles/handoff.py#NOTIFICATION_RE`; the one
+  verb over them, `handoff.py agents`, prints the governing doc's `agent` lines and needs its
+  micro-format fence (`tools/roles/handoff.py#print_agent_lines`). A run's started agents are TOOL-dWellOiledMachine-30 §8 F3's ask, which this fork
   does not repeat. Options: (a) an ask to dBoundRoles for `handoff.py run-state --session <file>
   [--from <byte>]`, printing as JSON lines each `Workflow` call's run id and notification status and
   the byte offset read to, run by S5 and S7 as a bounded subprocess;
@@ -338,9 +354,12 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   run-state` verb, asked of dBoundRoles; the build run files in the owning build's `BACKLOG.md` the ask "the
   roles kit: `handoff.py run-state` prints a session's Workflow runs and their notification status
   from a byte offset". widens: none · relaxes: none
+  Filed as TOOL-dBoundRoles-114 (2026-12-14) and built by TOOL-dWellOiledMachine-982, adopted under
+  `doc.build-method#m10-if-the-run-is-unattended`, which closes it; S5 and S7 read the verb it builds.
 - **F5 — Through which surface does `derive_harness_pid` read the hook's ancestors?** `census.py
-  --print` prints the rows (`tools/process-monitor/census.py:317-327`) and no verb prints the self
-  chain, whose walk translates MSYS parents through `build_edges` (`scope.py:129-141`, `:254-276`).
+  --print` prints the rows (`tools/process-monitor/census.py#main`) and no verb prints the self
+  chain, whose walk translates MSYS parents through `tools/process-monitor/scope.py#build_edges`
+  (`tools/process-monitor/scope.py#build_self_chain`).
   Options: (a) this unit adds `python scope.py --self-chain` to process-monitor, printing the calling
   process's chain over `build_self_chain`, one `<winpid>` TAB `<command>` line per ancestor, which
   `derive_harness_pid` runs by subprocess, the verb's own chain passing through `inflight.py` to the
@@ -368,6 +387,21 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   run files reads "TOOL-dBoundRoles-22: `handoff.py stage-rows <harness>` prints each workflow's
   `driver`, its `order` from `read_workflow_order` and its stage keys with their `role`, `fan` and `cap`
   as one line of sorted JSON, keyed by harness as `harness-args` is". widens: none · relaxes: none
+- **F7 — What `ttl` do this unit's slots carry, since TOOL-dWellOiledMachine-9's reaper judges `ttl` 0
+  stale at once?** Rev-8 took `ttl` 0 as never judged; as built, `tools/runtime/slots.py#check_slot_stale`
+  judges any slot whose `heartbeat` is older than its digit `ttl`, `tools/runtime/slots.py#write_slot_claim`
+  writes `int(ttl)`, and the supervisor reaps before each act launch
+  (`tools/runtime/supervise.py@8811f6b1:556`), so a `ttl` 0 slot is cleared at the next launch.
+  Options: (a) a `ttl` past any session's length, a named constant beside `remove_dead_session_slots`,
+  leaving the slot to S8's sweep; (b) a new unit making `ttl` 0 read as never stale, since
+  TOOL-dWellOiledMachine-9 is CLOSED; (c) a heartbeat refreshed at every pack run, under which a quiet
+  session's slots are still reaped. (a) changes no CLOSED unit and keeps S8's one sweep.
+  Recommendation (a).
+  RESOLVED (agent, 2026-12-14, delegated): (a), by M3's rungs. (c) reaps a quiet session's slots before its
+  run's saved result is in, so it fails S7's release at the saved result (veto 1); (b) survives the vetoes
+  but leaves a new unit open against CLOSED TOOL-dWellOiledMachine-9; (a) adds one named constant in
+  `slots.py`, a file this build owns, trips neither veto 2 nor veto 3, and leaves no follow-up, so it is
+  the most feature-rich survivor. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -397,16 +431,32 @@ New arm: tools/policy/check_policy.py · covers AC7 · the split plant staged ag
   `driver` and no `self` row results. §7 gains `settings-merge selftest`, and
   `runtime points registry`, which `tools/runtime/inflight.py` trips. By the brief
   2026-12-13-prompt-TOOL-dWellOiledMachine-7-rev8-brief and unit 7's builder's run wf_2a3080b8-cbd.
+- rev-9 · 2026-12-14 · §1 · §2 S2, S5, S7, S8, S9 · §3 Edges · §4 Evidence, Files touched · §8 F3, F4,
+  F5, F7 · §10 · S5 and S7 read a session's runs and saved results through `handoff.py run-state`, built
+  by TOOL-dWellOiledMachine-982, a `consumes-from` edge; S2's `stage-rows` and S5's `agents --json`
+  name TOOL-dWellOiledMachine-975, CLOSED, which declares no mirror, so no edge; F4 notes the ask filed as TOOL-dBoundRoles-114. Stale
+  citations re-pointed to `path#symbol` or a pinned blob: `SETTINGS_VARS`, `render_settings`,
+  `cmd_settings`, `build_self_chain`, `build_edges`, `scan_processes`, census's `main`,
+  `NOTIFICATION_RE`, `load_session_calls`, `load_run_journal`, `print_agent_lines`, the memory-tree
+  `kit.toml` row, the scratch-guard payload, PLAY-dOrderedCharter-7's sibling-import line, and rule 7, now `checkSettingsInForce` in the spawn guard,
+  `agent-cap.js` being gone. Stale claims corrected: SubagentStart and SubagentStop both reach the
+  dispatcher, `stage-rows` prints `cap`, and `ttl` 0 is reaped at once, which opens F7.
+  `.claude/settings.json` leaves Files touched as the regenerated render. By the brief
+  2026-12-14-prompt-TOOL-dWellOiledMachine-43-rev9-brief and unit 43's builder's run wf_9d86d316-066.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dWellOiledMachine-9's slot ledger, its grammar the run-gates turnstile's;
-TOOL-dGroundRules-10's settings render (`tools/policy/policy.py:912-990`), given the split; the spawn
+TOOL-dGroundRules-10's settings render (`tools/policy/policy.py#render_settings`,
+`tools/policy/policy.py#cmd_settings`), given the split; the spawn
 guard's settings rule, compared against that render; the platform's run journal and the session's
-task notifications, parsed by the roles kit's `load_run_journal` and `load_session_calls`
-(`tools/roles/handoff.py:686`, `:576`) and reached through §8 F4's verb; and process-monitor's census
-for a session's liveness (`census.py:260`, `scope.py:254`), reached through §8 F5's verb. A kit
-imports no sibling kit (TOOL-dGroundRules-1 §4; PLAY-dOrderedCharter-7:202-205), so each is a
+task notifications, parsed by `tools/roles/handoff.py#load_run_journal` and
+`tools/roles/handoff.py#load_session_calls` and reached through §8 F4's verb, which
+TOOL-dWellOiledMachine-982 builds; and process-monitor's census for a session's liveness
+(`tools/process-monitor/census.py#scan_processes`, `tools/process-monitor/scope.py#build_self_chain`),
+reached through §8 F5's verb. A kit
+imports no sibling kit (TOOL-dGroundRules-1 §4;
+`memory/builds/dOrderedCharter/spec/2026-10-23-spec-PLAY-dOrderedCharter-7.md@41f4c75b:202-203`), so each is a
 subprocess.
 Scout A's correction holds: GR:270 and GR:301 describe agent-cap's claim window, which is gone at this
 base, and this spec cites the render instead. The probe `python tools/codebase-map/reuse_lookup.py
