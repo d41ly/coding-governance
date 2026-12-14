@@ -47,17 +47,17 @@ The owner's prompt and the measurements are recorded under `prompts/`.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node d · opened 2026-12-14 · streams deployer
+**Build status:** INPROGRESS · 2 unit(s) · node d · opened 2026-12-14 · streams deployer
 ids DEPL-dBlankedReceipt-1 DEPL-dBlankedReceipt-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [DEPL-dBlankedReceipt-1 — the memory-tree kit's two seed rules name their files through `include`, and an adopter's `engine` row for either re-roles to `seed` at its next `update`](spec/2026-12-14-spec-DEPL-dBlankedReceipt-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-14 |
-| [DEPL-dBlankedReceipt-2 — `govkit selfcheck` refuses a descriptor key its table does not declare, and a `[[files]]` rule that names no source](spec/2026-12-14-spec-DEPL-dBlankedReceipt-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-14 |
+| [DEPL-dBlankedReceipt-2 — `govkit selfcheck` refuses a descriptor key its table does not declare, and a `[[files]]` rule that names no source](spec/2026-12-14-spec-DEPL-dBlankedReceipt-2.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 3 record folder(s).
+Records: 15 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -87,7 +87,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md`, `2026-12-14-prompt-DEPL-dBlankedReceipt-2-2-prompt-writer.md` and 8 more under prompts/ |
+| briefs | `2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md`, `2026-12-14-prompt-DEPL-dBlankedReceipt-2-3-spec-writer.md` and 9 more under prompts/ |
 | deviation | `2026-12-14-build-DEPL-dBlankedReceipt-1-deviation-1.md` |
 | disposition | `2026-12-14-build-DEPL-dBlankedReceipt-1-disposition-1.md` |
 | widen | `2026-12-14-build-DEPL-dBlankedReceipt-1-widen-1.md` |

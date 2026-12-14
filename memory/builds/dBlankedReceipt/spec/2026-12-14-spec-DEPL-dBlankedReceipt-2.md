@@ -1,6 +1,6 @@
 # DEPL-dBlankedReceipt-2 — `govkit selfcheck` refuses a descriptor key its table does not declare, and a `[[files]]` rule that names no source
 
-**Status:** SPECCED · rev-1 · 2026-12-14 · node d · Tier-2 · base 2a194c4b · streams deployer · order 2 · advances TOOL-aScouredKit-18
+**Status:** INPROGRESS · rev-2 · 2026-12-14 · node d · Tier-2 · base 2a194c4b · streams deployer · order 2 · advances TOOL-aScouredKit-18
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,7 @@
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-1-spec-brief.md) | research | DEPL-dBlankedReceipt-1 |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-1-prompt-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-2-prompt-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-2-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-DEPL-dBlankedReceipt-2-3-spec-writer.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-3-spec-writer.md) | log | — |
 | [2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md](../prompts/2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -297,7 +298,9 @@ lands red-free once S6, S7 and S8 are applied in the same commit as the arm.
 - security — no new write path or surface. The arm reads gov's own descriptors and reader files and
   writes nothing.
 - perf / scale — one walk over 3520 key occurrences in 30 descriptors and one read of each cited
-  reader file, about 20 files. Milliseconds beside selfcheck's other arms.
+  reader file:
+  11 files, PINNED on 2026-12-14 at `2c8d04dc` as the distinct readers of §4's inventory.
+  Milliseconds beside selfcheck's other arms.
 - error / empty / loading states — a scalar or a mixed list is a value and is not walked. A reader
   path that does not resolve is a finding. An empty registry is refused earlier by selfcheck itself.
 - observability — every finding names the entry, the table, the row where there is one, and the
@@ -366,7 +369,8 @@ EOF
   figure: 3520 PINNED on 2026-12-14 at `2a194c4b` by `W`, and `W "$FIX/base"` re-derives it.
   fixture: the base worktree the setup block adds; the tree holds none today.
 - **AC3** — When the probe `P3` below runs, it prints one line per declared table that does not
-  declare `*`, each reading `<table> ok`, 31 lines in all.
+  declare `*`, each reading `<table> ok`:
+  31 lines in all, DERIVED from `DESCRIPTOR_KEYS` at the run, as the figure line below states.
   Red when: the walk stops at the top level, so a nested table such as `gate_leg.gov.reads` prints
   `MISS`; or a table's rows are read as one table, so `files` prints `MISS`.
   figure: 31 is DERIVED from `DESCRIPTOR_KEYS` at the run, and 31 at writing, from 32 tables less
@@ -475,6 +479,10 @@ none
   verb is `advances`, not the brief's `closes`, because TOOL-aScouredKit-18's `UNGUARDED` half is out
   of this build and `closes` would resolve the whole ask. `[[optional]] fallback` is added to the
   brief's candidates: the per-table measurement found it read by nothing.
+- rev-2 · 2026-12-14 · revision brief `2026-12-14-prompt-DEPL-dBlankedReceipt-2-revision-brief`: the
+  `writing practice` leg's two unpinned facts pinned on their own lines after re-measuring at `2c8d04dc`. The
+  §5 reader-file estimate is corrected from about 20 to 11, the distinct readers in §4's inventory. AC3's
+  `<table> ok` count is unchanged at 31: the walk still finds 32 tables. No design text changed.
 
 ## 10. Reuse audit
 
