@@ -2022,7 +2022,8 @@ git -C "$CWT2" add -- "$QBUN"
 print_route_body TOOL-zCardFixture-10 "$QS10" "$QBUN" | run_route_append "$KQ"; got=$?
 check_eq "RB3 AC2 a staged brief appends" "0" "$got"
 check_eq "RB3 AC2 ...and the card names it once" "1" "$(grep -cxF -- "- brief: $QBUN" "$KQCARD")"
-git -C "$CWT2" rm -q --cached -- "$QBUN"; rm -f "$CWT2/$QBUN"
+git -C "$CWT2" reset -q -- "$QBUN" && rm -f "$CWT2/$QBUN" && [ -z "$(git -C "$CWT2" status --porcelain -- "$QBUN")" ] \
+  || { echo "FAIL RB3 AC2 cleanup: the brief is still staged or present in worktree B"; fail=$((fail+1)); }
 
 # ---- KICK-aOrientedCast-1: the eight task fields, graded at the append ---------------------------
 # Worktree B's HEAD is still q_head, so print_route_ready's line is real, and the KQ helpers append
