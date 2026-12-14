@@ -633,3 +633,6 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T14:53:13Z dispatch · item bf40f25d TOOL-dLinkedLibrary-114 · reason tools/memory-tree/build_records.py tools/unattended/unattended.sh tools/memory-tree/check-memory-hygiene.test.sh tools/govkit/usage.toml help/red-fix-lane.md
 
 2026-12-14T16:07:47Z dispatch · item 4926de28 TOOL-dLinkedLibrary-116 · reason tools/codebase-map/house_index.py tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/PROTOCOL.template.md memory/guides/UNATTENDED-PROTOCOL.md tools/unattended/README.md help/reuse.md tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/memory-tree/record_kinds.py tools/run-gates/selftest-budgets.txt memory/gotchas/tree-removal-path-from-an-unvalidated-input.md memory/gotchas/INDEX.md memory/map/generated/symbols.json
+2026-12-14T16:56:05Z draw · re-dispatch · TOOL-dLinkedLibrary-116 · 60/186 · 20261214T165605Z-fe1125
+
+2026-12-14T16:56:05Z dispatch · item 3240ebcf TOOL-dLinkedLibrary-116 · reason memory/project/dead-path-waivers.txt
