@@ -56,6 +56,17 @@
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-63.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-63.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-64.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-64.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-65.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-65.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-72.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-72.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-73.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-73.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-74.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-74.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-75.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-75.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-76.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-76.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-77.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-77.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-78.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-78.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-79.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-79.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-80.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-80.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-81.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-81.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-82.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-82.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29.md) | widen | — |
