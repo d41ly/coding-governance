@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-3 — the owner's lifecycle requests: pause, resume, withdraw, supersede, attend and unattend through one guarded command
 
-**Status:** DEFERRED · rev-5 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 45 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-6 · 2026-12-15 · node a · Tier-2 · base 0689e7fa · streams tooling · order 45 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0281@b4f7b233 whole
 **Carries:** node:item.life.request
@@ -22,6 +22,9 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-3-1-spec-reviewer.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-3-1-spec-reviewer.md) | journal | — |
+| [2026-12-15-prompt-TOOL-dWellOiledMachine-3-1-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-3-1-prompt-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-dWellOiledMachine-3-2-spec-writer.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-3-2-spec-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-dWellOiledMachine-3-standin-brief.md](../prompts/2026-12-15-prompt-TOOL-dWellOiledMachine-3-standin-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -62,15 +65,22 @@ record scoped by `attendance.scope` (the night pass, point 1).
   rendered view re-written by `record_kinds.py --write`. `read_life_requests(slug)` is the one reader.
   Observed by AC1.
 - **S3** — The mapping, `apply_request(request)`, one idempotent step list per verb (§4 "The
-  mapping"): `pause` holds the run through `run_hold` (`tools/unattended/unattended.sh:6848`) under
-  `host-owner-action` where a run-state file exists, records B19 (TOOL-dDeclaredLoop-13) by running
+  mapping"): `pause` holds the run through `unattended.sh --hold <slug> --code host-owner-action
+  --until owner --reason <request id> --keepalive-unreachable <this node's fleet tag>`
+  (`tools/unattended/unattended.sh#run_hold`) where a run-state file exists, the tag the one
+  `tools/runtime/profile.py#resolve_repo_fleet_tag` answers, since `run_hold` refuses exit 56 without
+  `--reaped <live keepalive id>` or `--keepalive-unreachable <node>` and an owner's terminal holds no
+  keepalive it can reap; the pause's refusal is `run_hold`'s dirty-tree refusal,
+  `tools/unattended/unattended.sh#check_clean`'s exit 2, printed `life — refused · <slug> · <its
+  stderr line>` with no B19 and no wait written. It then records B19 (TOOL-dDeclaredLoop-13) by running
   the loop kit's verb `python loop_transition.py record --build <slug> --from <state> --item
   item.life.request --outcome <o> --witness <sha>` (TOOL-dDeclaredLoop-3 S5, dl3:60-61) as a bounded
   subprocess, found through the inlined `resolve_kit_dir` block, since a kit imports no sibling kit
-  (oc7:202-205), and declares S4's wait; `resume` releases the run
-  through `verb_resume` (`:9149`), records B20 and the pause wait reads woken; `withdraw` and
-  `supersede` end the run through `verb_abort` (`:6678`) and run S5. Each step prints `life — <item
-  tag> · <slug> · <outcome>`. Observed by AC2, AC3, AC4.
+  (oc7:202-205), and declares S4's wait; `resume` releases the run through `verb_resume`
+  (`tools/unattended/unattended.sh#verb_resume`), records B20 and the pause wait reads woken;
+  `withdraw` and `supersede` end the run through `verb_abort`
+  (`tools/unattended/unattended.sh#verb_abort`) and run S5. Each step prints `life — <item tag> ·
+  <slug> · <outcome>`. Observed by AC2, AC3, AC4.
 - **S4** — The pause wait: `declare_wait("pause", <request id>, <slug>, on="refs/gov/life/<slug>",
   seconds=flow.wait-ceiling × 3600, outcome="pause-ceiling")` (TOOL-dWellOiledMachine-18 S2), the
   ceiling read by running `<sys.executable> <policy kit>/policy.py get flow.wait-ceiling` as a
@@ -92,8 +102,9 @@ record scoped by `attendance.scope` (the night pass, point 1).
   `item.life.snapshot` (S6); `life.unlease`, `unattended.sh --unlease <slug>`
   (TOOL-dWellOiledMachine-58 S9), which writes every unit lease and the build lease `withdrawn`, gives
   every message a `mailbox-message` record in the build folder, the undisposed ones titled `<id> —
-  undisposed at close`, and only then prunes the mail refs; and `item.life.close`, T11 (`withdrawn`)
-  or T12 (`superseded`, carrying `by`) through the same `loop_transition.py record` subprocess
+  undisposed at close`, and only then prunes the mail refs; and `item.life.close`, T4 (`withdrawn`)
+  or T5 (`superseded`, carrying `by`), as `tools/loop/loop.toml` labels TOOL-dDeclaredLoop-15's two
+  rows, through the same `loop_transition.py record` subprocess
   (TOOL-dDeclaredLoop-15 S3). Every step
   is skipped when its witness already stands, so a re-run finishes a close a crash left half done.
   Observed by AC3, AC4.
@@ -125,9 +136,12 @@ record scoped by `attendance.scope` (the night pass, point 1).
   read it replaces `values["attendance"]` with that verb's answer for its build, run as a subprocess, as
   it already replaces `review.breakpoints` with `read_tag_policy`'s answer, so `read_policy_values` and
   `derive_breakpoints` stay as built. Observed by AC6.
-- **S9** — The two stand-ins armed: `item.life.request` and `item.life.close` are armed as
-  TOOL-dDeclaredLoop-13 S8 says, `check_life_witness(slug, item)` in `lifecycle.py` landing as their
-  witness reader in the same landing as their `[[stand-in]]` rows leave the list. Observed by AC8.
+- **S9** — The two stand-ins' witness reader: `check_life_witness(slug, item)` in `lifecycle.py`
+  lands as the witness reader for `item.life.request` and `item.life.close`, and both `[[stand-in]]`
+  rows stay in `tools/loop/loop.toml`, since an `item.life.*` tag resolves only through its stand-in
+  row while TOOL-dDeclaredLoop-13 S6 admits no `[[item]]` row for the life program. The rows leave
+  the list only when TOOL-dDeclaredLoop-13 S6 admits one, asked of dDeclaredLoop as
+  TOOL-dDeclaredLoop-123 (§8 F5). Observed by AC8.
 - **S10** — `help/runtime.md` gains a lifecycle section: the six verbs, the terminal proof, the pause
   ceiling and its owner item, the close's order, the snapshot and the three attendance scopes.
   Observed by AC9.
@@ -156,7 +170,7 @@ record scoped by `attendance.scope` (the night pass, point 1).
 - **consumes-from** `TOOL-dWellOiledMachine-48` — `raise_owner_item`, the `owner-write` item S4's `pause-ceiling` outcome raises, and `notify_dependents`, S5's `life.notify` step
 - **consumes-from** `TOOL-dWellOiledMachine-18` — `wait —`, the pause wait S4 declares and the `owner-request` wait S7 declares and wakes
 - **hands-off** `TOOL-dWellOiledMachine-46` — `pause`, the declared wait whose lease that unit renews inside its deadline under `leases.renewal: progress`
-- **consumes-from** external — TOOL-dDeclaredLoop-2 S5's `check_terminal_proof`, -3's `loop_transition.py record` verb, -13's B19 and B20 and stand-in list, -15's T11 and T12, and KICK-dKeptSession-17's `read_breakpoints` and `derive_breakpoints`
+- **consumes-from** external — TOOL-dDeclaredLoop-2 S5's `check_terminal_proof`, -3's `loop_transition.py record` verb, -13's B19 and B20 and stand-in list, -15's two close rows, T4 and T5 in `tools/loop/loop.toml`, and KICK-dKeptSession-17's `read_breakpoints` and `derive_breakpoints`
 - **consumes-from** external — TOOL-dPlacedRequest-11's `write_gov_ref` and `build_gov_commit`, -1's `--claims`, -2's `--card --follow`, KICK-dKeptSession-5's `mailbox-message` kind, and TOOL-dTotalRecall-1's `record-kinds.toml`
 
 ## 4. Design
@@ -164,13 +178,16 @@ record scoped by `attendance.scope` (the night pass, point 1).
 ### Evidence
 
 - The three verbs exist for unattended runs only: `--hold` → `run_hold`, `--resume` → `verb_resume`
-  and `--abort` → `verb_abort` (`tools/unattended/unattended.sh:14562-14567`), and no verb supersedes.
-  `run_hold`'s usage line requires a keepalive witness, `--reaped <id>` or `--keepalive-unreachable
-  <node>` (`:24`); which one a pause passes is UNVERIFIED, and the build pass reads `:6848` before the
-  call.
+  and `--abort` → `verb_abort` (`tools/unattended/unattended.sh#run_hold`, `#verb_resume`,
+  `#verb_abort`), and no verb supersedes. `run_hold` refuses exit 56 unless it is given `--reaped
+  <live keepalive id>` or `--keepalive-unreachable <node>`, and runs `check_clean`, which refuses a
+  dirty tree exit 2 (`tools/unattended/unattended.sh#run_hold`, `#check_clean`); an owner's terminal
+  pause passes `--keepalive-unreachable <this node's fleet tag>`.
 - The loop already names the moves: B19 `@open` → `paused` and B20 `paused` → `@prior` on
-  `item.life.request` (TOOL-dDeclaredLoop-13 §4), T11 and T12 into `withdrawn` and `superseded` on
-  `item.life.close` (TOOL-dDeclaredLoop-15 §4).
+  `item.life.request` (TOOL-dDeclaredLoop-13 §4), and TOOL-dDeclaredLoop-15 §4's rows into `withdrawn`
+  and `superseded` on `item.life.close`, labelled T4 and T5 in `tools/loop/loop.toml`. Neither tag
+  has an `[[item]]` row: each resolves through its `[[stand-in]]` row (TOOL-dDeclaredLoop-13 S6), and
+  `tools/loop/loop_lib.py#PROGRAM_SEGMENTS` holds no `life`.
 - The catalogue holds `attendance.scope` (its `tools/policy/catalogue.toml` row, `session`, `build`,
   `repository`, default `build`, owner dWellOiledMachine) beside the standing `attendance` row
   KICK-dKeptSession-17 S1 reads (owner dKeptSession).
@@ -188,8 +205,8 @@ record scoped by `attendance.scope` (the night pass, point 1).
 |---|---|---|---|---|
 | `pause` | `run_hold`, `host-owner-action` | B19 | kept | `pause`, `flow.wait-ceiling` |
 | `resume` | `verb_resume` | B20 | kept | the pause wait woken |
-| `withdraw` | `verb_abort` | T11 | `--quiesce`, notify, snapshot, `--unlease` | `owner-request` while a holder waits |
-| `supersede` | `verb_abort` | T12, `by` | the same | the same |
+| `withdraw` | `verb_abort` | T4 | `--quiesce`, notify, snapshot, `--unlease` | `owner-request` while a holder waits |
+| `supersede` | `verb_abort` | T5, `by` | the same | the same |
 | `attend`, `unattend` | none | none | none | none |
 
 A build with no run-state file skips the today's-verb column; a build no lease holds runs every step
@@ -214,7 +231,6 @@ through S7's wake.
 - `tools/runtime/lifecycle_fixture.py`: the fixture
 - `tools/memory-tree/record-kinds.toml`: the two record kind rows
 - `tools/loop/breakpoints.py`: the attendance read re-pointed
-- `tools/loop/loop.toml`: the two `[[stand-in]]` rows leaving the list
 - `help/runtime.md`: the lifecycle section
 
 ### Alternatives rejected
@@ -261,7 +277,7 @@ Each case runs `python lifecycle_fixture.py --case <name>` in its scratch clones
 - **AC4** — When `--case queued-replay` queues an offline claim on `fx`'s build lease in the second
   clone, withdraws `fx` from the first, then flushes the queue, the flush prints `yield` and the lease
   still reads `withdrawn`, and `--lease acquire build fx` there is refused `tombstone`; `--case
-  supersede` writes T12 with `by: fy`.
+  supersede` writes T5 with `by: fy`.
   Red when: the queued claim replayed against the withdrawn build lands.
 - **AC5** — When `--case unleased-withdraw` runs `lifecycle.py withdraw fx` on a build whose lease is
   `released`, the command prints `life — requested` and writes no tombstone, and the next
@@ -309,11 +325,21 @@ New arm: tools/runtime/lifecycle_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   3. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F4 — Does the close's transition write a second terminal snapshot?** S6's follow writes the `card`
   record before `--unlease`, and the transition writer's own follow (TOOL-dPlacedRequest-2 S4) passes
-  `--terminal` again at T11 or T12. (a) An ask for dPlacedRequest, target build dPlacedRequest, accept
+  `--terminal` again at T4 or T5. (a) An ask for dPlacedRequest, target build dPlacedRequest, accept
   line: "`--card --follow --terminal` writes no second `card` record when the newest one already names
   the same terminal state"; (b) S6 skipped and the transition's follow taken as the snapshot, which
   puts it after the leases are closed, against flow-steps' order. Rung 3, the parent left unedited and
   the ask filed once by the main loop. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+- **F5 — Do the `item.life.request` and `item.life.close` stand-in rows leave with this unit?** An
+  `item.life.*` tag resolves only through its `[[stand-in]]` row (TOOL-dDeclaredLoop-13 S6), so with
+  both rows removed `tools/loop/loop_table.py#check_transition_tables` refuses B19, B20, T4 and T5,
+  and an `[[item]]` row for either is refused because `tools/loop/loop_lib.py#PROGRAM_SEGMENTS` holds
+  no `life`. (a) Both rows stay, `check_life_witness` lands as their witness reader, and the rows
+  leave only when TOOL-dDeclaredLoop-13 S6 admits an `[[item]]` row for the life program, asked of
+  dDeclaredLoop as TOOL-dDeclaredLoop-123, filed once by the main loop; (b) this unit widens
+  `loop_lib.py` and `loop_table.py` to admit the life program. (b) changes another build's landed
+  contract, TOOL-dDeclaredLoop-13 S6 and S8, which (a) leaves alone at no criterion's cost. Rung 3.
+  RESOLVED (agent, 2026-12-15, delegated): (a). widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -331,19 +357,19 @@ New arm: tools/runtime/lifecycle_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 3, 4.
 - rev-4 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-5 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/lifecycle.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
+- rev-6 · 2026-12-15 · §2 S3, S5, S9 · §3 Edges · §4 Evidence, The mapping, Files touched · §6 AC4 · §8 F4 labels, F5 · §10 · S9 keeps both `[[stand-in]]` rows with `check_life_witness` as their witness reader, the rows' leaving asked of dDeclaredLoop as TOOL-dDeclaredLoop-123 (F5); S3 names the pause's keepalive witness and its dirty-tree refusal; `run_hold`, `verb_abort` and `verb_resume` cited by symbol; T11 and T12 relabelled T4 and T5, by the brief 2026-12-15-prompt-TOOL-dWellOiledMachine-3-standin-brief.
 
 ## 10. Reuse audit
 
 The seams extended are today's three verbs, `run_hold`, `verb_resume` and `verb_abort`
-(`tools/unattended/unattended.sh:6848`, `:9149`, `:6678`), which the mapping calls; the loop's rows and
+(`tools/unattended/unattended.sh#run_hold`, `#verb_resume`, `#verb_abort`), which the mapping calls; the loop's rows and
 writer (TOOL-dDeclaredLoop-3, -13, -15); TOOL-dWellOiledMachine-58's `--quiesce` and `--unlease`, which
 already copy and prune the mailbox in the clause's order; TOOL-dWellOiledMachine-18's waits and -48's
 owner items; the one ref writer (TOOL-dPlacedRequest-11); and KICK-dKeptSession-17's
 `read_breakpoints`, its `attendance` value re-pointed. The probe `python tools/codebase-map/reuse_lookup.py "pause resume
 or withdraw a build and close its leases"` ranked `build`, `build_commit` and `build_fixture` by the
 stem `build` only; none pauses or closes a build, so no existing seam fits the command itself. Scout
-B's row cites `verb_abort` at `:6678`, `run_hold` at `:6848` and `verb_resume` at `:9149`, each holding
-at this base.
+B's row cited the three by line; rev-6 cites each by symbol, since those lines moved.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the owner pause, withdraw or
 supersede a build and close its leases" --terms "pause resume withdraw supersede lifecycle request

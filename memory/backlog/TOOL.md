@@ -541,6 +541,7 @@ Cite ids, never line numbers.
 | [TOOL-dDeclaredLoop-119](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | AN ITEM THAT WRITES NO RECORD KIND HAS NO RETURNS VALUE.… |
 | [TOOL-dDeclaredLoop-121](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-11-23 | THE PLAIN ENGINE CALL STILL PRINTS A MAIL LINE. TOOL-dDeclaredLoop-7… |
 | [TOOL-dDeclaredLoop-122](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE DISPOSITION READER HAS NO VERB THAT PRINTS ITS RECORD.… |
+| [TOOL-dDeclaredLoop-123](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE LIFE PROGRAM HAS NO ITEM ROWS, SO ITS TWO STAND-INS CANNOT LEAVE.… |
 | [TOOL-dDerivedDocket-38](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | tools/run-gates/run-selftests.sh SELECTS SUITES ONLY BY A --kit <dir>… |
 | [TOOL-dDerivedDocket-39](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | govkit's requires_if SELECTS NO KIT AT APPLY. Its one reader is… |
 | [TOOL-dDerivedDocket-40](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-16 | NO LEASE-MATRIX ROW NAMES WHO REACHES IT, AND NOTHING COUNTS ROWS… |
@@ -817,7 +818,7 @@ Cite ids, never line numbers.
 | [TOOL-dUnstalledConvoy-37](../builds/dUnstalledConvoy/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-24 | core.hooksPath is repo-global and absolute, so in this multi-worktree… |
 | [TOOL-dUnstuckLanding-11](../builds/dUnstuckLanding/BACKLOG.md) | OPEN | HIGH | — | 2026-10-04 | carry the kit that ships asks 3 to 10 into inCMS and NicoCares through… |
 | [TOOL-dUnstuckLanding-26](../builds/dUnstuckLanding/BACKLOG.md) | OPEN | HIGH | — | 2026-10-04 | a gate for a merge whose resolution drops one side's hunks: for each… |
-| [TOOL-dWellOiledMachine-62](../builds/dWellOiledMachine/BACKLOG.md) | DEFERRED | MED | TOOL-dWellOiledMachine-100 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
+| [TOOL-dWellOiledMachine-62](../builds/dWellOiledMachine/BACKLOG.md) | INPROGRESS | MED | TOOL-dWellOiledMachine-3 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWellOiledMachine-128](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | THE PERIOD KEY HAS NO MONTH AND NO LANDING COUNT. derive_period knows… |
 | [TOOL-dWellOiledMachine-129](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-03 | TWO STALL AND LOOP CLASSES HAVE NO WRITER. cl-dClosedLoop-0473 trends… |
 | [TOOL-dWellOiledMachine-130](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-11-21 | THE GOV CANARY GUARDS THE PRE-PUSH HOOK. TOOL-dWitnessedBar-73 S6 put… |
@@ -825,6 +826,7 @@ Cite ids, never line numbers.
 | [TOOL-dWellOiledMachine-961](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-11-23 | TOOL-dTotalRecall-17's map replay lost on recall, so no map is built:… |
 | [TOOL-dWellOiledMachine-963](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | SIXTEEN HOOKS HAVE NO DERIVABLE PURPOSE. purposes.py review… |
 | [TOOL-dWellOiledMachine-983](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | TOOL-dWellOiledMachine-43'S FOUR PACKS ARE BUILT BUT NOT WIRED.… |
+| [TOOL-dWellOiledMachine-985](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | --quiesce ON A RUNNING RUN IS REFUSED BY ITS OWN HOLD.… |
 | [TOOL-dWitnessedBar-31](../builds/dWitnessedBar/BACKLOG.md) | DEFERRED | MED | TOOL-dWitnessedBar-28 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWitnessedBar-32](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE enforces EDGE ROW OMITS principle. PLAY-dOrderedCharter-7 S2 admits… |
 | [TOOL-dWitnessedBar-33](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE DOSSIERS' gate-legs CLAIMS AND THE LEGS' tests EDGES ARE ONE FACT… |
