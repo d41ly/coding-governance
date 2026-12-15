@@ -44,6 +44,12 @@
 | [2026-12-06-build-TOOL-dLinkedLibrary-1-red-fix-9.md](../build/2026-12-06-build-TOOL-dLinkedLibrary-1-red-fix-9.md) | red-fix | — |
 | [2026-12-08-build-TOOL-dLinkedLibrary-1-override-1.md](../build/2026-12-08-build-TOOL-dLinkedLibrary-1-override-1.md) | override | — |
 | [2026-12-14-build-TOOL-dLinkedLibrary-1-seen-red-ledger.md](../build/2026-12-14-build-TOOL-dLinkedLibrary-1-seen-red-ledger.md) | journal | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-flake-1.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-flake-1.md) | flake | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-1.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-2.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-2.md) | leg-tail | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-3.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-3.md) | leg-tail | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-4.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-5.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-leg-tail-5.md) | leg-tail | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-32.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-32.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-36.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-36.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-37.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-37.md) | red-fix | — |
