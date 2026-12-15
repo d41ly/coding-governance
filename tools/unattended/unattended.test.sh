@@ -9880,6 +9880,16 @@ _dr_orphan=$(git commit-tree "$_dr_tree" -m "a policy file with no valid revisio
 out=$( load_driver_conf && ANCHOR_KIND="" && check_authorization tRun "$_dr_orphan" 2>&1 ); rc=$?
 same "AC5 a policy file that does not read refuses the opt-in's derivation" "$rc" "1"
 hit "$out" "UNATTENDED check 55 FAILED — the policy file's review.design does not read at the default-branch side of the pinned BASE, so whether this build owes the pre-code spec audit is unknown and is not read as opt-in"
+# ---- TOOL-dWellOiledMachine-51: spend the build cannot account for holds `--close` in check_spend_close's one
+# ---- `fail 121`, the runtime kit's spend check's lines under it. A cap set under `trace.cost = "none"` is the
+# ---- trigger, since it reads no act record. Against the base driver no spend check runs and the close goes on.
+bcopen
+write_tracking_policy '[review]\nmax-rounds = 7\n\n[review.design]\nrounds = "fixed-count"\nround-count = 7\n\n[trace]\ncost = "none"\n\n[build]\nspend-cap = 5000\n'
+out=$(run --close tRun); rc=$?
+same "AC2 a spend cap set under trace.cost none holds the close" "$rc" "1"
+hit "$out" "UNATTENDED check 121 FAILED — --close is refused while the runtime kit's spend check finds an act of this build whose spend went unrecorded, or a spend cap set under trace.cost none, so the build would close with its spend unknown; each line below names one: tRun"
+hit "$out" "    spend — cap unenforceable · trace.cost none"
+git update-ref refs/remotes/origin/main "$BASE"
 reset_tree
 # ---- The arms below are REGION TWO's, and they sit before its closing `fi`. Both sides of this
 # ---- merge edited this seam: main sharded the suite into two regions with mode-selected floors,

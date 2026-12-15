@@ -59,3 +59,20 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   TOOL-dWellOiledMachine-990. This pass did not raise it. The new branch's arm in the driver's suite is unwritten,
   because `tools/unattended/unattended.test.sh` is outside this pass's dispatch.
 - The legs in spec §7.
+
+## Fix pass — the harness-arms leg
+
+The pass legs over `435ed4e43..acab459a0` reded `harness arms (fail branches armed or pinned)` on two findings,
+fixed from base `e52da1d3f` on 2026-12-16 with no suite run. <!-- PINNED 2026-12-16 -->
+
+- Check 121 branch 1 is armed: `tools/unattended/unattended.test.sh` gained an arm after check 82's close-hold
+  arm. It lands `trace.cost = "none"` with `build.spend-cap = 5000` on the tracking ref, runs `--close tRun`, and
+  asserts exit 1, the `UNATTENDED check 121 FAILED` text whole, and the `spend — cap unenforceable · trace.cost none`
+  line beneath it. The suite at `e52da1d3f` held 0 lines carrying the branch's signature and holds 1 now.
+  An import probe of `tools/memory-tree/check-arms.py` (`classify` over the driver's pair) read check 121 branch 1
+  as armed by that file. `bash -n tools/unattended/unattended.test.sh` exited 0. <!-- PINNED 2026-12-16 -->
+- `REFUSAL_CEILINGS` reads `tools/unattended/unattended.sh:352:2026-12-16:TOOL-dWellOiledMachine-51`. The same
+  probe read `parse_ceilings` 352 with no malformed token, `check_id_carried` True against the decision log, and a
+  census of 351 fail branches plus 1 refusal site, 352. <!-- PINNED 2026-12-16 -->
+- Owed at the close: the new arm's RED-first observation and the driver suite's run. No suite ran in this pass.
+  <!-- PINNED 2026-12-16 -->
