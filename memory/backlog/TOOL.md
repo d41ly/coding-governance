@@ -655,6 +655,7 @@ Cite ids, never line numbers.
 | [TOOL-dLinkedLibrary-125](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | THE DISPATCH SPEC-TOKEN CHECK RE-RENDERS THE CHAIN PACKET. Each… |
 | [TOOL-dLinkedLibrary-126](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb… |
 | [TOOL-dLinkedLibrary-127](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched… |
+| [TOOL-dLinkedLibrary-128](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole,… |
 | [TOOL-dMindYourWords-18](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | MED | TOOL-dMindYourWords-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dMindYourWords-19](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | THE WORK ORDER HAS NO VOCABULARY SLOT. TOOL-dMindYourWords-9 hands the… |
 | [TOOL-dMindYourWords-20](../builds/dMindYourWords/BACKLOG.md) | DEFERRED | LOW | TOOL-dMindYourWords-9 | 2026-10-29 | NO HOOK PACK RENDERS INTO A GIT HOOK. TOOL-dWellOiledMachine-10's… |

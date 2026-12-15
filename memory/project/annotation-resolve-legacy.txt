@@ -33,3 +33,4 @@ tools/unattended/unattended.test.sh	memory/gotchas/staged-break-substitutes-a-	1
 tools/workflows/unattended-build.js	memory/gotchas/degradation-known-but-unreported	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/workflows/unattended-build.template.js	memory/gotchas/degradation-known-but-unreported	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/workflows/unattended-build.test.sh	memory/gotchas/fixture-passes-by-finding-	1	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
+tools/unattended/unattended.test.sh	TOOL-tFix-1	1	11db9678f40e97e6afe91cc0bd2dbbbd7db791b2	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-41

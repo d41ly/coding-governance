@@ -64,6 +64,8 @@
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-36.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-37.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-37.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38.md) | widen | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-40.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-40.md) | widen | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-41.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-41.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md) | journal | — |
