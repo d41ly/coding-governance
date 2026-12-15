@@ -11950,6 +11950,16 @@
     {
       "id": "check_suite_grant",
       "kind": "function",
+      "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
@@ -11976,6 +11986,11 @@
       "id": "check_suite_grant",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/memory-tree/record_origin.py"
     },
     {
       "id": "check_suite_grant",
