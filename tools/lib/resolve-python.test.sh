@@ -577,7 +577,8 @@ session_glob_py|$ROOT/$RUNLOG_DIR/extract.py|$RUNLOG_DIR/extract
 # importing facts.py's instead.
 # needs_graph_py (TOOL-dDeclaredLoop-12 S5) is the order a needs graph allows and its cycles, extracted
 # at its third instance: govkit's install order, the backlog grader's hold cycles and the loop kit's
-# item programs each carry it inline.
+# item programs each carry it inline, and the runtime kit's wait_graph.py carries it for the cycles of
+# builds waiting on each other (TOOL-dWellOiledMachine-50 S3), the same row reading its copy.
 # run_tree_kill_py (TOOL-dDeclaredLoop-42 S4) is the run-gates kit's kill of a timed-out child's tree
 # and its reap; the run-gates regenerator and the loop kit's witness re-run each carry it inline.
 # guarded_write_py (TOOL-dDeclaredLoop-2 S5) is the guarded write, extracted at its second instance:

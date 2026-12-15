@@ -76,9 +76,10 @@ SAY = "owner item"
 #: The kinds an owner item carries: owner-question's five (roles_lib.OWNER_QUESTION_KINDS), an approval, and a wait
 #: past its deadline, which waits.py's `owner-item` outcome raises (TOOL-dWellOiledMachine-18 S6); and the
 #: supervisor's three (TOOL-dWellOiledMachine-47 S2, S7, S8): a limit hold past `runtime.hold-ceiling`, restarts
-#: past `runtime.restarts` in an hour, and a position answering `invalid-input`.
+#: past `runtime.restarts` in an hour, and a position answering `invalid-input`; and a cycle of builds waiting on each
+#: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
-                    "hold-ceiling", "restarts", "invalid-input")
+                    "hold-ceiling", "restarts", "invalid-input", "cycle")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: How recently an owner's transcript moved for the owner to read present: the node tick's period.
@@ -184,12 +185,14 @@ def derive_owner_deadline(hours, now=None):
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(now if now is not None else time.time()) + secs))
 
 
-def render_item_body(kind, build, options, recommended, loosens, change, attended, hours):
-    """The question's body: §4's `key: value` lines, a blank line and the free text."""
+def render_item_body(kind, build, options, recommended, loosens, change, attended, hours, note=None):
+    """The question's body: §4's `key: value` lines, the raiser's own `note` line where it gives one, a blank line and
+    the free text."""
     return "".join(f"{k}: {v}\n" for k, v in (
         ("kind", kind), ("build", build), ("options", "+".join(options)), ("recommended", recommended),
         ("loosens", "yes" if loosens else "no"), ("change", change or "none"), ("attended", "yes" if attended else "no"),
-        ("deadline-hours", hours))) + f"\nThe owner's choice among {', '.join(options)} for {build}; {recommended} " \
+        ("deadline-hours", hours))) + (f"{note}\n" if note else "") + \
+        f"\nThe owner's choice among {', '.join(options)} for {build}; {recommended} " \
         f"is recommended, and stands as the silence rule says once the deadline passes.\n"
 
 
@@ -290,8 +293,10 @@ def write_body_file(text):
     return path
 
 
-def raise_owner_item(kind, build, options, recommended, change=None, flow_change=False, attended=False, key=""):
-    """S1: one owner item raised in the working directory's repository -> the exit."""
+def raise_owner_item(kind, build, options, recommended, change=None, flow_change=False, attended=False, key="",
+                     note=None):
+    """S1: one owner item raised in the working directory's repository -> the exit. `note` is one more body line, the
+    wait graph's `cycle: <a> → <b> → <a>`."""
     repo = os.getcwd()
     options = list(dict.fromkeys(options or []))
     if kind not in OWNER_ITEM_KINDS:
@@ -314,7 +319,7 @@ def raise_owner_item(kind, build, options, recommended, change=None, flow_change
     due = check_push_due(repo)
     utc = derive_owner_deadline(hours)   # the raise's time: taken after every read, just before the scan and the post
     line = f"{SAY} — {kind} · {build} · deadline {utc}"
-    body = render_item_body(kind, build, options, recommended, loosens, change, attended, hours)
+    body = render_item_body(kind, build, options, recommended, loosens, change, attended, hours, note)
     subject = " ".join(w for w in (SAY, kind, build, key) if w)
     text = f"{line}\n{subject}\n\n{body}"   # what a push carries: the I28 line, the subject and the body
     if due:

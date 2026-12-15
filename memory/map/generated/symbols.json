@@ -323,6 +323,11 @@
       "file": "tools/memory-tree/id_grammar.py"
     },
     {
+      "id": "GraphWorld",
+      "kind": "class",
+      "file": "tools/runtime/graph_fixture.py"
+    },
+    {
       "id": "HistoryStore",
       "kind": "class",
       "file": "tools/lib/history_store.py"
@@ -481,6 +486,11 @@
       "id": "NeedsCycle",
       "kind": "class",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "NeedsCycle",
+      "kind": "class",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "Offender",
@@ -4091,6 +4101,11 @@
       "id": "build_graph",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "build_graph_world",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
     },
     {
       "id": "build_guard_repo",
@@ -8838,6 +8853,11 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "check_half_passed",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "check_halved_install_arms",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -11256,6 +11276,11 @@
       "id": "check_relaunch_returns",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "check_release_due",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "check_release_pin",
@@ -16583,6 +16608,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "derive_half_seconds",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "derive_harness_kind",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -17631,6 +17661,11 @@
       "id": "derive_needs_order",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "derive_needs_order",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "derive_never",
@@ -20006,6 +20041,11 @@
       "id": "derive_view_texts",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "derive_wait_graph",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "derive_wait_id",
@@ -24010,6 +24050,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/harness.py"
     },
     {
@@ -24151,6 +24196,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/trace.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "main",
@@ -27288,6 +27338,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "print_wait_graph",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
+    },
+    {
       "id": "print_waits",
       "kind": "function",
       "file": "tools/runtime/waits.py"
@@ -28796,6 +28851,11 @@
       "id": "read_build_unit_ids",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "read_builds",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "read_builds_dir",
@@ -30523,6 +30583,11 @@
       "file": "tools/playbook/memory_index.py"
     },
     {
+      "id": "read_front_matter",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
+    },
+    {
       "id": "read_function_bodies",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -32198,6 +32263,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "read_mail_edges",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
+    },
+    {
       "id": "read_mail_interrupts",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -32893,6 +32963,11 @@
       "file": "tools/govkit/docs_leg.py"
     },
     {
+      "id": "read_parent_edges",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
+    },
+    {
       "id": "read_parent_lists",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -33541,6 +33616,11 @@
       "id": "read_porcelain",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "read_position",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "read_positional",
@@ -36806,6 +36886,11 @@
       "id": "read_wait_ceiling",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_wait_edges",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "read_wait_seconds",
@@ -42998,6 +43083,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "resolve_named_build",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
+    },
+    {
       "id": "resolve_named_path",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -45453,6 +45543,11 @@
       "file": "tools/runtime/limits_fixture.py"
     },
     {
+      "id": "run_case_backlog_parity",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
+    },
+    {
       "id": "run_case_borrowed_proof",
       "kind": "function",
       "file": "tools/runtime/intake.py"
@@ -45543,6 +45638,11 @@
       "file": "tools/runtime/owner_fixture.py"
     },
     {
+      "id": "run_case_half",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
+    },
+    {
       "id": "run_case_intake",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
@@ -45626,6 +45726,11 @@
       "id": "run_case_owner_request_past",
       "kind": "function",
       "file": "tools/runtime/waits_fixture.py"
+    },
+    {
+      "id": "run_case_parent_incomplete",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
     },
     {
       "id": "run_case_pause_ceiling",
@@ -45726,6 +45831,11 @@
       "id": "run_case_take_over",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "run_case_two_builds",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
     },
     {
       "id": "run_case_two_cap_four",
@@ -46141,6 +46251,11 @@
       "id": "run_cov29_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "run_cycle_items",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "run_deadline_arm",
@@ -46651,6 +46766,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
     },
     {
       "id": "run_fixture",
@@ -47990,6 +48110,11 @@
     {
       "id": "run_loop_verb",
       "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
+    },
+    {
+      "id": "run_loop_verb",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -48306,6 +48431,11 @@
       "id": "run_pairs",
       "kind": "function",
       "file": "tools/policy/presets.py"
+    },
+    {
+      "id": "run_parent_releases",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "run_parity_plant",
@@ -50833,6 +50963,11 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_wait_graph",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
+    },
+    {
       "id": "run_wait_wakes",
       "kind": "function",
       "file": "tools/runtime/waits.py"
@@ -51581,6 +51716,11 @@
       "id": "scan_cycles",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "scan_cycles",
+      "kind": "function",
+      "file": "tools/runtime/wait_graph.py"
     },
     {
       "id": "scan_dead_anchors",
@@ -52493,6 +52633,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "scan_unrotated",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
+    },
+    {
       "id": "scan_values",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -53206,6 +53351,11 @@
       "id": "set_plant",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "set_plant",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
     },
     {
       "id": "set_plant",
@@ -59081,6 +59231,11 @@
       "id": "write_parent_plant",
       "kind": "function",
       "file": "tools/loop/loop_parents.py"
+    },
+    {
+      "id": "write_parent_plant",
+      "kind": "function",
+      "file": "tools/runtime/graph_fixture.py"
     },
     {
       "id": "write_path_orders",

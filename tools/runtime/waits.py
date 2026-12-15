@@ -29,7 +29,9 @@ no feed has sighted is never raised; a lost compare-and-swap changes nothing; an
 among them, which releases that node's leases of the build (TOOL-dWellOiledMachine-47 S2). A woken wait whose kind has a `wake`, on a
 build `--claims` lists with no lease or one `released`, `landed` or `withdrawn`, runs that wake once under the
 cadence lease `run/wake/<wait id>`, released `--as landed` after it; a live build lease is its holder's.
-`--dry-run` prints each line it would act on with ` (dry-run)` and writes nothing.
+`--dry-run` prints each line it would act on with ` (dry-run)` and writes nothing. The sweep ends by asking, in the
+same call, whether each `open` wait it neither woke nor raised is past half its deadline; where one is, it runs
+`wait_graph.run_wait_graph` once (TOOL-dWellOiledMachine-50 S1), and where none is, no graph is built.
 
 Exit 0 done; 1 a lost compare-and-swap at a declaration or a close; 2 a refusal or a remote that did not answer.
 
@@ -128,7 +130,7 @@ SIGHT_SH = FETCH_SH + r'''s=()
 while [ "$#" -gt 0 ] && [ "$1" != -- ]; do s+=("$1"); shift; done
 [ "$#" -eq 0 ] || shift
 read_wait_remote ${s[@]+"${s[@]}"} || exit 2
-while [ "$#" -ge 3 ]; do check_deadline_passed "$1" "$2" "$3"; echo "deadline $2 $?"; shift 3; done
+while [ "$#" -ge 3 ]; do check_deadline_passed "$1" "$2" "$3"; echo "deadline $2 $3 $?"; shift 3; done
 '''
 #: One state written: the commit built on the tip read and pushed with that tip expected; prints the commit, then
 #: GOVREF_WHY on a line of its own. rc as `write_gov_ref`'s.
@@ -352,6 +354,17 @@ def check_wait_raisable(wait):
     return wait["state"] == "open"
 
 
+def derive_half_seconds(wait):
+    """Half the wait's deadline in whole seconds, the wait graph's trigger (TOOL-dWellOiledMachine-50 S1)."""
+    s = wait["deadline-seconds"]
+    return str(int(s) // 2) if s.isdigit() else s
+
+
+def check_half_passed(passed, wait):
+    """Whether `check_deadline_passed` read the wait past half its deadline, rc 0, in the sweep's one sighting call."""
+    return passed.get((wait["tip"], derive_half_seconds(wait))) == "0"
+
+
 def check_wake_due(wait, claims):
     """S4: a woken wait whose kind has a wake, on a build no lease holds, whose wake lease has not landed."""
     return (wait["state"] == "woken" and bool((WAIT_KINDS.get(wait["kind"]) or {}).get("wake"))
@@ -400,12 +413,13 @@ def sweep_waits(repo, dry_run=False):
     waits = read_waits(repo)
     live = [w for w in waits if w["state"] == "open" or check_wait_raisable(w)]
     specs = sorted({derive_on_refspec(w["on"]) for w in live if w["on"] != "-"})
-    triples = [x for w in live if check_wait_raisable(w) for x in (w["ref"], w["tip"], w["deadline-seconds"])]
+    triples = [x for w in live if check_wait_raisable(w)
+               for s in (w["deadline-seconds"], derive_half_seconds(w)) for x in (w["ref"], w["tip"], s)]
     rc, out = run_sourced_driver(repo, SIGHT_SH, *specs, "--", *triples)
     if rc != 0:
         raise Refused(owner_items.read_last_line(out, f"the read exited {rc}"))
-    passed = dict(m.groups() for m in re.finditer(r"^deadline ([0-9a-f]+) ([0-9]+)$", out, re.M))
-    session, woken, raised = read_session(), 0, 0
+    passed = {(m[1], m[2]): m[3] for m in re.finditer(r"^deadline ([0-9a-f]+) ([0-9]+) ([0-9]+)$", out, re.M)}
+    session, woken, raised, acted = read_session(), 0, 0, set()
     for w in live:
         tip = read_on_tip(repo, w["on"])
         if w["state"] == "open" and check_wait_arrived(w, tip):
@@ -416,10 +430,11 @@ def sweep_waits(repo, dry_run=False):
                     continue
                 w.update(state="woken")
             woken += 1
+            acted.add(w["id"])
             print(f"{SAY} — woken · {w['kind']} · {w['record']} · {w['build']}{say}")
             continue
         outcome = WAIT_OUTCOMES.get(w["outcome"])
-        if not check_wait_raisable(w) or passed.get(w["tip"]) != "0" or outcome is None:
+        if not check_wait_raisable(w) or passed.get((w["tip"], w["deadline-seconds"])) != "0" or outcome is None:
             continue
         if outcome["holder-only"] and w["fleet-tag"] != tag:
             continue
@@ -429,6 +444,7 @@ def sweep_waits(repo, dry_run=False):
                 print(f"{SAY} — {'lost' if rc == 1 else 'not written'} · {w['id']} · {why}")
                 continue
         raised += 1
+        acted.add(w["id"])
         print(f"{SAY} — raised · {w['kind']} · {w['record']} · {w['build']} · {w['outcome']}{say}")
         if outcome["run"] and not dry_run:
             try:
@@ -438,6 +454,10 @@ def sweep_waits(repo, dry_run=False):
                 print(f"{owner_items.SAY} — refused · {exc}")
     run_wait_wakes(repo, waits, dry_run)
     print(f"waits — {len([w for w in waits if w['state'] == 'open'])} open · woken {woken} · raised {raised}{say}")
+    still = [w for w in live if w["state"] == "open" and w["id"] not in acted]
+    if any(check_half_passed(passed, w) for w in still):
+        import wait_graph  # noqa: PLC0415  wait_graph.py imports this module
+        wait_graph.run_wait_graph(repo, still, dry_run)
     return 0
 
 

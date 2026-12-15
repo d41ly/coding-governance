@@ -1647,6 +1647,54 @@ does not parse, the supervisor launches nothing and at once raises an owner item
 
 `python limits_fixture.py` runs every case of these waits over scratch clones; `--case <name>` runs one.
 
+## The wait graph: two builds waiting on each other, and a parent that ends incomplete
+
+Two builds that wait on each other would otherwise both wait until their deadlines pass, and a build held on a
+parent that ends incomplete would wait forever. The wait graph finds both.
+
+**The trigger.** The graph is built only when a wait passes half its deadline. At the end of each `waits.py sweep`,
+every `open` wait the sweep did not wake or raise is checked against half its `deadline-seconds`, on the same clock
+as the deadline itself. If any is past half, the sweep builds the graph once and prints:
+
+```text
+graph — 2 build(s) · 2 edge(s) · 1 cycle(s)
+edge — dFoo → dBar · mail question 1a2b3c4d5e6f
+edge — dBar → dFoo · wait refs/gov/waits/dBar/9e8d7c6b5a41
+```
+
+If no wait is past half, no graph is built. To build and print it yourself without acting on it, run `python
+wait_graph.py show` from the runtime kit's folder.
+
+**The four edge sources.** An edge points from a build that waits to the build it waits on:
+- **Parent holds.** A build whose README's `parents:` front matter names a parent whose state is not terminal. The
+  state is the `state` field of the loop kit's `position.py <parent> --json`, read from the parent's transitions.
+- **Interface waits** and **lease waits.** An `open` wait whose `on` ref names another build, the segment after
+  the namespace in `refs/gov/leases/<slug>/`, `refs/gov/mail/<slug>/`, `refs/gov/life/<slug>`,
+  `refs/gov/waits/<slug>/` or `refs/gov/builds/<slug>/`.
+- **Open mailbox questions.** An `open` `question` a build sent to `build:<other>`, or to a `unit:` id of another
+  build, read with `--mail read <build> --sent`.
+
+A source that cannot be read is named at the end of the `graph —` line, as ` · unread <source>`, and adds no edge.
+
+**One owner item per cycle.** Each cycle raises one owner item of kind `cycle` for its smallest member. It offers
+`replan:<build>` for every build in the cycle and recommends replanning the newest one, the build whose README's
+`opened:` date is latest. Its body names the whole cycle on one line, such as `cycle: dBar → dFoo → dBar`. The item
+is keyed by the cycle's members, so the same cycle found at a later sweep posts nothing new. Acting on your answer
+is the named build's own driver's job.
+
+**A parent that ends incomplete.** A parent whose state reads `incomplete` or `withdrawn` makes no edge. Instead,
+each build that names it in `parents:` is released as `deps.on-parent-withdrawn` says:
+- `replan` and `adopt-parent-work` record the dependent's move back to `planning` through the loop kit's
+  `loop_transition.py record`, on the parent row `item.deploy.parents`.
+- `withdraw-too` raises one owner item of kind `owner-write` for the dependent, offering `withdraw` and `keep`, keyed
+  by the parent.
+
+A dependent already in `planning` is skipped, so each dependent is released once for each parent that ends. The loop
+kit's `loop_parents.py` reads a parent as withdrawn when its last recorded transition moved it to `incomplete` or
+`withdrawn`, as well as when its run-state file says it aborted.
+
+`python graph_fixture.py` runs every case of the wait graph over scratch clones; `--case <name>` runs one.
+
 ## Lifecycle requests: pause, resume, withdraw, supersede, attend and unattend
 
 You pause, resume, withdraw or supersede a build, or change who attends it, with one command run from the runtime

@@ -797,3 +797,7 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T05:46:28Z fix-of · item 59bbef97 TOOL-dWellOiledMachine-47 · reason leg:install-prefix (shipped surface)
 
 2026-12-15T06:14:40Z fix-pass · item TOOL-dWellOiledMachine-47 · reason reds 0 · CONVERGED
+
+2026-12-15T06:31:44Z dispatch · item 74590207 TOOL-dWellOiledMachine-50 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/lib/resolve-python.test.sh tools/loop/loop_parents.py tools/runtime/graph_fixture.py tools/runtime/owner_items.py tools/runtime/wait_graph.py tools/runtime/waits.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-50-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-50.md tools/runtime/selftest.py tools/runtime/kit.toml tools/gate-legs.json memory/map/generated/symbols.json .lexicon.conf
+
+2026-12-15T06:44:34Z brief · item TOOL-dWellOiledMachine-50 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
