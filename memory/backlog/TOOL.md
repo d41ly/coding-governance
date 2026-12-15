@@ -507,6 +507,7 @@ Cite ids, never line numbers.
 | [TOOL-dBoundRoles-108](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite unattended stall-recorder selftest red at 9dcc07a9 on… |
 | [TOOL-dBoundRoles-109](../builds/dBoundRoles/BACKLOG.md) | OPEN | HIGH | — | 2026-11-29 | held red: suite verdict-epoch self-test red at 9dcc07a9 on the daily… |
 | [TOOL-dBoundRoles-113](../builds/dBoundRoles/BACKLOG.md) | OPEN | MED | — | 2026-12-04 | THE REFUSAL ARM REFUSES THE BREAKER'S FIELDS. roles_lib.py#check_return… |
+| [TOOL-dBoundRoles-115](../builds/dBoundRoles/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | TOOL-dBoundRoles-75'S ACCEPT LINE NAMES THE WRONG DRAWER.… |
 | [TOOL-dBriefedPass-6](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | THE --dispatch ORDER GATE HAS NO TEST ARM AND ITS FAILING CASE HAS… |
 | [TOOL-dBriefedPass-7](../builds/dBriefedPass/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-01 | tools/workflows/unattended-build.test.sh is a 21-arm suite registered… |
 | [TOOL-dCalibratedLens-18](../builds/dCalibratedLens/BACKLOG.md) | DEFERRED | MED | TOOL-dCalibratedLens-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
