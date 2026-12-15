@@ -62,7 +62,7 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   `memory/DECISIONS.md`. `bash -n tools/unattended/unattended.sh` exited 0, the driver unchanged.
   <!-- PINNED 2026-12-15 -->
 - budget row — `python tools/loop/budget.py --fixture --plant driver-exhausted-by` printed `held`, exited 0, in
-  47.8s on node a. The row `loop budget fixtures` re-read as 181.2s + 47.8s = 229.0s, x1.5 344s, under its 498s,
+  47.8s on node a. The row `loop budget fixtures` re-read as 181.2s + 47.8s = 229.0s, x1.5 344s, under its 498s, <!-- PINNED 2026-12-15 -->
   which stands. Its token is `plants=43`. A probe importing `budget.py` read 43 PLANTS, and the leg's token regex
   read `["43"]` from the row. <!-- PINNED 2026-12-15 -->
 - Owed at the close: the legs `harness arms (fail branches armed or pinned)` and

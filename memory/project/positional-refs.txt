@@ -32,7 +32,6 @@
 .memory-tree.conf	tools/unattended/check-unattended.sh:264	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/unattended/check-unattended.sh:266	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/unattended/unattended.sh:318	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.memory-tree.conf	tools/unattended/unattended.sh:349	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/workflows/check-review-join.sh:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/workflows/check-verifier-fanout.sh:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 help/agent-limit.md	.governance/policy.toml:0	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -36752,3 +36751,4 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+.memory-tree.conf	tools/unattended/unattended.sh:351	1	a0ddc89d9d9660a3133ab4dd72192a8bd3e994a5	widened:2026-12-16-build-TOOL-dWellOiledMachine-990-widen-49
