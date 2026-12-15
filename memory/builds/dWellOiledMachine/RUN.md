@@ -833,3 +833,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T13:56:36Z dispatch · item dd3c98f8 TOOL-dWellOiledMachine-54 · reason help/policy.md help/runtime.md memory/builds/dWellOiledMachine/README.md tools/memory-tree/gen_build_index.py tools/policy/check_policy.py tools/policy/policy.py tools/policy/presets.py tools/roles/role-schema.toml tools/roles/roles_lib.py tools/runtime/discover.py tools/runtime/pick.py tools/unattended/resume-tick.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-54-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-54.md tools/runtime/selftest.py tools/runtime/kit.toml tools/gate-legs.json memory/map/generated/symbols.json .lexicon.conf
 
 2026-12-15T14:06:20Z brief · item TOOL-dWellOiledMachine-54 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-15T15:11:05Z draw · fix-pass · TOOL-dWellOiledMachine-54 · 108/258 · 20261215T151105Z-43e047
+
+2026-12-15T15:11:05Z dispatch · item d2f8905b TOOL-dWellOiledMachine-54 · reason tools/unattended/resume-tick.sh help/policy.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-54-acceptance-ledger.md memory/map/generated/symbols.json memory/builds/dWellOiledMachine/README.md .lexicon.conf
+
+2026-12-15T15:11:05Z fix-of · item d2f8905b TOOL-dWellOiledMachine-54 · reason leg:shell hygiene (a loop fed by a command substitution)
+
+2026-12-15T15:37:15Z fix-pass · item TOOL-dWellOiledMachine-54 · reason reds 0 · CONVERGED
