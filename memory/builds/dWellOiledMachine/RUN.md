@@ -847,3 +847,13 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T16:29:52Z draw · re-dispatch · TOOL-dWellOiledMachine-42 · 109/258 · 20261215T162952Z-2c6876
 
 2026-12-15T16:29:52Z dispatch · item 354f2494 TOOL-dWellOiledMachine-42 · reason .claude/roles.json AGENTS.md help/roles.md memory/builds/dWellOiledMachine/README.md tools/hooks/scratch-guard.test.sh tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents/gov-session.agent.md tools/roles/handoff.py tools/roles/kit.toml tools/roles/spawn-guard.test.sh tools/roles/workflows.toml memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-42-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md tools/govkit/steps/gov_session.py tools/roles/instructions.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md help/reference/drive.md .governance/install.json .governance/instructions.lock memory/map/generated/symbols.json .lexicon.conf tools/gate-legs.json
+2026-12-15T17:19:36Z draw · fix-pass · TOOL-dWellOiledMachine-42 · 110/258 · 20261215T171936Z-81cf30
+
+2026-12-15T17:19:36Z dispatch · item eb10684b TOOL-dWellOiledMachine-42 · reason tools/govkit/steps/gov_session.py memory/project/dead-path-waivers.txt memory/project/spec-token-waivers.txt memory/project/docs-undocumented.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-42-acceptance-ledger.md memory/builds/dWellOiledMachine/README.md
+
+2026-12-15T17:19:36Z fix-of · item eb10684b TOOL-dWellOiledMachine-42 · reason leg:dead-path carriers (deleted files still named)
+2026-12-15T17:43:22Z draw · re-dispatch · TOOL-dWellOiledMachine-42 · 111/258 · 20261215T174322Z-25f3aa
+
+2026-12-15T17:43:22Z dispatch · item eb10684b TOOL-dWellOiledMachine-42 · reason memory/builds/dWellOiledMachine/build/2026-12-15-build-TOOL-dWellOiledMachine-42-widen-47.md
+
+2026-12-15T18:08:17Z fix-pass · item TOOL-dWellOiledMachine-42 · reason reds 0 · CONVERGED
