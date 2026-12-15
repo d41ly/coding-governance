@@ -24,6 +24,7 @@
 - KICK-dKeptSession-88 · filed 2026-11-24 · THE PINNED CLI READING AND UNIT 56'S AC24. Units 44 S7 and 56 AC16 owe a reading under the pinned CLI, which this node has no `claude` on PATH to take; and unit 56's AC24 reads red against two landed-run commits of units 40 and 41 whose messages cannot be rewritten, green at the head (`2026-11-23-build-KICK-dKeptSession-80-close-debts`, units 44 and 56) · accept the pinned-CLI count is taken on a node that has it, and AC24's two commits are recorded as a deviation
 - KICK-dKeptSession-90 · filed 2026-12-04 · THE SHRINK LIST HAS NO VERB FOR ANOTHER KIT. `check_shrink_list` and `write_shrink_list` take `(repo, kit, population, …)` and are reached only by `policy.py lists` over the policy kit's own populations, so TOOL-dWellOiledMachine-2's `next.py` cannot grade its laggard list as a subprocess (TOOL-dWellOiledMachine-2 §8 F5) · accept `policy.py lists --check|--write <population> --derived <file>` grades or writes any registered `[[ledger]]` population's shrink list, exit 1 on a grown list
 - KICK-dKeptSession-91 · filed 2026-12-04 · THE MAILBOX POST TAKES NO DEADLINE. `unattended.sh#write_mail_post` sets every question's `deadline` from `flow.wait-ceiling`, so TOOL-dWellOiledMachine-48's owner item cannot carry `run.owner-deadline` and reads defaulted past the ceiling (TOOL-dWellOiledMachine-48 §8 F6) · accept `--mail post` takes `--deadline <utc>`, writes it as the row's `deadline`, and `read_mailbox` reads that row `expired` past it, the default `flow.wait-ceiling` kept when absent
+- KICK-dKeptSession-92 · filed 2026-12-15 · A NODE TICK CANNOT POST MAIL. `unattended.sh#write_mail_post` reads its sender from `CLAUDE_CODE_SESSION_ID` and refuses a post without it (`mail — not written: no session id`, exit 2), and `resume-tick.sh` runs with no session, so TOOL-dWellOiledMachine-48's `owner_items.py decide`, which the tick runs, has its decision, ack and answer refused at every real tick · accept a post from the node tick is written under a declared non-session sender, and a post from neither a session nor the tick is still refused, exit 2
 
 ## Dispositions
 
@@ -69,4 +70,6 @@
 - SEV · KICK-dKeptSession-90 · MED · TOOL-dWellOiledMachine-2 grades its laggard list through it
 - KEEP · KICK-dKeptSession-90 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · KICK-dKeptSession-91 · MED · TOOL-dWellOiledMachine-48 posts each item under its own deadline; grants: PLAY-dClosedLoop-3
-- KEEP · KICK-dKeptSession-91 · filed by an unattended run for the owning build; outside this build's goal
+- CLOSED · KICK-dKeptSession-91 · by TOOL-dWellOiledMachine-48 · `--mail post --deadline <utc>` built by TOOL-dWellOiledMachine-48 at 810fb819a under F6's grant PLAY-dClosedLoop-3, its spec rev-9 resolving the hand-back by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority
+- SEV · KICK-dKeptSession-92 · HIGH · TOOL-dWellOiledMachine-48's owner items are never decided, held or answered at a real node tick
+- KEEP · KICK-dKeptSession-92 · filed by an unattended run for the owning build; awaiting the owner
