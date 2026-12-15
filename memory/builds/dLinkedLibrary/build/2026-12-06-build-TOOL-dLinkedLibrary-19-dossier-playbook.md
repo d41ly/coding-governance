@@ -1,6 +1,7 @@
 # playbook — the dossier's prose, moved from memory/map/features/playbook.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 The product this repo ships is ONE file at the root — `coding-governance-agents.template.md`, the
 charter template a target renders into its own `AGENTS.md`. It was three files until v3.0: a

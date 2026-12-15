@@ -1,6 +1,7 @@
 # policy — the dossier's prose, moved from memory/map/features/policy.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 There was no single answer to "what is this repository's policy" (`gap-spine-06`): owner switches
 sat in kit confs, gate environments and a bash `KEY=value` parser copied into several hooks. This

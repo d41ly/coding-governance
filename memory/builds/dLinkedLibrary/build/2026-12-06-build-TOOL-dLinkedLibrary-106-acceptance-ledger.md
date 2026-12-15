@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-106 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-106
+**Caused-by:** TOOL-dLinkedLibrary-106
 
 No merge bar, no self-test suite and no gate leg ran in this pass except `lexicon naming predicates`,
 the one leg the builder's role admits: `python tools/lexicon/lexicon.py` once, and `gotchas.py --observe`

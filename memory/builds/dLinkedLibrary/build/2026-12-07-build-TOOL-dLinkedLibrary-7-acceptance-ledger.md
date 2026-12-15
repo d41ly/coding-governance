@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-7 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-7
+**Caused-by:** TOOL-dLinkedLibrary-7
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-07 from
 base `b1301b392`. Each was a run of the criterion's own command at the worktree root, or over a

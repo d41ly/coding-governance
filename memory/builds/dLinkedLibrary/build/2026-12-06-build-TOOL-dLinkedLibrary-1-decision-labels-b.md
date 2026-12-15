@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-1 — decision labels, rater b
 
 **Serves:** journal TOOL-dLinkedLibrary-1
+**Caused-by:** TOOL-dLinkedLibrary-1
 
 Rater b's return in the routing step (§4 "Migration", §8 F6), written verbatim by the main loop: a
 `gov-researcher` in the `twin` shape, handed `prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-1-3-researcher.md`,

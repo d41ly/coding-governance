@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-3 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-3
+**Caused-by:** TOOL-dLinkedLibrary-3
 
 No merge bar, no self-test suite and no gate leg ran in this pass but the naming lexicon. The pass built rev-6 of
 the spec from base `de5bd41320bd0ee315bfc344bc6baeaf27836ab0` on node a on 2026-12-08: the five files of S1 deleted,

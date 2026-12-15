@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-20 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-20
+**Caused-by:** TOOL-dLinkedLibrary-20
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-06 from base
 `4e98992092e0b0b48b1a8f4af9fe5fd7c0c30473` on node a (Windows), where the spec names node d, each at the

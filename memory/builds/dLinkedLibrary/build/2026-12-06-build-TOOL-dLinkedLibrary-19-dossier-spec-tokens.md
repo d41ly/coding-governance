@@ -1,6 +1,7 @@
 # spec-tokens — the dossier's prose, moved from memory/map/features/spec-tokens.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 ## Constraints & why
 

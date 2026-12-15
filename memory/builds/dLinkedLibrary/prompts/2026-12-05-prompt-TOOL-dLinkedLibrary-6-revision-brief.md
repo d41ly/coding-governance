@@ -1,4 +1,5 @@
 **Serves:** journal TOOL-dLinkedLibrary-6
+**Caused-by:** TOOL-dLinkedLibrary-6
 
 # Revision brief — TOOL-dLinkedLibrary-6, re-grounded on `research_returns.py` as TOOL-dLinkedLibrary-13 built it
 

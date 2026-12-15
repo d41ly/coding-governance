@@ -1,6 +1,7 @@
 # loop — the dossier's prose, moved from memory/map/features/loop.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 No kit declared the stage it served, and the loop existed only as an integer column in the roles
 kit's workflow table (`gap-spine-01`). This kit writes the loop down once: `loop.toml` holds the five

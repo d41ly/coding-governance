@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-16 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-16
+**Caused-by:** TOOL-dLinkedLibrary-16
 
 No merge bar, no self-test suite and no gate leg ran in this pass, the naming lexicon's `--check` aside. Its
 probes ran on 2026-12-07 from base `1cf6cd781`: each plant is a run of

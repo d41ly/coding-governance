@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-87 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-87
+**Caused-by:** TOOL-dLinkedLibrary-87
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-14 in the
 pass tree cut from `684b91c40`: `python tools/memory-tree/adopt_program.py --fixture --plant ci-census`

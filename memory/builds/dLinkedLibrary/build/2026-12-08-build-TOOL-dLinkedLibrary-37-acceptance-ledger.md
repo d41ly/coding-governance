@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-37 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-37
+**Caused-by:** TOOL-dLinkedLibrary-37
 
 No merge bar, no self-test suite and no gate leg ran in this pass but the naming lexicon's `--suggest`,
 which answered `build_adopt_fixture` OK for the cell `py.function`. Its probes ran on 2026-12-08 on node a

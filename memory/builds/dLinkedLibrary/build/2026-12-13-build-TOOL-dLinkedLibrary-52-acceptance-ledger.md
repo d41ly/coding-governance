@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-52 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-52
+**Caused-by:** TOOL-dLinkedLibrary-52
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-13 from base
 `04d4d2ba16cedff06805d04348622d085b20b01b`, under `python3` where a kit tool needs it: each criterion's own plant

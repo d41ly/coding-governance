@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-67 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-67
+**Caused-by:** TOOL-dLinkedLibrary-67
 
 No merge bar, no self-test suite and no gate leg ran in this pass, and `gotchas.py --selftest` did not
 run either: the harness's task overrides the brief's leave for it. Its probes ran on 2026-12-06 from

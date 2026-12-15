@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-107 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-107
+**Caused-by:** TOOL-dLinkedLibrary-107
 
 No merge bar, no self-test suite and no gate leg ran in this pass; the naming lexicon ran and printed
 `lexicon OK`. Its probes ran on 2026-12-07 from the pass base `26a0606b6`, each a run of the criterion's

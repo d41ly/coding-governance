@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-53 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-53
+**Caused-by:** TOOL-dLinkedLibrary-53
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-13 in the
 pass tree cut from `4f18f76e3`, each the criterion's own command at the worktree root, save the

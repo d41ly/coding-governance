@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-113 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-113
+**Caused-by:** TOOL-dLinkedLibrary-113
 
 No merge bar, no self-test suite and no gate leg but `lexicon naming predicates` ran in this pass. Its probes
 ran on 2026-12-14 in the pass tree cut from `659db6564`. Each arm of `tools/codebase-map/selftest.py` named below

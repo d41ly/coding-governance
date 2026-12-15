@@ -1,6 +1,7 @@
 # memory-recall — the dossier's prose, moved from memory/map/features/memory-recall.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 The kit answers "why is this repo the way it is" from its own records, offline and stdlib-only:
 `extract.py` walks the corpus once, `bench.py` scores retrieval substrates, `query.py` serves the

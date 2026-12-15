@@ -1,4 +1,5 @@
 **Serves:** journal TOOL-dLinkedLibrary-107
+**Caused-by:** TOOL-dLinkedLibrary-107
 
 # Divergence brief — TOOL-dLinkedLibrary-107, its build pass stopped by its own S6 rule
 

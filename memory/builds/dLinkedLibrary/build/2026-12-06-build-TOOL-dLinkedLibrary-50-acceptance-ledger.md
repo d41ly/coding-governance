@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-50 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-50
+**Caused-by:** TOOL-dLinkedLibrary-50
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-06 from base
 `80a4eb95fc7221c055c98e11e61d58d7baac7ee9`: `python tools/codebase-map/dossier_move.py --fixture` over

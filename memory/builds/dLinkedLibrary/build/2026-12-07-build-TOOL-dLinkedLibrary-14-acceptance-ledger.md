@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-14 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-14
+**Caused-by:** TOOL-dLinkedLibrary-14
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-07 from
 base `3fe9a68be`, after the first pass's staged patch (workflow run `wf_704c727e-fd6`) was applied

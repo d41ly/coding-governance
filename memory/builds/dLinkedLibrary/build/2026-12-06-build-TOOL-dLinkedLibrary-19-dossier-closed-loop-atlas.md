@@ -1,6 +1,7 @@
 # closed-loop-atlas — the dossier's prose, moved from memory/map/features/closed-loop-atlas.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 ## Constraints & why
 

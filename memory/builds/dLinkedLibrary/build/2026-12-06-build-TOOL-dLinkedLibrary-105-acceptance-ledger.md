@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-105 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-105
+**Caused-by:** TOOL-dLinkedLibrary-105
 
 No merge bar, no self-test suite and no gate leg ran in this pass, and `gotchas.py --selftest` did not
 run. Its probes ran on 2026-12-06 from base `67f0e0a8b61e09bb55e46b60de43fd0683aea138` on node a

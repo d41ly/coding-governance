@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-15 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-15
+**Caused-by:** TOOL-dLinkedLibrary-15
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-07 from base
 `d755ebef9`. Each probe was a run of the unit's own CLI, `code_enrich.py --fixture --plant <case>` over its

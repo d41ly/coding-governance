@@ -1,6 +1,7 @@
 # roles — the dossier's prose, moved from memory/map/features/roles.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 The prompts an agent starts from were either freeform or string literals inside a harness the owner
 could not adjust. This kit makes each role a FILE: a constant block in Claude Code's own agent

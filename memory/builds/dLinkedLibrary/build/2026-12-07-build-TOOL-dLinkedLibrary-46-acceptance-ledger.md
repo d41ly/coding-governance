@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-46 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-46
+**Caused-by:** TOOL-dLinkedLibrary-46
 
 No merge bar, no self-test suite, no gate leg and no `--selftest` run happened in this pass. Its probes ran
 on 2026-12-07 from base `46faa8389`, at the worktree root or over stub modules in the run's scratch

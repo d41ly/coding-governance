@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-117 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-117
+**Caused-by:** TOOL-dLinkedLibrary-117
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-14 on node a in
 the pass tree reset to `10a3f6ce6c886e0a1deb62e576e9a3c99c26da3f`, against the spec at rev-1, each a direct

@@ -1,6 +1,7 @@
 # playbook-mode — the dossier's prose, moved from memory/map/features/playbook-mode.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 ## Constraints & why
 

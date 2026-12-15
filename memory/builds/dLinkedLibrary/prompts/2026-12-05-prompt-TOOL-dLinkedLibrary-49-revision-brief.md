@@ -1,4 +1,5 @@
 **Serves:** journal TOOL-dLinkedLibrary-49
+**Caused-by:** TOOL-dLinkedLibrary-49
 
 # Revision brief — TOOL-dLinkedLibrary-49, re-grounded on `--observe` as TOOL-dLinkedLibrary-24 built it
 

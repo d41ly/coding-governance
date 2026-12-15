@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-71 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-71
+**Caused-by:** TOOL-dLinkedLibrary-71
 
 No merge bar, no self-test suite and no gate leg ran in this pass but the naming lexicon's `--suggest`. The
 pass built rev-6 of the spec over `tools/memory-tree/adopt_program.py`, `help/adopt.md` and the `adopt program

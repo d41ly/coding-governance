@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-114 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-114
+**Caused-by:** TOOL-dLinkedLibrary-114
 
 No merge bar, no self-test suite and no gate leg ran in this pass but the naming lexicon. Its probes ran on
 2026-12-14 in the pass tree cut from `238b7ff9e`, each the unit's own CLI over a scratch fixture repository or

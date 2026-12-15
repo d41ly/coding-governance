@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-1 — decision labels, round 2, rater a
 
 **Serves:** journal TOOL-dLinkedLibrary-1
+**Caused-by:** TOOL-dLinkedLibrary-1
 
 Rater a's return in the routing step's second round, after RUBRIC's revision at `b6b17f2bc` (PINNED) and
 one redraw, written verbatim by the main loop: a `gov-researcher` in the `twin` shape, handed

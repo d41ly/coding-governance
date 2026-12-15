@@ -1,4 +1,5 @@
 **Serves:** journal TOOL-dLinkedLibrary-21
+**Caused-by:** TOOL-dLinkedLibrary-21
 
 # Divergence brief — TOOL-dLinkedLibrary-21, revised to rev-5 after its builder handed the spec back
 

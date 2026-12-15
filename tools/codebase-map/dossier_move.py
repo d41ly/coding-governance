@@ -125,7 +125,8 @@ def derive_move(feature: str, dossier_rel: str, record_rel: str, text: str, unit
         parts.append("\n".join(lines[a:b]))
     if not parts:
         return [], None, None
-    record = (f"# {feature} — the dossier's prose, moved from {dossier_rel}\n\n**Serves:** research {unit}\n\n"
+    record = (f"# {feature} — the dossier's prose, moved from {dossier_rel}\n\n**Serves:** research {unit}\n"
+              f"**Caused-by:** {unit}\n\n"
               + "\n\n".join(parts) + "\n")
     kept = lines[:close + 1] + ["", f"Prose: {record_rel}"]
     if head is not None:
@@ -302,7 +303,7 @@ with open(here / "calls.jsonl", "a", encoding="utf-8") as f:
 unit = argv[argv.index("--unit") + 1]
 rec = pathlib.Path("memory", "builds", argv[argv.index("--build") + 1], "build",
                    datetime.date.today().isoformat() + "-build-" + unit + "-reuse-proposal-" + name + ".md")
-rec.write_text("**Serves:** log " + unit + "\\n", encoding="utf-8")
+rec.write_text("**Serves:** log " + unit + "\\n", encoding="utf-8")  # census: kept cause-writer fixture: the reuse-entry stub's placeholder record
 print("reuse-entry: wrote " + rec.as_posix() + " · part " + name)
 '''
 GATE_RUN = '''import importlib.util, pathlib, sys
@@ -415,7 +416,7 @@ def check_plant(top: Path, plant: str) -> list[str]:
     assert rc == 0, f"apply exited {rc}: {lines}"
     if plant in ("move", "ask-open"):
         want = (f"# alpha — the dossier's prose, moved from memory/map/features/alpha.md\n\n**Serves:** research "
-                f"{unit}\n\n" + "\n\n".join([ALPHA_PRE, *ALPHA_SECTIONS[:2], "## Reuse affordance\n\n" + AFF_PROSE,
+                f"{unit}\n**Caused-by:** {unit}\n\n" + "\n\n".join([ALPHA_PRE, *ALPHA_SECTIONS[:2], "## Reuse affordance\n\n" + AFF_PROSE,
                                              ALPHA_SECTIONS[2]]) + "\n")
         got = (root / record_rel).read_text(encoding="utf-8")
         assert got == want, f"the moved record differs:\n{got}"
@@ -471,7 +472,7 @@ def check_plant(top: Path, plant: str) -> list[str]:
         assert "FAIL test_dossier_holds_no_prose" in said, said
     elif plant == "other-slug":
         assert (root / record_rel).is_file() and (root / record_rel).read_text(encoding="utf-8").split("\n")[2] == (
-            f"**Serves:** research {unit}"), f"no {record_rel} serving {unit}: {lines}"
+            f"**Serves:** research {unit}"), f"no {record_rel} serving {unit}: {lines}"  # census: kept cause-writer fixture: the record head its plant reads back
         calls = read_calls(stub)
         assert calls and all(c[c.index("--build") + 1] == build and c[c.index("--unit") + 1] == unit
                              for c in calls), f"propose calls {calls}"

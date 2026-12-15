@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-55 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-55
+**Caused-by:** TOOL-dLinkedLibrary-55
 
 No merge bar, no self-test suite and no gate leg but the naming lexicon ran in this pass. Its probes
 ran on 2026-12-05 from base `16be11c2e8f770058f3f76b72deae020555eff78`, each a run of the criterion's

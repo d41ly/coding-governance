@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-2 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-2
+**Caused-by:** TOOL-dLinkedLibrary-2
 
 No merge bar, no self-test suite and no gate leg ran in this pass but the naming lexicon (`--suggest` per new
 name, then `lexicon.py --check`, OK). Its probes ran on 2026-12-08 on node a from base

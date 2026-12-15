@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-82 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-82
+**Caused-by:** TOOL-dLinkedLibrary-82
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-14 in the
 pass tree cut from `e94e7af5a`, each a `python -c` or scratch-script probe of

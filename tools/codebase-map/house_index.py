@@ -746,7 +746,7 @@ def check_slot(add_result) -> None:
         old = read_tree_sha(top)
         write_files(top, {"memory/map/features/x.md": dossier + "seam: other — reuse for y; extend via other\n"})
         new = write_fixture_commit(top, "dossier moved")
-        rec = "**Serves:** research TOOL-tFix-{n}\n\n# Reuse scout\n\n{body}"
+        rec = "**Serves:** research TOOL-tFix-{n}\n\n# Reuse scout\n\n{body}"  # census: kept cause-writer fixture: the scout records its grade reads
         build = "memory/builds/tFix/build/2026-01-01-build-TOOL-tFix-{n}-reuse-scout.md"
         bodies = {1: f"**Index:** {new}\n\n## Matches\n\n- a.py#f — a need — call f\n- b.py#g — b need — call g\n",
                   2: f"**Index:** {new}\n\n## Matches\n\nnone\n", 3: f"**Index:** {new}\n\nno section\n",
@@ -814,7 +814,7 @@ def check_bench(add_result) -> None:
         (top / "src" / "gov").mkdir(parents=True)
         cases = [{"id": "gov-a", "short": "h01", "repo": "gov", "sha": "0" * 40},
                  {"id": "host-b", "short": "h02", "repo": "host", "sha": "0" * 40}]
-        (top / "cases.json").write_text("// **Serves:** research TOOL-tFix-1\n" + json.dumps(cases), encoding="utf-8")
+        (top / "cases.json").write_text("// **Serves:** research TOOL-tFix-1\n" + json.dumps(cases), encoding="utf-8")  # census: kept cause-writer fixture: a bench case file's comment head
         p = run_cli(top, KIT, "--bench", str(top / "cases.json"), "--src-root", str(top / "src"),
                     "--out", str(top / "out"))
         add_result(p.returncode == 2 and f"{(top / 'src' / 'host').as_posix()}" in p.stderr,

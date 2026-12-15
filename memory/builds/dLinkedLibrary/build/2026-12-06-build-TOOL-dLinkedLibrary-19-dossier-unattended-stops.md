@@ -1,6 +1,7 @@
 # unattended-stops — the dossier's prose, moved from memory/map/features/unattended-stops.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 Split out of `unattended` when that dossier reached its size cap, so the keys it touches are
 claimed there, save the one gotcha class that arrived with the cap already reached: a probe of

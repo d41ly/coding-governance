@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-116 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-116
+**Caused-by:** TOOL-dLinkedLibrary-116
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-14 on node a in
 the pass tree cut from `e6534da853144d4aefe26c6b361dd4237fcf9cdb`, against the spec at rev-4, each a fixture

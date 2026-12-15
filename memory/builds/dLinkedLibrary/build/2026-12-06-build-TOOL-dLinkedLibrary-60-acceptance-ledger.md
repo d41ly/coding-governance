@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-60 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-60
+**Caused-by:** TOOL-dLinkedLibrary-60
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-06 from base
 `926092dac697d9b0666a73fde4c95f4264433bf4`, each the module's own fixture command in `tools/memory-tree/`,

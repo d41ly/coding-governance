@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-47 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-47
+**Caused-by:** TOOL-dLinkedLibrary-47
 
 No merge bar, no self-test suite and no gate leg ran in this pass, and it named no new function.
 The pass declared the `adopt program selftest` leg through `tools/run-gates/leg_factory.py#run_new`, wrote

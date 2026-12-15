@@ -1,6 +1,7 @@
 # branch-reconcile — the dossier's prose, moved from memory/map/features/branch-reconcile.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 The kit exists because owners keep asking agents to clean up branches and worktrees, and each
 session re-derived the method by hand. On 2026-10-13 one inCMS session spent hours on 71 local

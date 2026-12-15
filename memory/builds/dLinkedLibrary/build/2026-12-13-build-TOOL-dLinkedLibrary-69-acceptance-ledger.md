@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-69 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-69
+**Caused-by:** TOOL-dLinkedLibrary-69
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-13 from base
 `c583132c351a1946a7a1e125cce1b15df4c4f782` under `python` (3.12) and Git Bash's `bash`, over scratch files and

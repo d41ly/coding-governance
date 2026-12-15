@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-89 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-89
+**Caused-by:** TOOL-dLinkedLibrary-89
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-13 from base
 `e550e0966c7c00fcc74350fea485983a08eec2f3` under `python3`: the criterion's own command,

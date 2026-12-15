@@ -1,6 +1,7 @@
 # gate-lint — the dossier's prose, moved from memory/map/features/gate-lint.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 The kit exists for one class of defect: source that a person reads as correct and a machine executes
 wrongly, with no error anywhere. `ps-hygiene.py` owns PowerShell's two — case-only identifier

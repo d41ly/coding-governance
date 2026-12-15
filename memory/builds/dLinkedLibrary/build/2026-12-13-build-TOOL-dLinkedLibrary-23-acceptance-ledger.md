@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-23 — acceptance ledger
 
 **Serves:** log TOOL-dLinkedLibrary-23
+**Caused-by:** TOOL-dLinkedLibrary-23
 
 No merge bar, no self-test suite and no gate leg ran in this pass. Its probes ran on 2026-12-13 from base
 `acfaca2928c052064b38dcc4ab8b1083ad06b77c` under `python3`, the first pass's saved patch applied and checked

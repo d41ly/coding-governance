@@ -1,6 +1,7 @@
 # TOOL-dLinkedLibrary-94 — acceptance ledger
 
 **Serves:** journal TOOL-dLinkedLibrary-94
+**Caused-by:** TOOL-dLinkedLibrary-94
 
 No merge bar, no self-test suite, no plant run and no gate leg but the naming lexicon ran in this pass. Its probes
 ran on 2026-12-14 in the pass tree cut from `9e18a4576`: a scratch script run by `python -I` that loaded

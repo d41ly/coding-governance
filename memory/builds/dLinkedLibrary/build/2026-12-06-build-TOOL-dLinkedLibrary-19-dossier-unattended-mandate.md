@@ -1,6 +1,7 @@
 # unattended-mandate — the dossier's prose, moved from memory/map/features/unattended-mandate.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 Split out of `unattended` when that dossier reached its size cap, so every key it touches is claimed
 there but one: the invariant `concurrent-runs-are-announced-not-refused.md`, a preflight ruling that

@@ -1,6 +1,7 @@
 # run-gates-turnstile — the dossier's prose, moved from memory/map/features/run-gates-turnstile.md
 
 **Serves:** research TOOL-dLinkedLibrary-19
+**Caused-by:** TOOL-dLinkedLibrary-19
 
 The turnstile lives inside `tools/run-gates/run-gates.sh`, which the run-gates dossier owns. Its rules
 are kept here, so that neither dossier outgrows its cap.
