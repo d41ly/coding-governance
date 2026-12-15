@@ -183,6 +183,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "DiscoverRefused",
+      "kind": "class",
+      "file": "tools/runtime/discover.py"
+    },
+    {
       "id": "DocumentRefused",
       "kind": "class",
       "file": "tools/playbook/instruction_units.py"
@@ -1041,6 +1046,11 @@
       "id": "World",
       "kind": "class",
       "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "World",
+      "kind": "class",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "World",
@@ -7383,6 +7393,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_build_open",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
+    },
+    {
       "id": "check_built_from_history",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -11568,6 +11583,11 @@
       "file": "tools/runtime/shape.py"
     },
     {
+      "id": "check_role_models",
+      "kind": "function",
+      "file": "tools/policy/presets.py"
+    },
+    {
       "id": "check_role_move",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
@@ -12361,6 +12381,11 @@
       "id": "check_stream_plan",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_stream_turn",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "check_strip_parity",
@@ -14283,6 +14308,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "cmd_units",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "cmd_up",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_to_overlay.py"
@@ -15278,6 +15308,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "derive_aside_why",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
+    },
+    {
       "id": "derive_ask_floor",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
@@ -15676,6 +15711,11 @@
       "id": "derive_claim_verdict",
       "kind": "function",
       "file": "tools/loop/claims.py"
+    },
+    {
+      "id": "derive_claimable_set",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
     },
     {
       "id": "derive_claims_line",
@@ -16426,6 +16466,11 @@
       "id": "derive_fixture_row",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "derive_fixture_row",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "derive_flag_suites",
@@ -17333,6 +17378,11 @@
       "file": "tools/policy/guard.py"
     },
     {
+      "id": "derive_lease_class",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
+    },
+    {
       "id": "derive_lease_ref",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -18016,6 +18066,11 @@
       "id": "derive_phase_position",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "derive_pick",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "derive_pin",
@@ -19521,6 +19576,11 @@
       "id": "derive_spliced_table",
       "kind": "function",
       "file": "tools/loop/splice.py"
+    },
+    {
+      "id": "derive_spread_start",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "derive_stage_default",
@@ -24225,6 +24285,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/pick.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/points.py"
     },
     {
@@ -26294,6 +26359,11 @@
     },
     {
       "id": "parse_return_template",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "parse_role_hardware",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
     },
@@ -28988,6 +29058,11 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "read_build_units",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
+    },
+    {
       "id": "read_builds",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
@@ -29421,6 +29496,11 @@
       "id": "read_claim_replay",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
+    },
+    {
+      "id": "read_claim_rows",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
     },
     {
       "id": "read_claim_slugs",
@@ -31066,6 +31146,11 @@
       "id": "read_harness_fan",
       "kind": "function",
       "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "read_harness_names",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
     },
     {
       "id": "read_harness_rows",
@@ -34753,9 +34838,19 @@
       "file": "tools/playbook/load_sets.py"
     },
     {
+      "id": "read_role_keys",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "read_role_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "read_role_need",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
     },
     {
       "id": "read_role_rules",
@@ -35848,6 +35943,11 @@
       "file": "tools/loop/breakpoints.py"
     },
     {
+      "id": "read_stage_roles",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
+    },
+    {
       "id": "read_stage_rows",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -36866,6 +36966,11 @@
       "id": "read_unit_members",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "read_unit_needs",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
     },
     {
       "id": "read_unit_orders",
@@ -43283,6 +43388,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "resolve_model_equivalent",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
       "id": "resolve_model_sources",
       "kind": "function",
       "file": "tools/runlog/runlog.py"
@@ -44726,6 +44836,11 @@
       "id": "resolve_template_root",
       "kind": "function",
       "file": "tools/lib/template-cache.sh"
+    },
+    {
+      "id": "resolve_tick",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "resolve_tip",
@@ -48853,6 +48968,21 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_pick",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "run_pick_fixture",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
+    },
+    {
+      "id": "run_pick_next",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
+    },
+    {
       "id": "run_pin",
       "kind": "function",
       "file": "tools/playbook/positional.py"
@@ -49823,6 +49953,11 @@
       "file": "tools/runtime/journal.py"
     },
     {
+      "id": "run_pure_cases",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
+    },
+    {
       "id": "run_purpose_check",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
@@ -50216,6 +50351,11 @@
       "id": "run_role_bash",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_role_models",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
     },
     {
       "id": "run_roles_verb",
@@ -50781,6 +50921,11 @@
       "id": "run_shuffle_control",
       "kind": "function",
       "file": "tools/codebase-map/rank_harness.py"
+    },
+    {
+      "id": "run_sibling_verb",
+      "kind": "function",
+      "file": "tools/runtime/discover.py"
     },
     {
       "id": "run_site_scan",
@@ -51436,6 +51581,11 @@
       "id": "run_worktree_remove",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "run_world_cases",
+      "kind": "function",
+      "file": "tools/runtime/pick.py"
     },
     {
       "id": "run_wr",

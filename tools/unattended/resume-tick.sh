@@ -14,7 +14,8 @@
 # it `--liveness` about every run whose lease names a session, and on `STALE` kills the recorded
 # pid's tree, appends an attempt line and launches the session resumed DETACHED with a payload that
 # forbids re-parking, its argv the runtime kit's `build_act_launch` builds (TOOL-dWellOiledMachine-6
-# S11). Then it starts the supervisor of each build lease this node holds (S2, below). Everything it
+# S11). Then it starts the supervisor of each build lease this node holds (S2, below), and claims the
+# first row the runtime kit's pick lists for this node (TOOL-dWellOiledMachine-54, THE PICK below). Everything it
 # decides from is `--liveness`'s output: it never
 # re-derives `stale`, `pid-alive` or the terminal predicate, because a second spelling of any of
 # them is the two-answers class the driver's `--liveness` exists to remove.
@@ -1004,9 +1005,38 @@ run_reconcile() { # slug · epoch
   return 0
 }
 
+# THE PICK (TOOL-dWellOiledMachine-54 S4), once per tick after this node's own leases, under RUN_CLAIMS: the runtime
+# kit's `pick.py next --repo <root>` prints this project's claimable rows in the order this node takes them, each
+# `pick — <slug>/<unit|build> · <class> · offer <offer>`, and the tick claims the first it can through the driver,
+# `--lease take-over` for an `expired` row and `--lease acquire` for a fresh or released one. The acquisition is the
+# witness: its line is printed, and a refusal, a lost compare-and-swap among them, moves to the next row. Every
+# other line of the pick is printed as it came. `--dry-run` names the claim and takes none. A miss or a refused pick
+# prints its line and leaves the tick's exit as it was, as the journal prune's does.
+run_pick() {
+  local out rc line name cls rest verb kind slug sub said
+  [ "${RUN_CLAIMS:-off}" = on ] || return 0
+  resolve_runtime_kit pick.py || { echo "resume-tick: pick — not run · $RK_WHY" >&2; return 0; }
+  out=$("$RK_PY" "$RK_DIR/pick.py" next --repo "$ROOT" </dev/null 2>&1); rc=$?
+  printf '%s\n' "$out" | tr -d '\r'
+  [ "$rc" = 0 ] || return 0
+  while IFS= read -r line; do
+    line=${line%$'\r'}
+    case "$line" in "pick — set aside · "*|"pick — plan priority"*|"pick — none"*|"pick — refused"*) continue ;; "pick — "*) ;; *) continue ;; esac
+    rest=${line#"pick — "}; name=${rest%% · *}; rest=${rest#* · }; cls=${rest%% · *}
+    slug=${name%%/*}; sub=${name#*/}
+    [ "$cls" = expired ] && verb=take-over || verb=acquire
+    if [ "$sub" = build ]; then kind=build; sub=""; else kind=unit; fi
+    if [ "$DRY_RUN" = 1 ]; then echo "pick — would $verb $kind $slug${sub:+ $sub} (dry-run)"; return 0; fi
+    said=$(cd "$ROOT" && bash "$DRIVER" --lease "$verb" "$kind" "$slug" $sub </dev/null 2>&1) && { printf '%s\n' "$said" | grep -v '^unattended: NOTE' | tr -d '\r'; return 0; }
+    printf '%s\n' "$said" | grep -v '^unattended: NOTE' | tr -d '\r'
+  done <<< "$out"
+  return 0
+}
+
 scan_worktrees
 run_owner_items
 run_waits
 run_supervisors
+run_pick
 run_journal_prune
 exit 0

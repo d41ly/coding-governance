@@ -2162,12 +2162,43 @@ def resolve_role_model(slot, harness, root, kit_dir=None):
     value = read_policy_setting(f"roles.model.{slot}.{harness}", root)
     if value is not None:
         return value
+    return resolve_model_equivalent(slot, harness, kit_dir)
+
+
+def read_role_keys(slot, kit_dir=None):
+    """The front-matter keys of the role `slot`'s file in `kit_dir`, this file's own directory unless given;
+    RolesError, R8, where the role has no file."""
     kit = pathlib.Path(kit_dir) if kit_dir is not None else pathlib.Path(__file__).absolute().parent
     path = kit / "agents" / (slot + ".agent.md")
     if not path.is_file():
-        raise RolesError("%s: R8 — no role file, so the role %s declares no model" % (path.as_posix(), slot))
-    keys, _body = parse_front_matter(path.as_posix(), load_text(path))
-    return HARNESS_MODEL_EQUIVALENT[harness](keys.get("model"))
+        raise RolesError("%s: R8 — no role file for the role %s" % (path.as_posix(), slot))
+    return parse_front_matter(path.as_posix(), load_text(path))[0]
+
+
+def resolve_model_equivalent(slot, harness, kit_dir=None):
+    """The harness adapter's equivalent of the role `slot`'s declared `model` (TOOL-dWellOiledMachine-54 S6), no
+    policy read: RolesError for a harness with no adapter or a role with no file, None where it declares none."""
+    if harness not in HARNESS_MODEL_EQUIVALENT:
+        raise RolesError("the harness '%s' has no model adapter; the adapters are %s"
+                         % (harness, ", ".join(sorted(HARNESS_MODEL_EQUIVALENT))))
+    return HARNESS_MODEL_EQUIVALENT[harness](read_role_keys(slot, kit_dir).get("model"))
+
+
+#: A role's `hardware` value (TOOL-dWellOiledMachine-54 S5): `cpus=<n>, memory-gb=<n>`, each a positive integer.
+HARDWARE_RE = re.compile(r"cpus=([1-9][0-9]*), memory-gb=([1-9][0-9]*)")
+
+
+def parse_role_hardware(slot, kit_dir=None):
+    """`{"cpus": n, "memory-gb": n}` the role `slot` declares in its optional `hardware` key, {} where it declares
+    none (S5); RolesError naming the value where it is not `cpus=<n>, memory-gb=<n>`, each a positive integer."""
+    value = (read_role_keys(slot, kit_dir).get("hardware") or "").strip()
+    if not value:
+        return {}
+    m = HARDWARE_RE.fullmatch(value)
+    if not m:
+        raise RolesError("the role %s declares hardware %r, not `cpus=<n>, memory-gb=<n>` with each a positive "
+                         "integer" % (slot, value))
+    return {"cpus": int(m[1]), "memory-gb": int(m[2])}
 
 
 #: The credential classes a role reads a stored secret for (TOOL-dWellOiledMachine-56 S3); `oauth-shared`, the
@@ -2864,6 +2895,7 @@ def check_row_schema(kit_dir, name, keys):
 # ---- the act verbs and their fixture (TOOL-dWellOiledMachine-56 S4, S7) ---------------------------------
 ROLE_ACT_PLANTS = ("harness", "credential-role", "auth")
 ROLE_ACT_USAGE = ("usage: python roles_lib.py act <slot> | credential-check <slot> <ref> | "
+                  "model <slot> <harness> [--equivalent] | hardware <slot> | "
                   "--fixture --plant %s" % "|".join(ROLE_ACT_PLANTS))
 
 
@@ -2969,10 +3001,24 @@ def run_role_act_fixture(plant):
 def main(argv):
     """`act <slot>`: one `harness <name>` line per resolved harness, then one `credential <class> · <reference or
     ->` line per class; `credential-check <slot> <ref>`: silent, exit 0, or the refusal, exit 2; each exits 2
-    printing a RolesError. `--fixture --plant <case>`: S7's cases."""
+    printing a RolesError. `model <slot> <harness>`: the model `resolve_role_model` answers, and with
+    `--equivalent` the adapter's equivalent alone, reading no policy; exit 2 where none resolves
+    (TOOL-dWellOiledMachine-54 S6). `hardware <slot>`: `cpus=<n>, memory-gb=<n>` or `none` (S5).
+    `--fixture --plant <case>`: S7's cases."""
     import sys
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     try:
+        if argv[:1] == ["model"] and (len(argv) == 3 or argv[3:] == ["--equivalent"]):
+            got = (resolve_model_equivalent(argv[1], argv[2]) if len(argv) == 4
+                   else resolve_role_model(argv[1], argv[2], "."))
+            if got is None:
+                raise RolesError("the role %s declares no model, so %s has none for it" % (argv[1], argv[2]))
+            print(got)
+            return 0
+        if len(argv) == 2 and argv[0] == "hardware":
+            need = parse_role_hardware(argv[1])
+            print("cpus=%d, memory-gb=%d" % (need["cpus"], need["memory-gb"]) if need else "none")
+            return 0
         if len(argv) == 2 and argv[0] == "act":
             for name in resolve_role_harness(argv[1], "."):
                 print("harness %s" % name)

@@ -651,10 +651,11 @@ def validate(text, rows=None, census=None):
     the decoder's line, key "". Text that parses yields one per leaf its catalogue row refuses, by
     `check_value`, and one per leaf no row matches, each at the line `derive_key_line` finds, then the
     `[budgets]` table's own rule, `budgets.check_budgets` over the cap census `census`, the working
-    directory's by default (TOOL-dGroundRules-9). Only for a file holding a top-level `presets` table,
+    directory's by default (TOOL-dGroundRules-9), then, for every file, the role models' rule,
+    `presets.check_role_models` (TOOL-dWellOiledMachine-54 S6). Only for a file holding a top-level `presets` table,
     a repository's declared presets, the presets' rule follows, `presets.check_repo_presets`, which
     then judges the `preset` leaf too, admitting a declared name; a file without the table is judged as
-    before it, and one holding it where `presets.py` does not import is one problem naming that module
+    before it. Where `presets.py` does not import, that is one problem naming the module, for every file
     (KICK-dKeptSession-1 S3, §8 F9). No pair rule runs here (§8 F10). `rows` is `load_catalogue`'s,
     this kit's by default. The module's one judge of a policy file."""
     text = derive_bomless_text(text)
@@ -672,15 +673,16 @@ def validate(text, rows=None, census=None):
             out.append(Problem(derive_key_line(text, segs), render_dotted(segs), why))
     import budgets  # the caps module beside this file; it imports this one, so never at the top
     out += budgets.check_budgets(doc, text, census)
+    try:
+        import presets  # the presets' module beside this file, imported alike, for every file (TOOL-dWellOiledMachine-54 S6)
+    except ImportError as exc:
+        first = next(iter(doc[PRESETS_TABLE]), None) if declares and isinstance(doc[PRESETS_TABLE], dict) else None
+        at = derive_key_line(text, (PRESETS_TABLE,) + ((first,) if first is not None else ())) if declares else 0
+        return out + [Problem(at, PRESETS_TABLE, f"presets.py, the presets' and the role models' rule, does not "
+                                                 f"import beside {(KIT / 'policy.py').as_posix()}: {exc}")]
+    out += presets.check_role_models(doc, text)
     if not declares:
         return out
-    try:
-        import presets  # the presets' module beside this file, imported alike, and only for a file declaring one
-    except ImportError as exc:
-        first = next(iter(doc[PRESETS_TABLE]), None) if isinstance(doc[PRESETS_TABLE], dict) else None
-        at = derive_key_line(text, (PRESETS_TABLE,) + ((first,) if first is not None else ()))
-        return out + [Problem(at, PRESETS_TABLE, f"the file declares presets and presets.py, their rule, does not "
-                                                 f"import beside {(KIT / 'policy.py').as_posix()}: {exc}")]
     return out + presets.check_repo_presets(doc, text, rows)
 
 

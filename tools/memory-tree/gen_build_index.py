@@ -10,6 +10,7 @@
     python <prefix>/memory-tree/gen_build_index.py --survey        # the canon over every README, never fails
     python <prefix>/memory-tree/gen_build_index.py --doctor <slug> # every failing rule for one build folder
     python <prefix>/memory-tree/gen_build_index.py --latest-records <slug>  # the newest bound record of each base kind
+    python <prefix>/memory-tree/gen_build_index.py --units         # every build's units, status and order, read-only
     python <prefix>/memory-tree/gen_build_index.py --new-spec <ID> --tier <1|2>  # forwarded to `gov_record.py new spec`
     python <prefix>/memory-tree/gen_build_index.py --print-relations  # every README relation edge and its state
     python <prefix>/memory-tree/gen_build_index.py --print-front-matter-findings  # each README key the schema refuses
@@ -1016,6 +1017,37 @@ def cmd_latest_records(root: str, conf: dict, slug: str) -> int:
             newest[kind] = rel
     for kind in sorted(newest):
         print(f"{kind} {newest[kind]}")
+    return 0
+
+
+def cmd_units(root: str, conf: dict) -> int:
+    """READ-ONLY (TOOL-dWellOiledMachine-54 §8 F5): over `collect`, one `<slug> · <unit id> · <status> · <order>`
+    line per unit, its derived status and its header `order` (`-` where it carries none), and per build one
+    `<slug> · opened · <date>` line, its README's `opened:`, and one `<slug> · stream · <name> · <unit id> ·
+    <order>` line per unit of its newest stream-plan record (TOOL-dTotalRecall-25) that `check_stream_plan`
+    finds no red in, so the runtime kit's discovery reads every build from one process. A build whose
+    README is a filing home is not a build and prints nothing. WHAT THIS DOES NOT CHECK: a plan's units
+    against the build's `ids:`, the stream-plan grade's own job."""
+    import tomllib  # noqa: PLC0415 — read only where a plan is parsed
+    import contextlib  # noqa: PLC0415
+    import record_kinds   # the kind grader beside this file; it imports this module, so never at the top
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    with contextlib.redirect_stdout(sys.stderr):   # collect's own notes are no unit line
+        builds = collect(root, conf)
+    for b in builds:
+        slug = b["slug"]
+        print(f"{slug} · opened · {b['fm'].get('opened') or '-'}")
+        for u in b["units"]:
+            print(f"{slug} · {u['id']} · {u.get('status') or '-'} · {u.get('order') or '-'}")
+        plans = sorted((p for p in b["docs"] if re.search(r"/build/[^/]*-stream-plan-[0-9]+\.md$", p)),
+                       key=os.path.basename)
+        text = read_text_or_none(os.path.join(root, plans[-1]))[0] if plans else None
+        fence = record_kinds.TOML_FENCE_RE.search(text) if text else None
+        if fence is None or record_kinds.check_stream_plan(text):
+            continue
+        for stream in tomllib.loads(fence.group(1))["stream"]:
+            for unit in stream["units"]:
+                print(f"{slug} · stream · {stream['name']} · {unit['id']} · {unit['order']}")
     return 0
 
 
@@ -11488,14 +11520,14 @@ def main(argv: list) -> int:
                     "--check-asbuilt",
                     "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
                     "--check-coverage", "--print-front-matter", "--print-typed-derived", "--print-relations",
-                    "--print-front-matter-findings", "--latest-records"):
+                    "--print-front-matter-findings", "--latest-records", "--units"):
         print("usage: gen_build_index.py "
               "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
               "--check-asbuilt [--staged]|"
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
-              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|"
+              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|"
               "--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
@@ -11551,6 +11583,17 @@ def main(argv: list) -> int:
             return 2
         try:
             return cmd_latest_records(root, conf, argv[2])
+        except Problem as exc:
+            print(f"build-index: {exc}", file=sys.stderr)
+            return 2
+    # `--units` (TOOL-dWellOiledMachine-54 §8 F5): its stdout is a value the runtime kit's discovery parses, so a
+    # refusal goes to stderr, exit 2.
+    if mode == "--units":
+        if len(argv) != 2:
+            print("usage: gen_build_index.py --units", file=sys.stderr)
+            return 2
+        try:
+            return cmd_units(root, conf)
         except Problem as exc:
             print(f"build-index: {exc}", file=sys.stderr)
             return 2

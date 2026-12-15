@@ -257,6 +257,29 @@ that count when it runs, as it did before presets existed.
   python <prefix>/playbook/core.py new preset <name> --from <preset>
   ```
 
+### A role on a harness with no model
+
+Every policy file is checked for this, whether or not it declares presets. When `roles.harness.<role>`
+names a harness, that harness needs a model for the role: either your file sets
+`roles.model.<role>.<harness>`, or the harness adapter has an equivalent of the role's declared model.
+Today only `claude-code` has an adapter equivalent. The check reads the value from the file being checked,
+so a model key you add in the same change counts. A harness with neither is refused at the set's line:
+
+```text
+policy: refused · .governance/policy.toml:1 · roles.harness.gov-builder: roles.harness.gov-builder names codex, which has no model for gov-builder; set roles.model.gov-builder.codex
+```
+
+Set the key it names and the file passes:
+
+```toml
+roles.harness.gov-builder = ["claude-code", "codex"]
+roles.model.gov-builder.codex = "gpt-5"
+```
+
+The roles kit answers the equivalent with `roles_lib.py model <role> <harness> --equivalent`. That
+command reads no policy, and a harness with no adapter exits 2. Without the flag, `model` prints the
+model the role runs on that harness, your policy key first.
+
 ## Install
 
 `bash tools/policy/adopt-policy.sh --scaffold --preset <name> --target <repo>` starts the policy file in another <!-- usage: script:tools/policy/adopt-policy.sh dfdfbe12 -->

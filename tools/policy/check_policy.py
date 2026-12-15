@@ -7381,6 +7381,26 @@ def run_presets_repo(name):
     return print_checks(name, checks)
 
 
+def run_role_models(name):
+    """`role-models` (TOOL-dWellOiledMachine-54 AC6): a file setting `roles.harness.gov-builder` to `claude-code`
+    and `codex` with no `roles.model.gov-builder.codex`, and no `presets` table, is refused at line 1 naming the
+    set, `codex` and the key to set; with `roles.model.gov-builder.codex = "gpt-5"` it is valid."""
+    two = 'roles.harness.gov-builder = ["claude-code", "codex"]\n'
+    cases = (("no-model", two, 2, f"{POLICY_REL}:1 · roles.harness.gov-builder: roles.harness.gov-builder names codex, "
+                                  "which has no model for gov-builder; set roles.model.gov-builder.codex"),
+             ("model-set", two + 'roles.model.gov-builder.codex = "gpt-5"\n', 0, "is valid"))
+    t = Path(tempfile.mkdtemp(prefix="pol-"))
+    checks = []
+    try:
+        for scenario, text, want, needle in cases:
+            repo = build_reader_repo(t / scenario, text)
+            checks.append(check_get(scenario, repo, [], lambda rc, o, e, want=want, needle=needle: rc == want and (
+                needle in o if want == 0 else needle in e), verb="check"))
+    finally:
+        remove_repo(t)
+    return print_checks(name, checks)
+
+
 def derive_preset_overrides(name, n):
     """`n` top-level dotted assignments, each moving one key of the shipped preset `name` off its value
     to another member of the key's closed list, sorted by key, no key a prefix of another; fewer
@@ -7865,6 +7885,7 @@ CASES = [
     ("presets-derived", None, run_presets_derived),  # the derived-default rows (KICK-dKeptSession-33): five store plants
     ("presets-pairs", None, run_presets_pairs),  # a pair broken in a preset and over a repository's override
     ("presets-repo", None, run_presets_repo),  # a repository preset admitted and refused
+    ("role-models", None, run_role_models),  # a role set to a harness with no model, refused and admitted (TOOL-dWellOiledMachine-54)
     ("presets-core-only", None, run_presets_core_only),  # the load over a core-only register, and its two planted loaders
     ("preset-diff", None, run_preset_diff),  # the preset and its differing keys, three forms (KICK-dKeptSession-3)
     ("scaffold-preset", None, run_scaffold_preset),  # each shipped preset's scaffold reads its preset (KICK-dKeptSession-32)

@@ -2204,6 +2204,63 @@ lease's holder and for each `Decided:` trailer the merge brought in, before its 
 `integrate — refused · holder-scope · <sha8>`. Neither merges: rewrite the unit branch without that commit and
 integrate again.
 
+## Discovery and the pick: what a node claims next
+
+Each tick, after it has looked after its own leases, `resume-tick.sh` asks the pick what this node should claim
+next, and claims the first row it can. This runs only when `RUN_CLAIMS` is `on`. You can ask the same question by
+hand:
+
+```text
+python <this kit>/pick.py next --repo <root>
+pick — plan priority: stand-in
+pick — set aside · fxPick/TOOL-fxPick-2 · harness
+pick — gyPick/build · released · offer -
+pick — gyPick/TOOL-gyPick-4 · fresh · offer -
+```
+
+**What is claimable.** Discovery reads this repository's own leases, through the driver's `--claims`, and every
+build's units, through the index's `gen_build_index.py --units`. A row is one of these:
+
+- a unit whose spec is `SPECCED` or `INPROGRESS` and has no lease, which is `fresh`;
+- a unit lease or build lease released as a hand-over, which is `released`;
+- a lease whose holder stopped beating past `leases.expiry-hours`, which is `expired`.
+
+A lease that is `landed`, `aborted` or `withdrawn` is never a row, and neither is its unit. A live or held lease
+leaves its unit out too. A whole build is left out when its loop state is `parked`, or when a parent it depends on
+still holds it back. That comes from the loop kit's `position.py <slug> --json`, read once per build and bounded at
+600 seconds; a build whose position does not read contributes nothing.
+
+**The three filters.** First, a row is set aside, and printed `pick — set aside · <slug>/<unit> · <why>`, when
+some role its work needs cannot run on this node:
+
+- `harness`: none of the role's harnesses, `roles.harness.<role>`, is a `[[harness]]` in your node profile;
+- `model`: no harness you have gives the role a model;
+- `hardware`: the role declares `hardware: cpus=<n>, memory-gb=<n>` in its role file and your profile's
+  `[hardware]` holds less.
+
+The roles are those of every workflow from `build` on in the loop's order, so a node that can start a unit
+but not run its closing review does not take it. Second, a unit a recorded stream plan names waits until every
+lower-order unit of its stream is closed or leased. Third, the order below.
+
+**The order.** Plan priority comes first. Until Plan's ranking lands, every build has the same priority, so the
+pick prints `pick — plan priority: stand-in`. Released and expired leases come next, oldest first. Fresh units
+follow, ordered by their build's `opened:` date and then their `order`.
+
+**The spread start.** Two nodes reading the same list would both claim its head. So the fresh units that share the
+head's priority are rotated by a number from your fleet tag: the first eight hex digits of its SHA-256, modulo how
+many there are. Node `a` and node `b` start at different units. Released work is not rotated, so it is still
+taken oldest first.
+
+**What an offer may do.** A row whose `offer` names your node, or your node and a session, moves to the front. An
+offer only reorders. It never brings back a row the filters set aside. No verb prints a lease's offer yet (ask
+TOOL-dPlacedRequest-112), so today every row reads `offer -` and nothing moves.
+
+**The claim.** The tick claims the first row with `--lease acquire`, or `--lease take-over` for an `expired` row,
+and prints the lease line, such as `lease — gyPick/build · take · epoch 2`. If the claim is refused, because
+another node won it first, the tick tries the next row. `--dry-run` prints `pick — would acquire ...` and claims
+nothing. Your profile must read: an absent or invalid profile prints `pick — refused · profile <state>` and the
+tick claims nothing.
+
 ## Commit keys: the `Gov-*` trailers, `trace.identity` and `commits.edge-check`
 
 Every commit made under a binding names it in four trailers, written in this order beside `Pass:` and
