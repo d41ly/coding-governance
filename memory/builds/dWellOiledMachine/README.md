@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 148 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 148 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -236,7 +236,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-41 — a unit of a leased build offered at placement to another session or node as `build.unit-holders` says, its holder driving only that unit's passes on its own branch](spec/2026-10-26-spec-TOOL-dWellOiledMachine-41.md) | 50 | 2 | CLOSED | rev-8 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-54 — discovery and the pick: one read of a project's claimable ready set, a pure replaceable pick filtered by the node profile, and the preset check refusing a harness with no model](spec/2026-10-26-spec-TOOL-dWellOiledMachine-54.md) | 51 | 2 | CLOSED | rev-8 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-42 — `gov-session` retired with an upgrade step: a hand-off becomes an `intake` message or a unit offered at placement, every reader re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md) | 52 | 2 | CLOSED | rev-4 | 2026-12-15 |
-| [TOOL-dWellOiledMachine-990 — the unattended driver's `--exhausted <slug> --by spend-cap`: a build ended as `flow.on-exhausted` says while rework budget remains](spec/2026-12-15-spec-TOOL-dWellOiledMachine-990.md) | 53 | 2 | SPECCED | rev-1 | 2026-12-15 |
+| [TOOL-dWellOiledMachine-990 — the unattended driver's `--exhausted <slug> --by spend-cap`: a build ended as `flow.on-exhausted` says while rework budget remains](spec/2026-12-15-spec-TOOL-dWellOiledMachine-990.md) | 53 | 2 | CLOSED | rev-1 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says](spec/2026-10-26-spec-TOOL-dWellOiledMachine-51.md) | 54 | 2 | DEFERRED | rev-7 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-65 — the stall journal line carries the limit's reset, and the limit hold reads it there](spec/2026-10-27-spec-TOOL-dWellOiledMachine-65.md) | 54 | 2 | CLOSED | rev-5 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice](spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md) | 55 | 2 | DEFERRED | rev-8 | 2026-12-14 |
@@ -296,7 +296,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 704 bound to this build, across 4 record folder(s).
+Records: 705 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -471,7 +471,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-15-build-TOOL-dWellOiledMachine-42-widen-47.md`, `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-46.md` and 45 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md` and 89 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-990-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md` and 90 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

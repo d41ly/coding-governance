@@ -2326,7 +2326,7 @@ the budget:
 
 No ending raises `flow.rework-budget`: raising it stays yours.
 
-- **See the ending:** `python tools/loop/budget.py ending --build <slug> [--explain]` runs at your repository's top <!-- usage: script:tools/loop/budget.py#ending f7f47c38 -->
+- **See the ending:** `python tools/loop/budget.py ending --build <slug> [--explain]` runs at your repository's top <!-- usage: script:tools/loop/budget.py#ending be424d72 -->
   level and prints `loop: budget · ending · <ending|none> · <open|unfrozen|spent> <spent>/<total> ·
   open <ids|none> · disposed <word|unrecorded>`, exit 0. The ending is `none` until the budget is
   spent, the ids are the units whose status is neither `CLOSED` nor `WONTDO`, and `disposed` is the
@@ -2335,7 +2335,8 @@ No ending raises `flow.rework-budget`: raising it stays yours.
   <.unattended.conf|.memory-tree.conf|default>`, the records root and the conf it came from, then one
   `loop: budget · read <path>` line per file the rows were taken from, or `loop: budget · read none`,
   then one `loop: budget · no draw id · <row>` line per draw row written before draw ids, each counted as
-  its own draw, so a count of zero read under the wrong root shows where it looked.
+  its own draw, so a count of zero read under the wrong root shows where it looked. With `--any-state`
+  the ending is the one `flow.on-exhausted` derives whatever the budget's state, never `none`.
 
 - **See the state:** `python tools/loop/budget.py state --build <slug>` runs at your repository's top <!-- usage: script:tools/loop/budget.py#state 7be78ec8 -->
   level and prints one line, the budget's state and nothing else: `open <spent>/<total>` once it is
@@ -2343,13 +2344,15 @@ No ending raises `flow.rework-budget`: raising it stays yours.
   exit 0. It refuses as `origin` does, exit 2. Your build's card shows the same line as its `budget —`
   pointer.
 
-- **End a spent build:** `bash tools/unattended/unattended.sh --exhausted <slug>` records the ending <!-- usage: verb:unattended.sh:--exhausted 40c08fe9 -->
+- **End a spent build:** `bash tools/unattended/unattended.sh --exhausted <slug>` records the ending <!-- usage: verb:unattended.sh:--exhausted 4241e6f7 -->
   once, as a `decision` row the wrap-up shows you, and prints what comes next: `close-incomplete`
   files each open unit with `--rescope <slug> --act defer` and then runs `--abort <slug> --code
   budget-exhausted`, which is refused while an open unit has no deferral; `park-for-owner` hands off
   with `--handoff <slug> --code owner-decision`; `land-green` and `descope` go on to `--close`. A second
   call prints the recorded ending and writes nothing, and a budget not yet spent is refused. Once the
-  budget is spent, a refused review round or dispatch tells the run to call it.
+  budget is spent, a refused review round or dispatch tells the run to call it. `--exhausted <slug>
+  --by spend-cap` records the ending while rework budget remains, its row ending ` · cause spend-cap`,
+  and the spend-cap check calls it once the cap is reached. Any other cause is refused, writing nothing.
 
 A parked build resumes only after you record a disposition of its exhaustion item, `continue` to go
 on, or `none`, after which the run ends it through the same abort:

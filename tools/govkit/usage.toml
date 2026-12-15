@@ -618,7 +618,7 @@ id = "script:{prefix}/loop/budget.py#ending"
 shape = "verb"
 entry = "{prefix}/loop/budget.py"
 verb = "ending"
-flags = ["--build=", "--explain"]
+flags = ["--build=", "--explain", "--any-state"]
 
 [[usage]]
 id = "script:{prefix}/loop/budget.py#state"

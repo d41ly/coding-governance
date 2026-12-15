@@ -9512,6 +9512,36 @@ hit "$out" "the build's ending is close-incomplete, and only the owner raises fl
 same "a dispatch the budget refused wrote nothing" "$(grep -c ' ARCH-tRun-1 · reason src/rb.sh' memory/builds/tRun/RUN.md)" "1"
 reset_tree
 
+# ---- TOOL-dWellOiledMachine-990: driver-exhausted-by. `--by` ends a build while rework budget remains: a cause
+# ---- outside the closed set is refused in `fail 37` writing nothing, `--by spend-cap` parks ONE exhaustion row
+# ---- ending ` · cause spend-cap` under the default budget, and a module that does not answer, its
+# ---- flow.on-exhausted outside the three, is refused writing nothing. Against the base driver `--by` is
+# ---- ignored, so each call meets the bare form's refusal and no row names a cause.
+bcopen; crdrop
+printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+fixture; before=$(sum)
+out=$(run --exhausted tRun --by lap); rc=$?
+same "an unknown --by exits 1" "$rc" "1"
+hit "$out" "UNATTENDED check 37 FAILED — --exhausted names a cause outside the closed set, so nothing is recorded; legal causes: spend-cap, and the call named lap"
+same "an unknown --by wrote nothing" "$(sum)" "$before"
+out=$(run --exhausted tRun --by spend-cap); rc=$?
+same "--by spend-cap under the default budget exits 0" "$rc" "0"
+hit "$out" " · cause spend-cap"
+same "--by spend-cap parks one row naming its cause" "$(grep -c ' decision · item flow.on-exhausted · reason ending .* · cause spend-cap$' memory/builds/tRun/RUN.md)" "1"
+reset_tree
+bcopen; crdrop
+printf '# ARCH-tRun-1 — the unit\n\n**Status:** SPECCED · rev-1 · 2026-08-20 · node a · Tier-1 · base 0123abcd\n\n## 2. Scope (IN)\n\n- s\n\n## 6. Acceptance criteria\n\n- AC1 observable.\n\n## 7. Gates\n\n- g\n' > memory/builds/tRun/spec/one.md
+# the refusal committed first, since an invalid file otherwise reads its last valid revision
+printf '\n[policy-file]\non-invalid = "refuse"\n' >> .governance/policy.toml
+fixture
+printf '\n[flow]\non-exhausted = "lap"\n' >> .governance/policy.toml
+fixture; before=$(sum)
+out=$(run --exhausted tRun --by spend-cap); rc=$?
+same "--by spend-cap over a module that does not answer exits 1" "$rc" "1"
+hit "$out" "UNATTENDED check 37 FAILED — --exhausted records nothing for a cause outside the rework budget, because budget.py ending --any-state does not answer"
+same "--by spend-cap over a module that does not answer wrote nothing" "$(sum)" "$before"
+reset_tree
+
 # ---- TOOL-aBatchedMinors-2: THE CLOSING REVIEW PROMOTES EVERY FINDING, and its exit COUNTS them. The
 # ---- owner ruled on 2026-10-04 that a closing diff review's mediums and lows are promoted too,
 # ---- batched into one unit or two, so the slug subject's terminal round records the highs and

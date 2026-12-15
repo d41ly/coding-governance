@@ -457,7 +457,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   then `--handoff --code owner-decision`, the row its parked decision; `land-green` and `descope` go on
   to `--close`, a descope first deferring each open unit against an ask. It prints that only the owner
   raises `flow.rework-budget`. A standing exhaustion row is printed and nothing is written, and a
-  budget that is not spent, or a module that does not answer, is refused writing nothing. Once the
+  budget that is not spent, or a module that does not answer, is refused writing nothing.
+  `--exhausted <slug> --by spend-cap` ends the build while rework budget remains
+  (TOOL-dWellOiledMachine-990): it reads `budget.py ending --any-state`, skips the spent test, and
+  parks the same row with a last field ` · cause spend-cap`, the cause the spend-cap check named; a
+  `--by` that is empty or outside the closed set `spend-cap` is refused in fail 37 writing nothing. Once the
   budget is spent, a refused round or dispatch names `--exhausted <slug>`, or the recorded ending once
   the row stands. A hold under `owner-decision` whose exhaustion row reads `park-for-owner` is refused
   by `--resume` until the owner's newest disposition record of the item `flow.on-exhausted` names reads

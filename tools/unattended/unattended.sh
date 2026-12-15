@@ -26,7 +26,7 @@
 #   unattended.sh --trigger <slug> --subject <s> --cause owed|opt-in|recommendation|placement [--pin <path>]...   # fire a review: print its call's pin, trigger and review policy
 #   unattended.sh --recommend <slug> --stage <s> [--reason <text> --verdict review|no-review]   # score a stage exit's review, or record its role's reason
 #   unattended.sh --fix-pass <slug> --unit <id> --reds <N>   # record one fix pass against a unit's acceptance, N its criteria still red
-#   unattended.sh --exhausted <slug>                       # end a build whose rework budget is spent: park its ending, print its act
+#   unattended.sh --exhausted <slug> [--by <cause>]        # end a build whose rework budget is spent, or with --by spend-cap one its spend cap ended: park its ending, print its act
 #   unattended.sh --abort <slug> --reason <text>           # end it, with the reason on the record
 #   unattended.sh --hold <slug> --code <c> --until <cond> --reason <text> --reaped <id>|--keepalive-unreachable <node> [--pending-run <runId>]
 #   unattended.sh --handoff <slug> --code owner-landing|owner-decision --reason <text> --reaped <id>|--keepalive-unreachable <node>   # HELD for an owner to land or decide
@@ -941,7 +941,7 @@ PLAN_PATHS=""
 PLAN_ASKS=""
 RV_SUBJECT=""; RV_BLOCKERS=""; RV_DISPOSITION=""; RV_HIGHS=""; RV_MINORS=""; RV_FOLDED=""; RV_PROMOTED=""
 RV_RHIGHS=""; RV_RMINORS=""; FP_REDS=""
-TR_CAUSE=""; TR_PINS=(); RC_STAGE=""
+TR_CAUSE=""; TR_PINS=(); RC_STAGE=""; EX_BY=""; EX_BY_SET=""
 M="$MEMORY_ROOT"
 # SHARED_RECORDS's DEFAULT IS RESOLVED HERE, not in the block above, because it is expressed in terms
 # of MEMORY_ROOT and the conf is what sets that. Computed before the source it baked in this kit's own
@@ -1271,6 +1271,9 @@ REVIEW_BLOCKS_DEFAULT="every-review"
 # THE CAUSES A REVIEW FIRES ON (TOOL-dDeclaredLoop-20 S2), the closed set `--trigger --cause` takes and
 # `tier2-review.js` checks as `TRIGGERS`: owed by the method, an opt-in, a recommendation, a placement.
 TRIGGER_CAUSES="owed opt-in recommendation placement"
+# THE CAUSES A BUILD ENDS ON WHILE REWORK BUDGET REMAINS (TOOL-dWellOiledMachine-990 S1), the closed set
+# `--exhausted --by` takes: the spend cap, whose check calls the form once it reports the cap reached.
+EXHAUSTED_CAUSES="spend-cap"
 # THE CHAIN RECORD'S GRAMMAR, ONE SPELLING EACH (TOOL-dFoldedAudit-15 S22): `_ids_of`, `write_chain_round`
 # and `derive_chain_verdict` read these, the awk through `-v` and dynamic regexes. Which two severities
 # are major stays in that awk, because it asks a different question from which four exist.
@@ -9899,10 +9902,10 @@ read_exhausted_row() { # run-state file -> sets _ex_row to the newest exhaustion
   _ex_row=$(grep -E '^[0-9][0-9-]*T[0-9:]*Z decision · item flow[.]on-exhausted · reason ending ' "$1" 2>/dev/null | tail -n 1)
   _ex_row=${_ex_row#* · reason ending }; _ex_row=${_ex_row%% *}; _ex_row=${_ex_row%$'\r'}
 }
-read_exhausted_ending() { # slug -> sets _ex_end _ex_state _ex_open _ex_disp and _ex_why from the ending line; 1 where the module does not answer
+read_exhausted_ending() { # slug · [--any-state] -> sets _ex_end _ex_state _ex_open _ex_disp and _ex_why from the ending line; 1 where the module does not answer
   local _el
   _ex_end=""; _ex_state=""; _ex_open=""; _ex_disp=""
-  run_budget_verb ending "--build=$1"
+  run_budget_verb ending "--build=$1" ${2:+"$2"}
   _ex_why=$_bd_why
   [ "$_bd_rc" = 0 ] || return 1
   case "$_bd_why" in "loop: budget · ending · "*" · open "*" · disposed "*) ;; *) return 1 ;; esac
@@ -9913,26 +9916,42 @@ read_exhausted_ending() { # slug -> sets _ex_end _ex_state _ex_open _ex_disp and
   [ "$_ex_open" != none ] || _ex_open=""
   return 0
 }
-run_exhausted() { # slug
-  local slug="$1" rel _xe
+run_exhausted() { # slug · [--by given · its value]
+  local slug="$1" bset="${2:-}" by="${3:-}" rel _xe _xc="" _xok=""
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to end on a spent rework budget" || return 1
   refuse_if_terminal "$rel" --exhausted || return 1
+  # THE CAUSE (TOOL-dWellOiledMachine-990 S2), tested before the standing row, so an unknown cause is refused
+  # whether or not a row stands; a value with a character outside [a-z-] never matches, as run_trigger's.
+  if [ -n "$bset" ]; then
+    case "$by" in ''|*[!a-z-]*) ;; *) case " $EXHAUSTED_CAUSES " in *" $by "*) _xok=1 ;; esac ;; esac
+    if [ -z "$_xok" ]; then
+      fail 37 "--exhausted names a cause outside the closed set, so nothing is recorded; legal causes: $EXHAUSTED_CAUSES, and the call named $by"
+      return 1
+    fi
+    _xc=" · cause $by"
+  fi
   # A STANDING ROW is printed and nothing is written: the first ending stands, a second exhaustion after the
-  # owner's raise included.
+  # owner's raise included, and a `--by` call after either.
   read_exhausted_row "$rel"; _xe=$_ex_row
   if [ -n "$_xe" ]; then
     echo "unattended: the build's ending is already recorded, unchanged — $_xe"
   else
-    if ! read_exhausted_ending "$slug" || [ "${_ex_state%% *}" != spent ]; then
+    if [ -n "$bset" ]; then
+      # a cause outside the rework budget skips the spent-state test, and the ending is read in any state
+      if ! read_exhausted_ending "$slug" --any-state; then
+        fail 37 "--exhausted records nothing for a cause outside the rework budget, because budget.py ending --any-state does not answer: $_ex_why"
+        return 1
+      fi
+    elif ! read_exhausted_ending "$slug" || [ "${_ex_state%% *}" != spent ]; then
       fail 37 "--exhausted ends a build only once its rework budget is spent, and budget.py ending reads otherwise or does not answer, so nothing is recorded: $_ex_why"
       return 1
     fi
     _xe=$_ex_end
-    park "$rel" decision flow.on-exhausted "ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}" || return 1
+    park "$rel" decision flow.on-exhausted "ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}$_xc" || return 1
     stage_or_fail "$rel" || return 1
-    echo "unattended: exhausted — ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}"
+    echo "unattended: exhausted — ending $_xe · spent ${_ex_state#* } · open ${_ex_open:-none}$_xc"
   fi
   case "$_xe" in
     close-incomplete) echo "unattended: next — file each open unit with --rescope $slug --act defer --item <id> --reason <text>, attest keepalive-reaped and parked-decisions-surfaced, then --abort $slug --code budget-exhausted --reason <text>" ;;
@@ -20758,6 +20777,8 @@ while [ $# -gt 0 ]; do
     --round-minors) RV_RMINORS="${2:-}"; shift 2 || shift ;;
     --reds)         FP_REDS="${2:-}"; shift 2 || shift ;;
     --cause)        TR_CAUSE="${2:-}"; shift 2 || shift ;;
+    # SET is recorded apart from the value, as --fix-of's, so `--by` with an empty value meets the closed set.
+    --by)           EX_BY="${2:-}"; EX_BY_SET=1; shift 2 || shift ;;
     --stage)        RC_STAGE="${2:-}"; shift 2 || shift ;;
     --pin)          TR_PINS+=("${2:-}"); shift 2 || shift ;;
     --audited)     RR_AUDITED="${2:-}"; shift 2 || shift ;;
@@ -21104,7 +21125,7 @@ case "$VERB" in
   --trigger)   run_trigger "$SLUG" "$RV_SUBJECT" "$TR_CAUSE" ${TR_PINS[@]+"${TR_PINS[@]}"} ;;
   --recommend) run_recommend "$SLUG" "$RC_STAGE" "$REASON" "$VERDICT" ;;
   --fix-pass)  run_fix_pass "$SLUG" "$BR_UNIT" "$FP_REDS" ;;
-  --exhausted) run_exhausted "$SLUG" ;;
+  --exhausted) run_exhausted "$SLUG" "$EX_BY_SET" "$EX_BY" ;;
   --attest)    verb_attest "$SLUG" "$PK_ITEM" "$AT_VALUE" ;;
   --record-piece) verb_record_piece "$SLUG" "$RP_PATH" "$RP_LEG" "$VERDICT" ;;
   --record-set)   verb_record_set "$SLUG" "$RP_LEG" "$VERDICT" ;;

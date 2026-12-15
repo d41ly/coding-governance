@@ -5,7 +5,7 @@
     python budget.py draw --request <key> | --request-text <file> --rows <file> --cause <cause> --item <item>
     python budget.py value
     python budget.py target --build <slug> --item <item>
-    python budget.py ending --build <slug> [--explain]
+    python budget.py ending --build <slug> [--explain] [--any-state]
     python budget.py origin --build <slug>
     python budget.py state --build <slug>
     python budget.py --fixture --plant <case>
@@ -98,7 +98,9 @@ the unattended driver reads after a round's draw (TOOL-dDeclaredLoop-32); it dra
 `loop: budget · ending · <ending|none> · <open|unfrozen|spent> <spent>/<total> · open <ids|none> ·
 disposed <word|unrecorded>`, exit 0, the ending `derive_ending`'s where the state is `spent` and `none`
 otherwise, the ids the units whose status is neither `CLOSED` nor `WONTDO`; the unattended driver's
-`--exhausted` reads it. With `--explain` it prints first `loop: budget · root <root> · from
+`--exhausted` reads it. With `--any-state` the ending is `derive_ending`'s whatever the state, which
+`--exhausted --by spend-cap` reads to end a build while rework budget remains
+(TOOL-dWellOiledMachine-990). With `--explain` it prints first `loop: budget · root <root> · from
 <.unattended.conf|.memory-tree.conf|default>`, the pair `resolve_memory_root_source` answers, then one
 `loop: budget · read <path>` line per entry of `read_budget_rows`' `read`, or `loop: budget · read none`,
 then one `loop: budget · no draw id · <row>` line per draw row read with no draw id, which counts as its
@@ -215,6 +217,8 @@ PLANTS = {"mint-each-lap": "frozen at two units, a unit minted and fix-pass draw
                     "then the default value",
           "driver-exhausted": "the driver's --exhausted unspent, then spent under close-incomplete with one unit "
                               "open: the rounds, the dispatches and the budget-exhausted abort",
+          "driver-exhausted-by": "the driver's --exhausted --by over an open budget: the bare form and an unknown "
+                                 "cause refused, spend-cap parked once, then a fresh plant under on-exhausted = lap",
           "unattended-root": "the build moved under records, the driver's conf naming MEMORY_ROOT=records and the "
                              "memory tree's conf none, two draws",
           "confs-disagree": "the driver's conf naming MEMORY_ROOT=records beside the memory tree's memory, one draw",
@@ -474,11 +478,12 @@ def derive_ending(value, units):
     return "descope" if CLOSED in counted else "close-incomplete"
 
 
-def read_ending(build, root, held=None):
+def read_ending(build, root, held=None, any_state=False):
     """The ending line of `build` at HEAD of `root`: `loop: budget · ending · <ending|none> · <state word>
     <spent>/<total> · open <ids|none> · disposed <word|unrecorded>`; `held`, what `read_budget_rows`
-    answered where the caller read it, else a fresh read. ValueError on a value or a row the grammar
-    refuses; LookupError where a kit does not resolve."""
+    answered where the caller read it, else a fresh read; `any_state`, the ending `derive_ending`'s in
+    every state rather than only a spent one. ValueError on a value or a row the grammar refuses;
+    LookupError where a kit does not resolve."""
     root = pathlib.Path(root)
     held = read_budget_rows(build, root) if held is None else held
     state = budget_state(build, root, held).split(" ", 1)[0]
@@ -488,7 +493,7 @@ def read_ending(build, root, held=None):
     except policy.Refusal as e:
         raise ValueError("%s does not resolve at HEAD: %s" % (ENDING_KEY, e)) from None
     units = dict(read_build_specs(build, root))
-    ending = derive_ending(value, units) if state == "spent" else "none"
+    ending = derive_ending(value, units) if any_state or state == "spent" else "none"
     opened = [uid for uid, status in units.items() if status not in (CLOSED, WONTDO)]
     disposed = read_disposition_release(root, build, EXHAUSTED_ITEM, ())
     return "%s: budget · ending · %s · %s %d/%d · open %s · disposed %s" % (
@@ -968,17 +973,23 @@ def run_budget_plant(case):
             plant and `run_driver`; the misses."""
             from position import FX_IDS, FX_SLUG, run_driver, write_position_plant
             root = next((d for d in (KIT, *KIT.parents) if (d / ".git").exists()), KIT)
-            repo = write_position_plant(top, "plan-line", root)[0]
             policy = '[review.design]\nrounds = "fixed-count"\nround-count = 3\n'
             policy += "\n[flow]\nrework-budget = 0\n" if case == "spent-spec-round" else ""
-            write_fixture_files(repo, {".governance/policy.toml": policy})
-            with open(repo / ".unattended.conf", "a", encoding="utf-8", newline="\n") as fh:
-                fh.write('\nSPEC_TOKENS_CLI=""\nRUN_CLAIMS="off"\n')
-            run_fixture_git(repo, "add", "-A")
-            run_fixture_git(repo, "commit", "-q", "-m", "the budget plant's policy")
-            # the review bounds read the landed revision
-            run_fixture_git(repo, "push", "-q", run_fixture_git(repo, "remote"), "main")
-            run = repo / "memory" / "builds" / FX_SLUG / "RUN.md"
+
+            def write_driver_plant(at, text):
+                """The position plant under `at` with the policy `text` committed and landed: `(repo, run-state file)`."""
+                at.mkdir(exist_ok=True)
+                repo = write_position_plant(at, "plan-line", root)[0]
+                write_fixture_files(repo, {".governance/policy.toml": text})
+                with open(repo / ".unattended.conf", "a", encoding="utf-8", newline="\n") as fh:
+                    fh.write('\nSPEC_TOKENS_CLI=""\nRUN_CLAIMS="off"\n')
+                run_fixture_git(repo, "add", "-A")
+                run_fixture_git(repo, "commit", "-q", "-m", "the budget plant's policy")
+                # the review bounds read the landed revision
+                run_fixture_git(repo, "push", "-q", run_fixture_git(repo, "remote"), "main")
+                return repo, repo / "memory" / "builds" / FX_SLUG / "RUN.md"
+
+            repo, run = write_driver_plant(top, policy)
             missed = []
 
             def run_round(subject, blockers):
@@ -1065,6 +1076,42 @@ def run_budget_plant(case):
                 if rc != 0 or "phase: ABORTED" not in text or "halt-code: budget-exhausted" not in text \
                         or read_git(repo, "rev-parse", "--verify", "main")[0] != 0:
                     missed.append("the abort with every open unit filed did not end the run ABORTED under budget-exhausted")
+            elif case == "driver-exhausted-by":   # TOOL-dWellOiledMachine-990: AC1 and AC2, the steps of its §4
+                said = "%s: fixture · step %d · exit %d · %s"
+                row = "decision · item %s · reason ending " % ENDING_KEY
+                run_round(FX_IDS[0], 3)
+                run_round(FX_IDS[0], 2)
+                state = budget_state(FX_SLUG, repo)
+                print("%s: fixture · step 1 · %s" % (SAY, state))
+                if state.split(" ", 1)[0] != "open":
+                    missed.append("step 1: the budget read %s, not open" % state)
+                for step, by, owed in ((2, (), ("only once its rework budget is spent",)),
+                                       (3, ("--by", "lap"), ("outside the closed set", "spend-cap"))):
+                    before = run.read_bytes()
+                    out, rc = run_driver(repo, "--exhausted", FX_SLUG, *by)
+                    print(said % (SAY, step, rc, out.strip().replace("\n", " / ")[:400]))
+                    if rc != 1 or not all(w in out for w in owed) or run.read_bytes() != before:
+                        missed.append("step %d: --exhausted %s was not refused naming %s, the file unchanged" % (
+                            step, " ".join(by) or "bare", " and ".join(owed)))
+                for step in (4, 5):
+                    out, rc = run_driver(repo, "--exhausted", FX_SLUG, "--by", "spend-cap")
+                    print(said % (SAY, step, rc, out.strip().replace("\n", " / ")[:400]))
+                    rows = [ln for ln in run.read_text(encoding="utf-8").split("\n") if row in ln]
+                    if rc != 0 or len(rows) != 1 or not rows[0].endswith(" · cause spend-cap") \
+                            or " · spent %s · " % state.split(" ", 1)[-1] not in rows[0]:
+                        missed.append("step %d: --by spend-cap did not leave one row ending · cause spend-cap, "
+                                      "spent %s: %s" % (step, state, " | ".join(rows) or "none"))
+                    if step == 5 and "already recorded, unchanged" not in out:
+                        missed.append("step 5: the second --by spend-cap did not print the standing ending")
+                repo, run = write_driver_plant(top / "lap", policy + '\n[flow]\non-exhausted = "lap"\n')
+                run_round(FX_IDS[0], 3)
+                run_round(FX_IDS[0], 2)
+                before = run.read_bytes()
+                out, rc = run_driver(repo, "--exhausted", FX_SLUG, "--by", "spend-cap")
+                print(said % (SAY, 6, rc, out.strip().replace("\n", " / ")[:400]))
+                if rc != 1 or "budget.py ending --any-state does not answer" not in out or run.read_bytes() != before:
+                    missed.append("step 6: --by spend-cap under on-exhausted = lap was not refused naming "
+                                  "budget.py ending --any-state, the file unchanged")
             else:
                 run_round(FX_IDS[0], 3)
                 rc, out = run_round(FX_IDS[0], 2)
@@ -1078,7 +1125,7 @@ def run_budget_plant(case):
                     missed.append("a spent budget wrote a row")
             return missed
 
-        if case in ("driver-draws", "spent-spec-round", "driver-exhausted"):
+        if case in ("driver-draws", "spent-spec-round", "driver-exhausted", "driver-exhausted-by"):
             misses += run_driver_case()
         elif case == "value":
             for value, owed in (('"4+2"', "base 4 per-unit 2"), ("6", "base 6 per-unit 0"), ('"4+"', BUDGET_KEY)):
@@ -1932,6 +1979,8 @@ def main(argv):
             ap = argparse.ArgumentParser(prog="budget.py ending", description="the ending a spent budget takes")
             ap.add_argument("--build", required=True)
             ap.add_argument("--explain", action="store_true")
+            ap.add_argument("--any-state", action="store_true",
+                            help="the ending flow.on-exhausted derives whatever the budget's state")
             args = ap.parse_args(argv[1:])
             said = []
             if args.explain:   # TOOL-dDeclaredLoop-75 S2, S7: the root, its source, and what was read
@@ -1941,7 +1990,7 @@ def main(argv):
                 said += ["%s: budget · read %s" % (SAY, p) for p in held["read"] or ["none"]]
                 said += ["%s: budget · no draw id · %s" % (SAY, r) for r in held["rows"]
                          if (m := ROW.fullmatch(r)) and m.group(3) is not None and m.group(7) is None]
-            said.append(read_ending(args.build, root, held))
+            said.append(read_ending(args.build, root, held, args.any_state))
             print("\n".join(said))
             return 0
     except LookupError as e:
@@ -1950,7 +1999,7 @@ def main(argv):
     except (ValueError, OSError) as e:
         print("%s: budget · refused · %s" % (SAY, e))
         return 2
-    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] | origin --build <slug> | state --build <slug> | --fixture --plant <%s> "
+    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] [--any-state] | origin --build <slug> | state --build <slug> | --fixture --plant <%s> "
           "| --selftest" % ("|".join(CAUSES), "|".join(PLANTS)), file=sys.stderr)
     return 2
 

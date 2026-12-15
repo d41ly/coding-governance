@@ -543,7 +543,6 @@ Cite ids, never line numbers.
 | [TOOL-dDeclaredLoop-121](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-11-23 | THE PLAIN ENGINE CALL STILL PRINTS A MAIL LINE. TOOL-dDeclaredLoop-7… |
 | [TOOL-dDeclaredLoop-122](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | THE DISPOSITION READER HAS NO VERB THAT PRINTS ITS RECORD.… |
 | [TOOL-dDeclaredLoop-123](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | THE LIFE PROGRAM HAS NO ITEM ROWS, SO ITS TWO STAND-INS CANNOT LEAVE.… |
-| [TOOL-dDeclaredLoop-124](../builds/dDeclaredLoop/BACKLOG.md) | SPECCED | MED | TOOL-dWellOiledMachine-990 | 2026-12-15 | --exhausted HAS NO FORM FOR AN ENDING THE RUN'S BUDGET DID NOT CAUSE.… |
 | [TOOL-dDerivedDocket-38](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | tools/run-gates/run-selftests.sh SELECTS SUITES ONLY BY A --kit <dir>… |
 | [TOOL-dDerivedDocket-39](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-14 | govkit's requires_if SELECTS NO KIT AT APPLY. Its one reader is… |
 | [TOOL-dDerivedDocket-40](../builds/dDerivedDocket/BACKLOG.md) | OPEN | — | — | 2026-09-16 | NO LEASE-MATRIX ROW NAMES WHO REACHES IT, AND NOTHING COUNTS ROWS… |
