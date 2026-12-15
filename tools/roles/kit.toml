@@ -15,6 +15,10 @@ scope = "repo"
 # guard `spawn-guard.js` reads the hooks kit's `scratch-guard.js` exports (entry `agent-cap`) and holds a
 # harness to its blob at the landed revision the policy kit's `readLandedRevision` names, so both are required.
 requires = ["kickoff-manifest", "memory-tree", "loop", "agent-cap", "policy"]
+# The reuse slot's one edge to a non-core kit, the codebase map's house index, is a declared slot.
+optional = [
+  { part = "handoff.py", point = "point.memory.consult", fallback = "the reuse slot renders not searched, naming the kit that did not resolve" },
+]
 
 # `/build` and `handoff.py harness-args` drive the three harnesses `workflows.toml` names, and all
 # three ship in `review-harness`, which is not a default. TOOL-aOrientedCast-8 section 8 F1: a plain

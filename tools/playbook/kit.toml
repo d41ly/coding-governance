@@ -25,6 +25,10 @@ optional = [
   { part = "gov_tag.py", point = "point.instruction.name-check", fallback = "the shape check stands alone" },
   { part = "render_playbook.py", point = "point.runtime.install-target", fallback = "--reference refuses naming the absent docs leg; the reference pages are gov's own" },
   { part = "instruction_units.py", point = "point.memory.record-home", fallback = "its fixture writes a scratch deployer registry of its own; no installed deployer kit is read" },
+  { part = "adopt-playbook.sh", point = "point.memory.consult", fallback = "the typed-edge sites' plants print UNARMED naming the absent kit" },
+  { part = "edge_grammar.py", point = "point.memory.consult", fallback = "no codebase-map kit reads no dossier, so the dossier-derived edges are none" },
+  { part = "record_extract.py", point = "point.memory.consult", fallback = "the map reader is None and the extract reads no dossier" },
+  { part = "adopt_instructions.py", point = "point.memory.record-home", fallback = "its fixture writes a scratch registry of its own at the derived govkit path; no installed govkit kit is read" },
   { part = "writing_practice.py", point = "point.memory.record-home", fallback = "its fixture writes a scratch deployer registry of its own; no installed deployer kit is read" },
 ]
 

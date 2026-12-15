@@ -17,6 +17,8 @@ optional = [
   { part = "legacy_ledger.py", point = "point.memory.record-home", fallback = "with no deployer registry tracked, the registrations are the kit descriptors' own [[ledger]] tables" },
   { part = "kit.toml", point = "point.memory.consult", fallback = "the memory-recall row is a declaration and selects no kit" },
   { part = "record_find.py", point = "point.memory.consult", fallback = "a question exits 2 with one refused line naming memory-recall, and a filter-only find reads no recall kit" },
+  { part = "annotations.py", point = "point.runtime.reading", fallback = "with no runlog kit the session-read arm reads no paths and grades nothing, said" },
+  { part = "annotations.py", point = "point.memory.consult", fallback = "span-share exits 2 with one refused line naming the codebase-map kit" },
   { part = "record_kinds.py", point = "point.runtime.reading", fallback = "the Serves-alias join prints unarmed and reds nothing with no runlog kit; its fixture writes a runlog file of its own" },
 ]
 
