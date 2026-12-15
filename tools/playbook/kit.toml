@@ -316,6 +316,9 @@ guard = [
   "{prefix}/loop/",
   "{prefix}/unattended/",
   "{prefix}/govkit/registry.toml",
+  "{prefix}/memory-recall/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
 ]
 subject = "kit"
 enforces = ["practice.verify"]

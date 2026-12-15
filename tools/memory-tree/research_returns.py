@@ -346,7 +346,7 @@ def render_conf(cutoff) -> str:
     return (f'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n{CUTOFF_KEY}="{cutoff}"\n')
 
 
-def write_fixture(top, plant) -> pathlib.Path:
+def write_fixture(top) -> pathlib.Path:
     """The plant's repository under `top`: a conf arming the cutoff, a two-row registry (`research-return`,
     `instrument`), the build `fRet` (README, a spec) and four records, a marked return after the cutoff and
     one before it, a log record, an instruments record declaring `instrument`; committed."""
@@ -517,7 +517,7 @@ def run_fixture(plant) -> tuple:
         top = pathlib.Path(tempfile.mkdtemp(prefix="rr-"))
         try:
             with set_fixture_env():
-                root = write_fixture(top, plant)
+                root = write_fixture(top)
                 if plant == "backfill":
                     lines, ok = check_backfill_plant(root)
                 elif plant == "host":

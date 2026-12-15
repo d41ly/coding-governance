@@ -1148,6 +1148,13 @@ guard = [
   "{prefix}/memory-tree/id_grammar.py",
   "{prefix}/memory-tree/legacy_ledger.py",
   "{prefix}/memory-tree/tree_lib.py",
+  "{prefix}/loop/",
+  "{prefix}/memory-recall/",
+  "{prefix}/memory-tree/",
+  "{prefix}/playbook/",
+  "{prefix}/policy/",
+  "{prefix}/roles/",
+  "{prefix}/runlog/",
 ]
 chunk = "selftests"
 subject = "kit"
@@ -1891,6 +1898,7 @@ guard = [
   "{prefix}/loop/",
   "{prefix}/memory-tree/",
   "{prefix}/playbook/record_extract.py",
+  "{prefix}/playbook/",
 ]
 chunk = "selftests"
 subject = "kit"

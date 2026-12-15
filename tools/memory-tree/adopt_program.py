@@ -1674,7 +1674,7 @@ def read_status(a) -> list:
     return run_fixture_git(a, "status", "--porcelain").splitlines()
 
 
-def check_census_plant(a, top, core, me, budget, unit, check):
+def check_census_plant(a, _top, core, _me, _budget, unit, check):
     """AC1: one census record per practice, the release job refused, the ranks, only new records in the status,
     a second run writing nothing, and no `--build` refused."""
     rc, out = run_tool(a, core, "adopt", "census", *unit)
@@ -1693,7 +1693,7 @@ def check_census_plant(a, top, core, me, budget, unit, check):
     check("no --build", rc == 2 and "--build" in out, out)
 
 
-def check_ci_census_plant(a, top, core, me, budget, unit, check):
+def check_ci_census_plant(a, top, core, _me, _budget, unit, check):
     """TOOL-dLinkedLibrary-51 AC1 to AC5, TOOL-dLinkedLibrary-63 AC1 to AC6, TOOL-dLinkedLibrary-71 AC1 to AC3,
     TOOL-dLinkedLibrary-72 AC1 to AC3, TOOL-dLinkedLibrary-73 AC1 and AC2, TOOL-dLinkedLibrary-77 AC1 and AC2,
     TOOL-dLinkedLibrary-78 AC1 to AC4, TOOL-dLinkedLibrary-85 AC1 to AC4 and TOOL-dLinkedLibrary-86 AC3:
@@ -1768,7 +1768,7 @@ def check_ci_census_plant(a, top, core, me, budget, unit, check):
         run_fixture_git(b, "reset", "-q", "--hard", seed)
 
 
-def check_practices_plant(a, top, core, me, budget, unit, check):
+def check_practices_plant(a, _top, core, me, _budget, unit, check):
     """AC2: the listing under both values, the refused import, the second ruling, the owner proof and the lease."""
     rc, out = run_tool(a, me, "census", *unit)
     run_fixture_git(a, "commit", "-qm", "the census")
@@ -1802,7 +1802,7 @@ def read_candidate_ids(a, me, unit) -> tuple:
     return rc, [tuple(ln.split("\t", 1)) for ln in out.splitlines() if "\t" in ln], out
 
 
-def check_split_plant(a, top, core, me, budget, unit, check):
+def check_split_plant(a, top, _core, me, _budget, unit, check):
     """AC3 (TOOL-dLinkedLibrary-8), at the twenty candidates TOOL-dLinkedLibrary-52 S1 plants: 18 agreed (5
     `major`, 5 `minor`, 4 `waiver`, 4 `process-rule`) and 2 split, so `agree` reads `kappa 0.867 over 20 rows ·
     pass` and `--rate` writes the routing record, both split rows settled `split` with `Major` `no`; `--ratify`
@@ -1830,7 +1830,7 @@ def check_split_plant(a, top, core, me, budget, unit, check):
     check("the 5 major and 2 split listed", rc == 0 and listed == sorted(ids[:5] + ids[18:]), out)
 
 
-def check_floor_plant(a, top, core, me, budget, unit, check):
+def check_floor_plant(a, top, _core, me, budget, unit, check):
     """AC4: a below-floor round draws one re-dispatch and counts `1 converging`; with `flow.route-backs = 1` the
     second counts `2 non-converging` and names the exhausted bound."""
     rc, cands, out = read_candidate_ids(a, me, unit)
@@ -1849,7 +1849,7 @@ def check_floor_plant(a, top, core, me, budget, unit, check):
     check("two rounds, non-converging", rc == 0 and said.splitlines()[-1:] == ["2 non-converging"], said)
 
 
-def check_decline_plant(a, top, core, me, budget, unit, check):
+def check_decline_plant(a, top, _core, me, _budget, unit, check):
     """AC5: a declined candidate reads `rejected`, its routing record's bytes unchanged, and is no candidate
     again."""
     write_fixture_files(a, {".governance/policy.toml": '[retrofit]\ndecisions = "docs-owner-ratifies"\n'}, "ratifies")
@@ -1872,7 +1872,7 @@ def check_decline_plant(a, top, core, me, budget, unit, check):
     check("never a candidate again", rc == 0 and ids[0] not in [i for i, _t in again] and len(again) == 2, out)
 
 
-def check_trailers_plant(a, top, core, me, budget, unit, check):
+def check_trailers_plant(a, _top, _core, me, _budget, unit, check):
     """AC6: a `Decided:` trailer is a candidate under `docs-and-trailers` alone."""
     run_fixture_git(a, "commit", "-q", "--allow-empty", "-m", "decide\n\nDecided: tabs over spaces")
     write_fixture_files(a, {".governance/policy.toml": '[retrofit]\ndecisions = "docs-and-trailers"\n'}, "trailers")
@@ -1883,7 +1883,7 @@ def check_trailers_plant(a, top, core, me, budget, unit, check):
     check("omitted under docs-owner-ratifies", rc == 0 and len(cands) == 1 and "tabs" not in out, out)
 
 
-def check_reconstruct_plant(a, top, core, me, budget, unit, check):
+def check_reconstruct_plant(a, top, _core, me, _budget, unit, check):
     """AC7: nothing under the default; once under `at-adoption`, its brief caused by the newest census; again
     under `on-ask`; and `--land`, which never overwrites."""
     run_tool(a, me, "census", *unit)
@@ -1920,7 +1920,7 @@ def check_reconstruct_plant(a, top, core, me, budget, unit, check):
     check("never overwritten", rc == 2 and "never overwritten" in out and dest.read_bytes() == before, out)
 
 
-def check_origin_plant(a, top, core, me, budget, unit, check):
+def check_origin_plant(a, _top, _core, _me, _budget, unit, check):
     """AC8: a typed Origin refused, `written` by default, a reconstruction verified, an unverifiable source
     refused, and an import outside the memory root."""
     door = KIT / "gov_record.py"

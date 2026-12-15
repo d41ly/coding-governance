@@ -1549,7 +1549,11 @@
     "guard": [
       "{prefix}/memory-tree/",
       "{prefix}/playbook/",
-      "{prefix}/policy/"
+      "{prefix}/policy/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -1590,7 +1594,13 @@
       "--selftest"
     ],
     "guard": [
-      "{prefix}/memory-tree/"
+      "{prefix}/memory-tree/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -1641,7 +1651,13 @@
       "--selftest"
     ],
     "guard": [
-      "{prefix}/memory-tree/"
+      "{prefix}/memory-tree/",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -1763,7 +1779,10 @@
       "{prefix}/policy/",
       "{prefix}/loop/",
       "{prefix}/unattended/",
-      "{prefix}/govkit/registry.toml"
+      "{prefix}/govkit/registry.toml",
+      "{prefix}/memory-recall/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -3264,7 +3283,14 @@
       "{prefix}/memory-tree/backlog.py",
       "{prefix}/memory-tree/id_grammar.py",
       "{prefix}/memory-tree/legacy_ledger.py",
-      "{prefix}/memory-tree/tree_lib.py"
+      "{prefix}/memory-tree/tree_lib.py",
+      "{prefix}/loop/",
+      "{prefix}/memory-recall/",
+      "{prefix}/memory-tree/",
+      "{prefix}/playbook/",
+      "{prefix}/policy/",
+      "{prefix}/roles/",
+      "{prefix}/runlog/"
     ],
     "chunk": "selftests",
     "subject": "kit",
@@ -4394,7 +4420,8 @@
       "{prefix}/playbook/tag_index.py",
       "{prefix}/loop/",
       "{prefix}/memory-tree/",
-      "{prefix}/playbook/record_extract.py"
+      "{prefix}/playbook/record_extract.py",
+      "{prefix}/playbook/"
     ],
     "chunk": "selftests",
     "subject": "kit",

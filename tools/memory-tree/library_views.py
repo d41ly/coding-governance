@@ -343,7 +343,7 @@ def write_view_fixture(top, plant) -> pathlib.Path:
     whose H1 holds a `|` and an unmarked research-named record bound `research`, `LIBRARY_VIEWS` armed as
     the plant asks, the stale-header waiver the generator reads; committed."""
     import gen_build_index as gbi   # noqa: E402  the host's waiver path, at call time
-    root = research_returns.write_fixture(top, None)
+    root = research_returns.write_fixture(top)
 
     def render_second(title, kind=None):
         return research_returns.render_record(title, "research", kind).replace(research_returns.FIXTURE_UNIT,

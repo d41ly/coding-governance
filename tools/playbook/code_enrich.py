@@ -93,11 +93,11 @@ def read_comment_lines(path, text) -> dict:
     return spans
 
 
-def derive_source_purpose(lang, text, line, end_line, path="") -> tuple:
+def derive_source_purpose(lang, text, line, path="") -> tuple:
     """S1: one definition's candidate for `derive_purpose`, `(text or None, source, what was found)`: for
     `python` the first sentence of the docstring of the definition at `line`, else of the contiguous comment
     block ending on the line above it, read from `extract_comment_spans` (TOOL-dLinkedLibrary-52 S48), so a
-    `#` line inside a string is no header. `end_line` bounds the definition; no rule reads it yet."""
+    `#` line inside a string is no header."""
     if lang == "python":
         doc = read_docstrings(text).get(line)
         return (derive_first_sentence(doc) if doc else None), "docstring", "a docstring" if doc else "no docstring"
@@ -153,7 +153,7 @@ def derive_blob_purposes(root, record, paths) -> dict:
                     continue
                 text = got[blob].decode("utf-8", "replace")
                 for r in rows:
-                    found, _why = rk.derive_purpose(derive_name(r[3]), [derive_source_purpose(lang, text, r[4], r[5], path)])
+                    found, _why = rk.derive_purpose(derive_name(r[3]), [derive_source_purpose(lang, text, r[4], path)])
                     held[(blob, r[3])] = found or ("", "")
                     fresh.append((blob, VERSION, r[3], *held[(blob, r[3])]))
             try:
