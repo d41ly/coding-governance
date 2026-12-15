@@ -557,7 +557,10 @@ from collections import Counter  # noqa: E402
 # RAISED 1724 -> 1746 by TOOL-dTotalRecall-122: the two path arms the raise above left out, counted by reading:
 # `test_memory_dtr43_paths` with 10 checks and 3 decoy checks, 13, and `test_memory_dtr53_paths` with 6 and 3, 9.
 # 13 + 9 = 22
-ASSERTION_FLOOR = 1746
+# RAISED 1746 -> 1750 by TOOL-aMutedBox-2: four mcp__ccd_turn__wrap_up rows in tool-classes.json, each
+# one check of the existing AC10 arm; no arm is added, so no decoy checks.
+# 4 + 0 = 4
+ASSERTION_FLOOR = 1750
 
 PASS = []
 FAIL = []
