@@ -650,7 +650,7 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   ever deleted or rewritten. It takes no slug.
 - `--mail` — the mailbox per build, six verbs. `--mail post <slug> --to <recipient> --kind <kind>
   --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>]
-  [--default <text>] <body file>` appends ONE message to this session's own ref,
+  [--default <text>] [--deadline <utc>] <body file>` appends ONE message to this session's own ref,
   `refs/gov/mail/<slug>/<fleet tag>/<session>`, the slug the sender's build, so writers never
   contend: one commit per post on the
   ref's previous tip under the `gov-claim` identity, a session's first post parentless, written by
@@ -665,7 +665,10 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   and no other kind names one. A `question` or a `confirm-request` declares the answer it takes if
   nobody answers in time with `--default`; any other kind may, and records `ack` where it does not.
   Every message records as its `deadline` the hours `flow.wait-ceiling` reads at the post, through
-  the driver's one policy reader, a refused read writing nothing. Each refusal exits 2 before the
+  the driver's one policy reader, a refused read writing nothing; `--deadline <utc>`, a UTC stamp in
+  whole seconds such as `2026-12-15T09:30:00Z`, records that stamp instead, the message's own deadline
+  (TOOL-dWellOiledMachine-48), and a stamp of any other shape, or one `date -u` cannot read, is refused
+  `mail — not written · --deadline takes a UTC stamp …` before anything else. Each refusal exits 2 before the
   remote is read. The id is `derive_message_id` called over eight fields in order: the build, the item's instance key, the
   pass, the kind, the subject, the id it answers, the recipient and the content key, each absent one
   `none`; no session and no time is a field, so a retried post carries the id of the post it retries
@@ -694,8 +697,9 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   runtime kit resolves, `ring — none · no live channel in this harness (stand-in dWellOiledMachine)`;
   `mailbox-only` rings nothing and prints `ring — off (deps.messaging: mailbox-only)`. A
   `deps.messaging` that does not read rings as `live-and-mailbox` under one `unattended: NOTE -`
-  line on stderr, and a ring never changes the post's exit. `--mail read <who> [--open] [--ids] [--local] [--sent]` reads a build's mailbox, `<who>` a slug, read
-  as `build:<slug>`, or one of the recipient forms: one bounded, pruned fetch of every build's mail
+  line on stderr, and a ring never changes the post's exit. `--mail read <who> [--open] [--ids] [--local] [--sent]` reads a build's mailbox, `<who>` the
+  word `project`, read as that recipient first, so a build slugged `project` reads its own mail as
+  `build:project`; a slug, read as `build:<slug>`; or one of the other recipient forms: one bounded, pruned fetch of every build's mail
   refs into this node's cache, then one TAB row per message addressed to `<who>`, a build reading
   its units' messages too: `id`, `kind`, `to`, `state`, `first-seen`, `from-build`, `subject`,
   `answers`, `ref`, `commit`, `reply`, `seq`, `after`, `content-key`, `deadline` and `default`, the
@@ -708,7 +712,8 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   recomputes from the interface's text, the lesser id where two do, never on arrival order, so a
   lost or reordered relay costs latency and never correctness. The five states: `reply` for an `answer` or an `ack`, which never waits; `answered`
   where an `answer` names the id; `acked` where an `ack` does and no `answer`; `expired` for an
-  `open` message this node first saw more than its `deadline` hours ago, by its own clock, its
+  `open` message this node first saw more than its `deadline` hours ago, by its own clock, or, where
+  its `deadline` is a UTC stamp, one this node has sighted once its clock reads past the stamp, its
   `default` the answer, a message this node has not sighted never expiring; `open` otherwise;
   `reply` names the message that decided the state. `--open` prints only the open rows and `--ids`
   their ids on one line, or `none`. A failed fetch prints `mail — local copy: <why>` and reads the
@@ -739,8 +744,8 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   last `@` into a non-empty path and a sha of 7 to 40 lower-case hex digits before anything is read,
   else `mail — not written · --cite takes <path>@<sha>, not <value>`; one mailbox read; an id naming
   no `question` row addressed to `<slug>` is `mail — not written · <id> is no question addressed to
-  <slug>`; a question reading `answered`, `acked` or `expired` prints `answer — <id> · <state>` (exit
-  1); a cite `git cat-file -e <sha>:<path>` does not find is `mail — not written · the cite
+  <slug>`; a question reading `answered` prints `answer — <id> · answered` (exit 1), while one reading
+  `acked` or `expired` still takes one answer and then reads `answered` (TOOL-dWellOiledMachine-48); a cite `git cat-file -e <sha>:<path>` does not find is `mail — not written · the cite
   <path>@<sha> names no file this clone holds at that commit`, and an unreadable body file `mail —
   not written · the body file cannot be read: <file>`. Then it posts as an ack does, of kind `answer`
   to the asker's build with the question's subject, its body the file and one `cites <path>@<sha>`

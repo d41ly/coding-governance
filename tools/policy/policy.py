@@ -23,6 +23,7 @@ namespaces no `[[namespace]]` row of the catalogue gives a purpose (KICK-dKeptSe
     python <this kit>/policy.py scaffold --preset <name>   # print the starter .governance/policy.toml
     python <this kit>/policy.py scaffold --preset <name> --kept <file>   # one line where <file>'s preset differs
     python <this kit>/policy.py get <key> [--rev <rev>] [--build <slug>] [--explain] [--json]   # one key's value
+    python <this kit>/policy.py get <key> --row   # the key's catalogue row, one line of sorted JSON
     python <this kit>/policy.py check [--rev <rev>]   # the file at a revision, HEAD by default
     python <this kit>/policy.py mirror --write | --check | --print   # .governance/policy.json, rendered at HEAD
     python <this kit>/policy.py settings [--write|--check] [<file>]  # the harness's two concurrency settings
@@ -2047,7 +2048,7 @@ def cmd_scaffold(argv):
 USAGE = ("usage: python policy.py lists --check | lists --write | lists --derive <population> | lists --marks legacy-homes"
          " | lists --check|--write <population> --derived <file>"
          " | scaffold --preset <name> [--kept <file>] | get <key> [--rev <rev>] [--build <slug>] [--explain] [--json]"
-         " | check [--rev <rev>] | mirror --write | mirror --check | mirror --print"
+         " | get <key> --row | check [--rev <rev>] | mirror --write | mirror --check | mirror --print"
          " | settings [--write|--check] [<settings-file>] | preset --diff [--section | --line] [--rev <rev>]")
 
 
@@ -2057,7 +2058,10 @@ def cmd_get(argv):
     per line; under `--json` one JSON object of the Resolution's three fields instead, the form the
     mirror helper reads through its shim. `--build` reads the key as that build reads it, under the
     slot of the scenarios it is placed under (KICK-dKeptSession-20). `--explain` adds `policy: <key> ·
-    <source> · <reason>` on stderr. A Refusal prints its line there, nothing on stdout, exit 2."""
+    <source> · <reason>` on stderr. A Refusal prints its line there, nothing on stdout, exit 2. `--row` prints
+    instead the catalogue row `read_catalogue_row` matches for the key, one line of sorted JSON, the one seam
+    through which a sibling kit reads a row's `direction` (TOOL-dWellOiledMachine-48 §8 F4); a key no row
+    matches is the matcher's Refusal, exit 2."""
     import argparse
     ap = argparse.ArgumentParser(prog="policy.py get")
     ap.add_argument("key")
@@ -2065,10 +2069,15 @@ def cmd_get(argv):
     ap.add_argument("--build")
     ap.add_argument("--explain", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--row", action="store_true")
     args = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", newline="\n")  # a shell reading the value gets no CR
     try:
+        if args.row:
+            print(json.dumps(read_catalogue_row(parse_key(args.key), load_catalogue(KIT)), sort_keys=True,
+                             ensure_ascii=False))
+            return 0
         hit = resolve(args.key, ".", args.rev, build=args.build)
         if args.json:
             check_json_value(args.key, hit.value)

@@ -51,7 +51,7 @@
 #   unattended.sh --lease fence build <slug> [--after <tip>]       # the fence an effect push carries: this session's lease, its tip and a beat on it; one line, pushes nothing; --after re-fences a same-holder, same-epoch move from <tip>
 #   unattended.sh --register decision <build> <item> <fork> <file> # one create-only decision on the remote, keyed by item and fork; 0 written, 1 exists, 2 not written
 #   unattended.sh --register problem <subject> <item> <file>       # one create-only problem on the remote, its id from the filing and its text; the same exits
-#   unattended.sh --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] <body file>   # one message on this session's own mail ref; 0 posted, 1 duplicate or lost, 2 not written; `mail — off` exit 2 while RUN_CLAIMS is not on
+#   unattended.sh --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] [--deadline <utc>] <body file>   # one message on this session's own mail ref, --deadline its own UTC deadline in whole seconds; 0 posted, 1 duplicate or lost, 2 not written; `mail — off` exit 2 while RUN_CLAIMS is not on
 #   unattended.sh --mail read <who> [--open] [--ids] [--local] [--sent]   # the mailbox of a build or a recipient, one TAB row per message; --open the open rows, --ids their ids on one line or none, --local the node's cache with no fetch, --sent a build's own sent messages, whoever they were addressed to
 #   unattended.sh --mail ack <slug> [<id> ...]                     # an ack of each message addressed to <slug>, posted to its sender's build, every ack landing in one ref update or none; an already-acked id skipped on stderr; 0 posted, or no id left and nothing written; 1 a lost write; 2 a refusal, a duplicate among them
 #   unattended.sh --mail answer <slug> <question id> <body file> [--cite <path>@<sha>]...   # an answer to a question addressed to <slug>, posted to its asker's build; 1 the question no longer open, else the post's exits
@@ -3587,7 +3587,9 @@ read_mail_kinds() { # -> 0 with one kind per line; 2 with the cause
 # `confirm-request` refused and on any other kind `ack`; `check_mail_recipient`; the body and the
 # values, the default among them, built by `build_gov_message` and held to the record factory's field
 # shapes (§8 F7), so a disposal can never be refused by a line of the body; the deadline, the hours
-# `read_lease_policy flow.wait-ceiling` reads (KICK-dKeptSession-24 S1), a refused read writing nothing;
+# `read_lease_policy flow.wait-ceiling` reads (KICK-dKeptSession-24 S1), a refused read writing nothing,
+# or the post's own UTC stamp where MAIL_DEADLINE carries the one `--mail post --deadline <utc>` took,
+# which that arm held to `check_mail_stamp` before anything was read (TOOL-dWellOiledMachine-48 S13);
 # the interface (KICK-dKeptSession-27 S3): a `confirmed` or `changed` post names the file of the
 # interface it announces, the ninth argument, and no other kind names one, the word `none` where
 # absent; the one remote (check 24); ONE bounded, pruned fetch of the sender build's mail refs into
@@ -3651,8 +3653,11 @@ write_mail_post() { # slug · to · kind · subject · item · pass · answers �
   done
   n=$(LC_ALL=C awk '$0 == "~~~~" || /^[[:space:]]*[*][*][A-Za-z][A-Za-z-]*( [a-z]+)?:[*][*]/ || /^- [*][*][A-Z][a-z-]+( [a-z]+)?:[*][*] ./ { print NR; exit }' "$f")
   [ -z "$n" ] || { echo "mail — not written · the body's line $n would read as a record field or its fence once the message is disposed: $f"; return 2; }
-  read_lease_policy flow.wait-ceiling >/dev/null || { echo "mail — not written · $LP_VALUE"; return 2; }
-  dl=$LP_VALUE
+  if [ -n "${MAIL_DEADLINE:-}" ]; then dl=$MAIL_DEADLINE   # `--mail post --deadline`, checked by its arm (TOOL-dWellOiledMachine-48 S13)
+  else
+    read_lease_policy flow.wait-ceiling >/dev/null || { echo "mail — not written · $LP_VALUE"; return 2; }
+    dl=$LP_VALUE
+  fi
   case "$kind:$ifc" in
     confirmed:none|changed:none) echo "mail — not written · a $kind post names the interface it announces: --interface <file>"; return 2 ;;
     confirmed:*|changed:*) ck=$(derive_gov_id --file "$ifc") || { echo "mail — not written · the interface file cannot be read: $ifc"; return 2; } ;;
@@ -3827,15 +3832,38 @@ run_mail_ring() { # mail ref · message id -> 0, its one `ring —` line on stdo
 # is spelled as the feed keys it, a leading `refs/gov/remote/` re-spelled `refs/gov/`; <hours> becomes
 # whole seconds through `derive_bound_seconds`, so a fraction of an hour is kept. rc 0 passed, 1 not
 # yet, 2 not sighted or <hours> no non-negative number, so an unsighted message never expires (§8 F4).
-check_mail_deadline() { # ref · commit · hours -> rc 0 passed, 1 not yet, 2 not sighted or the hours malformed
-  local r="${1:-}"
+# A PER-POST DEADLINE (TOOL-dWellOiledMachine-48 S13): a <hours> that `check_mail_stamp` passes, the UTC
+# stamp `--mail post --deadline` wrote, has passed once this node's feed has sighted <commit> at <ref>
+# and this node's clock reads past the stamp; unsighted it is rc 2 as above. WHAT THIS DOES NOT CHECK:
+# the raiser's clock offset from this node's, which moves a stamp's expiry by that offset.
+check_mail_deadline() { # ref · commit · hours or utc stamp -> rc 0 passed, 1 not yet, 2 not sighted or the deadline malformed
+  local r="${1:-}" s t
   case "$r" in refs/gov/remote/*) r="refs/gov/${r#refs/gov/remote/}" ;; esac
+  if check_mail_stamp "${3:-}"; then
+    s=$(printf '%s\t%s\n' "$r" "${2:-}" | read_first_seen); s=${s%$'\r'}
+    case "$s" in ""|-) return 2 ;; esac
+    t=$(date -u +%s 2>/dev/null) || return 2
+    [ "${t%$'\r'}" -gt "$MS_EPOCH" ] && return 0
+    return 1
+  fi
   derive_bound_seconds "${3:-}" 3600 >/dev/null || return 2
   check_deadline_passed "$r" "${2:-}" "$DB_VALUE"
 }
 
-# THE ONE MAILBOX READER (KICK-dKeptSession-5 S6, I20). <who> is a slug `check_slug_shape` passes, read
-# as `build:<slug>`, or a recipient `check_mail_recipient` passes; any other exits 2 unfetched. Then
+# A MAIL STAMP (TOOL-dWellOiledMachine-48 S13): <utc> spelled `YYYY-MM-DDTHH:MM:SSZ`, whole seconds, that
+# `date -u` reads. -> rc 0 with MS_EPOCH its epoch seconds; 1 on any other text, MS_EPOCH empty.
+check_mail_stamp() { # utc -> 0 with MS_EPOCH, 1 not a stamp
+  MS_EPOCH=""
+  [[ ${1:-} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || return 1
+  MS_EPOCH=$(date -u -d "$1" +%s 2>/dev/null) || { MS_EPOCH=""; return 1; }
+  MS_EPOCH=${MS_EPOCH%$'\r'}
+  case "$MS_EPOCH" in ""|*[!0-9]*) MS_EPOCH=""; return 1 ;; esac
+}
+
+# THE ONE MAILBOX READER (KICK-dKeptSession-5 S6, I20). <who> is the recipient word `project`, tested
+# first and read as itself (TOOL-dWellOiledMachine-48 S13), so a build slugged `project` reads its own
+# mail as `build:project`; a slug `check_slug_shape` passes, read as `build:<slug>`; or a recipient
+# `check_mail_recipient` passes; any other exits 2 unfetched. Then
 # the one remote (check 24, quiet as a soft claim read is); ONE bounded, pruned fetch of every build's
 # mail refs into this node's cache, sighted into the feed; ONE `git log --first-parent --source` over
 # the cached mail refs, none run where none is cached, split by `CLAIM_KV_AWK`'s strict `read_kv` in one
@@ -3876,6 +3904,7 @@ read_mailbox() { # who · soft|strict|local · [sent] -> 0 with one TAB row per 
   [ "$RUN_CLAIMS" = on ] || return 0
   if [ "$sel" = sent ]; then
     check_slug_shape "$who" || { echo "mail — not read · --sent reads one build's own mail refs, and '$who' is no build's slug"; return 2; }
+  elif [ "$who" = project ]; then :   # the recipient word before the slug shape (TOOL-dWellOiledMachine-48 S13)
   elif check_slug_shape "$who"; then who="build:$who"
   elif ! check_mail_recipient "$who" 2>/dev/null; then echo "mail — not read · '$who' is neither a build's slug nor a recipient"; return 2
   fi
@@ -4043,9 +4072,9 @@ write_mail_ack() { # slug · [id ...] -> 0 posted or no id left, writing nothing
 # while no `next` dispatches it. <slug> is the answering build. In order: dark while RUN_CLAIMS is not
 # `on`; each `--cite` split at its last `@` into a non-empty path and a sha of 7 to 40 lower-case hex
 # digits, before any read; `read_mailbox <slug> soft` once; the row whose id is <id> and whose kind is
-# `question` is the question, and one reading `answered`, `acked` or `expired` prints `answer — <id> ·
-# <state>`, exit 1; each cite held by `git cat-file -e <sha>:<path>`; a scratch body, the body file and
-# one `cites <path>@<sha>` line per cite in flag order; then the post `write_mail_ack` makes, of kind
+# `question` is the question, and one reading `answered` prints `answer — <id> · answered`, exit 1, while
+# one reading `acked` or `expired` still takes this answer (TOOL-dWellOiledMachine-48 S13); each cite
+# held by `git cat-file -e <sha>:<path>`; a scratch body, the body file and one `cites <path>@<sha>` line per cite in flag order; then the post `write_mail_ack` makes, of kind
 # `answer`, so its lines and exits are the answer's. Every other refusal is one `mail — not written ·
 # <why>` line, exit 2, writing nothing. WHAT THIS DOES NOT CHECK: that the answering session owns the
 # asked interface or item, `next`'s once dWellOiledMachine lands it; what a cited file says.
@@ -4069,7 +4098,8 @@ write_mail_answer() { # slug · id · body file · [cite]... -> 0 posted, 1 no l
     st=${row[3]:-}; fb=${row[5]:-}; sub=${row[6]:-}; break
   done
   [ -n "$fb" ] || { echo "mail — not written · $id is no question addressed to $slug"; return 2; }
-  case "$st" in answered|acked|expired) echo "answer — $id · $st"; return 1 ;; esac
+  # an acked or expired question still takes one answer, which then reads `answered` (TOOL-dWellOiledMachine-48 S13)
+  case "$st" in answered) echo "answer — $id · $st"; return 1 ;; esac
   for c in ${cites[@]+"${cites[@]}"}; do
     GIT cat-file -e "${c##*@}:${c%@*}" 2>/dev/null \
       || { echo "mail — not written · the cite ${c%@*}@${c##*@} names no file this clone holds at that commit"; return 2; }
@@ -20834,12 +20864,12 @@ while [ $# -gt 0 ]; do
     --mail)         refuse_waive_unless_preflight --mail
                     shift; MV_ACT=${1:-}; [ $# -eq 0 ] || shift
                     export GOV_DOOR_VERB="mail.$MV_ACT"
-                    MV_POS=(); MV_TO=""; MV_KIND=""; MV_SUB=""; MV_ITEM=""; MV_PASS=""; MV_ANS=""; MV_IFC=""; MV_DEF=(); MV_CITE=(); MV_RING=(); MV_OPEN=0; MV_IDS=0; MV_LOCAL=0; MV_SENT=""; MV_FLAGS=""; _rl_rc=""
+                    MV_POS=(); MV_TO=""; MV_KIND=""; MV_SUB=""; MV_ITEM=""; MV_PASS=""; MV_ANS=""; MV_IFC=""; MV_DL=""; MV_DEF=(); MV_CITE=(); MV_RING=(); MV_OPEN=0; MV_IDS=0; MV_LOCAL=0; MV_SENT=""; MV_FLAGS=""; _rl_rc=""
                     while [ $# -gt 0 ]; do
                       case "$1" in
-                        --to|--kind|--subject|--item|--pass|--answers|--interface|--default|--cite)
+                        --to|--kind|--subject|--item|--pass|--answers|--interface|--default|--deadline|--cite)
                           if [ $# -lt 2 ]; then echo "mail — not written · $1 takes a value"; _rl_rc=2; break; fi
-                          case "$1" in --to) MV_TO=$2 ;; --kind) MV_KIND=$2 ;; --subject) MV_SUB=$2 ;; --item) MV_ITEM=$2 ;; --pass) MV_PASS=$2 ;; --interface) MV_IFC=$2 ;; --default) MV_DEF=("$2") ;; --cite) MV_CITE+=("$2") ;; *) MV_ANS=$2 ;; esac
+                          case "$1" in --to) MV_TO=$2 ;; --kind) MV_KIND=$2 ;; --subject) MV_SUB=$2 ;; --item) MV_ITEM=$2 ;; --pass) MV_PASS=$2 ;; --interface) MV_IFC=$2 ;; --default) MV_DEF=("$2") ;; --deadline) MV_DL=$2 ;; --cite) MV_CITE+=("$2") ;; *) MV_ANS=$2 ;; esac
                           MV_FLAGS="$MV_FLAGS $1"; shift 2 ;;
                         --open) MV_OPEN=1; MV_FLAGS="$MV_FLAGS $1"; shift ;;
                         --ids)  MV_IDS=1; MV_FLAGS="$MV_FLAGS $1"; shift ;;
@@ -20848,7 +20878,7 @@ while [ $# -gt 0 ]; do
                         --ring)
                           if [ $# -lt 3 ]; then echo "mail — not read · --ring takes a ref and an id"; _rl_rc=2; break; fi
                           MV_RING=("$2" "$3"); MV_FLAGS="$MV_FLAGS $1"; shift 3 ;;
-                        --*) echo "mail — not written · --mail takes --to, --kind, --subject, --item, --pass, --answers, --interface, --default, --cite, --open, --ids, --local, --sent or --ring, not $1"; _rl_rc=2; break ;;
+                        --*) echo "mail — not written · --mail takes --to, --kind, --subject, --item, --pass, --answers, --interface, --default, --deadline, --cite, --open, --ids, --local, --sent or --ring, not $1"; _rl_rc=2; break ;;
                         *) MV_POS+=("$1"); shift ;;
                       esac
                     done
@@ -20861,10 +20891,12 @@ while [ $# -gt 0 ]; do
                         echo "mail — not written · --mail post takes no --kind $MV_KIND: post it with --mail $MV_KIND, which reads the row it replies to"; _rl_rc=2
                       elif [ "${#MV_POS[@]}" != 2 ] || [ "$MV_OPEN$MV_IDS$MV_LOCAL$MV_SENT" != 000 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "${#MV_RING[@]}" != 0 ] || [[ " $MV_FLAGS " != *" --to "* ]] \
                           || [[ " $MV_FLAGS " != *" --kind "* ]] || [[ " $MV_FLAGS " != *" --subject "* ]]; then
-                        echo "mail — not written · the form is --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] <body file>"; _rl_rc=2
-                      else write_mail_post "${MV_POS[0]}" "$MV_TO" "$MV_KIND" "$MV_SUB" "${MV_ITEM:-none}" "${MV_PASS:-none}" "${MV_ANS:-none}" "${MV_POS[1]}" "${MV_IFC:-none}" ${MV_DEF[@]+"${MV_DEF[@]}"}; _rl_rc=$?; fi
+                        echo "mail — not written · the form is --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] [--deadline <utc>] <body file>"; _rl_rc=2
+                      elif [ -n "$MV_DL" ] && ! check_mail_stamp "$MV_DL"; then
+                        echo "mail — not written · --deadline takes a UTC stamp in whole seconds, such as 2026-12-15T09:30:00Z, that date -u reads, not $MV_DL"; _rl_rc=2
+                      else MAIL_DEADLINE=$MV_DL write_mail_post "${MV_POS[0]}" "$MV_TO" "$MV_KIND" "$MV_SUB" "${MV_ITEM:-none}" "${MV_PASS:-none}" "${MV_ANS:-none}" "${MV_POS[1]}" "${MV_IFC:-none}" ${MV_DEF[@]+"${MV_DEF[@]}"}; _rl_rc=$?; fi
                     elif [ "$MV_ACT" = read ]; then
-                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_ITEM$MV_PASS$MV_ANS$MV_IFC" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "${#MV_RING[@]}" != 0 ]; then
+                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_ITEM$MV_PASS$MV_ANS$MV_IFC$MV_DL" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "${#MV_RING[@]}" != 0 ]; then
                         echo "mail — not read · the form is --mail read <who> [--open] [--ids] [--local] [--sent]"; _rl_rc=2
                       elif [ "$MV_LOCAL" = 1 ]; then print_mailbox "${MV_POS[0]}" "$MV_OPEN" "$MV_IDS" local "$MV_SENT"; _rl_rc=$?
                       else print_mailbox "${MV_POS[0]}" "$MV_OPEN" "$MV_IDS" soft "$MV_SENT"; _rl_rc=$?; fi
@@ -20877,7 +20909,7 @@ while [ $# -gt 0 ]; do
                         echo "mail — not written · the form is --mail answer <slug> <question id> <body file> [--cite <path>@<sha>]..."; _rl_rc=2
                       else write_mail_answer "${MV_POS[0]}" "${MV_POS[1]}" "${MV_POS[2]}" ${MV_CITE[@]+"${MV_CITE[@]}"}; _rl_rc=$?; fi
                     elif [ "$MV_ACT" = notice ]; then
-                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_PASS$MV_ANS$MV_IFC" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "$MV_OPEN$MV_IDS$MV_SENT" != 00 ]; then
+                      if [ "${#MV_POS[@]}" != 1 ] || [ -n "$MV_TO$MV_KIND$MV_SUB$MV_PASS$MV_ANS$MV_IFC$MV_DL" ] || [ "${#MV_DEF[@]}" != 0 ] || [ "${#MV_CITE[@]}" != 0 ] || [ "$MV_OPEN$MV_IDS$MV_SENT" != 00 ]; then
                         echo "mail — not read · the form is --mail notice <slug> [--item <instance key>] [--local] [--ring <ref> <id>]"; _rl_rc=2
                       else print_mail_notice "${MV_POS[0]}" "$MV_ITEM" "$MV_LOCAL" "${MV_RING[0]:-}" "${MV_RING[1]:-}"; _rl_rc=$?; fi
                     elif [ "$MV_ACT" = landing ]; then

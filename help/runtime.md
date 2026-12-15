@@ -1455,6 +1455,79 @@ placement in the request's intake record, else from the build's claim commit, wh
 sees, since the intake record never leaves the machine. It prints `disposition — <slug> · none` (exit 1)
 when neither holds one. `placement.py record` reads its lines through this verb.
 
+## Owner items: a deadline on every question left to you, and the push while you are away
+
+A question gov leaves to you is an owner item. It carries a deadline, `run.owner-deadline` hours after it is
+raised (24 by default), and past that deadline `run.on-owner-silence` decides it if you have not answered. While
+you have no session open, the item is also pushed to you through `notify.channel`, as `notify.owner-items` says.
+
+The item is a `question` in the mailbox, addressed to the word `project` and holding its own deadline. Raising
+one prints:
+
+```text
+owner item — fork · dFoo · deadline 2026-12-16T09:30:00Z
+```
+
+Raising the same kind for the same build and key a second time does not post again. It prints `owner item —
+already open · <id>`. From the runtime kit's folder, `python owner_items.py raise <kind> <build> --option <name>...
+--recommend <name> [--key <text>]` raises one by hand. `python owner_items.py ask <kind> <build> ...` asks
+`handoff.py owner-question` first and raises an item for every answer but `resolve`. `--attended` raises one
+whatever `run.on-owner-question` says, and an item raised while you attend waits for its deadline like any other.
+
+**The four keys.**
+- `run.owner-deadline`: the hours an item waits for you, 24 by default. A raise of it loosens.
+- `run.on-owner-silence`: what happens past the deadline (the table below), `apply-recommendation` by default.
+- `notify.owner-items`: when an item is pushed. `push-when-away` (the default) pushes each item while you are
+  away. `push-items-and-parks` also pushes each park. `turn-end-only` never pushes, and you read items at a turn's
+  end.
+- `notify.channel`: `terminal` prints the item's line where it was raised. Any other value names a channel row
+  registered at `point.notification-adapters`. Under `terminal`, every channel row registered there is pushed to.
+
+You count as away when no session bound with `owner: yes` has written its transcript in the last ten minutes.
+
+**The silence table**, for an item still unanswered past its deadline:
+
+| `run.on-owner-silence` | An ordinary item | A ratification or an owner-only write | An approval that loosens |
+|---|---|---|---|
+| `apply-recommendation` (default) | decided: its recommended option | one reminder, then parked | decided: `decline` |
+| `remind-then-park` | one reminder, then parked | the same | the same |
+| `wait` | parked, no reminder | parked, no reminder | parked, no reminder |
+
+A decision is posted as the item's answer: `decided <option> · witness deadline <utc> · run.on-owner-silence
+<value>`. A park records `--park <build> --item <id> --reason parked at deadline <utc>`, releases the build's
+lease and acknowledges the item, so it reads `acked` and is never decided twice. Your later answer is still
+taken. The reminder is `owner item — reminder · <id> · parked at deadline`, sent under every
+`notify.owner-items` value but `turn-end-only`. The node tick runs `python owner_items.py decide` each period.
+
+**Owner-only kinds.** A `ratification` and an `owner-write` are never decided by silence, whatever
+`run.on-owner-silence` says.
+
+**The loosening rule.** An `approval` raised with `--change <key>=<value>` loosens when the key's catalogue row
+says a raise loosens it (read by `policy.py get <key> --row`) and the value is above the key's current one. A
+read that is refused also counts as loosening. An approval raised with `--flow-change` loosens too. That is a
+change to the build's own flow waiting for you because `flow.adapt` reads `owner-approves`, as the `strict` and
+`guarded` presets set it. A loosening item always recommends `decline`, prints `recommendation — decline ·
+loosens <key or flow>`, and is refused when it offers no `decline`. Silence never applies a loosening.
+
+**Answering.** `python owner_items.py answer <id> <option>` posts your answer, `owner <option>`, only from your
+own terminal. Run from anywhere else, it prints the proposal and exits 2, and the item stays open. An option the
+item does not offer is refused.
+
+**No push channel.** No channel row ships. `python owner_items.py channel` prints `notify — <channel> · <value>`.
+When the value pushes and no row is registered, it also prints this and exits 0:
+
+```text
+notify — terminal · push-when-away: no push channel registered at point.notification-adapters
+```
+
+A raise or a decision prints the same line once when a push had nowhere to go. Every push is secret-scanned
+first. A text holding a token shape is pushed nowhere and prints `scan — refused · adapter · <class>`.
+
+**Notices to dependents.** `python owner_items.py notify-dependents <slug> withdrawn|superseded [--by <slug>]` is
+the lifecycle's `life.notify` step. It posts one `withdrawn` or `superseded` mail to each build whose README names
+`<slug>` among its `parents:`, and prints `notify — <slug> · <verb> · <n> dependent(s)`. A second run posts
+nothing new.
+
 ## Session bindings: every start, the card's delivery and each compaction
 
 Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,

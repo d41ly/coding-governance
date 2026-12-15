@@ -744,6 +744,19 @@ run_journal_prune() {
   return 0
 }
 
+# THE OWNER ITEMS (TOOL-dWellOiledMachine-48 S4), once per tick after the worktree scan: the runtime kit's
+# `owner_items.py decide`, run in the root, decides each owner item the mailbox reads past its own deadline as
+# `run.on-owner-silence` says. Its lines go straight to stdout; a miss or a non-zero exit prints ONE line on
+# stderr and leaves the tick's exit as it was, as the journal prune's does.
+run_owner_items() {
+  local rc
+  resolve_runtime_kit owner_items.py || { echo "resume-tick: owner items — not decided · $RK_WHY" >&2; return 0; }
+  if [ "$DRY_RUN" = 1 ]; then echo "owner items — would decide · $ROOT (dry-run)"; return 0; fi
+  (cd "$ROOT" && "$RK_PY" "$RK_DIR/owner_items.py" decide </dev/null); rc=$?
+  [ "$rc" = 0 ] || echo "resume-tick: owner items — decide exited $rc; the tick's exit is unchanged" >&2
+  return 0
+}
+
 # THE SUPERVISORS (TOOL-dWellOiledMachine-6 S2, S3, S6), once per tick after the worktree scan: for
 # each build lease `--claims` lists (a row whose name holds no `/`) whose fleet tag is this node's,
 # the library's `resolve_fleet_tag`, and whose status is `live` or `held`, a pid file
@@ -942,6 +955,7 @@ run_reconcile() { # slug · epoch
 }
 
 scan_worktrees
+run_owner_items
 run_supervisors
 run_journal_prune
 exit 0

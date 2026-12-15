@@ -720,6 +720,11 @@
     {
       "id": "Refused",
       "kind": "class",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -991,6 +996,11 @@
       "id": "World",
       "kind": "class",
       "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
+      "id": "World",
+      "kind": "class",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "a2tree",
@@ -4618,6 +4628,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "build_parser",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "build_partition",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
@@ -5896,6 +5911,11 @@
       "id": "build_worktree",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
+      "id": "build_world",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "build_write_entries",
@@ -9528,6 +9548,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_loosening",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "check_m26_probe",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
@@ -9554,6 +9579,11 @@
     },
     {
       "id": "check_mail_recipient",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_mail_stamp",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
@@ -10081,6 +10111,11 @@
       "id": "check_owner_gates",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_owner_present",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "check_owner_row",
@@ -10763,9 +10798,19 @@
       "file": "tools/runtime/commit_queue.py"
     },
     {
+      "id": "check_push_due",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "check_push_range",
       "kind": "function",
       "file": "tools/loop/guard.py"
+    },
+    {
+      "id": "check_push_text",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "check_pytest_ini_probe",
@@ -14418,6 +14463,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "decide_owner_items",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "declared_in_kits_json",
       "kind": "function",
       "file": "tools/govkit/census.py"
@@ -17603,6 +17653,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "derive_owner_deadline",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "derive_owner_events",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -19826,6 +19881,11 @@
       "id": "derive_view_texts",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "derive_wait_seconds",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "derive_waived",
@@ -23860,6 +23920,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/points.py"
     },
     {
@@ -25168,6 +25238,11 @@
       "file": "tools/unattended/check-playbook.sh"
     },
     {
+      "id": "notify_dependents",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "nowit",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -26313,6 +26388,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_channel",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "print_check_refusal",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -26606,6 +26686,11 @@
       "id": "print_next_json",
       "kind": "function",
       "file": "tools/runtime/next.py"
+    },
+    {
+      "id": "print_no_channel",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "print_note",
@@ -27068,6 +27153,11 @@
       "file": "tools/memory-tree/merge-rows.test.sh"
     },
     {
+      "id": "push_owner_item",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "py_verdict",
       "kind": "function",
       "file": "tools/memory-tree/marker-contract.test.sh"
@@ -27116,6 +27206,11 @@
       "id": "queue",
       "kind": "function",
       "file": "tools/run-gates/run-gates.turnstile.test.sh"
+    },
+    {
+      "id": "raise_owner_item",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "rank_with",
@@ -28791,6 +28886,11 @@
       "id": "read_changes",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_channel_rows",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "read_charter_shapes",
@@ -30998,6 +31098,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "read_item_rows",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "read_item_tag",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
@@ -31326,6 +31431,11 @@
       "id": "read_lang_modes",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "read_last_line",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "read_last_result",
@@ -33038,6 +33148,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "read_policy_row",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "read_policy_setting",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -33086,6 +33201,11 @@
       "id": "read_policy_value",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "read_policy_value",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "read_policy_value",
@@ -33366,6 +33486,11 @@
       "id": "read_push_end",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "read_push_rule",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "read_py_assigns",
@@ -39423,6 +39548,11 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
+      "id": "render_item_body",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "render_item_row",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -39856,6 +39986,11 @@
       "id": "render_pointers",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "render_policy",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "render_policy_bytes",
@@ -44553,6 +44688,11 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "run_answer",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "run_arm",
       "kind": "function",
       "file": "tools/check-install-prefix.test.sh"
@@ -44586,6 +44726,11 @@
       "id": "run_arms_empty_target",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "run_ask",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "run_ask",
@@ -44943,6 +45088,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "run_case_answer_no_tty",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "run_case_argv",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -44971,6 +45121,11 @@
       "id": "run_case_codex",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "run_case_core_only",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "run_case_crossing",
@@ -45008,6 +45163,11 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "run_case_guarded_approval",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "run_case_intake",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
@@ -45021,6 +45181,16 @@
       "id": "run_case_load",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "run_case_loosening_silent",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_notify_dependents",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "run_case_one_plan",
@@ -45048,9 +45218,49 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "run_case_owner_deadline",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_owner_only",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_project_expired",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_project_recipient",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
       "id": "run_case_proof",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_case_push",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_push_token",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_question",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "run_case_question_no_policy",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "run_case_render",
@@ -45076,6 +45286,11 @@
       "id": "run_case_shares",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_silence",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "run_case_split",
@@ -45610,6 +45825,11 @@
     {
       "id": "run_driver",
       "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "run_driver",
+      "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
@@ -45966,6 +46186,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
     },
     {
       "id": "run_fixture",
@@ -46978,6 +47203,11 @@
       "file": "tools/runtime/inflight.py"
     },
     {
+      "id": "run_kit_verb",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
+    },
+    {
       "id": "run_ladder_terms",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -47536,6 +47766,11 @@
       "id": "run_owner_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "run_owner_items",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "run_pack",
@@ -52410,6 +52645,11 @@
     {
       "id": "set_plant",
       "kind": "function",
+      "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "set_plant",
+      "kind": "function",
       "file": "tools/runtime/ratify.py"
     },
     {
@@ -56206,6 +56446,11 @@
       "id": "write_block",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "write_body_file",
+      "kind": "function",
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "write_boundary_change",

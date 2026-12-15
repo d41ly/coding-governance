@@ -279,3 +279,11 @@ tenancy = "local"
 retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
+
+# The notification point (TOOL-dWellOiledMachine-48 S7): where an owner item is pushed to an owner with no session
+# open. `notify.channel` names `terminal`, which prints the item's line where the raising verb runs, or a row here.
+# No row ships: a registered channel is an integration's row, and owner_items.py reports a push with nowhere to go.
+[[point]]
+name = "point.notification-adapters"
+purpose = "a channel an owner item is pushed through while no owner session is open"
+contract = "an adapter row declares run, an argv taking the item's text on stdin, beside its grant (TOOL-dWellOiledMachine-17); the text is secret-scanned under adapter before any row sees it (TOOL-dWellOiledMachine-48 S7)"
