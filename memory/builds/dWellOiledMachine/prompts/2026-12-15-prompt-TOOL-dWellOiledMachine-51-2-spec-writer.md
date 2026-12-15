@@ -240,7 +240,7 @@ the parked debt's review).
 ## 2. Scope (IN)
 
 - **S1** — The key's reader. `read_spend_cap(repo)` in the new `tools/runtime/spend.py` reads
-  `build.spend-cap` (`tools/policy/catalogue.toml:1009-1013`: `measured`, or a count of tokens, the
+  `build.spend-cap` (`tools/policy/catalogue.toml@e2b2532a:1009-1013`: `measured`, or a count of tokens, the
   default `measured` in every preset, v2:1621) through
   `python <prefix>/policy/policy.py get build.spend-cap` (I31) as a subprocess; a refused read takes
   `measured` with one `spend — NOTE · <why>` line, so a read failure never invents a cap. Observed by
@@ -263,9 +263,9 @@ the parked debt's review).
 - **S4** — Unrecorded spend refused at the close. `python spend.py check <slug>`, `check_spend_recorded`,
   prints one `spend — unrecorded · <act> · <why>` line per S2 act and exits 1, and exits 1 with
   `spend — cap unenforceable · trace.cost none` when a cap is set while `trace.cost`
-  (`catalogue.toml:1571-1575`) reads `none`; under `none` with the key at `measured` it prints
+  (`tools/policy/catalogue.toml@79782691:1571-1575`) reads `none`; under `none` with the key at `measured` it prints
   `spend — not recorded · trace.cost none` and exits 0, the owner's choice. `verb_close`
-  (`tools/unattended/unattended.sh:10765`) runs it before it closes and refuses on exit 1, naming the
+  (`tools/unattended/unattended.sh@1644768b:10765`) runs it before it closes and refuses on exit 1, naming the
   lines. Observed by AC2.
 - **S5** — A set cap ends the build. `check_spend_cap(root, slug)` runs after every act record
   `write_act_record` (TOOL-dWellOiledMachine-32 S7) writes: under a count, when the build's spend
@@ -297,7 +297,7 @@ the parked debt's review).
 ### Evidence
 
 - Today's spend measure is the run record's `usage main/agent/workflow`
-  (`tools/runlog/record.py:237-239`), built by `build_run_usage` (`tools/runlog/model.py:1055`) over a
+  (`tools/runlog/record.py@aebb4e89:237-239`), built by `build_run_usage` (`tools/runlog/model.py@b2bc9de2:1055`) over a
   run window, not a build's acts; scout D cites it as the only measure at this base.
 - `measured` before a set value is `memory.item-budget`'s rule: it reads a stated figure until a role
   has 30 measured work orders (TOOL-dTotalRecall-9 S6).
@@ -307,8 +307,8 @@ the parked debt's review).
 ### The trend, by example
 
 ```
-spend — fx · 41200 tokens · 1h12m · 9 act(s)
-spend — gy · 88010 tokens · 2h40m · 17 act(s)
+spend — fx · 41200 tokens · 1h12m · 9 act(s) <!-- PINNED 2026-12-15 -->
+spend — gy · 88010 tokens · 2h40m · 17 act(s) <!-- PINNED 2026-12-15 -->
 spend — trend · 2 closed build(s) · p50 41200 · p90 88010
 build.spend-cap — measured · the evidence suggests 88010; the owner sets it
 ```
@@ -425,11 +425,11 @@ The seams extended are the act record and its writer `write_act_record` (TOOL-dW
 S7, S8), the act read `read_act_records` (TOOL-dWellOiledMachine-53 S4) over the index's `record find`
 and `record show` (TOOL-dTotalRecall-9 S3, S5), the ending verb `--exhausted` and
 `derive_ending` (TOOL-dDeclaredLoop-31 S2, S3), and the close `verb_close`
-(`tools/unattended/unattended.sh:10765`). The probe `python tools/codebase-map/reuse_lookup.py "sum
+(`tools/unattended/unattended.sh@1644768b:10765`). The probe `python tools/codebase-map/reuse_lookup.py "sum
 each build's token spend from act records and end the build at a cap"` ranked `sum`, `build`,
 `records` and `resolve_caps` (`tools/policy/budgets.py`) by name stem; `resolve_caps` answers byte
 size caps from the cap census and reads no spend. Scout D's `build_run_usage`
-(`tools/runlog/model.py:1055`) and record lines (`tools/runlog/record.py:237-239`) hold at this base;
+(`tools/runlog/model.py@b2bc9de2:1055`) and record lines (`tools/runlog/record.py@aebb4e89:237-239`) hold at this base;
 they measure a run window's usage from transcripts, which this unit leaves to the run record.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a build's spend measured and capped"
