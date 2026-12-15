@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** DEFERRED · 147 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** INPROGRESS · 147 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -234,7 +234,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-46 — the progress ledger per item instance: no-progress and repeat counted on witnesses, a lifetime relaunch cap, and a lease renewed only on progress](spec/2026-10-26-spec-TOOL-dWellOiledMachine-46.md) | 48 | 2 | CLOSED | rev-5 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-49 — the refusal breaker: every refusal journaled with its rule, one rule's repeats ending the act, and a remedy another guard refuses refused at registration](spec/2026-10-26-spec-TOOL-dWellOiledMachine-49.md) | 49 | 2 | CLOSED | rev-6 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-41 — a unit of a leased build offered at placement to another session or node as `build.unit-holders` says, its holder driving only that unit's passes on its own branch](spec/2026-10-26-spec-TOOL-dWellOiledMachine-41.md) | 50 | 2 | CLOSED | rev-8 | 2026-12-15 |
-| [TOOL-dWellOiledMachine-54 — discovery and the pick: one read of a project's claimable ready set, a pure replaceable pick filtered by the node profile, and the preset check refusing a harness with no model](spec/2026-10-26-spec-TOOL-dWellOiledMachine-54.md) | 51 | 2 | DEFERRED | rev-7 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-54 — discovery and the pick: one read of a project's claimable ready set, a pure replaceable pick filtered by the node profile, and the preset check refusing a harness with no model](spec/2026-10-26-spec-TOOL-dWellOiledMachine-54.md) | 51 | 2 | INPROGRESS | rev-8 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-42 — `gov-session` retired with an upgrade step: a hand-off becomes an `intake` message or a unit offered at placement, every reader re-pointed in the same unit](spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md) | 52 | 2 | DEFERRED | rev-4 | 2026-10-28 |
 | [TOOL-dWellOiledMachine-51 — each build's spend derived from its `trace.cost` rows and trended, `build.spend-cap` measured by default and set from that evidence, and a build reaching a set cap ending as `flow.on-exhausted` says](spec/2026-10-26-spec-TOOL-dWellOiledMachine-51.md) | 54 | 2 | DEFERRED | rev-6 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-65 — the stall journal line carries the limit's reset, and the limit hold reads it there](spec/2026-10-27-spec-TOOL-dWellOiledMachine-65.md) | 54 | 2 | DEFERRED | rev-5 | 2026-12-14 |
@@ -295,7 +295,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 691 bound to this build, across 4 record folder(s).
+Records: 694 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -461,7 +461,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-15-prompt-TOOL-dWellOiledMachine-48-deadline-brief.md`, `2026-12-15-prompt-TOOL-dWellOiledMachine-48-2-spec-writer.md` and 286 more under prompts/ |
+| briefs | `2026-12-15-prompt-TOOL-dWellOiledMachine-54-offer-brief.md`, `2026-12-15-prompt-TOOL-dWellOiledMachine-54-2-spec-writer.md` and 289 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

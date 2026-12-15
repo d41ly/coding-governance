@@ -826,3 +826,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T11:40:51Z draw · re-dispatch · TOOL-dWellOiledMachine-41 · 106/258 · 20261215T114051Z-f98cb1
 
 2026-12-15T11:40:51Z dispatch · item 693e25f3 TOOL-dWellOiledMachine-41 · reason tools/runtime/commit_queue.py
+
+2026-12-15T13:18:09Z dispatch · item f6f58211 TOOL-dWellOiledMachine-54 · reason help/policy.md help/runtime.md memory/builds/dWellOiledMachine/README.md tools/memory-tree/gen_build_index.py tools/policy/presets.py tools/roles/role-schema.toml tools/roles/roles_lib.py tools/runtime/discover.py tools/runtime/pick.py tools/unattended/resume-tick.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-54-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-54.md tools/runtime/selftest.py tools/runtime/kit.toml tools/gate-legs.json memory/map/generated/symbols.json .lexicon.conf
