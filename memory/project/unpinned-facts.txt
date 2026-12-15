@@ -26,25 +26,25 @@ memory/archive/DECISIONS.2026-08-10.md	356 specs	1	9e21ac760dc0a43d6ed0073969227
 memory/archive/DECISIONS.2026-08-10.md	46 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/DECISIONS.2026-08-10.md	512 MB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/DECISIONS.2026-08-10.md	91 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	109 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	1531 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	1692s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	20 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	20 KiB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	235 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	28 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	300s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	305 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	30720 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	32768 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	4 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	400 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	401 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	60 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	750 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	86 legs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	900 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/archive/DECISIONS.2026-12-06.md	981s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/archive/DECISIONS.2026-12-06.md	109 s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	1531 records	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	1692s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	20 KB	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	20 KiB	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	235 s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	28 s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	300s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	305 s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	30720 bytes	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	32768 bytes	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	4 units	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	400 lines	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	401 specs	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	60 KB	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	750 lines	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	86 legs	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	900 s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/archive/DECISIONS.2026-12-06.md	981s	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
 memory/archive/coding-governance-agents.template-v-3-0.md	15 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/coding-governance-agents.template-v-3-0.md	2 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/archive/coding-governance-agents.template-v-3-0.md	3 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -11630,15 +11630,15 @@ memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-49-1-
 memory/builds/dLinkedLibrary/prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-65-1-prompt-writer.md	74 records	1	c914825ae0d0834644577f9f5f53dad32b77ee80	widened:2026-12-05-build-TOOL-dLinkedLibrary-65-widen-3
 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-17-1-prompt-writer.md	3 lines	1	f0246739aff65fdb3a40eb90b8d77a5216d86ea0	widened:2026-12-06-build-TOOL-dLinkedLibrary-17-widen-11
 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-17-1-prompt-writer.md	400 lines	1	f0246739aff65fdb3a40eb90b8d77a5216d86ea0	widened:2026-12-06-build-TOOL-dLinkedLibrary-17-widen-11
-memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-19-1-prompt-writer.md	32 files	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-19-1-prompt-writer.md	32 records	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-19-1-prompt-writer.md	600 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-19-1-prompt-writer.md	32 files	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-19-1-prompt-writer.md	32 records	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-19-1-prompt-writer.md	600 bytes	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-39-1-prompt-writer.md	19 files	1	f0246739aff65fdb3a40eb90b8d77a5216d86ea0	widened:2026-12-06-build-TOOL-dLinkedLibrary-39-widen-12
 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-39-1-prompt-writer.md	32 lines	1	f0246739aff65fdb3a40eb90b8d77a5216d86ea0	widened:2026-12-06-build-TOOL-dLinkedLibrary-39-widen-12
 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-1-prompt-writer.md	3 calls	1	f0246739aff65fdb3a40eb90b8d77a5216d86ea0	widened:2026-12-06-build-TOOL-dLinkedLibrary-4-widen-10
 memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-4-3-prompt-writer.md	3 calls	1	f0246739aff65fdb3a40eb90b8d77a5216d86ea0	widened:2026-12-06-build-TOOL-dLinkedLibrary-4-widen-10
-memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-3-prompt-writer.md	213 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-3-prompt-writer.md	4 rows	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-3-prompt-writer.md	213 rows	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
+memory/builds/dLinkedLibrary/prompts/2026-12-06-prompt-TOOL-dLinkedLibrary-5-3-prompt-writer.md	4 rows	1	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-34
 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-9-prompt-writer.md	7 legs	1	de531c46515842658fd0e1f84af9e0efef207af1	widened:2026-12-07-build-TOOL-dLinkedLibrary-11-widen-15
 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-11-fix-brief.md	7 legs	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-11-widen-16
 memory/builds/dLinkedLibrary/prompts/2026-12-07-prompt-TOOL-dLinkedLibrary-14-1-prompt-writer.md	180 files	1	4a4a53563ca3a7f12b4325976c01e130bd7ffaee	widened:2026-12-07-build-TOOL-dLinkedLibrary-14-widen-19
