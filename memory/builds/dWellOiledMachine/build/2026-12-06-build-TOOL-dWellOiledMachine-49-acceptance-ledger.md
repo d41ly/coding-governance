@@ -10,7 +10,7 @@ repository's tracked packs. AC7 by `grep` over the page. On node a (win32), base
 
 Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority:
 
-- S1 cites `runtime.refusal-repeats` at `tools/policy/catalogue.toml:456-461`; the row is at line 498. <!-- PINNED 2026-12-15 -->
+- S1 cites `runtime.refusal-repeats` at `tools/policy/catalogue.toml@e2b2532a:456-461`; the row is at line 498. <!-- PINNED 2026-12-15 -->
 - S3 cites `.githooks/pre-commit:17-22` (a `worktree` refusal) and a `codebase-map` leg. At this base the hook's
   work-tree refusal exits before any kit or python resolves, so it is not journaled; its legs are the branch
   guard, the straggler guard, the policy guard, the memory hygiene leg, the red-fix join and the derived legs. Each
