@@ -52,3 +52,4 @@ memory/map/features/codebase-map.md:43	1	f02ad60f36c2018291c2f93279bf853fe439589
 memory/map/features/memory-tree-merge-driver.md:142	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 memory/map/features/memory-tree-merge-driver.md:38	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
 memory/map/features/memory-tree-merge-driver.md:49	1	f02ad60f36c2018291c2f93279bf853fe4395893	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38
+annotations-read self-test <- tools/memory-tree/annotations.py	1	bd3d45b80eca1db39e0eb8d44cca63523e3bcb1d	widened:2026-12-15-build-TOOL-dLinkedLibrary-11-widen-43
