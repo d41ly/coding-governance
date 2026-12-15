@@ -257,7 +257,8 @@ surfaces = ["record-kind-schema:journal.Serves"]
 [[retired]]
 id = "codebase-map/reuse-lookup"
 successor = "none"
-surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md"]
+surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md",
+            "installable:{prefix}/codebase-map/reuse_lookup.py", "installable:{prefix}/codebase-map/reuse-lookup.agent.md"]
 
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
