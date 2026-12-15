@@ -93,6 +93,8 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   push, one pruning a tombstone and one refusing a mail ref, and `--host` over stubbed host rows; and the
   driver of a scratch repository carrying the three kits' copies under `fallback = "branch"` and `"none"`
   (TOOL-dWellOiledMachine-55 AC1-AC5).
+- `breaker.py fixture`: the refusal breaker's cases over scratch clones, each red under its planted break
+  (TOOL-dWellOiledMachine-49 AC1-AC5).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -2013,6 +2015,25 @@ def test_queue_fence():
         shutil.rmtree(top, onexc=set_writable)
 
 
+def test_breaker():
+    """TOOL-dWellOiledMachine-49 AC1-AC5: `breaker.py fixture`, every case over a scratch clone: a refusal journaled
+    with its act, rule and actor, or its session; a planted pre-commit gate's refusal journaled under an act and none
+    at a terminal; three calls of one rule tripping the breaker and the act's next call refused by the breaker pack;
+    an `owner` rule opening at once and the strict preset at two. Red against each `--plant`: the count keyed on the
+    call itself, and a gate pack that reads no return."""
+    def run_breaker(*args):
+        p = subprocess.run([sys.executable, str(HERE / "breaker.py"), "fixture", *args], cwd=HERE, env=SCRATCH_ENV,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+        return p.returncode, p.stdout.replace("\r", "")
+    rc, out = run_breaker()
+    check("49 AC1-AC5 breaker.py fixture holds every case, exit 0",
+          rc == 0 and "breaker: PASS — 0 failed" in out and "breaker: FAIL" not in out, (rc, out[-1200:]))
+    for plant, case in (("input-key", "trip"), ("no-marker", "trip")):
+        rc, out = run_breaker("--case", case, "--plant", plant)
+        check(f"49 breaker.py fixture --case {case} reds under --plant {plant}, exit 1",
+              rc == 1 and f"breaker: FAIL · {case} · " in out, (rc, out[-800:]))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -2030,7 +2051,7 @@ def main():
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
                 test_ratify, test_session_node,
                 test_build_push, test_lease_store,
-                test_queue_fence):
+                test_queue_fence, test_breaker):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

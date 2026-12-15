@@ -1767,6 +1767,83 @@ no progress loses its lease once `leases.expiry-hours` passes, and another node 
 
 `python progress_fixture.py` runs every case of the ledger over scratch clones; `--case <name>` runs one.
 
+## The refusal breaker: `runtime.refusal-repeats`, the typed return and `remedy-call`
+
+A guard that refuses the same thing over and over, to an agent that keeps rephrasing it, is a loop. The breaker
+counts refusals by their rule and ends the act once one rule has refused it too often.
+
+**Every refusal is journaled with its rule.** Each refusal the dispatcher sends back runs the runtime kit's
+`breaker.py refusal`, which appends one `class=refusal` line to the runtime journal, `runtime.log` under the git
+common dir. The line carries `rule=<pack>/<rule>` and `actor=<actor>`, and `act=<act id>` when the session is an
+act, else `session=<id>`. The git hooks do the same at their refusing exit: `pre-commit` names each gate that
+refused by its file's base name (or `branch-guard`, `straggler-guard`, `policy-guard`), `commit-msg` names
+`check-commit`, `commit-keys` or `transition-audit`, and `pre-rebase` names `straggler-rebase`, each under the pack
+`git:<hook>` with actor `self`. A commit or rebase typed at your terminal, with neither `GOV_ACT` nor
+`CLAUDE_CODE_SESSION_ID` set, writes no line and is refused exactly as before. When the journal cannot be written
+the call is still refused, and `breaker — not recorded · <why>` is said.
+
+**The count keys on the rule, never on the call.** Inside one act, the count is the act's `refusal` lines carrying
+the same rule. Three writes of three different contents to one locked file are three lines of one rule, so the
+third trips the breaker under the default. A session that is not an act, yours included, is journaled and never
+broken.
+
+**`runtime.refusal-repeats`** is that limit, a count from 1 to 10, default 3. The presets set it to 5 under
+`velocity`, 3 under `standard` and `guarded`, and 2 under `strict`. Raising it loosens. When the policy cannot be
+read, the breaker reads 3 and prints `breaker — NOTE · runtime.refusal-repeats unreadable, read 3 · <why>`.
+
+**A refusal its target cannot act on opens the breaker at once.** A rule whose `actor` is not `self` (the
+`producer`, the `driver`, the `owner` or another build) never waits for the count: the first such refusal ends the
+act, so the remedy reaches whoever can carry it out.
+
+**The act ends with a typed refusal return.** When the breaker opens it writes `<git-common-dir>/gov/breaker/<act
+id>.json`, journals one `breaker-open` line and prints:
+
+```text
+breaker — open · act-0123456789ab · rule fx-guard/locked-file · 3 of 3 · actor self
+```
+
+The return is the roles kit's refusal shape plus two fields, `breaker` and `count`:
+
+```json
+{"outcome": "refused", "rule": "fx-guard/locked-file", "remedy": "write the change to src/open.txt",
+ "actor": "self", "breaker": "open", "count": 3}
+```
+
+From then on the `breaker` pack, on `PreToolUse` over the gated tools, <!-- usage: hook:breaker c04c26b8 --> refuses
+every call of that act, `BLOCKED by breaker: act <act id> ended by rule <pack>/<rule>`, with the return in its
+reason and the instruction to give it as the act's final answer. Its own refusals are journaled under
+`breaker/breaker-open` and never counted. The driver routes the return to the remedy's actor, and dispatching the
+unit again draws `re-dispatch` on the build's rework budget. The pack reads one file and starts no process. It
+ships with the runtime kit and is wired like any pack: `python <prefix>/settings-merge.py --fragment
+<prefix>/runtime/breaker-gate.fragment.json`. The dispatcher runs packs in fragment-path order, so a pack that sorts
+before it may answer an ended act's call first; that call is refused all the same.
+
+**`remedy-call`: a remedy another guard refuses is refused at registration.** Every refusal row whose actor is
+`self` declares the tool call its remedy makes, or `none` where the remedy is to refrain or is no tool call. A row
+of any other actor carries `none` or no `remedy-call` at all.
+
+```json
+{"rule": "locked-file", "remedy": "write the change to src/open.txt", "actor": "self",
+ "remedy-call": {"tool": "Write", "input": {"file_path": "src/open.txt"}}}
+```
+
+A `self` row without the field is refused at its next render, naming `remedy-call`. Add it to each such row of
+your own packs. Every render then sends each declared call, as a `PreToolUse` call of session `remedy-probe`,
+through every other refusing pack whose matcher takes its tool. A refusal prints
+`remedy — refused · <pack>/<rule> remedy refused by <pack>/<rule>`, and the render exits 2 and writes neither
+`.claude/settings.json` nor `.claude/hook-packs.json`. Each render prints one summary line:
+
+```text
+remedy probe — 1 probed · 3 none · 0 refused
+```
+
+or `unarmed` when no row declares a `remedy-call`. The probe runs your packs with `GOV_PACK_PROBE=1` set and no
+`GOV_ACT`: a pack that writes a record or a witness should write nothing when it sees that variable. The probe asks
+only whether another guard refuses the remedy, never whether the remedy is right.
+
+`python breaker.py fixture`, from the runtime kit's folder, runs every case of the breaker over scratch clones;
+`--case <name>` runs one.
+
 ## Lifecycle requests: pause, resume, withdraw, supersede, attend and unattend
 
 You pause, resume, withdraw or supersede a build, or change who attends it, with one command run from the runtime

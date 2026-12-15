@@ -77,4 +77,20 @@ echo "  transition audit to read, so the row changes on this branch would be dro
 echo "  able to say which. Relocate them instead:"
 print_recipe "  "
 echo "  Deliberate override, as always: git rebase --no-verify"
+# THE REFUSAL JOURNAL (TOOL-dWellOiledMachine-49 S3): the refusal runs the runtime kit's `breaker.py refusal` once,
+# `--pack git:pre-rebase --rule straggler-rebase --actor self`, through the python this tree's resolver finds.
+# With neither GOV_ACT nor CLAUDE_CODE_SESSION_ID nothing is run, so a rebase at a terminal is refused as before.
+if [ -n "${GOV_ACT:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
+  tool_root=tools
+  for base in "$top/$tool_root" "$top"; do
+    if [ -f "$base/runtime/breaker.py" ] && [ -f "$base/lib/resolve-python.sh" ]; then
+      # shellcheck source=/dev/null
+      . "$base/lib/resolve-python.sh" && py=$(resolve_python) \
+        && "$py" "$base/runtime/breaker.py" refusal --pack git:pre-rebase --rule straggler-rebase --actor self \
+             --remedy "merge the default branch instead of rebasing onto it, as the recipe above prints" \
+             ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"}
+      break
+    fi
+  done
+fi
 exit 1

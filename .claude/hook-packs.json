@@ -63,17 +63,25 @@
           {
             "rule": "scratch-root",
             "remedy": "write scratch under the session scratchpad or the temp root, spelled absolute",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "orientation-card",
             "remedy": "run /session-kickoff in this tree before the session's first commit",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": {
+              "tool": "Skill",
+              "input": {
+                "skill": "session-kickoff"
+              }
+            }
           },
           {
             "rule": "routed-path",
             "remedy": "make one routed unit buildable, or route the unit that owns this write through /session-kickoff",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "role-writer",
@@ -88,7 +96,8 @@
           {
             "rule": "payload-target",
             "remedy": "name the target in tool_input.file_path, absolute or with a payload cwd",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "write-gate-conf",
@@ -103,12 +112,20 @@
           {
             "rule": "role-poll",
             "remedy": "run the command with run_in_background and wait for its completion notification",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": {
+              "tool": "Bash",
+              "input": {
+                "command": "git status",
+                "run_in_background": true
+              }
+            }
           },
           {
             "rule": "role-gate",
             "remedy": "return the need for the gate in the result, and verify with a fixture or a probe of your own code",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "driver-read",
@@ -118,7 +135,8 @@
           {
             "rule": "free-action",
             "remedy": "run the act inside the item that owns it, or file it as an intake",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "suite-grant",
@@ -133,7 +151,8 @@
           {
             "rule": "process-leak",
             "remedy": "wait with the process-monitor kit's wait.py, or bound the tail",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           }
         ],
         "fragment": "tools/hooks/scratch-guard.fragment.json"
@@ -151,12 +170,14 @@
           {
             "rule": "role-handoff",
             "remedy": "spawn the role from handoff.py render's output, or run a declared harness with handoff.py harness-args",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "effort-level",
             "remedy": "pass the effort level the refusal's call prints for the role",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "settings-in-force",
@@ -166,7 +187,8 @@
           {
             "rule": "free-action",
             "remedy": "run the act inside the item that owns it, or file it as an intake",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "guard-load",
@@ -194,12 +216,14 @@
           {
             "rule": "gate-shapes",
             "remedy": "observe the unit by the direct check its spec names, and leave the bar and the suites to the main loop",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "run-lease",
             "remedy": "decide the question and record why, or park it with unattended.sh --park; a finished run is stamped with --landed",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           }
         ],
         "fragment": "tools/unattended/gate-guard.fragment.json"
@@ -299,7 +323,8 @@
           {
             "rule": "micro-format",
             "remedy": "re-send the final message ending with its state block in the charter's micro-format",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           }
         ],
         "fragment": "tools/hooks/format-guard.fragment.json"
@@ -317,12 +342,14 @@
           {
             "rule": "run-open",
             "remedy": "run the runtime kit's next.py and take the step its last next — line names, or --abort the run; never end the turn by asking",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           },
           {
             "rule": "landing-unstamped",
             "remedy": "run unattended.sh --landed to stamp the finished run",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           }
         ],
         "witness": {
@@ -376,7 +403,8 @@
           {
             "rule": "return-shape",
             "remedy": "return one corrected json block holding every field of the role's return template",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           }
         ],
         "fragment": "tools/roles/return-check.fragment.json"
@@ -394,7 +422,8 @@
           {
             "rule": "return-held",
             "remedy": "return the result again, non-empty, parseable and within RETURN_CAP_BYTES",
-            "actor": "self"
+            "actor": "self",
+            "remedy-call": "none"
           }
         ],
         "witness": {

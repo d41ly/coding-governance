@@ -2,7 +2,7 @@
 # dispatch.test.sh — the dispatcher's fixture (TOOL-dWellOiledMachine-10 AC2, AC6, AC8).
 #
 # A scratch repository under the temp dir, a short name so a Windows path stays short, holding this
-# kit's dispatch.js and journal.py, the policy kit beside it, five planted packs (a refusing one, a
+# kit, the policy kit beside it, five planted packs (a refusing one, a
 # context one, a third that marks having run, a warning one and a configurable failing one) and a
 # rendered pack table; payloads are fed on stdin to `node dispatch.js <Event>`. The policy is planted by
 # a commit of `.governance/policy.toml`, read in process through the policy kit's readPolicy.
@@ -16,14 +16,15 @@ FX=$(mktemp -d "${TEMP:-${TMPDIR:-/tmp}}/dsp.XXXXXX") || exit 2
 trap 'rm -rf "$FX"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
-unset GOV_SESSION_KIND GIT_DIR GIT_WORK_TREE
+unset GOV_SESSION_KIND GOV_ACT CLAUDE_CODE_SESSION_ID GIT_DIR GIT_WORK_TREE
 pass=0; fail=0
 check_case() { if [ "$2" = 1 ]; then echo "ok   $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
 
 RT_KIT=${HERE##*/}; POLICY_KIT=policy  # the fixture lays both kits out under its own tool root
 [ -f "$HERE/../$POLICY_KIT/policy-mirror.js" ] || { echo "dispatch.test: no policy kit beside $HERE, so no policy can be planted"; exit 2; }
 mkdir -p "$FX/tools/$RT_KIT" "$FX/.claude" "$FX/.governance" "$FX/packs" || exit 2
-cp "$HERE/dispatch.js" "$HERE/journal.py" "$FX/tools/$RT_KIT/" || exit 2
+# The whole kit, its fixtures aside: a refusal runs breaker.py beside the dispatcher, and it imports its siblings.
+cp -r "$HERE/." "$FX/tools/$RT_KIT/" && rm -rf "$FX/tools/$RT_KIT/fixtures" "$FX/tools/$RT_KIT/__pycache__" || exit 2
 cp -r "$HERE/../$POLICY_KIT" "$FX/tools/$POLICY_KIT" && rm -rf "$FX/tools/$POLICY_KIT/__pycache__" || exit 2
 git -C "$FX" init -q -b main || exit 2
 
@@ -162,6 +163,48 @@ run_dispatch UserPromptSubmit "$PROMPT"
 after=$(measure_failures)
 check_case "DW75 AC3 a record pack answering exit 2 on UserPromptSubmit is said, admitted, and journals nothing" \
   "$([ "$RC" = 0 ] && [[ $ERR == *"warned by warn.js"* ]] && [ "$after" = "$before" ] && echo 1 || echo 0)"
+
+# ---- TOOL-dWellOiledMachine-49 AC6: a remedy another registered guard refuses is refused at registration. A
+# ---- scratch target holding the merger, beside this dispatcher and run by this kit's pyrun.sh, renders a planted pair: fx-a refuses a write to a.txt
+# ---- with the remedy a write to b.txt, fx-b the reverse. RED against a render that skips --probe-remedies: the
+# ---- pair registers and the renders change.
+SM=$FX/sm
+mkdir -p "$SM/tools/$RT_KIT" "$SM/packs" || exit 2
+cp "$HERE/../settings-merge.py" "$HERE/dispatch.js" "$HERE/pyrun.sh" "$SM/tools/$RT_KIT/" || exit 2
+git -C "$SM" init -q -b main || exit 2
+write_guard_pack() { # name · the file it refuses · its rule · the file its remedy writes [· bare: no remedy-call]
+  printf '%s\n' 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {' \
+    "  const f = String((JSON.parse(s).tool_input || {}).file_path || \"\").split(/[\\\\/]/).pop();" \
+    "  if (f === \"$2\") { process.stderr.write(\"BLOCKED by $1\\nrule — $3\\n\"); process.exit(2); } });" > "$SM/packs/$1.js"
+  local call=", \"remedy-call\": {\"tool\": \"Write\", \"input\": {\"file_path\": \"$4\"}}"
+  [ "${5:-}" = bare ] && call=""
+  printf '{"name": "%s", "event": "PreToolUse", "matcher": "Write", "marker": "%s.js", "hook_path": "packs/%s.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 10000, "key": "none", "refusal": [{"rule": "%s", "remedy": "write %s instead", "actor": "self"%s}]}\n' \
+    "$1" "$1" "$1" "$3" "$4" "$call" > "$SM/$1.fragment.json"
+}
+run_merge() { # fragment names -> OUT ERR RC of one render in the scratch target
+  local o e a=()
+  for n in "$@"; do a+=(--fragment "$n.fragment.json"); done
+  o=$(mktemp) e=$(mktemp)
+  (cd "$SM" && bash "tools/$RT_KIT/pyrun.sh" settings-merge.py "${a[@]}") >"$o" 2>"$e"; RC=$?
+  OUT=$(cat "$o"); ERR=$(cat "$e"); rm -f "$o" "$e"
+}
+write_guard_pack fx-c c.txt c-file d.txt
+run_merge fx-c
+check_case "DW49 AC6 a lone guard registers, its remedy probed" \
+  "$([ "$RC" = 0 ] && [[ $OUT == *"remedy probe — 1 probed · 0 none · 0 refused"* ]] && echo 1 || echo 0)"
+cp "$SM/.claude/settings.json" "$SM/settings.before" && cp "$SM/.claude/hook-packs.json" "$SM/packs.before" || exit 2
+write_guard_pack fx-a a.txt a-file b.txt
+write_guard_pack fx-b b.txt b-file a.txt
+run_merge fx-a fx-b
+check_case "DW49 AC6 the planted pair exits 2 with two remedy — refused lines, both renders unchanged" \
+  "$([ "$RC" = 2 ] && [ "$(printf '%s\n' "$OUT" | grep -c '^remedy — refused · ')" = 2 ] \
+     && [[ $OUT == *"remedy — refused · fx-a/a-file remedy refused by fx-b/b-file"* ]] \
+     && cmp -s "$SM/.claude/settings.json" "$SM/settings.before" && cmp -s "$SM/.claude/hook-packs.json" "$SM/packs.before" \
+     && echo 1 || echo 0)"
+write_guard_pack fx-e e.txt e-file f.txt bare
+run_merge fx-e
+check_case "DW49 AC6 a self row without remedy-call exits 2 naming the field" \
+  "$([ "$RC" = 2 ] && [[ $ERR == *"field remedy-call"* ]] && echo 1 || echo 0)"
 
 echo "dispatch.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]

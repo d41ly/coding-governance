@@ -25,8 +25,20 @@
 // `runtime.attended-judge`: `allowance` allows a call inside `runtime.attended-allowance`, and nothing else
 // is decided here.
 //
+// THE REFUSAL BREAKER (TOOL-dWellOiledMachine-49 S2): each refusal this emits under a declared rule is journaled
+// once by the kit's breaker.py, `refusal --pack --rule --actor --remedy --session`, after its `refusal —` line is
+// composed; what that prints, `breaker — open` among it, goes ahead of the reason on stderr. A run that fails
+// never admits the call: the refusal stands and `breaker — not recorded · <why>` is said.
+//
+// THE REMEDY PROBE (S7), `node dispatch.js --probe-remedies <table>`: every refusal row's `remedy-call` object is
+// sent as a PreToolUse payload, session `remedy-probe`, under GOV_PACK_PROBE=1 and with no GOV_ACT, through every
+// other `refuse` pack on PreToolUse whose matcher takes its tool, by this file's own pack runner. Each refusal
+// prints `remedy — refused · <pack>/<rule> remedy refused by <pack2>/<rule2>` and the run exits 2; the last line
+// is `remedy probe — <n> probed · <m> none · <k> refused`, or `unarmed` where no row declares a remedy-call.
+//
 // WHAT THIS DOES NOT CHECK: a pack's own correctness, only its verdict's shape; a foreign entry; whether
-// `onFailure` takes effect on the running binary, which the harness adapter's capability row says.
+// `onFailure` takes effect on the running binary, which the harness adapter's capability row says; whether a
+// probed pack honours GOV_PACK_PROBE=1 by writing nothing.
 "use strict";
 const { spawnSync } = require("child_process");
 const fs = require("fs");
@@ -43,9 +55,9 @@ function readStdin() {
   try { return fs.readFileSync(0, "utf8"); } catch { return ""; }
 }
 
-/** The pack table at `<root>/.claude/hook-packs.json` -> its `events` map; throws naming why it cannot. */
-function readPackTable(root) {
-  const doc = JSON.parse(fs.readFileSync(path.join(root, TABLE_REL), "utf8"));
+/** The pack table at `<root>/.claude/hook-packs.json`, or at `file` -> its `events` map; throws naming why it cannot. */
+function readPackTable(root, file = path.join(root, TABLE_REL)) {
+  const doc = JSON.parse(fs.readFileSync(file, "utf8"));
   if (!doc || typeof doc.events !== "object" || doc.events === null) throw new Error("it holds no events map");
   return doc.events;
 }
@@ -79,12 +91,12 @@ function parsePackCommand(command, root) {
 }
 
 /** One pack run -> { kind: "refuse"|"ok"|"failed", why, stdout, stderr, json }. */
-function readVerdict(pack, payloadText, root, event) {
+function readVerdict(pack, payloadText, root, event, env = process.env) {
   const cmd = parsePackCommand(pack.command, root);
   if (!cmd) return { kind: "failed", why: "its command is not one render_command writes" };
   const budget = Number(pack["budget-ms"]) > 0 ? Number(pack["budget-ms"]) : 10000;
   const r = spawnSync(cmd[0], cmd[1], { input: payloadText, cwd: root, encoding: "utf8", timeout: budget,
-    env: process.env, maxBuffer: 16 * 1024 * 1024, windowsHide: true });
+    env, maxBuffer: 16 * 1024 * 1024, windowsHide: true });
   if (r.error && r.error.code === "ETIMEDOUT") return { kind: "failed", why: `overran its budget of ${budget} ms` };
   if (r.error) return { kind: "failed", why: `could not start: ${r.error.code || r.error.message}` };
   if (r.status === null) return { kind: "failed", why: `was killed by ${r.signal}` };
@@ -120,19 +132,76 @@ function resolveRefusal(pack, v) {
   if (!d) return { kind: "failed", why: m ? `its refusal names rule ${m[1]}, which the pack does not declare` : "its refusal names no rule" };
   const body = text.slice(0, m.index);
   const reason = body ? `${body}\n${renderRefusalLine(pack, d)}` : renderRefusalLine(pack, d);
-  return v.json ? { kind: "refuse", json: v.json, text: JSON.stringify({ ...v.json, reason }) } : { kind: "refuse", stderr: reason + "\n" };
+  return v.json ? { kind: "refuse", decl: d, json: v.json, text: JSON.stringify({ ...v.json, reason }) } : { kind: "refuse", decl: d, stderr: reason + "\n" };
 }
 
-/** The python a journal line is written with, found by RUNNING each candidate (the Store stub exits 9009). */
+/** `script` of this kit run by the first python that RUNS it to one of the `oks` exits (the Store stub exits
+ * 9009) -> its spawn result, or null where none did. */
+function runKitPython(script, args, root, oks) {
+  for (const py of [process.env.GOV_PYTHON, "python3", "python", "py"].filter(Boolean)) {
+    const r = spawnSync(py, [script, ...args], { cwd: root, encoding: "utf8", timeout: 20000, windowsHide: true });
+    if (!r.error && oks.includes(r.status)) return r;
+  }
+  return null;
+}
+
+/** The python a journal line is written with, found by RUNNING each candidate. */
 function writeHookFailure(root, fields) {
   const journal = path.join(__dirname, "journal.py");
   const pairs = Object.entries(fields).map(([k, v]) => `${k}=${String(v).replace(/[\r\n]+/g, " ")}`);
-  for (const py of [process.env.GOV_PYTHON, "python3", "python", "py"].filter(Boolean)) {
-    const r = spawnSync(py, [journal, "write", "hook-failure", ...pairs], { cwd: root, encoding: "utf8", timeout: 20000, windowsHide: true });
-    if (!r.error && (r.status === 0 || r.status === 2)) return r.status === 0;
-  }
+  const r = runKitPython(journal, ["write", "hook-failure", ...pairs], root, [0, 2]);
+  if (r) return r.status === 0;
   process.stderr.write(`dispatch: the hook-failure journal line was not written (no python ran ${journal})\n`);
   return false;
+}
+
+/** S2: one refusal under its declared row `d`, journaled by breaker.py -> the lines it said, to go ahead of the reason. */
+function writeRefusalLine(root, pack, d, session) {
+  const script = path.join(__dirname, "breaker.py");
+  if (!fs.existsSync(script)) return `breaker — not recorded · no ${script}\n`;
+  const args = ["refusal", "--pack", pack.name, "--rule", d.rule, "--actor", d.actor, "--remedy", d.remedy,
+    ...(session ? ["--session", String(session)] : [])];
+  const r = runKitPython(script, args, root, [0, 2, 3]);
+  return r ? (r.stdout || "") + (r.stderr || "") : `breaker — not recorded · no python ran ${script}\n`;
+}
+
+/** S7: each remedy-call object of `events` through every other refuse pack on PreToolUse taking its tool -> { lines, code }. */
+function runRemedyProbe(events, root) {
+  const rows = [];
+  for (const packs of Object.values(events)) {
+    for (const pack of Array.isArray(packs) ? packs : []) {
+      if (!pack || pack.class !== "refuse") continue;
+      for (const d of Array.isArray(pack.refusal) ? pack.refusal : []) if (d && d["remedy-call"] !== undefined) rows.push([pack, d]);
+    }
+  }
+  if (!rows.length) return { lines: ["remedy probe — unarmed · no refusal row declares a remedy-call"], code: 0 };
+  const guards = (Array.isArray(events.PreToolUse) ? events.PreToolUse : []).filter((p) => p && p.class === "refuse");
+  const env = { ...process.env, GOV_PACK_PROBE: "1" };
+  delete env.GOV_ACT;  // the probe asks the guards about the remedy, never about this session's act
+  const lines = [];
+  let probed = 0, none = 0, refused = 0;
+  // ponytail: each pack runs once per remedy, a product of two small numbers; a cache keyed by payload digest if that grows.
+  for (const [pack, d] of rows) {
+    const call = d["remedy-call"];
+    if (call === "none") { none++; continue; }
+    if (!call || typeof call !== "object") continue;  // the render's registration check refuses it first
+    probed++;
+    const payloadText = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: call.tool, tool_input: call.input || {},
+      session_id: "remedy-probe", cwd: root });
+    for (const g of guards) {
+      if (g.name === pack.name || !checkMatcher(g.matcher, call.tool)) continue;
+      const v = readVerdict(g, payloadText, root, "PreToolUse", env);
+      if (v.kind === "refuse") {
+        const m = RULE_LINE_RE.exec(v.json ? String(v.json.reason || "") : v.stderr || "");
+        lines.push(`remedy — refused · ${pack.name}/${d.rule} remedy refused by ${g.name}/${m ? m[1] : "(no rule line)"}`);
+        refused++;
+      } else if (v.kind === "failed") {
+        lines.push(`remedy — not probed · ${pack.name}/${d.rule} through ${g.name} · the pack ${v.why}`);
+      }
+    }
+  }
+  lines.push(`remedy probe — ${probed} probed · ${none} none · ${refused} refused`);
+  return { lines, code: refused ? 2 : 0 };
 }
 
 /** policy-mirror.js's readPolicy, found beside this kit by a path join; null with no helper. */
@@ -178,7 +247,8 @@ function runPacks(event, packs, payload, payloadText, root) {
     }
     if (v.kind === "refuse") {
       if (pack.class === "refuse") {
-        return v.json ? { stdout: v.text + "\n", stderr: "", code: 0 } : { stdout: "", stderr: v.stderr, code: 2 };
+        const said = writeRefusalLine(root, pack, v.decl, payload.session_id);
+        return v.json ? { stdout: v.text + "\n", stderr: said, code: 0 } : { stdout: "", stderr: said + v.stderr, code: 2 };
       }
       if (v.stderr) process.stderr.write(v.stderr);  // a warn or record pack's refusal is said, never obeyed
       continue;
@@ -241,11 +311,23 @@ function renderOutput(event, contexts, ask, permission, payload, root) {
 
 function main(argv) {
   const event = argv[0];
-  if (!event) {
-    process.stderr.write("usage: node dispatch.js <Event>\n");
+  if (!event || (event === "--probe-remedies" && !argv[1])) {
+    process.stderr.write("usage: node dispatch.js <Event> | --probe-remedies <pack table>\n");
     return 2;
   }
   const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  if (event === "--probe-remedies") {
+    let events;
+    try {
+      events = readPackTable(root, argv[1]);
+    } catch (e) {
+      process.stderr.write(`remedy probe — refused · ${argv[1]} is unreadable: ${String((e && e.message) || e).split(/\r?\n/)[0]}\n`);
+      return 2;
+    }
+    const out = runRemedyProbe(events, root);
+    process.stdout.write(out.lines.join("\n") + "\n");
+    return out.code;
+  }
   const payloadText = readStdin();
   let payload = {};
   try { payload = JSON.parse(payloadText) || {}; } catch { payload = {}; }
@@ -267,6 +349,7 @@ function main(argv) {
   return out.code;
 }
 
-module.exports = { readPackTable, runPacks, resolvePermission, checkMatcher, checkAllowance, parsePackCommand, readPolicyKey };
+module.exports = { readPackTable, runPacks, resolvePermission, checkMatcher, checkAllowance, parsePackCommand, readPolicyKey,
+  runRemedyProbe };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

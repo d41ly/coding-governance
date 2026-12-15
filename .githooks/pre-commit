@@ -72,6 +72,22 @@ if ! top=$(git rev-parse --show-toplevel 2>/dev/null); then
 fi
 cd "$top" || exit 1
 rc=0
+# THE REFUSAL JOURNAL (TOOL-dWellOiledMachine-49 S3): each leg that refuses names itself here, the basename of the
+# gate it ran or the guard's own name, and the refusing exit runs the runtime kit's `breaker.py refusal` once per
+# name, `--pack git:pre-commit --actor self`, through the python this tree resolves. With neither GOV_ACT nor
+# CLAUDE_CODE_SESSION_ID nothing is run, so a commit typed at a terminal is refused exactly as before. The
+# work-tree refusal above exits before any kit or python resolves, so it is not journaled.
+refused=()
+add_refused_gate() { rc=1; local b=${1##*/}; refused+=("${b%.*}"); }
+write_hook_refusals() { # remedy · rule... -> one breaker.py run per rule; silent where the kit or python does not resolve
+  [ -n "${GOV_ACT:-}${CLAUDE_CODE_SESSION_ID:-}" ] || return 0
+  local remedy=$1 rt_kit=runtime b r; shift
+  b=$(resolve_kit_gate "$rt_kit" breaker.py) && resolve_hook_python || return 0
+  for r in "$@"; do
+    "$py" "$b" refusal --pack git:pre-commit --rule "$r" --actor self --remedy "$remedy" \
+      ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"}
+  done
+}
 
 # govkit:branch-guard
 # The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
@@ -139,7 +155,7 @@ if [ -n "$gd" ] && [ "$gd" = "$gc" ]; then          # primary tree, not a linked
   if [ -n "$branch" ] && [ "$branch" != "$def" ]; then
     echo "pre-commit: refusing a commit in the primary tree while on '$branch' (default: '$def')."
     echo "  Feature work belongs in a sibling worktree (charter [isolate]), not on the primary tree."
-    rc=1
+    add_refused_gate branch-guard
   fi
 fi
 # /govkit:branch-guard
@@ -174,7 +190,7 @@ if [ -f "$_sg" ] && . "$_sg" && command -v init_straggler_guard >/dev/null 2>&1 
         echo "  a row with nothing able to say which one. Relocate it instead:"
         print_recipe "  "
         echo "  Deliberate override, as always: git commit --no-verify"
-        rc=1
+        add_refused_gate straggler-guard
       fi
     elif check_has_delta "$_sg_head"; then
       echo "pre-commit: note — this branch still owes a relocation of its backlog rows before it merges; the memory-tree kit's migrate_backlog.py --recipe prints the three commands."
@@ -296,9 +312,9 @@ if g=$(resolve_kit_gate "$pg_kit" guard.py); then
       echo "pre-commit: policy guard — ${pg_names}staged, admitted on the owner's terminal proof."
     elif ! resolve_hook_python; then
       echo "pre-commit: policy guard REFUSING — ${pg_names}staged and no python launcher to judge them."
-      rc=1
+      add_refused_gate policy-guard
     elif ! with_hook_index "$py" "${lg:-$g}" --staged; then
-      rc=1
+      add_refused_gate "${lg:-$g}"
     fi
   fi
 else
@@ -307,7 +323,7 @@ else
   if [ -n "$pg_list" ] && read_hook_staged | grep -qxF -- "$pg_list"; then
     print_kit_miss "policy guard" "$pg_kit" guard.py
     echo "pre-commit: policy guard REFUSING — a guarded path is staged and no guard.py resolves to judge it."
-    rc=1
+    add_refused_gate policy-guard
   fi
 fi
 
@@ -327,9 +343,9 @@ if [ -n "$st_memory" ]; then
           && resolve_hook_python \
           && with_hook_index "$py" "$gb" --write-staged; then
         echo "pre-commit: the build index was rendered and staged; grading the memory hygiene leg again."
-        bash "$g" --staged || rc=1
+        bash "$g" --staged || add_refused_gate "$g"
       else
-        rc=1
+        add_refused_gate "$g"
       fi
     fi
   else
@@ -346,7 +362,7 @@ else
     if ! resolve_hook_python; then
       echo "pre-commit: red-fix join leg SKIPPED — no tracked python resolver, or no usable launcher, to run $g."
     elif ! "$py" "$g" join red-fix --staged; then
-      rc=1
+      add_refused_gate "$g"
     fi
   else
     print_kit_miss "red-fix join" memory-tree build_records.py
@@ -361,11 +377,14 @@ fi
 # grade, a check-9 render and a regrade that no one argv states. It runs outside `with_hook_index`, as
 # the legs it replaced did, and a runner no rung resolves is an announced skip, as for every leg here.
 if g=$(resolve_kit_gate run-gates run-gates.sh); then
-  bash "$g" --precommit || rc=1
+  bash "$g" --precommit || add_refused_gate "$g"
 else
   print_kit_miss "derived pre-commit" run-gates run-gates.sh
 fi
 
-[ "$rc" = 0 ] || echo "pre-commit: a gate failed — fix or 'git commit --no-verify' to override deliberately."
+if [ "$rc" != 0 ]; then
+  echo "pre-commit: a gate failed — fix or 'git commit --no-verify' to override deliberately."
+  write_hook_refusals "fix what the failing gate names and commit again" "${refused[@]}"
+fi
 [ "$rc" != 0 ] || write_commit_witness pre-commit ""
 exit "$rc"

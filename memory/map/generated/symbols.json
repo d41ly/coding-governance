@@ -3753,6 +3753,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "build_env",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
+    },
+    {
       "id": "build_ev_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
@@ -5996,6 +6001,11 @@
       "id": "build_worktree",
       "kind": "function",
       "file": "tools/unattended/gate-guard.test.sh"
+    },
+    {
+      "id": "build_world",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "build_world",
@@ -11306,6 +11316,16 @@
       "id": "check_release_pin",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_remedy_call",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "check_remedy_calls",
+      "kind": "function",
+      "file": "tools/settings-merge.py"
     },
     {
       "id": "check_render",
@@ -18483,9 +18503,19 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "derive_refusal_count",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
+    },
+    {
       "id": "derive_refusal_kind",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "derive_refusal_limit",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "derive_refusal_reason",
@@ -24060,6 +24090,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/breaker-gate.js"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/cadence.py"
     },
     {
@@ -27586,6 +27626,11 @@
       "id": "readBoundKey",
       "kind": "function",
       "file": "tools/unattended/run-lease.js"
+    },
+    {
+      "id": "readBreakerReturn",
+      "kind": "function",
+      "file": "tools/runtime/breaker-gate.js"
     },
     {
       "id": "readBytes",
@@ -32181,6 +32226,11 @@
       "id": "read_lines",
       "kind": "function",
       "file": "tools/memory-recall/test_recall_floor.py"
+    },
+    {
+      "id": "read_lines",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "read_lines_with",
@@ -44268,6 +44318,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "resolve_return_path",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
+    },
+    {
       "id": "resolve_rev",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -45073,6 +45128,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "runKitPython",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
       "id": "runLiveness",
       "kind": "function",
       "file": "tools/unattended/stop-guard.js"
@@ -45111,6 +45171,11 @@
       "id": "runRegister",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
+      "id": "runRemedyProbe",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
     },
     {
       "id": "runShim",
@@ -45633,6 +45698,11 @@
       "file": "tools/runtime/progress_fixture.py"
     },
     {
+      "id": "run_case_actor",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
+    },
+    {
       "id": "run_case_admission_stall",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
@@ -45758,6 +45828,11 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "run_case_git_hook",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
+    },
+    {
       "id": "run_case_guarded_approval",
       "kind": "function",
       "file": "tools/runtime/owner_fixture.py"
@@ -45781,6 +45856,11 @@
       "id": "run_case_invalid_input",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "run_case_journal",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "run_case_journal_only",
@@ -45986,6 +46066,11 @@
       "id": "run_case_transcript_loop",
       "kind": "function",
       "file": "tools/runtime/progress_fixture.py"
+    },
+    {
+      "id": "run_case_trip",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "run_case_two_builds",
@@ -46475,6 +46560,11 @@
     {
       "id": "run_dispatch",
       "kind": "function",
+      "file": "tools/runtime/breaker.py"
+    },
+    {
+      "id": "run_dispatch",
+      "kind": "function",
       "file": "tools/runtime/dispatch.test.sh"
     },
     {
@@ -46926,6 +47016,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "run_fixture",
@@ -47516,6 +47611,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "run_git",
@@ -48341,6 +48441,11 @@
       "id": "run_memory_plant",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "run_merge",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
     },
     {
       "id": "run_merge_pair",
@@ -54303,6 +54408,11 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_breaker",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_budget_bounds_emission_and_beats_full_documents",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -57173,6 +57283,11 @@
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
+      "id": "writeRefusalLine",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.js"
+    },
+    {
       "id": "writeRound",
       "kind": "function",
       "file": "tools/workflows/unattended-build.js"
@@ -57416,6 +57531,11 @@
       "id": "write_br_build",
       "kind": "function",
       "file": "tools/unattended/check-brief-recorded.test.sh"
+    },
+    {
+      "id": "write_breaker_return",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "write_breakpoint_declaration",
@@ -58673,6 +58793,11 @@
       "file": "tools/lib/resolve-python.test.sh"
     },
     {
+      "id": "write_guard_pack",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
+    },
+    {
       "id": "write_guard_plant",
       "kind": "function",
       "file": "tools/loop/guard.py"
@@ -59911,6 +60036,11 @@
       "id": "write_refusal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_refusal_line",
+      "kind": "function",
+      "file": "tools/runtime/breaker.py"
     },
     {
       "id": "write_region",

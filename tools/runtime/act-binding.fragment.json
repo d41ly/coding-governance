@@ -15,10 +15,10 @@
   "refusal": [
     {"rule": "no-binding", "remedy": "the supervisor relaunches the act, whose SessionStart writes its binding", "actor": "driver"},
     {"rule": "stale-epoch", "remedy": "the supervisor fences or relaunches under the held epoch", "actor": "driver"},
-    {"rule": "unnamed-call", "remedy": "call only the Workflow the work order names, once", "actor": "self"},
-    {"rule": "agent-call", "remedy": "spawn agents only inside the named Workflow", "actor": "self"},
-    {"rule": "shell-allow", "remedy": "use only the shell commands the work order allows", "actor": "self"},
-    {"rule": "write-tool", "remedy": "write only from inside the named Workflow's role agents", "actor": "self"},
+    {"rule": "unnamed-call", "remedy": "call only the Workflow the work order names, once", "actor": "self", "remedy-call": "none"},
+    {"rule": "agent-call", "remedy": "spawn agents only inside the named Workflow", "actor": "self", "remedy-call": "none"},
+    {"rule": "shell-allow", "remedy": "use only the shell commands the work order allows", "actor": "self", "remedy-call": "none"},
+    {"rule": "write-tool", "remedy": "write only from inside the named Workflow's role agents", "actor": "self", "remedy-call": "none"},
     {"rule": "shape", "remedy": "the driver re-derives the work order's roles and efforts from the shape and relaunches", "actor": "driver"}
   ]
 }

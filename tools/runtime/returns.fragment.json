@@ -13,7 +13,7 @@
   "budget-ms": 5000,
   "key": "roles.retries",
   "refusal": [
-    {"rule": "return-held", "remedy": "return the result again, non-empty, parseable and within RETURN_CAP_BYTES", "actor": "self"}
+    {"rule": "return-held", "remedy": "return the result again, non-empty, parseable and within RETURN_CAP_BYTES", "actor": "self", "remedy-call": "none"}
   ],
   "witness": {"record": "returns", "reader": "supervise.py"}
 }

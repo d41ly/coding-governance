@@ -350,6 +350,9 @@ _REFUSAL_RULE = re.compile(r"\A[a-z][a-z0-9-]*\Z")
 # ponytail: a generic slug shape, not the memory-tree kit's policy-driven grammar, which this standalone file cannot read.
 _REFUSAL_SLUG = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9-]*\Z")
 _REFUSAL_REMEDY_MAX = 200
+# TOOL-dWellOiledMachine-49 S7: a `self` row's `remedy-call`, the tool call its remedy makes or `none`.
+_REFUSAL_KEYS = {"rule", "remedy", "actor"}
+_REMEDY_CALL_TOOL = re.compile(r"\A[A-Za-z][A-Za-z0-9_]*\Z")
 
 
 def check_refusal_fields(frag: dict, path):
@@ -367,8 +370,8 @@ def check_refusal_fields(frag: dict, path):
     for i, d in enumerate(v):
         rule = d.get("rule") if isinstance(d, dict) else None
         where = f"fragment {path} refusal rule {rule if isinstance(rule, str) else f'#{i}'}"
-        if not isinstance(d, dict) or sorted(d) != ["actor", "remedy", "rule"]:
-            raise ValueError(f"{where} field refusal: each row is exactly {{rule, remedy, actor}}")
+        if not isinstance(d, dict) or not _REFUSAL_KEYS <= set(d) <= _REFUSAL_KEYS | {"remedy-call"}:
+            raise ValueError(f"{where} field refusal: each row is exactly {{rule, remedy, actor}}, and remedy-call")
         if not isinstance(rule, str) or not _REFUSAL_RULE.match(rule):
             raise ValueError(f"{where} field rule: {rule!r} is not {_REFUSAL_RULE.pattern}")
         if rule in seen:
@@ -382,7 +385,52 @@ def check_refusal_fields(frag: dict, path):
         kind, _, slug = actor.partition(":") if isinstance(actor, str) else ("", "", "")
         if not (actor in REFUSAL_ACTORS[:-1] or (kind == "build" and _REFUSAL_SLUG.match(slug))):
             raise ValueError(f"{where} field actor: {actor!r} is none of {', '.join(REFUSAL_ACTORS)}")
+        check_remedy_call(d.get("remedy-call"), actor, where)
     return v
+
+
+def check_remedy_call(call, actor: str, where: str) -> None:
+    """S7 (TOOL-dWellOiledMachine-49): a `self` row declares `remedy-call`, `{"tool": <name>, "input": {...}}` or
+    `none` where its remedy is to refrain or is no tool call; another actor's row names no call, `none` at most,
+    since the remedy is not the refused session's to make. ValueError naming the field otherwise."""
+    if call is None:
+        if actor == "self":
+            raise ValueError(f"{where} field remedy-call: a self row declares the tool call its remedy makes, "
+                             '{"tool": "<name>", "input": {...}}, or "none" where it makes none')
+        return
+    if call == "none":
+        return
+    if actor != "self":
+        raise ValueError(f"{where} field remedy-call: only a self row names a call; a {actor} row carries none or no remedy-call")
+    if not (isinstance(call, dict) and sorted(call) == ["input", "tool"] and isinstance(call["tool"], str)
+            and _REMEDY_CALL_TOOL.match(call["tool"]) and isinstance(call["input"], dict)):
+        raise ValueError(f"{where} field remedy-call: {json.dumps(call)[:80]} is neither none nor "
+                         '{"tool": "<name>", "input": {...}}')
+
+
+def check_remedy_calls(kit: Path, table_text: str) -> int:
+    """S7: the candidate pack table through the dispatcher's `--probe-remedies`, run from the target root, its lines
+    printed -> 0, or 2 where another refusing pack refuses a declared remedy or the probe did not run. The table is
+    a temp file, removed after."""
+    fd, tmp = tempfile.mkstemp(prefix="remedy-probe.", suffix=".json")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(table_text)
+        p = subprocess.run(["node", str(kit / DISPATCHER), "--probe-remedies", tmp], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=300,
+                           env=dict(os.environ, CLAUDE_PROJECT_DIR=str(Path.cwd())))
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"settings-merge: the remedy probe did not run ({e}), so nothing is rendered", file=sys.stderr)
+        return 2
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+    if p.stdout.strip():
+        print(p.stdout.rstrip("\n"))
+    if p.returncode != 0:
+        print(f"settings-merge: the remedy probe exited {p.returncode}{': ' + p.stderr.strip() if p.stderr.strip() else ''}"
+              ", so nothing is rendered", file=sys.stderr)
+        return 2
+    return 0
 
 
 def read_refusal_actors(schema: Path) -> tuple:
@@ -773,6 +821,9 @@ def run(settings_file: str, frags: list, check: bool, unwire: bool = False) -> i
         after, tafter = _dump(obj), _dump(table)
     except ValueError as e:
         print(f"settings-merge: {e}", file=sys.stderr)
+        return 2
+    # TOOL-dWellOiledMachine-49 S7: a remedy another registered guard refuses is refused here, writing neither file.
+    if not unwire and check_remedy_calls(kit, tafter):
         return 2
     if before == after and tbefore == tafter and (unwire or (path.exists() and tpath.exists())):
         print(f"settings-merge: {what} " + ("not wired" if unwire else "already wired") + f" in {settings_file}")
@@ -1224,10 +1275,18 @@ def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shippe
     # 9b) TOOL-dWellOiledMachine-31 S1, S2: a refuse pack's `refusal`, each declaration that breaks it refused
     #     naming the file and the field; a sound one loads, prints one `refusal.<rule>=` line per rule, and its
     #     row carries it right after `key`.
-    decl = [{"rule": "scratch-root", "remedy": "write under the scratchpad", "actor": "self"},
+    #     TOOL-dWellOiledMachine-49 S7: a self row without `remedy-call`, a call on another actor's row and a call
+    #     of any other shape are refused naming `remedy-call`.
+    call = {"tool": "Write", "input": {"file_path": "scratch/x"}}
+    decl = [{"rule": "scratch-root", "remedy": "write under the scratchpad", "actor": "self", "remedy-call": call},
             {"rule": "run-lease", "remedy": "park the question", "actor": "build:dX"}]
     refusing = dict(whole, **{"class": "refuse"}, refusal=decl)
-    for field, broken in (("refusal", {k: v for k, v in refusing.items() if k != "refusal"}),
+    bare = {k: v for k, v in decl[0].items() if k != "remedy-call"}
+    for field, broken in (("remedy-call", dict(refusing, refusal=[bare])),
+                          ("remedy-call", dict(refusing, refusal=[decl[0], dict(decl[1], **{"remedy-call": call})])),
+                          ("remedy-call", dict(refusing, refusal=[dict(decl[0], **{"remedy-call": {"tool": "Write"}})])),
+                          ("remedy-call", dict(refusing, refusal=[dict(decl[0], **{"remedy-call": "never"})])),
+                          ("refusal", {k: v for k, v in refusing.items() if k != "refusal"}),
                           ("refusal", dict(refusing, refusal=[])),
                           ("actor", dict(refusing, refusal=[dict(decl[0], actor="boss")])),
                           ("actor", dict(refusing, refusal=[dict(decl[0], actor="build:")])),
@@ -1246,6 +1305,9 @@ def check_fragment_arms(root, cap, capf, recall, resolve_sibling, resolve_shippe
     bf.write_text(json.dumps(refusing), encoding="utf-8")
     got9 = load_fragment(bf)
     assert got9["refusal"] == decl
+    bf.write_text(json.dumps(dict(refusing, refusal=[dict(bare, **{"remedy-call": "none"}),
+                                                     dict(decl[1], **{"remedy-call": "none"})])), encoding="utf-8")
+    assert [d["remedy-call"] for d in load_fragment(bf)["refusal"]] == ["none", "none"]
     assert [ln for ln in render_pack_fields(got9).splitlines() if ln.startswith("refusal.")] == [
         "refusal.scratch-root=self · write under the scratchpad", "refusal.run-lease=build:dX · park the question"]
     row9 = list(build_pack_row(got9, "k/h.js"))
