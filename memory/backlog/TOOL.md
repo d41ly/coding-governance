@@ -827,6 +827,8 @@ Cite ids, never line numbers.
 | [TOOL-dWellOiledMachine-963](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-05 | SIXTEEN HOOKS HAVE NO DERIVABLE PURPOSE. purposes.py review… |
 | [TOOL-dWellOiledMachine-983](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-14 | TOOL-dWellOiledMachine-43'S FOUR PACKS ARE BUILT BUT NOT WIRED.… |
 | [TOOL-dWellOiledMachine-985](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | --quiesce ON A RUNNING RUN IS REFUSED BY ITS OWN HOLD.… |
+| [TOOL-dWellOiledMachine-986](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | MED | — | 2026-12-15 | A WITHDRAWN BUILD'S DEPENDENTS NEVER RECEIVE ITS NOTICE.… |
+| [TOOL-dWellOiledMachine-987](../builds/dWellOiledMachine/BACKLOG.md) | OPEN | LOW | — | 2026-12-15 | NO MESSAGE COPIED AT CLOSE IS TITLED UNDISPOSED.… |
 | [TOOL-dWitnessedBar-31](../builds/dWitnessedBar/BACKLOG.md) | DEFERRED | MED | TOOL-dWitnessedBar-28 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dWitnessedBar-32](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE enforces EDGE ROW OMITS principle. PLAY-dOrderedCharter-7 S2 admits… |
 | [TOOL-dWitnessedBar-33](../builds/dWitnessedBar/BACKLOG.md) | OPEN | LOW | — | 2026-10-25 | THE DOSSIERS' gate-legs CLAIMS AND THE LEGS' tests EDGES ARE ONE FACT… |

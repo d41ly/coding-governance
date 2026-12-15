@@ -66,29 +66,29 @@ Observed, each case under its own world. CASE_BOUND_S 1200 bounds a case's wall 
 each verb; both are constants of the fixture. <!-- PINNED 2026-12-15 -->
 
 **Evidences:** TOOL-dWellOiledMachine-3
-- AC1 `--case request-record`, 64 s: with no proof, `pause` exited 2 with a `life — proposal` and no life ref. With
+- AC1 `--case request-record`, 64 s: with no proof, `pause` exited 2 with a `life — proposal` and no life ref. With <!-- PINNED 2026-12-15 -->
   the proof, the tip of `refs/gov/life/fxLife` carried `verb: pause`, and `requests fxLife` printed it.
-- AC2 `--case pause-ceiling`, 271 s: the pause declared its `pause` wait. Two sweeps past the ceiling raised one
+- AC2 `--case pause-ceiling`, 271 s: the pause declared its `pause` wait. Two sweeps past the ceiling raised one <!-- PINNED 2026-12-15 -->
   `owner item owner-write fxLife <wait id>` with the options `resume+withdraw+stay-paused`. `owner_items decide` past
   `run.owner-deadline` parked it, read `acked`, with the build lease `released`. `resume fyLife` before the
   ceiling exited 0, the wait read `woken`, and no item was posted.
-- AC3 `--case withdraw`, 440 s: the close exited 0 and printed its snapshot before any mail ref was pruned. The
+- AC3 `--case withdraw`, 440 s: the close exited 0 and printed its snapshot before any mail ref was pruned. The <!-- PINNED 2026-12-15 -->
   dependent `fzLife` was sent one `withdrawn` notice, whose copy is a `mailbox-message` record. At least three
   `mailbox-message` records were written, with the open one `State: undisposed`. Every lease of the build read
   `withdrawn`, and the transition record names `withdrawn` on `item.life.close`.
-- AC4 `--case supersede`, 294 s: T5 was recorded and the request carries `by: fyLife`. `--case queued-replay`,
-  388 s: the queued claim's flush printed `yield`, the build lease still read `withdrawn`, and an acquire over it
+- AC4 `--case supersede`, 294 s: T5 was recorded and the request carries `by: fyLife`. `--case queued-replay`, <!-- PINNED 2026-12-15 -->
+  388 s: the queued claim's flush printed `yield`, the build lease still read `withdrawn`, and an acquire over it <!-- PINNED 2026-12-15 -->
   was refused `tombstone`.
-- AC5 `--case unleased-withdraw`, 366 s: `withdraw` printed `life — requested` and wrote no tombstone. The next
+- AC5 `--case unleased-withdraw`, 366 s: `withdraw` printed `life — requested` and wrote no tombstone. The next <!-- PINNED 2026-12-15 -->
   sweep closed the build under `run/wake/<wait id>`, and a second sweep ran nothing (`woken 0`).
-- AC6 `--case attend-session` (43 s), `attend-build` (49 s) and `attend-repository` (48 s): the writer, another
+- AC6 `--case attend-session` (43 s), `attend-build` (49 s) and `attend-repository` (48 s): the writer, another <!-- PINNED 2026-12-15 -->
   session and another build read, in that order, `confirm-steps, unattended, unattended`;
   `confirm-steps, confirm-steps, unattended`; and `confirm-steps, confirm-steps, confirm-steps`. `unattend`
   read `unattended` back each time. A direct probe of `breakpoints.read_attendance_override` over a build-scope
   world read `unattended` before the override and `confirm-steps` after it, and kept the policy value where the
   answer is not one of the known values.
-- AC7 `--case supersede-no-by`, 11 s: exit 2 naming `--by`, and no life ref.
-- AC8 `--case witnesses`, 346 s: before the close, `witness fxLife item.life.close` printed `not witnessed` and
+- AC7 `--case supersede-no-by`, 11 s: exit 2 naming `--by`, and no life ref. <!-- PINNED 2026-12-15 -->
+- AC8 `--case witnesses`, 346 s: before the close, `witness fxLife item.life.close` printed `not witnessed` and <!-- PINNED 2026-12-15 -->
   exited 1. With `fyLife`'s `withdrawn` move recorded and its build lease live, `witness fyLife` printed `not
   witnessed` and exited 1. After the close, `witness fxLife` exited 0.
 - AC9 `grep -n "attendance.scope" runtime.md`, run in `help/`, and `flow.wait-ceiling`: the grep named line 1641, inside the section `## Lifecycle requests:
@@ -101,11 +101,11 @@ The arm's RED, observed once per plant in this pass:
   `confirm-steps`.
 - `proof-ignored` on `request-record`: FAIL, since the pause with no proof exited 0, held the run and wrote its
   request.
-- `no-pause-wait` on `pause-ceiling`, 180 s: FAIL on all four checks. No wait was declared, so no item was raised
+- `no-pause-wait` on `pause-ceiling`, 180 s: FAIL on all four checks. No wait was declared, so no item was raised <!-- PINNED 2026-12-15 -->
   and nothing was parked.
-- `no-snapshot` on `withdraw`, 352 s: FAIL, since the close printed no `snapshot —` line. The witness reads no
+- `no-snapshot` on `withdraw`, 352 s: FAIL, since the close printed no `snapshot —` line. The witness reads no <!-- PINNED 2026-12-15 -->
   snapshot, so `witnesses` does not red under this plant.
-- `witness-ignores-leases` on `witnesses`, 338 s: FAIL on the build whose `withdrawn` move was recorded while its
+- `witness-ignores-leases` on `witnesses`, 338 s: FAIL on the build whose `withdrawn` move was recorded while its <!-- PINNED 2026-12-15 -->
   build lease was live, which the planted witness read as witnessed.
 - AC4's queued replay and AC5's second wake are breaks in the unattended driver and in `waits.py`. They are staged
   there by whoever observes this arm, and this pass did not stage them.

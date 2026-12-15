@@ -279,7 +279,7 @@ record scoped by `attendance.scope` (the night pass, point 1).
   rendered view re-written by `record_kinds.py --write`. `read_life_requests(slug)` is the one reader.
   Observed by AC1.
 - **S3** — The mapping, `apply_request(request)`, one idempotent step list per verb (§4 "The
-  mapping"): `pause` holds the run through `run_hold` (`tools/unattended/unattended.sh:6848`) under
+  mapping"): `pause` holds the run through `run_hold` (`tools/unattended/unattended.sh@cd7be729:6848`) under
   `host-owner-action` where a run-state file exists, records B19 (TOOL-dDeclaredLoop-13) by running
   the loop kit's verb `python loop_transition.py record --build <slug> --from <state> --item
   item.life.request --outcome <o> --witness <sha>` (TOOL-dDeclaredLoop-3 S5, dl3:60-61) as a bounded
@@ -381,7 +381,7 @@ record scoped by `attendance.scope` (the night pass, point 1).
 ### Evidence
 
 - The three verbs exist for unattended runs only: `--hold` → `run_hold`, `--resume` → `verb_resume`
-  and `--abort` → `verb_abort` (`tools/unattended/unattended.sh:14562-14567`), and no verb supersedes.
+  and `--abort` → `verb_abort` (`tools/unattended/unattended.sh@cd7be729:14562-14567`), and no verb supersedes.
   `run_hold`'s usage line requires a keepalive witness, `--reaped <id>` or `--keepalive-unreachable
   <node>` (`:24`); which one a pause passes is UNVERIFIED, and the build pass reads `:6848` before the
   call.
@@ -552,7 +552,7 @@ New arm: tools/runtime/lifecycle_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC
 ## 10. Reuse audit
 
 The seams extended are today's three verbs, `run_hold`, `verb_resume` and `verb_abort`
-(`tools/unattended/unattended.sh:6848`, `:9149`, `:6678`), which the mapping calls; the loop's rows and
+(`tools/unattended/unattended.sh@cd7be729:6848`, `:9149`, `:6678`), which the mapping calls; the loop's rows and
 writer (TOOL-dDeclaredLoop-3, -13, -15); TOOL-dWellOiledMachine-58's `--quiesce` and `--unlease`, which
 already copy and prune the mailbox in the clause's order; TOOL-dWellOiledMachine-18's waits and -48's
 owner items; the one ref writer (TOOL-dPlacedRequest-11); and KICK-dKeptSession-17's
