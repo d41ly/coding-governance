@@ -2,7 +2,7 @@
 
 **Serves:** deviation TOOL-dLinkedLibrary-43
 
-- **Departs from:** `TOOL-dLinkedLibrary-43@rev-3 [S3]`
+- **Departs from:** TOOL-dLinkedLibrary-43@rev-3 [S3]
 - **Hand-off:** spec-to-code
 - **Before:** S3 has `tools/playbook/instruction_units.py#check_charter_practices` read the practices region with `read_region`, imported from `render_playbook` beside `read_envelopes`, a `RegionError` its one fault naming the rule, each re-point keeping its messages.
 - **After:** the function reads the pair with `scan_pair`, imported from `render_playbook` beside `read_envelopes` with `RegionError`, slices the region from the open and close indexes it returns, and returns one fault naming the rule on a `RegionError`.
@@ -11,5 +11,5 @@
 - **Evidence:** a probe ran the function at this pass's tip and at `3e309fa7a` over `AGENTS.md` with a `- [bogus] x` line planted in its practices region, and both returned `line 89 is no practice's one line: - [bogus] x`; over a copy with its open marker doubled the tip returned one fault naming `rule count` (DERIVED from the builder's probe)
 - **Risk:** editorial
 - **Approver:** author, the gov-builder pass of the unattended run, under the build README's `author-recorded` value
-- **Follow-through:** none
+- **Follow-through:** ask TOOL-dLinkedLibrary-119
 - **Caused-by:** TOOL-dLinkedLibrary-43

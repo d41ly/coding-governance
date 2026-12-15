@@ -2,7 +2,7 @@
 
 **Serves:** deviation TOOL-dLinkedLibrary-45
 
-- **Departs from:** `TOOL-dLinkedLibrary-45@rev-3 [S1]`
+- **Departs from:** TOOL-dLinkedLibrary-45@rev-3 [S1]
 - **Hand-off:** spec-to-code
 - **Before:** the spec's Files touched names `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/lib/region.py` and `tools/lib/resolve-python.test.sh`, and states no move of `.lexicon.conf#VERB_OFFENDER_PIN`.
 - **After:** `.lexicon.conf#VERB_OFFENDER_PIN` reads one fewer than its value at base, with a comment naming what left and that nothing arrived.
@@ -11,5 +11,5 @@
 - **Evidence:** `python tools/lexicon/lexicon.py --check` exited 1 naming the drain before the edit and 0 after it (DERIVED from the builder's probe).
 - **Risk:** editorial
 - **Approver:** author, the gov-builder pass of the unattended run, under the build README's `author-recorded` value
-- **Follow-through:** none
+- **Follow-through:** ask TOOL-dLinkedLibrary-119
 - **Caused-by:** TOOL-dLinkedLibrary-45
