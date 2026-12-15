@@ -12,6 +12,7 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-45-deviation-451.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-45-deviation-451.md) | deviation | — |
 | [2026-12-05-build-TOOL-dLinkedLibrary-45-acceptance-ledger.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-45-acceptance-ledger.md) | journal | — |
 | [2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md) | deviation | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-45-red-fix-59.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-45-red-fix-59.md) | red-fix | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-45-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-45-1-prompt-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-45-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-45-2-spec-writer.md) | log | — |
 | [2026-12-05-prompt-TOOL-dLinkedLibrary-45-build-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-45-build-brief.md) | journal | — |
