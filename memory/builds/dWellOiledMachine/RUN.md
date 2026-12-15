@@ -865,3 +865,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T18:41:13Z brief · item TOOL-dWellOiledMachine-65 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
 
 2026-12-15T18:41:44Z rescope · item add TOOL-dWellOiledMachine-990 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 51's S5 ends a build at a set spend cap through unattended.sh --exhausted <slug> --by spend-cap, a form run_exhausted lacks and whose ask spec 51 F1 names but nobody filed; TOOL-dDeclaredLoop-31 is CLOSED, so its correction is a new unit on top (M4), ordered before unit 51, closing ask TOOL-dDeclaredLoop-124
+
+2026-12-15T19:49:27Z rescope · item defer TOOL-dWellOiledMachine-51 · reason consumes TOOL-dWellOiledMachine-990 (spec 51 rev-7 S5 calls --exhausted --by spend-cap, which 990 builds at order 53); its open pass at dccc6456 is released so 990 can declare unattended.sh, and 51 is dispatched again once 990 commits (doc.build-method#m6-passes)
