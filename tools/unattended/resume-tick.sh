@@ -757,6 +757,20 @@ run_owner_items() {
   return 0
 }
 
+# THE WAITS (TOOL-dWellOiledMachine-18 S8), once per tick after the owner items, so a wait raised in one tick has
+# its item decided no earlier than the next: the runtime kit's `waits.py sweep`, run in the root, wakes each wait
+# whose record arrived and raises each past its deadline once. `--dry-run` passes on, so the sweep prints what it
+# would wake or raise and writes nothing. A miss or a non-zero exit prints ONE line on stderr and leaves the
+# tick's exit as it was, as the owner items' does.
+run_waits() {
+  local rc
+  resolve_runtime_kit waits.py || { echo "resume-tick: waits — not swept · $RK_WHY" >&2; return 0; }
+  if [ "$DRY_RUN" = 1 ]; then (cd "$ROOT" && "$RK_PY" "$RK_DIR/waits.py" sweep --dry-run </dev/null); rc=$?
+  else (cd "$ROOT" && "$RK_PY" "$RK_DIR/waits.py" sweep </dev/null); rc=$?; fi
+  [ "$rc" = 0 ] || echo "resume-tick: waits — sweep exited $rc; the tick's exit is unchanged" >&2
+  return 0
+}
+
 # THE SUPERVISORS (TOOL-dWellOiledMachine-6 S2, S3, S6), once per tick after the worktree scan: for
 # each build lease `--claims` lists (a row whose name holds no `/`) whose fleet tag is this node's,
 # the library's `resolve_fleet_tag`, and whose status is `live` or `held`, a pid file
@@ -956,6 +970,7 @@ run_reconcile() { # slug · epoch
 
 scan_worktrees
 run_owner_items
+run_waits
 run_supervisors
 run_journal_prune
 exit 0

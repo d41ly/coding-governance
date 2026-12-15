@@ -227,7 +227,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-5 — Plan's ratification and the placement dispositions re-pointed to the intake record, RC-9's fallback drained per harness, and fallback witnesses kept readable](spec/2026-10-26-spec-TOOL-dWellOiledMachine-5.md) | 42 | 2 | CLOSED | rev-5 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-76 — a mailbox intake ratifies only on the proof of its own request, never a borrowed one](spec/2026-10-27-spec-TOOL-dWellOiledMachine-76.md) | 42 | 2 | CLOSED | rev-3 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-48 — owner items: a deadline on every question left to the owner, the silence rule past it, and the push to an absent owner](spec/2026-10-26-spec-TOOL-dWellOiledMachine-48.md) | 43 | 2 | CLOSED | rev-9 | 2026-12-15 |
-| [TOOL-dWellOiledMachine-18 — event waits woken by their record, and one sweep raising each wait past its declared deadline once](spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md) | 44 | 2 | DEFERRED | rev-4 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-18 — event waits woken by their record, and one sweep raising each wait past its declared deadline once](spec/2026-10-26-spec-TOOL-dWellOiledMachine-18.md) | 44 | 2 | CLOSED | rev-4 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-3 — the owner's lifecycle requests: pause, resume, withdraw, supersede, attend and unattend through one guarded command](spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md) | 45 | 2 | DEFERRED | rev-5 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-47 — every wait the supervisor holds given its deadline and outcome: the hold ceiling's hand-over, the act ceiling, nested spawns, restarts and `invalid-input`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-47.md) | 46 | 2 | DEFERRED | rev-7 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-50 — the wait graph across builds: built at half a wait's deadline, one owner item per cycle, and a parent ending incomplete releasing its dependents](spec/2026-10-26-spec-TOOL-dWellOiledMachine-50.md) | 47 | 2 | DEFERRED | rev-5 | 2026-12-14 |
@@ -295,7 +295,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 680 bound to this build, across 4 record folder(s).
+Records: 681 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -468,7 +468,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-46.md`, `2026-12-14-build-TOOL-dWellOiledMachine-1-widen-45.md` and 44 more under build/ |
 | research | `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md`, `2026-12-04-build-TOOL-dWellOiledMachine-1-spike.md` and 9 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md` and 79 more under build/ |
+| logs | `2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-982-acceptance-ledger.md` and 80 more under build/ |
 | open asks | `BACKLOG.md`, 7 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

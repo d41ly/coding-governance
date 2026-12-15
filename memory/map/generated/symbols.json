@@ -735,6 +735,11 @@
     {
       "id": "Refused",
       "kind": "class",
+      "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
       "file": "tools/workflows/render_lenses.py"
     },
     {
@@ -976,6 +981,11 @@
       "id": "Violation",
       "kind": "class",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "WaitWorld",
+      "kind": "class",
+      "file": "tools/runtime/waits_fixture.py"
     },
     {
       "id": "Walk",
@@ -4633,6 +4643,11 @@
       "file": "tools/runtime/owner_items.py"
     },
     {
+      "id": "build_parser",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "build_partition",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
@@ -5861,6 +5876,11 @@
       "id": "build_vr_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "build_wait_world",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
     },
     {
       "id": "build_wake_fixture",
@@ -9958,6 +9978,11 @@
       "file": "tools/branch-reconcile/adopt-branch-reconcile.sh"
     },
     {
+      "id": "check_on_ref",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "check_one_change",
       "kind": "function",
       "file": "tools/loop/policy_edit.py"
@@ -13108,9 +13133,19 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "check_wait_arrived",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "check_wait_expired",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "check_wait_raisable",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "check_waiver_scope",
@@ -13121,6 +13156,11 @@
       "id": "check_waivers",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_wake_due",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "check_wake_full",
@@ -14466,6 +14506,11 @@
       "id": "decide_owner_items",
       "kind": "function",
       "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "declare_wait",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "declared_in_kits_json",
@@ -17573,6 +17618,11 @@
       "file": "tools/playbook/row_checks.py"
     },
     {
+      "id": "derive_on_refspec",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "derive_one_line_rule_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -19818,6 +19868,11 @@
       "file": "tools/govkit/docs_leg.py"
     },
     {
+      "id": "derive_utc",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "derive_value_encodings",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -19881,6 +19936,11 @@
       "id": "derive_view_texts",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "derive_wait_id",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "derive_wait_seconds",
@@ -24005,6 +24065,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/workspace.py"
     },
     {
@@ -26163,6 +26233,11 @@
       "file": "tools/runtime/harness.py"
     },
     {
+      "id": "parse_wait_record",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "parse_waiver",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -27103,6 +27178,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "print_waits",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "print_wake",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -27111,6 +27191,11 @@
       "id": "print_written",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "print_written",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "probe",
@@ -29416,6 +29501,11 @@
       "id": "read_declared_runner",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "read_declared_utc",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "read_declared_workflows",
@@ -32338,6 +32428,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "read_node",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "read_node_facts",
       "kind": "function",
       "file": "tools/runtime/facts.py"
@@ -32431,6 +32526,11 @@
       "id": "read_old_spellings",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "read_on_tip",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "read_one_line_cap",
@@ -34733,6 +34833,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_session",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "read_session_act",
       "kind": "function",
       "file": "tools/runtime/trace.py"
@@ -36526,6 +36631,11 @@
       "id": "read_waiting_stamp",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_waits",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "read_waivers",
@@ -40833,6 +40943,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "render_wait_record",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "render_waiver_row",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -45118,6 +45233,11 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_closed_and_holder",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "run_case_codex",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
@@ -45133,6 +45253,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "run_case_declare",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "run_case_dispositions",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
@@ -45146,6 +45271,11 @@
       "id": "run_case_driver",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_case_dry_run_tick",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
     },
     {
       "id": "run_case_estimate",
@@ -45228,6 +45358,11 @@
       "file": "tools/runtime/owner_fixture.py"
     },
     {
+      "id": "run_case_owner_request_past",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "run_case_project_expired",
       "kind": "function",
       "file": "tools/runtime/owner_fixture.py"
@@ -45303,6 +45438,11 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_two_nodes",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "run_case_unaccounted",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -45313,9 +45453,19 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "run_case_unleased_request",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "run_case_unwritable",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_case_wake",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
     },
     {
       "id": "run_cause_writers",
@@ -45471,6 +45621,11 @@
       "id": "run_checks",
       "kind": "function",
       "file": "tools/run-gates/regen.py"
+    },
+    {
+      "id": "run_child",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
     },
     {
       "id": "run_child_walk",
@@ -46235,6 +46390,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
     },
     {
@@ -46771,6 +46931,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/trace.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "run_git",
@@ -47766,6 +47931,11 @@
       "id": "run_owner_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "run_owner_item",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "run_owner_items",
@@ -49793,6 +49963,11 @@
       "file": "tools/loop/breakpoints.py"
     },
     {
+      "id": "run_sourced_driver",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "run_sp",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
@@ -50271,6 +50446,16 @@
       "id": "run_wait",
       "kind": "function",
       "file": "tools/runtime/admission.py"
+    },
+    {
+      "id": "run_wait_wakes",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "run_waits",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "run_walk_case",
@@ -52653,6 +52838,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "set_plant",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "set_preset_block",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -52726,6 +52916,11 @@
       "id": "set_trusted_hooks",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "set_wait_closed",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "set_wake_age",
@@ -52996,6 +53191,11 @@
       "id": "surface_paths",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "sweep_waits",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "sweep_workspaces",
@@ -59708,6 +59908,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "write_wait_state",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "write_waiting_row",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -59716,6 +59921,11 @@
       "id": "write_waiver",
       "kind": "function",
       "file": "tools/unattended/check-brief-recorded.test.sh"
+    },
+    {
+      "id": "write_wake_lease",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "write_wall_record",

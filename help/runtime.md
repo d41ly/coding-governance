@@ -1528,6 +1528,56 @@ the lifecycle's `life.notify` step. It posts one `withdrawn` or `superseded` mai
 `<slug>` among its `parents:`, and prints `notify — <slug> · <verb> · <n> dependent(s)`. A second run posts
 nothing new.
 
+## Waits: woken by the record they wait on, raised once past their deadline
+
+A wait is gov waiting for one record to arrive, with a deadline past which something else happens. Each wait has
+a record of its own on the remote, so any node can wake it or raise it, including a node that holds none of the
+build's leases.
+
+**The record.** A wait lives at `refs/gov/waits/<build>/<wait id>`. Its key is the wait's kind, the id of the
+record it waits on and the build, and the wait id is derived from that key, so one key is always one ref. Every
+state is one commit on that ref, written with a compare-and-swap through the same writer every governance ref
+uses. The commit holds `kind`, `record`, `build`, `on`, `after`, `deadline-seconds`, `outcome`, `state`,
+`fleet-tag` and `session`, plus `by` once the wait moves on. The states are `open`, `woken`, `raised` and
+`closed`.
+
+**Declaring one.** From the runtime kit's folder:
+
+```text
+python waits.py declare <kind> <record id> <build> --on <ref> --seconds <n> [--outcome <name>]
+wait — owner-request · 7c1d02aa9b3e · dFoo · deadline 2026-12-18T09:30:00Z
+```
+
+`--on` names the ref the awaited record arrives at, under `refs/gov/`. A ref ending in `/` means every ref under
+that prefix, and `-` means a timed wait that no record ends. Declaring a key whose wait is already `open` prints
+`wait — already open · <wait id>` and writes nothing. A kind or outcome gov does not know is refused, exit 2. A
+waiter that ends its own wait runs `python waits.py close <kind> <record id> <build>`. `python waits.py show
+<build>` prints one line per wait of the build with its state.
+
+**The sweep.** The node tick runs `python waits.py sweep` once each period, after the owner items are decided.
+It reads every wait from the remote, then:
+- An `open` wait whose `on` ref has moved since the declaration is written `woken`, and the sweep prints `wait —
+  woken · <kind> · <record id> · <build>`.
+- A woken wait whose build no lease holds (none, `released`, `landed` or `withdrawn`) runs its kind's wake once,
+  under the cadence lease `run/wake/<wait id>`. A build whose lease is live belongs to its holder.
+- An `open` wait past its deadline is written `raised` once, and only the sweep that wins the write runs its
+  outcome. It prints `wait — raised · <kind> · <record id> · <build> · <outcome>`.
+
+The deadline is counted on each node's own clock from when that node first saw the declaration, so a wait no
+node has seen is never raised. A wait already `woken`, `raised` or `closed` is never raised again. `resume-tick.sh
+--dry-run` prints what the sweep would wake or raise, with ` (dry-run)` appended, and writes nothing.
+
+**Outcomes.** `owner-item` raises an owner item of kind `wait-deadline` for the build, offering `keep-waiting`
+and `default`, with `default` recommended (see Owner items above). `default` only writes `raised`, which the
+waiter reads as its declared default taken. An outcome marked holder-only is raised only by the sweep on the node
+whose fleet tag the wait names.
+
+**Kinds.** One kind ships, `owner-request`. Its outcome is `owner-item`, and it has no wake yet. Each later kind
+joins with the unit that needs it.
+
+**The release ceiling.** No wait for a release ships here. The release's wait kind, its deadline
+`build.release-ceiling` and its keep-waiting count are dShippedRelease's.
+
 ## Session bindings: every start, the card's delivery and each compaction
 
 Every session start writes the session's **binding**, `<git-common-dir>/gov/session-bindings/<session id>.md`,

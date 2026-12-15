@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""waits_fixture.py — the event waits' fixture (TOOL-dWellOiledMachine-18 S10).
+
+    python waits_fixture.py [--case <name>] [--plant <break>]   # every case, or one; exit 0 held, 1 a check failed
+    python waits_fixture.py --list                              # the case names
+
+Each case builds its world with `owner_fixture.World`, the owner items' world builder: a bare remote and the clone
+`a` under %TEMP% with a short name, the unattended conf with `RUN_CLAIMS` on, the builds `fxWait` and `fxHeld`
+committed and their build leases held by fleet tag `a` as session `o48-s1`. This fixture adds the clone `b`, fleet
+tag `b` as session `w18-b` with a node home of its own. Each `waits.py` verb runs as a child process in its node's
+clone, through this file's `--child` form, which registers a recording `wake` for the kind `owner-request` (its line
+appended to the world's `wakes.txt`), the outcome `holder-only` marked holder-only, and the case's plant, then runs
+`waits.main`. The unattended driver and `resume-tick.sh` are the ones `resolve_kit_dir` finds beside this kit. Every
+verb's last line and exit is printed as `waits-fixture: <case> · <node> <verb> · exit <n> · <line>`, every check as
+`waits-fixture: ok|FAIL · <case> · <check>`, each wait ref's state and each owner item posted as an `-> ` line, and
+the run ends `waits-fixture: PASS|FAIL — <n> failed`. A case past CASE_BOUND_S of wall clock fails, named.
+
+THE PLANTS, each a break the cases it names must catch, red: `no-cas-no-raised-check`, a sweep whose lost
+compare-and-swap reads as won, whose `raised` check is removed and whose owner item is keyed by the run's time (AC4,
+AC5, AC8); `id-by-time`, a wait id keyed by the run's time (AC1); `wake-unchanged`, a wait read as arrived with its
+`on` tip unchanged (AC2); `wake-ignores-lease`, a wake run with no lease read and none taken (AC3). A dry run that
+writes is a break of `resume-tick.sh`, staged there by whoever observes this arm (AC6).
+
+The builds are `fxWait`, `fxFree` and `fxHeld`, not the spec's `fx`: the slug grammar refuses a two-letter slug.
+
+WHAT IT DOES NOT CHECK: a second node's clock, since both clones share this one; and that the two sweeps of
+`two-nodes` overlap, which the processes' start order decides: one that finishes before the other reads the wait
+leaves that other nothing to raise, green under the plant as well as without it.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import hashlib
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hosts  # noqa: E402  the kit's bash rule
+import launch  # noqa: E402  the kit's inline resolve_kit_dir
+import owner_fixture  # noqa: E402  the world builder this fixture extends
+import owner_items  # noqa: E402  the driver's verbs and the item the owner-item outcome raises
+import session_binding  # noqa: E402  the I17 binding node b's lease writes need
+import waits  # noqa: E402  the verbs under test
+
+SAY = "waits-fixture"
+FX, FREE, HELD = "fxWait", "fxFree", "fxHeld"
+SID_B = "w18-b"
+#: The fleet.toml user each node runs as; GOV_NODE names the tag outright.
+NODE_USERS = {"a": owner_fixture.FLEET_USER, "b": "agent5"}
+#: How long a case waits past a deadline it planted: the deadline is judged strictly after, in whole seconds.
+PAST_S = 3
+#: A deadline no case reaches.
+LONG_S = 86400
+#: The closed wait's deadline under `closed-and-holder`: longer than its declaration and close take together.
+CLOSE_S = 30
+#: The wall clock one case may take, every verb in it bounded by VERB_BOUND_S (PINNED 2026-12-15).
+CASE_BOUND_S = 900
+VERB_BOUND_S = 600
+
+
+class WaitWorld(owner_fixture.World):
+    """The owner items' world, plus the clone `b`, the wakes' record and the case's plant."""
+
+    def __init__(self, case, plant=None):
+        super().__init__(case, owner_fixture.render_policy(), builds=(FX, HELD), channel=False)
+        self.started, self.plant = time.monotonic(), plant
+        self.b, self.wakes = self.top / "b", self.top / "wakes.txt"
+        self.run_git(self.top, "clone", "-q", str(self.origin), str(self.b))
+        for k, v in (("user.email", "fx@waits.test"), ("user.name", "waits fixture"), ("core.autocrlf", "false"),
+                     ("core.hooksPath", str(self.top / "no-hooks"))):
+            self.run_git(self.b, "config", k, v)
+        self.run_git(self.b, "remote", "set-head", "origin", "-a")
+        # node b's session binding, which the record door reads before b writes a lease
+        path = session_binding.resolve_binding_path(SID_B, self.b)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(session_binding.render_binding({"session": SID_B, "owner": "machine", "build": "none",
+                                                        "act": "none", "node": "b", "transcript": "none"}, []),
+                        encoding="utf-8", newline="\n")
+
+    def print_verb(self, verb, rc, out):
+        print(f"{SAY}: {self.case} · {verb} · exit {rc} · {owner_items.read_last_line(out)}", flush=True)
+
+    def read_env(self, node):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        if node == "b":
+            env.update(GOV_NODE="b", USERNAME=NODE_USERS["b"], USER=NODE_USERS["b"], CLAUDE_CODE_SESSION_ID=SID_B,
+                       GOV_NODE_HOME=str(self.top / "node-home-b"))
+        return env
+
+    def resolve_clone(self, node):
+        return self.clone if node == "a" else self.b
+
+    def check_bound(self):
+        if time.monotonic() - self.started > CASE_BOUND_S:
+            raise TimeoutError(f"the case ran past its {CASE_BOUND_S} s bound")
+
+    def build_waits_process(self, node, *argv):
+        """The child running `waits.py <argv>` in `node`'s clone under this world's plant."""
+        self.check_bound()
+        return subprocess.Popen([sys.executable, str(HERE / "waits_fixture.py"), "--child", self.plant or "-",
+                                 str(self.wakes), *argv], cwd=str(self.resolve_clone(node)), env=self.read_env(node),
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                encoding="utf-8", errors="replace")
+
+    def read_child(self, node, argv, p):
+        try:
+            out, _ = p.communicate(timeout=VERB_BOUND_S)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out = f"waits.py {argv[0]} printed nothing within {VERB_BOUND_S} s"
+        out = out.replace("\r", "")
+        self.print_verb(f"{node} waits.py {argv[0]}", p.returncode, out)
+        return p.returncode, out
+
+    def run_waits(self, node, *argv):
+        return self.read_child(node, argv, self.build_waits_process(node, *argv))
+
+    def run_driver_on(self, node, *argv):
+        self.check_bound()
+        driver = launch.resolve_kit_dir("unattended", "unattended.sh", HERE) / "unattended.sh"
+        p = subprocess.run([hosts.resolve_bash(driver.as_posix()), driver.as_posix(), *argv],
+                           cwd=str(self.resolve_clone(node)), env=self.read_env(node), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=VERB_BOUND_S)
+        out = (p.stdout + p.stderr).replace("\r", "")
+        self.print_verb(f"{node} unattended.sh {' '.join(argv[:2])}", p.returncode, out)
+        return p.returncode, out
+
+    def run_tick(self):
+        """`resume-tick.sh --dry-run` over clone `a`, as node `a`."""
+        self.check_bound()
+        tick = launch.resolve_kit_dir("unattended", "resume-tick.sh", HERE) / "resume-tick.sh"
+        p = subprocess.run([hosts.resolve_bash(tick.as_posix()), tick.as_posix(), "--repo", self.clone.as_posix(),
+                            "--dry-run"], cwd=str(self.clone), env=self.read_env("a"), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=VERB_BOUND_S)
+        out = (p.stdout + p.stderr).replace("\r", "")
+        self.print_verb("a resume-tick.sh --dry-run", p.returncode, out)
+        return p.returncode, out
+
+    def run_declare(self, node, record, build=FX, on=None, seconds=LONG_S, *flags):
+        on = on or f"refs/gov/life/{build}"
+        rc, out = self.run_waits(node, "declare", "owner-request", record, build, "--on", on, "--seconds",
+                                 str(seconds), *flags)
+        return rc, out, waits.derive_wait_id("owner-request", record, build)
+
+    def read_refs(self, build=FX):
+        out = self.run_git(self.origin, "for-each-ref", "--format=%(refname)", f"refs/gov/waits/{build}/")
+        return [ln for ln in out.split("\n") if ln]
+
+    def read_wait(self, wid, build=FX):
+        """The keys of the remote's wait record, printed as one `-> ` line; {} where the remote holds none."""
+        try:
+            body = self.run_git(self.origin, "log", "-1", "--format=%B", f"refs/gov/waits/{build}/{wid}")
+        except OSError:
+            body = ""
+        fields = dict(ln.split(": ", 1) for ln in body.split("\n") if ": " in ln)
+        print(f"{SAY}: {self.case} · -> wait {wid} · {fields.get('state', 'absent')} · by {fields.get('by', '-')}",
+              flush=True)
+        return fields
+
+    def read_items(self, wid, build=FX):
+        subject = f"{owner_items.SAY} wait-deadline {build} {wid}"
+        rows = [r for r in self.read_rows().values() if r[6].startswith(subject)]
+        print(f"{SAY}: {self.case} · -> owner items {subject} · {len(rows)}", flush=True)
+        return rows
+
+    def read_wakes(self, wid):
+        text = self.wakes.read_text(encoding="utf-8") if self.wakes.is_file() else ""
+        return [ln for ln in text.split("\n") if ln.startswith(wid)]
+
+    def write_on(self, ref):
+        """One commit pushed at `ref` on the remote, as the awaited record's arrival -> the commit."""
+        tree = self.run_git(self.clone, "mktree", input_text="")
+        sha = self.run_git(self.clone, "commit-tree", tree, "-m", f"the record at {ref}")
+        self.run_git(self.clone, "push", "-q", "origin", f"{sha}:{ref}")
+        return sha
+
+    def run_git(self, cwd, *args, input_text=None):
+        if input_text is None:
+            return super().run_git(cwd, *args)
+        p = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, encoding="utf-8", errors="replace",
+                           input=input_text, timeout=120,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+        if p.returncode != 0:
+            raise OSError(f"git {' '.join(args[:2])} exited {p.returncode}: {p.stderr.strip()[-200:]}")
+        return p.stdout.strip()
+
+
+@contextlib.contextmanager
+def build_wait_world(case, plant):
+    w = WaitWorld(case, plant)
+    try:
+        yield w
+    finally:
+        w.remove()
+
+
+def run_case_declare(w):
+    """AC1: one key declared twice holds one ref; an unknown kind exits 2 and writes nothing."""
+    rc, out, wid = w.run_declare("a", "r1")
+    rc2, out2, _ = w.run_declare("a", "r1")
+    refs = w.read_refs()
+    bad = w.run_waits("a", "declare", "no-such-kind", "r1", FX, "--on", "-", "--seconds", "60")
+    return [("AC1 the first declaration prints the I29 line",
+             rc == 0 and re.search(rf"^wait — owner-request · r1 · {FX} · deadline \S+Z$", out, re.M), (rc, out)),
+            ("AC1 the second prints wait — already open", rc2 == 0 and f"wait — already open · {wid}" in out2,
+             (rc2, out2)),
+            ("AC1 the remote holds one ref under the build", refs == [f"refs/gov/waits/{FX}/{wid}"], refs),
+            ("AC1 an unknown kind exits 2 and writes nothing",
+             bad[0] == 2 and "wait — refused" in bad[1] and w.read_refs() == refs, bad)]
+
+
+def run_case_wake(w):
+    """AC2: a sweep with `on` unchanged leaves the wait open; one after a commit at `on` wakes it by that commit."""
+    _rc, _out, wid = w.run_declare("a", "r2")
+    w.run_waits("a", "sweep")
+    before = w.read_wait(wid).get("state")
+    sha = w.write_on(f"refs/gov/life/{FX}")
+    rc, out = w.run_waits("a", "sweep")
+    after = w.read_wait(wid)
+    return [("AC2 a sweep with on unchanged leaves it open", before == "open", before),
+            ("AC2 a sweep after the record arrives reads woken, by that commit",
+             rc == 0 and after.get("state") == "woken" and after.get("by") == sha
+             and f"wait — woken · owner-request · r2 · {FX}" in out, (rc, out, after, sha))]
+
+
+def run_case_unleased_request(w):
+    """AC3: a woken owner-request wait on a build no lease holds runs the wake once under its cadence lease; on a
+    build whose lease another node holds, none."""
+    _rc, _out, wid = w.run_declare("a", "r3", build=FREE)
+    w.write_on(f"refs/gov/life/{FREE}")
+    first = w.run_waits("a", "sweep")
+    once = len(w.read_wakes(wid))
+    second = w.run_waits("a", "sweep")
+    rc_l, lease = w.run_driver_on("a", "--lease", "status", "run", "wake", wid)
+    status = ((lease.strip().split("\n") or [""])[0].split("\t") + [""] * 4)[3]
+    w.run_driver_on("a", "--lease", "release", "build", HELD)
+    held = w.run_driver_on("b", "--lease", "acquire", "build", HELD)
+    _rc, _out, hid = w.run_declare("a", "r4", build=HELD)
+    w.write_on(f"refs/gov/life/{HELD}")
+    third = w.run_waits("a", "sweep")
+    return [("AC3 the first sweep runs the wake once, its cadence lease landed",
+             first[0] == 0 and once == 1 and rc_l == 0 and status == "landed", (first, once, lease)),
+            ("AC3 the second sweep runs nothing", second[0] == 0 and len(w.read_wakes(wid)) == 1,
+             (second, w.read_wakes(wid))),
+            ("AC3 with the build lease live on node b, no wake runs",
+             held[0] == 0 and third[0] == 0 and "wait — woken" in third[1] and not w.read_wakes(hid),
+             (held, third, w.read_wakes(hid)))]
+
+
+def run_case_owner_request_past(w):
+    """AC4: an owner-request wait past its 1 s deadline, swept three times: one owner item, the wait raised."""
+    rc, _out, wid = w.run_declare("a", "r5", seconds=1)
+    time.sleep(PAST_S)
+    sweeps = [w.run_waits("a", "sweep") for _ in range(3)]
+    items, state = w.read_items(wid), w.read_wait(wid).get("state")
+    return [("AC4 exactly one owner item wait-deadline is posted and the wait reads raised",
+             rc == 0 and all(s[0] == 0 for s in sweeps) and len(items) == 1 and state == "raised",
+             (sweeps, len(items), state))]
+
+
+def run_case_two_nodes(w):
+    """AC5: both clones sweep at once over one wait past its deadline: one wins, one item, the loser raises none."""
+    rc, _out, wid = w.run_declare("a", "r6", on="-", seconds=1)
+    w.run_waits("b", "show", FX)   # node b's first sighting of the declaration
+    time.sleep(PAST_S)
+    argv = ("sweep",)
+    procs = {node: w.build_waits_process(node, *argv) for node in ("a", "b")}
+    outs = {node: w.read_child(node, argv, p) for node, p in procs.items()}
+    raised = [n for n, (_rc, out) in outs.items() if "wait — raised" in out]
+    items = w.read_items(wid)
+    return [("AC5 one node raises the wait, one item is posted, the other prints nothing raised",
+             rc == 0 and len(raised) == 1 and len(items) == 1 and w.read_wait(wid).get("state") == "raised",
+             (outs, len(items)))]
+
+
+def run_case_dry_run_tick(w):
+    """AC6: `resume-tick.sh --dry-run` with one wait past its deadline prints the would-be raise; the ref stays open."""
+    rc, _out, wid = w.run_declare("a", "r7", on="-", seconds=1)
+    time.sleep(PAST_S)
+    trc, tout = w.run_tick()
+    return [("AC6 the dry run prints wait — raised (dry-run) and the wait still reads open",
+             rc == 0 and f"wait — raised · owner-request · r7 · {FX} · owner-item (dry-run)" in tout
+             and w.read_wait(wid).get("state") == "open", (trc, tout))]
+
+
+def run_case_closed_and_holder(w):
+    """AC8: a closed timed wait and a holder-only one on tag b, both past their deadlines: a sweep from a leaves
+    both, one from b raises only the second."""
+    t0 = time.monotonic()
+    _rc, _out, cid = w.run_declare("a", "r8", on="-", seconds=CLOSE_S)
+    closed = w.run_waits("a", "close", "owner-request", "r8", FX)
+    _rc, _out, hid = w.run_declare("b", "r9", FX, "-", 1, "--outcome", "holder-only")
+    time.sleep(max(0.0, CLOSE_S + PAST_S - (time.monotonic() - t0)))
+    w.run_waits("a", "sweep")
+    from_a = (w.read_wait(cid).get("state"), w.read_wait(hid).get("state"))
+    w.run_waits("b", "sweep")
+    from_b = (w.read_wait(cid).get("state"), w.read_wait(hid).get("state"))
+    return [("AC8 the close reads closed", closed[0] == 0 and "wait — closed" in closed[1], closed),
+            ("AC8 a sweep from tag a leaves both as they are", from_a == ("closed", "open"), from_a),
+            ("AC8 a sweep from tag b raises only the holder-only wait", from_b == ("closed", "raised"), from_b)]
+
+
+CASES = {"declare": run_case_declare, "wake": run_case_wake, "unleased-request": run_case_unleased_request,
+         "owner-request-past": run_case_owner_request_past, "two-nodes": run_case_two_nodes,
+         "dry-run-tick": run_case_dry_run_tick, "closed-and-holder": run_case_closed_and_holder}
+PLANTS = ("no-cas-no-raised-check", "id-by-time", "wake-unchanged", "wake-ignores-lease")
+
+
+def set_plant(plant):
+    """The break `plant` applied to this child's `waits` module."""
+    if plant == "no-cas-no-raised-check":
+        write = waits.write_wait_state
+
+        def write_won(repo, wait, state, by):
+            rc, commit, why = write(repo, wait, state, by)
+            return (0 if rc == 1 else rc), commit, why
+        waits.write_wait_state = write_won
+        waits.check_wait_raisable = lambda wait: True
+        waits.WAIT_OUTCOMES["owner-item"]["run"] = lambda wait: owner_items.raise_owner_item(
+            "wait-deadline", wait["build"], ["keep-waiting", "default"], "default", key=f"{wait['id']} {time.time_ns()}")
+    elif plant == "id-by-time":
+        waits.derive_wait_id = lambda kind, record, build: hashlib.sha256(
+            f"{kind} {record} {build} {time.time_ns()}".encode("utf-8")).hexdigest()[:12]
+    elif plant == "wake-unchanged":
+        waits.check_wait_arrived = lambda wait, tip: True
+    elif plant == "wake-ignores-lease":
+        waits.check_wake_due = lambda wait, claims: wait["state"] == "woken"
+        waits.write_wake_lease = lambda repo, wid, act: (0, "planted")
+
+
+def run_child(plant, wakes, argv) -> int:
+    """`--child`: the recording wake, the holder-only outcome and the plant registered, then `waits.main(argv)`."""
+    def write_wake_record(wait):
+        with open(wakes, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"{wait['id']} {os.environ.get('GOV_NODE', '-')}\n")
+    waits.WAIT_KINDS["owner-request"]["wake"] = write_wake_record
+    waits.WAIT_OUTCOMES["holder-only"] = {"holder-only": True, "run": None}
+    set_plant(None if plant == "-" else plant)
+    return waits.main(argv)
+
+
+def run_fixture(name=None, plant=None) -> int:
+    bad = 0
+    for case in [name] if name else list(CASES):
+        t0 = time.monotonic()
+        try:
+            with build_wait_world(case, plant) as w:
+                results = CASES[case](w)
+        except Exception as exc:  # noqa: BLE001 — a case that raised is a failed case, named
+            results = [(f"{case} ran", False, f"{type(exc).__name__}: {exc}")]
+        for check, ok, got in results:
+            bad += not ok
+            print(f"{SAY}: {'ok' if ok else 'FAIL'} · {case} · {check}{'' if ok else ' · %s' % (got,)}", flush=True)
+        print(f"{SAY}: {case} · {int(time.monotonic() - t0)} s", flush=True)
+    print(f"{SAY}: {'FAIL' if bad else 'PASS'} — {bad} failed")
+    return 1 if bad else 0
+
+
+def main(argv) -> int:
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if argv[:1] == ["--child"] and len(argv) >= 3:
+        return run_child(argv[1], argv[2], argv[3:])
+    ap = argparse.ArgumentParser(prog="waits_fixture.py")
+    ap.add_argument("--case", choices=sorted(CASES))
+    ap.add_argument("--plant", choices=PLANTS)
+    ap.add_argument("--list", action="store_true")
+    args = ap.parse_args(argv)
+    if args.list:
+        print("\n".join(CASES))
+        return 0
+    return run_fixture(args.case, args.plant)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

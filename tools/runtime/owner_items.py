@@ -73,8 +73,9 @@ import profile  # noqa: E402  the kit's own module, which shadows the stdlib's f
 import session_binding  # noqa: E402  the I17 binding store
 
 SAY = "owner item"
-#: The kinds an owner item carries: owner-question's five (roles_lib.OWNER_QUESTION_KINDS) and an approval.
-OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval")
+#: The kinds an owner item carries: owner-question's five (roles_lib.OWNER_QUESTION_KINDS), an approval, and a wait
+#: past its deadline, which waits.py's `owner-item` outcome raises (TOOL-dWellOiledMachine-18 S6).
+OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: How recently an owner's transcript moved for the owner to read present: the node tick's period.
