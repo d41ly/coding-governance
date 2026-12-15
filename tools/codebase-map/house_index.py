@@ -567,15 +567,18 @@ CASE_SEGMENT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 def read_cases(path) -> list:
     """A case file's list, its leading `//` head lines skipped as aScoutedSeam's `read_json` skips them; ValueError
-    naming the case id and the field where a `slug`, `short` or `repo` is no plain path segment (S9)."""
+    naming the case id and the field where a `slug`, `short`, `repo` or `core_repo` is no plain path segment (S9);
+    `core_repo`, the host core tree's clone, is read only where the case carries a `core_point_sha`."""
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     while lines and lines[0].startswith("//"):
         lines.pop(0)
     cases = json.loads("\n".join(lines))
     for c in cases:
-        for field in ("slug", "short", "repo"):
+        for field in ("slug", "short", "repo", "core_repo"):
             value = c.get(field)
             if field == "slug" and value is None:   # a case with no build folder to blind
+                continue
+            if field == "core_repo" and not c.get("core_point_sha"):   # no host core tree to build
                 continue
             if not (isinstance(value, str) and CASE_SEGMENT_RE.fullmatch(value)):
                 raise ValueError(f"case {c.get('id')}: {field} {value!r} is no plain path segment")
@@ -616,7 +619,7 @@ def run_bench(cases_path, src_root, out_root, only) -> int:
     except ValueError as exc:
         print(f"house-index: --bench: {exc}", file=sys.stderr)
         return 2
-    repos = sorted({c["repo"] for c in cases} | {"incms" for c in cases if c.get("core_point_sha")})
+    repos = sorted({c["repo"] for c in cases} | {c["core_repo"] for c in cases if c.get("core_point_sha")})
     missing = [(src_root / r).as_posix() for r in repos if not (src_root / r).is_dir()]
     for path in missing:
         print(f"house-index: --bench: no clone at {path}; clone the repository there first", file=sys.stderr)
@@ -627,7 +630,7 @@ def run_bench(cases_path, src_root, out_root, only) -> int:
         tree = base / c["repo"]
         build_bench_tree(src_root / c["repo"], c["sha"], tree)
         if c.get("core_point_sha"):
-            build_bench_tree(src_root / "incms", c["core_point_sha"], base / "incms")
+            build_bench_tree(src_root / c["core_repo"], c["core_point_sha"], base / c["core_repo"])
         bdir = tree / "memory" / "builds" / (c.get("slug") or "-")
         if c.get("point") == "in-build" and c.get("slug") and bdir.exists():
             if not check_inside(bdir, tree / "memory" / "builds"):
@@ -640,7 +643,7 @@ def run_bench(cases_path, src_root, out_root, only) -> int:
                     f"bench: blind {c['slug']}")
         parts = [render_house_index(tree, "primary tree")]
         if c.get("core_point_sha"):
-            parts.append(render_house_index(base / "incms", "host core tree (incms)"))
+            parts.append(render_house_index(base / c["core_repo"], f"host core tree ({c['core_repo']})"))
         text = "\n".join(parts)
         (base / "house-index.md").write_text(text, encoding="utf-8", newline="\n")
         print(f"{c['short']} {c['id']} {len(text.encode('utf-8'))} bytes")
@@ -810,11 +813,11 @@ def check_bench(add_result) -> None:
     try:
         (top / "src" / "gov").mkdir(parents=True)
         cases = [{"id": "gov-a", "short": "h01", "repo": "gov", "sha": "0" * 40},
-                 {"id": "incms-b", "short": "h02", "repo": "incms", "sha": "0" * 40}]
+                 {"id": "host-b", "short": "h02", "repo": "host", "sha": "0" * 40}]
         (top / "cases.json").write_text("// **Serves:** research TOOL-tFix-1\n" + json.dumps(cases), encoding="utf-8")
         p = run_cli(top, KIT, "--bench", str(top / "cases.json"), "--src-root", str(top / "src"),
                     "--out", str(top / "out"))
-        add_result(p.returncode == 2 and f"{(top / 'src' / 'incms').as_posix()}" in p.stderr,
+        add_result(p.returncode == 2 and f"{(top / 'src' / 'host').as_posix()}" in p.stderr,
             f"a missing clone exits 2 naming it: {p.stderr.strip()[:160]}")
         add_result(not (top / "out").exists(), "no tree is built before every clone is found")
         # TOOL-dLinkedLibrary-116 S9: a field that is no plain path segment exits 2 naming the case and the field,
