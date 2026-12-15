@@ -19,19 +19,19 @@ hold-until: probe host
 hold-code: host-degraded
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 6fe9867c1c6143cd4a1ff08faddc2338d0b5da82
-phase: HELD
+witness: 673b091d762168c27dca9d0ddc518acab5cf0db2
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-13T18:02:50Z
+lease-utc: 2026-12-15T23:51:59Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 14048
 session: 1f60312d-68a7-4435-8d63-cdaff146e165
-keepalive: ae0ec38a
+keepalive: 13f8b4a3
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -649,3 +649,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T20:53:49Z dispatch · item 0ef150bc TOOL-dLinkedLibrary-117 · reason tools/memory-tree/adopt_program.py tools/run-gates/selftest-budgets.txt memory/gotchas/budget-row-not-remeasured-after-added-arms.md memory/gotchas/INDEX.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/CARDS.md memory/map/generated/annotations.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/project/code-purpose-pending.txt memory/builds/dLinkedLibrary/spec/2026-12-14-spec-TOOL-dLinkedLibrary-117.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-117-acceptance-ledger.md memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md
 
 2026-12-15T20:05:28Z hold · item host-degraded · reason until probe host · reaped ae0ec38a · resume unattended-resume-dlinkedlibrary
+
+2026-12-15T23:52:10Z resume · item dLinkedLibrary · reason held · keepalive 13f8b4a3 · manual
