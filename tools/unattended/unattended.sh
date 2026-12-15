@@ -4581,13 +4581,42 @@ read_transition_witness() { # slug -> LT_SHA; 0 when one was found
   LT_SHA=$c
 }
 
+# THE PROGRESS ARMS (TOOL-dWellOiledMachine-46 S8), the witness rule `leases.renewal: progress` hands the runtime
+# kit's progress ledger: `progress` where a `new: yes` row of <slug>'s node-local ledger,
+# `<git-common-dir>/gov/progress/<slug>.tsv`, names <full> as its witness or its unit commit; `wait` where <full> is
+# the declaration commit of an `open` wait of <slug> in this node's wait cache, `refs/gov/remote/waits/<slug>/`, that
+# `check_deadline_passed` reads rc 1, inside its deadline. A `wait` renews even where it equals the record's
+# witness; how often is the supervisor's, at most once per its WAIT_RENEW_SECONDS. Sets LW_VERDICT.
+# WHAT THIS DOES NOT CHECK: another node's ledger, and a wait the cache has not fetched.
+check_progress_witness() { # slug · full sha -> 0 progress|wait in LW_VERDICT, 1 neither
+  local slug="$1" full="$2" common_git_dir row ref tip secs
+  common_git_dir=$(GIT rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || common_git_dir=""
+  common_git_dir=${common_git_dir%$'\r'}
+  if [ -n "$common_git_dir" ] && [ -f "$common_git_dir/gov/progress/$slug.tsv" ] \
+     && PW_FULL="$full" awk -F'\t' '{ sub(/\r$/, "") } $10 == "yes" && ($5 == ENVIRON["PW_FULL"] || $6 == ENVIRON["PW_FULL"]) { f = 1 } END { exit !f }' \
+        "$common_git_dir/gov/progress/$slug.tsv"; then
+    LW_VERDICT=progress; return 0
+  fi
+  while IFS=$'\t' read -r ref tip; do
+    tip=${tip%$'\r'}
+    [ "$tip" = "$full" ] || continue
+    row=$(GIT log -1 --format=%B "$tip" 2>/dev/null) || continue
+    case $'\n'"${row//$'\r'/}"$'\n' in *$'\nstate: open\n'*) ;; *) continue ;; esac
+    secs=$(printf '%s\n' "$row" | sed -n 's/^deadline-seconds: \([0-9][0-9]*\)\r*$/\1/p' | head -n 1)
+    [ -n "$secs" ] || continue
+    check_deadline_passed "refs/gov/${ref#refs/gov/remote/}" "$tip" "$secs"
+    [ "$?" = 1 ] && { LW_VERDICT=wait; return 0; }
+  done < <(GIT for-each-ref --format='%(refname)%09%(objectname)' "refs/gov/remote/waits/$slug/" 2>/dev/null)
+  return 1
+}
+
 # THE ONE WITNESS CHECK (S8, the design record's "The question witness"), run by `--lease renew` and the
 # no-write probe KICK-dKeptSession-25 calls. In one order: first the mailbox is read, its fetch the
 # check's one remote read; then <sha> is resolved to the full sha `git rev-parse --verify --quiet
 # <sha>^{commit}` prints, an unresolvable one exiting 2 whatever the mailbox printed; then the commit is
 # classified: a transition of the build is `transition`, a mailbox row of kind `question` whose commit
-# is that full sha is `question` when `open` and `question-closed` (exit 1) in any other state. Anything
-# else exits 2. Prints the verdict, sets LW_VERDICT to it and LW_SHA to the full sha. A mailbox row is
+# is that full sha is `question` when `open` and `question-closed` (exit 1) in any other state; then
+# `check_progress_witness`'s `progress` or `wait` (TOOL-dWellOiledMachine-46 S8). Anything else exits 2. Prints the verdict, sets LW_VERDICT to it and LW_SHA to the full sha. A mailbox row is
 # read as KICK-dKeptSession-5 S6 prints it: id, kind, to, state, first-seen, from-build, subject,
 # answers, ref, commit, TAB-separated.
 check_lease_witness() { # slug · sha -> transition|question|question-closed|why; rc 0, 0, 1, 2
@@ -4613,7 +4642,8 @@ check_lease_witness() { # slug · sha -> transition|question|question-closed|why
       *) LW_VERDICT=question-closed; printf '%s\n' "$LW_VERDICT"; return 1 ;;
     esac
   fi
-  LW_VERDICT="the witness $full records no transition of $slug and is no open question to it"
+  if check_progress_witness "$slug" "$full"; then printf '%s\n' "$LW_VERDICT"; return 0; fi
+  LW_VERDICT="the witness $full records no transition of $slug, is no open question to it, and no progress row or open wait of it names it"
   printf '%s\n' "$LW_VERDICT"; return 2
 }
 
@@ -5012,7 +5042,8 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   fi
   case "$wk" in
     question) wv=question; wit=$LW_SHA ;;
-    transition) [ "$LW_SHA" = "$wit" ] || wv=new; wit=$LW_SHA ;;
+    transition|progress) [ "$LW_SHA" = "$wit" ] || wv=new; wit=$LW_SHA ;;
+    wait) wv=new; wit=$LW_SHA ;;   # TOOL-dWellOiledMachine-46 S8: a wait inside its deadline renews on its own witness
   esac
   WL_REF=$ref; WL_KIND=$kind; WL_SLUG=$sl; WL_TAG=$tag; WL_VERDICT=$wv; WL_WITNESS=$wit
   [ "$CW_CLS" != mine ] || [ -z "$CW_TAG" ] || WL_TAG=$CW_TAG

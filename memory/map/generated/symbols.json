@@ -593,6 +593,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "ProgressWorld",
+      "kind": "class",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
       "id": "Ranked",
       "kind": "class",
       "file": "tools/codebase-map/reuse_lookup.py"
@@ -4836,6 +4841,11 @@
       "id": "build_probe_repo",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
+    },
+    {
+      "id": "build_progress_world",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
     },
     {
       "id": "build_project_block",
@@ -10808,6 +10818,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "check_progress_witness",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_project_forged",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -11021,6 +11036,11 @@
       "id": "check_readers",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_reaped_twice",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "check_rebased_copy",
@@ -11576,6 +11596,11 @@
       "id": "check_routed",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "check_routed",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "check_routed_commits",
@@ -13096,6 +13121,11 @@
       "id": "check_ungated",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "check_unit_closed",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "check_unit_deferred",
@@ -17673,6 +17703,11 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_new",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "derive_new_beside",
       "kind": "function",
       "file": "tools/playbook/pins.py"
@@ -18556,6 +18591,11 @@
       "id": "derive_replay_evidence",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "derive_replay_marks",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "derive_repo_common",
@@ -24140,6 +24180,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/purposes.py"
     },
     {
@@ -24888,6 +24938,11 @@
       "file": "tools/unattended/pass-tree.test.sh"
     },
     {
+      "id": "measure_relaunches",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "measure_rendered_rows",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -25016,6 +25071,11 @@
       "id": "measure_spawns",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "measure_stalled_acts",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "measure_start_context",
@@ -27981,6 +28041,11 @@
       "id": "read_act_auth",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "read_act_before",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "read_act_ceiling",
@@ -32663,6 +32728,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "read_no_progress",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "read_node",
       "kind": "function",
       "file": "tools/runtime/waits.py"
@@ -32801,6 +32871,11 @@
       "id": "read_open_passes",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_open_wait",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "read_oracle_answer",
@@ -33816,6 +33891,11 @@
       "id": "read_profile_legs",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_progress",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "read_proof_tree",
@@ -34878,6 +34958,11 @@
       "file": "tools/run-gates/keep_tails.py"
     },
     {
+      "id": "read_runlog_acts",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "read_runner_levels",
       "kind": "function",
       "file": "tools/pytest-parallel-guardrails/run_level.py"
@@ -35351,6 +35436,11 @@
       "id": "read_signer_principal",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "read_since_progress",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "read_site_edges",
@@ -36658,6 +36748,11 @@
       "file": "tools/codebase-map/map_diff.py"
     },
     {
+      "id": "read_unit_commits",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "read_unit_drift",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -37186,6 +37281,11 @@
       "id": "record_piece",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "record_progress",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "record_set",
@@ -39426,6 +39526,11 @@
       "id": "render_cell",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "render_cell",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "render_census",
@@ -43003,6 +43108,11 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "resolve_ledger_path",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "resolve_ledgers_dir",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -44703,6 +44813,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "route_to_producer",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "row",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
@@ -45513,6 +45628,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "run_case_active_loop",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
       "id": "run_case_admission_stall",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
@@ -45623,6 +45743,11 @@
       "file": "tools/runtime/ledgers.py"
     },
     {
+      "id": "run_case_exact_count",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
       "id": "run_case_foreign_build",
       "kind": "function",
       "file": "tools/runtime/beat.py"
@@ -45656,6 +45781,11 @@
       "id": "run_case_invalid_input",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "run_case_journal_only",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
     },
     {
       "id": "run_case_leaked_slot",
@@ -45778,9 +45908,29 @@
       "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
+      "id": "run_case_reaped_twice",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
+      "id": "run_case_red_pushes",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
       "id": "run_case_render",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "run_case_repeat_raised",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
+      "id": "run_case_replay",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
     },
     {
       "id": "run_case_request_record",
@@ -45833,6 +45983,11 @@
       "file": "tools/runtime/limits_fixture.py"
     },
     {
+      "id": "run_case_transcript_loop",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
+    },
+    {
       "id": "run_case_two_builds",
       "kind": "function",
       "file": "tools/runtime/graph_fixture.py"
@@ -45871,6 +46026,11 @@
       "id": "run_case_unwritable",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "run_case_wait_exempt",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
     },
     {
       "id": "run_case_wake",
@@ -46806,6 +46966,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
     },
     {
       "id": "run_fixture",
@@ -48106,6 +48271,11 @@
       "id": "run_loop_move",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "run_loop_verb",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "run_loop_verb",
@@ -49736,6 +49906,11 @@
       "id": "run_render_probe",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "run_replay",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "run_report",
@@ -53381,6 +53556,11 @@
       "id": "set_plant",
       "kind": "function",
       "file": "tools/runtime/owner_fixture.py"
+    },
+    {
+      "id": "set_plant",
+      "kind": "function",
+      "file": "tools/runtime/progress_fixture.py"
     },
     {
       "id": "set_plant",
@@ -57688,6 +57868,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "write_detector_lines",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "write_dir_lock",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -59538,6 +59723,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_progress_journal",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
+    },
+    {
       "id": "write_promoted_to",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -59761,6 +59951,11 @@
       "id": "write_replace",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "write_replay_record",
+      "kind": "function",
+      "file": "tools/runtime/progress.py"
     },
     {
       "id": "write_repo",

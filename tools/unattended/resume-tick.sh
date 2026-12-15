@@ -71,11 +71,12 @@
 # is acted on equals what the owner's act staged. What this does NOT close: an actor who can stage
 # is the shell-access case protocol section 9 concedes.
 #
-# THE ATTEMPT CAP IS CONSECUTIVE, NOT LIFETIME. Only the sidecar lines newer than the run's last move
-# count against RESUME_ATTEMPTS, so a resume that produced a commit, a write or a transcript entry
-# resets the count; the `attempt <n>` ordinal in the line is the lifetime one, so an owner reading
-# the sidecar sees both. ponytail: a transcript-only move resets the count too, which RESUME_TURNS
-# and the stop-guard's block cap bound; count commits alone if that proves too generous.
+# THE ATTEMPT CAP IS LIFETIME, RESET ONLY BY A WITNESS (TOOL-dWellOiledMachine-46 S5). The sidecar
+# lines newer than the run worktree's last commit count against RESUME_ATTEMPTS, as the supervisor
+# counts an instance's relaunches since its last `new: yes` progress row: a resume that produced a
+# commit resets the count, and a write or a transcript entry resets nothing, since activity is no
+# progress. The `attempt <n>` ordinal in the line is the lifetime one, so an owner reading the
+# sidecar sees both. A commit time that does not read counts every line.
 #
 # THE IN-FLIGHT GUARD IS THE LAUNCHED PID (the closing review's id 3), BOUNDED (round 2, defect D).
 # The pid the tick launched is written onto the attempt line as `launched <pid> <utc> <image>` and
@@ -339,7 +340,7 @@ CONF="$ROOT/.unattended.conf"
 RESUME_ATTEMPTS=""; RESUME_TURNS=""
 # shellcheck disable=SC1090
 . "$CONF"
-read_bound_key RESUME_ATTEMPTS "$RESUME_ATTEMPTS_DEFAULT" attempts "a stalled run is resumed at most the kit default of ${RESUME_ATTEMPTS_DEFAULT} consecutive fruitless time(s) before the tick says ATTEMPTS EXHAUSTED"
+read_bound_key RESUME_ATTEMPTS "$RESUME_ATTEMPTS_DEFAULT" attempts "a stalled run is resumed at most the kit default of ${RESUME_ATTEMPTS_DEFAULT} time(s) since its last commit before the tick says ATTEMPTS EXHAUSTED"
 read_bound_key RESUME_TURNS "$RESUME_TURNS_DEFAULT" turns "a resumed session gets the kit default of ${RESUME_TURNS_DEFAULT} turns, and a run that needs more is resumed again by the next tick"
 
 print_decision() { # slug · worktree · act
@@ -406,7 +407,8 @@ run_detached() { # launcher · pid-file
   return 0
 }
 
-# ATTEMPTS SINCE THE LAST MOVE: the sidecar lines whose UTC stamp is newer than `now - last-move`.
+# ATTEMPTS SINCE THE LAST WITNESS: the sidecar lines whose UTC stamp is newer than `now - <seconds>`,
+# the seconds since the worktree's last commit (TOOL-dWellOiledMachine-46 S5).
 # ISO-8601 stamps compare as strings, so awk's `>` is the whole comparison. Sets RT_TOTAL (every
 # line, the lifetime count), RT_SINCE (the lines that count against the cap), RT_LAST (the last
 # line, or empty), and off the last line's `launched <pid> <utc> <image>` field RT_LAUNCHED, RT_LUTC
@@ -416,7 +418,7 @@ run_detached() { # launcher · pid-file
 # reading it always had (the closing review's round 2, defect A) — globals, because a `$( )` capture
 # would lose all but one.
 RT_TOTAL=0; RT_SINCE=0; RT_LAST=""; RT_LAUNCHED=""; RT_LUTC=""; RT_LIMG=""
-derive_attempts() { # log · last-move-seconds
+derive_attempts() { # log · seconds since the last witness
   local cutoff rest
   RT_TOTAL=0; RT_SINCE=0; RT_LAST=""; RT_LAUNCHED=""; RT_LUTC=""; RT_LIMG=""
   [ -s "$1" ] || return 0
@@ -499,7 +501,7 @@ read_resume_argv() { # worktree · slug · session · payload · file stem
 # with cwd in the worktree so it answers THAT tree's git dir, made absolute because the main
 # worktree's answer is the relative `.git`.
 run_tick() { # worktree · slug · session · host
-  local wt="$1" slug="$2" sid="$3" host="$4" me sidecar log utc stamp launcher out n payload kitrel lastutc lastout boundcut lalive limg lutc killed=""
+  local wt="$1" slug="$2" sid="$3" host="$4" me sidecar log utc stamp launcher out n payload kitrel lastutc lastout boundcut lalive limg lutc lastc killed=""
   # THE NODE FIRST: a record leased on another node is not this tick's to probe, kill or launch —
   # its pid is a number in another process table (closing review id 2). A lease with no host
   # recorded (`absent`, or written before the fact existed) is judged as it always was.
@@ -544,7 +546,12 @@ run_tick() { # worktree · slug · session · host
   sidecar=$(cd "$wt" && resolve_sidecar_dir) || { echo "resume-tick: $slug · $wt · liveness probe failed: the sidecar root cannot be derived in this worktree"; return 0; }
   case "$sidecar" in /*|[A-Za-z]:*) ;; *) sidecar="$wt/$sidecar" ;; esac
   log="$sidecar/resume.$slug.log"
-  derive_attempts "$log" "$RL_MOVE"
+  # THE LAST WITNESS, the worktree's last commit: a transcript entry, the move `--liveness` also reads, resets
+  # nothing (TOOL-dWellOiledMachine-46 S5); an unread commit time counts every line.
+  lastc=$(GIT -C "$wt" log -1 --format=%ct 2>/dev/null) || lastc=""
+  lastc=${lastc%$'\r'}
+  case "$lastc" in ""|*[!0-9]*) lastc=0 ;; esac
+  derive_attempts "$log" "$(( EPOCHSECONDS - lastc ))"
   lastutc=${RT_LAST%% *}; lastout=${RT_LAST##* out }; lastout=${lastout%% launched *}
   if [ "$RT_SINCE" -ge "$RESUME_ATTEMPTS" ]; then
     print_decision "$slug" "$wt" "skip · ATTEMPTS EXHAUSTED · last $lastutc · out $lastout"; return 0

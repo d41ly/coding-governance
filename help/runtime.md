@@ -898,8 +898,9 @@ and run-record rows an act returns are committed by the supervisor alone, with `
 
 **Relaunch: `runtime.relaunch`.** A session that exits non-zero, ends on an error or runs out of turns
 is launched again: `fresh` (the default) starts a new act, `resume` resumes the dead session with
-`--resume <id>`. Relaunches of one item stop at `RESUME_ATTEMPTS`, journaled `relaunch` with `cap
-reached`, and that item launches nothing more.
+`--resume <id>`. Relaunches of one item stop at `RESUME_ATTEMPTS`, counted over the item's life and reset
+only by a new witness (see Progress below), journaled `relaunch` with `cap reached`; the item is then routed
+back to its producer and launches nothing more.
 
 ```toml
 [runtime]
@@ -1694,6 +1695,77 @@ kit's `loop_parents.py` reads a parent as withdrawn when its last recorded trans
 `withdrawn`, as well as when its run-state file says it aborted.
 
 `python graph_fixture.py` runs every case of the wait graph over scratch clones; `--case <name>` runs one.
+
+## Progress: the ledger, `runtime.no-progress`, the lifetime relaunch cap and `leases.renewal: progress`
+
+Activity is not progress. An act that writes its transcript every turn and never finishes, or a holder that commits
+and loops while active, looks busy. The supervisor tells such a loop from real progress with a ledger of what each
+act produced.
+
+**The ledger.** Each act's exit, and each reap at `runtime.act-ceiling`, appends one row to the node-local file
+`<git-common-dir>/gov/progress/<build>.tsv`. A relaunch and a route append rows too. The rows are never committed,
+and a node taking a build over starts its counts from its own rows. Each row is tab-separated:
+
+| Field | What it holds |
+|---|---|
+| `t` | the time, in epoch seconds |
+| `key` | the item's instance key |
+| `act` | the act id |
+| `kind` | `exit`, `reap`, `relaunch` or `routed` |
+| `witness` | the newest commit since the act's launch that records a transition of the build, or `-` |
+| `unit-commit` | the unit branch's tip, where the act moved it and every commit since its launch passed the `commit-msg` hook, or `-` |
+| `digest` | the first 12 hex digits of the SHA-256 of the return's `findings`, or `-` |
+| `rule` | the rule of a `refused` return, or `-` |
+| `wait` | an open wait of the build inside its deadline when the act ended, or `-` |
+| `new` | `yes` or `no` |
+
+**What counts as new.** A row is `new: yes` when its witness differs from the item's last recorded one, its unit
+commit moved, or its findings digest differs from the act before's. A refusal, an unchanged digest, an item's first
+digest, a commit that skipped the `commit-msg` hook and a moved transcript are all `no`.
+
+**The two detectors.** Both only write journal lines for now, each with `route=none`:
+- `repeat`: an act whose findings digest, or whose refusal rule, equals the act before's on the same item. The line
+  carries `of=digest` or `of=rule`.
+- `no-progress`: the item's `new: no` act rows since its last `new: yes` row reach `runtime.no-progress`, default 3.
+  The line carries `count=`, once per item and count. A row that names a wait is not counted, so polling inside a
+  declared wait is not a loop.
+
+Raising `runtime.no-progress` loosens, so an approval that raises it recommends `decline`. The detectors route
+nothing until you decide to arm them. To see how often they would have stopped a unit that later closed, run
+`python progress.py replay <run record>...` from the runtime kit's folder over the committed run logs,
+`memory/builds/*/build/*-runlog-*.md`. It prints each unit the `no-progress` detector would mark, and whether that
+unit's spec later reached `CLOSED`, which makes the mark a false positive. `--write` records the totals in this
+build's folder. Arming the detectors is a later change, made after you read that record.
+
+**The lifetime relaunch cap.** The supervisor counts an item's relaunches over its life: the `relaunch` rows since
+its last `new: yes` row. A transcript entry resets nothing. Past `RESUME_ATTEMPTS` the item is routed back to its
+producer. The same rule holds for the node tick's stalled-run resume: its attempts count since the run worktree's
+last commit, not since its last transcript entry.
+
+**Reaped twice.** An item whose acts are reaped twice at `runtime.act-ceiling` with no `new: yes` row between is
+routed back to its producer, and no third act is launched for it.
+
+**The route.** A routed item takes the backward move its build's state allows, recorded through the loop kit's
+`loop_transition.py record`, which draws `route-back` on the build's rework budget:
+
+| Build state | Move |
+|---|---|
+| `building` | B8, back to `designing` |
+| `testing` | B16, back to `designing` |
+| `deploying` | B17, back to `testing` |
+| `planning`, `designing` or no move yet | no move; `budget.py draw --cause re-dispatch` alone |
+
+The supervisor prints `progress — <build> · routed · <key> · ...` and writes a `routed` row. No park and no owner item
+is written, and nothing more launches for that item.
+
+**Renewal only on progress.** Under `leases.renewal` `progress`, `--lease renew` accepts two more witnesses: a commit
+that a `new: yes` row of this build's ledger names, and the declaration commit of an `open` wait of this build that
+is still inside its deadline. The supervisor renews its build lease at each `new: yes` row and, while an open wait
+is inside its deadline, once an hour on that wait. Its heartbeat, `--beat`, writes `renews: no` unless a new
+transition was recorded, and a fence beat with no new witness renews nothing. So a holder that is active but makes
+no progress loses its lease once `leases.expiry-hours` passes, and another node can take the build over.
+
+`python progress_fixture.py` runs every case of the ledger over scratch clones; `--case <name>` runs one.
 
 ## Lifecycle requests: pause, resume, withdraw, supersede, attend and unattend
 

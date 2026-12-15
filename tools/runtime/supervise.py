@@ -66,9 +66,22 @@ and `image`. A refused launch journals `refusal`, `act=none` where no act was mi
 A RELAUNCH (S5) reads `runtime.relaunch` through the policy kit's `get`: `fresh` a new act, `resume`
 `build_act_launch(..., resume=<the dead act's session>)`; `get`'s exit 2 journals `relaunch` with
 `refused · runtime.relaunch` and its stderr line. Relaunches of one instance key stop at RESUME_ATTEMPTS, counted
-over its `relaunch · launched` lines: past it `cap reached`. A key whose relaunch was refused or capped launches
-nothing more. RESUME_ATTEMPTS and RESUME_TURNS ride the environment the tick starts this process with, the values
-its `read_bound_key` read, else the tick's kit defaults.
+over its life by the progress ledger (TOOL-dWellOiledMachine-46 S5): its `relaunch` rows since its last `new: yes`
+row, so only a new witness resets the count and a transcript entry resets nothing. Past it `cap reached`, and the
+instance is routed to its producer (`progress.route_to_producer`), never parked. A key whose relaunch was refused
+or capped, or whose instance was routed, launches nothing more. RESUME_ATTEMPTS and RESUME_TURNS ride the
+environment the tick starts this process with, the values its `read_bound_key` read, else the tick's kit defaults.
+
+THE PROGRESS LEDGER (TOOL-dWellOiledMachine-46, `progress.py`): each act's exit, and each reap at the act ceiling,
+appends one row through `progress.record_progress`: the newest commit since its launch carrying a `Gov-Transition`
+trailer naming this build as its `witness`, the workspace's tip as its `unit-commit` where the exit reads
+`witness=ok`, the digest of its result's `structured_output.findings`, the `rule` of a `refused` one, and an open
+wait of the build inside its deadline. An instance reaped twice with no `new: yes` row between is routed to its
+producer and launches nothing more. THE LEASE RENEWS ONLY ON PROGRESS (S8): at each `new: yes` row the supervisor
+runs `unattended.sh --lease renew build <slug> --witness <that row's commit>`, and while an open wait of the build is
+inside its deadline, `--witness <its declaration commit>` at most once per `progress.WAIT_RENEW_SECONDS`; its beat,
+`--beat`, renews only on a new transition, so a holder active with no witness loses its lease past
+`leases.expiry-hours`.
 
 THE SLOTS (TOOL-dWellOiledMachine-9, `slots.py`): before each launch, a relaunch's too, the stale slots are
 reaped and the act's agents reserved against `runtime.agents-in-flight`, its size the largest stage `cap` of the
@@ -103,8 +116,7 @@ so it re-pays only the sites with no return; a `headless` act's `structured_outp
 
 WHAT IT DOES NOT CHECK: the work order's text, a fixed sentence naming the item until dBoundRoles' renderer lands;
 that an item's `script` is the one its act runs, since the work order carries none and every act is headless; the
-slots of an act whose supervisor exited 0 on an ended lease, reaped once their `ttl` passes; lifetime relaunch
-counting and the routing of an act reaped at the ceiling (TOOL-dWellOiledMachine-46); a lease write lost at the
+slots of an act whose supervisor exited 0 on an ended lease, reaped once their `ttl` passes; a lease write lost at the
 hand-over, which prints its line while the wait stays `raised`; that an adopted act's exit code is known: an adopted session's exit reads its
 result line alone. A command item runs inline, so a beat waits on it at most COMMAND_BOUND seconds. The fixture's
 binding write and workspace are recorded stand-ins: `bindings.py` and `workspace.py` grade those writers. The
@@ -140,6 +152,7 @@ import launch  # noqa: E402
 import ledgers  # noqa: E402
 import owner_items  # noqa: E402
 import points  # noqa: E402
+import progress  # noqa: E402
 import returns  # noqa: E402
 import slots  # noqa: E402
 import waits  # noqa: E402
@@ -584,6 +597,7 @@ class Supervisor:
         # TOOL-dWellOiledMachine-47: the limit-hold wait's record id while one is declared (S1); per waiting ticket,
         # the reservations seen and when one last left (S5); the invalid-input paths raised (S8)
         self.held_act, self.watched, self.inputs = None, {}, set()
+        self.wait_renewed = 0.0   # TOOL-dWellOiledMachine-46 S8: when an open wait last renewed the build lease
         self.attempts = int(os.environ.get("RESUME_ATTEMPTS") or RESUME_ATTEMPTS_DEFAULT)
         self.turns = int(os.environ.get("RESUME_TURNS") or RESUME_TURNS_DEFAULT)
         self.allocate = None          # the fixture's stand-in, else workspace.allocate_workspace
@@ -618,7 +632,8 @@ class Supervisor:
         return read_journal_fields(self.repo, self.slug, cls)
 
     def read_blocked_keys(self):
-        return {f.get("key") for f in self.read_journal_fields("relaunch") if f.get("outcome") != LAUNCHED}
+        routed = {r["key"] for r in progress.read_progress(self.slug, self.repo) if r["kind"] == "routed"}
+        return routed | {f.get("key") for f in self.read_journal_fields("relaunch") if f.get("outcome") != LAUNCHED}
 
     # -- process state
     def check_live(self, a) -> bool:
@@ -676,6 +691,7 @@ class Supervisor:
         self.reap_past_ceiling()
         self.run_exits()
         self.write_admission_stalls()
+        self.write_wait_renewal()
         if lease["status"] == "held":
             print(f"{SAY} — {self.slug} · held · nothing launched", flush=True)
         elif not self.check_limit_hold():
@@ -738,6 +754,12 @@ class Supervisor:
             self.write_line("act-killed", act=name, key=a["key"], pid=a["pid"], reason="act-ceiling", age=age)
             print(f"{SAY} — {self.slug} · act-killed · {name} · act-ceiling · {age}s", flush=True)
             killed.append(name)
+            # TOOL-dWellOiledMachine-46 S6: the reap counted, and a second one with no progress between routed
+            wait = progress.read_open_wait(self.slug, self.repo)
+            progress.record_progress(self.slug, a["key"], name, "reap", {"wait": wait["id"] if wait else "-"}, self.repo)
+            rows = progress.read_progress(self.slug, self.repo)
+            if progress.check_reaped_twice(rows, a["key"]) and not progress.check_routed(rows, a["key"]):
+                progress.route_to_producer(self.slug, a["key"], "reaped-twice", self.repo)
         return killed
 
     def write_admission_stalls(self):
@@ -1082,8 +1104,59 @@ class Supervisor:
                 except (OSError, ValueError) as exc:
                     print(f"{SAY} — {self.slug} · returns of {a['rkey']} not cleared · {exc}", flush=True)
             self.write_shared_rows(name, a, result)
+            row = progress.record_progress(self.slug, a["key"], name, "exit",
+                                           self.derive_progress_outcome(a, result, witness), self.repo)
+            if row["new"] == "yes":   # S8: the lease renews on witnessed progress, never on activity
+                self.run_lease_renew(row["witness"] if row["witness"] != "-" else row["unit-commit"])
             if check_relaunch_due(rc, result):
                 self.pending.append(dict(a, act=name))
+
+    def derive_progress_outcome(self, a, result, witness):
+        """TOOL-dWellOiledMachine-46 S1: the ledger fields of the ended act `a`: `witness`, the newest commit since
+        its launch carrying a `Gov-Transition` trailer naming this build; `unit-commit`, the workspace's tip where
+        the act moved it and its exit reads `witness=ok`; `digest`, of its result's `structured_output.findings`;
+        `rule`, a `refused` output's; `wait`, an open wait of the build inside its deadline."""
+        out = {"witness": "-", "unit-commit": "-", "digest": "-", "rule": "-", "wait": "-"}
+        if a.get("head"):
+            rc, log = run_git(a["ws"], "log", "--format=%H%x1f%B%x1e", f"{a['head']}..HEAD")
+            for entry in (log.split("\x1e") if not rc else []):
+                sha, _sep, body = entry.strip().partition("\x1f")
+                if re.search(rf"^Gov-Transition: .* build={re.escape(self.slug)}( |$)", body, re.M):
+                    out["witness"] = sha
+                    break
+            rc, tip = run_git(a["ws"], "rev-parse", "HEAD")
+            if witness == "ok" and not rc and tip != a["head"]:
+                out["unit-commit"] = tip
+        so = result.get("structured_output") if isinstance(result, dict) else None
+        if isinstance(so, dict):
+            if so.get("outcome") == "refused" and so.get("rule"):
+                out["rule"] = str(so["rule"])
+            if so.get("findings") is not None:
+                canon = json.dumps(so["findings"], sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                out["digest"] = hashlib.sha256(canon.encode("utf-8")).hexdigest()[:12]
+        wait = progress.read_open_wait(self.slug, self.repo)
+        out["wait"] = wait["id"] if wait else "-"
+        return out
+
+    def run_lease_renew(self, witness):
+        """S8: the build lease renewed through `--lease renew` on `witness`, a commit a `new: yes` row names or an
+        open wait's declaration commit; the verb decides whether the write renews -> its exit."""
+        rc, out, err = run_kit_tool(self.here, "unattended", "unattended.sh",
+                                    ["--lease", "renew", "build", self.slug, "--witness", witness], self.repo)
+        print(f"{SAY} — {self.slug} · renew · {witness[:12]} · "
+              f"{(out.strip() or err.strip() or f'exit {rc}').splitlines()[-1][:300]}", flush=True)
+        return rc
+
+    def write_wait_renewal(self):
+        """S8: while an open wait of this build is inside its deadline, the lease renewed on its declaration commit
+        at most once per `progress.WAIT_RENEW_SECONDS`, the build's waits read from this node's cache."""
+        if time.time() - self.wait_renewed < progress.WAIT_RENEW_SECONDS:
+            return None
+        wait = progress.read_open_wait(self.slug, self.repo, fetch=False)
+        if wait is None:
+            return None
+        self.wait_renewed = time.time()
+        return self.run_lease_renew(wait["tip"])
 
     def write_headless_return(self, name, a, result):
         """S7: under the `headless` backend the process's `structured_output`, from its result, as site
@@ -1151,11 +1224,16 @@ class Supervisor:
         return sha
 
     def run_relaunch(self, a):
-        """S5: relaunch `a`, an ended act needing it, as `runtime.relaunch` says, under the RESUME_ATTEMPTS cap."""
+        """S5: relaunch `a`, an ended act needing it, as `runtime.relaunch` says, under the RESUME_ATTEMPTS cap counted
+        over the instance's life by the progress ledger; past it the instance is routed to its producer."""
         key = a["key"]
-        done = sum(1 for f in self.read_journal_fields("relaunch") if f.get("key") == key and f.get("outcome") == LAUNCHED)
-        if done >= self.attempts:
+        rows = progress.read_progress(self.slug, self.repo)
+        if progress.check_routed(rows, key):
+            self.write_line("relaunch", act=a["act"], key=key, outcome="routed")
+            return None
+        if progress.measure_relaunches(rows, key) >= self.attempts:
             self.write_line("relaunch", act=a["act"], key=key, outcome="cap reached", attempts=self.attempts)
+            progress.route_to_producer(self.slug, key, "relaunch-cap", self.repo)
             return None
         rc, value, why = self.read_policy("runtime.relaunch")
         if rc != 0 or value not in ("fresh", "resume"):
@@ -1175,6 +1253,7 @@ class Supervisor:
                                "script": a.get("script"), "workflow": a.get("workflow")}, resume=resume, kept=kept)
         if new:
             self.write_line("relaunch", act=new, prior=a["act"], key=key, outcome=LAUNCHED, value=value)
+            progress.record_progress(self.slug, key, new, "relaunch", {}, self.repo)
         return new
 
     def run(self):
