@@ -871,3 +871,13 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T20:20:27Z dispatch · item 127d9c98 TOOL-dWellOiledMachine-990 · reason VERBS.template.md help/loop.md memory/builds/dWellOiledMachine/README.md memory/guides/UNATTENDED-VERBS.md tools/govkit/usage.toml tools/loop/budget.py tools/unattended/VERBS.template.md tools/unattended/unattended.sh tools/unattended/unattended.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-990-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-15-spec-TOOL-dWellOiledMachine-990.md memory/map/generated/symbols.json
 
 2026-12-15T20:25:20Z brief · item TOOL-dWellOiledMachine-990 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-15T21:17:40Z draw · fix-pass · TOOL-dWellOiledMachine-990 · 112/258 · 20261215T211739Z-e9c02b
+
+2026-12-15T21:17:40Z dispatch · item 344d29b3 TOOL-dWellOiledMachine-990 · reason tools/unattended/unattended.sh .memory-tree.conf tools/run-gates/selftest-budgets.txt memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-990-acceptance-ledger.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json
+
+2026-12-15T21:17:40Z fix-of · item 344d29b3 TOOL-dWellOiledMachine-990 · reason leg:harness arms (fail branches armed or pinned)
+2026-12-15T21:37:41Z draw · re-dispatch · TOOL-dWellOiledMachine-990 · 113/258 · 20261215T213741Z-4ad9d3
+
+2026-12-15T21:37:41Z dispatch · item 344d29b3 TOOL-dWellOiledMachine-990 · reason memory/guides/SESSION-KICKOFF.md
+
+2026-12-15T21:37:41Z fix-of · item 344d29b3 TOOL-dWellOiledMachine-990 · reason leg:harness arms (fail branches armed or pinned)
