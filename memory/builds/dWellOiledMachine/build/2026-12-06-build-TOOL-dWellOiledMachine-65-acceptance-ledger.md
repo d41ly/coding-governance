@@ -23,8 +23,7 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   `quotaLimits` it printed `... error=overloaded reset=none`. `extractResetUtc` returned `none` for an `allowed`
   status, a null payload and a string `resetsAt`. <!-- PINNED 2026-12-15 -->
 - AC2 — `python supervise.py --fixture --plant limit` printed `supervise: PASS — 0 failed`. The recorder's line
-  carried the reset, the beat journaled `limit-hold` naming it, and nothing launched. The wall clock was 6 s.
-  <!-- PINNED 2026-12-15 -->
+  carried the reset, the beat journaled `limit-hold` naming it, and nothing launched. The wall clock was 6 s. <!-- PINNED 2026-12-15 -->
   The direct RED check replaced `Supervisor.check_limit_hold` with a hold that finds no stall, as one still reading
   the retired sidecar would. The second check FAILED with no `limit-hold` line and a launched session, and the run
   exited 1. <!-- PINNED 2026-12-15 -->
@@ -38,6 +37,6 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
 
 - The two `New arm:` lines' RED-first observations through the arms themselves. The AC3 arm is the hold-ceiling
   case staged with a stub that writes the retired sidecar.
-- S4's wider grep still matches `tools/runtime/witnesses.toml:32` and `tools/unattended/stall-recorder.fragment.json:13`.
+- S4's wider grep still matches `tools/runtime/witnesses.toml@5814b647:32` and `tools/unattended/stall-recorder.fragment.json@4857e596:13`.
   Each declares the sidecar as the stall recorder's witness record. Neither is in this unit's files touched, and
   TOOL-dWellOiledMachine-90's AC7 owns the retired-sidecar grep.
