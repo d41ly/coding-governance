@@ -5,12 +5,12 @@
 No merge bar and no self-test suite ran in this pass. AC1 to AC5 were observed through `tools/runtime/unit_holder.py
 fixture`, the unit's own fixture: one world under `%TEMP%` (`uh*`), a bare remote `o.git` and two clones, `na` (session
 `sA`, user `daily-agent`, fleet tag `a`) driving the build and `nb` (session `sB`, user `agent5`, tag `b`), the kits
-resolved from this tree, every case bounded at `CASE_BOUND` 600 s. AC6 by `grep` over the page. On node a (win32),
+resolved from this tree, every case bounded at `CASE_BOUND` 600 s. AC6 by `grep` over the page. On node a (win32), <!-- PINNED 2026-12-15 -->
 base `693e25f3`, 2026-12-15. <!-- PINNED 2026-12-15 -->
 
 The third run printed `unit-holder: fixture · 8 of 8 case(s) held`, exit 0; the observations are under
 `**Evidences:**` at the end. The driver's own `--lease acquire build fxHold` in `na` printed
-`lease — fxHold/build · create · epoch 1` in 10 s. Every case stayed inside `CASE_BOUND` 600 s; the whole run took
+`lease — fxHold/build · create · epoch 1` in 10 s. Every case stayed inside `CASE_BOUND` 600 s; the whole run took <!-- PINNED 2026-12-15 -->
 about four minutes on a loaded host. <!-- PINNED 2026-12-15 -->
 
 The planted breaks (§7's `New arm:` line) are `fixture --plant no-key`, an offer verb whose `read_unit_holders`
@@ -23,8 +23,8 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
 - §6 names the build `fx`. The slug grammar refuses a two-letter slug (`build_records.SLUG`, and `--register
   decision` runs `check_slug`), so `fx` reaches no verb; the fixture's build is `fxHold`, its units
   `TOOL-fxHold-1` to `-3`, as `door_fixture.py` took `fxFix` for the same reason.
-- S1 cites `tools/policy/catalogue.toml:1003-1007`; at this base the `build.unit-holders` row is at line 1162, and
-  the strict cell at `tools/policy/presets.toml:676`. <!-- PINNED 2026-12-15 -->
+- S1 cites `tools/policy/catalogue.toml@e2b2532a:1003-1007`; at this base the `build.unit-holders` row is at line 1162, and
+  the strict cell at `tools/policy/presets.toml@410cd02f:676`. <!-- PINNED 2026-12-15 -->
 - S2's `driver-only` admits only the build lease's own holder, read as `<fleet tag>/<session>` from
   `--lease status build <slug>`'s second and third fields once `read_lease_class` answered `mine`; the comparison of
   holder and session stays the loop kit's. The driver's `--lease offer` refuses an offer to its own session, so under
@@ -68,10 +68,10 @@ fixture rides no gate leg: none of the four runs `unit_holder.py fixture`.
   23 s. <!-- PINNED 2026-12-15 -->
 - AC3 `nb`'s return, committed by `write_return_commit` in its per-unit worktree on `gov/fxHold/TOOL-fxHold-2`
   under `build.worktree` shared, landed on the remote, and a decision registered; `na`'s `integrate_unit` merged
-  `ret.txt` into the build branch and printed `holder decision — TOOL-fxHold-2 · TOOL-fxHold-2+F1`, in 17 s.
+  `ret.txt` into the build branch and printed `holder decision — TOOL-fxHold-2 · TOOL-fxHold-2+F1`, in 17 s. <!-- PINNED 2026-12-15 -->
   <!-- PINNED 2026-12-15 -->
 - AC4 a planted `Gov-Transition:` commit: `integrate_unit` raised `integrate — refused · holder-transition · <sha8>`;
-  a planted `Pass: TOOL-fxHold-3`: `holder-scope`; the build branch moved under neither, 1 s each.
+  a planted `Pass: TOOL-fxHold-3`: `holder-scope`; the build branch moved under neither, 1 s each. <!-- PINNED 2026-12-15 -->
   <!-- PINNED 2026-12-15 -->
 - AC5 `nb`, holding no build lease, ran the offer of `TOOL-fxHold-3 --to a`: `offer refused — not the driver · fxHold`,
   exit 1, and the remote held no unit lease ref, in 5 s. <!-- PINNED 2026-12-15 -->
