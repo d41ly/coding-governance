@@ -50,7 +50,7 @@ build it.
    past its own deadline. Its `Red when:` names a post that ignores `--deadline`. The §7 `New arm:` line adds that
    planted break, a post whose deadline is always `flow.wait-ceiling`.
 6. Refresh the stale §4 Evidence citations the builder found. The catalogue rows now sit at
-   `tools/policy/catalogue.toml:591-616`, and the `verb_park` line has moved. Re-cite each by its current line or by
+   `tools/policy/catalogue.toml@e2b2532a:591-616`, and the `verb_park` line has moved. Re-cite each by its current line or by
    symbol.
 7. Bump the rev to rev-9 and the date to 2026-12-15, keep the status INPROGRESS, and record the revision in §9 with
    a citation of this brief.

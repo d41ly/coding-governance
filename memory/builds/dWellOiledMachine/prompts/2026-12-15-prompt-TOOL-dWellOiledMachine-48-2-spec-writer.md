@@ -181,7 +181,7 @@ build it.
    past its own deadline. Its `Red when:` names a post that ignores `--deadline`. The §7 `New arm:` line adds that
    planted break, a post whose deadline is always `flow.wait-ceiling`.
 6. Refresh the stale §4 Evidence citations the builder found. The catalogue rows now sit at
-   `tools/policy/catalogue.toml:591-616`, and the `verb_park` line has moved. Re-cite each by its current line or by
+   `tools/policy/catalogue.toml@e2b2532a:591-616`, and the `verb_park` line has moved. Re-cite each by its current line or by
    symbol.
 7. Bump the rev to rev-9 and the date to 2026-12-15, keep the status INPROGRESS, and record the revision in §9 with
    a citation of this brief.
@@ -319,7 +319,7 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
   exit 2, decides nothing that tick and prints its line. A decision posts `--mail answer`
   (KICK-dKeptSession-25) with the body `decided <option> · witness deadline <utc> ·
   run.on-owner-silence <value>`. A park runs `unattended.sh --park <build>` (`verb_park`,
-  `tools/unattended/unattended.sh:12872`), releases the build's lease as a hand-over through `--lease
+  `tools/unattended/unattended.sh@cd7be729:12872`), releases the build's lease as a hand-over through `--lease
   release build <build>` (TOOL-dPlacedRequest-16 S1), and posts `--mail ack`, body-less, so the item
   reads `held` and stays unanswered for the owner, the witness `parked at deadline <utc>` carried by
   `verb_park`'s line and S8's push (§8 F7). As built,
@@ -341,11 +341,11 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
 - **S7** — The notification point and channel. `point.notification-adapters` is a `[[point]]` row of
   `tools/runtime/points.toml` (I4): its contract is that each `[[adapter]]` row at it declares `run`,
   an argv taking the item's text on stdin, beside the `grant` TOOL-dWellOiledMachine-17 enforces.
-  `notify.channel` (`tools/policy/catalogue.toml:549`) names `terminal`, which prints the I28 line where
+  `notify.channel` (`tools/policy/catalogue.toml@e2b2532a:549`) names `terminal`, which prints the I28 line where
   the raising verb runs, or a registered row. `push_owner_item(item, repo)` runs `secret_scan.py
   payload adapter` (TOOL-dWellOiledMachine-57 S1) over the text first; a refused scan pushes nothing
   and prints its refusal line. Observed by AC3, AC9.
-- **S8** — The push rule: `notify.owner-items` (`catalogue.toml:555`) read by a `policy.py get`
+- **S8** — The push rule: `notify.owner-items` (the `[[key]]` row of `tools/policy/catalogue.toml`) read by a `policy.py get`
   subprocess as S3 reads, a refusal, exit 2, taking the catalogue default with its line printed.
   `push-when-away`, the default, pushes each owner item through the channel while
   `check_owner_present(repo)` answers `no`; `turn-end-only` never pushes; `push-items-and-parks` also
@@ -412,18 +412,18 @@ the stall-and-loop record's item 10, the owner's SL-4, SL-5, SL-6 and FK-4-1).
 ### Evidence
 
 - No owner item exists: `git grep -n "owner item" -- tools` finds no producer, and the only owner hold
-  is `run_hold`'s `owner-decision` code (`tools/unattended/unattended.sh:1029`), which waits for a person
+  is `run_hold`'s `owner-decision` code (`tools/unattended/unattended.sh@cd7be729:1029`), which waits for a person
   with no deadline.
-- The four keys are rows already: `notify.channel` (`tools/policy/catalogue.toml:549`, an enum of
+- The four keys are rows already: `notify.channel` (`tools/policy/catalogue.toml@e2b2532a:549`, an enum of
   `terminal` with `registry = "another registered channel"`), `notify.owner-items` (:555),
   `run.owner-deadline` (:561, `direction = "raise-loosens"`) and `run.on-owner-silence` (:568);
   `run.on-owner-question` (:574) is dBoundRoles'.
-- `read_catalogue_row` (`tools/policy/policy.py:219`) reads a row's `direction` inside the policy kit,
+- `read_catalogue_row` (`tools/policy/policy.py@53d36877:219`) reads a row's `direction` inside the policy kit,
   and `get`, its one seam to a sibling kit, prints only the value and, under `--explain`, the source and
   reason (`:1330-1360`), so the row's `direction` reaches this unit through the `get --row` flag §8 F4 adds; `check_direction`
   (:307) holds every loop bound and deadline to `raise-loosens` (TOOL-dGroundRules-11), so a raise of
   such a key is the loosening v2:1230 names.
-- `verb_park` (`unattended.sh:12872`) prints `already parked, unchanged` on a second park (:12904), so
+- `verb_park` (`tools/unattended/unattended.sh#verb_park`) prints `already parked, unchanged` on a second park (:12904), so
   a park repeated by a second node changes nothing.
 
 ### The item
@@ -602,7 +602,7 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
   item reads `held` and stays unanswered; (b) a node-local reminder ledger. (b) lets a second node
   remind again. Rung 3. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F4 — Through which surface does `check_loosening` read a catalogue row's `direction`?** The one
-  matcher is `read_catalogue_row` (`tools/policy/policy.py:219-223`, "the module's one key-to-row
+  matcher is `read_catalogue_row` (`tools/policy/policy.py@53d36877:219-223`, "the module's one key-to-row
   matcher"), and `get` prints the value and, under `--explain`, `policy: <key> · <source> · <reason>`
   alone (`:1333-1336`, `:1358-1359`). Options: (a) this unit adds `--row` to `policy.py get`, printing
   the matched catalogue row as one line of sorted JSON, run by S3 as a subprocess, as
@@ -721,16 +721,16 @@ New arm: tools/runtime/owner_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC
 The seams extended are the mailbox (KICK-dKeptSession-5 S5 to S8, -22, -24, -25), which holds every
 item, its states and its duplicate check; TOOL-dBoundRoles-11 S5's `owner-question`, which decides
 which questions become items; `check_deadline_passed` (TOOL-dPlacedRequest-17 S4), the one deadline
-judgment; `verb_park` (`tools/unattended/unattended.sh:12872`) and the hand-over release
+judgment; `verb_park` (`tools/unattended/unattended.sh@cd7be729:12872`) and the hand-over release
 (TOOL-dPlacedRequest-16 S1); the mailbox's own reader and answer guard, `read_mailbox` and
 `write_mail_answer` (`tools/unattended/unattended.sh`), which S13 extends in place rather than beside
 them; the policy kit's `get` and `read_catalogue_row`
-(`tools/policy/policy.py:219`), through §8 F4, for the loosening
+(`tools/policy/policy.py@53d36877:219`), through §8 F4, for the loosening
 direction; and TOOL-dWellOiledMachine-57's `scan_payload`. The probe `python
 tools/codebase-map/reuse_lookup.py "raise an owner item with a deadline and push it to the owner when
 away"` ranked `owners_of`, `build_owner_positions` and `write_claim_push_lock` by name stem only; none
 holds a question, a deadline or a channel, so no existing seam fits the push channel, which this unit
-adds as a point. Scout B's row cites `park` at `unattended.sh:12537`, which holds at this base.
+adds as a point. Scout B's row cites `park` at `tools/unattended/unattended.sh#verb_park`, which holds at this base.
 
 Recall terms used: `python tools/memory-recall/query.py "what happens to an owner question when the
 owner stays silent past its deadline" --terms "owner item deadline silence recommendation park remind
