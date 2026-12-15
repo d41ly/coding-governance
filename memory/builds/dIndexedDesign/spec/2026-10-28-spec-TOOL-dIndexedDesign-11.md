@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point
 
-**Status:** DEFERRED · rev-3 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 14 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 14 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0393@c8409a33 whole
 **Carries:** node:record-kind.playbook-set
@@ -71,8 +71,8 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
   `run_one "playbook set check"` and its budget line in `tools/unattended/run-unattended-gates.sh`
   (beside :202, :430), its row in `tools/govkit/subject-pins.tsv` and in
   `tools/run-gates/ceiling-evidence.txt`, and its name in the `gate-legs` claim of
-  `memory/map/features/playbook-mode.md`. Build-run precondition: the leg factory and the `pack` key
-  landed. Observed by AC6.
+  `memory/map/features/playbook-mode.md`. The leg factory and its `pack` key are landed at HEAD
+  418a4dfed, `tools/run-gates/leg_factory.py#run_write`. Observed by AC6.
 - **S5** — The kind's row. `playbook-set` appended to `tools/memory-tree/record-kinds.toml` through
   TOOL-dTotalRecall-1 S9's factory, `python record_kinds.py new playbook-set --tag record.playbook-set
   --writer "unattended.sh --record-set" --check "playbook set check" --purpose "a playbook run's set
@@ -81,8 +81,10 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
   `layer.memory`, home `**/set-*.md` (§8 F2), id-rule `set-<run>.md`, schema `{ form = "header" }`,
   lifecycle `current-state`, and `readers = []` with `readers-none = "read by the set check and by
   --close's set-checks-recorded, under the root its playbook declares"`. Its node is
-  `record-kind.playbook-set`. Build-run precondition: TOOL-dTotalRecall-1 and -18 landed. Observed by
-  AC7.
+  `record-kind.playbook-set`. The factory is landed at HEAD 418a4dfed,
+  `tools/memory-tree/record_kinds.py#add_record_kind`. The row declares `member = { lines = ["^run:", "^set:"] }`,
+  TOOL-dIndexedDesign-10 S7's predicate, so a set record, which carries no Serves line, is tagged
+  `record.playbook-set`. Observed by AC7.
 - **S6** — The docs. `tools/unattended/PLAYBOOK-TEMPLATE.template.md`'s section 8 row and the
   `set_checks` comment name the set check leg and the three states it reds, rendered into
   `memory/guides/PLAYBOOK-TEMPLATE.md`; `KIT_UNATTENDED_VERSION` moves. NOT OBSERVED by a criterion:
@@ -106,7 +108,8 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-10` — `record.playbook`, whose declared `records` root is where every set record this check reads lives, and whose `design` pack this leg joins
-- **consumes-from** external — TOOL-dTotalRecall-1 S9's factory and TOOL-dTotalRecall-18's columns; TOOL-dWitnessedBar-11's leg factory and PLAY-dOrderedCharter-19 S12's `pack` key; each DEFERRED at base and an ancestor's
+- **consumes-from** `TOOL-dIndexedDesign-10` — S7's `member` column and `derive_record_kind`'s `text`, the row-declared predicate S5's row declares so a set record with no Serves line is tagged `record.playbook-set`
+- **consumes-from** external — the factory `tools/memory-tree/record_kinds.py#add_record_kind` and the leg factory `tools/run-gates/leg_factory.py#run_write` with its `pack` key, each landed at HEAD 418a4dfed
 - **hands-off** external — dWitnessedBar's `test.verdict` reads the set record through this leg (night-pass instruments, FK-11-1)
 
 ## 4. Design
@@ -221,9 +224,11 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
   Red when: the leg carries no `pack`, or the kit's own runner never runs it.
 - **AC7** — When `python record_kinds.py --check` runs at the pass tip, it lists `playbook-set` with
   tag `record.playbook-set`, home `**/set-*.md`, form `header` and check `playbook set check`, and
-  exits 0.
+  exits 0; and a `python -c` call of `derive_record_kind` over
+  `tools/unattended/fixture-records/set-dScriptedRepeat.md`, its text and no written kind, returns the
+  `playbook-set` row.
   Red when: the row lacks a column TOOL-dTotalRecall-16 or -18 requires, or names no leg.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`, landed at HEAD 418a4dfed.
 
 ## 7. Gates
 
@@ -252,12 +257,10 @@ New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · the record-set
   (a), rung 3, the most feature-rich survivor and the shape TOOL-dIndexedDesign-10 §8 F1 takes for the
   playbook itself: the set check's population decides membership and the home only admits, the
   registry grading no `header` row's fields (TOOL-dTotalRecall-1 §4 "Data model"). The registry's
-  classifier does not decide it: TOOL-dTotalRecall-42 S5's `derive_record_kind` returns a row only for
-  a record's `**Serves:**` kind, TOOL-dTotalRecall-43 S13 makes it the `record` extractor's sole
-  classifier, and a set record carries no Serves line, so it is registered but not tagged
-  `record.playbook-set` by that extractor until dTotalRecall classifies a kind without a Serves line,
-  the one ask TOOL-dIndexedDesign-10 §8 F1 states, its row text naming this kind too, which this
-  build's run files in dTotalRecall's `BACKLOG.md`; (b) moves every
+  classifier at HEAD 418a4dfed, `tools/memory-tree/record_kinds.py#derive_record_kind`, returns None for
+  a record with no Serves kind, and a set record carries none. The ask TOOL-dIndexedDesign-10 §8 F1 once
+  named for dTotalRecall is withdrawn: that unit's S7 builds the row-declared predicate, which S5's row
+  declares, so the kind is tagged with no Serves line; (b) moves every
   adopter's set records and the fixture's, which `record_set` writes under the declared root
   (:13203); (c) makes the registry change with each adopter playbook. widens: none · relaxes: none
 - **F3 — Is the set check a new leg or a verdict of the existing one?** Options: (a) a new leg, a mode
@@ -277,6 +280,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · the record-set
   S5's `--purpose` falls from 132 bytes to 115, under TOOL-dTotalRecall-16 S1's 120-byte cap, keeping
   the pieces by hash, the derived identity and the per-check verdict, no AC quoting it, and by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2 S4, S5 · §3 Edges · §6 AC7 · §8 F2 · the landed preconditions re-cite `tools/run-gates/leg_factory.py#run_write` and `tools/memory-tree/record_kinds.py#add_record_kind` and drop the wait, and F2's ask is withdrawn: S5's row declares TOOL-dIndexedDesign-10 S7's `member` predicate through a new consumes-from edge and AC7 observes the tag, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 17, 18.
 
 ## 10. Reuse audit
 

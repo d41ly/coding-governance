@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-11 — workspaces by `build.worktree`: the allocator, the commit queue, integration before release, and a sweep that reaps only what it allocated
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 20 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 20 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0289@dc7da053 whole
 **Carries:** node:record-kind.workspace
@@ -45,10 +45,10 @@ allocated (layer-runtime `[isolate]`).
 - **S2** — The gov-owned scratch root, `<worktree root>/gov/`, the worktree root being this node's
   `worktree_root` override else `<primary>/.claude/worktrees`, as the playbook kit's node table derives
   it (`tools/playbook/render_playbook.py:399`, `:463`, `:560`). The runtime kit reads it by subprocess
-  from the playbook kit's verb, found through `resolve_kit_dir`, and calls none of its functions; at this
-  base `render_playbook.py --target <primary> --answers worktree_root` prints `null`, the key being no
-  placeholder and the override unread there, so the verb is the ask §8 F4 picks: the playbook kit's owner makes `--answers worktree_root` answer
-  this node's override, else the probe. An unreadable root refuses the
+  from the playbook kit's verb, found through `resolve_kit_dir`, and calls none of its functions: the
+  verb is `render_playbook.py --target <primary> --answers worktree_root --user <user> [--node
+  <GOV_NODE>]`, which S11 makes answer this node's override, else the probe (§8 F4); at HEAD it prints
+  `null`, the key being no placeholder. An unreadable root refuses the
   allocation, naming it. Nothing but this unit writes under `gov/`, so a hand-made worktree beside it is
   never this unit's. Observed by AC6.
 - **S3** — The allocator, `allocate_workspace(repo, build, unit, lease, parallel)` in the new
@@ -111,9 +111,16 @@ allocated (layer-runtime `[isolate]`).
   `runtime workspace fixtures` runs every case: one `[[gate_leg]]` row of `tools/runtime/kit.toml`
   holding every manifest key, `enforces = ["principle.p5"]` (§8 F5), made by `python tools/run-gates/leg_factory.py
   new`, whose `--write` renders it into `tools/gate-legs.json` (TOOL-dWitnessedBar-11 S1 to S3;
-  TOOL-dOrderedCharter-7 S3 reds a leg with no `enforces`). `leg_factory.py` is not in the tree at this
-  base, so until that unit lands the pass hand-edits the manifest row to equal the declaration and
-  records that it did. Observed by AC1 to AC6 and AC8.
+  TOOL-dOrderedCharter-7 S3 reds a leg with no `enforces`), as landed:
+  `tools/run-gates/leg_factory.py#run_new` and `#run_write`. Observed by AC1 to AC6 and AC8.
+- **S11** — The worktree root answered by the playbook kit, the arm §8 F4 picked.
+  `tools/playbook/render_playbook.py#resolve_answers` gains one arm for the key `worktree_root`: this
+  node's fleet tag, read from `--user` and `--node` as `--fleet-tag` reads it
+  (`tools/playbook/render_playbook.py#read_fleet_tag`), selects its `[nodes.<tag>]` table through
+  `#resolve_node_overrides`, whose `worktree_root` is the answer; else the probe
+  `#derive_worktree_root`, the precedence the node table already applies. With neither `--user` nor
+  `--node` it answers the probe; a user or node the registry refuses exits 1 naming it, as
+  `--fleet-tag` does. Every other key resolves as it does at HEAD. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -198,6 +205,7 @@ which is what removes the index-lock collisions of gap-conc-03.
 - `tools/branch-reconcile/branch_reconcile.py`
 - `tools/branch-reconcile/selftest.py`
 - `tools/memory-tree/record-kinds.toml`
+- `tools/playbook/render_playbook.py` — S11's arm
 
 `tools/gate-legs.json` is the factory's render of the leg's declaration (S10).
 
@@ -273,13 +281,20 @@ lease reader.
   prints a `[[gate_leg]]` row whose `enforces` holds `principle.p5`; and `python leg_factory.py --check`
   exits 0 with that row declared.
   Red when: the leg is in the manifest with no declaration, or its declaration carries no `enforces`.
+- **AC9** — When `python tools/playbook/render_playbook.py --target <fx> --answers worktree_root --user
+  <user> --fleet <registry>` runs over a fixture target whose `.governance/deploy.toml` holds
+  `[nodes.<tag>]` `worktree_root = "D:/w"` for the fleet row naming that user, it prints
+  `{"worktree_root": "D:/w"}`; for a user whose tag has no override it prints the primary tree's
+  `/.claude/worktrees`, as the node table does; and `--user nobody-here` exits 1 naming the registry.
+  Red when: the override is not read, the answer is `null`, or an unknown user answers the probe.
 
 ## 7. Gates
 
-`branch-reconcile selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene`
+`branch-reconcile selftest` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `playbook render selftest` · `memory hygiene`
 
 New arm: tools/runtime/workspace.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · each plant staged against an allocator branching from the default branch, a queue without its lock, a release without the ancestry check and a sweep without the lease read, in turn · none
 New arm: tools/branch-reconcile/selftest.py · covers AC7 · a merged worktree named by a workspace record, staged by the base `derive_action` · none
+New arm: tools/playbook/render_playbook.py · covers AC9 · a fixture registry and a `[nodes.<tag>]` override, staged against a `resolve_answers` that keeps the top-level read for `worktree_root` · none
 
 ## 8. Open questions
 
@@ -306,7 +321,8 @@ New arm: tools/branch-reconcile/selftest.py · covers AC7 · a merged worktree n
   kit carries the derivation inline, reading `.governance/deploy.toml` itself. (c) types the
   playbook's fact a second time; (b) couples the core to a render engine. Recommendation: (a), the ask
   the build run would file. RESOLVED (owner, 2026-10-29): (a) the ask to the playbook kit's owner
-  for `--answers worktree_root` to answer this node's override, else the probe.
+  for `--answers worktree_root` to answer this node's override, else the probe. The ask is
+  withdrawn: this unit builds that arm, S11, and S2 runs it.
 - **F5 — Which principle does `runtime workspace fixtures` enforce?** No v2 `[enforcement]` row names
   `cl-dClosedLoop-0289`, so the tag cannot be read off the clause. Options: (a) `principle.p5`,
   concurrency by lease inside the flow, which the lease-bound sweep and integration before release are;
@@ -331,11 +347,18 @@ New arm: tools/branch-reconcile/selftest.py · covers AC7 · a merged worktree n
   unit 2 being the write door, and S5 states every cell the `workspace` row needs, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 16.
+- rev-6 · 2026-12-04 · §2 S2, S10, S11 · §4 Files touched · §6 AC9 · §7 · §8 F4 · §10 · the ask to the
+  playbook kit's owner withdrawn: S11 builds `--answers worktree_root`'s node-override arm in
+  `tools/playbook/render_playbook.py#resolve_answers`, which S2 runs; S10's hand-edit stand-in dropped,
+  the leg factory re-cited to `tools/run-gates/leg_factory.py#run_new`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 11, 12.
 
 ## 10. Reuse audit
 
 The seams extended are the playbook kit's `--answers` verb for the worktree root
-(`render_playbook.py:1777`, extended by §8 F4's ask), the policy kit's `get` verb, the ancestry test (`git merge-base --is-ancestor`, as `unattended.sh:2608` uses it), unit 12's
+(`tools/playbook/render_playbook.py#resolve_answers`, extended by S11 over `#resolve_node_overrides`
+and `#derive_worktree_root`), the policy kit's `get` verb, the ancestry test (`git merge-base --is-ancestor`, as `unattended.sh:2608` uses it), unit 12's
 `hold_lock`, unit 39's `derive_act_identity`, and branch-reconcile's action table (`derive_action`,
 `branch_reconcile.py:903`) for the exclusion. No existing seam fits the allocator or the queue:
 `python tools/codebase-map/reuse_lookup.py "allocate a worktree per unit lease, merge it before release

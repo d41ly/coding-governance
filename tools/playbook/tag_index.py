@@ -810,6 +810,23 @@ def load_memory_tree():
     return tree_lib, id_grammar
 
 
+@functools.cache
+def load_roles_lib():
+    """The roles kit's `roles_lib`, the handoff grammar's one module, reached as `load_memory_tree` reaches
+    memory-tree: through the inline `resolve_kit_dir`, never a spelled sibling path. Cached, so a reader
+    over many handoffs reads the install receipt once (TOOL-dFreeFlow-15 S3)."""
+    from policy_value import resolve_kit_dir
+    try:
+        roles = resolve_kit_dir("roles", "roles_lib.py", KIT_DIR)
+    except LookupError as exc:
+        raise TagError("the positional arm reads a rendered handoff's handed blocks through the roles kit's "
+                       f"roles_lib.py: {exc}") from None
+    if str(roles) not in sys.path:
+        sys.path.append(str(roles))
+    import roles_lib
+    return roles_lib
+
+
 def derive_index_path(root) -> pathlib.Path:
     """The node's index file, `<git-common-dir>/gov/index-s<INDEX_SCHEMA>.db`, the one spelling every code
     reader uses: two schemas never share a file (PLAY-dOrderedCharter-55 S16)."""

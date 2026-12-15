@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 9 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 9 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0423@a0a019f7 whole
 **Carries:** node:item.deploy.core
@@ -98,10 +98,20 @@ post-close row, and answers whether that build may close. The build stays leased
   to `memory/guides/UNATTENDED-VERBS.md`, and `help/deploy.md` state the verb, the routes and what
   settles a red. `KIT_UNATTENDED_VERSION` and the run-gates kit's version move. NOT OBSERVED by a
   criterion: prose, read by the memory hygiene leg at the close.
+- **S12** — The `landing` origin (§8 F3), extending TOOL-dWellOiledMachine-27's `tools/runtime/intake.py`,
+  its S1, S3 and S4, as that unit builds it. `python intake.py file --origin landing --build <slug> --sha
+  <sha>` writes the receipt `origin=landing build=<slug> sha=<sha>` through `write_intake`, refusing a
+  second receipt for one (`build`, `sha`). `check_intake_ratifies` ratifies a `landing` receipt when
+  `<slug>`'s mandate is on the default branch, read as `tools/unattended/unattended.sh#check_authorization`
+  reads it, and `read_landing(<sha>)` (DEPL-dShippedRelease-1 S4) answers a record whose `builds` names
+  `<slug>`; a `landing` receipt naming a SHA no landing record names, or one whose read is a dead probe,
+  does not ratify. `placement.py check`'s fact (that unit's S4) then admits a placement for a ratified
+  `landing` intake as for any ratified one. S8 files through it. The build run closes ask row
+  DEPL-dShippedRelease-41 when this unit lands. Observed by AC11.
 
 **Build-run preconditions**: `write_gov_ref` (TOOL-dPlacedRequest-11), `read_backends` and the
-`remote-ci` reader (TOOL-dWitnessedBar-6), `intake.py` (TOOL-dWellOiledMachine-4, -27, with the change
-§8 F3 asks), `raise_owner_item` (TOOL-dWellOiledMachine-48), `core.py exceptions`
+`remote-ci` reader (TOOL-dWitnessedBar-6), `intake.py` (TOOL-dWellOiledMachine-4, -27), to which S12
+adds the `landing` origin, `raise_owner_item` (TOOL-dWellOiledMachine-48), `core.py exceptions`
 (PLAY-dOrderedCharter-7), `read_claim_body` (TOOL-dPlacedRequest-21), `read_landing` and
 `set_landing_field` (DEPL-dShippedRelease-1).
 
@@ -123,9 +133,10 @@ post-close row, and answers whether that build may close. The build stays leased
 
 - **consumes-from** `DEPL-dShippedRelease-1` — `read_landing` and `set_landing_field`, the record `core` and `patch-key` land on, which `core-settled` reads for the patch's build
 - **hands-off** `DEPL-dShippedRelease-4` — `read_core_verdict` and `read_core_settlement`, which `check_core_settled` runs
-- **hands-off** `DEPL-dShippedRelease-30` — `read_core_verdict` and `derive_red_key`, the key one red files one patch under
+- **hands-off** `DEPL-dShippedRelease-30` — `read_core_verdict` and `derive_red_key`, the key one red files one patch under, and S12's `landing` origin
+- **hands-off** `DEPL-dShippedRelease-69` — S12's `landing` origin, which that unit's S9 placement admits
 - **hands-off** `DEPL-dShippedRelease-15` — `read_core_verdict`, the green `release.pick` requires
-- **consumes-from** external — TOOL-dWitnessedBar-6's `verdict_backends.py` and `remote_verdict.py`, TOOL-dWellOiledMachine-27's `intake.py` with the `landing` origin §8 F3 asks for, TOOL-dWellOiledMachine-48's `raise_owner_item`, PLAY-dOrderedCharter-7's `core.py exceptions`, TOOL-dPlacedRequest-11's `write_gov_ref` and -21's `read_claim_body`
+- **consumes-from** external — TOOL-dWitnessedBar-6's `verdict_backends.py` and `remote_verdict.py`, TOOL-dWellOiledMachine-27's `intake.py`, to which S12 adds the `landing` origin, TOOL-dWellOiledMachine-48's `raise_owner_item`, PLAY-dOrderedCharter-7's `core.py exceptions`, TOOL-dPlacedRequest-11's `write_gov_ref` and -21's `read_claim_body`
 - **hands-off** external — dTendedCadence's `maintain.patch` reads the same key by the same text; it has no spec to cite
 - **hands-off** `DEPL-dShippedRelease-53` — `read_core_verdict` and `derive_red_key`, which `deploy.record` copies at its write (review id 1)
 - **hands-off** `DEPL-dShippedRelease-56` — `--deploy core`'s exit 3 on `running`, which that unit passes to the record (review id 74)
@@ -183,6 +194,7 @@ section holds it. This unit is its first filer; DEPL-dShippedRelease-14 and -30 
 | `--post-merge`, `--publish`, `--deploy core` | flags and a verb | none |
 | `refs/gov/core-verdict/<sha>`, `<common-dir>/gate-post-merge.d/` | ref namespace and directory | none |
 | `core-verdict` | `OWNER_ITEM_KINDS` member | none |
+| `landing` | an `intake.py file --origin` value (S12) | none |
 
 ### Migration
 
@@ -204,6 +216,7 @@ pay before: about the bar's own time, on the turnstile.
 - `tools/loop/deploy_fixture.py`: the cases of §6
 - `tools/loop/loop.toml`: S10
 - `tools/runtime/owner_items.py`: the `core-verdict` member
+- `tools/runtime/intake.py`: S12
 - `tools/unattended/unattended.sh`: the verb, `KIT_UNATTENDED_VERSION`
 - `tools/run-gates/README.md`: S11
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S11
@@ -283,6 +296,11 @@ pay before: about the bar's own time, on the turnstile.
   Red when: a filed patch not yet green reads settled, the clause's second seen-red case.
 - **AC10** — When `grep -c 'item = "item.deploy.core"' loop.toml` runs at the pass, it prints 0.
   Red when: the stand-in row outlives the armed item.
+- **AC11** — When `python deploy_fixture.py --case core-landing-intake` files `python intake.py file
+  --origin landing --build <slug> --sha <sha>` on a fixture landing's red, `python intake.py ratifies
+  <key>` prints `ratifies · landing`; a `landing` receipt naming a SHA no landing record names prints
+  `does not ratify`, and a second filing for one (build, SHA) is refused.
+  Red when: a landing intake cannot place a patch build, or a receipt for an unrecorded SHA ratifies.
 
 ## 7. Gates
 
@@ -290,7 +308,7 @@ pay before: about the bar's own time, on the turnstile.
 
 New arm: tools/push-main.test.sh · covers AC2 AC3 · `--post-merge` on an undeclared key and a shown run, and `--publish` with a broken push, staged against the base lander, which refuses the flag · none
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC4 AC5 AC6 AC7 AC8 AC9 · the `core-` cases, the failing case `core-settled-filed` staged against `read_core_settlement` with its green join unkeyed · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC4 AC5 AC6 AC7 AC8 AC9 AC11 · the `core-` cases, the failing case `core-settled-filed` staged against `read_core_settlement` with its green join unkeyed · none
 
 ## 8. Open questions
 
@@ -310,11 +328,11 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC4 AC5 AC6 AC7 AC8 AC9 · t
   build as specced (scout A disagreement 10). Options: (a) a new origin `landing`, ratified through
   the originating build's mandate; (b) a `cadence` receipt and an owner breakpoint for every red. (b)
   fails "before that build closes" on an owner's silence. RESOLVED (agent, 2026-10-30, delegated): (a),
-  rung 3, pin C9. Ask for dWellOiledMachine, filed by the main loop: TOOL-dWellOiledMachine-27 S1, S3
-  and S4 admit `--origin landing --build <slug> --sha <sha>`, whose receipt ratifies when `<build>`'s
-  mandate is on the default branch and `<sha>` is that build's landing; accept `python intake.py
-  ratifies <key>` prints `ratifies · landing` on a fixture landing's red and a `landing` receipt
-  naming a SHA no landing record names does not ratify. widens: none · relaxes: none
+  rung 3, pin C9. The ask for dWellOiledMachine, ask row DEPL-dShippedRelease-41, is withdrawn: this
+  unit builds the `landing` origin on TOOL-dWellOiledMachine-27 S1, S3 and S4 itself, S12, its receipt
+  ratifying when `<build>`'s mandate is on the default branch and `<sha>` is that build's landing, its
+  criterion the ask's accept line, AC11. The build run closes ask row DEPL-dShippedRelease-41 when
+  this unit lands. widens: none · relaxes: none
 - **F4 — How does an exception join its landing?** `core.exceptions`' record carries `Principle`,
   `Excuses`, `Reason`, `Expires` and `Caused-by`, none a SHA (scout A disagreement 11). Options: (a)
   `--excuses landing:<sha>`, the `<part>` the door already takes, read through `core.py exceptions` so
@@ -348,6 +366,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC4 AC5 AC6 AC7 AC8 AC9 · t
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 53, 56, 78); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 S12, the preconditions · §3 Edges · §4 Inventory, Files touched · §6 AC11 · §7 · §8 F3 · the ask for the `landing` intake origin is withdrawn and S12 builds it on TOOL-dWellOiledMachine-27's `intake.py`, observed by AC11, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 10, and a hands-off to DEPL-dShippedRelease-69.
 
 ## 10. Reuse audit
 

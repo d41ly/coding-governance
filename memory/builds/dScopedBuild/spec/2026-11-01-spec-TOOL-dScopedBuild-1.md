@@ -20,6 +20,7 @@
 | [2026-11-03-build-TOOL-dScopedBuild-1-deviation-13.md](../build/2026-11-03-build-TOOL-dScopedBuild-1-deviation-13.md) | deviation | — |
 | [2026-11-03-build-TOOL-dScopedBuild-1-parents-crosscheck.md](../build/2026-11-03-build-TOOL-dScopedBuild-1-parents-crosscheck.md) | research | TOOL-dScopedBuild-7 |
 | [2026-11-03-build-TOOL-dScopedBuild-1-reground-returns.md](../build/2026-11-03-build-TOOL-dScopedBuild-1-reground-returns.md) | research | — |
+| [2026-12-04-build-TOOL-dScopedBuild-1-askfold.md](../build/2026-12-04-build-TOOL-dScopedBuild-1-askfold.md) | research | — |
 | [2026-11-01-prompt-TOOL-dScopedBuild-1-1-reuse-scout.md](../prompts/2026-11-01-prompt-TOOL-dScopedBuild-1-1-reuse-scout.md) | journal | — |
 | [2026-11-01-prompt-TOOL-dScopedBuild-1-2-spec-writer.md](../prompts/2026-11-01-prompt-TOOL-dScopedBuild-1-2-spec-writer.md) | journal | — |
 | [2026-11-01-prompt-TOOL-dScopedBuild-1-fix-brief.md](../prompts/2026-11-01-prompt-TOOL-dScopedBuild-1-fix-brief.md) | research | TOOL-dScopedBuild-3 TOOL-dScopedBuild-6 TOOL-dScopedBuild-9 TOOL-dScopedBuild-10 TOOL-dScopedBuild-11 TOOL-dScopedBuild-13 TOOL-dScopedBuild-14 TOOL-dScopedBuild-15 |

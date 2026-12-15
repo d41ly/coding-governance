@@ -20,7 +20,7 @@
 [[node]]
 tag = "a"
 user = "daily-agent"
-host = "COMPEETO-AGENT"
+host = "DESKTOP-V6FBSJD"
 projects_root = "C:/projects"
 variances = "Windows + Git-Bash, so give `git -C` forward-slash paths"
 

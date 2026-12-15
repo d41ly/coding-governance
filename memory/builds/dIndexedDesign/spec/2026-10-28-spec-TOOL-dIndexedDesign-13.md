@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-13 — the reuse scout's return under M1c's contract: the `seams` record, its caps and MUST definition, read once and its seams handed on as rows
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0395@07a81090 whole
 **Carries:** node:item.design.seams
@@ -43,11 +43,13 @@ duplicate, the unmet needs, and the MUST and SHOULD seams handed on as rows.
 
 Build-run preconditions this unit calls and does not build: `tools/codebase-map/house_index.py`, its
 `## Steps` and the scout's record with its one reader `read_reuse_scouts(root, slug)` and `python
-gen_build_index.py --reuse-scouts <slug>` (TOOL-dLinkedLibrary-2 S2, S3, S5, S6); the record-kind factory
-(TOOL-dTotalRecall-1 S9) with its `--purpose` (TOOL-dTotalRecall-16 S2) and its columns
-(TOOL-dTotalRecall-18 S1); the `[[item]]` and `[[stand-in]]` rows of `tools/loop/loop.toml` and their
-loader `loop_lib.py --check` (TOOL-dDeclaredLoop-12 S2, S3, -13 S8) and the `upstream` field with its
-`## Establishes` rows and its `finding` route rule (TOOL-dDeclaredLoop-29 S1, S3, S4, S7); the tag bundle as TOOL-dIndexedDesign-12 routes it (`bundle`).
+gen_build_index.py --reuse-scouts <slug>` (TOOL-dLinkedLibrary-2 S2, S3, S5, S6); the tag bundle as
+TOOL-dIndexedDesign-12 routes it (`bundle`).
+Landed at HEAD 418a4dfed, and called here, not built: the record-kind factory
+`tools/memory-tree/record_kinds.py#add_record_kind` with its `--purpose` and its column flags; the
+`[[item]]` and `[[stand-in]]` rows of `tools/loop/loop.toml` and their loader `loop_lib.py --check`; and
+the `upstream` field of `tools/loop/item-schema.toml` with its `## Establishes` rows
+(`tools/loop/README.md`) and its `finding` route rule (`tools/loop/upstream.py`).
 
 Shared file the build run sequences: `tools/loop/loop.toml`, where TOOL-dIndexedDesign-8 S11 (order 8)
 arms `item.design.decompose`'s row before S6 below adds its `upstream` entry to that same row, and
@@ -293,7 +295,7 @@ answered and gate nothing until a measurement moves the edge.
   --reuse-scouts dIndexedDesign` still prints the four scout records of this build.
   Red when: the row is missing or lacks a column TOOL-dTotalRecall-16 or -18 requires, or a `research`
   record leaves the reader's list.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`, landed at HEAD 418a4dfed.
 - **AC7** — When `python tools/loop/loop_lib.py --check` runs at the pass tip, it exits 0 having loaded
   every item; a `python -c` `tomllib` read of `loop.toml` finds no `[[stand-in]]` row naming
   `item.design.seams`, that item's `witness` naming `--reuse-scouts`, and `item.design.decompose`'s
@@ -302,8 +304,8 @@ answered and gate nothing until a measurement moves the edge.
   `loop_lib.py --check` exits 1 naming `item.design.decompose`.
   Red when: the stand-in survives the witness, the upstream entry is absent or `measured`, or the
   row carries `upstream` with no `finding` route and the loader reads it green.
-  fixture: the copy under `%TEMP%`, written by the pass; the loader is TOOL-dDeclaredLoop-12's and -29's,
-  absent at base until they land.
+  fixture: the copy under `%TEMP%`, written by the pass; the loader `tools/loop/loop_lib.py`, landed at
+  HEAD 418a4dfed.
 - **AC8** — When `python house_index.py --out <scratch>/hi.md` runs, its `## Steps` holds a Return step
   naming the eight sections, `12` and `5`, which equal `tree_lib.MATCH_CAP` and `tree_lib.MUST_CAP` read
   by `python -c`; `grep -n "## Needs" gov-reuse-scout.agent.md` finds the `returns:` line, and the body
@@ -356,6 +358,7 @@ New arm: tools/codebase-map/selftest.py · covers AC8 · the Return step's caps 
   `--purpose` falls from 137 bytes to 117, under TOOL-dTotalRecall-16 S1's 120-byte cap, keeping every
   section of the return and its caps, no AC quoting it, and by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble · §6 AC6, AC7 · the landed preconditions, dTotalRecall's and dDeclaredLoop's, and the two fixture lines re-cite `tools/memory-tree/record_kinds.py#add_record_kind`, `tools/loop/loop.toml`, `tools/loop/item-schema.toml` and `tools/loop/upstream.py` and drop the wait; dLinkedLibrary's stay preconditions, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 22.
 
 ## 10. Reuse audit
 

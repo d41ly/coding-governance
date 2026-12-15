@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-5 — map freshness on the caller map, each stale dossier one keyed `regenerate stale` patch
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 11 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 11 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0446@617f13e8 whole
 
@@ -33,17 +33,18 @@ safe fix `regenerate stale` through `maintain.patch`.
 
 ## 2. Scope (IN)
 
-Build-run preconditions: TOOL-dTotalRecall-8 S12, which makes `measure_dossier_staleness` read an
-anchored dossier by body hash; TOOL-dTendedCadence-8 (the `[[reading]]` row, I3; the offender key, I5;
+Build-run preconditions: TOOL-dTendedCadence-8 (the `[[reading]]` row, I3; the offender key, I5;
 the patch intake, I6); TOOL-dTendedCadence-3 (the fix name `regenerate stale` and its `act-patch`
-route, I11); and TOOL-dWellOiledMachine-27 S1, the intake filer I6 calls.
+route, I11); and TOOL-dWellOiledMachine-27 S1, the intake filer I6 calls. The anchored staleness rule
+is landed: `tools/codebase-map/map_lib.py#measure_dossier_staleness` takes `anchors` and grades a
+dossier's anchored files by definition hash (TOOL-dTotalRecall-8 S12), so this unit builds against it as landed.
 
 - **S1** — The reading on the caller map. `dossiers_older_than_their_paths`, read by
   `build_stale_dossiers` (`tools/drift-audit/drift_report.py:3441-3466`) through
   `read_stale_dossiers` (`:3423-3438`), which runs `map_diff.py --stale-dossiers --json`
   (`tools/codebase-map/map_diff.py:278-297`), which calls `measure_dossier_staleness`
-  (`tools/codebase-map/map_lib.py#measure_dossier_staleness`). Once TOOL-dTotalRecall-8 S12 lands, that rule reads a
-  dossier whose `[paths]` table holds `symbols` keys `<path>::<qualified name>` as stale only when an
+  (`tools/codebase-map/map_lib.py#measure_dossier_staleness`). That rule, landed with its `anchors` argument
+  (TOOL-dTotalRecall-8 S12), reads a dossier whose `[paths]` table holds `symbols` keys `<path>::<qualified name>` as stale only when an
   anchored definition's body hash at HEAD differs from its hash at the dossier's last commit, and an
   unanchored dossier as today, by ancestry over its claimed paths. This unit adds no rule of its own:
   the reading takes the parent's rule as it lands, and the body-hash comparison inside it is the one
@@ -90,7 +91,7 @@ route, I11); and TOOL-dWellOiledMachine-27 S1, the intake filer I6 calls.
 - **consumes-from** `TOOL-dTendedCadence-18` — `maintain.reading-tree` (I14): the reading is repo-scoped, so it is taken in the clean checkout at the base or in the node's worktree as that key says
 - **consumes-from** `TOOL-dTendedCadence-3` — `regenerate stale`, the fix name S3's row declares, and its `act-patch` route
 - **hands-off** `TOOL-dTendedCadence-12` — `measure_dossier_staleness`, whose body-hash comparison that unit extracts into `check_body_moved` and re-points this reading's rule at, AC1's verdict unchanged
-- **consumes-from** external — TOOL-dTotalRecall-8 S12 (the anchored staleness rule) and TOOL-dWellOiledMachine-27 S1 (`intake.py file`)
+- **consumes-from** external — TOOL-dTotalRecall-8 S12 (the anchored staleness rule, landed at `tools/codebase-map/map_lib.py#measure_dossier_staleness`) and TOOL-dWellOiledMachine-27 S1 (`intake.py file`)
 - **hands-off** `TOOL-dTendedCadence-48` — the dossier count in the rejected alternative, which the minors batch repairs (review ids 25)
 - **hands-off** `TOOL-dTendedCadence-59` — the dossier count in the rejected alternative, which the minors batch corrects in place (review id 9)
 
@@ -108,7 +109,9 @@ today's key of a stale dossier carries `behind` and `newest`, which move with ev
 touches a claimed path. The signal is report-only, pinned at 26 (`drift_signals.py:352-357`) with a
 shrink-only `RATCHETS` row (`:460`). TOOL-dTotalRecall-8 S12 is the "caller map" of v2:1990: its
 record replaces the optional symbols and callers (v2:1774, cl-0219), and its §1 records that no caller
-index exists today.
+index exists today. At `418a4dfed` the anchored half has landed: `measure_dossier_staleness` takes
+`anchors` and grades a dossier's anchored files by their definitions' hashes, every other claimed path
+staying on ancestry.
 
 ### The key, and what the patch reads
 
@@ -173,7 +176,8 @@ signal at 0.
   reads value 0; after a commit changing `f`'s body, it reads value 1, its one detail row naming the
   dossier.
   Red when: the commit to `g` stales the anchored dossier, path granularity read for an anchored one.
-  fixture: needs TOOL-dTotalRecall-8 S12 landed; before it, the first commit stales the dossier.
+  fixture: the anchored rule is landed, `measure_dossier_staleness` taking the `anchors`
+  `map_diff.read_anchor_hashes` reads; without the `symbols` key the first commit stales the dossier.
 - **AC2** — When the probe's `build_stale_dossiers` runs after a further commit changing `f`'s body
   again, its detail row is byte-identical to AC1's, `dossier`, `feature` and `refreshed` and no other
   field; after a commit refreshing the dossier, value 0.
@@ -219,12 +223,13 @@ New arm: tools/drift-audit/selftest.py · covers AC2 · `test_stale_dossiers` ga
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 48); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 35 to 48 declare toward this unit (unit 59); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §2, §4, §10 · the three citations of `measure_dossier_staleness` re-cited by symbol, and the pin's citation re-pointed at the `drift-pins.txt` row that holds it since the `PINS` dict left `drift_signals.py`, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2, §3, §4, §6, §10 · the anchored staleness rule re-cited to the landed `tools/codebase-map/map_lib.py#measure_dossier_staleness` and its `anchors`, and the wait on TOOL-dTotalRecall-8 S12 dropped from the preconditions, S1, the Edges, AC1's fixture line and the evidence, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 8.
 
 ## 10. Reuse audit
 
 The seams extended: `build_stale_dossiers` and `read_stale_dossiers`
 (`tools/drift-audit/drift_report.py:3423-3466`), whose detail rows this unit narrows;
-`measure_dossier_staleness` (`tools/codebase-map/map_lib.py#measure_dossier_staleness`) as TOOL-dTotalRecall-8 S12 changes
+`measure_dossier_staleness` (`tools/codebase-map/map_lib.py#measure_dossier_staleness`) as TOOL-dTotalRecall-8 S12 landed
 it, read through `map_diff.py --stale-dossiers --json` (`tools/codebase-map/map_diff.py:278-297`);
 and I3, I5, I6 and I11 from this build's siblings. The probe `python
 tools/codebase-map/reuse_lookup.py "read feature dossiers as stale when a claimed definition body

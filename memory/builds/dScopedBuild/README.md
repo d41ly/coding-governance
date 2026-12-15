@@ -88,7 +88,7 @@ ids TOOL-dScopedBuild-43
 | [TOOL-dScopedBuild-32 — one bar call, `run_gate_bar`, carrying `gates-green`'s knob scrub, for the Build exit and the core run](spec/2026-11-01-spec-TOOL-dScopedBuild-32.md) | 2 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-33 — `read_first_passes` stays in `deviation_join.py` as two landed ancestors leave it, and `read_build_base` reaches it by the lazy import the leg already makes](spec/2026-11-01-spec-TOOL-dScopedBuild-33.md) | 2 | 2 | DEFERRED | rev-1 | 2026-11-01 |
 | [TOOL-dScopedBuild-2 — built specs frozen, and every closing-review finding disposed as new units](spec/2026-11-01-spec-TOOL-dScopedBuild-2.md) | 3 | 2 | DEFERRED | rev-3 | 2026-11-01 |
-| [TOOL-dScopedBuild-30 — the gate keys read through the memory-tree kit's one policy adapter, `read_policy_value`, not a second reader in `routed_commits.py`](spec/2026-11-01-spec-TOOL-dScopedBuild-30.md) | 3 | 2 | DEFERRED | rev-3 | 2026-11-01 |
+| [TOOL-dScopedBuild-30 — the gate keys read through the memory-tree kit's one policy adapter, `read_policy_value`, not a second reader in `routed_commits.py`](spec/2026-11-01-spec-TOOL-dScopedBuild-30.md) | 3 | 2 | DEFERRED | rev-4 | 2026-11-01 |
 | [TOOL-dScopedBuild-37 — the bar scrub is the hook's `BAR_SCRUBBED_KNOBS` plus the driver's two, so `GATE_REGEN_CHECK` is scrubbed too](spec/2026-11-01-spec-TOOL-dScopedBuild-37.md) | 3 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-28 — the pre-commit hook runs the hygiene leg on a deletion-only memory commit, so check 32's freeze reaches a deleted landed spec](spec/2026-11-01-spec-TOOL-dScopedBuild-28.md) | 4 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dScopedBuild-3 — scope at the push: each commit's routed paths inside its unit's write set, graded by `build.scope`](spec/2026-11-01-spec-TOOL-dScopedBuild-3.md) | 4 | 2 | DEFERRED | rev-4 | 2026-11-01 |
@@ -97,10 +97,10 @@ ids TOOL-dScopedBuild-43
 | [TOOL-dScopedBuild-27 — the push leg under `warn-and-ask` prints its ask lines and writes no `BACKLOG.md`; the Build exit files them](spec/2026-11-01-spec-TOOL-dScopedBuild-27.md) | 6 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-29 — the claim arm and the grace writer launch `map_diff.py` under the running interpreter, and read a non-zero exit as `not-installed`](spec/2026-11-01-spec-TOOL-dScopedBuild-29.md) | 6 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-38 — `derive_kit_dir` reduces over the routed roots `ROUTED_PATHS` declares, so an adopter's `src/` file is never its whole root](spec/2026-11-01-spec-TOOL-dScopedBuild-38.md) | 6 | 2 | DEFERRED | rev-3 | 2026-11-01 |
-| [TOOL-dScopedBuild-8 — `build.unit-pass` and `build.scope` draining the legacy a unit touches as `retrofit.drain` says, and claiming the baselined map keys its write set holds as `retrofit.claim-on-touch` says](spec/2026-11-01-spec-TOOL-dScopedBuild-8.md) | 6 | 2 | DEFERRED | rev-3 | 2026-11-01 |
+| [TOOL-dScopedBuild-8 — `build.unit-pass` and `build.scope` draining the legacy a unit touches as `retrofit.drain` says, and claiming the baselined map keys its write set holds as `retrofit.claim-on-touch` says](spec/2026-11-01-spec-TOOL-dScopedBuild-8.md) | 6 | 2 | DEFERRED | rev-4 | 2026-11-01 |
 | [TOOL-dScopedBuild-36 — the no-ask arm reads a checked-out fixture's index, status and bytes, and its planted red really stages a row](spec/2026-11-01-spec-TOOL-dScopedBuild-36.md) | 7 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-40 — `derive_kit_dir` never reduces a path to a directory that holds a routed entry, so a nested routed root stays out of an unrouted sibling's write set](spec/2026-11-01-spec-TOOL-dScopedBuild-40.md) | 7 | 2 | DEFERRED | rev-2 | 2026-11-01 |
-| [TOOL-dScopedBuild-5 — a write gate reading derived state: the routed unit's step from the position engine and its lease's write set, never its status line](spec/2026-11-01-spec-TOOL-dScopedBuild-5.md) | 7 | 2 | DEFERRED | rev-5 | 2026-11-01 |
+| [TOOL-dScopedBuild-5 — a write gate reading derived state: the routed unit's step from the position engine and its lease's write set, never its status line](spec/2026-11-01-spec-TOOL-dScopedBuild-5.md) | 7 | 2 | DEFERRED | rev-6 | 2026-11-01 |
 | [TOOL-dScopedBuild-6 — the per-pass checklist's retirement witnessed at Build: a pass whose prompt calls the lookup by its write set's paths refused before it spawns](spec/2026-11-01-spec-TOOL-dScopedBuild-6.md) | 8 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-7 — the core checks run by the executor at Build's exit: the exit's graded legs narrowed to the core set, a core-only run of its own, its result recorded](spec/2026-11-01-spec-TOOL-dScopedBuild-7.md) | 9 | 2 | DEFERRED | rev-5 | 2026-11-01 |
 | [TOOL-dScopedBuild-15 — `build.acceptance` writing the seen-red record: each gate a unit adds or changes re-run on its planted red beside the unit's acceptance commands](spec/2026-11-01-spec-TOOL-dScopedBuild-15.md) | 10 | 2 | DEFERRED | rev-3 | 2026-11-01 |
@@ -110,7 +110,7 @@ ids TOOL-dScopedBuild-43
 | [TOOL-dScopedBuild-12 — `build.reuse-check`: the reuse scout over the units a unit's commits add, before the closing review](spec/2026-11-01-spec-TOOL-dScopedBuild-12.md) | 13 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-26 — `reuse_check.py` reads its two policy keys through the memory-tree adapter, a call the `.py` reader shape counts](spec/2026-11-01-spec-TOOL-dScopedBuild-26.md) | 14 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 | [TOOL-dScopedBuild-4 — the closing review recorded as `review.build.when` says: per build, per unit or per landing, in both modes](spec/2026-11-01-spec-TOOL-dScopedBuild-4.md) | 14 | 2 | DEFERRED | rev-5 | 2026-11-01 |
-| [TOOL-dScopedBuild-13 — the closing review handed each unit's acceptance criteria and MUST seams as rows every finder answers, recorded, gating once measured](spec/2026-11-01-spec-TOOL-dScopedBuild-13.md) | 15 | 2 | DEFERRED | rev-3 | 2026-11-01 |
+| [TOOL-dScopedBuild-13 — the closing review handed each unit's acceptance criteria and MUST seams as rows every finder answers, recorded, gating once measured](spec/2026-11-01-spec-TOOL-dScopedBuild-13.md) | 15 | 2 | DEFERRED | rev-4 | 2026-11-01 |
 | [TOOL-dScopedBuild-25 — unit 4's `review.build.when` read spelled `policy.py get`, so the reader-coverage arm counts it](spec/2026-11-01-spec-TOOL-dScopedBuild-25.md) | 15 | 2 | DEFERRED | rev-3 | 2026-11-01 |
 | [TOOL-dScopedBuild-35 — the round-1 spec audit's 38 minors, batched: 32 MEDIUM and 6 LOW findings, each its own scope item](spec/2026-11-01-spec-TOOL-dScopedBuild-35.md) | 16 | 2 | DEFERRED | rev-4 | 2026-11-01 |
 | [TOOL-dScopedBuild-39 — the round-1 audit of units 25 to 35, its 29 minors batched: 16 MEDIUM and 13 LOW findings, each its own scope item](spec/2026-11-01-spec-TOOL-dScopedBuild-39.md) | 17 | 2 | DEFERRED | rev-4 | 2026-11-01 |
@@ -119,7 +119,7 @@ ids TOOL-dScopedBuild-43
 | [TOOL-dScopedBuild-43 — the round-1 audit of units 40 and 41, its 11 minors batched: 7 MEDIUM and 4 LOW findings, each its own scope item](spec/2026-11-01-spec-TOOL-dScopedBuild-43.md) | 20 | 2 | DEFERRED | rev-2 | 2026-11-01 |
 <!-- /gen:build-units -->
 
-Records: 91 bound to this build, across 4 record folder(s).
+Records: 95 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -189,10 +189,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief.md`, `2026-12-03-prompt-TOOL-dScopedBuild-1-2-spec-writer.md` and 22 more under prompts/ |
+| briefs | `2026-12-04-prompt-TOOL-dScopedBuild-3-askfold-brief.md`, `2026-12-04-prompt-TOOL-dScopedBuild-3-2-spec-writer.md` and 25 more under prompts/ |
 | reviews | `2026-11-01-review-TOOL-dScopedBuild-40-spec-audit-round1.md` (CLEAN WITH FIXES), `2026-11-01-review-TOOL-dScopedBuild-36-spec-audit-round1.md` (CLEAN WITH FIXES) and 2 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dScopedBuild-1-deviation-13.md`, `2026-11-01-build-TOOL-dScopedBuild-9-deviation-93.md` and 51 more under build/ |
-| research | `2026-11-03-build-TOOL-dScopedBuild-1-reground-returns.md`, `2026-11-03-build-TOOL-dScopedBuild-1-parents-crosscheck.md` and 6 more under build/ |
+| research | `2026-12-04-build-TOOL-dScopedBuild-1-askfold.md`, `2026-11-03-build-TOOL-dScopedBuild-1-reground-returns.md` and 7 more under build/ |
 | logs | `2026-11-01-build-TOOL-dScopedBuild-1-departures-spec.md`, `2026-11-01-build-TOOL-dScopedBuild-1-agent-ledger.md` |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/dScopedBuild/card` |

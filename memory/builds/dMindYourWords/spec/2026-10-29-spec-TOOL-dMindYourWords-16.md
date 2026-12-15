@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-16 — the lexicon's drift signals as its own leg pack, out of drift-audit's engine
 
-**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 15 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 15 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0277@089f8d27 whole
 
@@ -14,6 +14,7 @@
 | [2026-10-29-build-TOOL-dMindYourWords-16-deviation-161.md](../build/2026-10-29-build-TOOL-dMindYourWords-16-deviation-161.md) | deviation | — |
 | [2026-10-29-build-TOOL-dMindYourWords-16-deviation-162.md](../build/2026-10-29-build-TOOL-dMindYourWords-16-deviation-162.md) | deviation | — |
 | [2026-10-29-build-TOOL-dMindYourWords-16-deviation-163.md](../build/2026-10-29-build-TOOL-dMindYourWords-16-deviation-163.md) | deviation | — |
+| [2026-12-04-build-TOOL-dMindYourWords-16-deviation-522.md](../build/2026-12-04-build-TOOL-dMindYourWords-16-deviation-522.md) | deviation | — |
 | [2026-10-29-prompt-TOOL-dMindYourWords-1-fix-brief.md](../prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-fix-brief.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-5 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 |
 | [2026-10-29-prompt-TOOL-dMindYourWords-1-spec-brief.md](../prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-spec-brief.md) | research | TOOL-dMindYourWords-1 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-5 TOOL-dMindYourWords-6 TOOL-dMindYourWords-7 TOOL-dMindYourWords-8 TOOL-dMindYourWords-9 TOOL-dMindYourWords-10 TOOL-dMindYourWords-11 TOOL-dMindYourWords-12 TOOL-dMindYourWords-13 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-17 |
 | [2026-10-29-review-TOOL-dMindYourWords-1-spec-audit-round1.md](../reviews/2026-10-29-review-TOOL-dMindYourWords-1-spec-audit-round1.md) | spec-audit | TOOL-dMindYourWords-1 TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-12 TOOL-dMindYourWords-11 TOOL-dMindYourWords-5 TOOL-dMindYourWords-7 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-6 TOOL-dMindYourWords-8 TOOL-dMindYourWords-10 TOOL-dMindYourWords-9 TOOL-dMindYourWords-13 TOOL-dMindYourWords-17 |
@@ -31,10 +32,11 @@ importing nothing of the lexicon (lexicon review `[enforcement]` item 6 :351-353
 
 ## 2. Scope (IN)
 
-Build-run preconditions: PLAY-dOrderedCharter-19 S12, which admits the `pack` key into the run-gates
-canary's known-key set; TOOL-dWitnessedBar-12, which tags every leg; and TOOL-dWitnessedBar-11, whose
-`leg_factory.py` renders `tools/gate-legs.json` from the declarations. Until the factory lands, each
-leg below is also a hand-written row of `tools/gate-legs.json`.
+What this unit registers through has landed: the `pack` key PLAY-dOrderedCharter-19 S12 admits, in the
+leg key set (`tools/run-gates/held_halves.py#DECLARATIVE_LEG_KEYS`); the tags TOOL-dWitnessedBar-12
+puts on every leg, the lexicon's among them (`tools/lexicon/kit.toml`); and TOOL-dWitnessedBar-11's
+`tools/run-gates/leg_factory.py`, which renders `tools/gate-legs.json` from the declarations. Each leg
+below is declared in its descriptor and rendered by `leg_factory.py --write`.
 
 - **S1** — A new module `tools/lexicon/lexicon_signals.py` holding three signals moved out of
   `tools/drift-audit/drift_report.py`, each returning drift-audit's signal shape unchanged
@@ -50,19 +52,26 @@ leg below is also a hand-written row of `tools/gate-legs.json`.
   - `build_lexicon_marginal_offense_rate(root, conf)`, signal `lexicon_marginal_offense_rate`, from
     `:1437`, report-only, its shallow-clone and empty-population probes kept (§8 F1).
 
-  They read the declaration through `load_conf`, the population through `scan_corpus`, which honours
+  They read the declaration through the lexicon's `lexicon_conf.load_conf`, the population through `scan_corpus`, which honours
   `check_out_of_scope` (TOOL-dMindYourWords-15), rather than a second walk over `tracked_files`, and
-  a revision through `read_defs_at_sha` (`tools/lexicon/lexicon.py#read_defs_at_sha`), or `read_defs_at` once
-  TOOL-dTotalRecall-13 lands. Observed by AC1, AC2, AC3 and AC4.
-- **S2** — The module's CLI. `python lexicon_signals.py` prints one line per signal,
-  `<signal> <value> of <of> · <state>`, the state `ok`, `over`, `not asked: <why>` or
-  `dead probe: <why>`, and exits 1 when a gateable signal's value is above 0, 0 otherwise, and 2 on
-  usage. With no `.lexicon.conf` it prints three `not asked` lines and exits 0. Observed by AC1 and
-  AC4.
+  a revision through the landed `read_defs_at` (`tools/lexicon/extract_code.py#read_defs_at`,
+  TOOL-dTotalRecall-13), which generalises `read_defs_at_sha` (`tools/lexicon/lexicon.py#read_defs_at_sha`).
+  Observed by AC1, AC2, AC3 and AC4.
+- **S2** — The module's CLI, judged by TOOL-dTendedCadence-18 S1's factory rather than a judge of its
+  own. `lexicon_signals.py` carries that unit's `signal_leg_py` block inline between its
+  `# >>> signal_leg_py` and `# <<< signal_leg_py` markers, held to the canonical by S1's `PARITY_ROWS`
+  row, which finds a carrier by its marker. `python lexicon_signals.py` builds S1's three records and
+  exits as `run_signal_leg(signals, bounds)` returns, `bounds` holding the ceiling 0 of the two gateable
+  signals, so every line is the factory's: `<signal> <value> of <of> · ok` or `· over`,
+  `<signal> · not asked: <why>` and `<signal> · dead probe: <why>`, and the exit its 0, 1 or 2; a usage
+  error exits 2 before any signal runs. With no `.lexicon.conf` it prints three `not asked` lines and
+  exits 0. The block carries drift-audit's own `load_conf`, so the module names the lexicon's loader
+  `lexicon_conf.load_conf`. The build run closes ask TOOL-dTendedCadence-26 in
+  `memory/builds/dTendedCadence/BACKLOG.md` when this unit lands. Observed by AC1, AC4 and AC9.
 - **S3** — The leg. A `[[gate_leg]]` in `tools/lexicon/kit.toml`, `name = "lexicon drift signals"`,
   `subject = "repo"`, `argv = ["python", "{kit}/lexicon_signals.py"]`, `reads` naming the history it
   walks, and the guard of `lexicon naming predicates` (`tools/lexicon/kit.toml:167`): a records-only
-  change can lower either gateable signal and never raise it. Its fallback manifest row carries
+  change can lower either gateable signal and never raise it. Its `[gate_leg.gov]` table carries
   `chunk = "declarations"` and `ceiling = 300`, PINNED from the predicates leg until
   `measure_legs.py` reads it. The lexicon dossier claims it. Observed by AC5.
 - **S4** — The lexicon's leg pack. `pack = "lexicon"`, the key PLAY-dOrderedCharter-19 S12 adds and
@@ -108,7 +117,9 @@ leg below is also a hand-written row of `tools/gate-legs.json`.
   TOOL-dMindYourWords-11, which also renames the signal (I16). This unit moves what that unit left.
 - The by-name comparison leg: TOOL-dMindYourWords-9 builds it; this unit puts it in the pack.
 - The leg factory, the `pack` key and the tags: TOOL-dWitnessedBar-11, PLAY-dOrderedCharter-19 S12 and
-  TOOL-dWitnessedBar-12, cited and called, never re-specced.
+  TOOL-dWitnessedBar-12, landed (`tools/run-gates/leg_factory.py`), cited and called, never re-specced.
+- The leg runner `run_signal_leg` and its `signal_leg_py` block: TOOL-dTendedCadence-18 S1, carried and
+  called, never re-specced.
 - A raise door for `lexicon_verbs_declared_but_unused`: an aspirational verb is a vocabulary change
   through the write path, and the signal reds until a definition uses it, as its pin comment already
   intends (`drift_signals.py:280-289`).
@@ -120,6 +131,7 @@ leg below is also a hand-written row of `tools/gate-legs.json`.
 - **consumes-from** `TOOL-dMindYourWords-15` — `check_out_of_scope`, honoured by the `scan_corpus` walk S1's unused-verbs signal reads, so a verb used only in a record stays unused
 - **consumes-from** `TOOL-dMindYourWords-11` — `read_vocabulary_record` and the signal name `lexicon_record_older_than_language_surface` (I11, I16), which S1's stale signal reads and prints
 - **consumes-from** `TOOL-dMindYourWords-9` — the leg `lexicon offenders by name`, which S4 puts in the pack
+- **consumes-from** external — TOOL-dTendedCadence-18 S1, `run_signal_leg` in the `signal_leg_py` block, which S2 carries inline and through which the lexicon's legs print and exit; dTendedCadence is a parent build since deviation 522
 - **hands-off** `TOOL-dMindYourWords-29` — the signals fixture, the moved arms, the pack's legs, the drift-signals guard and the reader S5 takes out, which the minors batch repairs (review ids 7, 39, 40, 42, 55)
 - **hands-off** `TOOL-dMindYourWords-48` — the git spawns of `lexicon_signals.py`, which that unit moves onto the pinned runner (review id 21)
 
@@ -170,7 +182,7 @@ both places or in neither.
 - `tools/lexicon/selftest.py`
 - `tools/lexicon/README.md`
 - `tools/govkit/registry.toml`
-- `tools/gate-legs.json` (the fallback rows; rendered by `leg_factory.py --write` once it lands)
+- `tools/gate-legs.json` (rendered by `leg_factory.py --write`)
 - `tools/drift-audit/drift_report.py`
 - `tools/drift-audit/drift_signals.py`
 - `tools/drift-audit/selftest.py`
@@ -238,7 +250,7 @@ the fixture as its working directory.
 - **AC6** — When `python leg_factory.py --list` runs, each of the five legs of §4's table is listed
   with its declaring file and carries `pack` `lexicon` and its tag.
   Red when: a leg is declared outside the lexicon's descriptor or the registry, or lacks its tag.
-  fixture: needs TOOL-dWitnessedBar-11 and -12 landed; before them, AC5's grep is the observation.
+  fixture: none; the factory and the tags serve at `tools/run-gates/leg_factory.py`.
 - **AC7** — When `grep -n "lexicon" tools/drift-audit/drift_report.py tools/drift-audit/drift_signals.py`
   runs, it prints no import, resolve or signal of the lexicon; `grep -c "resolve_kit_dir(\"lexicon\""
   tools/drift-audit/drift_report.py` prints 0.
@@ -246,10 +258,19 @@ the fixture as its working directory.
 - **AC8** — When `grep -n "lexicon drift signals\|lexicon_marginal_offense_rate" lexicon.md` runs in
   `help/`, each matches.
   Red when: the page omits one.
+- **AC9** — When the `signal_leg_py` block is cut from the lexicon kit's `lexicon_signals.py` and from
+  TOOL-dTendedCadence-18 S1's canonical with the markers `# >>> signal_leg_py` and `# <<< signal_leg_py`,
+  the two cuts are byte-identical; `grep -c "def run_signal_leg" lexicon_signals.py`, run in the
+  lexicon kit's directory, prints 1, the block's own; and in the signals fixture each line `python lexicon_signals.py` prints
+  equals the line the canonical's `run_signal_leg` prints for the same three records and bounds, the
+  pack's legs printing the factory's line.
+  Red when: the module runs a judge of its own, or a leg prints a line the factory does not.
+  fixture: the signals fixture; the canonical is TOOL-dTendedCadence-18 S1's, built by the parent
+  build dTendedCadence.
 
 ## 7. Gates
 
-`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `drift-audit selftest` · `drift-audit records` · `codebase-map kit selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `memory hygiene` · `playbook render selftest`
+`lexicon naming predicates` · `lexicon selftest` · `lexicon wiring` · `drift-audit selftest` · `drift-audit records` · `codebase-map kit selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `memory hygiene` · `playbook render selftest` · `python resolver (behaviour + inline parity + idiom ban)`
 
 New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 · the moved lexicon arms of drift-audit's suite, the planted LANGS change newer than the record among them, staged against a module that is absent at this base · none
 
@@ -276,10 +297,14 @@ New arm: tools/lexicon/selftest.py · covers AC1 AC2 AC3 AC4 · the moved lexico
 - rev-3 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 audit of units 30 to 37
   declare toward this unit (TOOL-dMindYourWords-48); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §2, §7 · the `tools/lexicon/lexicon.py` line cites past its end re-cited by symbol (`#read_defs_at_sha`); the §7 leg line gains `playbook render selftest`, whose guard §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble, S1, S3, §3, §4 Files touched, §6 AC6 · the leg factory, the `pack` key and the tags re-cited to the landed `tools/run-gates/leg_factory.py` and `tools/run-gates/held_halves.py#DECLARATIVE_LEG_KEYS`, the revision read to `tools/lexicon/extract_code.py#read_defs_at`, and the hand-written fallback rows dropped with the wait, by the brief 2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief and the record 2026-12-04-build-TOOL-dMindYourWords-1-askfold, rows 7.
+- rev-6 · 2026-12-04 · §2 S1, S2, §3, §3 Edges, §6 AC9, §7, §10 · S2's legs judged by TOOL-dTendedCadence-18 S1's `run_signal_leg`, carried inline as its `signal_leg_py` block, in place of a judge of their own; the lexicon's loader named `lexicon_conf.load_conf` beside the block's own; a consumes-from external Edge to TOOL-dTendedCadence-18 S1 and AC9 in ask TOOL-dTendedCadence-26's accept form; the build run closes that ask when this unit lands, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 522.
 
 ## 10. Reuse audit
 
-The seams extended: the lexicon's own descriptor rows (`tools/lexicon/kit.toml:163-175`) and the
+The seams extended: TOOL-dTendedCadence-18 S1's `run_signal_leg`, the leg runner the kind's second
+instance extracts, carried inline as its `signal_leg_py` block rather than a judge of this unit's own
+(ask TOOL-dTendedCadence-26); the lexicon's own descriptor rows (`tools/lexicon/kit.toml:163-175`) and the
 `lexicon selftest` exempt row (`tools/govkit/registry.toml:578-580`); the `pack` key and the factory
 (PLAY-dOrderedCharter-19 S12, TOOL-dWitnessedBar-11 S1, S8) with the ratchet pack's row pattern
 (TOOL-dWitnessedBar-14 S2); the signals' own bodies (`tools/drift-audit/drift_report.py:1248`,

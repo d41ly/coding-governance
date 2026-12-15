@@ -51,8 +51,19 @@ reference; this page is the short version.
    `used`, `bypassed` or `not-applicable` in its return. Without `--upstream` the task names the key as
    not supplied; for a role not reading it, `--upstream` is refused. A required input that is missing
    or still a placeholder refuses by name. The prompt carries no charter text: the charter rides once, in the agent file.
-   Every value is handed as its content, never as a path the agent must open: `--input spec=<path>`
-   and `--input prompt=<path>` hand the file's text. Each block opens with one fact line,
+   What a render hands for the spec, the brief and the session card is the policy key
+   `roles.handoff-inputs`. Under `reference`, the default in every preset, `--input spec=<path>` and
+   `--input prompt=<path>` are each handed as the fact line pinning the file's blob and one line
+   inside the fence telling the agent to read that file whole, never a copy of it; the card is
+   neither copied nor pinned, so the task carries no `## Card` block, `card:route` is the line
+   `build <slug> · unit <unit> · spec <path>`, and any other card or task field the role reads is one
+   line naming the card's path and the section to read. Appending to your card then no longer refuses
+   a rendered handoff, while a spec that moved after the render is still refused at the spawn. Under
+   `content`, every value is handed as its content, as before the key: set `roles.handoff-inputs =
+   "content"` in `.governance/policy.toml` to keep the copies. Under `reference` nothing checks that the
+   agent reads the file, that the file is unchanged when it does, or that the card still holds the
+   section a pointer names. A brief section, `input:code` and the upstream rows are content under both.
+   Each handed block opens with one fact line,
    `<!-- gov:fact key=<key> class=<class> -->`. The key names what the value was cut from:
    `record:<path>@<12 hex>` for a record or the card, `blob:<path>@<12 hex>:1-<n>` for `input:code`,
    `cmd:` for a typed argument. The class, `witnessed`, `decided` or `claimed`, is derived from the key
@@ -78,7 +89,8 @@ reference; this page is the short version.
    for it. The item must be declared there and its actor must be the role you render, else it is
    refused and nothing is written; so is a render with no loop kit installed. The task then ends
    with five blocks: `### item` (the tag, its step and its outcomes), `### inputs` (each input the
-   item reads, handed as content under its own heading), `### allowance` (the paths the role may
+   item reads, handed under its own heading, but one the blocks above already handed, which the
+   block names on one `Handed above:` line instead), `### allowance` (the paths the role may
    write), `### return` (what to hand back) and `### witness` (what proves the work was done). The
    allowance follows the role's write class: a role writing specs gets the build's `spec/` folder,
    one writing reviews its `reviews/` folder, one writing records the memory root, and an item
@@ -366,6 +378,60 @@ row grammar, read the roles README's "Standing in for a role" section; no tree h
 until an owner writes its first row.
 
 A fork a role meets while you are away is answered by the policy key `run.on-owner-question`, which `handoff.py owner-question --kind fork` prints: under the default, `best-effort-recorded`, it prints `resolve`, and the role resolves the fork by `principle.p18` and writes its record in the spec's open-questions item, `options: <o1> > <o2> · pick: <o1> · admitted-by: principle.<tag>`; `park-item`, `park-build` and `stop-run` print themselves. `--kind owner-gate` and `--kind refusal`, an `owner` refusal's, read the same key, while `--kind ratification`, `--kind owner-write` and `--attended` always print `owner`, and an unknown kind exits 2. `unattended.sh --dispatch` refuses a FORKED unit with check 49 under every answer: `resolve` names the record each open fork owes, `park-item` parks the unit as a decision row naming its open forks, `park-build` parks the build as one decision row naming every FORKED unit, and `stop-run` names `--abort` as the next verb. <!-- usage: policy:run.on-owner-question c89d20e3 -->
+
+## When a builder's spec and the code disagree
+
+A typed builder, the `gov-builder` role spawned by the unit harness, often finds that its spec and
+the code disagree: a path that moved, a symbol renamed, a count, a line, a files-touched entry, a
+criterion. The policy key `build.divergence` decides what it does. The main loop reads it once with <!-- usage: policy:build.divergence c6cf0e36 -->
+`python tools/policy/policy.py get build.divergence` before the first unit dispatch and passes the
+value to every unit harness call as `divergence`. The harness refuses a typed call without it, a
+value outside the two below, and an untyped call that carries it, since an untyped builder changes
+its spec first.
+
+- `proceed-recorded`, the default in every preset: the builder builds what the spec's goal and
+  acceptance criteria require, and writes one deviation record per mismatch through
+  `gov_record.py new deviation`, in its build's `build/` folder, in the same pass commit. The record
+  departs from `<unit>@rev-N`, its hand-off is `spec-to-code`, its cause `builder discovery`, its
+  approver the author under this key, its follow-through `usage spec-revised`, and its `Risk` is the
+  builder's own class: editorial, additive, stricter, loosening or breaking. The builder returns
+  `committed` and lists the records in `deviations`; the harness passes on only the paths shaped as
+  that unit's own records in its own build. No spec revision and no re-dispatch comes before the
+  commit. The commit check, check 23 of the unattended leg and the pass selector each admit those
+  records without a `--dispatch`, and only that unit's own.
+- `hand-back`: the builder returns without a commit and a `why` opening `DIVERGENCE:`, and the spec
+  writer revises the spec before the unit is dispatched again. This is the behaviour before the key.
+
+A builder rendered by hand, `handoff.py render --role gov-builder`, finds the
+same value in its task, under its own heading:
+
+```
+### build.divergence
+
+proceed-recorded
+```
+
+The render writes that block for every policy key the role's text names in backticks that
+`roles_lib.HANDED_POLICY_KEYS` holds, today `build.divergence` alone, with the value the policy kit
+answers, its default where the file sets none. With no policy kit no block is written, and the builder
+takes its stated default. The catalogue checker's rule R17 (`check_roles.py`) is red when a role's text
+names a policy key that the render or a harness spawning the role does not hand.
+
+Under either value, a spec whose goal and acceptance criteria cannot hold together is still handed
+back. Set `build.divergence = "hand-back"` through the policy file's door, `policy_edit.py`, to keep
+every mismatch for the spec writer.
+
+The deviation join checks what was recorded. With `DEVIATION_BUILDS_CUTOFF` set in
+`.memory-tree.conf`, every build whose README `opened:` date is on or after it joins the join's
+population: a spec revised after its unit's first pass, with no deviation record departing from that
+revision, reds the routed-commits leg at the close. The join does not see:
+
+- a mismatch the builder met and did not record, where the spec never moves after the pass. The
+  closing diff review judges code that silently departs.
+- whether a record's `Risk` class is honest, or whether a loosening or breaking record should stand:
+  read the build's `build/` folder for them, and revert the unit where one should not.
+- a build opened before the cutoff, which reads as it did, and whether a README's `opened:` date is
+  true.
 
 ## When a role refuses its item
 

@@ -1246,6 +1246,14 @@ owner = "dShippedRelease"
 direction = "raise-loosens"
 
 [[key]]
+name = "build.divergence"
+allowed = ["proceed-recorded", "hand-back"]
+default = "proceed-recorded"
+summary = "What a typed builder does when its spec and the code disagree: builds what the spec's goal and acceptance require and records each mismatch as a deviation record in its pass commit, or returns without a commit so the spec writer revises the spec first."
+usage = 'build.divergence = "hand-back"'
+owner = "dFreeFlow"
+
+[[key]]
 name = "kits.cadence"
 allowed = ["every-landing", "daily", "weekly", "owner-cut"]
 default = "weekly"
@@ -1571,6 +1579,14 @@ name = "roles.orientation.house-index"
 allowed = ["handed", "pointer", "off"]
 default = "handed"
 owner = "dFurnishedOrders"
+
+[[key]]
+name = "roles.handoff-inputs"
+allowed = ["reference", "content"]
+default = "reference"
+summary = "How a rendered handoff hands its spec and its brief, and the session card: by reference, each file as its pinned blob and one line telling the role to read it, the card neither copied nor pinned, so a card change re-renders nothing; or as content, each file and the card copied into the task, as before this key."
+usage = 'roles.handoff-inputs = "content"'
+owner = "dFreeFlow"
 
 [[key]]
 name = "memory.default-load"

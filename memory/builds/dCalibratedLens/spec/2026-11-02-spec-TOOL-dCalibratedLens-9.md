@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-9 — probe cost priced in the value ledger, and compactions counted per item kind
 
-**Status:** DEFERRED · rev-5 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 4 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-6 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 4 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0466@f36d2aed whole
 
@@ -52,11 +52,9 @@ TOOL-dCalibratedLens-3 (`METRICS`, `measure_loop_metrics` and the record's Metri
 program and its `probe` and `probe-trigger` record kinds (TOOL-dPlacedRequest-7 S4 to S6); the act
 record and its token fields (TOOL-dWellOiledMachine-32 S7, S8); `read_act_records`
 (TOOL-dWellOiledMachine-53 S4) over `gov_record.py find`, and `find --all`, the uncapped mode
-TOOL-dWellOiledMachine-32 §8 F6 asks of dTotalRecall (owner, 2026-10-29), which "the build run files
-… in the owning build's `BACKLOG.md`": dWellOiledMachine's build run files it, and no
-`memory/builds/dTotalRecall/BACKLOG.md` row holds it yet. Until it lands, F6's interim refusal holds:
-"a reader that meets the total line refuses, naming it", so `ledgers.py acts` fails, S1's `acts
-unread` line prints and no sum comes up short; the `Gov-Act:` commit trailer (TOOL-dWellOiledMachine-33 S1); the
+TOOL-dWellOiledMachine-32 builds in its own fold (its §8 F6 (b), the owner's pick of 2026-10-29), its
+refusal kept: "a reader that meets the total line refuses, naming it", so `ledgers.py acts` fails, S1's
+`acts unread` line prints and no sum comes up short; the `Gov-Act:` commit trailer (TOOL-dWellOiledMachine-33 S1); the
 `runtime` producer and the `compaction` class of the journal (TOOL-dWellOiledMachine-16 S3) and its
 writer at a compaction (TOOL-dWellOiledMachine-12 S8); and the record door's `find` and `show`
 (TOOL-dTotalRecall-9 S3, S5).
@@ -132,7 +130,7 @@ writer at a compaction (TOOL-dWellOiledMachine-12 S8); and the record door's `fi
 - **consumes-from** `TOOL-dCalibratedLens-2` — `PROVIDERS`, which gains the `probe` entry, the provider shape and the `-` and event rules of the row grammar; without them the rows have no view to land in
 - **consumes-from** `TOOL-dCalibratedLens-3` — `METRICS`, which gains the `compactions` entry, and the window the walk hands every reading
 - **hands-off** `TOOL-dCalibratedLens-12` — `derive_act_tokens` and `ledgers.py acts`, the act read and the one cost computation the `item` rows reuse
-- **consumes-from** external — TOOL-dPlacedRequest-7 (the `probe` and `probe-trigger` records), TOOL-dWellOiledMachine-12, -16, -32, -33 and -53 (the compaction line, the journal, the act record, the `Gov-Act:` trailer and `read_act_records`) and TOOL-dTotalRecall-9 (`find`, `show`), all DEFERRED at base and of ancestor builds
+- **consumes-from** external — TOOL-dPlacedRequest-7 (the `probe` and `probe-trigger` records), TOOL-dWellOiledMachine-12, -16, -32, -33 and -53 (the compaction line, the journal, the act record with `find --all`, which -32 builds in its own fold, the `Gov-Act:` trailer and `read_act_records`) and TOOL-dTotalRecall-9 (`find`, `show`), all DEFERRED at base and of ancestor builds
 - **hands-off** `TOOL-dCalibratedLens-28` — `derive_probe_rows` and `derive_probe_costs`, which that unit's `probes-41` plant prices (id 50)
 - **hands-off** `TOOL-dCalibratedLens-16` — `ledgers.py acts --build` and `read_runtime_journal`, the act read and the journal read its S4 and S3 share (ids 50, 31)
 - **hands-off** `TOOL-dCalibratedLens-30` — the `compactions` reading's dead-source line, which the minors batch's `dead-sources` arm reads (id 11)
@@ -202,8 +200,9 @@ names; the unit it names owns the finding and its proof.
 - **id 50 · S4 (H10, `TOOL-dCalibratedLens-28`)** — The probe records are listed with one
   `gov_record.py find --kind probe --all`, the uncapped mode of §2 that TOOL-dWellOiledMachine-32
   §8 F6 (b) picks over a `git ls-files` listing, each read through `gov_record.py show`, and each
-  `probe-trigger` record through `show` of the key its probe's `Trigger` names. Until `--all` lands,
-  a listing that meets `find`'s total line refuses as §2 states, so no row is written short.
+  `probe-trigger` record through `show` of the key its probe's `Trigger` names. `--all` is
+  TOOL-dWellOiledMachine-32's, built in its own fold, and a listing that meets `find`'s total line
+  refuses as §2 states, so no row is written short.
 - **id 31 · S6 (M15, `TOOL-dCalibratedLens-30`)** — The runtime journal read is one helper,
   `read_runtime_journal(root)`, the bounded `runlog.py journal --producer runtime` subprocess
   returning the parsed lines; `read_journal_compactions` filters it, and TOOL-dCalibratedLens-16 S3
@@ -385,6 +384,10 @@ New arm: tools/runtime/ledgers.py · covers AC1 · a `fixture --case acts-withhe
   `find --kind probe --all` and `show` in place of `git ls-files`, by the brief
   prompts/2026-11-04-prompt-TOOL-dCalibratedLens-1-crosscheck-audit-disposal.md (review
   2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit, items M4, L5)
+- rev-6 · 2026-12-04 · §2 §3 §4 · `find --all` re-cited to TOOL-dWellOiledMachine-32, which builds it
+  in its own fold, its ask and wait dropped and the total-line refusal kept, by the brief
+  2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 11.
 
 ## 10. Reuse audit
 

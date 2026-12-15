@@ -29,7 +29,15 @@ tree reads it, by a commit that does not descend from `L`, the commit that added
 (PLAY-dOrderedCharter-47, -53): it was written on a branch that never held the check, and prints
 `positional — grandfathered: <path>:<line>`. A line appended later, or not yet committed, is graded,
 and a rename keeps each line's first writer. With no `L`, the module staged and not landed, every
-record is graded. `seed` writes the rows
+record is graded. A rendered handoff, a Markdown file directly under a build's `prompts/` folder whose own
+`gov:handoff` marker `roles_lib.extract_unfenced_marker` reads, is frozen at its spawn, so a file:line or
+section citation on a line inside the fence of a block a `record:` fact line heads, nested in a `cmd:`
+block or not, is a copy of the record the key names: it is no row, every verb reads the tree so, and the
+check prints `positional — handed: <path>:<line> <ref> (copied from <record>)`, never red, and counts it
+(TOOL-dFreeFlow-15). The source record stays graded, so the citation reds once, where an edit clears it.
+The skip does not check that the copy equals its source, nor grade a record the tree does not hold: the
+card's copy (`record:card/<session id>`), or a record renamed since, is graded nowhere. A `blob:` or `cmd:`
+block's own lines, and a copy outside every handed block, are graded. `seed` writes the rows
 once and refuses a list already holding a file:line row; `shrink` drops the stale rows and never adds
 one; `pin` rewrites a file's unlisted file:line citations to the blob-pinned line at `--at` (HEAD).
 `producers` prints every hit of PRODUCER_RE over PRODUCER_PATHSPECS, the directive sources, a render's
@@ -317,16 +325,75 @@ def run_producers(root, kit_rel, memory_root, seed=False, listed=False) -> int:
     return 0
 
 
-def read_file_line_rows(root, memory_root) -> set[str]:
-    """`<citing path>\\t<path>:<n>[-<m>]` for every distinct file:line pair in a tracked text file."""
-    return {f"{path}\t{m.group(1)}:{m.group(2)}"
-            for path, line in read_git_grep(root, FILE_LINE_GREP, memory_root) for m in FILE_LINE_RE.finditer(line)}
+def derive_handed_lines(text) -> dict:
+    """{line number: record path} for every line of `text` inside the fence of a block a `record:` fact line
+    heads, the path the key's text after `record:` up to its last `@` (TOOL-dFreeFlow-15 S1). A block's fence
+    opens on the first non-blank line after its fact line, if that line is fenced, and runs to the line before
+    the next unfenced line; a block of any other key form is walked into, so a `record:` block nested in a
+    `cmd:` block's content maps too. The fact grammar and the fence walker are the roles kit's own."""
+    lib = ti.load_roles_lib()
+    lines = [ln[:-1] if ln.endswith("\r") else ln for ln in str(text).split("\n")]
+    read = sorted(n for n, ln in lib.read_unfenced_lines("\n".join(lines)) if ln is not None)
+    unfenced, out = set(read), {}
+    for n in read:
+        fact = lib.FACT_RE.fullmatch(lines[n - 1])
+        if not fact:
+            continue
+        k = next((i for i in range(n + 1, len(lines) + 1) if lines[i - 1].strip()), None)
+        if k is None or k in unfenced:
+            continue
+        j = next((i - 1 for i in read if i > k), len(lines))
+        key = fact.group("key")
+        if key.startswith("record:"):
+            out.update(dict.fromkeys(range(k, j + 1), key[len("record:"):].rpartition("@")[0]))
+        else:
+            out.update({k + m: p for m, p in derive_handed_lines("\n".join(lines[k:j - 1])).items()})
+    return out
 
 
-def read_section_rows(root) -> set[str]:
-    """Unit 19's `§n`, `Mn` and `check n` population, through its one predicate."""
+def read_handed_lines(root, paths, memory_root) -> dict:
+    """{path: derive_handed_lines(its text)} for each of `paths` that is a Markdown file directly under a
+    build's `prompts/` folder whose own `gov:handoff` marker `roles_lib.extract_unfenced_marker` reads: a
+    rendered handoff (TOOL-dFreeFlow-15 S2). A path holding no handed line, or unreadable, is left out, and a
+    tree whose candidates carry no marker text never loads the roles kit."""
+    shape = re.compile(re.escape(memory_root) + r"/builds/[^/]+/prompts/[^/]+\.md")
+    out = {}
+    for path in sorted(set(paths)):
+        if not shape.fullmatch(path):
+            continue
+        try:
+            text = (pathlib.Path(root) / path).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+        except OSError:
+            continue
+        if "<!-- gov:handoff " not in text or ti.load_roles_lib().extract_unfenced_marker(text) is None:
+            continue
+        handed = derive_handed_lines(text)
+        if handed:
+            out[path] = handed
+    return out
+
+
+def read_file_line_rows(root, memory_root, handed=None) -> set[str]:
+    """`<citing path>\\t<path>:<n>[-<m>]` for every distinct file:line pair in a tracked text file, less each
+    pair on a rendered handoff's handed line, which `handed`, a list, collects as (path, line, reference,
+    record path) (TOOL-dFreeFlow-15 S4)."""
+    hits = read_git_grep(root, FILE_LINE_GREP, memory_root, numbered=True)
+    copies = read_handed_lines(root, {p for p, _n, _t in hits}, memory_root)
+    rows = set()
+    for path, n, line in hits:
+        for m in FILE_LINE_RE.finditer(line):
+            ref, source = f"{m.group(1)}:{m.group(2)}", copies.get(path, {}).get(n)
+            if source is None:
+                rows.add(f"{path}\t{ref}")
+            elif handed is not None:
+                handed.append((path, n, ref, source))
+    return rows
+
+
+def read_section_rows(root, handed=None) -> set[str]:
+    """Unit 19's `§n`, `Mn` and `check n` population, through its one predicate, `handed` passed to it."""
     from gov_tag import read_positional
-    return set(read_positional(root))
+    return set(read_positional(root, handed))
 
 
 def read_symbol_defs(path: str, text: str) -> set[str]:
@@ -519,10 +586,11 @@ def read_grandfathered(root, kit_rel, frozen, rows) -> dict:
     return old
 
 
-def read_held_rows(root, kit_rel, memory_root, listed) -> tuple[set, dict]:
+def read_held_rows(root, kit_rel, memory_root, listed, handed=None) -> tuple[set, dict]:
     """(the tree's rows of both reference kinds, the unlisted file:line rows `read_grandfathered`
-    grandfathers): the measurement the arm holds the list to, which `list` prints less the second."""
-    tree = read_file_line_rows(root, memory_root) | read_section_rows(root)
+    grandfathers): the measurement the arm holds the list to, which `list` prints less the second.
+    `handed` is passed to both readers."""
+    tree = read_file_line_rows(root, memory_root, handed) | read_section_rows(root, handed)
     old = read_grandfathered(root, kit_rel, derive_frozen(memory_root),
                              [r for r in sorted(tree - set(listed)) if check_file_line_row(r)])
     return tree, old
@@ -539,8 +607,8 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
         if not derive_list_path(root, memory_root).parent.is_dir():  # PLAY-dOrderedCharter-78 S5: no memory tree
             return [], [f"{say}unarmed: {folder} is absent, so no memory tree is adopted here"], {"absent": True}
         return [f"{say}the list {rel} is absent, so no positional population is read"], [], {"absent": True}
-    listed = set(rows)
-    tree, old = read_held_rows(root, kit_rel, memory_root, listed)
+    listed, handed = set(rows), []
+    tree, old = read_held_rows(root, kit_rel, memory_root, listed, handed)
     aliases = ti.read_aliases(pathlib.Path(root) / kit_rel / "aliases.toml")
     frozen = derive_frozen(memory_root)
 
@@ -557,7 +625,10 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
         grandfathered += [f"positional — grandfathered: {path}:{n} {ref} (written in {sha[:8]}, before the check)"
                           for n, sha in hits]
         unlisted.remove(r)
-    findings = [f"{say}unlisted · {r.replace(chr(9), ' · ')} · {derive_remedy(r)}" for r in unlisted]
+    # TOOL-dFreeFlow-15 S5: a rendered handoff's copy of a handed record is printed and never red
+    copies = [f"positional — handed: {path}:{n} {ref} (copied from {source})"
+              for path, n, ref, source in sorted(handed)]
+    findings =[f"{say}unlisted · {r.replace(chr(9), ' · ')} · {derive_remedy(r)}" for r in unlisted]
     findings += [f"{say}stale · {r.replace(chr(9), ' · ')} · the reference is gone from the tree; "
                  f"positional.py shrink drops the row" for r in sorted(listed - tree)]
     if mode == "refuse":
@@ -569,18 +640,19 @@ def check_positional(root, kit_rel, mode, memory_root) -> tuple[list, list, dict
     # PLAY-dOrderedCharter-48: the producers limb
     w_reds, w_lines, w_counts = check_producers(root, kit_rel, mode, memory_root)
     findings += w_reds
-    lines = w_lines + grandfathered + [f"{say}pin, frozen record, printed · {x}" for x in p_printed]
+    lines = w_lines + grandfathered + copies + [f"{say}pin, frozen record, printed · {x}" for x in p_printed]
     lines += [f"{say}symbol, frozen record, printed · {x}" for x in s_printed]
     held = sum(1 for r in rows if check_file_line_row(r))
     if not held:
         lines.append(f"{say}unarmed: {rel} holds no file:line row")
     counts = {"mode": mode, "file_line_rows": held, "section_rows": len(rows) - held,
-              "unlisted": len(unlisted), "grandfathered": len(grandfathered), "stale": len(listed - tree), "pins": pins,
+              "unlisted": len(unlisted), "grandfathered": len(grandfathered), "handed": len(copies),
+              "stale": len(listed - tree), "pins": pins,
               "pins_red": len(p_reds), "pins_printed": len(p_printed), "symbols": symbols,
               "symbols_red": len(s_reds), "symbols_printed": len(s_printed), "passed_over": passed, **w_counts}
     lines.append(f"{say}{mode} · {held} file:line and {len(rows) - held} section rows listed, "
                  f"{counts['unlisted']} unlisted, {len(grandfathered)} grandfathered, "
-                 f"{counts['stale']} stale; {pins} pins read, {len(p_reds)} red, "
+                 f"{counts['handed']} handed copies, {counts['stale']} stale; {pins} pins read, {len(p_reds)} red, "
                  f"{len(p_printed)} printed; {symbols} symbol citations read, {len(s_reds)} red, "
                  f"{len(s_printed)} printed, {passed} passed over at another suffix")
     if mode == "report":
@@ -736,6 +808,16 @@ positional-producer-stale|0|tags: positional · producer stale · {prefix}/roles
 positional-producer-stale|0|kept: rc=0; a second seed: rc=1; the kept line re-pointed: rc=1
 positional-no-tree|0|tags: positional · unarmed: memory/project is absent
 positional-absent|1|tags: positional · the list memory/project/positional-refs.txt is absent
+positional-handed|1|tags: positional · unlisted · memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md · {code}:1
+positional-handed|1|tags: positional · unlisted · memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md · BUILD-METHOD M9
+positional-handed|1|tags: positional · unlisted · memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md · {code}:2
+positional-handed|1|tags: positional · unlisted · memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md · {code}:3
+positional-handed|1|tags: positional · unlisted · memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-fold.md · {code}:1
+positional-handed|1|positional — handed: memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md:12 BUILD-METHOD M9 (copied from memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md)
+positional-handed|1|positional — handed: memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md:12 {code}:1 (copied from memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md)
+positional-handed|1|positional — handed: memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-2-spec-writer.md:25 {code}:1 (copied from memory/builds/x/prompts/2026-01-01-prompt-PLAY-x-1-brief.md)
+positional-handed|1|3 handed copies
+positional-handed|1|the handoff's rows: {code}:2, {code}:3
 """
 
 

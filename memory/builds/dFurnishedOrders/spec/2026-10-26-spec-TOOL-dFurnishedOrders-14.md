@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-14 — the answered-call hook's range matching, the excerpt keys it matches and a repair's carry, designed as RC-7 asks
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 10 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 2193e25d · streams tooling · order 10 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0205@5bbb1b2c whole
 
@@ -75,12 +75,12 @@ reader; nothing here refuses a call.
 - **S6** — The repair's carry. `read_open_repairs(root, memory_root)` in `roles_lib.py` reads every
   OPEN ask whose `data` clause opens `handed=` (TOOL-dFurnishedOrders-7's repair ask, the `repair:`
   line in its parts) from memory-tree's ask verb, `python <memory-tree kit>/gen_build_index.py --asks
-  --json` (`tools/memory-tree/gen_build_index.py:3235`), run once per render as a subprocess found by
+  --json` (`tools/memory-tree/gen_build_index.py#cmd_asks`), run once per render as a subprocess found by
   `resolve_kit_dir`, since a kit imports no sibling kit (TOOL-dGroundRules-1 §4, PLAY-dOrderedCharter-7
   §4). It keeps the rows whose `status`, which that verb folds by `derive_statuses`, reads `OPEN`. A
-  row carries no `data` clause today (`:3346-3375`); the field is §8 F8's ask. Until it lands, or where
-  the verb exits non-zero, no repair is carried and the render prints one `roles: note — repairs
-  unread: <why>` line. `render_handoff` (`tools/roles/handoff.py:312`)
+  row carries the ask's `data` clause in the field TOOL-dFurnishedOrders-7 S11 adds to
+  `tools/memory-tree/gen_build_index.py#build_ask_row`. Where the verb exits non-zero, no repair is
+  carried and the render prints one `roles: note — repairs unread: <why>` line. `render_handoff` (`tools/roles/handoff.py:312`)
   checks each fact it cuts against them by §4 "The carry", and hands each open repair the fact covers,
   classed `claimed`, keyed by the repair's `read=` key and carrying TOOL-dFurnishedOrders-1's
   ` stale=<source path>@<blob12>` mark when that source moved. Observed by AC5.
@@ -105,8 +105,9 @@ reader; nothing here refuses a call.
 
 - **consumes-from** `TOOL-dFurnishedOrders-1` — `stale=`, the mark the carry writes on a repaired fact whose read source moved
 - **consumes-from** `TOOL-dFurnishedOrders-7` — `repair:`, the repair line and the ask that carries it, which the carry reads while the ask is open
+- **consumes-from** `TOOL-dFurnishedOrders-7` — `data`, the `--asks` row field its S11 builds, which S6 reads to find each open repair
 - **hands-off** `TOOL-dFurnishedOrders-6` — `match_answered_range`, spelled `check_answered_range` here and `checkAnsweredRange` in JavaScript (§8 F2), with `deriveCallRead` and `readHandedRanges`, which the hook calls at every read
-- **consumes-from** external — TOOL-dBoundRoles-13 S1 and S4 (`derive_fact_key`, `FACT_RE` and its JavaScript copy, the blob derivation at the spawn), TOOL-dBoundRoles-7 S1 (the write scan sharing the argv walk), TOOL-dBoundRoles-25 S4 (where a helper two packs read lives), each specced and unbuilt at base `2193e25d`; and the `data` field of memory-tree's `--asks` rows, §8 F8's ask
+- **consumes-from** external — TOOL-dBoundRoles-13 S1 and S4 (`derive_fact_key`, `FACT_RE` and its JavaScript copy, the blob derivation at the spawn), TOOL-dBoundRoles-7 S1 (the write scan sharing the argv walk), TOOL-dBoundRoles-25 S4 (where a helper two packs read lives), each specced and unbuilt at base `2193e25d`
 - **hands-off** `TOOL-dFurnishedOrders-29` — `read_excerpt`'s anchors and AC5's repair carry, which unit 29 S21 resolves through `resolve_slices` and S31 plants on both rows (ids 37, 7)
 
 ## 4. Design
@@ -336,9 +337,10 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC2 · the compound `cat | 
   row grammar. (b) needs no parent change, but it is the in-process sibling edge the rule names. (a)
   is one field on a verb that already folds the statuses. Its cost is a wait, since AC5 passes only
   against the landed field. Recommendation (a). RESOLVED (owner, 2026-11-05): (a) a `data` field on the
-  `--asks` rows, asked of memory-tree. The ask the build run files in the `BACKLOG.md` of the build
-  that owns `tools/memory-tree/gen_build_index.py`'s `--asks` contract at the pass is
-  "`gen_build_index.py --asks --json` rows gain `data`, the ask's `data` clause as its row holds it".
+  `--asks` rows. The ask of memory-tree is withdrawn by the owner's ask fold of 2026-12-04, never
+  filed: TOOL-dFurnishedOrders-7 S11, which reads the same field for its own door and lands at order 9
+  before this unit, builds it, "`gen_build_index.py --asks --json` rows gain `data`, the ask's `data`
+  clause as its row holds it", and S6 reads it from there.
 
 ## 9. Revision log
 
@@ -354,6 +356,7 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC2 · the compound `cat | 
   `2026-11-05-prompt-TOOL-dFurnishedOrders-7-1-spec-writer`: the fork holds the ask the build run files
   in the owning build's `BACKLOG.md`; nothing else moved.
 - rev-5 · 2026-12-03 · §2 S5, §4 Inventory and Files touched, §7, §10 · the blob derivation is named `deriveBlobId`, which S5 exports from `tools/roles/spawn-guard.js` with `FACT_RE` in place of minting `deriveBlob12`, and Files touched gains that file; `render_handoff` is cited by symbol; the leg line names `spawn-guard self-test` where it named `agent-cap self-test` and gains `unattended-build self-test`, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-1-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 32.
+- rev-6 · 2026-12-04 · §2 S6, §3 Edges, §8 F8, §10 · the `data` field of the `--asks` rows is no longer an ask of memory-tree: TOOL-dFurnishedOrders-7 S11 builds it, S6 reads it from there with no wait, and the Edges block consumes it from that unit, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 9.
 
 ## 10. Reuse audit
 
@@ -362,8 +365,8 @@ The seams extended: `scanCommandHeads` (`tools/hooks/scratch-guard.js:1279`) and
 bodies, so the shell-reader table reads its argv rather than re-parsing; TOOL-dBoundRoles-13's
 `derive_fact_key`, `FACT_RE` and its JavaScript copy; `tools/roles/handoff.py#render_handoff`'s reads walk
 for the carry; and memory-tree's `gen_build_index.py --asks --json`
-(`:3235`, its row at `:3346-3375`), which folds `derive_statuses` (`tools/memory-tree/backlog.py:912`),
-for which repair asks are open, its `data` field §8 F8's ask.
+(`tools/memory-tree/gen_build_index.py#cmd_asks`, its row `#build_ask_row`), which folds `derive_statuses` (`tools/memory-tree/backlog.py#derive_statuses`),
+for which repair asks are open, its `data` field TOOL-dFurnishedOrders-7 S11's.
 `python tools/codebase-map/reuse_lookup.py "decide whether a file read is answered by a handed line
 range at the same blob"` ranked name stems (`read`, `read_text`, `read_blobs_at` in
 `tools/memory-tree/tree_lib.py`, a blob reader at a commit that a kit may not import across kits); no

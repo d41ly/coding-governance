@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-5 — Plan's ratification and the placement dispositions re-pointed to the intake record, RC-9's fallback drained per harness, and fallback witnesses kept readable
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 42 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0283@b08404fd whole
 
@@ -52,11 +52,10 @@ event, and from any other only before its own drain landed.
   `check_intake_ratifies` (TOOL-dWellOiledMachine-27 S3) admits a receipt of the request's intake
   record (`read_intake`, TOOL-dWellOiledMachine-4 S3); else, for the owner's disposition record that
   releases the build's gate at `item.plan.exit` (TOOL-dDeclaredLoop-19 S3, S6), found by running the loop
-  kit's verb `python loop_lib.py disposition --hold <decision row>` as a bounded subprocess, the
-  entry point the unattended driver's bash function `check_owner_disposition` itself calls
-  (TOOL-dDeclaredLoop-31 S6, dl31:60-64; TOOL-dDeclaredLoop-56 S47), whose first-parent commit is C,
-  `git log --first-parent --diff-filter=A -1 -- <path>` over the record path the verb prints through
-  the ask §8 F3 files with dDeclaredLoop, adapter A
+  kit's verb `python budget.py disposition --build <slug> --item item.plan.exit` (S8) as a bounded
+  subprocess, over the one reader the plan gate's release and `tools/loop/budget.py#read_ending` both
+  read, `tools/loop/adapt.py#read_disposition_release`; its first-parent commit is C,
+  `git log --first-parent --diff-filter=A -1 -- <path>` over the record path the verb prints, adapter A
   per S2 and drain D per S1: `fallback · <A> undrained` when D is None, `fallback · before drain
   <D8>` when C is not a descendant of D, and `fallback refused · <A> drained at <D8>` when it is;
   else `none`. Exit 0 for `intake` and an accepted `fallback`, 1 otherwise. Observed by AC1, AC2,
@@ -89,6 +88,14 @@ event, and from any other only before its own drain landed.
   AC1's planted definition: the later build's item is not this unit's to build.
 - **S7** — The page `help/runtime.md` gains the drain per harness, the three witness verdicts and how a
   build crossing the drain keeps its witness. Observed by AC6.
+- **S8** — The disposition record's path, the read §8 F3 picked. `tools/loop/budget.py#main` gains the
+  read-only verb `disposition --build <slug> --item <tag>` beside `ending`. It prints `loop: budget ·
+  disposition · <tag> · <word> · <path>` for the newest disposition record of the build whose `Item`
+  is the tag, as `tools/loop/adapt.py#read_newest_dispositions` answers it, the path the record's own
+  repository-relative `path` (`tools/memory-tree/build_records.py#read_disposition`); or `loop: budget
+  · disposition · <tag> · unrecorded`, exit 1, where none is. A refused read exits 2 as `ending` does.
+  It draws nothing and writes nothing, and `budget.py`'s fixture gains the plant `disposition`.
+  Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -108,7 +115,7 @@ event, and from any other only before its own drain landed.
 - **consumes-from** `TOOL-dWellOiledMachine-4` — `requests/`, the record and `read_intake`, which S3 and S5 read
 - **consumes-from** `TOOL-dWellOiledMachine-14` — `[[capability]]`, whose `prompt-submit` row decides the fallback's drain per harness
 - **consumes-from** `TOOL-dWellOiledMachine-27` — `check_intake_ratifies`, the one judge of which receipt ratifies
-- **consumes-from** external — TOOL-dDeclaredLoop-19's plan gate and its release, -31's `check_owner_disposition` and -56 S47's `loop_lib.py disposition --hold` verb, -13's `[[stand-in]]` row, TOOL-dPlacedRequest-4's `placement.py record` and `.placement` blocks, -21's claim commit
+- **consumes-from** external — TOOL-dDeclaredLoop-19's plan gate and its release, -31's `check_owner_disposition`, the disposition reader `tools/loop/adapt.py#read_disposition_release` behind `budget.py ending`, which S8's verb reads, -13's `[[stand-in]]` row, TOOL-dPlacedRequest-4's `placement.py record` and `.placement` blocks, -21's claim commit
 - **hands-off** external — dRankedPlan, which arms `item.plan.exit` by reading `check_ratification_witness` and deleting the stand-in row
 
 ## 4. Design
@@ -148,6 +155,7 @@ check_ratification_witness(repo, build, key)
 - `tools/runtime/intake.py` — S5's placement blocks in `read_intake`
 - `tools/loop/breakpoints.py` — S4
 - `tools/loop/placement.py` — S5
+- `tools/loop/budget.py` — S8's verb and plant
 - `tools/runtime/selftest.py` — the arm in §7
 - `help/runtime.md` — S7
 
@@ -200,18 +208,25 @@ scratch repository under `%TEMP%` whose first-parent history the case names.
   disposition exists only in its claim commit, `python ratify.py disposition` answers each, and
   `python placement.py record --request <key>` prints the intake-placed build's `disposition` line
   read through that verb's subprocess.
-  fixture: needs TOOL-dPlacedRequest-4's `placement.py` and -21's claim commit, specced and unbuilt
-  at this base.
+  fixture: the landed `tools/loop/placement.py`, its `check_placement`, and the claim commit the
+  landed `tools/loop/claim.py`'s `render_claim_body` writes.
   Red when: the claim-commit-only build reads as unplaced.
 - **AC6** — When `grep -n "drained at" runtime.md` runs over the runtime help page, it names the
   three verdicts and the per-harness drain.
   Red when: a verdict or the per-harness rule is missing.
+- **AC7** — When `python tools/loop/budget.py disposition --build fx --item item.plan.exit` runs over a
+  fixture build holding two disposition records for that item, it prints the newer one's word and
+  path, and `git log --first-parent --diff-filter=A -1 -- <that path>` names the commit that added it;
+  over a build holding none it prints `unrecorded` and exits 1; and `python tools/loop/budget.py
+  --fixture --plant disposition` exits 0.
+  Red when: the older record's path is printed, or a build holding none exits 0.
 
 ## 7. Gates
 
-`memory hygiene`
+`loop budget fixtures` · `memory hygiene`
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture repository, staged by its planted break: the drain read globally, the ancestry test inverted, the intake branch skipped, a non-ratifying receipt admitted · none
+New arm: tools/loop/budget.py · covers AC7 · the `disposition` plant, staged against a verb that prints the oldest record · none
 
 ## 8. Open questions
 
@@ -234,7 +249,11 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture rep
   on `tools/runtime/kit.toml` naming `loop`, admitting an in-process call of the reader.
   Recommendation: (a), the ask the build run would file to dDeclaredLoop (TOOL-dDeclaredLoop-56): one
   parser, reached through its verb. RESOLVED (owner, 2026-10-29): (a) the ask to dDeclaredLoop for
-  the verb to print the found record's path.
+  the verb to print the found record's path. The ask is withdrawn, and its premise did not land: no
+  `disposition` verb exists (`tools/loop/loop_lib.py#main` dispatches `--grade-site`, `seed` and
+  `declaration`), and the as-built reader is `tools/loop/budget.py#read_ending`, whose `ending` line
+  carries the disposition's word and no path. This unit builds (a)'s path-printing read over that
+  reader, S8, and S3 runs it.
 
 ## 9. Revision log
 
@@ -248,12 +267,19 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture rep
 - rev-3 · 2026-10-29 · §2 S3 · §8 F3 · F3 resolved by the owner to (a), the ask to dDeclaredLoop for the record's
   path, by the brief `prompts/2026-10-29-prompt-TOOL-dWellOiledMachine-1-owner-forks.md`; S3 reads C
   from that path.
+- rev-4 · 2026-12-04 · §2 S3, S8 · §3 Edges · §4 Files touched · §6 AC5, AC7 · §7 · §8 F3 · §10 · the
+  ask to dDeclaredLoop for a path-printing disposition verb withdrawn, its `loop_lib.py disposition`
+  premise re-cited to the as-built `tools/loop/budget.py#read_ending` and
+  `tools/loop/adapt.py#read_disposition_release`: S8 builds `budget.py disposition`, which S3 runs; AC5's
+  fixture re-cited to the landed `tools/loop/placement.py#check_placement`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 5, 6.
 
 ## 10. Reuse audit
 
-The seams extended: TOOL-dDeclaredLoop-19's plan gate and its release through
-`check_owner_disposition`, whose reader `loop_lib.py disposition --hold` (TOOL-dDeclaredLoop-56 S47)
-S3 runs; TOOL-dPlacedRequest-4's `placement.py record` and its node-local
+The seams extended: TOOL-dDeclaredLoop-19's plan gate and its release, whose reader
+`tools/loop/adapt.py#read_disposition_release` S8's `budget.py disposition` verb extends beside
+`tools/loop/budget.py#read_ending`, and S3 runs it; TOOL-dPlacedRequest-4's `placement.py record` and its node-local
 `.placement` blocks; the intake record and its reader (TOOL-dWellOiledMachine-4) and its ratifying
 judge (TOOL-dWellOiledMachine-27); the capability table's `prompt-submit` row
 (TOOL-dWellOiledMachine-14); the policy reader at a revision, the `get` verb's `--rev`

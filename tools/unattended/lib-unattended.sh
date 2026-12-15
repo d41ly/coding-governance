@@ -1130,6 +1130,29 @@ read_brief_paths() {  # commit · unit · run-state-path
   rm -f "$_rb_f" "$_rb_b"
 }
 
+# --------------------------------------------- is this path the pass's own deviation record, once
+# TOOL-dFreeFlow-2 S5. Under `build.divergence: proceed-recorded` a builder commits one deviation record
+# per spec mismatch in its pass commit, outside the write set it declared, so the three readers that
+# subtract `read_brief_paths` above forgive this one set too: `pass_commit`'s selector, `--check-commit`
+# and check 23, which is why it is one predicate and not three spellings. A path is forgiven exactly when,
+# normalised, it is `<folder of the run-state file>/build/<date>-build-<unit>-deviation-<n>.md`, `<n>` one
+# or more digits: the pass's own unit, in its own build, and nothing else. It reads no git and no file,
+# and it admits under both key values, because a record is evidence either way. WHAT IT DOES NOT CHECK:
+# whether the file is a well-formed record, which the memory hygiene leg and the deviation join grade.
+check_deviation_path() { # path · unit · run-state-path -> 0 when the path is that unit's own deviation record
+  [ -n "$2" ] || return 1
+  normpath "$1" >/dev/null; _dv_p=$_np
+  normpath "$3" >/dev/null; _dv_d=${_np%/*}/build/
+  case "$_dv_p" in "$_dv_d"?*) ;; *) return 1 ;; esac
+  _dv_n=${_dv_p#"$_dv_d"}
+  _dv_r=${_dv_n#[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-build-}
+  [ "$_dv_r" != "$_dv_n" ] || return 1
+  case "$_dv_r" in "$2-deviation-"?*.md) ;; *) return 1 ;; esac
+  _dv_k=${_dv_r#"$2-deviation-"}; _dv_k=${_dv_k%.md}
+  case "$_dv_k" in ''|*[!0-9]*) return 1 ;; esac
+  return 0
+}
+
 # ------------------------------------------------------------- has this pass committed yet, once
 # Prints the FIRST pass commit after <anchor> and returns 0; prints nothing and returns 1 while the
 # pass is still open. Three callers need this and each spelled it separately before: the driver's
@@ -1206,8 +1229,9 @@ pass_commit() {  # anchor · unit · run-state-path · [upper-bound, default HEA
     # directory must forgive nothing under it. Same test check 23 makes, on the same set.
     _pnl=$'\n'; _pbrief="$_pnl$(read_brief_paths "$_pc" "$_pu" "$_prel")$_pnl"
     _pleft=""
+    # TOOL-dFreeFlow-2 S5 - and the pass's own deviation records, by the predicate the graders ask.
     for _pp in $_ptouch; do
-      case "$_pbrief" in *"$_pnl$_pp$_pnl"*) ;; *) _pleft=1; break ;; esac
+      case "$_pbrief" in *"$_pnl$_pp$_pnl"*) ;; *) check_deviation_path "$_pp" "$_pu" "$_prel" || { _pleft=1; break; } ;; esac
     done
     [ -n "$_pleft" ] || continue
     printf '%s\n' "$_pc"

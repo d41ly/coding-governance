@@ -1,6 +1,6 @@
 # PLAY-dConvergedCharter-3 — records merged by evidence: two kinds the registry and the commit history call one become one, the other name an alias shipped as an upgrade step
 
-**Status:** DEFERRED · rev-3 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 11 · advances PLAY-dConvergedCharter-24
+**Status:** DEFERRED · rev-4 · 2026-11-04 · node d · Tier-2 · base 0d1c1dda · streams playbook · order 11 · advances PLAY-dConvergedCharter-24
 
 **Carries:** cl-dClosedLoop-0477@47475290 whole
 
@@ -227,10 +227,15 @@ New arm: tools/memory-tree/record_kinds.py · covers AC7 · the `--selftest` win
 - **F3 — Which name survives a merge?** (a) The kind with more tracked records, the earlier row on a tie;
   (b) the earlier row always. (a) aliases the fewer records, so fewer readers meet the old token. Rung 3. RESOLVED (agent, 2026-11-03, delegated): (a). widens: none · relaxes: none
 - **F4 — The ask this unit needs filed.** RESOLVED (agent, 2026-11-03, delegated): file A1. widens: none · relaxes: none
-  Ask A1 for dTotalRecall, target build dTotalRecall: "TOOL-dTotalRecall-20 S1's program
+  Since rev-4 A1 is withdrawn and this unit builds the pair-taking program itself, as S5 already does:
+  `tools/govkit/upgrade_steps.py#check_frozen` reds any byte change to a program a landed step's argv
+  names, and `tools/govkit/steps/memory_journal_alias.py#main` is that landed program, so the pair is
+  taken by the new `record_kind_alias.py` and never by an edit of the journal program (AC5). The
+  withdrawn text, for dTotalRecall: "TOOL-dTotalRecall-20 S1's program
   `memory_journal_alias.py` takes its alias pair from two optional argv words, defaulting to `journal log`, so
   a later kind merge ships its step through the same program"; accept: the journal step's `up`, `down` and
   `witness` keep their output with no pair given, and a fixture pair reads its old kind as the new one.
+  S5's AC5 holds that accept's second half on the new program.
 
 ## 9. Revision log
 
@@ -244,6 +249,7 @@ New arm: tools/memory-tree/record_kinds.py · covers AC7 · the `--selftest` win
 - rev-3 · 2026-12-03 · §7 · four legs added to the leg line, each guard tripped by §4's `tree_lib.py`, as the
   spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-PLAY-dConvergedCharter-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §8 · F4's ask A1 on dTotalRecall withdrawn and re-cited to S5, which builds the pair-taking program as a new file because `tools/govkit/upgrade_steps.py#check_frozen` freezes the landed journal program; no scope item or criterion moved, by the brief 2026-12-04-prompt-PLAY-dConvergedCharter-2-askfold-brief and the record 2026-12-04-build-PLAY-dConvergedCharter-1-askfold, rows 2.
 
 ## 10. Reuse audit
 

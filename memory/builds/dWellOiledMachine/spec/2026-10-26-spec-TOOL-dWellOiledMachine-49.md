@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-49 — the refusal breaker: every refusal journaled with its rule, one rule's repeats ending the act, and a remedy another guard refuses refused at registration
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 49 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0327@e342bb96 whole
 **Carries:** node:policy-key.runtime.refusal-repeats
@@ -81,12 +81,11 @@ another registered guard refuses (P39; the owner's SL-7; stall-and-loop item 7).
 - **S6** — The draw on the build's budget. The return's `breaker: open` is what the driver's door
   reads: TOOL-dBoundRoles-26 S4's `route-refusal`, given such a return, draws once through
   TOOL-dDeclaredLoop-30's `budget.py draw --build <slug> --cause re-dispatch --item <item>` before it
-  routes. That door is a parent's, so the change is an ask (§8 F3), filed as TOOL-dBoundRoles-75 in
-  `memory/builds/dBoundRoles/BACKLOG.md`, DEFERRED there until this unit. As built `route-refusal`
-  takes `--return` and `--budget-spent`, prints the route line with the rework draw named, and
-  "performs no remedy and writes nothing" (`tools/roles/handoff.py`'s module text); who performs the
-  draw is §8 F6. NOT OBSERVED by this unit's
-  criteria: the door and the draw are parent code; the field they read is observed by AC4.
+  routes. This unit makes that change to the door itself, S10 (§8 F3), and the ask filed for it,
+  TOOL-dBoundRoles-75, closes when this unit lands. As built `route-refusal` takes `--return` and
+  `--budget-spent`, prints the route line with the rework draw named, and "performs no remedy and
+  writes nothing" (`tools/roles/handoff.py`'s module text); S10 makes the door perform the one draw
+  (§8 F6). The field read is observed by AC4 and the draw by AC8.
 - **S7** — A remedy another registered guard refuses, refused at registration. TOOL-dWellOiledMachine-31
   S1's refusal row gains `remedy-call`, required on every row whose `actor` is `self` and refused on
   any other: the tool call the remedy makes, `{"tool": "<name>", "input": {…}}`, or the string `none`
@@ -105,13 +104,23 @@ another registered guard refuses (P39; the owner's SL-7; stall-and-loop item 7).
 - **S9** — The page `help/runtime.md` gains the breaker: the key and its values, keying on the rule,
   the at-once route for another actor, the typed return, `remedy-call` and the registration probe.
   Observed by AC7.
+- **S10** — The breaker's draw, built here (§8 F3, F6). `tools/roles/handoff.py#print_refusal_route`,
+  given a refused return whose `breaker` reads `open`, draws once through `python <loop kit>/budget.py
+  draw --build <slug> --cause re-dispatch --item <item>` (TOOL-dDeclaredLoop-30), the build and item
+  those of the answered work order's marker, run as a bounded subprocess found through the inline
+  `resolve_kit_dir` block, and only then prints its `refusal —` line; a return without it draws
+  nothing. A marker naming no build or item, a refused draw or a loop kit not found exits 2 naming it,
+  with no route printed. The `route-refusal` parser in `tools/roles/handoff.py#main` keeps its two
+  flags, and the module text's write contract names the one draw. The key is read where
+  `tools/roles/roles_lib.py#check_refusal_arm` passes it through today; where `breaker` rides is §8 F5,
+  still the owner's. Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
 - The refusal fields themselves, their registration check and the `refusal —` line:
   TOOL-dWellOiledMachine-31.
 - Routing a typed refusal to its actor and re-offering a `self` remedy: TOOL-dBoundRoles-26 S3, S4,
-  read and never re-specced.
+  read and never re-specced beyond S10's draw.
 - The no-progress and repeat detectors, which count refusal rules per item instance:
   TOOL-dWellOiledMachine-46.
 - `pre-push`'s refusals, which are already journal lines: `write_refusal`
@@ -221,6 +230,8 @@ the help page says how to add it.
 - `.githooks/pre-commit`
 - `.githooks/commit-msg`
 - `.githooks/pre-rebase`
+- `tools/roles/handoff.py`: S10's draw in `route-refusal`
+- `tools/roles/adopt-roles.test.sh`: the draw's arm
 - `help/runtime.md`
 
 `.claude/settings.json` and `.claude/hook-packs.json` are renders of the fragments, never the edit.
@@ -293,13 +304,19 @@ installed, and a planted pack `fx-guard` on `Write|Edit` refusing any write to t
 - **AC7** — When `grep -n "refusal-repeats"` runs over the runtime kit's page `runtime.md`, the
   breaker's section names the key, the at-once route, the typed return and `remedy-call`.
   Red when: any of the four is missing.
+- **AC8** — When `python tools/roles/handoff.py route-refusal --return <plant>` runs over a planted
+  refused return carrying `"breaker": "open"`, whose answered work order names a planted build and
+  item, the build's budget gains one `draw · re-dispatch` row before the `refusal —` line prints; over
+  the same return without `breaker`, no row is drawn.
+  Red when: a breaker return draws nothing, draws twice, or a return without it draws.
 
 ## 7. Gates
 
-`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene`
+`govkit selftest` · `spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `check-wiring self-test` · `lexicon naming predicates` · `memory hygiene` · `roles adopter self-test` · `unattended-build self-test` · `policy fixtures`
 
 New arm: tools/runtime/breaker.py · covers AC1 AC2 AC3 AC4 AC5 · each plant staged against a breaker whose count keys on the call's input and whose gate pack reads no marker · none
 New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair, staged against a render that skips `--probe-remedies` · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC8 · the breaker plant, staged against today's `route-refusal`, which writes nothing · none
 
 ## 8. Open questions
 
@@ -319,6 +336,9 @@ New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair,
   `draw · re-dispatch` row before its `refusal —` line, and none without it. The breaker holds no
   build or item, which the driver holds. The main loop files it once: filed as TOOL-dBoundRoles-75
   (2026-10-26) in `memory/builds/dBoundRoles/BACKLOG.md`, DEFERRED until this unit, so no second filing. Rung 3: editing a parent spec is refused by the brief. RESOLVED (agent, 2026-10-26, delegated): file the ask. widens: none · relaxes: none
+  Ask fold (2026-12-04): the ask is withdrawn, and this unit builds the draw itself as S10, its accept
+  line AC8. The build run closes TOOL-dBoundRoles-75 in `memory/builds/dBoundRoles/BACKLOG.md` when
+  this unit lands.
 - **F4 — Which git hooks journal their refusals here?** (a) pre-commit, commit-msg and pre-rebase,
   each rule a gate basename or a named site; (b) every hook, pre-push included. pre-push already
   journals each refusal as `decision refuse-<token>` through `write_refusal`, and an act runs no push.
@@ -333,13 +353,16 @@ New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair,
   pack printing the inner return as the act's answer and the door reading the marker; (c) the count
   folded into `remedy`'s text, no new field. Recommendation (a): the filed ask already presumes the
   field rides in the return, and (b) moves the door's read to a file it does not open today, while
-  (c) makes a count prose. Open for the owner; an ask it needs is the main loop's to file.
+  (c) makes a count prose. Open for the owner. Ask fold (2026-12-04): no ask is filed for any
+  option; under (a) this unit admits the two optional fields in the arm itself, beside S10.
 - **F6 — Who performs the draw, given the door's write-nothing contract? UNKNOWN UNTIL BUILT; the
   build run settles it before this unit is dispatched.** TOOL-dBoundRoles-75 asks `route-refusal` to
   append a `draw` row, and the verb as built "performs no remedy and writes nothing", printing the
   rework draw for its caller (`tools/roles/handoff.py`'s module text). The build run reads the landed
   door and its driver and states whether the driver performs the `budget.py draw` the route line
-  names, or TOOL-dBoundRoles-75's accept line is re-worded to the door naming it.
+  names, or TOOL-dBoundRoles-75's accept line is re-worded to the door naming it. Answered by the ask
+  fold (2026-12-04): the door performs the draw, S10 building TOOL-dBoundRoles-75's accept line in
+  `route-refusal` and naming the one draw in the module text's write contract.
 
 ## 9. Revision log
 
@@ -353,6 +376,11 @@ New arm: tools/runtime/dispatch.test.sh · covers AC6 · the planted guard pair,
   `spawn-guard self-test`, which carries the spawn guard since TOOL-dBoundRoles-25, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-45-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 59, 60.
+- rev-4 · 2026-12-04 · §2 S6, S10 · §3 Non-goals · §4 Files touched · AC8 · §7 · §8 F3, F5, F6 · S10
+  builds the breaker's draw in `route-refusal` that F3 had asked of dBoundRoles as TOOL-dBoundRoles-75,
+  the ask withdrawn, with AC8 and its arm; F6 is answered by it and F5 stays open with no ask, by the
+  brief 2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 30.
 
 ## 10. Reuse audit
 

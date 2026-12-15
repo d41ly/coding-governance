@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-16 — the artifact levels: one plan record per build, and a brief that renders it and never types it
 
-**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-8 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0498@e9d43f26 whole
 **Carries:** node:record-kind.plan
@@ -386,11 +386,11 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
   stem, `2026-10-20-build-PLAY-dClosedLoop-1-execution-return-plan-2.md` to `-7.md`, which is its
   liveness, and none matches the strict one. RESOLVED (agent, 2026-10-26, delegated): the kind keeps its
   node's name, and the named arm reads the strict stem for every typed kind, so those six stay bound
-  (AC3); S2 carries the narrowing, and the main loop files the ask for dOrderedCharter, target
-  PLAY-dOrderedCharter-42, accept "the typed-kind file-name join reads `-<kind>-<n>.md` only on the stem
-  `-build-<unit id>-<kind>-<n>.md`, seen on a research record named `…-return-plan-2.md` staying bound
-  once `plan` joins `TYPED_RECORD_KINDS`", which S2 satisfies if that build has not.
-  widens: none · relaxes: none
+  (AC3). The landed code serves it, so no ask is filed and nothing waits:
+  `tools/memory-tree/tree_lib.py#read_bindings` reads a typed kind only on the strict stem
+  `<date>-build-<unit id>-<kind>-<n>.md`, its `typed_name` pattern built by PLAY-dOrderedCharter-42
+  S3, and its docstring states that a research record named `…-return-plan-2.md` stays bound; S2 adds
+  `plan` to `TYPED_RECORD_KINDS` and needs no narrowing of its own. widens: none · relaxes: none
 - **F6 — How does `plan_record.py check` reach the position engine?** S3 took the item to be armed
   by deleting a stand-in row; no such row exists, and `tools/loop/position.py#derive_position_into`
   reads `item.plan.record` `unread`, since TOOL-dDeclaredLoop-7 §8 F5 gave a reader to three kinds
@@ -439,6 +439,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
   <slug>`, TOOL-dRankedPlan-9 §8 F6 resolved by the owner to (a), by the owner-forks brief
   `prompts/2026-10-29-prompt-TOOL-dRankedPlan-9-1-spec-writer.md`; no other section moves.
 - rev-7 · 2026-12-03 · S1 · S2 · S3 · §4 · AC2 · AC8 · AC10 · §7 · §8 F6 · §8 F7 · §8 F8 · S1's command carries the factory's five required flags and the `gov_record.py new plan` writer cell, which supersedes rev-5's reasoning, and states the typed `id-rule`; S3's door call gains `--caused-by` and loses the stand-in row deletion and its Readers clause, no such row existing; the front-matter citation reads by symbol; AC8 runs `--placed-build` on a fixture, AC10 follows AC9 and names the module bare; Files touched drops `tools/loop/loop.toml`; six guarded legs join the leg line; F6, F7 and F8 open for the owner, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 40, 41, 42, 43, 44.
+- rev-8 · 2026-12-04 · §8 F5 · F5's resolution is re-cited to the landed strict-stem typed-kind join of `tools/memory-tree/tree_lib.py#read_bindings`, and its ask on dOrderedCharter is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 13.
 
 ## 10. Reuse audit
 

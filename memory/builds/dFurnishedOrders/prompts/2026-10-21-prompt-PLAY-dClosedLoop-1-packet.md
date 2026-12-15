@@ -57,13 +57,13 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 - The 489 clauses of the other 21 chain builds' rows: carrying one needs a `**Moved:** <clause id> to dFurnishedOrders by <decision>` line.
 - Any path outside `memory/builds/dFurnishedOrders/`, but the product paths a build run's units record with `--dispatch --writes`, an ask row in another build's `BACKLOG.md`, and the shared renders a landing re-renders (README rule 7).
 - Another build's packet, the instruments under `memory/builds/dClosedLoop/build/*.py`, and this packet's pin lines: only `packet.py --repin <instrument>`, the owner's, moves a pin.
-- The surfaces of dTotalRecall, dLinkedLibrary, dCalibratedLens, which this build's clauses use as stand-ins only (Later builds named).
+- The surfaces of dCalibratedLens, which this build's clauses use as stand-ins only (Later builds named).
 
 ### Pins
 
 - baseline: `59ff8f2ac04a967751eae00de6856afbea66c033`, the pin `deviations.py` carries (P0.1 row 5)
-- v2: `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md` blob `9bf3b4c91952d54f01be759082f7ae3e52cde160`
-- as-built view: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md` blob `7f1f7d5ae4c61798a8b986f0a6a84fe944c71db5`
+- v2: `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md` blob `2ef71b9bd26c5b325408888184e290d8d31f1574`
+- as-built view: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-as-built.md` blob `acbdaed5661b86370cff65f1508919db3cab84bd`
 - instrument: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-carries.py` blob `0b5fab9cc06d7b03c50ab94522092e2b9e266ce3`
 - instrument: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-deviations.py` blob `30a1f15bf67566aeaf5b7e1628483c630b23b416`
 - instrument: `memory/builds/dClosedLoop/build/2026-10-19-build-PLAY-dClosedLoop-1-asbuilt.py` blob `97c8f8fbf07f6f8d4021cb5414e78ddf2f40a753`
@@ -73,7 +73,7 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 - instrument: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-bare-ids.py` blob `ea671312d2969bed2fc82f738bc02703d6f19c73`
 - repinned inside a live chain run: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py` blob `cab3bff165a1bb61a5854f58d350912e79a7b34b` at `399ec42de36b47647ccd0a03a6fdcc1e361a40c7` by an owner at a console, over memory/builds/dGroundRules/RUN.md (phase HELD)
 - repinned inside a live chain run: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-schedule.py` blob `6184e5717b5909ebff84695a6d317548b6ab2ff5` at `ca1c5a7824d93143367edefa64f3d876dc03c080` by an owner at a console, over memory/builds/dKeptSession/RUN.md (phase HELD); memory/builds/dWitnessedBar/RUN.md (phase HELD)
-- rendered at: `7c685cecc0379a6bd18a1a3a4027ece42132c6d1`
+- rendered at: `bb46b3abfb3810ecf65676c26e16b655613dac73`
 - generator: `memory/builds/dClosedLoop/build/2026-10-20-build-PLAY-dClosedLoop-1-packet.py` version `cab3bff165a1bb61a5854f58d350912e79a7b34b`, its blob at HEAD
 
 ### Owned nodes
@@ -96,10 +96,12 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 ### Parents
 
 - dBoundRoles: specs done yes, build done yes, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0170@d33b224b` (`roles.retries`); `cl-dClosedLoop-0176@6a45e0b7` (`run.on-owner-question`); `cl-dClosedLoop-0191@66acd199` (`run.on-owner-question`)
+- dLinkedLibrary: specs done yes, build done no, as the schedule script's `tree_state` reads HEAD. Its clauses this build's clauses name, by a backticked name both carry: `cl-dClosedLoop-0251@23b8b8e1` (`code`); `cl-dClosedLoop-0253@22d88118` (`code`); `cl-dClosedLoop-0255@c0b78911` (`check_roles.py`)
 
 ### Children
 
 - dMindYourWords
+- dIndexedDesign
 - dScopedBuild
 - dShippedRelease
 - dTendedCadence
@@ -128,11 +130,6 @@ Each clause of the row, in its order: its id at its baseline hash, its hash now 
 ### Later builds named
 
 - `cl-dClosedLoop-0201` names dCalibratedLens, a stand-in: "…and item into the value ledger, written to a plain metrics file this build owns until dCalibratedLens's value ledger lands and reads it, answered calls from the…"
-- `cl-dClosedLoop-0202` names dTotalRecall, a stand-in: "…and capped by `retrofit.slot-bytes`, the memory slices rendering "not installed" until dTotalRecall's section extractors and `record show` land, and the reuse…"
-- `cl-dClosedLoop-0202` names dLinkedLibrary, a stand-in: "…or not at all as `roles.orientation.house-index` says, rendering "not installed" until dLinkedLibrary's house index lands, each value seen on a planted work…"
-- `cl-dClosedLoop-0203` names dTotalRecall, a stand-in: "…none or all as `memory.map-unfold` says (PM-6), rendering "not installed" until dTotalRecall's renderer lands"
-- `cl-dClosedLoop-0208` names dTotalRecall, a stand-in: "…extended to the researcher and the prompt writer, rendering "not installed" until dTotalRecall's `code` record lands (night pass, point 3)"
-- `cl-dClosedLoop-0209` names dLinkedLibrary: "the work order selecting instruction units by `feature.*` once dLinkedLibrary arms that selector, and the code-notes slot filled from…"
 
 ### Obligations
 

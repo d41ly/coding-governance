@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 13 · closes TOOL-dIndexedDesign-19 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 13 · closes TOOL-dIndexedDesign-19 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0392@c9f3c2f0 whole
 **Carries:** node:record-kind.playbook
@@ -50,7 +50,8 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
   `""` (keyed by its repo-relative path), schema `{ form = "header" }` (§8 F2), lifecycle
   `current-state`, and `readers = []` with `readers-none = "no work-order read key hands a playbook;
   recipe mode and the repeat check read it by the path a README or a placement names"`. Its node is
-  `record-kind.playbook`. Build-run precondition: TOOL-dTotalRecall-1 and -18 landed. Observed by AC6.
+  `record-kind.playbook`. The factory is landed at HEAD 418a4dfed as
+  `tools/memory-tree/record_kinds.py#add_record_kind`. Observed by AC6.
 - **S2** — The one resolver. The population predicate of `tools/unattended/check-playbook.sh:179-197`
   (a tracked `*.md`, not a `*.template.md` and not `PLAYBOOK-TEMPLATE.md`, carrying a
   `^step_selector[[:space:]]*=` line and a `^```toml` line) becomes one function,
@@ -78,19 +79,32 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
   KICK-dKeptSession-18 S5 declared is pruned in this landing: the facts-table fact and the one
   sentence of `help/loop.md` (KICK-dKeptSession-18 S6) that says a `repeat` names its playbook by path
   until the kind lands now say it names a `record-kind.playbook` record by its path. The fixture of
-  `placement.py --fixture` gains the plants `repeat-playbook` and `repeat-not-playbook`. Build-run
-  precondition: TOOL-dPlacedRequest-4 and TOOL-dDeclaredLoop-1's page landed. Observed by AC7 and AC8.
+  `placement.py --fixture` gains the plants `repeat-playbook` and `repeat-not-playbook`.
+  `tools/loop/placement.py` and `help/loop.md` are landed at HEAD 418a4dfed. Observed by AC7 and AC8.
 - **S5** — `check-playbook` as Design's pack. The `[[gate_leg]]` row `playbook validity gate` in
   `tools/unattended/kit.toml` (:265-270) carries `pack = "design"`, and `tools/gate-legs.json` is
   rendered from it by `python tools/run-gates/leg_factory.py --write` (TOOL-dWitnessedBar-11 S1, S2,
-  S8), the manifest key `pack` being PLAY-dOrderedCharter-19 S12's. Build-run precondition: both
-  landed. Observed by AC9.
+  S8), the manifest key `pack` being PLAY-dOrderedCharter-19 S12's; both are landed at HEAD 418a4dfed,
+  `tools/run-gates/leg_factory.py#run_write` admitting `pack`. Observed by AC9.
 - **S6** — The docs. `tools/unattended/PLAYBOOK-TEMPLATE.template.md` gains one paragraph under "The
   declaration block": a playbook is the registry's `record-kind.playbook`, keyed by its repo-relative
   path, and `check-playbook.sh --resolve <path>` is the one answer to whether a path is one; rendered
   into `memory/guides/PLAYBOOK-TEMPLATE.md` by the kit's adopter render. `KIT_UNATTENDED_VERSION` in
   `tools/unattended/unattended.sh` moves. NOT OBSERVED by a criterion: prose and a version, graded by
   the `kit/dogfood doc parity` and `unattended skill wiring` legs at the close.
+- **S7** — A kind without a Serves line, by a predicate its row declares. A registry row may carry
+  `member`, a table `{ lines = [<regex>, ...], not = [<glob>, ...] }`: a record is the row's when the
+  row's `home` admits its path through `tools/memory-tree/record_kinds.py#check_glob_path`, no glob of
+  `not` admits it, and each regex of `lines` matches a line of its text. `derive_record_kind` in
+  `tools/memory-tree/record_kinds.py` takes `text=None`; where `written_kind` is None and `text` is
+  given, it returns the first `member` row the record satisfies, and None where none does; a Serves kind
+  decides as today, ahead of every `member`. `check_row` reds a `member` that is no such table or a regex
+  that does not compile, and `member` joins `LATER_COLUMNS` with its sentence in the module docstring's
+  and `tools/memory-tree/README.md`'s admitted-columns paragraphs. `extract_record` in
+  `tools/playbook/record_extract.py` passes the text it holds. S1's row declares `member = { lines =
+  ["^step_selector[[:space:]]*=", "^```toml"], not = ["**/*.template.md", "**/PLAYBOOK-TEMPLATE.md"] }`,
+  S2's predicate as data, held equal to `check_is_playbook`'s population by AC10.
+  TOOL-dIndexedDesign-11 S5's row declares its own. `KIT_MEMORY_TREE_VERSION` moves. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -112,7 +126,8 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
 ### Edges
 
 - **hands-off** `TOOL-dIndexedDesign-11` — `record.playbook`, the kind whose declared `records` root homes the set record that unit registers and grades
-- **consumes-from** external — TOOL-dTotalRecall-1 S9's factory and registry and TOOL-dTotalRecall-18's columns; TOOL-dPlacedRequest-4's `placement.py check` and its fixture; TOOL-dWitnessedBar-11's leg factory with PLAY-dOrderedCharter-19 S12's `pack` key; TOOL-dDeclaredLoop-1's `help/loop.md`; each DEFERRED at base and an ancestor's, built before this build run
+- **consumes-from** external — the factory `tools/memory-tree/record_kinds.py#add_record_kind` and its registry; `tools/loop/placement.py`'s `check` and its fixture; the leg factory `tools/run-gates/leg_factory.py#run_write` with its `pack` key; `help/loop.md`; each landed at HEAD 418a4dfed
+- **hands-off** `TOOL-dIndexedDesign-11` — S7's `member` column and `derive_record_kind`'s `text`, the predicate that unit's `playbook-set` row declares so a set record is tagged with no Serves line
 - **hands-off** external — dScopedBuild builds a playbook's pieces as units, the recipe half gap-flow-17 names
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 16, each a scope item of that batch unit
 
@@ -166,6 +181,7 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 | `playbook` | registry row, node `record-kind.playbook` | none |
 | `repeat-playbook`, `repeat-not-playbook` | fixture plants of `placement.py` | none |
 | `design` | value of the manifest key `pack` | none |
+| `member` | registry column, `{ lines, not }`, S7 | none |
 
 ### Files touched (estimate)
 
@@ -178,6 +194,10 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 - `tools/gate-legs.json`: the render of S5, never the edit
 - `tools/unattended/PLAYBOOK-TEMPLATE.template.md` and its render `memory/guides/PLAYBOOK-TEMPLATE.md`: S6
 - `tools/unattended/check-playbook.test.sh` and `tools/unattended/unattended.test.sh`: the arms of §7
+- `tools/memory-tree/record_kinds.py`: S7's `derive_record_kind`, `check_row`, `LATER_COLUMNS` and docstring
+- `tools/memory-tree/README.md`: S7's column sentence
+- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION` only
+- `tools/playbook/record_extract.py`: S7's `text` at its `derive_record_kind` call
 
 ### Alternatives rejected
 
@@ -232,22 +252,31 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
   `record.playbook`, home `**/*.md`, form `header`, check `playbook validity gate` and its purpose,
   and exits 0.
   Red when: the row lacks a column TOOL-dTotalRecall-16 or -18 requires, or names no leg.
-  fixture: the registry is TOOL-dTotalRecall-1's, absent at base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`, landed at HEAD 418a4dfed.
 - **AC7** — When `python placement.py --fixture --plant repeat-not-playbook` places a `repeat` whose
   `playbook:` names `README.md` and runs `check`, it exits 1 printing `placement: refused — repeat ·`
   and `no step_selector line`; `--plant repeat-playbook`, naming the fixture playbook, passes.
   Red when: a `repeat` naming a path no playbook record holds passes the check.
-  fixture: `placement.py` is TOOL-dPlacedRequest-4's, absent at base until it lands.
+  fixture: `tools/loop/placement.py`, landed at HEAD 418a4dfed.
 - **AC8** — When `grep -c 'record-kind.playbook' loop.md` runs in `help/`, it prints at least 1.
   Red when: the page still says a `repeat` routes by a bare path until the kind lands.
-  fixture: the page is TOOL-dDeclaredLoop-1's, absent at base.
+  fixture: `help/loop.md`, landed at HEAD 418a4dfed.
 - **AC9** — When `python -c "import json, sys; print(sorted(l['name'] for l in json.load(open(sys.argv[1], encoding='utf-8')) if l.get('pack') == 'design'))" tools/gate-legs.json`
   runs at the pass tip, it prints a list holding `playbook validity gate`.
   Red when: the pack is spelled through `chunk` or the leg carries no `pack`.
+- **AC10** — When `python -c` calls `derive_record_kind` from `tools/memory-tree/record_kinds.py` with
+  the written kind None, the registry's rows and each tracked `*.md` path with its text, it returns the
+  `playbook` row for exactly the paths `bash tools/unattended/check-playbook.sh` counts, among them
+  `tools/unattended/playbook.fixture.md`, and None for `memory/guides/PLAYBOOK-TEMPLATE.md`,
+  `tools/unattended/playbook.fixture.template.md` and `README.md`; a record carrying a Serves line keeps
+  its Serves kind's row. With the row's `member` staged to `lines = ["^no-such-line"]`, the fixture
+  returns None. `python tools/memory-tree/record_kinds.py --check` exits 0.
+  Red when: a playbook with no Serves line is tagged no kind, a template is tagged `playbook`, or the
+  declared predicate and `check_is_playbook` select different populations.
 
 ## 7. Gates
 
-`playbook validity gate` · `unattended kit gate` · `unattended skill wiring` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`playbook validity gate` · `unattended kit gate` · `unattended skill wiring` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `record-kinds` · `tags (the resolver's checks)` · `kit version markers` · `branch-guard self-test`
 
 New arm: tools/unattended/check-playbook.test.sh · covers AC1 AC2 AC3 AC4 · the `--resolve` cases over the suite's scratch tree, its failing case staged by `check_is_playbook` admitting a `*.template.md` · none
 New arm: tools/unattended/unattended.test.sh · covers AC5 · the recipe preflight case with a README naming the canon template, staged by the preflight testing only for a `toml` fence · none
@@ -262,19 +291,11 @@ New arm: tools/unattended/unattended.test.sh · covers AC5 · the recipe preflig
   home only admits, so a home matching many paths misgrades nothing, since the registry grades no
   `header` row's fields (TOOL-dTotalRecall-1 §4 "Data model"), and every path recipe mode and the
   `repeat` route already follow, each resolved through S2, stays a record of the kind. The registry's
-  classifier does not decide it: TOOL-dTotalRecall-42 S5's `derive_record_kind` returns a row only for
-  a record's `**Serves:**` kind, TOOL-dTotalRecall-53 S21 passes it the kind `read_bindings`
-  classified, and TOOL-dTotalRecall-43 S13 makes it the `record` extractor's sole classifier; a
-  playbook carries no Serves line, so it is registered but not tagged `record.playbook` by that
-  extractor until dTotalRecall classifies a kind without a Serves line. That is the ask this build's
-  run files in dTotalRecall's `BACKLOG.md`, its row text: "THE RECORD EXTRACTOR TAGS NO KIND WITHOUT A
-  SERVES LINE. TOOL-dTotalRecall-42 S5's `derive_record_kind` returns a row only for a record's Serves
-  kind and TOOL-dTotalRecall-43 S13 makes it the `record` extractor's sole classifier, so
-  TOOL-dIndexedDesign-10's `playbook` and TOOL-dIndexedDesign-11's `playbook-set`, registered kinds
-  whose records carry no `**Serves:**` line, are never tagged · accept `derive_record_kind` classifies
-  a record under a registered row with no Serves membership by a predicate that row declares, seen on
-  `tools/unattended/playbook.fixture.md` tagged `record.playbook` and
-  `tools/unattended/fixture-records/set-dScriptedRepeat.md` tagged `record.playbook-set`". (b) fails AC1, the kit's own
+  classifier does not decide it at HEAD 418a4dfed: `tools/memory-tree/record_kinds.py#derive_record_kind`
+  returns None where the written kind is None, and a playbook carries no Serves line, so it is
+  registered but not tagged `record.playbook`. The ask this fork once named for dTotalRecall, never
+  filed, is withdrawn: this unit builds the row-declared predicate itself as S7, and
+  TOOL-dIndexedDesign-11's `playbook-set` row consumes it. (b) fails AC1, the kit's own
   fixture sitting outside it, and breaks every adopter's README `playbook:` value; (c) puts a per-repo
   conf value where the registry holds a literal glob (TOOL-dTotalRecall-18 §4 "Columns"), and nothing
   applies that glob today. widens: none · relaxes: none
@@ -302,6 +323,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC5 · the recipe preflig
   falls from 198 bytes to 114, under TOOL-dTotalRecall-16 S1's 120-byte cap, keeping the canon, its
   declaration block and its two followers, no AC quoting it, and by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 S1, S4, S5, S7 · §3 Edges · §4 Inventory, Files touched · §6 AC6 to AC8, AC10 · §7 · §8 F1 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind`, `tools/loop/placement.py`, `help/loop.md` and `tools/run-gates/leg_factory.py#run_write` and drop the wait, and F1's ask is withdrawn as S7 adds the row-declared `member` predicate to `tools/memory-tree/record_kinds.py#derive_record_kind`, consumed by TOOL-dIndexedDesign-11, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 15, 16, 18.
 
 ## 10. Reuse audit
 

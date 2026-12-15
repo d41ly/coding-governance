@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-48 — the TypeScript tokenizer emits string literal text behind an opt-in keyword, so the JavaScript reader reads argv arrays
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 21 · advances TOOL-dRankedPlan-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -60,7 +60,7 @@ points `read_js_callers` at it. It repairs `TOOL-dRankedPlan-45`, so it sits one
 ### Edges
 
 - **consumes-from** `TOOL-dRankedPlan-45` — S16's `read_js_callers` reading and the `caller-js-argv` plant, whose source of element text S3 restates; without them there is no JavaScript reader to feed
-- **consumes-from** external — dTotalRecall's `tools/lib/extract_code.py`, its `scan_ts_tokens` and its parity row (TOOL-dTotalRecall-13 S1, S3), built before this build run
+- **consumes-from** external — dTotalRecall's `tools/lib/extract_code.py#scan_ts_tokens` and its parity row (TOOL-dTotalRecall-13 S1, S3), landed and serving at HEAD, so nothing waits
 - **hands-off** `TOOL-dRankedPlan-60` — S1's `str` tokens and S3's array elements, over which that unit resolves a same-file binding (spec audit of units 46 to 52, id 31)
 - **hands-off** `TOOL-dRankedPlan-62` — §4's probe and §7, which that unit's items for findings 11 and 24 correct; carry S6 and S20 of that unit into this unit's pass (spec audit of units 46 to 52)
 - **hands-off** `TOOL-dRankedPlan-68` — S3's `scan_ts_tokens(text, strs=True)` call and S1's clause that `read_js_callers` passes no facts, which that unit supersedes by passing `conts` and `lits` (spec audit of units 63 to 67, id 1)
@@ -168,6 +168,7 @@ none
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-60`, the hands-off edge to `TOOL-dRankedPlan-62`, each the reciprocal of that promoted unit's own edge (spec audit of units 46 to 52, `reviews/2026-10-27-review-TOOL-dRankedPlan-46-spec-audit.md`); no other section moves.
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-68`, the hands-off edge to `TOOL-dRankedPlan-69`, each the reciprocal of that promoted unit's own edge (spec audit of units 63 to 67, `reviews/2026-10-27-review-TOOL-dRankedPlan-63-spec-audit.md`); no other section moves.
 - rev-4 · 2026-12-03 · §4 · §7 · §10 · `scan_ts_tokens` is cited by symbol in `tools/lib/extract_code.py`; the fourth landed copy is the playbook kit's `tools/playbook/extract_code.py`, no memory-tree copy existing, in Evidence and Files touched, S2's five standing; two guarded legs that `tools/lexicon/extract_code.py` trips join the leg line, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-15-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 58, 59.
+- rev-5 · 2026-12-04 · §3 · the consumes-from edge on dTotalRecall is re-cited to the landed `tools/lib/extract_code.py#scan_ts_tokens`, and its wait on that build's run is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 19.
 
 ## 10. Reuse audit
 

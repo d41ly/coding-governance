@@ -82,7 +82,7 @@ esac
 # no key at all, which the bar reads as a probe that could not answer rather than as a clean set.
 OFFENDERS=0; OFFENDER_KEYS=""
 if [ "${1:-}" = "--offenders" ]; then OFFENDERS=1; exec 3>&1 1>/dev/null; fi
-KIT_MEMORY_TREE_VERSION=2.191   # gov:kit memory-tree@2.191 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
+KIT_MEMORY_TREE_VERSION=2.192   # gov:kit memory-tree@2.192 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
 ROOT="$(git rev-parse --show-toplevel)" || exit 2
 cd "$ROOT" || exit 2
 MEMORY_ROOT=memory
@@ -2348,7 +2348,7 @@ fi
 # a reuse scout record's citation instead. With the file at HEAD there is no cutoff yet; with it absent
 # and no deletion in history every spec is past it. A shallow clone cannot see the deletion, so the
 # derivation is skipped with one announce line and the arm grades as before, as the base arm below does.
-c12_lcut=""
+c12_lcut=""; c12_lside=""
 if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ] \
    && ! git ls-tree -r --name-only HEAD 2>/dev/null | grep -q '/reuse_lookup\.py$'; then
   if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
@@ -2356,6 +2356,16 @@ if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ] \
   else
     c12_lcut=$(git log -1 --diff-filter=D --format=%cs -- '*/reuse_lookup.py' 2>/dev/null || true)
     c12_lcut=${c12_lcut:-0000-00-00}
+    # A spec ADDED by a commit the deletion is no ancestor of was written where the lookup still served:
+    # a branch cut before the deletion and merged after it, so a date alone cannot place it. Its lookup
+    # citation still buys the probe half; MERGE_HEAD counts while a merge is being committed.
+    c12_ldel=$(git log -1 --diff-filter=D --format=%H -- '*/reuse_lookup.py' 2>/dev/null || true)
+    c12_tips=HEAD; git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 && c12_tips='HEAD MERGE_HEAD'
+    # shellcheck disable=SC2086  # c12_tips is two fixed words
+    [ -z "$c12_ldel" ] || c12_lside=$(comm -23 \
+      <(git log --format= --name-only --diff-filter=A $c12_tips "^$c12_ldel" -- "$M/builds/*/spec/*" 2>/dev/null | sort -u) \
+      <(git log --format= --name-only --diff-filter=A --ancestry-path "$c12_ldel..HEAD" -- "$M/builds/*/spec/*" 2>/dev/null | sort -u) \
+      | tr '\n' ' ')
   fi
 fi
 bad12_raw=""
@@ -2365,7 +2375,7 @@ if [ -n "$c12_sel" ]; then
 # portability would have to be argued rather than read. Interval expressions are spelled out
 # character by character for the same reason: on a build that does not honour `{8}` the header regex
 # would demand those literal bytes and never match, redding every post-cutoff spec.
-bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
+bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
   # ---- The §8 grammar, ONCE for this program (TOOL-dDerivedDocket-31): the documented mark, the
   # ---- F-item opener, and a span resolved by its own mark. Removing code spans and double-quoted
   # ---- spans only DELETES text, so a stray delimiter pairing with a later one can hide a real mark,
@@ -3186,7 +3196,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       hasT = (index(s10, "recall terms") > 0 || index(s10, "--terms") > 0)
       # ---- PAST THE LOOKUP CUTOFF (TOOL-dLinkedLibrary-3 S2) the name of the retired lookup buys
       # ---- nothing, and a citation of a reuse scout record buys the probe half in its place.
-      pastL = (lcut != "" && fdate >= lcut)
+      pastL = (lcut != "" && fdate >= lcut && index(lside, " " f " ") == 0)
       hasP = ((pastL ? index(s10p, "-reuse-scout") > 0 \
                      : (index(s10p, "reuse_lookup") > 0 || index(s10p, "reuse-lookup") > 0)) \
               || index(s10p, "no existing seam") > 0 || index(s10p, "no seam fits") > 0 \

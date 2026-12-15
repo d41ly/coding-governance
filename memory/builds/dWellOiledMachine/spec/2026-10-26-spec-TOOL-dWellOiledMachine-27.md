@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-27 — intake for a prompt that reaches no owner session: the mailbox and cadence origins, only owner origin ratifying, and the interim roots drained
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 41 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0305@f0329aee whole
 
@@ -198,12 +198,14 @@ repository with planted bindings, mail rows and request refs.
   `intake.py ratifies` prints `does not ratify · mailbox`, and `placement.py check` over a `new`
   placement for it prints `placement: refused — new · intake mailbox does not ratify`, while a
   `breakpoint` placement passes.
-  fixture: needs TOOL-dPlacedRequest-4's `placement.py`, specced and unbuilt at this base.
+  fixture: TOOL-dPlacedRequest-4's check serves at HEAD `418a4dfed` as `check_placement` in
+  `tools/loop/placement.py`, and the case runs against it.
   Red when: the act's proposal is placed `new`.
 - **AC4** — When `--case drain` plants two build READMEs without `Caused-by`, one `opened` the day
   before `root-until` and one on it, `check_causes` passes the first and reds the second; a third
   opened on it with `**Caused-by:** <a planted intake key>` passes.
-  fixture: needs TOOL-dTotalRecall-19's `record_causes.py`, specced and unbuilt at this base.
+  fixture: TOOL-dTotalRecall-19's check serves at HEAD `418a4dfed` as `check_causes` in
+  `tools/memory-tree/record_causes.py`, and the case runs against it.
   Red when: a record before the date turns red, or one on it passes with no cause.
 - **AC5** — When `grep -n -A4 'class = "intake-key"' namespaces.toml` runs over the namespace
   registry, it prints the row with `intake:KEY_RE` and `intake:print_keys`, and `python intake.py
@@ -271,6 +273,10 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC5 · each fixture case, s
   `check_cause_target` admits two classes only (F5); §7 gains the driver, scratch-guard and
   tier2-review legs, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 34, 35, 36, 37.
+- rev-4 · 2026-12-04 · §6 AC3, AC4 · each fixture's wait on an unbuilt check is dropped and re-cited to
+  `tools/loop/placement.py#check_placement` and `tools/memory-tree/record_causes.py#check_causes`, by the
+  brief 2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 21, 22.
 
 ## 10. Reuse audit
 

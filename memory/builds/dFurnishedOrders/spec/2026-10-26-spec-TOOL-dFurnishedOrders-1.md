@@ -19,6 +19,7 @@
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | — |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-reground-returns.md) | research | — |
 | [2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck.md) | research | — |
+| [2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md](../build/2026-12-04-build-TOOL-dFurnishedOrders-1-askfold.md) | research | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-1-spec-writer.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-2-reuse-scout.md) | journal | — |

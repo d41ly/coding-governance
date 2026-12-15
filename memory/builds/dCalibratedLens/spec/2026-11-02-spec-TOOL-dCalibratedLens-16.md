@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-16 — the stall and loop classes trended per scenario, item and rule, and their bounds re-derived once 30 builds have run under them
 
-**Status:** DEFERRED · rev-5 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 9 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-6 · 2026-11-04 · node a · Tier-2 · base 8bec4cef · streams tooling · order 9 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0473@17126ed2 whole
 
@@ -122,13 +122,30 @@ each bound through the build's measured-value factory, proposing every movement 
 - **S9** — The docs: `help/loop.md` gains a section "Stalls and loops, trended": the classes, the
   tuple, the not-trended list and why, the bounds and each one's evidence, and the 30-build floor.
   Observed by AC11.
+- **S10** — The two classes kept and written (§8 F1; this unit builds what ask
+  TOOL-dWellOiledMachine-129 asked). `JOURNAL_CLASSES` in `tools/runtime/journal.py`
+  (TOOL-dWellOiledMachine-16 S3) keeps `budget-spent` and `deadline-passed`, which
+  TOOL-dWellOiledMachine-79 S12 leaves out as written by no unit; this unit re-adds both and writes each.
+  `budget-spent`: when `tools/loop/budget.py#record_draw` returns `exhausted` (TOOL-dDeclaredLoop-30
+  S3), the loop kit runs `python <runtime kit>/journal.py write budget-spent <key> build=<slug>
+  item=<item>`, the writer TOOL-dWellOiledMachine-16 S4 gives a caller outside the runtime kit, the kit
+  found through the inline `resolve_kit_dir`; `<key>` is `act=<GOV_ACT>` where the environment carries
+  `GOV_ACT` (TOOL-dWellOiledMachine-6 S4), else `session=<GOV_SESSION_ID>`; with neither key, or no
+  runtime kit, no line is written and one stderr line `budget — journal · <why>` prints, and the
+  draw's answer is unchanged. `deadline-passed`: in `sweep_waits` (TOOL-dWellOiledMachine-18 S5), the
+  sweep that wins a wait's raise past its deadline, a wait TOOL-dWellOiledMachine-47 declares among
+  them, writes one line through `write_journal_line`, `act=` the wait's record where it is an act id
+  and `session=` otherwise, with `wait=<kind>` and `key=<the deadline's catalogue key>`, a `key` column
+  each `WAIT_KINDS` row gains (`runtime.hold-ceiling` for `limit-hold`). `help/runtime.md`'s journal
+  section names both classes and their writers. The build run closes ask row
+  TOOL-dWellOiledMachine-129 when this unit lands. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
 - Any detector, deadline or breaker: TOOL-dWellOiledMachine-46, -47 and -49 produce the lines and
   TOOL-dWellOiledMachine-50 the cycle owner items; this unit reads them and decides nothing (rule 11).
-- `budget-spent` and `deadline-passed`, two of the three classes TOOL-dWellOiledMachine-79 S12 drops:
-  their writers are §8 F1's ask, TOOL-dWellOiledMachine-129, filed on dWellOiledMachine; the third, `cycle`, is read from its
+- Any writer of a stall or loop class but S10's two: `budget-spent` and `deadline-passed`, two of the
+  three classes TOOL-dWellOiledMachine-79 S12 drops, are S10's; the third, `cycle`, is read from its
   owner item (S3). This unit refuses while the clause's six are not all trended.
 - Another node's journal and progress ledger: a node cannot see them, as `review.loop.catch-source`
   records for catches (v2:1345). Each build's node-local rows are kept by the review on the node that
@@ -140,14 +157,15 @@ each bound through the build's measured-value factory, proposing every movement 
   progress ledger), -48 and -50 (the cycle owner item), KICK-dKeptSession-5 (`--mail read`),
   TOOL-dDeclaredLoop-3, -27 and -30 (transitions, the scenario field, the draws),
   TOOL-dTotalRecall-9 (`record find`, `record show`), TOOL-dDeclaredLoop-2 (`policy_edit.py`),
-  TOOL-dCalibratedLens-3 and -4, and §8 F1's ask, filed as TOOL-dWellOiledMachine-129 in
-  `memory/builds/dWellOiledMachine/BACKLOG.md`.
+  TOOL-dCalibratedLens-3 and -4, and TOOL-dWellOiledMachine-18 (`sweep_waits`, `WAIT_KINDS`), which
+  S10 extends.
 
 ### Edges
 
 - **consumes-from** `TOOL-dCalibratedLens-4` — `derive_measured_value` and `render_measured_proposal` in `tools/loop/measure.py`, the factory and the proposal every bound goes through
 - **consumes-from** `TOOL-dCalibratedLens-3` — `tools/loop/loop_review.py`, its `gather`, `record` and `file` verbs and the `loop-review` record kind, which carry S6's and S7's fields and S8's proposals
 - **consumes-from** external — TOOL-dWellOiledMachine-16's `JOURNAL_CLASSES` and `journal.py`, -32's act record, -46's progress ledger; TOOL-dDeclaredLoop-3's `read_transitions`, -27's scenario field, -30's draw rows and `budget_state`; TOOL-dTotalRecall-9's `record find` and `record show`; the runlog kit's `journal` verb and the policy kit's `policy.py get --rev`, landed
+- **consumes-from** external — TOOL-dWellOiledMachine-18's `sweep_waits` and `WAIT_KINDS`, -6's `GOV_ACT` and -16's `journal.py write`, and the landed `tools/loop/budget.py#record_draw`, which S10 extends to write the two classes
 - **consumes-from** `TOOL-dCalibratedLens-9` — `ledgers.py acts --build` and `read_runtime_journal`, the act read S4 maps acts through and the journal read S3 filters (ids 50, 31)
 - **hands-off** `TOOL-dCalibratedLens-30` — `read_journal_lines` under the walk's window and the `BOUND_EVIDENCE` rows, which the minors batch's `at-year-back` and `bounds-default` arms run (ids 6, 18)
 
@@ -158,7 +176,10 @@ each bound through the build's measured-value factory, proposing every movement 
 - TOOL-dWellOiledMachine-16 S3 declares `JOURNAL_CLASSES` with all six of the clause's classes, and
   TOOL-dWellOiledMachine-79 S12 drops `budget-spent`, `deadline-passed` and `cycle` from it "which no
   unit writes", so at that build's close three of the clause's classes cannot be journaled (§8 F1);
-  TOOL-dWellOiledMachine-50 §3 writes no `cycle` line, its owner item being the cycle's record.
+  TOOL-dWellOiledMachine-50 §3 writes no `cycle` line, its owner item being the cycle's record. S10
+  re-adds and writes the other two. At `418a4dfed` neither `JOURNAL_CLASSES` nor `write_journal_line`
+  is in a tracked file (`tools/runtime/` is untracked), and `tools/loop/budget.py#record_draw` answers
+  `exhausted` writing nothing.
 - `runlog.py journal --producer <p>` prints a producer file's lines as JSON through `read_journal`
   (`tools/runlog/runlog.py:151-193`); its `--producer` choices are `PRODUCER_FILES`, which gains
   `runtime` inside the shared block (TOOL-dWellOiledMachine-16 S3).
@@ -205,14 +226,17 @@ bounds — flow.wait-ceiling · no evidence source
 | `classes` | CLI verb of `tools/runtime/journal.py` | none |
 | `stall-trend`, `bound-evidence` | `loop-review` record fields | none |
 | `stall trend —`, `bounds —` | output lines | none |
+| `budget — journal` | `budget.py`'s stderr line with no journal key or runtime kit (S10) | none |
+| `wait=`, `key=` | fields of a `deadline-passed` line (S10) | none |
+| `key` | column of a `WAIT_KINDS` row (S10) | none |
 
 Each function name was asked of `python tools/lexicon/lexicon.py --suggest <name> --as py.function`
 and printed OK.
 
 ### Waits on
 
-**Waits on:** TOOL-dWellOiledMachine-6, -16, -32, -46, -48 and -50; KICK-dKeptSession-5; TOOL-dDeclaredLoop-2, -3, -27 and -30;
-TOOL-dTotalRecall-9; TOOL-dCalibratedLens-3 and -4; and TOOL-dWellOiledMachine-129 (§8 F1).
+**Waits on:** TOOL-dWellOiledMachine-6, -16, -18, -32, -46, -48 and -50; KICK-dKeptSession-5; TOOL-dDeclaredLoop-2, -3, -27 and -30;
+TOOL-dTotalRecall-9; and TOOL-dCalibratedLens-3 and -4. The two classes' writers are S10's (§8 F1).
 
 ### Migration
 
@@ -265,6 +289,11 @@ names; the unit it names owns the finding and its proof.
 - `tools/loop/measure.py` — S2 to S5, S7, S8 and the fixture plants
 - `tools/loop/loop_review.py` — the step in `gather`, S6's and S7's fields in `record`
 - `help/loop.md` — S9
+- `tools/runtime/journal.py` — S10, the two classes in `JOURNAL_CLASSES`
+- `tools/runtime/waits.py` — S10, the `deadline-passed` line in `sweep_waits` and the `key` column of `WAIT_KINDS`
+- `tools/runtime/waits_fixture.py` — S10's case (§7)
+- `tools/loop/budget.py` — S10, the `budget-spent` line at `exhausted`, and its `--selftest` case
+- `help/runtime.md` — S10, the two classes and their writers
 
 ### Alternatives rejected
 
@@ -366,13 +395,26 @@ names; the unit it names owns the finding and its proof.
   fixture transitions naming build `tA` at `scenario.feature`, with no `cycle` journal line, the step
   prints `cycle · scenario.feature · - · - · 1` and `check_trend_classes` exits 0.
   Red when: the owner item is not counted, or `cycle` is refused while its owner item is read.
+- **AC13** — When `python journal.py classes` runs from the runtime kit directory, its lines hold
+  `budget-spent` and `deadline-passed`; when `python tools/loop/budget.py --selftest` runs, its case
+  drawing a planted build past its total with `GOV_ACT=act-0123456789ab` set and a runtime kit beside
+  the loop kit sees the draw answer `exhausted` and the journal's last line carry
+  `class=budget-spent` and `act=act-0123456789ab`, and its case with neither `GOV_ACT` nor
+  `GOV_SESSION_ID` set sees no line and the stderr line `budget — journal ·`; and when `python
+  waits_fixture.py --case deadline-journal` runs from the runtime kit directory, a planted `limit-hold`
+  wait raised past its deadline writes one line carrying `class=deadline-passed`, its act,
+  `wait=limit-hold` and `key=runtime.hold-ceiling`, and a second sweep writes none.
+  Red when: an exhausted draw or a raised wait writes no line, a line carries neither `act=` nor
+  `session=`, or the deadline's key is not named.
 
 ## 7. Gates
 
-`docs` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`docs` · `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `loop budget fixtures`
 
 New arm: tools/loop/measure.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC10 AC12 · the plants of §6, staged against a typed trended set, a trender that drops one class, a scenario read after the line, a `+`-joined scenario split per member, a bound counted over builds under another value, a `--rev` read at a record's latest commit rather than the one that added the row, a late patch draw read from a kept row, a `check_trend_classes` with the clause-six check removed, and a step that writes the policy file · none
 New arm: tools/runtime/selftest.py · covers AC1 · a case comparing the `classes` verb with the tuple, staged against a verb that skips a member · none
+New arm: tools/loop/budget.py · covers AC13 · the exhausted draw journaled under `GOV_ACT` and left unjournaled with no key, staged red by a `record_draw` that writes no line · none
+New arm: tools/runtime/waits_fixture.py · covers AC13 · the `deadline-journal` case, one raised `limit-hold` wait and a second sweep, staged red by a sweep that writes no line · none
 
 ## 8. Open questions
 
@@ -385,15 +427,14 @@ New arm: tools/runtime/selftest.py · covers AC1 · a case comparing the `classe
   source and the both-ways check meaningful, but TOOL-dWellOiledMachine-50 §3 refuses a `cycle` line
   ("No journal line: a node-tick sweep carries neither the `act` nor the `session` key
   TOOL-dWellOiledMachine-16 S3 requires; the owner item is the cycle's record"). Rung 3. RESOLVED
-  (agent, 2026-11-03, delegated): (b) for `cycle` alone, read from its owner item (S3), and (a) for the
-  other two, filed as TOOL-dWellOiledMachine-129 in `memory/builds/dWellOiledMachine/BACKLOG.md` · TWO STALL AND
-  LOOP CLASSES HAVE NO WRITER. cl-dClosedLoop-0473 trends the classes Runtime journals, a budget spent, a deadline
-  passed and a cycle across builds among them (stall-and-loop rule 11), and TOOL-dWellOiledMachine-79
-  S12 drops `budget-spent` and `deadline-passed` from `JOURNAL_CLASSES` as written by no unit
-  · accept `JOURNAL_CLASSES` keeps the two and each is journaled through `write_journal_line`:
-  `budget-spent` when `record_draw` returns `exhausted` (TOOL-dDeclaredLoop-30 S3) and `deadline-passed`
-  when a wait TOOL-dWellOiledMachine-47 holds reaches its deadline, naming the deadline's key, each
-  line keyed `act=` or `session=`, seen on a fixture writing one line of each. Build-run precondition.
+  (agent, 2026-12-04, delegated): (b) for `cycle` alone, read from its owner item (S3); for the other
+  two, by the owner's request of 2026-12-04 that each build build its asks in its own units, this unit
+  keeps and writes them, S10. Ask TOOL-dWellOiledMachine-129, TWO STALL AND LOOP CLASSES HAVE NO WRITER,
+  is withdrawn: this unit builds it, S10, and the build run closes its row when this unit lands. Its
+  accept is AC13's source: "`JOURNAL_CLASSES` keeps the two and each is journaled through
+  `write_journal_line`: `budget-spent` when `record_draw` returns `exhausted` (TOOL-dDeclaredLoop-30 S3)
+  and `deadline-passed` when a wait TOOL-dWellOiledMachine-47 holds reaches its deadline, naming the
+  deadline's key, each line keyed `act=` or `session=`, seen on a fixture writing one line of each".
   widens: none · relaxes: none
 - **F2 — Which classes does the trend cover, and how is one left out?** (a) The tuple less a declared
   `NOT_TRENDED`, the clause's six refused if outside it; (b) the clause's six typed; (c) every class,
@@ -444,11 +485,18 @@ New arm: tools/runtime/selftest.py · covers AC1 · a case comparing the `classe
   `bounds-value-then-patch`; the example and AC3 spell dDeclaredLoop's `item.build.unit-pass`, by the
   brief prompts/2026-11-04-prompt-TOOL-dCalibratedLens-1-crosscheck-audit-disposal.md (review
   2026-11-04-review-TOOL-dCalibratedLens-1-crosscheck-spec-audit, items M3, M12, L2)
+- rev-6 · 2026-12-04 · §2 S10 §3 §4 AC13 §7 §8 F1 §10 · `budget-spent` and `deadline-passed` kept in
+  `JOURNAL_CLASSES` and written, at `record_draw`'s `exhausted` and at `sweep_waits`' raise, moved into
+  this unit as S10 with AC13, its arms and its leg, and ask TOOL-dWellOiledMachine-129 withdrawn, and a
+  line citation re-cited as a symbol, by the
+  brief 2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 16.
 
 ## 10. Reuse audit
 
-The seams extended: the runlog kit's `journal` verb (`tools/runlog/runlog.py:498`, `cmd_journal` at
-`:151`), the first reader of `point.journal-readers`, as the one route to the lines;
+S10 extends `tools/loop/budget.py#record_draw`'s `exhausted` return and the unbuilt
+`write_journal_line` of `tools/runtime/journal.py`, the seams the ask-fold record names, with
+TOOL-dWellOiledMachine-18's `sweep_waits`. The seams extended: the runlog kit's `journal` verb (`tools/runlog/runlog.py#cmd_journal`), the first reader of `point.journal-readers`, as the one route to the lines;
 TOOL-dWellOiledMachine-16's `journal.py`, gaining a `classes` verb beside `write` and `prune`;
 `read_transitions` of TOOL-dDeclaredLoop-3 and its scenario field; the draw rows `budget_state` reads;
 the act records through the memory door, the route `read_act_records` runs; the README's generated

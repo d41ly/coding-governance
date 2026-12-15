@@ -244,7 +244,7 @@
 
 | Tag | Machine/user | Primary tree | Worktree root | Variances |
 |-----|--------------|--------------|---------------|-----------|
-| `a` | `daily-agent @ COMPEETO-AGENT` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | Windows + Git-Bash, so give `git -C` forward-slash paths |
+| `a` | `daily-agent @ DESKTOP-V6FBSJD` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | Windows + Git-Bash, so give `git -C` forward-slash paths |
 | `b` | `agent5 @ DESKTOP-3J1O6CD` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | none recorded |
 | `c` | `agent-0 @ DESKTOP-8BKM8GN` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | none recorded |
 | `d` | `d41ly` | `C:/projects/coding-governance` | `C:/projects/coding-governance/.claude/worktrees` | none recorded |

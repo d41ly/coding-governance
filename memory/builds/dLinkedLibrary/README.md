@@ -205,7 +205,7 @@ ids TOOL-dLinkedLibrary-122 TOOL-dLinkedLibrary-123 TOOL-dLinkedLibrary-124 TOOL
 | [TOOL-dLinkedLibrary-102 — the spec audit of units 92 to 96: its medium and low findings, batched](spec/2026-10-27-spec-TOOL-dLinkedLibrary-102.md) | 39 | 2 | CLOSED | rev-2 | 2026-12-14 |
 <!-- /gen:build-units -->
 
-Records: 892 bound to this build, across 4 record folder(s).
+Records: 896 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -302,7 +302,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 <!-- gen:build-edges -->
 
 - **Parent builds:** [dTotalRecall](../dTotalRecall/README.md)
-- **Child builds:** [dIndexedDesign](../dIndexedDesign/README.md), [dMindYourWords](../dMindYourWords/README.md), [dShippedRelease](../dShippedRelease/README.md)
+- **Child builds:** [dFurnishedOrders](../dFurnishedOrders/README.md), [dIndexedDesign](../dIndexedDesign/README.md), [dMindYourWords](../dMindYourWords/README.md), [dShippedRelease](../dShippedRelease/README.md)
 <!-- /gen:build-edges -->
 
 <!-- gen:build-routes -->
@@ -311,13 +311,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 500 more under prompts/ |
+| briefs | `2026-12-14-prompt-TOOL-dLinkedLibrary-99-rev2-brief.md`, `2026-12-14-prompt-TOOL-dLinkedLibrary-99-2-spec-writer.md` and 503 more under prompts/ |
 | reviews | `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md`, `2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md` (CLEAN WITH FIXES) and 8 more under reviews/ |
 | deviation | `2026-12-07-build-TOOL-dLinkedLibrary-14-deviation-1022.md`, `2026-12-05-build-TOOL-dLinkedLibrary-45-deviation-452.md` and 121 more under build/ |
 | override | `2026-12-08-build-TOOL-dLinkedLibrary-1-override-1.md` |
 | red-fix | `2026-12-15-build-TOOL-dLinkedLibrary-9-red-fix-48.md`, `2026-12-15-build-TOOL-dLinkedLibrary-8-red-fix-42.md` and 69 more under build/ |
 | widen | `2026-12-15-build-TOOL-dLinkedLibrary-53-widen-32.md`, `2026-12-15-build-TOOL-dLinkedLibrary-3-widen-39.md` and 37 more under build/ |
-| research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 48 more under build/ |
+| research | `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended.md`, `2026-12-06-build-TOOL-dLinkedLibrary-19-dossier-unattended-stops.md` and 49 more under build/ |
 | logs | `2026-12-14-build-TOOL-dLinkedLibrary-96-acceptance-ledger.md`, `2026-12-14-build-TOOL-dLinkedLibrary-95-acceptance-ledger.md` and 94 more under build/ |
 | open asks | `BACKLOG.md`, 23 open |
 | card ref | `refs/gov/builds/dLinkedLibrary/card` |

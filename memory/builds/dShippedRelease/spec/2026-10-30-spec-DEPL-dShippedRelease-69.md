@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-69 — a landing that closes by carry-forward hands its lease back, so a second run of one slug can acquire it
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 11 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 11 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -23,6 +23,10 @@ HIGH, item H13. Each mode of `--lease acquire` refuses a build-lease tombstone e
 spec run that walks to `deploy.unlease` leaves its slug unleasable, and one that skips the walk
 leaves a live lease past `--landed`.
 
+Since this unit already works the build lease's acquire and release, it also builds what
+DEPL-dShippedRelease-30's draw reads from the lease verb, the loop budget and placement, which that unit
+had asked of dDeclaredLoop and dPlacedRequest (S5 to S9).
+
 ## 2. Scope (IN)
 
 - **S1** — The test. `test_carry_forward_landing(slug, root)` in `tools/loop/deploy_items.py` is
@@ -34,11 +38,47 @@ leaves a live lease past `--landed`.
 - **S3** — The term. `check_unleased` accepts a released build lease when the test is true, and
   every other case as unit 4 S11 says. So such a run reaches `deploy.close`. Observed by AC2.
 - **S4** — The closing landing is unchanged: a tombstone, and AC8's refusal. Observed by AC3.
+- **S5** — The root a patch draws on. `resolve_budget_root(slug, root)` in `tools/loop/budget.py`, beside
+  `tools/loop/budget.py#derive_patch_origin`, which it extends: it reads `origin-slug` from
+  `tools/loop/claim.py#read_claim_body` for `refs/gov/claims/<slug>` and walks until a claim holds none,
+  falling back to the first `parents:` entry of the build's README where no claim exists, as
+  `derive_patch_origin` reads it. A build with no origin is its own root; a cycle, or more than 32 steps,
+  refuses naming the chain. `derive_patch_origin` answers the root that walk reaches from its first
+  parent, so `budget.py origin` and `record_draw`'s patch arm name the root and never a middle build.
+  Observed by AC4.
+- **S6** — The cause. `tools/loop/budget.py#CAUSES` gains `release-retry`, so `check_draw_cause` admits it
+  and the usage line lists it; every other cause, and the derived `patch:` cause, are unchanged. Observed
+  by AC5.
+- **S7** — The draw act. `unattended.sh --lease draw build <root> --row <row>`, an act of
+  `tools/unattended/unattended.sh#run_lease_verb`: this session, holding a draw's `held` hold on `<root>`'s
+  build lease, writes one record with status `landed` at the hold's epoch, parented on the hold, whose one
+  added body key `draw` holds `<row>`, so the append and the release are one commit and one push. It
+  refuses, writing nothing, a row outside `draw · <cause> · <item> · <spent>/<total>`, a lease this session
+  does not hold as a draw's hold, and any kind but `build`. `draw` joins the holder acts the no-session
+  refusal names (TOOL-dPlacedRequest-40) and the usage line at the script's head. Observed by AC6.
+- **S8** — `--for draw` over an absent ref. `--lease acquire build <slug> --for draw`, where the remote holds
+  no ref for that lease, on a slug whose README's `**Build status:**` line reads a token of
+  `tools/memory-tree/tree_lib.py#TERMINAL` at the advertised tip, creates the hold: `held`, parentless at
+  epoch 1, or at the newest commit's epoch plus one where this node's feed holds a tombstone for it, which
+  it takes as a present tombstone is taken. On a README that reads live it refuses, exit 1, naming the
+  status; with no README it refuses `no-root`, exit 2. Every other absent-ref acquire is unchanged.
+  Observed by AC7.
+- **S9** — A patch from a landing intake. The `patch` arm of `tools/loop/placement.py#check_disposition_fact`
+  admits a build not yet terminal when `python intake.py ratifies <key>`, found through the inline
+  `resolve_kit_dir`, prints `ratifies · landing` for the request, the origin DEPL-dShippedRelease-13 S12
+  builds. Every other origin, and an intake kit that does not resolve or answer, keeps the terminal
+  requirement, and a terminal build passes as before. Observed by AC8.
+
+S5, S6 and S7 build the deliverable of ask row DEPL-dShippedRelease-46, and S7, S8 and S9 that of ask row
+DEPL-dShippedRelease-47, both folded here from DEPL-dShippedRelease-30 §8 F5 and F6; the build run closes
+both rows when this unit lands.
 
 ## 3. Non-goals (OUT)
 
 - The `--settle` write and the `aborted` writes: unit 4's non-goal stands.
-- TOOL-dPlacedRequest-16's refusal set: read, not changed.
+- TOOL-dPlacedRequest-16's refusal set: read, not changed, beyond S8's absent-ref hold under `--for draw`.
+- The draw's route, its retries and its answers, and the patch filing: DEPL-dShippedRelease-30's, which
+  calls S5 to S9.
 
 ### Edges
 
@@ -47,6 +87,8 @@ leaves a live lease past `--landed`.
 - **hands-off** `DEPL-dShippedRelease-95` — S3's term, which that unit reads by epoch (review id 96)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 27, 50, 58, 60, 81, 100)
 - **consumes-from** `DEPL-dShippedRelease-50` — `read_build_rows` and the spec-run rule, whose region reader this unit shares and whose question it does not ask (review id 50)
+- **consumes-from** `DEPL-dShippedRelease-13` — S12's `landing` origin in intake.py, which S9's placement admits
+- **hands-off** `DEPL-dShippedRelease-30` — `resolve_budget_root`, `release-retry`, `--lease draw`, `--for draw` over an absent ref and the landing-origin patch admission, which its root draw and its filing call (the 2026-12-04 ask fold, rows 16 and 17)
 - **hands-off** `DEPL-dShippedRelease-123` — S2's hand-over, the record S4 reads (round-3 id 59)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 7, 58); this unit's pass mints `carry-forward --slug` beside `test_carry_forward_landing`
 
@@ -56,22 +98,39 @@ leaves a live lease past `--landed`.
 
 - TOOL-dPlacedRequest-16 S3 and S7: every mode refuses a tombstone except `--for draw`, and `--lease prune` refuses it (report id 75).
 - Report id 75 records that a hand-over alone leaves `deploy.close` held for ever, because `check_unleased` needs each lease terminal; S3 is that half.
+- At HEAD `418a4dfed`: `tools/loop/budget.py#CAUSES` holds no `release-retry` and no `resolve_budget_root`
+  exists; `tools/loop/budget.py#derive_patch_origin` answers a patch's first parent; `--for draw` is legal on
+  `acquire build` alone, the usage line names no `draw` act, and a create over an absent ref with a
+  tombstone in the feed is refused `tombstone`
+  (`tools/unattended/unattended.sh#run_lease_verb`); and `check_disposition_fact`'s `patch` arm requires a
+  terminal build whatever the request's origin.
 
 ### Inventory
 
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `test_carry_forward_landing` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
+| `resolve_budget_root` | function, `tools/loop/budget.py` | `py.function`, put to `--suggest` in the build pass |
+| `release-retry` | a member of `CAUSES` | none |
+| `--lease draw`, `--row` | an act of `--lease` and its flag | none |
+| `draw` | a lease record body key | none |
+| `patch-of-patch`, `release-retry-cause` | `budget.py --fixture` plants | none |
+| `patch-landing-origin` | a `placement.py --fixture` plant | none |
+| `lease-draw`, `draw-absent-ref` | `deploy_fixture.py` cases | none |
 
 ### Files touched (estimate)
 
-- `tools/unattended/unattended.sh`: S2
+- `tools/unattended/unattended.sh`: S2, S7, S8
 - `tools/loop/deploy_items.py`: S1, S3
+- `tools/loop/budget.py`: S5, S6
+- `tools/loop/placement.py`: S9
 - `tools/loop/deploy_fixture.py`: the cases of §6
 
 ## 5. Production-readiness checklist
 
-- security — N/A — no new write path, stored-content class, outbound call or automation surface.
+- security — S7 is a new write act on a lease ref: it writes only on a hold this session holds, through the
+  lease verb's compare-and-swap, and checks the row's grammar before any write. S9 loosens a refusal for a
+  ratified `landing` intake alone.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
@@ -93,12 +152,38 @@ leaves a live lease past `--landed`.
 - **AC3** — When `--case engine-unlease` closes a build with no `DEFERRED` row,
   `--lease acquire build fx` exits non-zero naming `tombstone`.
   Red when: a closed build can be re-leased, so the tombstone protects nothing.
+- **AC4** — When `python budget.py --fixture --plant patch-of-patch` plants a root, a patch of it and a
+  patch of that patch, each claim naming its origin, `python budget.py origin --build` of the last prints
+  the root, `resolve_budget_root` answers the root for all three, and a planted two-claim cycle refuses
+  naming both slugs.
+  Red when: a patch of a patch names the middle build, or a cycle walks on.
+- **AC5** — When `python budget.py --fixture --plant release-retry-cause` runs, `budget.py draw --cause
+  release-retry --item item.release.promote` writes one row with that cause, and `--cause no-such` still
+  refuses, its line listing `release-retry` in the closed set.
+  Red when: the cause is refused, or the closed set opens.
+- **AC6** — When `python deploy_fixture.py --case lease-draw` acquires `--for draw` over a planted
+  tombstone and runs `--lease draw build fx --row` with a well-formed row, it exits 0, `--lease status
+  build fx` reads `landed` at the hold's epoch, and the ref's tip is one commit past the hold, its body
+  holding the `draw` key; the same act from a second session, and a malformed row, each exit non-zero with
+  the tip unmoved.
+  Red when: the append and the release are two commits, or a session not holding the hold writes.
+- **AC7** — When `--case draw-absent-ref` acquires `--for draw` on a planted closed README with no lease
+  ref, it exits 0 and `--lease status build fx` reads `held` at epoch 1; on a live README it exits 1 naming
+  the status, and on a slug with no README it exits 2 naming `no-root`.
+  Red when: a closed root with no tombstone cannot be drawn on, or an unknown slug mints a lease.
+- **AC8** — When `python placement.py --fixture --plant patch-landing-origin` runs, a `patch` placement
+  naming a live build passes `check` where the request's intake ratifies `landing`, and is refused `not
+  terminal` where it ratifies `cadence`.
+  Red when: a landing-origin patch is refused on a live root, or another origin passes on a live build.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `loop budget fixtures` · `loop placement fixtures` · `unattended kit gate`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `engine-two-runs`, its failing case a tombstone written on a carry-forward · none
+New arm: tools/loop/deploy_fixture.py · covers AC6 AC7 · `lease-draw` and `draw-absent-ref`, its failing case a draw that writes the row and the release as two commits · none
+New arm: tools/loop/budget.py · covers AC4 AC5 · the `patch-of-patch` and `release-retry-cause` plants, its failing case a patch of a patch whose origin is the middle build · none
+New arm: tools/loop/placement.py · covers AC8 · the `patch-landing-origin` plant, its failing case a live build refused under a `landing` intake · none
 
 ## 8. Open questions
 
@@ -110,6 +195,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 50, 94, 95, 106); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 123, 125); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §1, §2, §3, §4, §5, §6, §7 · this unit becomes the home of DEPL-dShippedRelease-30's two asks: S5 to S9, AC4 to AC8, their names, files, legs and arms build `resolve_budget_root`, `release-retry`, `--lease draw`, `--for draw` over an absent ref and the landing-origin patch admission, and the Edges hand them to unit 30 and consume S12's `landing` origin from DEPL-dShippedRelease-13, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 16, 17.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-6 — the maintenance record and the run record written by the journal reader
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 2 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 2 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0447@d34b1bee whole
 **Carries:** node:item.maintain.record
@@ -37,11 +37,11 @@ instructs the agent to run its renderer (`tools/unattended/VERBS.template.md:908
 
 ## 2. Scope (IN)
 
-Build-run preconditions, each specced and unbuilt at base `f4597719`: TOOL-dTotalRecall-1 (the
-registry `tools/memory-tree/record-kinds.toml`, its factory `record_kinds.py new` and its `record-kinds`
-leg), TOOL-dWellOiledMachine-16 S7 (`point.journal-readers`, whose first reader is runlog) and
+Build-run preconditions, each specced and unbuilt at base `f4597719`: TOOL-dWellOiledMachine-16 S7 (`point.journal-readers`, whose first reader is runlog) and
 PLAY-dOrderedCharter-16 S1 (the point word `point.memory.record-home`). Each is of an ancestor build;
-the build run re-grounds on each and stops the unit when one is absent.
+the build run re-grounds on each and stops the unit when one is absent. TOOL-dTotalRecall-1 has landed
+the registry `tools/memory-tree/record-kinds.toml`, its factory `record_kinds.py new` and its leg
+`record-kinds` in `tools/gate-legs.json`, so this unit builds against them as landed.
 
 - **S1** — The key read. `read_run_record_policy(root)` in `tools/runlog/runlog.py` runs
   `<sys.executable> <policy kit>/policy.py get observability.run-record` in `root` as a bounded
@@ -138,7 +138,7 @@ the build run re-grounds on each and stops the unit when one is absent.
 - **hands-off** `TOOL-dTendedCadence-16` — `maintenance-record`, whose `unread-nodes:` lines carry the nodes a `lease-holder` run left unread
 - **hands-off** `TOOL-dTendedCadence-9` — `maintenance-record`, whose `retrofit-heat:` line carries the period's share
 - **hands-off** `TOOL-dTendedCadence-13` — `maintenance-record`, whose `security-head:` line carries the last reviewed head, the next review's base
-- **consumes-from** external — TOOL-dTotalRecall-1 (the registry, its factory and its `record-kinds` leg), TOOL-dWellOiledMachine-16 S7 (`point.journal-readers`) and PLAY-dOrderedCharter-16 S1 (`point.memory.record-home`), all DEFERRED at base and of ancestor builds
+- **consumes-from** external — TOOL-dTotalRecall-1 (the registry, its factory and its `record-kinds` leg, landed: `tools/memory-tree/record-kinds.toml`, `tools/gate-legs.json`), TOOL-dWellOiledMachine-16 S7 (`point.journal-readers`) and PLAY-dOrderedCharter-16 S1 (`point.memory.record-home`), the last two DEFERRED at base and of ancestor builds
 - **hands-off** `TOOL-dTendedCadence-35` — `maintenance.py`'s write-boundary key check, which that unit makes the five-family table (review id 1)
 - **hands-off** `TOOL-dTendedCadence-37` — `render_maintenance_record`'s `over-pin:` derivation, which that unit keys on the stdin `route` (review id 2)
 - **hands-off** `TOOL-dTendedCadence-43` — `read_newest_record`, the record's fields and `on-finding`, which that unit gives a run kind and a clearing record (review id 40)
@@ -353,10 +353,10 @@ re-graded: the new anomaly kinds are members added to a closed list, and a lande
 
 ## 7. Gates
 
-`runlog selftest` · `runlog record schema` · `runlog skill wiring` · `drift-audit selftest` · `drift-audit wiring` · `drift-audit records` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `unattended protocol size` · `kit/dogfood doc parity` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `policy check` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`runlog selftest` · `runlog record schema` · `runlog skill wiring` · `drift-audit selftest` · `drift-audit wiring` · `drift-audit records` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `unattended protocol size` · `kit/dogfood doc parity` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `pre-push run-log line` · `run-gates run-log line` · `policy fixtures` · `policy check` · `record-kinds` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
-The registry's own leg, `record-kinds` (TOOL-dTotalRecall-1 S3), grades S8's row once that build lands;
-it is not in the manifest at base, so it is named here in prose.
+The registry's own leg, `record-kinds` (`tools/gate-legs.json`, landed with TOOL-dTotalRecall-1 S3),
+grades S8's row; it is on the leg line above.
 
 New arm: tools/runlog/selftest.py · covers AC1 AC2 AC3 AC4 AC5 · fixtures planting each `observability.run-record` value on the clean landed run, one fixture per new `ANOMALY_KINDS` member, and a run whose closing END is removed · none
 New arm: tools/unattended/unattended.test.sh · covers AC6 · the post-dispatch arm's fixture drives `--landed` under `LANDER_MODE=primary` and asserts the staged record · none
@@ -412,6 +412,7 @@ New arm: tools/drift-audit/selftest.py · covers AC8 AC9 AC10 · a scratch repos
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 35, 37, 43, 48); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the promoted units of the round-1 spec audit of units 49 to 59 declare toward this unit (units 74); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains the three legs whose guards `tools/unattended/unattended.sh` trips, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dTendedCadence-5-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2, §3, §7 · the `record-kinds` leg re-cited to the landed leg in `tools/gate-legs.json` and put on the leg line, and TOOL-dTotalRecall-1's registry, factory and leg dropped from the waited preconditions as landed, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 9.
 
 ## 10. Reuse audit
 

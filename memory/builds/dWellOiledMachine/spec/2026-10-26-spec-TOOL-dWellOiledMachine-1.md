@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-1 — the platform spike, the runtime kit it founds, and the one act launcher
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 1 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0279@3b20f1d6 whole
 **Carries:** node:point.spawn-backends
@@ -25,6 +25,7 @@
 | [2026-10-28-build-TOOL-dWellOiledMachine-1-reground-returns.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-1-reground-returns.md) | research | — |
 | [2026-10-29-build-TOOL-dWellOiledMachine-1-deviation-13.md](../build/2026-10-29-build-TOOL-dWellOiledMachine-1-deviation-13.md) | deviation | — |
 | [2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck.md](../build/2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck.md) | research | — |
+| [2026-12-04-build-TOOL-dWellOiledMachine-1-askfold.md](../build/2026-12-04-build-TOOL-dWellOiledMachine-1-askfold.md) | research | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-3-reuse-scout.md) | journal | — |
@@ -49,6 +50,9 @@
 | [2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-a.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-a.md) | research | — |
 | [2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-b.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-asbuilt-crosscheck-b.md) | research | — |
 | [2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.md](../prompts/2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -78,11 +82,11 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   `tools/runtime/launch.py` returns `(argv, env, backend)` and starts nothing. `item` is the loop
   item's tag; `work_order` a mapping carrying `role`, `fan` (default 1), `schema` (a JSON Schema
   object) and `text`, and `script` for a Workflow act. dBoundRoles' work order renders `item`,
-  `inputs`, `allowance`, `return` and `witness` alone (TOOL-dBoundRoles-3 S2, S3;
+  `inputs`, `allowance`, `return` and `witness` alone at HEAD (TOOL-dBoundRoles-3 S2, S3;
   `tools/roles/roles_lib.py#WORK_ORDER_BLOCKS`), so `fan` is the
-  act's stage row's, read through the verb TOOL-dWellOiledMachine-43 §8 F3 asks for, beside the `cap`
-  TOOL-dWellOiledMachine-9 S5 reads the same way, and `script` comes from TOOL-dWellOiledMachine-7 §8
-  F5's pick; `harness` an adapter name, `claude-code`
+  act's stage row's, read through S11's `handoff.py stage-rows`, beside the `cap`
+  TOOL-dWellOiledMachine-9 S5 reads, and `script` is the work order's `### script` block, which S10
+  renders; `harness` an adapter name, `claude-code`
   the only one this unit launches, any other refused; `env` the caller's environment, returned as
   a copy. The argv is `claude -p <text> --output-format json --json-schema <schema JSON>`, plus
   `--agent <role>` under the `headless` backend, and never carries
@@ -156,6 +160,28 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
   clause naming the third kind, and S3 refuses an unregistered name by deny-by-default. The
   `[[point]]` row is written by TOOL-dWellOiledMachine-20, which creates the registry. Observed
   by AC6.
+- **S10** — The work order's `script` and `allow`, the one deliverable TOOL-dWellOiledMachine-7 §8
+  F3 and F5 read. An `[[item]]` row of the loop definition may carry `script`, the path from the
+  repository top of the harness script a Workflow act calls, and `allow`, a list of permission-rule
+  entries. `tools/loop/loop_lib.py#derive_composed_declaration` passes both through into the
+  declaration, and `#check_item_declarations` refuses a `script` that is not a non-empty string and
+  an `allow` that is not a list of non-empty strings. `tools/roles/handoff.py#render_work_order_blocks`
+  renders two more blocks after `### witness`, `### script` holding the path and `### allow` holding
+  one `- <entry>` line per entry, each `none` where the declaration carries none. The two heads are
+  `WORK_ORDER_LAUNCH_BLOCKS` in `tools/roles/roles_lib.py`, apart from `WORK_ORDER_BLOCKS`, so
+  `#check_handoff` keeps requiring the five blocks it requires today and a work order rendered before
+  this unit stays valid; a work order without the two reads `none` for both, which admits no
+  main-loop shell call. Both blocks take the frame slot `boundaries`, as `### allowance` does.
+  Observed by AC11.
+- **S11** — The stage rows, read by harness. `python tools/roles/handoff.py stage-rows <harness>`,
+  `print_stage_rows` beside `tools/roles/handoff.py#print_harness_args` and keyed as that verb is,
+  prints one line of sorted JSON: for each composed workflow whose harness path ends in the script
+  `<harness>`, its `name` mapped to its `driver` and its `stages`, each stage row's `key`, `role`,
+  `fan` and `cap` as `tools/roles/roles_lib.py#derive_stage_rows` answers them over
+  `#load_workflow_kinds`' defaults, in file order. A harness no workflow names exits 2 naming it. The
+  entry-level `stage` field the ask named is no key of `tools/roles/workflows.toml`, and
+  TOOL-dWellOiledMachine-43 §8 F6 holds what replaces it, so the verb prints none. S2 reads `fan`
+  through it, run as a bounded subprocess. Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -168,9 +194,10 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
 - The capability table's schema, reader and other rows: TOOL-dWellOiledMachine-14, which keeps the
   rows S5 writes. Re-measuring them per binary: TOOL-dWellOiledMachine-36.
 - Arming the in-flight ledger or the admission queue on these rows: units 43 and 45.
-- The work-order renderer that fills `role`, `schema` and `text`: dBoundRoles'. It renders no `fan`
-  or `script` (TOOL-dBoundRoles-3 S2, S3), whose sources are TOOL-dWellOiledMachine-43 §8 F3 and
-  TOOL-dWellOiledMachine-7 §8 F5.
+- The work-order renderer that fills `role`, `schema` and `text`: dBoundRoles'. Its `fan` and
+  `script` come from this unit's S11 and S10.
+- Reading the rendered `### script` and `### allow` blocks into a launch mapping, and judging a shell
+  call against `allow`: TOOL-dWellOiledMachine-6 and -7.
 
 ### Edges
 
@@ -187,6 +214,10 @@ the key `launch_act` reads at each act's launch (v2:1208, the clause's "the answ
 - **hands-off** `TOOL-dWellOiledMachine-20` — `point.spawn-backends`, the `[[point]]` row S9's contract becomes
 - **consumes-from** external — dBoundRoles' work-order renderer, which fills the mapping's `role`, `schema` and `text`; the spike passes its own fixture mapping
 - **hands-off** `TOOL-dWellOiledMachine-79` — `launch.py`, `spike.py` and the `runtime selftest` leg (findings 19, 20, 32, 54, 55), which the spec audit's minors batch repairs
+- **hands-off** `TOOL-dWellOiledMachine-7` — the work order's `### script` and `### allow` blocks (S10), the named call's `tool` and the act's shell list, and `handoff.py stage-rows` (S11), the declared spawns and the named call's `workflow`
+- **hands-off** `TOOL-dWellOiledMachine-19` — `handoff.py stage-rows` (S11), the stage rows the role-harness row check compares `fan` against
+- **hands-off** `TOOL-dWellOiledMachine-43` — `handoff.py stage-rows` (S11), the verb its §8 F3 asked dBoundRoles for
+- **hands-off** `TOOL-dWellOiledMachine-45` — `handoff.py stage-rows` (S11), the stage rows the admission queue reads
 
 ## 4. Design
 
@@ -241,6 +272,9 @@ The decoder reads every case the same way under both arms, so the offline fixtur
 | `spike.py` verbs `--live`, `--transcript`, `--write`, `--check` | CLI | `tools/runtime/spike.py` |
 | the S5 row names | capability rows | `tools/runtime/harnesses/claude-code.toml` |
 | `runtime selftest` | gate leg | a `[[gate_leg]]` row of `tools/runtime/kit.toml`, `enforces = ["principle.p36"]` (§8 F4) |
+| `script`, `allow` | optional `[[item]]` keys | the loop definition, read by `tools/loop/loop_lib.py` (S10) |
+| `### script`, `### allow`, `WORK_ORDER_LAUNCH_BLOCKS` | work-order blocks, constant | `tools/roles/roles_lib.py`, rendered by `handoff.py` (S10) |
+| `handoff.py stage-rows`, `print_stage_rows` | CLI, function | `tools/roles/handoff.py` (S11) |
 
 `launch_act` is the interface's own spelling across five units, and `launch` is no verb of
 `.lexicon.conf`'s table, so it is one `VERB_OFFENDER_PIN` arrival, re-measured with the lexicon's
@@ -256,9 +290,7 @@ The live arm runs once, in this unit's build pass, on the node that holds the ru
 - `tools/runtime/kit.toml`, `tools/runtime/README.md`, `tools/runtime/adopt-runtime.sh` — S1 (new);
   the descriptor holds the `runtime selftest` leg's `[[gate_leg]]` row, every manifest key and
   `enforces = ["principle.p36"]` among them, made with `leg_factory.py new` and rendered into the manifest by
-  `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1-S3, wb11:36-49). `leg_factory.py` is not in
-  the tree today, so the pass records that a hand edit of the manifest row stands in until wb11
-  lands.
+  `leg_factory.py --write` (`tools/run-gates/leg_factory.py#run_new`, `#run_write`).
 - `tools/runtime/launch.py` — S2, S3 (new)
 - `tools/runtime/spike.py` — S4, S6 (new)
 - `tools/runtime/fixtures/spike/` — the fixture repository and the recorded case directories (new)
@@ -266,6 +298,10 @@ The live arm runs once, in this unit's build pass, on the node that holds the ru
 - `tools/runtime/selftest.py` — the arm in §7 (new)
 - `tools/policy/catalogue.toml` — S6, the default
 - `tools/policy/check_policy.py` — S7
+- `tools/roles/handoff.py` — S10's two blocks, S11's verb
+- `tools/roles/roles_lib.py` — S10's `WORK_ORDER_LAUNCH_BLOCKS`
+- `tools/loop/loop_lib.py` — S10's two `[[item]]` keys
+- `tools/roles/adopt-roles.test.sh` — the S10 and S11 arm in §7
 - `tools/govkit/registry.toml`, `tools/govkit/subject-pins.tsv` — S1
 - `tools/run-gates/selftest-budgets.txt` — the `runtime selftest` leg's budget
 - `.lexicon.conf` — the pin
@@ -351,15 +387,30 @@ and each `launch` probe from the kit directory.
   `--verbose`, and carries no `bypassPermissions`; the probe's `sys.modules` then holds no `launch`.
   Red when: the recorded argv carries `bypassPermissions` or differs from the verb's, or
   `check_policy` loaded `launch` in process.
+- **AC11** — When `python tools/roles/handoff.py render --role <role> --build <slug> --item <tag>
+  --stdout` runs in a scratch repository whose `[[item]]` row carries `script =
+  "tools/workflows/tier2-review.js"` and `allow = ["Bash(git status:*)"]`, the task ends with a
+  `### script` block holding that path and an `### allow` block holding `- Bash(git status:*)`; for an
+  item carrying neither, both blocks read `none`; an `allow` of `"x"` is refused by `python
+  tools/loop/loop_lib.py --check`; and `python tools/roles/handoff.py check <file>` exits 0 over a work
+  order rendered before this unit, which carries neither block.
+  Red when: either block is missing or carries another value, a string `allow` passes, or the older
+  work order fails the check.
+- **AC12** — When `python tools/roles/handoff.py stage-rows tier2-review` runs in this tree, it prints
+  one line of JSON whose keys are the workflows whose harness is `tier2-review.js`, each carrying
+  `driver` and a `stages` list whose every `fan` equals `derive_stage_rows`' answer for that row; and
+  `stage-rows no-such-harness` exits 2 naming it.
+  Red when: a row whose `fan` comes from its kind prints none, or the unknown harness exits 0.
 
 ## 7. Gates
 
-`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `straggler-guard arms` · `memory hygiene`
+`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `straggler-guard arms` · `spawn-guard self-test` · `unattended-build self-test` · `roles adopter self-test` · `loop definition fixtures` · `memory hygiene`
 
 The broad guards, `{prefix}/`, `{prefix}/run-gates/` and `{prefix}/lib/`, leave the line by the
 checker's floor; the bar at the close runs them all.
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC10 · each planted case directory under `fixtures/spike/`, a policy file per backend value in a scratch repo, a catalogue copy with a moved default, and a recorder over `check_policy.subprocess.run` · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC11 AC12 · a scratch `[[item]]` row carrying `script` and `allow` and one carrying a string `allow`, staged against a renderer with the two blocks removed, and a stage row whose `fan` is its kind's, staged against a verb that prints the row's own keys alone · none
 
 ## 8. Open questions
 
@@ -418,6 +469,14 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC8 AC9 AC1
   TOOL-dBoundRoles-3 S2, S3 and `tools/roles/roles_lib.py#WORK_ORDER_BLOCKS`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 1.
+- rev-6 · 2026-12-04 · §2 S2, S10, S11 · §3 Non-goals, Edges · §4 Inventory, Files touched · §6 AC11,
+  AC12 · §7 · §10 · the asks to dBoundRoles for the work order's `script` and `allow` and for a
+  stage-rows verb withdrawn: S10 renders the two blocks from the `[[item]]` row and S11 builds
+  `handoff.py stage-rows`, which S2 reads `fan` through, -7, -19, -43 and -45 consuming them;
+  also §4 Files touched, writer-found, not a record row: the hand-edit stand-in dropped, the leg factory
+  re-cited to `tools/run-gates/leg_factory.py#run_new`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 8, 9, 28.
 
 ## 10. Reuse audit
 
@@ -432,6 +491,9 @@ its suite (`tools/runlog/kit.toml`) for the kit's shape. `python tools/codebase-
 ranked `read`, `read_text`, `read_conf`, `read_journal` and other name-stem neighbours: lexical
 noise, so no existing seam fits the spike's decoder, which reads hook payloads nothing else in the
 tree captures. Scout A's row holds against source: the bypass flag sits at `check_policy.py:4295`
-and the resume launch at `tools/unattended/resume-tick.sh:385`.
+and the resume launch at `tools/unattended/resume-tick.sh:385`. S10 extends
+`tools/roles/handoff.py#render_work_order_blocks` and the declaration
+`tools/loop/loop_lib.py#derive_composed_declaration` prints, and S11 is the keyed-by-harness sibling
+of `tools/roles/handoff.py#print_harness_args` over `tools/roles/roles_lib.py#derive_stage_rows`.
 
 Recall terms used: `python tools/memory-recall/query.py "what did the platform spike measure about SubagentStop and the PreToolUse hold" --terms "spike SubagentStop PreToolUse hold headless claude -p json-schema structured_output spawn-backend in-session Workflow agent"`

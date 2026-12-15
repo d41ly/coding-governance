@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-13 — the scheduler's host adapters, the OS scheduler first, and per-period cadence witnesses
 
-**Status:** DEFERRED · rev-2 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 8 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 8 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0291@80055ca5 whole
 **Carries:** node:point.host-adapters
@@ -69,6 +69,20 @@ period a witness on its lease ref that is read before the lease is taken and aga
   next wake runs the period again. Observed by AC5, AC6 and AC7.
 - **S7** — `help/runtime.md` gains a section on host adapters, `hosts.py ready` and the cadence witness
   lines. Observed by AC8.
+- **S8** — The session period. S5's `derive_period` gains the kind `every-session`:
+  `derive_period("every-session", at)` returns `s-` followed by the first 12 lowercase hex digits of
+  the SHA-256 of `GOV_SESSION_ID`'s value encoded as UTF-8, the key that names the session, and reads
+  no `at`. It is the form TOOL-dTendedCadence-2 AC3 and TOOL-dTendedCadence-35's `session` family of
+  `RECORD_KEY_FAMILIES` read, `s-[0-9a-f]{12}`. An unset or empty `GOV_SESSION_ID` refuses with
+  `ValueError` naming it, so the period is never read as `daily`, and `python cadence.py period
+  every-session` exits 2 naming it. The hash makes any value ref-safe, so no value is refused for its
+  characters. The key is the `<period>` segment S6's lease ref takes, so S6 witnesses one run per
+  session. No tool sets `GOV_SESSION_ID` at
+  HEAD (`git grep GOV_SESSION_ID -- tools` is empty): the session that runs a cadence row sets it,
+  and this unit sets it nowhere. The kind serves DEPL-dShippedRelease-7's session period ask (its §8
+  F4) and ask TOOL-dTendedCadence-29, both re-cited to this item, and TOOL-dWellOiledMachine-59 admits
+  it on a cadence row; the build run closes TOOL-dTendedCadence-29 when this unit and
+  TOOL-dWellOiledMachine-59 land. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -92,7 +106,8 @@ period a witness on its lease ref that is read before the lease is taken and aga
 - **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, where S1 and S2 add the `point.host-adapters` rows
 - **consumes-from** `TOOL-dWellOiledMachine-17` — `scan_secrets`, which refuses a host adapter row carrying a token-shaped field
 - **hands-off** `TOOL-dWellOiledMachine-15` — `point.host-adapters`, whose rows' `remote-time` reader that unit implements
-- **hands-off** `TOOL-dWellOiledMachine-59` — `point.host-adapters`, the hosts a cadence item's host key names
+- **hands-off** `TOOL-dWellOiledMachine-59` — `point.host-adapters`, the hosts a cadence item's host key names, and S8's `every-session` period, which a cadence row admits
+- **hands-off** external — DEPL-dShippedRelease-7's session period ask and ask TOOL-dTendedCadence-29, both re-cited to S8's `every-session` kind, whose `s-<12hex>` key TOOL-dTendedCadence-2 AC3 and TOOL-dTendedCadence-35's `session` family read
 - **hands-off** `TOOL-dWellOiledMachine-55` — `point.host-adapters`, whose host rows and `check_host_row` that unit extends with a host's ref and auth fields
 - **hands-off** `TOOL-dWellOiledMachine-6` — `point.host-adapters`, whose `hosts.py ready` the supervisor asks for the host `run.host` names
 - **hands-off** `TOOL-dWellOiledMachine-79` — `cadence.py`'s `derive_period` (finding 26), which the spec audit's minors batch repairs
@@ -137,6 +152,8 @@ Two supervisors released together on one period: the compare-and-swap lets one t
 | `check_host_ready` | function, `hosts.py`, the `ready` subcommand | `py.function`, `check`, OK |
 | `REMOTE_TIME_READERS` | constant, `hosts.py` | none |
 | `derive_period` | function, `tools/runtime/cadence.py` | `py.function`, `derive`, OK |
+| `every-session` | `derive_period` kind (S8), key `s-<12 hex of SHA-256 over GOV_SESSION_ID>` | none |
+| `GOV_SESSION_ID` | environment read, `cadence.py` (S8) | none |
 | `run_cadence_period` | function, `cadence.py`, the `run` subcommand | `py.function`, `run`, OK |
 | `tick`, `remote-time` | host `[[adapter]]` row fields | none |
 
@@ -148,7 +165,7 @@ is the tick both rows name, unchanged.
 ### Files touched (estimate)
 
 - `tools/runtime/hosts.py` — S2's list, S3, S4 (new)
-- `tools/runtime/cadence.py` — S5, S6 (new)
+- `tools/runtime/cadence.py` — S5, S6, S8 (new)
 - `tools/runtime/points.toml` — S1, S2
 - `tools/runtime/selftest.py` — the arms in §7
 - `help/runtime.md` — S7
@@ -208,12 +225,18 @@ is the tick both rows name, unchanged.
 - **AC8** — When `grep -n "point.host-adapters"` runs over the runtime kit's help page, `runtime.md`,
   it finds S7's section.
   Red when: the page does not name the point.
+- **AC9** — When `GOV_SESSION_ID=6c1e0a2b-77d4 python cadence.py period every-session --at
+  2026-10-26T00:00:00Z` runs it prints `s-a9b13c9a211b`, the first 12 hex of SHA-256 over
+  `6c1e0a2b-77d4`, and with `--at 2026-12-31T12:00:00Z` the same key; with `GOV_SESSION_ID` unset it
+  exits 2 naming `GOV_SESSION_ID`.
+  Red when: the raw id is printed, the unset variable prints a date key, or the key moves with `at`.
+  figure: `s-a9b13c9a211b` is DERIVED by `sha256("6c1e0a2b-77d4")[:12]`, computed 2026-12-04.
 
 ## 7. Gates
 
 `lexicon naming predicates` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · two fixture clones of one bare remote under the system temp dir, a stub argv writing a marker, staged against a `run_cadence_period` stubbed to skip its first read and its parent check · none
+New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC9 · two fixture clones of one bare remote under the system temp dir, a stub argv writing a marker, staged against a `run_cadence_period` stubbed to skip its first read and its parent check, and a `derive_period` that reads `every-session` as `daily` · none
 
 ## 8. Open questions
 
@@ -235,6 +258,13 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · two 
 - rev-1 · 2026-10-26 · initial draft.
 - rev-2 · 2026-10-27 · §3 · Edges: the reciprocal of each edge the spec audit round 1's
   promoted units declare on this unit, mirrored from TOOL-dWellOiledMachine-79.
+- rev-3 · 2026-12-04 · §2 S8 · §3 Edges · §4 Inventory, Files touched · §6 AC9 · §7 · the shared
+  session period built once here: S8 adds `derive_period`'s kind `every-session`, its key `s-` and the
+  first 12 hex of SHA-256 over `GOV_SESSION_ID`, the form TOOL-dTendedCadence-2 AC3 and -35's
+  `session` family read, which DEPL-dShippedRelease-7's session period ask and ask TOOL-dTendedCadence-29
+  re-cite to, by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, the SHARED-WOM item of
+  2026-12-04-build-PLAY-dClosedLoop-1-askfold.
 
 ## 10. Reuse audit
 

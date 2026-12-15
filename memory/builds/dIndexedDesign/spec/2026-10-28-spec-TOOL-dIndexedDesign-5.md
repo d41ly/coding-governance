@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-5 — the research harness: one experiment factory on dBoundRoles' `experiment` shape, the reuse bench its first entry
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0387@f264e3f3 whole
 **Carries:** node:item.design.research
@@ -38,16 +38,18 @@ variant and effort (`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClos
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build, each specced and DEFERRED at base: the
-`experiment` kind, its `[workflow.experiment]` table and rule R9 (TOOL-dBoundRoles-16 S4, §4 "The
-experiment"); the composed workflow rows `compose_workflows`, the overlay `.governance/instructions.toml`
-and the open workflow registry that replaces `WORKFLOW_NAMES` (TOOL-dBoundRoles-20 S3, S4); the scorer
-factory `replay_scorer.py`, its `INSTANCES`, `case_evidence` and `--experiment <manifest>`
-(TOOL-dFairHearing-12 S1, TOOL-dFairHearing-14 S1, S2); `reuse-bench.js` and its committed manifest
-(TOOL-dLinkedLibrary-2 S11); the `kind: research-return` line (TOOL-dLinkedLibrary-13 S1); and
-`item.design.research`'s `[[item]]` row in `tools/loop/loop.toml` (TOOL-dDeclaredLoop-12 S2) with its
-`[[stand-in]]` row (TOOL-dDeclaredLoop-13 S8). Every one of those builds is an ancestor of this one,
-dFairHearing through dDeclaredLoop.
+Landed at HEAD 418a4dfed, and called here, not built: the `experiment` kind with its
+`[workflow.experiment]` table in `tools/roles/workflows.toml`, graded by
+`tools/roles/check_roles.py#check_experiment_table`; the composed workflow rows, read through
+`tools/roles/roles_lib.py#read_kind_composition` (no symbol is named `compose_workflows`), the overlay
+`OVERLAY_FILE`, `.governance/instructions.toml`, and the open workflow registry, `WORKFLOW_NAMES`
+retired; the scorer factory `tools/workflows/replay_scorer.py`, its `INSTANCES`,
+`tools/workflows/replay_scorer.py#check_case_evidence` and `--experiment <manifest>`; and
+`item.design.research`'s `[[item]]` row in `tools/loop/loop.toml`, owner dIndexedDesign.
+Build-run preconditions this unit calls and does not build, each specced and DEFERRED at base:
+`reuse-bench.js` and its committed manifest (TOOL-dLinkedLibrary-2 S11); the `kind: research-return`
+line (TOOL-dLinkedLibrary-13 S1). Every one of those builds is an ancestor of this one, dFairHearing
+through dDeclaredLoop.
 
 - **S1** — The factory. `tools/workflows/experiment.template.js`, rendered to
   `tools/workflows/experiment.js` with the one token `{{FANOUT_CAP}}`: a `rendered` `[[files]]` row in
@@ -156,10 +158,10 @@ dFairHearing through dDeclaredLoop.
 ### Edges
 
 - **hands-off** `TOOL-dIndexedDesign-14` — `experiment.js`, the factory the `bug-class-intent` entry runs on, with `experiment-args` and `--blind` turning that entry into a run
-- **consumes-from** external — dBoundRoles: the `[workflow.experiment]` table, R9, `compose_workflows` and the overlay rows (TOOL-dBoundRoles-16 S4, TOOL-dBoundRoles-20 S3, S4)
-- **consumes-from** external — dFairHearing: `replay_scorer.py`, `INSTANCES`, `case_evidence` and `--experiment` (TOOL-dFairHearing-12 S1, TOOL-dFairHearing-14 S1, S2)
+- **consumes-from** external — dBoundRoles, landed: the `[workflow.experiment]` table in `tools/roles/workflows.toml`, `tools/roles/check_roles.py#check_experiment_table` and the composed rows through `tools/roles/roles_lib.py#read_kind_composition` with the overlay `OVERLAY_FILE`
+- **consumes-from** external — dFairHearing, landed: `tools/workflows/replay_scorer.py`, `INSTANCES`, `tools/workflows/replay_scorer.py#check_case_evidence` and `--experiment`
 - **consumes-from** external — dLinkedLibrary: `reuse-bench.js` and its manifest (TOOL-dLinkedLibrary-2 S11), the `kind: research-return` line (TOOL-dLinkedLibrary-13 S1)
-- **consumes-from** external — dDeclaredLoop: `item.design.research`'s `[[item]]` row in `tools/loop/loop.toml` (TOOL-dDeclaredLoop-12 S2), which S8 arms, and its `[[stand-in]]` row (TOOL-dDeclaredLoop-13 S8), which S8 deletes
+- **consumes-from** external — dDeclaredLoop, landed: `item.design.research`'s `[[item]]` row in `tools/loop/loop.toml`, which S8 arms
 - **hands-off** `TOOL-dIndexedDesign-31` — S6's `scouted-seam` input, which that unit makes a true allow-list, and AC7, which it supersedes (report id 37, BLOCKER)
 
 ## 4. Design
@@ -325,7 +327,7 @@ loop's Workflow call. The unit's ledger answers AC10 from the scored figures.
   `research-return`, and no `[[stand-in]]` row names `item.design.research`.
   Red when: the witness is the transcribed one TOOL-dDeclaredLoop-12 wrote, or the stand-in survives
   the witness; either is the state before this unit builds.
-  fixture: `loop.toml` is TOOL-dDeclaredLoop-12's, absent at base until it lands.
+  fixture: `tools/loop/loop.toml`, landed at HEAD 418a4dfed.
 - **AC10** — When the main loop runs the `reuse-bench` entry through `experiment.js` over the
   benchmark cases and then the held-out cases, and `python replay_scorer.py --experiment <manifest>`
   scores each committed run, the parsed lines print before the figures, and the figures read at least
@@ -382,6 +384,7 @@ New arm: tools/workflows/replay_scorer.py · covers AC7 · `run_selftest`'s arms
   item factory call that would exit 2 on the transcribed row; AC9 reads the armed witness, so it is red
   at base, row 37 of `2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck`, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble · §3 Edges · §6 AC9 · the landed preconditions, dBoundRoles', dFairHearing's and dDeclaredLoop's, re-cite `tools/roles/workflows.toml`, `tools/roles/roles_lib.py#read_kind_composition`, `tools/workflows/replay_scorer.py` and `tools/loop/loop.toml` and drop the wait; dLinkedLibrary's stay preconditions, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 8.
 
 ## 10. Reuse audit
 

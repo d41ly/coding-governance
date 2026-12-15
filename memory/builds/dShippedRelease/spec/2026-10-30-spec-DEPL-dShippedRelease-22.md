@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-22 — the ask tracker's one-way mirror, the adapter `integrations.tracker: mirror-out` selects
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0432@e42728b4 whole
 **Carries:** node:policy-key.integrations.tracker
@@ -60,6 +60,17 @@ Build-run preconditions, specced and DEFERRED at base `f4597719`: TOOL-dWellOile
 - **S7** — One-way. The module opens no network and writes nothing under the memory root. Observed by AC9.
 - **S8** — The docs. `help/tracker-mirror.md`, with its row in `help/README.md`, states what a value does,
   where the file lands and that nothing returns from a tracker. Observed by AC10.
+- **S9** — The refusal on a tree without the kit (§8 F3). A `[[selects]]` row gains an optional field
+  `filled-by`, `<kit home>/<file>`, a file of the kit whose adapter row fills its point for that value, and
+  S5's row carries `filled-by = "integrations/tracker_mirror.py"`. `check_expansion_value`
+  (`tools/loop/guard.py#check_expansion_value`, landed at HEAD `418a4dfed`) also takes the refusal branch
+  for a hit whose point a core row declares but whose `filled-by` the inline `resolve_kit_dir`
+  (`tools/loop/guard.py#read_core_points` calls it the same way) does not resolve: the same
+  `policy-file.on-missing-expansion` read, a `LoopError` naming the key, the value, the point and the
+  `filled-by` value under `refuse`, the catalogue default and one line under `fallback-reported`. A row
+  with no `filled-by` is graded as today, so the `[[selects]]` rows already in `tools/loop/loop.toml`
+  do not move; a `filled-by` that is not a string is a `LoopError`, as a missing `key` is. Observed by
+  AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -103,8 +114,10 @@ So `target` is a closed field whose one value is a local file. A service adapter
 `check_expansion_value` asks whether a core row of `tools/playbook/layers.toml` declares the point
 (TOOL-dDeclaredLoop-2 S8), and this point must be core-declared because EX-1 reds an expansion using another
 expansion's point, while integrations declares none. So `mirror-out` on a tree without the integrations kit
-is not refused by that row today: the core declares the word whether or not a kit fills it. §8 F3 carries the
-ask. Until it lands, the value does nothing on such a tree and `check_adapter_header` is never reached.
+is not refused by that row at HEAD: the core declares the word whether or not a kit fills it. S9 closes the
+gap here, keyed on the row's `filled-by` rather than on `tools/runtime/points.toml`, whose `[[adapter]]` rows
+name no kit (TOOL-dWellOiledMachine-20 S4), and rather than on every `[[selects]]` row, which would refuse
+the rows that fill no adapter today.
 
 ### The cadence
 
@@ -122,6 +135,7 @@ AC8 reads the row, and every other criterion calls the verb.
 | `mirror-out` | adapter row | `tools/runtime/points.toml` |
 | `tracker-mirror` | cadence row | `tools/runtime/points.toml` |
 | `target = "spool"` | adapter field | the row |
+| `filled-by` | `[[selects]]` row field | `tools/loop/loop.toml`, read by `check_expansion_value` |
 | `tracker-mirror/asks.json` | spool file | the git common dir |
 
 `lexicon.py --suggest derive_ask_mirror --as py.function` and `--suggest read_policy --as py.function` printed
@@ -142,6 +156,7 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 - `tools/integrations/kit.toml`
 - `tools/runtime/points.toml`
 - `tools/loop/loop.toml`
+- `tools/loop/guard.py`: S9
 - `tools/playbook/layers.toml`
 - `tools/policy/catalogue.toml`
 - `tools/policy/unsummarised-keys.txt`
@@ -171,7 +186,7 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 - observability: the one line per run, with the count and the SHA, and `probe`, which prints the target and
   whether the last spool's SHA is HEAD.
 - risks: the spool is stale between runs, and a reader outside gov may take it as current, so the file carries
-  its SHA. On a tree without the kit the value is silently inert (§8 F3).
+  its SHA. On a tree without the kit the value is refused, or read as its default with a line (S9).
 - testing: the probes of §6 and the module's in-file arms (§7).
 - migration: §4 "### Migration".
 - user docs: `help/tracker-mirror.md`, S8.
@@ -201,9 +216,9 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
   `read_policy("integrations.tracker")` prints the literal call.
   Red when: the key has no literal reader, which the policy kit's reader-coverage arm reds once this build is
   terminal.
-- **AC7** — When `python -c` calls `check_expansion_value("integrations.tracker", "mirror-out")` on the tree, it
-  answers with no refusal, and with the point's `declares` word removed from a scratch copy it exits 2 naming
-  the key, the value and the point.
+- **AC7** — When `python -c` calls `check_expansion_value("integrations.tracker", "mirror-out",
+  read_core_points())` on the tree, it answers with no refusal, and with the point's `declares` word removed
+  from a scratch copy it exits 2 naming the key, the value and the point.
   Red when: the `[[selects]]` row is absent or names another point.
   fixture: TOOL-dDeclaredLoop-2 built.
 - **AC8** — When `python cadence.py --check` runs on the tree, it counts the `tracker-mirror` row and refuses nothing.
@@ -214,15 +229,24 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
   Red when: the module grows a network path, or the mirror touches the tree.
 - **AC10** — When `grep -n 'tracker-mirror.md' help/README.md` runs, it prints the page's row.
   Red when: the value has no page.
+- **AC11** — When `python -c` calls `check_expansion_value("integrations.tracker", "mirror-out",
+  read_core_points())` in a scratch copy of the tree with the integrations kit's directory removed and
+  `policy-file.on-missing-expansion` planted at `refuse`, it raises naming the key, the value, the point
+  and the `filled-by` value; with the directory present it returns `mirror-out`; and a planted
+  `[[selects]]` row with no `filled-by` answers as it did before S9.
+  Red when: `mirror-out` passes on a tree with no integrations kit, or a row with no `filled-by` starts
+  refusing.
 
 ## 7. Gates
 
-`policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest`
+`policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `loop guard fixtures`
 
 New arm: tools/integrations/tracker_mirror.py · covers AC1 AC2 AC3 AC4 AC5 · a fixture backlog under each value of the key, a failing index run, an emptied backlog and a planted target · none
+New arm: tools/loop/guard.py · covers AC11 · a scratch tree with no integrations kit under `refuse`, its failing case `mirror-out` returned there · none
 
 What these do not check: that any outside reader consumes the spool, that a summary is free of a secret, or that a
-tree without the integrations kit refuses `mirror-out` (§8 F3).
+`filled-by` file names the kit whose adapter row truly fills the point: S9 reads that the file resolves, not
+what it does.
 
 ## 8. Open questions
 
@@ -238,14 +262,16 @@ tree without the integrations kit refuses `mirror-out` (§8 F3).
 - **F3 — How does `mirror-out` refuse on a tree without the integrations kit?** Options: (a) a core-declared point and the
   `[[selects]]` row as specified, which cannot red there; (b) the point declared by an expansion row, which EX-1 reds; (c)
   an ask of dDeclaredLoop. RESOLVED (agent, 2026-10-30, delegated): (a) with (c), rung 3: the row stands and the gap is
-  stated. The ask, for dDeclaredLoop: accept `check_expansion_value` also refuses a `[[selects]]` value whose point has no
-  adapter row filled by an installed kit, seen red on `integrations.tracker = "mirror-out"` on a fixture tree with no
-  integrations kit. widens: none · relaxes: none
+  stated. The ask for dDeclaredLoop is withdrawn, and this unit builds the deliverable as S9: at HEAD `418a4dfed`
+  `tools/loop/guard.py#check_expansion_value` returns the value whenever the hit's point is core-declared, with no
+  installed-kit test, and dDeclaredLoop is DEFERRED. Its accept line is AC11. The build run closes the filed ask row
+  DEPL-dShippedRelease-43 when this unit lands. widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-30 · initial draft.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
+- rev-3 · 2026-12-04 · §2, §4, §5, §6, §7, §8 · F3's ask withdrawn, and S9, AC11, the `filled-by` field, `tools/loop/guard.py`, the `loop guard fixtures` leg and its arm added, so this unit makes `check_expansion_value` refuse `mirror-out` on a tree with no integrations kit, and AC7's call carries the `points` argument the function takes at HEAD, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 12.
 
 ## 10. Reuse audit
 

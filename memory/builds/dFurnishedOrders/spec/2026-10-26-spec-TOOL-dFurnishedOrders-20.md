@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-20 — the problems whose subject meets an item's seed, read from the register when the order is cut and handed as rows
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 17 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 17 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0211@6b17e1fe whole
 
@@ -187,8 +187,10 @@ never ran the verb holds no cache namespace.
 
 ### Rollout
 
-Live at landing. The block reads `not-installed` until TOOL-dPlacedRequest-12 lands writers that fill
-the register and `RUN_CLAIMS` is `on`, which this repository's `.unattended.conf:162` declares.
+Live at landing. The register's writer has landed as `tools/unattended/unattended.sh#write_register`
+(TOOL-dPlacedRequest-12, CLOSED), filing each problem under `refs/gov/problems/<encoded subject>/<id>`
+while `RUN_CLAIMS` is `on`, which this repository's `.unattended.conf` declares; the block reads
+`not-installed` only where the register is not read, as S1 states.
 
 ### Files touched (estimate)
 
@@ -323,6 +325,7 @@ observed RED then GREEN at the close as M8 owes, and its suite's clean reading i
   namespace reader fetches a list of namespaces in one bounded fetch, and `read_claims` passes it
   TOOL-dPlacedRequest-1 S4's `refs/gov/leases` and `refs/gov/runs`.
 - rev-4 · 2026-12-03 · §2 S5 · §7 · §10 · `render_handoff` cited by symbol, and the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `spawn-guard self-test`, `tier2-review self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 47.
+- rev-5 · 2026-12-04 · §4 Rollout · the register's writer re-cited to the landed `tools/unattended/unattended.sh#write_register`, so the block needs nothing more of TOOL-dPlacedRequest-12 and reads `not-installed` only where the register is not read, by the brief 2026-12-04-prompt-TOOL-dFurnishedOrders-7-askfold-brief and the record 2026-12-04-build-TOOL-dFurnishedOrders-1-askfold, rows 13.
 
 ## 10. Reuse audit
 

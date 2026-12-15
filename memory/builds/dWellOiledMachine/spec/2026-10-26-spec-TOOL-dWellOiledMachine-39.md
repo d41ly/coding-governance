@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-39 — every act's minimal binding record pushed to `refs/gov/bindings`, and one reader over `<current default>..HEAD` that never passes a binding it cannot find
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 16 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0317@9d62f0b1 whole
 
@@ -89,9 +89,21 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   `[[gate_leg]]` row of `tools/runtime/kit.toml` holding every manifest key, `enforces = ["principle.p35"]` among them (§8
   F6), made with `python tools/run-gates/leg_factory.py new`, and rendered into `tools/gate-legs.json`
   by `leg_factory.py --write`, whose `--check` reds a manifest that differs (TOOL-dWitnessedBar-11 S1
-  to S3). PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`. `tools/run-gates/leg_factory.py` is
-  not in the tree at this base, so until TOOL-dWitnessedBar-11 lands the pass records that a hand edit
-  of the manifest, equal to the declaration, stands in for `--write`. Observed by AC1 to AC8 and AC10.
+  to S3). PLAY-dOrderedCharter-7 S3 reds a leg with no `enforces`. The factory serves at HEAD
+  `418a4dfed`: `tools/run-gates/leg_factory.py#run_new` declares the row,
+  `tools/run-gates/leg_factory.py#run_write` renders it and `tools/run-gates/leg_factory.py#main`'s
+  `--check` grades it, so no hand edit of the manifest stands in. Observed by AC1 to AC8 and AC10.
+- **S11** — The causes check reads bindings (§8 F4, F7), built here.
+  `tools/memory-tree/record_causes.py#check_causes` gains one arm over its own population: a record whose
+  `made-by` edge, as `tools/memory-tree/tree_lib.py#read_header_edges` reads it, names an act id
+  (`act-<12 hex>`) resolves only when `python <runtime kit>/bindings.py --read <act>` (S7), run as a
+  bounded subprocess found through the inline `resolve_kit_dir` block, answers `bound local` or
+  `bound ref`. An answer of `not-local` or `malformed`, a refused read, or a runtime kit not found is a
+  finding, `causes · <path> · Made-by <act> does not resolve: <answer>`, and is never passed. A `Made-by`
+  of any other value is graded as today. `tools/memory-tree/kit.toml` gains a `requires_if` row naming
+  the runtime kit, a declaration that selects no kit. `record_causes.py --fixture` gains the plants
+  `made-by-bound` and `made-by-not-local`, and the kit README's causes section gains the arm. Act-made
+  commits stay graded by S7 and its callers. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
@@ -103,8 +115,8 @@ locally is read from the ref, and one the ref lacks is counted `not-local` and n
   TOOL-dWellOiledMachine-6, the supervisor, which writes acts and pushes their bindings
   (memory plan `[doors]`).
 - The commit-key leg itself and the `Gov-Act:` writers: TOOL-dWellOiledMachine-33. The leg calls S7.
-- The causes check's read (TOOL-dTotalRecall-19 S8): an ask for dTotalRecall, §8 F4. Maintain's commit
-  reading: dTendedCadence's, a child build.
+- Maintain's commit reading: dTendedCadence's, a child build. The causes check's `Made-by` read is
+  this unit's S11, no longer an ask (§8 F4).
 - The act binding at a spawn (PermissionRequest): TOOL-dWellOiledMachine-7. The session node:
   TOOL-dWellOiledMachine-35.
 - Pruning `refs/gov/bindings`: nothing prunes it in this build; a binding is a few hundred bytes.
@@ -183,6 +195,7 @@ under the current range.
 | `check_carry_bindings` | shell function | `tools/push-main.sh` |
 | `gov-act`, `<act>@gov-act.invalid` | committer identity | S3 |
 | `runtime bindings fixtures` | gate leg | a `[[gate_leg]]` row of `tools/runtime/kit.toml`, rendered into `tools/gate-legs.json` |
+| `made-by-bound`, `made-by-not-local` | fixture plants | `tools/memory-tree/record_causes.py` |
 
 ### Files touched (estimate)
 
@@ -192,7 +205,11 @@ under the current range.
 - `tools/push-main.sh`
 - `tools/push-main.test.sh`
 - `tools/lib/resolve-python.test.sh`
-- `tools/gate-legs.json`: rendered by `leg_factory.py --write`, never hand-edited once that factory lands
+- `tools/gate-legs.json`: rendered by `leg_factory.py --write`, never hand-edited
+- `tools/memory-tree/record_causes.py`: S11's `Made-by` arm and its two plants
+- `tools/memory-tree/kit.toml`: the `requires_if` row naming the runtime kit
+- `tools/memory-tree/check-memory-hygiene.test.sh`: the two plants' arm
+- `tools/memory-tree/README.md`: the arm on the causes section
 
 ### Alternatives rejected
 
@@ -258,16 +275,22 @@ case, `write_gov_ref` and `read_commits` installed from their parents.
   Red when: a block in either file drifts from its canonical copy and no row names it.
 - **AC10** — When `grep -n -A16 'runtime bindings fixtures' kit.toml` runs over the runtime kit's
   descriptor, it prints the leg's `[[gate_leg]]` row with `enforces = ["principle.p35"]`, and `python
-  leg_factory.py --check` exits 0 once that factory is in the tree.
+  leg_factory.py --check` exits 0.
   Red when: the leg is declared only in the manifest, or with an `enforces` other than `["principle.p35"]`.
+- **AC11** — When `python tools/memory-tree/record_causes.py --fixture --plant made-by-not-local` runs,
+  a tracked record whose `Made-by` names an act the planted `refs/gov/bindings` lacks prints `causes ·
+  <path> · Made-by <act> does not resolve: not-local` and the check reds; under `--plant made-by-bound`,
+  the binding planted, it prints no causes line for that record.
+  Red when: a `Made-by` naming an act the ref lacks passes.
 
 ## 7. Gates
 
-`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene`
+`push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `memory hygiene` · `record causes (causes and orphans over the legacy population)` · `memory-hygiene self-test` · `kit/dogfood doc parity`
 
 New arm: tools/runtime/bindings.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each plant staged against a reader with S4's range replaced by the branch's fork point and S6's fetch removed · none
 New arm: tools/push-main.test.sh · covers AC8 · `--carry` over a planted `no act` commit, staged by a `check_carry_bindings` that returns 0 · none
 New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `bindings.py`'s `remote_ladder_py` block · none
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC11 · the `made-by-not-local` plant, staged against a `check_causes` that skips the `made-by` edge · none
 
 ## 8. Open questions
 
@@ -297,7 +320,8 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
   (`memory/builds/dTotalRecall/BACKLOG.md`, OPEN at that build's landing) still accepts "`check_causes`
   grades act-made commits through `bindings.py --check` over its range", the commit-range form this
   fork's rung 1 ruled out, and `check_causes` grades `Caused-by` only, reading no `Made-by` target. The
-  restated ask is unfiled; §8 F7 holds what becomes of it.
+  restated ask is unfiled; §8 F7 holds what becomes of it. Ask fold (2026-12-04): the restated ask is
+  withdrawn, never filed, and this unit builds the read itself as S11, its accept line AC11.
 - **F5 — Does a commit need both marks?** (a) Both, naming the same act, else `unmarked`; (b) either one.
   (b) lets a hand-typed trailer mark an owner's commit act-made. Rung 1, the clause's "by its trailer and
   by the committer identity". RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
@@ -316,7 +340,11 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
   and retire 106 as superseded; (c) build the `Made-by` read in this build, beside S7, since the owning
   build has landed. (b) leaves two rows for one need until the retirement lands, and (c) moves a
   memory-tree check into the runtime kit's unit. Recommendation: (a), the build run naming which build
-  takes the reworded row. OPEN, for the owner.
+  takes the reworded row. RESOLVED (ask fold, 2026-12-04): (c), under the owner's direction "Can we
+  amend the build specs that will stall to build all the asks in their own units?" over all 11 builds,
+  which the ask fold's table applies to this fork as its row 26: S11 builds the `Made-by` read in `record_causes.py`, and the build run
+  closes TOOL-dTotalRecall-106 (`memory/builds/dTotalRecall/BACKLOG.md`) as superseded when this unit
+  lands. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -326,6 +354,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC9 · one byte changed in `
 - rev-3 · 2026-10-28 · S10, §4 Inventory and Files touched, AC10 (added) and §8 (F4 re-resolved on rung 1, F6 added) moved. The leg `runtime bindings fixtures` is declared once, as a `[[gate_leg]]` row of the runtime kit's descriptor with `enforces`, and rendered by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1 to S3; PLAY-dOrderedCharter-7 S3). F4's ask is restated against `check_causes`' records, since TOOL-dTotalRecall-19 S8 grades records and has no commit range. Source: the parents cross-check record `2026-10-28-build-TOOL-dWellOiledMachine-1-parents-crosscheck`, rows 94 and 95.
 - rev-4 · 2026-10-29 · §8 F6 RESOLVED (owner) to (a), `principle.p35`, as it recommends; F4 untouched, the owner's answer keeping it. S10 and AC10 moved: the leg's row carries `enforces = ["principle.p35"]`. Source: the owner-forks brief `2026-10-29-prompt-TOOL-dWellOiledMachine-26-1-spec-writer`.
 - rev-5 · 2026-12-03 · §8 F4, F7 · F4 names the stand-ins `owner` and `lease-<slug>`, not a lease ref, and records that TOOL-dTotalRecall-106 still carries the superseded commit-range accept line while the restated ask is unfiled; F7 opens where that ask lives, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief and the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 43, 44.
+- rev-6 · 2026-12-04 · S10, S11 · §3 Non-goals · §4 Inventory, Files touched · AC10, AC11 · §7 · §8 F4, F7 · S10 and AC10 re-cite the landed factory, `tools/run-gates/leg_factory.py#run_new`, and drop the hand-edit stand-in; S11 builds the causes check's `Made-by` read F4 had asked of dTotalRecall, the ask withdrawn, with AC11 and its arm, and F7 records the ask fold's (c), by the brief 2026-12-04-prompt-TOOL-dWellOiledMachine-20-askfold-brief and the record 2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 25, 26.
 
 ## 10. Reuse audit
 

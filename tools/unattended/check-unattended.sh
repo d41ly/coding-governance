@@ -60,7 +60,7 @@
 # THE CORE SETS ARE READ FROM THE DRIVER, never restated here. A second spelling of `PHASES_CORE` one
 # file away from the thing that enforces it is the drift this leg exists to catch.
 set -u
-KIT_UNATTENDED_VERSION=1.145 # gov:kit unattended@1.145 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.146 # gov:kit unattended@1.146 — must match unattended.sh; check-kit-versions.sh pairs them
 # THE OWNER'S OPT-IN (TOOL-aWarnedSuite-2), INLINED byte-identically from the canonical copy named
 # on its marker line and gated by the resolve-python self-test. Under an agent this suite starts
 # only on the owner's typed grant, and an admitted run clears CLAUDECODE so what it nests runs too.
@@ -4819,6 +4819,13 @@ DSSIBS
         report "check 23 excluded $dsq for $dsunit in $f — the path its brief row names, staged by --brief rather than written by the pass"
         continue ;;
       esac
+      # TOOL-dFreeFlow-2 S5 - THE PASS'S OWN DEVIATION RECORDS, by the library predicate `--check-commit` and
+      # `pass_commit` ask too, so the selector and both graders forgive one set: a builder under
+      # build.divergence proceed-recorded commits them outside its declaration.
+      if check_deviation_path "$dsq" "$dsunit" "$f"; then
+        report "check 23 excluded $dsq for $dsunit in $f — its own deviation record, which a pass commits outside its declaration"
+        continue
+      fi
       dsok=0
       for dsp in $dsdecl; do
         # THROUGH THE LIBRARY, which normalises. A bare `case` graded the recorded spelling as a

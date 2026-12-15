@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-8 — the persisted-return store, keyed per spawn site, and the shared deferral block
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 31 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0286@459158b1 whole
 **Carries:** node:record-kind.return
@@ -201,8 +201,7 @@ harness under a parity check (layer-runtime `[spawn]`, :543-591).
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`
 - `tools/memory-tree/record-kinds.toml`
 - `tools/runtime/kit.toml` also holds S9's `[[gate_leg]]` row; the manifest is `leg_factory.py
-  --write`'s render, and since `leg_factory.py` is not in the tree today the pass records that a hand
-  edit of the manifest row stands in until TOOL-dWitnessedBar-11 lands
+  --write`'s render (`tools/run-gates/leg_factory.py#run_write`)
 - `help/runtime.md`
 
 ### Alternatives rejected
@@ -313,6 +312,10 @@ New arm: tools/runtime/supervise.py · covers AC6 · the relaunch plant staged a
   `tools/workflows/tier2-review.template.js`, by the brief
   2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the record
   2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 11, 12, 13.
+- rev-5 · 2026-12-04 · §4 Files touched · the hand-edit stand-in for the leg's manifest row dropped,
+  the render re-cited to the landed `tools/run-gates/leg_factory.py#run_write`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 10.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dScopedBuild-5 — a write gate reading derived state: the routed unit's step from the position engine and its lease's write set, never its status line
 
-**Status:** DEFERRED · rev-5 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 7 · advances TOOL-dScopedBuild-16
+**Status:** DEFERRED · rev-6 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 7 · advances TOOL-dScopedBuild-16
 
 **Carries:** cl-dClosedLoop-0403@3c89f2a1 whole
 **Carries:** node:item.build.unit-lease
@@ -75,7 +75,8 @@ meet the same verdict through dBoundRoles' shell check, and the main loop's meet
   `resolve_kit_dir` finds), the gate reads the typed status as at base, and every refusal and every
   route-context verdict line names `not-installed: <why>`, so an adopter without the loop kit keeps
   its gate and is told which reading it got. Observed by AC6.
-- **S7** — Shell writes. TOOL-dBoundRoles-7 S3's `checkShellWrites` judges a role agent's Bash or
+- **S7** — Shell writes. TOOL-dBoundRoles-7 S3's `checkShellWrites`, landed as
+  `tools/hooks/scratch-guard.js#checkShellWrites`, judges a role agent's Bash or
   PowerShell target by calling `checkRouted` on a synthetic `Write` payload, so S4 and S5 hold it with
   no shell code in this unit. A payload with no `agent_type`, the main loop's, is not refused by the
   hook; TOOL-dScopedBuild-3's push arm grades its commit. Observed by AC7.
@@ -87,13 +88,23 @@ meet the same verdict through dBoundRoles' shell check, and the main loop's meet
   (`tools/hooks/README.md:338-342`, `:363-365`), and the user page's product-write line
   (`help/roles.md:108-109`) state the derived step and the lease, and what still escapes (§4).
   Observed by AC8.
+- **S10** — The `status-and-tier` grader. After S4 admits a unit on its derived step,
+  `checkBuildable` (`tools/hooks/scratch-guard.js#checkBuildable`) reads `design.handoff` once per
+  call through `readPolicyValue("design.handoff", top)` (`tools/hooks/scratch-guard.js#readPolicyValue`),
+  the key a string literal at the call. On `status-and-tier` it also grades the spec's status and tier
+  by the base typed read, `readStatusCells` against `BUILDABLE_STATUS`, and refuses a unit that table
+  refuses with `status-and-tier: <the base reason>`. On `derived-ready` or `ready-plus-audit`, or where
+  the helper is absent, which reads the catalogue default `derived-ready`, the step alone admits; a
+  refused read denies with its line. So TOOL-dIndexedDesign-1's `status-and-tier`, whose §8 F1 (a)
+  leaves its status and tier admission to this gate, keeps `BUILDABLE_STATUS` as its grader once the
+  gate reads the derived step. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
 - The position engine and its witnesses: TOOL-dDeclaredLoop-7. This unit reads `units[].step` and
   `answer` and nothing else of the `Position`.
-- The shell write scanner and `checkShellWrites`: TOOL-dBoundRoles-7 S1 and S3, a build-run
-  precondition (§8 F4). The main loop's shell writes: TOOL-dScopedBuild-3's push arm.
+- The shell write scanner and `checkShellWrites`: TOOL-dBoundRoles-7 S1 and S3, landed as
+  `tools/hooks/scratch-guard.js#checkShellWrites`. The main loop's shell writes: TOOL-dScopedBuild-3's push arm.
 - The rest of `build.unit-lease`'s row (`flow-steps.md:288`): taking the lease, waiting on a declared
   dependency's clean `build.reuse-check`, and the overlap refusal. The driver's `--dispatch` takes the
   unattended lease today (`unattended.sh:13624`) and TOOL-dPlacedRequest-1 S9 owns the overlap; this
@@ -101,12 +112,12 @@ meet the same verdict through dBoundRoles' shell check, and the main loop's meet
 - The card's home: TOOL-dWellOiledMachine-38 re-points `readCard` to the session binding, and the
   route this unit reads arrives through whichever reader holds then.
 - Grading `build.scope` at the push, its ask and its `record-kind.scope` report: TOOL-dScopedBuild-3.
-- Retiring `BUILDABLE_STATUS`: it stays as S6's not-installed reading.
+- Retiring `BUILDABLE_STATUS`: it stays as S6's not-installed reading and S10's `status-and-tier` grader.
 
 ### Edges
 
 - **consumes-from** `TOOL-dScopedBuild-3` — `read_spec_writes`, through `read_unit_writes` and `derive_kit_dir`, I7's write set at the grain its scope arm grades; without it the gate and the push read two write sets
-- **consumes-from** external — TOOL-dDeclaredLoop-7 S7's `position.py <slug> --json`, TOOL-dBoundRoles-7 S3's `checkShellWrites`, and dGroundRules' landed `policy-mirror.js` and `policy-shim.sh`
+- **consumes-from** external — TOOL-dDeclaredLoop-7 S7's `position.py <slug> --json`, TOOL-dBoundRoles-7 S3's landed `checkShellWrites`, dGroundRules' landed `policy-mirror.js` and `policy-shim.sh`, and dIndexedDesign's `design.handoff` row, whose `status-and-tier` value S10 grades
 - **hands-off** `TOOL-dScopedBuild-35` — S2's and §4's lease word and S4's `readUnitLease` arity, S3; S4's spawn bound, S25; and AC8's per-file grep, S35 (ids 6, 43, 9)
 - **consumes-from** `TOOL-dScopedBuild-38` — S2's `read_unit_writes(unit, spec_text, run_rows, tracked, entries)`, which S2's lease read calls with `check_conf`'s entries (id 26)
 - **hands-off** `TOOL-dScopedBuild-41` — S2's `read_unit_writes` call, spelled with five parameters as TOOL-dScopedBuild-38 S2 states, whose ledger line for AC3 this unit's builder writes naming that unit's S14 (id 5)
@@ -123,6 +134,7 @@ for each routed unit u:
   a = readUnitLease(top, memRoot, build, u.unit, rel)                         (S3 -> S1)
   a.answer == not-installed      -> the typed read at base, reason + "not-installed: <why>"   (S6)
   a.answer in {invalid-input, terminal, error}, or step not in {designed, built} -> refused (S4)
+  design.handoff == status-and-tier and BUILDABLE_STATUS refuses -> refused     (S10)
   else buildable; keep a
 buildable == []                  -> deny, each unit's reason                               (as at base)
 some buildable a.inside          -> step 9a (the role arm)                                  (S5)
@@ -149,8 +161,8 @@ S2), the derived form of the M2 hard floor the typed INPROGRESS stood in for; `b
 and follow-up passes `build.fix-pass` routes to a unit already built (`flow-steps.md:291`). `tested`
 and `deployed` refuse: a landed unit changes through new units (cl-dClosedLoop-0400). The owner's
 approval the typed INPROGRESS recorded is no longer read here: in the loop it is the Design exit
-the engine's step already reflects, and §8 F5 asks dIndexedDesign about the one reader that leaned on
-the typed admission.
+the engine's step already reflects. The one reader that leaned on the typed admission,
+dIndexedDesign's `status-and-tier`, keeps it through S10 (§8 F5).
 
 ### What it does not check
 
@@ -214,7 +226,8 @@ the not-installed reading is the dark state, and its reason says so.
 - observability — every refusal names the derived step, the lease source and the reason line.
 - risks — the walkthrough's: this replaces the decision path every product write crosses
   (`walkthrough.md:511`); the not-installed reading bounds an adopter's exposure to it.
-- testing — the hook suite's new arms (§7) with a stub engine; AC7 waits on TOOL-dBoundRoles-7.
+- testing — the hook suite's new arms (§7) with a stub engine; AC7 runs the landed
+  `tools/hooks/scratch-guard.js#checkShellWrites`.
 - migration — none: no conf key, no record. An adopter installing the loop kit moves from the typed
   reading to the derived one on its next write.
 - user docs — `help/roles.md` (S9).
@@ -253,16 +266,23 @@ the not-installed reading is the dark state, and its reason says so.
   product path of the AC1 fixture, `checkShellWrites` denies it with `derived step none`; the same
   payload with no `agent_type` is not refused by the hook.
   Red when: a role agent's shell write is admitted where its `Write` would not be.
-  fixture: TOOL-dBoundRoles-7 S3 landed; the build run's precondition (§8 F4).
+  fixture: the landed `checkShellWrites` of `tools/hooks/scratch-guard.js` (TOOL-dBoundRoles-7 S3, CLOSED).
 - **AC8** — When `grep -n "flipped to INPROGRESS"` runs over `tools/hooks/scratch-guard.js` and
   `tools/hooks/README.md` it prints nothing, and `grep -n "derived step" help/roles.md` prints a line.
   Red when: a carrier still says the gate reads a status the agent writes.
+- **AC9** — When the AC2 fixture, whose engine answers `designed` and whose build's `RUN.md` holds a
+  dispatch row naming the unit, commits `.governance/policy.toml` setting `design.handoff` to
+  `"status-and-tier"` with its spec headed `Tier-2` at `SPECCED`, the payload exits 2 and its stderr
+  names `status-and-tier`; at `INPROGRESS` it exits 0; and with no policy file the `SPECCED` spec
+  exits 0.
+  Red when: a Tier-2 unit at `SPECCED` is admitted under `status-and-tier`, or the typed read refuses
+  under the default.
 
 ## 7. Gates
 
 `scratch-guard self-test` · `spawn-guard self-test` · `verifier fan-out self-test` · `review-join self-test` · `hook destinations self-test` · `format-guard self-test` · `policy fixtures` · `policy check` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `unattended-build self-test`
 
-New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · the fixture repository with a stub `position.py` and planted `build.scope` values, its failing case a `Tier-2` `INPROGRESS` spec whose engine answers `none` admitted · none
+New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC9 · the fixture repository with a stub `position.py` and planted `build.scope` values, its failing case a `Tier-2` `INPROGRESS` spec whose engine answers `none` admitted · none
 
 ## 8. Open questions
 
@@ -289,17 +309,20 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
   dWitnessedBar and dFurnishedOrders. Observation that decides: each build named on a parent's
   `parents:` line, which the chain lands first. Liveness: a build named on no parent's line prints
   nothing and is routed as a stand-in. Run at writing: dWitnessedBar names dDeclaredLoop, dFurnishedOrders
-  names dBoundRoles. RESOLVED (agent, 2026-11-01, delegated): both are build-run preconditions, and
-  no stand-in is specced. widens: none · relaxes: none
+  names dBoundRoles. RESOLVED (agent, 2026-11-01, delegated): no stand-in is specced. dBoundRoles'
+  half serves at HEAD `418a4dfed` as `tools/hooks/scratch-guard.js#checkShellWrites`
+  (TOOL-dBoundRoles-7, CLOSED), so AC7 runs on HEAD's code alone; dDeclaredLoop's position engine stays
+  a build-run precondition. widens: none · relaxes: none
 - **F5 — dIndexedDesign's `design.handoff` value `status-and-tier` leaves its status and tier admission
   to this gate's `BUILDABLE_STATUS` (TOOL-dIndexedDesign-1 §8 F1 (a)), which this unit reads only
   under `not-installed`.** Options: (a) an ask for dIndexedDesign; (b) keep the typed read beside the
   derived step; (c) nothing. (b) fails AC1; (c) leaves that value's admission graded by nobody where
   the loop kit is installed. Rung 3. RESOLVED (agent, 2026-11-01, delegated): (a), the ask for build
   dIndexedDesign: "THE HAND-OFF'S STATUS-AND-TIER VALUE LOSES ITS GRADER WHEN THE WRITE GATE READS THE
-  DERIVED STEP", accept "TOOL-dIndexedDesign-1's `status-and-tier` names the check that grades a unit's
-  status and tier once `checkBuildable` reads the position engine's step, seen red on a Tier-2 unit at
-  SPECCED dispatched under that value". widens: none · relaxes: none
+  DERIVED STEP". The ask is withdrawn: this unit builds the grader itself, S10 under
+  `status-and-tier` keeping `BUILDABLE_STATUS` beside the derived step, and AC9 is its accept, a
+  Tier-2 unit at SPECCED dispatched under that value seen red. The build run closes the filed row
+  TOOL-dScopedBuild-17 when this unit lands. widens: none · relaxes: none
 
 - **F6 — Which dispatched rows make the lease?** Options: (a) `read_unit_writes`'s, every row naming
   the unit in its build's `RUN.md` and rotated `RUN.*.md` (TOOL-dScopedBuild-3 S2); (b)
@@ -320,6 +343,7 @@ New arm: tools/hooks/scratch-guard.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7
 - rev-4 · 2026-11-01 · §3 · the Edges block gains the bullet mirroring the edges of TOOL-dScopedBuild-41,
   the promotions of the round-1 spec audit of units 36 to 39 (id 5).
 - rev-5 · 2026-12-03 · §7 · the retired agent-cap leg name becomes `spawn-guard self-test`, the leg that carries the spawn guard's tests since the guard moved into the roles pack; the leg line gains `unattended-build self-test`, each tripped by a path Files touched names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dScopedBuild-1-spec-tokens-brief; nothing else moved.
+- rev-6 · 2026-12-04 · §2, §3, §4, §5, §6, §7, §8 · S10 and AC9 build the `status-and-tier` grader in place of F5's ask to dIndexedDesign; S7, the Non-goals, §5, AC7 and F4 re-cite dBoundRoles' shell check to `tools/hooks/scratch-guard.js#checkShellWrites` and drop AC7's wait, by the brief 2026-12-04-prompt-TOOL-dScopedBuild-3-askfold-brief and the record 2026-12-04-build-TOOL-dScopedBuild-1-askfold, rows 2, 3.
 
 ## 10. Reuse audit
 

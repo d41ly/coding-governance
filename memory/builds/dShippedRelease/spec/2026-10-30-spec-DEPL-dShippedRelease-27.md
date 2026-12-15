@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0437@bb284003 whole
 **Carries:** node:policy-key.commits.squash
@@ -101,6 +101,12 @@ behaviours, so this one spec holds them as S-items and is not split into parts. 
   the receipt's `orders`, the attended step DEPL-dShippedRelease-17 walks and a `kits.offer` run carries as
   its outbox order; no moved hook writes no row. The check reads bytes and runs nothing, so it is legal in
   the offer's mode. Observed by AC11, AC12.
+- **S10** — The `squash` arm's scope, beside the filler (§8 F6). `.githooks/prepare-commit-msg` holds two
+  arms: TOOL-dWellOiledMachine-33 S4's `Gov-*` filler, which never runs for a merge or squash source, and
+  S5's `squash` arm, which runs for the `squash` source alone and writes only the registered trailer union
+  and `Gov-Squash: union`, never a key the filler writes. The hook's head comment names both arms and says
+  the filler's "never runs for a merge or squash source" is a sentence about the filler, so a squash
+  commit meets the arm and not the filler. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
@@ -181,6 +187,7 @@ lossy record names no key that was lost, since the hook did not run and nothing 
 | `codex-retrust` | an `orders` row kind |
 | `config` | an `[install]` kind |
 | `--deploy carries`, `publish` | verbs |
+| `squash-filler` | a `deploy_fixture.py` case |
 
 ### Rollout
 
@@ -275,12 +282,20 @@ where `runtime.harnesses` names `codex`.
   names that hook and the receipt's `orders` gains one `codex-retrust` row, and `--case trust-offer` runs
   the same under an offer's mode with no target process spawned.
   Red when: a changed hook leaves no attended step, or the check spawns target code.
+- **AC13** — When `--case squash-filler` plants S5's `git merge --squash` of two commits in a session whose
+  binding reads `owner: yes`, with the filler installed beside the `squash` arm under `re-emit-union`, the
+  commit carries `Gov-Squash: union` and no `Gov-Session:` line, a plain `git commit -m x` in the same
+  session still carries `Gov-Session: <sid>`, and a grep of the hook's head comment for `squash` prints the
+  line naming both arms.
+  Red when: the filler runs for a squash source, the arm writes a filler key, or the arm stops the filler on
+  a plain commit.
 
 ## 7. Gates
 
 `policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `playbook render selftest` · `settings-merge selftest` · `push-main self-test` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · each `--case` above, the failing case `squash-refuse` with the refusal removed · none
+New arm: tools/loop/deploy_fixture.py · covers AC13 · `--case squash-filler`, its failing case a `Gov-Session:` line written on the squash commit · none
 New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target with `runtime.harnesses = ["codex"]`, its failing case a moved hook with no `orders` row · none
 
 ## 8. Open questions
@@ -309,8 +324,12 @@ New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target w
   merge or squash source". This unit's `squash` arm is a second arm of the same hook. Ask, target
   dWellOiledMachine: accept TOOL-dWellOiledMachine-33 S4's sentence and any fixture over it read "the
   `Gov-*` filler", so a later `squash` arm of the hook meets no contradiction, seen as that unit's criteria
-  green with the arm present. RESOLVED (agent, 2026-10-30, delegated): the ask stands, filed by the main
-  loop; the arm is built meanwhile, since the sentence is about the filler. widens: none · relaxes: none
+  green with the arm present. RESOLVED (agent, 2026-10-30, delegated): the ask is withdrawn, and this unit
+  builds the deliverable as S10: TOOL-dWellOiledMachine-33 S4 still reads "never runs for a merge or squash
+  source" at HEAD `418a4dfed`, and that sentence is about the filler, so this unit states its own arm's scope
+  in the hook and observes the two arms apart in AC13, which is the accept line's "criteria green with the
+  arm present". The build run closes the filed ask row DEPL-dShippedRelease-45 when this unit lands.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -318,6 +337,7 @@ New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target w
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 75, 78); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2, §4, §6, §7, §8 · F6's ask withdrawn, and S10, AC13, the `squash-filler` case and its arm added, so this unit states its `squash` arm's scope beside TOOL-dWellOiledMachine-33 S4's filler, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 15.
 
 ## 10. Reuse audit
 

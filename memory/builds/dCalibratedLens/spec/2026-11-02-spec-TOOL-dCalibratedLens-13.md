@@ -1,6 +1,6 @@
 # TOOL-dCalibratedLens-13 — the `lens` kind and namespace: gov's lenses tagged, a repository's lenses from its overlay, the fixed set with the five slots, and lens tags joined to the step gate
 
-**Status:** DEFERRED · rev-5 · 2026-11-03 · node a · Tier-2 · base 8bec4cef · streams tooling · order 15 · advances TOOL-dCalibratedLens-18
+**Status:** DEFERRED · rev-6 · 2026-11-03 · node a · Tier-2 · base 8bec4cef · streams tooling · order 15 · advances TOOL-dCalibratedLens-18
 
 **Carries:** cl-dClosedLoop-0470@dfafc75a whole
 **Carries:** node:tag-namespace.lens
@@ -47,11 +47,10 @@ catalogue and `render_lenses.py`), -23 S42 (`LENS_SLOTS` in `tools/workflows/che
 and -3 (the opt-in swap and `OPTIN_LENSES`);
 PLAY-dOrderedCharter-7 S4 and S7 (the kinds register and the record factory), -15 S7 (the change
 record), -19 S2 (the namespace registry and `tag_index.py`), -35 S1 to S10 (the overlay's rows and a
-kind's `schema` key) and -36 S1 to S7 (the fixed set and the exclusion refusals); the owner's pick on TOOL-dDeclaredLoop-26
-§8 F5, which reads "OPEN for the owner", and under its option (a) the playbook kit's `compose` verb on
-`overlay_rows.py`, an ask on dOrderedCharter that "the build run would file" and no `BACKLOG.md` holds
-yet; TOOL-dWitnessedBar-11 (`leg_factory.py
-new`). The build run re-grounds on each and stops the unit when one is absent.
+kind's `schema` key) and -36 S1 to S7 (the fixed set and the exclusion refusals); TOOL-dWitnessedBar-11 (`leg_factory.py
+new`). The playbook kit's `compose` verb serves at `418a4dfed` as
+`tools/playbook/overlay_rows.py#run_compose`, `compose --kind <kind> [--rows -]`, the owner's pick (a)
+on TOOL-dDeclaredLoop-26 §8 F5 (RESOLVED, owner, 2026-11-05). The build run re-grounds on each and stops the unit when one is absent.
 
 - **S1** — (amended, id 8) The namespace. A `[[namespace]]` row in `tools/playbook/namespaces.toml` in
   PLAY-dOrderedCharter-19 S2's shape: `ns = "lens"`, `owner = "dCalibratedLens"`, `layer =
@@ -74,7 +73,7 @@ new`). The build run re-grounds on each and stops the unit when one is absent.
 - **S3** — The composition. `read_lens_composition(root, rev)` in `tools/workflows/render_lenses.py` returns
   gov's rows and the overlay's `[[lens]]` rows composed by `compose_rows` (PLAY-dOrderedCharter-35),
   which runs `check_rows` (PLAY-dOrderedCharter-36 S7), reached, under TOOL-dDeclaredLoop-26 §8 F5
-  (a), as the playbook kit's `compose` verb run as a subprocess found through the inline `resolve_kit_dir`, as TOOL-dBoundRoles-20 S3 reaches it; with
+  (a), as the playbook kit's `compose` verb (`tools/playbook/overlay_rows.py#run_compose`) run as a subprocess found through the inline `resolve_kit_dir`, as TOOL-dBoundRoles-20 S3 reaches it; with
   the playbook kit absent it returns gov's rows and prints one note naming it. An overlay row's harness
   key is `adopter-<name>` (§8 F3), and the render fills `OPTIN_LENSES` (TOOL-dFairHearing-3 S6) from every
   composed `optin = true` row, the repository's included, so a repository lens can be swapped into a run.
@@ -119,6 +118,23 @@ new`). The build run re-grounds on each and stops the unit when one is absent.
   a class joins" names the `lens` class and its witness; `tools/workflows/README.md`'s catalogue section
   names the kind, the schema and the overlay key form. NOT OBSERVED by a criterion: prose, read by the
   closing review.
+- **S9** — One grammar for `review.opt-in` (§8 F2; this unit builds what F2's unfiled ask asked). The
+  value is TOOL-dFairHearing-3 S9's map, the grammar `tools/workflows/review_pin.py#parse_opt_in`
+  parses: a table keyed by literal name whose values are tables of strings, an opt-in lens key to the
+  default it replaces. The catalogue row `review.opt-in` in `tools/policy/catalogue.toml` moves from
+  `type = "set"` to `type = "map"` with an `item` pattern, default `{}`, and
+  `tools/policy/policy.py#check_value`'s `map` branch admits, where the row's `allowed` carries `item`,
+  a member whose value is a table each of whose keys and values matches `item`, refusing any other
+  member naming it. `[]`, the old empty set, stays admitted through the row's `or` list and reads as
+  no opt-in, so a policy file written to the set form still checks; a non-empty set is refused naming
+  the map form. The presets' `"review.opt-in" = []` (`tools/policy/presets.toml`) read `{}`.
+  `tools/loop/review_bounds.py#read_review_pin` passes a non-empty value to `pin` as the compact JSON
+  `review_pin.py --opt-in` takes, no space inside it, its refusal of a non-empty value withdrawn, and
+  its `opt-in-set` plant becomes the refused set beside a new `opt-in-map` plant passed through;
+  `tools/unattended/unattended.test.sh`'s case over that refusal follows the plant. `derive_opt_in_tags`
+  (S5) reads the same value. `help/loop.md`'s sentence on the refused non-empty `review.opt-in` and
+  `tools/workflows/README.md`'s value paragraph name the map. No ask row closes: the ask was never
+  filed. Observed by AC8.
 
 ## 3. Non-goals (OUT)
 
@@ -138,7 +154,7 @@ new`). The build run re-grounds on each and stops the unit when one is absent.
 
 - **hands-off** `TOOL-dCalibratedLens-14` — `lens.<key>`, `derive_opt_in_tags` and the refusal of an exclusion of an opt-in key `review.opt-in` names, which a swap, an exclusion of a default and the slot an opt-in fills read
 - **hands-off** `TOOL-dCalibratedLens-1` — `kind.lens` and the `lens` namespace, under which the stage lenses' rows are tagged
-- **consumes-from** external — TOOL-dFairHearing-13, -23 S42 and -3, PLAY-dOrderedCharter-7 S4 and S7, -15 S7, -19 S2, -35, -36, TOOL-dDeclaredLoop-26 §8 F5's `compose` verb (OPEN for the owner, and an unfiled ask on dOrderedCharter), TOOL-dWitnessedBar-11 and TOOL-dSafePassage-10 S1, each specced and unbuilt at base `8bec4cef` but the last, built
+- **consumes-from** external — TOOL-dFairHearing-13, -23 S42 and -3, PLAY-dOrderedCharter-7 S4 and S7, -15 S7, -19 S2, -35, -36, the `compose` verb TOOL-dDeclaredLoop-26 §8 F5 (a) picks, landed at `tools/playbook/overlay_rows.py#run_compose`, TOOL-dWitnessedBar-11 and TOOL-dSafePassage-10 S1, each specced and unbuilt at base `8bec4cef` but the last, built
 
 ## 4. Design
 
@@ -221,7 +237,9 @@ Minted: the `lens` namespace row; `extract_lens` (`tools/playbook/tag_index.py`)
 `check_opt_in_exclusions`,
 `read_lens_members`, `write_lens_plant` and `read_lens_successors`; the step-gate class `lens`; the leg
 `lens kind fixtures`; the harness key form `adopter-<name>`. Each function was answered OK by
-`python tools/lexicon/lexicon.py --suggest <name> --as py.function` at this base.
+`python tools/lexicon/lexicon.py --suggest <name> --as py.function` at this base. S9 mints the `item`
+pattern on a `map` row's `allowed`, the plant `opt-in-map` of `review_bounds.py --fixture` and the map
+form of `review.opt-in`, none a lexicon cell.
 
 ### Migration
 
@@ -269,6 +287,10 @@ names; the unit it names owns the finding and its proof.
 - `help/reference/kinds.md` (the kinds register's page, re-rendered by `python tools/playbook/render_playbook.py --reference`)
 - `tools/govkit/usage.toml` — the `lens` class row (id 40)
 - `memory/map/features/review-harnesses.md`, `tools/govkit/subject-pins.tsv` and `tools/run-gates/selftest-budgets.txt` — the leg's claim, pin and budget (id 42)
+- `tools/policy/catalogue.toml`, `tools/policy/presets.toml` and `tools/policy/policy.py` — S9, the row's map form and `check_value`'s `item` branch
+- `tools/loop/review_bounds.py` — S9, `read_review_pin` and the two plants
+- `tools/unattended/unattended.test.sh` — S9, the case over the withdrawn refusal
+- `help/loop.md` — S9, the sentence on a non-empty `review.opt-in`
 
 ## 5. Production-readiness checklist
 
@@ -319,16 +341,27 @@ names; the unit it names owns the finding and its proof.
   the class `lens` with a member count equal to the catalogue's distinct-key count.
   Red when: the class row is missing or its reader returns nothing at the tip, which the gate refuses as
   an empty class.
+- **AC8** — When `python tools/loop/review_bounds.py --fixture --plant opt-in-map` runs, its policy
+  file setting `review.opt-in` to `{ unit-spec = { adopter-security = "coherence" } }` passes
+  `policy.py check` and `pin --rev HEAD` prints `--opt-in {"unit-spec":{"adopter-security":"coherence"}}`,
+  and `python tools/workflows/review_pin.py --subject <a spec path> --opt-in
+  '{"unit-spec":{"adopter-security":"coherence"}}'` prints `"optIn": {"adopter-security":
+  "coherence"}`; the plant `opt-in-set`, `review.opt-in = ["fresh-eyes"]`, is refused by `policy.py
+  check` naming `review.opt-in`; and a policy file setting `review.opt-in = []` checks and pins
+  `--opt-in none`.
+  Red when: the two readers parse different grammars, a non-empty map is refused by the pin reader, or
+  a set of names passes the policy check.
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `policy fixtures` · `govkit acceptance matrix` · `playbook render selftest` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `step-gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `docs` · `codebase-map coverage + freshness` · `govkit selfcheck` · `recall floor` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `policy fixtures` · `govkit acceptance matrix` · `playbook render selftest` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `step-gate` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `docs` · `codebase-map coverage + freshness` · `govkit selfcheck` · `recall floor` · `spawn-guard self-test` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `unattended kit gate` · `policy check` · `loop review bounds fixtures`
 
 The leg `lens kind fixtures` is new and not in the manifest at base; its arm is declared below.
 
 New arm: tools/workflows/render_lenses.py · covers AC2 AC3 AC4 AC5 · the `--fixture` cases of §4 "The cases", each planting one overlay or policy row · none
 New arm: tools/govkit/selftest.py · covers AC6 · the step gate's fixture planting a vanished gov lens, with and without a change record naming its successor · none
 New arm: tools/workflows/tier2-review.test.sh · covers AC2 · the rendered fixture harness run over stub agents with `optIn` swapping `adopter-security` for a default, the stub recorder seeing that finder · none
+New arm: tools/loop/review_bounds.py · covers AC8 · the `opt-in-map` plant passed through and the `opt-in-set` plant refused, staged red by a catalogue row left at `type = "set"` · none
 
 ## 8. Open questions
 
@@ -348,11 +381,13 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC2 · the rendered fixt
   exclusion in a lens-kind check after the composition's, filing the grammar disagreement as an ask;
   (b) respell the value as a set of lens tags, so PLAY-dOrderedCharter-36 S4 refuses it verbatim, which
   loses the default each opt-in replaces and disagrees with TOOL-dCalibratedLens-14. RESOLVED (agent,
-  2026-11-02, delegated): (a), rung 3, the option the sibling unit agrees with. The ask the main loop
-  files in `memory/builds/dFairHearing/BACKLOG.md`: "`review.opt-in`'s value grammar is spelled twice,
-  a JSON map in TOOL-dFairHearing-3 S9 and a set of names in `tools/policy/catalogue.toml:418-422`;
-  accept one grammar both read, seen as `policy.py check` admitting a value `review_pin.py --opt-in`
-  parses". widens: none · relaxes: none
+  2026-11-02, delegated): (a), rung 3, the option the sibling unit agrees with. By the owner's ask fold
+  of 2026-12-04 the grammar disagreement is no ask: S9 settles the one grammar, the map, here, and the
+  ask is withdrawn before it was filed. Its text is AC8's source: "`review.opt-in`'s value grammar is
+  spelled twice, a JSON map in TOOL-dFairHearing-3 S9 and a set of names in the catalogue; accept one
+  grammar both read, seen as `policy.py check` admitting a value `review_pin.py --opt-in` parses".
+  The key's owner at `418a4dfed` is dDeclaredLoop (the catalogue row's `owner`). widens: none ·
+  relaxes: none
 - **F3 — How does a repository lens's harness key avoid gov's?** Options: (a) `adopter-<name>`, with gov
   keys refused that prefix; (b) `adopter.<name>`, widening TOOL-dFairHearing-13's key pattern to a dot.
   (b) changes the pattern every reader of a lens key (`LENS_KEYS`, `lensNotes`, the lens-yield table)
@@ -385,10 +420,18 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC2 · the rendered fixt
 - rev-5 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, a leg whose guard a Files
   touched path trips, as the spec-token checker named it at 7c685cecc, by the brief
   2026-12-03-prompt-TOOL-dCalibratedLens-1-spec-tokens-brief; nothing else moved.
+- rev-6 · 2026-12-04 · §2 S3 S9 §3 §4 AC8 §7 §8 F2 §10 · one grammar for `review.opt-in`, the map
+  both `policy.py check` and `review_pin.py --opt-in` read, moved into this unit as S9 with AC8 and its
+  arm, F2's unfiled ask withdrawn; and the `compose` precondition re-cited to the landed
+  `tools/playbook/overlay_rows.py#run_compose` with its wait dropped, by the brief
+  2026-12-04-prompt-TOOL-dCalibratedLens-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dCalibratedLens-1-askfold, rows 14, 15.
 
 ## 10. Reuse audit
 
-The seams extended are the step gate's class table and its own-record witness, the shape
+S9 extends `tools/workflows/review_pin.py#parse_opt_in`'s grammar to the catalogue row, through
+`tools/policy/policy.py#check_value`'s `map` branch and `tools/loop/review_bounds.py#read_review_pin`,
+the seams the ask-fold record names. The seams extended are the step gate's class table and its own-record witness, the shape
 `read_fixture_successors` shows (`tools/govkit/surface-classes.toml`, `tools/govkit/step_gate.py:364`,
 `:207`); the catalogue's renderer `render_lenses.py` and its `OPTIN_LENSES` token (TOOL-dFairHearing-13
 S2, -3 S6); the kinds register and the namespace registry, in the row forms TOOL-dDeclaredLoop-27 and

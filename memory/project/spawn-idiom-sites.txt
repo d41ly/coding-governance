@@ -240,7 +240,7 @@ tools/unattended/check-unattended.sh	var-pipe	25	ef4d5554d8e7475fc1fe2e78af0a2fb
 tools/unattended/check-unattended.test.sh	cat-file	16	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-unattended.test.sh	printf-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-unattended.test.sh	pure-fn-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/check-unattended.test.sh	pure-fn-subst	20	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/unattended/check-unattended.test.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/cross-component.test.sh	cat-file	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/cross-component.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -297,7 +297,7 @@ tools/workflows/tier2-review.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2f
 tools/workflows/tier2-review.test.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	cat-file	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/workflows/unattended-build.test.sh	printf-subst	85	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
+tools/workflows/unattended-build.test.sh	printf-subst	95	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/workflows/unattended-build.test.sh	pure-fn-subst	36	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/workflows/unattended-build.test.sh	var-pipe	71	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
 tools/roles/spawn-guard.test.sh	cat-file	18	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-92-widen-38
@@ -307,3 +307,4 @@ tools/roles/adopt-roles.sh	var-pipe	1	b3e896d79fd1964956961000d8bb0169b65623a5	w
 tools/roles/adopt-roles.test.sh	path-subst	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-91-widen-41
 tools/roles/adopt-roles.test.sh	printf-subst	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-91-widen-41
 tools/roles/return-check.sh	path-subst	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-5-widen-42
+tools/roles/adopt-roles.test.sh	var-pipe	1	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8

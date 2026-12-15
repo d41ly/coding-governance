@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-9 — spec sections named by tag across tiers: one heading rule, one reader and its twins, and the tagged canon behind a cutoff
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0391@17b40187 whole
 
@@ -110,6 +110,17 @@ scout's reading at `66934d2d4`.
   `SPEC_TAGS_CUTOFF — sections named by tag` stating the heading rule, the table by pointer to
   `design_lib.py --section-table`, that readers take both forms, and what the cutoff moves;
   `memory/TEMPLATE-SPEC.md` is its render. Observed by AC12.
+- **S13** — The registry's `spec` row spells the table's tags. Its headings in
+  `tools/memory-tree/record-kinds.toml` already carry no ordinal, and
+  `tools/memory-tree/record_kinds.py#read_section_tag` strips a heading's `<n>. ` before it maps it; its
+  two tags `section.production-readiness-checklist` and `section.acceptance-criteria` become
+  `section.readiness` and `section.acceptance`, S1's spelling. The parity arm
+  `tools/memory-tree/record_kinds.py#check_spec_sections` gains a red per entry whose tag is not
+  `SPEC_SECTION_TAGS[<heading>]`, read from `design_lib.py` as it reads `SPEC_TITLE_NUMBERS` from
+  `gen_build_index.py`, so the column and `design_lib.py --section-table` cannot drift. The
+  `missing-section` expectation of `tools/memory-tree/check-memory-hygiene.test.sh` follows the new
+  tag. The build run closes ask TOOL-dIndexedDesign-25 in `memory/builds/dIndexedDesign/BACKLOG.md` when
+  this unit lands. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
@@ -124,8 +135,7 @@ scout's reading at `66934d2d4`.
   S25 holds a parity arm against it. Unchanged.
 - The dead `SEC` and `extract_section` (`check-spec-tokens.py:314`, :514), which nothing calls: no
   reader, so no misread. Untouched.
-- TOOL-dTotalRecall-9's section table (its §4, keyed `heading = "1. Goal"`): never edited here; §8 F3
-  states the ask.
+- TOOL-dTotalRecall-9's spec text: never edited here. Its landed `spec` row is S13's (§8 F3).
 - Renaming `§<n>` references in prose records: positional prose is the convergence build's.
 
 ### Edges
@@ -193,6 +203,7 @@ tag, and the number maps through the subject's own headings at the blob its `Rev
 | `--section`, `--section-table` | flags of `design_lib.py` | none |
 | `SPEC_TAGS_CUTOFF` | `.memory-tree.conf` key | none |
 | the ten `section.*` tags | heading tags | none |
+| `sections parity` tag red | `check_spec_sections` finding, S13 | none |
 
 ### Migration
 
@@ -208,8 +219,9 @@ blank.
 ### Files touched (estimate)
 
 - `tools/memory-tree/design_lib.py`: S1, S2, S8
+- `tools/memory-tree/record-kinds.toml`, `tools/memory-tree/record_kinds.py`: S13
 - `tools/memory-tree/check-memory-hygiene.sh`: S3, S4, and `KIT_MEMORY_TREE_VERSION`
-- `tools/memory-tree/check-memory-hygiene.test.sh`: S3, S4 fixtures
+- `tools/memory-tree/check-memory-hygiene.test.sh`: S3, S4 fixtures, and S13's `missing-section` line
 - `tools/memory-tree/gen_build_index.py`: S9
 - `tools/memory-tree/marker-contract.test.sh`: S11
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, and `memory/TEMPLATE-SPEC.md` its render: S12
@@ -317,10 +329,17 @@ blank.
   memory/TEMPLATE-SPEC.md` runs, both carry the section and the heading rule, and the render matches its
   template.
   Red when: the format document does not state the rule, or the render drifts.
+- **AC13** — When `python tools/memory-tree/record_kinds.py --check` runs at this unit's tip, it prints
+  no `sections parity` line, and with the `spec` row's `section.acceptance` staged back to
+  `section.acceptance-criteria` it prints one naming that tag; and a `python -c` call of
+  `read_section_tag` over the `spec` row with the heading `5. Acceptance criteria` returns
+  `section.acceptance`.
+  Red when: a tag of the `spec` row differs from `design_lib.py --section-table` and the check is quiet.
+  fixture: the staged tag is a scratch copy of the registry; none exists in the tree.
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `marker contracts` · `build-index selftest` · `runlog selftest` · `review-replay selftest` · `recall floor` · `recall floor arms` · `codebase-map kit selftest` · `spec tokens (a spec's own names resolve)` · `spec-tokens self-test` · `tier2-review self-test` · `unattended-build self-test` · `workflow script syntax` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `unattended kit gate` · `pass-order history` · `routed-commits selftest` · `pre-push run-log line` · `run-gates run-log line` · `verifier fan-out self-test` · `review-join self-test` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `policy fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `spawn-guard self-test`
+`memory hygiene` · `memory-hygiene self-test` · `marker contracts` · `build-index selftest` · `runlog selftest` · `review-replay selftest` · `recall floor` · `recall floor arms` · `codebase-map kit selftest` · `spec tokens (a spec's own names resolve)` · `spec-tokens self-test` · `tier2-review self-test` · `unattended-build self-test` · `workflow script syntax` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `unattended kit gate` · `pass-order history` · `routed-commits selftest` · `pre-push run-log line` · `run-gates run-log line` · `verifier fan-out self-test` · `review-join self-test` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `policy fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `record-kinds`
 
 New arm: tools/memory-tree/marker-contract.test.sh · covers AC5 AC11 · contract 3's case table, staged by one reader keyed back on an ordinal · none
 
@@ -351,12 +370,11 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC9 · `--new-spec` unde
   Goal"`, its §4 "The section table") and its AC3 spells `section.acceptance-criteria`.** It is a parent's
   spec and is never edited here. Options: (a) an ask in dTotalRecall's `BACKLOG.md`; (b) a deviation
   record here. (b) records a departure from this clause, which this unit does not make. Rung 3.
-  RESOLVED (agent, 2026-10-28, delegated): (a). The ask, filed by the main loop: target dTotalRecall,
-  "the `spec` row's `sections` table keys a legacy heading on its title with the ordinal stripped, and
-  spells each tag as `design_lib.SPEC_SECTION_TAGS` does" · accept "a Tier-1 spec's
-  `## 5. Acceptance criteria` resolves as `section.acceptance` through the section extractor, and a
-  parity arm holds the `sections` column equal to `design_lib.py --section-table`". widens: none ·
-  relaxes: none
+  RESOLVED (agent, 2026-10-28, delegated): (a). At HEAD 418a4dfed the headings already key on the
+  title without the ordinal, and the two tags still differ from `SPEC_SECTION_TAGS`. The ask once filed,
+  TOOL-dIndexedDesign-25, is withdrawn: this unit re-spells the tags and adds the parity red itself as
+  S13, in the pass that mints `SPEC_SECTION_TAGS`, and the build run closes that row when it lands.
+  widens: none · relaxes: none
 - **F4 — How do readers in other kits reach the rule?** Options: (a) a twin regex per reader, held by
   contract 3's case table; (b) each kit imports `design_lib` through an inline `resolve_kit_dir` and a
   declared `requires_if` row; (c) a shared shell file sourced by both shell kits. (b) cannot reach
@@ -377,6 +395,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC9 · `--new-spec` unde
   touched and AC8, since TOOL-dLinkedLibrary-3 S1 takes that harness out before this unit builds; S11's
   contract reads the twins through S6 and loses that row with it, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 S13 · §3 non-goal · §4 Inventory, Files touched · §6 AC13 · §7 · §8 F3 · F3's ask is withdrawn and S13 re-spells the `spec` row's two tags in `tools/memory-tree/record-kinds.toml` and adds the tag red to `tools/memory-tree/record_kinds.py#check_spec_sections`, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 14.
 
 ## 10. Reuse audit
 

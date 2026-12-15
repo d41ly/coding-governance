@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-6 — Plan Review: the plan record a review subject, run with the lenses of the preset `review.pin` passes until dCalibratedLens's Plan lenses land
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 14 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 14 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0374@c6143eda whole
 
@@ -87,7 +87,7 @@ holds no Plan lens.
 - **consumes-from** `TOOL-dRankedPlan-16` — `record-kind.plan`, the kind whose `**Serves:**` token `plan` makes a subject a plan subject, and the one plan record a Plan Review pins
 - **consumes-from** `TOOL-dRankedPlan-2` — `gov-planner`, whose `item.plan.record` drafts the record the Plan breakpoint reviews before `item.plan.exit`
 - **consumes-from** `TOOL-dRankedPlan-15` — `## Revisions`, the region whose newest entry marks the blob a Plan Review of a revision pins
-- **consumes-from** external — dFairHearing, built before this build run: `review_pin.py` and `DESIGN_RECORD_PRESET` (TOOL-dFairHearing-3 S8, -25 S5), the lens catalogue and its markers (TOOL-dFairHearing-13), the `preset` argument (TOOL-dFairHearing-2)
+- **consumes-from** external — dFairHearing, landed and serving at HEAD, so nothing waits: `tools/workflows/review_pin.py#DESIGN_RECORD_PRESET` (TOOL-dFairHearing-3 S8, -25 S5), the lens catalogue `tools/workflows/lenses.toml`, its `presets` rows, and the `gov:lens-slots` markers of `tools/workflows/tier2-review.template.js` (TOOL-dFairHearing-13), the `preset` argument (TOOL-dFairHearing-2)
 - **consumes-from** external — dDeclaredLoop: the Plan breakpoint (TOOL-dDeclaredLoop-19 S2) and `--trigger` (TOOL-dDeclaredLoop-20 S2)
 - **hands-off** external — dCalibratedLens re-points `PLAN_RECORD_PRESET` to its Plan literal when its Plan lenses land
 - **hands-off** `TOOL-dRankedPlan-29` — `review_pin.py`'s kind read, which that unit's S18 re-points to the shared `read_serves_kind` (round-1 spec audit, id 22)
@@ -205,7 +205,8 @@ only for a build that opts in.
   preset AC1 prints is one of the marked literals; the same greps print each marker and row they
   find, so a Plan literal, once added, is listed.
   Red when: AC3 passes only because a Plan literal is present.
-  fixture: the catalogue and its markers are dFairHearing's, untracked at base until it lands.
+  fixture: the catalogue `tools/workflows/lenses.toml` and its markers in
+  `tools/workflows/tier2-review.template.js` are dFairHearing's, landed and tracked at HEAD.
 - **AC5** — When `grep -n "PLAN_RECORD_PRESET" README.md` runs over `tools/workflows/` and
   `grep -n "Plan Review" loop.md` over the help page, each finds S4's text.
   Red when: either page omits the plan arm.
@@ -257,6 +258,7 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC2 AC3 · `review_p
   for this unit.
 - rev-2 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-29`, each the reciprocal of that promoted unit's own edge (round-1 spec audit, `reviews/2026-10-26-review-TOOL-dRankedPlan-1-spec-audit.md`); no other section moves.
 - rev-3 · 2026-12-03 · S2 · §7 · S2 passes the plan record to the trigger as `--pin <path>`, the one flag under which `run_trigger` runs `review_pin.py`, where it stood as the `--subject` value; the leg line gains `spawn-guard self-test`, whose guard `tools/workflows/review_pin.py` trips, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 20.
+- rev-4 · 2026-12-04 · §3 · AC4 · the consumes-from edge on dFairHearing and AC4's fixture line are re-cited to the landed `tools/workflows/lenses.toml`, the `gov:lens-slots` markers of `tools/workflows/tier2-review.template.js` and `tools/workflows/review_pin.py#DESIGN_RECORD_PRESET`, and the wait on that build's run is dropped, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 3.
 
 ## 10. Reuse audit
 

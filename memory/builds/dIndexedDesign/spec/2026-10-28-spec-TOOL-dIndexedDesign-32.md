@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-32 — the feature level's Serves kinds bind: `fork` a typed kind, `feature-design` an untyped one, and `roster` a region that binds nothing
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -40,14 +40,14 @@ H1, are `TOOL-dIndexedDesign-33` and `TOOL-dIndexedDesign-34`.
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build: `TYPED_RECORD_KINDS`, the untyped head of
-`RECORD_KIND_TOKENS` and the file-name join both ways (PLAY-dOrderedCharter-42 S1, S3), the head as
-TOOL-dTotalRecall-18 S7's rename leaves it; the typed
-record factory `tools/memory-tree/build_records.py` with its per-kind table of required fields and
-closed sets, refused at import when its keys differ from `TYPED_RECORD_KINDS`
-(PLAY-dOrderedCharter-7 S7, PLAY-dOrderedCharter-42 S2); the `typed-kinds` plant
-(PLAY-dOrderedCharter-42 S4); and the `feature-design`, `roster` and `fork` registry rows unit 8 S1,
-S4 and S6 write through `record_kinds.py new` (TOOL-dTotalRecall-1 S9).
+Landed at HEAD 418a4dfed, and called here, not built: `TYPED_RECORD_KINDS` and the untyped head of
+`RECORD_KIND_TOKENS` in `tools/memory-tree/tree_lib.py`, the head as the `log` rename leaves it with
+`journal` its read-only alias, and the file-name join both ways through
+`tools/memory-tree/tree_lib.py#read_bindings`; the typed record factory
+`tools/memory-tree/build_records.py` with its per-kind table `KINDS`, refused at import when its keys
+differ from `TYPED_RECORD_KINDS`, its name grammar `tools/memory-tree/build_records.py#derive_record_name`
+and its `typed-kinds` plant. From this build: the `feature-design`, `roster` and `fork` registry rows
+unit 8 S1, S4 and S6 write through `tools/memory-tree/record_kinds.py#add_record_kind`.
 
 - **S1** — `fork`, a typed kind. `fork` joins `TYPED_RECORD_KINDS` in
   `tools/memory-tree/tree_lib.py`, and `build_records.py`'s per-kind table gains its row: required
@@ -82,7 +82,7 @@ S4 and S6 write through `record_kinds.py new` (TOOL-dTotalRecall-1 S9).
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-8` — the `feature-design` and `fork` kinds of its S1 and S6, their `-feature-<seg>.md` and `-fork-<n>.md` homes, and `read_feature_designs` and `check_fork_records`, which read through `read_bindings` and see nothing until S1 and S2 bind (id 19)
-- **consumes-from** external — PLAY-dOrderedCharter-42 S1 to S4's `TYPED_RECORD_KINDS`, untyped head, file-name join and `typed-kinds` plant, TOOL-dTotalRecall-18 S7's renamed head (`log`, with `journal` its read-only alias), and PLAY-dOrderedCharter-7 S7's `build_records.py`, each DEFERRED at base and an ancestor's
+- **consumes-from** external — `TYPED_RECORD_KINDS`, the untyped head of `RECORD_KIND_TOKENS` (`log`, with `journal` its read-only alias) and the file-name join of `tools/memory-tree/tree_lib.py`, and `tools/memory-tree/build_records.py` with its `typed-kinds` plant, each landed at HEAD 418a4dfed
 - **hands-off** `TOOL-dIndexedDesign-42` — S1's typed `fork` kind, under whose per-build collision that unit numbers fork files within the build (id 12)
 - **hands-off** `TOOL-dIndexedDesign-46` — S1's closed sets in the per-kind table, which that unit makes the fork join's one source (id 8)
 
@@ -96,8 +96,9 @@ S4 and S6 write through `record_kinds.py new` (TOOL-dTotalRecall-1 S9).
 - The deviation join (`tree_lib.py:566-576`) is the both-ways file-name rule PLAY-dOrderedCharter-42
   S3 generalises to every member of `TYPED_RECORD_KINDS`: a `-<kind>-<n>.md` file bound to another
   kind, or a typed-kind record not so named, is malformed.
-- `record_kinds.py` and `record-kinds.toml` are absent at base; `TYPED_RECORD_KINDS` appears nowhere
-  under `tools/` at base. Both are specced parents, built before this build run.
+- `record_kinds.py` and `record-kinds.toml` were absent at base, and `TYPED_RECORD_KINDS` appeared
+  nowhere under `tools/`; at HEAD 418a4dfed both are landed, `TYPED_RECORD_KINDS` in
+  `tools/memory-tree/tree_lib.py`.
 - Unit 8 S6's closed sets are the fork record's own field values; the per-kind table is where
   PLAY-dOrderedCharter-7 S7 puts each typed kind's required fields and closed sets.
 
@@ -188,6 +189,7 @@ none
   a read-only alias, and the external edge cites it, by the brief
   prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-04 · §2 preamble · §3 Edges · §4 Evidence · the landed preconditions re-cite `tools/memory-tree/tree_lib.py` and `tools/memory-tree/build_records.py#derive_record_name` and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 33.
 
 ## 10. Reuse audit
 

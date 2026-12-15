@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-4 — the deploy engine: `deploy.current` to `deploy.close`, `deploy.unlease` and the mailbox it closes
 
-**Status:** DEFERRED · rev-6 · 2026-11-03 · node d · Tier-2 · base f4597719 · streams deployer · order 10 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-11-03 · node d · Tier-2 · base f4597719 · streams deployer · order 10 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0415@032149c3 whole
 **Carries:** node:item.deploy.current
@@ -103,11 +103,12 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
   build. The tombstone stays: `--lease prune` refuses a build or unit lease
   (TOOL-dPlacedRequest-16 S7), and a queued claim replayed against it is refused `tombstone`
   (TOOL-dPlacedRequest-16 S3, S6). Observed by AC6, AC8.
-- **S10** — `--landed`'s terminal write ends (pin C4). In `verb_landed` the in-place arm's status write
-  (`tools/unattended/unattended.sh:6381-6384`) and the primary arm's (`:6632-6635`) write no status:
+- **S10** — `--landed`'s terminal write ends (pin C4). In `tools/unattended/unattended.sh#verb_landed`
+  the in-place arm's status write and the primary arm's, each a `write_claim` of `released` at HEAD
+  `418a4dfed` (S16), write no status:
   the lease stays live until `deploy.unlease`, so a killed supervisor's build can be taken over and
-  closed. The verb prints `next: --deploy run <slug>` instead. `--settle`'s write (`:7199`) is
-  unchanged, an attended hand-off running no walk. The reader `read_claims` and `--claims` need no
+  closed. The verb prints `next: --deploy run <slug>` instead. `--settle`'s write
+  (`#write_settle_claim`) is unchanged, an attended hand-off running no walk. The reader `read_claims` and `--claims` need no
   change: `live` ages to `stale` as any live lease does, which is the route a take-over takes. Observed
   by AC9.
 - **S11** — `deploy.close`, `unattended.sh --deploy close <slug> <sha>` over `run_deploy_close`, I10. It
@@ -148,6 +149,22 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
   `tools/unattended/STOPS.template.md`, rendered to `memory/guides/UNATTENDED-STOPS.md`, states the
   lease's life past `--landed`; `help/deploy.md` states the items. `KIT_UNATTENDED_VERSION` moves.
   NOT OBSERVED by a criterion: prose, read by the memory hygiene leg at the close.
+- **S16** — The hand-over at `--landed` undone (§8 F4). TOOL-dPlacedRequest-16 S2 has landed: both
+  arms of `tools/unattended/unattended.sh#verb_landed`, the in-place observation and the primary arm's
+  staged write, write `released` through `write_claim`, and `#write_settle_claim` maps `landed` and
+  `aborted` to `released` for `--settle`. Those two `verb_landed` writes are S10's, which this unit
+  ends, so the build lease stays live under both lander modes; `write_settle_claim`'s mapping stays, a settle
+  running no walk. The `AC20` arms of `tools/unattended/unattended.test.sh` that read `released` after
+  `--landed` read `live`. The build run closes ask row DEPL-dShippedRelease-34 when this unit lands.
+  Observed by AC13.
+- **S17** — The withdraw path on the one body (§8 F5), extending TOOL-dWellOiledMachine-58 S9's
+  `unattended.sh --unlease` as that unit builds it. `--unlease <slug>` runs `run_unlease <slug> --as
+  withdrawn` under `GOV_DOOR_VERB=life.unlease`, and its own body goes, so S8's body serves both verbs;
+  its early exit over a `landed` tombstone prints `unlease — <slug> · already closed` in place of the
+  line naming `deploy.unlease` as unlanded. In `tools/memory-tree/door_fixture.py`, the case of
+  TOOL-dWellOiledMachine-58 AC4 that runs `--verb deploy.unlease` and asserts `not-closing-verb` names
+  `deploy.record` instead, a name `DOOR_CLOSING_VERBS` never holds, since S9 adds `deploy.unlease`. The
+  build run closes ask row DEPL-dShippedRelease-35 when this unit lands. Observed by AC14.
 
 **Build-run preconditions**: TOOL-dWellOiledMachine-58 (the door, `--unlease`), -60 (the landing
 notice), -18 (`waits.py`), -6 (command adapters), TOOL-dPlacedRequest-1, -11, -16 (the lease verbs and
@@ -176,7 +193,7 @@ rows, stand-ins, gates), TOOL-dWitnessedBar-6 (`verdict_backends.py`), DEPL-dShi
 - **hands-off** `DEPL-dShippedRelease-14` — `run_unlease` and the close terms, to which that unit adds `check_landing_review`
 - **hands-off** `DEPL-dShippedRelease-5` — `run_unlease`, the close verb its wake runs, and `check_released`, to which that unit adds the `after-release-verifies` arm
 - **consumes-from** external — the parent units §2 lists, each specced and unbuilt at this base
-- **hands-off** external — the two asks of §8 F4 and F5, on TOOL-dPlacedRequest-16 and TOOL-dWellOiledMachine-58
+- **consumes-from** external — TOOL-dPlacedRequest-16 S2's `released` writes in `#verb_landed`, which S16 ends, and TOOL-dWellOiledMachine-58 S9's `--unlease` and `door_fixture.py`, which S17 moves onto `run_unlease`
 - **hands-off** `DEPL-dShippedRelease-56` — `run_deploy_items`, whose stop rule that unit gives one exception (review id 74)
 - **hands-off** `DEPL-dShippedRelease-58` — S14's adapter rows and S15's order, which that unit completes (review id 2)
 - **hands-off** `DEPL-dShippedRelease-59` — `run_records_landing`, whose exit 5 that unit routes (review id 3)
@@ -200,8 +217,8 @@ Read at `5d1c82ac`; no product file differs from base `f4597719`.
   `keepalive-reaped` and `records-current`, which TOOL-dDeclaredLoop-11 maps to `item.deploy.unlease`
   and `item.deploy.record`; both are graded before the landing they name (`:11615-11619`), so they
   stay `--close`'s and this unit adds no DoD item.
-- `--landed` writes `landed` at `:6383` (in-place) and `:6634` (primary). `read_claims` admits four
-  statuses (`:2162`).
+- `--landed` writes `released` in both arms of `tools/unattended/unattended.sh#verb_landed` at HEAD
+  `418a4dfed`, TOOL-dPlacedRequest-16 S2 landed. `read_claims` admits four statuses (`:2162`).
 - `verb_landed`'s in-place arm stages nothing and writes one log line (`:6371`).
 - A bar's verdict can be re-read by tree (`gate-verdict/<tree hash>`, TOOL-dWitnessedBar-4). In-place
   `--close` commits on top of the graded merge, so `deploy.current` runs before `--close`, on the
@@ -274,6 +291,7 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
 - `tools/unattended/unattended.sh`: S1's verb, S6, S7, S8, S9, S10, `KIT_UNATTENDED_VERSION`
 - `tools/unattended/unattended.test.sh`: the status arms S10 moves
 - `tools/memory-tree/gov_record.py`: `DOOR_CLOSING_VERBS`
+- `tools/memory-tree/door_fixture.py`: S17's moved case
 - `tools/memory-tree/record-kinds.toml`: the `comparison` row
 - `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`: the generated region
 - `tools/runtime/waits.py`: the `core-settled` row
@@ -368,14 +386,28 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
   pass, each exits 0 with the nine `deploy.*` adapter rows and a `comparison` row; `grep -c
   'item = "item.deploy.' loop.toml` counts no row for this unit's six items.
   Red when: a command item has no adapter, so the supervisor cannot run it.
+- **AC13** — When `python deploy_fixture.py --case engine-landed-modes` runs `--landed` on a landed run
+  under `LANDER_MODE` `primary` and then `in-place`, `--claims` reads the build lease `live` after
+  each, and `--settle` of a planted attended hand-off still writes `released`.
+  Red when: either arm writes `released` or `landed` at `--landed`, handing the lease over before
+  `deploy.unlease`.
+- **AC14** — When `python door_fixture.py --case closing-build` runs `--unlease fx` as the build
+  lease's holder, it prints `build lease withdrawn` through `run_unlease`, and `grep -c "until
+  deploy.unlease lands" unattended.sh` prints 0; `--case closing-build --verb deploy.record` exits 2
+  printing `not-closing-verb`; and `--unlease fx` over a planted `landed` tombstone prints `already
+  closed` and writes nothing.
+  Red when: `--unlease` keeps a body of its own, or `deploy.unlease` is still asserted outside the
+  tuple.
 
 ## 7. Gates
 
 `memory hygiene` · `kit/dogfood doc parity` · `unattended kit gate` · `push-main self-test` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `python resolver (behaviour + inline parity + idiom ban)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC10 AC11 · the `engine-` cases, the failing case `engine-mailbox` staged against `run_unlease` with its copy probe removed · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC10 AC11 AC13 · the `engine-` cases, the failing case `engine-mailbox` staged against `run_unlease` with its copy probe removed · none
 
 New arm: tools/unattended/unattended.test.sh · covers AC9 · the status read after `--landed` on both lander modes, staged against the base driver, which writes `landed` · none
+
+New arm: tools/memory-tree/door_fixture.py · covers AC14 · the `closing-build` case with `--verb deploy.record`, staged against a `--unlease` that keeps its own body · none
 
 ## 8. Open questions
 
@@ -397,18 +429,21 @@ New arm: tools/unattended/unattended.test.sh · covers AC9 · the status read af
   (agent, 2026-10-30, delegated): (a), rung 3, deviation 42. widens: none · relaxes: none
 - **F4 — Does the lease stay live past `--landed`?** Options: (a) yes, `--landed` writes no status, pin
   C4; (b) TOOL-dPlacedRequest-16 S2's `released`. (b) contradicts cl-dClosedLoop-0508. RESOLVED (agent,
-  2026-10-30, delegated): (a), rung 1. Ask for dPlacedRequest, filed by the main loop:
-  TOOL-dPlacedRequest-16 S2 leaves `tools/unattended/unattended.sh:6383` and `:6634` to dShippedRelease,
-  whose build lease goes terminal at `deploy.unlease`; accept S2 no longer lists those two lines and a
-  fixture run's lease reads `live` after `--landed`. widens: none · relaxes: none
+  2026-10-30, delegated): (a), rung 1. The ask for dPlacedRequest, ask row DEPL-dShippedRelease-34, is
+  withdrawn: that build is closed and its S2 landed `released` in both arms of
+  `tools/unattended/unattended.sh#verb_landed`, so this unit ends those writes itself, S16, its
+  criterion the ask's accept line, a fixture run's lease reading `live` after `--landed`, AC13. The
+  build run closes ask row DEPL-dShippedRelease-34 when this unit lands. widens: none · relaxes: none
 - **F5 — How does `life.unlease` share a body?** TOOL-dWellOiledMachine-58 S9 writes `withdrawn`, exits
   early on a `landed` tombstone with a message that goes stale here, and its acceptance's AC4
   asserts `not-closing-verb` for this name (scout A disagreement 8). Options: (a) move the body to
   `run_unlease --as`, the early exit reading `already closed`; (b) a second body. RESOLVED (agent,
-  2026-10-30, delegated): (a), rung 3, `[reuse]`. Ask for dWellOiledMachine, filed by the main loop:
-  TOOL-dWellOiledMachine-58 S9 and its acceptance are read through `run_unlease --as withdrawn`, and
-  the `deploy.unlease` case of `not-closing-verb` moves to a name still outside the tuple; accept
-  `door_fixture.py` green at the landing of DEPL-dShippedRelease-4. widens: none · relaxes: none
+  2026-10-30, delegated): (a), rung 3, `[reuse]`. The ask for dWellOiledMachine, ask row
+  DEPL-dShippedRelease-35, is withdrawn: this unit re-expresses TOOL-dWellOiledMachine-58 S9 over
+  `run_unlease --as withdrawn` and moves the `deploy.unlease` case of `not-closing-verb` to a name
+  still outside the tuple itself, S17, its criterion the ask's accept line, `door_fixture.py` green at
+  this unit's landing, AC14. The build run closes ask row DEPL-dShippedRelease-35 when this unit
+  lands. widens: none · relaxes: none
 - **F6 — In which order do the clause's two acts run?** Clause wording puts tombstones first; S5 of
   TOOL-dWellOiledMachine-58 needs a live lease to prune. Options: (a) mailbox, then tombstone; (b) a
   door exception. (b) widens the door. RESOLVED (agent, 2026-10-30, delegated): (a), rung 1, pin C5,
@@ -426,6 +461,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC9 · the status read af
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 108, 123); no scope, design or criterion moved.
 - rev-5 · 2026-11-03 · §8 F5 · the citation of TOOL-dWellOiledMachine-58's `not-closing-verb` assertion for `deploy.unlease` moves from a line number, which that spec's rev-5 renumbered onto AC3's `not-holder` line, to its section AC4, by the brief prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-reground.md
 - rev-6 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-7 · 2026-12-04 · §2 S10, S16, S17 · §3 Edges · §4 Evidence, Files touched · §6 AC13, AC14 · §7 · §8 F4, F5 · the two asks are withdrawn: S16 ends the `released` writes TOOL-dPlacedRequest-16 S2 landed in `#verb_landed`, observed by AC13, and S17 moves TOOL-dWellOiledMachine-58 S9's `--unlease` onto `run_unlease --as withdrawn` with its `not-closing-verb` case, observed by AC14, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 2, 3.
 
 ## 10. Reuse audit
 

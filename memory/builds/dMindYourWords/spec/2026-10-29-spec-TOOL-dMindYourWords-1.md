@@ -1,6 +1,6 @@
 # TOOL-dMindYourWords-1 — the definition classes and one shrink-only debt pin held by name
 
-**Status:** DEFERRED · rev-3 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 1 · advances TOOL-dMindYourWords-18
+**Status:** DEFERRED · rev-4 · 2026-10-29 · node d · Tier-2 · base ccd1292e · streams tooling · order 1 · advances TOOL-dMindYourWords-18
 
 **Carries:** cl-dClosedLoop-0262@8be7fb04 whole
 **Carries:** node:policy-key.lexicon.pin
@@ -17,6 +17,7 @@
 | [2026-11-03-build-TOOL-dMindYourWords-1-crosscheck-returns.md](../build/2026-11-03-build-TOOL-dMindYourWords-1-crosscheck-returns.md) | research | TOOL-dMindYourWords-11 |
 | [2026-11-03-build-TOOL-dMindYourWords-1-parents-crosscheck.md](../build/2026-11-03-build-TOOL-dMindYourWords-1-parents-crosscheck.md) | research | TOOL-dMindYourWords-11 |
 | [2026-11-03-build-TOOL-dMindYourWords-1-reground-returns.md](../build/2026-11-03-build-TOOL-dMindYourWords-1-reground-returns.md) | research | TOOL-dMindYourWords-11 |
+| [2026-12-04-build-TOOL-dMindYourWords-1-askfold.md](../build/2026-12-04-build-TOOL-dMindYourWords-1-askfold.md) | research | — |
 | [2026-10-29-prompt-TOOL-dMindYourWords-1-1-reuse-scout.md](../prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-1-reuse-scout.md) | journal | — |
 | [2026-10-29-prompt-TOOL-dMindYourWords-1-2-reuse-scout.md](../prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-2-reuse-scout.md) | journal | — |
 | [2026-10-29-prompt-TOOL-dMindYourWords-1-3-reuse-scout.md](../prompts/2026-10-29-prompt-TOOL-dMindYourWords-1-3-reuse-scout.md) | journal | — |
@@ -34,6 +35,9 @@
 | [2026-12-03-prompt-TOOL-dMindYourWords-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-TOOL-dMindYourWords-1-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dMindYourWords-1-2-spec-writer.md](../prompts/2026-12-03-prompt-TOOL-dMindYourWords-1-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief.md](../prompts/2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief.md) | journal | — |
+| [2026-12-04-prompt-TOOL-dMindYourWords-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dMindYourWords-1-1-prompt-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dMindYourWords-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dMindYourWords-1-2-spec-writer.md) | log | — |
+| [2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief.md) | journal | — |
 | [2026-10-29-review-TOOL-dMindYourWords-1-spec-audit-round1.md](../reviews/2026-10-29-review-TOOL-dMindYourWords-1-spec-audit-round1.md) | spec-audit | TOOL-dMindYourWords-14 TOOL-dMindYourWords-15 TOOL-dMindYourWords-12 TOOL-dMindYourWords-11 TOOL-dMindYourWords-5 TOOL-dMindYourWords-7 TOOL-dMindYourWords-2 TOOL-dMindYourWords-3 TOOL-dMindYourWords-4 TOOL-dMindYourWords-6 TOOL-dMindYourWords-8 TOOL-dMindYourWords-10 TOOL-dMindYourWords-9 TOOL-dMindYourWords-16 TOOL-dMindYourWords-13 TOOL-dMindYourWords-17 |
 
 <!-- /gen:spec-records -->
@@ -71,11 +75,12 @@ a fixed offender plus a new one nets to zero and the verb pin rose from 412 to 1
   (`:4795`), reading the `--offenders` keys through that signature, which keep their bytes; the
   count-keyed form is read only by S4's `check_debt_pin`, new here.
 - **S3** — The ledger. A `[[ledger]]` table in `tools/lexicon/kit.toml` registers population
-  `lexicon-debt` with TOOL-dWitnessedBar-13's factory (§4 "The registration"), home
-  `memory/project/lexicon-debt.txt`. The kit reaches the factory through an inline sibling copy,
-  `tools/lexicon/legacy_ledger.py`, with `tools/lexicon/coverage_join.py` for the block it imports,
-  each held by a `PARITY_ROWS` row of `tools/lib/resolve-python.test.sh` (TOOL-dWitnessedBar-13 S8's
-  route). The home gains a `merge=rows` line in `.gitattributes`, and its filename joins the
+  `lexicon-debt` with TOOL-dWitnessedBar-13's factory (§4 "The registration"), landed at
+  `tools/lib/legacy_ledger.py`, home `memory/project/lexicon-debt.txt`. The kit reaches the factory
+  through an inline sibling copy, `tools/lexicon/legacy_ledger.py`, with `tools/lexicon/coverage_join.py`
+  for the blocks it imports, each held by a `PARITY_ROWS` row of `tools/lib/resolve-python.test.sh`
+  (TOOL-dWitnessedBar-13 S8's route, which the landed copy `tools/gate-lint/legacy_ledger.py` beside
+  `tools/gate-lint/coverage_join.py` took). The home gains a `merge=rows` line in `.gitattributes`, and its filename joins the
   kit-shipped registry cases of the `<M>/project/` whitelist in
   `tools/memory-tree/check-memory-hygiene.sh` (beside `F:substitution-fed-loops.txt`, `:816`), since a
   kit ships it to every adopter. Observed by AC9 and AC13.
@@ -98,8 +103,9 @@ a fixed offender plus a new one nets to zero and the verb pin rose from 412 to 1
   the value `POLICY_DEFAULTS` holds with one notice line. `check_pass` calls it as
   `read_policy_value("lexicon.pin", root)`. A value outside the catalogue row's three is a refusal.
   Observed by AC7 and AC8.
-- **S6** — The count form, the fallback the clause's "once dWitnessedBar's factory lands" implies and
-  the adopter's window before its upgrade step runs (P38). When the ledger home is absent from the
+- **S6** — The count form, the adopter's window before its upgrade step runs (P38). The clause's
+  "once dWitnessedBar's factory lands" holds at HEAD, the factory serving at
+  `tools/lib/legacy_ledger.py#read_registrations`, so gov reads the ledger from this unit's landing. When the ledger home is absent from the
   working tree, `read_legacy_pin(conf)` sums `VERB_OFFENDER_PIN`, `SUFFIX_OFFENDER_PIN` and every
   `PINS:` row ending `.conv` into one debt count, and the verdict compares the debt total with it:
   above reds, at or below greens, and below prints the lower count to paste. Any of those surfaces, or
@@ -131,8 +137,9 @@ a fixed offender plus a new one nets to zero and the verb pin rose from 412 to 1
   `tools/govkit/steps/lexicon_pin_ledger.py` with `up`, `down` and `witness`. Up measures the target
   with its own lexicon engine, writes the ledger home and removes the S6 surfaces from the target's
   `.lexicon.conf`; witness exits 0 when the home exists and the conf carries none of them; down
-  restores both files from the before-image. Built when `tools/govkit/upgrade_steps.py` is tracked at
-  the build run's base (§8 F2). Observed by AC14.
+  restores both files from the before-image. Built on the landed grammar,
+  `tools/govkit/upgrade_steps.py#STEP_KEYS`, whose `[[upgrade]]` rows the kits' descriptors already
+  carry, `tools/codebase-map/kit.toml` among them (§8 F2). Observed by AC14.
   **Readers:** by name: in an adopter, the kit files that spell the S6 surfaces,
   `tools/lexicon/lexicon.py` (`PIN_KEYS`, `:121`), `tools/lexicon/lexicon_conf.py` (`BLOCK_KEYS`,
   `:37`), `tools/lexicon/scaffold_lexicon.py` (`:313`, `:434`) and `tools/lexicon/adopt-lexicon.sh`
@@ -175,8 +182,8 @@ a fixed offender plus a new one nets to zero and the verb pin rose from 412 to 1
 - **hands-off** `TOOL-dMindYourWords-11` — `Offender.grade`, and the re-baseline: S4's verdict admitting a widened ledger row under the default value when the row's record is a vocabulary record
 - **hands-off** `TOOL-dMindYourWords-6` — `read_policy_value`, through which its forced-aware answer reads its key
 - **hands-off** `TOOL-dMindYourWords-13` — `Offender.grade` and `render_offender_keys`, the class and the key a tag finding takes
-- **consumes-from** external — TOOL-dWitnessedBar-13's factory (`legacy_ledger.py`: `read_registrations`, `read_rows`, `write_rows`, `compare_counts`, `compare_to_base`, `carry_renames`) and PLAY-dOrderedCharter-19 S9's `coverage_join` block, a parent build's, built before this build run
-- **consumes-from** external — TOOL-dSafePassage-1 S1 and S3's step grammar and `upgrade_steps.py`, not an ancestor's, for S9 (§8 F2)
+- **consumes-from** external — TOOL-dWitnessedBar-13's factory (`legacy_ledger.py`: `read_registrations`, `read_rows`, `write_rows`, `compare_counts`, `compare_to_base`, `carry_renames`) and PLAY-dOrderedCharter-19 S9's `coverage_join` block, landed at `tools/lib/legacy_ledger.py` and `tools/lib/coverage_join.py`
+- **consumes-from** external — TOOL-dSafePassage-1 S1 and S3's step grammar and `upgrade_steps.py`, an ancestor build's, landed at `tools/govkit/upgrade_steps.py#STEP_KEYS`, for S9 (§8 F2)
 - **hands-off** `TOOL-dMindYourWords-22` — `check_debt_pin`'s both-ways compare, which that unit scopes to the slice its run measures (review id 1)
 - **hands-off** `TOOL-dMindYourWords-23` — the `--measure` writer, which that unit makes carry the tag rows it does not measure (review id 43)
 - **hands-off** `TOOL-dMindYourWords-24` — `read_policy_value`, whose `parent.parent` probe that unit swaps for the inline `resolve_kit_dir` (review id 23)
@@ -404,7 +411,7 @@ run. `absorb` in a committed `.governance/policy.toml` is the switch back to rec
   three legacy seams, the ledger home is written and the conf carries none of them; `witness` exits 0;
   `down` restores both files byte-identical; `python upgrade_steps.py list` prints the step id.
   Red when: the up leaves a seam behind, or the down does not restore the bytes.
-  fixture: TOOL-dSafePassage-1's helpers at the build run's base (§8 F2).
+  fixture: TOOL-dSafePassage-1's helpers, landed in `tools/govkit/upgrade_steps.py` (§8 F2).
 
 ## 7. Gates
 
@@ -423,18 +430,23 @@ New arm: tools/govkit/steps/lexicon_pin_ledger.py · covers AC14 · its `--selft
 - **F1 — What holds the pin before and after the factory, and what is the fallback?** Options: (a) the
   `lexicon-debt` ledger through TOOL-dWitnessedBar-13's factory, with the count form of S6 read when
   the home is absent; (b) the count form only, the ledger left to a later unit; (c) the ledger only.
-  (b) fails the clause's "never as a count" once the factory lands, and the factory is a parent build's
-  unit, which lands before this build run starts (execution plan :1162). (c) leaves an adopter whose
-  step has not run with no working gate, against P38's "keeps working, or warns". RESOLVED (agent,
+  (b) fails the clause's "never as a count", and the factory has landed
+  (`tools/lib/legacy_ledger.py#compare_to_base`, with the copies `tools/memory-tree/legacy_ledger.py`
+  and `tools/gate-lint/legacy_ledger.py`). (c) leaves an adopter whose step has not run with no
+  working gate, against P38's "keeps working, or warns". RESOLVED (agent,
   2026-10-29, delegated): (a), rung 1 for the ledger (v2:1760's clause) and rung 3 for the count form,
-  the most feature-rich survivor, one read serving both the fallback and the window. widens: none · relaxes: none
+  the most feature-rich survivor; with the factory landed, the count form serves the adopter's window
+  alone. widens: none · relaxes: none
 - **F2 — How does the clause's own upgrade step land when its grammar's build is not an ancestor?**
   Options: (a) build S9 against TOOL-dSafePassage-1's grammar when `tools/govkit/upgrade_steps.py` is
   tracked at the build run's base, and otherwise land S6's count form as the window, write a deviation
   record (Approver `report`) and file an ask in this build's `BACKLOG.md` for the step once the grammar
   lands; (b) a step program with no row, run by hand; (c) skip the step. (b) is a surface no reader
   walks and (c) fails the clause's "with its own upgrade step". RESOLVED (agent, 2026-10-29,
-  delegated): (a), rung 3, the step a public surface the clause names. widens: none · relaxes: none ·
+  delegated): (a), rung 3, the step a public surface the clause names. At `418a4dfed` the grammar is
+  tracked (`tools/govkit/upgrade_steps.py#STEP_KEYS`, `tools/govkit/upgrade_steps.py#STEPS_FILE`), so (a)'s first branch holds and
+  S9 builds; its deviation and ask branch is spent, and dSafePassage is an ancestor of this build
+  through dOrderedCharter, dDeclaredLoop, dBoundRoles and dFurnishedOrders. widens: none · relaxes: none ·
   grants: PLAY-dClosedLoop-3 the upgrade step `lexicon/pin-to-debt-ledger`
 - **F3 — Does a drain red until its ledger row is deleted?** Options: (a) a drain greens and prints the
   row to delete; (b) it reds, the factory's both-ways reading. (b) keeps the two-sided equality the
@@ -463,6 +475,7 @@ New arm: tools/govkit/steps/lexicon_pin_ledger.py · covers AC14 · its `--selft
   interfaces 1, 4 and 7, and the spec brief's I1, I4 and I7.
 - rev-2 · 2026-10-29 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (TOOL-dMindYourWords-22, TOOL-dMindYourWords-23, TOOL-dMindYourWords-24, TOOL-dMindYourWords-26, TOOL-dMindYourWords-27, TOOL-dMindYourWords-29); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the §7 leg line gains `playbook render selftest` and `branch-guard self-test`, whose guards §4's Files touched trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dMindYourWords-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-04 · §2 S3, S6, S9, §3 Edges, §6 AC14, §8 F1, F2 · the factory and the step grammar re-cited to the landed `tools/lib/legacy_ledger.py` and `tools/govkit/upgrade_steps.py#STEP_KEYS`, and the wait dropped, by the brief 2026-12-04-prompt-TOOL-dMindYourWords-1-askfold-brief and the record 2026-12-04-build-TOOL-dMindYourWords-1-askfold, rows 1, 2.
 
 ## 10. Reuse audit
 

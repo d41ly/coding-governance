@@ -1,6 +1,6 @@
 # TOOL-dFurnishedOrders-18 — the work order selecting instruction units by `feature.*`, and its code-notes slot filled from the tag's bundle as `annotations.delivery` says
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 18 · advances TOOL-dFurnishedOrders-21
+**Status:** DEFERRED · rev-5 · 2026-10-28 · node d · Tier-2 · base 2193e25d · streams tooling · order 18 · advances TOOL-dFurnishedOrders-21
 
 **Carries:** cl-dClosedLoop-0209@97727c41 whole
 
@@ -14,6 +14,7 @@
 | [2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dFurnishedOrders-1-spec-stage-returns.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-1-agent-ledger.md) | log | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-35 TOOL-dFurnishedOrders-36 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-38 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-40 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-43 TOOL-dFurnishedOrders-44 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-47 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-51 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-57 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-build-TOOL-dFurnishedOrders-18-deviation-181.md](../build/2026-10-28-build-TOOL-dFurnishedOrders-18-deviation-181.md) | deviation | — |
+| [2026-12-04-build-TOOL-dFurnishedOrders-18-deviation-612.md](../build/2026-12-04-build-TOOL-dFurnishedOrders-18-deviation-612.md) | deviation | — |
 | [2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dFurnishedOrders-1-spec-brief.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-crosscheck.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-4 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-9 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-13 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-19 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-22 TOOL-dFurnishedOrders-23 TOOL-dFurnishedOrders-24 TOOL-dFurnishedOrders-25 TOOL-dFurnishedOrders-26 TOOL-dFurnishedOrders-27 TOOL-dFurnishedOrders-28 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-30 TOOL-dFurnishedOrders-31 TOOL-dFurnishedOrders-32 TOOL-dFurnishedOrders-33 TOOL-dFurnishedOrders-34 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-39 TOOL-dFurnishedOrders-41 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-45 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-49 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-52 TOOL-dFurnishedOrders-53 TOOL-dFurnishedOrders-54 TOOL-dFurnishedOrders-55 TOOL-dFurnishedOrders-56 TOOL-dFurnishedOrders-58 TOOL-dFurnishedOrders-59 TOOL-dFurnishedOrders-60 TOOL-dFurnishedOrders-61 |
 | [2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dFurnishedOrders-1-parents-reground.md) | research | TOOL-dFurnishedOrders-1 TOOL-dFurnishedOrders-2 TOOL-dFurnishedOrders-3 TOOL-dFurnishedOrders-5 TOOL-dFurnishedOrders-6 TOOL-dFurnishedOrders-7 TOOL-dFurnishedOrders-8 TOOL-dFurnishedOrders-10 TOOL-dFurnishedOrders-11 TOOL-dFurnishedOrders-12 TOOL-dFurnishedOrders-14 TOOL-dFurnishedOrders-15 TOOL-dFurnishedOrders-16 TOOL-dFurnishedOrders-17 TOOL-dFurnishedOrders-20 TOOL-dFurnishedOrders-29 TOOL-dFurnishedOrders-37 TOOL-dFurnishedOrders-42 TOOL-dFurnishedOrders-46 TOOL-dFurnishedOrders-48 TOOL-dFurnishedOrders-50 TOOL-dFurnishedOrders-58 |
@@ -35,8 +36,11 @@ the tag's bundle, delivered in the work order, on demand or not at all as `annot
 
 - **S1** — The feature arm of the load set. `derive_load_set(units, reader, item=None, features=())`
   (PLAY-dOrderedCharter-11 S1, `tools/playbook/load_sets.py`) selects a unit whose `scope` carries a
-  `feature.<name>` tag in `features`. While the namespace registry `tools/playbook/namespaces.toml`
-  (PLAY-dOrderedCharter-19 S2) holds no `feature` row, the feature part selects nothing and reports
+  `feature.<name>` tag in `features`. The part is armed when the namespace registry
+  `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-19 S2) holds a `feature` row whose `role` is
+  `selects`, as `tools/playbook/load_sets.py#check_selector_armed` reads it. The landed row reads
+  `describes`, and TOOL-dLinkedLibrary-20 S1, a unit of this build's parent dLinkedLibrary (E4), sets
+  `selects`; this unit writes no namespace row. Unarmed, the feature part selects nothing and reports
   `unarmed — feature.*: no feature namespace is registered`, never empty and green, as that unit's item
   part reports an unregistered selector. The `derive` verb takes `--feature <tag>`, repeated, and
   prints one `feature · <unit tag> · <text>` line per unit its feature part selects, `<text>` the
@@ -103,7 +107,8 @@ the tag's bundle, delivered in the work order, on demand or not at all as `annot
 - **consumes-from** `TOOL-dFurnishedOrders-11` — `### code-notes`, the slot and its 2 KB cap, rendered by `render_code_notes_slot` from the rows S4 reads off the tag's bundle; without it the notes have no slot and no cap
 - **consumes-from** `TOOL-dFurnishedOrders-4` — `render_slot`, the one renderer of the `### instructions` and `### code-notes` state lines
 - **consumes-from** external — PLAY-dOrderedCharter-11 S1's `derive_load_set` and its `derive` verb; PLAY-dOrderedCharter-25 S1 and S3's `gov_tag.py bundle --inline --bytes`; PLAY-dOrderedCharter-19 S2's `namespaces.toml`; TOOL-dBoundRoles-3 S1's `--item`; TOOL-dBoundRoles-23 S1's `FRAME_SLOTS`
-- **hands-off** external — dLinkedLibrary: registering `feature` and handing each order's feature tags to `render_handoff`, which arms S1 to S4 with no change here
+- **consumes-from** external — TOOL-dLinkedLibrary-20 S1: `role = "selects"` on the `feature` row of `tools/playbook/namespaces.toml`, which arms S1's feature part through `tools/playbook/load_sets.py#check_selector_armed`; dLinkedLibrary is this build's parent by E4
+- **hands-off** external — dLinkedLibrary: handing each order's feature tags to `render_handoff`, which arms S1 to S4 with no change here
 - **hands-off** `TOOL-dFurnishedOrders-29` — the instructions slot and its readers, which unit 29 S26 holds once in `ORDER_SLOTS` and S24 bounds (ids 10, 57)
 
 ## 4. Design
@@ -258,7 +263,10 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC4 AC5 · a work order c
 - **F2 — Who arms `feature.*`, dLinkedLibrary or dTotalRecall?** The night pass says dTotalRecall
   registers the namespace (night-pass.md:268-269) and PLAY-dOrderedCharter-25 §3 repeats it; the
   clause says dLinkedLibrary. RESOLVED (agent, 2026-10-26, delegated): the clause, rung 1; S1 keys on
-  the registry row, not on its author, so either build's landing arms it. widens: none · relaxes: none
+  the registry row, not on its author, so either build's landing arms it. widens: none · relaxes: none.
+  Re-cited 2026-12-04: the landed `feature` row reads `describes`, and TOOL-dLinkedLibrary-20 S1 sets
+  `role = "selects"` on it, read by `tools/playbook/load_sets.py#check_selector_armed`; dLinkedLibrary
+  is this build's parent by the owner's edge E4, so S1 consumes that unit and builds no row.
 - **F3 — Where do feature-selected units render?** J4's eight block heads, `ORDER_SLOTS` in
   TOOL-dFurnishedOrders-4 S1, hold no instruction slot. Options: (a) a ninth point, `instructions`,
   added to `ORDER_SLOTS` and rendered by `render_slot` in the frame's `boundaries` slot; (b) inside the
@@ -289,6 +297,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC3 AC4 AC5 · a work order c
   `work-order` kept only for the no-policy-kit None; S2's `instructions.slices` call takes the same form,
   matching TOOL-dFurnishedOrders-8 S4 at its rev-3 (row 35); nothing else moved.
 - rev-4 · 2026-12-03 · §2 S2 · §4 · §7 · §10 · `render_handoff` cited by symbol, `### instructions` placed in the `boundaries` slot beside `### allowance`, the slot's one block as built, and the leg line gains `spawn-guard self-test` and `unattended-build self-test`, legs whose guard a Files touched path trips, by the brief 2026-12-03-prompt-TOOL-dFurnishedOrders-15-reground-brief and the record 2026-12-03-build-TOOL-dFurnishedOrders-1-asbuilt-crosscheck, rows 43, 44.
+- rev-5 · 2026-12-04 · §2 S1, §3 Edges, §8 F2 · the `feature` row's `role = "selects"` is consumed from TOOL-dLinkedLibrary-20 S1 of the parent dLinkedLibrary, read by `tools/playbook/load_sets.py#check_selector_armed`, by a consumes-from external edge, the hands-off keeping only the order's feature tags, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation `2026-12-04-build-TOOL-dFurnishedOrders-18-deviation-612`, rows 11.
 
 ## 10. Reuse audit
 

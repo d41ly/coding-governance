@@ -1,6 +1,6 @@
 # TOOL-dTendedCadence-14 — reading bands: log, diagnose read-only or act, by a reading's deviation from its pin
 
-**Status:** DEFERRED · rev-1 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 5 · advances TOOL-dTendedCadence-19
+**Status:** DEFERRED · rev-2 · 2026-11-01 · node a · Tier-2 · base f4597719 · streams tooling · order 5 · advances TOOL-dTendedCadence-19
 
 **Carries:** cl-dClosedLoop-0455@238dcec0 whole
 **Carries:** node:policy-key.maintain.tiers
@@ -33,8 +33,9 @@ within `maintain.fixes`; `pins` keeps one severity per pin (NP-21, the owner's F
 
 Build-run preconditions: TOOL-dTendedCadence-8 (the `[[reading]]` rows, I3, and their `fix` field) and
 TOOL-dTendedCadence-4 (`check_reading_admission` and `read_policy_value`, in `drift_report.py`);
-TOOL-dPlacedRequest-7 S3 and TOOL-dPlacedRequest-19 S1 for the diagnose band, with this spec's §8 F3
-ask of dPlacedRequest (ask TOOL-dTendedCadence-23).
+TOOL-dPlacedRequest-7 S3 and TOOL-dPlacedRequest-19 S1 for the diagnose band, landed as
+`tools/loop/probe.py#write_probe_trigger` and `request.py key`, with S10's observation at a cadence
+position (§8 F3).
 
 - **S1** — The edges, I8 as this unit settles it (§8 F1): an `edges = [<e1>, <e2>]` field on the
   reading's `[[reading]]` row, two non-negative integers with `e1 <= e2`, beside the row's `pin`. With
@@ -67,7 +68,7 @@ ask of dPlacedRequest (ask TOOL-dTendedCadence-23).
   called only by the Maintain walk and by no mode of the report. It derives the content key of
   `<reading>\t<offender key>` with `python <loop kit>/request.py key <file>` (TOOL-dPlacedRequest-19
   S1), and runs as a bounded subprocess `python <loop kit>/probe.py trigger --cause observation --asker
-  item.maintain.read --subject "<reading> <value> of <of>, pin <pin>, band diagnose" --request <content
+  item.maintain.read --at item.maintain.read --subject "<reading> <value> of <of>, pin <pin>, band diagnose" --request <content
   key>` (TOOL-dPlacedRequest-7 S3), the loop kit found through the inline `resolve_kit_dir`. It applies
   no fix and changes no tracked file: the probe is read-only, as the clause says. It returns the content
   key and the record path `probe.py` prints on `probe — opened · <record>` or `probe — joined ·
@@ -88,6 +89,16 @@ ask of dPlacedRequest (ask TOOL-dTendedCadence-23).
 - **S9** — The docs: `help/maintain.md` gains a section "Bands" naming both values of the key, the
   `edges` field, the four bands and what each does; the drift-audit README's status vocabulary gains
   the band suffix. Observed by AC9.
+- **S10** — An observation at a cadence position (§8 F3; this unit builds what ask TOOL-dTendedCadence-23
+  asked). `tools/loop/probe.py#write_probe_trigger` already opens a probe for any twelve-hex `--request`
+  that no request file holds, and `tools/loop/probe.py#check_trigger_cause` refuses an observation whose
+  `--at` is not the one position `OBSERVATION_AT` names for `probe.observations`' value. Its observation
+  arm also admits an `--at` that is an expansion's cadence position, an item tag whose second segment is
+  none of the five step words of `STEP_TAGS`, `adopter` nor a word of `PROGRAM_SEGMENTS`, so that it opens
+  no core step's or core program's item, given with `--request`, under every value of
+  `probe.observations` but `on-request`, which still admits no observation; given `--build` it is
+  refused. The rule reads the tag's shape, so the core names no expansion. `help/loop.md` names the
+  cadence observation. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -107,7 +118,7 @@ ask of dPlacedRequest (ask TOOL-dTendedCadence-23).
 - **consumes-from** `TOOL-dTendedCadence-4` — `check_reading_admission`, which S2 extends with the edgeless refusal, the `unowned` verdict S3 sends down the log band, and `read_policy_value`
 - **hands-off** `TOOL-dTendedCadence-15` — `edges`, through which each breach's band is derived; the band and the diagnose band's probe record go to the ask `maintain.file` files
 - **hands-off** `TOOL-dTendedCadence-1` — `edges`, the band S3 derives, which the walk routes each reading by, counts for the record's log band and calls the diagnose probe for
-- **consumes-from** external — TOOL-dPlacedRequest-7 S3 (`probe.py trigger`) with the §8 F3 ask, and TOOL-dPlacedRequest-19 S1 (`request.py key`), specced and unbuilt at base
+- **consumes-from** external — TOOL-dPlacedRequest-7 S3 (`tools/loop/probe.py#write_probe_trigger`, whose `check_trigger_cause` S10 extends) and TOOL-dPlacedRequest-19 S1 (`request.py key`), both landed at `418a4dfed`
 
 ## 4. Design
 
@@ -146,7 +157,8 @@ node's existing file unreadable, since its reader refuses a header lacking a col
 ### Inventory
 
 Names this unit mints, each asked of `lexicon.py --suggest <name> --as py.function` at this base and
-answered OK: `derive_reading_band`, `run_band_probe`. Row field: `edges`. Record field: `band`. Band
+answered OK: `derive_reading_band`, `run_band_probe`; S10 mints no name, extending
+`check_trigger_cause`'s observation arm. Row field: `edges`. Record field: `band`. Band
 values: `in-pin`, `log`, `diagnose`, `act`.
 
 ### Files touched (estimate)
@@ -158,6 +170,8 @@ values: `in-pin`, `log`, `diagnose`, `act`.
 - `tools/policy/catalogue.toml`
 - `tools/policy/unsummarised-keys.txt` (rendered by `policy.py lists --write`)
 - `help/maintain.md`
+- `tools/loop/probe.py` (S10: the observation arm of `check_trigger_cause`)
+- `help/loop.md` (S10)
 
 ### Alternatives rejected
 
@@ -206,7 +220,7 @@ as the path to the engine.
   `probe — opened` from `probe.py trigger` and returns that record's path and its content key, with
   `git status --porcelain` empty afterwards.
   Red when: the diagnose reading opens no probe, or the probe changes a tracked file.
-  fixture: needs TOOL-dPlacedRequest-7 and -19 built and §8 F3's ask landed.
+  fixture: needs S10; `probe.py` and `request.py` are landed.
 - **AC3** — When it holds 6, the record reads `"band": "act"`.
   Red when: a reading past `e2` reads any other band.
 - **AC4** — When it holds 2, the record reads `"band": "in-pin"`.
@@ -231,12 +245,21 @@ as the path to the engine.
 - **AC9** — When `grep -n "Bands\|maintain.tiers: bands\|edges" maintain.md` runs in `help/`, each
   matches.
   Red when: the page omits the section, the key or the field.
+- **AC10** — When `python tools/loop/probe.py trigger --cause observation --asker item.maintain.read --at
+  item.maintain.read --subject "rA 3 of 9, pin 1, band diagnose" --request 0123456789ab` runs in a
+  scratch clone under `%TEMP%` holding no request file for that key, it prints `probe — opened ·
+  <record>`, the record naming `item.maintain.read` and the key; with `--at item.entry.read` it prints
+  `probe — not opened`; and with `probe.observations = "on-request"` committed the first command prints
+  `probe — not opened` naming `probe.observations`.
+  Red when: an observation at a cadence position is refused under the default, or admitted under
+  `on-request`.
 
 ## 7. Gates
 
-`drift-audit records` · `drift-audit selftest` · `policy fixtures` · `memory hygiene`
+`drift-audit records` · `drift-audit selftest` · `policy fixtures` · `loop probe fixtures` · `memory hygiene`
 
 New arm: tools/drift-audit/selftest.py · covers AC1 AC3 AC4 AC5 AC6 · its bands fixture, one planted reading per band, an edgeless row under each value of `maintain.tiers` and an unowned reading over its edges, staged against an engine that derives no band · none
+New arm: tools/loop/probe.py · covers AC10 · a trigger at `item.maintain.read` with a request key no file holds, one at a core program's other item and one under `on-request`, staged against an observation arm that admits only `OBSERVATION_AT`'s position · none
 
 ## 8. Open questions
 
@@ -257,14 +280,14 @@ New arm: tools/drift-audit/selftest.py · covers AC1 AC3 AC4 AC5 AC6 · its band
   Liveness: a reader that admitted an optional column, or a reading class in that tuple, would leave (b)
   or (c) standing. RESOLVED (agent, 2026-11-01, delegated): (a). widens: none · relaxes: none
 - **F3 — `probe.py trigger` takes `--build <slug>` or `--request <content key>`
-  (TOOL-dPlacedRequest-7 S3), and a Maintain run is neither.** This is ask TOOL-dTendedCadence-23, filed by
-  the main loop for dPlacedRequest: `probe.py trigger` takes a cadence target, the content key of
-  (reading, offender key). Accept line: `probe.py trigger --cause observation --asker item.maintain.read
-  --request <content key>` opens a probe for a key no request file names, its records under
-  `<git-common-dir>/requests/` as S7's entry-time probe keeps them. Options for this unit: (a) S5 as
-  written, against the ask; (b) the diagnose band files the ask with no probe. (b) fails the clause's
-  diagnose case. Rung 3, the build-run precondition S5 states. RESOLVED (agent, 2026-11-01, delegated):
-  (a), with ask TOOL-dTendedCadence-23. widens: none · relaxes: none
+  (TOOL-dPlacedRequest-7 S3), and a Maintain run is neither.** At `418a4dfed`
+  `tools/loop/probe.py#write_probe_trigger` opens a probe for a key no request file names, while
+  `tools/loop/probe.py#check_trigger_cause` admits an observation only at `OBSERVATION_AT`'s position.
+  Options for this unit: (a) S5 as written, with the content key of (reading, offender key) as its
+  target; (b) the diagnose band files the ask with no probe. (b) fails the clause's diagnose case.
+  Rung 3. RESOLVED (agent, 2026-11-01, delegated): (a). Ask TOOL-dTendedCadence-23 is withdrawn: this
+  unit admits the observation at a cadence position, S10, and the build run closes its row when this
+  unit lands. widens: none · relaxes: none
 - **F4 — Which edges does every gov reading carry at landing?** (a) `[0, 0]` on every row, which
   routes every reading over its pin to act, as today; (b) edges computed from each pin, a share of it;
   (c) no edges, with gov's policy file setting `pins`. (b) types numbers no measurement backs, and (c)
@@ -275,6 +298,7 @@ New arm: tools/drift-audit/selftest.py · covers AC1 AC3 AC4 AC5 AC6 · its band
 ## 9. Revision log
 
 - rev-1 · 2026-11-01 · initial draft.
+- rev-2 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · ask TOOL-dTendedCadence-23 folded into this unit as S10, an observation at a cadence position admitted by `tools/loop/probe.py#check_trigger_cause`, with AC10, S5's trigger given `--at item.maintain.read`, its file, leg and arm, F3's resolution withdrawing the ask, and the landed `probe.py` and `request.py key` re-cited, by the brief 2026-12-04-prompt-TOOL-dTendedCadence-1-askfold-brief and the record 2026-12-04-build-TOOL-dTendedCadence-1-askfold, rows 15.
 
 ## 10. Reuse audit
 

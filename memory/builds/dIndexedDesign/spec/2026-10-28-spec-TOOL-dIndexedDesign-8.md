@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-8 — the feature level: `design.decompose`'s feature designs, roster and fork records, forks resolved as `design.forks` says
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 8 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-6 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 8 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0390@a096f77c part 1/2
 **Carries:** node:item.design.decompose
@@ -53,12 +53,12 @@ structured interface fields through `read_feature_designs`.
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build: the record-kind factory `record_kinds.py
-new` and `tools/memory-tree/record-kinds.toml` (TOOL-dTotalRecall-1 S1, S9), with the `--purpose` it
-refuses a row without (TOOL-dTotalRecall-16 S2), the columns every row carries and the verb that sets
-them (TOOL-dTotalRecall-18 S1), and the `unarmed` key (TOOL-dTotalRecall-42 S2); the `[[item]]` and
-`[[stand-in]]` rows of `tools/loop/loop.toml` (TOOL-dDeclaredLoop-12 S2, -13 S8) and the item factory
-(TOOL-dDeclaredLoop-24); `read_spec_section` and the tag `section.open-questions` (TOOL-dIndexedDesign-9,
+Landed at HEAD 418a4dfed, and called here, not built: the record-kind factory
+`tools/memory-tree/record_kinds.py#add_record_kind`, the `new` verb writing
+`tools/memory-tree/record-kinds.toml`, with the `--purpose` it refuses a row without, the columns it
+takes as flags, and the `unarmed` key; the `[[item]]` and `[[stand-in]]` rows of `tools/loop/loop.toml`
+and the item factory `tools/loop/loop_items.py#write_item_row`. Sibling units this unit calls and
+does not build: `read_spec_section` and the tag `section.open-questions` (TOOL-dIndexedDesign-9,
 I1); `read_spec_edge_lines` (TOOL-dIndexedDesign-12, I2); `read_design_policy` (TOOL-dIndexedDesign-16,
 I3); the `spec` row's `sections` column and the `### Interfaces` sub-head (TOOL-dIndexedDesign-7, I8, its
 S4).
@@ -141,14 +141,9 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
 - **S11** — The item goes live. `item.design.decompose`'s `[[stand-in]]` row leaves
   `tools/loop/loop.toml`, and its row's `witness` names `design_lib.py --decompose` and its `returns`
   `record-kind.feature-design@1`, the versioned form TOOL-dDeclaredLoop-24 §4 "Records at a version"
-  gives `returns`; its needs, outcomes and routes stay as TOOL-dDeclaredLoop-12 transcribed them. No
-  unit's pass adds the `[[record-version]]` row `@1` names: that section recomputes a version's
-  `fields` hash from `tools/memory-tree/build_records.py`'s kind row, whose keys PLAY-dOrderedCharter-42
-  S2 holds equal to `TYPED_RECORD_KINDS`, and `feature-design` stays untyped (TOOL-dIndexedDesign-32
-  S2), so no unit adds it a row to hash. The pin waits on the parent naming a hash for an untyped
-  kind, an item returned to the main loop; TOOL-dDeclaredLoop-24 S4 names no check that reds a
-  `returns` with no version row, and no spec or tool names `record-kind.feature-design` as an input.
-  Observed by AC8.
+  gives `returns`; its needs, outcomes and routes stay as TOOL-dDeclaredLoop-12 transcribed them. S13
+  adds the `[[record-version]]` row `@1` names, `feature-design` staying untyped (TOOL-dIndexedDesign-32
+  S2). Observed by AC8.
 - **S12** — The keys and the prose. `SPEC_FORK_RECORD_CUTOFF` joins the defaults block of
   `check-memory-hygiene.sh`, `tools/memory-tree/.memory-tree.conf.example`, blank, and
   `.memory-tree.conf`, set strictly ahead of the corpus. `tools/memory-tree/SPEC-TEMPLATE.template.md`'s
@@ -156,6 +151,15 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   fork record from the cutoff, and `design.forks` decides which resolver is admitted;
   `tools/memory-tree/BUILD-METHOD.template.md` M2 names the feature design record as the overview's
   interface home. `memory/TEMPLATE-SPEC.md` and `memory/guides/BUILD-METHOD.md` re-render. Observed by AC9.
+- **S13** — An untyped kind's version. `tools/loop/loop_items.py#check_record_versions` refuses today a
+  `[[record-version]]` row whose kind is no key of `build_records.py`'s `KINDS`, and its docstring says
+  an untyped kind's version "reads 1". It admits such a row where the kind is a row of the record-kind
+  registry, read through `tools/memory-tree/record_kinds.py#read_record_kinds`, and pins its `fields` to
+  `derive_record_hash` over `{"required": <that row's schema fields>}`, an empty `closed`; a kind in
+  neither table still refuses, and a typed kind is hashed as today. The docstring's `WHAT THIS DOES NOT
+  CHECK` states the untyped kind's pin in place of "reads 1". This unit then adds the row `kind = "record-kind.feature-design"`,
+  `version = 1`, `fields` the hash the check prints, to `tools/loop/loop.toml`; `KIT_LOOP_VERSION`
+  moves. Observed by AC10.
 
 ## 3. Non-goals (OUT)
 
@@ -178,7 +182,7 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
 - **consumes-from** `TOOL-dIndexedDesign-12` — `read_spec_edge_lines`, the one reader of `**Edges:** implements=feature.<seg>`, the membership S3 and S5 join on
 - **consumes-from** `TOOL-dIndexedDesign-16` — `read_design_policy`, the one reader S9 calls for `design.forks`; without it the join has no value to grade a mark against
 - **consumes-from** `TOOL-dIndexedDesign-7` — `record-kind.spec`, the `spec` row whose `sections` column S5 reads a unit's declared sections through, beside which S1, S4 and S6 register their rows, and its `### Interfaces` sub-head, each unit's half of a feature's interfaces that S5's arm (e) joins
-- **consumes-from** external — TOOL-dTotalRecall-1 S9's factory `record_kinds.py new` and its registry, with the `--purpose` of TOOL-dTotalRecall-16 S2, the columns of TOOL-dTotalRecall-18 S1 set through its landed verb, and the `unarmed` key of TOOL-dTotalRecall-42 S2; TOOL-dDeclaredLoop-12 S2's `[[item]]` row and TOOL-dDeclaredLoop-13 S8's `[[stand-in]]` row for `item.design.decompose`, which S11 arms, and TOOL-dDeclaredLoop-24 §4's versioned `returns`, which S11 writes; each DEFERRED at base and built before this build run
+- **consumes-from** external — the factory `tools/memory-tree/record_kinds.py#add_record_kind` and its registry, with `--purpose`, the column flags and the `unarmed` key; `tools/loop/loop.toml`'s `[[item]]` and `[[stand-in]]` rows for `item.design.decompose`, which S11 arms, and the versioned `returns` `tools/loop/loop_items.py#check_record_versions` reads, which S11 writes and S13 widens; each landed at HEAD 418a4dfed
 - **hands-off** `TOOL-dIndexedDesign-20` — `read_feature_designs` and the `Interface` fields its structural diff classifies `additive` or `breaking`, part 2/2 of cl-dClosedLoop-0390
 - **hands-off** `TOOL-dIndexedDesign-32` — the `feature-design` and `fork` kinds of S1 and S6, which that unit makes bind, `fork` typed and `feature-design` untyped (report id 19, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 6, 31 and 47, each a scope item of that batch unit
@@ -256,8 +260,9 @@ value; the remedy is the owner's mark or a park, which leaves the fork open.
 ### What it does not check
 
 Whether an interface's contract means what both units think; whether the options are the real ones or
-ranked well; a fork nobody declared; a build that writes no feature design record; and that S11's
-`record-kind.feature-design@1` names a pinned version, which no `[[record-version]]` row holds.
+ranked well; a fork nobody declared; a build that writes no feature design record; and, for S13's
+untyped pin, that a record's fields match its registry row, which no reader of a `feature-design`
+record grades.
 
 ### Inventory
 
@@ -269,6 +274,8 @@ ranked well; a fork nobody declared; a build that writes no feature design recor
 | `Feature`, `Units`, `Interface`, `Boundary`, `Fork`, `Level`, `Class`, `Resolver`, `Options`, `Pick` | record fields | none |
 | `SPEC_FORK_RECORD_CUTOFF` | conf key | none |
 | `feature.<seg>` | id namespace, dTotalRecall's | none |
+| `record-kind.feature-design` version 1 | `[[record-version]]` row of `loop.toml`, S13 | none |
+| `untyped-version`, `untyped-unregistered` | `loop_items.py check --selftest` cases, S13 | none |
 
 ### Migration
 
@@ -287,7 +294,9 @@ Live at landing. The decompose item's stand-in leaves in the same commit as its 
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, render `memory/TEMPLATE-SPEC.md`: S12
 - `tools/memory-tree/BUILD-METHOD.template.md`, render `memory/guides/BUILD-METHOD.md`: S12
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.json`: S9
-- `tools/loop/loop.toml`: S11
+- `tools/loop/loop.toml`: S11, and S13's `[[record-version]]` row
+- `tools/loop/loop_items.py`: S13's admission, its docstring and its two selftest cases
+- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
 
 ### Alternatives rejected
 
@@ -366,18 +375,27 @@ Live at landing. The decompose item's stand-in leaves in the same commit as its 
   `record-kind.feature-design@1`.
   Red when: a row is missing or lacks a column TOOL-dTotalRecall-16 or -18 requires, the stand-in
   survives the witness, or the `returns` carries no `@<n>`.
-  fixture: the registry is TOOL-dTotalRecall-1's and `loop.toml` TOOL-dDeclaredLoop-12's, each absent at
-  base until it lands.
+  fixture: the registry `tools/memory-tree/record-kinds.toml` and `tools/loop/loop.toml`, each landed at
+  HEAD 418a4dfed.
 - **AC9** — When `grep -n "SPEC_FORK_RECORD_CUTOFF" TEMPLATE-SPEC.md .memory-tree.conf.example` runs
   over the render and the kit's example conf, both name the key, and `grep -n "feature design"
   BUILD-METHOD.md` finds M2's sentence.
   Red when: a render or the example conf omits it.
+- **AC10** — When `python tools/loop/loop_items.py check` runs at this unit's tip, it prints a
+  `record-version record-kind.feature-design · 1 ·` line and no refusal naming that kind; its selftest
+  case `untyped-version`, a row for an untyped registered kind whose `fields` is not its registry row's
+  hash, refuses naming the kind, and `untyped-unregistered`, a row for `record-kind.no-such-kind`, refuses
+  as today.
+  Red when: an untyped registered kind's row is refused, its stale hash is admitted, or a kind in
+  neither table is admitted.
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `branch-guard self-test`
+`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `branch-guard self-test` · `loop item kind` · `loop definition` · `kit version markers`
 
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC2 AC3 AC4 AC5 AC6 · each decompose plant red under check 12 and its clean twin green, the three `design.forks` values planted, and the F-item case table run through both readers, staged by dropping the fork record · none
+
+New arm: tools/loop/loop_items.py · covers AC10 · the `untyped-version` and `untyped-unregistered` cases `check --selftest` runs, staged by an untyped registered kind's row with a stale hash · none
 
 ## 8. Open questions
 
@@ -427,6 +445,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC2 AC3 AC4 AC
   untyped (TOOL-dIndexedDesign-32 S2) and has no `build_records.py` kind row to hash, the pin returned
   to the main loop, row 99's class, and by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md
 - rev-5 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-6 · 2026-12-04 · §2 preamble, S11, S13 · §3 Edges · §4 What it does not check, Inventory, Files touched · §6 AC8, AC10 · §7 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/loop.toml` and drop the wait, and S13 admits an untyped kind's `[[record-version]]` row in `tools/loop/loop_items.py#check_record_versions` and adds `record-kind.feature-design`'s, so S11's `@1` pin is served inside this build, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 11, 12.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dRankedPlan-13 — the plan record's intent fields: affected systems derived from the `code` record and checked, open questions as fork tags
 
-**Status:** DEFERRED · rev-5 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
+**Status:** DEFERRED · rev-6 · 2026-10-28 · node a · Tier-2 · base 0689e7fa · streams tooling · order 7 · advances TOOL-dRankedPlan-17
 
 **Carries:** cl-dClosedLoop-0381@634c7b47 whole
 
@@ -114,9 +114,9 @@ tag `fork.<build>.<name>` in a registered `fork` namespace, so Design's forks ca
   `kit`, guard `{kit}/plan_fields.py`, declared once, by `python tools/run-gates/leg_factory.py new`,
   as a `[[gate_leg]]` row of `tools/memory-tree/kit.toml` holding every manifest key the leg carries,
   `enforces = ["principle.p32"]` among them (§8 F6); `leg_factory.py --write` renders
-  `tools/gate-legs.json` from it (TOOL-dWitnessedBar-11 S1 to S3). `leg_factory.py` is not in the tree
-  at `d1721ef20`: until TOOL-dWitnessedBar-11 lands it, the pass hand-writes the manifest row the render
-  would write, and its deviation record names that hand edit as the stand-in. The other rows a new leg
+  `tools/gate-legs.json` from it (TOOL-dWitnessedBar-11 S1 to S3). The factory is landed,
+  `tools/run-gates/leg_factory.py#run_write`, so the pass renders the manifest row and hand-writes
+  none. The other rows a new leg
   owes: `tools/govkit/subject-pins.tsv`, `tools/run-gates/ceiling-evidence.txt` and the `gate-legs`
   claim of `memory/map/features/memory-tree-hygiene.md`; `KIT_MEMORY_TREE_VERSION`
   (`tools/memory-tree/check-memory-hygiene.sh:69`) moves, since shipped bytes move. `--selftest` runs
@@ -145,8 +145,8 @@ tag `fork.<build>.<name>` in a registered `fork` namespace, so Design's forks ca
 - **consumes-from** `TOOL-dRankedPlan-16` — `record-kind.plan`, the plan record whose `Scope`, `Affected systems` and `Open questions` fields this unit defines, read through `read_plan_fields`, and `check_plan_record`, the schema check S9's call joins
 - **hands-off** `TOOL-dRankedPlan-11` — `plan_fields.py`, the module and `FIELD_CHECKS` table that unit lists `Read sets` in
 - **hands-off** `TOOL-dRankedPlan-12` — `plan_fields.py`, the module and `FIELD_CHECKS` table that unit lists `Probes owed` in
-- **consumes-from** external — dTotalRecall: the `code` record, `code_file` and `code_meta` (TOOL-dTotalRecall-8 S6, S7, S9); the record-file factory's reader (PLAY-dOrderedCharter-7 S7); the namespace registry and the tag grammar (PLAY-dOrderedCharter-19 S1, S2); each DEFERRED at base and re-grounded on its landed code
-- **consumes-from** external — dWitnessedBar: the leg declared once and `leg_factory.py` (TOOL-dWitnessedBar-11 S1 to S3); DEFERRED at base, its factory absent at `d1721ef20`
+- **consumes-from** external — dTotalRecall: the `code` record, `code_file` and `code_meta` (TOOL-dTotalRecall-8 S6, S7, S9), landed as `tools/playbook/code_record.py#derive_code_record`; the record-file factory's reader (PLAY-dOrderedCharter-7 S7); the namespace registry and the tag grammar (PLAY-dOrderedCharter-19 S1, S2); each read on its landed code
+- **consumes-from** external — dWitnessedBar: the leg declared once and `leg_factory.py` (TOOL-dWitnessedBar-11 S1 to S3), landed as `tools/run-gates/leg_factory.py#run_write`, so nothing waits
 - **consumes-from** external — dPlacedRequest: `resolve_item_seed` and its `scope-paths` arm (TOOL-dPlacedRequest-8 S4), which that spec hands to this build to arm
 - **hands-off** external — dCalibratedLens' scope drift reads `Affected systems`; dIndexedDesign's `design.decompose` cites the `fork.*` tags
 - **hands-off** `TOOL-dRankedPlan-19` — S9's call of `check_plan_fields` inside `check_plan_record`, which carries the field refusals into the witness that unit's gate reads (round-1 spec audit, id 1)
@@ -227,8 +227,8 @@ Live at landing for every plan record written after it; a build with no plan rec
 - `tools/playbook/record_extract.py`: S7's extractor, only where §8 F7 takes (a)
 - `tools/memory-tree/plan_record.py`: S9's call inside `check_plan_record`
 - `tools/memory-tree/kit.toml`: S10's `[[gate_leg]]`, the leg's one declaration, and the `playbook-render` `requires_if` row's `why`, which gains S3's read
-- `tools/gate-legs.json`: S10's leg, rendered by `leg_factory.py --write`, hand-written as its
-  stand-in until TOOL-dWitnessedBar-11 lands
+- `tools/gate-legs.json`: S10's leg, rendered by `leg_factory.py --write`
+  (`tools/run-gates/leg_factory.py#run_write`)
 - `tools/govkit/subject-pins.tsv`, `tools/run-gates/ceiling-evidence.txt`: S10's rows
 - `memory/map/features/memory-tree-hygiene.md`: the `gate-legs` claim
 - `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION`
@@ -318,8 +318,8 @@ Live at landing for every plan record written after it; a build with no plan rec
   leg_factory.py --check` exits 0.
   Red when: the leg is written into the manifest beside its declaration, or declared with no
   `enforces`.
-  fixture: `leg_factory.py` lands with TOOL-dWitnessedBar-11; before it, the grep alone is read, and
-  the manifest row is the stand-in the pass's deviation record names.
+  fixture: `tools/run-gates/leg_factory.py` is landed at `418a4dfed`, so both halves are read and no
+  manifest row is hand-written.
 
 ## 7. Gates
 
@@ -358,7 +358,11 @@ New arm: tools/loop/loop_lib.py · covers AC7 · TOOL-dPlacedRequest-8's `seed-s
 - **F5 — The parents this unit calls are DEFERRED at base.** RESOLVED (agent, 2026-10-26, delegated):
   the build run re-grounds the `code_file` reader, the factory's reader, the namespace row's columns
   and `resolve_item_seed`'s arm on their landed code, and records any difference as a §9 rev, rung 1,
-  as TOOL-dTotalRecall-8 §8 F5 does. widens: none · relaxes: none
+  as TOOL-dTotalRecall-8 §8 F5 does. The landed code serves at `418a4dfed`, so the unit needs no other
+  build: the leg factory is `tools/run-gates/leg_factory.py#run_write`, and the in-process reader S3
+  names is `tools/playbook/code_record.py#derive_code_record`, its `code_file` and its `degraded`
+  marker; the deviation record 2026-11-22-build-TOOL-dTotalRecall-8-deviation-83 records the stored
+  record as not built, which S3's in-process read does not need. widens: none · relaxes: none
 - **F6 — Which principle does the new leg enforce?** PLAY-dOrderedCharter-7 S3's meta-check reds a leg
   with no `enforces`, and v2's `[enforcement]` table names no clause of this build. Options: (a)
   `principle.p32`, every role sees the code its item touches, which S8's armed seed serves; (b)
@@ -395,6 +399,7 @@ New arm: tools/loop/loop_lib.py · covers AC7 · TOOL-dPlacedRequest-8's `seed-s
 - rev-3 · 2026-10-27 · §3 · gains the hands-off edge to `TOOL-dRankedPlan-37`, each the reciprocal of that promoted unit's own edge (spec audit of units 19 to 29, `reviews/2026-10-27-review-TOOL-dRankedPlan-19-spec-audit.md`); no other section moves.
 - rev-4 · 2026-10-28 · §2 S10 · §3 Edges · §4 Files touched · §6 AC11 · re-grounded by the cross-check record `build/2026-10-28-build-TOOL-dRankedPlan-1-parents-crosscheck.md`, row 31: the leg is declared once in its kit's `[[gate_leg]]` row, with `enforces`, and `tools/gate-legs.json` is rendered from it by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1 to S3), hand-written as the stand-in until that unit lands.
 - rev-5 · 2026-12-03 · S3 S5 S7 · §4 · §5 · §7 · §8 · §10 · S3 reads `code_file` in process through `derive_code_record` in the playbook-render kit, loaded at call time under the kit's `requires_if` row, with `no kit resolves` a degraded cause; the `kit` column is a directory by `derive_kit`'s rule, the system's spelling opening as F8; the extractor's precedent is TOOL-dTotalRecall-9 S1's `record_extract` rows and its home opens as F7; `attribute_paths` is cited by symbol; the leg line gains `branch-guard self-test`, by the brief 2026-12-03-prompt-TOOL-dRankedPlan-1-reground-brief and the record 2026-12-03-build-TOOL-dRankedPlan-1-asbuilt-crosscheck, rows 32, 33, 34.
+- rev-6 · 2026-12-04 · S10 · AC11 · §3 · §4 · §8 · the leg factory is re-cited to the landed `tools/run-gates/leg_factory.py#run_write`, so S10's hand-written stand-in row, its Files touched note and AC11's fixture wait go; the dTotalRecall edge and F5 are re-cited to `tools/playbook/code_record.py#derive_code_record`, by the brief 2026-12-04-prompt-TOOL-dRankedPlan-2-askfold-brief and the record 2026-12-04-build-TOOL-dRankedPlan-1-askfold, rows 11.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-4 — the prompt-submit pack: each owner prompt written verbatim to the intake record, its secrets redacted and its size capped
 
-**Status:** DEFERRED · rev-5 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-29 · node a · Tier-2 · base 0689e7fa · streams tooling · order 40 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0282@328da93b whole
 **Carries:** node:item.entry.intake
@@ -44,7 +44,7 @@ than lose it when it cannot write.
   loop kit's verb `python request.py key` prints for the prompt as typed (TOOL-dPlacedRequest-19 S1,
   pr19:33-36), run as a bounded subprocess and found through the inlined `resolve_kit_dir` block,
   since a kit imports no sibling kit (PLAY-dOrderedCharter-7, oc7:202-205); the prompt reaches
-  the verb on stdin, `request.py key -`, the read §8 F3 asks dPlacedRequest for. A prompt and a later `--request` of the same words key alike, and any
+  the verb on stdin, `request.py key -`, which S8 builds (§8 F3). A prompt and a later `--request` of the same words key alike, and any
   failure of the verb is a write error (S5). The `.md` is written once, the first copy kept as `--request` keeps it; a prompt typed
   again appends a receipt. I27's fields are refined here, as its owner: the record is the two files,
   and `redacted`, `bytes` and `capped` sit on the receipt. Observed by AC1.
@@ -94,6 +94,30 @@ than lose it when it cannot write.
   "intake.py show"}`. Observed by AC6.
 - **S7** — The page `help/runtime.md` gains the intake record, its two files, the cap, the owner
   scoping and what a failing pack does to the prompt. Observed by AC7.
+- **S8** — The content key read from stdin. `tools/loop/request.py#main`'s `key` arm admits `-` as its
+  file, and `tools/loop/request.py#read_request_text` reads the bytes from stdin for `-`, decoded
+  strictly as `utf-8-sig` as a file's are, so a prompt piped in and the same bytes in a file key
+  alike; a file named `-` is reached as `./-`. Bytes that do not decode are refused as a file's are,
+  exit 2, naming `<stdin>`. `request.py`'s fixture gains the plant `stdin`. Observed by AC8.
+- **S9** — The item's declaration. `tools/loop/loop.toml`'s entry program gains, above
+  `item.entry.orient`, the row `[[item]] tag = "item.entry.intake"` in that row's shape: `step =
+  "none"`, `actor = "hook:UserPromptSubmit"`, `needs = []`, `outcomes = ["recorded", "skipped",
+  "refused"]`, `witness = { class = "hook-record", by = "the receipt intake.py hook appends to
+  <git-common-dir>/requests/<key>.intake, read by intake.py show" }`, the receipt S6 names, `owner =
+  "dWellOiledMachine"` and `routes = { recorded = "item.entry.orient", skipped = "item.entry.orient",
+  refused = "item.entry.intake" }`. `skipped` is S4's act or unbound session, and `refused` S5's
+  refused prompt, which the owner types again. Since a non-role item declares its own
+  (`tools/loop/loop_lib.py#check_item_declarations`), the row also carries `inputs =
+  ["layer.runtime:the owner's prompt and session id from the UserPromptSubmit payload"]`, `allowance =
+  "the request's .md and .intake files under <git-common-dir>/requests/"` and `returns = "the intake
+  receipt"`. `item.entry.orient`'s `needs` becomes `["item.entry.intake"]`, and the entry program's
+  comment drops "when dWellOiledMachine declares it" for a sentence naming this row as the one
+  `entry.orient` needs. The row is what TOOL-dRankedPlan-10 S9's `[[fixed-row]]` names, which
+  `tools/loop/loop_items.py#check_item_composition` refuses while no item declares it.
+  **Readers:** by name: `tools/loop/loop.toml`, whose entry-program comment is the only text under
+  `tools/` that spells the dropped words; by value: NO VALUE READERS, since a TOML comment is read by
+  no parser. Observed by
+  AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -115,7 +139,8 @@ than lose it when it cannot write.
 - **consumes-from** `TOOL-dWellOiledMachine-8` — `pyrun.sh`, the shim the pack runs its Python through
 - **hands-off** `TOOL-dWellOiledMachine-27` — `requests/`, the record and `write_intake`, which that unit gives the mailbox and cadence origins
 - **hands-off** `TOOL-dWellOiledMachine-5` — `requests/`, the record and `read_intake`, which the re-pointed readers read the ratifying receipt from
-- **consumes-from** external — TOOL-dPlacedRequest-19's `request.py key` verb, its stdin form `-` asked by §8 F3, and the `requests/` directory, and TOOL-dTotalRecall-1's `record-kinds.toml` with TOOL-dTotalRecall-18's required cells
+- **consumes-from** external — TOOL-dPlacedRequest-19's `request.py key` verb, whose stdin form `-` S8 builds, and the `requests/` directory, and TOOL-dTotalRecall-1's `record-kinds.toml` with TOOL-dTotalRecall-18's required cells
+- **hands-off** external — TOOL-dRankedPlan-10 S9, a child build under edge E2, which writes the `[[fixed-row]]` of `item.entry.intake` in `tools/loop/item-schema.toml` over the row S9 declares
 - **hands-off** `TOOL-dWellOiledMachine-75` — `intake.py hook` and its pack, whose write-error exit that unit makes a failed pack (finding 60)
 - **hands-off** `TOOL-dWellOiledMachine-79` — `intake.py`'s writer, reader and hook (findings 31, 61), which the spec audit's minors batch repairs
 
@@ -155,6 +180,8 @@ UserPromptSubmit -> dispatch.js -> pyrun.sh intake.py hook
 
 - `tools/runtime/intake.py` — S1, S2, S3, S4 (new)
 - `tools/runtime/intake.fragment.json` — S5 (new)
+- `tools/loop/request.py` — S8
+- `tools/loop/loop.toml` — S9's `[[item]]` row, `item.entry.orient`'s `needs` and the entry program's comment
 - `tools/memory-tree/record-kinds.toml` — S6
 - `tools/runtime/selftest.py` — the arm in §7
 - `help/runtime.md` — S7
@@ -217,15 +244,29 @@ repository with a planted session binding, feeding the pack the payload the case
 - **AC7** — When `grep -n "INTAKE_CAP_BYTES\|65536" runtime.md` runs over the runtime help page, it
   names the cap, and the page names the owner scoping and the refused prompt.
   Red when: the page omits the cap or the failure behaviour.
+- **AC8** — When `printf 'please land dFoo' | python tools/loop/request.py key -` runs, it prints the
+  key `python tools/loop/request.py key <file>` prints for a file holding those bytes, exit 0; a piped
+  cp1252 byte exits 2 naming not UTF-8; and `python tools/loop/request.py --fixture --plant stdin`
+  exits 0.
+  Red when: the two keys differ, or `-` is opened as a file name.
+- **AC9** — When `python tools/loop/loop_items.py check` runs over this tree with S9's row, it exits 0;
+  in a scratch copy whose `tools/loop/item-schema.toml` carries TOOL-dRankedPlan-10 S9's `[[fixed-row]]
+  tag = "item.entry.intake"`, it exits 0 too; and in that copy with the `[[item]]` row removed, it
+  exits non-zero printing `the [[fixed-row]] item.entry.intake` and `names no declared item`.
+  `grep -n 'needs = \["item.entry.intake"\]' tools/loop/loop.toml` prints `item.entry.orient`'s line, and
+  `grep -c "when dWellOiledMachine declares it" tools/loop/loop.toml` prints 0.
+  Red when: the fixed row's copy passes with no declared item, `item.entry.orient` needs nothing, or
+  the comment still defers the item.
 
 ## 7. Gates
 
-`memory hygiene`
+`loop request fixtures` · `loop item kind` · `loop definition` · `memory hygiene`
 
 `tools/memory-tree/record-kinds.toml` sits under a broad guard the checker's floor excludes; the bar
 at the close runs the memory-tree legs with the rest.
 
 New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture case, staged by its planted break: the text rewritten on a repeat, the redaction skipped, the cap skipped, the binding check skipped · none
+New arm: tools/loop/request.py · covers AC8 · the `stdin` plant, staged against a `key` arm that opens `-` as a path · none
 
 ## 8. Open questions
 
@@ -248,7 +289,7 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture cas
   (a) writes the very secret S2 exists to keep off disk, and (c) widens the import surface for one
   hash. Recommendation: (b), the ask the build run would file to dPlacedRequest (TOOL-dPlacedRequest-19).
   RESOLVED (owner, 2026-10-29): (b) the ask to dPlacedRequest for `request.py key -`, the prompt
-  piped on stdin.
+  piped on stdin. The ask is withdrawn: this unit builds the stdin form, S8.
 
 - **F4 — Does the `intake` row replace, narrow or sit beside `request-records`?** As built,
   `tools/memory-tree/record-kinds.toml` holds `request-records` with `home =
@@ -281,11 +322,21 @@ New arm: tools/runtime/selftest.py · covers AC1 AC2 AC3 AC4 · each fixture cas
   written, re-cites tr1 and tr18 by section, and F4 opens how `intake` stands beside the landed
   `request-records` row, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-1-reground-brief and the
   record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck, rows 5, 6, 7.
+- rev-6 · 2026-12-04 · §2 S1, S8 · §3 Edges · §4 Files touched · §6 AC8 · §7 · §8 F3 · §10 · the ask to
+  dPlacedRequest for `request.py key -` withdrawn: S8 builds the stdin read in
+  `tools/loop/request.py#read_request_text`, by the brief
+  2026-12-04-prompt-TOOL-dWellOiledMachine-1-askfold-brief and the record
+  2026-12-04-build-TOOL-dWellOiledMachine-1-askfold, rows 4.
+- rev-7 · 2026-12-04 · §2 S9 · §3 Edges · §4 Files touched · §6 AC9 · §7 · S9 declares the
+  `item.entry.intake` `[[item]]` row in `tools/loop/loop.toml`, joins it to `item.entry.orient`'s needs
+  and drops the comment's deferral, so TOOL-dRankedPlan-10 S9's `[[fixed-row]]` names a declared item
+  under edge E2, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 832.
 
 ## 10. Reuse audit
 
 The seams extended: TOOL-dPlacedRequest-19's `requests/` directory and its content key, read
-through its verb `request.py key` (pr19:36), the request's existing node-local home; I12's `render_redacted` and `scan_secrets`, moved by
+through its verb `request.py key` (pr19:36), the request's existing node-local home, S8 extending
+`tools/loop/request.py#read_request_text` and the verb's `key` arm; I12's `render_redacted` and `scan_secrets`, moved by
 TOOL-dWellOiledMachine-16 into `tools/runtime/redaction.py` from `tools/runlog/runlog_lib.py:522,553`;
 the dispatcher and pack contract (TOOL-dWellOiledMachine-10); the hook pattern of
 `tools/memory-recall/recall-opened.js`, which appends under the git common dir and never writes the
