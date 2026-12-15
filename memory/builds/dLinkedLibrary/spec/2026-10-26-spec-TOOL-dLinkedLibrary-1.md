@@ -52,6 +52,7 @@
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-57.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-57.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-61.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-61.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-62.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-62.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-63.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-red-fix-63.md) | red-fix | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-27.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-28.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29.md) | widen | — |
