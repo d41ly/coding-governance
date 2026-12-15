@@ -2343,18 +2343,18 @@ print(" ".join(tags))' "$HERE" 2>&1); then
   fi
 fi
 # TOOL-dLinkedLibrary-3 S2 - THE LOOKUP'S CUTOFF, DERIVED and never typed: the committer date of the
-# commit whose diff took `codebase-map/reuse_lookup.py` out of the graded tree. A Tier-2 spec dated on
+# commit whose diff took `<prefix>/codebase-map/reuse_lookup.py` out of the graded tree. A Tier-2 spec dated on
 # or after it no longer buys the section 10 probe half with the retired lookup's name, and buys it with
 # a reuse scout record's citation instead. With the file at HEAD there is no cutoff yet; with it absent
 # and no deletion in history every spec is past it. A shallow clone cannot see the deletion, so the
 # derivation is skipped with one announce line and the arm grades as before, as the base arm below does.
 c12_lcut=""
 if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ] \
-   && ! git ls-tree -r --name-only HEAD 2>/dev/null | grep -q 'codebase-map/reuse_lookup\.py$'; then
+   && ! git ls-tree -r --name-only HEAD 2>/dev/null | grep -q '/reuse_lookup\.py$'; then
   if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
-    echo "memory-hygiene: the §10 lookup cutoff is SKIPPED — this is a shallow repository, whose cut history cannot show the commit that deleted codebase-map/reuse_lookup.py, so §10 probe results are graded as before it." >&2
+    echo "memory-hygiene: the §10 lookup cutoff is SKIPPED — this is a shallow repository, whose cut history cannot show the commit that deleted the codebase map's reuse_lookup.py, so §10 probe results are graded as before it." >&2
   else
-    c12_lcut=$(git log -1 --diff-filter=D --format=%cs -- '*codebase-map/reuse_lookup.py' 2>/dev/null || true)
+    c12_lcut=$(git log -1 --diff-filter=D --format=%cs -- '*/reuse_lookup.py' 2>/dev/null || true)
     c12_lcut=${c12_lcut:-0000-00-00}
   fi
 fi

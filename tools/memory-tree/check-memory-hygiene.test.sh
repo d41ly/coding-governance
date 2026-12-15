@@ -4926,16 +4926,16 @@ _lc=$(mktemp -d)
   cd "$_lc" || exit 1
   git init -q --template= -b main .
   printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_CUTOFF="2026-08-04"\nSPEC10_EVIDENCE_CUTOFF="2026-08-24"\n' > .memory-tree.conf
-  mkdir -p tools/codebase-map "$D/spec"
-  : > tools/codebase-map/reuse_lookup.py
+  mkdir -p kits/map "$D/spec"
+  : > kits/map/reuse_lookup.py
   printf 'sentinel\n' > memory/HYGIENE.md
   git add -A && GIT_COMMITTER_DATE=2026-08-20T00:00:00 git -c commit.gpgsign=false commit -q -m base --no-verify
-  git rm -q tools/codebase-map/reuse_lookup.py
+  git rm -q kits/map/reuse_lookup.py
   GIT_COMMITTER_DATE=2026-09-01T00:00:00 git -c commit.gpgsign=false commit -q -m "the lookup deleted" --no-verify
   lc_spec() { good10 | sed "s/tFixture-1/tFixture-$2/; s/2026-08-10/$1/g; s/base 0123abcd/base 0123abcd · streams architecture/" \
     | sed "s|^No existing seam fits\.\$|$3 Recall terms used: alpha beta gamma delta.|"; }
-  lc_spec 2026-09-01 61 'The seam is `tools/codebase-map/reuse_lookup.py`.' > "$D/spec/2026-09-01-spec-tFixture-61.md"
-  lc_spec 2026-08-31 62 'The seam is `tools/codebase-map/reuse_lookup.py`.' > "$D/spec/2026-08-31-spec-tFixture-62.md"
+  lc_spec 2026-09-01 61 'The seam is `kits/map/reuse_lookup.py`.' > "$D/spec/2026-09-01-spec-tFixture-61.md"
+  lc_spec 2026-08-31 62 'The seam is `kits/map/reuse_lookup.py`.' > "$D/spec/2026-08-31-spec-tFixture-62.md"
   lc_spec 2026-09-01 63 'The seam is in `2026-09-01-build-ARCH-tFixture-63-reuse-scout-a.md`.' > "$D/spec/2026-09-01-spec-tFixture-63.md"
   git add -A && git -c commit.gpgsign=false commit -q -m specs --no-verify
   git clone -q --depth 1 "file://$_lc" shallow

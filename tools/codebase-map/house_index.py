@@ -309,8 +309,10 @@ def read_bug_classes(root) -> tuple:
     stems = sorted(p.stem for p in gdir.glob("*.md") if p.stem.lower() not in ("readme", "index"))
     if not stems:
         return [], f"no bug class under {memory}/gotchas/"
-    _rc, out = run_git(root, "ls-files", "--", "*gotchas.py")
-    cli = next((p for p in out.splitlines() if p.endswith("memory-tree/gotchas.py")), "")
+    try:
+        cli = (resolve_kit_dir("memory-tree", "gotchas.py", KIT) / "gotchas.py").resolve().relative_to(root.resolve()).as_posix()
+    except (LookupError, ValueError):
+        cli = ""
     head = [f"run `python {cli} --for-paths <paths>` for the classes your paths can hit"] if cli else []
     return head + [f"- {s}" for s in stems], ""
 
@@ -721,15 +723,15 @@ def check_ranked(add_result) -> None:
 def build_kit_copies(top) -> Path:
     """This kit, the memory-tree and policy kits and the roles kit's library and role files, copied under
     `<top>/tools/`, so the copy's resolver finds them there and a removed one is hidden from it."""
-    tools = top / "tools"
+    tools = top / KIT.parent.name
     skip = shutil.ignore_patterns("__pycache__")
-    shutil.copytree(KIT, tools / "codebase-map", ignore=skip)
+    shutil.copytree(KIT, tools / KIT.name, ignore=skip)
     for home, anchor in (("memory-tree", "gen_build_index.py"), ("policy", "policy.py")):
         shutil.copytree(resolve_kit_dir(home, anchor, KIT), tools / home, ignore=skip)
     roles = resolve_kit_dir("roles", "roles_lib.py", KIT)
-    shutil.copytree(roles / "agents", tools / "roles" / "agents")
-    shutil.copy2(roles / "roles_lib.py", tools / "roles" / "roles_lib.py")
-    return tools / "codebase-map"
+    shutil.copytree(roles / "agents", tools / roles.name / "agents")
+    shutil.copy2(roles / "roles_lib.py", tools / roles.name / "roles_lib.py")
+    return tools / KIT.name
 
 
 def check_slot(add_result) -> None:
@@ -794,7 +796,8 @@ def check_slot(add_result) -> None:
             f"on-demand hands gov-builder nothing: {built.stdout.strip()[:80]}")
         add_result(wrote.returncode == 0 and wrote.stdout.startswith("matched — 2 seam(s)"),
             "on-demand hands gov-spec-writer the block")
-        (top / "tools" / "policy").rename(top / "tools" / "policy-hidden")
+        policy = kit.parent / resolve_kit_dir("policy", "policy.py", KIT).name
+        policy.rename(policy.with_name(policy.name + "-hidden"))
         p = run_cli(top, kit, "--slot", "tFix", "TOOL-tFix-1", "--role", "gov-builder")
         add_result(p.returncode == 2 and DELIVERY_KEY in p.stderr, f"no policy reader exits 2 naming {DELIVERY_KEY}")
     finally:

@@ -1708,7 +1708,7 @@ allowed = { type = "list", item = ".+", registry = "directories whose files the 
 empty = "allowed"
 default = []
 summary = "Which directories' files the house index lists, each beside its head comment; empty lists none."
-usage = 'reuse.house-index-dirs = ["tools/lib"]'
+usage = 'reuse.house-index-dirs = ["src/lib"]'
 owner = "dLinkedLibrary"
 
 [[key]]
