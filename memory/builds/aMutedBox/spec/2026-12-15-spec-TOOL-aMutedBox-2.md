@@ -1,6 +1,6 @@
 # TOOL-aMutedBox-2 — the runlog classifier classes a wrap_up that asks the owner as ask
 
-**Status:** SPECCED · rev-1 · 2026-12-15 · node a · Tier-1 · base cbfe5ed8 · streams tooling · order 2
+**Status:** CLOSED · rev-1 · 2026-12-15 · node a · Tier-1 · base cbfe5ed8 · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-15-prompt-TOOL-aMutedBox-2-1-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-1-prompt-writer.md) | log | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-2-2-spec-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-2-spec-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-aMutedBox-2-3-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-3-prompt-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-aMutedBox-2-4-builder.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-4-builder.md) | log | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-2-brief.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-brief.md) | research | — |
 
 <!-- /gen:spec-records -->

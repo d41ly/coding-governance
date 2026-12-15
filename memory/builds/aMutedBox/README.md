@@ -46,17 +46,17 @@ None.
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node a · opened 2026-12-15 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-15 · streams tooling
 ids TOOL-aMutedBox-1 TOOL-aMutedBox-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aMutedBox-1 — the gate-guard refuses a blocking wrap_up question from a run's leaseholder](spec/2026-12-15-spec-TOOL-aMutedBox-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-15 |
-| [TOOL-aMutedBox-2 — the runlog classifier classes a wrap_up that asks the owner as ask](spec/2026-12-15-spec-TOOL-aMutedBox-2.md) | 2 | 1 | SPECCED | rev-1 | 2026-12-15 |
+| [TOOL-aMutedBox-2 — the runlog classifier classes a wrap_up that asks the owner as ask](spec/2026-12-15-spec-TOOL-aMutedBox-2.md) | 2 | 1 | CLOSED | rev-1 | 2026-12-15 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 2 record folder(s).
+Records: 11 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,6 +85,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-15-prompt-TOOL-aMutedBox-2-brief.md`, `2026-12-15-prompt-TOOL-aMutedBox-2-2-spec-writer.md` and 7 more under prompts/ |
+| briefs | `2026-12-15-prompt-TOOL-aMutedBox-2-brief.md`, `2026-12-15-prompt-TOOL-aMutedBox-2-4-builder.md` and 9 more under prompts/ |
 | card ref | `refs/gov/builds/aMutedBox/card` |
 <!-- /gen:build-routes -->
