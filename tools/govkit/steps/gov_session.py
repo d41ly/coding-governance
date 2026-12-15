@@ -12,7 +12,7 @@ THE UP removes the retired role file an update leaves, `ROLE_FILE` under the rol
 row from the roles index, `.claude/roles.json`, written back in the form `render_agents.py` writes it, so the index
 is what the target's own render gives over the kit without the file and no target code runs. Neither present:
 exit 0, nothing written. An index that does not parse as a JSON object holding `roles` refuses, exit 1, nothing
-written. The seeded house text `house/gov-session.md` is gone before this step runs, moved by
+written. The role's seeded house text is gone before this step runs, moved by
 `roles/house-overlays-to-instructions`: an adopter's edited one became the overlay unit `repo.house.gov-session`,
 which this step keeps, printing `upgrade — kept repo.house.gov-session: edited by the adopter` (§8 F3), since it
 is the adopter's own text. The before-image is written first and the role file removed last.

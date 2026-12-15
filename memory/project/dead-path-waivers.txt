@@ -43,3 +43,5 @@ skills/session-kickoff/manifest-check.test.sh	mkdir -p "$mm_dir" && printf -- '-
 {prefix}/playbook/memory_index.py	figures = f"MEMORY.md {measured['bytes']} B {side} its {measured['budget']} B budget"	1	5e2d1518349963196976e16ced5dd6b182722afe	widened:2026-11-23-build-TOOL-dTotalRecall-9-widen-10
 {prefix}/playbook/memory_index.py	figures = (f"card {measured['card']} B {card_side} · MEMORY.md {measured['bytes']} B {side} · "	1	5e2d1518349963196976e16ced5dd6b182722afe	widened:2026-11-23-build-TOOL-dTotalRecall-9-widen-10
 {prefix}/runlog/memory_measure.py	("Read", {"file_path": "C:\\Users\\u\\.claude\\projects\\p\\memory\\MEMORY.md"}, 700)], 0)]},	1	b9b6e584a4812d37e37c2e18296f42a960c4a476	widened:2026-11-23-build-TOOL-dTotalRecall-43-widen-13
+{prefix}/roles/kit.toml	"file:{prefix}/roles/agents/gov-session.agent.md",	1	eb10684b405abaf888cc8aa5cf2bb84234791b9e	widened:2026-12-15-build-TOOL-dWellOiledMachine-42-widen-47
+{prefix}/roles/kit.toml	"installable:{prefix}/roles/agents/gov-session.agent.md",	1	eb10684b405abaf888cc8aa5cf2bb84234791b9e	widened:2026-12-15-build-TOOL-dWellOiledMachine-42-widen-47
