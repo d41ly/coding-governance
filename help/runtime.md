@@ -2165,6 +2165,45 @@ build-lease holder, either verb is refused. <!-- usage: verb:unattended.sh:--unl
 `## pointers` are derived from that branch's commits, so the `next —` line names the first unit with no
 witness on it, and the closing review over `<base>..<branch>` sees every pushed return.
 
+## Unit holders: `build.unit-holders`, the offer and the holder's branch
+
+The build's driver, the session holding its build lease, can hand one unit to another session or node at
+placement. `build.unit-holders` says whether it may:
+
+| `build.unit-holders` | offer to another session or node | that holder's unit-lease write | its branch at integration |
+|---|---|---|---|
+| `any-session` (the default) | written | admitted | both checks below |
+| `driver-only` (the `strict` preset) | refused `driver-only` | refused `driver-only` by the record door | none reaches it |
+
+```toml
+[build]
+unit-holders = "driver-only"
+```
+
+**Who may offer.** Only the driver: `python <this kit>/unit_holder.py offer <slug> <unit> --to <fleet tag>[/<session>]`
+first asks whether your session holds the build lease, through the loop kit's lease class, and anything but `mine`
+prints `offer refused — not the driver · <slug>` and writes nothing. Under `driver-only` every target but the driver
+itself prints `offer refused — driver-only · <slug>/unit/<unit> · <target>`, exit 1, before any write. Otherwise the
+offer is the unattended driver's `--lease offer unit`, and the named node or session acquires the unit lease with
+`--lease acquire unit <slug> <unit>`. Where the key cannot be read, it reads `driver-only` with one
+`unit holders — NOTE · <why>` line. Under `driver-only` the record door also refuses a unit-lease write whose session
+does not hold the build lease, `door — refused · <ref> · driver-only`, so skipping the offer verb acquires nothing.
+
+**The holder's branch and push.** A held unit works in its own per-unit worktree on `gov/<slug>/<unit>`, whatever
+`build.worktree` says. Its returns are committed there through the commit queue and pushed as `build.push` says.
+A unit branch is pushed outside the build's fence, since its holder may hold no build lease; the build branch
+`_build` stays fenced.
+
+**How decisions reach the driver.** The holder registers each decision with
+`unattended.sh --register decision <slug> <item> <fork> <file>`. When the driver integrates the unit, it merges the
+branch, the returns riding it, and prints `holder decision — <unit> · <key>` for each register written by the unit
+lease's holder and for each `Decided:` trailer the merge brought in, before its next transition.
+
+**The driver alone runs transitions.** Integration refuses a unit branch carrying a `Gov-Transition:` trailer,
+`integrate — refused · holder-transition · <sha8>`, and one carrying a `Pass:` that names another unit,
+`integrate — refused · holder-scope · <sha8>`. Neither merges: rewrite the unit branch without that commit and
+integrate again.
+
 ## Commit keys: the `Gov-*` trailers, `trace.identity` and `commits.edge-check`
 
 Every commit made under a binding names it in four trailers, written in this order beside `Pass:` and

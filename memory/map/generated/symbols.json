@@ -1043,6 +1043,11 @@
       "file": "tools/runtime/owner_fixture.py"
     },
     {
+      "id": "World",
+      "kind": "class",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
       "id": "a2tree",
       "kind": "function",
       "file": "tools/workflows/check-review-join.test.sh"
@@ -9018,9 +9023,19 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_holder_branch",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
+    },
+    {
       "id": "check_holder_dead",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "check_holder_lease",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "check_holder_worktree",
@@ -13161,6 +13176,11 @@
       "id": "check_unit_lines",
       "kind": "function",
       "file": "tools/govkit/docs_leg.py"
+    },
+    {
+      "id": "check_unit_offer",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
     },
     {
       "id": "check_unit_row",
@@ -24290,6 +24310,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/wait_graph.py"
     },
     {
@@ -29783,6 +29808,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "read_decision_registers",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
       "id": "read_decision_rows",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -31233,6 +31263,11 @@
       "file": "tools/runtime/inflight.py"
     },
     {
+      "id": "read_holder_decisions",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
       "id": "read_hole_probe",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -31943,6 +31978,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "read_lease_class",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
       "id": "read_lease_field",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -31966,6 +32006,11 @@
       "id": "read_lease_renewal",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_lease_row",
+      "kind": "function",
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "read_lease_slug",
@@ -36811,6 +36856,11 @@
       "id": "read_unit_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "read_unit_holders",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
     },
     {
       "id": "read_unit_members",
@@ -42965,6 +43015,11 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
       "file": "tools/settings-merge.py"
     },
     {
@@ -45608,6 +45663,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "run_captured",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
       "id": "run_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -46671,6 +46731,11 @@
       "id": "run_driver",
       "kind": "function",
       "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "run_driver",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
     },
     {
       "id": "run_driver",
@@ -47836,6 +47901,16 @@
       "id": "run_hold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_holder_cases",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
+    },
+    {
+      "id": "run_holder_fixture",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
     },
     {
       "id": "run_hole_probes",
@@ -51181,6 +51256,11 @@
       "id": "run_unit_drift",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "run_unit_offer",
+      "kind": "function",
+      "file": "tools/runtime/unit_holder.py"
     },
     {
       "id": "run_unlease_verb",

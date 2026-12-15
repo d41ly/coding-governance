@@ -21,7 +21,9 @@ as a process (a refusal takes the catalogue default with one `build.push — NOT
 paths through `enqueue_commit`, one commit per return, pushes where `derive_push_due(value, event)` says the
 event is due, and ends with the `next —` line `next.py --tail <build>` prints. `event` is one of `PUSH_EVENTS`;
 each value pushes on its own events and on `landing`, `every-item` on `pass-commit` too, a pass commit being an
-item's witness; the branch pushed is the one the workspace has checked out, the build branch in `_build`.
+item's witness; the branch pushed is the one the workspace has checked out, the build branch in `_build`. A
+unit branch `gov/<build>/<unit>` is its holder's, who may hold no build lease, so it is pushed outside the build's
+fence (TOOL-dWellOiledMachine-41 S4); the build branch stays fenced.
 `run_build_push(repo, branch, event, build=None)` is one `git push <remote> HEAD:refs/heads/<branch>` in `repo`,
 the remote the ladder `facts.resolve_remote` answers, printing `build push — <branch> <sha8> · <event>` or `build
 push — not pushed: <why>`; given `build`, through its fence and the record door. It reads and writes no file of the lander's and waits on none; its bar is whatever the
@@ -249,7 +251,10 @@ def write_return_commit(repo, build, workspace, act, paths, event) -> str:
         if rc:
             print(f"build push — not pushed: {pathlib.Path(workspace).as_posix()} is on no branch")
         else:
-            run_build_push(workspace, branch, event, build)
+            leaf = branch[len(f"gov/{build}/"):] if branch.startswith(f"gov/{build}/") else ""
+            # A unit branch is its holder's, who may hold no build lease, so it is pushed outside the build's fence
+            # (TOOL-dWellOiledMachine-41 S4); the build branch `_build` stays fenced.
+            run_build_push(workspace, branch, event, build if leaf in ("", "_build") else None)
     try:
         p = subprocess.run([sys.executable, str(HERE / "next.py"), "--tail", build], cwd=str(workspace),
                            stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",

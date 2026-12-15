@@ -57,6 +57,9 @@ their content, `show` prints one record or one section of it, and `budget` sums 
 `door` is the coordination write's door (TOOL-dWellOiledMachine-58), `check_writer_binding`: exit 0 admitted, 1
 `door — refused · <ref> · <reason>`, 2 `door — unread · <ref> · <why>` where git cannot say what the write is.
 An admitted write whose messages hold a token shape is refused `token-shape <class id> …` (TOOL-dWellOiledMachine-57).
+Under `build.unit-holders = "driver-only"`, read through `tree_lib.read_policy_value` and taken as `driver-only` where
+it does not read, a unit lease written for a session that does not hold the build lease is refused `driver-only`
+(`check_holder_lease`, TOOL-dWellOiledMachine-41 S3).
 A write with no session id is the node writer's (TOOL-dWellOiledMachine-63), admitted under `--node <tag>` for
 this node's records naming no session or the session of the run this host holds, and refused `no-session`
 with no `--node`.
@@ -720,7 +723,29 @@ def check_writer_binding(ref, expected, src, binding, verb, node=""):
                     ref.endswith("/build") or check_quiesce_names(root, slug, ref)):
                 continue
             return "forged-tombstone"
+    if ref.startswith("refs/gov/leases/") and "/unit/" in ref:
+        from tree_lib import read_policy_value  # noqa: E402  the kit's one policy read
+        try:
+            value = read_policy_value("build.unit-holders", root)
+        except (LookupError, ValueError, OSError):
+            value = "driver-only"   # an unread key is the narrower value: deny by default
+        why = check_holder_lease(ref, read_door_record(src), value)
+        if why:
+            return why
     return check_payload_shape(ref, commits, verb)
+
+
+def check_holder_lease(ref, record, value):
+    """TOOL-dWellOiledMachine-41 S3: None where `value`, `build.unit-holders`, admits the write of the unit lease
+    `ref` whose record is `record`; else `driver-only`. Under `driver-only` the record's `session` must hold the build
+    lease of the ref's slug, `read_build_holder` reading it `mine` on this node; its `fleet-tag` is this node's, which
+    the write rule above already holds. Under `any-session` the door's other rules decide."""
+    parts = ref[len("refs/gov/leases/"):].split("/")
+    if value == "any-session" or len(parts) != 3 or parts[1] != "unit":
+        return None
+    root = pathlib.Path(run_door_git(["rev-parse", "--show-toplevel"]).strip())
+    session = record.get("session", "")
+    return None if session and read_build_holder(root, parts[0], (session,)) else "driver-only"
 
 
 def check_payload_shape(ref, commits, verb):

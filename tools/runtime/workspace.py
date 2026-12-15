@@ -27,7 +27,10 @@ is not empty is removed and refused. Each prints nothing and raises `WorkspaceRe
 while a unit with a smaller `order` holds a finished (its spec CLOSED at its tip) unmerged branch, and refuses a
 unit branch whose changes touch a shared record: a `DECISIONS.md` or `BACKLOG.md`, a path under the build
 branch's `.unattended.conf` `SHARED_RECORDS`, or a `GENERATED_INDEXES` index together with its generator
-(BUILD-METHOD M6 clause 3). `check_unit_integrated(repo, build_branch, unit_branch)` answers `(0, '')` when the
+(BUILD-METHOD M6 clause 3). Before all of these, `check_holder_branch` refuses a unit branch carrying a
+`Gov-Transition:` trailer (`integrate — refused · holder-transition · <sha8>`) or a `Pass:` naming another unit
+(`holder-scope`), and after the merge `unit_holder.read_holder_decisions` prints the holder's decisions
+(TOOL-dWellOiledMachine-41 S5, S6). `check_unit_integrated(repo, build_branch, unit_branch)` answers `(0, '')` when the
 unit tip is an ancestor of the build tip, else `(1, 'release — refused · ...')`: every release of a unit holding
 a workspace asks it first, and a holder on another node asks it of the build branch it fetched.
 
@@ -64,7 +67,7 @@ import conformance  # noqa: E402 - the one-key policy reader
 import facts  # noqa: E402 - the remote ladder
 import hosts  # noqa: E402
 import launch  # noqa: E402
-from bindings import remove_tree  # noqa: E402
+from bindings import derive_tokens, read_commits, remove_tree  # noqa: E402
 
 SAY = "workspace"
 VALUES = ("per-unit", "parallel-only", "shared")
@@ -204,8 +207,10 @@ def resolve_build_branch(repo, build) -> str:
     return bb
 
 
-def allocate_workspace(repo, build, unit, lease, parallel) -> pathlib.Path:
-    """S1, S3, S4: the workspace `build.worktree` gives `unit`, recorded; WorkspaceRefused with its line."""
+def allocate_workspace(repo, build, unit, lease, parallel, held=False) -> pathlib.Path:
+    """S1, S3, S4: the workspace `build.worktree` gives `unit`, recorded; WorkspaceRefused with its line. `held`, a
+    unit held by a session other than the build's driver, is per-unit whatever the key says
+    (TOOL-dWellOiledMachine-41 S4)."""
     check_segment("build", build)
     check_segment("unit", unit)
     lines, why = conformance.read_policy_value("build.worktree", cwd=str(repo))
@@ -216,7 +221,7 @@ def allocate_workspace(repo, build, unit, lease, parallel) -> pathlib.Path:
         raise WorkspaceRefused(f"{SAY} — refused · build.worktree reads {value!r}, none of {', '.join(VALUES)}")
     home = read_worktree_root(repo) / "gov" / build
     bb = resolve_build_branch(repo, build)
-    if value == "per-unit" or (value == "parallel-only" and parallel):
+    if held or value == "per-unit" or (value == "parallel-only" and parallel):
         path, branch = home / unit, f"gov/{build}/{unit}"
     else:
         path, branch = home / BUILD_LEAF, bb
@@ -253,6 +258,18 @@ def check_unit_integrated(repo, build_branch, unit_branch) -> tuple:
     rc, n, err = commit_queue.run_git(repo, "rev-list", "--count", f"{build_branch}..{unit_branch}")
     held = f"holds {n} commit(s) {build_branch} lacks" if rc == 0 else f"is not read against {build_branch}: {err}"
     return 1, f"release — refused · {unit_branch} {held}"
+
+
+def check_holder_branch(repo, build_branch, unit_branch, unit) -> tuple:
+    """TOOL-dWellOiledMachine-41 S6: (0, '') where no commit of `<build tip>..<unit tip>` carries a `Gov-Transition:`
+    trailer or a `Pass:` naming a unit but `unit`; else (1, the `integrate — refused · holder-…` line naming the first
+    such commit), so a unit branch carries only its own unit's passes and the driver alone runs transitions."""
+    for c in read_commits(repo, [f"{build_branch}..{unit_branch}"], ["Pass", "Gov-Transition", "Decided"]):
+        if any(c["trailers"]["Gov-Transition"]):
+            return 1, f"integrate — refused · holder-transition · {c['sha'][:8]}"
+        if set(derive_tokens(" ".join(c["trailers"]["Pass"]))) - {unit, "none"}:
+            return 1, f"integrate — refused · holder-scope · {c['sha'][:8]}"
+    return 0, ""
 
 
 def read_unit_spec(repo, ref, build, unit) -> tuple:
@@ -299,6 +316,9 @@ def integrate_unit(repo, build, unit) -> str:
     if unit not in units:
         raise WorkspaceRefused(f"integrate — refused · {unit} · no branch {ns}{unit} here or on the remote")
     mine = units[unit]
+    rc, line = check_holder_branch(repo, bb, mine, unit)
+    if rc:
+        raise WorkspaceRefused(line)
     order = read_unit_spec(repo, mine, build, unit)[1]
     if order is None:
         raise WorkspaceRefused(f"integrate — refused · {unit} · no spec at {mine} carries its order")
@@ -327,12 +347,22 @@ def integrate_unit(repo, build, unit) -> str:
                                    f"{err.splitlines()[-1] if err else rc}")
         return run_git(ws, "rev-parse", "HEAD")
 
-    return commit_queue.run_queued(repo, build, run_merge)
+    tip = commit_queue.run_queued(repo, build, run_merge)
+    import unit_holder  # noqa: E402 - here, since it imports this module
+    unit_holder.read_holder_decisions(repo, build, unit)   # S5: before the driver's next transition
+    return tip
 
 
 def read_lease_verdict(repo, lease):
     """The verdict `unattended.sh --lease status` prints for the lease ref `lease`, `none` where the remote holds
     none; None where it is not read."""
+    row = read_lease_row(repo, lease)
+    return row if row in ("none", None) else row[4]
+
+
+def read_lease_row(repo, lease):
+    """The six TAB fields `unattended.sh --lease status` prints for the lease ref `lease`, `<tail> <fleet tag>
+    <session> <status> <verdict> <epoch>`; `none` where the remote holds none; None where it is not read."""
     tail = lease[len(LEASE_NS):].split("/") if isinstance(lease, str) and lease.startswith(LEASE_NS) else []
     args = (["build", tail[0]] if len(tail) == 2 and tail[1] == "build"
             else ["unit", tail[0], tail[2]] if len(tail) == 3 and tail[1] == "unit" else None)
@@ -349,7 +379,7 @@ def read_lease_verdict(repo, lease):
     if line.startswith("lease — none · "):
         return "none"
     f = line.split("\t")
-    return f[4] if p.returncode == 0 and len(f) >= 6 else None
+    return f if p.returncode == 0 and len(f) >= 6 else None
 
 
 def sweep_workspaces(repo, read_lease=read_lease_verdict) -> list:
