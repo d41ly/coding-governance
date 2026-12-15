@@ -259,6 +259,7 @@ the row to the new count), and `unmeasured row` (delete the row). An anchor hold
 block that moves keeps its row. A touched block over 12 lines is red even where a row holds it.
 
 Seed both homes once, at the commit that installs the kit: <!-- usage: script:tools/memory-tree/legacy_ledger.py#seed 5953611c -->
+<!-- run: no — seeds a ledger from the install commit's own measure, and carries a placeholder the shell reads as a redirect -->
 
 ```bash
 python <prefix>/memory-tree/legacy_ledger.py seed --population annotation-resolve-legacy
