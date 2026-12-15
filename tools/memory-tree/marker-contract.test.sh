@@ -322,9 +322,8 @@ done
 # ---- scan_family. WHAT THIS DOES NOT CHECK: any family but gen, which `scan_family` takes as data.
 GEN_AWK=$(tr -d '\r' < "$L" | sed -n "s/^GEN_REGION_AWK='\(.*\)'\$/\1/p" | head -1)
 [ -n "$GEN_AWK" ] || { echo "FAIL [family] no GEN_REGION_AWK assignment was read out of $L, so every strip row would compare nothing"; st=1; }
-cat > "$T/family.py" <<PYF
-import sys, os
-sys.path.insert(0, os.path.join("$KIT_MT"))
+FAMILY_PY='import sys, os
+sys.path.insert(0, sys.argv[2])
 import tree_lib as L
 lines = open(sys.argv[1], encoding="utf-8", newline="").read().split(chr(10))[:-1]
 try:
@@ -335,12 +334,12 @@ except L.RegionError as e:
 held = {i for s in spans for i in range(s.open, s.close + 1)}
 print("accept:%s %s" % (",".join("%s@%d" % (s.name, s.depth) for s in spans),
                         "|".join(ln for i, ln in enumerate(lines) if i not in held)))
-PYF
+'
 check_family_case() { # name · want from scan_family · want from the strip · document lines...
   local name=$1 want_py=$2 want_awk=$3 got_py got_awk; shift 3
   printf '%s\n' "$@" > "$T/family.md"
   ncase=$((ncase+1))
-  got_py=$("$PY" "$T/family.py" "$T/family.md" 2>&1 | tr -d '\r')
+  got_py=$("$PY" -c "$FAMILY_PY" "$T/family.md" "$KIT_MT" 2>&1 | tr -d '\r')
   got_awk=$(awk "$GEN_AWK" "$T/family.md" | tr -d '\r' | paste -sd '|' -)
   [ "${got_py%% *}" = "$want_py" ] || { echo "FAIL [family/$name] scan_family said ${got_py%% *}, contract says $want_py"; st=1; }
   [ "$got_awk" = "$want_awk" ] || { echo "FAIL [family/$name] GEN_REGION_AWK left [$got_awk], contract says [$want_awk]"; st=1; }
