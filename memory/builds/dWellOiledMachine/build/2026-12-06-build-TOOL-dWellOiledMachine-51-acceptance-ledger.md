@@ -17,8 +17,8 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   build, so the acts are the build's process ledger's `act` rows, the `<slug>.procs` file the supervisor writes in
   the git dir's driver sidecar. `read_act_records` keeps no `Act` field, so each act record is shown once more, and
   only when an ended act needs matching.
-- S2 reads through `read_act_records`, whose 30 s `RECORD_BOUND` is the admission estimate's, which falls back to
-  its ceiling when passed. A spend has no fallback: a cold tag index's `find` in this tree took 218 s on node a.
+- S2 reads through `read_act_records`, whose 30 s `RECORD_BOUND` is the admission estimate's, which falls back to <!-- PINNED 2026-12-15 -->
+  its ceiling when passed. A spend has no fallback: a cold tag index's `find` in this tree took 218 s on node a. <!-- PINNED 2026-12-15 -->
   `spend.py` raises `ledgers.RECORD_BOUND` to its own 600 s for the span of its read. <!-- PINNED 2026-12-16 -->
 - S4 names no check number for `verb_close`'s refusal. It is `fail 121`, new, in `check_spend_close`, called after
   `check_owner_gates` and before the anchor round-trip.
@@ -46,7 +46,7 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   <!-- PINNED 2026-12-16 -->
 - In this tree, `python tools/runtime/spend.py trend` printed `spend — trend · 0 closed build(s)` and exited 0.
   `python tools/runtime/spend.py check dWellOiledMachine` printed
-  `spend — dWellOiledMachine · 0 tokens · 0s · 0 act(s)` and exited 0, in 23s on a warm index.
+  `spend — dWellOiledMachine · 0 tokens · 0s · 0 act(s)` and exited 0, in 23s on a warm index. <!-- PINNED 2026-12-15 -->
   <!-- PINNED 2026-12-16 -->
 
 ## Owed at the close
