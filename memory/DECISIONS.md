@@ -116,7 +116,7 @@
 - TOOL-aOrientedCast-23 · a run may RAISE a measured-file row of the size limits on the four terms that file's header states; M3 and the size gate point there (owner, 2026-10-13: the AGENTS.md raise "was perfectly resolvable on your own").
 - **TOOL-aSmoothedDispatch-2** - **the driver's refusal ceiling rises 323 -> 324 for unit 2's refusal of a `--writes` list emptied by dropping the run-state file, under TOOL-aSparedSpawn-14's rule, as TOOL-aSweptBar-6 raised it 318 -> 319**: owner, 2026-11-10, "Raise to 324". Detail `builds/aSmoothedDispatch/`.
 - **TOOL-aSmoothedDispatch-22** - **the spec-token checker keeps TOOL-dPavedRoad-1's `--spec`; TOOL-aSmoothedDispatch-5's one-path, live-only `--spec` is retired at the reconcile with main**: owner, 2026-11-11, "Keep main's --spec". Coexists-with PLAY-dDerivedDocket-1. Detail `builds/aSmoothedDispatch/`.
-- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: 106 rows (DERIVED) rotated to archive/DECISIONS.2026-12-06.md, which resolves at the declared home TOOL-dHomedResolver-4 names; each row's home in builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md · decides=record-kind.decision
+- **TOOL-dLinkedLibrary-1** — the log keeps major decisions only: 106 rows (DERIVED) rotated to archive/DECISIONS.2026-12-06.md, which resolves at the declared home TOOL-dHomedResolver-4 names; each row's home in builds/dLinkedLibrary/build/2026-12-06-build-TOOL-dLinkedLibrary-1-decision-routing.md
 
 ## DEPL — deployer
 
