@@ -30,6 +30,8 @@
 - TOOL-dLinkedLibrary-126 · filed 2026-12-15 · THE ASKS_CMD WITNESS IS A DEAD PROBE. At VERIFYING the phase verb printed `DEAD PROBE — the declared ASKS_CMD exited 126 or outran its bound`, so which open asks target this run's range was unanswerable here rather than none · accept the declared `ASKS_CMD` runs on this host within its bound, and the VERIFYING line names the open asks targeting the range
 - TOOL-dLinkedLibrary-127 · filed 2026-12-15 · DISPATCHED BRIEFS CARRY NO --BRIEF ROW. Sixteen units were dispatched with their brief committed under `prompts/` and no `--brief` row in RUN.md at the build commit, 117 by this session's miss, and units 8 and 116 changed their brief after the row was hashed. A built commit is never rewritten, so no row can be backdated · accept `--dispatch` refuses a unit whose committed brief has no `--brief` row, or writes the row itself, and a brief edited after its row is hashed reds at dispatch
 - TOOL-dLinkedLibrary-128 · filed 2026-12-15 · MAIN CARRIES TWO COMMITS ROUTED-COMMITS REDS. Graded whole, `routed_commits.py` reds main's own `c9e179d5`, the lander's `mint:` commit, which names no unit by construction, and `469e1649`, whose unit TOOL-aHostedFleet-1 has no build folder; the dLinkedLibrary close waived both in ROUTED_COMMIT_WAIVED to land · accept routed commits exempts a lander mint commit as a class, and aHostedFleet's unit is specced or its commit waived on main itself
+- TOOL-dLinkedLibrary-129 · filed 2026-12-15 · A STOPPED BACKGROUND BAR LEAVES ITS PROCESS TREE ALIVE. Stopping a background `run-gates.sh` through the harness, or a wrapper `timeout` that ends a `--close`, killed only the outer shell: two bars of this run, started 13:10 and 15:58, kept running and contended with the close's own bar for this worktree's slot, and the reaper attributed neither, so the owner killed them by hand · accept a bar the harness or its caller stops ends its whole tree, or the reaper attributes an orphaned bar to its worktree's run
+- TOOL-dLinkedLibrary-130 · filed 2026-12-15 · GATES-GREEN ROUTES A WEDGED HOST'S TIMEOUTS AS OWN. The close's bar at bb692598 failed leak shapes, whose code this build never touched, on git-bash not answering, and timed out dead-path carriers, which runs in single-digit seconds in other worktrees on the same inputs; both routed OWN and block, and no host-degraded hold line was printed, so the hold was taken by hand · accept gates-green prints a host-degraded hold when a red's own log names an unanswering host or its leg is green elsewhere at the same base
 
 ## Dispositions
 
@@ -89,3 +91,7 @@
 - KEEP · TOOL-dLinkedLibrary-127 · a kit change found by this run, outside its units' scope
 - SEV · TOOL-dLinkedLibrary-128 · LOW · main's own whole-history red, waived by this close for its landing
 - KEEP · TOOL-dLinkedLibrary-128 · a lander and routed-commits change for the tooling stream
+- SEV · TOOL-dLinkedLibrary-129 · MED · orphaned bars doubled the host's load and stalled the close for an hour
+- KEEP · TOOL-dLinkedLibrary-129 · a run-gates and process-monitor change for the tooling stream
+- SEV · TOOL-dLinkedLibrary-130 · MED · a host stall reads as this build's red, and the close cannot hold on its own
+- KEEP · TOOL-dLinkedLibrary-130 · an unattended gates-green change for the tooling stream
