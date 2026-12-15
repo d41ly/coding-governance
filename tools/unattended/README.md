@@ -127,9 +127,10 @@ file before anything runs `--check`.
 
 ## The act is refused at the tool call, not only forbidden
 
-`gate-guard.js` is a `PreToolUse` hook on `Bash|PowerShell|AskUserQuestion`, wired by
-`gate-guard.fragment.json` through the settings merger the hooks kit ships, and `--check` reports
-it UNWIRED with the merge command as the remedy. While the run-state record on the CURRENT branch
+`gate-guard.js` is a `PreToolUse` hook on
+`Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up`, wired by `gate-guard.fragment.json`
+through the settings merger the hooks kit ships, and `--check` reports it UNWIRED with the merge
+command as the remedy. While the run-state record on the CURRENT branch
 is in any phase before `VERIFYING`, it exits 2 on a command that would run the flagged bar
 (`GATE_FULL=` or `GATE_SELFTESTS=` with a non-empty value) or a self-test suite (a word ending
 `run-selftests.sh`, `run-unattended-gates.sh`, `.test.sh` or `selftest.py` at command position,
@@ -174,9 +175,13 @@ read leaves the recorded phase standing and says so. The deny names the run, its
 record, and `unattended.sh --park` with the question and its option labels quoted from the payload;
 at `FINISHED-UNSTAMPED` it names `unattended.sh --landed` instead, the one act left. It keys on the
 session, not the branch, so an owner's attended session in the same checkout holds no lease and may
-still ask. It does not judge whether the question is one the protocol lets the run decide, and it
-fires only where the harness routes the tool through `PreToolUse`, which the suite cannot see because
-it feeds the hook its payload directly. The widened matcher reaches every session from its
+still ask. The desktop app's `mcp__ccd_turn__wrap_up` is refused the same way when it asks: a
+non-empty `ask`, quoted in the deny, or `blocked: true`; a wrap_up carrying only its `recap` passes
+(`TOOL-aMutedBox-1`). The hook's `ASK_TOOLS` maps each question tool to that predicate, and its
+suite holds the matcher equal to `TOOLS` plus those names. It does not judge whether the question is
+one the protocol lets the run decide, and it fires only where the harness routes the tool through
+`PreToolUse`, which the suite cannot see because it feeds the hook its payload directly: whether the
+app routes a wrap_up there is unverified. The widened matcher reaches every session from its
 next tool call, one already running included, because the harness re-reads the hooks settings on
 each call (measured 2026-08-10, and recorded as a bug class in the memory tree).
 

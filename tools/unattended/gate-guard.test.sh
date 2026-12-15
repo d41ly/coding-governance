@@ -732,18 +732,20 @@ printf '%s\n' '#!/usr/bin/env bash' '[ "${1:-}" = --liveness ] && [ -n "${GG_LIV
 export GG_LIVENESS="$TMP/liveness.txt"
 unset GG_LIVENESS_RC
 printf 'phase: BUILDING\nverdict: LIVE\n' > "$GG_LIVENESS"
-# run_ask <name> <expected_exit> <fixture> <session_id> [tool] [command] — an AskUserQuestion payload
-# by default, BUILT like run's; an ALLOW also requires an empty stderr, so a hook that prints a deny
-# and exits 0 is no pass. The Bash form carries the leaseholder's session to prove the widened
-# dispatch leaves the bar arm's verdicts alone.
+# run_ask <name> <expected_exit> <fixture> <session_id> [tool] [command] [tool_input] — an
+# AskUserQuestion payload by default, BUILT like run's; an ALLOW also requires an empty stderr, so a
+# hook that prints a deny and exits 0 is no pass. The Bash form carries the leaseholder's session to
+# prove the widened dispatch leaves the bar arm's verdicts alone. A JSON tool_input, when given, is
+# used verbatim (TOOL-aMutedBox-1).
 run_ask() {
-  local name=$1 want=$2 fix=$3 sess=$4 tool=${5:-AskUserQuestion} cmd=${6:-}
+  local name=$1 want=$2 fix=$3 sess=$4 tool=${5:-AskUserQuestion} cmd=${6:-} input=${7:-}
   local payload got
   payload=$("$TESTPY" -c 'import json,sys
-t, cwd, s, c = sys.argv[1:5]
+t, cwd, s, c, i = sys.argv[1:6]
 q = {"questions": [{"question": "Raise the ceiling?", "header": "Ceiling", "multiSelect": False,
      "options": [{"label": "17408", "description": "d"}, {"label": "20480", "description": "d"}]}]}
-print(json.dumps({"tool_name": t, "session_id": s, "cwd": cwd, "tool_input": {"command": c} if c else q}))' "$tool" "$(resolve_native "$fix")" "$sess" "$cmd")
+ti = json.loads(i) if i else {"command": c} if c else q
+print(json.dumps({"tool_name": t, "session_id": s, "cwd": cwd, "tool_input": ti}))' "$tool" "$(resolve_native "$fix")" "$sess" "$cmd" "$input")
   case "$payload" in *'"session_id"'*) ;; *) echo "FAIL $name (the payload builder produced nothing)"; fail=$((fail+1)); return;; esac
   printf '%s' "$payload" | node "$ASK_HOOK" >/dev/null 2>"$TMP/err"
   got=$?
@@ -799,6 +801,26 @@ run_ask "Q11 a BUILDING record with its phase line deleted -> allow" 0 "$F" tSes
 printf '%s' '{"tool_name":"AskUserQuestion","session_id":"tSess-1","cwd":42,"tool_input":{}}' | node "$ASK_HOOK" >/dev/null 2>"$TMP/err"; got=$?
 if [ "$got" = 0 ] && [ ! -s "$TMP/err" ]; then echo "ok   Q12 a cwd of 42 makes resolveRepo throw -> allow (exit 0)"; pass=$((pass+1))
 else echo "FAIL Q12 a cwd of 42 (exit $got, want 0 with an empty stderr)"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)); fi
+
+# ---- TOOL-aMutedBox-1: the desktop app's wrap_up asks through its `ask` and `blocked` fields ------
+# On $B at BUILDING, leased to tSess-1, the stub printing `verdict: LIVE`. Q13 and Q14 red on the
+# base guard (its matcher and dispatch never saw the tool); Q15's failing case is a predicate reading
+# `recap`, Q16's a guard denying without the lease.
+WU=mcp__ccd_turn__wrap_up
+run_ask "Q13 the leaseholder's wrap_up asks -> deny" 2 "$B" tSess-1 "$WU" '' '{"ask": "Ship it?", "blocked": true, "recap": "r"}'
+for tok in 'Ship it?' 'unattended.sh --park fxFix'; do
+  case "$(cat "$TMP/err")" in *"$tok"*) echo "ok   Q13 the deny names $tok"; pass=$((pass+1)) ;; *) echo "FAIL Q13 the deny does not name $tok"; sed 's/^/     /' "$TMP/err"; fail=$((fail+1)) ;; esac
+done
+run_ask "Q14 the leaseholder's wrap_up is blocked with no ask -> deny" 2 "$B" tSess-1 "$WU" '' '{"blocked": true, "recap": "r"}'
+run_ask "Q15 the leaseholder's wrap_up carries only its recap -> allow" 0 "$B" tSess-1 "$WU" '' '{"recap": "r"}'
+run_ask "Q16 another session's wrap_up asks -> allow" 0 "$B" tSess-2 "$WU" '' '{"ask": "Ship it?", "blocked": true}'
+# Q17 the matcher parity: the fragment's matcher, read with the adopter's `sed`, equals the hook's
+# TOOLS plus its ASK_TOOLS keys, read from the hook in place as Q6 reads PHASES_TERMINAL. The wiring
+# leg holds the settings group equal to the fragment, so this closes the guard-to-settings chain.
+want=$(sed -n 's/^[[:space:]]*"matcher":[[:space:]]*"\([^"]*\)".*/\1/p' "$HERE/gate-guard.fragment.json" | head -1)
+got=$(node -p "const h = require(require('path').resolve(process.argv[1])); h.TOOLS.concat(Object.keys(h.ASK_TOOLS)).join('|')" "$HOOK" 2>/dev/null)
+if [ -n "$want" ] && [ "$want" = "$got" ]; then echo "ok   Q17 the fragment's matcher equals the hook's tool lists: $got"; pass=$((pass+1))
+else echo "FAIL Q17 the fragment's matcher [$want] != the hook's TOOLS plus ASK_TOOLS [$got] — a tool the hook never sees, or one it never refuses"; fail=$((fail+1)); fi
 
 # ---- TOOL-aClearedLedger-3: a manifest suite in flag form (row D6) ---------------------------------
 # The hook reads the manifest in the directory above its own, so these arms run the kit copy above
@@ -908,7 +930,9 @@ n=$((pass+fail))
 # static count of the arms above at ~10% headroom, because the pass that wrote this file may not
 # run it (the hook it tests denies the invocation at BUILDING); the main loop's first green at
 # VERIFYING confirms the executed count against this floor. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=223
+FLOOR_ASSERTIONS=230
+# RAISED 223 -> 230 at TOOL-aMutedBox-1, by the static count of the assertions it added to the
+# question arm, seven: Q13's deny and its two token checks, Q14, Q15, Q16 and the Q17 parity arm.
 # RAISED 221 -> 223 at TOOL-aClearedLedger-16, by the static count of the assertions it added to the
 # arm class "a manifest suite in flag form", two: the leg with a double-quoted target glued to `>`
 # and to `2>`, each the leg with its output redirected.

@@ -11,15 +11,6 @@
         ]
       },
       {
-        "matcher": "Bash|PowerShell|AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/gate-guard.js\""
-          }
-        ]
-      },
-      {
         "matcher": "Workflow",
         "hooks": [
           {
@@ -34,6 +25,15 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/hooks/scratch-guard.js\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|AskUserQuestion|mcp__ccd_turn__wrap_up",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/gate-guard.js\""
           }
         ]
       }
