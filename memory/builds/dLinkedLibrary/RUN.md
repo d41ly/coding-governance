@@ -11,16 +11,16 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 gates-run: unattended-179734513323012220667-264894 bb692598
 hold-run: 
-hold-streak: 1 · at aa5c5e7b
-resume-owed: none · owner
-held-at: 2026-12-08T12:13:37Z
-hold-reason: the owner paused the run after TOOL-dLinkedLibrary-78 for a take-over on another node or a later resume; the takeover brief is memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-1-takeover-brief.md
-hold-until: owner
-hold-code: host-owner-action
-held-from: RUNNING
+hold-streak: 1 · at 6fe9867c
+resume-owed: unattended-resume-dlinkedlibrary · fire 2026-12-15T20:35:26Z
+held-at: 2026-12-15T20:05:26Z
+hold-reason: the close's bar at bb692598 left three reds a wedged host explains and this build cannot fix: leak shapes runs code this build never touched and failed on git-bash not answering within 20s; dead-path carriers runs in 6 to 9 s in other worktrees on the same inputs and here stalls at a process spawn whose timeout never fires; spawn budget timed out twice. The two own reds are fixed at 00bbacb76; reuse-probed takes an override with its reason at the next close (asks TOOL-dLinkedLibrary-129, -130)
+hold-until: probe host
+hold-code: host-degraded
+held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 45f0f83b6cb1f25e1f500b52338ad367b81e97fd
-phase: VERIFYING
+witness: 6fe9867c1c6143cd4a1ff08faddc2338d0b5da82
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
@@ -647,3 +647,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-14T18:53:26Z rescope · item add TOOL-dLinkedLibrary-117 · reason TOOL-dLinkedLibrary-116 rev-4 F6: the ci-census plant of tools/memory-tree/adopt_program.py grew to 51 scratch trees (~40 min, units 86-102), past its adopt program selftest leg's 1672 s ceiling; a new unit cuts the plant's wall clock under the ceiling, keeps every case's assertion, and re-declares the budget row from one reading (F5)
 
 2026-12-14T20:53:49Z dispatch · item 0ef150bc TOOL-dLinkedLibrary-117 · reason tools/memory-tree/adopt_program.py tools/run-gates/selftest-budgets.txt memory/gotchas/budget-row-not-remeasured-after-added-arms.md memory/gotchas/INDEX.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/inventories.json memory/map/generated/CARDS.md memory/map/generated/annotations.json memory/LIVE.md memory/backlog/TOOL.md memory/builds/dLinkedLibrary/README.md memory/project/code-purpose-pending.txt memory/builds/dLinkedLibrary/spec/2026-12-14-spec-TOOL-dLinkedLibrary-117.md memory/builds/dLinkedLibrary/build/2026-12-14-build-TOOL-dLinkedLibrary-117-acceptance-ledger.md memory/builds/dLinkedLibrary/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md
+
+2026-12-15T20:05:28Z hold · item host-degraded · reason until probe host · reaped ae0ec38a · resume unattended-resume-dlinkedlibrary
