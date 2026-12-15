@@ -2,9 +2,10 @@
 /**
  * gate-guard — a PreToolUse guard that refuses the flagged merge bar and every self-test suite
  * while the unattended run on the current branch is in a phase before VERIFYING, and refuses an
- * `AskUserQuestion` call from the session holding a non-terminal run's lease.
+ * `AskUserQuestion` call, or a `mcp__ccd_turn__wrap_up` call that asks (a non-empty `ask`, or
+ * `blocked: true`), from the session holding a non-terminal run's lease.
  *
- * gov:kit unattended@1.146 — a courtesy marker; the kit version gate pairs the four named `.sh`
+ * gov:kit unattended@1.147 — a courtesy marker; the kit version gate pairs the four named `.sh`
  * carriers and every `*.template.md`, and does not read this one.
  *
  * Contract: the spec for TOOL-aDeferredBar-3 under the build folder of that slug.
@@ -164,9 +165,15 @@ const TOOLS = ['Bash', 'PowerShell']
 // read (spec AC6) and by the parity arm in gate-guard.test.sh; every other phase denies, a
 // project's PHASES_EXTRA members included, because an extra phase is by construction before landing.
 const PHASES_ALLOW = ['VERIFYING', 'LANDING', 'LANDED', 'ABORTED']
-// The question arm's tool, and the driver's PHASES_TERMINAL restated (pinned by its parity arm in
-// gate-guard.test.sh): a leased run in any other phase, HELD included, refuses its session's question.
-const ASK_TOOL = 'AskUserQuestion'
+// The question arm's tools, each with whether THIS call asks the owner. The hook matcher is
+// TOOLS plus these keys, pinned by the parity arm in gate-guard.test.sh. A wrap_up asks with a
+// non-empty `ask` or a `blocked` of the boolean true; one carrying only its `recap` does not.
+const ASK_TOOLS = {
+  AskUserQuestion: () => true,
+  mcp__ccd_turn__wrap_up: (i) => (typeof i.ask === 'string' && i.ask.trim() !== '') || i.blocked === true,
+}
+// The driver's PHASES_TERMINAL restated (pinned by its parity arm in gate-guard.test.sh): a leased
+// run in any other phase, HELD included, refuses its session's question.
 const PHASES_TERMINAL = ['LANDED', 'ABORTED']
 const ASK_QUOTE_MAX = 300
 // Measured on node a, 2026-09-13, each direct: --list 5 s · --check 17 s · --rank 3 s · --help 3 s ·
@@ -852,12 +859,17 @@ function renderDeny(hits, live) {
 
 /**
  * Each question of an `AskUserQuestion` input as `{question, labels}`, every value cut to
- * ASK_QUOTE_MAX characters with its control characters removed. An input of another shape yields
- * one `(no question text)` entry rather than a throw: the deny must still name the park route.
+ * ASK_QUOTE_MAX characters with its control characters removed. A wrap_up input's non-empty `ask`
+ * is one question with no labels. An input of another shape yields one `(no question text)` entry
+ * rather than a throw: the deny must still name the park route.
  */
 function extractAskQuestions(input) {
   const renderAskQuote = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f]/g, '').slice(0, ASK_QUOTE_MAX)
-  const list = input && Array.isArray(input.questions) ? input.questions : []
+  const hasList = !!input && Array.isArray(input.questions)
+  if (!hasList && input && typeof input.ask === 'string' && input.ask.trim()) {
+    return [{ question: renderAskQuote(input.ask), labels: [] }]
+  }
+  const list = hasList ? input.questions : []
   const out = []
   for (const q of list) {
     if (!q || typeof q !== 'object') continue
@@ -933,12 +945,13 @@ function main() {
   } catch {
     process.exit(0)
   }
-  if (data && data.tool_name === ASK_TOOL) {
+  if (data && Object.prototype.hasOwnProperty.call(ASK_TOOLS, data.tool_name)) {
     // Dispatched before the TOOLS test (TOOL-aOrientedCast-22). Wrapped and failing open like the
-    // bar arm below: a throw here must not exit 1 on a question that was probably fine.
+    // bar arm below: a throw here must not exit 1 on a question that was probably fine. A call its
+    // tool's predicate says does not ask allows with no lease read (TOOL-aMutedBox-1).
     let ask
     try {
-      ask = checkAsk(data)
+      ask = ASK_TOOLS[data.tool_name](data.tool_input || {}) ? checkAsk(data) : null
     } catch {
       process.exit(0)
     }
@@ -969,5 +982,5 @@ module.exports = {
   resolveRepoRoot, readHeadRef, readMemoryRoot,
   resolveRunPhase, checkCommand, renderDeny, extractAskQuestions, checkAsk, renderAskDeny, main,
   DIRECT_CHECK_BOUND, DIRECT_CHECK_WORDS, MANIFEST_BASENAME,
-  PHASES_ALLOW, PHASES_TERMINAL, ASK_TOOL, ASK_QUOTE_MAX, READ_ONLY_VERBS, TOOLS, KIT_GATE_GUARD_VERSION,
+  PHASES_ALLOW, PHASES_TERMINAL, ASK_TOOLS, ASK_QUOTE_MAX, READ_ONLY_VERBS, TOOLS, KIT_GATE_GUARD_VERSION,
 }
