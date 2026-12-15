@@ -3,7 +3,7 @@
 
 # gov-session handoff — TOOL-dLinkedLibrary-1
 
-<!-- gov:handoff role=gov-session build=dLinkedLibrary unit=- item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-26-takeover-handoff.md role-sha=bcbcced4fcc3 task-sha=4453ac35cdb5 -->
+<!-- gov:handoff role=gov-session build=dLinkedLibrary unit=- item=- path=memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-1-takeover-handoff.md role-sha=bcbcced4fcc3 task-sha=4453ac35cdb5 -->
 
 ## Role
 
@@ -52,7 +52,7 @@ Or refuse, returning outcome: refused; rule (text); remedy (text); actor (one of
 - unit: TOOL-dLinkedLibrary-78 · spec memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md
 - brief: memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-78-build-brief.md
 [/.claude/orientation-card.md]
-[memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-26-takeover-handoff.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
+[memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-1-takeover-handoff.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
 This handoff is for build `dLinkedLibrary`, and names no single unit.
 Your root is this work order: read past it only for what your own work produces from.
 Not supplied, optional: `brief:goal`, `input:code`.
@@ -80,4 +80,4 @@ resolve the 23 open forks across 17 specs via spec-writer passes; (2) build each
 - unit: TOOL-dLinkedLibrary-78 · spec memory/builds/dLinkedLibrary/spec/2026-10-27-spec-TOOL-dLinkedLibrary-78.md
 - brief: memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-78-build-brief.md
 ```
-[/memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-26-takeover-handoff.md]
+[/memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-1-takeover-handoff.md]

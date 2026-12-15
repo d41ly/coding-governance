@@ -1,4 +1,4 @@
-**Serves:** journal TOOL-dLinkedLibrary-26
+**Serves:** journal TOOL-dLinkedLibrary-1
 
 # Takeover brief — the dLinkedLibrary build run, paused for a take-over or a later resume
 
@@ -41,7 +41,7 @@ builds, so specs are ready when a builder frees up."
   chain packet prompt; DERIVED by `git merge --no-commit origin/main` at `6c1b71ccd`, then aborted. Units
   1, 3, 4, 8, 13, 20, 22 and 24 were built and CLOSED from their earlier text, so the fold's added scope
   for them stays owed on the open ask rows TOOL-dLinkedLibrary-27, -30, -31, -32, -34, -35 and -36. The
-  owner said "Yes, land on main" (override record `2026-12-08-build-TOOL-dLinkedLibrary-26-override-1`)
+  owner said "Yes, land on main" (override record `2026-12-08-build-TOOL-dLinkedLibrary-1-override-1`)
   and then, shown the conflict, "leave it on branch": the reconcile and the landing wait for this
   run's close.
 - Last built this session: TOOL-dLinkedLibrary-77 (`078ba88ad`, merged `d6c870e0a`) and

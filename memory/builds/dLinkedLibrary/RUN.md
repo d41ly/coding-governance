@@ -13,7 +13,7 @@ hold-run:
 hold-streak: 1 · at aa5c5e7b
 resume-owed: none · owner
 held-at: 2026-12-08T12:13:37Z
-hold-reason: the owner paused the run after TOOL-dLinkedLibrary-78 for a take-over on another node or a later resume; the takeover brief is memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-26-takeover-brief.md
+hold-reason: the owner paused the run after TOOL-dLinkedLibrary-78 for a take-over on another node or a later resume; the takeover brief is memory/builds/dLinkedLibrary/prompts/2026-12-08-prompt-TOOL-dLinkedLibrary-1-takeover-brief.md
 hold-until: owner
 hold-code: host-owner-action
 held-from: RUNNING

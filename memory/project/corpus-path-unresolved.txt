@@ -13,3 +13,4 @@ memory/builds/dGroundRules/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c33433
 memory/builds/dPolishedVitrine/BACKLOG.md	tools/hooks/agent-cap.js	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/dRetiredFork/BACKLOG.md	tools/hooks/agent-cap.js	3	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-55
 memory/builds/aSmoothedDispatch/BACKLOG.md	tools/roles/house/gov-spec-writer.md	1	8f621a161c3343306ee34903267227c081d24d4c	widened:2026-11-30-build-TOOL-dBoundRoles-19-widen-56
+memory/project/dead-path-waivers.txt	tools/codebase-map/reuse_lookup.py	2	314aa1df92be9286fae39fdc8f321912983a7231	widened:2026-12-15-build-TOOL-dLinkedLibrary-53-widen-32
