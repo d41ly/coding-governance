@@ -15002,7 +15002,10 @@ check_red_fixes_seen() { # slug · run-state file -> 0 when every red-fix record
     return 1
   fi
   RB_BOUND=120 run_bounded "$_py" -B "${_kr:-.}/$_d/build_records.py" seen red-fix --root . --build "$1" --base "$_b"; _rc=$?
-  _out=$(printf '%s\n' "$RB_OUT" | sed -e 's/\r$//' -e '/^$/d' -e 's/^/unattended: /')
+  _out=${RB_OUT//$'\r'/}
+  while [[ $_out == *$'\n\n'* ]]; do _out=${_out//$'\n\n'/$'\n'}; done
+  _out=${_out#$'\n'}; _out=${_out%$'\n'}
+  [ -z "$_out" ] || _out="unattended: ${_out//$'\n'/$'\n'unattended: }"
   # exit 1 counts only beside the verb's summary, since a capture run_bounded could not start exits 1 too
   case "$_rc:$_out" in
     0:*) printf '%s\n' "$_out"; return 0 ;;
@@ -16451,7 +16454,7 @@ $_bcopen"
       #    `stale`: whether a scout read an index is a fact a later commit cannot undo, so `stale` counts
       #    here and only the slot, asking whether the advice is current, reads it as not searched. No query
       #    log is read. WHAT IT DOES NOT OBSERVE: that a record's matches are right, or were read.
-      local _rs_py _rs_rows _rs_ids _rs_n _rs_k _rs_j _rs_m _rs_rc
+      local _rs_py _rs_rows _rs_ids _rs_n _rs_k _rs_j _rs_m _rs_rc _rs_x
       if ! _rs_py=$(resolve_python 2>/dev/null) || [ -z "$_rs_py" ]; then
         DOD_OUT="no python resolves, so build $slug's reuse scout records cannot be graded by $MAP_CLI --graded-scouts"
         return 1
@@ -16463,10 +16466,10 @@ $_bcopen"
       fi
       _rs_rows=$RB_STDOUT
       _rs_ids=$(unit_ids_of "$slug")
-      _rs_m=$(printf '%s\n' "$_rs_ids" | grep -c . || true)
+      _rs_m=0; for _rs_x in $_rs_ids; do _rs_m=$((_rs_m + 1)); done
       # n counts a record naming a unit of THIS build and graded as having read an index; k is the
       # distinct units those name; j the records naming one that read none.
-      read -r _rs_n _rs_k _rs_j < <(printf '%s\n' "$_rs_rows" | tr -d '\r' | awk -F'\t' -v ids="$(printf '%s\n' "$_rs_ids" | tr '\n' ' ')" '
+      read -r _rs_n _rs_k _rs_j < <(printf '%s\n' "${_rs_rows//$'\r'/}" | awk -F'\t' -v ids="${_rs_ids//$'\n'/ }" '
         BEGIN { n = split(ids, a, " "); for (i = 1; i <= n; i++) if (a[i] != "") u[a[i]] = 1 }
         NF >= 3 { hit = 0; c = split($2, s, " "); for (i = 1; i <= c; i++) if (s[i] in u) hit = 1
                   if (!hit) next

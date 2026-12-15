@@ -661,7 +661,7 @@ blk() {
   local _b
   _b=$(print_block "# >>> $1" "# <<< $1" "${3:-1}" "$2")
   [ -n "$_b" ] || _b=$(print_block "// >>> $1" "// <<< $1" "${3:-1}" "$2")
-  printf '%s\n' "$_b" | tr -d '\r'
+  printf '%s\n' "${_b//$'\r'/}"
 }
 pyhosts=""
 while IFS='|' read -r stem canon excl; do
@@ -2492,7 +2492,7 @@ print(e.resolve_lex_profile("bin/tool", "#!/usr/bin/env bash\n"), e.resolve_lex_
 want="[(2, 'real'), (4, 'doc line'), (5, 'second')]
 [(1, 'yes')]
 .sh None"
-{ [ "$rc" = 0 ] && [ "$(printf '%s' "$out" | tr -d '\r')" = "$want" ]; } \
+{ [ "$rc" = 0 ] && [ "${out//$'\r'/}" = "$want" ]; } \
   || bad "DL4 the lexer's comment half read a string literal as a comment, or missed a comment, a docstring or a shebang: rc=$rc $out"; ok
 
 # ---- 3. THE BAN ---------------------------------------------------------------------------------

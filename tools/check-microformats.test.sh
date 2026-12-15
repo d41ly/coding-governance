@@ -237,7 +237,7 @@ else
   say_fail "$label" "the copy step failed: $PK"
 fi
 label="a copy sourcing the library's region.sh in place of its inline block cannot run lib-less"
-src=". \"\$(dirname \"\$0\")/$LD/region.sh\""
+src=". \"\${0%/*}/$LD/region.sh\""
 if awk -v src="$src" '
      /^# >>> region_sh/ { print src; skip = 1; next }
      /^# <<< region_sh/ { skip = 0; next }
@@ -249,7 +249,7 @@ if awk -v src="$src" '
   # TOOL-dLinkedLibrary-65 S3: the same run read for the gate's own refusal, so deleting its
   # definition guard reds here even though the assertion above admits bash's own error.
   label="a copy with no inline region_sh block refuses naming the block"
-  if [ "$rc" -eq 2 ] && printf '%s\n' "$out" | grep -qF 'region_sh block is absent'
+  if [ "$rc" -eq 2 ] && [[ $out == *'region_sh block is absent'* ]]
   then say_ok "$label"
   else say_fail "$label" "expected rc 2 naming the absent region_sh block, got $rc: $out"; fi
 else

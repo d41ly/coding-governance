@@ -9,7 +9,7 @@
 # for. The resolver travels inline because a copy-installed kit has no `../lib/`, as merge-rows.sh says.
 # NO `cd`: the caller's working directory is the repository the verb reads.
 set -u
-HERE="$(cd "$(dirname "$0")" && pwd)"
+HERE=.; [[ $0 == */* ]] && HERE=${0%/*}; HERE="$(cd "$HERE" && pwd)"
 # The resolver, INLINE. This kit is copy-installed as a standalone directory, so `../lib/` does not
 # exist in an adopting repo. The block below is byte-identical to resolve-python.sh in gov's lib dir,
 # and that dir's resolve-python.test.sh reds if any copy drifts.

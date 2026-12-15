@@ -51,8 +51,8 @@ run_hook() {
   MS=$(( ($(date +%s%N) - t0) / 1000000 ))
 }
 check_pushed() { # <name>: OUT holds the note row and the PostToolUse channel, RC 0
-  if [ "$RC" = 0 ] && printf '%s' "$OUT" | grep -qF 'src/a.py · line 1 · feature.alpha · the alpha note → layer.memory' \
-    && printf '%s' "$OUT" | grep -qF '"hookEventName":"PostToolUse"'; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL $1: rc $RC, out '$OUT'"; fi
+  if [ "$RC" = 0 ] && [[ $OUT == *'src/a.py · line 1 · feature.alpha · the alpha note → layer.memory'* ]] \
+    && [[ $OUT == *'"hookEventName":"PostToolUse"'* ]]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL $1: rc $RC, out '$OUT'"; fi
 }
 check_silent() { # <name>: OUT empty, RC 0
   if [ "$RC" = 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL $1: rc $RC, out '$OUT'"; fi

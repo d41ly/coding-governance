@@ -1429,7 +1429,7 @@ derive_retrofit_line() {
   local out
   out=$(read_kit_bounded retrofit 'the progress read' "$CARD_RETROFIT_BOUND" memory-tree retrofit_progress.py) \
     || { printf '%s\n' "$out"; return 0; }
-  printf '%s\n' "$out" | LC_ALL=C sort -t "$(printf '\t')" -k4,4nr -k1,1 | LC_ALL=C awk -F '\t' -v cap="$CARD_RETROFIT_ROWS" '
+  printf '%s\n' "$out" | LC_ALL=C sort -t $'\t' -k4,4nr -k1,1 | LC_ALL=C awk -F '\t' -v cap="$CARD_RETROFIT_ROWS" '
     NF == 0 { next }
     { n++ }
     $2 == "armed" { k++; s += $3; w += $4; d += $5; row[++m] = "  " $1 " " $3 "→" $4 " · drained " $5 }
