@@ -1251,6 +1251,10 @@ key = "PostToolUse memory/builds/dTrackedAtlas/build/2026-11-19-build-TOOL-dTrac
 stage = ["step.deploy"]
 
 [[hook]]
+key = "PostToolUse {prefix}/hooks/annotations-read.js"
+stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
+
+[[hook]]
 key = "PostToolUse {prefix}/memory-recall/recall-opened.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 

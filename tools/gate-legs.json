@@ -1582,6 +1582,9 @@
     "ceiling": 180,
     "enforces": [
       "practice.derive"
+    ],
+    "stage": [
+      "step.test"
     ]
   },
   {
@@ -1607,6 +1610,9 @@
     "ceiling": 600,
     "enforces": [
       "practice.gate"
+    ],
+    "stage": [
+      "step.test"
     ]
   },
   {
