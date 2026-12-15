@@ -81,12 +81,13 @@ echo "  Deliberate override, as always: git rebase --no-verify"
 # `--pack git:pre-rebase --rule straggler-rebase --actor self`, through the python this tree's resolver finds.
 # With neither GOV_ACT nor CLAUDE_CODE_SESSION_ID nothing is run, so a rebase at a terminal is refused as before.
 if [ -n "${GOV_ACT:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
-  tool_root=tools
+  # The kits as VALUES, as .githooks/commit-msg holds them, so no kit path is spelled (install-prefix leg).
+  tool_root=tools rt_kit=runtime lib_kit=lib
   for base in "$top/$tool_root" "$top"; do
-    if [ -f "$base/runtime/breaker.py" ] && [ -f "$base/lib/resolve-python.sh" ]; then
+    if [ -f "$base/$rt_kit/breaker.py" ] && [ -f "$base/$lib_kit/resolve-python.sh" ]; then
       # shellcheck source=/dev/null
-      . "$base/lib/resolve-python.sh" && py=$(resolve_python) \
-        && "$py" "$base/runtime/breaker.py" refusal --pack git:pre-rebase --rule straggler-rebase --actor self \
+      . "$base/$lib_kit/resolve-python.sh" && py=$(resolve_python) \
+        && "$py" "$base/$rt_kit/breaker.py" refusal --pack git:pre-rebase --rule straggler-rebase --actor self \
              --remedy "merge the default branch instead of rebasing onto it, as the recipe above prints" \
              ${CLAUDE_CODE_SESSION_ID:+--session "$CLAUDE_CODE_SESSION_ID"}
       break

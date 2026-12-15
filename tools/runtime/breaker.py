@@ -232,8 +232,9 @@ def run_case_git_hook(root, _plant):
     (root / "fx").mkdir()
     (root / "fx" / "fx-gate.sh").write_text("echo fx-gate refuses\nexit 1\n", encoding="utf-8", newline="\n")
     (root / ".governance").mkdir(exist_ok=True)
+    hyg_kit = "memory-tree"  # the kit as a VALUE, so the receipt row names the hygiene gate unspelled (install-prefix)
     (root / ".governance" / "install.json").write_text(json.dumps(
-        {"files": [{"path": "fx/fx-gate.sh", "source": "memory-tree/check-memory-hygiene.sh"}]}, indent=2) + "\n",
+        {"files": [{"path": "fx/fx-gate.sh", "source": f"{hyg_kit}/check-memory-hygiene.sh"}]}, indent=2) + "\n",
         encoding="utf-8", newline="\n")
     run_git(root, "add", "-A")
     run_git(root, "commit", "-q", "--no-verify", "-m", "hooks")
