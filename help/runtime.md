@@ -854,6 +854,42 @@ A run's record lists its acts under `## Units`: an `acts` count and one `act | s
 row per act record added during the run. The run log's schema check admits a session id in that
 `session` cell only, and only under `trace.identity = "session"`.
 
+## Spend: what a build cost, the trend and `build.spend-cap`
+
+A build's **spend** is derived from its act records, never typed: the `Tokens-in` plus `Tokens-out` of each, and
+their `Wall`, summed by `spend.py` in the runtime kit's folder. It is tokens and wall time as `trace.cost` records
+them, never money. An act record whose token fields read `withheld`, or an act that ended on this node with no act
+record written, is **unrecorded**.
+
+`python spend.py trend` prints one row per build that has act records, then the trend over
+the builds the build index derives `CLOSED`:
+
+```
+spend — fx · 41200 tokens · 1h12m · 9 act(s)
+spend — gy · 88010 tokens · 2h40m · 17 act(s)
+spend — trend · 2 closed build(s) · p50 41200 · p90 88010
+build.spend-cap — measured · the evidence suggests 88010; the owner sets it
+```
+
+- `build.spend-cap` reads `measured` in every preset: nothing is capped, and the trend's last line suggests the p90
+  of the closed builds' spend as the `build.spend-cap` you might set. Setting it is yours, in the policy file:
+
+```toml
+[build]
+spend-cap = 90000
+```
+
+- The close refuses unrecorded spend whatever `build.spend-cap` reads: `unattended.sh --close <slug>` runs
+  `python spend.py check <slug>`, which prints one `spend — unrecorded · <act> · <why>` line per unrecorded act and
+  exits 1, and the close refuses naming those lines. A `build.spend-cap` set while `trace.cost = "none"` refuses too,
+  `spend — cap unenforceable · trace.cost none`, since no spend is recorded to hold it; with the key at `measured`
+  under `none` the check prints `spend — not recorded · trace.cost none` and the close goes on.
+- The cap's ending: once `build.spend-cap` holds a count, each act record written checks the build's spend, and at
+  or past the cap it prints `spend — cap reached · <slug> · <tokens> of <cap>` and ends the build with
+  `unattended.sh --exhausted <slug> --by spend-cap`, which parks the ending `flow.on-exhausted` names, its row
+  ending ` · cause spend-cap`, while rework budget remains. The cap is checked after the act that crosses it, so a
+  build overruns its `build.spend-cap` by at most one act.
+
 ## The supervisor: its start, `run.host`, `runtime.relaunch`, the reconcile and the fence
 
 Each build lease this node holds gets one **supervisor**, `supervise.py run <slug> --epoch <n>`, a

@@ -192,6 +192,13 @@ verb = "why"
 run = "trace.py"
 terminal = true
 
+# `gov spend` (TOOL-dWellOiledMachine-51 S3): each build's spend from its act records and the trend over the closed
+# builds, a read that names no next step; setting `build.spend-cap` from it stays the owner's.
+[[command]]
+verb = "spend"
+run = "spend.py"
+terminal = true
+
 # THE `runtime bindings fixtures` LEG (TOOL-dWellOiledMachine-39 S10): `bindings.py --fixture` plants every
 # binding case in a bare remote and its clones under the temp dir. It enforces principle.p35 (§8 F6): what
 # lives on one node only reads `not-local`, never passed.

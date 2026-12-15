@@ -881,3 +881,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T21:37:41Z dispatch · item 344d29b3 TOOL-dWellOiledMachine-990 · reason memory/guides/SESSION-KICKOFF.md
 
 2026-12-15T21:37:41Z fix-of · item 344d29b3 TOOL-dWellOiledMachine-990 · reason leg:harness arms (fail branches armed or pinned)
+
+2026-12-15T22:08:51Z fix-pass · item TOOL-dWellOiledMachine-990 · reason reds 0 · CONVERGED
+2026-12-15T22:16:27Z draw · re-dispatch · TOOL-dWellOiledMachine-51 · 114/258 · 20261215T221627Z-50fd45
+
+2026-12-15T22:16:27Z dispatch · item 435ed4e4 TOOL-dWellOiledMachine-51 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/act.py tools/runtime/kit.toml tools/runtime/spend.py tools/unattended/unattended.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-51-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-51.md tools/runtime/selftest.py tools/gate-legs.json memory/map/generated/symbols.json .lexicon.conf
+
+2026-12-15T22:26:36Z brief · item TOOL-dWellOiledMachine-51 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

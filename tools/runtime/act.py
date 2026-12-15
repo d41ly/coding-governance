@@ -37,7 +37,9 @@ result's `usage`, `Wall` from its `duration_ms` through `render_wall`, never fro
 and says so. `trace.identity` `session` writes `Session` and `Transcript`; `act-only` writes both `withheld`;
 `salted` writes `Session` as `commit_keys.derive_session_digest` of the id, the value the act binding's
 `digest:` carries, and `Transcript` `withheld`, since the path carries the raw id (TOOL-dWellOiledMachine-33
-S11). Both keys are read by the policy kit's `get` as a bounded process.
+S11). Both keys are read by the policy kit's `get` as a bounded process. After a record it wrote, it runs
+`spend.check_spend_cap`, whose lines follow the door's: under a set `build.spend-cap` the build's spend reaching it
+ends the build through the driver's `--exhausted <slug> --by spend-cap` (TOOL-dWellOiledMachine-51 S5).
 
     python act.py read <act>                       the pending record; exit 2 where there is none
     python act.py ready <act>                      exit 0 ready, 1 pending, 2 no pending record
@@ -346,7 +348,14 @@ def write_act_record(act, result_path, build, repo=None):
                         *(x for k, v in fields for x in ("--field", "%s=%s" % (k, v or "none")))],
                        cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        stdin=subprocess.DEVNULL, timeout=600)
-    return p.returncode, lines + (p.stdout + p.stderr).strip().splitlines()
+    lines += (p.stdout + p.stderr).strip().splitlines()
+    if p.returncode == 0 and any(ln.startswith("wrote ") for ln in lines):
+        import spend   # TOOL-dWellOiledMachine-51 S5: a set cap is checked after each record written, never before
+        try:
+            lines += spend.check_spend_cap(repo, build)[1]
+        except (ValueError, LookupError, OSError, subprocess.SubprocessError) as exc:
+            lines.append("spend — NOTE · the cap was not checked: %s" % exc)
+    return p.returncode, lines
 
 
 # ------------------------------------------------------------------------------------------ the fixture

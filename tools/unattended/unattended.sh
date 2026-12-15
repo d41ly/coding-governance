@@ -15281,6 +15281,9 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   # TOOL-dDeclaredLoop-19 S6 - AN OWNER GATE THE POLICY PLACES HOLDS THE CLOSE until the owner's disposition
   # record of its item, free and before the anchor round-trip, as the HELD refusal above is.
   check_owner_gates "$slug" || return 1
+  # TOOL-dWellOiledMachine-51 S4 - SPEND NOT RECORDED HOLDS THE CLOSE, free and before the anchor round-trip as
+  # the owner gates are: a build whose spend is unknown does not close.
+  check_spend_close "$slug" || return 1
   # TOOL-dUnstuckLanding-20 S5 - THIS NODE'S OWN ANSWER DECIDES, resolved again here: a run resumed
   # on another node carries the first node's `landing` fact, and trusting it would land from a node
   # nobody declared. A disagreement is printed. On a hand-off node an override is a free refusal,
@@ -15592,6 +15595,21 @@ read_held_gates() { # slug · [tags] -> sets _og_why where an owner line reads h
     [ -z "$_og_held" ] || _og_why="held at$_og_held; park the question with --park $1 --item <tag> --reason <question>, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
   fi
   return 0
+}
+# TOOL-dWellOiledMachine-51 S4 - THE CLOSE'S SPEND CHECK: the runtime kit's `spend.py check <slug>` through
+# `run_runtime_tool`, its lines printed. Its exit 1 refuses, the lines under the refusal: one per act whose spend
+# went unrecorded, or the cap set while `trace.cost` reads `none`. `run_runtime_tool`'s own 1, where python or
+# the runtime kit does not resolve beside this kit, prints nothing and refuses nothing.
+check_spend_close() { # slug -> 0 where the spend check admits or does not resolve; 1 after its one fail 121
+  local slug="$1" _sc_out _sc_rc
+  _sc_out=$(run_runtime_tool spend.py check "$slug"); _sc_rc=$?
+  if [ "$_sc_rc" != 1 ] || [ -z "$_sc_out" ]; then
+    [ -z "$_sc_out" ] || printf '%s\n' "$_sc_out"
+    return 0
+  fi
+  fail 121 "--close is refused while the runtime kit's spend check finds an act of this build whose spend went unrecorded, or a spend cap set under trace.cost none, so the build would close with its spend unknown; each line below names one: $slug"
+  printf '%s\n' "$_sc_out" | sed 's/^/    /'
+  return 1
 }
 check_owner_gates() { # slug -> 0 where no owner line reads held or the module does not resolve; 1 after its one fail 82
   local _og_why=""

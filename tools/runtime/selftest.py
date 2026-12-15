@@ -95,6 +95,8 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   (TOOL-dWellOiledMachine-55 AC1-AC5).
 - `breaker.py fixture`: the refusal breaker's cases over scratch clones, each red under its planted break
   (TOOL-dWellOiledMachine-49 AC1-AC5).
+- `spend.py --fixture`: the spend's seven cases over one scratch repository, and each under the planted break it reds
+  on (TOOL-dWellOiledMachine-51 AC1-AC3).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -2034,6 +2036,25 @@ def test_breaker():
               rc == 1 and f"breaker: FAIL · {case} · " in out, (rc, out[-800:]))
 
 
+def test_spend():
+    """TOOL-dWellOiledMachine-51 AC1-AC3: `spend.py --fixture`, every case over one scratch repository: the trend's
+    rows, p50, p90 and suggestion under `measured`; a withheld record and an ended act with no record refusing
+    `check` and the driver's `--close`, and a cap under `trace.cost = "none"`; the further act ending nothing under
+    `measured` and ending the build at 5500 of 5000. Red against each `--plant`: a spend counting withheld fields
+    as zero, and a cap check that never runs `--exhausted`."""
+    def run_spend(*args):
+        p = subprocess.run([sys.executable, str(HERE / "spend.py"), "--fixture", *args], cwd=HERE, env=SCRATCH_ENV,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+        return p.returncode, p.stdout.replace("\r", "")
+    rc, out = run_spend()
+    check("51 AC1-AC3 spend.py --fixture holds every case, exit 0",
+          rc == 0 and "spend: PASS — 7 case(s) · 0 failed" in out and "spend: FAIL" not in out, (rc, out[-1200:]))
+    for plant, case in (("withheld-zero", "AC2 check hz"), ("cap-silent", "AC3 under a cap")):
+        rc, out = run_spend("--plant", plant)
+        check(f"51 spend.py --fixture reds {case} under --plant {plant}, exit 1",
+              rc == 1 and f"spend: FAIL · {case}" in out, (rc, out[-800:]))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -2051,7 +2072,7 @@ def main():
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
                 test_ratify, test_session_node,
                 test_build_push, test_lease_store,
-                test_queue_fence, test_breaker):
+                test_queue_fence, test_breaker, test_spend):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0
