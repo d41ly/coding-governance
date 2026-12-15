@@ -1013,23 +1013,27 @@ run_reconcile() { # slug · epoch
 # other line of the pick is printed as it came. `--dry-run` names the claim and takes none. A miss or a refused pick
 # prints its line and leaves the tick's exit as it was, as the journal prune's does.
 run_pick() {
-  local out rc line name cls rest verb kind slug sub said
+  local pickf rc line name cls rest verb kind slug sub said
   [ "${RUN_CLAIMS:-off}" = on ] || return 0
   resolve_runtime_kit pick.py || { echo "resume-tick: pick — not run · $RK_WHY" >&2; return 0; }
-  out=$("$RK_PY" "$RK_DIR/pick.py" next --repo "$ROOT" </dev/null 2>&1); rc=$?
-  printf '%s\n' "$out" | tr -d '\r'
-  [ "$rc" = 0 ] || return 0
-  while IFS= read -r line; do
+  # A scratch file, never a variable fed to the loop: the class scan_worktrees carries the account of.
+  pickf=$(mktemp) || { echo "resume-tick: pick — not run · no scratch file" >&2; return 0; }
+  "$RK_PY" "$RK_DIR/pick.py" next --repo "$ROOT" </dev/null >"$pickf" 2>&1; rc=$?
+  printf '%s\n' "$(cat "$pickf")" | tr -d '\r'
+  [ "$rc" = 0 ] || { rm -f "$pickf"; return 0; }
+  # fd 7, not stdin, as the other scratch-file loops here: the driver takes stdin.
+  while IFS= read -r -u 7 line || [ -n "$line" ]; do
     line=${line%$'\r'}
     case "$line" in "pick — set aside · "*|"pick — plan priority"*|"pick — none"*|"pick — refused"*) continue ;; "pick — "*) ;; *) continue ;; esac
     rest=${line#"pick — "}; name=${rest%% · *}; rest=${rest#* · }; cls=${rest%% · *}
     slug=${name%%/*}; sub=${name#*/}
     [ "$cls" = expired ] && verb=take-over || verb=acquire
     if [ "$sub" = build ]; then kind=build; sub=""; else kind=unit; fi
-    if [ "$DRY_RUN" = 1 ]; then echo "pick — would $verb $kind $slug${sub:+ $sub} (dry-run)"; return 0; fi
-    said=$(cd "$ROOT" && bash "$DRIVER" --lease "$verb" "$kind" "$slug" $sub </dev/null 2>&1) && { printf '%s\n' "$said" | grep -v '^unattended: NOTE' | tr -d '\r'; return 0; }
+    if [ "$DRY_RUN" = 1 ]; then echo "pick — would $verb $kind $slug${sub:+ $sub} (dry-run)"; break; fi
+    said=$(cd "$ROOT" && bash "$DRIVER" --lease "$verb" "$kind" "$slug" $sub </dev/null 2>&1) && { printf '%s\n' "$said" | grep -v '^unattended: NOTE' | tr -d '\r'; break; }
     printf '%s\n' "$said" | grep -v '^unattended: NOTE' | tr -d '\r'
-  done <<< "$out"
+  done 7<"$pickf"
+  rm -f "$pickf"
   return 0
 }
 

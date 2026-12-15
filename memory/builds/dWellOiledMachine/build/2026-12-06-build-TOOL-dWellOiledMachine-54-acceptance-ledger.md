@@ -6,7 +6,7 @@ No merge bar and no self-test suite ran in this pass. AC1 to AC5 were observed t
 fixture`, the unit's own fixture: four pure cases over planted rows, then one world under `%TEMP%` (`pk*`), a bare
 remote `o.git` and two clones, `na` (session `sA`, user `daily-agent`, fleet tag `a`) and `nb` (session `sB`, user
 `agent5`, tag `b`), each with its own node profile under its own `GOV_NODE_HOME`, the kits resolved from this tree,
-every world case bounded at `CASE_BOUND` 600 s. AC6 by `policy.py check` over a scratch repository. AC7 by `grep`
+every world case bounded at `CASE_BOUND` 600 s (DERIVED from `tools/runtime/pick.py#CASE_BOUND`). AC6 by `policy.py check` over a scratch repository. AC7 by `grep`
 over the page. On node a (win32), base `dd3c98f8`, 2026-12-15. <!-- PINNED 2026-12-15 -->
 
 The last run printed `pick: fixture · 10 of 10 case(s) held`, exit 0, in about eight minutes on a loaded host; <!-- PINNED 2026-12-15 -->
@@ -73,9 +73,9 @@ and `runtime points registry`. The pick fixture rides no gate leg, as unit 41's 
   one tier, tag `a` started at `TOOL-fxPick-3` and tag `b` at `TOOL-fxPick-1`, the rotations `derive_spread_start`
   computes (DERIVED from the SHA-256 of each tag).
 - AC6 `policy.py check` over a scratch repository whose committed file sets
-  `roles.harness.gov-builder = ["claude-code", "codex"]` exited 2 printing `policy: refused ·
-  .governance/policy.toml:1 · roles.harness.gov-builder: roles.harness.gov-builder names codex, which has no model for
-  gov-builder; set roles.model.gov-builder.codex`; with `roles.model.gov-builder.codex = "gpt-5"` it exited 0,
+  `roles.harness.gov-builder = ["claude-code", "codex"]` exited 2 printing the refusal at line 1 of
+  `.governance/policy.toml`, `policy: refused · <path>:<line> · roles.harness.gov-builder: roles.harness.gov-builder
+  names codex, which has no model for gov-builder; set roles.model.gov-builder.codex`; with `roles.model.gov-builder.codex = "gpt-5"` it exited 0,
   `is valid`.
 - AC7 `grep -n "spread start" help/runtime.md` printed the paragraph in the section "Discovery and the pick", which
   names the three filters (`harness`, `model`, `hardware`) and that an offer only reorders.

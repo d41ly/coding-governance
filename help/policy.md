@@ -266,7 +266,7 @@ Today only `claude-code` has an adapter equivalent. The check reads the value fr
 so a model key you add in the same change counts. A harness with neither is refused at the set's line:
 
 ```text
-policy: refused · .governance/policy.toml:1 · roles.harness.gov-builder: roles.harness.gov-builder names codex, which has no model for gov-builder; set roles.model.gov-builder.codex
+policy: refused · <path>:<line> · roles.harness.gov-builder: roles.harness.gov-builder names codex, which has no model for gov-builder; set roles.model.gov-builder.codex
 ```
 
 Set the key it names and the file passes:
