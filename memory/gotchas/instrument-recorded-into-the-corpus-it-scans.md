@@ -3,6 +3,10 @@ name: instrument-recorded-into-the-corpus-it-scans
 description: a probe's source is recorded beside its results, the page it scans later embeds that record, and its literal pattern matches its own quotation, so a clean page reads as broken, or a broken one as clean
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # An instrument recorded into the corpus it scans matches itself

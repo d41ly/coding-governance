@@ -25,6 +25,8 @@
 - TOOL-dWitnessedBar-114 · filed 2026-11-21 · AN ADOPTER'S INSTRUCTIONS-LEGACY LIST READS EMPTY AFTER ITS UPDATE. TOOL-dWitnessedBar-18 moved the list to a ledger home registered gov-only, and the playbook kit's `project-owned` seed of `{prefix}/playbook/instructions-legacy.txt` is retired to none; an adopter's copy is released and its render gate's legacy arm reads no registered list, so under `shrink-only` every instruction file it listed as not yet rendered from units reads unlisted. A conversion step to the adopter's own ledger home would carry it. · accept an adopter's listed legacy files survive the update that releases the playbook kit's seed, observed by `upgrade-walk` over a planted list
 - TOOL-dWitnessedBar-1000 · filed 2026-11-21 · held red: suite unattended driver selftest shard 6/8 red at c2a407b0 on the daily held job, run 44905789144 · seen `.github/workflows/remote-ci.yml`@c2a407b0 · accept the suite is green on the daily held job at the default branch's tip
 - TOOL-dWitnessedBar-1001 · filed 2026-11-24 · THE FACTORY READS A LEDGER HOME LITERALLY. The ratchet pack's never gains verb and the factory CLI's read, compare and carry verbs open the registered home, where the censuses read census-kept-paths at resolve_kept_home; a tree with another MEMORY_ROOT has its ratchet grade a file no census reads. · accept each of the four verbs reads a home resolved under the tree's memory root, or refuses a home that is not under it
+- TOOL-dWitnessedBar-1002 · filed 2026-12-13 · A GATE: LEG NEED NOT TAG ITS CLASS. gotchas.py --check reds a class.<name> in a leg's tests whose class is absent or gated by another leg, and never a gate: leg whose tests lacks class.<name> · accept every leg a class's gate: names carries class.<name> in its tests, and --check reds one that does not (TOOL-dLinkedLibrary-52 S31, section 8 F6)
+- TOOL-dWitnessedBar-1003 · filed 2026-12-13 · OBSERVED: IS NOT YET A SEEN-RED RECORD. a class's observed: line gotchas.py --observe writes is read for its gate status alone · accept observed: is the seen-red record TOOL-dWitnessedBar-7 reads for a class's leg (TOOL-dLinkedLibrary-52 S31)
 
 ## Dispositions
 
@@ -63,3 +65,5 @@
 - SEV · TOOL-dWitnessedBar-1000 · HIGH · a held self-test is red on the default branch's daily job
 - KEEP · TOOL-dWitnessedBar-1000 · filed by an unattended run for the owning build; outside this build's goal
 - SEV · TOOL-dWitnessedBar-1001 · LOW · gov's root and registered home agree, an adopter holds no registration, and record_causes.py reds a split
+- SEV · TOOL-dWitnessedBar-1002 · LOW · filed by TOOL-dLinkedLibrary-52 S31 at its merge; outside this unit's write set
+- SEV · TOOL-dWitnessedBar-1003 · LOW · filed by TOOL-dLinkedLibrary-52 S31 at its merge; outside this unit's write set

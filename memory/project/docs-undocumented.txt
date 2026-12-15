@@ -68,9 +68,6 @@ hook:scratch-guard-subagent	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:stall-recorder	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 hook:stop-guard	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:annotations.delivery	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:annotations.grammar	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:annotations.lookup	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:annotations.resolve-scope	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:attendance.scope	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:autonomy	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:build.closes	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -90,7 +87,6 @@ policy:commits.edge-check	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:commits.squash	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:currency.max-behind	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:currency.on-behind	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:decisions.major	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deploy.currency	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deploy.on-verify-fail	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deploy.promotion	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -158,7 +154,6 @@ policy:maintain.record-when	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:maintain.security-review	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:maintain.tiers	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:memory.code-budget	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:memory.code-enrich	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:memory.code-roles	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:memory.default-load	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:memory.map-budget	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -197,16 +192,11 @@ policy:resume.partial	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.cadence	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.claim-cap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.claim-on-touch	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:retrofit.decisions	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.drain	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.drain-cap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:retrofit.practice-pending	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:retrofit.reconstruct	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.slot-bytes	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.unseeded	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.widen	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:reuse.delivery	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:reuse.propose	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:review.<stage>	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:review.<stage>.effort	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:review.blocks	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

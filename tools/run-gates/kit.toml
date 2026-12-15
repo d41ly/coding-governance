@@ -42,10 +42,10 @@ role = "engine"
 # emit a gate leg whose argv names a path the target does not hold, and `_cmd_apply` REPORTS each one
 # rather than shipping it. So this rule closes both halves and needs no deployer code.
 #
-# SCOPE, and it is the half a reader misses: this withholds from `govkit apply` ONLY. The
-# copy-install path in `WIRE-INTO-PROJECT.md` is a plain `cp -r` of the kit dir and does not read
-# this file, so that runbook removes them separately. The suites remain in the public repository for
-# anyone who edits a kit.
+# SCOPE, and it is the half a reader misses: this withholds from `govkit apply` ONLY, so a copy of
+# this kit made any other way carries the suites. What such a copy needs is in the canary's header,
+# run-gates.test.sh in this directory: the harness ships with the kit and the lib directory never
+# travels. The suites remain in the public repository for anyone who edits a kit.
 [[files]]
 include = ["adopt-run-gates.test.sh", "profile_bar.test.sh", "run-gates.evidence.test.sh", "run-gates.runlog.test.sh", "run-gates.test.sh", "run-gates.turnstile.test.sh", "run-selftests.test.sh"]
 role = "project-owned"

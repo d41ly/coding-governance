@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-dRedressedBar-1
 
+kind: research-return
+
 ## The brief
 
 ### Goal

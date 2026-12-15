@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.146 -->
+<!-- gov:kit unattended@1.147 -->
 # The unattended-run kit
 
 The binding contract is not here. It is `UNATTENDED-PROTOCOL.md` together with
@@ -244,9 +244,13 @@ Both name a repo-relative path in `.unattended.conf` rather than carrying one in
 argument for that form lives here rather than in the protocol's key table, which states what each key
 IS. A kit literal in shipped bytes resolves to nothing in a tree installed at another prefix — the
 carried-prefix ratchet reds on exactly that. `MAP_CLI` is a declaration for the same reason its sibling
-is one. Until it existed the map log was a write-only surface: the unit that specced this reader shipped
-the logger and not the reader, and its acceptance ledger recorded a gate accepting a declaration that was
-nowhere in the product.
+is one. It names the codebase-map kit's house index, `<prefix>/codebase-map/house_index.py`, and it is
+the declaration that the map is adopted: where it names a file, `reuse-probed` runs it as
+`house_index.py --graded-scouts <slug>` and counts a record graded `matched`, `searched` or `stale`, the
+grade the slot renders, so a record with no `## Matches` section, no `**Index:**` line, or an index naming
+no commit here does not count (`TOOL-dLinkedLibrary-116`); where it is blank the item takes its announced
+skip. The stale-dossier list reads `map_diff.py` as the file beside it. `reuse-probed` reads no query
+log, so no Definition-of-Done item reads `RECALL_CLI` any more (`TOOL-dLinkedLibrary-3`).
 
 ## The resume tick — registration is the owner's
 

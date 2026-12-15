@@ -3,6 +3,10 @@ name: overlap-judged-from-the-invocation-interval
 description: a guard that two jobs ran at once, timed around the commands that started them, includes their queue wait, so a pair the scheduler serialized still overlaps
 kind: class
 universal: false
+cause: concurrency
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # They were started together, not run together

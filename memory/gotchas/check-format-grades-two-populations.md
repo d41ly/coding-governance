@@ -2,6 +2,10 @@
 name: check-format-grades-two-populations
 description: the build README slot gate binds every tracked README on one axis and only the declared ones on the other, so a new folder can red on a rule its author never opted into
 kind: class
+cause: logic
+language: python
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # `--check-format` grades TWO populations, and a new build README is in the wider one

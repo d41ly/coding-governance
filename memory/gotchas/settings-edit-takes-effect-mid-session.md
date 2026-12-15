@@ -2,6 +2,10 @@
 name: settings-edit-takes-effect-mid-session
 description: an edit to the hooks settings file is live on the next tool call, not at the next session, so a throwaway hook fires on the call that checks for it
 kind: class
+cause: logic
+language: any
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # Editing the hooks settings takes effect mid-session

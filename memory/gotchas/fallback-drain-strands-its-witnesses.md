@@ -3,6 +3,10 @@ name: fallback-drain-strands-its-witnesses
 description: a fallback stands in until a mechanism lands and is drained when it does, but the drain is global while the mechanism exists only on some adapters, and the witnesses written under the fallback stop being read
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#M14, 2026-10-18-review-PLAY-dClosedLoop-1-design-audit#M15
 ---
 
 # A fallback's drain strands what it covered

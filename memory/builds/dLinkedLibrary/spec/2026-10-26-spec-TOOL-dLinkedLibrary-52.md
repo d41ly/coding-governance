@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-52 — the code half of the round-1 audit's minors: 53 findings closed where the built code holds them
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-11 · 2026-12-13 · node d · Tier-2 · base 5fede642 · streams tooling · order 27 · advances TOOL-dLinkedLibrary-26
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,10 +11,26 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-52-deviation-521.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-52-deviation-521.md) | deviation | — |
 | [2026-10-28-build-TOOL-dLinkedLibrary-52-deviation-522.md](../build/2026-10-28-build-TOOL-dLinkedLibrary-52-deviation-522.md) | deviation | — |
+| [2026-12-13-build-TOOL-dLinkedLibrary-52-acceptance-ledger.md](../build/2026-12-13-build-TOOL-dLinkedLibrary-52-acceptance-ledger.md) | log | — |
+| [2026-12-13-build-TOOL-dLinkedLibrary-52-widen-25.md](../build/2026-12-13-build-TOOL-dLinkedLibrary-52-widen-25.md) | widen | — |
+| [2026-12-14-build-TOOL-dLinkedLibrary-52-red-fix-20.md](../build/2026-12-14-build-TOOL-dLinkedLibrary-52-red-fix-20.md) | red-fix | — |
+| [2026-12-15-build-TOOL-dLinkedLibrary-52-red-fix-45.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-52-red-fix-45.md) | red-fix | — |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-reground.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-74 |
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-47 |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-1-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-1-prompt-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-2-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-2-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-3-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-3-prompt-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-4-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-4-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-5-prompt-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-5-prompt-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-6-spec-writer.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-6-spec-writer.md) | log | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-build-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-build-brief.md) | journal | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence-brief.md) | journal | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence2-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence2-brief.md) | journal | — |
+| [2026-12-13-prompt-TOOL-dLinkedLibrary-52-rev9-brief.md](../prompts/2026-12-13-prompt-TOOL-dLinkedLibrary-52-rev9-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md](../reviews/2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-53 |
+| [2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md](../reviews/2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md) | diff-review | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107 |
+| [2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md](../reviews/2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md) | diff-review | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107 |
 
 <!-- /gen:spec-records -->
 
@@ -22,205 +38,153 @@
 
 The round-1 spec audit of the 25 unit specs
 (`memory/builds/dLinkedLibrary/reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md`) confirmed
-50 MEDIUM and 14 LOW findings. BUILD-METHOD M4 batches them; they split into two disjoint write sets by
-M6 (§4 "Why two units"), so this unit takes the 53 that change built code, a kit file, a generated map
-artifact or the decision log, and `TOOL-dLinkedLibrary-53` takes the 11 that touch none of these.
+50 MEDIUM and 14 LOW findings (PINNED by that record). `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` batches them; `doc.build-method#m6-passes-commits-parallelism` splits
+them by write set (§4): this unit took the 53 that change built code, a kit file, a
+generated map artifact or the decision log, and `TOOL-dLinkedLibrary-53` the 11 that touch none.
 
-This unit's findings, each its own scope item, by report id: MEDIUM 5, 24, 6, 7, 9, 40, 63, 11, 14, 15,
-21, 60, 23, 25, 28, 31, 32, 33, 34, 37, 39, 44, 74, 45, 46, 47, 48, 52, 53, 55, 62, 61, 68, 69, 70, 71,
-72, 73, 75, 78, 79, 80; LOW 17, 18, 19, 29, 41, 36, 38, 42, 54, 66, 81. Each item names its id and the
-report item it shares (R16 to R71). It lands after every unit (order 27): its items land on many units,
-so it repairs none in particular.
+Every unit this one consumes from is CLOSED but `TOOL-dLinkedLibrary-59` and `TOOL-dLinkedLibrary-64`, so
+rev-9 checked each row against `4f18f76e3`: 19 rows (DERIVED, §2) are HELD, each naming the unit and commit holding
+it, S25 stays retired, S26 and S27 wait on the owner (§8 F12), and 31 rows stay open (all counts DERIVED from §2).
+Rev-10 answers its builder's six divergences (§8 F6 to F11) and fits the live-spec ceiling, so no split. It lands after every unit (order 27), repairing none in particular.
 
 ## 2. Scope (IN)
 
 Where an item corrects what a unit's criterion asserts, that unit's acceptance ledger answers the
-criterion AMENDED, naming this unit and the item.
+criterion AMENDED, naming this unit and the item. A HELD row is NOT OBSERVED; rev-9 holds its
+id, report item and evidence.
 
-- **S1** — id 5, R16. `adopt_program.py --fixture --plant split` (`TOOL-dLinkedLibrary-8` AC3) rates 20
-  candidates: 18 agreed (5 `major`, 5 `minor`, 4 `waiver`, 4 `process-rule`) and 2 split, (`major`,
-  `minor`) and (`waiver`, `process-rule`); p_o 0.9, p_e 0.25. Observed by AC1.
-- **S2** — id 24, R16. The plant pins `kappa 0.867 over 20 rows · pass`, both split rows settle `split`
-  with `Major` `no`, `--ratify` lists none under `author-rubric` and the 5 major and 2 split under
-  `docs-owner-ratifies`. Observed by AC1.
-- **S3** — id 38, R66. `decision_rubric.py` exports `read_labels(path)` and `derive_settled_rows(rows_a, rows_b,
-  split_major=True)`, the reader and settler `agree` and `route` use; `adopt decisions --rate` calls both
-  with `split_major=False`, holding no labels parser of its own. Observed by AC1.
-- **S4** — id 6, R17. `derive_decision_rows` (`tools/memory-tree/row_grammar.py`, `TOOL-dLinkedLibrary-22`
-  S6) takes a row whose current text no commit added from the first commit adding its id,
-  `git log --reverse -m -S'<id> ·'` over the log and its archives; TOOL-aMendedLedger-8, -9 and
-  TOOL-aFoldedQuarry-9 are that population at base. Observed by AC2.
-- **S5** — id 19, R63. A row's segment is `· decides=<target>[,<target>]` at the row's end, the one lead
-  `derive_decision_rows` parses; `TOOL-dLinkedLibrary-1`'s pointer row carries it in that form. Observed by
-  AC2.
-- **S6** — id 32, R31. One producer of a `Decided:` trailer's `decides` edge: the trailer half of
-  `derive_decision_rows` reads PLAY-dOrderedCharter-28 S5's `read_trailer_edges`; one ask row in
-  `memory/builds/dOrderedCharter/BACKLOG.md` asks that adapter to read through
-  `commit_trailers.decided`. Observed by AC3.
-- **S7** — id 34, R33. The decision log's rule (`memory/DECISIONS.md:6`) holds: the rows
-  `TOOL-dLinkedLibrary-25` S3 moved and the ids its S4 re-keyed return to their bytes and positions at
-  base `5fede642`; each misfiled row and each duplicated id is recorded by an appended note (I26), and
-  `ROW_DUPLICATE_PIN` reads its base value, so the log's diff against base is additive. Observed by AC4.
+- **Held** — NOT OBSERVED: S4, S5 and S28 by TOOL-dLinkedLibrary-22 (`ac4d3e28e`), with -1
+  (`5c4e79c30`) for S5 and -24 (`4fde77003`) for S28; S9 and S23 by -11 (`f2e5f56cc`); S10 to S12 by -23
+  (`213b6ea27`), with -8 (`a57b575f2`) for S11; S19 by -12 (`fbdeb0aee`); S20 by -17 (`cc1c23b17`); S22
+  by -4 (`5e01862c3`); S32 by -7 (`fa38844dd`), -9 (`b8e797541`), -10 (`7a5d5f5e6`) and -23; S36 by -7;
+  S39 by -19 (`850b2841a`); S40 and S41 by -3 (`b4199ec1c`); S43 by -2 (`557404e20`); S46 by -14
+  (`da9bea592`); S49 by TOOL-dTotalRecall-8 (`bad7e5bff`).
+
+- **S1** — id 5, R16. `adopt_program.py --fixture --plant split` (`TOOL-dLinkedLibrary-8` AC3, which
+  `tools/memory-tree/adopt_program.py#check_split_plant` holds AMENDED to 4 candidates until this unit)
+  rates 20 candidates (PINNED): 18 agreed (5 `major`, 5 `minor`, 4 `waiver`, 4 `process-rule`) and 2
+  split, (`major`, `minor`) and (`waiver`, `process-rule`); p_o 0.9, p_e 0.25 (DERIVED, §4). Observed by AC1.
+- **S2** — id 24, R16. The plant pins `kappa 0.867 over 20 rows · pass` (DERIVED, §4), both split rows
+  settle `split` with `Major` `no`, `--ratify` lists none under `author-rubric` and the 5 major and 2
+  split (PINNED by S1) under `docs-owner-ratifies`. Observed by AC1.
+- **S3** — id 38, R66. Narrowed: `--rate` reads labels through `decision_rubric.read_label_rows` already
+  (TOOL-dLinkedLibrary-8, `a57b575f2`). Open: two settlers, `tools/memory-tree/adopt_program.py#derive_candidate_routes`
+  beside `tools/memory-tree/decision_rubric.py#derive_settled`. `decision_rubric.py` exports
+  `derive_settled_rows(rows_a, rows_b, split_major=True)` over `derive_settled`, the settler `route` uses;
+  `derive_candidate_routes` is deleted and `adopt decisions --rate` calls it with `split_major=False`.
+  **Readers:** by name: `write_routing_record`, `check_split_plant`, the docstring, the kit README
+  · by value: the settled and `Major` columns and `derive_ratify_listing`. Observed by AC1.
+- **S6** — id 32, R31. Narrowed: the trailer half of `derive_decision_rows` reads
+  `commit_trailers.read_commits` already (TOOL-dLinkedLibrary-22, `ac4d3e28e`). Open: the playbook kit's
+  `tools/playbook/edge_grammar.py#read_trailer_edges` (PLAY-dOrderedCharter-28 S5) parses `Decided:` in a
+  `git log` of its own, a second producer; one ask row in `memory/builds/dOrderedCharter/BACKLOG.md` asks
+  it to read through `commit_trailers.read_commits`. Observed by AC3.
+- **S7** — id 34, R33. The decision log's rule (`memory/DECISIONS.md:8`) holds: the rows
+  `TOOL-dLinkedLibrary-25` S3 moved and the ids its S4 re-keyed (`ed387fcd1`) return to their bytes and
+  relative positions at base `5fede642`, save the rows TOOL-dLinkedLibrary-1's rotation (`5c4e79c30`)
+  archived. Each misfiled row and duplicated id is recorded by an appended note (I26) in place of unit
+  25's notes; the three restored duplicate ids re-enter the shrink-only
+  `memory/project/row-duplicates.txt` (TOOL-dWitnessedBar-17, `9a29f1e96`) through
+  `ratchet.py widen row-duplicates` and its reason record (§8 F5). Observed by AC4.
 - **S8** — id 28, R29. Check 27 over this unit's commit carrying S7 reports no unsatisfied near match for
   the five ids S4 of unit 25 re-keyed; the lines are recorded in this unit's ledger. Observed by AC4.
-- **S9** — id 7, R18. `tools/memory-tree/ANNOTATION-STYLE.template.md` and its render
-  `memory/guides/ANNOTATION-STYLE.md` name, in A1, the `annotations` leg's resolve arm and its
-  `annotation-resolve-legacy` population where `TOOL-dLinkedLibrary-25` S7 named the drift signal unit 11
-  takes out of the tree. Observed by AC5.
-- **S10** — id 9, R19. `adopt_instructions.py` writes and parses the paragraph ruling `drop`, the value
-  `TOOL-dLinkedLibrary-8` §4 closes the set with, in place of `discard`.
-  **Readers:** by name: READER NOT IN TREE, since `discard` is spelled only by `TOOL-dLinkedLibrary-23`'s
-  module and help page, which land with that unit · by value: the factory's closed-set refusal on the
-  `ruling` row (S11), `--rule`'s parser and `help/adopting-instructions.md`'s option list, each reading
-  the value. Observed by AC6.
-- **S11** — id 40, R19. The paragraph `Ruling` values sit once, on the `ruling` row of the factory's
-  per-kind table in `tools/memory-tree/build_records.py` (PLAY-dOrderedCharter-42 S2), where
-  `TOOL-dLinkedLibrary-8` §4 puts every subject's closed set. TOOL-dTotalRecall-1's `ruling` row in
-  `record-kinds.toml` carries no value column and its field check grades presence and order alone (its
-  S4), so it reads no value.
-  **Readers:** by name: READER NOT IN TREE, the row lands with `TOOL-dLinkedLibrary-8` · by value:
-  `read_record`'s closed-set refusal (PLAY-dOrderedCharter-7 S7), which the door runs at its write
-  boundary (TOOL-dTotalRecall-2 S4), and `--rule`'s parser. Observed by AC6.
-- **S12** — id 63, R19. `core.py adopt instructions --rule <key> drop` passes the door's write-boundary
-  refusal, the factory's `read_record` over the `ruling` row's closed set (TOOL-dTotalRecall-2 S4), and
-  writes its `ruling` record.
-  **Readers:** by name: READER NOT IN TREE, as S10 · by value: that refusal, through `gov_record.py new
-  ruling`. Observed by AC6.
-- **S13** — id 21, R26. A harness file carrying the `gov:playbook` marker pair, or byte-equal to the
-  charter at any revision of its history, is stale wiring: the capture re-wires it and holds no pair for
-  it. Observed by AC7.
-- **S14** — id 60, R26. A captured body holding a line `is_marker_line` reads as a registered region
-  marker is refused, naming the file and line; the `stale-copy` plant keeps `--check-render` green.
-  Observed by AC7.
-- **S15** — id 62, R47. The capture reads tracked regular files, and symlinks resolving inside the
-  repository; an ignored or untracked harness file is refused naming it, and a dangling symlink is named
-  and left for S2's refusal. Observed by AC7.
-- **S16** — id 61, R48. A repeated paragraph's key carries an ordinal, `<src>#p<hash>.<n>`, so each
-  occurrence is ruled; a plant of two identical `---` paragraphs under `refuse` drains to zero. Observed by
-  AC8.
-- **S17** — id 36, R65. The paragraph key is `<src>#p` + `derive_pin_hash(text)`
-  (`tools/memory-tree/design_lib.py`, PLAY-dOrderedCharter-24 S7), carried inline in
-  `adopt_instructions.py` under a `pin_hash_py` row of `PARITY_ROWS` in `tools/lib/resolve-python.test.sh`
+- **S13** — id 21, R26. Narrowed: a harness file byte-equal to the current charter is skipped already
+  (`tools/playbook/adopt_instructions.py#write_legacy_pairs`'s test, TOOL-dLinkedLibrary-23 `213b6ea27`). Open: a
+  file carrying the `gov:playbook` marker pair, or byte-equal to the charter at a past revision, is stale
+  wiring: the capture re-wires it and holds no pair for it. Observed by AC7.
+- **S14** — id 60, R26. A captured body holding a line `tools/lib/region.py#check_marker_line` reads as a
+  registered region marker is refused, naming the file and line; the `stale-copy` plant keeps
+  `--check-render` green. Observed by AC7.
+- **S15** — id 62, R47. Narrowed: a symlink is kept and named already (TOOL-dLinkedLibrary-23,
+  `213b6ea27`). Open: the capture reads tracked regular files only; an ignored or untracked harness file
+  is refused naming it. Observed by AC7.
+- **S16** — id 61, R48. A repeated paragraph's key carries an ordinal, so each occurrence is ruled; the
+  unruled occurrences of one `<src>#p<hash>` take, in document order, the ordinals no `ruling`
+  record's `Subject` of that stem holds, ascending, ordinal 1 spelled bare and any other `.<n>`, so a
+  ruled key is never dealt again (§8 F10); `tools/playbook/adopt_instructions.py#KEY_RE` admits the
+  suffix. A plant of two identical `---` paragraphs under `refuse` drains to zero. Observed by AC8.
+- **S17** — id 36, R65. `derive_paragraph_key` folds and hashes inline; it becomes `<src>#p` +
+  `derive_pin_hash(text)` (`tools/memory-tree/design_lib.py`, PLAY-dOrderedCharter-24 S7), carried inline
+  in `instruction_units.py` under a `pin_hash_py` row of `PARITY_ROWS` in `tools/lib/resolve-python.test.sh`
   whose canonical is the marked block in `design_lib.py` (§8 F4). Observed by AC8.
 - **S18** — id 11, R20. `reuse_entries.py --fixture --plant convention-part` tracks
   `memory/map/conventions/x.reuse.toml` in a scratch clone; hygiene check 3 names it without
   `D:conventions` and is silent with it. Observed by AC9.
-- **S19** — id 14, R23. `annotations.py`'s selftest composes each planted word at run time,
-  `"gov:" + "planted-word"`, so no tracked file spells it and the census sees none. Observed by AC10.
-- **S20** — id 15, R24. Where `TOOL-dLinkedLibrary-17`'s deviation record 171 exists, the `ARMS` table
-  holds no `span` entry and `check` prints `annotations: span: not built — hybrid loses`. Observed by
-  AC10.
-- **S21** — id 31, R30. `check_resolve` takes its defined set from `corpus_ids.walk(...)['defs']` as
-  `gotchas.load_defined_ids` does (`tools/memory-tree/gotchas.py:162`), and honours the `missing:`
-  citation form; `derive_defined_ids` is deleted with its one caller re-pointed.
-  **Readers:** by name: READER NOT IN TREE, the function lands with `TOOL-dLinkedLibrary-4` · by value:
-  `check_resolve`'s verdicts and the legacy population `TOOL-dLinkedLibrary-11` seeds from them.
-  Observed by AC11.
-- **S22** — id 68, R49. The citation cut: a `memory/` path loses trailing punctuation and a
-  `:<line>[,<line>]` tail; a token holding `*`, `<` or `{` is not a citation; a directory resolves when
-  `git ls-files <dir>/` lists anything. Observed by AC11.
-- **S23** — id 69, R50. With no compare base, `resolve_compare_base` answering `(None, why)`, the budget
-  and `required` print `annotations: budget: unarmed — <why>` and exit 0, never a green count. Observed by
-  AC12.
-- **S24** — id 70, R51. `derive_block_anchor` keys a block by its first line that is not a banner, a
-  comment line of one repeated punctuation character, so a banner block inserted above shifts no key.
-  Observed by AC12.
-- **S25** — id 23, R27. The holds-now view's `<build>` cell links only where
-  `memory/builds/<slug>/README.md` is tracked, else prints the bare slug. Observed by AC13.
-- **S26** — id 52, R43. `LIBRARY_VIEWS` moves to the catalogue key `memory.library-views`, read through
-  `read_policy_value`; gov's `.governance/policy.toml` sets it, and `.memory-tree.conf` and its example
-  hold no `LIBRARY_VIEWS` line.
-  **Readers:** by name: `.memory-tree.conf` · by value: `library_views.py`'s switch and the
-  `gen_build_index.py` calls `TOOL-dLinkedLibrary-6` S3 adds, re-pointed. Observed by AC13.
-- **S27** — id 53, R44. `GOTCHA_FIELDS` moves to the catalogue key `gotchas.fields`, read through
-  `read_policy_value`; `.memory-tree.conf` and its example hold no `GOTCHA_FIELDS` line.
-  **Readers:** by name: `.memory-tree.conf` · by value: `gotchas.py`'s required-field check and
-  `memory/HYGIENE.md`'s sentence, re-pointed. Observed by AC14.
-- **S28** — id 17, R61. `GOTCHA_KEYS` in `gotchas.py` is the admitted set, `gotchas.fields` its required
-  subset; `TOOL-dLinkedLibrary-24`'s `gate:`, `planted:`, `shape:` and `observed:` join `GOTCHA_KEYS`.
-  Observed by AC14.
-- **S29** — id 18, R62. `parse_front_matter`'s `kind: note` refusal names `kind: class` alone. Observed
-  by AC14.
+- **S21** — id 31, R31. `check_resolve` takes its defined set from `corpus_ids.walk(...)['defs']` as
+  `tools/memory-tree/gotchas.py#load_defined_ids` does, and honours the `missing:` citation form;
+  `tools/memory-tree/annotations.py#derive_defined_ids` is deleted with its one caller,
+  `derive_resolve_sites`, re-pointed.
+  **Readers:** by name: `derive_resolve_sites` · by value: `check_resolve`'s verdicts and the
+  `annotation-resolve-legacy` rows seeded from them. Observed by AC11.
+- **S24** — id 70, R51. Narrowed to the banner: the anchor line `derive_long_blocks` picks, the first line
+  holding text and no stamp (TOOL-dLinkedLibrary-107 S3), also skips a banner, a comment line of one
+  repeated punctuation character, so a banner block inserted above shifts no key. Observed by AC12.
+- **S25** — id 23, R27. RETIRED at rev-5: moved whole into TOOL-dLinkedLibrary-5's S3. NOT OBSERVED here.
+- **S26** — id 52, R43. HELD for the owner (§8 F12) but its catalogue list key `memory.library-views`,
+  `default = []`, `empty = "allowed"` (AC20); moving `LIBRARY_VIEWS` to it waits on gov's value.
+- **S27** — id 53, R44. HELD likewise but its list key `gotchas.fields` and `gotchas` namespace row (AC20).
+- **S29** — id 18, R62. `parse_front_matter`'s `kind: note` refusal names `kind: class` alone: its
+  `No machine gate.` remedy is prose no arm reads since TOOL-dLinkedLibrary-24's `gate:`. Observed by AC14.
 - **S30** — id 25, R28. The leg-named classes are a derived population: `gotchas.py --report` prints
   `leg-named classes — <n>: <stems>`, the classes whose prose holds a backticked leg name of
-  `LEG_MANIFEST` in a sentence matching `gated by|in|at`; each carries `gate:` or reads `partly-gated`.
-  Observed by AC15.
-- **S31** — id 33, R32. One class-to-leg fact read twice and compared: a class whose `gate:` names a leg
-  whose `tests` (TOOL-dWitnessedBar-22) lacks `class.<name>`, and a `class.<name>` in a leg's `tests`
-  whose record's `gate:` names another leg, each red; one ask row in `memory/builds/dWitnessedBar/BACKLOG.md`
-  proposes recording `observed:` as a seen-red record (TOOL-dWitnessedBar-7). Observed by AC15.
-- **S32** — id 37, R35. The legs units 7, 9, 10 and 23 add stay one declaration each, written by
-  `leg_factory.py new` at those units' passes in `tools/memory-tree/kit.toml`, `tools/hooks/kit.toml` and
-  `tools/playbook/kit.toml` and rendered into `tools/gate-legs.json`, each carrying the `enforces` its
-  unit names: `annotations` `["practice.one-fact"]`, `record origin (stored origin against history)`
-  `["practice.derive"]`, and `annotations selftest`, `annotations-read self-test`, `record origin
-  selftest`, `retrofit progress selftest` and `adopt instructions selftest` `["practice.verify"]`
-  (TOOL-dWitnessedBar-51 S12). S33 to S36 edit those declarations and no manifest row, and
-  `leg_factory.py --check` exits 0. Observed by AC16.
-- **S33** — id 45, R39. `TOOL-dLinkedLibrary-9`'s two legs, declared with their subject, ceiling and
-  `enforces` by that unit's S4, gain the check leg's chunk and rows in
-  `tools/govkit/subject-pins.tsv`, `tools/run-gates/selftest-budgets.txt`,
-  `tools/run-gates/ceiling-evidence.txt`, `tools/run-gates/foreign-prefix.gov.test.sh`
-  (`WHOLE_RUN`) and the claiming dossier. Observed by AC16.
-- **S34** — id 46, R40. `TOOL-dLinkedLibrary-10`'s `retrofit progress selftest` leg, declared with its
-  argv, chunk, subject, ceiling and `enforces` by that unit's S7, gains its guard and S33's meta rows.
+  `LEG_MANIFEST` in a sentence matching `gated by|in|at`, and `leg-named ungated — <stem>` for each one
+  `derive_gate_status` reads `ungated`: an observation, never a `--check` red, and no `memory/gotchas/`
+  record is written (§8 F7). Observed by AC15.
+- **S31** — id 33, R32. Narrowed to one direction: a `class.<name>` in a leg's `tests` whose record is
+  absent or whose `gate:` names another leg reds `--check`. No leg's `tests` in `tools/gate-legs.json`
+  carries a `class.*` tag at `ea5c25faa` (DERIVED, the builder's probe), so it reads no row on gov and
+  its `class-tag` fixture is its red. It does not check a `gate:` leg lacking the tag (§8 F6): two ask
+  rows in `memory/builds/dWitnessedBar/BACKLOG.md` propose that tagging and `observed:` as a seen-red
+  record (TOOL-dWitnessedBar-7). Observed by AC15.
+- **S33** — id 45, R39. `record origin selftest` gains its row in `WHOLE_RUN` of
+  `tools/run-gates/foreign-prefix.gov.test.sh`, the one meta row TOOL-dLinkedLibrary-9 S4 left. Observed by AC16.
+- **S34** — id 46, R40. Narrowed: the leg's pin, budget and `WHOLE_RUN` rows landed with
+  TOOL-dLinkedLibrary-10 (`7a5d5f5e6`). Open: `retrofit progress selftest`'s `[[gate_leg]]` in
+  `tools/memory-tree/kit.toml` gains `guard = ["{kit}/"]`, as `record origin selftest`'s carries. Observed by AC16.
+- **S35** — id 47, R41. Narrowed: the playbook dossier's claim and the pin and budget rows landed with
+  TOOL-dLinkedLibrary-23 (`213b6ea27`). Open: `adopt instructions selftest` gains its `WHOLE_RUN` row.
   Observed by AC16.
-- **S35** — id 47, R41. `TOOL-dLinkedLibrary-23`'s `adopt instructions selftest` leg, declared in
-  `tools/playbook/kit.toml` by that unit's S11, gains S33's meta rows and the playbook dossier's claim.
-  Observed by AC16.
-- **S36** — id 48, R42. `TOOL-dLinkedLibrary-7`'s `annotations selftest` and `annotations-read
-  self-test` legs gain `WHOLE_RUN` rows; the map's generated artifacts are re-rendered. Observed by AC16.
-- **S37** — id 55, R45. `tools/codebase-map/gen_map.py:121` (render `memory/map/README.md:30`) and
-  `tools/codebase-map/INVENTORY-DERIVATION.md:67`, :105 point at the moved prose record and the reuse
-  entries in place of `## Shared seams` prose. Observed by AC17.
+- **S37** — id 55, R45. `tools/codebase-map/gen_map.py@62dab4a8:126` (render `memory/map/README.md:31`) and
+  `tools/codebase-map/INVENTORY-DERIVATION.md:67` point at the moved prose record and the reuse entries in
+  place of `## Shared seams` prose. Observed by AC17.
 - **S38** — id 80, R59. `gen_map.py --write` renders `memory/map/README.md` only where its bytes equal a
   past render of `_README`; otherwise it prints `README.md is authored — not rendered` and leaves it.
   Observed by AC17.
-- **S39** — id 66, R70. `dossier_move.py apply` writes one dossier's proposals and record, then shrinks
-  it; a re-run skips a seam whose proposal exists, keyed `<feature>.<n>`. Observed by AC18.
-- **S40** — id 44, R38. The rows of `memory/project/encoding-posture-sites.txt` for `rank_harness.py`
-  and `replay-phrases.py`, the ledger's two `subprocess` rows keyed by those paths, are drained in the deletion's commit. Observed by AC19.
-- **S41** — id 74, R38. `tools/codebase-map/kit.toml`'s two `[[files]]` rows (:48, :57) and the arms of
-  `tools/codebase-map/selftest.py` (:1905, :2129, :2535, :2577) that load the three deleted files are
-  deleted.
-  **Readers:** by name: `tools/codebase-map/kit.toml`, `tools/codebase-map/selftest.py` · by value: govkit's
-  install walk over `[[files]]` and the selftest's arm count. Observed by AC19.
-- **S42** — id 29, R64. `house_index.py` reads the legs by running `gotchas.py --leg-names`, a verb this
-  item adds to memory-tree's `gotchas.py` printing `load_leg_names`'s set one name per line, or exiting
-  3 with one line when `LEG_MANIFEST` is blank, as a subprocess found by its inline `resolve_kit_dir`
-  (§8 F4); it holds no manifest reader of its own. Observed by AC20.
-- **S43** — id 41, R64. The scout role's body is measured as `check_roles.py` measures it; this unit's
-  ledger records the figure against the 1536-byte ceiling. Observed by AC20.
-- **S44** — id 54, R68. `HOUSE_INDEX_DIRS` and `HOUSE_INDEX_KINDS` move to catalogue keys
-  `reuse.house-index-dirs` and `reuse.house-index-kinds`; one ask row in
-  `memory/builds/aScoutedSeam/BACKLOG.md` names them; `memory/map/features/review-harnesses.md` claims
-  `reuse-bench.js` in `workflow-scripts`.
-  **Readers:** by name: READER NOT IN TREE, both keys land with `TOOL-dLinkedLibrary-2` · by value:
-  `house_index.py`'s directory and kind lists. Observed by AC20.
-- **S45** — id 81, R71. The `matched` slot keeps only lines matching the scout's `## Matches` grammar,
-  at most 2 KiB then `… <n> more`; a malformed section renders `not searched — the Matches section is
-  malformed`. Observed by AC20.
-- **S46** — id 71, R52. `grep_words` returns `({}, None)` without calling git when the stripped word list
-  is empty, in every copy under its parity row; `gov_code.py where ""` exits 2. Observed by AC21.
-- **S47** — id 72, R53. `show <bare name>` resolving to no key, with an extractor-`none` language listed or
-  the record degraded, prints the floor's line and `where`'s hits. Observed by AC21.
-- **S48** — id 39, R36. `derive_source_purpose` reads a non-Python header from
-  `extract_comment_spans`, the span ending at `line - 1`. Observed by AC22.
-- **S49** — id 79, R58. `extract_ctags_defs` writes each blob as `<blob>/<original basename>`, and a file
-  ctags names no language for is listed under extractor `none`. Observed by AC22.
-- **S50** — id 73, R54. The read hook takes at most 50 tracked files from a directory, nearest first,
-  passes paths to the launcher on stdin, reads a pathless Grep as its working directory, and appends to
-  the pushed list only the paths it emitted. Observed by AC23.
+- **S42** — id 29, R64. `tools/codebase-map/house_index.py#read_gate_legs` reads the legs by running
+  `gotchas.py --leg-names`, a verb this item adds to memory-tree's `gotchas.py` printing `load_leg_names`'s
+  set one name per line, or exiting 3 with one line when `LEG_MANIFEST` is blank, as a subprocess found by
+  its inline `resolve_kit_dir` (§8 F4); it holds no manifest reader of its own. Observed by AC20.
+- **S44** — id 54, R68. `HOUSE_INDEX_DIRS` and `HOUSE_INDEX_KINDS`, read from `.codebase-map.conf` by
+  `tools/codebase-map/house_index.py#read_conf_listings`, move to the catalogue list keys
+  `reuse.house-index-dirs` and `reuse.house-index-kinds`, `default = []`, `empty = "allowed"`, unset by
+  gov as its conf is at `ea5c25faa` (§8 F8), read by that module's `read_policy_value` under a new
+  `many=True` (§8 F9). One ask row in aScoutedSeam's backlog names them. Narrowed: `reuse-bench.js` is claimed already.
+  **Readers:** by name: `.codebase-map.conf`, `help/reuse.md`, `tools/codebase-map/README.md`
+  · by value: `house_index.py`'s directory and kind lists. Observed by AC20.
+- **S45** — id 81, R71. Narrowed: the slot keeps only a `## Matches` section's `- ` lines and names a
+  malformed one already (TOOL-dLinkedLibrary-2, `557404e20`). Open: `render_slot`'s `matched` text is
+  capped at 2 KiB (PINNED), then `… <n> more`. Observed by AC20.
+- **S47** — id 72, R53. Narrowed: a degraded record prints the floor already (TOOL-dLinkedLibrary-14,
+  `da9bea592`). Open: `show <bare name>` resolving to no key, with an extractor-`none` language listed,
+  prints the floor's line and `where`'s hits in place of nothing (`tools/playbook/gov_code.py#derive_floor`).
+  Observed by AC21.
+- **S48** — id 39, R36. `tools/playbook/code_enrich.py#derive_source_purpose` reads a non-Python header
+  from the kit's `extract_comment_spans`, the span ending at `line - 1`, not by its own line scan.
+  Observed by AC22.
+- **S50** — id 73, R54. Narrowed: a directory passes as one `--path` and the pushed list takes only
+  emitted paths already (TOOL-dLinkedLibrary-7, `16b89fb79`). Open: a pathless Grep reads as its working
+  directory, where `tools/hooks/annotations-read.js#readCallPaths` now skips it. Observed by AC23.
 - **S51** — id 42, R67. One definition of a shell read, `derive_read_paths(command)` in
-  `tools/runlog/extract.py` over `_derive_program` and `_derive_segment` (:479, :506), printed by a
-  `runlog.py read-paths` verb this item adds, one path per line for the command on stdin. The hook's
-  `annotations.py lookup --command` runs that verb as a subprocess found by its inline `resolve_kit_dir`
-  (§8 F4), printing `shell reads — runlog not installed` where it does not resolve; the code replay's
-  `measure_read_files` reaches it as `TOOL-dLinkedLibrary-16` reaches runlog's readers. Observed by AC23.
-- **S52** — id 78, R57. `splice_region` raises `RegionError` naming the body line when a body line is a
-  marker line for the call's marks, labelled or not, in every `region_py` copy. Observed by AC24.
+  `tools/runlog/extract.py` over `_derive_program` and `_derive_segment`, printed by a
+  `runlog.py read-paths` verb this item adds, one path per line for the command on stdin. The hook's own
+  `scanShellPaths` gives way to `annotations.py lookup --command`, which runs that verb as a subprocess
+  found by its inline `resolve_kit_dir` (§8 F4), printing `shell reads — runlog not installed` where it
+  does not resolve; `measure_read_files` reaches it as it reaches `extract_segments`. Observed by AC23.
+- **S52** — id 78, R57. `tools/lib/region.py#set_region`, the region writer TOOL-dLinkedLibrary-18
+  placed, raises `RegionError` naming the body line when a body line is a marker line for the call's
+  marks, labelled or not, in every `region_py` copy. Observed by AC24.
 - **S53** — id 75, R55. `drained` is derived per key after `carry_renames` maps period-start keys to
-  their keys now. Observed by AC25.
+  their keys now (`tools/memory-tree/retrofit_progress.py#derive_drained`). Observed by AC25.
 
 ## 3. Non-goals (OUT)
 
@@ -231,31 +195,32 @@ criterion AMENDED, naming this unit and the item.
 ### Edges
 
 - **consumes-from** `TOOL-dLinkedLibrary-8` — `adopt_program.py` and its `split` plant, which S1 to S3 resize and re-point (ids 5, 24, 38)
-- **consumes-from** `TOOL-dLinkedLibrary-1` — `decision_rubric.py` and its pointer row, which S3 exports from and S5 re-spells (ids 38, 19)
-- **consumes-from** `TOOL-dLinkedLibrary-22` — `derive_decision_rows`, which S4 to S6 complete (ids 6, 19, 32)
-- **consumes-from** `TOOL-dLinkedLibrary-25` — the S3 and S4 edits of `memory/DECISIONS.md`, the guide sentence and the `kind: note` refusal, which S7 to S9 and S29 restore or re-point (ids 7, 18, 28, 34)
-- **consumes-from** `TOOL-dLinkedLibrary-11` — the deleted drift signal and `derive_block_anchor`, which S9 and S23 to S24 follow (ids 7, 69, 70)
-- **consumes-from** `TOOL-dLinkedLibrary-23` — `adopt_instructions.py`, its capture, its paragraph key and its leg, which S10 to S17 and S35 harden (ids 9, 40, 63, 21, 60, 62, 61, 36, 47)
-- **consumes-from** `TOOL-dLinkedLibrary-12` — `annotations.py`'s selftest plants, which S19 composes at run time (id 14)
-- **consumes-from** `TOOL-dLinkedLibrary-17` — deviation record 171's route, which S20 reads (id 15)
-- **consumes-from** `TOOL-dLinkedLibrary-4` — `check_resolve` and `derive_defined_ids`, which S21 and S22 re-point (ids 31, 68)
-- **consumes-from** `TOOL-dLinkedLibrary-44` — `scan_comment_lines`, the population S22's citation cut reads (id 68)
-- **consumes-from** `TOOL-dLinkedLibrary-5` — the holds-now view's `<build>` cell, which S25 corrects (id 23)
+- **consumes-from** `TOOL-dLinkedLibrary-1` — `decision_rubric.py`, which S3 exports from; its pointer row holds S5 (ids 38, 19)
+- **consumes-from** `TOOL-dLinkedLibrary-22` — `derive_decision_rows`, which holds S4 and S5 and beside which S6 files its ask (ids 6, 19, 32)
+- **consumes-from** `TOOL-dLinkedLibrary-25` — the S3 and S4 edits of `memory/DECISIONS.md` and the `kind: note` refusal, which S7, S8 and S29 restore or re-point (ids 18, 28, 34)
+- **consumes-from** `TOOL-dLinkedLibrary-11` — the guide sentence and the budget arm, which hold S9 and S23 (ids 7, 69)
+- **consumes-from** `TOOL-dLinkedLibrary-107` — its stamp and empty-line skip, with which S24's banner skip composes in the one anchor rule (id 70)
+- **consumes-from** `TOOL-dLinkedLibrary-23` — `adopt_instructions.py`, its capture, its paragraph key and its leg, which S13 to S17 and S35 harden (ids 21, 60, 62, 61, 36, 47)
+- **consumes-from** `TOOL-dLinkedLibrary-12` — `annotations.py`'s selftest plants, which hold S19 (id 14)
+- **consumes-from** `TOOL-dLinkedLibrary-17` — the span arm, which holds S20 (id 15)
+- **consumes-from** `TOOL-dLinkedLibrary-4` — `check_resolve` and `derive_defined_ids`, which S21 re-points; its citation cut holds S22 (ids 31, 68)
+- **consumes-from** `TOOL-dLinkedLibrary-44` — `scan_comment_lines`, the population S22's cut reads (id 68)
+- **consumes-from** `TOOL-dLinkedLibrary-5` — the `holds-now` and `reuse` names it adds to `LIBRARY_VIEWS`, which S26 carries into `memory.library-views` (id 52)
 - **consumes-from** `TOOL-dLinkedLibrary-6` — `LIBRARY_VIEWS`, which S26 moves to the catalogue (id 52)
-- **consumes-from** `TOOL-dLinkedLibrary-24` — `GOTCHA_KEYS`, `gate:` and `--observe`, which S28, S30 and S31 settle (ids 17, 25, 33)
-- **consumes-from** `TOOL-dLinkedLibrary-7` — the legs and the read hook, which S32, S36 and S50 complete (ids 37, 48, 73)
-- **consumes-from** `TOOL-dLinkedLibrary-9` — the two `record origin` legs, which S32 re-reads and S33 completes (ids 37, 45)
-- **consumes-from** `TOOL-dLinkedLibrary-10` — the `retrofit progress selftest` leg and `drained`, which S34 completes and S53 defines (ids 46, 75)
-- **consumes-from** `TOOL-dLinkedLibrary-19` — the dossier move's readers and `apply`, which S37 and S39 complete (ids 55, 66)
-- **consumes-from** `TOOL-dLinkedLibrary-38` — the `<feature>.<n>` proposal names S39 keys its re-run on (id 66)
-- **consumes-from** `TOOL-dLinkedLibrary-50` — `apply`'s `--build` and `--unit`, under which S39's re-run writes (id 66)
-- **consumes-from** `TOOL-dLinkedLibrary-3` — the deletion of the three harness files, whose readers S40 and S41 drain (ids 44, 74)
-- **consumes-from** `TOOL-dLinkedLibrary-2` — `house_index.py`, its conf keys and its slot, which S42 to S45 re-point (ids 29, 41, 54, 81)
-- **consumes-from** `TOOL-dLinkedLibrary-14` — `grep_words` and `show`, which S46 and S47 guard (ids 71, 72)
+- **consumes-from** `TOOL-dLinkedLibrary-24` — `gate:` and `--observe`, which S30 and S31 settle (ids 25, 33)
+- **consumes-from** `TOOL-dLinkedLibrary-7` — the legs and the read hook, which hold S32 and S36 and which S50 completes (ids 37, 48, 73)
+- **consumes-from** `TOOL-dLinkedLibrary-9` — the two `record origin` legs, which S33 completes with the selftest leg's `WHOLE_RUN` row (ids 37, 45)
+- **consumes-from** `TOOL-dLinkedLibrary-10` — the `retrofit progress selftest` leg and `drained`, which S34 guards and S53 defines (ids 46, 75)
+- **consumes-from** `TOOL-dLinkedLibrary-19` — the dossier move's readers and `apply`, which S37 completes; `apply` holds S39 (ids 55, 66)
+- **consumes-from** `TOOL-dLinkedLibrary-38` — the proposal names `apply`'s skip keys on, holding S39 (id 66)
+- **consumes-from** `TOOL-dLinkedLibrary-50` — `apply`'s `--build` and `--unit`, holding S39 (id 66)
+- **consumes-from** `TOOL-dLinkedLibrary-3` — the deletion of the three harness files, which holds S40 and S41 (ids 44, 74)
+- **consumes-from** `TOOL-dLinkedLibrary-2` — `house_index.py`, its conf keys and its slot, which S42, S44 and S45 re-point; its ledger holds S43 (ids 29, 41, 54, 81)
+- **consumes-from** `TOOL-dLinkedLibrary-14` — `scan_words` and `show`, which hold S46 and which S47 guards (ids 71, 72)
 - **consumes-from** `TOOL-dLinkedLibrary-15` — `derive_source_purpose`, which S48 re-points (id 39)
-- **consumes-from** `TOOL-dLinkedLibrary-21` — `extract_ctags_defs`, whose temp names S49 fixes (id 79)
+- **consumes-from** `TOOL-dLinkedLibrary-21` — the ctags read, which holds S49 (id 79)
 - **consumes-from** `TOOL-dLinkedLibrary-16` — `measure_read_files`, which S51 re-points (id 42)
-- **consumes-from** `TOOL-dLinkedLibrary-18` — `splice_region` and its copies, which S52 guards (id 78)
+- **consumes-from** `TOOL-dLinkedLibrary-18` — `set_region` and its copies, which S52 guards (id 78)
 - **consumes-from** external — the asks S6, S31 and S44 file in dOrderedCharter, dWitnessedBar and aScoutedSeam
 - **hands-off** `TOOL-dLinkedLibrary-59` — S7's restoration and AC4, which unit 59's `log-diff` measures relative to unit 1's rotation (id 1 of the spec audit of units 37 to 53)
 - **hands-off** `TOOL-dLinkedLibrary-64` — S39's re-run, S33 to S36's legs, S41's deletion, S44's key move and S52's `splice_region`, which unit 64 completes (ids 7, 9, 14, 19, 23, 33 of the spec audit of units 37 to 53)
@@ -264,55 +229,45 @@ criterion AMENDED, naming this unit and the item.
 
 ### Why two units
 
-M6 admits two units only over disjoint write sets. Every item here writes a kit file, which moves that
-kit's version constant, or the map's generated artifacts, or `memory/DECISIONS.md`; any two such items
-share a path, so they are one unit. `TOOL-dLinkedLibrary-53`'s eleven items write none of those: its
-paths are `.gitattributes`, `tools/dead-path-waivers.txt`, `WIRE-INTO-PROJECT.md`, one spec's §7 line, the
-template high-water row and its own ledger, none of which this unit writes, and neither reads the other's
-output.
+`doc.build-method#m6-passes-commits-parallelism` admits two units only over disjoint write sets. Every
+item here writes a kit file, moving its version constant, a map artifact or `memory/DECISIONS.md`, so
+any two share a path; `TOOL-dLinkedLibrary-53`'s items write none of those.
 
 ### Evidence
 
-- S1: with the four planted rows of unit 8 AC3, p_o 0.5 and p_e 0.25 give kappa 0.333, under the 0.8
-  floor; S1's twenty give (0.9 − 0.25) / 0.75 = 0.867.
-- S7: `memory/DECISIONS.md:6` reads "the file is never re-sorted and a landed row is never edited";
-  `ROW_DUPLICATE_PIN="3"` at `.memory-tree.conf:693`.
-- S37: `tools/codebase-map/gen_map.py:121` and `tools/codebase-map/INVENTORY-DERIVATION.md:67`, :105 tell
-  authors to write `## Shared seams` prose.
-- S40, S41: `memory/project/encoding-posture-sites.txt`, the shrink-only ledger keyed by site path and
-  arm, its rows for `tools/codebase-map/rank_harness.py` and `tools/codebase-map/replay-phrases.py`;
-  `tools/codebase-map/kit.toml:48`, :57.
-- S51: `_derive_program` (`tools/runlog/extract.py:479`) and `_derive_segment` (:506).
+- S1: with the four planted rows `check_split_plant` holds, p_o 0.5 and p_e 0.25 give kappa 0.333, under
+  the 0.8 floor; S1's twenty give (0.9 − 0.25) / 0.75 = 0.867 (both DERIVED from S1's rows).
+- S7: `memory/DECISIONS.md:8` reads "the file is never re-sorted and a landed row is never edited".
+- S51: `_derive_program` (`tools/runlog/extract.py@603ebe7d:508`) and `_derive_segment` (:577).
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/adopt_program.py`, `tools/memory-tree/decision_rubric.py`: S1 to S3
-- `tools/memory-tree/row_grammar.py`, `memory/DECISIONS.md`, `.memory-tree.conf`: S4 to S8, S26, S27
-- `tools/memory-tree/ANNOTATION-STYLE.template.md`, `memory/guides/ANNOTATION-STYLE.md`: S9
-- `tools/playbook/adopt_instructions.py`, `help/adopting-instructions.md`: S10 to S17
+- `tools/memory-tree/adopt_program.py`, `tools/memory-tree/decision_rubric.py`, `tools/memory-tree/README.md`: S1 to S3
+- `memory/DECISIONS.md`, `memory/project/row-duplicates.txt` and the widen record `ratchet.py widen` writes: S7, S8,
+  with AC4 and the ask rows below, the main loop's at the merge, never a pass's: shared mutable records
+  (`doc.build-method#m6-passes-commits-parallelism`, `parallel-when-disjoint` clause 3)
+- `tools/playbook/adopt_instructions.py`: S13 to S15 · `tools/playbook/instruction_units.py`: S16, S17
 - `tools/memory-tree/design_lib.py` (the `pin_hash_py` markers), `tools/lib/resolve-python.test.sh` (its `PARITY_ROWS` row): S17
 - `tools/memory-tree/reuse_entries.py`: S18
-- `tools/memory-tree/annotations.py`: S19 to S24, S51's `--command`
-- `tools/memory-tree/library_views.py`, `tools/memory-tree/gen_build_index.py`: S25, S26
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `.governance/policy.toml`, `.governance/policy.json`, `tools/memory-tree/.memory-tree.conf.example`: S26, S27, S44
-- `tools/memory-tree/gotchas.py`, `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`, `memory/gotchas/INDEX.md`: S27 to S31, S42's `--leg-names`
-- the declarations units 9 and 10 wrote in `tools/memory-tree/kit.toml`, and `tools/gate-legs.json`, rendered by `leg_factory.py --write`: S33, S34
-- `tools/govkit/subject-pins.tsv`, `tools/run-gates/selftest-budgets.txt`, `tools/run-gates/ceiling-evidence.txt`, `tools/run-gates/foreign-prefix.gov.test.sh`: S33 to S36
+- `tools/memory-tree/annotations.py`: S21, S24, S51's `--command`
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `tools/codebase-map/.codebase-map.conf.example`: S26 and S27's catalogue rows, S44
+- `tools/memory-tree/gotchas.py`, `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`, `memory/gotchas/INDEX.md`: S29 to S31, S42's `--leg-names`
+- `tools/memory-tree/kit.toml` (`retrofit progress selftest`'s guard) and `tools/gate-legs.json`, rendered by `leg_factory.py --write`: S34
+- `tools/run-gates/foreign-prefix.gov.test.sh`: S33, S35
 - `tools/codebase-map/gen_map.py`, `tools/codebase-map/INVENTORY-DERIVATION.md`, `memory/map/README.md`: S37, S38
-- `tools/codebase-map/dossier_move.py`, `tools/codebase-map/house_index.py`: S39, S42 to S45
-- `memory/project/encoding-posture-sites.txt`, `tools/codebase-map/kit.toml`, `tools/codebase-map/selftest.py`: S40, S41
-- `memory/map/features/memory-tree-hygiene.md`, `memory/map/features/review-harnesses.md`, `memory/map/generated/MAP.md`, `memory/map/generated/inventories.json`, `memory/map/generated/symbols.json`: S33 to S36, S44, regenerated
-- `tools/memory-tree/gov_code.py`, `tools/drift-audit/drift_report.py` (the `grep_words` copy): S46, S47
-- `tools/memory-tree/code_enrich.py`, `tools/memory-tree/code_ctags.py`: S48, S49
-- `tools/hooks/annotations-read.js`, `tools/runlog/extract.py`, `tools/runlog/runlog.py` (`read-paths`), `tools/workflows/replay_scorer.py`: S50, S51
+- `tools/codebase-map/house_index.py`: S42, S44, S45 · `help/reuse.md`, `tools/codebase-map/README.md`: S44
+- `memory/map/generated/MAP.md`, `memory/map/generated/inventories.json`, `memory/map/generated/symbols.json`: regenerated
+- `tools/playbook/gov_code.py`, `tools/playbook/code_enrich.py`: S47, S48
+- `tools/hooks/annotations-read.js`, `tools/hooks/annotations-read.test.sh`, `tools/runlog/extract.py`, `tools/runlog/runlog.py` (`read-paths`), `tools/workflows/replay_scorer.py`: S50, S51
 - `tools/lib/region.py` and every `region_py` copy `TOOL-dLinkedLibrary-18` S6 placed: S52
 - `tools/memory-tree/retrofit_progress.py`: S53
-- `memory/builds/dOrderedCharter/BACKLOG.md`, `memory/builds/dWitnessedBar/BACKLOG.md`, `memory/builds/aScoutedSeam/BACKLOG.md`: one ask row each
-- the kit version constants of memory-tree, playbook, codebase-map, drift-audit, hooks, runlog and workflows, with their markers
+- `memory/builds/dOrderedCharter/BACKLOG.md`, `memory/builds/dWitnessedBar/BACKLOG.md`, aScoutedSeam's backlog: one ask row each, two in dWitnessedBar's (S31), the main loop's
+- the kit version constants of memory-tree, playbook, codebase-map, hooks, runlog and workflows, with their markers
+- dead-path waivers: no open row edits a line `memory/project/dead-path-waivers.txt` keys (TOOL-dLinkedLibrary-53, `7f712e138`): not `HYGIENE.template.md`'s `reuse-lookups` row nor `help/reuse.md`'s two keyed lines.
 
 ### Alternatives rejected
 
-- **One unit per report item.** M4 forbids it.
+- **One unit per report item.** `doc.build-method#m4-the-spec-audit-owed-only-where-the-build-or-its-project-declares-it` forbids it.
 - **Folding each item into its unit's spec.** The owner's 2026-10-05 ruling (TOOL-aEvidencedLens-17)
   promotes every minor and folds none.
 
@@ -320,105 +275,81 @@ output.
 
 - security — S13 to S15 narrow what install captures; S45 caps agent text copied into a prompt; S52
   refuses a write that would leave an unreadable pair.
-- perf / scale — S50 bounds the hook's argv; the rest change no complexity.
-- error / empty / loading states — S23, S20 and S45 print a named line where an arm cannot run.
+- perf / scale — no complexity changes.
+- error / empty / loading states — S45 and S47 print a named line where a reader cannot answer.
 - observability — each refusal names its file, line or row.
 - risks — S7 reverts bytes unit 25 moved; its AC compares the log to base, row by row.
-- testing — AC1 to AC25 by fixture, plant and probe.
-- migration — S7's restoration and S26, S27 and S44's key moves, each in its own commit.
-- user docs — S9's guide, S10's help page, `memory/HYGIENE.md` for S27 and S31.
+- testing — the open ACs by fixture, plant and probe.
+- migration — S7's restoration and S44's key move, each in its own commit.
+- user docs — `memory/HYGIENE.md` for S31; `help/reuse.md` for S44.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python adopt_program.py --fixture --plant split` runs, it prints
-  `kappa 0.867 over 20 rows · pass`, both split rows read `split` and `Major` `no`, the `--ratify` listings match S2, and
-  `grep -n "def read_labels\|def derive_settled_rows" decision_rubric.py` in `tools/memory-tree` prints both.
-  Red when: the plant cannot reach the floor, or the router parses labels itself.
-- **AC2** — When `python row_grammar.py --decisions` runs at this pass's tip, it prints
-  `0 with no decides target`, the three edited rows each with a commit, and a planted row ending `· decides=feature.roles`
-  yields that target.
-  Red when: an edited row has no target, or a segment with another lead is read.
-- **AC3** — When `grep -c "read_trailer_edges" row_grammar.py` runs in `tools/memory-tree`, it prints 1 or
-  more, and the dOrderedCharter backlog holds the ask row.
-  Red when: the trailer half keeps its own parse.
-- **AC4** — When `git diff 5fede642 -- memory/DECISIONS.md` runs at this pass's tip, every changed line is
-  an added line, `grep -n "^ROW_DUPLICATE_PIN" .memory-tree.conf` prints `3`, and the ledger records check
-  27's lines for the five ids.
-  Red when: a landed row is moved or edited relative to base.
-- **AC5** — When `grep -n "annotation-resolve-legacy" memory/guides/ANNOTATION-STYLE.md` runs, it prints
-  A1, and `grep -c "source_cited_ids_resolving_to_no_record" memory/guides/ANNOTATION-STYLE.md` prints 0.
-  Red when: the guide names a deleted signal.
-- **AC6** — When `python adopt_instructions.py --fixture --plant rule-drop` runs `--rule <key> drop`, it
-  writes a `ruling` record; `--rule <key> discard` exits 2.
-  Red when: the two spellings both pass, or `drop` is refused.
+  `kappa 0.867 over 20 rows · pass` (DERIVED, §4), both split rows read `split` and `Major` `no`, the
+  `--ratify` listings match S2, `grep -n "def derive_settled_rows" decision_rubric.py` in `tools/memory-tree`
+  prints it, and `grep -c "def derive_candidate_routes" adopt_program.py` prints 0.
+  Red when: the plant cannot reach the floor, or the router settles rows itself.
+- **AC3** — When `grep -c "read_trailer_edges" memory/builds/dOrderedCharter/BACKLOG.md` runs, it prints 1
+  or more, on a row asking for `commit_trailers.read_commits`.
+  Red when: no ask names the second producer.
+- **AC4** — When `git diff 5fede642 -- memory/DECISIONS.md` runs at this pass's tip, every removed line is
+  a row `memory/archive/DECISIONS.2026-12-06.md` holds byte-identical or the rotation note it replaced,
+  every other changed line is added, `grep -c "TOOL-aUnmannedHelm-5b" memory/DECISIONS.md` prints 0,
+  `grep -c "widened:" memory/project/row-duplicates.txt` prints 3, and the ledger records check 27's lines
+  for the five ids.
+  Red when: a landed row is moved or edited relative to base, or a restored duplicate is unledgered.
 - **AC7** — When `--plant stale-copy`, `--plant ignored-file` and `--plant marker-body` run, the stale copy
   is re-wired with no pair, the ignored `.cursorrules` is refused by name, a body holding a region marker
   is refused naming its line, and `--check-render` stays green on the first.
   Red when: a stale copy or an untracked file is captured, or a marker-bearing body is written.
-- **AC8** — When `--plant repeat-under-refuse` rules both `---` paragraphs, the pair drains to zero; each
-  key ends with `derive_pin_hash`'s eight hex and an ordinal on the repeat.
+- **AC8** — When `--plant repeat-under-refuse` rules both `---` paragraphs, in either order, the pair
+  drains to zero; each key ends with `derive_pin_hash`'s eight hex, the repeat's with `.2` while the first
+  stands unruled.
   Red when: a repeated paragraph cannot be ruled.
 - **AC9** — When `python reuse_entries.py --fixture --plant convention-part` runs, check 3 names the
   part with `D:conventions` absent and is silent with it.
   Red when: the staged probe cannot fail.
-- **AC10** — When `git grep -n "gov:planted-word" -- tools` runs, it prints nothing; with record 171 planted
-  in a scratch clone, `python annotations.py check` prints `span: not built — hybrid loses`.
-  Red when: a tracked file spells a plant word, or the leg's arm set is undefined on `lose`.
-- **AC11** — When `python annotations.py --fixture --plant citation-shapes` runs `check --only resolve`,
-  a glob, a `<placeholder>`, a `:12` tail, a trailing period and a tracked directory each yield no finding,
-  and an id defined only as a backlog row resolves.
-  Red when: an ordinary citation shape reds, or the defined set differs from `corpus_ids`'.
-- **AC12** — When `--plant no-remote` runs the budget arm in a repository with no remote, it prints
-  `budget: unarmed —` and exits 0; `--plant banner-insert` adds a `# ----` block above and the rows keep
-  their keys.
-  Red when: a missing base grades every block or none silently, or a banner moves a key.
-- **AC13** — When `python library_views.py --fixture --plant no-readme` renders, the slug cell is bare;
-  `python policy.py get memory.library-views` prints gov's value, and
-  `grep -c "LIBRARY_VIEWS" .memory-tree.conf` prints 0.
-  Red when: a dead link renders, or the key stays in the conf.
-- **AC14** — When `python policy.py get gotchas.fields` prints gov's value,
-  `grep -c "GOTCHA_FIELDS" .memory-tree.conf` prints 0, `python -c` prints `GOTCHA_KEYS` holding `gate`, and a `kind: note` record
-  is refused naming `kind: class` alone.
-  Red when: a required field sits outside the admitted set, or the remedy names a retired prose arm.
-- **AC15** — When `python gotchas.py --report` runs, it prints the `leg-named classes` line, every class it
-  names carries `gate:` or reads `partly-gated`, and a planted class whose `gate:` leg's `tests` omits it
-  reds `--check`.
-  Red when: the population is not derived, or the two spellings disagree silently.
-- **AC16** — When `python leg_factory.py --check` runs in `tools/run-gates`, it exits 0;
-  `python -c "import json,sys; [print(r['name'], r.get('enforces')) for r in json.load(open(sys.argv[1], encoding='utf-8')) if r['name'] in sys.argv[2:]]" tools/gate-legs.json <leg>…`
-  run at the root over S32's seven legs prints `['practice.one-fact']` for `annotations`,
-  `['practice.derive']` for `record origin (stored origin against history)` and `['practice.verify']`
-  for each of the five self-test legs; and for each leg of S33 to S36
-  `grep -c "<leg>" tools/govkit/subject-pins.tsv tools/run-gates/selftest-budgets.txt tools/run-gates/foreign-prefix.gov.test.sh`
-  prints 1 or more per file.
-  Red when: a leg is hand-written, carries an `enforces` other than its unit's, or owes a meta row.
+- **AC11** — When `python annotations.py --fixture --plant defined-set` runs `check --only resolve`, an id
+  defined only as a backlog row resolves and a `missing:` citation is honoured, and
+  `grep -c "def derive_defined_ids" annotations.py` prints 0.
+  Red when: the defined set differs from `corpus_ids`'.
+- **AC12** — When `--plant banner-insert` adds a `# ----` block above, the rows keep their keys.
+  Red when: a banner moves a key.
+- **AC14** — When `python gotchas.py --check` runs over a scratch tree holding one `kind: note` record, it
+  exits non-zero, its refusal naming `kind: class` and not `No machine gate.`.
+  Red when: the remedy names prose no arm reads.
+- **AC15** — When `python gotchas.py --report` runs, it prints the `leg-named classes` line and a
+  `leg-named ungated` line per named class with no `gate:`; and over a scratch tree whose manifest tags
+  `class.x` on one leg while `x`'s `gate:` names another, `python gotchas.py --check` exits non-zero
+  naming `class.x`.
+  Red when: the population is not derived, or a mismatched tag passes `--check`.
+- **AC16** — When `grep -c "record origin selftest|\|adopt instructions selftest|" tools/run-gates/foreign-prefix.gov.test.sh`
+  runs, it prints 2; the `retrofit progress selftest` table of `tools/memory-tree/kit.toml` holds a
+  `guard` line; and `python leg_factory.py --check` in `tools/run-gates` exits 0.
+  Red when: a self-test leg owes its `WHOLE_RUN` row or the retrofit leg its guard.
 - **AC17** — When `grep -n "Shared seams" tools/codebase-map/gen_map.py tools/codebase-map/INVENTORY-DERIVATION.md`
   runs, it prints no instruction to write that prose; an edited map README survives `gen_map.py --write`
   with the `authored` line.
   Red when: an instruction to write refused prose remains, or authored bytes are overwritten.
-- **AC18** — When `python dossier_move.py --fixture --plant fail-third` fails the stub on its third
-  `propose` and `apply` runs again, no proposal is filed twice.
-  Red when: a re-run after a partial failure duplicates a proposal.
-- **AC19** — When
-  `grep -c "rank_harness\|replay-phrases" memory/project/encoding-posture-sites.txt tools/codebase-map/kit.toml` runs at this pass's tip, it prints 0 for each.
-  Red when: a reader of a deleted file remains.
 - **AC20** — When `grep -c "LEG_MANIFEST" house_index.py` runs in `tools/codebase-map`, it prints 0, and
   `python gotchas.py --leg-names` in `tools/memory-tree` prints the manifest's leg names;
-  `python house_index.py --slot` over a 9 KiB `## Matches` section prints at most 2 KiB and `… <n> more`;
-  and `python policy.py get reuse.house-index-dirs` prints a value.
+  `python house_index.py --fixture --plant slot` over a 9 KiB `## Matches` section prints at most 2 KiB
+  (PINNED, S45) and `… <n> more`; and `python policy.py get <key> --explain` exits 0 for `reuse.house-index-dirs`,
+  `memory.library-views` and `gotchas.fields`, each stderr line `policy: <key> · default · <reason>` (§8 F8, F12).
   Red when: the index re-reads the manifest, copies agent text uncapped, or keeps conf keys.
-- **AC21** — When `python gov_code.py where ""` runs, it exits 2; `show Run` over the `x.go` plant prints
-  the floor's line and `where`'s hits.
-  Red when: an empty word matches every line, or a bare name answers a false `none`.
-- **AC22** — When `python code_enrich.py --fixture` reads a `#` line inside a heredoc above a function, it
-  is no purpose; the ctags plant's `Makefile` rule is listed or its file is listed under `none`.
-  Red when: a string reads as a header, or an extensionless file degrades silently.
-- **AC23** — When the hook's fixture pipes a pathless Grep payload over a 200-file tree, the launcher call
-  carries at most 50 paths on stdin and the pushed list holds only the emitted paths; `python -c` calls
-  `derive_read_paths("git show HEAD:a.py")` and gets `a.py`, and `python runlog.py read-paths` given that
-  command on stdin prints `a.py`.
-  Red when: argv grows with the tree, or the two counters read reads two ways.
-- **AC24** — When `splice_region` is called with a body holding the open marker line, it raises naming
+- **AC21** — When `show Run` runs over the `x.go` plant of `gov_code.py`, it prints the floor's line and
+  `where`'s hits.
+  Red when: a bare name answers a false `none`.
+- **AC22** — When `python code_enrich.py --fixture --plant heredoc` reads a `#` line inside a heredoc above
+  a function, it is no purpose.
+  Red when: a string reads as a header.
+- **AC23** — When `node tools/hooks/annotations-read.js` is piped a Grep payload with no `path` and a
+  `cwd` of a fixture repository holding one note, it pushes that note; `python -c` calls
+  `derive_read_paths("git show HEAD:a.py")` and gets `a.py`, and `python runlog.py read-paths` given
+  that command on stdin prints `a.py`.
+  Red when: a pathless Grep pushes nothing, or the two counters read reads two ways.
+- **AC24** — When `set_region` is called with a body holding the open marker line, it raises naming
   the body line, in the canonical and in each copy the parity discovery finds.
   Red when: a body can write its own marker.
 - **AC25** — When `python retrofit_progress.py --fixture --plant rename` renames a file holding three rows,
@@ -427,12 +358,14 @@ output.
 
 ## 7. Gates
 
-`policy check` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `foreign-prefix parity (every self-test at three prefixes)` · `every held leg is budgeted, every budget row resolves` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `encoding posture (text IO names its encoding)` · `drift-audit selftest` · `playbook render selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `marker contracts` · `gotchas selftest` · `kit/dogfood doc parity` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spawn-guard self-test` · `format-guard self-test` · `hook destinations self-test` · `pre-push run-log line` · `review-join self-test` · `run-gates run-log line` · `runlog selftest` · `scratch-guard self-test` · `straggler-guard arms` · `tier2-review self-test` · `transition-audit arms` · `unattended-build self-test` · `verifier fan-out self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`policy check` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `annotations-read self-test` · `recall floor` · `recall floor arms` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `foreign-prefix parity (every self-test at three prefixes)` · `every held leg is budgeted, every budget row resolves` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `codebase-map adopter e2e` · `encoding posture (text IO names its encoding)` · `playbook render selftest` · `python resolver (behaviour + inline parity + idiom ban)` · `marker contracts` · `gotchas selftest` · `kit/dogfood doc parity` · `kit version markers` · `kit epoch (shipped bytes move, the version moves)` · `spawn-guard self-test` · `drift-audit selftest` · `format-guard self-test` · `hook destinations self-test` · `pre-push run-log line` · `review-join self-test` · `run-gates run-log line` · `runlog selftest` · `scratch-guard self-test` · `straggler-guard arms` · `tier2-review self-test` · `transition-audit arms` · `unattended-build self-test` · `verifier fan-out self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/memory-tree/annotations.py · covers AC10 AC11 AC12 · the `citation-shapes`, `no-remote` and `banner-insert` plants, the failing case staged by the rev-1 cut and ordinal key · none
-New arm: tools/playbook/adopt_instructions.py · covers AC6 AC7 AC8 · the `rule-drop`, `stale-copy`, `ignored-file`, `marker-body` and `repeat-under-refuse` plants, the failing case a captured marker-bearing body · none
-New arm: tools/memory-tree/marker-contract.test.sh · covers AC24 · the marker-bearing body case, the failing case a `splice_region` that writes it · none
-New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PARITY_ROWS` row, staged by one byte changed in `adopt_instructions.py`'s copy · that suite's assertion count, raised by the row
+New arm: tools/memory-tree/annotations.py · covers AC11 AC12 · the `defined-set` and `banner-insert` plants, the failing case staged by the rev-1 defined set and anchor · none
+New arm: tools/playbook/adopt_instructions.py · covers AC7 AC8 · the `stale-copy`, `ignored-file`, `marker-body` and `repeat-under-refuse` plants, the failing case a captured marker-bearing body · none
+New arm: tools/memory-tree/marker-contract.test.sh · covers AC24 · the marker-bearing body case, the failing case a `set_region` that writes it · none
+New arm: tools/memory-tree/gotchas.py · covers AC15 · the `class-tag` arm, the failing case a `class.x` tag on a leg `x`'s `gate:` does not name · none
+New arm: tools/hooks/annotations-read.test.sh · covers AC23 · the pathless-Grep payload, the failing case staged by `readCallPaths` skipping it · that suite's assertion count, raised by the arm
+New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PARITY_ROWS` row, staged by one byte changed in `instruction_units.py`'s copy · that suite's assertion count, raised by the row
 
 ## 8. Open questions
 
@@ -458,6 +391,38 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
   import the rule admits only as a graded declaration, where a verb needs none. RESOLVED (agent,
   2026-10-28, delegated): (a), rung 1 for S17, TOOL-dGroundRules-1 §4's inline carry, and rung 3 for
   S42 and S51, the option needing no admitted edge. widens: none · relaxes: none
+- **F5 — How do S7's three restored duplicate ids meet the shrink-only `row-duplicates` ledger
+  TOOL-dWitnessedBar-17 S1 made their pin?** Options: (a) `ratchet.py widen row-duplicates` with one
+  reason record naming F2, the ledger's one admitted raise under `retrofit.widen`'s default
+  `record-reason`; (b) restore the moved rows only and keep the re-keyed ids, which leaves R33's revision
+  suffix on duplicates. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) · pick: (a) ·
+  admitted-by: principle.p18 — F2's restoration whole, through the door the ledger names. widens:
+  `row-duplicates` · relaxes: none
+- **F6 — Does S31 red a `gate:` leg whose `tests` lacks `class.<name>` (D1)?** Options: (a) narrow S31
+  to a tag naming another leg, asking for the tags; (b) tag every gated class in each `tools/*/kit.toml`. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) · pick: (a) · admitted-by: principle.p18 — no reader
+  needs the tags yet. widens: none · relaxes: none
+- **F7 — Is "carries `gate:` or reads `partly-gated`" a red (D2)?** Options: (a) a `--report` observation;
+  (b) a `--check` red writing `gate:` into records. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) · pick: (a) · admitted-by:
+  principle.p18 — a `gate:` needs a leg refusing the plant, no field write. widens: none · relaxes: none
+- **F8 — What do the house-index keys read on gov (D3)?** Options: (a) the catalogue default `[]`, AC20
+  reading the `default` source; (b) gov sets a listing. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) · pick: (a) ·
+  admitted-by: principle.p18 — gov's conf sets neither, so (b) adds sections unasked. widens: none · relaxes: none
+- **F9 — How is a list key read (D4)?** Options: (a) `many=True` on each kit's `read_policy_value`; (b)
+  `get --json`, re-typing every scalar answer; (c) a second reader per kit. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) > (c)
+  · pick: (a) · admitted-by: principle.p18 — one reader, scalar callers unmoved. widens: none · relaxes: none
+- **F10 — What counts the ordinal (D5)?** Options: (a) the free ordinals over the unruled occurrences;
+  (b) position among the unruled, which re-deals a ruled key. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) · pick: (a) ·
+  admitted-by: principle.p18 — the one rule fixed in either ruling order. widens: none · relaxes: none
+- **F11 — How is AC23's pathless Grep observed (D6)?** Options: (a) a hook probe and a `New arm:` in its
+  suite; (b) the probe alone. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) · pick: (a) · admitted-by:
+  principle.p18 — the arm keeps the skip from returning. widens: none · relaxes: none
+- **F12 — How do S26 and S27 land, gov's value being the owner's (E1)?** `tools/hooks/scratch-guard.js`
+  refuses the write; `policy-file.guard` reads `owner-only`. Options: (a) hold them but their catalogue
+  rows, which `set` needs; (b) the owner sets both pre-merge; (c) a conf fallback; (d) gov's value as the
+  default. RESOLVED (agent, 2026-12-13, delegated): options: (a) > (b) > (c) > (d) · pick: (a) · admitted-by:
+  principle.p18 — (b) needs an owner turn, F3 vetoes (c), (d) turns adopters' views on. The ask, two
+  `tools/loop/policy_edit.py` `set` lines then the conf-line deletions, goes to
+  `memory/builds/dLinkedLibrary/BACKLOG.md` at the merge. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -472,16 +437,56 @@ New arm: tools/lib/resolve-python.test.sh · covers AC8 · the `pin_hash_py` `PA
   names and AC16 reads; and S17, S42 and S51 reach other kits by an inline parity copy and two
   subprocess verbs.
 - rev-4 · 2026-12-03 · §2 S40 · §4 Evidence · §6 AC16 · §7 · the leg line names `spawn-guard self-test` for `agent-cap self-test`, the leg TOOL-dBoundRoles-25 renamed when it retired `agent-cap.js`, and that leg's guard `tools/workflows/replay_scorer.py` is met; the encoding-posture rows are cited by their ledger keys, not by line; AC16's probe passes the manifest path as an argument, not inside the `-c` text, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
+- rev-5 · 2026-12-06 · §2 S25 · §3 Edges · §4 Files touched · §6 AC13 · D2: S25 is retired as moved to
+  TOOL-dLinkedLibrary-5's S3, AC13 drops its bare-slug probe, and the edge from unit 5 and the
+  `library_views.py` line name S26 alone; no other item renumbered, by the brief
+  2026-12-06-prompt-TOOL-dLinkedLibrary-5-divergence-brief.
+- rev-6 · 2026-12-07 · §3 Edges · the Edges block gains the bullet mirroring TOOL-dLinkedLibrary-107;
+  no S-item moved, their re-alignment owed when this unit is next, by the brief
+  2026-12-07-prompt-TOOL-dLinkedLibrary-107-edge-brief, item E3.
+- rev-7 · 2026-12-07 · §3 Edges · the edge from TOOL-dLinkedLibrary-107 names its stamp and empty-line
+  skip alone: that unit no longer puts the `budget` arm on the bar, so S23 reads no bar case from it;
+  no S-item moved, by TOOL-dLinkedLibrary-107's rev-3 and the brief
+  2026-12-07-prompt-TOOL-dLinkedLibrary-107-divergence-brief, item R1 · section 7 · the leg line gains
+  `annotations-read self-test`, the leg unit 7 landed, whose guard names `tools/memory-tree/annotations.py`, by
+  the main loop.
+- rev-8 · 2026-12-08 · section 2 S33 · section 3 Edges · S33 no longer lands TOOL-dLinkedLibrary-9's
+  dossier claim, check-leg chunk or pin, budget and ceiling rows, which that unit's S4 now lands
+  (its rev-6, section 8 F5), and keeps the selftest leg's `WHOLE_RUN` row; the edge from unit 9 says
+  so; by TOOL-dLinkedLibrary-9's rev-6 and the brief 2026-12-08-prompt-TOOL-dLinkedLibrary-9-revision-brief,
+  items D1 and D3. S32's sentence that S33 edits those declarations, and the S33 cites on the
+  `tools/memory-tree/kit.toml` and dossier lines of section 4 Files touched, are owed to this unit's
+  next revision.
+- rev-9 · 2026-12-13 · sections 1, 2, 3 Edges, 4, 5, 6, 7, 8 F5 added and resolved, 9, 10 · every S row
+  checked at `4f18f76e3`, by the brief 2026-12-13-prompt-TOOL-dLinkedLibrary-52-rev9-brief. B1: S4, S5,
+  S9 to S12, S19, S20, S22, S23, S28, S32, S36, S39 to S41, S43, S46 and S49 dropped as HELD, each naming the
+  unit and commit holding it; S3, S6, S7, S13, S15, S24, S34, S35, S44, S45, S47 and S50 narrowed; S14,
+  S17, S21, S37, S48, S51 and S52 re-cited to the names the tree holds (`check_marker_line`,
+  `derive_paragraph_key`, `set_region`); the ACs of the held rows, AC2, AC5, AC6, AC10, AC18 and AC19, removed, the rest keeping their numbers;
+  rev-8's owed S32 and Files-touched cites settled by S32's drop. B2: the open rows fit under the
+  ceiling, so no split fork; the size falls with the drops. B3: no open row edits a line
+  `memory/project/dead-path-waivers.txt` keys, said in section 4 Files touched. B4: no clause waited on
+  TOOL-dLinkedLibrary-57 or -58. Retirement is no live fork, rows remaining. Edges: each bullet re-worded
+  to the rows still open, no mirror moved.
+- rev-10 · 2026-12-13 · sections 1, 2, 4 to 7, 8 F6 to F11 added and resolved, 9 · by the brief
+  2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence-brief, D1 to D6: D1 S31 narrowed (F6); D2 S30 an
+  observation (F7); D3 S44's docs in section 4, AC20 reading `default` (F8); D4 `many=True` (F9); D5
+  S16's ordinal (F10); D6 AC23's probe and arm (F11). The held rows folded into one bullet first; it
+  fits the ceiling, no split. S7, S8, AC4 and the asks are the main loop's (section 4).
+- rev-11 · 2026-12-13 · sections 1, 2, 4 to 6, 8 F12 added and resolved, 9 · by the brief
+  2026-12-13-prompt-TOOL-dLinkedLibrary-52-divergence2-brief, E1: S26 and S27 held but their catalogue rows;
+  AC13 removed; AC14 S29's half; S44 owns `many=True`; section 4 drops the policy files, `.memory-tree.conf`,
+  its example, `library_views.py`, `gen_build_index.py` and `tree_lib.py`.
 
 ## 10. Reuse audit
 
-Every item extends the seam its finding names: `derive_kappa`'s module, `derive_decision_rows`,
-`read_trailer_edges`, `corpus_ids.walk` through `gotchas.load_defined_ids` (`tools/memory-tree/gotchas.py:162`),
-`derive_pin_hash`, `resolve_compare_base` (`tools/lib/compare_base.py:16`), `carry_renames`, the leg
-factory, `read_policy_value`, `load_leg_names` (`tools/memory-tree/gotchas.py:191`), `extract_comment_spans`,
-`_derive_program` and `_derive_segment` (`tools/runlog/extract.py:479`, :506) and `splice_region`; no item
-mints a second implementation of any. `python tools/codebase-map/reuse_lookup.py "read the paths a shell
-command reads"` ranked `read`, `read_text`, `read_conf` and `read_journal`, none a shell-read classifier,
-so no existing seam fits S51's function beyond runlog's segment classifier it extends.
+Every open item extends the seam its finding names: `derive_kappa`'s module and its `derive_settled`,
+`read_trailer_edges`, `corpus_ids.walk` through `tools/memory-tree/gotchas.py#load_defined_ids`,
+`derive_pin_hash`, the region writer `set_region`, `carry_renames`, the leg factory, `ratchet.py widen`,
+`read_policy_value`, `tools/memory-tree/gotchas.py#load_leg_names`, `extract_comment_spans`, and
+`_derive_program` and `_derive_segment` (§4 Evidence); no item mints a second
+implementation of any. No existing seam fits S51's function beyond runlog's segment classifier it
+extends: the hook's `scanShellPaths` is the second reading S51 removes. The reuse scout ran for no unit
+here (`task:reuse`: not searched).
 
 Recall terms used: `python tools/memory-recall/query.py "how is a promoted spec-audit finding repaired by a unit placed after the unit it repairs" --terms "spec-audit promoted finding repairs order rescope add batch minors disjoint write set"`

@@ -121,6 +121,7 @@ prints the line each signature was read from, and that column is the only defenc
 """
 from __future__ import annotations
 
+import glob
 import os
 import re
 import subprocess
@@ -732,9 +733,11 @@ FAMILIES_SUFFIX = ".families.txt"
 
 
 def read_decision_ids(root: str, m: str) -> str:
-    """The decision log's text, or '' when the tree keeps none — every join below reads it once."""
-    p = os.path.join(root, m, "DECISIONS.md")
-    return read(p) if os.path.isfile(p) else ""
+    """The decision log's text with its rotated archives' after it, or '' when the tree keeps none — every join
+    below reads it once. A rotation moves rows byte-identical to `archive/DECISIONS.<date>.md`, and a ceiling
+    a moved row raised stays recorded there (TOOL-dLinkedLibrary-1's routing)."""
+    paths = [os.path.join(root, m, "DECISIONS.md")] + sorted(glob.glob(os.path.join(root, m, "archive", "DECISIONS.*.md")))
+    return "".join(read(p) for p in paths if os.path.isfile(p))
 
 
 def check_id_carried(ident: str, log: str) -> bool:
@@ -1684,6 +1687,11 @@ def cmd_selftest() -> int:
         arm("AC4: a ceiling naming an id the decision log does not carry reds naming the token's id",
             f"REFUSAL_CEILINGS token for {BG} names TOOL-tBudget-9, which no memory/DECISIONS.md row "
             "carries", lambda: cmd_check(tb4, cb4))
+        tb4r, cb4r = build_budget_tree("b4r", f"{BG}:2:2026-10-12:TOOL-tBudget-9")
+        _w(os.path.join(tb4r, "memory", "archive", "DECISIONS.2026-10-13.md"),
+           "# archive\n\n- TOOL-tBudget-9 · rotated\n")
+        arm("...and a ceiling whose id a rotated archive carries is carried", "[rc=0]",
+            lambda: 0 if "names TOOL-tBudget-9" not in run_check_text(tb4r, cb4r) else 1)
         tb4b, cb4b = build_budget_tree("b4b", f"{BG}:2:2026-10-12:TOOL-tBudget-12")
         arm("...and an id carried only as a prefix of a longer one is not carried", "[rc=0]",
             lambda: 0 if "names TOOL-tBudget-12" not in run_check_text(tb4b, cb4b)
