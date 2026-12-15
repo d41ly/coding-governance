@@ -376,10 +376,14 @@ def run_case_question(value):
 def run_case_question_no_policy():
     """AC4: the policy kit hidden from the roles kit: ask prints owner-question's refusal, exits 2, posts nothing."""
     with build_world("question-no-policy", render_policy()) as w:
-        roles = w.top / "kits" / "roles"   # the roles kit and the memory-tree kit it reads, and no policy kit beside
-        for home, anchor in (("roles", "handoff.py"), ("memory-tree", "id_grammar.py")):
-            shutil.copytree(launch.resolve_kit_dir(home, anchor, HERE), w.top / "kits" / home,
-                            ignore=shutil.ignore_patterns("__pycache__"))
+        # the roles kit and the memory-tree kit it reads, and no policy kit beside: each copy keeps its
+        # resolved directory's own name, so no kit directory is spelled here
+        homes = [launch.resolve_kit_dir(home, anchor, HERE)
+                 for home, anchor in (("roles", "handoff.py"), ("memory-tree", "id_grammar.py"))]
+        kits = w.top / "kits"
+        for src in homes:
+            shutil.copytree(src, kits / src.name, ignore=shutil.ignore_patterns("__pycache__"))
+        roles = kits / homes[0].name
         real = launch.resolve_kit_dir
 
         def resolve_hidden_kit(home, anchor, here):

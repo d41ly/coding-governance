@@ -73,3 +73,14 @@ Owed at the close, by the main loop:
   `driver populations`, `scratch-guard self-test`, `tier2-review self-test`, `recall floor`, `recall floor
   arms`, `runtime selftest` and `runtime points registry`, plus the docs leg over the re-hashed `--mail`
   usage anchor in `help/loop.md`.
+
+Fix pass, base `6d9c7e5b`, on 2026-12-15. <!-- PINNED 2026-12-15 -->
+
+- The pass legs over `1db0851f7..810fb819a` redded `install-prefix (shipped surface)` on one spelling in
+  `run_case_question_no_policy`: the roles kit's directory typed after `"kits"` in a path join. The case now copies
+  each kit to the name of the directory `resolve_kit_dir` returned, and points the hidden resolver at the copy of
+  the first one. Nothing else in the case changed.
+- `bash tools/check-install-prefix.sh --offenders` printed 0 rows for `owner_fixture.py`. DERIVED
+- `python tools/runtime/owner_fixture.py --case question-no-policy` printed `ok` on its AC4 check and `PASS — 0
+  failed`, exit 0. DERIVED
+- Owed at the close: the `install-prefix (shipped surface)` leg itself, run by the main loop.
