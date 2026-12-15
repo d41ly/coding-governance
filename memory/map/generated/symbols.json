@@ -20708,6 +20708,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "extractResetUtc",
+      "kind": "function",
+      "file": "tools/unattended/stall-recorder.js"
+    },
+    {
       "id": "extractRouteUnits",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -36023,11 +36028,6 @@
       "file": "tools/unattended/stall-recorder.test.sh"
     },
     {
-      "id": "read_stall_reset",
-      "kind": "function",
-      "file": "tools/runtime/supervise.py"
-    },
-    {
       "id": "read_stand_ins",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
@@ -51116,6 +51116,11 @@
       "id": "run_stale_slot_plant",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "run_stall_recorder",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "run_start",

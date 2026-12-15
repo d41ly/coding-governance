@@ -19,7 +19,10 @@
  * written. A bound run gets ONE journal line in the runtime producer's `runlog/runtime.log`, through
  * the runtime kit's writer CLI (TOOL-dWellOiledMachine-34 S7), never parsed or spelled here:
  *
- *   python journal.py write stall session=<id> slug=<slug> error=<error-class-or-unknown>
+ *   python journal.py write stall session=<id> slug=<slug> error=<error-class-or-unknown> reset=<utc|none>
+ *
+ * `reset` is `extractResetUtc`'s, the limit's reset the supervisor's limit hold reads off this line
+ * (TOOL-dWellOiledMachine-65); the line carries a class and an instant, never payload text.
  *
  * `--liveness` prints the slug's last such line as `last-stall:`, read back through `journal.py read`.
  * The old sidecar `<git-dir>/unattended/stall.<slug>.log` is retired as a write home.
@@ -44,8 +47,8 @@ const lease = require(path.join(__dirname, 'run-lease.js'))
 const JOURNAL = path.join(__dirname, '..', 'runtime', 'journal.py')
 
 /** -> true when the runtime journal took one `stall` line; dispatch.js's writeHookFailure's launcher order. */
-function writeStallLine(root, sessionId, slug, cls) {
-  const args = [JOURNAL, 'write', 'stall', `session=${sessionId}`, `slug=${slug}`, `error=${cls}`]
+function writeStallLine(root, sessionId, slug, cls, reset) {
+  const args = [JOURNAL, 'write', 'stall', `session=${sessionId}`, `slug=${slug}`, `error=${cls}`, `reset=${reset}`]
   for (const py of [process.env.GOV_PYTHON, 'python3', 'python', 'py'].filter(Boolean)) {
     const r = spawnSync(py, args, { cwd: root, encoding: 'utf8', timeout: 20000, windowsHide: true })
     if (!r.error && (r.status === 0 || r.status === 2)) return r.status === 0
@@ -55,6 +58,7 @@ function writeStallLine(root, sessionId, slug, cls) {
 
 const KIT_STALL_RECORDER_VERSION = '1.0'
 const CLASS_UNKNOWN = 'unknown'
+const RESET_NONE = 'none'
 
 /**
  * The payload's `error` when it is a non-empty string, its whitespace folded to `-` so the class
@@ -64,6 +68,21 @@ function extractErrorClass(data) {
   const e = data && data.error
   if (typeof e !== 'string' || !e.trim()) return CLASS_UNKNOWN
   return e.trim().replace(/\s+/g, '-')
+}
+
+/**
+ * TOOL-dWellOiledMachine-65 S1: the limit's reset as a UTC instant, `2026-10-27T09:00:00Z`, where the payload's
+ * `quotaLimits.status` reads `rejected` and its `resetsAt` is epoch seconds (the shape the runlog kit's
+ * transcript reader reads); `none` otherwise. The one parser of the payload's reset: the supervisor's limit
+ * hold reads it off the journal line.
+ */
+function extractResetUtc(data) {
+  const q = data && data.quotaLimits
+  if (!q || typeof q !== 'object' || q.status !== 'rejected') return RESET_NONE
+  const at = q.resetsAt
+  if (typeof at !== 'number' || !Number.isFinite(at)) return RESET_NONE
+  const d = new Date(at * 1000)
+  return Number.isNaN(d.getTime()) ? RESET_NONE : lease.renderUtc(d)
 }
 
 function main() {
@@ -85,10 +104,11 @@ function main() {
     if (!memoryRoot) process.exit(0)
     const leases = lease.resolveLease(repo.root, memoryRoot, sessionId)
     const cls = extractErrorClass(data)
+    const reset = extractResetUtc(data)
     // Two records claiming one session cannot come from the driver; a hand-edited tree that
     // produces them is recorded under each, the way stop-guard.js reads them all.
     for (const l of leases) {
-      if (!writeStallLine(repo.root, sessionId, l.slug, cls)) {
+      if (!writeStallLine(repo.root, sessionId, l.slug, cls, reset)) {
         process.stderr.write(`stall-recorder: journal-unwritten — ${JOURNAL} took no stall line for ${l.slug}; ` +
           'the stall is not recorded, and this hook cannot block.\n')
       }
@@ -100,4 +120,4 @@ function main() {
 }
 
 if (require.main === module) main()
-module.exports = { extractErrorClass, main, KIT_STALL_RECORDER_VERSION, CLASS_UNKNOWN }
+module.exports = { extractErrorClass, extractResetUtc, main, KIT_STALL_RECORDER_VERSION, CLASS_UNKNOWN, RESET_NONE }

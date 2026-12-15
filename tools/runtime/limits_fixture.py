@@ -9,8 +9,9 @@ items' one: a bare remote and the clones `a` and `b` under %TEMP% with short nam
 unattended conf with `RUN_CLAIMS` on, the build `fxLimit` committed with a running run-state file and its build lease
 held by tag `a` as session `o48-s1`. The policy plants `runtime.hold-ceiling` and `runtime.act-ceiling` at 0.0003
 hours, `runtime.restarts` at 3 and `runtime.agents-in-flight` at 6. This fixture adds a `bin` first on PATH holding a
-stub `claude`, which writes a StopFailure limit line into `<git-dir>/unattended/stall.fxLimit.log` in the shape the
-supervisor's limit hold reads (`resetsAt` a week ahead, a weekly limit) or sleeps, and stub `schtasks` and `crontab`
+stub `claude`, which plants a limit by handing a StopFailure payload (`resetsAt` a week ahead, a weekly limit) to the
+unattended kit's stall recorder, whose `stall` journal line the supervisor's limit hold reads
+(`supervise.run_stall_recorder`, TOOL-dWellOiledMachine-65 S3), or sleeps, and stub `schtasks` and `crontab`
 reading the node tick registered. The supervisor runs in this process as node `a`, one `run_beat` at a time, with its
 relaunches capped at 0 and, in every case but `invalid-input`, its position answered by nothing; the wait sweep runs
 in this process too, and the node tick and the unattended driver as processes. Every verb's last line and exit is
@@ -31,7 +32,8 @@ The build is `fxLimit` and its unit `TOOL-fxLimit-1`, not the spec's `fx` and `T
 two-letter slug. AC8's crash loop is three starts planted in the build's `.starts` list within the hour and a fourth
 started by the tick and killed, so the next tick's start is the fourth restart.
 
-WHAT IT DOES NOT CHECK: a real limit line from a harness, which the stub writes in the reader's shape; a second
+WHAT IT DOES NOT CHECK: a real StopFailure payload from a harness, which the stub hands the recorder in the shape
+its `extractResetUtc` reads; a second
 node's clock, since both clones share this one; and a supervisor beating on its own, since each beat is called.
 """
 from __future__ import annotations
@@ -74,20 +76,16 @@ LIMIT = 6
 CASE_BOUND_S = 1800
 VERB_BOUND_S = 600
 NESTED_BOUND_S = 60
-STUB = r'''import json, os, pathlib, subprocess, sys, time
+STUB = r'''import json, os, pathlib, sys, time
 top = pathlib.Path(__file__).parent
 with open(top / "stub.log", "a", encoding="utf-8") as fh:
     fh.write(json.dumps({"pid": os.getpid(), "argv": sys.argv[1:]}) + "\n")
 mode = sys.argv[1] if sys.argv[1:2] in (["limit"], ["sleep"]) else "exit"
-if mode == "limit":   # the StopFailure line the supervisor's limit hold reads, a weekly limit a week ahead
-    git_dir = pathlib.Path(subprocess.run(["git", "rev-parse", "--absolute-git-dir"], capture_output=True,
-                                          text=True).stdout.strip())  # the git dir's unattended/ sidecar, not a kit path
-    stall = git_dir / "unattended" / ("stall.%s.log" % sys.argv[2])
-    stall.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"quotaLimits": {"status": "rejected", "rateLimitType": "seven_day", "resetsAt": int(time.time()) + 7 * 86400}}
-    with open(stall, "a", encoding="utf-8") as fh:
-        fh.write("%s %s StopFailure %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                             os.environ.get("CLAUDE_CODE_SESSION_ID") or "fx-s", json.dumps(payload)))
+if mode == "limit":   # `limit <kit dir> <session>`: a weekly limit a week ahead, through the stall recorder
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, sys.argv[2])
+    import supervise
+    supervise.run_stall_recorder(os.getcwd(), sys.argv[3], time.time() + 7 * 86400, "seven_day")
 elif mode == "sleep":
     time.sleep(600)
 '''
@@ -189,7 +187,7 @@ class LimitWorld(lifecycle_fixture.LifeWorld):
     def run_hold_past_ceiling(self):
         """The limit planted by the stub, one beat holding it as a declared wait, then a sweep past its ceiling ->
         (the beat's output, the sweep's output)."""
-        self.run_stub("limit", FX)
+        self.run_stub("limit", str(HERE), owner_fixture.SID)
         _rc, beat = self.run_beat(self.build_supervisor())
         time.sleep(PAST_S)
         _rc, sweep = self.run_sweep()

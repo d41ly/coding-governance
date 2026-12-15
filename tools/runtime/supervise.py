@@ -32,8 +32,8 @@ first read saw, kills every act session it launched through `reap.py --kill`, jo
 `witness=void` where `act_binding.run_reconcile` found an agent its harness declares no spawn for, its
 act record through `act.write_act_record`, the `shared_rows` its JSON result returns committed alone (S10), and a
 relaunch where it exited non-zero, as an error or at `--max-turns` (S5). Then the owner's controls: a `held` lease
-launches nothing; neither does a limit hold (S9), the newest stall line whose payload's `quotaLimits` reads
-`rejected` with a `resetsAt` still ahead, journaled `limit-hold` once per reset and written to the node's plan
+launches nothing; neither does a limit hold (S9), the slug's last `stall` journal line whose `reset`, the stall
+recorder's (TOOL-dWellOiledMachine-65), is still ahead, journaled `limit-hold` once per reset and written to the node's plan
 ledger as the act harness's pool read at 0 hours until the reset (TOOL-dWellOiledMachine-53 S8), and declared once
 as the wait `limit-hold <act> <slug>` (TOOL-dWellOiledMachine-47 S1, `waits.declare_wait`, `on` `-`), its deadline
 `runtime.hold-ceiling` hours read by the policy kit's `get`, a refusal taking the catalogue default 6 with its line
@@ -224,29 +224,6 @@ def run_tree_kill(pid):
                 os.kill(int(pid), signal.SIGKILL)
     except (OSError, subprocess.SubprocessError, ValueError):
         pass
-
-
-def read_stall_reset(line):
-    """S9: the reset of a stall line `<utc> <session> <error class> <payload JSON>` as a UTC instant, where the
-    payload's `quotaLimits.status` reads `rejected` and its `resetsAt` is epoch seconds (the shape
-    `extract.py#_scan_assistant` reads); else None, which holds nothing."""
-    parts = str(line).rstrip("\r\n").split(" ", 3)
-    if len(parts) < 4:
-        return None
-    try:
-        payload = json.loads(parts[3])
-    except ValueError:
-        return None
-    quota = payload.get("quotaLimits") if isinstance(payload, dict) else None
-    if not (isinstance(quota, dict) and quota.get("status") == "rejected"):
-        return None
-    at = quota.get("resetsAt")
-    if isinstance(at, bool) or not isinstance(at, (int, float)):
-        return None
-    try:
-        return datetime.datetime.fromtimestamp(at, datetime.timezone.utc)
-    except (OverflowError, OSError, ValueError):
-        return None
 
 
 # ------------------------------------------------------------------------------------------ command adapters
@@ -807,34 +784,30 @@ class Supervisor:
         return 3
 
     def check_limit_hold(self) -> bool:
-        """S9: True while the newest stall line naming a rejected limit resets ahead of now."""
-        rc, git_dir = run_git(self.repo, "rev-parse", "--absolute-git-dir")
-        git_dir_path = pathlib.Path(git_dir)  # the git dir's unattended/ sidecar, not a kit path
+        """S9: True while the slug's last stall journal line, `journal.py read --class stall --key slug=<slug>
+        --last 1`'s, carries a `reset` ahead of now: the stall recorder's `extractResetUtc`, the one parser of the
+        StopFailure payload (TOOL-dWellOiledMachine-65 S2). `reset=none`, or a line with no `reset`, holds nothing
+        and waits for the next stall line rather than invent an instant."""
+        last = (self.read_journal_fields("stall") or [{}])[-1]
         try:
-            lines = (git_dir_path / "unattended" / f"stall.{self.slug}.log").read_text(
-                encoding="utf-8", errors="replace").splitlines() if not rc else []
-        except OSError:
-            lines = []
-        now = datetime.datetime.now(datetime.timezone.utc)
-        for line in reversed(lines):
-            reset = read_stall_reset(line)
-            if reset is None:
-                continue
-            if reset <= now:
-                self.set_limit_hold_closed()
-                return False
-            if reset != self.held_reset:
-                self.held_reset = reset
-                session = line.split(" ")[1] if len(line.split(" ")) > 1 else ""
-                owner = next((n for n, a in self.acts.items()
-                              if (act.read_act(n, a["ws"]) or {}).get("session") == session), None)
-                self.write_line("limit-hold", act=owner, session=session, reset=reset.strftime("%Y-%m-%dT%H:%M:%SZ"))
-                self.write_limit_reading(reset)
-                self.write_limit_hold(owner)
-            print(f"{SAY} — {self.slug} · limit hold until {reset:%Y-%m-%dT%H:%M:%SZ} · nothing launched", flush=True)
-            return True
-        self.set_limit_hold_closed()
-        return False
+            reset = datetime.datetime.strptime(last.get("reset", ""), "%Y-%m-%dT%H:%M:%SZ").replace(
+                tzinfo=datetime.timezone.utc)
+        except ValueError:   # `none`, absent, or not the recorder's instant
+            reset = None
+        if reset is None or reset <= datetime.datetime.now(datetime.timezone.utc):
+            self.set_limit_hold_closed()
+            return False
+        if reset != self.held_reset:
+            self.held_reset = reset
+            session = last.get("session", "")
+            owner = next((n for n, a in self.acts.items()
+                          if (act.read_act(n, a["ws"]) or {}).get("session") == session), None)
+            self.write_line("limit-hold", act=owner, session=session, error=last.get("error", "unknown"),
+                            reset=reset.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            self.write_limit_reading(reset)
+            self.write_limit_hold(owner)
+        print(f"{SAY} — {self.slug} · limit hold until {reset:%Y-%m-%dT%H:%M:%SZ} · nothing launched", flush=True)
+        return True
 
     def write_limit_hold(self, owner):
         """TOOL-dWellOiledMachine-47 S1: the hold declared once as the wait `limit-hold <act> <slug>`, timed, its
@@ -1664,19 +1637,37 @@ def run_plant_relaunch(fx, value):
              (len(caps), len(log)))]
 
 
+def run_stall_recorder(repo, session, resets_at, limit="five_hour"):
+    """A StopFailure payload whose `quotaLimits` reads `rejected`, resetting at `resets_at` epoch seconds, handed to
+    the unattended kit's stall recorder in `repo` -> its process (TOOL-dWellOiledMachine-65 S3): a fixture plants
+    a limit through the recorder and its journal line, never a line of its own. `repo` binds `session` in a
+    run-state record, or the recorder writes nothing."""
+    recorder = launch.resolve_kit_dir("unattended", "stall-recorder.js", HERE) / "stall-recorder.js"
+    payload = {"session_id": session, "cwd": str(repo), "hook_event_name": "StopFailure", "error": "rate_limit",
+               "quotaLimits": {"status": "rejected", "rateLimitType": limit, "resetsAt": int(resets_at)}}
+    return subprocess.run([shutil.which("node") or "node", str(recorder)], input=json.dumps(payload), cwd=str(repo),
+                          env=dict(os.environ, GOV_PYTHON=sys.executable), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=BOUND)
+
+
 def run_plant_limit(fx):
-    """AC4: a stall line whose payload's quotaLimits reads rejected, resetting in an hour, holds the beat."""
+    """AC4: a limit stall the stall recorder journals, resetting in an hour, holds the beat, its `limit-hold` line
+    naming that reset (TOOL-dWellOiledMachine-65 AC2)."""
     fx.set_stub("hold")
-    rc, git_dir = run_git(fx.clone, "rev-parse", "--absolute-git-dir")
-    git_dir_path = pathlib.Path(git_dir)  # the git dir's unattended/ sidecar, not a kit path
-    stall = git_dir_path / "unattended" / f"stall.{FX_SLUG}.log"
-    stall.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"quotaLimits": {"status": "rejected", "rateLimitType": "five_hour", "resetsAt": int(time.time()) + 3600}}
-    stall.write_text(f"{read_utc_now()} s-1 StopFailure {json.dumps(payload)}\n", encoding="utf-8")
+    record = fx.clone / "memory" / "builds" / FX_SLUG / "RUN.md"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("# fx - run state\n\n## Run facts\nphase: RUNNING\nsession: s-1\n", encoding="utf-8")
+    at = int(time.time()) + 3600
+    rec = run_stall_recorder(fx.clone, "s-1", at)
+    reset = datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    stalls = fx.read_journal("stall")
     sup = fx.build_supervisor()
     sup.run_beat()
     holds = fx.read_journal("limit-hold")
-    return [("AC4 limit: limit-hold journaled and nothing launched", len(holds) == 1 and not fx.read_stub_log(),
+    return [("AC4 limit: the recorder journals one stall line carrying the reset",
+             [f.get("reset") for f in stalls] == [reset], (stalls, rec.returncode, rec.stderr[-300:])),
+            ("AC4 limit: limit-hold journaled naming the reset and nothing launched",
+             len(holds) == 1 and holds[0].get("reset") == reset and not fx.read_stub_log(),
              (holds, fx.read_stub_log()))]
 
 

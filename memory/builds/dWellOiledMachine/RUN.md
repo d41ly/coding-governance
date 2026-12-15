@@ -857,3 +857,11 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T17:43:22Z dispatch · item eb10684b TOOL-dWellOiledMachine-42 · reason memory/builds/dWellOiledMachine/build/2026-12-15-build-TOOL-dWellOiledMachine-42-widen-47.md
 
 2026-12-15T18:08:17Z fix-pass · item TOOL-dWellOiledMachine-42 · reason reds 0 · CONVERGED
+
+2026-12-15T18:26:19Z dispatch · item dccc6456 TOOL-dWellOiledMachine-51 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/act.py tools/runtime/kit.toml tools/runtime/spend.py tools/unattended/unattended.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-51-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-51.md tools/runtime/selftest.py tools/gate-legs.json memory/map/generated/symbols.json .lexicon.conf
+
+2026-12-15T18:34:39Z dispatch · item dccc6456 TOOL-dWellOiledMachine-65 · reason tools/runtime/limits_fixture.py tools/runtime/supervise.py tools/unattended/stall-recorder.js memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-65-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-65.md
+
+2026-12-15T18:41:13Z brief · item TOOL-dWellOiledMachine-65 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-15T18:41:44Z rescope · item add TOOL-dWellOiledMachine-990 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 51's S5 ends a build at a set spend cap through unattended.sh --exhausted <slug> --by spend-cap, a form run_exhausted lacks and whose ask spec 51 F1 names but nobody filed; TOOL-dDeclaredLoop-31 is CLOSED, so its correction is a new unit on top (M4), ordered before unit 51, closing ask TOOL-dDeclaredLoop-124
