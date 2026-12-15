@@ -62,7 +62,7 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   prints a note where it does not; the summary counts the roles per layer and per `acts-as`. Every
   role carries both, so a role file of your own that lacks them is an R2 defect on update, and the
   role factory, `core.py new role`, writes them from its `--layer` and `--acts-as` flags. The twelve
-  core roles sit at `layer.roles`; `gov-session` sits at `layer.runtime`. The expansion roles, the
+  core roles sit at `layer.roles`. The expansion roles, the
   deployer and the maintainer, have no file here: the playbook kit's layer rows register them, and
   the loop kit refuses a core item naming one.
 - `shapes` is the workflow kinds the role runs in, comma-separated, each one of the five under "The
@@ -924,7 +924,7 @@ key holds.
 | closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff | panel | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary | single | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |
-| handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer, gov-session | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | unit.orient.reader | — | — | — | — |
+| handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | unit.orient.reader | — | — | — | — |
 | bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated | — | — | — | — | — | — | — |
 | plan | agent | none | gov-planner | — | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | design | agent | none | gov-architect | — | spawn-guard.js spawn guard | any time a build's scope is inventoried or decomposed into units, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
@@ -941,7 +941,6 @@ key holds.
 | `gov-researcher` | research | none | field.input.question, field.brief.goal?, field.brief.non-goals? | reuse, verify, class, memory | true | outcome:picked\|none, candidates:list, pick:text?, reason:text |
 | `gov-reuse-scout` | reuse | none | field.input.question, field.task.in?, field.card.reuse? | reuse | true | outcome:seam\|none-fits, seam:path?, evidence:text |
 | `gov-reviewer` | closing-review | none | field.input.spec?, field.input.diff?, field.brief.goal?, field.brief.non-goals? | spec?, verify, gate, class, docs, left-shift, security, risk, portable | true | outcome:findings\|clean, findings:list |
-| `gov-session` | handoff | none | field.input.question, field.brief.goal?, field.task.todo?, field.card.route? | ids, memory | false | outcome:sent |
 | `gov-skeptic` | closing-review | none | field.input.diff?, field.input.spec? | verify, class, risk | true | outcome:judged, verdicts:list |
 | `gov-spec-writer` | spec-write | spec | field.brief.prompt, field.brief.goal, field.brief.items, field.brief.acceptance, field.brief.gates, field.brief.non-goals, field.input.spec?, field.task.reuse?, field.card.route? | yagni, reuse, core, contract, derive, one-fact, spec?, verify, gate, class, small, docs, security | true | outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text |
 | `gov-synthesizer` | closing-review | review | field.input.diff?, field.input.spec? | left-shift, risk, signal | true | outcome:reported, report:path, items:list |

@@ -1583,12 +1583,6 @@
       "source": "tools/roles/agents/gov-reviewer.agent.md"
     },
     {
-      "path": "tools/roles/agents/gov-session.agent.md",
-      "kit": "roles",
-      "role": "engine",
-      "source": "tools/roles/agents/gov-session.agent.md"
-    },
-    {
       "path": "tools/roles/agents/gov-skeptic.agent.md",
       "kit": "roles",
       "role": "engine",

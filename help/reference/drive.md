@@ -3,21 +3,14 @@
 # Drive
 
 ## `drive.start.main`
-<!-- usage: drive:drive.start.main 5be231e5 -->
-a new task from the owner; a resumed or compacted session, which re-reads its card before it acts; another harness without gov's hooks, which writes no card, so the kickoff runs by hand; a build is requested: it runs unattended by default, its committed README at BASE being the mandate; only when the owner asks to attend a build
+<!-- usage: drive:drive.start.main 264862f2 -->
+a new task from the owner; a resumed or compacted session, which re-reads its card before it acts; another harness without gov's hooks, which writes no card, so the kickoff runs by hand; a build is requested: it runs unattended by default, its committed README at BASE being the mandate; only when the owner asks to attend a build; an `intake` message read at an item boundary, framed for the role its `for:` line names
 
 ```text
 /session-kickoff
 /unattended <slug>
 /build
-```
-
-## `drive.start.gov-session`
-<!-- usage: drive:drive.start.gov-session 1d79174e -->
-a subagent's task, handed over as a prompt file
-
-```text
-python <prefix>/roles/handoff.py check <file>
+python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>
 ```
 
 ## `drive.bookkeeping.main`
@@ -36,12 +29,12 @@ a design choosing between candidates no seam decides
 python <prefix>/memory-recall/query.py "<question>" --terms "<8-14 words>"
 ```
 
-## `drive.handoff.gov-session`
-<!-- usage: drive:drive.handoff.gov-session e58717d2 -->
-work leaving this session for another
+## `drive.handoff.main`
+<!-- usage: drive:drive.handoff.main fc91ca9e -->
+work leaving this session for another; a unit's work is offered with unit_holder.py offer instead
 
 ```text
-python <prefix>/roles/handoff.py render --role <role> --build <slug>
+python <prefix>/roles/handoff.py send --to build:<slug> --build <slug> --for <role> --input question=<file>
 ```
 
 ## `drive.orient.gov-orienter`

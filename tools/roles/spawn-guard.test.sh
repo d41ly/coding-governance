@@ -706,7 +706,7 @@ for f in policy.py budgets.py caps.toml catalogue.toml policy-mirror.js policy-s
 # every handoff below; HO_RSHA2 is that section with one more line, the role text after a body change.
 HO_RSHA=$("$TESTPY" -c 'import hashlib; print(hashlib.sha256(b"## Role\n\nYou research.\n\n").hexdigest()[:12])' | tr -d '\r')
 HO_RSHA2=$("$TESTPY" -c 'import hashlib; print(hashlib.sha256(b"## Role\n\nYou research.\n\nOne more line.\n\n").hexdigest()[:12])' | tr -d '\r')
-HO_ROLES='{"roles":{"gov-researcher":{"agent":true,"role-sha":"'"$HO_RSHA"'","workflow":"research","writes":"none"},"gov-builder":{"agent":true,"workflow":"build","writes":"product"},"gov-session":{"agent":false,"workflow":"handoff","writes":"none"}},"harnesses":["tools/'"$HO_WF"'/h.js"]}'
+HO_ROLES='{"roles":{"gov-researcher":{"agent":true,"role-sha":"'"$HO_RSHA"'","workflow":"research","writes":"none"},"gov-builder":{"agent":true,"workflow":"build","writes":"product"},"gov-fx-off":{"agent":false,"workflow":"handoff","writes":"none"}},"harnesses":["tools/'"$HO_WF"'/h.js"]}'
 # TOOL-dBoundRoles-3 S5: the session's card, read through scratch-guard's `readCard`, whose path is the kickoff
 # checker's `--card --path --session <sid>` answer. A stub checker sits where the hook copy's kit resolver probes,
 # `<hooks dir>/../session-kickoff/`, and names `cards/<sid>.md` under the checkout it runs in; `ho-c1`'s card
@@ -982,7 +982,7 @@ run_spawn "rule6 BR3 AC5: ...and in the session routing T-1" 0 gov-researcher da
 run_spawn "rule6 AC2: general-purpose refused" 2 general-purpose ok 'the `prompts.author` line. ¶ "general-purpose" ¶'
 run_spawn "rule6 AC2: Explore refused, naming the researcher" 2 Explore ok 'never as a built-in agent type (rule 6). ¶ gov-researcher'
 run_spawn "rule6 AC2: no subagent_type refused" 2 - ok 'the `prompts.author` line. ¶ null ¶'
-run_spawn "rule6 AC2: the agent-false gov-session refused" 2 gov-session ok 'the `prompts.author` line. ¶ "gov-session" ¶'
+run_spawn "rule6 AC2: the agent-false gov-fx-off refused" 2 gov-fx-off ok 'the `prompts.author` line. ¶ "gov-fx-off" ¶'
 run_spawn "rule6 AC2: a type refusal lists gov-researcher" 2 general-purpose ok 'gov-builder, gov-researcher'
 run_spawn "rule6 AC2: a type refusal names the render route" 2 Explore ok 'handoff.py render --role <name> --build <slug> --part task'
 run_spawn "rule6 AC2: no marker refused" 2 gov-researcher none 'the number it carries, the route that passes, and the `prompts.author` line. ¶ 0 ¶'
@@ -1008,7 +1008,7 @@ run_harness "rule6 AC4: args that do not parse refused" 2 "{\"scriptPath\":\"$HO
 run_harness "rule6 AC4: the harness with no roles refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"repo\":\".\"}}" 'handoff.py harness-args'
 run_harness "rule6 AC4: the harness with roles {} refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{}}}" 'handoff.py harness-args'
 run_harness "rule6 AC4: an unknown role refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-nobody\"}}}" '¶ args.roles.builder ¶ "gov-nobody" ¶'
-run_harness "rule6 AC4: an agent-false role refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-session\"}}}" '¶ args.roles.builder ¶ "gov-session" ¶'
+run_harness "rule6 AC4: an agent-false role refused" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-fx-off\"}}}" '¶ args.roles.builder ¶ "gov-fx-off" ¶'
 # AC5 — absent adds no rule; broken refuses both tools; unarmed refuses that tool; a selector skips it.
 HO_INLINE='{"script":"const s = await agent(\"one\")\n"}'
 write_roles none
@@ -1019,8 +1019,8 @@ run_spawn "rule6 AC5: a broken index refuses the spawn" 2 general-purpose none '
 run_harness "rule6 AC5: a broken index refuses the harness call" 2 "$HO_INLINE" 'roles.json ¶ is not JSON'
 # The four arms that ran rule 6 under a selector left with it (TOOL-dFairHearing-16): every `--only=`
 # refuses now, before any rule, and the refusal arm near the top of this file replaces them.
-write_roles '{"roles":{"gov-session":{"agent":false,"workflow":"handoff","writes":"none"}},"harnesses":["tools/'"$HO_WF"'/h.js"]}'
-run_spawn "rule6 AC5: no agent-true role refuses the spawn as UNARMED" 2 gov-session ok 'UNARMED'
+write_roles '{"roles":{"gov-fx-off":{"agent":false,"workflow":"handoff","writes":"none"}},"harnesses":["tools/'"$HO_WF"'/h.js"]}'
+run_spawn "rule6 AC5: no agent-true role refuses the spawn as UNARMED" 2 gov-fx-off ok 'UNARMED'
 write_roles "$("$TESTPY" -c 'import json,sys; d=json.loads(sys.argv[1]); d["harnesses"]=[]; print(json.dumps(d))' "$HO_ROLES")"
 run_harness "rule6 AC5: no harness refuses the harness call as UNARMED" 2 "{\"scriptPath\":\"$HO_H\",\"args\":{\"roles\":{\"builder\":\"gov-builder\"}}}" 'UNARMED'
 # TOOL-aOrientedCast-27 — the spawn's name. Every admitted spawn above carries its handoff's name by

@@ -205,15 +205,15 @@ when = "only when the owner asks to attend a build"
 
 [[drive]]
 stage = "start"
-role = "gov-session"
-command = "python <prefix>/roles/handoff.py check <file>"
-when = "a subagent's task, handed over as a prompt file"
+role = "main"
+command = "python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>"
+when = "an `intake` message read at an item boundary, framed for the role its `for:` line names"
 
 [[drive]]
 stage = "handoff"
-role = "gov-session"
-command = "python <prefix>/roles/handoff.py render --role <role> --build <slug>"
-when = "work leaving this session for another"
+role = "main"
+command = "python <prefix>/roles/handoff.py send --to build:<slug> --build <slug> --for <role> --input question=<file>"
+when = "work leaving this session for another; a unit's work is offered with unit_holder.py offer instead"
 
 [[drive]]
 stage = "build"
@@ -267,4 +267,21 @@ surfaces = ["file:{prefix}/roles/house/gov-architect.md", "file:{prefix}/roles/h
             "installable:{prefix}/roles/house/gov-spec-writer.md",
             "installable:{prefix}/roles/house/gov-synthesizer.md",
             "installable:{prefix}/roles/house/gov-tester.md"]
+needs-target = false
+
+# TOOL-dWellOiledMachine-42: the role `gov-session` retires, a hand-off becoming an `intake` message (`handoff.py
+# send`) or a unit offered at placement. Its up removes the role file an update leaves and the role's row of the
+# roles index, written as render_agents.py writes it, so it runs no target code; an adopter's overlay unit
+# `repo.house.gov-session`, the house step's move of an edited seed, is kept and named. It sits after the house
+# step, which moved the seed. `surfaces` names every member the step gate reads as vanished with the role.
+# Once landed this row is frozen: a correction is a new step.
+[[upgrade]]
+id = "roles/gov-session-to-intake"
+up = ["python", "{gov}/govkit/steps/gov_session.py", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/gov_session.py", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/gov_session.py", "witness", "{target}", "{prefix}"]
+surfaces = ["agent:gov-session", "role:role.gov-session",
+            "file:{prefix}/roles/agents/gov-session.agent.md",
+            "installable:{prefix}/roles/agents/gov-session.agent.md",
+            "drive:drive.start.gov-session", "drive:drive.handoff.gov-session"]
 needs-target = false

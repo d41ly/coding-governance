@@ -192,7 +192,6 @@
 - `gov-tester`: Judges a red the bar attributed to this build, and answers the Test step's question. Optional, when Test hands it an OWN or blocking MIXED red, a fix pass asks whether the spec is wrong, or the reason stage asks its question. Output: judgments, to its harness.
 - `gov-researcher`: Finds candidates and the test each could lose. Optional, when no seam decides a design. Output: candidates, to its caller.
 - `gov-prompt-writer`: Frames the task a role agent is handed. Optional, before every direct spawn of another role while prompts.author is prompt-writer. Output: a framing, to the driver, which the renderer reads into the destination's task.
-- `gov-session`: Opens a handoff to another session. Optional, when work leaves this session. Output: a prompt file in the build's `prompts/`.
 - `gov-planner`: Drafts and judges a build's plan. Optional, when a build's plan is drafted or judged. Output: a plan record under `memory/`.
 - `gov-architect`: Inventories a build's scope and decomposes it into units. Optional, when a build's scope is inventoried or decomposed. Output: an inventory or a roster under `memory/`.
 <!-- /one-line -->
@@ -205,10 +204,10 @@
 - start · main — another harness without gov's hooks, which writes no card, so the kickoff runs by hand: `/session-kickoff`
 - start · main — a build is requested: it runs unattended by default, its committed README at BASE being the mandate: `/unattended <slug>`
 - start · main — only when the owner asks to attend a build: `/build`
-- start · gov-session — a subagent's task, handed over as a prompt file: `python <prefix>/roles/handoff.py check <file>`
+- start · main — an `intake` message read at an item boundary, framed for the role its `for:` line names: `python <prefix>/roles/handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`
 - bookkeeping · main — a record, an index or the run state changed: `python <prefix>/memory-tree/gen_build_index.py --write`
 - research · gov-researcher — a design choosing between candidates no seam decides: `python <prefix>/memory-recall/query.py "<question>" --terms "<8-14 words>"`
-- handoff · gov-session — work leaving this session for another: `python <prefix>/roles/handoff.py render --role <role> --build <slug>`
+- handoff · main — work leaving this session for another; a unit's work is offered with unit_holder.py offer instead: `python <prefix>/roles/handoff.py send --to build:<slug> --build <slug> --for <role> --input question=<file>`
 - orient · gov-orienter — once per session, before the first unit opens: `/session-kickoff`
 - reuse · gov-reuse-scout — a new behaviour about to be designed: `python <prefix>/codebase-map/reuse_lookup.py "<behaviour>"`
 - spec-write · gov-spec-writer — a build whose units lack a spec or hold a thin one: `Workflow <prefix>/workflows/unattended-build.js`

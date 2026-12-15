@@ -23,6 +23,9 @@
     python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
     python handoff.py route-refusal --return <return file> [--budget-spent]
     python handoff.py agent-return --agent <agent id> [--session <file>]
+    python handoff.py send --to build:<slug>|unit:<id> --build <slug> --for <role> --input question=<file>
+                           [--input goal|todo|route=<file>]...
+    python handoff.py send --unit <id>
 
 THE CATALOGUE `render`, `harness-args`, `stage-rows`, `stage-efforts`, `shape-digest`, `role-efforts` and `roster` read their roles and
 workflow entries from is the COMPOSITION (TOOL-dBoundRoles-20 S3), `load_composition`: gov's roles and table with the overlay's `[[role]]` and
@@ -239,6 +242,21 @@ line where the return is JSON and nothing where it is lines, the object `roles_l
 the very text graded, so a caller reads the shape the check read; an object holding text UTF-8 cannot write, a
 lone surrogate, exits 2.
 
+`send` hands work to another session as one mailbox message of kind `intake` (TOOL-dWellOiledMachine-42 S3),
+where a retired role once wrote a prose prompt. Its body is one `for: <role>` line, the role the receiving driver
+frames the work order for, then each `--input` given, `question` required, then `goal`, `todo` and `route`, as a
+`<name>:` line and the text of the file it names. It posts through the unattended kit's `--mail post <--build's
+slug> --to <recipient> --kind intake --subject <the question's first line>`, the kit found by `resolve_kit_dir`
+and run under `MAIL_BOUND_S`, and prints `handoff — sent · intake · <message id> · <to>`, exit 0; any other
+outcome relays the writer's lines and exit, so a recipient it refuses prints its `mail — refused · recipient`
+line. `--to` takes `build:<slug>` or `unit:<id>` (§8 F4), the forms the receiving driver's boundary read
+surfaces; a `node:` or `project` recipient is refused here. The receiving driver renders the work order with
+`render --role gov-prompt-writer --for <the for: line's role> --input question=<the body>`, then the role with
+`--framed-by`. `send --unit <id>` is refused, exit 1, printing `handoff — refused · a unit is offered:
+unit_holder.py offer <slug> <id> --to <target>`: a unit's work moves by the runtime kit's offer, never as a
+message. It reads no conf, charter or role index; whether `--for` names a role of the receiving catalogue is
+the receiving render's refusal.
+
 `route-refusal` is the driver's door to the outcome table (TOOL-dBoundRoles-26 S3, S4). It reads the return in
 `--return`'s file, a relative path read from the repository root, as a refusal: its `outcome` the refusal arm's,
 `roles_lib.load_refusal_arm`'s `refused`, and its `rule`, `remedy` and `actor` passing
@@ -333,6 +351,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 KIT_DIR = pathlib.Path(__file__).absolute().parent
 sys.path.insert(0, str(KIT_DIR))
@@ -396,6 +415,14 @@ KICKOFF_HOME, KICKOFF_CHECKER = "session-kickoff", "manifest-check.sh"
 CHECKER_BOUND_S = 30
 #: The bound on the loop kit's `declaration` verb, which reads the loop definition and the role catalogue.
 DECLARATION_BOUND_S = 60
+#: `send` (TOOL-dWellOiledMachine-42 S3): the unattended kit's mailbox writer it posts through, the kind it posts,
+#: the inputs a hand-off carries in this order, `question` required, the recipient forms it takes (§8 F4), and
+#: the bound on the post, whose fetch the writer bounds itself.
+MAIL_HOME, MAIL_SCRIPT, INTAKE_KIND = "unattended", "unattended.sh", "intake"
+SEND_INPUTS = ("question", "goal", "todo", "route")
+SEND_RECIPIENTS = ("build:", "unit:")
+MAIL_BOUND_S = 300
+ROLE_SLOT_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 SLUG_RE = lib.SLUG_RE
 UNIT_RE = lib.load_slug_pattern(lambda g: r"^[A-Z]+-((?:" + g.slug_class + r"))-[0-9]+$")
 READY_RE = re.compile(r"^(- )?READY — ")
@@ -2581,6 +2608,58 @@ def print_agent_lines(root, memory_root, charter_path, session, handoff_arg, run
         print("handoff: note — %s" % line, file=sys.stderr)
 
 
+def render_intake_body(root, role, inputs):
+    """S3: the `intake` message's body, a `for: <role>` line, then each input of `SEND_INPUTS` given, in that
+    order, as a `<name>:` line and the text of the file it names, CRLF folded; a relative path is read from
+    the repository root. A file that does not read as UTF-8 raises RolesError naming the input."""
+    parts = ["for: %s\n" % role]
+    for name in SEND_INPUTS:
+        if name not in inputs:
+            continue
+        p = root / inputs[name]
+        try:
+            text = p.read_bytes().decode("utf-8").replace("\r\n", "\n").strip("\n")
+        except (OSError, UnicodeDecodeError) as e:
+            raise lib.RolesError("input:%s — %s cannot be read as UTF-8 text: %s" % (name, inputs[name], e))
+        parts.append("%s:\n%s\n" % (name, text))
+    return "\n".join(parts)
+
+
+def write_intake_message(root, slug, to, role, inputs):
+    """S3: one `intake` message to `to`, posted on this session's mail ref through the unattended kit's
+    `--mail post <slug>`, `slug` the sender's build and the question's first non-blank line the subject.
+    Prints `handoff — sent · intake · <message id> · <to>` and returns 0, or relays the writer's lines and
+    returns its exit, so its `mail — refused · recipient` line is what a recipient it refuses prints."""
+    body = render_intake_body(root, role, inputs)
+    question = body.split("\nquestion:\n", 1)[1]
+    subject = next((ln.strip() for ln in question.split("\n") if ln.strip()), "")[:120]
+    try:
+        sh = lib.resolve_kit_dir(MAIL_HOME, MAIL_SCRIPT, KIT_DIR) / MAIL_SCRIPT
+    except LookupError as e:
+        raise lib.RolesError("no unattended kit resolves beside this one, so no mailbox can be posted to: %s" % e)
+    bash = resolve_bash()
+    if not bash:
+        raise lib.RolesError("no bash resolves, so the unattended kit's mailbox writer cannot run")
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", suffix=".md", delete=False) as fh:
+        fh.write(body)
+    try:
+        p = subprocess.run([bash, str(sh), "--mail", "post", slug, "--to", to, "--kind", INTAKE_KIND,
+                            "--subject", subject, fh.name], cwd=str(root), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=MAIL_BOUND_S)
+    except subprocess.TimeoutExpired:
+        raise lib.RolesError("the mailbox writer did not return within %d s; nothing is known to be posted"
+                             % MAIL_BOUND_S)
+    finally:
+        os.unlink(fh.name)
+    posted = re.search(r"^mail — posted (\S+) · ", p.stdout, re.M)
+    if p.returncode == 0 and posted:
+        print("handoff — sent · %s · %s · %s" % (INTAKE_KIND, posted.group(1), to))
+        return 0
+    sys.stdout.write(p.stdout)
+    sys.stderr.write(p.stderr)
+    return p.returncode or 2
+
+
 def main(argv):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="handoff.py", description="Render, check and map role handoffs.")
@@ -2645,7 +2724,42 @@ def main(argv):
     rs.add_argument("--session", required=True)
     rs.add_argument("--from", dest="start", type=int, default=0,
                     help="a byte offset at a line start, as a previous call's offset line printed")
+    sn = sub.add_parser("send")
+    sn.add_argument("--to")
+    sn.add_argument("--build")
+    sn.add_argument("--for", dest="for_role")
+    sn.add_argument("--unit")
+    sn.add_argument("--input", action="append", default=[])
     a = ap.parse_args(argv)
+    if a.verb == "send":
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if a.verb == "send" and a.unit is not None:
+        # TOOL-dWellOiledMachine-42 S3: a unit's work is offered at placement, never sent as a message
+        m = UNIT_RE.match(a.unit)
+        print("handoff — refused · a unit is offered: unit_holder.py offer %s %s --to <target>"
+              % (a.build or (m.group(1) if m else "<slug>"), a.unit))
+        return 1
+    if a.verb == "send":
+        if not a.to or not a.build or not a.for_role:
+            ap.error("send takes --to build:<slug>|unit:<id>, --build <slug>, --for <role> and --input question=<file>")
+        if not SLUG_RE.match(a.build):
+            ap.error("--build '%s' is not a slug of letters" % a.build)
+        if not ROLE_SLOT_RE.match(a.for_role):
+            ap.error("--for '%s' is not a role slot" % a.for_role)
+        if ":" in a.to and not a.to.startswith(SEND_RECIPIENTS):
+            # §8 F4: the receiving driver's boundary read surfaces only its build's and its units' rows
+            print("handoff — refused · --to %s: a hand-off is addressed to build:<slug> or unit:<id>, whose "
+                  "driver's boundary read surfaces it" % a.to)
+            return 1
+        sent = {}
+        for item in a.input:
+            name, eq, value = item.partition("=")
+            if not eq or not value or name not in SEND_INPUTS or name in sent:
+                ap.error("--input %s: the name must be one of %s, given once as <name>=<file>"
+                         % (item[:80], ", ".join(SEND_INPUTS)))
+            sent[name] = value
+        if "question" not in sent:
+            ap.error("send takes --input question=<file>")
     if a.verb == "check-return":
         # TOOL-dBoundRoles-5 S5 - a broken return check never blocks a stop: every failure exits 0.
         try:
@@ -2718,6 +2832,12 @@ def main(argv):
         print("handoff: the working directory is in no git repository", file=sys.stderr)
         return 2
     root = pathlib.Path(g.stdout.strip())
+    if a.verb == "send":
+        try:
+            return write_intake_message(root, a.build, a.to, a.for_role, sent)
+        except lib.RolesError as e:
+            print("handoff — refused · %s" % e)
+            return 1
     if a.verb == "check":
         ok, lines = check_handoff(root, a.file)
         sys.stdout.buffer.write(("\n".join(lines) + "\n").encode("utf-8"))

@@ -13860,6 +13860,11 @@
     {
       "id": "cmd_down",
       "kind": "function",
+      "file": "tools/govkit/steps/gov_session.py"
+    },
+    {
+      "id": "cmd_down",
+      "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
     },
     {
@@ -14330,6 +14335,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/gov_session.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
     },
     {
@@ -14401,6 +14411,11 @@
       "id": "cmd_witness",
       "kind": "function",
       "file": "tools/govkit/steps/fanout_cap.py"
+    },
+    {
+      "id": "cmd_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/gov_session.py"
     },
     {
       "id": "cmd_witness",
@@ -23065,6 +23080,11 @@
     {
       "id": "load_steps",
       "kind": "function",
+      "file": "tools/govkit/steps/gov_session.py"
+    },
+    {
+      "id": "load_steps",
+      "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
     },
     {
@@ -23411,6 +23431,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/fanout_cap.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/gov_session.py"
     },
     {
       "id": "main",
@@ -31540,6 +31565,11 @@
     {
       "id": "read_index",
       "kind": "function",
+      "file": "tools/govkit/steps/gov_session.py"
+    },
+    {
+      "id": "read_index",
+      "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
@@ -34836,6 +34866,11 @@
       "id": "read_role_field",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
+    },
+    {
+      "id": "read_role_file",
+      "kind": "function",
+      "file": "tools/govkit/steps/gov_session.py"
     },
     {
       "id": "read_role_keys",
@@ -40231,6 +40266,11 @@
       "id": "render_instruction_map",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "render_intake_body",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_intake_text",
@@ -59191,6 +59231,11 @@
       "id": "write_intake",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "write_intake_message",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "write_intake_text",

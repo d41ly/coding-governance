@@ -114,7 +114,7 @@ reference; this page is the short version.
    with `Framed by: <the prompt writer's prompt path> task-sha=<12hex>`. The blocks sit inside the bytes
    the task-sha covers. The prompt writer's own task is your details as you gave them, and is never
    framed. Under `requesting-worker-rendered` you render the role's task yourself, with no
-   `--framed-by`. A handoff to another session, `gov-session`, takes no prompt writer.
+   `--framed-by`. Work handed to another session is framed there: see "How work passes to another session".
 
    After the opening line, the task's blocks always run in one order, the frame, whatever order the
    render met them in: the role and its job (`### item`, `### framing:job`), the material (each input
@@ -414,6 +414,38 @@ rework draw. Record the refusal with the unattended driver's `--refused` and its
 and `--actor` flags, as the loop page says. The verb exits 0 printing the line, 1 naming each defect
 of a return that is no valid refusal, and 2 when a reader it asks refuses.
 
+## How work passes to another session
+
+No role writes a prose prompt for another session. Work leaves your session in one of two ways.
+
+- **A question, a review or any other piece of work** goes as one mailbox message of kind `intake`, sent
+  with the roles kit's `handoff.py`:
+  `handoff.py send --to build:<slug> --build <your slug> --for <role> --input question=<file>`,
+  adding `--input goal=<file>`, `todo=<file>` or `route=<file>` where you have them.
+  `--to` names the build whose driving session takes the work, or `unit:<id>` for one of its units;
+  that session's boundary read surfaces the message. `--build` is your own build, whose mail ref the
+  message is posted on. `--for` names the role the work is for. The message body is a `for: <role>`
+  line, then each input under its name. The question's first line is the subject. The mailbox needs
+  `RUN_CLAIMS` on. The verb prints `handoff — sent · intake · <message id> · <to>`. If the mailbox
+  refuses, you see its line instead, such as `mail — refused · recipient`, and the same exit. A `node:`
+  or `project` recipient is refused: no session's boundary read surfaces it.
+- **A unit's work** is offered at placement, with the runtime kit's
+  `unit_holder.py offer <slug> <unit> --to <fleet tag>[/<session>]`, as the runtime page says.
+  `handoff.py send --unit <id>` is refused, printing `handoff — refused · a unit is offered: unit_holder.py offer <slug> <id> --to <target>`.
+
+**The receiving session renders the work order.** When its driver reads an `intake` message at an item
+boundary, it frames the message through the prompt writer:
+`handoff.py render --role gov-prompt-writer --build <slug> --for <role> --input question=<the message body>`,
+`<role>` being the one its `for:` line names. It spawns
+the prompt writer with that task, then renders the role with `--framed-by <its agent id>`, as step 5 of
+"How a task reaches an agent" says. A role the receiving catalogue does not hold is refused by that
+render's `--for`, and nothing is spawned.
+
+Repositories that installed the kit before this change hold the retired role `gov-session`. The roles
+kit's upgrade step `roles/gov-session-to-intake` removes its file and its row of `.claude/roles.json` on
+your next `govkit update`. A `repo.house.gov-session` unit in your overlay is your own text: the step
+keeps it and names it.
+
 ## What the hooks refuse
 
 - An `Agent` call whose type is not a `gov-*` role, or whose prompt is not a rendered handoff. Each
@@ -589,7 +621,7 @@ See [overlay rows](overlay-rows.md) for the edge grammar, pins and exclusions ev
 Gov's own rows are the ones your rows compose beside: each role is `role.<name>` and each workflow
 entry `workflow.<name>`, the tags an `amends`, a `supersedes` or an `instructions.exclude` names.
 Run `python tools/roles/check_roles.py` to grade the composition. <!-- usage: script:tools/roles/check_roles.py 59023e37 -->
-<!-- usage: role:role.gov-architect --> <!-- usage: role:role.gov-builder --> <!-- usage: role:role.gov-orienter --> <!-- usage: role:role.gov-planner --> <!-- usage: role:role.gov-prompt-writer --> <!-- usage: role:role.gov-researcher --> <!-- usage: role:role.gov-reuse-scout --> <!-- usage: role:role.gov-reviewer --> <!-- usage: role:role.gov-session --> <!-- usage: role:role.gov-skeptic --> <!-- usage: role:role.gov-spec-writer --> <!-- usage: role:role.gov-synthesizer --> <!-- usage: role:role.gov-tester -->
+<!-- usage: role:role.gov-architect --> <!-- usage: role:role.gov-builder --> <!-- usage: role:role.gov-orienter --> <!-- usage: role:role.gov-planner --> <!-- usage: role:role.gov-prompt-writer --> <!-- usage: role:role.gov-researcher --> <!-- usage: role:role.gov-reuse-scout --> <!-- usage: role:role.gov-reviewer --> <!-- usage: role:role.gov-skeptic --> <!-- usage: role:role.gov-spec-writer --> <!-- usage: role:role.gov-synthesizer --> <!-- usage: role:role.gov-tester -->
 <!-- usage: workflow:workflow.orient --> <!-- usage: workflow:workflow.reuse --> <!-- usage: workflow:workflow.spec-write --> <!-- usage: workflow:workflow.spec-review --> <!-- usage: workflow:workflow.build --> <!-- usage: workflow:workflow.closing-review --> <!-- usage: workflow:workflow.gate-bar --> <!-- usage: workflow:workflow.research --> <!-- usage: workflow:workflow.handoff --> <!-- usage: workflow:workflow.bookkeeping --> <!-- usage: workflow:workflow.plan --> <!-- usage: workflow:workflow.design -->
 
 - **Your own role** is a `[[role]]` row tagged `role.adopter.<name>`, its `name` that `<name>`. It

@@ -1223,7 +1223,7 @@ SG_ROLES_SHOWN=$(build_comparable "$SG_CWD_WT")/.claude/roles.json
 write_roles() {
   mkdir -p "$SGWT/.claude"
   case "$1" in
-    ok)     printf '{"harnesses":["a.js"],"roles":{"gov-builder":{"agent":true,"workflow":"build","writes":"product"},"gov-session":{"agent":false,"workflow":"handoff","writes":"none"},"gov-spec-writer":{"agent":true,"workflow":"spec","writes":"spec"}}}\n' > "$SG_ROLES" ;;
+    ok)     printf '{"harnesses":["a.js"],"roles":{"gov-builder":{"agent":true,"workflow":"build","writes":"product"},"gov-fx-off":{"agent":false,"workflow":"handoff","writes":"none"},"gov-spec-writer":{"agent":true,"workflow":"spec","writes":"spec"}}}\n' > "$SG_ROLES" ;;
     nospec) printf '{"harnesses":[],"roles":{"gov-builder":{"agent":true,"workflow":"build","writes":"product"}}}\n' > "$SG_ROLES" ;;
     broken) printf '{' > "$SG_ROLES" ;;
     absent) rm -f "$SG_ROLES" ;;

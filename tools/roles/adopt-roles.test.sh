@@ -105,6 +105,14 @@ CH=$("$PY" -B -c "$CONF_READ" "$HERE" "$REPO/.memory-tree.conf" CHARTER); CH=${C
 [ -f "$ADOPTER" ] || { echo "adopt-roles.test: no adopter at $ADOPTER"; exit 2; }
 TMP_ROOT=$(mktemp -d) || exit 2
 trap 'rm -rf "$TMP_ROOT"' EXIT
+# TOOL-dWellOiledMachine-42 S2: gov's catalogue holds no `agent: false` role once gov-session retired, so an arm
+# whose subject is one plants this fixture-only role, `gov-fx-off`, for the one case that reads it and no other.
+OFF_ROLE="$TMP_ROOT/gov-fx-off.agent.md"
+printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent type renders.' 'workflow: handoff' \
+  'layer: layer.runtime' 'acts-as: cycle' 'reads: field.input.question' 'writes: none' 'rules: ids, memory' \
+  'mandatory: no — when a fixture plants it' 'output: nothing' \
+  'never: acts on a task it was not handed — unenforced — a fixture role' 'return: outcome:sent' 'agent: false' \
+  'budget: 4954' '---' '' 'A fixture role, rendered in process and never spawned.' > "$OFF_ROLE" || exit 2
 # 10, then +3 for arm 7 (TOOL-aOrientedCast-15). The floor is the EXECUTED count, read from source
 # (TOOL-dBoundRoles-64): a call site counts once per execution, so one in a loop over a literal list counts
 # once per item, and a loop over a computed list counts the fewest items its own arm admits: arm 42's typed
@@ -670,19 +678,21 @@ mv "$TMP_ROOT/a10.waiver" "$A10W"; mv "$FX/$A10D" "$TMP_ROOT/a10.decl"
 check_arm "arm 10 a row covering no declaration is one R15 line, stale" \
    "$([ "$rc" = 1 ] && [ "$(grep -c ': R15 — ' "$A10R")" = 1 ] && grep ': R15 — ' "$A10R" | grep -qF 'stale' && echo 1 || echo 0)"
 # The eight bad rows of TOOL-aOrientedCast-19's AC1, each otherwise the good row: four fields, a
-# date that is no calendar date, an attribution that is not the owner's, a role with no file, the
-# catalogue's one agent: false role, a build that is not a slug, an empty reason after a fifth TAB,
-# and a second copy of the good row. They are registry lines 2 to 9.
+# date that is no calendar date, an attribution that is not the owner's, a role with no file, an
+# agent: false role, the fixture's planted `gov-fx-off`, a build that is not a slug, an empty reason
+# after a fifth TAB, and a second copy of the good row. They are registry lines 2 to 9.
 mv "$TMP_ROOT/a10.decl" "$FX/$A10D"
+cp "$OFF_ROLE" "$FX/$KREL/agents/gov-fx-off.agent.md"
 printf '%s\n' "2026-10-13${_t}owner a${_t}gov-researcher${_t}tFix" \
   "2026-13-01${A10G#2026-10-13}" \
   "2026-10-13${_t}agent a${A10G#*owner a}" \
   "${A10G/gov-researcher/gov-ghost}" \
-  "${A10G/gov-researcher/gov-session}" \
+  "${A10G/gov-researcher/gov-fx-off}" \
   "${A10G/tFix/t-Fix}" \
   "2026-10-13${_t}owner a${_t}gov-researcher${_t}tFix${_t}" \
   "$A10G" >> "$A10W"
 (cd "$FX" && "$PY" -B "$KREL/check_roles.py" > "$A10R" 2>&1); rc=$?
+rm -f "$FX/$KREL/agents/gov-fx-off.agent.md"
 _r=0
 for _i in 2 3 4 5 6 7 8 9; do
   [ "$(grep -cF "role-stand-in-waiver.txt:$_i: R15 — " "$A10R")" = 1 ] && _r=$((_r+1))
@@ -1823,7 +1833,8 @@ check_arm "arm 31 with no unit reader the join prints unarmed and grades no tag"
 # ---- committed `instructions.task-charter = "always"` the direct render of gov-researcher exits 1 naming the
 # ---- key, the value and the role, writing nothing (ac1); unset, its task holds no `### Charter rules` while its
 # ---- agent type holds one (ac2a), a `--stand-in` render under the owner's waiver row holds none (ac2b) and
-# ---- under `always` refuses naming the charter file (ac2c), and gov-session, an `agent: false` role rendered in
+# ---- under `always` refuses naming the charter file (ac2c), and gov-fx-off, the fixture's `agent: false` role
+# ---- planted for that case alone (TOOL-dWellOiledMachine-42 S2) and rendered in
 # ---- process with its reads cut to the families a roles-kit fixture answers, does both (ac2d). With the
 # ---- policy kit moved away the render exits 0 with the note naming the key and `when-not-static` (ac7), and
 # ---- a practice of 1100 bytes, or one byte past gov-reuse-scout's headroom where that is larger, cited by its
@@ -1886,18 +1897,21 @@ rc, out, err = run(kit, *render, "--stand-in")
 print("ac2c %d" % int(rc == 1 and "instructions.task-charter" in err and ch in err and not made()))
 session = "\n".join(["import pathlib, sys", "import roles_lib as lib, handoff",
     "fx, mr = pathlib.Path(sys.argv[1]), sys.argv[2]",
-    "keys = dict(lib.load_roles(handoff.KIT_DIR)[\"gov-session\"][\"keys\"], reads=\"field.input.question\")",
+    "keys = dict(lib.load_roles(handoff.KIT_DIR)[\"gov-fx-off\"][\"keys\"], reads=\"field.input.question\")",
     "try:",
-    "    task = handoff.render_handoff(fx, mr, lib.resolve_charter_path(fx), \"gov-session\", keys, \"tFix\",",
+    "    task = handoff.render_handoff(fx, mr, lib.resolve_charter_path(fx), \"gov-fx-off\", keys, \"tFix\",",
     "                                  \"TOOL-tFix-1\", None, {\"question\": \"q\"}, None, [])[2]",
     "    print(\"rendered\", \"### Charter rules\" in task)",
     "except lib.RolesError as e:",
     "    print(\"refused\", e)"])
+off = kit / "agents" / "gov-fx-off.agent.md"
+shutil.copyfile(sys.argv[6], off)
 _rc, refused, _err = run(kit, "-c", session, str(fx), mr)
 commit()
 _rc, rendered, _err = run(kit, "-c", session, str(fx), mr)
+off.unlink()
 print("ac2d %d" % int(rendered.strip() == "rendered False" and refused.startswith("refused")
-                      and "gov-session" in refused and ch in refused))
+                      and "gov-fx-off" in refused and ch in refused))
 waiver.unlink()
 commit()
 shutil.move(str(fx / pk), str(fx / "policy.away"))
@@ -1925,7 +1939,7 @@ role.write_bytes(scout)
 rc, out, err = run(kit, "check_roles.py", "--root", str(fx))
 print("ac3b %d" % int(rc == 0))
 shutil.move(str(fx / "policy.away"), str(fx / pk))
-' "$FX" "$FX/$FXK" "$_pk" "$MR" "$CH" 2>&1)
+' "$FX" "$FX/$FXK" "$_pk" "$MR" "$CH" "$OFF_ROLE" 2>&1)
 A32=${A32//$'\r'/}
 check_arm "arm 32 under a committed instructions.task-charter always the direct render exits 1 naming the key, the value and the role" \
    "$([ "$_rc32" = 0 ] && [[ $A32 == *'ac1 1'* ]] && echo 1 || echo 0)"
@@ -2898,8 +2912,8 @@ for name, (row, needle) in cases.items():
     say(name, rc == 1 and needle in out, out)
     reset()
 # the second fixture: gov's pack holds a cycle row named `driver`, and a row replaces it
-src = (RK / "agents" / "gov-session.agent.md").read_text(encoding="utf-8")
-plant({"%s/roles/agents/driver.agent.md" % tool_rel.as_posix(): src.replace("name: gov-session", "name: driver")},
+src = (RK / "agents" / "gov-prompt-writer.agent.md").read_text(encoding="utf-8")
+plant({"%s/roles/agents/driver.agent.md" % tool_rel.as_posix(): src.replace("name: gov-prompt-writer", "name: driver")},
       "a cycle row named driver")
 _rc, got = composed("role")
 pins = got["pins"] if isinstance(got, dict) else {}
