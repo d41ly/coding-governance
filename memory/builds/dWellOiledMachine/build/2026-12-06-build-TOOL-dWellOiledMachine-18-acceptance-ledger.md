@@ -40,7 +40,7 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
 - AC3 `--case unleased-request`: on `fxFree`, which has no build lease, the first sweep ran the recording wake
   once, and `--lease status run wake <wait id>` read `landed`. The second sweep ran nothing. On `fxHeld`, released
   by `a` and acquired by `b`, the sweep woke the wait and ran no wake. 3 checks ok.
-- AC4 `--case owner-request-past`: a 1 s wait was swept three times. One owner item `owner item wait-deadline
+- AC4 `--case owner-request-past`: a 1 s wait was swept three times. One owner item `owner item wait-deadline <!-- PINNED 2026-12-15 -->
   fxWait <wait id>` was posted, and the wait read `raised`. 1 check ok.
 - AC5 `--case two-nodes`: both clones swept at once. Node `b` raised the wait, and `a` printed `raised 0`. One
   item was posted. 1 check ok.
