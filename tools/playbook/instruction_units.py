@@ -1086,8 +1086,12 @@ def read_renderers(root) -> list[dict]:
 
 
 def check_path_match(path, pattern) -> bool:
-    """A table glob against a tracked path, `*` holding within one segment as the pathspec's does."""
-    return pathlib.PurePosixPath(path).full_match(pattern)
+    """A table glob against a tracked path, `*` holding within one segment as the pathspec's does, `**/` any
+    number of whole segments, as `PurePosixPath.full_match` reads them. Translated here because `full_match`
+    is 3.13's and the interpreter floor is older."""
+    rx = (re.escape(pattern).replace(r"\*\*/", "(?:[^/]*/)*").replace(r"\*\*", ".*")
+          .replace(r"\*", "[^/]*").replace(r"\?", "[^/]"))
+    return re.fullmatch(rx, pathlib.PurePosixPath(path).as_posix()) is not None
 
 
 def check_renderers(root) -> list[str]:
