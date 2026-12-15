@@ -242,7 +242,7 @@ The spec-token checker and hygiene check 12, over spec 54. No code is written, a
 
 No node can find work it does not hold: nothing reads released or expired leases across builds, a
 node "with quota takes the build over" with no way to find it, and today's resume tick skips every
-lease another node hosts (gap-conc-16; `tools/unattended/resume-tick.sh:285`). Nothing matches work to
+lease another node hosts (gap-conc-16; `tools/unattended/resume-tick.sh@275ce136:285`). Nothing matches work to
 what a node can run (gap-rt-46). This unit gives a project one read of its claimable ready set, a
 pure, replaceable pick that first drops work the node profile cannot run and then orders the rest,
 the node tick claiming what it picks, and the preset check refusing a role set to a harness that has
@@ -252,11 +252,11 @@ no model for it (P40; the owner's CL-3 and FK-3-2; cloud-and-scale items 8 and 1
 
 - **S1** — Discovery, `derive_claimable_set(repo)` in the new `tools/runtime/discover.py`, one read
   per call: the repository's own leases through the one lease reader, `unattended.sh --claims`
-  (`read_claims`, `tools/unattended/unattended.sh:2118`, one bounded fetch), whose rows carry fields 1
+  (`read_claims`, `tools/unattended/unattended.sh@1644768b:2118`, one bounded fetch), whose rows carry fields 1
   to 5 only, name, fleet tag, `status`, beat-age and verdict (TOOL-dPlacedRequest-1:206-208, `:2204`),
   a lease's `offer` (field 17) read through the verb TOOL-dWellOiledMachine-52 §8 F3 asks
   dPlacedRequest for; and its builds' units with their derived status, the build index's `collect`
-  (`tools/memory-tree/gen_build_index.py:1106`) reached through the `gen_build_index.py --units` read
+  (`tools/memory-tree/gen_build_index.py@1de886d1:1106`) reached through the `gen_build_index.py --units` read
   mode this unit adds (§8 F5), run as a bounded subprocess, since a kit imports no sibling
   kit (PLAY-dOrderedCharter-7 §4). A row is claimable when it is (a) a unit whose spec status is
   `SPECCED` or `INPROGRESS`, with no live, held or offered lease, whose build's every parent is
@@ -349,12 +349,12 @@ no model for it (P40; the owner's CL-3 and FK-3-2; cloud-and-scale items 8 and 1
 ### Evidence
 
 - The tick skips a lease another node hosts: `case "$host" in ""|absent|"$me") ;; *) … skip · leased on
-  $host` (`tools/unattended/resume-tick.sh:285`).
-- `--claims` prints one row per claim on the remote (`print_claims`, `tools/unattended/unattended.sh:2200`),
+  $host` (`tools/unattended/resume-tick.sh@275ce136:285`).
+- `--claims` prints one row per claim on the remote (`print_claims`, `tools/unattended/unattended.sh@1644768b:2200`),
   over `read_claims`; TOOL-dPlacedRequest-1 widens `CLAIM_ROWS` to eighteen fields with `kind`, `epoch`
   and `offer`, while `--claims` still prints fields 1 to 5 (its :206-208).
 - `roles.harness.<role>` is a set of harness names, never set by a preset
-  (`tools/policy/catalogue.toml:319-324`, v2:1191); `roles.model.<role>.<harness>` derives from the
+  (`tools/policy/catalogue.toml@e2b2532a:319-324`, v2:1191); `roles.model.<role>.<harness>` derives from the
   adapter's equivalent (`:313-317`), and `HARNESS_MODEL_EQUIVALENT` holds `claude-code` alone
   (TOOL-dBoundRoles-21 §4 "The model").
 - The node profile holds `[hardware]` `cpus` and `memory-gb` and `[[harness]]` names
@@ -491,7 +491,7 @@ New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness r
   Rung 1, the clause's order of its terms. RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 
 - **F5 — How does `discover.py` read the builds' units and their derived status?** `collect`
-  (`tools/memory-tree/gen_build_index.py:1106`) is a memory-tree function, and the index's CLI prints
+  (`tools/memory-tree/gen_build_index.py@1de886d1:1106`) is a memory-tree function, and the index's CLI prints
   no unit rows: its modes are `--check`, `--write`, `--asks`, `--survey`, `--report` and their kin
   (`:8737-8739`). Options: (a) a read mode this unit adds to `gen_build_index.py`, `--units`, printing
   one `<slug> · <unit id> · <status> · <order>` line per unit over `collect`, run as a bounded
@@ -546,15 +546,15 @@ New arm: tools/policy/check_policy.py · covers AC6 · the planted two-harness r
 ## 10. Reuse audit
 
 The seams extended are the one lease reader `read_claims` and its verb `--claims`
-(`tools/unattended/unattended.sh:2118,2200`), the build index's `collect`
-(`tools/memory-tree/gen_build_index.py:1106`) through §8 F5's read, the roles kit's `load_workflows`
-(`tools/roles/roles_lib.py:364`) and resolvers, each reached by a verb, the node profile reader (TOOL-dWellOiledMachine-61
+(`tools/unattended/unattended.sh@1644768b:2118,2200`), the build index's `collect`
+(`tools/memory-tree/gen_build_index.py@1de886d1:1106`) through §8 F5's read, the roles kit's `load_workflows`
+(`tools/roles/roles_lib.py@f5507881:364`) and resolvers, each reached by a verb, the node profile reader (TOOL-dWellOiledMachine-61
 S3), the `node-pick` row at `point.offer-sources` (TOOL-dWellOiledMachine-55 S2) and the repository
 preset rule `check_repo_presets` (KICK-dKeptSession-1 S3). The probe
 `python tools/codebase-map/reuse_lookup.py "find claimable ready units across builds and pick what
 this node claims next"` ranked `build`, `units`, `claims` and `build_commit` by name stem; `claims`
 is a codebase-map selftest helper and none reads a lease. Scout C's `derive_status` line
-(`gen_build_index.py:801`) holds; this unit reads `collect`, which calls it. Scout C names
+(`tools/memory-tree/gen_build_index.py#derive_status`) holds; this unit reads `collect`, which calls it. Scout C names
 `policy-key.roles.harness.<role>` for this unit; the brief's owned-node table gives it to
 TOOL-dWellOiledMachine-56, so this unit reads that node and carries none.
 
