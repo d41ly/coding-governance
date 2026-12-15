@@ -216,14 +216,14 @@ class World:
     def run_git(self, cwd, *args):
         return workspace.run_git(cwd, *args)
 
-    def use_node(self, name):
+    def set_node(self, name):
         """This process's identity set to node `name`'s session and user; -> its clone."""
         sid, user = NODES[name]
         os.environ.update(CLAUDE_CODE_SESSION_ID=sid, USERNAME=user, USER=user)
         return self.top / name
 
     def run_fixture_driver(self, name, *args):
-        self.use_node(name)
+        self.set_node(name)
         return run_driver(self.top / name, *args)
 
     def write_fixture_policy(self, text):
@@ -271,7 +271,7 @@ class World:
             (clone / ".git" / "info").mkdir(exist_ok=True)
             workspace.write_fixture_file(clone / ".git" / "info" / "exclude", ".governance/deploy.toml\n")
             binder = resolve_kit_dir("runtime", "session_binding.py", HERE) / "session_binding.py"
-            self.use_node(name)
+            self.set_node(name)
             subprocess.run([sys.executable, str(binder), "set", NODES[name][0], "node", "ab"[name == "nb"]],
                            cwd=str(clone), capture_output=True, text=True, encoding="utf-8", errors="replace",
                            stdin=subprocess.DEVNULL, timeout=120)
@@ -308,7 +308,7 @@ def run_holder_cases(w, plant):
     rc, said = w.run_fixture_driver("na", "--lease", "acquire", "build", FX)
     yield "the driver's build lease", rc == 0, f"exit {rc} · {said[-1:]}"
 
-    w.use_node("nb")
+    w.set_node("nb")
     rc, out = run_captured(run_unit_offer, nb, FX, unit3, "a")
     ok = rc == 1 and f"offer refused — not the driver · {FX}" in out and not w.read_remote_tip(
         f"refs/gov/leases/{FX}/unit/{unit3}")
@@ -316,7 +316,7 @@ def run_holder_cases(w, plant):
 
     for value in ("driver-only", "strict"):
         w.write_fixture_policy(w.derive_policy(value))
-        w.use_node("na")
+        w.set_node("na")
         rc, out = run_captured(run_unit_offer, na, FX, unit2, "b")
         acq, said = w.run_fixture_driver("nb", "--lease", "acquire", "unit", FX, unit2)
         door = next((ln for ln in said if "door — refused" in ln), "")
@@ -325,13 +325,13 @@ def run_holder_cases(w, plant):
         yield f"AC2 {value}", ok, f"offer exit {rc} · {out.strip()[-160:]}; acquisition exit {acq} · {door or said[-1:]}"
 
     w.write_fixture_policy(w.derive_policy("any-session"))
-    w.use_node("na")
+    w.set_node("na")
     rc, out = run_captured(run_unit_offer, na, FX, unit2, "b")
     acq, said = w.run_fixture_driver("nb", "--lease", "acquire", "unit", FX, unit2)
     ok = rc == 0 and acq == 0 and any(ln.startswith(f"lease — {FX}/unit/{unit2}") for ln in said)
     yield "AC1", ok, f"offer exit {rc} · {out.strip()[-160:]}; acquisition exit {acq} · {said[-1:]}"
 
-    w.use_node("nb")
+    w.set_node("nb")
     ws = workspace.allocate_workspace(nb, FX, unit2, lease2, False, held=True)
     on = w.run_git(ws, "symbolic-ref", "--short", "HEAD")
     workspace.write_fixture_file(ws / "ret.txt", "the holder's return\n")
@@ -342,7 +342,7 @@ def run_holder_cases(w, plant):
     body = w.top / "decision.txt"
     workspace.write_fixture_file(body, "the holder's call\n")
     reg, _said = w.run_fixture_driver("nb", "--register", "decision", FX, unit2, "F1", str(body))
-    w.use_node("na")
+    w.set_node("na")
     tip, out = run_captured(workspace.integrate_unit, na, FX, unit2)
     held = commit_queue.run_git(na, "cat-file", "-e", f"{bb}:ret.txt")[0] == 0
     ok = on == f"gov/{FX}/{unit2}" and pushed and reg == 0 and held \
