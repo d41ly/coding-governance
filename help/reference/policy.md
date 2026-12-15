@@ -503,7 +503,7 @@ gotchas.fields = ["cause", "language", "platform", "from"]
 Which directories' files the house index lists, each beside its head comment; empty lists none.
 
 ```text
-reuse.house-index-dirs = ["tools/lib"]
+reuse.house-index-dirs = ["src/lib"]
 ```
 
 ## `reuse.house-index-kinds`
