@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""lifecycle_fixture.py — the lifecycle requests' fixture (TOOL-dWellOiledMachine-3 S11, the §7 arm).
+
+    python lifecycle_fixture.py [--case <name>] [--plant <break>]   # every case, or one; exit 0 held, 1 a check failed
+    python lifecycle_fixture.py --list                              # the case names
+
+Each case builds its world with `owner_fixture.World`, the owner items' world builder: a bare remote and the clone
+`a` under %TEMP% with a short name, the unattended conf with `RUN_CLAIMS` on, each build committed with a running
+run-state file and its build lease held by fleet tag `a` as session `o48-s1`, and the case's policy planted with
+`flow.wait-ceiling`, `run.owner-deadline` and `runtime.act-ceiling` small. This fixture adds the clone `b`, fleet
+tag `b` as session `w18-b` with a node home of its own, as `waits_fixture.py` does. Every verb runs as a child
+process in its node's clone through this file's `--child` form, which plants the terminal proof or withholds it,
+applies the case's plant and runs the named module's `main`: the owner's terminal is a planted proof, since a win32
+node has no pseudo-terminal to give a child. The unattended driver, the loop kit, the policy kit and the kickoff
+engine are the ones `resolve_kit_dir` finds beside this kit, or the one tracked engine of this repository. Every
+verb's last line and exit is printed as `lifecycle-fixture: <case> · <node> <verb> · exit <n> · <line>`, every check
+as `lifecycle-fixture: ok|FAIL · <case> · <check>`, and the run ends `lifecycle-fixture: PASS|FAIL — <n> failed`.
+A case past CASE_BOUND_S of wall clock fails, named; each verb is bounded by VERB_BOUND_S.
+
+THE PLANTS, each a break the cases it names must catch, red: `no-snapshot`, a close with its snapshot step removed
+(AC3, on `withdraw`; the witness reads no snapshot, so `witnesses` holds under it); `no-pause-wait`, a pause that declares no wait (AC2); `proof-ignored`, a request written without the
+terminal proof (AC1); `scope-ignored`, every override read as `repository` (AC6); `witness-ignores-leases`, a close
+witness that reads no lease (AC8, red on the build whose move is recorded while its lease is live). A queued claim that replays over a tombstone and a wake run twice are breaks of
+the unattended driver and of `waits.py`, staged there by whoever observes this arm (AC4, AC5).
+
+The builds are `fxLife`, `fyLife` and `fzLife`, not the spec's `fx`, `fy` and `fz`: the slug grammar refuses a
+two-letter slug. `fzLife` names `fxLife` its parent.
+
+WHAT IT DOES NOT CHECK: a real terminal, which the planted proof stands for; a second node's clock; and the count of
+`mailbox-message` records beyond the planted three, since the close's own quiesce question and notice are messages
+the build wrote too.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import launch  # noqa: E402  the kit's inline resolve_kit_dir
+import lifecycle  # noqa: E402  the kickoff engine's resolver; each verb runs in a child
+import owner_fixture  # noqa: E402  the world builder this fixture extends
+import owner_items  # noqa: E402  the driver's verbs
+import waits  # noqa: E402  the wait id
+import waits_fixture  # noqa: E402  the second node's clone and its environment
+
+SAY = "lifecycle-fixture"
+FX, FY, FZ = "fxLife", "fyLife", "fzLife"
+#: The wall clock one case may take, and one verb in it (PINNED 2026-12-15).
+CASE_BOUND_S = 1200
+VERB_BOUND_S = 600
+#: How long a case waits past a deadline it planted: the deadline is judged strictly after, in whole seconds.
+PAST_S = 3
+SMALL_HOURS = 0.0003
+ATTESTED = "keepalive-reaped: yes\nparked-surfaced: yes\n"
+#: The kits a close's record writers resolve inside the tree they write in, each named by one file it holds.
+TREE_KITS = (("memory-tree", "record-kinds.toml"), ("loop", "loop_transition.py"), ("runtime", "session_binding.py"),
+             ("policy", "policy.py"), ("unattended", "unattended.sh"), ("playbook", "render_playbook.py"))
+
+
+def render_life_policy(**keys):
+    keys.setdefault("flow.wait-ceiling", SMALL_HOURS)
+    keys.setdefault("runtime.act-ceiling", SMALL_HOURS)
+    return owner_fixture.render_policy(**keys)
+
+
+class LifeWorld(waits_fixture.WaitWorld):
+    """The owner items' world with the case's builds and policy, plus the clone `b` as `waits_fixture` builds it."""
+
+    def __init__(self, case, plant=None, policy=None, builds=(FX,), parents=None, kits=False):   # noqa: PLR0913
+        owner_fixture.World.__init__(self, case, policy or render_life_policy(), builds=builds, parents=parents,
+                                     channel=False)
+        self.started, self.plant = time.monotonic(), plant
+        self.b, self.wakes = self.top / "b", self.top / "wakes.txt"
+        self.run_git(self.top, "clone", "-q", str(self.origin), str(self.b))
+        for k, v in (("user.email", "fx@life.test"), ("user.name", "life fixture"), ("core.autocrlf", "false"),
+                     ("core.hooksPath", str(self.top / "no-hooks"))):
+            self.run_git(self.b, "config", k, v)
+        self.run_git(self.b, "remote", "set-head", "origin", "-a")
+        self.write_node_binding()
+        # the two agent attestations `--abort` reads, as a run attests them before it ends
+        for slug in builds:
+            path = self.clone / "memory" / "builds" / slug / "RUN.md"
+            path.write_bytes(path.read_bytes() + ATTESTED.encode("utf-8"))
+        if kits:
+            self.write_kit_copies()
+        self.run_git(self.clone, "add", "-A")
+        self.run_git(self.clone, "commit", "-q", "-m", "the run's attestations")
+        self.run_git(self.clone, "push", "-q", "origin", "main")
+
+    def write_kit_copies(self):
+        """The tracked files of each kit in TREE_KITS copied into the clone at the path this repository tracks them
+        under, and the kickoff engine's folder beside them: the record door reads its registry from the tree it
+        writes in, and the kickoff engine finds the card's record writer and the build anchor the same way."""
+        top = pathlib.Path(self.run_git(HERE, "rev-parse", "--show-toplevel"))
+        kits = [launch.resolve_kit_dir(home, anchor, HERE) for home, anchor in TREE_KITS]
+        for kit in kits + [lifecycle.resolve_kickoff_engine(top).parent]:
+            for rel in self.run_git(kit, "ls-files", "--full-name", "--", ".").split("\n"):
+                if rel:
+                    dest = self.clone / rel
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes((top / rel).read_bytes())
+
+    def write_node_binding(self):
+        """Node b's session binding, which the record door reads before b writes a lease."""
+        path = waits_fixture.session_binding.resolve_binding_path(waits_fixture.SID_B, self.b)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(waits_fixture.session_binding.render_binding(
+            {"session": waits_fixture.SID_B, "owner": "machine", "build": "none", "act": "none", "node": "b",
+             "transcript": "none"}, []), encoding="utf-8", newline="\n")
+
+    def print_verb(self, verb, rc, out):
+        print(f"{SAY}: {self.case} · {verb} · exit {rc} · {owner_items.read_last_line(out)}", flush=True)
+
+    def check_bound(self):
+        if time.monotonic() - self.started > CASE_BOUND_S:
+            raise TimeoutError(f"the case ran past its {CASE_BOUND_S} s bound")
+
+    def run_child(self, node, module, *argv, proof=True):
+        """(exit, output) of `<module>.main(argv)` in `node`'s clone, the proof planted or withheld."""
+        self.check_bound()
+        p = subprocess.Popen([sys.executable, str(HERE / "lifecycle_fixture.py"), "--child", "yes" if proof else "no",
+                              self.plant or "-", module, *argv], cwd=str(self.resolve_clone(node)),
+                             env=self.read_env(node), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+        try:
+            out, _ = p.communicate(timeout=VERB_BOUND_S)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out = f"{module} {argv[0]} printed nothing within {VERB_BOUND_S} s"
+        out = out.replace("\r", "")
+        self.print_verb(f"{node} {module}.py {argv[0]}", p.returncode, out)
+        return p.returncode, out
+
+    def run_life(self, *argv, node="a", proof=True):
+        return self.run_child(node, "lifecycle", *argv, proof=proof)
+
+    def run_sweep(self, node="a"):
+        return self.run_child(node, "waits", "sweep")
+
+    def read_tip(self, ref):
+        """The remote's commit message at `ref`, or '' where it holds none."""
+        try:
+            return self.run_git(self.origin, "log", "-1", "--format=%B", ref)
+        except OSError:
+            return ""
+
+    def read_lease_status(self, *name):
+        rc, out = owner_items.run_driver(self.clone, "--lease", "status", *name)
+        cells = (out.strip().splitlines() or [""])[0].split("\t")
+        return cells[3] if len(cells) > 3 else out.strip()
+
+    def read_build_files(self, slug, kind):
+        folder = self.clone / "memory" / "builds" / slug / "build"
+        return sorted(folder.glob(f"*-{kind}-*.md")) if folder.is_dir() else []
+
+    def write_mail(self, node, subject):
+        """One question from fxLife to `project`, posted from `node` -> its id."""
+        body = self.top / f"{subject}.txt"
+        body.write_bytes(f"the fixture's {subject}\n".encode("utf-8"))
+        _rc, out = self.run_driver_on(node, "--mail", "post", FX, "--to", "project", "--kind", "question",
+                                      "--subject", subject, "--default", "ok", str(body))
+        m = re.search(r"^mail — posted ([0-9a-f]{12}) ", out, re.M)
+        return m[1] if m else None
+
+
+@contextlib.contextmanager
+def build_life_world(case, plant, **kw):
+    w = LifeWorld(case, plant, **kw)
+    try:
+        yield w
+    finally:
+        w.remove()
+
+
+def run_case_request_record(w):
+    """AC1: no proof, exit 2 and no ref; the proof, the tip carries verb: pause and `requests` prints it."""
+    rc0, out0 = w.run_life("pause", FX, proof=False)
+    absent = w.read_tip(f"refs/gov/life/{FX}")
+    w.run_life("pause", FX)
+    tip = w.read_tip(f"refs/gov/life/{FX}")
+    rc2, listed = w.run_life("requests", FX, proof=False)
+    return [("AC1 without the proof: exit 2, a proposal, no life ref",
+             rc0 == 2 and "life — proposal" in out0 and not absent, (rc0, out0, absent)),
+            ("AC1 with the proof: the tip carries verb: pause", "\nverb: pause\n" in f"\n{tip}\n", tip),
+            ("AC1 read_life_requests prints it", rc2 == 0 and f"life — request · {FX} · pause" in listed, listed)]
+
+
+def run_case_pause_ceiling(w):
+    """AC2: a pause past flow.wait-ceiling raises one owner-write item; past run.owner-deadline decide parks the build,
+    its lease released; a resume before the ceiling wakes its wait and raises none."""
+    rc, out = w.run_life("pause", FX)
+    req = re.search(r"^life — life\.request · \S+ · pause · ([0-9a-f]{12})$", out, re.M)
+    wid = waits.derive_wait_id("pause", req[1], FX) if req else "-"
+    w.run_sweep()
+    time.sleep(PAST_S)
+    w.run_sweep()
+    subject = f"{owner_items.SAY} owner-write {FX} {wid}"
+    items = [r for r in w.read_rows().values() if r[6] == subject]
+    body = w.run_git(w.clone, "log", "-1", "--format=%B", items[0][9]) if items else ""
+    time.sleep(PAST_S)
+    w.read_rows()
+    time.sleep(PAST_S)
+    decide = w.run_child("a", "owner_items", "decide")
+    state = w.read_state(items[0][0]) if items else "-"
+    lease = w.read_lease(FX)
+    # the park's run-state write, committed as the run commits its own records, so the next hold reads a clean tree
+    w.run_git(w.clone, "add", "-A")
+    w.run_git(w.clone, "commit", "-q", "--allow-empty", "-m", "the park's record")
+    rc_r, _o = w.run_life("pause", FY)
+    req_y = re.search(r"^life — life\.request · \S+ · pause · ([0-9a-f]{12})$", _o, re.M)
+    wid_y = waits.derive_wait_id("pause", req_y[1], FY) if req_y else "-"
+    resume = w.run_life("resume", FY)
+    w.run_sweep()
+    time.sleep(PAST_S)
+    w.run_sweep()
+    woken = w.read_wait(wid_y, FY).get("state")
+    y_items = [r for r in w.read_rows().values() if r[6].startswith(f"{owner_items.SAY} owner-write {FY} ")]
+    return [("AC2 the pause declares its wait", rc == 0 and req and w.read_wait(wid, FX).get("kind") == "pause",
+             (rc, out)),
+            ("AC2 past the ceiling one owner-write item offers resume, withdraw and stay-paused",
+             len(items) == 1 and "options: resume+withdraw+stay-paused" in body, (len(items), body)),
+            ("AC2 past run.owner-deadline decide parks it: acked, the build lease released",
+             decide[0] == 0 and state == "acked" and lease == "released", (decide, state, lease)),
+            ("AC2 a resume before the ceiling wakes the wait and posts no item",
+             rc_r == 0 and resume[0] == 0 and woken == "woken" and not y_items, (rc_r, resume, woken, len(y_items)))]
+
+
+def write_close_world(w, unit=True):
+    """Three messages of fxLife on both tags, one left open, and a unit lease held on tag b -> the open one's id."""
+    m1, m2, m3 = w.write_mail("a", "m1"), w.write_mail("b", "m2"), w.write_mail("a", "m3")
+    for mid in (m1, m2):
+        w.run_driver_on("a", "--mail", "ack", "project", mid or "none")
+    if unit:
+        w.run_driver_on("b", "--lease", "acquire", "unit", FX, f"TOOL-{FX}-1")
+    return m3
+
+
+def run_withdraw_through(w, *argv):
+    """The close run, and run again after PAST_S while it waits on a unit holder -> every output, joined."""
+    outs = []
+    for _ in range(3):
+        rc, out = w.run_life(*argv)
+        outs.append(out)
+        if rc != 3:
+            return rc, "\n".join(outs)
+        time.sleep(PAST_S)
+    return rc, "\n".join(outs)
+
+
+def run_case_withdraw(w):
+    """AC3: the close over three messages, one open, with one dependent: the snapshot before any prune, the notice,
+    the mail records, every lease withdrawn and the transition into withdrawn."""
+    open_id = write_close_world(w)
+    rc, out = run_withdraw_through(w, "withdraw", FX)
+    snap, unlease = out.find("snapshot — fxLife · withdrawn"), out.find("life — life.unlease · fxLife")
+    records = w.read_build_files(FX, "mailbox-message")
+    texts = [p.read_text(encoding="utf-8") for p in records]
+    # the notice is a message fxLife wrote, so `--unlease` prunes it with the rest: its copy is what stays
+    notices = [t for t in texts if re.search(r"^(?:- )?\*\*Kind:\*\* withdrawn\s*$", t, re.M)
+               and re.search(rf"^(?:- )?\*\*To:\*\* build:{FZ}\s*$", t, re.M)]
+    # `mail-records` writes each message the build wrote `State: undisposed`, so the open one is told by its id
+    undisposed = [t for t in texts if open_id and re.search(rf"^(?:- )?\*\*Id:\*\* {open_id}\s*$", t, re.M)
+                  and re.search(r"^(?:- )?\*\*State:\*\* undisposed\s*$", t, re.M)]
+    leases = (w.read_lease_status("build", FX), w.read_lease_status("unit", FX, f"TOOL-{FX}-1"))
+    moves = w.run_git(w.clone, "log", "--format=%(trailers:key=Gov-Transition,valueonly)")
+    return [("AC3 the close exits 0 and prints its snapshot before any mail ref is pruned",
+             rc == 0 and 0 <= snap < unlease, (rc, out[-2000:])),
+            ("AC3 the dependent was sent one withdrawn notice, its copy a mailbox-message record",
+             len(notices) == 1 and "1 dependent(s)" in out, [t.split("\n")[0] for t in texts]),
+            ("AC3 at least three mailbox-message records, the open one copied undisposed before the prune",
+             len(records) >= 3 and len(undisposed) == 1, (open_id, texts)),
+            ("AC3 every lease of the build reads withdrawn", leases == ("withdrawn", "withdrawn"), leases),
+            ("AC3 the transition record names withdrawn on item.life.close",
+             re.search(r"-> withdrawn · build=fxLife · item=item\.life\.close", moves) is not None, moves[-600:])]
+
+
+def run_case_queued_replay(w):
+    """AC4: a claim queued offline in clone b on the released build lease, the build withdrawn from a by the sweep's
+    wake, then b's flush yields, the lease still withdrawn, and b's acquire is refused tombstone."""
+    w.run_driver_on("a", "--lease", "release", "build", FX)
+    w.run_driver_on("b", "--claims")
+    url = w.run_git(w.b, "remote", "get-url", "origin")
+    w.run_git(w.b, "remote", "set-url", "origin", str(w.top / "unreachable.git"))
+    queued = w.run_driver_on("b", "--lease", "acquire", "build", FX)
+    w.run_git(w.b, "remote", "set-url", "origin", url)
+    w.run_life("withdraw", FX)
+    w.run_sweep()
+    flush = w.run_driver_on("b", "--lease", "flush")
+    lease = w.read_lease_status("build", FX)
+    again = w.run_driver_on("b", "--lease", "acquire", "build", FX)
+    return [("AC4 the queued claim's flush prints yield", "yield" in flush[1], (queued, flush)),
+            ("AC4 the build lease still reads withdrawn", lease == "withdrawn", lease),
+            ("AC4 an acquire over it is refused tombstone", again[0] != 0 and "tombstone" in again[1], again)]
+
+
+def run_case_supersede(w):
+    """AC4: supersede fxLife --by fyLife writes T5, the request carrying by: fyLife."""
+    rc, out = run_withdraw_through(w, "supersede", FX, "--by", FY)
+    tip = w.read_tip(f"refs/gov/life/{FX}")
+    moves = w.run_git(w.clone, "log", "--format=%(trailers:key=Gov-Transition,valueonly)")
+    return [("AC4 supersede records T5 and its request carries by: fyLife",
+             rc == 0 and "\nby: fyLife\n" in f"\n{tip}\n"
+             and re.search(r"-> superseded · build=fxLife · item=item\.life\.close", moves) is not None,
+             (rc, out[-1500:], tip))]
+
+
+def run_case_unleased_withdraw(w):
+    """AC5: a withdraw on a released build lease is requested and writes no tombstone; the next sweep closes it under
+    the wake's cadence lease; a second sweep runs nothing."""
+    w.run_driver_on("a", "--lease", "release", "build", FX)
+    rc, out = w.run_life("withdraw", FX)
+    req = re.search(r"^life — requested · fxLife · withdraw · ([0-9a-f]{12})$", out, re.M)
+    before = w.read_lease_status("build", FX)
+    wid = waits.derive_wait_id("owner-request", req[1], FX) if req else "-"
+    first = w.run_sweep()
+    after = w.read_lease_status("build", FX)
+    wake = w.read_lease_status("run", "wake", wid)
+    second = w.run_sweep()
+    return [("AC5 the withdraw prints life — requested and writes no tombstone",
+             rc == 0 and req and before == "released", (rc, out, before)),
+            ("AC5 the next sweep closes it under run/wake/<wait id>",
+             first[0] == 0 and after == "withdrawn" and wake == "landed", (first, after, wake)),
+            ("AC5 a second sweep runs nothing", second[0] == 0 and "life — " not in second[1], second)]
+
+
+def run_case_attend(scope):
+    """AC6: attend --value confirm-steps under one scope, read by the writing session, another session and another
+    build; unattend reads unattended."""
+    def run(w):
+        rc, out = w.run_life("attend", FX, "--value", "confirm-steps")
+        mine = w.run_life("attendance", "--build", FX, proof=False)[1].strip().split("\n")[-1]
+        other = w.run_life("attendance", "--build", FX, node="b", proof=False)[1].strip().split("\n")[-1]
+        build = w.run_life("attendance", "--build", FY, proof=False)[1].strip().split("\n")[-1]
+        w.run_life("unattend", FX)
+        after = w.run_life("attendance", "--build", FX, proof=False)[1].strip().split("\n")[-1]
+        want = {"session": ("confirm-steps", "unattended", "unattended"),
+                "build": ("confirm-steps", "confirm-steps", "unattended"),
+                "repository": ("confirm-steps", "confirm-steps", "confirm-steps")}[scope]
+        return [(f"AC6 {scope}: attend writes the override", rc == 0 and w.read_tip("refs/gov/attendance"), (rc, out)),
+                (f"AC6 {scope}: the writer, another session, another build read {want}", (mine, other, build) == want,
+                 (mine, other, build)),
+                (f"AC6 {scope}: unattend reads unattended", after == "unattended", after)]
+    return run
+
+
+def run_case_supersede_no_by(w):
+    """AC7: supersede with no --by exits 2 naming the flag and writes nothing."""
+    rc, out = w.run_life("supersede", FX)
+    return [("AC7 exit 2 naming --by, no life ref",
+             rc == 2 and "--by" in out and not w.read_tip(f"refs/gov/life/{FX}"), (rc, out))]
+
+
+def run_case_witnesses(w):
+    """AC8: item.life.close not witnessed before the withdrawal, witnessed after it; and not witnessed where the move
+    is recorded while the build lease is still live, which is the lease half of the witness."""
+    before = w.run_life("witness", FX, "item.life.close", proof=False)
+    moved = owner_items.run_kit_verb("loop", "loop_transition.py",
+                                     ["record", "--build", FY, "--from", "planning", "--item", "item.life.close",
+                                      "--outcome", "withdrawn", "--witness", "HEAD", "--fact", "pushed=no"],
+                                     w.clone, timeout=VERB_BOUND_S)
+    leased = w.run_life("witness", FY, "item.life.close", proof=False)
+    rc, out = run_withdraw_through(w, "withdraw", FX)
+    after = w.run_life("witness", FX, "item.life.close", proof=False)
+    return [("AC8 before the close: not witnessed, exit 1", before[0] == 1 and "not witnessed" in before[1], before),
+            ("AC8 the move recorded and the build lease live: not witnessed, exit 1",
+             moved[0] == 0 and leased[0] == 1 and "not witnessed" in leased[1], (moved, leased)),
+            ("AC8 after the close: witnessed, exit 0", rc == 0 and after[0] == 0 and "· witnessed" in after[1],
+             (rc, out[-1500:], after))]
+
+
+#: Each case: its function, and the world's keywords.
+CASES = {"request-record": (run_case_request_record, {}),
+         "pause-ceiling": (run_case_pause_ceiling, {"builds": (FX, FY)}),
+         "withdraw": (run_case_withdraw, {"builds": (FX, FZ), "parents": {FZ: FX}, "kits": True}),
+         "queued-replay": (run_case_queued_replay, {"kits": True}),
+         "supersede": (run_case_supersede, {"builds": (FX, FY), "kits": True}),
+         "unleased-withdraw": (run_case_unleased_withdraw, {"kits": True}),
+         **{f"attend-{s}": (run_case_attend(s), {"builds": (FX, FY),
+                                                 "policy": render_life_policy(**{"attendance.scope": s})})
+            for s in ("session", "build", "repository")},
+         "supersede-no-by": (run_case_supersede_no_by, {}),
+         "witnesses": (run_case_witnesses, {"builds": (FX, FY), "kits": True})}
+PLANTS = ("no-snapshot", "no-pause-wait", "proof-ignored", "scope-ignored", "witness-ignores-leases")
+
+
+def set_plant(plant, lifecycle):
+    """The break `plant` applied to this child's `lifecycle` module, which `waits`' wake imports too."""
+    if plant == "no-snapshot":
+        lifecycle.run_snapshot = lambda repo, slug, state: 0
+    elif plant == "no-pause-wait":
+        lifecycle.write_pause_wait = lambda repo, req, seconds: 0
+    elif plant == "proof-ignored":
+        lifecycle.profile.check_terminal_proof = lambda: "tty-cli"
+    elif plant == "scope-ignored":
+        read = lifecycle.read_overrides
+        lifecycle.read_overrides = lambda repo: [{**o, "scope": "repository"} for o in read(repo)]
+    elif plant == "witness-ignores-leases":
+        # the witness alone, so the close itself still runs and the case reds on the witness
+        lifecycle.check_life_witness = lambda slug, item, repo=None: any(
+            lifecycle.check_close_recorded(repo or os.getcwd(), slug, s) for s in lifecycle.CLOSES.values())
+
+
+def run_child(proof, plant, module, argv) -> int:
+    """`--child`: the proof planted or withheld and the plant applied, then `<module>.main(argv)`."""
+    lifecycle.profile.check_terminal_proof = (lambda: "tty-cli") if proof == "yes" else (lambda: None)
+    set_plant(None if plant == "-" else plant, lifecycle)
+    return {"lifecycle": lifecycle, "waits": waits, "owner_items": owner_items}[module].main(argv)
+
+
+def run_fixture(name=None, plant=None) -> int:
+    bad = 0
+    for case in [name] if name else list(CASES):
+        fn, kw = CASES[case]
+        t0 = time.monotonic()
+        try:
+            with build_life_world(case, plant, **kw) as w:
+                results = fn(w)
+        except Exception as exc:  # noqa: BLE001 — a case that raised is a failed case, named
+            results = [(f"{case} ran", False, f"{type(exc).__name__}: {exc}")]
+        for check, ok, got in results:
+            bad += not ok
+            print(f"{SAY}: {'ok' if ok else 'FAIL'} · {case} · {check}{'' if ok else ' · %s' % (got,)}", flush=True)
+        print(f"{SAY}: {case} · {int(time.monotonic() - t0)} s", flush=True)
+    print(f"{SAY}: {'FAIL' if bad else 'PASS'} — {bad} failed")
+    return 1 if bad else 0
+
+
+def main(argv) -> int:
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if argv[:1] == ["--child"] and len(argv) >= 4:
+        return run_child(argv[1], argv[2], argv[3], argv[4:])
+    ap = argparse.ArgumentParser(prog="lifecycle_fixture.py")
+    ap.add_argument("--case", choices=sorted(CASES))
+    ap.add_argument("--plant", choices=PLANTS)
+    ap.add_argument("--list", action="store_true")
+    args = ap.parse_args(argv)
+    if args.list:
+        print("\n".join(CASES))
+        return 0
+    return run_fixture(args.case, args.plant)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

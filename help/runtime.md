@@ -1572,11 +1572,84 @@ and `default`, with `default` recommended (see Owner items above). `default` onl
 waiter reads as its declared default taken. An outcome marked holder-only is raised only by the sweep on the node
 whose fleet tag the wait names.
 
-**Kinds.** One kind ships, `owner-request`. Its outcome is `owner-item`, and it has no wake yet. Each later kind
-joins with the unit that needs it.
+**Kinds.** Two kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
+on a build no lease holds. `pause`'s outcome is `pause-ceiling`, which raises an owner item of kind `owner-write`
+offering `resume`, `withdraw` and `stay-paused`, and it has no wake (see Lifecycle requests below). Each later
+kind joins with the unit that needs it.
 
 **The release ceiling.** No wait for a release ships here. The release's wait kind, its deadline
 `build.release-ceiling` and its keep-waiting count are dShippedRelease's.
+
+## Lifecycle requests: pause, resume, withdraw, supersede, attend and unattend
+
+You pause, resume, withdraw or supersede a build, or change who attends it, with one command run from the runtime
+kit's folder at your own terminal:
+
+```text
+python lifecycle.py pause <slug>
+python lifecycle.py resume <slug>
+python lifecycle.py withdraw <slug>
+python lifecycle.py supersede <slug> --by <successor slug>
+python lifecycle.py attend <slug> [--value announce|confirm-steps|confirm-acts]
+python lifecycle.py unattend <slug>
+```
+
+**The terminal proof.** Every verb first checks that standard error is your interactive terminal. Without that
+proof it prints `life — proposal · …` with the record it would have written, and exits 2 having written nothing.
+An agent's shell has no terminal, so an agent can only propose. `supersede` without `--by`, or with a `--by` that
+names no build folder, exits 2 naming the flag.
+
+**The request.** Each of the four verbs writes one request commit on `refs/gov/life/<slug>`, with the keys `id`,
+`verb`, `build`, `by`, `session`, `fleet-tag` and `requested-utc`. `python lifecycle.py requests <slug>` lists
+them, newest first. Then the verb runs its steps, each printing `life — <step> · <slug> · <outcome>`:
+
+- `pause` holds the run (`unattended.sh --hold <slug> --code host-owner-action --until owner
+  --keepalive-unreachable <this node's fleet tag>`) where the build has a run-state file, records the loop move
+  into `paused` on `item.life.request`, and declares a `pause` wait. A dirty working tree refuses the hold, and
+  the pause then prints `life — refused · <slug> · <the driver's line>` and moves nothing.
+- `resume` records the move back to the state the pause left, and the resume's request wakes the pause wait. A
+  held run stays held: resuming it is a take-over that needs a keepalive id, which a terminal does not hold, so
+  the session that will drive it runs `unattended.sh --resume <slug> --keepalive-id <id>`. The command prints
+  that line for you.
+- `withdraw` and `supersede` end the run (`unattended.sh --abort`) and close the build, in this order:
+  1. The unit leases are quiesced (`--quiesce`). While a unit holder has neither acked nor passed
+     `runtime.act-ceiling`, the command prints `life — waiting · <n> unit lease(s)` and exits 3. Run it again later.
+  2. Every dependent build gets one `withdrawn` or `superseded` mail.
+  3. The build card's terminal snapshot is committed, printed `snapshot — <slug> · <state> · <record>`. If no
+     snapshot is written, the close stops here with exit 2, before any lease is closed.
+  4. Every unit lease and the build lease are written `withdrawn`, and every message gets a `mailbox-message`
+     record in the build folder before the mail refs are pruned (`--unlease`).
+  5. The loop move into `withdrawn` or `superseded` is recorded on `item.life.close`.
+
+  Each step is skipped when its result already stands, so running the command again finishes a close that a crash
+  left half done.
+
+**The pause ceiling.** The pause wait's deadline is `flow.wait-ceiling` hours. If the build is still paused past
+it, the node tick's sweep raises one owner item of kind `owner-write`, offering `resume`, `withdraw` and
+`stay-paused`. You answer it by running the verb: `resume` or `withdraw` answers it with that name, and `pause`
+on a paused build answers `stay-paused` and starts a fresh wait. Silence never decides this item. Left unanswered
+past `run.owner-deadline`, it parks the build and releases its build lease. If `flow.wait-ceiling` does not read,
+the pause is refused: `life — refused · flow.wait-ceiling · <reason>`.
+
+**A build no lease holds.** When the build lease is absent, `released`, `landed` or `withdrawn`, the command
+writes the request, prints `life — requested · <slug> · <verb> · <id>`, and applies nothing itself. It declares
+an `owner-request` wait instead, and the next node tick's sweep applies the request under that wait's cadence
+lease, so two nodes never close one build at once. A close still waiting on a unit holder waits again on the
+build's mail, and the holder's ack wakes it.
+
+**Attendance.** `attend` and `unattend` write one override on `refs/gov/attendance`: the value (`--value`, else
+`announce`, and `unattended` for `unattend`) and its scope, read from `attendance.scope` when you write it:
+
+- `session`: in force only for the session that wrote it, on that build.
+- `build`: in force for every session working on that build.
+- `repository`: in force for every build.
+
+`python lifecycle.py attendance --build <slug>` prints the newest override in force, or the policy value of
+`attendance` when none is. The breakpoints read their `attendance` value through it.
+
+**Witnesses.** `python lifecycle.py witness <slug> item.life.request` answers whether the build holds a request.
+`python lifecycle.py witness <slug> item.life.close` answers whether its close is recorded with no lease of it
+still live. Both exit 0 when witnessed and 1 when not.
 
 ## Session bindings: every start, the card's delivery and each compaction
 

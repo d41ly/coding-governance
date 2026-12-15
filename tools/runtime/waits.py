@@ -60,14 +60,29 @@ def run_owner_item(wait):
                                         key=wait["id"])
 
 
+def run_pause_ceiling(wait):
+    """The `pause-ceiling` outcome (TOOL-dWellOiledMachine-3 S4): one owner item `owner-write` keyed by the wait id,
+    asking to resume, withdraw or stay paused -> its exit. Owner-only, so silence parks the build past its deadline."""
+    return owner_items.raise_owner_item("owner-write", wait["build"], ["resume", "withdraw", "stay-paused"],
+                                        "stay-paused", key=wait["id"])
+
+
+def run_request_wake(wait):
+    """`owner-request`'s wake (TOOL-dWellOiledMachine-3 S7): `lifecycle.wake_request`, imported here because
+    lifecycle.py imports this module."""
+    import lifecycle  # noqa: PLC0415
+    return lifecycle.wake_request(wait)
+
+
 SAY = "wait"
 #: One row per outcome: whether only the node whose fleet tag the wait names may raise it, and what runs once the
 #: raise is won; `default` writes the `raised` state only, which the waiter reads as its declared default taken.
 WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
+                 "pause-ceiling": {"holder-only": False, "run": run_pause_ceiling},
                  "default": {"holder-only": False, "run": None}}
 #: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None.
-#: `owner-request`'s wake is TOOL-dWellOiledMachine-3's to set.
-WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": None}}
+WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wake},
+              "pause": {"outcome": "pause-ceiling", "wake": None}}
 WAIT_NS = "refs/gov/waits"
 CACHE_NS = "refs/gov/remote/"
 RECORD_KEYS = ("kind", "record", "build", "on", "after", "deadline-seconds", "outcome", "state", "fleet-tag",

@@ -987,3 +987,31 @@ readers-none = "read by supervise.py's relaunch, never through a role's work-ord
 lifecycle = "current-state"
 check = "runtime returns block parity"
 purpose = { text = "one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md:36" }
+
+[[record-kind]]
+name = "lifecycle-request"
+tag = "record.lifecycle-request"
+layer = "layer.runtime"
+home = "refs/gov/life/*"
+id-rule = "refs/gov/life/<slug>"
+schema = { form = "header", fields = ["id", "verb", "build", "by", "session", "fleet-tag", "requested-utc"] }
+writer = "lifecycle.py"
+readers = []
+readers-none = "read by lifecycle.py's read_life_requests, its one reader, never filled into a work order"
+lifecycle = "append-only"
+check = "runtime selftest"
+purpose = { text = "one owner request to pause, resume, withdraw or supersede a build, on its life ref, applied by lifecycle.py", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md:52" }
+
+[[record-kind]]
+name = "attendance-override"
+tag = "record.attendance-override"
+layer = "layer.runtime"
+home = "refs/gov/attendance"
+id-rule = "refs/gov/attendance"
+schema = { form = "header", fields = ["value", "scope", "build", "session", "fleet-tag", "written-utc"] }
+writer = "lifecycle.py"
+readers = []
+readers-none = "read by lifecycle.py's resolve_attendance and the loop kit's read_breakpoints, never filled into a work order"
+lifecycle = "append-only"
+check = "runtime selftest"
+purpose = { text = "one attend or unattend of the owner: the attendance value in force for a session, a build or the repository", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-3.md:123" }

@@ -408,6 +408,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "LifeWorld",
+      "kind": "class",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "LockError",
       "kind": "class",
       "file": "tools/playbook/instruction_units.py"
@@ -716,6 +721,11 @@
       "id": "Refused",
       "kind": "class",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "Refused",
@@ -1656,6 +1666,11 @@
       "id": "apply_region",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "apply_request",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "archive_name_of",
@@ -4353,6 +4368,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "build_life_world",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "build_limit_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -4636,6 +4656,11 @@
       "id": "build_parser",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "build_parser",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "build_parser",
@@ -7293,6 +7318,11 @@
       "file": "tools/memory-tree/merge-rows.py"
     },
     {
+      "id": "check_build_folder",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "check_build_landed",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -7636,6 +7666,11 @@
       "id": "check_clean",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_close_recorded",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "check_closing_writer",
@@ -9483,6 +9518,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "check_life_witness",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "check_light_profile",
       "kind": "function",
       "file": "tools/unattended/fix_keeps.py"
@@ -10851,6 +10891,11 @@
       "id": "check_quiesce_names",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "check_quiesced",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "check_quiet",
@@ -18503,6 +18548,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "derive_request_id",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "derive_request_probe_paths",
       "kind": "function",
       "file": "tools/loop/probe.py"
@@ -23975,6 +24025,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/next.py"
     },
     {
@@ -25973,6 +26033,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "parse_record",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "parse_record_findings",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -26983,6 +27048,11 @@
       "file": "tools/loop/budget.py"
     },
     {
+      "id": "print_requests",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "print_resume_orientation",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -27106,6 +27176,11 @@
       "id": "print_status",
       "kind": "function",
       "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "print_step",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "print_summary",
@@ -28173,6 +28248,16 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "read_attendance_override",
+      "kind": "function",
+      "file": "tools/loop/breakpoints.py"
+    },
+    {
+      "id": "read_attendance_values",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "read_attr_population",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -28630,7 +28715,17 @@
     {
       "id": "read_build_lease",
       "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "read_build_lease",
+      "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "read_build_moves",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "read_build_records",
@@ -28656,6 +28751,11 @@
       "id": "read_build_specs",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "read_build_state",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "read_build_unit_ids",
@@ -28706,6 +28806,11 @@
       "id": "read_cached_channels",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "read_cached_tip",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "read_cadence_witness",
@@ -28811,6 +28916,11 @@
       "id": "read_card_record",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "read_card_record",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "read_card_ref",
@@ -30583,6 +30693,11 @@
       "file": "tools/govkit/fixtures/make_adopter_receipt.py"
     },
     {
+      "id": "read_gov_commits",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "read_gov_queue_head",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -31833,6 +31948,11 @@
       "file": ".githooks/straggler-guard.test.sh"
     },
     {
+      "id": "read_life_requests",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "read_limits_home",
       "kind": "function",
       "file": "tools/policy/budgets.py"
@@ -32213,6 +32333,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_memory_root",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "read_memory_rows",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -32468,6 +32593,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "read_node_tag",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "read_node_writer",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
@@ -32631,6 +32761,11 @@
       "id": "read_override_value",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_overrides",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "read_own_claim",
@@ -34611,6 +34746,11 @@
       "id": "read_run_state",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "read_run_state",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "read_run_tails",
@@ -36626,6 +36766,11 @@
       "id": "read_wait_ceiling",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_wait_seconds",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "read_waiting_stamp",
@@ -39788,6 +39933,11 @@
       "file": "tools/workflows/render_lenses.py"
     },
     {
+      "id": "render_life_policy",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "render_limit_env",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -40251,6 +40401,11 @@
       "id": "render_record",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "render_record",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "render_record_key",
@@ -41373,6 +41528,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "resolve_attendance",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "resolve_auto_memory_dir",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -42101,6 +42261,11 @@
       "id": "resolve_kickoff_engine",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "resolve_kickoff_engine",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "resolve_kind",
@@ -42841,6 +43006,11 @@
       "id": "resolve_node_tag",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "resolve_node_tag",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "resolve_own_claim",
@@ -45218,6 +45388,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "run_case_attend",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "run_case_borrowed_proof",
       "kind": "function",
       "file": "tools/runtime/intake.py"
@@ -45363,6 +45538,11 @@
       "file": "tools/runtime/waits_fixture.py"
     },
     {
+      "id": "run_case_pause_ceiling",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "run_case_project_expired",
       "kind": "function",
       "file": "tools/runtime/owner_fixture.py"
@@ -45398,9 +45578,19 @@
       "file": "tools/runtime/owner_fixture.py"
     },
     {
+      "id": "run_case_queued_replay",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "run_case_render",
       "kind": "function",
       "file": "tools/runtime/beat.py"
+    },
+    {
+      "id": "run_case_request_record",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
       "id": "run_case_schema",
@@ -45433,6 +45623,16 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "run_case_supersede",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
+      "id": "run_case_supersede_no_by",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "run_case_two_cap_four",
       "kind": "function",
       "file": "tools/runtime/admission.py"
@@ -45458,6 +45658,11 @@
       "file": "tools/runtime/waits_fixture.py"
     },
     {
+      "id": "run_case_unleased_withdraw",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "run_case_unwritable",
       "kind": "function",
       "file": "tools/runtime/intake.py"
@@ -45466,6 +45671,16 @@
       "id": "run_case_wake",
       "kind": "function",
       "file": "tools/runtime/waits_fixture.py"
+    },
+    {
+      "id": "run_case_withdraw",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
+      "id": "run_case_witnesses",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
       "id": "run_cause_writers",
@@ -45625,6 +45840,11 @@
     {
       "id": "run_child",
       "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
+      "id": "run_child",
+      "kind": "function",
       "file": "tools/runtime/waits_fixture.py"
     },
     {
@@ -45701,6 +45921,11 @@
       "id": "run_cli",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "run_close",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "run_code_every_role",
@@ -46341,6 +46566,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
       "id": "run_fixture",
@@ -47643,6 +47873,11 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "run_loop_move",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "run_loop_verb",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -47996,6 +48231,16 @@
       "id": "run_pattern",
       "kind": "function",
       "file": "tools/workflows/check_by_design_parity.py"
+    },
+    {
+      "id": "run_pause",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "run_pause_ceiling",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "run_pb",
@@ -49253,6 +49498,11 @@
       "file": "tools/chain-packet.py"
     },
     {
+      "id": "run_request",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "run_request_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -49283,6 +49533,11 @@
       "file": "tools/loop/request.py"
     },
     {
+      "id": "run_request_wake",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "run_rerun",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -49296,6 +49551,11 @@
       "id": "run_resolve",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "run_resume",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "run_retried",
@@ -49958,6 +50218,11 @@
       "file": "tools/memory-tree/gov-claim.sh"
     },
     {
+      "id": "run_snapshot",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "run_sourced",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
@@ -50071,6 +50336,11 @@
       "id": "run_start",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "run_step",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "run_step_gate_fixture",
@@ -50511,6 +50781,11 @@
       "id": "run_with_credentials",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_withdraw_through",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
       "id": "run_without_git_env",
@@ -52826,6 +53101,11 @@
       "id": "set_plant",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "set_plant",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
       "id": "set_plant",
@@ -56368,6 +56648,11 @@
       "file": "tools/govkit/census.py"
     },
     {
+      "id": "wake_request",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "walk",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -56571,6 +56856,11 @@
       "id": "write_atomic",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "write_attendance",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "write_attended_order",
@@ -56986,6 +57276,11 @@
       "id": "write_close_commit",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_close_world",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
       "id": "write_code_rows",
@@ -57878,6 +58173,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_gov_record",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "write_gov_ref",
       "kind": "function",
       "file": "tools/lib/gov-ref.sh"
@@ -58358,6 +58658,16 @@
       "file": "tools/unattended/check-unattended.test.sh"
     },
     {
+      "id": "write_life_commit",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "write_life_request",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "write_limit_stub",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.test.sh"
@@ -58623,6 +58933,11 @@
       "file": "tools/check-wiring.test.sh"
     },
     {
+      "id": "write_owner_answer",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
       "id": "write_owner_card",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -58661,6 +58976,11 @@
       "id": "write_pause_row",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "write_pause_wait",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
     },
     {
       "id": "write_pb_cost",

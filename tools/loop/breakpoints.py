@@ -52,7 +52,9 @@ TOOL-dDeclaredLoop-75 S8, S30).
 THE READS. `autonomy`, `attendance`, `decisions.major` and the five `review.<stage>` keys at the landed
 revision, or at `--rev`, through the policy kit's `resolve_read` over one `read_revision`, the kit found by
 `loop_parents.py`'s `read_policy_kit`; an unset `review.<stage>` reads the catalogue's derived default,
-`owed` for `build` and `opt-in` for the other four, and an unset `attendance` its default `unattended`. The
+`owed` for `build` and `opt-in` for the other four, and an unset `attendance` its default `unattended`;
+`read_breakpoints` then takes `attendance` from the runtime kit's `lifecycle.py attendance --build <slug>`, the
+owner's override in force, where that answers a declared value (TOOL-dWellOiledMachine-3 S8). The
 steps are `loop_lib.py`'s `read_steps`, the `[[attendance]]` rows its `read_attendance`, the composed tags
 at the pin and each role item among them `loop_items.py`'s `read_composed_items`, and each unit's tier
 `loop_transition.py`'s `read_build_headers`.
@@ -124,6 +126,8 @@ RELATIONS = ("before", "at", "after")
 PRE_PLACEMENT = "passed before placement"
 #: The bound on the runtime kit's `ratify.py check`, a mailbox proof's check and two loop verbs inside it.
 RATIFY_BOUND = 300
+#: The bound on the runtime kit's `lifecycle.py attendance`, one bounded fetch and one policy read.
+ATTENDANCE_BOUND = 120
 #: The review breakpoints an owner's request may place, each the stage whose review it is (TOOL-dPlacedRequest-5 S1).
 PLACED_REVIEWS = {row[0]: stage for stage, row in STAGE_REVIEWS.items() if stage != "plan"}
 #: The disposition record that declares a placed breakpoint: its item, its word, and the `Reason` separator
@@ -274,6 +278,21 @@ def read_policy_values(root, rev=None):
             "review.deploy": read_value("review.deploy")}
 
 
+def read_attendance_override(build, root, value, known):
+    """The `attendance` value in force for `build` (TOOL-dWellOiledMachine-3 S8): the runtime kit's `lifecycle.py
+    attendance --build <build>`, run in `root` under ATTENDANCE_BOUND, where it answers one of `known`'s values;
+    else `value`, the policy read's, so a runtime kit absent from the install leaves the policy value standing."""
+    try:
+        tool = resolve_kit_dir("runtime", "lifecycle.py", KIT) / "lifecycle.py"
+        p = subprocess.run([sys.executable, str(tool), "attendance", "--build", build], cwd=str(root),
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=ATTENDANCE_BOUND,
+                           stdin=subprocess.DEVNULL, env=read_clean_env())
+    except (LookupError, OSError, subprocess.SubprocessError):
+        return value
+    answer = p.stdout.strip()
+    return answer if p.returncode == 0 and answer in known else value
+
+
 def check_slug(build):
     """ValueError where `build` is outside the slug grammar, before it reaches a path."""
     if not SLUG.fullmatch(build or ""):
@@ -378,6 +397,7 @@ def read_breakpoints(build, root, spec_audit=False, delegated=False):
     acts = [r.get("tag") for r in rows if str(r.get("actor", "")).startswith("role:")]
     tiers = [tier for _uid, _status, tier in read_build_headers(build, root)]
     attendance = read_attendance(KIT)
+    values["attendance"] = read_attendance_override(build, root, values["attendance"], attendance)
     out = derive_breakpoints(values, read_steps(KIT), tags,
                              {"spec_audit": spec_audit, "delegated": delegated, "tiers": tiers,
                               "placed": read_placed_breakpoints(build, root), "attendance": attendance,
