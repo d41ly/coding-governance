@@ -50,3 +50,21 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
 - The two `New arm:` lines' RED-first observations: the plant `driver-exhausted-by` against the base driver and
   module, and the suite case `driver-exhausted-by` in `tools/unattended/unattended.test.sh`, written and not run.
 - The legs in spec §7, `docs` among them, whose `--fingerprints` refusal is named above.
+
+## Fix pass — the harness-arms and budget legs over 127d9c986..47e93e5e8
+
+- harness arms — the two `fail 37` sites in `run_exhausted` stay two. A fold into one `fail 37 "$_xm"` was written
+  and probed: `check-arms.py`'s `branches()` refused it (`check 37 branch 1 has no literal run long enough to
+  assert on`), and a shared literal prefix would reword both refusals and need an arm the suite does not hold. The
+  ceiling rose 349 -> 351 under decision TOOL-dWellOiledMachine-990, its DECISIONS row filed. A probe of
+  `branches()` read 350 fail branches in the driver, and `parse_ceilings` read the new token as
+  `(351, 2026-12-15, TOOL-dWellOiledMachine-990)` with no error. `check_id_carried` found the id in
+  `memory/DECISIONS.md`. `bash -n tools/unattended/unattended.sh` exited 0, the driver unchanged.
+  <!-- PINNED 2026-12-15 -->
+- budget row — `python tools/loop/budget.py --fixture --plant driver-exhausted-by` printed `held`, exited 0, in
+  47.8s on node a. The row `loop budget fixtures` re-read as 181.2s + 47.8s = 229.0s, x1.5 344s, under its 498s,
+  which stands. Its token is `plants=43`. A probe importing `budget.py` read 43 PLANTS, and the leg's token regex
+  read `["43"]` from the row. <!-- PINNED 2026-12-15 -->
+- Owed at the close: the legs `harness arms (fail branches armed or pinned)` and
+  `every held leg is budgeted, every budget row resolves`, both run by the main loop. scratch-guard refused
+  `check-arms.py --check` as a gate leg in this pass.
