@@ -1,6 +1,6 @@
 # TOOL-aMutedBox-1 — the gate-guard refuses a blocking wrap_up question from a run's leaseholder
 
-**Status:** SPECCED · rev-1 · 2026-12-15 · node a · Tier-1 · base cbfe5ed8 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-15 · node a · Tier-1 · base cbfe5ed8 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-15-prompt-TOOL-aMutedBox-1-1-spec-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-1-1-spec-writer.md) | log | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-1-2-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-1-2-prompt-writer.md) | log | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-1-3-spec-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-1-3-spec-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-aMutedBox-1-4-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-1-4-prompt-writer.md) | log | — |
+| [2026-12-15-prompt-TOOL-aMutedBox-1-5-builder.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-1-5-builder.md) | log | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-1-brief.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
