@@ -706,7 +706,8 @@ class Supervisor:
     def read_ledger_pids(self):
         """The pids of the slug's process ledger, `write_proc_record`'s first field."""
         try:
-            text = (resolve_common_dir(self.repo) / "unattended" / f"{self.slug}.procs").read_text(
+            common_git_dir = resolve_common_dir(self.repo)  # the git dir's unattended/ sidecar, not a kit path
+            text = (common_git_dir / "unattended" / f"{self.slug}.procs").read_text(
                 encoding="utf-8", errors="replace")
         except (OSError, ValueError):
             return set()

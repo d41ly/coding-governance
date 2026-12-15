@@ -80,8 +80,9 @@ with open(top / "stub.log", "a", encoding="utf-8") as fh:
     fh.write(json.dumps({"pid": os.getpid(), "argv": sys.argv[1:]}) + "\n")
 mode = sys.argv[1] if sys.argv[1:2] in (["limit"], ["sleep"]) else "exit"
 if mode == "limit":   # the StopFailure line the supervisor's limit hold reads, a weekly limit a week ahead
-    git_dir = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], capture_output=True, text=True).stdout.strip()
-    stall = pathlib.Path(git_dir) / "unattended" / ("stall.%s.log" % sys.argv[2])
+    git_dir = pathlib.Path(subprocess.run(["git", "rev-parse", "--absolute-git-dir"], capture_output=True,
+                                          text=True).stdout.strip())  # the git dir's unattended/ sidecar, not a kit path
+    stall = git_dir / "unattended" / ("stall.%s.log" % sys.argv[2])
     stall.parent.mkdir(parents=True, exist_ok=True)
     payload = {"quotaLimits": {"status": "rejected", "rateLimitType": "seven_day", "resetsAt": int(time.time()) + 7 * 86400}}
     with open(stall, "a", encoding="utf-8") as fh:
@@ -175,7 +176,7 @@ class LimitWorld(lifecycle_fixture.LifeWorld):
     def run_sweep(self):
         return self.run_in("waits.py sweep", waits.sweep_waits, self.clone)
 
-    def start_stub(self, mode, *argv):
+    def run_stub(self, mode, *argv):
         """The stub run in clone `a`: `limit` to completion; `sleep` detached, its process returned."""
         cmd = [sys.executable, str(self.stub), mode, *argv]
         if mode != "sleep":
@@ -188,7 +189,7 @@ class LimitWorld(lifecycle_fixture.LifeWorld):
     def run_hold_past_ceiling(self):
         """The limit planted by the stub, one beat holding it as a declared wait, then a sweep past its ceiling ->
         (the beat's output, the sweep's output)."""
-        self.start_stub("limit", FX)
+        self.run_stub("limit", FX)
         _rc, beat = self.run_beat(self.build_supervisor())
         time.sleep(PAST_S)
         _rc, sweep = self.run_sweep()
@@ -304,7 +305,7 @@ def run_case_ceiling_item(w):
             ("AC4 the second sweep raises nothing", "wait — raised" not in again, again[-400:])]
 
 
-def plant_launched_act(w, proc, size, key):
+def write_launched_act(w, proc, size, key):
     """`proc` journaled `act-launch` as the supervisor launched it, `size` slots reserved under it and its process
     ledger row written -> the act id."""
     utc = supervise.read_utc_now()
@@ -318,16 +319,16 @@ def plant_launched_act(w, proc, size, key):
     return act_id
 
 
-def count_owned(w, owner):
+def measure_owned(w, owner):
     return sum(1 for _k, d in slots.read_slot_dirs(w.ledger) if slots.read_slot_file(d, "owner") == owner)
 
 
 def run_case_leaked_slot(w):
     """AC5: a launched act sleeping past the act ceiling while holding two slots: one beat kills it, journals
     act-killed reason=act-ceiling, and its slots count 0."""
-    proc = w.start_stub("sleep")
-    act_id = plant_launched_act(w, proc, 2, "item.build.unit@TOOL-fxLimit-1#0a1b2c3d")
-    held = count_owned(w, f"act:{act_id}")
+    proc = w.run_stub("sleep")
+    act_id = write_launched_act(w, proc, 2, "item.build.unit@TOOL-fxLimit-1#0a1b2c3d")
+    held = measure_owned(w, f"act:{act_id}")
     sup = w.build_supervisor(adopt=[act_id])
     time.sleep(PAST_S)
     _rc, beat = w.run_beat(sup)
@@ -339,21 +340,21 @@ def run_case_leaked_slot(w):
             ("AC5 one beat kills it and journals act-killed reason=act-ceiling",
              not act.check_alive(proc.pid) and len(killed) == 1 and killed[0].get("reason") == "act-ceiling",
              (killed, beat[-600:])),
-            ("AC5 the slot ledger counts 0 for it", count_owned(w, f"act:{act_id}") == 0,
-             count_owned(w, f"act:{act_id}"))]
+            ("AC5 the slot ledger counts 0 for it", measure_owned(w, f"act:{act_id}") == 0,
+             measure_owned(w, f"act:{act_id}"))]
 
 
 def run_case_attended_workflow(w):
     """AC6: an attended session's Workflow holding three slots past the act ceiling, with no process-ledger row: the
     beat leaves its slots counted and its process alive."""
-    proc = w.start_stub("sleep")
+    proc = w.run_stub("sleep")
     slots.add_reservation(w.ledger, "session:att-1", "run:wf-att", 3, proc.pid, slots.SESSION_SLOT_TTL, repo=w.clone)
     time.sleep(PAST_S)
     _rc, beat = w.run_beat(w.build_supervisor())
     time.sleep(1)
     return [("AC6 the attended Workflow keeps its three slots and its process",
-             act.check_alive(proc.pid) and count_owned(w, "session:att-1") == 3,
-             (act.check_alive(proc.pid), count_owned(w, "session:att-1"), beat[-400:]))]
+             act.check_alive(proc.pid) and measure_owned(w, "session:att-1") == 3,
+             (act.check_alive(proc.pid), measure_owned(w, "session:att-1"), beat[-400:]))]
 
 
 def run_case_nested_fan(w):
@@ -461,7 +462,7 @@ PLANTS = ("no-hand-over", "no-ceiling-reap", "reap-every-holder", "no-nested-bra
           "stall-every-beat")
 
 
-def reap_every_holder(sup):
+def remove_every_holder(sup):
     """The `reap-every-holder` break: every slot holder whose slots are older than the act ceiling killed and its
     reservation released, no process-ledger row read."""
     killed = []
@@ -485,7 +486,7 @@ def set_plant(plant):
     elif plant == "no-ceiling-reap":
         supervise.Supervisor.reap_past_ceiling = lambda self: []
     elif plant == "reap-every-holder":
-        supervise.Supervisor.reap_past_ceiling = reap_every_holder
+        supervise.Supervisor.reap_past_ceiling = remove_every_holder
     elif plant == "invalid-input-journals":
         supervise.Supervisor.write_invalid_input = lambda self, reason: self.write_line(
             "refusal", reason=f"invalid-input · {reason}"[:400])
