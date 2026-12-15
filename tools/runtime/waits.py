@@ -25,7 +25,8 @@ An open wait whose `on` tip differs from its `after` is written `woken`, `by` th
 commit `check_deadline_passed` reads past its `deadline-seconds` (rc 0) is written `raised`, `by` the sweep's
 session, and only the writer that wins the compare-and-swap runs its outcome. rc 1 or 2 leaves it open, so a wait
 no feed has sighted is never raised; a lost compare-and-swap changes nothing; an outcome WAIT_OUTCOMES marks
-`holder-only` is raised only on the node whose fleet tag the wait names. A woken wait whose kind has a `wake`, on a
+`holder-only` is raised only on the node whose fleet tag the wait names: the `hand-over` of a `limit-hold` wait
+among them, which releases that node's leases of the build (TOOL-dWellOiledMachine-47 S2). A woken wait whose kind has a `wake`, on a
 build `--claims` lists with no lease or one `released`, `landed` or `withdrawn`, runs that wake once under the
 cadence lease `run/wake/<wait id>`, released `--as landed` after it; a live build lease is its holder's.
 `--dry-run` prints each line it would act on with ` (dry-run)` and writes nothing.
@@ -74,15 +75,25 @@ def run_request_wake(wait):
     return lifecycle.wake_request(wait)
 
 
+def run_hand_over(wait):
+    """The `hand-over` outcome (TOOL-dWellOiledMachine-47 S2): `supervise.hand_over` of the build and the act the
+    limit-hold wait names, imported here because supervise.py imports this module."""
+    import supervise  # noqa: PLC0415
+    return supervise.hand_over(wait["build"], wait["record"])
+
+
 SAY = "wait"
 #: One row per outcome: whether only the node whose fleet tag the wait names may raise it, and what runs once the
 #: raise is won; `default` writes the `raised` state only, which the waiter reads as its declared default taken.
 WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
                  "pause-ceiling": {"holder-only": False, "run": run_pause_ceiling},
+                 "hand-over": {"holder-only": True, "run": run_hand_over},
                  "default": {"holder-only": False, "run": None}}
 #: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None.
+#: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`.
 WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wake},
-              "pause": {"outcome": "pause-ceiling", "wake": None}}
+              "pause": {"outcome": "pause-ceiling", "wake": None},
+              "limit-hold": {"outcome": "hand-over", "wake": None}}
 WAIT_NS = "refs/gov/waits"
 CACHE_NS = "refs/gov/remote/"
 RECORD_KEYS = ("kind", "record", "build", "on", "after", "deadline-seconds", "outcome", "state", "fleet-tag",

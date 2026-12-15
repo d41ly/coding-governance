@@ -34,11 +34,27 @@ act record through `act.write_act_record`, the `shared_rows` its JSON result ret
 relaunch where it exited non-zero, as an error or at `--max-turns` (S5). Then the owner's controls: a `held` lease
 launches nothing; neither does a limit hold (S9), the newest stall line whose payload's `quotaLimits` reads
 `rejected` with a `resetsAt` still ahead, journaled `limit-hold` once per reset and written to the node's plan
-ledger as the act harness's pool read at 0 hours until the reset (TOOL-dWellOiledMachine-53 S8). Then the pending relaunches and
+ledger as the act harness's pool read at 0 hours until the reset (TOOL-dWellOiledMachine-53 S8), and declared once
+as the wait `limit-hold <act> <slug>` (TOOL-dWellOiledMachine-47 S1, `waits.declare_wait`, `on` `-`), its deadline
+`runtime.hold-ceiling` hours read by the policy kit's `get`, a refusal taking the catalogue default 6 with its line
+printed, its outcome the holder-only `hand-over`; at the reset the wait is closed and launches go on. Then the pending relaunches and
 the position engine's answer, `position.py <slug> --json` of the loop kit: an `act` whose actor is `role:<name>`
-launches one act session (S4), `command:<name>` runs through its adapter row (S8). Last, `unattended.sh --beat
-<slug>`, the lease's liveness. Every sibling kit is a process found by `launch.resolve_kit_dir` from this kit's
-directory, since a kit imports no sibling kit.
+launches one act session (S4), `command:<name>` runs through its adapter row (S8), and `invalid-input` launches
+nothing and raises the owner item `invalid-input` keyed by the path its reason names, at once (TOOL-dWellOiledMachine-47
+S8). Last, `unattended.sh --beat <slug>`, the lease's liveness. Every sibling kit is a process found by
+`launch.resolve_kit_dir` from this kit's directory, since a kit imports no sibling kit.
+
+THE CEILINGS (TOOL-dWellOiledMachine-47). Before the exits, `reap_past_ceiling`: each act session this supervisor
+launched or adopted, its pid a row of the slug's process ledger, alive longer than `runtime.act-ceiling` hours since
+its `act-launch` line, is killed through `reap.py --kill` and journaled `act-killed` with `reason=act-ceiling`, its
+slots released at its exit; a session with no ledger row, an attended one's, is never killed here. After the exits,
+`write_admission_stalls`: each ticket of the slot ledger's queue waiting longer than `runtime.act-ceiling` with no
+reservation released in that time gets one `stall` line, `waited=<s>` and `holders=<act>+<act>`, and one printed
+`admission — stalled · waited <s> · holders <acts>`. `hand_over(slug, act)`, the `hand-over` outcome the wait sweep
+runs past the hold ceiling on the holding node, releases with no `--as` the build lease and each unit lease of the
+build `--claims` lists under this node's fleet tag, raises the owner item `hold-ceiling` keyed by the act, journals
+`stall` with `reason=hold-ceiling` and prints `hand-over — <slug> · <n> lease(s) released · owner item <id>`; the
+supervisor's next fence read finds its lease `released` and exits.
 
 A LAUNCH (S4): the instance key live already is refused and journaled; else the workspace from
 `workspace.allocate_workspace`, the argv and env from `act.build_act_launch` (the work order's `epoch` the lease
@@ -87,8 +103,9 @@ so it re-pays only the sites with no return; a `headless` act's `structured_outp
 
 WHAT IT DOES NOT CHECK: the work order's text, a fixed sentence naming the item until dBoundRoles' renderer lands;
 that an item's `script` is the one its act runs, since the work order carries none and every act is headless; the
-slots of an act whose supervisor exited 0 on an ended lease, reaped once their `ttl` passes; the hold's ceiling and lifetime relaunch counting
-(TOOL-dWellOiledMachine-47, -46); that an adopted act's exit code is known: an adopted session's exit reads its
+slots of an act whose supervisor exited 0 on an ended lease, reaped once their `ttl` passes; lifetime relaunch
+counting and the routing of an act reaped at the ceiling (TOOL-dWellOiledMachine-46); a lease write lost at the
+hand-over, which prints its line while the wait stays `raised`; that an adopted act's exit code is known: an adopted session's exit reads its
 result line alone. A command item runs inline, so a beat waits on it at most COMMAND_BOUND seconds. The fixture's
 binding write and workspace are recorded stand-ins: `bindings.py` and `workspace.py` grade those writers. The
 executor's start: two hooks handing at once may each start one, and both ask for the same ticket, which one wins
@@ -97,11 +114,14 @@ carry; a pid file's pid reused by another process, read as a live executor.
 """
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
+import io
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -118,9 +138,11 @@ import inflight  # noqa: E402
 import journal  # noqa: E402
 import launch  # noqa: E402
 import ledgers  # noqa: E402
+import owner_items  # noqa: E402
 import points  # noqa: E402
 import returns  # noqa: E402
 import slots  # noqa: E402
+import waits  # noqa: E402
 
 SAY = "supervisor"
 SUPERVISOR_BEAT_SECONDS = 60   # a sixth of the tick's ten-minute period, so a moved fence is read within a minute
@@ -134,6 +156,8 @@ RESUME_ATTEMPTS_DEFAULT = 6    # resume-tick.sh's kit defaults
 RESUME_TURNS_DEFAULT = 40
 LAUNCHED = "launched"
 EXECUTOR_IDLE_SECONDS = 300    # the session executor exits once this long with no handed ticket and no act
+HOLD_CEILING_DEFAULT = "6"     # the policy kit's catalogue defaults for runtime.hold-ceiling and runtime.act-ceiling,
+ACT_CEILING_DEFAULT = "1.5"    # hours, taken where `get` refuses (TOOL-dWellOiledMachine-47 S1, S4)
 
 
 # ------------------------------------------------------------------------------------------ small reads
@@ -324,6 +348,66 @@ def read_build_lease(here, repo, slug):
     return {"fleet": row[1], "status": row[2], "epoch": int(fields[5])}
 
 
+def read_ceiling_hours(here, repo, key, default):
+    """`key`, a ceiling in hours, through the policy kit's `get` as a bounded process -> (hours, its text); a
+    refusal, or a value that is no number, takes `default`, its line printed."""
+    rc, out, err = run_kit_tool(here, "policy", "policy.py", ["get", key], repo)
+    try:
+        return float(out.strip()), out.strip()
+    except ValueError:
+        why = (err.strip().splitlines() or [f"exit {rc}, printing {out.strip()[:40]!r}"])[-1] if rc else \
+            f"it reads {out.strip()[:40]!r}"
+        print(f"{SAY} — {key} unread, so its catalogue default {default} holds · {why}"[:400], flush=True)
+        return float(default), default
+
+
+def hand_over(slug, act, repo=None):
+    """TOOL-dWellOiledMachine-47 S2, the `hand-over` outcome a `limit-hold` wait raises past `runtime.hold-ceiling`
+    on its holding node: the build lease and every unit lease of `slug` that `--claims` lists live or held under
+    this node's fleet tag released with no `--as`, so their status reads `released` and a node with quota takes them
+    over; then one owner item `hold-ceiling` keyed by `act`; then the `stall` journal line `reason=hold-ceiling`.
+    Prints `hand-over — <slug> · <n> lease(s) released · owner item <id>` -> 0, or 2 where the node or the claims
+    did not read."""
+    repo = pathlib.Path(repo or os.getcwd())
+    try:
+        tag = waits.read_node(repo, [])
+    except waits.Refused as exc:
+        print(f"hand-over — {slug} · not run · this node's fleet tag is unread · {exc}", flush=True)
+        return 2
+    rc, out = owner_items.run_driver(repo, "--claims")
+    if rc != 0:
+        print(f"hand-over — {slug} · not run · --claims exited {rc} · {owner_items.read_last_line(out)}", flush=True)
+        return 2
+    leases = []
+    for cells in (ln.split("\t") for ln in out.splitlines()):
+        if len(cells) < 3 or cells[1] != tag or cells[2] not in LIVE_STATUSES:
+            continue
+        if cells[0] == slug:
+            leases.insert(0, ("build", slug))
+        elif cells[0].startswith(f"{slug}/unit/"):   # a unit lease's row is named <slug>/unit/<id>
+            leases.append(("unit", slug, cells[0][len(slug) + len("/unit/"):]))
+    released = 0
+    for lease in leases:
+        rc, said = owner_items.run_driver(repo, "--lease", "release", *lease)
+        print(owner_items.read_last_line(said), flush=True)
+        released += rc == 0
+    said = io.StringIO()
+    try:
+        with contextlib.chdir(repo), contextlib.redirect_stdout(said):
+            owner_items.raise_owner_item("hold-ceiling", slug, ["resume", "withdraw"], "resume", key=act)
+    except owner_items.Refused as exc:
+        said.write(f"{owner_items.SAY} — refused · {exc}\n")
+    print(said.getvalue(), end="", flush=True)
+    m = re.search(r"^mail — posted ([0-9a-f]{12})|already open · ([0-9a-f]{12})", said.getvalue(), re.M)
+    try:
+        journal.write_journal_line("stall", {"act": act or "none", "slug": slug, "reason": "hold-ceiling"}, root=repo)
+    except (OSError, ValueError) as exc:
+        print(f"{SAY} — {slug} · journal refused · stall · {exc}", flush=True)
+    print(f"hand-over — {slug} · {released} lease(s) released · owner item {(m[1] or m[2]) if m else 'none'}",
+          flush=True)
+    return 0
+
+
 def read_last_result(path):
     """The last stdout line of an act session that parses as a JSON object, or None."""
     try:
@@ -497,6 +581,9 @@ class Supervisor:
         self.repo, self.slug, self.epoch, self.here = pathlib.Path(repo), slug, int(epoch), pathlib.Path(here)
         self.acts, self.pending, self.fleet, self.held_reset = {}, [], None, None
         self.tickets, self.asked = {}, set()   # TOOL-dWellOiledMachine-45 S6: {instance key: kept ticket}
+        # TOOL-dWellOiledMachine-47: the limit-hold wait's record id while one is declared (S1); per waiting ticket,
+        # the reservations seen and when one last left (S5); the invalid-input paths raised (S8)
+        self.held_act, self.watched, self.inputs = None, {}, set()
         self.attempts = int(os.environ.get("RESUME_ATTEMPTS") or RESUME_ATTEMPTS_DEFAULT)
         self.turns = int(os.environ.get("RESUME_TURNS") or RESUME_TURNS_DEFAULT)
         self.allocate = None          # the fixture's stand-in, else workspace.allocate_workspace
@@ -571,7 +658,7 @@ class Supervisor:
 
     # -- one beat
     def run_beat(self):
-        self.asked = set()
+        self.asked, self.ceiling = set(), None
         for a in self.acts.values():   # first, so an unread fence does not age a live act's slots
             if a.get("res"):
                 slots.write_heartbeat(self.ledger, a["res"])
@@ -586,7 +673,9 @@ class Supervisor:
         self.fleet = self.fleet or lease["fleet"]
         if lease["epoch"] > self.epoch or lease["fleet"] != self.fleet:
             return self.run_fence(lease)
+        self.reap_past_ceiling()
         self.run_exits()
+        self.write_admission_stalls()
         if lease["status"] == "held":
             print(f"{SAY} — {self.slug} · held · nothing launched", flush=True)
         elif not self.check_limit_hold():
@@ -607,6 +696,80 @@ class Supervisor:
         ticket of an item the position moved past holds a place in the queue."""
         for key in [k for k in self.tickets if k not in self.asked]:
             slots.remove_ticket(self.ledger, self.tickets.pop(key))
+
+    def read_act_ceiling(self):
+        """`runtime.act-ceiling` in seconds, read once a beat (TOOL-dWellOiledMachine-47 S4, S5)."""
+        if self.ceiling is None:
+            self.ceiling = read_ceiling_hours(self.here, self.repo, "runtime.act-ceiling", ACT_CEILING_DEFAULT)[0] * 3600
+        return self.ceiling
+
+    def read_ledger_pids(self):
+        """The pids of the slug's process ledger, `write_proc_record`'s first field."""
+        try:
+            text = (resolve_common_dir(self.repo) / "unattended" / f"{self.slug}.procs").read_text(
+                encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            return set()
+        return {ln.split(" ", 1)[0] for ln in text.splitlines() if ln.strip()}
+
+    def reap_past_ceiling(self):
+        """TOOL-dWellOiledMachine-47 S4: each act session this supervisor launched or adopted, its pid a row of the
+        slug's process ledger, alive longer than `runtime.act-ceiling` since its `act-launch` line's `utc`, killed
+        through `reap.py --kill` and journaled `act-killed` with `reason=act-ceiling`; its slots leave through the
+        release at its exit. A session with no ledger row is never killed here -> the acts killed."""
+        if not self.acts:
+            return []
+        rows, now = self.read_ledger_pids(), datetime.datetime.now(datetime.timezone.utc)
+        launched = {f.get("act"): f.get("utc") for f in self.read_journal_fields("act-launch")}
+        killed = []
+        for name, a in list(self.acts.items()):
+            if str(a["pid"]) not in rows or not self.check_live(a):
+                continue
+            try:
+                at = datetime.datetime.strptime(str(launched.get(name)), "%Y-%m-%dT%H:%M:%SZ").replace(
+                    tzinfo=datetime.timezone.utc)
+            except ValueError:   # no act-launch line reads: its age is unknown, so it is not judged
+                continue
+            age = int((now - at).total_seconds())
+            if age <= self.read_act_ceiling():
+                continue
+            self.run_act_kill(a["pid"])
+            self.write_line("act-killed", act=name, key=a["key"], pid=a["pid"], reason="act-ceiling", age=age)
+            print(f"{SAY} — {self.slug} · act-killed · {name} · act-ceiling · {age}s", flush=True)
+            killed.append(name)
+        return killed
+
+    def write_admission_stalls(self):
+        """TOOL-dWellOiledMachine-47 S5: each waiting ticket of the slot ledger's queue, the tickets `admission.py
+        status` lists, waiting longer than `runtime.act-ceiling` on this node's clock with no reservation of the
+        ledger released in that time, gets one `stall` line keyed by its act or session, `waited=<s>` and
+        `holders=<act>+<act>`, the acts holding the ledger's slots; a ticket a `stall` line names gets none again
+        -> the lines written."""
+        queue = slots.read_queue(self.ledger)
+        self.watched = {t: v for t, v in self.watched.items() if t in {q["ticket"] for q in queue}}
+        if not queue:
+            return 0
+        dirs = slots.read_slot_dirs(self.ledger)
+        held = {slots.read_slot_file(d, "res") for _k, d in dirs} - {""}
+        owners = {slots.read_slot_file(d, "owner") for _k, d in dirs}
+        holders = "+".join(sorted(o[4:] for o in owners if o.startswith("act:") and o != "act:pending")) or "none"
+        said = {f.get("ticket") for f in self.read_journal_fields("stall")}
+        now, n = time.time(), 0
+        for q in queue:
+            t = q["ticket"]
+            seen, since = self.watched.get(t, (held, 0.0))
+            if seen - held:   # a reservation left since the last beat: the queue moved
+                since = now
+            self.watched[t] = (held, since)
+            waited = int(now - int(t.split("-")[0]) / 1e9)
+            if t in said or now - max(since, now - waited) <= self.read_act_ceiling():
+                continue
+            owner = str(q.get("owner") or "")
+            key = {"session": owner[len("session:"):]} if owner.startswith("session:") else {"act": owner[len("act:"):]}
+            self.write_line("stall", **key, ticket=t, waited=waited, holders=holders, reason="admission")
+            print(f"admission — stalled · waited {waited} · holders {holders}", flush=True)
+            n += 1
+        return n
 
     def run_fence(self, lease):
         for name, a in list(self.acts.items()):
@@ -635,6 +798,7 @@ class Supervisor:
             if reset is None:
                 continue
             if reset <= now:
+                self.set_limit_hold_closed()
                 return False
             if reset != self.held_reset:
                 self.held_reset = reset
@@ -643,9 +807,41 @@ class Supervisor:
                               if (act.read_act(n, a["ws"]) or {}).get("session") == session), None)
                 self.write_line("limit-hold", act=owner, session=session, reset=reset.strftime("%Y-%m-%dT%H:%M:%SZ"))
                 self.write_limit_reading(reset)
+                self.write_limit_hold(owner)
             print(f"{SAY} — {self.slug} · limit hold until {reset:%Y-%m-%dT%H:%M:%SZ} · nothing launched", flush=True)
             return True
+        self.set_limit_hold_closed()
         return False
+
+    def write_limit_hold(self, owner):
+        """TOOL-dWellOiledMachine-47 S1: the hold declared once as the wait `limit-hold <act> <slug>`, timed, its
+        deadline `runtime.hold-ceiling` hours and its outcome the holder-only `hand-over`, so the sweep on this node
+        hands the build's leases over past it; a hold already declared keeps its first deadline."""
+        if self.held_act is not None:
+            return None
+        hours, _text = read_ceiling_hours(self.here, self.repo, "runtime.hold-ceiling", HOLD_CEILING_DEFAULT)
+        record = owner or "none"
+        try:
+            rc = waits.declare_wait("limit-hold", record, self.slug, "-", int(hours * 3600), outcome="hand-over",
+                                    repo=self.repo)
+        except waits.Refused as exc:
+            print(f"{waits.SAY} — refused · {exc}", flush=True)
+            return None
+        if rc == 0:
+            self.held_act = record
+        return rc
+
+    def set_limit_hold_closed(self):
+        """TOOL-dWellOiledMachine-47 S1: at the limit's reset, the declared `limit-hold` wait closed by its waiter."""
+        if self.held_act is None:
+            return None
+        try:
+            rc = waits.set_wait_closed("limit-hold", self.held_act, self.slug, repo=self.repo)
+        except waits.Refused as exc:
+            print(f"{waits.SAY} — refused · {exc}", flush=True)
+            rc = 2
+        self.held_act = self.held_reset = None
+        return rc
 
     def write_limit_reading(self, reset) -> None:
         """TOOL-dWellOiledMachine-53 S8: the act harness's pool read at 0 hours until `reset`, so every project on
@@ -661,10 +857,12 @@ class Supervisor:
         """The position engine's answer, acted on; a key this beat's relaunch took, or tried, is not launched again."""
         rc, out, err = run_kit_tool(self.here, "loop", "position.py", [self.slug, "--json"], self.repo)
         try:
-            pos = json.loads(out) if not rc else None
+            pos = json.loads(out) if out.strip() else None
         except ValueError:
             pos = None
-        if not isinstance(pos, dict):
+        if isinstance(pos, dict) and pos.get("answer") == "invalid-input":
+            return self.write_invalid_input(str(pos.get("reason") or ""))
+        if rc or not isinstance(pos, dict):
             print(f"{SAY} — {self.slug} · position unread · {(err.strip() or f'exit {rc}')[-200:]}", flush=True)
             return
         nxt = pos.get("next") if pos.get("answer") == "act" else None
@@ -675,6 +873,29 @@ class Supervisor:
             self.run_launch(nxt)
         elif actor.startswith("command:"):
             self.run_command(nxt, actor[len("command:"):])
+
+    def write_invalid_input(self, reason):
+        """TOOL-dWellOiledMachine-47 S8: the position answered `invalid-input`, so nothing is launched and one owner
+        item `invalid-input` keyed by the path its reason names is raised at once, the path printed; the build's
+        README where the reason names a README and no path. Raised once a process, the mailbox's duplicate check
+        keeping a restarted supervisor's second raise to `already open`."""
+        found = re.search(r"(?:[A-Za-z]:)?[A-Za-z0-9_.-]*(?:[/\\][A-Za-z0-9_.-]+)+", reason)
+        path = found[0].replace("\\", "/") if found else \
+            f"memory/builds/{self.slug}/README.md" if "README" in reason else "none"
+        with contextlib.suppress(ValueError, OSError):   # a path inside the clone is named from its top
+            path = pathlib.Path(path).resolve().relative_to(self.repo.resolve()).as_posix()
+        print(f"{SAY} — {self.slug} · invalid-input · {path} · nothing launched", flush=True)
+        if path in self.inputs:
+            return None
+        try:
+            with contextlib.chdir(self.repo):
+                rc = owner_items.raise_owner_item("invalid-input", self.slug, ["fix-input"], "fix-input", key=path)
+        except owner_items.Refused as exc:
+            print(f"{owner_items.SAY} — refused · {exc}", flush=True)
+            return None
+        if rc == 0:
+            self.inputs.add(path)
+        return rc
 
     def run_command(self, nxt, name):
         try:

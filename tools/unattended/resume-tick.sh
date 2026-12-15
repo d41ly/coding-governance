@@ -794,7 +794,7 @@ run_waits() {
 # pid file under the claim, and releases it with `remove_dir_lock` and its token once the pid file names the new pid.
 # A claim with no whole pid and stamp older than two beats is reaped, printing `supervisor — <slug> ·
 # claim reaped · incomplete, <age>s old` (TOOL-dWellOiledMachine-80). `--dry-run` names the row and starts nothing. Every line goes to stdout; a node holding no build
-# lease prints none. How many restarts an hour allows is TOOL-dWellOiledMachine-47's.
+# lease prints none. How many restarts an hour allows is `check_supervisor_restarts`'s (TOOL-dWellOiledMachine-47 S7).
 RS_COMMON=""
 run_supervisors() {
   local claimsf leasef me="" name fleet status _rest pidf claim tok err
@@ -878,6 +878,7 @@ check_supervisor_claim_stale() { # claim directory
 # so the next tick to win the claim reads it live.
 run_supervisor_start() { # slug · pid file · lease scratch file
   local epoch launcher log
+  check_supervisor_restarts "$1" "${2%.pid}.starts" || return 0
   check_run_host "$1" || return 0
   (cd "$ROOT" && bash "$DRIVER" --lease status build "$1" </dev/null >"$3" 2>/dev/null)
   epoch=$(awk -F'\t' 'NR == 1 { print $6 }' "$3" | tr -d '\r')
@@ -895,7 +896,35 @@ run_supervisor_start() { # slug · pid file · lease scratch file
   run_detached "$launcher" "${2%.pid}.started"
   [ -n "$RD_PID" ] || { echo "supervisor — $1 · start failed: $RD_FIRST"; return 0; }
   printf '%s %s %s\n' "$RD_PID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(read_pid_image "$RD_PID" || echo absent)" > "$2"
+  printf '%s\n' "$EPOCHSECONDS" >> "${2%.pid}.starts"
   echo "supervisor — $1 · started · adopted $(( ${#RC_ADOPT[@]} / 2 )) · killed $RC_NKILLED"
+}
+
+# THE RESTARTS CAP (TOOL-dWellOiledMachine-47 S7): each start appends its epoch to `<slug>.starts` beside the pid
+# file, and before a start the epochs within the last 3600 seconds on this node's clock are counted. More than
+# `runtime.restarts`, read through the policy kit's `policy-shim.sh get` (a refusal takes the catalogue default 3,
+# its line printed), starts nothing: it prints `supervisor — <slug> · stopped: <n> restart(s) in an hour` and raises
+# the runtime kit's owner item `restarts`, keyed `<slug>@<UTC hour>`, whose mailbox duplicate keeps it to one an
+# hour. -> 0 to start, 1 having printed the stop.
+check_supervisor_restarts() { # slug · starts file
+  local d top shim out cap n
+  n=$(awk -v now="$EPOCHSECONDS" '$1 ~ /^[0-9]+$/ && now - $1 < 3600 { n++ } END { print n + 0 }' "$2" 2>/dev/null) || n=0
+  d=$(resolve_kit_dir "$RK_PY" policy policy-shim.sh "$KIT_DIR" 2>/dev/null) || d=""
+  top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null) || top=""
+  shim="$top/$d/policy-shim.sh"
+  cap=""
+  if [ -n "$d" ] && [ -f "$shim" ] && out=$(cd "$ROOT" && bash "$shim" get runtime.restarts </dev/null 2>&1); then
+    cap=$(printf '%s\n' "$out" | sed -n 's/.*"value": *\([0-9][0-9]*\).*/\1/p' | head -n 1)
+  fi
+  if [ -z "$cap" ]; then
+    echo "supervisor — $1 · runtime.restarts unread, so its catalogue default 3 holds · $(printf '%s\n' "${out:-no policy kit holding policy-shim.sh}" | tail -n 1 | tr -d '\r')"
+    cap=3
+  fi
+  [ "${n:-0}" -gt "$cap" ] || return 0
+  echo "supervisor — $1 · stopped: $n restart(s) in an hour"
+  (cd "$ROOT" && "$RK_PY" "$RK_DIR/owner_items.py" raise restarts "$1" --option restart withdraw --recommend restart \
+    --key "$1@$(date -u +%Y-%m-%dT%H)" </dev/null)
+  return 1
 }
 
 # RUN.HOST (S3): the policy kit's `policy-shim.sh get run.host`, its `"value"` read off the JSON, asked

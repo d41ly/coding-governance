@@ -1572,13 +1572,80 @@ and `default`, with `default` recommended (see Owner items above). `default` onl
 waiter reads as its declared default taken. An outcome marked holder-only is raised only by the sweep on the node
 whose fleet tag the wait names.
 
-**Kinds.** Two kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
+**Kinds.** Three kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
 on a build no lease holds. `pause`'s outcome is `pause-ceiling`, which raises an owner item of kind `owner-write`
-offering `resume`, `withdraw` and `stay-paused`, and it has no wake (see Lifecycle requests below). Each later
-kind joins with the unit that needs it.
+offering `resume`, `withdraw` and `stay-paused`, and it has no wake (see Lifecycle requests below). `limit-hold`
+is the supervisor's session-limit hold, and its outcome is the holder-only `hand-over` (see The supervisor's waits
+below). Each later kind joins with the unit that needs it.
 
 **The release ceiling.** No wait for a release ships here. The release's wait kind, its deadline
 `build.release-ceiling` and its keep-waiting count are dShippedRelease's.
+
+## The supervisor's waits: `runtime.hold-ceiling`, `runtime.act-ceiling`, `runtime.restarts` and `invalid-input`
+
+Every wait the supervisor holds has a deadline and an outcome, so no stalled build holds its lease, its slots or
+its wakes forever. Three policy keys set the deadlines. Raising any of them loosens, so an approval that raises one
+recommends `decline` (see Owner items above).
+
+| Key | Default | What it bounds |
+|---|---|---|
+| `runtime.hold-ceiling` | 6 hours | how long a session-limit hold keeps the build's leases |
+| `runtime.act-ceiling` | 1.5 hours | how long a launched act session runs, and how long an admission ticket waits before it is reported |
+| `runtime.restarts` | 3 | how many supervisor starts an hour the node tick allows |
+
+**The hold ceiling and the hand-over.** When the supervisor holds on a session limit, it declares the wait
+`limit-hold <act> <build>`, timed, with `runtime.hold-ceiling` as its deadline. If the policy read is refused, the
+supervisor uses the 6-hour default and prints the refusal. When the limit resets, the supervisor closes the wait and
+launches again. If the hold outlasts the ceiling, the wait sweep on the node that holds the build hands the build
+over:
+- It releases the build lease and every unit lease of the build held under this node's fleet tag, with no `--as`,
+  so each one reads `released` and a node that still has quota can take it over with `--lease acquire`.
+- It raises an owner item of kind `hold-ceiling`, offering `resume` and `withdraw`, with `resume` recommended.
+- It writes a `stall` journal line with `reason=hold-ceiling`.
+
+The sweep prints:
+
+```text
+hand-over — dFoo · 2 lease(s) released · owner item 3f9a0c1d2e7b
+```
+
+The supervisor's next fence read finds its lease `released` and exits. The tick starts no supervisor on a
+`released` lease. A resume schedule that still fires runs `unattended.sh --resume <build>`, which now prints
+`resume — <build> · handed over at runtime.hold-ceiling: nothing to resume on this node` and launches, holds and
+schedules nothing, so the wakes stop.
+
+**The act ceiling.** At each beat the supervisor checks every act session it launched. A session whose pid is a row
+of the build's process ledger and which has run longer than `runtime.act-ceiling` hours since its `act-launch` line
+is killed through `reap.py --kill`, and the journal gets `act-killed` with `reason=act-ceiling`. Its slots are
+released when it exits. An attended session has no process-ledger row, so it is never killed here: its slots go
+only when the in-flight ledger finds the session gone. A long act that legitimately needs more time is killed too,
+so raise the key if your acts run longer.
+
+**The stall line.** At each beat, a ticket in the admission queue that has waited longer than `runtime.act-ceiling`
+with no reservation released in that time gets one `stall` journal line, with `waited=<seconds>` and
+`holders=<act>+<act>`, the acts holding the slots, and the supervisor prints:
+
+```text
+admission — stalled · waited 5412 · holders act-1a2b3c4d5e6f+act-6f5e4d3c2b1a
+```
+
+A later beat writes no second line for the same ticket.
+
+**Nested spawns.** A spawn the admission queue is asked for inside an act session, where the environment carries
+`GOV_ACT`, never takes a ticket. It charges one reserved slot of its parent act's reservation and starts at once,
+so a child never queues behind room its own parent holds. A spawn past the act's reservation is refused, naming the
+act and its declared fan. That is a declaration error in the act, not a wait.
+
+**Restarts.** Each supervisor start appends its time to `<git-common-dir>/gov/supervisors/<build>.starts`. Before a
+start, the node tick counts the starts in the last hour. If that count is more than `runtime.restarts`, the tick
+starts nothing, prints `supervisor — <build> · stopped: <n> restart(s) in an hour`, and raises one owner item of
+kind `restarts` for that hour, offering `restart` and `withdraw`.
+
+**`invalid-input`.** When the position engine answers `invalid-input`, for example because the build's README
+does not parse, the supervisor launches nothing and at once raises an owner item of kind `invalid-input`, offering
+`fix-input` and keyed by the path the answer names, and prints the path. Fix the file and the next beat goes on.
+
+`python limits_fixture.py` runs every case of these waits over scratch clones; `--case <name>` runs one.
 
 ## Lifecycle requests: pause, resume, withdraw, supersede, attend and unattend
 

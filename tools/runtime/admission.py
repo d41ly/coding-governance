@@ -27,6 +27,12 @@ a `waiting` row. It never refuses for want of a slot, and nobody overtakes. `cal
 `executor`), `payload` (the hook payload, from a hook), and the ledger's `repo`, the kit directory `here` the
 limit and the mode are read from, and the `pid` its ticket and slots carry.
 
+THE NESTED BRANCH (TOOL-dWellOiledMachine-47 S6), `admit`'s first: a hook's call whose environment carries
+`GOV_ACT=<act>`, made inside an act session, takes no ticket. `add_nested_charge` charges one reserved slot of that
+act's reservation, owned `act:<act>`, and admits it at once; a spawn past the reservation is `("refused", <act>)`,
+its line naming the act and its declared fan, the slots the reservation holds: a declaration error, never a wait,
+so a nested spawn never queues behind the room its own parent holds.
+
 THE CLAMP (S3), `derive_reservation`: an `Agent` call reserves 1; a `Workflow` call its declared cap, the largest
 stage `cap`, cut to the largest share it can ever hold: the limit under `ledger`, `L - ceil(L / 2)` under `split`.
 A driver's act reserves the size the supervisor read (TOOL-dWellOiledMachine-9's, this unit's non-goal), and the
@@ -40,7 +46,9 @@ writes, as `<git-common-dir>/gov/admission/handed/<ticket>.json`; the session's 
 WHAT IT DOES NOT CHECK: a hook whose harness pid was not found, whose ticket carries the hook's own pid and is
 swept once the hook exits, so its handed call fails `ticket cleared`; a running hook's standard error shown inside
 the harness, the harness's own (UNVERIFIED); a clamped Workflow run's agents, throttled by the harness's per-run
-setting, not by this queue.
+setting, not by this queue; a nested charge's slot past its agent's end, which stays charged until the act's
+reservation is released at its exit, so a fan counts the spawns an act made, not the agents it still runs; and the
+in-flight ledger's start of a nested agent, which claims its own slot beside the charge (TOOL-dWellOiledMachine-43's).
 """
 from __future__ import annotations
 
@@ -81,10 +89,13 @@ def derive_reservation(call, cap, limit, mode) -> int:
 
 
 def admit(call, reservation, wait_s=None, ticket=None):
-    """S1: the one admission call -> ("admitted", res) | ("held", ticket) | ("gone", ticket)."""
+    """S1: the one admission call -> ("admitted", res) | ("held", ticket) | ("gone", ticket) | ("refused", act)."""
     repo, here = call.get("repo") or os.getcwd(), call.get("here") or HERE
     ledger = slots.resolve_ledger(repo)
     owner, run, pid = call["owner"], call["run"], int(call.get("pid") or os.getpid())
+    act = os.environ.get("GOV_ACT", "")
+    if act and call.get("origin") == "hook" and ticket is None:   # TOOL-dWellOiledMachine-47 S6: nested, no ticket
+        return add_nested_charge(ledger, act, run)
     payload = call.get("payload") or {}
     t = ticket or slots.add_ticket(ledger, owner, run, reservation, pid, call.get("kind", "agent"))
     t0, seen, waiting = time.monotonic(), set(), False
@@ -125,6 +136,26 @@ def admit(call, reservation, wait_s=None, ticket=None):
         if left is not None and left <= 0:
             return "held", t
         time.sleep(ADMIT_POLL_SECONDS if left is None else min(ADMIT_POLL_SECONDS, left))
+
+
+def add_nested_charge(ledger, act, run):
+    """TOOL-dWellOiledMachine-47 S6: a spawn made inside the act session `act` charges one reserved slot of that
+    act's reservation, its `claim` taken by an exclusive create and its `agent` the call's `run` -> ("admitted",
+    the act's reservation id); with none left, ("refused", act), its line on stderr naming the act and its declared
+    fan, the slots its reservation holds. Never a ticket and never a wait: the act's room is its own."""
+    mine = [d for _k, d in slots.read_slot_dirs(ledger) if slots.read_slot_file(d, "owner") == f"act:{act}"]
+    for d in mine:
+        if slots.read_slot_file(d, "agent") != slots.RESERVED or not slots.read_slot_file(d, "nonce"):
+            continue
+        try:
+            os.close(os.open(d / "claim", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except OSError:   # another spawn of the act charged it first, or it was removed under us
+            continue
+        slots.write_slot_file(d, "agent", run)
+        return "admitted", slots.read_slot_file(d, "res")
+    print(f"{SAY} — refused · {act} · a nested spawn past its declared fan of {len(mine)}: a declaration error, "
+          f"never a wait", file=sys.stderr, flush=True)
+    return "refused", act
 
 
 def remove_project_waiting(ledger, repo) -> None:

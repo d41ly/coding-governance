@@ -13412,8 +13412,20 @@ check_lease_current() { # lease-utc · session · pid -> 0 when the lease is thi
 }
 verb_resume() { # slug
   local slug="$1" rel p cond age bound rhc rc ka _rs_at _rs_bt _rs_rc ok os op
-  local ls_utc ls_sid ls_pid ls_hat live me rb cur restart lu cw cas ps pv
+  local ls_utc ls_sid ls_pid ls_hat live me rb cur restart lu cw cas ps pv ho_tag ho_row
   check_slug "$slug" || return 1
+  # TOOL-dWellOiledMachine-47 S3 - A BUILD THIS NODE HANDED OVER HAS NOTHING TO RESUME HERE. The supervisor's
+  # limit hold past runtime.hold-ceiling releases the build lease with no --as, so its newest record reads
+  # `released` under this node's fleet tag; a resume schedule still firing then launches, holds and schedules
+  # nothing, so no wake re-arms another. Above every row, the HELD take-over's --keepalive-id refusal included,
+  # since the schedule that fires here holds no keepalive. A claim read that does not complete falls through.
+  if [ "$RUN_CLAIMS" = on ] && read_claims quiet && ho_tag=$(resolve_fleet_tag 2>/dev/null); then
+    ho_row=$(printf '%s\n' "$CLAIM_ROWS" | awk -F'\t' -v s="$slug" '$1 == s { print $2 " " $3; exit }')
+    if [ "$ho_row" = "$ho_tag released" ]; then
+      echo "resume — $slug · handed over at runtime.hold-ceiling: nothing to resume on this node"
+      return 0
+    fi
+  fi
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to resume" || return 1
   read_derived_phase "$rel"; p="$DP_PHASE"

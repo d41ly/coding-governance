@@ -74,8 +74,11 @@ import session_binding  # noqa: E402  the I17 binding store
 
 SAY = "owner item"
 #: The kinds an owner item carries: owner-question's five (roles_lib.OWNER_QUESTION_KINDS), an approval, and a wait
-#: past its deadline, which waits.py's `owner-item` outcome raises (TOOL-dWellOiledMachine-18 S6).
-OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline")
+#: past its deadline, which waits.py's `owner-item` outcome raises (TOOL-dWellOiledMachine-18 S6); and the
+#: supervisor's three (TOOL-dWellOiledMachine-47 S2, S7, S8): a limit hold past `runtime.hold-ceiling`, restarts
+#: past `runtime.restarts` in an hour, and a position answering `invalid-input`.
+OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
+                    "hold-ceiling", "restarts", "invalid-input")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: How recently an owner's transcript moved for the owner to read present: the node tick's period.
