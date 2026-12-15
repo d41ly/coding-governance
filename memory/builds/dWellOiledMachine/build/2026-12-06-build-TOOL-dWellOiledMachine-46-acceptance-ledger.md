@@ -12,7 +12,7 @@ up to six at a time on one machine, so each wall clock below is a loaded one. Th
 
 Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-authority:
 
-- §10 cites `runtime.no-progress` at `tools/policy/catalogue.toml:451`; the row is at line 491.
+- §10 cites `runtime.no-progress` at `tools/policy/catalogue.toml@e2b2532a:451`; the row is at line 491.
 - S6, F1: the spec names B8's item `item.design.reentry` and B16's `item.test.route`. `tools/loop/loop.toml` rows
   B8 and B16 carry `item.build.unit-pass` and `item.test.attribute`, each on outcome `spec-wrong`, and B17
   `item.deploy.current` on `stale`. `loop_transition.py record` refuses a move whose item is not its row's, so the
@@ -70,7 +70,7 @@ act; AC7's wait has a 240 s deadline and a 45 s renewal interval; all are consta
   named the wait and no `no-progress` line named them; the lease renewed on the wait's declaration commit at 40,
   118 and 164 s, gaps 78 and 46 s; past the deadline the next act's row named no wait and counted, and no renewal <!-- PINNED 2026-12-15 -->
   followed. Its first run, under a 75 s deadline on a machine running six cases, read its first act's exit past <!-- PINNED 2026-12-15 -->
-  the deadline and failed two checks; the case now places each row by its time and the deadline is 240 s.
+  the deadline and failed two checks; the case now places each row by its time and the deadline is 240 s. <!-- PINNED 2026-12-15 -->
 - AC8 `--case journal-only`, 179 s: one `no-progress · count=3 · route=none`, no back move, no `routed` row. <!-- PINNED 2026-12-15 -->
 - AC9 `--case replay`, 0 s, runs the verb `python progress.py replay` calls, `run_replay`, over two planted run <!-- PINNED 2026-12-15 -->
   records: one would-be `no-progress` instance, `TOOL-fxRe-1` at count 3 of 4 acts, marked a false positive since
