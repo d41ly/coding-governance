@@ -56,7 +56,7 @@ ids TOOL-aMutedBox-1 TOOL-aMutedBox-2
 | [TOOL-aMutedBox-2 — the runlog classifier classes a wrap_up that asks the owner as ask](spec/2026-12-15-spec-TOOL-aMutedBox-2.md) | 2 | 1 | CLOSED | rev-1 | 2026-12-15 |
 <!-- /gen:build-units -->
 
-Records: 11 bound to this build, across 2 record folder(s).
+Records: 12 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,5 +86,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-15-prompt-TOOL-aMutedBox-2-brief.md`, `2026-12-15-prompt-TOOL-aMutedBox-2-4-builder.md` and 9 more under prompts/ |
+| override | `2026-12-16-build-TOOL-aMutedBox-2-override-1.md` |
 | card ref | `refs/gov/builds/aMutedBox/card` |
 <!-- /gen:build-routes -->

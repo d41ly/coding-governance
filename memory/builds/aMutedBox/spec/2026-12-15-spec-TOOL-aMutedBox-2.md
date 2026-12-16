@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-16-build-TOOL-aMutedBox-2-override-1.md](../build/2026-12-16-build-TOOL-aMutedBox-2-override-1.md) | override | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-2-1-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-1-prompt-writer.md) | log | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-2-2-spec-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-2-spec-writer.md) | log | — |
 | [2026-12-15-prompt-TOOL-aMutedBox-2-3-prompt-writer.md](../prompts/2026-12-15-prompt-TOOL-aMutedBox-2-3-prompt-writer.md) | log | — |
