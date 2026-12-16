@@ -449,8 +449,8 @@ out=$(bash "$FD/$KIT_REL/python-floor.sh" down 3.11 "$FD" 2>&1); rc=$?; out=${ou
 # ---- 2. PARITY ----------------------------------------------------------------------------------
 # A TABLE of (marker, canonical source, exclude-prefix), not one hardcoded predicate. It held exactly
 # one row for a long time and read as a population; it was not one — the marker was hardcoded in both
-# the extractor and the discovery grep, so a second shared predicate had nowhere to join. The kickoff
-# kit's `region()` is that second predicate: `<prefix>/lib/` is gov-internal and ships nothing, so a
+# the extractor and the discovery grep, so a second shared predicate had nowhere to join. The marker
+# region's `region()` was that second predicate: `<prefix>/lib/` is gov-internal and ships nothing, so a
 # copy-installed kit cannot source a shared library and must carry the function inline. An inline copy
 # of a hard-won predicate with no parity gate is precisely what this arm exists to police.
 #
@@ -460,7 +460,10 @@ out=$(bash "$FD/$KIT_REL/python-floor.sh" down 3.11 "$FD" 2>&1); rc=$?; out=${ou
 SG_HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit 2
 PARITY_ROWS="
 resolve_python|$CANON|$KIT_REL/resolve-python
-kickoff_region|$ROOT/$UNATTENDED_DIR/check-unattended.sh|$UNATTENDED_DIR/check-unattended
+region_py|$ROOT/$KIT_REL/region.py|$KIT_REL/region
+region_sh|$ROOT/$KIT_REL/region.sh|$KIT_REL/region
+gen_region_awk|$ROOT/$KIT_REL/region.sh|$KIT_REL/region
+region_js|$ROOT/$KIT_REL/region.js|$KIT_REL/region
 render_doc|$ROOT/$KIT_REL/render-doc.sh|$KIT_REL/render-doc
 resolve_kit_dir|$ROOT/$KIT_REL/resolve_kit_dir.py|$KIT_REL/resolve_kit_dir
 derive_self_rel|$ROOT/$KIT_REL/kit-rel.sh|$KIT_REL/kit-rel
@@ -500,9 +503,12 @@ gov_feed_sh|$ROOT/$KIT_REL/gov-feed.sh|$KIT_REL/gov-feed
 launcher_owner_sh|$ROOT/$KIT_REL/launcher-owner.sh|$KIT_REL/launcher-owner
 home_graded_py|$ROOT/$KIT_REL/home_graded.py|$KIT_REL/home_graded
 extract_code|$ROOT/$KIT_REL/extract_code.py|$KIT_REL/extract_code
+tag_re|$ROOT/$KIT_REL/tag_re.py|$KIT_REL/tag_re
+kit_stamp_re|$ROOT/$KIT_REL/kit_stamp_re.py|$KIT_REL/kit_stamp_re
 invocation_segments|$ROOT/$KIT_REL/invocation_segments.py|$KIT_REL/invocation_segments
 slug_legacy_py|$ROOT/$MEMTREE_DIR/id_grammar.py|$MEMTREE_DIR/id_grammar
 slug_legacy_sh|$ROOT/$MEMTREE_DIR/check-memory-hygiene.sh|$MEMTREE_DIR/check-memory-hygiene
+pin_hash_py|$ROOT/$MEMTREE_DIR/design_lib.py|$MEMTREE_DIR/design_lib
 extract_route_units_js|$ROOT/$SG_HOOKS_DIR/scratch-guard.js|$SG_HOOKS_DIR/scratch-guard
 card_file_rel_js|$ROOT/$SG_HOOKS_DIR/scratch-guard.js|$SG_HOOKS_DIR/scratch-guard
 history_store_py|$ROOT/$KIT_REL/history_store.py|$KIT_REL/history_store
@@ -514,6 +520,7 @@ owned_tempdir_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
 owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
 check_suite_grant|$ROOT/$KIT_REL/suite-grant.sh|$KIT_REL/suite-grant
 suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
+scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
 "
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
@@ -531,8 +538,13 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # over the same lines, and §2i below holds the canonical to its filter and its set.
 # resolve_prefix_token and resolve_prefix_sh (TOOL-aRepatriatedFork-47) are the `{prefix}` token's
 # two canonicals, one per language; §2b below holds them to one answer. mempause_sh
-# (TOOL-aGraftedHelix-7) is the memory pause both of the run-gates kit's dispatchers carry inline; like
-# kickoff_region its canonical is a kit file, the bar's runner, and the self-test runner holds the copy.
+# (TOOL-aGraftedHelix-7) is the memory pause both of the run-gates kit's dispatchers carry inline; its
+# canonical is a kit file, the bar's runner, and the self-test runner holds the copy.
+# region_py, region_sh, gen_region_awk and region_js (TOOL-dLinkedLibrary-18 S5) are the marker-region
+# factory, one canonical per language beside this file, region.py, region.sh and region.js: every Python
+# reader of a marker region, the unattended kit's and the kickoff engine's shell readers, the unattended
+# library's generated-region strip and the format guard each carry their block inline, and part 2s below
+# holds the factory's census to its population.
 # health_log_sh and health_log_py (TOOL-aGraftedHelix-8) are the health log's appender, one canonical
 # per language beside this file; every writer kit and the card engine carry one inline, and §2c below
 # holds the two canonicals to one format. The runbook's embedded migration program carries the Python one, so the population grep reads that one Markdown file too.
@@ -588,7 +600,7 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # Each kit copy also carries a resolve_bash_py block, through which a seed argv's `bash` head resolves
 # (TOOL-dWitnessedBar-51 S32), and the row of that name reads it.
 # acceptance_reader and arm_walk (TOOL-dWitnessedBar-51 S19, S20) are the spec-token checker's own
-# readers, a canonical in a tool file as kickoff_region's is: the acceptance section by heading text and
+# readers, a canonical in a tool file as mempause_sh's is: the acceptance section by heading text and
 # its backticked tokens, which the unattended kit's fix_keeps.py carries, and the Gates section by
 # heading text and its `New arm:` walk, which the memory-tree kit's seen_red.py carries. hold_predicate
 # (S21) is the run-gates kit's hold predicate, `held_halves.py#test_held`, which drift-audit's
@@ -602,8 +614,12 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # launcher_owner_sh (TOOL-aTetheredBrood-5 S1) is a launcher's registration as an owner: the lander, the pre-push hook and post-merge each carry it inline.
 # extract_code (TOOL-dTotalRecall-13 S3) is the shared extraction primitive: the definition extractors,
 # their tokenizers, the state reader, the map's identifier lexer and the range extractor
-# (TOOL-dTotalRecall-8). The lexicon kit's, the codebase-map kit's and the playbook kit's extract_code.py
-# are each that block whole, beside a comment header of their own. invocation_segments
+# (TOOL-dTotalRecall-8). The lexicon kit's, the codebase-map kit's, the playbook kit's and the
+# memory-tree kit's extract_code.py are each that block whole, beside a comment header of their own; the
+# memory-tree copy (TOOL-dLinkedLibrary-4 S3) is the lexer `annotations.py` scans comments through, and
+# part 2t below holds the canonical's comment half to its behaviour. tag_re (S2) is the tag grammar's
+# three lines, the playbook kit's tag_index.py and the memory-tree kit's annotations.py each carrying them
+# inline, since neither kit imports the other. invocation_segments
 # (TOOL-dTotalRecall-8 S5) is a shell command split into segments and the word each one runs: runlog's
 # extract.py, its first reader, and the playbook kit's code_record.py each carry it inline.
 # slug_legacy_py and slug_legacy_sh (TOOL-dTotalRecall-5 S8) are the slug grammar's legacy shape, one
@@ -612,6 +628,9 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # runlog_lib.py and branch_reconcile.py the Python one, run-gates.sh, push-main.sh and the workflows
 # kit's renderer the shell one. The two Python copies sit beside a resolve_kit_dir block, which the
 # row of that name finds by its marker.
+# pin_hash_py (TOOL-dLinkedLibrary-52 S17) is the one pin normaliser, `derive_pin_hash`, canonical in the
+# memory-tree kit's design_lib.py: the playbook kit's instruction_units.py carries it inline for its
+# paragraph key, since that kit imports no sibling.
 # extract_route_units_js and card_file_rel_js (KICK-dKeptSession-62 S20, S21) are the card's route
 # reader and the card file's path, canonical in the hooks kit's scratch-guard.js: the unattended kit's
 # mail-notice.js carries both inline, never its readCard, which spawns a bash (KICK-dKeptSession-44 S9).
@@ -634,17 +653,30 @@ suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
 # block's ordinal: the extractor used to stop at the first closing marker, so a second copy in one
 # file — `run-selftests.sh` carries two, one per embedded program — was never compared at all.
 # A JavaScript copy opens `// >>> ` (TOOL-dWitnessedBar-26 S4), so both read that marker beside `# >>> `.
-blk() { awk -v s="$1" -v k="${3:-1}" '$0 ~ ("^(# |// )>>> " s){i++; if(i==k)f=1} f{print} f && $0 ~ ("^(# |// )<<< " s){exit}' "$2" | tr -d '\r'; }
+# The k-th block is the marker-region factory's `print_block` (TOOL-dLinkedLibrary-18 S5), sourced from
+# region.sh beside this file: the open line IS `<leader> >>> <stem>` or that, a space and a label, so a
+# stem that merely prefixes another is not read as its block. The `# ` leader is tried first.
+. "$HERE/region.sh" || { echo "FAIL the marker-region factory region.sh beside this suite does not source"; exit 2; }
+blk() {
+  local _b
+  _b=$(print_block "# >>> $1" "# <<< $1" "${3:-1}" "$2")
+  [ -n "$_b" ] || _b=$(print_block "// >>> $1" "// <<< $1" "${3:-1}" "$2")
+  printf '%s\n' "${_b//$'\r'/}"
+}
+pyhosts=""
 while IFS='|' read -r stem canon excl; do
   [ -n "$stem" ] || continue
   want=$(blk "$stem" "$canon")
   [ -n "$want" ] || bad "the canonical block for '$stem' is missing from $canon"; ok
+  case $canon in *.py) pyhosts+="$stem|${canon#"$ROOT"/}"$'\n' ;; esac
   copies=$(cd "$ROOT" && git grep -l -E "^(# |// )>>> $stem" -- '*.sh' '*.py' '*.js' '.githooks/*' WIRE-INTO-PROJECT.md | grep -v "^$excl" || true)
   # NON-EMPTY POPULATION IS ITS OWN ARM, per row. A row whose copies all disappeared would otherwise
   # pass by judging nothing, which is the vacuity this whole file refuses.
   [ -n "$copies" ] || bad "no inline copy of '$stem' found — this row would be judging an empty population"; ok
   while IFS= read -r rel; do
     [ -n "$rel" ] || continue
+    # every host of a row whose canonical is Python, the hosts outside `*.py` too (TOOL-dLinkedLibrary-86 S24)
+    if [[ $rel == *.py || $canon == *.py ]]; then pyhosts+="$stem|$rel"$'\n'; fi
     nblk=$(grep -cE "^(# |// )>>> $stem" "$ROOT/$rel")
     k=1
     while [ "$k" -le "$nblk" ]; do
@@ -655,6 +687,68 @@ while IFS='|' read -r stem canon excl; do
     done
   done <<<"$copies"
 done <<<"$PARITY_ROWS"
+
+# THE FREE-NAME READ (TOOL-dLinkedLibrary-80 S11). Byte parity holds a copy to its canonical, but a
+# Python block also reads names its host must bind: a copy carried into a host that lacks one of its
+# imports compiles, passes the compare above, and raises NameError only when the block runs. For every
+# `*.py` file the loop above read a block of, the canonical included, Python's `symtable` reads each
+# block and names any name the block references at global scope that neither the block binds, the host
+# binds at module level, nor `builtins` holds, with its row and file. Every host outside `*.py` of a row
+# whose canonical is `*.py` is read too, each block as its own host, `builtins` its only other binder
+# (TOOL-dLinkedLibrary-86 S24, S25): such a block binds every name it reads itself, and the program
+# around it, a heredoc, a `-c` argument or a fenced block, is not read. A host with a star import is
+# named, never passed, and a read of no block is its own red. WHAT THIS DOES NOT CHECK: a name bound at
+# run time through `globals()` or `setattr`, nor that the name the host binds is the one the block means.
+fn_out=$(cd "$ROOT" && "$REALPY" -I -c 'import ast, builtins, symtable, sys
+def read_bindings(t):
+    return {s.get_name() for s in t.get_symbols() if s.is_assigned() or s.is_imported() or s.is_namespace()}
+def derive_free_names(t, top):
+    out = set()
+    for s in t.get_symbols():
+        if s.is_referenced() and (s.is_global() or t is top and not (s.is_assigned() or s.is_imported())):
+            out.add(s.get_name())
+    for c in t.get_children():
+        out |= derive_free_names(c, top)
+    return out
+def extract_blocks(text, stem):
+    o, c, cur, res = "# >>> " + stem, "# <<< " + stem, None, []
+    for ln in text.splitlines():
+        if cur is None and (ln == o or ln.startswith(o + " ")):
+            cur = []
+        elif cur is not None and (ln == c or ln.startswith(c + " ")):
+            res.append("\n".join(cur) + "\n"); cur = None
+        elif cur is not None:
+            cur.append(ln)
+    return res
+n = 0
+for row in sys.stdin.read().splitlines():
+    if not row:
+        continue
+    stem, path = row.split("|", 1)
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    have, by = set(dir(builtins)), "the block nor builtins"   # a host outside *.py: the block is its own host
+    if path.endswith(".py"):
+        try:
+            host = symtable.symtable(text, path, "exec")
+            star = any(isinstance(x, ast.ImportFrom) and any(a.name == "*" for a in x.names) for x in ast.walk(ast.parse(text, path)))
+        except SyntaxError as e:
+            print(f"{stem} {path}: the host does not compile ({e.msg})"); continue
+        if star:
+            print(f"{stem} {path}: a star import binds names no read can name"); continue
+        have, by = have | read_bindings(host) | {"__file__"}, "the block, the host at module level, nor builtins"
+    for k, b in enumerate(extract_blocks(text, stem), 1):
+        n += 1
+        try:
+            t = symtable.symtable(b, f"{path} block {k}", "exec")
+        except SyntaxError as e:
+            print(f"{stem} {path} block {k}: does not compile ({e.msg})"); continue
+        for name in sorted(derive_free_names(t, t) - read_bindings(t) - have):
+            print(f"{stem} {path} block {k}: {name} is bound neither by {by}")
+if not n:
+    print("no Python block read: the free-name read would be judging an empty population")' 2>&1 <<<"$pyhosts"); rc=$?
+fn_out=${fn_out//$'\r'/}
+{ [ "$rc" = 0 ] && [ -z "$fn_out" ]; } || bad "the free-name read over every Python copy of a parity row: rc=$rc $fn_out"; ok
 
 # THE BASH SCRUB'S NAMES ARE GIT_ENV_LEAKS (TOOL-dQuietDisk-36 S5). template_cache_sh's
 # remove_git_env_leaks unsets a list the Python canonical also spells, in a second language, and the
@@ -2296,6 +2390,110 @@ rm -f "$SG_GF"
 sg_sh=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID bash fxsuite.sh 2>&1 | od -An -tx1)
 sg_py=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxsuite.py 2>&1 | od -An -tx1)
 [ -n "$sg_sh" ] && [ "$sg_sh" = "$sg_py" ] || bad "WS2 the opt-in block and its twin print different refusal bytes"; ok
+
+# ---- 2s. THE MARKER-REGION FACTORY'S CENSUS AND ITS JS ROW (TOOL-dLinkedLibrary-18 S5, S7) -----------
+# The census of region.py beside this file, over a scratch tree holding the canonical and one planted
+# tool module: a module-level marker constant read by `.find` is named by its line, exit 1; the same two
+# lines inside a `region_py` block are the factory and count nothing, exit 0. Then the `region_js` row: the
+# copy discovery finds the format guard's copy, and a one-byte edit inside the block of a scratch copy of
+# it differs from the canonical where the unedited copy does not. TOOL-dLinkedLibrary-43 S4 adds the
+# tree-wide `0 site(s)` over this repository, and plants an indented JavaScript constant, an awk flag
+# slice beside a one-line find, and one hit per exclusion rule beside slices shaped like it, the parity
+# rows X6 reads being a copy of this suite beside the scratch census. WHAT THIS DOES NOT CHECK: X6 trusts
+# the parity rows for the block a line reads, never the slicing reader's own contract, which reads the
+# block as loosely as it is written.
+RC_D="$TMP/census"; RC_PLANT="${KIT_REL%/*}/kit/plant.py"; mkdir -p "$RC_D/$KIT_REL" "$RC_D/${RC_PLANT%/*}"
+cp "$HERE/region.py" "$RC_D/$KIT_REL/region.py"
+printf 'FOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n' > "$RC_D/$RC_PLANT"
+(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D" && git init -q . && git add -A) >/dev/null 2>&1
+out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_PLANT:5 — "* ]] && [[ $out == *"region census — 1 site(s) outside the factory"* ]]; } \
+  || bad "DL18 the region census did not name a planted marker find outside the factory, exit 1: rc=$rc $out"; ok
+printf '# >>> region_py\nFOO_OPEN = "<!-- foo -->"\n\n\ndef read(text):\n    return text.find(FOO_OPEN)\n# <<< region_py\n' > "$RC_D/$RC_PLANT"
+out=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); rc=$?
+{ [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) outside the factory"* ]]; } \
+  || bad "DL18 the region census counted a marker find inside a region_py block: rc=$rc $out"; ok
+# The tree-wide census (TOOL-dLinkedLibrary-18 §8 F9): every hit outside the factory is an exclusion
+# printed with its rule, and none is left a site. An `excluded X4` line is its population's own arm: this
+# suite's discovery greps are X4 hits, so a census that read no file prints none.
+out=$(cd "$HERE" && "$REALPY" region.py --census 2>&1); rc=$?
+{ [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) outside the factory · excluded X2 "* ]] \
+  && [[ $out == *$'\n'"excluded X4 — "* ]]; } \
+  || bad "DL43 the region census left a site outside the factory: rc=$rc $(printf '%s\n' "$out" | grep -v '^excluded ' | head -20)"; ok
+# The plants. Their opener, closer and flag value are spelled apart here, so the tree-wide census reads
+# the plant files and never this suite's own lines.
+RC_O='# >>>'; RC_C='# <<<'; RC_ONE=1; RC_JS="${RC_PLANT%.py}.js"; RC_SH="${RC_PLANT%.py}.sh"
+run_census() { (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$RC_D" && git add -- "$@" && cd "$RC_D/$KIT_REL" && "$REALPY" region.py --census 2>&1); }
+printf '%s\n' "function read(lines) {" "  const FOO_OPEN = '<!-- foo -->';" "  return lines.indexOf(FOO_OPEN);" "}" > "$RC_D/$RC_JS"
+out=$(run_census "$RC_JS"); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_JS:3 — "* ]] && [[ $out == *"region census — 1 site(s) "* ]]; } \
+  || bad "DL43 the region census missed an indented JavaScript marker constant read by indexOf: rc=$rc $out"; ok
+rm -f "$RC_D/$RC_JS"
+printf '%s\n' "#!/usr/bin/env bash" "awk -v o=\"\$OPEN\" '\$0 == o {f=$RC_ONE; next} f' \"\$F\"" \
+  "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\"" > "$RC_D/$RC_SH"
+out=$(run_census "$RC_JS" "$RC_SH"); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_SH:2 — "* ]] && [[ $out == *"$RC_SH:3 — "* ]] && [[ $out == *"region census — 2 site(s) "* ]]; } \
+  || bad "DL43 the region census missed an awk flag slice or an awk range outside the factory: rc=$rc $out"; ok
+printf '%s\n' "#!/usr/bin/env bash" "awk -v w=\"\$W\" '\$0 == w { print NR }' \"\$F\"" > "$RC_D/$RC_SH"
+out=$(run_census "$RC_SH"); rc=$?
+{ [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) "* ]]; } \
+  || bad "DL43 the region census counted an awk one-line find as a region site: rc=$rc $out"; ok
+cp "$HERE/resolve-python.test.sh" "$RC_D/$KIT_REL/"
+printf '%s\n' "#!/usr/bin/env bash" "# reads /^$RC_O foo/ from the file" "git grep -l '^$RC_O foo'" \
+  "sed -n '/^$RC_O resolve_python/,/^$RC_C resolve_python/p' \"\$F\"" "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\"" \
+  "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\" | grep -q x" > "$RC_D/$RC_SH"
+printf '%s\n' 'FOO_OPEN = "<!-- foo -->"' 'HEAD_MARK = "## Foo"' '' '' 'def read(text, line):' \
+  '    text.split(HEAD_MARK)' '    if FOO_OPEN in text:' '        at = line == FOO_OPEN' '        return at' > "$RC_D/$RC_PLANT"
+out=$(run_census "$RC_SH"); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"$RC_SH:5 — "* ]] && [[ $out == *"$RC_SH:6 — "* ]] && [[ $out == *"$RC_PLANT:8 — "* ]] \
+  && [[ $out == *"excluded X3 — $RC_SH:2 — "* ]] && [[ $out == *"excluded X4 — $RC_SH:3 — "* ]] \
+  && [[ $out == *"excluded X6 — $RC_SH:4 — "* ]] && [[ $out == *"excluded X2 — $RC_PLANT:6 — "* ]] \
+  && [[ $out == *"excluded X5 — $RC_PLANT:7 — "* ]] \
+  && [[ $out == *"region census — 3 site(s) outside the factory · excluded X2 1 · X3 1 · X4 1 · X5 1 · X6 1"* ]]; } \
+  || bad "DL43 an exclusion rule took a region slice, or an excluded hit went unprinted: rc=$rc $out"; ok
+# TOOL-dLinkedLibrary-45 S3: a parser taking its markers as arguments and holding no marker constant is
+# named by the census's behavioural arm on both comparison lines, as sites and never as X5 exclusions;
+# the same two lines rewritten as factory calls name no line of it.
+RC_TH="${RC_PLANT%/*}/thing.py"
+write_thing() { # <open test> <close test> -> the plant module, its two comparisons at lines 4 and 6
+  printf '%s\n' "def read_thing(text, open_m, close_m):" "    at = 0" \
+    "    for i, line in enumerate(text.splitlines()):" "        if $1:" "            at = i + 1" \
+    "        if $2:" "            return text.splitlines()[at:i]" > "$RC_D/$RC_TH"
+}
+write_thing "line == open_m" "line == close_m"
+out=$(run_census "$RC_TH"); rc=$?
+{ [ "$rc" = 1 ] && [[ $'\n'$out == *$'\n'"$RC_TH:4 — "* ]] && [[ $'\n'$out == *$'\n'"$RC_TH:6 — "* ]]; } \
+  || bad "DL45 the region census missed a constant-free parser comparing its marker parameters: rc=$rc $out"; ok
+write_thing "check_marker_line(line, open_m)" "check_marker_line(line, close_m)"
+out=$(run_census "$RC_TH")
+[[ $out != *"$RC_TH:"* ]] || bad "DL45 the region census read a factory call as a region site: $out"; ok
+rj_copies=$(cd "$ROOT" && git grep -l -E "^(# |// )>>> region_js" -- '*.js' | grep -v "^$KIT_REL/region" || true)
+[[ $'\n'"$rj_copies"$'\n' == *$'\n'"$SG_HOOKS_DIR/format-guard.js"$'\n'* ]] \
+  || bad "DL18 the copy discovery did not find the format guard's region_js copy: [$rj_copies]"; ok
+cp "$ROOT/$SG_HOOKS_DIR/format-guard.js" "$RC_D/fg.js"
+[ "$(blk region_js "$RC_D/fg.js")" = "$(blk region_js "$HERE/region.js")" ] \
+  || bad "DL18 the format guard's region_js copy differs from its canonical before any edit"; ok
+sed -i 's/precedes its open/precedes its opeN/' "$RC_D/fg.js"
+[ "$(blk region_js "$RC_D/fg.js")" != "$(blk region_js "$HERE/region.js")" ] \
+  || bad "DL18 a one-byte edit inside the region_js block of a copy was not seen by the comparison"; ok
+
+# ---- 2t. THE LEXER'S COMMENT HALF, BEHAVIOUR (TOOL-dLinkedLibrary-4 S3) ------------------------------
+# extract_comment_spans and resolve_lex_profile, run from the extract_code canonical beside this file: a
+# Python comment line and both lines of a docstring yield, their marker stripped, and a string literal
+# holding a comment marker yields nothing; a shell line's trailing comment yields and its quoted `#` does
+# not; an extensionless file is read by its shebang, and one with none is unprofiled. WHAT THIS DOES NOT
+# CHECK: each kit copy's behaviour, which the extract_code parity row holds to this canonical.
+out=$(cd "$HERE" && "$REALPY" -c '
+import extract_code as e
+print(e.extract_comment_spans("x = \"# no\"\n# real\ndef f():\n    \"\"\"doc line\n    second\"\"\"\n", ".py"))
+print(e.extract_comment_spans("echo \"# no\" # yes\n", ".sh"))
+print(e.resolve_lex_profile("bin/tool", "#!/usr/bin/env bash\n"), e.resolve_lex_profile("README", "plain"))
+' 2>&1); rc=$?
+want="[(2, 'real'), (4, 'doc line'), (5, 'second')]
+[(1, 'yes')]
+.sh None"
+{ [ "$rc" = 0 ] && [ "${out//$'\r'/}" = "$want" ]; } \
+  || bad "DL4 the lexer's comment half read a string literal as a comment, or missed a comment, a docstring or a shebang: rc=$rc $out"; ok
 
 # ---- 3. THE BAN ---------------------------------------------------------------------------------
 # The retired idiom, in any tracked `*.sh`. Comments are stripped first: this file and the resolver

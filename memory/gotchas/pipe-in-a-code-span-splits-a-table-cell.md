@@ -3,6 +3,11 @@ name: pipe-in-a-code-span-splits-a-table-cell
 description: a markdown table cell holding a pipe, even inside backticks, splits into extra cells, so a reader that splits the row on its pipes reads the wrong cell as a column
 kind: class
 universal: false
+cause: logic
+language: any
+platform: any
+from: none — filed from an incident, not a review finding
+shape: syntactic
 ---
 
 # The backticks did not hide the pipe

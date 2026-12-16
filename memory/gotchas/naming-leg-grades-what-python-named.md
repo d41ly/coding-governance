@@ -2,6 +2,13 @@
 name: naming-leg-grades-what-python-named
 description: the naming gate grades nested helpers and dunder methods, and its armed set follows symbols.json, so a new file reds on a later unrelated commit and only at the lander
 kind: class
+cause: logic
+language: python
+platform: any
+from: none — filed from a measurement, not a review finding
+gate: lexicon naming predicates
+planted: memory/gotchas/naming-leg-grades-what-python-named.patch
+observed: refused 559725ef 71cbe067 2026-12-06
 ---
 
 # The naming leg grades more surface than it looks like it does

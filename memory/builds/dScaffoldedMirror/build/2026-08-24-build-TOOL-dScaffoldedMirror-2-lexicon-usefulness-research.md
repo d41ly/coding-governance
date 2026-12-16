@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-dScaffoldedMirror-2
 
+kind: research-return
+
 Synthesis of four ground reports, four designs and three adversarial refutations, run 2026-08-24 on
 `C:/projects/coding-governance/.claude/worktrees/unattended-ascanned-throttle-18a592`. Every figure
 below was measured by one of those passes on this worktree or on `C:/projects/incms/main`; nothing

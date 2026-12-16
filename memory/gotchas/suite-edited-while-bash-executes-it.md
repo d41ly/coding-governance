@@ -3,6 +3,10 @@ name: suite-edited-while-bash-executes-it
 description: bash reads a script incrementally by byte offset, so editing a suite file while a long run of it is executing corrupts the parse at the old offset and the run dies with a syntax error that names no edit
 kind: class
 universal: false
+cause: concurrency
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # Editing a suite while bash is running it

@@ -1,0 +1,11 @@
+diff --git a/tools/gate-legs.json b/tools/gate-legs.json
+--- a/tools/gate-legs.json
++++ b/tools/gate-legs.json
+@@ -3215,7 +3215,6 @@
+       "{prefix}/lexicon/lexicon.py",
+       "{prefix}/lexicon/lexicon_conf.py",
+       "{prefix}/lexicon/scaffold_lexicon.py",
+-      "{prefix}/lexicon/subtokens.py",
+       "{prefix}/memory-tree/backlog.py"
+     ],
+     "chunk": "selftests",

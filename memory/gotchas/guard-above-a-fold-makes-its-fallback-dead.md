@@ -3,6 +3,10 @@ name: guard-above-a-fold-makes-its-fallback-dead
 description: a guard added above a fold settles the predicate the fold's own fallback re-tests, leaving a dead arm that reads as coverage
 kind: class
 universal: true
+cause: logic
+language: any
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # The fallback that survived the guard that replaced it

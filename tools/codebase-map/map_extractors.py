@@ -361,8 +361,8 @@ def _build_js_layer(layer: str) -> list[dict[str, str]]:
 
     The comment this replaces read "the only exports are the workflow `meta` blocks. That is accurate
     coverage of a layer with few exports, not a hole." It was accurate about EXPORTS and wrong about
-    the layer, and it is the sentence that kept `TOOL-aNumeralWarden-4` open — `reuse_lookup.py`
-    could not see `boundedK` or any other seam inside the kit's own hooks.
+    the layer, and it is the sentence that kept `TOOL-aNumeralWarden-4` open — the behaviour-to-seam
+    lookup could not see `boundedK` or any other seam inside the kit's own hooks.
     """
     rows = m.enumerate_exports(TOOLS, layer, extensions=frozenset({".js"}))
     rows += m.scan_js_definitions(TOOLS, layer)

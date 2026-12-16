@@ -3,6 +3,10 @@ name: fixture-plants-a-state-no-writer-makes
 description: a fixture writes by hand the ref, file or row its reader reads, in a place no production writer fills, so the arm is green over a state no real tree reaches and the reader selects nothing there
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-25-review-TOOL-dTotalRecall-1-closing-diff-review-round1#H5
 ---
 
 # A fixture plants a state production cannot reach

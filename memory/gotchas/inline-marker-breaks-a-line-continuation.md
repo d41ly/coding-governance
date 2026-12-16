@@ -3,6 +3,10 @@ name: inline-marker-breaks-a-line-continuation
 description: appending a per-line annotation to the lines a gate selected breaks any of them that ended in a backslash, and the result is valid shell that silently drops the rest of the command
 kind: class
 universal: false
+cause: shell
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A per-line marker lands after a trailing backslash, and the continuation dies quietly
