@@ -192,7 +192,7 @@ FX_STUBS = {
 
 
 def write_fixture_plant(top, position=None, declaration=None, listed=None, doc=None):
-    loop = top / "tools" / "loop"
+    loop = top / HERE.parent.name / launch.resolve_kit_dir("loop", "position.py", HERE).name
     for name, value in (("position.json", position), ("declaration.json", declaration)):
         if value is not None:
             (loop / name).write_text(json.dumps(value), encoding="utf-8")
@@ -205,18 +205,20 @@ def write_fixture_plant(top, position=None, declaration=None, listed=None, doc=N
 def build_fixture_install(top):
     """A scratch repository: the loop kit's verbs stubbed, the roles kit's filler copied, a charter."""
     roles = launch.resolve_kit_dir("roles", "handoff.py", HERE)
+    grammar = launch.resolve_kit_dir("memory-tree", "id_grammar.py", roles)   # the roles library's slug grammar
+    tools = top / HERE.parent.name   # this install's own tool root and kit names, never a literal prefix
+    loop = tools / launch.resolve_kit_dir("loop", "position.py", HERE).name
     subprocess.run(["git", "init", "-q", str(top)], check=True, capture_output=True, timeout=60)
-    for kit in ("loop", "runtime"):
-        (top / "tools" / kit).mkdir(parents=True)
+    for kit in (loop, tools / HERE.name):
+        kit.mkdir(parents=True)
     for name, text in FX_STUBS.items():
-        (top / "tools" / "loop" / name).write_text(text, encoding="utf-8")
-    shutil.copytree(roles, top / "tools" / "roles", ignore=shutil.ignore_patterns("__pycache__"))
-    (top / "tools" / "memory-tree").mkdir()   # the roles library's slug grammar
-    shutil.copy2(launch.resolve_kit_dir("memory-tree", "id_grammar.py", roles) / "id_grammar.py",
-                 top / "tools" / "memory-tree")
+        (loop / name).write_text(text, encoding="utf-8")
+    shutil.copytree(roles, tools / roles.name, ignore=shutil.ignore_patterns("__pycache__"))
+    (tools / grammar.name).mkdir()
+    shutil.copy2(grammar / "id_grammar.py", tools / grammar.name)
     (top / ".memory-tree.conf").write_text('MEMORY_ROOT=memory\nCHARTER="AGENTS.md"\n', encoding="utf-8")
     write_fixture_plant(top, position=build_fixture_position(1), declaration=FX_DECLARATION, listed="", doc=FX_DOC)
-    return top / "tools" / "runtime"
+    return tools / HERE.name
 
 
 def build_fixture_position(n, answer="act", reason=FX_REASON):
