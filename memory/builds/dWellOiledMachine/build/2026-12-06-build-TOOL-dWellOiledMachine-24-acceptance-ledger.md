@@ -19,7 +19,7 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   `:1626-1629`, with the same three values and the default `structural-roles`. <!-- PINNED 2026-12-16 -->
 - `policy.py get` refuses a scratch repository whose default branch has no commit, so the fixture commits the
   planted policy file on `main` before it feeds a payload.
-- S2 names a bounded `policy.py get` without a figure. The bound is 2 s, inside the pack's `budget-ms` of 3000, so a
+- S2 names a bounded `policy.py get` without a figure. The bound is 2 s, inside the pack's `budget-ms` of 3000, so a <!-- PINNED 2026-12-16 -->
   slow read takes the default `structural-roles` with its stderr line rather than overrun the pack.
   <!-- PINNED 2026-12-16 -->
 
