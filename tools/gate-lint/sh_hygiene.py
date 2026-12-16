@@ -290,7 +290,10 @@ PROBE_CLASSES = [
 #: RAISED 190 -> 194 by the TOOL-aNamedWedge-1 third fix pass: the `head -c -1`, `head --lines -1`
 #: and `git rev-list --max-count -1` site rows and the `git log -c -1` near-miss row of `spawn_cases`,
 #: 4 executed, every one unconditional.
-FLOOR_ASSERTIONS = 194
+#: RAISED 194 -> 197 by the TOOL-aNamedWedge-1 fourth fix pass: the `head --bytes -1` and
+#: `git log -n -1` site rows and the `head --lines 1` near-miss row of `spawn_cases`, 3 executed,
+#: every one unconditional.
+FLOOR_ASSERTIONS = 197
 
 
 def check_substitution(text: str) -> bool:
@@ -2223,7 +2226,10 @@ def run_selftest() -> int:
         ('x=$(git ls-files | head -n -1); awk -v t="$x" 1', "awk-listing", True),
         ('x=$(git ls-files | head -c -1); awk -v t="$x" 1', "awk-listing", True),
         ('x=$(git ls-files | head --lines -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head --bytes -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head --lines 1); awk -v t="$x" 1', "awk-listing", False),
         ('x=$(git rev-list --max-count -1 HEAD); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git log -n -1); awk -v t="$x" 1', "awk-listing", True),
         ('x=$(git log -c -1); awk -v t="$x" 1', "awk-listing", False),
         ("x=$(git ls-files); awk -F ' ' -v t=\"$x\" 1", "awk-listing", True),
         ('x=$(git ls-files); awk -vt="$x" 1', "awk-listing", True),
