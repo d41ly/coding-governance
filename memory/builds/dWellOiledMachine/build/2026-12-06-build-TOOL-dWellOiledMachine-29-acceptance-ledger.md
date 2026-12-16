@@ -56,7 +56,7 @@ Folded by M3, no design change:
 - AC6 — `--plant pinned --live` printed held, exit 0, its probe reading marker-1 true while the working tree held
   the second commit; `--plant cache --live` printed held, both runs exit 0 in one browser profile on one port, the
   second run's probe reading marker-2 true (PINNED 2026-12-16).
-- AC7 — `grep -n "visual.capture\|browser" runtime.md` over help/runtime.md printed 17 lines, from the section
+- AC7 — `grep -n "visual.capture\|browser" runtime.md` over help/runtime.md printed 17 lines (PINNED 2026-12-16), from the section
   headed Visual capture, naming the command and the row (PINNED 2026-12-16).
 
 Owed to the close: the `New arm:` line's RED-first observation of `python visual_capture.py --fixture` (a scan
