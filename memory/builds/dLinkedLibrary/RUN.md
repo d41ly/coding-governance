@@ -11,16 +11,16 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 gates-run: unattended-179734513323012220667-264894 bb692598
 hold-run: 
-hold-streak: 1 · at 6fe9867c
-resume-owed: unattended-resume-dlinkedlibrary · fire 2026-12-15T20:35:26Z
-held-at: 2026-12-15T20:05:26Z
-hold-reason: the close's bar at bb692598 left three reds a wedged host explains and this build cannot fix: leak shapes runs code this build never touched and failed on git-bash not answering within 20s; dead-path carriers runs in 6 to 9 s in other worktrees on the same inputs and here stalls at a process spawn whose timeout never fires; spawn budget timed out twice. The two own reds are fixed at 00bbacb76; reuse-probed takes an override with its reason at the next close (asks TOOL-dLinkedLibrary-129, -130)
+hold-streak: 1 · at a253d13d
+resume-owed: unattended-resume-dlinkedlibrary · fire 2026-12-16T01:02:03Z
+held-at: 2026-12-16T00:32:03Z
+hold-reason: node a's process table is wedged: every ps -ef hangs (18 unanswered since about 2026-12-15T11:12Z, while ls /proc answers at once), and the bar's census reads ps -ef unbounded, so every bar and the spawn budget leg's run-gates fixture stall at the first census. Dead-path carriers was this build's own and is fixed at 03db9e95. A person must clear the wedge (the stuck ps.exe processes, or a reboot) before the bar can run (ask TOOL-dLinkedLibrary-131)
 hold-until: probe host
 hold-code: host-degraded
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 673b091d762168c27dca9d0ddc518acab5cf0db2
-phase: VERIFYING
+witness: a253d13d6e527951014a5a51e5f91aea0dfa1b82
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
@@ -651,3 +651,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T20:05:28Z hold · item host-degraded · reason until probe host · reaped ae0ec38a · resume unattended-resume-dlinkedlibrary
 
 2026-12-15T23:52:10Z resume · item dLinkedLibrary · reason held · keepalive 13f8b4a3 · manual
+
+2026-12-16T00:32:06Z hold · item host-degraded · reason until probe host · reaped 13f8b4a3 · resume unattended-resume-dlinkedlibrary
