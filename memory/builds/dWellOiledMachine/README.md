@@ -248,7 +248,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-991 — the roles kit's shape-fill verb: `handoff.py shape-line <head> --doc <path> --field <name>=<value>...`](spec/2026-12-16-spec-TOOL-dWellOiledMachine-991.md) | 58 | 2 | CLOSED | rev-1 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-26 — the `step —` announcement before each act while attended, and once when attendance begins, rendered from `next` and the item's declaration](spec/2026-10-26-spec-TOOL-dWellOiledMachine-26.md) | 59 | 2 | CLOSED | rev-8 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-25 — the supervisor the only driver in every mode: `run` hands a build to it, the owner's session its client, the hosted fallback act-bound, and `/build` a client of `run`](spec/2026-10-26-spec-TOOL-dWellOiledMachine-25.md) | 60 | 2 | CLOSED | rev-4 | 2026-12-16 |
-| [TOOL-dWellOiledMachine-28 — the unattended kit dissolved: its hooks and its tick taken into the runtime kit, `RESUME_SCHEDULE_*` retired, `/unattended` a client of `run`, with the upgrade steps that carry adopters across](spec/2026-10-26-spec-TOOL-dWellOiledMachine-28.md) | 61 | 2 | DEFERRED | rev-7 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-28 — the unattended kit dissolved: its hooks and its tick taken into the runtime kit, `RESUME_SCHEDULE_*` retired, `/unattended` a client of `run`, with the upgrade steps that carry adopters across](spec/2026-10-26-spec-TOOL-dWellOiledMachine-28.md) | 61 | 2 | DEFERRED | rev-8 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-64 — the moved hooks' message renderer and table moved with them into the runtime kit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-64.md) | 62 | 2 | DEFERRED | rev-5 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-79 — the spec audit's 49 medium and low findings, batched: capability rows, pack shapes, launch environment, registries, renders and the records that miscount](spec/2026-10-27-spec-TOOL-dWellOiledMachine-79.md) | 63 | 2 | DEFERRED | rev-7 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-84 — the record door matches a namespace entry exactly or by prefix, so the single attendance ref sits behind its session rule](spec/2026-10-27-spec-TOOL-dWellOiledMachine-84.md) | 64 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -297,7 +297,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 746 bound to this build, across 4 record folder(s).
+Records: 749 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -465,7 +465,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-16-prompt-TOOL-dWellOiledMachine-991-adopt-brief.md`, `2026-12-16-prompt-TOOL-dWellOiledMachine-991-2-spec-writer.md` and 316 more under prompts/ |
+| briefs | `2026-12-16-prompt-TOOL-dWellOiledMachine-991-adopt-brief.md`, `2026-12-16-prompt-TOOL-dWellOiledMachine-991-2-spec-writer.md` and 319 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
