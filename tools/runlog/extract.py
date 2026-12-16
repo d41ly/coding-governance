@@ -659,7 +659,7 @@ def derive_tool_class(name, tool_input) -> tuple:
     Nothing of the input survives but these four. A shell command naming the driver is redacted
     before its tokens are read, so a verb or slug can never carry a value the table recognises.
     """
-    # ponytail: restates ASK_TOOLS.mcp__ccd_turn__wrap_up of tools/unattended/gate-guard.js; two
+    # ponytail: restates ASK_TOOLS.mcp__ccd_turn__wrap_up of the unattended kit's gate-guard.js; two
     # kits, no shared runtime. A third reader of the rule moves it to one fixture both suites read.
     if name == WRAP_UP_TOOL:
         asks = isinstance(tool_input, dict) and (
