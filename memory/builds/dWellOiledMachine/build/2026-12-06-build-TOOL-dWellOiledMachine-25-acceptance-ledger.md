@@ -14,7 +14,7 @@ by rev-2's §9 line, which rev-4 carries: the policy read and the position engin
 
 Folded by M3:
 
-- `check_pid_alive` sits at `tools/unattended/lib-unattended.sh:1247` at this base, not `:660`; `run.py` calls it
+- `check_pid_alive` sits at `tools/unattended/lib-unattended.sh@1c541bc2:1247` at this base, not `:660`; `run.py` calls it
   through bash as `hosts.py` calls the library, so its image and stamp checks hold.
 - The closed actor set is the loop kit's `ACTOR_KINDS` (`loop_lib.py`), which no kit may import: the
   `point.actor-kinds` row carries it as `kinds`, the field `--check-actors` reads, so the fixture plants a sixth kind
