@@ -1613,6 +1613,11 @@
       "file": "tools/runtime/slots.py"
     },
     {
+      "id": "add_slot_ticket",
+      "kind": "function",
+      "file": "tools/runtime/slots.py"
+    },
+    {
       "id": "add_source_read",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -1640,7 +1645,7 @@
     {
       "id": "add_ticket",
       "kind": "function",
-      "file": "tools/runtime/slots.py"
+      "file": "tools/runtime/tickets.py"
     },
     {
       "id": "add_to_index",
@@ -7415,11 +7420,6 @@
     {
       "id": "check_block",
       "kind": "function",
-      "file": "tools/runtime/returns.py"
-    },
-    {
-      "id": "check_block",
-      "kind": "function",
       "file": "tools/runtime/stop-guard.test.sh"
     },
     {
@@ -9251,6 +9251,11 @@
       "id": "check_hook_modes",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "check_hook_payloads",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "check_hooks",
@@ -15393,9 +15398,19 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "derive_abs_dir",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "derive_absent_flags",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "derive_act_env",
+      "kind": "function",
+      "file": "tools/runtime/launch.py"
     },
     {
       "id": "derive_act_id",
@@ -21046,11 +21061,6 @@
       "id": "extract_authored_set",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
-    },
-    {
-      "id": "extract_block",
-      "kind": "function",
-      "file": "tools/runtime/returns.py"
     },
     {
       "id": "extract_bound_names",
@@ -31138,6 +31148,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "read_fixture_modules",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "read_fixture_raises",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -34750,7 +34765,7 @@
     {
       "id": "read_queue",
       "kind": "function",
-      "file": "tools/runtime/slots.py"
+      "file": "tools/runtime/tickets.py"
     },
     {
       "id": "read_quiesce_leases",
@@ -37068,6 +37083,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_ticket_age",
+      "kind": "function",
+      "file": "tools/runtime/tickets.py"
+    },
+    {
       "id": "read_ticket_stamp",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -39130,7 +39150,7 @@
     {
       "id": "remove_ticket",
       "kind": "function",
-      "file": "tools/runtime/slots.py"
+      "file": "tools/runtime/tickets.py"
     },
     {
       "id": "remove_tree",
@@ -46738,6 +46758,11 @@
       "file": "tools/runtime/graph_fixture.py"
     },
     {
+      "id": "run_case_bad_json",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "run_case_borrowed_proof",
       "kind": "function",
       "file": "tools/runtime/intake.py"
@@ -46888,9 +46913,19 @@
       "file": "tools/runtime/limits_fixture.py"
     },
     {
+      "id": "run_case_multiline",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
+    },
+    {
       "id": "run_case_nested_fan",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "run_case_no_prompt_field",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_case_notify_dependents",
@@ -47743,6 +47778,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "run_env_fixture",
+      "kind": "function",
+      "file": "tools/runtime/spike.py"
+    },
+    {
       "id": "run_envelopes",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -48035,6 +48075,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/graph_fixture.py"
     },
     {
@@ -48286,6 +48331,11 @@
       "id": "run_fixture_measured_check",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "run_fixture_modules",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "run_fixture_plant",
@@ -50073,6 +50123,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "run_plant_binding_unreachable",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "run_plant_both_ways",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -50166,11 +50221,6 @@
       "id": "run_plant_double_tick",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
-    },
-    {
-      "id": "run_plant_drift",
-      "kind": "function",
-      "file": "tools/runtime/returns.py"
     },
     {
       "id": "run_plant_driver",
@@ -50373,9 +50423,19 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_ordering",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
+    },
+    {
       "id": "run_plant_oversized",
       "kind": "function",
       "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "run_plant_pending_act",
+      "kind": "function",
+      "file": "tools/runtime/commit_queue.py"
     },
     {
       "id": "run_plant_persist",
@@ -50651,6 +50711,11 @@
       "id": "run_plant_unmarked",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "run_plant_unmeasured_hold",
+      "kind": "function",
+      "file": "tools/runtime/inflight.py"
     },
     {
       "id": "run_plant_unregistered",
@@ -51566,11 +51631,6 @@
       "id": "run_secret_scan",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
-    },
-    {
-      "id": "run_secret_tool",
-      "kind": "function",
-      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_seed",
@@ -59283,6 +59343,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "write_credential_manager",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
+    },
+    {
       "id": "write_cs_spec",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -60868,11 +60933,6 @@
       "file": "tools/runtime/facts.py"
     },
     {
-      "id": "write_node_salt",
-      "kind": "function",
-      "file": "tools/runtime/commit_keys.py"
-    },
-    {
       "id": "write_normaliser",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
@@ -61786,6 +61846,11 @@
       "id": "write_second_spec",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "write_secret_ref",
+      "kind": "function",
+      "file": "tools/runtime/secret_scan.py"
     },
     {
       "id": "write_seed_plant",

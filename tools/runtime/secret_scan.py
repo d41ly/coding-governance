@@ -252,6 +252,53 @@ def read_secret_ref(name, home=None) -> str | None:
     return None
 
 
+def write_credential_manager(target, value) -> None:
+    """`value` written as the generic credential `target` in the Windows Credential Manager, by `CredWriteW`, as
+    UTF-16LE, the encoding `read_credential_manager` reads an even-length blob in. OSError where it refuses."""
+    import ctypes
+    from ctypes import wintypes
+
+    class CREDENTIAL(ctypes.Structure):
+        _fields_ = [("Flags", wintypes.DWORD), ("Type", wintypes.DWORD), ("TargetName", wintypes.LPWSTR),
+                    ("Comment", wintypes.LPWSTR), ("LastWritten", wintypes.FILETIME),
+                    ("CredentialBlobSize", wintypes.DWORD), ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)),
+                    ("Persist", wintypes.DWORD), ("AttributeCount", wintypes.DWORD),
+                    ("Attributes", ctypes.c_void_p), ("TargetAlias", wintypes.LPWSTR),
+                    ("UserName", wintypes.LPWSTR)]
+
+    blob = value.encode("utf-16-le")
+    buf = (ctypes.c_ubyte * len(blob)).from_buffer_copy(blob)
+    cred = CREDENTIAL(Type=1, TargetName=target, CredentialBlobSize=len(blob),
+                      CredentialBlob=ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte)), Persist=2, UserName="gov")
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    advapi.CredWriteW.argtypes = [ctypes.POINTER(CREDENTIAL), wintypes.DWORD]
+    advapi.CredWriteW.restype = wintypes.BOOL
+    if not advapi.CredWriteW(ctypes.byref(cred), 0):   # 1: CRED_TYPE_GENERIC · 2: CRED_PERSIST_LOCAL_MACHINE
+        raise OSError(f"CredWriteW refused the target {target}: error {ctypes.get_last_error()}")
+
+
+def write_secret_ref(name, value, home=None) -> None:
+    """The reference `name` written with `value` where `runtime.secret-home` says, the grammar `read_secret_ref`
+    reads (TOOL-dWellOiledMachine-79 S7): `os-keychain` the Credential Manager target `gov:<name>` on Windows and
+    libsecret's `service gov name <name>` on Linux, the value on stdin, never the argv. OSError where nothing is
+    writable: `env-injected`, which the service manager sets, an unresolved home, or a store that refuses."""
+    if home is None:
+        home, _ = read_policy_value("runtime.secret-home")
+    if home == "os-keychain" and os.name == "nt":
+        return write_credential_manager(f"gov:{name}", value)
+    if home == "os-keychain" and sys.platform.startswith("linux"):
+        try:
+            p = subprocess.run(["secret-tool", "store", f"--label=gov {name}", "service", "gov", "name", name],
+                               input=value, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=GET_BOUND, env=derive_child_env())
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise OSError(f"secret-tool store did not finish: {type(exc).__name__}") from None
+        if p.returncode != 0:
+            raise OSError(f"secret-tool store refused {name}: exit {p.returncode}")
+        return None
+    raise OSError(f"runtime.secret-home {home or 'unresolved'} holds no store this kit writes {name} into")
+
+
 def derive_value_encodings(value) -> list:
     """-> the value and each encoding the scan counts, longest first: standard and URL-safe base64 with and
     without padding, percent-encoding and lowercase hex."""

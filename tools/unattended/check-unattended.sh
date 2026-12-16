@@ -5353,6 +5353,8 @@ for _fr_f in "$HERE"/*.sh "$HERE"/*.js; do
   case "$_fr_f" in *.test.sh) continue ;; esac
   [ -f "$_fr_f" ] && _fr_files+=("$_fr_f")
 done
+# The resume tick's `pid: ` row left with the tick (TOOL-dWellOiledMachine-79 S36): its read of the
+# driver's --liveness stdout moved to the runtime kit, outside this check's population.
 IFS= read -r -d '' _fr_exempt <<'EXEMPT' || :
 unattended.sh	playbook:	the build README's front matter, a scan its `---` close bounds
 unattended.sh	pieces:	the build README's front matter, a scan its `---` close bounds
@@ -5365,7 +5367,6 @@ check-unattended.sh	asks:	the build README's front matter, a scan its `---` clos
 check-unattended.sh	may:	the build README's front matter or a commit's diff of it, never a run-state file
 check-unattended.sh	spec-audit:	the build README's front matter or a commit's diff of it, never a run-state file (TOOL-aWardedAudit-5)
 lib-unattended.sh	(keepalive|	check_lease_only_diff grades git diff -U0 hunk lines, which carry no section to scope to
-resume-tick.sh	pid: 	the driver's --liveness stdout, not a run-state file
 stop-guard.js	' + key	parseLiveness reads the driver's --liveness stdout, not a run-state file
 EXEMPT
 _fr_out=$(awk -v KEYS="$_fr_keys" -v EXEMPT="${_fr_exempt%$'\n'}" '
@@ -6282,7 +6283,9 @@ if check_selected 32; then
 # dir — is the driver suite's fixture, not this count.
 _sd_lib="$_LIB_DIR/lib-unattended.sh"
 _sd_n=0
-for _sd_f in "$DRIVER" "$_sd_lib" "$HERE/resume-tick.sh"; do
+# The resume tick is not scanned (TOOL-dWellOiledMachine-79 S36): it moved to the runtime kit, and
+# this check counts the unattended kit's own spellings.
+for _sd_f in "$DRIVER" "$_sd_lib"; do
   [ -f "$_sd_f" ] || continue
   _sd_n=$((_sd_n + $(grep -cE '^[^#]*rev-parse --git-dir' "$_sd_f" || true)))
 done

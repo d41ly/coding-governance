@@ -745,7 +745,7 @@ resolve_kit_file() { # <kit-home> <file> -> <repo-relative kit dir>/<file>, or n
 }
 # EVERY `<home> <file>` PAIR AN ARM PASSES `resolve_kit_file`, declared, one line: the self-test
 # compares it with the literal pairs this file's call sites spell, so it cannot drift without a red.
-KIT_FILE_PAIRS=(runtime witnesses.toml runtime baseline.settings.json roles spawn-guard.fragment.json hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml)
+KIT_FILE_PAIRS=(runtime witnesses.toml runtime baseline.settings.json runtime harness.py roles spawn-guard.fragment.json hooks scratch-guard.fragment.json workflows spec-audit-optin.fragment.json memory-recall recall-opened.fragment.json memory-tree merge-rows.py lib pyrun.sh memory-tree adopt-memory-tree.sh roles workflows.toml)
 _KF_KEYS=(); _KF_DIRS=()
 # ONE python start for every declared pair, run once after the print verb's exit. Its answers reach
 # the arrays by parameter expansion, one line per pair: no loop fed by a substitution, and no IFS
@@ -1116,12 +1116,24 @@ check_packs() {
   fi
   resolve_kit_file runtime witnesses.toml >/dev/null; wit=$_kit_file
   resolve_kit_file runtime baseline.settings.json >/dev/null; base=$_kit_file
+  # TOOL-dWellOiledMachine-79 S3: the session arm reads whether the running binary honours `onFailure`, the
+  # claude-code table's `on-failure` row for its version; `no` or `unmeasured` says so on the hook-failure line.
+  local onf=""
+  if [ "$MODE" = session ]; then
+    resolve_kit_file runtime harness.py >/dev/null
+    if [ -n "$_kit_file" ]; then
+      local ver=""
+      command -v claude >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1 &&
+        ver=$(timeout 10 claude --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1)
+      onf="$("$PY" "$_kit_file" --read claude-code on-failure ${ver:+"$ver"} 2>/dev/null | tr -d '\r') ${ver:-unknown}"
+    fi
+  fi
   # Installed is present in the tree, tracked or not, ignored files excepted: a copy-install lands its
   # fragments before the adopter commits them.
   frags=$(git ls-files -co --exclude-standard -- '*.fragment.json' 2>/dev/null)
-  out=$("$PY" - "$sj" "$table" "$foreign" "${wit:-}" "${base:-}" "$frags" <<'PYEOF'
+  out=$("$PY" - "$sj" "$table" "$foreign" "${wit:-}" "${base:-}" "$frags" "$onf" <<'PYEOF'
 import json, os, re, sys, tomllib
-sj, table_p, foreign_txt, wit_p, base_p, frag_txt = sys.argv[1:7]
+sj, table_p, foreign_txt, wit_p, base_p, frag_txt, onf = sys.argv[1:8]
 CANNOT = ("SessionStart", "SubagentStart", "SubagentStop", "Stop", "StopFailure", "PreCompact", "PostCompact",
           "SessionEnd", "pre-commit", "commit-msg", "pre-push")
 SCRIPT = re.compile(r"\$\{CLAUDE_PROJECT_DIR\}/([^\"'\s]+)")
@@ -1258,7 +1270,10 @@ if n and not refusing:
     print(f"UNWIRED  packs     — unarmed · {refusal_pop}: a refusal population of zero is never green")
 elif n:
     print(f"{'ok      ' if not reds else 'note    '} packs     — {refusal_pop}")
-if disp:
+onf_value, _sp, onf_ver = onf.partition(" ")
+if disp and not n_open and onf_value in ("no", "unmeasured"):
+    print(f"note     packs     — hook-failure — closed · onFailure ignored by {onf_ver}")
+elif disp:
     print(f"note     packs     — hook-failure — open · {n_open} entr(ies) fail open" if n_open
           else f"ok       packs     — hook-failure — closed · {len(disp)} entr(ies) fail closed")
 for m in notes:

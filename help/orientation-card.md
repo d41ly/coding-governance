@@ -285,8 +285,8 @@ lines alone are over, only that line, the `now —` line and the `next —` line
 
 Every one of these runs ends with one `next —` line, the runtime kit's `next.py --tail` for your session's
 build: `next — item.build.unit · unit TOOL-x-1 · actor builder · key …`, or `next — none · unbound · no
-build named` where the session names no build, or `next — none · next verb did not answer` when the verb
-takes more than 10 seconds. Nothing prints after it.
+build named` where the session names no build, or `next — none · unanswered · next verb did not answer
+in 10s` when the verb takes more than 10 seconds. Nothing prints after it.
 
 ## When a session resumes
 

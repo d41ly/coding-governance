@@ -45,8 +45,9 @@ restore a successor's slot is absent from the count, so an `add_reservation` cou
 one reservation over the limit, and a successor still writing its claim then fails that write. A lock over the
 whole ledger would close it and serialise every reservation; the window is one reservation wide.
 
-THE TICKETS (TOOL-dWellOiledMachine-45 S2), the run-gates turnstile's FIFO extracted at its second instance: a
-caller waiting for room takes a ticket, a file `<ledger>/queue/<epoch ns>-<nonce>` holding its `owner`, `run`,
+THE TICKETS (TOOL-dWellOiledMachine-45 S2), kept by the one ticket queue `tickets.py` (TOOL-dWellOiledMachine-79
+S28), whose `read_queue` and `remove_ticket` this module re-exports over the ledger: a caller waiting for room
+takes a ticket by `add_slot_ticket`, a file `<ledger>/queue/<epoch ns>-<nonce>` holding its `owner`, `run`,
 `size`, `pid` and `kind` as one JSON object, written through a rename. The ticket that sorts first is the head, and
 only the head asks for room (`admission.py`). A ticket whose `pid` no longer runs is cleared by
 `remove_stale_tickets`, as the turnstile sweeps a dead waiter; its name is never reused, so the clear unlinks it.
@@ -75,6 +76,7 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import launch  # noqa: E402
+from tickets import add_ticket, read_queue, remove_ticket  # noqa: E402 - the one ticket queue (79 S28)
 
 SAY = "slots"
 LIMIT_KEY = "runtime.agents-in-flight"
@@ -83,7 +85,6 @@ BOUND = 120              # seconds the policy kit's `get` may take
 RESERVED = "-"           # an `agent` no agent has claimed yet
 FRESH = "fresh-"         # the reservation prefix of a slot an agent claimed with none to convert
 GRAVEYARD = "graveyard"  # the ledger's subdirectory a reap renames a judged slot into (TOOL-dWellOiledMachine-70)
-QUEUE = "queue"          # the ledger's subdirectory of waiting tickets (TOOL-dWellOiledMachine-45 S2)
 # The ttl of a session's slots (TOOL-dWellOiledMachine-43 §8 F7): thirty days, past any session's length, so the
 # heartbeat reaper never clears a quiet session's slot and inflight.py's liveness sweep does.
 SESSION_SLOT_TTL = 30 * 24 * 3600
@@ -425,43 +426,10 @@ def read_adopted_ttl() -> int:
 
 
 # ------------------------------------------------------------------------------------------ the tickets
-def add_ticket(ledger, owner, run, size, pid, kind="agent") -> str:
-    """TOOL-dWellOiledMachine-45 S2: a new ticket at the queue's tail -> its name, `<epoch ns>-<nonce>`, unique to
-    it and never reused."""
-    queue = pathlib.Path(ledger) / QUEUE
-    queue.mkdir(parents=True, exist_ok=True)
-    name = f"{time.time_ns():020d}-{secrets.token_hex(4)}"
-    tmp = queue / f".{name}.tmp"
-    tmp.write_text(json.dumps({"owner": owner, "run": run, "size": int(size), "pid": int(pid), "kind": kind}) + "\n",
-                   encoding="utf-8", newline="\n")
-    os.replace(tmp, queue / name)
-    return name
-
-
-def read_queue(ledger) -> list:
-    """Every ticket in its order, head first: `{"ticket", "owner", "run", "size", "pid", "kind"}`; one unreadable is
-    skipped."""
-    try:
-        names = sorted(p.name for p in (pathlib.Path(ledger) / QUEUE).iterdir() if not p.name.startswith("."))
-    except OSError:
-        return []
-    out = []
-    for name in names:
-        try:
-            doc = json.loads((pathlib.Path(ledger) / QUEUE / name).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if isinstance(doc, dict):
-            out.append(dict(doc, ticket=name))
-    return out
-
-
-def remove_ticket(ledger, ticket) -> bool:
-    try:
-        (pathlib.Path(ledger) / QUEUE / ticket).unlink()
-        return True
-    except OSError:
-        return False
+def add_slot_ticket(ledger, owner, run, size, pid, kind="agent") -> str:
+    """TOOL-dWellOiledMachine-45 S2: a new ticket at the queue's tail holding the waiter's fields -> its name, through
+    the one ticket queue (TOOL-dWellOiledMachine-79 S28)."""
+    return add_ticket(ledger, {"owner": owner, "run": run, "size": int(size), "pid": int(pid), "kind": kind})
 
 
 def remove_stale_tickets(ledger) -> int:

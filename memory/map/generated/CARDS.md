@@ -329,12 +329,12 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/runtime.md`
 - decisions 1: `TOOL-dWellOiledMachine-1`
-- gate-legs 10: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `commit keys name their act`, `commit-keys selftest`, `runtime returns block parity`
+- gate-legs 9: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `commit keys name their act`, `commit-keys selftest`
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
-- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`, `PostToolUse tools/runtime/map-reads.js`, `PostToolUse tools/runtime/mail-notice.js`, `PreToolUse tools/runtime/gate-guard.js`
+- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`, `PostToolUse tools/runtime/map-reads.js`, `PostToolUse tools/runtime/mail-notice.js`, `PreToolUse tools/runtime/gate-guard.js`, `Stop tools/runtime/stop-guard.js`
 - globs 1
-- cut 3 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 2 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## session-kickoff
 

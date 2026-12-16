@@ -199,7 +199,10 @@ def build_act_launch(item, work_order, harness_name, env, repo=None, resume=None
                        "harness": harness_name, "session": session, "node": node, "cause": key,
                        "epoch": work_order.get("epoch") or "none", "transcript": "%s:%s" % (harness_name, session),
                        "state": "launching"}, repo)
-    return argv, dict(env, GOV_ACT=act), backend, act
+    # TOOL-dWellOiledMachine-79 S14: the act's committer, after launch_env's filter, from the one writer of it;
+    # imported here, since commit_queue imports this module.
+    import commit_queue
+    return argv, dict(env, GOV_ACT=act, **commit_queue.read_act_identity(act)), backend, act
 
 
 def read_start_event(line, kind, field):
@@ -471,6 +474,9 @@ def run_fixture():
         check("AC2 a preset adapter launches with --session-id <uuid>, its record holding that id before the spawn",
               bool(sid) and re.fullmatch(r"[0-9a-f-]{36}", sid) and rec.get("session") == sid
               and rec.get("state") == "launching", (argv[-2:], rec))
+        check("79 AC14 the act launch's env carries GOV_ACT, GOV_SESSION_KIND=act and the act's committer",
+              aenv.get("GOV_ACT") == act and aenv.get("GOV_SESSION_KIND") == "act"
+              and aenv.get("GIT_COMMITTER_EMAIL") == f"{act}@gov-act.invalid", sorted(aenv))
         rc, result = run_act(argv, dict(aenv, ACT_STUB="result", ACT_STUB_PID=stub_pid), repo)
         check("AC2 ...and run_act returns the stub's JSON result, the record ended",
               rc == 0 and isinstance(result, dict) and (read_act(act, repo) or {}).get("state") == "ended", (rc, result))
@@ -563,7 +569,7 @@ def run_fixture():
         rc, lines = write_act_record(act, result_path, "tAct", repo)
         check("AC5 a second call for the act writes nothing new", rc == 0 and any(ln.startswith("exists ") for ln in lines),
               lines)
-        os.environ["GOV_NODE_SALT"] = "fixture-store-salt"
+        os.environ["GOV_SECRET_NODE_SALT"] = "fixture-store-salt"   # the secret reference's env form (79 S7)
         digest = hmac.new(b"fixture-store-salt", sid.encode("utf-8"), hashlib.sha256).hexdigest()
         shown = (sid, "transcript=claude-code:%s" % sid)
         for cost, identity, want_cost, want_ids in (("tokens", "session", ("123", "512", WITHHELD), shown),
@@ -582,7 +588,7 @@ def run_fixture():
                                                                   if identity == "salted" else ""),
                   rc == 0 and (f.get("Tokens-in"), f.get("Tokens-out"), f.get("Wall")) == want_cost and ids == want_ids,
                   (rc, lines, f))
-        del os.environ["GOV_NODE_SALT"]
+        del os.environ["GOV_SECRET_NODE_SALT"]
     except (OSError, ValueError, subprocess.SubprocessError, launch.LaunchRefused) as exc:
         check("the fixture ran", False, exc)
     finally:

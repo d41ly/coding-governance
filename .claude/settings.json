@@ -7,7 +7,8 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PreToolUse",
-            "onFailure": "block"
+            "onFailure": "block",
+            "timeout": 130
           }
         ]
       }
@@ -19,7 +20,8 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" SessionStart",
-            "onFailure": "block"
+            "onFailure": "block",
+            "timeout": 250
           }
         ]
       }
@@ -53,7 +55,8 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" Stop",
-            "onFailure": "block"
+            "onFailure": "block",
+            "timeout": 130
           }
         ]
       }
@@ -125,7 +128,8 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PreCompact",
-            "onFailure": "block"
+            "onFailure": "block",
+            "timeout": 70
           }
         ]
       }

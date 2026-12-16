@@ -254,6 +254,9 @@ def derive_conformance_rows(record):
             f"{e}.{k}" for e, keys in REQUIRED_HOOK_FIELDS.items() if e in fired for k in keys if k not in fired[e]]
         rows.append(("hook-events", "no" if missing else "yes",
                      {"fired": sorted(e for e in fired if e), "missing": missing}))
+    # TOOL-dWellOiledMachine-79 S1: the main launch's UserPromptSubmit probe, `yes` where it fired carrying `prompt`.
+    rows.append(("prompt-submit", u if not seen else "yes" if any(
+        h.get("hook_event_name") == "UserPromptSubmit" and "prompt" in (h.get("keys") or ()) for h in seen) else "no", {}))
     case = read_launch(record, "on-failure")
     flags = read_gated_results(case, GATED_MARK) if case else []
     crashed = case is not None and any(h.get("probe") == "crash" for h in case["hooks"])

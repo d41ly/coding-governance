@@ -145,7 +145,8 @@ measured and the `claude --version` it was measured on:
 | `single-agent-backend` | the backend picked as the key's default |
 
 To re-read recorded measurements, run `spike.py --transcript <dir>` from the kit directory over a
-directory of case directories; `spike.py --check` exits 1 when the catalogue's default and the
+directory of case directories; `spike.py --fixture --case env` checks, offline, that no session variable of
+yours reaches a launched case, whose `case.toml` lists the keys it was handed; `spike.py --check` exits 1 when the catalogue's default and the
 `single-agent-backend` row disagree. A fresh measurement, `spike.py --live --write`, needs a logged-in
 `claude` and the live API, and takes about forty minutes. A row it could not trigger is written
 `unmeasured`, and the run then exits 3 rather than 0.
@@ -176,6 +177,8 @@ From the kit directory:
 - `python harness.py capability <adapter> <name>` prints `<value> · <binary-version> · <measured-on>`,
   or `unmeasured` with exit 1. `--version <v>` asks for one binary version; without it the newest
   measured one answers.
+- `python harness.py --read <adapter> <name> [<version>]` prints the value alone, or `unmeasured`, and
+  exits 0: the form a shell reader takes, as `check-wiring.sh`'s session arm does for `on-failure`.
 - `python harness.py --check` checks every table: an unknown capability name, a measured row with no
   date or version, a malformed date or version, or two rows for one name and version is refused.
 
@@ -685,7 +688,9 @@ the table, sets those rows and re-renders every entry from the whole table. Each
 fragments render the same table whatever order they were wired in.
 
 The dispatcher runs the packs whose matcher takes the call, in fragment-path order. The first refusal from a
-`refuse` pack ends the run and is the answer; the contexts the packs add are joined.
+`refuse` pack ends the run and is the answer; the contexts the packs add are joined. On `UserPromptSubmit` a
+refusal is emitted as the pack gave it, and its context joined; `PostToolUse` packs record and add context
+but never refuse; `StopFailure` and `SessionEnd` packs only record, so nothing they print is emitted.
 
 **How a pack says why it refused.** A `refuse` pack declares a `refusal` list, one entry per rule it
 refuses under: `rule` (lowercase words joined by `-`, once per pack), `remedy` (one line, at most 200
@@ -1276,9 +1281,13 @@ The supervisor prints the same `admission — waiting` line, then its `slots —
 act must wait, and keeps the act's place for the next beat. `python admission.py fixture` runs every case over a
 scratch repository; `--case <name> --plant <break>` stages a case's planted break.
 
-**The hook entry's timeout.** `settings-merge.py` writes `"timeout"` on each event's dispatcher entry whose packs'
-largest `budget-ms` passes 60000, that budget in seconds rounded up, so a hold is not cut short by the harness's
-default hook timeout (60 s, UNVERIFIED). `inflight-admit`'s 600000 renders `"timeout": 600`.
+With no measured `hook-hold-seconds` row there is no hold: a call that does not fit is denied at once with the
+same notice, and a `limit-hold` journal line names the unmeasured row.
+
+**The hook entry's timeout.** The dispatcher runs an event's packs one after another, so `settings-merge.py`
+writes `"timeout"` on each event's dispatcher entry as the SUM of its packs' `budget-ms`, in seconds rounded up,
+plus 10 for the dispatcher, wherever that passes the harness's default hook timeout (60 s, UNVERIFIED), so no
+hold is cut short. Packs of 300000 and 400000 on one event render `"timeout": 710`.
 
 ## The node ledgers: `runtime.admission-scope`, the shares and `ledgers.py status`
 
@@ -1334,7 +1343,12 @@ predates the ledgers. `python ledgers.py fixture` runs every case over a scratch
 An act session, one the supervisor launched with `GOV_SESSION_KIND=act` and `GOV_ACT=<act>`, may make
 only the calls its act names, and only while this node holds the build's lease at the epoch the act
 was launched under. This is act binding. Attended sessions are not touched: in any other session the
-two packs below decide nothing.
+two packs below decide nothing. The launch also carries the act's committer, `GIT_COMMITTER_NAME=gov-act`
+and `GIT_COMMITTER_EMAIL=<act>@gov-act.invalid`, so its commits name it.
+
+When the binding cannot be written, for example with the remote unreachable, the supervisor launches
+nothing, writes an `act-launch` journal line with `binding=failed <why>`, releases the act's slots and
+tries again at a later beat.
 
 **The named call.** Before the act session starts, the supervisor writes
 `.git/gov/acts/<act>.named.json`, once:
@@ -1497,8 +1511,8 @@ Outside an act session, where `GOV_ACT` and `GOV_RETURN_KEY` are unset, the pack
 writes nothing.
 
 **Hold, then refusal.** An empty return, one that does not parse, or one over 256 KiB
-(`RETURN_CAP_BYTES`) is held: the pack exits 2 naming why, under its declared refusal rule
-`return-held`, and the agent keeps running to return it again. After `roles.retries` holds (3 by
+(`RETURN_CAP_BYTES`) is held: the pack prints a `{"decision":"block"}` object naming why, under its
+declared refusal rule `return-unusable`, and the agent keeps running to return it again. After `roles.retries` holds (3 by
 default) the site is written with `outcome: refusal` and the reason instead.
 
 ```toml
@@ -1529,8 +1543,8 @@ all return one shape:
 
 The unit harness's `why` reads `deferred-platform` too, never a bare `committed: false`. Re-run the
 harness once with identical args; on a second `deferred-platform`, hold the run. The shape is one
-block, `gov_returns_js`, copied into each harness, and the `runtime returns block parity` leg
-(`python returns.py --check-block`) names any copy that drifted from `returns-block.js`.
+block, `gov_returns_js`, copied into each harness, and its row in the shared parity table of
+`tools/lib/resolve-python.test.sh` names any copy that drifted from `returns-block.js`.
 
 `python returns.py read <key>` prints the kept returns of one key; `python returns.py --fixture`
 runs the store's cases over a scratch repository.
@@ -1563,7 +1577,8 @@ a machine launcher's session writes nothing, since its prompt is a work order an
 session with no binding writes nothing and says `intake — not written · no session binding for <id>` on
 stderr. An empty prompt writes nothing.
 
-**When the record cannot be written** the pack exits 1 with one `intake — not written · <why>` line.
+**When the record cannot be written**, or the hook's input is not JSON or carries no `prompt` or no
+`session_id`, the pack exits 1 with one `intake — not written · <why>` line; an empty prompt writes nothing.
 That is a failed pack, never exit 2, because the dispatcher shows a `record` pack's exit 2 and never
 obeys it. Under `runtime.hook-failure` `closed`, the default, your prompt is refused with
 `BLOCKED by dispatch: pack intake failed (exited 1) · hook-failure closed` rather than passed with no
@@ -2193,6 +2208,18 @@ under root `CLAUDE.md`'s imports, made of the instruction units scoped `unit.com
 the harness re-reads that file after a compaction. With no such unit the pointer is its imports alone.
 The keep-list unit `unit.runtime.compact-keep-list` is proposed to the owner and is not yet in the
 runtime kit's manifest.
+
+## The card at a kickoff
+
+The `/session-kickoff` skill points here for what the SessionStart hook has already put in context, so
+it consumes it rather than recomputing it.
+
+- **What the hook prints:** the card; the set `memory.default-load` names under its `load —` line; and a
+  closing `next —` line. When the `next` verb does not answer within 10 seconds that line reads
+  `next — none · unanswered · next verb did not answer in 10s`.
+- **With a card in context:** `RESUME.md` is the call. Take the already-oriented path, Step 2b's
+  `## pockets` repair and Step 5's resume act. A `card — not delivered` line is a miss that
+  `session_binding.py misses` lists.
 
 ## The session node: `runs-in`, `after`, the live inbox and the card's `sessions —` line
 

@@ -88,9 +88,11 @@ line carrying neither `act` nor `session`. `ev=once` keeps every runtime line ou
 there is one writer and no second renderer. A secret in a field is the caller's to redact with
 `render_redacted` first.
 
-`JOURNAL_CLASSES` is closed: `no-progress`, `repeat`, `budget-spent`, `deadline-passed`,
-`breaker-open`, `cycle`, `refusal`, `stall`, `compaction`, `map-read-outside-slice`, `secret-hit` and
-`hook-failure`. A producer adds its class there before it writes one.
+`JOURNAL_CLASSES` is closed: `no-progress`, `repeat`, `breaker-open`, `refusal`, `stall`,
+`compaction`, `map-read-outside-slice` and `hook-failure`, the supervisor's `act-launch`, `act-adopt`,
+`act-killed`, `act-exit`, `relaunch` and `limit-hold`, and the node ledgers' `ledger-refused`. A producer
+adds its class there before it writes one; a class no producer writes is not listed
+(TOOL-dWellOiledMachine-79 S12).
 
 ### Retention
 

@@ -160,13 +160,14 @@ def measure_inflight(ledger):
     return total - reserved, reserved
 
 
-def read_hold_seconds() -> int:
-    """S3: the adapter's `hook-hold-seconds` less HOLD_MARGIN; 0, no hold, where the row is unread."""
+def read_hold_seconds() -> int | None:
+    """S3: the adapter's `hook-hold-seconds` less HOLD_MARGIN; None where the row is unmeasured, absent or
+    unreadable, which the caller holds as 0, a deny at once (TOOL-dWellOiledMachine-79 S49)."""
     try:
         row = harness.read_capability(HARNESS, HOLD_ROW)
-        return max(int(row["value"]) - HOLD_MARGIN, 0) if row else 0
-    except (ValueError, TypeError, KeyError):
-        return 0
+        return max(int(row["value"]) - HOLD_MARGIN, 0) if row else None
+    except (ValueError, TypeError, KeyError, OSError):
+        return None
 
 
 def run_kit_verb(home, anchor, args, repo):
@@ -372,6 +373,8 @@ def run_spawn_hold(ledger, payload, size, fields, pid, repo) -> int:
     import admission   # here, not at the top: admission imports this module
     import supervise
     hold, sid, tool = read_hold_seconds(), read_payload_id(payload, "session_id"), payload.get("tool_name")
+    unmeasured = hold is None
+    hold = hold or 0
     call = {"kind": "agent" if tool == "Agent" else "workflow", "owner": f"session:{sid or 'unknown'}",
             "run": f"call:{read_payload_id(payload, 'tool_use_id')}", "ttl": slots.SESSION_SLOT_TTL, "origin": "hook",
             "payload": payload, "repo": repo, "here": HERE, "pid": pid}
@@ -380,7 +383,15 @@ def run_spawn_hold(ledger, payload, size, fields, pid, repo) -> int:
         write_reservation_fields(ledger, got, fields)
         return 0
     lines = [render_admission_notice(ledger, slots.read_slot_limit(repo, HERE)),
-             f"{SAY} — held {hold}s, {HOLD_ROW} less {HOLD_MARGIN}s, and the {tool} call still waits its turn"]
+             f"{SAY} — held {hold}s, {HOLD_ROW} " + ("unmeasured, so no hold" if unmeasured else f"less {HOLD_MARGIN}s")
+             + f", and the {tool} call still waits its turn"]
+    if unmeasured:   # 79 S49: the deny-at-once case is journaled, so a missing row is seen, never a silent pass
+        import journal
+        try:
+            journal.write_journal_line("limit-hold", {"session": sid or "unknown", "tool": str(tool),
+                                                      "why": f"{HOLD_ROW}-unmeasured"}, root=repo)
+        except (OSError, ValueError) as exc:
+            lines.append(f"{SAY} — the unmeasured hold was not journaled: {exc}")
     try:
         if outcome != "held" or not sid:
             raise OSError("no session to hand it to")
@@ -735,6 +746,25 @@ def run_plant_total(fx, wired=True):
         unwired.remove()
 
 
+def run_plant_unmeasured_hold(fx):
+    """TOOL-dWellOiledMachine-79 AC49: `hook-hold-seconds` unmeasured and the limit full, a direct spawn is denied at
+    once with the `admission — waiting` notice, exit 2, and the case is journaled; the pack never crashes open."""
+    run_workflow_up(fx, "toolu_w1", "wf_r1")
+    for i in (1, 2, 3):
+        fx.run_pack("admit", fx.build_agent_admit(f"toolu_d{i}"))
+        fx.run_pack("start", fx.build_agent_event("SubagentStart", f"ad{i}"))
+    t0 = time.monotonic()
+    denied = fx.run_pack("admit", fx.build_agent_admit("toolu_d4"))
+    took = round(time.monotonic() - t0, 1)
+    log = fx.top / ".git" / "runlog" / "runtime.log"
+    text = log.read_text(encoding="utf-8") if log.is_file() else ""
+    return [("79 AC49 an unmeasured hold denies at once, exit 2, with the admission — waiting notice",
+             denied.returncode == 2 and took < 5 and "admission — waiting · " in denied.stderr,
+             (denied.returncode, took, denied.stderr[-300:])),
+            ("79 AC49 the deny is journaled, limit-hold naming the unmeasured row",
+             "limit-hold" in text and f"{HOLD_ROW}-unmeasured" in text, text[-300:])]
+
+
 def run_plant_second_run(fx):
     """AC4: under `split` a second Workflow call is held while the first run has no saved result, admitted within
     a poll of its notification; with `hook-hold-seconds` 20 and no notification, denied after 10 s, exit 2."""
@@ -846,8 +876,9 @@ def run_plant_split_render(fx):
 
 
 PLANTS = {"mode": run_plant_mode, "six": run_plant_six, "total": run_plant_total, "second-run": run_plant_second_run,
-          "convert": run_plant_convert, "dead-session": run_plant_dead_session, "split-render": run_plant_split_render}
-PLANT_ARGS = {"second-run": {"mode": "split", "hold": 20}}
+          "convert": run_plant_convert, "dead-session": run_plant_dead_session, "split-render": run_plant_split_render,
+          "unmeasured-hold": run_plant_unmeasured_hold}
+PLANT_ARGS = {"second-run": {"mode": "split", "hold": 20}, "unmeasured-hold": {"hold": "unmeasured"}}
 
 
 def run_fixture(plant=None) -> int:

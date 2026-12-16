@@ -2987,8 +2987,8 @@ name = "runtime selftest"
 tag = "leg.gov.runtime-selftest"
 why = "it runs `selftest.py`, which `<prefix>/runtime/kit.toml` withholds with `role = \"project-owned\"` together with the `fixtures/` it reads: the suite's subject is the launcher and the spike decoder in that directory, so it has a job only when that source changes, and none in a tree that copy-installs the kit and never edits it. Owner ruling 2026-08-23, applied to what SHIPS, as the `runlog selftest` row beside it. NOT a [[gate_leg]] in the descriptor: govkit selfcheck 7j3 reds a descriptor leg running a path its own descriptor withholds. TOOL-dWellOiledMachine-1 §8 F5."
 tests = ["feature.runtime"]
-purpose = "arms the runtime launcher and the spike decoder"
-argv = ["python", "{prefix}/runtime/selftest.py"]
+purpose = "arms the runtime launcher and the spike decoder, then every runtime module's own fixture"
+argv = ["python", "{prefix}/runtime/selftest.py", "--modules"]
 guard = ["{prefix}/runtime/", "{prefix}/policy/"]
 chunk = "selftests"
 ceiling = 600

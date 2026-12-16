@@ -206,5 +206,47 @@ run_merge fx-e
 check_case "DW49 AC6 a self row without remedy-call exits 2 naming the field" \
   "$([ "$RC" = 2 ] && [[ $ERR == *"field remedy-call"* ]] && echo 1 || echo 0)"
 
+# ---- TOOL-dWellOiledMachine-79 AC8: a SubagentStop hold reaches the harness as a stdout block. The pack prints
+# ---- the hold returns.py prints on an oversized return, under a row declaring return-unusable; the oversized
+# ---- return itself is returns.py's own fixture. RED against a dispatcher that exits 2 on a JSON refusal.
+printf '%s\n' 'process.stdin.resume(); process.stdin.on("end", () => { process.stdout.write(JSON.stringify({ decision: "block", reason: "the return is past RETURN_CAP_BYTES\nrule — return-unusable" })) })' > "$FX/packs/hold.js"
+printf '{"schema": 1, "events": {"SubagentStop": [{"name": "hold", "matcher": "*", "command": "node \\"${CLAUDE_PROJECT_DIR}/packs/hold.js\\"", "owner": "fixture", "class": "refuse", "failure": "open", "budget-ms": 5000, "key": "none", "refusal": [{"rule": "return-unusable", "remedy": "end with one StructuredOutput within the return cap", "actor": "self", "remedy-call": "none"}]}]}}\n' > "$FX/.claude/hook-packs.json"
+run_dispatch SubagentStop '{"session_id":"s1","agent_id":"a1"}'
+check_case "DW79 AC8 a returns hold leaves the dispatcher as a stdout block naming rule return-unusable, exit 0" \
+  "$([ "$RC" = 0 ] && [[ $OUT == '{"decision":"block"'* ]] && [[ $OUT == *"rule return-unusable"* ]] && echo 1 || echo 0)"
+
+# ---- TOOL-dWellOiledMachine-79 AC46: the decision table's rows for UserPromptSubmit, PostToolUse, StopFailure and
+# ---- SessionEnd. RED against a dispatcher with no row for an event: the PostToolUse context is dropped, or a
+# ---- record-only event's refusal or context leaves it.
+write_table UserPromptSubmit "$(render_row block refuse closed 5000 '*')"
+run_dispatch UserPromptSubmit "$PROMPT"
+check_case "DW79 AC46 a UserPromptSubmit refusal is emitted unchanged, its rule line the declared one" \
+  "$([ "$RC" = 0 ] && [[ $OUT == '{"decision":"block","reason":"block: run open\nrefusal — block · rule run-open'* ]] && echo 1 || echo 0)"
+write_table PostToolUse "$(render_row context record closed 5000)"
+run_dispatch PostToolUse "$BASH_CALL"
+check_case "DW79 AC46 a PostToolUse context is joined into the event's additionalContext" \
+  "$([ "$RC" = 0 ] && [[ $OUT == *'"hookEventName":"PostToolUse","additionalContext":"ctx-one"'* ]] && echo 1 || echo 0)"
+for ev in StopFailure SessionEnd; do
+  write_table "$ev" "$(render_row refuse refuse closed 5000 '*'),$(render_row context record closed 5000 '*')"
+  run_dispatch "$ev" '{"session_id":"s1"}'
+  check_case "DW79 AC46 $ev only records: its refusal is said, not obeyed, and nothing is emitted" \
+    "$([ "$RC" = 0 ] && [ -z "$OUT" ] && echo 1 || echo 0)"
+done
+
+# ---- TOOL-dWellOiledMachine-79 AC31: a hook-failure line is written through pyrun.sh, so a `python` on PATH that
+# ---- is the Store stub, exiting 9009, does not lose it. RED against a dispatcher whose launcher stops at the
+# ---- first `python` it finds. WHAT THIS DOES NOT CHECK: which launcher ran; the dispatcher before 79 also
+# ---- passed over 9009, so this arm holds the behaviour, and AC31's grep holds the one launcher.
+mkdir -p "$FX/stubpy"
+printf '#!/bin/sh\nexit 9009\n' > "$FX/stubpy/python"; chmod +x "$FX/stubpy/python"
+seed_policy '"hook-failure" = "open"'
+write_table PreToolUse "$(render_row fail refuse closed 5000)"
+printf 'exit1\n' > "$FX/fail-mode"
+before=$(measure_failures)
+PATH="$FX/stubpy:$PATH" run_dispatch PreToolUse "$BASH_CALL"
+after=$(measure_failures)
+check_case "DW79 AC31 with a 9009 python first on PATH a failed pack still journals one hook-failure line" \
+  "$([ "$RC" = 0 ] && [ "$after" = $((before + 1)) ] && echo 1 || echo 0)"
+
 echo "dispatch.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]

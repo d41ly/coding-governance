@@ -228,6 +228,13 @@ def read_credential_reads(adapter):
     return {cls.strip() for cls, eq, how in parts if eq and how.strip() not in ("", adapters.UNMEASURED)}
 
 
+def derive_act_env(env) -> dict:
+    """An act launch's environment: `preflight.derive_launch_env`'s allowlist over `env`, then GOV_SESSION_KIND=act.
+    The one construction `launch_act` and the spike's env case share (TOOL-dWellOiledMachine-79 S24)."""
+    import preflight   # here, not at the top: preflight imports launch
+    return dict(preflight.derive_launch_env(env), GOV_SESSION_KIND="act")
+
+
 def launch_act(item, work_order, harness, env, workspace=None, admit_hooks=(), start=None):
     """One act's work order -> (argv, env, backend). `item` is the loop item's tag; the work order carries
     `role`, `fan` (default 1), `schema`, `text`, `script` for a Workflow act, and `permissions`, the grant
@@ -264,7 +271,7 @@ def launch_act(item, work_order, harness, env, workspace=None, admit_hooks=(), s
             run_roles_verb(workspace, "credential-check", role, ref)
     argv = argv + derive_bare_pin(harness)
     import preflight   # here, not at the top: a copy of this file alone still imports (preflight imports launch)
-    out = dict(preflight.derive_launch_env(env), GOV_SESSION_KIND="act")
+    out = derive_act_env(env)
     preflight.check_launch_preflight(argv, out, harness, workspace, admit_hooks)
     if start is not None:
         reads, kept = read_credential_reads(harness), []

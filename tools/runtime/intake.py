@@ -222,7 +222,14 @@ def read_session_owner(sid, root=None):
 
 
 def run_hook(payload, root=None) -> int:
-    """S4: the owner's prompt written, any other session's left alone; raises on a write error."""
+    """S4: the owner's prompt written, any other session's left alone; raises on a write error, and, so the pack
+    fails rather than passing open, on a payload with no `session_id` or no `prompt` field (TOOL-dWellOiledMachine-79
+    S44). A present empty prompt writes nothing."""
+    missing = [k for k in ("session_id", "prompt") if k not in payload]
+    if missing:
+        raise ValueError(f"the hook payload carries no {' and no '.join(missing)} field")
+    if payload["prompt"] == "":
+        return 0
     sid = payload.get("session_id")
     owner = read_session_owner(sid, root)
     if owner is None:
@@ -384,9 +391,11 @@ class Fixture:
             path.write_text(session_binding.render_binding(header, []), encoding="utf-8", newline="\n")
         self.home = resolve_requests_dir(self.top)
 
-    def run_hook_payload(self, prompt):
-        """`intake.py hook` in this process, the payload on its stdin, from the repository -> (exit, stderr)."""
-        payload = json.dumps({"session_id": self.sid, "prompt": prompt, "hook_event_name": "UserPromptSubmit"})
+    def run_hook_payload(self, prompt, payload=None):
+        """`intake.py hook` in this process, the payload on its stdin, from the repository -> (exit, stderr). Given
+        `payload`, that text is the stdin as it stands."""
+        if payload is None:
+            payload = json.dumps({"session_id": self.sid, "prompt": prompt, "hook_event_name": "UserPromptSubmit"})
         held, cwd, err = sys.stdin, os.getcwd(), io.StringIO()
         sys.stdin = io.TextIOWrapper(io.BytesIO(payload.encode("utf-8")), encoding="utf-8")
         os.chdir(self.top)
@@ -537,6 +546,45 @@ def run_case_unbound(plant):
                  (rc, err, sorted(fx.read_files())))]
     finally:
         fx.remove()
+
+
+def run_case_multiline(plant):
+    """TOOL-dWellOiledMachine-79 AC23: `a\\nb\\n` from an owner binding is stored as typed, no CR added."""
+    fx = Fixture("yes")
+    try:
+        rc, err = fx.run_hook_payload("a\nb\n")
+        mds = sorted(fx.home.glob("*.md")) if fx.home.is_dir() else []
+        body = mds[0].read_bytes() if len(mds) == 1 else b""
+        return [("79 AC23 a multi-line prompt's .md equals its typed bytes and holds no CRLF",
+                 rc == 0 and body == b"a\nb\n" and b"\r\n" not in body, (rc, err, body))]
+    finally:
+        fx.remove()
+
+
+def check_hook_payloads(payloads):
+    """TOOL-dWellOiledMachine-79 AC44: each `(name, stdin or None for an empty prompt, exit)` through the hook in one
+    owner-bound fixture: the exit wanted, and nothing written."""
+    fx = Fixture("yes")
+    try:
+        out = []
+        for name, stdin, want in payloads:
+            got = fx.run_hook_payload("", stdin)
+            out.append((f"79 AC44 {name} exits {want}, writing nothing", got[0] == want and not fx.read_files(), got))
+        return out
+    finally:
+        fx.remove()
+
+
+def run_case_no_prompt_field(plant):
+    """AC44: a payload with no `prompt` or no `session_id` field fails the pack, exit 1; a present empty prompt is 0."""
+    return check_hook_payloads((("no prompt field", json.dumps({"session_id": "fx-yes"}), 1),
+                                ("no session_id field", json.dumps({"prompt": "x"}), 1),
+                                ("a present empty prompt", None, 0)))
+
+
+def run_case_bad_json(plant):
+    """AC44: stdin that does not parse fails the pack, exit 1."""
+    return check_hook_payloads((("stdin that is no JSON", "{not json", 1),))
 
 
 def run_case_unwritable(plant):
@@ -769,7 +817,8 @@ def run_case_intake_keys(plant):
 CASE_RUNS = {"owner": run_case_owner, "secret": run_case_secret, "oversize": run_case_oversize, "act": run_case_act,
              "unbound": run_case_unbound, "unwritable": run_case_unwritable, "origins": run_case_origins,
              "proof": run_case_proof, "borrowed-proof": run_case_borrowed_proof, "act-proposes": run_case_act_proposes,
-             "drain": run_case_drain, "intake-keys": run_case_intake_keys}
+             "drain": run_case_drain, "intake-keys": run_case_intake_keys, "multiline": run_case_multiline,
+             "no-prompt-field": run_case_no_prompt_field, "bad-json": run_case_bad_json}
 # Each case's planted break, the arm's red: the text rewritten on a repeat, the redaction skipped, the cap skipped,
 # the binding check skipped; TOOL-dWellOiledMachine-27's: a receipt written with no origin, a forged proof accepted,
 # the native row missing; TOOL-dWellOiledMachine-76's: a ratification that checks only the named ref.

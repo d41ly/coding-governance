@@ -5,7 +5,6 @@
     python returns.py write <key> <site label>  < <return JSON>
                                                         one return persisted by hand: exit 0 · 1 refused · 2 unread
     python returns.py read <key>                        the `{label: return}` map of the key's `return` outcomes
-    python returns.py --check-block [--root <dir>]      the `runtime returns block parity` leg
     python returns.py --fixture [--plant <case>]        AC1 to AC4 over a scratch repository
 
 THE STORE is `<git-common-dir>/gov/returns/<key>/<site>.json`, node-local and never committed. `<key>` is
@@ -21,9 +20,10 @@ persisted return never changes.
 THE PACK (`stop`) acts only in an act session, whose launch environment carries `GOV_ACT` and `GOV_RETURN_KEY`;
 anywhere else it prints nothing, writes nothing and exits 0. The return is the input of the agent's last
 `StructuredOutput` call in its transcript, else `last_assistant_message`. An empty or unparseable return, or one
-over RETURN_CAP_BYTES, exits 2 with one stderr line naming why and the `rule — return-held` line the pack's
-`refusal` row declares, so the dispatcher obeys it and the agent keeps running (a `record` pack's exit 2 is said
-and never obeyed, so the pack is a `refuse` pack failing open), and is counted in
+over RETURN_CAP_BYTES, is HELD (TOOL-dWellOiledMachine-79 S8): stdout carries `{"decision":"block","reason":…}`,
+the reason naming why and ending in the `rule — return-unusable` line the pack's `refusal` row declares, exit 0,
+the one shape that holds a `SubagentStop`, so the dispatcher emits it and the agent keeps running to return again
+(an exit 2 is no hold on that event), and the hold is counted in
 `<site>.holds`; at `roles.retries` holds the site is written with `outcome: refusal` and the reason, exit 0. The
 key is read by `policy.py get roles.retries` of the policy kit, run as a bounded process; its exit 2 counts to
 the catalogue default and the stderr line names the refused read. A refused rewrite exits 1, which the
@@ -31,8 +31,8 @@ dispatcher journals as a failed `open` pack and the agent's stop goes ahead. A m
 nothing, so the site stays re-payable.
 
 THE BLOCK. `// >>> gov_returns_js` to `// <<< gov_returns_js` in `returns-block.js` beside this file is the
-canonical copy; every tracked `*.js` carrying the opening marker carries it byte for byte, line endings folded.
-`--check-block` derives that population, refuses an empty one, and prints one line per copy that differs.
+canonical copy; every tracked `*.js` carrying the opening marker carries it byte for byte, which the resolve-python
+self-test's parity row `gov_returns_js` checks (TOOL-dWellOiledMachine-79 S29).
 
 WHAT IT DOES NOT CHECK: a return against its item's schema or the return contract (dBoundRoles' return check);
 that SubagentStop fires for every way an agent ends, so a site with no return is re-paid, never answered wrong.
@@ -61,12 +61,10 @@ RETURN_FIELDS = ("key", "instance", "task-sha", "site", "act", "agent", "agent-t
 RETURN_CAP_BYTES = 262144      # PINNED 2026-10-26: a bound on a runaway return, not measured from a population
 RETRIES_DEFAULT = 3            # roles.retries' catalogue default
 POLICY_BOUND = 30              # seconds the policy kit's `get` may take
-BLOCK_OPEN, BLOCK_CLOSE = "// >>> gov_returns_js", "// <<< gov_returns_js"
-CANONICAL = HERE / "returns-block.js"
 # The harness's folder for a Workflow run's agent transcripts under a session's `subagents/`: a transcript layout
 # name, not a kit, so it is named once here and no path below spells it.
 HARNESS_RUN_DIR = "workflows"
-HOLD_LINE = "rule — return-held"   # the refusal row returns.fragment.json declares, closing a hold's stderr
+HOLD_LINE = "rule — return-unusable"   # the refusal row returns.fragment.json declares, closing a hold's reason
 KEY_RE = re.compile(r"[0-9a-f]{12}")
 ACT_RE = re.compile(r"act-[0-9a-f]{12}")
 
@@ -192,7 +190,7 @@ def read_retries(repo):
 
 
 def run_stop(payload_text, env, repo=None):
-    """The SubagentStop pack -> (exit, stderr line or '')."""
+    """The SubagentStop pack -> (exit, line or ''): a hold's line is its `{"decision":"block"}` object."""
     act_id, key = env.get("GOV_ACT", ""), env.get("GOV_RETURN_KEY", "")
     if not act_id and not key:
         return 0, ""
@@ -238,8 +236,8 @@ def run_stop(payload_text, env, repo=None):
                 folder.mkdir(parents=True, exist_ok=True)
                 holds.write_text(f"{held + 1}\n", encoding="utf-8")
                 tail = f" · {refused}, so {RETRIES_DEFAULT}" if refused else ""
-                return 2, (f"{SAY} — held {held + 1} of {retries} · {label} · the return {why}; return it again{tail}"
-                           f"\n{HOLD_LINE}")
+                reason = f"{SAY} — held {held + 1} of {retries} · {label} · the return {why}; return it again{tail}"
+                return 0, json.dumps({"decision": "block", "reason": f"{reason}\n{HOLD_LINE}"}, ensure_ascii=False)
             write_return(key, dict(record, bytes=0, outcome="refusal", why=f"the return {why}, at {retries} hold(s)"),
                          repo)
             return 0, f"{SAY} — refusal persisted · {label} · the return {why}"
@@ -250,46 +248,6 @@ def run_stop(payload_text, env, repo=None):
         return 1, str(exc)
     except (OSError, ValueError) as exc:
         return 0, f"{SAY} — not persisted · {type(exc).__name__}: {exc}"
-
-
-# ------------------------------------------------------------------------------------------ the block
-def extract_block(text):
-    """The block's lines, its markers included, line endings folded; None where the text holds no opening line."""
-    lines = text.replace("\r\n", "\n").split("\n")
-    starts = [i for i, ln in enumerate(lines) if ln.startswith(BLOCK_OPEN)]
-    if not starts:
-        return None
-    end = next((i for i in range(starts[0], len(lines)) if lines[i].startswith(BLOCK_CLOSE)), len(lines) - 1)
-    return "\n".join(lines[starts[0]:end + 1])
-
-
-def check_block(root) -> int:
-    root = pathlib.Path(root).resolve()
-    canonical = extract_block(CANONICAL.read_text(encoding="utf-8"))
-    p = subprocess.run(["git", "ls-files", "-z", "--", "*.js"], cwd=str(root), capture_output=True, timeout=60)
-    if p.returncode != 0 or canonical is None:
-        print(f"{SAY} — refused · no tracked file list at {root} or no block in {CANONICAL.name}", file=sys.stderr)
-        return 2
-    carriers, differ = [], []
-    for rel in sorted(x for x in p.stdout.decode("utf-8", "replace").split("\0") if x):
-        path = root / rel
-        if path.resolve() == CANONICAL:
-            continue
-        try:
-            block = extract_block(path.read_text(encoding="utf-8", errors="replace"))
-        except OSError:
-            continue
-        if block is None:
-            continue
-        carriers.append(rel)
-        if block != canonical:
-            differ.append(rel)
-            print(f"{SAY}: {rel} · its gov_returns_js block differs from the canonical {CANONICAL.name}")
-    if not carriers:
-        print(f"{SAY}: 0 file(s) carry gov_returns_js · an empty population is not a pass")
-        return 1
-    print(f"{SAY}: {len(carriers)} file(s) carry gov_returns_js · {len(differ)} differ")
-    return 1 if differ else 0
 
 
 # ------------------------------------------------------------------------------------------ the fixture
@@ -405,17 +363,25 @@ def run_plant_oversized(fx):
     pad = RETURN_CAP_BYTES + 1 - measure_return_bytes({"blob": ""})
     value = {"blob": "x" * pad}
     t = fx.add_agent("a1", FX_LABEL, value)
-    rcs, errs = [], []
+    rcs, errs, blocks = [], [], []
     for _ in range(4):
-        rc, _out, err = fx.run_pack(t, "a1")
+        rc, out, err = fx.run_pack(t, "a1")
         rcs.append(rc)
         errs.append(err.strip())
+        try:
+            doc = json.loads(out.strip() or "null")
+        except ValueError:
+            doc = None
+        blocks.append(isinstance(doc, dict) and doc.get("decision") == "block"
+                      and str(doc.get("reason", "")).endswith("\n" + HOLD_LINE))
     doc = fx.read_site(FX_LABEL)
     return [("AC3 the plant's return is exactly RETURN_CAP_BYTES plus one", measure_return_bytes(value) == RETURN_CAP_BYTES + 1,
              measure_return_bytes(value)),
-            ("AC3 three holds at exit 2, then a refusal naming the cap at exit 0",
-             rcs == [2, 2, 2, 0] and doc is not None and doc.get("outcome") == "refusal"
-             and "RETURN_CAP_BYTES" in str(doc.get("why")) and "return" not in doc, (rcs, errs, doc))]
+            ("AC3 (79 S8) three holds, each a stdout block ending in the return-unusable rule line at exit 0, then a "
+             "refusal naming the cap at exit 0",
+             rcs == [0, 0, 0, 0] and blocks == [True, True, True, False] and doc is not None
+             and doc.get("outcome") == "refusal" and "RETURN_CAP_BYTES" in str(doc.get("why")) and "return" not in doc,
+             (rcs, blocks, errs, doc))]
 
 
 def run_plant_unbound(fx):
@@ -427,35 +393,8 @@ def run_plant_unbound(fx):
              rc == 0 and out == "" and not store.exists(), (rc, out, err))]
 
 
-def run_plant_drift(fx):
-    """AC4: one byte changed in a scratch copy of the unit harness's block exits 1 naming that file; a clean copy and
-    an empty population are told apart."""
-    import io
-    import contextlib
-    good = extract_block(CANONICAL.read_text(encoding="utf-8"))
-    unit = launch.resolve_kit_dir("workflows", "unattended-unit.js", HERE) / "unattended-unit.js"
-    rel = f"{unit.parent.name}/{unit.name}"   # the unit harness at its kit dir, never a spelled prefix
-    dest = fx.repo / rel
-    dest.parent.mkdir(parents=True)
-    git = ["git", "-C", str(fx.repo)]
-    results = []
-    for case, text in (("empty", "// no block\n"), ("clean", "x\n" + good + "\ny\n"),
-                       ("drift", "x\n" + good.replace("deferred-platform", "deferred-platforM", 1) + "\ny\n")):
-        dest.write_text(text, encoding="utf-8")
-        subprocess.run([*git, "add", "--", rel], capture_output=True, timeout=60)
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc = check_block(fx.repo)
-        results.append((case, rc, buf.getvalue()))
-    got = {c: (rc, out) for c, rc, out in results}
-    return [("AC4 an empty population is red", got["empty"][0] == 1 and "0 file(s)" in got["empty"][1], got["empty"]),
-            ("AC4 a clean copy passes", got["clean"][0] == 0 and "1 file(s) carry gov_returns_js · 0 differ" in got["clean"][1],
-             got["clean"]),
-            ("AC4 a drifted copy exits 1 naming that file", got["drift"][0] == 1 and rel in got["drift"][1], got["drift"])]
-
-
 PLANTS = {"persist": run_plant_persist, "rewrite": run_plant_rewrite, "oversized": run_plant_oversized,
-          "unbound": run_plant_unbound, "drift": run_plant_drift}
+          "unbound": run_plant_unbound}
 
 
 def run_fixture(plant=None) -> int:
@@ -482,8 +421,8 @@ def main(argv) -> int:
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if argv == ["stop"]:
         rc, line = run_stop(sys.stdin.buffer.read().decode("utf-8", "replace"), os.environ)
-        if line:
-            print(line, file=sys.stderr)
+        if line:   # a hold's block object is the pack's stdout verdict; every other line is said on stderr
+            print(line, file=sys.stdout if line.startswith('{"decision"') else sys.stderr)
         return rc
     if argv[:1] == ["write"] and len(argv) == 3:
         try:
@@ -504,11 +443,9 @@ def main(argv) -> int:
     if argv[:1] == ["read"] and len(argv) == 2:
         print(json.dumps(read_returns(argv[1]), ensure_ascii=False))
         return 0
-    if argv[:1] == ["--check-block"] and (len(argv) == 1 or (len(argv) == 3 and argv[1] == "--root")):
-        return check_block(argv[2] if len(argv) == 3 else os.getcwd())
     if argv[:1] == ["--fixture"] and (len(argv) == 1 or (len(argv) == 3 and argv[1] == "--plant" and argv[2] in PLANTS)):
         return run_fixture(argv[2] if len(argv) == 3 else None)
-    print("usage: python returns.py stop | write <key> <site label> | read <key> | --check-block [--root <dir>]"
+    print("usage: python returns.py stop | write <key> <site label> | read <key>"
           " | --fixture [--plant <case>]", file=sys.stderr)
     return 2
 

@@ -506,9 +506,10 @@ def write_binding_sh(here, cwd, act_id, epoch, node, task, digest=""):
 class BindingRefused(ValueError):
     """The act was minted and its binding was not written; `act` names the act."""
 
-    def __init__(self, act_id, why):
+    def __init__(self, act_id, why, line=""):
         super().__init__(why)
         self.act = act_id
+        self.line = line   # bindings.sh's own line, its GOVREF_WHY
 
 
 def write_act_binding(slug, answer, epoch, repo, here=HERE, kept=None, resume=None, writer=None,
@@ -547,7 +548,7 @@ def write_act_binding(slug, answer, epoch, repo, here=HERE, kept=None, resume=No
     brc, bline = (writer or (lambda *a: write_binding_sh(here, repo, *a)))(act_id, epoch, rec.get("node") or "none",
                                                                           task, digest)
     if brc != 0:
-        raise BindingRefused(act_id, f"binding not written · {bline}")
+        raise BindingRefused(act_id, f"binding not written · {bline}", bline)
     return {"act": act_id, "argv": argv, "env": dict(env, GOV_RETURN_KEY=rkey), "backend": backend, "rkey": rkey,
             "args": args}
 
@@ -1134,8 +1135,8 @@ class Supervisor:
                 ws = pathlib.Path(self.allocate(self.repo, self.slug, unit, lease_ref, False))
             bound = write_act_binding(self.slug, nxt, self.epoch, ws, self.here, kept=kept, resume=resume,
                                       writer=self.write_binding)
-        except BindingRefused as exc:
-            self.write_line("refusal", act=exc.act, key=key, reason=str(exc)[:400])
+        except BindingRefused as exc:   # 79 S48: nothing launches, the caller releases `res`, a later beat retries
+            self.write_line("act-launch", act=exc.act, key=key, binding=f"failed {exc.line}"[:400])
             return None
         except Exception as exc:  # noqa: BLE001 — every refusal is journaled, and the beat goes on
             self.write_line("refusal", key=key, reason=f"launch refused · {type(exc).__name__}: {exc}"[:400])
@@ -2287,7 +2288,30 @@ def run_plant_slots_adopt(fx):
              "killed 1" in two and released == [f"act:{name}"] * 2, (two[-600:], released))]
 
 
+def run_plant_binding_unreachable(fx):
+    """TOOL-dWellOiledMachine-79 AC48: the binding writer answers as `bindings.sh write_binding` does with the remote
+    unreachable, so nothing launches, `act-launch` names `binding=failed`, the act's slots are released, and the next
+    beat, the remote back, launches. The writer is the fixture's stand-in: bindings.sh's own push is its suite's."""
+    fx.set_stub("hold")
+    sup = fx.build_supervisor()
+    sup.write_binding = lambda *a: (2, "govref — refused · push · remote unreachable")
+    sup.run_beat()
+    none, owners = fx.read_stub_log(), fx.read_slot_owners()
+    failed = [f for f in fx.read_journal("act-launch") if f.get("key") == FX_KEY]
+    sup.write_binding = lambda *a: (0, "written (fixture)")
+    sup.run_beat()
+    later = fx.read_stub_log()
+    for a in list(sup.acts.values()):
+        run_tree_kill(a["pid"])
+    run_exit_wait(sup)
+    return [("79 AC48 an unreachable remote launches nothing and journals act-launch binding=failed, its slots released",
+             not none and not owners and len(failed) == 1
+             and str(failed[0].get("binding", "")).startswith("failed govref — refused"), (none, owners, failed)),
+            ("79 AC48 a later beat, the remote back, launches the act", len(later) == 1, len(later))]
+
+
 PLANTS = {"start": run_plant_start, "host-unregistered": run_plant_host_unregistered, "one-act": run_plant_one_act,
+          "binding-unreachable": run_plant_binding_unreachable,
           "relaunch-fresh": lambda fx: run_plant_relaunch(fx, "fresh"),
           "relaunch-resume": lambda fx: run_plant_relaunch(fx, "resume"), "limit": run_plant_limit,
           "takeover": run_plant_takeover, "kill-restart": run_plant_kill_restart, "adapters": run_plant_adapters,

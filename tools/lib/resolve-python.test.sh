@@ -521,7 +521,11 @@ redaction_py|$ROOT/$RUNTIME_DIR/redaction.py|$RUNTIME_DIR/redaction
 node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
 timeline_py|$ROOT/$RUNTIME_DIR/trace.py|$RUNTIME_DIR/trace
 session_glob_py|$ROOT/$RUNLOG_DIR/extract.py|$RUNLOG_DIR/extract
+gov_returns_js|$ROOT/$RUNTIME_DIR/returns-block.js|$RUNTIME_DIR/returns-block
 "
+# gov_returns_js (TOOL-dWellOiledMachine-79 S29) is the persisted-return deferral block every review and build
+# harness carries between `// >>> ` markers, canonical in the runtime kit's returns-block.js; this row replaced the
+# returns kit's own `--check-block` and its leg, a second parity reader of one block.
 # CRs are dropped before the compare: a Python copy may sit CRLF in a Windows working copy while git
 # stores it LF, and the parity asked is of the block, not of a checkout's line endings.
 # resolve_kit_dir (TOOL-aRepatriatedFork-2 S3) is the one row whose copies are Python as well as

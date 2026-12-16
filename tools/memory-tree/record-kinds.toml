@@ -985,7 +985,7 @@ writer = "returns.py"
 readers = []
 readers-none = "read by supervise.py's relaunch, never through a role's work-order read key"
 lifecycle = "current-state"
-check = "runtime returns block parity"
+check = "runtime selftest"
 purpose = { text = "one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness", source = "memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-8.md:36" }
 
 [[record-kind]]

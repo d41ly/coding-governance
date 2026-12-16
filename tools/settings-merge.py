@@ -747,11 +747,13 @@ def render_dispatch_entries(obj: dict, table: dict, dispatcher_rel: str, on_fail
         entry = {"type": "command", "command": f'node "${{CLAUDE_PROJECT_DIR}}/{dispatcher_rel}" {ev}'}
         if on_failure:
             entry["onFailure"] = "block"
-        # TOOL-dWellOiledMachine-45 S8: an entry holding a pack past the harness's default hook timeout (60 s,
-        # UNVERIFIED, PINNED 2026-12-14) carries the largest budget in seconds, rounded up, so the hold is not cut short.
-        budget = max([r.get("budget-ms", 0) for r in table["events"].get(ev) or ()] or [0])
-        if budget > 60000:
-            entry["timeout"] = -(-budget // 1000)
+        # TOOL-dWellOiledMachine-45 S8, as TOOL-dWellOiledMachine-79 S45 corrects it: the dispatcher runs an event's
+        # packs in sequence, so an entry's time is the SUM of their budgets, in seconds rounded up, plus 10 for the
+        # dispatcher itself; an entry whose sum passes the harness's default hook timeout (60 s, UNVERIFIED, PINNED
+        # 2026-12-14) carries it, so no hold is cut short.
+        budget = -(-sum(r.get("budget-ms", 0) for r in table["events"].get(ev) or ()) // 1000) + 10
+        if budget > 60:
+            entry["timeout"] = budget
         hooks.setdefault(ev, []).insert(0, {"matcher": matcher, "hooks": [entry]})
     for ev in [e for e, pre in hooks.items() if pre == []]:
         del hooks[ev]
@@ -1058,13 +1060,22 @@ def check_render_arms(root, rel, kit, cap, capf, cmd, recall, policy, render_fix
     assert [(r["name"], r["budget-ms"]) for r in rows] == [("bash-pack", 30000), ("spawn-guard", 45000)], rows
     assert render_fixture(sf6, capf, check=True) == 1
 
-    # 7d) TOOL-dWellOiledMachine-45 AC8: a PreToolUse pack of budget-ms 600000 renders `"timeout": 600` on its
-    #     event's entry, and the PostToolUse entry, whose packs stay under 60000, carries none.
+    # 7d) TOOL-dWellOiledMachine-45 AC8, as 79 S45 corrects it: a PreToolUse pack of budget-ms 600000 renders
+    #     `"timeout": 610` on its event's entry, its sum plus 10, and the PostToolUse entry, whose packs stay under
+    #     the 60 s default with the 10 added, carries none.
     sf7d = root / "f7d" / "settings.json"
     assert render_fixture(sf7d, dict(capf, **{"budget-ms": 600000})) == 0 and render_fixture(sf7d, rf) == 0
     h7d = read_settings(sf7d)["hooks"]
-    assert h7d["PreToolUse"][0]["hooks"][0].get("timeout") == 600, h7d
+    assert h7d["PreToolUse"][0]["hooks"][0].get("timeout") == 610, h7d
     assert "timeout" not in h7d["PostToolUse"][0]["hooks"][0], h7d
+    # 7e) TOOL-dWellOiledMachine-79 AC45: two packs of 300000 and 400000 budget-ms on one event render 710, the sum
+    #     plus 10, never 410, the largest alone.
+    sf7e = root / "f7e" / "settings.json"
+    assert render_fixture(sf7e, dict(capf, **{"budget-ms": 300000})) == 0
+    assert render_fixture(sf7e, dict(capf, name="spawn-guard-2", marker="spawn-guard-2.js",
+                                     hook_path=".claude/hooks/spawn-guard-2.js", **{"budget-ms": 400000})) == 0
+    h7e = read_settings(sf7e)["hooks"]
+    assert h7e["PreToolUse"][0]["hooks"][0].get("timeout") == 710, h7e
 
     # 7c) TOOL-dWellOiledMachine-71 AC2: stop-guard's fragment then format-guard's, one call each, write the
     #     table and settings byte-identical to ONE call over both in fragment-path order, the Stop rows

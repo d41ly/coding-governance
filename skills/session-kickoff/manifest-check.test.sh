@@ -1625,7 +1625,7 @@ check_eq "WOM23 AC3 a compact replay exits 0, its last line the next — line, n
   "$got|$(tail -1 "$CARD_OUT")|$(grep -v -e '^map-line-' -e '^load — ' "$CARD_OUT" | tail -2 | head -1 | cut -c1-3)"
 cp "$WL_RT/next.py" "$TMP/wl.next"; write_load_stub "$WL_RT/next.py" "time.sleep(15)"
 printf '%s' "$wl_pay" | (cd "$WL" && CARD_NEXT_BOUND=1 GOV_HARNESS_TABLES="$WL_TAB" bash "$CHECK" --card --replay > "$CARD_OUT" 2>&1); got=$?
-check_eq "WOM23 AC3 a next verb past its bound ends the replay with the terminal line" "0|next — none · next verb did not answer" "$got|$(tail -1 "$CARD_OUT")"
+check_eq "WOM23 AC3 a next verb past its bound ends the replay with the terminal line" "0|next — none · unanswered · next verb did not answer in 1s" "$got|$(tail -1 "$CARD_OUT")"
 cp "$TMP/wl.next" "$WL_RT/next.py"
 grep -qE '^CARD_NEXT_BOUND=\$\{CARD_NEXT_BOUND:-10\}$' "$CHECK" && grep -qE '^CARD_LOAD_BOUND=\$\{CARD_LOAD_BOUND:-5\}$' "$CHECK" \
   && { echo "ok   WOM23 S2 S5 the shipped bounds are CARD_NEXT_BOUND 10 and CARD_LOAD_BOUND 5"; pass=$((pass+1)); } \

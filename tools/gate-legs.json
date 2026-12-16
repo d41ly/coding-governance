@@ -2016,28 +2016,6 @@
     ]
   },
   {
-    "name": "runtime returns block parity",
-    "tag": "leg.runtime.runtime-returns-block-parity",
-    "tests": [
-      "feature.runtime"
-    ],
-    "purpose": "checks every harness carries the canonical returns block",
-    "argv": [
-      "python",
-      "{prefix}/runtime/returns.py",
-      "--check-block"
-    ],
-    "chunk": "declarations",
-    "subject": "repo",
-    "ceiling": 60,
-    "enforces": [
-      "principle.p26"
-    ],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
     "name": "unattended kit gate",
     "tag": "leg.unattended.unattended-kit-gate",
     "tests": [
@@ -5927,10 +5905,11 @@
     "tests": [
       "feature.runtime"
     ],
-    "purpose": "arms the runtime launcher and the spike decoder",
+    "purpose": "arms the runtime launcher and the spike decoder, then every runtime module's own fixture",
     "argv": [
       "python",
-      "{prefix}/runtime/selftest.py"
+      "{prefix}/runtime/selftest.py",
+      "--modules"
     ],
     "guard": [
       "{prefix}/runtime/",

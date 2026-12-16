@@ -45,7 +45,13 @@ const fs = require("fs");
 const path = require("path");
 
 const TABLE_REL = path.join(".claude", "hook-packs.json");
-const CONTEXT_EVENTS = new Set(["SessionStart", "UserPromptSubmit"]);
+// The decision table's rows past PreToolUse, Stop, SubagentStop and PermissionRequest (TOOL-dWellOiledMachine-79
+// S46): UserPromptSubmit is refused by exit 2 or `{"decision":"block"}`, emitted unchanged, its context joined;
+// PostToolUse records and joins context; StopFailure and SessionEnd only record. A refusal on an event in
+// UNREFUSED_EVENTS is said, never obeyed, and RECORD_EVENTS emit nothing.
+const CONTEXT_EVENTS = new Set(["SessionStart", "UserPromptSubmit", "PostToolUse"]);
+const UNREFUSED_EVENTS = new Set(["PostToolUse", "StopFailure", "SessionEnd"]);
+const RECORD_EVENTS = new Set(["StopFailure", "SessionEnd"]);
 // The shape render_command writes, and the only one a pack's command may take: no shell runs it.
 const COMMAND_RE = /^(node|bash) "\$\{CLAUDE_PROJECT_DIR\}\/([^"]+)"((?: [A-Za-z0-9_.=\/:@+-]+)*)$/;
 // A shell operator in a command: such a call is never allowed by the allowance, whatever its prefix.
@@ -135,17 +141,16 @@ function resolveRefusal(pack, v) {
   return v.json ? { kind: "refuse", decl: d, json: v.json, text: JSON.stringify({ ...v.json, reason }) } : { kind: "refuse", decl: d, stderr: reason + "\n" };
 }
 
-/** `script` of this kit run by the first python that RUNS it to one of the `oks` exits (the Store stub exits
- * 9009) -> its spawn result, or null where none did. */
+/** `script` of this kit run through the kit's one python launcher, `bash pyrun.sh <base name>`, which RUNS each
+ * candidate (the Store stub exits 9009; TOOL-dWellOiledMachine-79 S31) -> its spawn result where it exited one of
+ * the `oks`, or null. */
 function runKitPython(script, args, root, oks) {
-  for (const py of [process.env.GOV_PYTHON, "python3", "python", "py"].filter(Boolean)) {
-    const r = spawnSync(py, [script, ...args], { cwd: root, encoding: "utf8", timeout: 20000, windowsHide: true });
-    if (!r.error && oks.includes(r.status)) return r;
-  }
-  return null;
+  const r = spawnSync(resolveBash(), [path.join(__dirname, "pyrun.sh"), path.basename(script), ...args],
+    { cwd: root, encoding: "utf8", timeout: 20000, windowsHide: true });
+  return !r.error && oks.includes(r.status) ? r : null;
 }
 
-/** The python a journal line is written with, found by RUNNING each candidate. */
+/** The hook-failure journal line, written through runKitPython. */
 function writeHookFailure(root, fields) {
   const journal = path.join(__dirname, "journal.py");
   const pairs = Object.entries(fields).map(([k, v]) => `${k}=${String(v).replace(/[\r\n]+/g, " ")}`);
@@ -246,7 +251,7 @@ function runPacks(event, packs, payload, payloadText, root) {
       continue;
     }
     if (v.kind === "refuse") {
-      if (pack.class === "refuse") {
+      if (pack.class === "refuse" && !UNREFUSED_EVENTS.has(event)) {
         const said = writeRefusalLine(root, pack, v.decl, payload.session_id);
         return v.json ? { stdout: v.text + "\n", stderr: said, code: 0 } : { stdout: "", stderr: said + v.stderr, code: 2 };
       }
@@ -304,7 +309,7 @@ function renderOutput(event, contexts, ask, permission, payload, root) {
     return { stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: event, decision } }) + "\n", stderr: "", code: 0 };
   }
   const hso = ask ? { ...ask, hookEventName: event } : (contexts.length ? { hookEventName: event } : null);
-  if (!hso) return { stdout: "", stderr: "", code: 0 };
+  if (!hso || RECORD_EVENTS.has(event)) return { stdout: "", stderr: "", code: 0 };
   if (contexts.length) hso.additionalContext = contexts.join("\n");
   return { stdout: JSON.stringify({ hookSpecificOutput: hso }) + "\n", stderr: "", code: 0 };
 }

@@ -1756,7 +1756,7 @@ render_next_line() { # -> one next — line on stdout; 0 always
   (unset GOV_BUILD; run_verb_bounded "$CARD_NEXT_BOUND" "$f" "$nx" --tail ${b:+"$b"}); rc=$?
   line=$(tr -d '\r' < "$f" | tail -n 1); rm -f "$f"
   case "$rc:$line" in
-    124:*|137:*) line='next — none · next verb did not answer' ;;
+    124:*|137:*) line="next — none · unanswered · next verb did not answer in ${CARD_NEXT_BOUND}s" ;;   # 79 S17, unit 2's fence shape
     125:*) line='next — none · no Python or no working timeout -k on this node, so the next verb did not run' ;;
     *:"next — "*) ;;
     *) line="next — none · next verb exited $rc and printed no next — line" ;;

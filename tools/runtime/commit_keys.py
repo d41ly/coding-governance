@@ -13,11 +13,12 @@ else the session binding (I17) of `CLAUDE_CODE_SESSION_ID`, an act's where it na
 The sites are the commit queue (`commit_queue.enqueue_commit`), the lander (`push-main.sh`) and the
 `prepare-commit-msg` filler in the owner's session.
 
-THE NODE SALT is read by `read_node_salt` from the node's credential store and never from a file: the Windows
-Credential Manager target `gov-node-salt`, libsecret's `service gov key node-salt`, or, where
-`runtime.secret-home` reads `env-injected`, `GOV_NODE_SALT` as the service manager hands it to the process. A
-store holding none is written once with 32 random bytes; no store reachable is exit 2, `commit keys — salted
-needs a node salt: <why>`. The salt is never printed, logged or passed to a child.
+THE NODE SALT is read by `read_node_salt` from the node's credential store and never from a file, through the one
+secret reader `secret_scan.read_secret_ref("node_salt")` (TOOL-dWellOiledMachine-79 S7): the Windows Credential
+Manager target `gov:node_salt`, libsecret's `service gov name node_salt`, or, where `runtime.secret-home` reads
+`env-injected`, `GOV_SECRET_NODE_SALT` as the service manager hands it to the process. A store holding none is
+written once with 32 random bytes through `secret_scan.write_secret_ref`; no store reachable is exit 2,
+`commit keys — salted needs a node salt: <why>`. The salt is never printed, logged or passed to a child.
 
 THE CHECK, `check_commit_keys(repo, rng, identity)`: the `Gov-Act:` half is `bindings.check_bindings` over the
 act-made commits of the range, called and never copied (`no act`, `unmarked` and `malformed` red, `not-local`
@@ -62,6 +63,7 @@ sys.path.insert(0, str(HERE))
 import act  # noqa: E402 - the pending act record and the policy reader
 import bindings  # noqa: E402 - the binding reader, its verdict and the one trailer reader
 import session_binding  # noqa: E402 - the I17 session binding
+import secret_scan  # noqa: E402 - the one secret reader and writer, by reference (79 S7)
 
 SAY = "commit keys"
 GOV_KEYS = ("Gov-Act", "Gov-Unit", "Gov-Item", "Gov-Session")
@@ -70,10 +72,8 @@ EDGE_CHECKS = ("push-leg", "commit-msg", "off")
 OFF_LINE = f"{SAY} — off (commits.edge-check: off)"
 HEX64 = re.compile(r"[0-9a-f]{64}")
 TRAILER_RE = re.compile(r"[A-Za-z0-9-]+: ")
-SALT_TARGET = "gov-node-salt"
-SALT_ENV = "GOV_NODE_SALT"
-SALT_ATTRS = ("service", "gov", "key", "node-salt")
-STORE_BOUND = 60  # seconds one credential-store call may take
+SALT_NAME = "node_salt"   # the secret reference the salt is read and written under (TOOL-dWellOiledMachine-79 S7)
+SALT_ENV = secret_scan.derive_env_name(SALT_NAME)   # GOV_SECRET_NODE_SALT, the env-injected home's variable
 
 
 class SaltMissing(LookupError):
@@ -96,74 +96,24 @@ def read_trace_identity(repo=None) -> str:
     return value
 
 
-def run_secret_tool(args, stdin=None):
-    """`secret-tool <args>`'s stdout, or None where it fails; the salt rides stdin, never the argv."""
-    try:
-        p = subprocess.run(["secret-tool", *args], input=stdin, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=STORE_BOUND)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return p.stdout.rstrip("\n") if p.returncode == 0 else None
-
-
-def write_node_salt(salt) -> None:
-    """Write `salt` into this node's credential store: `CredWriteW` on the generic target `gov-node-salt`, or
-    `secret-tool store`. OSError where the store refuses."""
-    if os.name == "nt":
-        import ctypes
-        from ctypes import wintypes
-
-        class CREDENTIAL(ctypes.Structure):
-            _fields_ = [("Flags", wintypes.DWORD), ("Type", wintypes.DWORD), ("TargetName", wintypes.LPWSTR),
-                        ("Comment", wintypes.LPWSTR), ("LastWritten", wintypes.FILETIME),
-                        ("CredentialBlobSize", wintypes.DWORD), ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)),
-                        ("Persist", wintypes.DWORD), ("AttributeCount", wintypes.DWORD),
-                        ("Attributes", ctypes.c_void_p), ("TargetAlias", wintypes.LPWSTR),
-                        ("UserName", wintypes.LPWSTR)]
-
-        blob = salt.encode("utf-16-le")   # the encoding `read_credential_manager` reads an even-length blob in
-        buf = (ctypes.c_ubyte * len(blob)).from_buffer_copy(blob)
-        cred = CREDENTIAL(Type=1, TargetName=SALT_TARGET, CredentialBlobSize=len(blob),
-                          CredentialBlob=ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte)), Persist=2, UserName="gov")
-        advapi = ctypes.WinDLL("advapi32", use_last_error=True)
-        advapi.CredWriteW.argtypes = [ctypes.POINTER(CREDENTIAL), wintypes.DWORD]
-        advapi.CredWriteW.restype = wintypes.BOOL
-        if not advapi.CredWriteW(ctypes.byref(cred), 0):   # 1: CRED_TYPE_GENERIC · 2: CRED_PERSIST_LOCAL_MACHINE
-            raise OSError(f"CredWriteW refused the target {SALT_TARGET}: error {ctypes.get_last_error()}")
-        return
-    if run_secret_tool(["store", "--label=gov node salt", *SALT_ATTRS], stdin=salt) is None:
-        raise OSError("secret-tool store refused the node salt")
-
-
 def read_node_salt(repo=None) -> str:
-    """S6: this node's salt from its credential store, written once with 32 random bytes where the store holds
-    none. SaltMissing naming why where no store is reachable."""
+    """S6, as TOOL-dWellOiledMachine-79 S7 re-points it: this node's salt through the one secret reader,
+    `read_secret_ref("node_salt")`, written once with 32 random bytes through `write_secret_ref` where the home
+    holds none. SaltMissing naming why where no store is reachable."""
     try:
         home = read_policy_key("runtime.secret-home", repo)
     except ValueError as exc:
         raise SaltMissing(str(exc)) from None
-    if home == "env-injected":
-        salt = os.environ.get(SALT_ENV, "")
-        if not salt:
-            raise SaltMissing(f"runtime.secret-home is env-injected and the service manager set no {SALT_ENV}")
+    salt = secret_scan.read_secret_ref(SALT_NAME, home)
+    if salt:
         return salt
-    if os.name == "nt":
-        from secret_scan import read_credential_manager
-
-        def read():
-            return read_credential_manager(SALT_TARGET)
-    elif sys.platform.startswith("linux") and shutil.which("secret-tool"):
-        def read():
-            return run_secret_tool(["lookup", *SALT_ATTRS])
-    else:
-        raise SaltMissing(f"no credential store this kit reads on {sys.platform} (runtime.secret-home {home})")
-    salt = read()
-    if not salt:
-        try:
-            write_node_salt(secrets.token_hex(32))
-        except OSError as exc:
-            raise SaltMissing(str(exc)) from None
-        salt = read()
+    if home == "env-injected":
+        raise SaltMissing(f"runtime.secret-home is env-injected and the service manager set no {SALT_ENV}")
+    try:
+        secret_scan.write_secret_ref(SALT_NAME, secrets.token_hex(32), home)
+    except OSError as exc:
+        raise SaltMissing(f"{exc} ({sys.platform})") from None
+    salt = secret_scan.read_secret_ref(SALT_NAME, home)
     if not salt:
         raise SaltMissing("the credential store holds no salt after it was written")
     return salt

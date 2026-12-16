@@ -9,6 +9,9 @@ its hooks and its return, measured and decoded the same way under two arms (TOOL
   python spike.py --check [--catalogue <path>]
                                             exit 1 when `single-agent-backend` differs from the
                                             catalogue's `runtime.spawn-backend` default
+  python spike.py --fixture --case env      a stub child launched under the live arm's environment, a parent
+                                            planted with session keys: none reaches it, and its keys land in
+                                            case.toml (TOOL-dWellOiledMachine-79 S24); exit 0 · 1 a leak
 
 A case directory holds `hooks.jsonl` (one hook payload per line, as the capture hook received it, and a
 `spike.persisted` line per SubagentStop), `stream.jsonl` (the act session's transcript, copied from the
@@ -339,7 +342,7 @@ def run_case(repo, out, case, claude, version):
         shutil.copy(transcript, d / "stream.jsonl")
     fields = {k: case[k] for k in ("name", "kind", "backend") if k in case}
     fields.update(triggered=case.get("triggered", True), seconds=int(time.time() - started),
-                  **{"binary-version": version})
+                  **{"binary-version": version, "env-keys": sorted(env)})   # 79 S24: what the child was handed
     if case.get("pre_hold"):
         fields.update(hold=case["pre_hold"][0], timeout=case["pre_hold"][1])
     if note:
@@ -424,7 +427,35 @@ def check_catalogue(catalogue):
     return 0
 
 
+LEAK_KEYS = ("CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SESSION_ID", "MESSAGING_TOKEN", "CLAUDE_PROJECT_DIR",
+             "CLAUDECODE")   # a parent session's keys the env case plants; none may reach the child
+
+
+def run_env_fixture() -> int:
+    """S24's case: `launch.derive_act_env`, the construction every live case's launch takes, over this process's
+    environment planted with LEAK_KEYS, handed to a stub child that prints its own keys; the child's keys are
+    written to the case's case.toml as a live case writes them."""
+    sys.path.insert(0, str(HERE))
+    import launch
+    parent = dict(os.environ, **{k: "planted" for k in LEAK_KEYS})
+    env = launch.derive_act_env(parent)
+    stub = "import json, os; print(json.dumps(sorted(os.environ)))"
+    with tempfile.TemporaryDirectory(prefix="spike-env-") as d:
+        p = subprocess.run([sys.executable, "-c", stub], env=env, capture_output=True, text=True, timeout=60)
+        seen = json.loads(p.stdout or "[]")
+        write_case_toml(pathlib.Path(d) / "env", {"name": "env", "env-keys": seen})
+        listed = tomllib.loads((pathlib.Path(d) / "env" / "case.toml").read_text(encoding="utf-8"))["env-keys"]
+    folded = {k.upper() for k in seen}
+    leaked = sorted(k for k in folded if k in LEAK_KEYS or k.startswith(("CLAUDE_CODE_", "MESSAGING_")))
+    ok = p.returncode == 0 and bool(seen) and not leaked and listed == seen
+    print(f"spike — env case · {'ok' if ok else 'FAIL'} · child keys {len(seen)} · leaked {leaked or 'none'} · "
+          f"case.toml lists {'them' if listed == seen else listed}")
+    return 0 if ok else 1
+
+
 def main(argv):
+    if argv == ["--fixture", "--case", "env"]:
+        return run_env_fixture()
     import argparse
     ap = argparse.ArgumentParser(prog="spike.py")
     arm = ap.add_mutually_exclusive_group(required=True)

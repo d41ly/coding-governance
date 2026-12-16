@@ -200,7 +200,6 @@
       "runtime hook-cap fixtures",
       "runtime next tails",
       "runtime points registry",
-      "runtime returns block parity",
       "runtime selftest",
       "runtime session-binding fixtures",
       "runtime workspace fixtures",

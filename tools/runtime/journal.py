@@ -344,9 +344,10 @@ def resolve_journal_root(start=None) -> pathlib.Path:
 # <<< journal_grammar_py
 
 
-# The CLOSED set of event classes a runtime line carries (S3). A producer adds its class here first.
-JOURNAL_CLASSES = ("no-progress", "repeat", "budget-spent", "deadline-passed", "breaker-open", "cycle",
-                   "refusal", "stall", "compaction", "map-read-outside-slice", "secret-hit", "hook-failure",
+# The CLOSED set of event classes a runtime line carries (S3). A producer adds its class here first; a class no
+# unit writes is not listed (TOOL-dWellOiledMachine-79 S12 dropped budget-spent, deadline-passed, cycle, secret-hit).
+JOURNAL_CLASSES = ("no-progress", "repeat", "breaker-open",
+                   "refusal", "stall", "compaction", "map-read-outside-slice", "hook-failure",
                    # the supervisor's (TOOL-dWellOiledMachine-6 S12), each line keyed by act=
                    "act-launch", "act-adopt", "act-killed", "act-exit", "relaunch", "limit-hold",
                    # the node ledgers' refused read (TOOL-dWellOiledMachine-53 S3), keyed by act= or session= and file=

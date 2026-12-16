@@ -923,7 +923,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `act` | `record.act` | `memory/builds/*/build/*-act-*.md` | `gov_record.py new act` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one role act's identity, cost and duration, written once at its exit |
 | `workspace` | `record.workspace` | `<git-common-dir>/gov/workspaces/*/*.toml` | `workspace.py` | — | — | `runtime workspace fixtures` | one workspace the runtime allocated: its path, branch and lease, reaped with it by the sweep |
 | `quiesce` | `record.quiesce` | `memory/builds/*/build/*-quiesce-*.md` | `gov_record.py new quiesce` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one --quiesce of a build: each held unit lease's ack or ceiling, read by the record door's tombstone rule |
-| `return` | `record.return` | `<git-common-dir>/gov/returns/*` | `returns.py` | — | — | `runtime returns block parity` | one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness |
+| `return` | `record.return` | `<git-common-dir>/gov/returns/*` | `returns.py` | — | — | `runtime selftest` | one role agent's return at its spawn site, handed back on a fresh relaunch, cleared at its witness |
 | `lifecycle-request` | `record.lifecycle-request` | `refs/gov/life/*` | `lifecycle.py` | — | — | `runtime selftest` | one owner request to pause, resume, withdraw or supersede a build, on its life ref, applied by lifecycle.py |
 | `attendance-override` | `record.attendance-override` | `refs/gov/attendance` | `lifecycle.py` | — | — | `runtime selftest` | one attend or unattend of the owner: the attendance value in force for a session, a build or the repository |
 

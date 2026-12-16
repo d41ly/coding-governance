@@ -62,7 +62,7 @@ A value mixing a slug and ids is refused before any verb.
    `authorized-by:` value, and waiving its handle on another mode's run is REFUSED.
 1. The build folder authorizes at this project's anchor, `{{ANCHOR_SCOPE}}`; read it, it is the roster.
 2. Only if a handle to waive was named: ONE `AskUserQuestion`, default-deny.
-3. **Preflight:** `bash {{KIT_DIR}}/unattended.sh --preflight <slug> --keepalive-id <id>`, plus
+3. **Preflight:** `unattended.sh --preflight <slug> --keepalive-id <id>`, plus
    `--waive <handle> --reason "<why>"` per confirmed pair. Keep its spec-audit line. It refuses a carried branch.
 4. Then `/session-kickoff`, if the project ships it — after preflight, never before.
 5. A README carrying `asks:`: read `{{MEMORY_ROOT}}/guides/UNATTENDED-ASKS.md` whole first.
@@ -144,13 +144,13 @@ unattended.sh --chain-verdict <slug>
 python {{MEMORY_TREE_DIR}}/gotchas.py --for-diff HEAD~1..HEAD
 ```
 
-A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`. The supervisor drives every pass; this session watches with `unattended.sh --status <slug>`.
+A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`.
 
 ## Resume
 
-`unattended.sh --status <slug>`, then `python {{TOOL_ROOT}}runtime/next.py <slug>`, whose last `next —` line is
-the step to take, then `unattended.sh --resume <slug> --keepalive-id <id>`. A take-over
-reaps with `{{KEEPALIVE_DELETE}}` before scheduling.
+The supervisor runs passes; `python {{TOOL_ROOT}}runtime/next.py <slug>`'s last `next —` line is your
+step, then `unattended.sh --resume <slug> --keepalive-id <id>`. A take-over
+reaps with `{{KEEPALIVE_DELETE}}` first.
 
 ## Close
 

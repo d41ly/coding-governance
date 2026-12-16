@@ -11,7 +11,7 @@ flight and the reservations outstanding leave room for it under `runtime.agents-
                                           AC1 to AC7 over a scratch repository; exit 1 a FAIL
 
 ADMIT (S1). `admit(call, reservation, wait_s=None, ticket=None)` takes a ticket at the queue's tail, the slot
-ledger's tickets (`slots.add_ticket`), or resumes the `ticket` it is handed, then polls every ADMIT_POLL_SECONDS.
+ledger's tickets (`slots.add_slot_ticket`), or resumes the `ticket` it is handed, then polls every ADMIT_POLL_SECONDS.
 Each poll sweeps the tickets of exited waiters, and only the head asks for room: for a `session:` owner the
 in-flight ledger's own step first, `inflight.remove_saved_runs`, then under `split` `inflight.check_split_held`
 over the call's hook payload, which keeps it waiting while it names a reason; then `slots.add_reservation` for
@@ -97,7 +97,7 @@ def admit(call, reservation, wait_s=None, ticket=None):
     if act and call.get("origin") == "hook" and ticket is None:   # TOOL-dWellOiledMachine-47 S6: nested, no ticket
         return add_nested_charge(ledger, act, run)
     payload = call.get("payload") or {}
-    t = ticket or slots.add_ticket(ledger, owner, run, reservation, pid, call.get("kind", "agent"))
+    t = ticket or slots.add_slot_ticket(ledger, owner, run, reservation, pid, call.get("kind", "agent"))
     t0, seen, waiting = time.monotonic(), set(), False
     while True:
         slots.remove_stale_tickets(ledger)

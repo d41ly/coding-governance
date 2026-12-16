@@ -431,8 +431,8 @@
         "key": "roles.retries",
         "refusal": [
           {
-            "rule": "return-held",
-            "remedy": "return the result again, non-empty, parseable and within RETURN_CAP_BYTES",
+            "rule": "return-unusable",
+            "remedy": "end with one StructuredOutput within the return cap",
             "actor": "self",
             "remedy-call": "none"
           }

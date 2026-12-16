@@ -60,7 +60,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 GIT_BOUND = 60  # seconds a git call may take
-LAUNCH_ENV_ALLOW = ("PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT", "SystemDrive", "COMSPEC",
+LAUNCH_ENV_ALLOW = ("PATH", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC",
                     "PATHEXT", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "TERM", "USER", "USERNAME", "LOGNAME",
                     "SHELL")
 SKIP_FLAGS = ("--bare", "--safe-mode", "--dangerously-skip-permissions", "--allow-dangerously-skip-permissions")
@@ -89,10 +89,9 @@ def build_preflight_refusal(rule, detail):
 
 
 def derive_launch_env(parent_env):
-    """-> the names of `parent_env` in LAUNCH_ENV_ALLOW, compared without case on Windows, and nothing else."""
-    fold = (lambda k: k.upper()) if os.name == "nt" else (lambda k: k)
-    allow = {fold(n) for n in LAUNCH_ENV_ALLOW}
-    return {k: v for k, v in parent_env.items() if fold(k) in allow}
+    """-> the names of `parent_env` in LAUNCH_ENV_ALLOW, compared upper-cased, and nothing else: every entry is
+    spelled upper case, so Windows' `SystemDrive` survives (TOOL-dWellOiledMachine-79 S25)."""
+    return {k: v for k, v in parent_env.items() if k.upper() in LAUNCH_ENV_ALLOW}
 
 
 def check_argv_skip(argv):

@@ -1787,11 +1787,19 @@ def test_build_push():
         for name, body in planted.items():
             (na_git / name).write_bytes(body)
         bindings.run_fixture_git(na, "checkout", "-q", "build/fx")
+        t0 = time.monotonic()
         rc, out, err = run_bp_queue(na, f"run_build_push({str(na)!r}, 'build/fx-lander', 'pass-commit')", env)
+        took = time.monotonic() - t0
         after = {name: (na_git / name).read_bytes() if (na_git / name).is_file() else None for name in planted}
         check("40 AC4 a build-branch push from the lander's git dir leaves the three verdict files byte-equal",
               rc == 0 and (out or [""])[-1].startswith("build push — build/fx-lander ") and after == planted,
               (rc, out, after, err[-300:]))
+        # TOOL-dWellOiledMachine-79 S16: that push is na's own while na holds push-main-active and the 60 s stub bar
+        # runs, so it is the same-clone case: it finishes within 10 s and its end line reads skip-nondefault.
+        check("79 AC16 na's push while na holds push-main-active and the stub bar runs finishes under 10 s, "
+              "its pushes.log end reading skip-nondefault",
+              (na_git / "push-main-active").is_file() and landing.poll() is None and took < 10
+              and read_push_end(na) == "skip-nondefault", (landing.poll(), round(took, 1), read_push_end(na)))
     finally:
         if landing is not None:
             (top / "bar-release").write_bytes(b"")
@@ -2147,8 +2155,52 @@ def test_fixture_list():
           sorted(listed ^ present))
 
 
+# TOOL-dWellOiledMachine-79 S13: a module defines the flag where it compares its argv to a bare `--fixture`; a call
+# naming another module's `--fixture` beside more words is no definition, and a fixture that needs a plant word
+# (cadence.py, next.py) runs its plants under the arms above, not bare here.
+FIXTURE_FLAG_RE = re.compile(r'\["--fixture"\]|== "--fixture"')
+MODULE_BOUND = 1200   # seconds one module's fixture may take
+
+
+def read_fixture_modules(here=HERE) -> list:
+    """S13: every tracked `*.py` directly in `here` whose source defines a `--fixture` flag, this file excepted."""
+    p = subprocess.run(["git", "ls-files", "-z", "--", "*.py"], cwd=str(here), capture_output=True, timeout=60)
+    names = sorted(n for n in p.stdout.decode("utf-8", "replace").split("\0") if n and "/" not in n)
+    return [n for n in names if n != pathlib.Path(__file__).name
+            and FIXTURE_FLAG_RE.search((pathlib.Path(here) / n).read_text(encoding="utf-8", errors="replace"))]
+
+
+def run_fixture_modules(listing=False, here=HERE) -> int:
+    """S13: `python <m> --fixture` per module of `read_fixture_modules`, one line each; an empty population is
+    exit 1, never a pass. With `listing`, the population alone, nothing run."""
+    mods = read_fixture_modules(here)
+    if not mods:
+        print("runtime modules: 0 module(s) define --fixture · an empty population is not a pass")
+        return 1
+    if listing:
+        print("\n".join(mods))
+        return 0
+    failed = 0
+    for m in mods:
+        try:
+            p = subprocess.run([sys.executable, m, "--fixture"], cwd=str(here), env=SCRATCH_ENV, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", timeout=MODULE_BOUND)
+            rc, last = p.returncode, ((p.stdout + p.stderr).strip().splitlines() or ["(no output)"])[-1]
+        except subprocess.TimeoutExpired:
+            rc, last = None, f"no exit within {MODULE_BOUND}s"
+        failed += rc != 0
+        print(f"runtime module — {m} · {'ok' if rc == 0 else 'FAIL'} · exit {rc} · {last[:200]}", flush=True)
+    print(f"runtime modules: {len(mods)} module(s) · {failed} failed")
+    return 1 if failed else 0
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if sys.argv[1:] == ["--modules", "--list"]:
+        return run_fixture_modules(listing=True)
+    if sys.argv[1:] not in ([], ["--modules"]):
+        print("usage: python selftest.py [--modules [--list]]", file=sys.stderr)
+        return 2
     for arm in (test_fixture_list, test_decoder, test_launch, test_adopter, test_check, test_live_launcher,
                 test_journal_write, test_journal_prune, test_table_parity, test_tick_prune, test_profile,
                 test_points, test_purposes, test_grants, test_harness, test_hosts, test_cadence, test_facts,
@@ -2158,7 +2210,9 @@ def main():
                 test_queue_fence, test_breaker, test_spend, test_map_reads, test_hooks_load):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
-    return 1 if False in results else 0
+    # S13: under `--modules` (the leg's argv) every module's own fixture runs after the arms.
+    modules = run_fixture_modules() if sys.argv[1:] == ["--modules"] else 0
+    return 1 if False in results or modules else 0
 
 
 if __name__ == "__main__":

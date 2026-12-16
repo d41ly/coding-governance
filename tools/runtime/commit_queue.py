@@ -4,8 +4,9 @@
 `enqueue_commit(repo, build, workspace, paths, message, act)` commits `paths`, and nothing else, in the
 worktree `workspace` as `git commit --only -m <message> -- <paths>`, under the committer identity the act
 binding's `derive_act_identity <act>` prints (TOOL-dWellOiledMachine-39), and returns the commit's sha.
-Every git write a build makes through this queue takes its TURN first (`run_queued`): a ticket file per call
-under `<git-common-dir>/gov/commit-queue/<build>.tickets/`, named by its arrival time, and the build's lock
+Every git write a build makes through this queue takes its TURN first (`run_queued`): a ticket per call in the
+one ticket queue `tickets.py` (TOOL-dWellOiledMachine-79 S28) under `<git-common-dir>/gov/commit-queue/<build>/`,
+named by its arrival time, and the build's lock
 `<build>.lock` beside it, held through `locks.hold_lock` (TOOL-dWellOiledMachine-12) only while the tickets
 are read. A call runs when its ticket is the oldest, and its ticket stands until it returns, so two passes staging disjoint write sets reach git's
 index one at a time, in arrival order, and neither meets `index.lock` (gap-conc-03).
@@ -54,6 +55,8 @@ import commit_keys  # noqa: E402 - the one Gov-* trailer writer
 import conformance  # noqa: E402 - the one `policy.py get` reader with the catalogue default
 import facts  # noqa: E402 - the remote ladder, under the remote_ladder_py parity row
 from locks import hold_lock  # noqa: E402
+import act as act_mod  # noqa: E402 - the act record's readiness (79 S4)
+import tickets  # noqa: E402 - the one arrival-order ticket queue (79 S28)
 
 QUEUE_WAIT_S = 600   # seconds a call waits for its turn before it is refused
 TICKET_STALE_S = 900  # a ticket older than this is a dead caller's and is dropped
@@ -83,22 +86,18 @@ def read_common_dir(repo) -> pathlib.Path:
 def run_queued(repo, build, fn):
     """`fn()` run in `build`'s turn of the queue; -> what it returns. TimeoutError past QUEUE_WAIT_S."""
     qdir = read_common_dir(repo) / "gov" / "commit-queue"
-    tickets = qdir / f"{build}.tickets"
-    tickets.mkdir(parents=True, exist_ok=True)
-    mine = tickets / f"{time.time_ns():020d}-{os.getpid()}-{threading.get_ident()}"
-    mine.write_bytes(b"")
+    home = qdir / build
+    mine = tickets.add_ticket(home, {"pid": os.getpid(), "thread": threading.get_ident()})
     deadline = time.monotonic() + QUEUE_WAIT_S
     try:
         while time.monotonic() < deadline:
             waiting = []
             try:
                 with hold_lock(qdir / f"{build}.lock"):   # held while the tickets are read, never through fn
-                    for t in sorted(tickets.iterdir()):
-                        try:
-                            if t != mine and time.time() - t.stat().st_mtime > TICKET_STALE_S:
-                                t.unlink()
-                                continue
-                        except OSError:
+                    for q in tickets.read_queue(home):
+                        t = q["ticket"]
+                        if t != mine and tickets.read_ticket_age(t) > TICKET_STALE_S:
+                            tickets.remove_ticket(home, t)
                             continue
                         waiting.append(t)
             except TimeoutError:
@@ -108,7 +107,7 @@ def run_queued(repo, build, fn):
             time.sleep(0.02)
         raise TimeoutError(f"commit queue — refused · {build} · no turn within {QUEUE_WAIT_S}s")
     finally:
-        mine.unlink(missing_ok=True)
+        tickets.remove_ticket(home, mine)
 
 
 def read_act_identity(act) -> dict:
@@ -129,6 +128,9 @@ def enqueue_commit(repo, build, workspace, paths, message, act) -> str:
     paths = [str(p) for p in paths]
     if not paths:
         raise ValueError("enqueue_commit — refused · no path to commit")
+    # TOOL-dWellOiledMachine-79 S4: an act whose record still reads `session: pending` has no session to bind.
+    if act_mod.read_act(act, workspace) is not None and not act_mod.check_act_ready(act, workspace):
+        raise ValueError(f"commit — refused · {act} · session pending")
     env = dict(os.environ, **read_act_identity(act))
     message = commit_keys.derive_trailered_message(message, commit_keys.derive_gov_trailers(
         commit_keys.read_commit_binding(workspace, act), commit_keys.read_trace_identity(workspace), workspace))
@@ -264,3 +266,70 @@ def write_return_commit(repo, build, workspace, act, paths, event) -> str:
         tail = f"next — none · unread · next.py --tail did not finish: {exc}"
     print(tail)
     return sha
+
+
+# ---- the fixture (TOOL-dWellOiledMachine-79 S4, S28): one scratch repository per plant ---------------------------
+PLANTS = ("pending-act", "ordering")
+
+
+def run_plant_pending_act(top):
+    """S4: an act whose record reads `session: pending` is refused `session pending`, and nothing is committed."""
+    run_git(top, "init", "-q")
+    run_git(top, "commit", "-q", "--no-verify", "--allow-empty", "-m", "base")
+    head = run_git(top, "rev-parse", "HEAD")[1]
+    a = "act-0a1b2c3d4e5f"
+    act_mod.write_act_pending({"act": a, "item": "item.fx.unit", "work-order": "-", "harness": "claude-code",
+                               "session": act_mod.PENDING, "node": "a", "cause": "none", "epoch": "1",
+                               "transcript": "claude-code:-", "state": "launching"}, top)
+    (top / "ret.txt").write_text("a return\n", encoding="utf-8")
+    try:
+        enqueue_commit(top, "fx", top, ["ret.txt"], "a return", a)
+        said = "enqueued"
+    except (OSError, ValueError, LookupError, TimeoutError) as exc:
+        said = str(exc)
+    print(said)
+    return "session pending" in said and run_git(top, "rev-parse", "HEAD")[1] == head
+
+
+def run_plant_ordering(top):
+    """S28: calls entering the queue while the head holds its turn run in arrival order, one at a time."""
+    run_git(top, "init", "-q")
+    ran, threads, lock = [], [], threading.Lock()
+
+    def call(n):
+        def fn():
+            with lock:
+                ran.append(n)
+            time.sleep(0.2 if n == 0 else 0.01)
+        run_queued(top, "fx", fn)
+
+    for n in range(5):
+        th = threading.Thread(target=call, args=(n,))
+        th.start()
+        threads.append(th)
+        time.sleep(0.05)   # each ticket is added after the one before it
+    for th in threads:
+        th.join(60)
+    print(f"ran in order {ran}")
+    return ran == list(range(5))
+
+
+def run_fixture(plant=None) -> int:
+    import tempfile
+    failed = 0
+    for name in [plant] if plant else PLANTS:
+        with tempfile.TemporaryDirectory(prefix="cq-fx-") as d:
+            ok = {"pending-act": run_plant_pending_act, "ordering": run_plant_ordering}[name](pathlib.Path(d))
+        print(f"{'ok' if ok else 'FAIL'}  {name}")
+        failed += not ok
+    print(f"commit queue fixture — {len(PLANTS) if plant is None else 1} case(s), {failed} failed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    args = sys.argv[1:]
+    if args[:1] == ["--fixture"] and (len(args) == 1 or (len(args) == 3 and args[1] == "--plant" and args[2] in PLANTS)):
+        sys.exit(run_fixture(args[2] if len(args) == 3 else None))
+    print(f"usage: python commit_queue.py --fixture [--plant {'|'.join(PLANTS)}]", file=sys.stderr)
+    sys.exit(2)

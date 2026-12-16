@@ -53,15 +53,20 @@ const lease = require(path.join(__dirname, 'run-lease.js'))
 // an install that homes the two kits apart records no stall, and says so on stderr.
 const JOURNAL = path.join(__dirname, '..', 'runtime', 'journal.py')
 
-/** -> true when the runtime journal took one `stall` line; dispatch.js's writeHookFailure's launcher order. */
+/** -> true when the runtime journal took one `stall` line, written through the runtime kit's one python launcher,
+ * `bash pyrun.sh journal.py`, under the bash the dispatcher runs a `bash` pack with (TOOL-dWellOiledMachine-79 S31). */
 function writeStallLine(root, sessionId, slug, cls, reset, keys, limitRecord) {
-  const args = [JOURNAL, 'write', 'stall', `session=${sessionId}`, `slug=${slug}`, `error=${cls}`, `reset=${reset}`,
+  const args = ['journal.py', 'write', 'stall', `session=${sessionId}`, `slug=${slug}`, `error=${cls}`, `reset=${reset}`,
     `payload_keys=${keys}`, `limit_record=${limitRecord}`]
-  for (const py of [process.env.GOV_PYTHON, 'python3', 'python', 'py'].filter(Boolean)) {
-    const r = spawnSync(py, args, { cwd: root, encoding: 'utf8', timeout: 20000, windowsHide: true })
-    if (!r.error && (r.status === 0 || r.status === 2)) return r.status === 0
+  const kit = path.dirname(JOURNAL)
+  let bash
+  try {
+    [bash] = require(path.join(kit, 'dispatch.js')).parsePackCommand('bash "${CLAUDE_PROJECT_DIR}/pyrun.sh"', kit)
+  } catch {
+    return false
   }
-  return false
+  const r = spawnSync(bash, [path.join(kit, 'pyrun.sh'), ...args], { cwd: root, encoding: 'utf8', timeout: 20000, windowsHide: true })
+  return !r.error && r.status === 0
 }
 
 const KIT_STALL_RECORDER_VERSION = '1.0'

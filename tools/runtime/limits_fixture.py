@@ -439,7 +439,7 @@ def run_case_admission_stall(w):
     acts = sorted(act.derive_act_id("a", f"item.build.unit@{UNIT}#{n:08x}", supervise.read_utc_now()) for n in (1, 2))
     for a in acts:
         slots.add_reservation(w.ledger, f"act:{a}", f"act:{a}", LIMIT // 2, os.getpid(), 3600, repo=w.clone)
-    ticket = slots.add_ticket(w.ledger, "session:stall-s", "call:stall", 1, os.getpid(), "agent")
+    ticket = slots.add_slot_ticket(w.ledger, "session:stall-s", "call:stall", 1, os.getpid(), "agent")
     time.sleep(PAST_S)
     sup = w.build_supervisor()
     _rc, one = w.run_beat(sup)

@@ -229,12 +229,17 @@ gd=$(git rev-parse --git-dir)
 # branch cannot have weakened; a landing under any other value is refused, exit 2, naming both paths. The
 # two read-only flags land nothing and are not refused. WHAT THIS DOES NOT CHECK: the copy's freshness, and
 # a `-c core.hooksPath=` given to a git this script does not start.
+# Both sides pass through ONE normaliser (TOOL-dWellOiledMachine-79 S22), so `C:\…`, `C:/…` and `/c/…` spellings
+# of one directory compare equal: `pwd -W` where the shell has it (MSYS), else `pwd -P`.
+derive_abs_dir() { # <dir> -> its absolute spelling on stdout; rc 1 where it is no directory
+  (cd "$1" 2>/dev/null && { pwd -W 2>/dev/null || pwd -P; })
+}
 case "$MODE" in
   carry|prepared) ;;
   *) _hp_trusted=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/gov/hooks
      _hp_cur=$(git config core.hooksPath 2>/dev/null || true)
-     _hp_a=$(cd "$_hp_trusted" 2>/dev/null && pwd -P) || _hp_a=""
-     _hp_b=""; [ -z "$_hp_cur" ] || _hp_b=$(cd "$_hp_cur" 2>/dev/null && pwd -P) || _hp_b=""
+     _hp_a=$(derive_abs_dir "$_hp_trusted") || _hp_a=""
+     _hp_b=""; [ -z "$_hp_cur" ] || _hp_b=$(derive_abs_dir "$_hp_cur") || _hp_b=""
      # A clone not yet moved (§4 Rollout, §8 F11): with no trusted copy, one line, and the landing goes on.
      if [ -z "$_hp_a" ]; then
        echo "hooks-path — no trusted copy yet · run check-wiring.sh --fix in the primary tree" >&2
