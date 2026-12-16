@@ -4423,6 +4423,11 @@
       "file": "tools/runtime/lifecycle_fixture.py"
     },
     {
+      "id": "build_limit_payload",
+      "kind": "function",
+      "file": "tools/unattended/stall-recorder.test.sh"
+    },
+    {
       "id": "build_limit_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -7406,6 +7411,11 @@
       "id": "check_byp_refused",
       "kind": "function",
       "file": ".githooks/pre-push.runlog.test.sh"
+    },
+    {
+      "id": "check_cadence_row",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "check_cadence_segment",
@@ -13785,6 +13795,11 @@
     {
       "id": "cmd_check",
       "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "cmd_check",
+      "kind": "function",
       "file": "tools/runtime/grants.py"
     },
     {
@@ -18101,6 +18116,11 @@
       "id": "derive_period",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "derive_period_budget",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
     },
     {
       "id": "derive_phase",
@@ -28003,6 +28023,11 @@
       "file": "tools/policy/policy-mirror.js"
     },
     {
+      "id": "readLimitRecord",
+      "kind": "function",
+      "file": "tools/unattended/stall-recorder.js"
+    },
+    {
       "id": "readLiveSlugs",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
@@ -29223,6 +29248,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "read_cadence_rows",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
       "id": "read_cadence_witness",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
@@ -29396,6 +29426,11 @@
       "id": "read_catalogue_default",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "read_catalogue_keys",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "read_catalogue_row",
@@ -30339,6 +30374,11 @@
     },
     {
       "id": "read_ending",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "read_ending_value",
       "kind": "function",
       "file": "tools/loop/budget.py"
     },
@@ -32168,6 +32208,11 @@
       "file": "tools/runtime/cadence.py"
     },
     {
+      "id": "read_lease_cache_ref",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
+    },
+    {
       "id": "read_lease_class",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -32411,6 +32456,11 @@
       "id": "read_life_requests",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "read_limit_record",
+      "kind": "function",
+      "file": "tools/unattended/stall-recorder.test.sh"
     },
     {
       "id": "read_limits_home",
@@ -33446,6 +33496,16 @@
       "id": "read_pending_rows",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "read_period_ending",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "read_period_key",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
     },
     {
       "id": "read_persisted",
@@ -39818,6 +39878,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "render_cadence_row",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
       "id": "render_capped_value",
       "kind": "function",
       "file": "tools/loop/placement.py"
@@ -45893,7 +45958,27 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "run_cadence",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
       "id": "run_cadence_period",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "run_cadence_plant",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "run_cadence_row",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "run_cadence_tick",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
     },
@@ -48441,6 +48526,11 @@
       "id": "run_kit_verb",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "run_kit_verb",
+      "kind": "function",
+      "file": "tools/runtime/cadence.py"
     },
     {
       "id": "run_kit_verb",

@@ -320,6 +320,64 @@ one line:
 The witness is read before the lease is taken and again after, so two nodes waking together run the
 period once.
 
+### Cadence items: `point.cadence-items`, the tick and the period's budget
+
+A program that runs on a cadence, such as Maintain or the Loop Review, registers as an `[[adapter]]` row
+of `points.toml` at `point.cadence-items`. The owning build adds the row; none ships today.
+
+```toml
+[[adapter]]
+point = "point.cadence-items"
+name = "loop-review"          # the cadence segment of the period lease
+host-key = "maintain.host"    # the policy key naming the host it runs on
+period = "weekly"             # daily or weekly
+run = ["python", "loop_review.py"]
+events = []
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+```
+
+`python cadence.py --check`, from the runtime kit's folder, checks every row. It refuses a `host-key` the
+policy catalogue has no row for, a `period` other than `daily` or `weekly`, a `run` that is not a
+non-empty argv list, and a `name` the lease grammar refuses. It prints one `· refused ·` line per refused
+row and exits 1. Otherwise it prints `cadence — <n> item(s) registered` and exits 0. An empty point prints
+`cadence — 0 item(s) registered · unarmed` and exits 2, so it never reads as a pass.
+
+**The tick.** The node tick, `resume-tick.sh`, runs `python cadence.py tick` once after its supervisors.
+For each row, in file order, the tick:
+
+1. reads the row's host key through `policy.py get`, and asks `hosts.py ready` about that host;
+2. keys the period, then reads the period's lease;
+3. reads the period's budget, and while it is open, runs the program as `cadence.py run` does.
+
+A row that cannot go ahead prints one line and runs nothing: `cadence — <name> · <key> refused`,
+`cadence — <name> · host <host> not ready`, or `· not read · <why>` when the remote does not answer.
+`resume-tick.sh --dry-run` passes `--dry-run` on: each row prints its decision with ` (dry-run)` and no
+lease is taken. `--now <UTC instant>` keys the periods at that instant instead of now.
+
+**The period's budget.** Each period has its own rework budget. The total is the base of
+`flow.rework-budget`: 4 under the default `4+2`, since a period has no units. The spend is the number of
+`released` records on the period lease's chain, one for each run that failed. Nothing is typed beside the
+chain. A wake that finds the lease held, or the remote silent, writes no record and spends nothing.
+`python budget.py state --key run/<cadence>/<period>`, from the loop kit's folder, prints
+`open <spent>/<total>` or `exhausted <spent>/<total>`.
+
+**The two endings.** An exhausted period ends as `flow.on-exhausted` says, read by
+`budget.py ending --key run/<cadence>/<period>`:
+
+- `best-effort-ending`, the default, and `close-incomplete` both end the period: the tick takes the lease
+  and releases it `--as aborted`, printing `cadence — <name> <period> · budget spent 4/4 · ending
+  close-incomplete`. Later wakes print `· ended aborted` and run nothing.
+- `park-for-owner` writes nothing. Each wake prints `cadence — <name> <period> · parked · budget spent
+  4/4` until the next period begins with a fresh budget, or you end the period yourself with
+  `unattended.sh --lease acquire run <name> <period>` and then `--lease release run <name> <period>
+  --as aborted`.
+
+A program that fails every time spends a daily period in five wakes, about fifty minutes on the
+ten-minute tick, and runs again the next period.
+
 ## The transport points: lease stores, doorbells and offer sources
 
 Three more points in `points.toml` say how coordination travels between nodes:

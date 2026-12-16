@@ -287,3 +287,12 @@ grant = { service = "local", scopes = [], secret = "anonymous" }
 name = "point.notification-adapters"
 purpose = "a channel an owner item is pushed through while no owner session is open"
 contract = "an adapter row declares run, an argv taking the item's text on stdin, beside its grant (TOOL-dWellOiledMachine-17); the text is secret-scanned under adapter before any row sees it (TOOL-dWellOiledMachine-48 S7)"
+
+# The cadence items (TOOL-dWellOiledMachine-59 S1, S2): a program registered with its host key, its period, its argv
+# and its events, run once per period by `python cadence.py tick` at the node tick, under the period's own rework
+# budget. `python cadence.py --check` grades each row through `check_cadence_row`. No item ships: each program's
+# owning build registers its row here.
+[[point]]
+name = "point.cadence-items"
+purpose = "a program with its host key, its period, its lease and its events"
+contract = "an [[adapter]] row carries host-key, period, run and events (TOOL-dWellOiledMachine-59 S1)"

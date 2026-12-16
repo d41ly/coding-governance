@@ -14,7 +14,8 @@
 # it `--liveness` about every run whose lease names a session, and on `STALE` kills the recorded
 # pid's tree, appends an attempt line and launches the session resumed DETACHED with a payload that
 # forbids re-parking, its argv the runtime kit's `build_act_launch` builds (TOOL-dWellOiledMachine-6
-# S11). Then it starts the supervisor of each build lease this node holds (S2, below), and claims the
+# S11). Then it starts the supervisor of each build lease this node holds (S2, below), runs each cadence item
+# once per period (TOOL-dWellOiledMachine-59, THE CADENCE ITEMS below), and claims the
 # first row the runtime kit's pick lists for this node (TOOL-dWellOiledMachine-54, THE PICK below). Everything it
 # decides from is `--liveness`'s output: it never
 # re-derives `stale`, `pid-alive` or the terminal predicate, because a second spelling of any of
@@ -779,6 +780,20 @@ run_waits() {
   return 0
 }
 
+# THE CADENCE ITEMS (TOOL-dWellOiledMachine-59 S6), once per tick after the worktree scan and the supervisors:
+# the runtime kit's `cadence.py tick`, run in the root, runs each item registered at `point.cadence-items` once
+# per period under its own rework budget, one `cadence —` line per item. `--dry-run` passes on, so the tick
+# prints each item's decision and takes no lease. A miss or a non-zero exit prints ONE line on stderr and leaves
+# the tick's exit as it was, as the waits' does.
+run_cadence() {
+  local rc
+  resolve_runtime_kit cadence.py || { echo "resume-tick: cadence — not run · $RK_WHY" >&2; return 0; }
+  if [ "$DRY_RUN" = 1 ]; then (cd "$ROOT" && "$RK_PY" "$RK_DIR/cadence.py" tick --dry-run </dev/null); rc=$?
+  else (cd "$ROOT" && "$RK_PY" "$RK_DIR/cadence.py" tick </dev/null); rc=$?; fi
+  [ "$rc" = 0 ] || echo "resume-tick: cadence — tick exited $rc; the tick's exit is unchanged" >&2
+  return 0
+}
+
 # THE SUPERVISORS (TOOL-dWellOiledMachine-6 S2, S3, S6), once per tick after the worktree scan: for
 # each build lease `--claims` lists (a row whose name holds no `/`) whose fleet tag is this node's,
 # the library's `resolve_fleet_tag`, and whose status is `live` or `held`, a pid file
@@ -1041,6 +1056,7 @@ scan_worktrees
 run_owner_items
 run_waits
 run_supervisors
+run_cadence
 run_pick
 run_journal_prune
 exit 0

@@ -242,7 +242,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice](spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md) | 55 | 2 | CLOSED | rev-8 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-81 — the stall line's reset read from the transcript's measured limit record, never from an unmeasured payload field](spec/2026-10-27-spec-TOOL-dWellOiledMachine-81.md) | 55 | 2 | CLOSED | rev-6 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-59 — a cadence run's own rework budget on its period lease, the cadence-items point, and the tick that runs them](spec/2026-10-26-spec-TOOL-dWellOiledMachine-59.md) | 56 | 2 | INPROGRESS | rev-4 | 2026-12-14 |
-| [TOOL-dWellOiledMachine-91 — the stall reset taken only from a limit record that is this session's, recent and still in force](spec/2026-10-27-spec-TOOL-dWellOiledMachine-91.md) | 56 | 2 | DEFERRED | rev-5 | 2026-12-16 |
+| [TOOL-dWellOiledMachine-91 — the stall reset taken only from a limit record that is this session's, recent and still in force](spec/2026-10-27-spec-TOOL-dWellOiledMachine-91.md) | 56 | 2 | CLOSED | rev-5 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-44 — the memory-mirror point: a stand-in adapter fed from the change feed, four reads that consult it, and every verdict computed locally](spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md) | 57 | 2 | DEFERRED | rev-7 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-29 — the measured `browser` row and the `visual.capture` command adapter: a pinned tree served, the cache busted, the viewports taken, screenshots kept by hash after the scan](spec/2026-10-26-spec-TOOL-dWellOiledMachine-29.md) | 58 | 2 | DEFERRED | rev-3 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-26 — the `step —` announcement before each act while attended, and once when attendance begins, rendered from `next` and the item's declaration](spec/2026-10-26-spec-TOOL-dWellOiledMachine-26.md) | 59 | 2 | DEFERRED | rev-7 | 2026-12-14 |
@@ -296,7 +296,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 723 bound to this build, across 4 record folder(s).
+Records: 725 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -471,7 +471,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 | disposition | `2026-12-04-build-TOOL-dWellOiledMachine-48-disposition-2.md`, `2026-12-04-build-TOOL-dWellOiledMachine-32-disposition-1.md` |
 | widen | `2026-12-16-build-TOOL-dWellOiledMachine-990-widen-50.md`, `2026-12-16-build-TOOL-dWellOiledMachine-990-widen-49.md` and 51 more under build/ |
 | research | `2026-12-15-build-TOOL-dWellOiledMachine-46-progress-replay.md`, `2026-12-05-build-TOOL-dWellOiledMachine-22-purpose-review.md` and 10 more under build/ |
-| logs | `2026-12-06-build-TOOL-dWellOiledMachine-990-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-984-acceptance-ledger.md` and 93 more under build/ |
+| logs | `2026-12-16-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md`, `2026-12-06-build-TOOL-dWellOiledMachine-990-acceptance-ledger.md` and 95 more under build/ |
 | open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/dWellOiledMachine/card` |
 <!-- /gen:build-routes -->

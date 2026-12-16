@@ -920,3 +920,13 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T02:08:05Z draw · re-dispatch · TOOL-dWellOiledMachine-81 · 120/258 · 20261216T020805Z-1fc88a
 
 2026-12-16T02:08:05Z dispatch · item 04fbe8cb TOOL-dWellOiledMachine-81 · reason memory/builds/dWellOiledMachine/README.md tools/runtime/fixtures/stall/limit-transcript.jsonl tools/runtime/kit.toml tools/runtime/limits_fixture.py tools/runtime/supervise.py tools/unattended/stall-recorder.js tools/unattended/stall-recorder.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-81-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-81.md memory/map/generated/symbols.json
+
+2026-12-16T02:46:40Z fix-pass · item TOOL-dWellOiledMachine-24 · reason reds 0 · CONVERGED
+
+2026-12-16T02:59:34Z dispatch · item e7f05f83 TOOL-dWellOiledMachine-59 · reason help/runtime.md memory/builds/dWellOiledMachine/README.md tools/loop/budget.py tools/runtime/cadence.py tools/runtime/points.toml tools/unattended/resume-tick.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-59-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-59.md memory/map/generated/symbols.json
+
+2026-12-16T03:12:23Z brief · item TOOL-dWellOiledMachine-59 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-16T03:22:27Z dispatch · item c2b88904 TOOL-dWellOiledMachine-91 · reason memory/map/generated/symbols.json tools/runtime/fixtures/stall/limit-transcript.jsonl tools/runtime/supervise.py tools/unattended/stall-recorder.js tools/unattended/stall-recorder.test.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-91-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-91.md memory/map/generated/symbols.json
+
+2026-12-16T03:23:52Z brief · item TOOL-dWellOiledMachine-91 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

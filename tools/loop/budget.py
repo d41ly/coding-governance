@@ -8,6 +8,8 @@
     python budget.py ending --build <slug> [--explain] [--any-state]
     python budget.py origin --build <slug>
     python budget.py state --build <slug>
+    python budget.py state --key run/<cadence>/<period>
+    python budget.py ending --key run/<cadence>/<period>
     python budget.py --fixture --plant <case>
     python budget.py --selftest
 
@@ -77,6 +79,16 @@ opened by a `\\x01` byte, and `read_request_rows` counts the `draw · <cause> ·
 lines of the messages whose header is `gov-request <key>`, a typed figure ignored, a malformed one
 named on stderr and never counted. `derive_request_draw` answers the next row and writes nothing.
 
+A CADENCE PERIOD'S BUDGET (TOOL-dWellOiledMachine-59 S4). The key `run/<cadence>/<period>` names a period
+lease, `refs/gov/leases/run/<cadence>/<period>`. `derive_period_budget` answers its total, the base of
+`flow.rework-budget`, and its spend, the `released` records on that lease's first-parent chain as the
+clone's lease cache holds it, the namespace read off the unattended driver's `LEASE_CACHE` line: each is a
+lap that ran its program and ended without the period's witness, derived and never typed. A wake refused
+for a live holder or an unanswering remote writes no record, so contention draws nothing, and a chain the
+cache lacks reads as no laps. `state --key` prints `open <spent>/<total>` or `exhausted <spent>/<total>`;
+`ending --key` prints `loop: budget · ending · <ending|none> · <that state>`, the ending `derive_ending`'s
+with no units where the period is exhausted, so `best-effort-ending` answers `close-incomplete`.
+
 THE ENDING (TOOL-dDeclaredLoop-31). `derive_ending(value, units)` answers the ending a spent budget takes
 under `flow.on-exhausted`'s `value`, `units` each unit's status: `park-for-owner` and `close-incomplete`
 answer themselves; `best-effort-ending`, the default, answers `land-green` where every unit not `WONTDO`
@@ -121,7 +133,8 @@ host temp directory, runs the case and prints `held` or `MISSED`; `--selftest` r
 WHAT THIS DOES NOT CHECK: two racing draws, which are two rows; a row typed by hand with a right
 ordinal; two distinct draws minting one id, in one second with the same 24 random bits, which count
 as one; two byte-identical rows written before the id, which a union merge of the record keeps once;
-the `research` cause's site on a build, which no writer reaches yet; and that a request's draw names
+the `research` cause's site on a build, which no writer reaches yet; a period's `released` record written
+with no lap run, a hand-over after an unread parent or an offer, which counts as a lap; and that a request's draw names
 the lap its caller made, the cause and item being the caller's word.
 """
 import argparse
@@ -187,6 +200,10 @@ ROTATED = "RUN.*.md"
 REQUEST_ROW = re.compile(r"draw · (\S+) · (\S+) · (\d+)/(\d+)")
 REQUEST_HEADER = "gov-request"
 REQUEST_SEP = "\x01"
+#: A cadence period's budget key (TOOL-dWellOiledMachine-59 S4), its cadence the lease grammar's segment, and
+#: the unattended driver's line naming where a clone caches the remote's lease tips.
+PERIOD_KEY = re.compile(r"run/([a-z0-9][a-z0-9-]*)/([A-Za-z0-9][A-Za-z0-9-]*)")
+LEASE_CACHE_LINE = re.compile(r'^LEASE_CACHE="([^"]+)"', re.M)
 #: The item a pre-claim plant's slug retry draws on, the claiming item's own tag.
 CLAIM_ITEM = "item.entry.claim"
 PLANTS = {"mint-each-lap": "frozen at two units, a unit minted and fix-pass drawn on each lap, nine laps",
@@ -425,9 +442,45 @@ def derive_patch_origin(build, root, moves=None):
     return parents[0]
 
 
+def read_lease_cache_ref(tail):
+    """`<cache>/<tail>`, the clone's copy of the remote's lease `refs/gov/leases/<tail>`: the cache namespace
+    is the unattended kit's own `LEASE_CACHE` line, read from its driver rather than spelled twice.
+    LookupError where the kit does not resolve; ValueError where its driver declares no cache."""
+    sh = resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
+    hit = LEASE_CACHE_LINE.search(sh.read_text(encoding="utf-8"))
+    if not hit:
+        raise ValueError("unattended.sh declares no LEASE_CACHE, so no period lease is read")
+    return "%s/%s" % (hit.group(1), tail)
+
+
+def derive_period_budget(cadence, period, root="."):
+    """`(spent, total)` of one cadence period (TOOL-dWellOiledMachine-59 S4): `total` the base of
+    `flow.rework-budget`, a period having no units; `spent` the `released` records on the first-parent
+    chain of the period lease in the clone's cache, each a lap that ran and ended unwitnessed. A chain the
+    cache lacks reads as no laps; contention writes no record and so draws nothing."""
+    base, _per, _routes = read_budget_value(root)
+    rc, out = read_git(root, "log", "--first-parent", "--format=%x01%B",
+                       read_lease_cache_ref("run/%s/%s" % (cadence, period)), "--")
+    laps = [m for m in out.split("\x01") if "\nstatus: released\n" in "\n%s\n" % m.replace("\r", "")]
+    return (len(laps) if rc == 0 else 0), base
+
+
+def read_period_key(key):
+    """`(cadence, period)` of the key `run/<cadence>/<period>`; ValueError on any other shape."""
+    hit = PERIOD_KEY.fullmatch(key)
+    if not hit:
+        raise ValueError("the key %r is not run/<cadence>/<period>" % key)
+    return hit.group(1), hit.group(2)
+
+
 def budget_state(build, root=".", held=None):
     """`open <spent>/<total>`, `spent`, or `unfrozen <spent>/<total>` where no freeze row is held; `held`,
-    what `read_budget_rows` answered where the caller read it, else a fresh read."""
+    what `read_budget_rows` answered where the caller read it, else a fresh read. A cadence period's key,
+    `run/<cadence>/<period>`, answers `open <spent>/<total>` or `exhausted <spent>/<total>` from
+    `derive_period_budget` (TOOL-dWellOiledMachine-59 S4)."""
+    if build.startswith("run/"):
+        spent, total = derive_period_budget(*read_period_key(build), root=root)
+        return "%s %d/%d" % ("exhausted" if spent >= total else "open", spent, total)
     held = read_budget_rows(build, root) if held is None else held
     if held["spent"] >= held["total"]:
         return "spent"
@@ -478,6 +531,24 @@ def derive_ending(value, units):
     return "descope" if CLOSED in counted else "close-incomplete"
 
 
+def read_ending_value(root):
+    """`flow.on-exhausted` at HEAD of `root`; ValueError naming the key on a policy refusal."""
+    policy, _guard = read_policy_kit()
+    try:
+        return policy.resolve(ENDING_KEY, str(root), "HEAD").value
+    except policy.Refusal as e:
+        raise ValueError("%s does not resolve at HEAD: %s" % (ENDING_KEY, e)) from None
+
+
+def read_period_ending(key, root):
+    """The ending line of the cadence period `key`: `loop: budget · ending · <ending|none> · <open|exhausted>
+    <spent>/<total>`, the ending `derive_ending`'s with no units where the period is exhausted, so
+    `best-effort-ending` and `close-incomplete` answer `close-incomplete` (TOOL-dWellOiledMachine-59 S5)."""
+    state = budget_state(key, root)
+    ending = derive_ending(read_ending_value(root), {}) if state.startswith("exhausted ") else "none"
+    return "%s: budget · ending · %s · %s" % (SAY, ending, state)
+
+
 def read_ending(build, root, held=None, any_state=False):
     """The ending line of `build` at HEAD of `root`: `loop: budget · ending · <ending|none> · <state word>
     <spent>/<total> · open <ids|none> · disposed <word|unrecorded>`; `held`, what `read_budget_rows`
@@ -487,11 +558,7 @@ def read_ending(build, root, held=None, any_state=False):
     root = pathlib.Path(root)
     held = read_budget_rows(build, root) if held is None else held
     state = budget_state(build, root, held).split(" ", 1)[0]
-    policy, _guard = read_policy_kit()
-    try:
-        value = policy.resolve(ENDING_KEY, str(root), "HEAD").value
-    except policy.Refusal as e:
-        raise ValueError("%s does not resolve at HEAD: %s" % (ENDING_KEY, e)) from None
+    value = read_ending_value(root)
     units = dict(read_build_specs(build, root))
     ending = derive_ending(value, units) if any_state or state == "spent" else "none"
     opened = [uid for uid, status in units.items() if status not in (CLOSED, WONTDO)]
@@ -1971,17 +2038,31 @@ def main(argv):
             print("%s: budget · origin · %s" % (SAY, derive_patch_origin(ap.parse_args(argv[1:]).build, root) or "none"))
             return 0
         if argv[:1] == ["state"]:   # KICK-dKeptSession-26 S6: the one line the card's `budget —` prints
-            ap = argparse.ArgumentParser(prog="budget.py state", description="the state of a build's rework budget")
-            ap.add_argument("--build", required=True)
-            print(budget_state(ap.parse_args(argv[1:]).build, root))
+            ap = argparse.ArgumentParser(prog="budget.py state", description="the state of a build's rework budget, "
+                                                                             "or of a cadence period's")
+            who = ap.add_mutually_exclusive_group(required=True)
+            who.add_argument("--build")
+            who.add_argument("--key", help="run/<cadence>/<period>, TOOL-dWellOiledMachine-59 S4")
+            args = ap.parse_args(argv[1:])
+            if args.key is not None:
+                read_period_key(args.key)   # the shape refused before any read
+            print(budget_state(args.build or args.key, root))
             return 0
         if argv[:1] == ["ending"]:
             ap = argparse.ArgumentParser(prog="budget.py ending", description="the ending a spent budget takes")
-            ap.add_argument("--build", required=True)
+            who = ap.add_mutually_exclusive_group(required=True)
+            who.add_argument("--build")
+            who.add_argument("--key", help="run/<cadence>/<period>, TOOL-dWellOiledMachine-59 S5")
             ap.add_argument("--explain", action="store_true")
             ap.add_argument("--any-state", action="store_true",
                             help="the ending flow.on-exhausted derives whatever the budget's state")
             args = ap.parse_args(argv[1:])
+            if args.key is not None:
+                if args.explain or args.any_state:
+                    raise ValueError("--explain and --any-state read a build's budget, and a period key takes neither")
+                read_period_key(args.key)
+                print(read_period_ending(args.key, root))
+                return 0
             said = []
             if args.explain:   # TOOL-dDeclaredLoop-75 S2, S7: the root, its source, and what was read
                 said.append("%s: budget · root %s · from %s" % ((SAY,) + resolve_memory_root_source(root)))
@@ -1999,7 +2080,7 @@ def main(argv):
     except (ValueError, OSError) as e:
         print("%s: budget · refused · %s" % (SAY, e))
         return 2
-    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] [--any-state] | origin --build <slug> | state --build <slug> | --fixture --plant <%s> "
+    print("usage: python budget.py draw --build <slug> | --request <key> --rows <file> | --request-text <file> --rows <file> --cause <%s> --item <item> | value | target --build <slug> --item <item> | ending --build <slug> [--explain] [--any-state] | ending --key run/<cadence>/<period> | origin --build <slug> | state --build <slug> | state --key run/<cadence>/<period> | --fixture --plant <%s> "
           "| --selftest" % ("|".join(CAUSES), "|".join(PLANTS)), file=sys.stderr)
     return 2
 
