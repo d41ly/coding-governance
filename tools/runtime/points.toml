@@ -288,6 +288,23 @@ name = "point.notification-adapters"
 purpose = "a channel an owner item is pushed through while no owner session is open"
 contract = "an adapter row declares run, an argv taking the item's text on stdin, beside its grant (TOOL-dWellOiledMachine-17); the text is secret-scanned under adapter before any row sees it (TOOL-dWellOiledMachine-48 S7)"
 
+# The memory mirror (TOOL-dWellOiledMachine-44 S1, S3): a store other nodes read before they fetch, fed from the
+# change feed by `mirror.py relay`; `memory.mirror` names a row here. `run` is the adapter's argv, a leading
+# `python` read as mirror.py's own interpreter and a bare file resolved beside this registry.
+[[point]]
+name = "point.memory-mirrors"
+purpose = "a backend that receives the change feed in real time and answers other nodes' reads, git staying the store of record"
+contract = "an [[adapter]] row's run argv reads one JSON request per line on stdin and writes one JSON answer per line, for put, get, scan, dump and reset (TOOL-dWellOiledMachine-44 S1)"
+
+[[adapter]]
+point = "point.memory-mirrors"
+name = "stand-in"
+run = ["python", "mirror_standin.py"]
+tenancy = "shared"
+retention = "forever"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
 # The cadence items (TOOL-dWellOiledMachine-59 S1, S2): a program registered with its host key, its period, its argv
 # and its events, run once per period by `python cadence.py tick` at the node tick, under the period's own rework
 # budget. `python cadence.py --check` grades each row through `check_cadence_row`. No item ships: each program's

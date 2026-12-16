@@ -794,6 +794,19 @@ run_cadence() {
   return 0
 }
 
+# THE MEMORY MIRROR'S CATCH-UP (TOOL-dWellOiledMachine-44 S5), once per tick: the runtime kit's `mirror.py relay`,
+# run in the root, sends every feed event a crashed or busy relay left unsent, and under `memory.mirror = none`
+# removes the relay file the feed's appenders start. `--dry-run` sends nothing, so it skips it. A miss or a
+# non-zero exit prints ONE line on stderr and leaves the tick's exit as it was.
+run_mirror_catchup() {
+  local rc
+  [ "$DRY_RUN" = 1 ] && return 0
+  resolve_runtime_kit mirror.py || { echo "resume-tick: mirror — not relayed · $RK_WHY" >&2; return 0; }
+  (cd "$ROOT" && "$RK_PY" "$RK_DIR/mirror.py" relay </dev/null); rc=$?
+  [ "$rc" = 0 ] || echo "resume-tick: mirror — relay exited $rc; the tick's exit is unchanged" >&2
+  return 0
+}
+
 # THE SUPERVISORS (TOOL-dWellOiledMachine-6 S2, S3, S6), once per tick after the worktree scan: for
 # each build lease `--claims` lists (a row whose name holds no `/`) whose fleet tag is this node's,
 # the library's `resolve_fleet_tag`, and whose status is `live` or `held`, a pid file
@@ -1057,6 +1070,7 @@ run_owner_items
 run_waits
 run_supervisors
 run_cadence
+run_mirror_catchup
 run_pick
 run_journal_prune
 exit 0

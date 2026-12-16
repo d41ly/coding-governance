@@ -416,8 +416,43 @@ def scan_question(con, rows, question, terms, smap) -> list[dict]:
     return out
 
 
+MIRROR_BOUND = 15   # seconds the mirror's scan may take, its adapter bounded inside at 5 (TOOL-dWellOiledMachine-44)
+
+
+def read_mirror_records(root, prefix: str) -> list[dict] | None:
+    """TOOL-dWellOiledMachine-44 S6: the runtime kit's `mirror.py scan <prefix>`, run as a bounded subprocess,
+    each held record whose commit this clone lacks as `{path, commit, blob, text}`; None where the mirror
+    answers nothing, its why printed as one ` · mirror absent (<why>)` line on stderr."""
+    import base64
+    import json
+    why = ""
+    try:
+        tool = resolve_kit_dir("runtime", "mirror.py", KIT) / "mirror.py"
+        p = subprocess.run([sys.executable, str(tool), "scan", prefix], cwd=str(root), capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=MIRROR_BOUND,
+                           stdin=subprocess.DEVNULL)
+        if p.returncode == 0:
+            out = []
+            for ln in p.stdout.splitlines():
+                e = json.loads(ln)
+                text = base64.b64decode(e.get("bytes") or "").decode("utf-8", "replace").replace("\r\n", "\n")
+                out.append({"path": e["path"], "commit": e["commit"], "blob": e.get("blob") or "", "text": text})
+            return out
+        why = p.stdout.strip().removeprefix("mirror absent (").removesuffix(")") or f"mirror.py scan exited {p.returncode}"
+    except LookupError as exc:
+        why = str(exc)
+    except subprocess.TimeoutExpired:
+        why = f"no answer within {MIRROR_BOUND}s"
+    except (OSError, ValueError, KeyError) as exc:
+        why = f"{type(exc).__name__}: {exc}"
+    print(f"record — mirror read · mirror absent ({why})", file=sys.stderr)
+    return None
+
+
 def run_find(root, question=None, terms=None, **filters) -> list[str]:
-    """S3's lines: at most FIND_CAP record rows, then the total line where more match."""
+    """S3's lines: at most FIND_CAP record rows, then the total line where more match. With `--build` and no
+    question, each record the mirror holds under that build's folder and the index lacks is one more row,
+    marked `via mirror` (TOOL-dWellOiledMachine-44 S6)."""
     if question:
         con, ctx, tree, _ti, smap = load_served(root)
     else:
@@ -427,14 +462,23 @@ def run_find(root, question=None, terms=None, **filters) -> list[str]:
         if question:
             rows = scan_question(con, rows, question, terms, smap)
         else:
-            rows = sorted((r for r in rows if not check_superseded(r["key"], smap)),
-                          key=lambda r: (r["build"], r["key"], r["path"], r["line"]))
+            rows = [r for r in rows if not check_superseded(r["key"], smap)]
+            if filters.get("build"):
+                held = {(r["path"], r["blob"]) for r in rows}
+                for m in read_mirror_records(root, f"{ctx['memory_root']}/builds/{filters['build']}/") or []:
+                    if (m["path"], m["blob"]) not in held:
+                        rows.append({"key": pathlib.PurePosixPath(m["path"]).stem, "kind": "", "build": filters["build"],
+                                     "path": m["path"], "line": 1, "size": len(m["text"].encode("utf-8"))})
+            rows.sort(key=lambda r: (r["build"], r["key"], r["path"], r["line"]))
         shown = rows[:FIND_CAP]
-        texts = read_view_texts(root, con, tree, shown)
+        texts = read_view_texts(root, con, tree, [r for r in shown if "size" not in r])
     finally:
         con.close()
     lines = []
     for r in shown:
+        if "size" in r:   # a mirror row: its bytes are the answer's
+            lines.append(f"{r['key']} · - · {r['build']} · {r['size']} · {r['path']}:1 · via mirror")
+            continue
         size = len(derive_slice(texts[(r["path"], r["blob"])], r["line"], r["end_line"]).encode("utf-8"))
         lines.append(f"{r['key']} · {r['kind'] or '-'} · {r['build'] or '-'} · {size} · {r['path']}:{r['line']}")
     if len(rows) > FIND_CAP:
@@ -483,7 +527,13 @@ def read_section(root, address: str) -> dict:
                       key=lambda r: (not spec_re.match(r["path"]), r["path"], r["line"]))
         if blob is None:
             if not rows:
-                raise FindError(f"key {key} names no record of the served view")
+                # TOOL-dWellOiledMachine-44 S6: a record another node landed, held by the mirror, before the raise
+                hit = next((m for m in read_mirror_records(root, f"{ctx['memory_root']}/") or []
+                            if pathlib.PurePosixPath(m["path"]).stem == key), None)
+                if hit is None or tag:
+                    raise FindError(f"key {key} names no record of the served view")
+                return {"key": key, "tag": None, "path": hit["path"], "line": 1, "end_line": 1, "blob": hit["blob"],
+                        "text": f"{hit['text'].rstrip(chr(10))}\n· via mirror {hit['path']}@{hit['commit'][:8]}"}
             rec, secs = rows[0], []
             for cand in rows:
                 held = [(t, line, end) for t, _p, line, _b, end, _x in con.execute(

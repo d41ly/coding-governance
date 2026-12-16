@@ -2531,3 +2531,55 @@ mv "$(git rev-parse --git-common-dir)/runlog/health.v0.log" "$(git rev-parse --g
 
 Reverse it only together with the change that made the move: while that change is in place, the next bar
 run moves the file again.
+
+## The memory mirror: `memory.mirror` and `point.memory-mirrors`
+
+Nodes building one repository at once see each other's records only after a fetch. A memory mirror is a store
+every node writes its change feed to as it happens, so another node can read a mail message, a published card
+or a landed record before it fetches. Git stays the store of record: a node uses a mirror's answer only where
+its own clone lacks that answer's commit, and no verdict ever reads the mirror.
+
+**`memory.mirror`** names the mirror. `none`, the default, turns it off: nothing is sent and no read asks it.
+Any other value must be an adapter registered at the point `point.memory-mirrors` in the runtime kit's
+`points.toml`; the policy kit refuses a name no adapter row registers. One adapter ships, `stand-in`, a local
+store for testing and for a hosted adapter to conform to:
+
+```toml
+[memory]
+mirror = "stand-in"
+```
+
+**The adapter protocol.** An adapter row's `run` is an argv that reads one JSON request per line on stdin and
+writes one JSON answer per line, for five verbs: `put` (one change-feed event and its payload: the commit
+message for a `refs/gov/*` event, or the record's `path` and base64 `bytes` for a record event), `get <ref
+prefix>`, `scan <path prefix>`, `dump` and `reset`. The stand-in keeps its store in the directory
+`GOV_MIRROR_DIR` names, else `<git common dir>/gov/mirror-standin/`; two clones pointed at one directory share
+it, as two nodes share a hosted store.
+
+**Sending.** `python mirror.py relay` sends every feed event after the last one it sent. Once it has run under
+a registered mirror it records itself in `<git common dir>/gov/mirror.relay`, and from then on every feed append
+starts it at once, so a mail post, a card publish or a landing reaches the mirror without waiting. The node
+tick runs it once more each tick, to catch up after a crash. Each payload is secret-scanned first: one holding a
+token-shaped value is never sent, and the relay prints `mirror — withheld · <ref or path> · token-shape`.
+
+**The four reads that consult it**, each only for what your clone lacks:
+
+- `gov_record.py show <id>`: a record your index does not know, printed with a last line
+  `· via mirror <path>@<commit8>`;
+- `gov_record.py find --build <slug>`: one more row per record the mirror holds under that build, ending
+  `· via mirror`, inside the 40-row cap;
+- `unattended.sh --mail notice <slug>`: each message addressed to the build, shown as
+  `<id> (via mirror: <subject>)`;
+- `manifest-check.sh --card --lookup --build <slug> --session <sid>`: a card published elsewhere, its line
+  reading `read the mirror · via mirror`.
+
+When the mirror is `none`, or its adapter cannot start, fails or takes more than 5 seconds, each read prints
+what your clone holds and one ` · mirror absent (<why>)` line on stderr.
+
+**What never reads it.** `next.py`, `--plan`, `--status`, `--claims`, every gate and every transition answer
+from git alone. `python mirror.py --check-readers` reds any other file that reads the mirror.
+
+**Checking and repairing the store.** `python mirror.py check` compares the store with your feed, printing
+`missing` or `extra` per ref and commit or per record path, and exits 1 on any difference. `python mirror.py
+rebuild` empties the store and sends the whole feed again. To see each acceptance case run, use
+`python mirror.py --fixture` from the runtime kit's folder.

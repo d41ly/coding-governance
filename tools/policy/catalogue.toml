@@ -1618,7 +1618,7 @@ owner = "dTotalRecall"
 
 [[key]]
 name = "memory.mirror"
-allowed = { type = "enum", of = ["none"], registry = "a registered memory-mirror adapter" }
+allowed = { type = "enum", of = ["none"], registry = "point.memory-mirrors" }
 default = "none"
 owner = "dWellOiledMachine"
 

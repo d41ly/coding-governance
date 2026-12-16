@@ -463,6 +463,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "MirrorAbsent",
+      "kind": "class",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "Misfiled",
       "kind": "class",
       "file": "tools/memory-tree/merge-rows.py"
@@ -1168,6 +1173,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "add_event",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
+    },
+    {
       "id": "add_facts",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -1281,6 +1291,16 @@
       "id": "add_fixture_remote",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "add_fx_card",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "add_fx_mail",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "add_gov_queue",
@@ -4553,6 +4573,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "build_mirror_fixture",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "build_model",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -7818,6 +7843,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_commits_held",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "check_committed",
       "kind": "function",
       "file": "tools/govkit/steps/conf_to_policy.py"
@@ -8693,6 +8723,11 @@
       "file": "tools/playbook/writing_practice.py"
     },
     {
+      "id": "check_fx_absent",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "check_fx_nothing",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -8706,6 +8741,11 @@
       "id": "check_fx_refused",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
+    },
+    {
+      "id": "check_fx_store",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "check_gained_prune_vintage",
@@ -9931,6 +9971,11 @@
       "id": "check_mirror_inputs",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "check_mirror_readers",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "check_mirror_render",
@@ -17633,6 +17678,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "derive_mail_rows",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "derive_main_transcripts",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -17923,6 +17973,11 @@
       "file": "tools/process-monitor/tether.py"
     },
     {
+      "id": "derive_ordered",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
+    },
+    {
       "id": "derive_orient_calls_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -18101,6 +18156,11 @@
       "id": "derive_paths_digest",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "derive_payload",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "derive_peak",
@@ -18551,6 +18611,11 @@
       "id": "derive_record_name",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "derive_record_path",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "derive_record_ref",
@@ -19436,6 +19501,11 @@
       "id": "derive_self_rel",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "derive_sends",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "derive_served_pairs",
@@ -24370,6 +24440,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/next.py"
     },
     {
@@ -26828,6 +26908,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_absent",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "print_agent_lines",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -27201,6 +27286,11 @@
       "id": "print_merge_witness",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "print_mirrored",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "print_mode",
@@ -28396,6 +28486,16 @@
       "id": "read_adapt_mode",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "read_adapter",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "read_adapter_argv",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "read_adapter_rows",
@@ -30543,6 +30643,11 @@
       "file": "tools/lib/python_floor.py"
     },
     {
+      "id": "read_feed",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "read_feed_carriers",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
@@ -30973,6 +31078,11 @@
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
+      "id": "read_fx_dump",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "read_fx_refusal",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
@@ -31151,6 +31261,11 @@
       "id": "read_git_stdout",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_git_text",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "read_gloss",
@@ -32938,9 +33053,34 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "read_mirror_card",
+      "kind": "function",
+      "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
       "id": "read_mirror_literal",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "read_mirror_mail",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_mirror_name",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "read_mirror_records",
+      "kind": "function",
+      "file": "tools/memory-tree/record_find.py"
+    },
+    {
+      "id": "read_mirrored",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "read_missing_landed_facts",
@@ -35543,6 +35683,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_seq",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "read_served_counts",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
@@ -36286,6 +36431,11 @@
       "id": "read_stop_listing",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_store",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
     },
     {
       "id": "read_store_json",
@@ -42563,6 +42713,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "resolve_driver",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "resolve_edge",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -42671,6 +42826,11 @@
       "id": "resolve_git_paths",
       "kind": "function",
       "file": "tools/loop/probe.py"
+    },
+    {
+      "id": "resolve_gov_dir",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "resolve_gov_door",
@@ -44643,6 +44803,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "resolve_repo",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "resolve_repo_fleet_tag",
       "kind": "function",
       "file": "tools/runtime/profile.py"
@@ -44996,6 +45161,11 @@
       "id": "resolve_store",
       "kind": "function",
       "file": "tools/unattended/history_store.py"
+    },
+    {
+      "id": "resolve_store_dir",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
     },
     {
       "id": "resolve_table",
@@ -45626,6 +45796,11 @@
       "id": "run_adapt_plant",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "run_adapter",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_adapter_argv",
@@ -46686,6 +46861,11 @@
       "id": "run_check",
       "kind": "function",
       "file": "tools/run-gates/product_tests.py"
+    },
+    {
+      "id": "run_check",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_check_commands",
@@ -47783,6 +47963,11 @@
       "file": "tools/memory-tree/record_find.py"
     },
     {
+      "id": "run_fx",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "run_fx_card",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -47798,9 +47983,29 @@
       "file": "tools/playbook/pins.py"
     },
     {
+      "id": "run_fx_driver",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "run_fx_git",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
+    },
+    {
+      "id": "run_fx_git",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "run_fx_lookup",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "run_fx_mirror",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_fx_pockets",
@@ -48051,6 +48256,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_git",
@@ -48943,6 +49153,16 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "run_mirror_catchup",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
+    },
+    {
+      "id": "run_mirror_fixture",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "run_mirror_input_parity",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -48956,6 +49176,11 @@
       "id": "run_mirror_landed_parity",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "run_mirror_relay",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_mirror_upgrade",
@@ -49343,6 +49568,11 @@
       "file": "tools/run-gates/verdict_backends.py"
     },
     {
+      "id": "run_plant_absent",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "run_plant_adapters",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -49371,6 +49601,11 @@
       "id": "run_plant_both_ways",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "run_plant_broken",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_plant_builder_as_reviewer",
@@ -49406,6 +49641,11 @@
       "id": "run_plant_credentials",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_plant_cross_node",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_plant_cutoff_blank",
@@ -49583,6 +49823,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_lossy",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "run_plant_merge",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -49711,6 +49956,11 @@
       "id": "run_plant_reconcile_worked",
       "kind": "function",
       "file": "tools/runtime/shape.py"
+    },
+    {
+      "id": "run_plant_record_relay",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_plant_recycled_pid",
@@ -49848,6 +50098,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_token",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "run_plant_torn_claim",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -49916,6 +50171,11 @@
       "id": "run_plant_values",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "run_plant_verdicts",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "run_plant_void_exit",
@@ -50363,6 +50623,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_rebuild",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "run_recommend",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -50491,6 +50756,11 @@
       "id": "run_request",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "run_request",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
     },
     {
       "id": "run_request_arm",
@@ -54071,6 +54341,11 @@
       "id": "set_fold_conf",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "set_fx_mirror",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "set_gen_strip",
@@ -59203,6 +59478,11 @@
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
+      "id": "write_fx_file",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "write_fx_units",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -59843,6 +60123,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "write_lock",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
+    },
+    {
       "id": "write_lock_row",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
@@ -59951,6 +60236,11 @@
       "id": "write_method_entry",
       "kind": "function",
       "file": "tools/loop/probe.py"
+    },
+    {
+      "id": "write_mirror_puts",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
     },
     {
       "id": "write_missing_causes",
@@ -60588,6 +60878,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_relay_lock",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "write_relocated",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"
@@ -60923,6 +61218,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "write_seq",
+      "kind": "function",
+      "file": "tools/runtime/mirror.py"
+    },
+    {
       "id": "write_seq_mint",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -61191,6 +61491,11 @@
       "id": "write_stop_row",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_store",
+      "kind": "function",
+      "file": "tools/runtime/mirror_standin.py"
     },
     {
       "id": "write_su_aborted",

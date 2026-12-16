@@ -3941,33 +3941,7 @@ read_mailbox() { # who · soft|strict|local · [sent] -> 0 with one TAB row per 
   [ "${#kept[@]}" -gt 0 ] || { rm -rf "$d"; return 0; }
   GIT log --first-parent --source --format='%x01%S%x09%H%n%B' "${kept[@]}" -- >"$d/log" 2>/dev/null \
     || { rm -rf "$d"; echo "mail — not read · git log over the cached mail refs failed"; return 2; }
-  MB_PAIRS="$d/pairs" awk -v pre="refs/gov/remote/" -v mk="${kinds//$'\n'/ }" "$CLAIM_KV_AWK"'
-    function flush(   k, ok, sg) {
-      if (src == "") return
-      ok = (hdr == "gov-mail " v["build"] "/" v["id"])
-      for (k in want) if (!(k in v) || v[k] == "") ok = 0
-      # KICK-dKeptSession-79 S1: an id of twelve lower-case hex digits, a kind of the closed set, and a
-      # build equal to the slug segment of the ref the record sits on
-      split(substr(src, length(pre) + 1), sg, "/")
-      if (length(v["id"]) != 12 || v["id"] ~ /[^0-9a-f]/ || !(v["kind"] in mkind) || v["build"] != sg[2]) ok = 0
-      if (ok) {
-        r = "refs/gov/" substr(src, length(pre) + 1)
-        printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s", v["id"], v["kind"], v["to"], v["build"], v["subject"], v["answers"], r, sha
-        for (k = 1; k <= 5; k++) printf "\t%s", ((O[k] in v) && v[O[k]] != "" ? v[O[k]] : "-")
-        printf "\n"
-        printf "%s\t%s\n", r, sha > ENVIRON["MB_PAIRS"]
-      }
-      src = ""
-    }
-    BEGIN { split("id build to kind subject answers", K, " "); for (j in K) want[K[j]] = rd[K[j]] = 1
-            split("seq after content-key deadline default", O, " "); for (j in O) rd[O[j]] = 1
-            split(mk, M, " "); for (j in M) mkind[M[j]] = 1 }
-    /^\001/ { flush(); split(substr($0, 2), a, "\t"); src = a[1]; sha = a[2]; sub(/\r$/, "", sha); split("", v); st = 0; next }
-    { sub(/\r$/, "")
-      if (st == 0) { hdr = $0; st = 1; next }
-      if (st == 1) { st = ($0 == "" ? 2 : 3); next }
-      if (st == 2) { if ($0 == "") { st = 3; next } read_kv($0, rd, v, 0) } }
-    END { flush() }' "$d/log" >"$d/rows"
+  derive_mail_rows "$d/log" refs/gov/remote/ "${kinds//$'\n'/ }" "$d/pairs" >"$d/rows"
   if [ ! -s "$d/rows" ]; then rm -rf "$d"; return 0; fi
   read_first_seen <"$d/pairs" >"$d/seen"
   while IFS= read -r line; do
@@ -4147,6 +4121,40 @@ derive_mail_answer_outcome() { # slug · id -> answered|defaulted|awaiting on st
 # the selection `sent`, the messages the build <who> wrote, whoever they were addressed to
 # (KICK-dKeptSession-61 S1), passed on to `read_mailbox` beside the mode, `soft` where `--local` is absent.
 # While RUN_CLAIMS is not `on` it prints `mail — off`, exit 0 and no row; a refused read exits 2.
+# THE MAIL PARSE, read_mailbox's (KICK-dKeptSession-79 S1), over a stream of `\001<source ref>\t<commit>` lines each
+# followed by its commit's `%B`: one row per valid `gov-mail` record, its ref the source less <prefix> under
+# `refs/gov/`, and one `ref TAB commit` pair per row to <pairs file>. The mirror's mail read parses its held
+# messages here too (TOOL-dWellOiledMachine-44 S6), so the two readers apply one rule.
+derive_mail_rows() { # stream file · source prefix · kinds, space-joined · pairs file -> rows on stdout
+  MB_PAIRS="$4" awk -v pre="$2" -v mk="$3" "$CLAIM_KV_AWK"'
+    function flush(   k, ok, sg) {
+      if (src == "") return
+      ok = (hdr == "gov-mail " v["build"] "/" v["id"])
+      for (k in want) if (!(k in v) || v[k] == "") ok = 0
+      # KICK-dKeptSession-79 S1: an id of twelve lower-case hex digits, a kind of the closed set, and a
+      # build equal to the slug segment of the ref the record sits on
+      split(substr(src, length(pre) + 1), sg, "/")
+      if (length(v["id"]) != 12 || v["id"] ~ /[^0-9a-f]/ || !(v["kind"] in mkind) || v["build"] != sg[2]) ok = 0
+      if (ok) {
+        r = "refs/gov/" substr(src, length(pre) + 1)
+        printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s", v["id"], v["kind"], v["to"], v["build"], v["subject"], v["answers"], r, sha
+        for (k = 1; k <= 5; k++) printf "\t%s", ((O[k] in v) && v[O[k]] != "" ? v[O[k]] : "-")
+        printf "\n"
+        printf "%s\t%s\n", r, sha > ENVIRON["MB_PAIRS"]
+      }
+      src = ""
+    }
+    BEGIN { split("id build to kind subject answers", K, " "); for (j in K) want[K[j]] = rd[K[j]] = 1
+            split("seq after content-key deadline default", O, " "); for (j in O) rd[O[j]] = 1
+            split(mk, M, " "); for (j in M) mkind[M[j]] = 1 }
+    /^\001/ { flush(); split(substr($0, 2), a, "\t"); src = a[1]; sha = a[2]; sub(/\r$/, "", sha); split("", v); st = 0; next }
+    { sub(/\r$/, "")
+      if (st == 0) { hdr = $0; st = 1; next }
+      if (st == 1) { st = ($0 == "" ? 2 : 3); next }
+      if (st == 2) { if ($0 == "") { st = 3; next } read_kv($0, rd, v, 0) } }
+    END { flush() }' "$1"
+}
+
 print_mailbox() { # who · open 0|1 · ids 0|1 · [soft|local] · [sent] -> 0 read or off, 2 not read
   local rows line st ids=""
   local -a lines=()
@@ -4186,6 +4194,38 @@ write_mail_notice() { # file · notice · fetch-seconds · [id kind to]... -> 0 
   } > "$t" 2>/dev/null && mv -f "$t" "$f" 2>/dev/null && return 0
   rm -f "$t"
   return 1
+}
+
+# THE MIRROR'S MAIL (TOOL-dWellOiledMachine-44 S6): the runtime kit's `mirror.py get refs/gov/mail/`, the held
+# mail events whose commit this clone lacks, parsed by `derive_mail_rows` and kept where `check_mail_addressed`
+# admits `build:<slug>`, leaving out a reply kind and an id a local or held row already holds or answers. The
+# notice adds each as `<id> (via mirror: <subject>)`; where the mirror answers nothing it prints one
+# ` · mirror absent (<why>)` line on stderr, so its own line, which the kickoff engine reads, keeps its bytes.
+read_mirror_mail() { # slug · the local rows -> 0 printing `id TAB subject` per held row; 1 printing why none was read
+  local f rc kinds skip=" "
+  local -a row=()
+  f=$(mktemp -d) || { echo "no scratch directory to hold the mirror's answer"; return 1; }
+  run_runtime_tool mirror.py get refs/gov/mail/ >"$f/log"; rc=$?
+  case "$rc" in
+    0) ;;
+    3) sed -n '1s/^mirror absent (\(.*\))$/\1/p' "$f/log"; rm -rf "$f"; return 1 ;;
+    *) echo "mirror.py get exited $rc, or no runtime kit holding it resolves beside this kit"; rm -rf "$f"; return 1 ;;
+  esac
+  kinds=$(read_mail_kinds) || { echo "$kinds"; rm -rf "$f"; return 1; }
+  derive_mail_rows "$f/log" refs/gov/ "${kinds//$'\n'/ }" /dev/null >"$f/rows"
+  while IFS=$'\t' read -r -a row; do   # the local ids, and every id a local or held row answers
+    [ -z "${row[0]:-}" ] || skip+="${row[0]} "
+  done <<<"${2:-}"
+  while IFS=$'\t' read -r -a row; do
+    [ "${row[5]:-none}" = none ] || skip+="${row[5]} "
+  done < <(printf '%s\n' "${2:-}"; cat "$f/rows")
+  while IFS=$'\t' read -r -a row; do
+    case "${row[1]:-}" in answer|ack) continue ;; esac
+    case "$skip" in *" ${row[0]:-} "*) continue ;; esac
+    check_mail_addressed "${row[2]:-}" "build:$1" || continue
+    printf '%s\t%s\n' "${row[0]}" "${row[4]:-}"
+  done <"$f/rows"
+  rm -rf "$f"
 }
 
 # --mail notice, THE BUILD'S UNREAD MAIL AS `mailbox.notice` SAYS (KICK-dKeptSession-21 S1 to S3, S7, S8).
@@ -4255,6 +4295,14 @@ print_mail_notice() { # slug · item or empty · local 0|1 · ring ref or empty 
         [ "${row[3]:-}" = open ] || continue
         n=$((n + 1)); ids="${ids:+$ids }${row[0]}"; keep+=("${row[0]}" "${row[1]:-}" "${row[2]:-}")
       done
+      if m=$(read_mirror_mail "$slug" "$rows"); then   # TOOL-dWellOiledMachine-44 S6: what this clone lacks
+        while IFS=$'\t' read -r -a row; do
+          [ -n "${row[0]:-}" ] || continue
+          n=$((n + 1)); ids="${ids:+$ids }${row[0]} (via mirror: ${row[1]:-})"
+        done <<<"$m"
+      else
+        printf 'mail — notice for %s · mirror absent (%s)\n' "$slug" "${m%%$'\n'*}" >&2
+      fi
       if [ -n "$why" ]; then
         if m=$(stat -c %Y -- "$st" 2>/dev/null) && [[ $m =~ ^[0-9]+$ ]]; then
           m=$((EPOCHSECONDS - m)); [ "$m" -ge 0 ] || m=0; why=" · local copy ${m}s old ($why)"

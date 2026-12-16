@@ -680,7 +680,7 @@ add_feed_event() {   # ref · commit, or empty for a deletion -> 0 always, the e
   fi
   write_feed_lines "$d" "this write of $ref at $c" derive_feed_row "$ref" "$k" "$t" "$c" || rc=$?
   case "$rc" in
-    0) ;;
+    0) [ ! -f "$d/gov/mirror.relay" ] || { mapfile -t r <"$d/gov/mirror.relay"; [ "${#r[@]}" = 0 ] || ("${r[@]}" </dev/null >/dev/null 2>&1 &); } ;;  # the memory mirror's relay, started detached where one is recorded (TOOL-dWellOiledMachine-44 S5)
     3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so this write of %s at %s is not in the feed\n' "$d" "$ref" "$c" >&2 ;;
     *) printf 'feed: NOTE - %s: the append exited %s\n' "$ref" "$rc" >&2 ;;
   esac
@@ -754,7 +754,7 @@ add_record_events() { # ref · tip -> 0 always; the record events of every commi
   [ "${#c}" = 40 ] || { printf 'feed: NOTE - %s names no commit this clone holds, so no record event of %s was appended\n' "${2:-}" "$ref" >&2; return 0; }
   write_feed_lines "$d" "the record events of $ref to $c" derive_record_rows "$ref" "$c" || rc=$?
   case "$rc" in
-    0) ;;
+    0) [ ! -f "$d/gov/mirror.relay" ] || { mapfile -t r <"$d/gov/mirror.relay"; [ "${#r[@]}" = 0 ] || ("${r[@]}" </dev/null >/dev/null 2>&1 &); } ;;  # the memory mirror's relay, started detached where one is recorded (TOOL-dWellOiledMachine-44 S5)
     3) printf 'feed: NOTE - the feed lock in %s was held for 5s, so the record events of %s to %s are not in the feed\n' "$d" "$ref" "$c" >&2 ;;
     4) printf 'feed: NOTE - git could not walk the records of %s to %s, so no record event was appended\n' "$ref" "$c" >&2 ;;
     *) printf 'feed: NOTE - %s: the record append exited %s\n' "$ref" "$rc" >&2 ;;
@@ -3573,6 +3573,30 @@ derive_card_verdict() { # cached card-ref or empty · the ref's commit or empty 
   if [ -n "$2" ]; then echo re-derived; else echo evidence; fi
 }
 
+# THE MIRROR'S CARD (TOOL-dWellOiledMachine-44 S6): the runtime kit's `mirror.py get refs/gov/builds/<slug>/card`
+# under CARD_FETCH_BOUND, its newest held event whose commit this clone lacks, its message read as the card ref's
+# `%B` is read: every line after the fifth, less the trailing blank lines. Where the mirror answers nothing,
+# MIRROR_WHY says why and the lookup prints it as one ` · mirror absent (<why>)` line on stderr.
+read_mirror_card() { # slug · out file -> 0 the card written, MIRROR_TIP its commit; 1 none, MIRROR_WHY set where the mirror answered nothing
+  local py mp o="$CARD_TMP/mirror.card" rc rec
+  MIRROR_TIP=""; MIRROR_WHY=""
+  py=$(resolve_python 2>/dev/null) || { MIRROR_WHY="no python resolves on this node"; return 1; }
+  mp=$(resolve_kit_file runtime mirror.py); [ -n "$mp" ] || { MIRROR_WHY="no runtime kit holding mirror.py resolves"; return 1; }
+  timeout -k 2 "$CARD_FETCH_BOUND" "$py" "$mp" get "refs/gov/builds/$1/card" </dev/null >"$o" 2>/dev/null; rc=$?   # mirror.py get
+  case "$rc" in
+    0) ;;
+    3) MIRROR_WHY=$(sed -n '1s/^mirror absent (\(.*\))$/\1/p' "$o" | tr -d '\r'); MIRROR_WHY=${MIRROR_WHY:-mirror.py get exited 3}; return 1 ;;
+    124|137) MIRROR_WHY="no answer within ${CARD_FETCH_BOUND}s"; return 1 ;;
+    *) MIRROR_WHY="mirror.py get exited $rc"; return 1 ;;
+  esac
+  rec=$(tr -d '\r' <"$o" | awk 'BEGIN { RS = "\001" } NF { last = $0 } END { printf "%s", last }')
+  [ -n "$rec" ] || return 1
+  MIRROR_TIP=$(printf '%s\n' "$rec" | sed -n '1s/^[^\t]*\t\([0-9a-f]\{40,64\}\)$/\1/p')
+  [ -n "$MIRROR_TIP" ] || { MIRROR_WHY="mirror.py get answered no commit"; return 1; }
+  printf '%s\n' "$rec" | tail -n +2 \
+    | awk 'NR > 5 { l[++n] = $0 } END { while (n > 0 && l[n] == "") n--; for (i = 1; i <= n; i++) print l[i] }' > "$2"
+}
+
 # The lookup (S6): the build card from the first selected store that answers — the ref, the cache
 # while its `# card-ref` equals the ref, the newest record — then re-keyed into the session's card: its
 # own header and the startup cells re-rendered here, and the build card's tail where `write_session_card`'s
@@ -3601,6 +3625,11 @@ resolve_build_card() { # slug -> one card — line; 0 always
           esac
         fi
       fi ;;
+  esac
+  case "$stores" in
+    *" remote-ref "*)
+      if read_mirror_card "$slug" "$from"; then tip=$MIRROR_TIP; verdict=evidence; what="read the mirror · via mirror"
+      elif [ -n "$MIRROR_WHY" ]; then printf 'card — lookup of %s · mirror absent (%s)\n' "$slug" "$MIRROR_WHY" >&2; fi ;;
   esac
   if [ -z "$verdict" ]; then
     case "$stores" in *" local-clone "*) [ -n "$cache" ] && [ -f "$cache" ] && { tail -n +2 "$cache" | tr -d '\r' > "$from"; what="read the cache"; verdict=evidence; } ;; esac
