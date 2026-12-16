@@ -131,6 +131,7 @@ GIT_CLASSES = {"commit": "git-commit", "merge": "git-merge", "push": "git-push"}
 TEST_TAILS = (".test.sh", ".test.py", ".test.js")
 TEST_NAMES = frozenset({"selftest.py", "selftest.sh", "pytest"})
 SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
+WRAP_UP_TOOL = "mcp__ccd_turn__wrap_up"
 TOOL_CLASSES = {"Read": "read", "Grep": "read", "Glob": "read", "LS": "read", "NotebookRead": "read",
                 "Write": "write", "Edit": "edit", "MultiEdit": "edit", "NotebookEdit": "edit",
                 "Workflow": "workflow", "Agent": "agent", "Task": "agent", "CronCreate": "cron",
@@ -658,6 +659,13 @@ def derive_tool_class(name, tool_input) -> tuple:
     Nothing of the input survives but these four. A shell command naming the driver is redacted
     before its tokens are read, so a verb or slug can never carry a value the table recognises.
     """
+    # ponytail: restates ASK_TOOLS.mcp__ccd_turn__wrap_up of tools/unattended/gate-guard.js; two
+    # kits, no shared runtime. A third reader of the rule moves it to one fixture both suites read.
+    if name == WRAP_UP_TOOL:
+        asks = isinstance(tool_input, dict) and (
+            (isinstance(tool_input.get("ask"), str) and tool_input["ask"].strip() != "")
+            or tool_input.get("blocked") is True)
+        return ("ask" if asks else "other"), (), None, None
     if name not in SHELL_TOOLS:
         return TOOL_CLASSES.get(name, "other"), (), None, None
     command = tool_input.get("command") if isinstance(tool_input, dict) else None
