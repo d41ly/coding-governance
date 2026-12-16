@@ -296,15 +296,15 @@ def run_plant_ordering(top):
     run_git(top, "init", "-q")
     ran, threads, lock = [], [], threading.Lock()
 
-    def call(n):
-        def fn():
+    def run_ticket(n):
+        def add_arrival():
             with lock:
                 ran.append(n)
             time.sleep(0.2 if n == 0 else 0.01)
-        run_queued(top, "fx", fn)
+        run_queued(top, "fx", add_arrival)
 
     for n in range(5):
-        th = threading.Thread(target=call, args=(n,))
+        th = threading.Thread(target=run_ticket, args=(n,))
         th.start()
         threads.append(th)
         time.sleep(0.05)   # each ticket is added after the one before it

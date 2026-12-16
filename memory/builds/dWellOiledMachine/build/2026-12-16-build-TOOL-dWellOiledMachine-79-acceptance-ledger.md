@@ -98,3 +98,20 @@ names; the `runtime selftest` budget under `--modules`, unmeasured; the spawn-id
 (`tools/runtime/resume-tick.sh` `date-fmt` 10, `cat-file` 1; `resume-tick.test.sh` `var-pipe` 20;
 `stop-guard.test.sh` `cat-file` 6), each owing a widen record or a drain; the stale `runtime returns block
 parity` comments in `tools/workflows/*.js`, outside this pass's paths.
+
+## Fix pass — the pass legs' three reds over `be73bb1c2..35022dc27`
+
+The main loop's pass legs went red on three legs; this fix pass ran no gate but the naming lexicon.
+
+- `lexicon naming predicates` and `lexicon wiring`, one cause: verb offenders 1482 over the pin of 1480
+  (PINNED 2026-12-16), the two new ones the ordering plant's nested helpers `call` and `fn` in
+  `tools/runtime/commit_queue.py`. Renamed `run_ticket` and `add_arrival`, each `OK` under
+  `lexicon.py --suggest <name> --as py.function`; the pin did not move. Observed: `lexicon.py --offenders`
+  names neither in `commit_queue.py` and counts 1480 verb rows (PINNED 2026-12-16); `commit_queue.py --fixture`
+  reports 2 cases, 0 failed, the ordering plant `ran in order [0, 1, 2, 3, 4]` (PINNED 2026-12-16).
+- `encoding posture`: the env case's `subprocess.run` in `tools/runtime/spike.py` read text IO with no named
+  encoding; it now passes `encoding="utf-8"` as the file's other text-mode calls do, none of which names
+  `errors`. Observed: `spike.py --fixture --case env` reports ok, child keys 15, leaked none (PINNED 2026-12-16).
+  The leg itself is the close's to re-run.
+
+No symbol the map indexes moved, so `memory/map/generated` was not re-rendered.

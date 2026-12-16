@@ -441,7 +441,8 @@ def run_env_fixture() -> int:
     env = launch.derive_act_env(parent)
     stub = "import json, os; print(json.dumps(sorted(os.environ)))"
     with tempfile.TemporaryDirectory(prefix="spike-env-") as d:
-        p = subprocess.run([sys.executable, "-c", stub], env=env, capture_output=True, text=True, timeout=60)
+        p = subprocess.run([sys.executable, "-c", stub], env=env, capture_output=True, text=True, encoding="utf-8",
+                           timeout=60)
         seen = json.loads(p.stdout or "[]")
         write_case_toml(pathlib.Path(d) / "env", {"name": "env", "env-keys": seen})
         listed = tomllib.loads((pathlib.Path(d) / "env" / "case.toml").read_text(encoding="utf-8"))["env-keys"]
