@@ -2041,6 +2041,12 @@ def read_pass_spec(root, files, args):
             raise
         print(f"spec-tokens: REFUSING — --pass-spec {rng}: {exc}")
         return None
+    # A terminal spec is no pass in progress, and the whole-tree run grades live specs only, so grading
+    # it here would make the two legs disagree over one waiver row (TOOL-dLinkedLibrary-11's, at bb692598).
+    text = (pathlib.Path(root) / paths[0]).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+    if not check_live_header(text):
+        print(f"spec-tokens: --pass-spec · {rng} · {uid} · {paths[0]} is terminal · 0 spec(s) graded")
+        return []
     print(f"spec-tokens: --pass-spec · {rng} · {uid} · {paths[0]}")
     return paths[:1]
 
