@@ -285,7 +285,9 @@ PROBE_CLASSES = [
 #: every one unconditional.
 #: RAISED 184 -> 189 by the TOOL-aNamedWedge-1 fix pass: two scalar-tie rows, the `echo x=$(…)` lead
 #: row and the `-F SEP` and attached `-vNAME=` rows of `spawn_cases`, 5 executed, every one unconditional.
-FLOOR_ASSERTIONS = 189
+#: RAISED 189 -> 190 by the TOOL-aNamedWedge-1 second fix pass: the `head -n -1` site row of
+#: `spawn_cases`, 1 executed, unconditional.
+FLOOR_ASSERTIONS = 190
 
 
 def check_substitution(text: str) -> bool:
@@ -1010,10 +1012,12 @@ def check_spawn_substitution(inner: str, pure: set[str], impure: set[str]) -> tu
 AWK_LISTING = re.compile(r"(?<![\w$.-])(?:git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+"
                          r"(?:ls-files|log|ls-tree|grep|rev-list|diff)|find)(?![\w-])")
 # A reduction of that listing to a scalar, each form tied to its command: a count, or the first line
-# alone through `head` or through `git log`/`rev-list`'s own limit of exactly one.
+# alone through `head` or through `git log`/`rev-list`'s own limit of exactly one. The word walk
+# never steps over a bare `-n`, `-c` or `--max-count`, so their operand is never read as the `-1`.
+AWK_WALK = r"(?:[ \t]+(?!(?:-[nc]|--max-count)(?![^\s|;&]))[^\s|;&]+)*?"
 AWK_SCALAR = re.compile(r"(?<![\w-])(?:grep[ \t]+-[A-Za-z]*c|wc[ \t]+-[lc](?![\w-])"
-                        r"|head(?:[ \t]+[^\s|;&]+)*?[ \t]+(?:-1|-n[ \t]*1)(?!\d)"
-                        r"|git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+(?:log|rev-list)(?:[ \t]+[^\s|;&]+)*?"
+                        r"|head" + AWK_WALK + r"[ \t]+(?:-1|-n[ \t]*1)(?!\d)"
+                        r"|git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+(?:log|rev-list)" + AWK_WALK +
                         r"[ \t]+(?:-1|-n[ \t]+1|--max-count[= \t]1)(?!\d))")
 
 
@@ -2206,6 +2210,7 @@ def run_selftest() -> int:
         ('x=$(find . -mtime -1); awk -v t="$x" 1', "awk-listing", True),
         ('x=$(git rev-list --max-count=5000 HEAD); awk -v t="$x" 1', "awk-listing", True),
         ('x=$(git ls-files | wc -l); echo x=$(git ls-files); awk -v t="$x" 1', "awk-listing", False),
+        ('x=$(git ls-files | head -n -1); awk -v t="$x" 1', "awk-listing", True),
         ("x=$(git ls-files); awk -F ' ' -v t=\"$x\" 1", "awk-listing", True),
         ('x=$(git ls-files); awk -vt="$x" 1', "awk-listing", True),
     ]
