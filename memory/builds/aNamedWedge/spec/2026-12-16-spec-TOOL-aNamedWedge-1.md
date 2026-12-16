@@ -1,17 +1,38 @@
 # TOOL-aNamedWedge-1 — a BANNED spawn-idiom class for an awk `-v` value bound from a whole-repo listing
 
-**Status:** INPROGRESS · rev-1 · 2026-12-16 · node a · Tier-2 · base cbfe5ed8 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-16 · node a · Tier-2 · base cbfe5ed8 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-16-build-TOOL-aNamedWedge-1-1-acceptance-ledger.md](../build/2026-12-16-build-TOOL-aNamedWedge-1-1-acceptance-ledger.md) | journal | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-1-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-10-skeptic.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-10-skeptic.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-11-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-11-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-12-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-12-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-13-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-13-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-14-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-14-reviewer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-15-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-15-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-16-skeptic.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-16-skeptic.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-17-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-17-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-18-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-18-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-19-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-19-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-2-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-2-spec-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-20-synthesizer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-20-synthesizer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-3-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-3-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-4-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-4-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-5-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-5-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-6-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-6-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-7-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-7-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-8-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-8-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-9-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-9-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md) | research | TOOL-aNamedWedge-2 |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-fix-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-fix-brief.md) | research | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-refix-2-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-refix-2-brief.md) | research | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-refix-3-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-refix-3-brief.md) | research | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-1-refix-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-refix-brief.md) | research | — |
+| [2026-12-16-review-TOOL-aNamedWedge-1-closing-diff.md](../reviews/2026-12-16-review-TOOL-aNamedWedge-1-closing-diff.md) | diff-review | TOOL-aNamedWedge-2 |
 
 <!-- /gen:spec-records -->
 

@@ -1,11 +1,12 @@
 # TOOL-aNamedWedge-2 — a timed-out Git Bash read names the msys pid it hung on, and the census bounds its ps through a file
 
-**Status:** INPROGRESS · rev-1 · 2026-12-16 · node a · Tier-2 · base cbfe5ed8 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-16 · node a · Tier-2 · base cbfe5ed8 · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-16-build-TOOL-aNamedWedge-2-1-acceptance-ledger.md](../build/2026-12-16-build-TOOL-aNamedWedge-2-1-acceptance-ledger.md) | journal | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md) | research | TOOL-aNamedWedge-1 |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-1-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-10-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-10-reviewer.md) | log | — |
@@ -15,7 +16,18 @@
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-14-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-14-reviewer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-15-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-15-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-16-skeptic.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-16-skeptic.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-17-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-17-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-18-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-18-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-19-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-19-builder.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-2-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-2-spec-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-20-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-20-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-21-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-21-reviewer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-22-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-22-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-23-skeptic.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-23-skeptic.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-24-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-24-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-25-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-25-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-26-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-26-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-27-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-27-reviewer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-3-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-3-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-4-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-4-builder.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-5-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-5-prompt-writer.md) | log | — |
@@ -24,6 +36,8 @@
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-8-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-8-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-9-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-9-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md) | research | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-refix-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-refix-brief.md) | research | — |
+| [2026-12-16-review-TOOL-aNamedWedge-1-closing-diff.md](../reviews/2026-12-16-review-TOOL-aNamedWedge-1-closing-diff.md) | diff-review | TOOL-aNamedWedge-1 |
 
 <!-- /gen:spec-records -->
 
