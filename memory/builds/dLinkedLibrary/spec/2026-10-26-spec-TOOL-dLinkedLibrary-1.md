@@ -91,6 +91,7 @@
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-8.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-8.md) | leg-tail | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-85.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-85.md) | red-fix | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-86.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-86.md) | red-fix | — |
+| [2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-87.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-87.md) | red-fix | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-3-reuse-scout.md) | journal | — |
