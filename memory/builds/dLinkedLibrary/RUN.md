@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: 50ff2d12bbdd4729760eeef95ca3963a5e5ca598 · park · ? touching
 parked-surfaced: yes
 keepalive-reaped: yes
 gates-run: unattended-179742620889785610592-125172 0d678483
@@ -657,3 +658,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T00:32:06Z hold · item host-degraded · reason until probe host · reaped 13f8b4a3 · resume unattended-resume-dlinkedlibrary
 
 2026-12-16T01:39:11Z resume · item dLinkedLibrary · reason held · keepalive 1a6db065 · manual
+
+2026-12-16T15:16:05Z decision · item the four held red-fix records 21 to 24 (adopt instructions, codebase-map kit x2, build-index selftests) are owed a green from the flagged bar GATE_FULL=1 GATE_SELFTESTS=1 · reason the owner declined the slow-suites opt-in on 2026-12-16, in words: "no slow suites"; the close's bar at 09527e17 is GREEN over 130 legs, so gates-green is unmet only on these four held records, which no agent may pay without the opt-in
