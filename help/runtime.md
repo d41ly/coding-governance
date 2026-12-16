@@ -2754,8 +2754,9 @@ run's resumes. `--dry-run` prints the row and launches nothing.
 
 **`RESUME_SCHEDULE` retired.** The five keys `RESUME_SCHEDULE`, `RESUME_SCHEDULE_CREATE`,
 `RESUME_SCHEDULE_DELETE`, `RESUME_SCHEDULE_DELAY` and `RESUME_SCHEDULE_LIMIT` are gone, and no agent files a
-durable restart task any more. A `probe` hold fires 1800 seconds after it was taken, and a run that holds six
-times with no progress stops owing restarts. Both figures are now fixed in the driver. To opt out of every
+durable restart task any more. A `probe` hold fires the driver's `HOLD_FIRE_DELAY_SECONDS` after it was taken,
+and a run at the driver's `HOLD_STREAK_LIMIT` holds with no progress stops owing restarts. Both are fixed in
+`unattended.sh` and no longer a conf key. To opt out of every
 restart, do not register `gov-resume-tick`. A conf that still sets one of the keys is ignored.
 
 **`/unattended` is a client of `run`.** After preflight and kickoff, the skill's slug path ends with
