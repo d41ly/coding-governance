@@ -85,6 +85,10 @@
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-38.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-40.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-40.md) | widen | — |
 | [2026-12-15-build-TOOL-dLinkedLibrary-1-widen-41.md](../build/2026-12-15-build-TOOL-dLinkedLibrary-1-widen-41.md) | widen | — |
+| [2026-12-16-build-TOOL-dLinkedLibrary-1-flake-2.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-flake-2.md) | flake | — |
+| [2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-6.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-6.md) | leg-tail | — |
+| [2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-7.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-7.md) | leg-tail | — |
+| [2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-8.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-8.md) | leg-tail | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-85.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-red-fix-85.md) | red-fix | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-1-reuse-scout.md) | journal | — |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-2-reuse-scout.md) | journal | — |
