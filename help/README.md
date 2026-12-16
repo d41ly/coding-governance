@@ -3,6 +3,9 @@
 One task-oriented page per user-facing feature: what it is, how to use it, a short example.
 
 - [Role agents and `/build`](roles.md) — how a task reaches a role agent, and how to adjust a role.
+- [The adopt program](adopt.md) — `core.py adopt`'s verbs in order: the census of a repository's own practices, the owner's rulings, the decisions two raters class, the reconstruction, `adopt instructions` keeping a repository's own `CLAUDE.md` and other harness files as legacy blocks ruled paragraph by paragraph, each `retrofit.*` value, and what `origin` means on a record.
+- [The origin check](record-origin.md) — where `gov_record.py find` and `show` show a record's origin, how `record_origin.py --check` re-derives it from history, its two gate legs, the rank `--rank` and `--of` print, and what the check does not check.
+- [Reuse: the house index, the scout and the reuse slot](reuse.md) — what `house_index.py` lists before a reuse scout searches, the scout's `## Matches` record, the `task:reuse` block's three states, the `reuse.delivery` key, and the benchmark bar.
 - [The loop definition](loop.md) — the five steps and each workflow's order, step and reach word in `loop.toml`, how to read it with `loop_lib.py --check`, and what stops a read.
 - [Profiling the gate legs](measure-legs.md) — run every leg clean and see what each one costs.
 - [The policy file](policy.md) — where a repository's policy lives, how to set a key, how to read one with `policy.py get`, and how it is checked.
@@ -16,7 +19,7 @@ One task-oriented page per user-facing feature: what it is, how to use it, a sho
 - [The docs leg](docs-leg.md) — the `docs` leg: how a page under `help/` is kept current with the usage it documents, what `docs_leg.py` reds, how to answer a stale page, what `help.enforce` does, and how a later class joins.
 - [Spec-audit chains](spec-audit.md) — how a spec audit's round disposes its findings, how `--record-round` and `--chain-verdict` record a round and answer CONTINUE, STOP or HOLD, and what `review.spec-audit.disposal`, `.chain-stop` and `.chain-ceiling` do.
 - [The idle-wake's `--wake` tick](idle-wake.md) — the one-line verb an unattended run's idle-wake runs first, what `HEALTHY` and each `FULL` reason mean, and the cadence it names.
-- [The orientation card](orientation-card.md) — what a session's card carries, its `## pockets` section of the repository's orientation facts, the room the card's cap leaves it, and how a fact changes.
+- [The orientation card](orientation-card.md) — what a session's card carries, its retrofit cell of each ledger population's seeded, current and drained counts, its `## pockets` section of the repository's orientation facts, the room the card's cap leaves it, and how a fact changes.
 - [The pass legs](pass-legs.md) — the gate legs the main loop runs after each unit pass's commit: how to run them, how the list is declared and budgeted, and what `pass.fast-legs` does.
 - [Verdict backends](verdict-backends.md) — which backend's verdict a landing stands on under the policy key `verdict`: the local hook, a peer node's `verify-peer`, or a remote CI run under its witness rule and pin.
 - [The commit render](commit-render.md) — how the pre-commit hook renders and stages the build index when check 9 refuses a commit, what the policy key `memory.staged-render` does, and when the render declines.
@@ -28,6 +31,9 @@ One task-oriented page per user-facing feature: what it is, how to use it, a sho
 - [Composition](composition.md) — where a repository's units render in the charter and the marked parts, how `budgets.enforce` and a harness's own limit act at render, how to read the delta report, and what the practice census moved.
 - [Overlay rows](overlay-rows.md) — how a repository adds, amends, replaces and excludes one of gov's structured rows, what a pin is, and what each `instructions.stale` value does to a row at update.
 - [Tags and the resolver](tags.md) — what a tag and a citation are, how to find, read and cite one with `gov_tag.py`, what `check` reds, and what `tags.slice`, `tags.retired-cites` and `tags.bare-refs` do.
+- [Notes and feature anchors](annotations.md) — how to write a `gov:note`, `gov:feature` and `gov:end` head line in a code comment, what `annotations.grammar` and `annotations.resolve-scope` do, and what `annotations.py check` refuses.
+- [Code languages and the ctags pack](code-languages.md) — the three values of `memory.code-languages`, what each extracts, the Universal Ctags a ctags value needs on every node, the stop on a missing or non-Universal ctags, and what a `none:<ext>` entry means.
+- [Reading the code record](code.md) — `gov_code.py show`, `callers`, `tests` and `where` for one definition or word, `gov_code.py map` for the code by kit, their line grammar, and the `git grep` floor a degraded record or an unextracted language falls to.
 - [Process cleanup](process-cleanup.md) — what a session leaves behind: which idioms are refused and what to write instead, what is ended and when, what is only reported, what a session line means, and how to switch it off.
 - [The memory re-measure](memory-measure.md) — how many memory bytes each agent reads over every read channel, how to run `runlog.py memory`, what each verdict word means, and how the thirty-day ask is answered.
 - [The instruction layer](concepts/instruction-layer.md) — the ladder, units, the overlay and composition, and the reference pages rendered from each registry's rows.

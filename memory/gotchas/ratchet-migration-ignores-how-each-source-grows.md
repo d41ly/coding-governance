@@ -3,6 +3,10 @@ name: ratchet-migration-ignores-how-each-source-grows
 description: a migration puts many registries under one shrink-only ratchet without asking how each one grows, so an append-only history or a declared set reds on correct work, or widen records turn routine and the ratchet stops meaning anything
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-17-review-PLAY-dClosedLoop-1-systems-retrofit#H1
 ---
 
 # One ratchet over registries that grow differently

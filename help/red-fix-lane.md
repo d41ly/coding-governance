@@ -120,7 +120,7 @@ door, after the fix:
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries placeholders -->
 ```bash
 python tools/memory-tree/build_records.py new red-fix --build <slug> --unit <id> \
-  --leg "<leg name>" --red-line "<the failing line>" --commit <rev> --rerun "<command · result>"
+  --leg "<leg name>" --red-line "<the failing line>" --commit <rev>
 ```
 
 | Field | Value |
@@ -129,8 +129,23 @@ python tools/memory-tree/build_records.py new red-fix --build <slug> --unit <id>
 | `Red line` | the line of the failure the fix clears, from `--red-line` |
 | `Files` | the commit's paths, derived from the commit |
 | `Commit` | the fix commit's full sha, derived from `--commit` |
-| `Rerun` | the command that showed the leg green, and its result, from `--rerun` |
+| `Rerun` | derived from the bar runner's gate ledger, `gate-ledger.tsv` in the worktree's git dir, never typed |
 | `Caused-by` | one unit id |
+
+The door reads the leg's ledger row, the leg's last whole run in this worktree, and writes one of two
+forms:
+
+```text
+green · run <run id> · head <40-hex sha>
+OWED · VERIFYING · <reason>
+```
+
+It writes the green form only where that run's status is `ok` or `retried` and its head is the fix
+commit or a descendant of it that `HEAD` holds. A missing ledger or row, a red status, a head before
+the fix and a head off `HEAD`'s history each write `OWED · VERIFYING`, the reason naming which: the
+leg is then due whole at VERIFYING, where the bar runs it. Run the leg whole before you write the
+record to record it green. A record written before the door derived the line keeps its typed text,
+which reads as neither form.
 
 The door refuses, writing nothing, a rev that names no commit reachable from `HEAD`, a commit with
 no `Red-fix:` trailer or none naming `--leg`, and an empty text flag. The record is the next
@@ -172,6 +187,53 @@ stages none, so a product-only commit on top of an unrecorded fix is refused too
 before it gained that second branch runs no join on such a commit, and the unrecorded fix is then
 found by the next full hygiene run.
 
+## Seen green after the fix
+
+A red fix is done when its leg has run green whole at or after the fix. The `seen red-fix` verb
+lists every red-fix record of a build's range and says whether that happened: <!-- usage: script:tools/memory-tree/build_records.py#seen fb7ce693 -->
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries placeholders -->
+```bash
+python tools/memory-tree/build_records.py seen red-fix --build <slug> --base <rev> [--root <path>]
+```
+
+The range is the records of `--build` whose `Commit` is after `--base` and on `HEAD`'s history. A fix
+before the base is not printed. Each record gets one line, and the summary is the last line:
+
+```text
+build-records: red-fix seen · <record stem> · <leg> · <SEEN|OWED|RED> · <held|bar> · <evidence or reason>
+build-records: red-fix seen · <n> record(s) · <s> seen · <o> owed · <r> red
+```
+
+| State | When |
+|---|---|
+| `SEEN` | the record's `Rerun` is the green form, or the leg's ledger row reads `ok` or `retried`, at a head at or after the fix and on `HEAD`'s history |
+| `RED` | the ledger row reads `fail` or `timeout` at such a head |
+| `OWED` | anything else: no row, a head before the fix or off `HEAD`'s history, or a typed `Rerun` with no green run after it |
+
+`held` marks a leg whose manifest row's `chunk` is `selftests`, which only the flagged bar runs. A
+leg the manifest no longer holds reads `bar`. The verb exits 0 when every record is `SEEN` and 1 when
+any is `OWED` or `RED`. It exits 2, naming the cause, when git, a record of the build or the leg
+manifest cannot be read.
+
+The unattended close reads the verb after its bar has run. Its `gates-green` item is unmet while
+any record is `OWED` or `RED`, with one remedy line for each state it found:
+
+- A held `OWED` leg is paid by the flagged bar, exported into the one `--close` only on the
+  owner's typed opt-in. Without that opt-in, the run parks the question and hands off with
+  `--handoff <slug> --code owner-decision`.
+- A `RED` leg, or an `OWED` leg the plain bar runs, is the run's to fix. Its fix goes through the
+  lane again.
+
+The move into VERIFYING, and a resume at VERIFYING, print the same list beside the owed-bar notice,
+so the owner is asked about a held leg before the close. A verb that cannot run prints that the
+answer is unknown. Where no memory-tree kit resolves, the close stays met and says that no red-fix
+record can exist.
+
+The verb runs no leg. It reads the worktree's own ledger, so a green from an earlier bar in this
+worktree counts. It does not check that a `SEEN` leg is still green at `HEAD`, and it does not see a
+fix commit that has no record: the join's `J1` covers that.
+
 ## The switch
 
 `bar.inline-red-fixes` in `.governance/policy.toml` turns the lane on or off. <!-- usage: policy:bar.inline-red-fixes 3272585d -->
@@ -198,7 +260,8 @@ Two parts of the lane run whatever the key reads, because they grade history and
 The commit grader's limits pass grades every commit carrying the trailer and prints one
 `red-fix limits · graded <n>` line per graded population on every run, `graded 0` included. The
 join grades every `Red-fix:` commit against its record and prints its summary line on every run.
-With the key `off` both still print, and both can still red.
+With the key `off` both still print, and both can still red. The `seen red-fix` verb and the
+close's reading of it ignore the key too: a red-fix record already in the range is graded either way.
 
 ## What it does not check
 

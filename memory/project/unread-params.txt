@@ -4,7 +4,6 @@ tools/branch-reconcile/selftest.py	remove_busy	path	1	7ccc1b50be28cb8b726022dc5a
 tools/branch-reconcile/selftest.py	remove_busy	root	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/branch-reconcile/selftest.py	run_failing_remove	path	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/branch-reconcile/selftest.py	run_failing_remove	root	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
-tools/codebase-map/reuse_lookup.py	_sources	corpus	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/drift-audit/drift_report.py	load_project_layer	root	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/drift-audit/selftest.py	run	a	3	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded
 tools/drift-audit/selftest.py	test_local_grammar_matches_the_extractor	tmp	1	7ccc1b50be28cb8b726022dc5a8409d861c948af	seeded

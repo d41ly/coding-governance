@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 The gov-researcher's return for handoff `prompts/2026-10-14-prompt-PLAY-dClosedLoop-1-12-researcher.md`
 (dispatch 17), verbatim.
 

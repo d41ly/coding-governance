@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""runlog.py — the runlog kit's command line. gov:kit runlog@1.21
+"""runlog.py — the runlog kit's command line. gov:kit runlog@1.23
 
     python <this kit>/runlog.py journal --producer driver|gates|pushes
     python <this kit>/runlog.py journal --producer gates --by-leg [--legs <gate-leg manifest>]
@@ -17,6 +17,7 @@
     python <this kit>/runlog.py check-records
     python <this kit>/runlog.py memory [--from <utc>] [--to <utc>] | --landed <rev> [--transcripts <dir>]
     python <this kit>/runlog.py memory --fixture --plant <case>
+    python <this kit>/runlog.py read-paths < <command>
 
 `check-records` is the schema leg (TOOL-dLoggedFlight-10): it grades every committed run record's
 STAGED bytes against the closed schema and every tracked run's start and window from git alone, prints
@@ -712,7 +713,12 @@ def main(argv=None) -> int:
     pmem.add_argument("--transcripts", help="the projects dir to read instead of Claude Code's own")
     pmem.add_argument("--fixture", action="store_true", help="measure a planted scratch root instead")
     pmem.add_argument("--plant", choices=mm.FIXTURE_CASES, help="with --fixture: the case to plant")
+    sub.add_parser("read-paths", help="print the path words the shell command on stdin reads, one per line; "
+                   "writes nothing")
     args = ap.parse_args(argv)
+    if args.cmd == "read-paths":   # TOOL-dLinkedLibrary-52 S51: the one definition of a shell read, as a verb
+        sys.stdout.write("".join(p + "\n" for p in ex.derive_read_paths(sys.stdin.read())))
+        return 0
     if args.cmd == "memory":
         if args.fixture != bool(args.plant):
             ap.error("memory --fixture and --plant are given together or not at all")

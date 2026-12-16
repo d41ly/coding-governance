@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-dTracedLedger-1
 
+kind: research-return
+
 The finding came from session 1799cb98 (build dClosedLoop, instrument 4): `memory hygiene` exits 1
 at origin/main `ebce889c7` on two check-23 failures. This record reproduces it, finds why the merge
 bar did not stop it, and names who owns each row. Node `d`, 2026-10-14. Every command ran in a

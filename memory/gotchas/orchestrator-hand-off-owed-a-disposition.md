@@ -2,6 +2,10 @@
 name: orchestrator-hand-off-owed-a-disposition
 description: a spec that hands a discovery to "this run's orchestrator" names a recipient the run tracks nowhere, so the discovery is dropped silently unless the close checks every such line resolves to a unit or a parked row
 kind: class
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A hand-off to the orchestrator is owed a disposition the close can see

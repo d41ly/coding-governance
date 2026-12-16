@@ -3,6 +3,10 @@ name: line-claim-matched-over-the-whole-output
 description: an arm that asserts a line names X tests two substrings over the whole output, so it passes when X appears on some other line and the line it means names something else
 kind: class
 universal: false
+cause: logic
+language: python
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Two substrings are not one line
