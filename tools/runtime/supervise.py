@@ -7,6 +7,8 @@ act and running command items only through their adapter rows.
                                                                      or its lease ends (exit 0)
     python supervise.py --check-adapters [<points file>]             every point.command-adapters row through
                                                                      check_command_adapter_row: 0 · 1 a refused row · 2 unread
+    python supervise.py --check-actors [<points file>]               each kind point.actor-kinds declares, its
+                                                                     handler: 0 · 1 a kind with none · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
     python supervise.py serve --session <id>                         the session's executor (TOOL-dWellOiledMachine-45
                                                                      S5): each call its hook handed past the hold,
@@ -39,7 +41,9 @@ as the wait `limit-hold <act> <slug>` (TOOL-dWellOiledMachine-47 S1, `waits.decl
 `runtime.hold-ceiling` hours read by the policy kit's `get`, a refusal taking the catalogue default 6 with its line
 printed, its outcome the holder-only `hand-over`; at the reset the wait is closed and launches go on. Then the pending relaunches and
 the position engine's answer, `position.py <slug> --json` of the loop kit: an `act` whose actor is `role:<name>`
-launches one act session (S4), `command:<name>` runs through its adapter row (S8), and `invalid-input` launches
+launches one act session (S4), `command:<name>` or `executor:<name>` runs through its adapter row (S8), `hook` and
+`owner` launch nothing and are asked again at the next beat, and a kind `check_actor_handler` answers no handler
+for is refused and journaled `refusal` (TOOL-dWellOiledMachine-25 S6, `point.actor-kinds`); `invalid-input` launches
 nothing and raises the owner item `invalid-input` keyed by the path its reason names, at once (TOOL-dWellOiledMachine-47
 S8). While the `attendance` value `breakpoints.py list` prints adds `announce`, the answer is announced
 first (TOOL-dWellOiledMachine-26): `step.py`'s line once with ` · begins` where attendance begins, else before each
@@ -60,8 +64,10 @@ build `--claims` lists under this node's fleet tag, raises the owner item `hold-
 supervisor's next fence read finds its lease `released` and exits.
 
 A LAUNCH (S4): the instance key live already is refused and journaled; else the workspace from
-`workspace.allocate_workspace`, the argv and env from `act.build_act_launch` (the work order's `epoch` the lease
-epoch), the act's named call through `act_binding.write_named_call`, the binding through `bindings.sh write_binding`, `--max-turns` from RESUME_TURNS appended, the session
+`workspace.allocate_workspace`, then `write_act_binding`, the mint-and-bind step the hosted driver's `run.py
+--host-act` calls too (TOOL-dWellOiledMachine-25 S5): the argv and env from `act.build_act_launch` (the work
+order's `epoch` the lease epoch), the act's named call through `act_binding.write_named_call`, the binding through
+`bindings.sh write_binding`; then `--max-turns` from RESUME_TURNS appended, the session
 started detached in the workspace, its pid appended to the slug's process ledger `<git-common-dir>/unattended/
 <slug>.procs` in `write_proc_record`'s line shape, and `act-launch` journaled with `act`, `key`, `epoch`, `pid`
 and `image`. A refused launch journals `refusal`, `act=none` where no act was minted.
@@ -310,6 +316,43 @@ def run_command_item(row, here, repo, args=()):
     return "ran", p.returncode
 
 
+# ------------------------------------------------------------------------------------------ actor kinds
+ACTOR_POINT = "point.actor-kinds"
+# TOOL-dWellOiledMachine-25 S6: what the supervisor, the only driver, does with an item each kind names.
+ACTOR_HANDLERS = {
+    "role": "a role act launched (S4)",
+    "command": "a command item run through its adapter row (S8)",
+    "executor": "a command item run through its adapter row (S8)",
+    "hook": "held, asked again at the next beat: a hook's witness arrives with its event",
+    "owner": "held, asked again at the next beat: an owner item is raised by TOOL-dWellOiledMachine-48",
+}
+
+
+def check_actor_handler(kind):
+    """S6: the supervisor's handler of actor kind `kind`, or None where it has none, which refuses the answer."""
+    return ACTOR_HANDLERS.get(kind)
+
+
+def check_actors(path) -> int:
+    """`--check-actors`: one line per kind of the `kinds` the `point.actor-kinds` row of `path` declares, its
+    handler or `no handler` -> 0 · 1 a kind with no handler · 2 unread or no kind declared."""
+    shown = pathlib.Path(path).as_posix()
+    try:
+        row = next((p for p in points.read_points(path)[0] if p.get("name") == ACTOR_POINT), None)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        print(f"{SAY}: {shown} is unreadable: {exc}", file=sys.stderr)
+        return 2
+    kinds = (row or {}).get("kinds")
+    if not (isinstance(kinds, list) and kinds and all(isinstance(k, str) and k for k in kinds)):
+        print(f"{SAY}: {shown} declares no kinds at {ACTOR_POINT}", file=sys.stderr)   # an empty population
+        return 2
+    missing = [k for k in kinds if check_actor_handler(k) is None]
+    for k in kinds:
+        print(f"{SAY}: actor {k} · {check_actor_handler(k) or 'no handler'}")
+    print(f"{SAY}: {len(kinds)} actor kind(s), {len(missing)} with no handler{': ' + ', '.join(missing) if missing else ''}")
+    return 1 if missing else 0
+
+
 # ------------------------------------------------------------------------------------------ sibling kits
 def run_kit_tool(here, home, anchor, args, cwd, env=None):
     """A sibling kit's verb as a bounded process -> (rc, stdout, stderr); rc 2 naming why where it cannot run."""
@@ -449,12 +492,62 @@ def write_binding_sh(here, cwd, act_id, epoch, node, task, digest=""):
     sh = pathlib.Path(here) / "bindings.sh"
     args = [str(act_id), str(epoch), str(node), str(task)] + ([digest] if digest else [])
     try:
-        p = subprocess.run([hosts.resolve_bash(str(sh)), str(sh), "write_binding", *args], cwd=str(cwd),
+        # `/`-separated: bindings.sh finds its own directory by the last `/` of its path, which a `\` path lacks
+        p = subprocess.run([hosts.resolve_bash(str(sh)), sh.as_posix(), "write_binding", *args], cwd=str(cwd),
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
                            stdin=subprocess.DEVNULL, timeout=BOUND)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 2, f"{type(exc).__name__}: {exc}"
     return p.returncode, (p.stdout.strip().splitlines() or [p.stderr.strip()[-200:]])[-1]
+
+
+class BindingRefused(ValueError):
+    """The act was minted and its binding was not written; `act` names the act."""
+
+    def __init__(self, act_id, why):
+        super().__init__(why)
+        self.act = act_id
+
+
+def write_act_binding(slug, answer, epoch, repo, here=HERE, kept=None, resume=None, writer=None,
+                      hosted=False) -> dict:
+    """The mint-and-bind step of a launch (S4), its two callers the supervisor's launch and the hosted driver's
+    `run.py --host-act` (TOOL-dWellOiledMachine-25 S5): for `answer`, the `next` item of an `act` answer, the work
+    order at `epoch`, the act minted through `act.build_act_launch` in `repo`, its named call through
+    `act_binding.write_named_call` and its binding through `bindings.sh write_binding`, `writer` a stand-in for it
+    -> {"act", "argv", "env", "backend", "rkey", "args"}, `args` the harness args with `act` set. A refusal before
+    the act is minted raises as its writer raised; a binding not written raises BindingRefused naming the act.
+    `kept`, a fresh relaunch's `{label: return}` map, rides the work order as `returns` (TOOL-dWellOiledMachine-8
+    S7); `resume` a dead act's session. `hosted` adds the item's `script` and `workflow` to the work order, so the
+    named call names the Workflow the owner's session calls; a supervisor's act is headless and names none."""
+    repo = pathlib.Path(repo)
+    key, item = answer["key"], answer.get("item") or "none"
+    unit, role = answer.get("unit") or "none", str(answer.get("actor") or "")[len("role:"):]
+    text = f"Act on {item} of build {slug} for unit {unit}, as the role {role}."
+    task = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    order = {"role": role, "fan": 1, "text": text, "key": key, "task-sha": task, "epoch": str(epoch)}
+    if hosted:
+        order.update({k: answer[k] for k in ("script", "workflow") if answer.get(k)})
+    if kept is not None:
+        order["returns"] = kept
+    rkey = returns.derive_return_key(key, task)
+    argv, env, backend, act_id = act.build_act_launch(item, order, HARNESS, dict(os.environ), repo=repo, resume=resume)
+    import act_binding   # TOOL-dWellOiledMachine-7 S1: the one call the act names, before its session starts
+    args = act_binding.write_named_call(act_id, slug, dict(order, item=item), repo, here)
+    rec = act.read_act(act_id, repo) or {}
+    digest = ""
+    if run_kit_tool(here, "policy", "policy.py", ["get", "trace.identity"], repo)[1].strip() == "salted":
+        import commit_keys
+        try:
+            digest = commit_keys.derive_session_digest(rec.get("session"), repo)
+        except LookupError:
+            digest = ""
+    brc, bline = (writer or (lambda *a: write_binding_sh(here, repo, *a)))(act_id, epoch, rec.get("node") or "none",
+                                                                          task, digest)
+    if brc != 0:
+        raise BindingRefused(act_id, f"binding not written · {bline}")
+    return {"act": act_id, "argv": argv, "env": dict(env, GOV_RETURN_KEY=rkey), "backend": backend, "rkey": rkey,
+            "args": args}
 
 
 def build_act_process(argv, env, ws, out):
@@ -873,13 +966,21 @@ class Supervisor:
             return
         actor = str(nxt.get("actor") or "")
         role = actor.startswith("role:")
+        kind, _sep, name = actor.partition(":")
+        handler = check_actor_handler(kind)
+        if handler is None:   # TOOL-dWellOiledMachine-25 S6: deny by default
+            self.write_line("refusal", key=nxt["key"], reason=f"actor kind {kind or 'none'} has no handler"[:400])
+            print(f"{SAY} — {self.slug} · actor {actor or 'none'} · refused · no handler · nothing launched", flush=True)
+            return
         if value and not begins and (actor.startswith("command:") or role and not self.read_live_act(nxt["key"])
                                      and nxt["key"] not in self.read_blocked_keys()):
             self.write_announce(pos, value)   # S4: before the act it precedes; the beginning's line already did
         if role:
             self.run_launch(nxt)
-        elif actor.startswith("command:"):
-            self.run_command(nxt, actor[len("command:"):])
+        elif kind in ("command", "executor"):
+            self.run_command(nxt, name)
+        else:
+            print(f"{SAY} — {self.slug} · actor {actor} · held · {handler}", flush=True)
 
     def read_announce_value(self):
         """TOOL-dWellOiledMachine-26 S4, S5: `(value, begins)`, the `attendance` value of `breakpoints.py list
@@ -1022,7 +1123,6 @@ class Supervisor:
         """`run_launch`'s launch once its slots are reserved under `res` -> the act id, or None where refused."""
         key = nxt["key"]
         unit, item = nxt.get("unit") or "none", nxt.get("item") or "none"
-        role = str(nxt.get("actor") or "")[len("role:"):]
         lease_ref = f"refs/gov/leases/{self.slug}/build"
         try:
             if self.allocate is None:
@@ -1030,33 +1130,15 @@ class Supervisor:
                 ws = pathlib.Path(workspace.allocate_workspace(self.repo, self.slug, unit, lease_ref, False))
             else:
                 ws = pathlib.Path(self.allocate(self.repo, self.slug, unit, lease_ref, False))
-            text = f"Act on {item} of build {self.slug} for unit {unit}, as the role {role}."
-            task = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
-            order = {"role": role, "fan": 1, "text": text, "key": key, "task-sha": task, "epoch": str(self.epoch)}
-            if kept is not None:
-                order["returns"] = kept
-            rkey = returns.derive_return_key(key, task)
-            argv, env, backend, act_id = act.build_act_launch(item, order, HARNESS, dict(os.environ), repo=ws,
-                                                              resume=resume)
-            env = dict(env, GOV_RETURN_KEY=rkey)
-            import act_binding   # TOOL-dWellOiledMachine-7 S1: the one call the act names, before its session starts
-            act_binding.write_named_call(act_id, self.slug, dict(order, item=item), ws)
+            bound = write_act_binding(self.slug, nxt, self.epoch, ws, self.here, kept=kept, resume=resume,
+                                      writer=self.write_binding)
+        except BindingRefused as exc:
+            self.write_line("refusal", act=exc.act, key=key, reason=str(exc)[:400])
+            return None
         except Exception as exc:  # noqa: BLE001 — every refusal is journaled, and the beat goes on
             self.write_line("refusal", key=key, reason=f"launch refused · {type(exc).__name__}: {exc}"[:400])
             return None
-        rec = act.read_act(act_id, ws) or {}
-        digest = ""
-        if self.read_policy("trace.identity")[1] == "salted":
-            import commit_keys
-            try:
-                digest = commit_keys.derive_session_digest(rec.get("session"), ws)
-            except LookupError:
-                digest = ""
-        writer = self.write_binding or (lambda *a: write_binding_sh(self.here, ws, *a))
-        brc, bline = writer(act_id, self.epoch, rec.get("node") or "none", task, digest)
-        if brc != 0:
-            self.write_line("refusal", act=act_id, key=key, reason=f"binding not written · {bline}"[:400])
-            return None
+        act_id, argv, env, backend, rkey = (bound[k] for k in ("act", "argv", "env", "backend", "rkey"))
         argv = argv + ["--max-turns", str(self.turns)]
         out = act.resolve_acts_dir(ws) / f"{act_id}.out"
         _rc, head = run_git(ws, "rev-parse", "HEAD")
@@ -2241,6 +2323,8 @@ def main(argv) -> int:
         return run_fixture(argv[2] if len(argv) == 3 else None)
     if argv[:1] == ["--check-adapters"] and len(argv) <= 2:
         return check_adapters(pathlib.Path(argv[1]) if len(argv) == 2 else HERE / "points.toml")
+    if argv[:1] == ["--check-actors"] and len(argv) <= 2:
+        return check_actors(pathlib.Path(argv[1]) if len(argv) == 2 else HERE / "points.toml")
     if argv[:1] == ["resume-argv"] and len(argv) == 4:
         return write_resume_argv(*argv[1:])
     if argv[:2] == ["serve", "--session"] and len(argv) == 3 and inflight.ID_RE.match(argv[2]):
@@ -2261,7 +2345,7 @@ def main(argv) -> int:
                 print(str(exc), file=sys.stderr)
                 return 2
     print("usage: python supervise.py run <slug> --epoch <n> [--adopt <act>]... | --check-adapters [<points file>]"
-          " | resume-argv <slug> <session> <payload file> | serve --session <id> | --fixture [--plant <case>]",
+          " | --check-actors [<points file>] | resume-argv <slug> <session> <payload file> | serve --session <id> | --fixture [--plant <case>]",
           file=sys.stderr)
     return 2
 

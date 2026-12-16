@@ -43,6 +43,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "BindingRefused",
+      "kind": "class",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "BlobBatch",
       "kind": "class",
       "file": "tools/govkit/upgrade_steps.py"
@@ -291,6 +296,11 @@
       "id": "Fixture",
       "kind": "class",
       "file": "tools/runtime/returns.py"
+    },
+    {
+      "id": "Fixture",
+      "kind": "class",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "Fixture",
@@ -856,6 +866,11 @@
       "id": "RunModel",
       "kind": "class",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "RunRefused",
+      "kind": "class",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "S",
@@ -6973,6 +6988,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "check_actor_handler",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "check_actor_list",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
@@ -6991,6 +7011,11 @@
       "id": "check_actor_patches",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "check_actors",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
     },
     {
       "id": "check_adapter_grant",
@@ -16233,6 +16258,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "derive_driver_host",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "derive_edge_bounds",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -24545,6 +24575,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/secret_scan.py"
     },
     {
@@ -28138,6 +28173,11 @@
       "file": "tools/unattended/gate-guard.js"
     },
     {
+      "id": "readHostedAct",
+      "kind": "function",
+      "file": "tools/runtime/act-binding.js"
+    },
+    {
       "id": "readInput",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
@@ -28516,6 +28556,11 @@
       "id": "read_act_fields",
       "kind": "function",
       "file": "tools/runtime/trace.py"
+    },
+    {
+      "id": "read_act_harness",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "read_act_identity",
@@ -29456,6 +29501,11 @@
       "id": "read_cadence_witness",
       "kind": "function",
       "file": "tools/runtime/cadence.py"
+    },
+    {
+      "id": "read_call_decision",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "read_canon_refusal",
@@ -31818,6 +31868,11 @@
       "file": "tools/runtime/hosts.py"
     },
     {
+      "id": "read_hosted_epoch",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "read_house_files",
       "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
@@ -32833,6 +32888,11 @@
       "file": "tools/runtime/session_node.py"
     },
     {
+      "id": "read_live_supervisor",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "read_live_versions",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -33311,6 +33371,11 @@
       "id": "read_new_build_args",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "read_new_lines",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "read_new_spec_args",
@@ -36731,6 +36796,11 @@
       "id": "read_tag_words",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "read_tail",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "read_tail_value",
@@ -43128,6 +43198,11 @@
       "file": "tools/settings-merge.py"
     },
     {
+      "id": "resolve_hosted_path",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "resolve_house_table",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -46288,6 +46363,11 @@
       "file": "tools/memory-tree/seen_red.py"
     },
     {
+      "id": "run_build",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_build_push",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
@@ -47865,6 +47945,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/session_binding.py"
     },
     {
@@ -48136,6 +48221,11 @@
       "id": "run_fold",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_follow",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_format",
@@ -48741,6 +48831,11 @@
       "id": "run_hooked",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_host_act",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_hostile_verb",
@@ -49783,6 +49878,11 @@
       "file": "tools/runtime/mirror.py"
     },
     {
+      "id": "run_plant_actors",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_adapters",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -49958,6 +50058,11 @@
       "file": "tools/runtime/bindings.py"
     },
     {
+      "id": "run_plant_follow",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_fresh_node",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -49996,6 +50101,11 @@
       "id": "run_plant_host_unregistered",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "run_plant_hosted_act",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_plant_ignored_conf",
@@ -50268,6 +50378,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "run_plant_spike_failed",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_split_render",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
@@ -50286,6 +50401,11 @@
       "id": "run_plant_stale_epoch",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "run_plant_start",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_plant_start",
@@ -50326,6 +50446,11 @@
       "id": "run_plant_trust",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
+    },
+    {
+      "id": "run_plant_two_drivers",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_plant_two_nodes",
@@ -52026,6 +52151,11 @@
       "id": "run_tick",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_tick",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_tick",
@@ -58348,6 +58478,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_act_binding",
+      "kind": "function",
+      "file": "tools/runtime/supervise.py"
+    },
+    {
       "id": "write_act_door",
       "kind": "function",
       "file": "tools/memory-tree/shape_run.py"
@@ -59961,6 +60096,11 @@
       "id": "write_hooks",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"
+    },
+    {
+      "id": "write_hosted_announce",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "write_hs_items",

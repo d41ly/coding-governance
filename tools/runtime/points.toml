@@ -343,3 +343,13 @@ grant = { service = "local", scopes = [], secret = "anonymous" }
 name = "point.cadence-items"
 purpose = "a program with its host key, its period, its lease and its events"
 contract = "an [[adapter]] row carries host-key, period, run and events (TOOL-dWellOiledMachine-59 S1)"
+
+# The actor kinds (TOOL-dWellOiledMachine-25 S6): the closed set of kinds an item's `actor` names, the loop kit's
+# ACTOR_KINDS (TOOL-dDeclaredLoop-9 S1), each handled by the supervisor alone. `kinds` is that set;
+# `python supervise.py --check-actors` prints each kind's handler, `check_actor_handler`'s, and exits 1 naming
+# any kind with none.
+[[point]]
+name = "point.actor-kinds"
+purpose = "a kind of actor an item can name"
+contract = "each kind of kinds has a handler check_actor_handler answers, the supervisor the only driver (TOOL-dWellOiledMachine-25 S6)"
+kinds = ["role", "command", "executor", "hook", "owner"]

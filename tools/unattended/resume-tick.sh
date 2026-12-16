@@ -809,7 +809,10 @@ run_mirror_catchup() {
 
 # THE SUPERVISORS (TOOL-dWellOiledMachine-6 S2, S3, S6), once per tick after the worktree scan: for
 # each build lease `--claims` lists (a row whose name holds no `/`) whose fleet tag is this node's,
-# the library's `resolve_fleet_tag`, and whose status is `live` or `held`, a pid file
+# the library's `resolve_fleet_tag`, and whose status is `live` or `held`: a hosted marker
+# `<git-common-dir>/gov/supervisors/<slug>.hosted`, written by the runtime kit's `run.py` when the owner's
+# session hosts the driver, prints `supervisor — <slug> · hosted in session` and starts none, one driver per
+# build (TOOL-dWellOiledMachine-25 S3); else a pid file
 # `<git-common-dir>/gov/supervisors/<slug>.pid` naming a pid `check_pid_alive` reads `yes`, under its
 # image and stamp, prints `supervisor — <slug> · live`. Otherwise `run.host`, through the policy
 # kit's `policy-shim.sh get`, names the host `hosts.py ready` asks of; the reconcile below runs; and
@@ -850,6 +853,7 @@ run_supervisors() {
     fi
     [ "$fleet" = "$me" ] || continue
     pidf="$RS_COMMON/gov/supervisors/$name.pid"; claim="${pidf%.pid}.starting"
+    [ ! -f "${pidf%.pid}.hosted" ] || { echo "supervisor — $name · hosted in session"; continue; }
     check_supervisor_live "$name" "$pidf" && continue
     if [ "$DRY_RUN" = 1 ]; then echo "supervisor — $name · would start (dry-run)"; continue; fi
     err=$(mkdir -p "${pidf%/*}" 2>&1) \

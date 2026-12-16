@@ -898,6 +898,62 @@ or an attendance value that cannot be read, is printed as a refusal and the act 
 **Where it is kept.** Each line is appended to `<git-common-dir>/gov/announce/<slug>.log`, on this
 machine only, as `<utc> <line> · attendance <value>`.
 
+## Starting a build: `run.py`, its client, and the hosted path
+
+The supervisor drives a build whether you attend it or not; your session is its client. Start a build,
+from the runtime kit's directory or by its path:
+
+```text
+python run.py <slug>
+```
+
+**The verb.** It decides who drives, takes the build lease (`unattended.sh --lease acquire build
+<slug>`; a refusal prints the lease's own line and exits 1), and hands the build over. When the
+supervisor drives, it runs the node tick once, which starts the build's supervisor or finds it live,
+and prints `run — <slug> · supervisor · epoch <n>`. Its last line is always the `next —` line
+`next.py --tail` prints. Running it again is safe: the lease is yours already and the tick finds the
+supervisor live, so a second one never starts.
+
+**Who drives.** `run.py` reads `runtime.act-harness` through the policy kit and then two rows of that
+harness's capability table, `subagent-start` and `schema-return`: the spike's proof that a role-typed
+Workflow agent runs inside a headless act session and that its return reaches the session. Both `yes`,
+the supervisor drives. Any other value, `unmeasured` included, or a `runtime.act-harness` the policy kit
+refuses, and your session hosts the driver instead, printing which row decided it:
+
+```text
+run — fx · hosted in session · schema-return no
+```
+
+It reads the rows at every `run`, so a binary that later fails its spike falls back without a rebuild.
+
+**Following a build.** `python run.py <slug> --follow` prints its first line naming your controls
+(`lifecycle.py pause|resume|withdraw <slug>` and `supersede`, which the supervisor honours at its next
+beat), then every five seconds each new line of the announce log (above) and the `next —` line whenever
+it changes. It stops at `next — none · terminal`. An interrupt ends the client, never the supervisor,
+and it writes nothing.
+
+**The hosted path.** When your session hosts, `run.py` writes the marker
+`<git-common-dir>/gov/supervisors/<slug>.hosted` holding the lease's epoch, and `/build` follows its
+hosted section. Before each harness call it runs `python run.py --host-act <slug>`, which asks the
+position engine, mints the act exactly as the supervisor does, writes the act's named call and binding,
+prints the `step —` line while you attend with `announce`, and prints the harness args with `act` set as
+its last line; the Skill passes them unchanged. The act-binding pack then judges that `Workflow` call in
+your session against the act's binding, named call and the marker's epoch: a call after the lease's
+epoch moved is denied `stale-epoch`, and a call carrying no `act` is your own and keeps
+`runtime.attended-judge`'s answer. The hosted path still runs the build harness's attended mode, with
+the checks that mode loses, until the spike's rows read `yes`.
+
+**One driver per build.** The node tick skips a slug whose hosted marker exists, printing `supervisor —
+<slug> · hosted in session`; `run.py --host-act` refuses, exit 2, `run — refused · <slug> · supervisor
+<pid> drives it`, while the slug's supervisor is alive; and `run.py <slug>` under the supervisor clears
+a marker an earlier hosted run left. So a model session never drives a build a supervisor can drive.
+
+**The actor kinds.** Every item names an actor of one of five kinds, registered as `point.actor-kinds`:
+the supervisor launches a role act for `role`, runs a command item through its adapter row for `command`
+and `executor`, and holds `hook` and `owner`, asking again at its next beat. A kind with no handler is
+refused and journaled. `python supervise.py --check-actors` prints each kind's handler and exits 1
+naming any kind without one.
+
 ## Acts: the act id, `session: pending` and the act record
 
 Every launch the loop makes is one **act**, and the act has its own id, minted before anything starts:

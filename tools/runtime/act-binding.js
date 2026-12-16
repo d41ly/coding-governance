@@ -5,8 +5,12 @@
 // Two packs run it: `act-binding` at PermissionRequest decides, failing closed, and its `allow` or `deny` is the
 // dispatcher's answer; `act-binding-early` at PreToolUse, failing open, only refuses early: it never prints an
 // allow and never creates `<act>.admitted`. In a session whose environment lacks GOV_SESSION_KIND=act or GOV_ACT
-// it makes no decision and reads nothing. Otherwise it reads the facts once, through this kit's pyrun.sh running
-// `act_binding.py facts <session> <act>`, and the first rule that applies answers:
+// it makes no decision and reads nothing, but for one call: in a session with no GOV_SESSION_KIND, the owner's
+// hosting the driver, a main-loop Workflow call whose args carry `act` is judged by rules 2 and 4 alone, against
+// that act's binding, named call and held epoch, the hosted marker's where no supervisor's pid file names one
+// (TOOL-dWellOiledMachine-25 S5); a call carrying no `act` is the owner's own and gets no decision. Otherwise it
+// reads the facts once, through this kit's pyrun.sh running `act_binding.py facts <session> <act>`, and the first
+// rule that applies answers:
 //   1. no session binding, or one naming another act: deny no-binding;
 //   2. the act's binding `not-local` or `malformed`, or on another epoch than the node holds: deny stale-epoch;
 //   3. a call carrying `agent_id`, made inside the admitted call: allow;
@@ -95,20 +99,32 @@ function resolveScriptKey(p, base, top) {
   return process.platform === "win32" ? rel.toLowerCase() : rel;
 }
 
-/** S4: one gated call against the facts -> { decision: "allow"|"deny"|null, rule, why, admit }. */
+/** TOOL-dWellOiledMachine-25 S5: the act a hosted call names, in a session with no GOV_SESSION_KIND, the owner's
+ * hosting the driver: a main-loop Workflow call whose args carry `act`; null for any other call, the owner's own. */
+function readHostedAct(payload, env) {
+  if (env.GOV_SESSION_KIND || payload.tool_name !== "Workflow") return null;
+  const args = readWorkflowArgs(payload.tool_input || {});
+  return args && typeof args.act === "string" && args.act ? args.act : null;
+}
+
+/** S4: one gated call against the facts -> { decision: "allow"|"deny"|null, rule, why, admit }. A hosted call
+ * (`readHostedAct`) is judged by rules 2 and 4 alone, against the act its args name. */
 function resolveActCall(payload, facts, env = process.env, readEnforce = readShapeEnforce) {
-  if (env.GOV_SESSION_KIND !== "act" || !env.GOV_ACT) return { decision: null };
-  const act = env.GOV_ACT, tool = payload.tool_name, input = payload.tool_input || {};
+  const hosted = readHostedAct(payload, env);
+  if (!hosted && (env.GOV_SESSION_KIND !== "act" || !env.GOV_ACT)) return { decision: null };
+  const act = hosted || env.GOV_ACT, tool = payload.tool_name, input = payload.tool_input || {};
   const buildDeny = (rule, why) => ({ decision: "deny", rule, why });
-  const bound = facts["session-act"];
-  if (!bound) return buildDeny("no-binding", `no binding for session ${payload.session_id || "unknown"}`);
-  if (bound !== act) return buildDeny("no-binding", `no binding for this act: the session binding names ${bound}`);
+  if (!hosted) {
+    const bound = facts["session-act"];
+    if (!bound) return buildDeny("no-binding", `no binding for session ${payload.session_id || "unknown"}`);
+    if (bound !== act) return buildDeny("no-binding", `no binding for this act: the session binding names ${bound}`);
+  }
   const b = facts.binding || {};
   if (b.source === "not-local" || b.source === "malformed") return buildDeny("stale-epoch", `stale epoch: the act's binding reads ${b.source}`);
   if (String(b.epoch) !== String(facts["held-epoch"])) {
     return buildDeny("stale-epoch", `stale epoch: the binding holds ${b.epoch}, the node holds ${facts["held-epoch"]}`);
   }
-  if (payload.agent_id) return { decision: "allow", rule: "agent" };
+  if (payload.agent_id && !hosted) return { decision: "allow", rule: "agent" };
   const named = facts.named || null;
   if (tool === "Workflow") {
     if (!named || named.tool !== "Workflow") return buildDeny("unnamed-call", `no Workflow is named: the named call's tool is ${named ? named.tool : "unread"}`);
@@ -165,10 +181,13 @@ function main(argv) {
     return 1;
   }
   const env = process.env;
-  if (env.GOV_SESSION_KIND !== "act" || !env.GOV_ACT) return 0;
+  const acting = env.GOV_SESSION_KIND === "act" && env.GOV_ACT;
+  if (!acting && env.GOV_SESSION_KIND) return 0;
   let payload = {};
   try { payload = JSON.parse(fs.readFileSync(0, "utf8")) || {}; } catch { payload = {}; }
-  const facts = readFacts(String(payload.session_id || "none"), env.GOV_ACT, env.CLAUDE_PROJECT_DIR || process.cwd());
+  const act = acting ? env.GOV_ACT : readHostedAct(payload, env);
+  if (!act) return 0;   // the owner's own call, which carries no act: the attended judge's
+  const facts = readFacts(String(payload.session_id || "none"), act, env.CLAUDE_PROJECT_DIR || process.cwd());
   if (!facts.ok) {
     process.stderr.write(`act-binding: the facts were not read: ${facts.why}\n`);
     return 1;
@@ -179,7 +198,7 @@ function main(argv) {
       fs.writeFileSync(facts.value["admitted-path"], new Date().toISOString() + "\n", { flag: "wx" });
       if (d.mismatch) {
         const held = facts.value["admitted-path"].replace(/\.admitted$/, ".shape-mismatch.json");
-        fs.writeFileSync(held, JSON.stringify({ act: env.GOV_ACT, parts: d.mismatch, at: new Date().toISOString() }) + "\n");
+        fs.writeFileSync(held, JSON.stringify({ act, parts: d.mismatch, at: new Date().toISOString() }) + "\n");
       }
     } catch (e) {
       d = { decision: "deny", rule: "unnamed-call", why: e.code === "EEXIST" ? "the named call was admitted already, and runs once"
@@ -187,7 +206,7 @@ function main(argv) {
     }
   }
   if (d.decision === "deny") {
-    process.stderr.write(renderDeny(env.GOV_ACT, d));
+    process.stderr.write(renderDeny(act, d));
     return 2;
   }
   if (d.decision === "allow" && event === "PermissionRequest") {

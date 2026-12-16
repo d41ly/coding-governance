@@ -189,6 +189,13 @@ ceiling = 60
 verb = "next"
 run = "next.py"
 
+# `gov run <build>` (TOOL-dWellOiledMachine-25 S1): the build lease taken and the build handed to the node's
+# supervisor, or hosted in the owner's session where the act harness's spike rows do not read `yes`; it ends with
+# the `next —` tail.
+[[command]]
+verb = "run"
+run = "run.py"
+
 # `gov trace <key>` and `gov why <key>` (TOOL-dWellOiledMachine-34 S2, S5): reads that name no next step.
 [[command]]
 verb = "trace"

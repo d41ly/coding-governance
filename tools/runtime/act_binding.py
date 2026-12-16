@@ -21,8 +21,10 @@ adds `done` to its args, inside `args-sha`: `shape.py`'s `measure_experiment_run
 shape-run rows hold per `<variant>.<level>`; where every `reruns` key is spent it refuses, `experiment —
 <workflow> · reruns spent`, and no act is launched (TOOL-dWellOiledMachine-30 S2).
 
-THE HELD EPOCH (S2) is the second line, `epoch <n>`, of the supervisor's pid file; `read_held_epoch` answers
-`none` where no pid file or no such line names one, so a call before the supervisor's own write is denied.
+THE HELD EPOCH (S2) is the second line, `epoch <n>`, of the supervisor's pid file; where no pid file names one, the
+`epoch <n>` line of the hosted marker `<slug>.hosted` beside it, written by `run.py` when the owner's session hosts
+the driver (TOOL-dWellOiledMachine-25 S5); `read_held_epoch` answers `none` where neither names one, so a call
+before the supervisor's own write is denied.
 
 THE FACTS (S3) are read once per gated call: the session binding's `act`, the act's published binding with its
 source, the held epoch of the named call's build, the named call, whether `<act>.admitted` exists, and
@@ -200,18 +202,25 @@ def write_named_call(act, build, work_order, repo=None, here=HERE) -> dict:
 
 # ------------------------------------------------------------------------------------------ the held epoch
 def read_held_epoch(slug, repo=None) -> str:
-    """S2: the `epoch <n>` line of the supervisor's pid file of `slug`, or `none`."""
+    """S2: the `epoch <n>` line of the supervisor's pid file of `slug`; where no pid file names one, the `epoch <n>`
+    line of the slug's hosted marker `<slug>.hosted` beside it, which `run.py` writes when the owner's session
+    hosts the driver (TOOL-dWellOiledMachine-25 S5); else `none`."""
     import supervise
     if not SLUG_RE.fullmatch(str(slug)):
         return NONE
     try:
-        lines = supervise.resolve_pid_path(repo or os.getcwd(), slug).read_text(encoding="utf-8").splitlines()
+        pid = supervise.resolve_pid_path(repo or os.getcwd(), slug)
     except (OSError, ValueError):
         return NONE
-    for line in lines[1:]:
-        key, _sep, value = line.strip().partition(" ")
-        if key == "epoch" and value.isdigit():
-            return value
+    for path, skip in ((pid, 1), (pid.with_suffix(".hosted"), 0)):
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError):
+            continue
+        for line in lines[skip:]:
+            key, _sep, value = line.strip().partition(" ")
+            if key == "epoch" and value.isdigit():
+                return value
     return NONE
 
 

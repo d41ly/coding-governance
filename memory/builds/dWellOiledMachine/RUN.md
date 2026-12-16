@@ -971,3 +971,14 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T11:43:03Z draw · re-dispatch · TOOL-dWellOiledMachine-26 · 127/258 · 20261216T114303Z-75814b
 
 2026-12-16T11:43:03Z dispatch · item f7d52e19 TOOL-dWellOiledMachine-26 · reason tools/loop/breakpoints.py tools/loop/README.md help/loop.md
+2026-12-16T12:18:10Z draw · fix-pass · TOOL-dWellOiledMachine-26 · 128/258 · 20261216T121810Z-c28663
+
+2026-12-16T12:18:11Z dispatch · item 8d1363ae TOOL-dWellOiledMachine-26 · reason tools/runtime/step.py memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-26-acceptance-ledger.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md
+
+2026-12-16T12:18:11Z fix-of · item 8d1363ae TOOL-dWellOiledMachine-26 · reason leg:install-prefix (shipped surface)
+
+2026-12-16T12:39:59Z fix-pass · item TOOL-dWellOiledMachine-26 · reason reds 0 · CONVERGED
+
+2026-12-16T12:52:42Z dispatch · item 42d6e1f1 TOOL-dWellOiledMachine-25 · reason .claude/skills/build/SKILL.md help/runtime.md memory/builds/dWellOiledMachine/README.md tools/roles/SKILL.template.md tools/runtime/act-binding.js tools/runtime/act_binding.py tools/runtime/kit.toml tools/runtime/points.toml tools/runtime/run.py tools/runtime/supervise.py tools/unattended/resume-tick.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-25-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-25.md .claude/skills/build/SKILL.md .governance/instructions.lock memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/map/features/runtime.md
+
+2026-12-16T12:55:03Z brief · item TOOL-dWellOiledMachine-25 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
