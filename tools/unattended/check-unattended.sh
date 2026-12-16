@@ -460,8 +460,6 @@ LANDING_NODES=""
 KICKOFF_ENGINE=""; KICKOFF_EXITS=""; DIRECTIVES_EXTRA=""; DIRECTIVES_FLOOR=""; DIRECTIVES_EXTRA_TABLE=""
 HALT_CODES_EXTRA=""; HALT_FLOOR=""; UNDECLARED_WRITE_BUDGET=""
 HOLD_CODES_EXTRA=""; HOLD_FLOOR=""
-RESUME_SCHEDULE=""; RESUME_SCHEDULE_CREATE=""; RESUME_SCHEDULE_DELETE=""
-RESUME_SCHEDULE_DELAY=""; RESUME_SCHEDULE_LIMIT=""
 # TOOL-dDerivedDocket-20 - condition 3's two keys, which check 38 compares with each other. The
 # SENTINEL, not blank, for the driver's reason: an undeclared SHARED_RECORDS takes the kit default and
 # a declared blank is the empty set, and `resolve_shared_records` in the kit library tells the two
@@ -546,7 +544,6 @@ while IFS= read -r -d '' _ck; do
     PHASES_EXTRA|DOD_EXTRA|CORE_FLOOR|LANDED_ANCHOR_CUTOFF|LANDED_FACTS_CUTOFF|HANDOFF_CUTOFF|DISPOSITION_CUTOFF|SPEC_FOLD_CUTOFF|KICKOFF_ENGINE|\
     KICKOFF_EXITS|DIRECTIVES_EXTRA|DIRECTIVES_FLOOR|DIRECTIVES_EXTRA_TABLE|HALT_CODES_EXTRA|\
     HALT_FLOOR|UNDECLARED_WRITE_BUDGET|HOLD_CODES_EXTRA|HOLD_FLOOR|\
-    RESUME_SCHEDULE|RESUME_SCHEDULE_CREATE|RESUME_SCHEDULE_DELETE|RESUME_SCHEDULE_DELAY|RESUME_SCHEDULE_LIMIT|\
     RECALL_CLI|ASKS_CMD|SHARED_RECORDS|GENERATED_INDEXES|GATE_BOUND|GATE_WALL|GATE_PROFILE_CMD|\
     UNITS_REGION_CUTOFF|LANDING_NODES) eval "$_ck=\$_cv" ;;
     # gov:conf-allow-end
@@ -3842,51 +3839,8 @@ else
       fail 45 "LANDER_MODE is declared outside the driver's closed set, so every run in this project refuses at conf load and no landing is reachable at all, declared $LANDER_MODE against the set $_c45_set" ;;
   esac
 fi
-# ---- 46: THE DURABLE RESTART CARRIER, GRADED AND ANNOUNCED. TOOL-dDerivedDocket-5 S1 and S2.
-# ---- Three questions, and the first is the one a project gets wrong silently: the switch's value.
-# ----
-# ---- THE CLOSED SET AND THE DEFAULT COME FROM THE DRIVER, off its two marked lines, never retyped
-# ---- here — check 45's own rule for LANDER_MODE, applied to the sibling switch beside it. A marker
-# ---- that stops resolving is a REFUSAL, because a set read as empty makes every value legal.
-# ----
-# ---- WHAT THIS DOES NOT CHECK: that the declared tools EXIST, that the carrier is really durable,
-# ---- or that any restart was ever filed. No script reaches a harness scheduler store — that is the
-# ---- premise the whole feature rests on — so filing and reaping stay agent-attested, exactly as the
-# ---- keepalive's are. This grades the DECLARATION and nothing beyond it.
-_c46_line=$(grep -A1 -F 'gov:resume-schedule-set' "$DRIVER" 2>/dev/null | tail -1)
-_c46_set=$(printf '%s' "$_c46_line" | sed 's/[^a-z|]//g' | tr '|' ' ')
-_c46_def=$(grep -F 'gov:resume-schedule-default' "$DRIVER" 2>/dev/null | sed -n 's/.*RESUME_SCHEDULE=\([a-z]*\).*/\1/p' | head -1)
-if [ -z "${_c46_set// /}" ] || [ -z "$_c46_def" ]; then
-  fail 46 "this leg cannot read the closed RESUME_SCHEDULE set and its default off the driver's own marked lines, so the declared switch would be graded against an empty set and every value, a misspelling included, would read as legal: $DRIVER"
-else
-  _c46_eff="$RESUME_SCHEDULE"; _c46_src=declared
-  [ -n "$_c46_eff" ] || { _c46_eff="$_c46_def"; _c46_src=defaulted; }
-  case " $_c46_set " in
-    *" $_c46_eff "*)
-      echo "unattended: RESUME_SCHEDULE $_c46_eff ($_c46_src) — whether a hold that owes a restart prints one for the agent to file, graded against the driver's own set: $_c46_set" ;;
-    *)
-      fail 46 "RESUME_SCHEDULE is declared outside the driver's closed set, so every run in this project refuses at conf load and no verb is reachable at all, declared $RESUME_SCHEDULE against the set $_c46_set"
-      _c46_eff=refused ;;
-  esac
-  if [ "$_c46_eff" = on ]; then
-    # ---- THE PAIR IS REQUIRED WHILE THE SWITCH IS ON, and undeclared is not defaulted: a hold then
-    # ---- records `none · no carrier` and the run pauses with nothing filed to restart it. --hold
-    # ---- itself never refuses for this — the hold is the safe state — so the refusal lives here.
-    for _c46_k in RESUME_SCHEDULE_CREATE RESUME_SCHEDULE_DELETE; do
-      eval "_c46_v=\${$_c46_k}"
-      [ -n "$_c46_v" ] || fail 46 "RESUME_SCHEDULE is $_c46_eff ($_c46_src) and this key is undeclared, so every hold this project takes records 'none · no carrier' and pauses with nothing filed to restart it; declare the pair, or write RESUME_SCHEDULE=\"off\": $_c46_k"
-    done
-    # ---- THE CARRIER MAY NOT BE THE KEEPALIVE'S. Graded on the CREATE half, which is the one that
-    # ---- files the task: this project's own conf declares that store session-scoped, so a restart
-    # ---- filed there dies with the session it exists to outlive and every hold then reads as owing
-    # ---- a restart that can never fire.
-    if [ -n "$RESUME_SCHEDULE_CREATE" ] && [ "$RESUME_SCHEDULE_CREATE" = "$KEEPALIVE_CREATE" ]; then
-      fail 46 "the declared durable restart carrier is the keepalive's own create tool, and that store is session-scoped, so every restart filed there dies with the session it exists to outlive: RESUME_SCHEDULE_CREATE and KEEPALIVE_CREATE are both $RESUME_SCHEDULE_CREATE"
-    fi
-  elif [ "$_c46_eff" = off ]; then
-    echo "unattended: RESUME_SCHEDULE is off — no hold in this project owes a durable restart, and every held run waits for a person to type --resume"
-  fi
-fi
+# ---- 46: RETIRED by TOOL-dWellOiledMachine-28 S7, with the five restart-schedule keys it graded: the node tick
+# ---- launches a hold's restart, so no conf declares a carrier and a conf still naming a key is ignored here.
 
 # ---- ...and the self-test surface the move into VERIFYING derives its notice from, over the run's
 # ---- range from its pinned BASE, under every LANDER_MODE (TOOL-dAlignedCarrier-6). A DECLARED

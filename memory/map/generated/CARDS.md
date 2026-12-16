@@ -332,8 +332,9 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 - gate-legs 10: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `commit keys name their act`, `commit-keys selftest`, `runtime returns block parity`
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
-- harness-hooks 4: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`, `PostToolUse tools/runtime/map-reads.js`
-- globs 1: `tools/runtime/**`
+- harness-hooks 8: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`, `PostToolUse tools/runtime/map-reads.js`, `PostToolUse tools/runtime/mail-notice.js`, `PreToolUse tools/runtime/gate-guard.js`
+- globs 1
+- cut 3 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## session-kickoff
 
@@ -375,14 +376,13 @@ Unattended runs — a mandate on disk, not a block of chat
 - decisions 1: `TOOL-aOrientedCast-22`
 - gate-legs 7: `unattended kit gate`, `unattended skill wiring`, `pass-order history`, `brief-recorded`, `unattended protocol size`, `unattended skill size`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 - kits 1: `unattended`
-- harness-hooks 4: `PostToolUse tools/unattended/mail-notice.js`, `PreToolUse tools/unattended/gate-guard.js`, `Stop tools/unattended/stop-guard.js`, `StopFailure tools/unattended/stall-recorder.js`
 - workflow-scripts 2: `unattended-build.js`, `unattended-unit.js`
 - skill-engines 1: `session-kickoff`
 - rendered-skills 1: `unattended`
-- gotcha-classes 31: `reflowed-prompt-string-reads-as-a-deleted-stop.md`
+- gotcha-classes 31: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `assertion-between-two-derived-values.md`, `second-implementation-is-not-a-second-opinion.md`, `inputs-inside-the-subjects-reach.md`, `fixture-inherits-ambient-machine-state.md`
 - guides 4
 - globs 3
-- cut 37 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 32 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## unattended-mandate
 

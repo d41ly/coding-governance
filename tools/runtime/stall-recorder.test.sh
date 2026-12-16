@@ -2,7 +2,7 @@
 # Runnable check for stall-recorder.js — the `StopFailure` hook that writes one `class=stall` journal
 # line per API-error stall of a bound session through the runtime kit's `journal.py write`
 # (TOOL-dWellOiledMachine-34 S7), and cannot block. Every line is read back through `journal.py read`.
-# Run: bash <prefix>/unattended/stall-recorder.test.sh   (exit 0 = all pass)
+# Run: bash <prefix>/runtime/stall-recorder.test.sh   (exit 0 = all pass)
 #
 # WITHHELD FROM THE BAR AND FROM ADOPTERS, like every suite in this kit (kit.toml `project-owned`):
 # its subject is the hook's key and its line shape, which move only when this file's siblings move.
@@ -492,8 +492,14 @@ check_same "AC13 the suite is withheld by the descriptor" "$(grep -c 'stall-reco
 # ---- `last-stall:` line equals the journal's last stall line with its TABs as spaces, both read from
 # ---- the fixture (TOOL-dWellOiledMachine-34 AC3). RED against a driver still reading the sidecar.
 TR_T=${KIT_REL%/*}; [ "$TR_T" = "$KIT_REL" ] && TR_T=""; [ -z "$TR_T" ] || TR_T="$TR_T/"
-eval "$(sed -n '/^seed() {/,/^}/p' "$HERE/adopt-unattended.test.sh")"
-FR="$GITTMP/real"; rm -rf "$FR"; mkdir -p "$GITTMP"; seed "$FR" >/dev/null 2>&1
+# SINCE TOOL-dWellOiledMachine-28 S1 the hook is this kit's and the driver the unattended kit's, found through
+# `driver.sh --dir` beside this file: the seed copies the driver kit from its own HERE into its own KIT_REL, so it
+# runs with both pointed at the driver kit, and the hook and its module then go to this kit's path.
+DRV_HERE=$(bash "$HERE/driver.sh" --dir </dev/null) && DRV_HERE=$(cd "$DRV_HERE" && pwd) || DRV_HERE="$HERE"
+eval "$(sed -n '/^seed() {/,/^}/p' "$DRV_HERE/adopt-unattended.test.sh")"
+FR="$GITTMP/real"; rm -rf "$FR"; mkdir -p "$GITTMP"; FR_DRV="${TR_T}${DRV_HERE##*/}"
+HERE="$DRV_HERE" KIT_REL="$FR_DRV" seed "$FR" >/dev/null 2>&1
+mkdir -p "$FR/$KIT_REL" && cp "$HERE/stall-recorder.js" "$HERE/run-lease.js" "$FR/$KIT_REL/"
 mkdir -p "$FR/${TR_T}runtime" && cp "$RT_SRC" "$FR/${TR_T}runtime/"
 # The driver's `--liveness` checks the slug against the memory-tree kit's slug grammar, which the seed's
 # stub checklist dir does not carry, so the kit is copied over it whole, found through the resolver.
@@ -501,14 +507,14 @@ MT_SRC=$(resolve_kit_dir "$TESTPY" memory-tree id_grammar.py "$HERE") \
   && cp -r "$(cd "$HERE" && git rev-parse --show-toplevel)/$MT_SRC/." "$FR/${TR_T}${MT_SRC##*/}/"
 mkdir -p "$FR/memory/builds/fxFix"
 printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: BUILDING\nbranch-ref: refs/heads/main\nsession: %s\npid: absent\n\n## Parked\n' "$SID" > "$FR/memory/builds/fxFix/RUN.md"
-if [ -f "$FR/$KIT_REL/stall-recorder.js" ] && [ -f "$FR/$KIT_REL/unattended.sh" ]; then
-  BEFORE=$( cd "$FR" && bash "$KIT_REL/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^last-stall: //p' )
+if [ -f "$FR/$KIT_REL/stall-recorder.js" ] && [ -f "$FR/$FR_DRV/unattended.sh" ]; then
+  BEFORE=$( cd "$FR" && bash "$FR_DRV/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^last-stall: //p' )
   check_same "AC10 before the payload last-stall is none" "$BEFORE" "none"
   OUT=$(printf '%s' "$(build_payload "$FR" '{"error":"rate_limit"}')" | node "$FR/$KIT_REL/stall-recorder.js" 2>"$TMP/err"); RC=$?
   check_same "AC10 real-driver rc" "$RC" "0"
   check_same "AC10 real-driver stdout empty" "$OUT" ""
   LAST=$(read_stall_lines "$FR" | tail -n 1 | tr '\t' ' ')
-  AFTER=$( cd "$FR" && bash "$KIT_REL/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^last-stall: //p' | tr -d '\r' )
+  AFTER=$( cd "$FR" && bash "$FR_DRV/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^last-stall: //p' | tr -d '\r' )
   [ -n "$LAST" ] && print_ok "AC10 the journal holds a stall line" || print_bad "AC10 the journal holds no stall line"
   check_same "AC10 last-stall equals the journal's last stall line" "$AFTER" "$LAST"
   check_same "AC10 the line is keyed by the slug and carries the class" "$(printf '%s' "$AFTER" | grep -c ' slug=fxFix error=rate_limit')" "1"

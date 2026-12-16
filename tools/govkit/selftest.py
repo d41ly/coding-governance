@@ -2851,18 +2851,18 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     stale entry the step REWRITES is never claimed as one it added."""
     gk = govkit_module()
     t = tmp / "frag"
-    (t / PFX / KIT_NAMES["unattended"]).mkdir(parents=True)
     shutil.copy(HERE.parent / "settings-merge.py", t / PFX / "settings-merge.py")
     # The render names the runtime kit's dispatcher in every entry and refuses without one
     # (TOOL-dWellOiledMachine-10 S3), so the scratch target holds it beside settings-merge.py.
     (t / PFX / KIT_NAMES["runtime"]).mkdir(parents=True)
     shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", t / PFX / KIT_NAMES["runtime"] / "dispatch.js")
+    # The three fragments are the runtime kit's since the unattended kit dissolved (TOOL-dWellOiledMachine-28 S1).
     names = ["gate-guard", "stall-recorder", "stop-guard"]
     for n in names:
         for ext in (".js", ".fragment.json"):
-            shutil.copy(KIT_DIRS["unattended"] / f"{n}{ext}", t / PFX / KIT_NAMES["unattended"] / f"{n}{ext}")
+            shutil.copy(KIT_DIRS["runtime"] / f"{n}{ext}", t / PFX / KIT_NAMES["runtime"] / f"{n}{ext}")
     rows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}] + \
-           [{"path": f"{PFX}{KIT_NAMES['unattended']}/{n}.fragment.json", "kit": "unattended"} for n in names]
+           [{"path": f"{PFX}{KIT_NAMES['runtime']}/{n}.fragment.json", "kit": "runtime"} for n in names]
     landed = {r["path"] for r in rows}
 
     def test_wired(n: str) -> bool:
@@ -2873,44 +2873,44 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
             return False
         return any(r.get("name") == n for rows in events.values() for r in rows) and subprocess.run(
             [sys.executable, f"{PFX}settings-merge.py", "--check", "--fragment",
-             f"{PFX}{KIT_NAMES['unattended']}/{n}.fragment.json"], cwd=t,
+             f"{PFX}{KIT_NAMES['runtime']}/{n}.fragment.json"], cwd=t,
             capture_output=True, text=True, encoding="utf-8").returncode == 0
     subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment",
-                    f"{PFX}{KIT_NAMES['unattended']}/gate-guard.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
+                    f"{PFX}{KIT_NAMES['runtime']}/gate-guard.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
     check("fragment wiring: the fixture starts with gate-guard alone wired",
           test_wired("gate-guard") and not test_wired("stop-guard"))
     added = gk.run_fragment_merges(t, rows, landed, set(), "update")
     check("fragment wiring: the step returns exactly the two entries it added",
-          added == {"unattended": [f"{PFX}{KIT_NAMES['unattended']}/stall-recorder.fragment.json",
-                                   f"{PFX}{KIT_NAMES['unattended']}/stop-guard.fragment.json"]}, str(added))
+          added == {"runtime": [f"{PFX}{KIT_NAMES['runtime']}/stall-recorder.fragment.json",
+                                   f"{PFX}{KIT_NAMES['runtime']}/stop-guard.fragment.json"]}, str(added))
     check("fragment wiring: every landed fragment is wired after the step", all(test_wired(n) for n in names))
-    gk.remove_wired_fragments(t, rows, added.get("unattended", []), "update")
+    gk.remove_wired_fragments(t, rows, added.get("runtime", []), "update")
     check("fragment wiring: a rollback unwires what the run added",
           not test_wired("stop-guard") and not test_wired("stall-recorder"))
     check("fragment wiring: a rollback leaves the baseline entry wired", test_wired("gate-guard"))
     check("fragment wiring: a kit in the skip set is not wired",
-          gk.run_fragment_merges(t, rows, landed, {"unattended"}, "update") == {} and not test_wired("stop-guard"))
+          gk.run_fragment_merges(t, rows, landed, {"runtime"}, "update") == {} and not test_wired("stop-guard"))
     check("fragment wiring: no settings-merge row wires nothing",
           gk.run_fragment_merges(t, rows[1:], landed, set(), "update") == {} and not test_wired("stop-guard"))
 
     # TOOL-dWellOiledMachine-82: a guard the target held before the step is never recorded as added, so a
     # rollback never unwires it — whether its pack shares its event with another kit's, or the target
     # predates the pack table and holds the guard as its own settings entry.
-    sg = f"{PFX}{KIT_NAMES['unattended']}/stop-guard.fragment.json"
-    sr = f"{PFX}{KIT_NAMES['unattended']}/stall-recorder.fragment.json"
+    sg = f"{PFX}{KIT_NAMES['runtime']}/stop-guard.fragment.json"
+    sr = f"{PFX}{KIT_NAMES['runtime']}/stall-recorder.fragment.json"
 
     def build_hook_target(sub: str) -> pathlib.Path:
-        """A scratch target holding settings-merge, the dispatcher, the unattended kit's stop-guard and
-        stall-recorder, and the hooks kit's format-guard under `<prefix>hooks/`, where its fragment's
-        literal `{kit}/hooks/` hook_path resolves."""
+        """A scratch target holding settings-merge, the dispatcher, the runtime kit's stop-guard and
+        stall-recorder (TOOL-dWellOiledMachine-28 S1), and the hooks kit's format-guard under `<prefix>hooks/`,
+        where its fragment's literal `{kit}/hooks/` hook_path resolves."""
         h = tmp / sub
-        for d in (KIT_NAMES["unattended"], KIT_NAMES["runtime"], KIT_NAMES["hooks"]):
+        for d in (KIT_NAMES["runtime"], KIT_NAMES["hooks"]):
             (h / PFX / d).mkdir(parents=True)
         shutil.copy(HERE.parent / "settings-merge.py", h / PFX / "settings-merge.py")
         shutil.copy(KIT_DIRS["runtime"] / "dispatch.js", h / PFX / KIT_NAMES["runtime"] / "dispatch.js")
         for n in ("stop-guard", "stall-recorder"):
             for ext in (".js", ".fragment.json"):
-                shutil.copy(KIT_DIRS["unattended"] / f"{n}{ext}", h / PFX / KIT_NAMES["unattended"] / f"{n}{ext}")
+                shutil.copy(KIT_DIRS["runtime"] / f"{n}{ext}", h / PFX / KIT_NAMES["runtime"] / f"{n}{ext}")
         for ext in (".js", ".fragment.json"):
             shutil.copy(KIT_DIRS["hooks"] / f"format-guard{ext}", h / PFX / KIT_NAMES["hooks"] / f"format-guard{ext}")
         return h
@@ -2925,7 +2925,7 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     # shared-event-rewire (AC1, AC2): stop-guard and format-guard, two kits' packs on `Stop` `*`, wired in one
     # call; stop-guard's fragment then changes, and the step rewrites its row without claiming it.
     h = build_hook_target("frag-shared")
-    hrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "unattended"},
+    hrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"},
              {"path": f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json", "kit": "hooks"}]
     subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg, "--fragment",
                     f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json"], cwd=h, capture_output=True, text=True, encoding="utf-8")
@@ -2939,7 +2939,7 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
           added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said.getvalue(),
           str(added) + said.getvalue())
     with contextlib.redirect_stdout(io.StringIO()):
-        gk.remove_wired_fragments(h, hrows, added.get("unattended", []), "update")
+        gk.remove_wired_fragments(h, hrows, added.get("runtime", []), "update")
     check("fragment wiring: shared-event-rewire's rollback keeps both packs' rows",
           {"stop-guard", "format-guard"} <= read_pack_names(h), str(read_pack_names(h)))
 
@@ -2951,12 +2951,12 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
         {"type": "command",
          "command": f'node "${{CLAUDE_PROJECT_DIR}}/{PFX}{KIT_NAMES["unattended"]}/stop-guard.js"'}]}]}}),
         encoding="utf-8")
-    lrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "unattended"},
-             {"path": sr, "kit": "unattended"}]
+    lrows = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"},
+             {"path": sr, "kit": "runtime"}]
     with contextlib.redirect_stdout(io.StringIO()) as said:
         added = gk.run_fragment_merges(h, lrows, {sg, sr}, set(), "update")
     check("fragment wiring: no-table records a pre-table guard's own entry as not added",
-          added == {"unattended": [sr]},
+          added == {"runtime": [sr]},
           str(added) + said.getvalue())
 
 
@@ -5321,6 +5321,43 @@ def check_memory_tree_steps(tmp: pathlib.Path) -> None:
     got = {n: run_step(n, "witness", GOV_ROOT) for n in steps}
     check("[dTR-20 AC7] each program's witness exits 0 against gov's own root",
           all(p.returncode == 0 for p in got.values()), " | ".join(p.stdout + p.stderr for p in got.values()))
+
+
+def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
+    """TOOL-dWellOiledMachine-28 AC10 — `steps/unattended_dissolve.py`'s U1, U2 and U3 over its own `pre-image`
+    fixture, each run under `-I` as the runner runs it: each witness exits 1 before its up and 0 after, and
+    each down leaves `git diff --exit-code` at 0. U2's up writes nothing, so its witness flips across the
+    forwarder's landing, copied in as an update lands it. Its RED is a down staged to skip one path."""
+    prog = HERE / "steps" / "unattended_dissolve.py"
+
+    def run_step(*args) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, "-I", str(prog), *[str(a) for a in args]], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", env=STEPS_ENV, timeout=600)
+
+    t = tmp / "pre-image"
+    plant = run_step("fixture", "pre-image", t)
+    check("[dWOM-28 AC10] the step program plants its pre-image fixture", plant.returncode == 0,
+          plant.stdout + plant.stderr)
+    if plant.returncode != 0:
+        return
+    prefix = HERE.parent.name
+    forwarder = KIT_DIRS["unattended"] / "resume-tick.sh"
+    for step in ("U1", "U2", "U3"):
+        before = run_step(step, "witness", t, prefix)
+        up = run_step(step, "up", t, prefix)
+        if step == "U2":
+            shutil.copyfile(forwarder, t / prefix / KIT_NAMES["unattended"] / "resume-tick.sh")
+        after = run_step(step, "witness", t, prefix)
+        check(f"[dWOM-28 AC10] {step}'s witness exits 1 on the pre-image and 0 once its up has run",
+              before.returncode == 1 and up.returncode == 0 and after.returncode == 0,
+              " | ".join(p.stdout + p.stderr for p in (before, up, after)))
+        down = run_step(step, "down", t, prefix)
+        if step == "U2":
+            run_gov_git(t, "checkout", "-q", "--", f"{prefix}/{KIT_NAMES['unattended']}/resume-tick.sh")
+        diff = subprocess.run(["git", "-C", str(t), "diff", "--exit-code"], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+        check(f"[dWOM-28 AC10] {step}'s down restores every path to its before-image bytes",
+              down.returncode == 0 and diff.returncode == 0, down.stdout + down.stderr + diff.stdout[-1500:])
 
 
 def check_kickoff_facts_step() -> None:
@@ -7993,6 +8030,7 @@ def main() -> int:
         check_house_step(tmp / "dhs")
         check_spawn_guard_step(tmp / "dsg")
         check_memory_tree_steps(tmp / "dmt")
+        check_unattended_dissolve_steps(tmp / "dud")
         check_kickoff_facts_step()
         check_review_rounds_step(tmp / "drr")
         check_inherited_red_step(tmp / "dir")
@@ -9217,7 +9255,8 @@ user_skills = "/tmp/gk-fake-skills"
         #     again, the state all four arm-bearing kits were in before that unit.
         uk = gcopy / PFX / KIT_NAMES["unattended"] / "kit.toml"
         ukeep = uk.read_text(encoding="utf-8")
-        uk.write_text(ukeep.replace('"stop-guard.test.sh"]', '"stop-guard.test.sh", "unattended.test.sh"]', 1),
+        # The row's tail is runlog-writer.test.sh since TOOL-dWellOiledMachine-28 moved the four hook suites out.
+        uk.write_text(ukeep.replace('"runlog-writer.test.sh"]', '"runlog-writer.test.sh", "unattended.test.sh"]', 1),
                       encoding="utf-8")
         r18 = _run_selfcheck(gcopy)
         check("[aRF-18 AC1] selfcheck reds a shipped gate whose check-arms sibling is project-owned",

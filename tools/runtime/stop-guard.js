@@ -24,8 +24,8 @@
  *
  * THE DECISION on a bound session, in this order (spec §4 table, amended by TOOL-aWokenSentinel-8):
  *   verdict TERMINAL              allow   `terminal`
- *   verdict HELD                  allow   `held` — a paused run's restart is the durable schedule
- *                                         `--hold` printed, so its session stops with nothing to do
+ *   verdict HELD                  allow   `held` — a paused run's restart is the node tick's
+ *                                         (TOOL-dWellOiledMachine-28 S6), so its session stops with nothing to do
  *   verdict ELSEWHERE             allow   `elsewhere` — the payload's cwd is a worktree not on the
  *                                         run's branch, whose copy cannot say whether the run is open
  *   no verdict, non-zero exit,
@@ -36,8 +36,9 @@
  *   blocks so far >= the knob     allow   `blocks-exhausted`
  *   verdict FINISHED-UNSTAMPED    BLOCK   `landing-unstamped` — the one act left is `--landed`
  *   otherwise                     BLOCK   `run-open`
- * The verdict comes from `bash <this dir>/unattended.sh --liveness <slug>`, run with cwd at the
- * repo root and bounded at LIVENESS_BOUND_MS. `stop_hook_active` changes nothing but the reason
+ * The verdict comes from `bash <this dir>/driver.sh --liveness <slug>`, the runtime kit's one way to
+ * the unattended kit's driver (TOOL-dWellOiledMachine-28 S3), run with cwd at the repo root and
+ * bounded at LIVENESS_BOUND_MS. `stop_hook_active` changes nothing but the reason
  * text, which says so.
  *
  * THE LIVENESS CACHE (TOOL-aLightenedLoop-5). The driver's stdout is kept in
@@ -186,15 +187,17 @@ function scanBash({ script = "", host = "" } = {}) {
 // <<< resolve_bash_js
 
 /**
- * `bash <kitDir>/unattended.sh --liveness <slug>` with cwd at the root, because the driver sources
- * the conf of the tree it runs in; the driver path is forward-slashed because MSYS mangles a
- * backslash path handed to a shell (charter [cross-os]). Returns `{stdout, ok}` where `ok` is a zero exit
+ * `bash <kitDir>/driver.sh --liveness <slug>` with cwd at the root, because the driver sources
+ * the conf of the tree it runs in; `driver.sh` finds the unattended kit's driver and runs it
+ * (TOOL-dWellOiledMachine-28 S3), and gate-guard's `checkAsk` reaches it through this same function.
+ * The path is forward-slashed because MSYS mangles a backslash path handed to a shell (charter
+ * [cross-os]). Returns `{stdout, ok}` where `ok` is a zero exit
  * within the bound; a spawn error, a non-zero exit or the bound is `ok: false`, and so is no bash
  * resolving: the bash is the one `scanBash` finds, never the bare name, which the Windows loader
  * answers with WSL's launcher (TOOL-dWitnessedBar-26).
  */
 function runLiveness(kitDir, root, slug) {
-  const driver = path.join(kitDir, 'unattended.sh').replace(/\\/g, '/')
+  const driver = path.join(kitDir, 'driver.sh').replace(/\\/g, '/')
   const bound = Number(process.env.STOP_GUARD_LIVENESS_BOUND_MS) > 0
     ? Number(process.env.STOP_GUARD_LIVENESS_BOUND_MS) : LIVENESS_BOUND_MS
   const bash = scanBash().found
@@ -206,13 +209,32 @@ function runLiveness(kitDir, root, slug) {
 }
 
 /**
+ * The unattended kit's directory, absolute, as `bash <kitDir>/driver.sh --dir` prints it
+ * (TOOL-dWellOiledMachine-28 S3), or '' where no bash resolves, the spawn fails, exits non-zero or
+ * prints nothing within the bound. The liveness key's driver parts and the block's `landed` and
+ * `abort` commands are read from it; '' leaves the key underivable, so the stop takes the plain read.
+ */
+function readDriverDir(kitDir, root) {
+  const bound = Number(process.env.STOP_GUARD_LIVENESS_BOUND_MS) > 0
+    ? Number(process.env.STOP_GUARD_LIVENESS_BOUND_MS) : LIVENESS_BOUND_MS
+  const bash = scanBash().found
+  if (!bash) return ''
+  const r = spawnSync(bash, [path.join(kitDir, 'driver.sh').replace(/\\/g, '/'), '--dir'],
+                      { cwd: root, encoding: 'utf8', timeout: bound, killSignal: 'SIGKILL',
+                        stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+  const dir = !r.error && r.status === 0 ? String(r.stdout || '').trim() : ''
+  return dir && path.isAbsolute(dir) ? dir : ''
+}
+
+/**
  * The hex sha256 over every input the driver's verdict reads but the clock and the moves (spec
  * TOOL-aLightenedLoop-5 §4 "The key"), each part written `<name>\0<value>\0`; null when the ref
  * listing cannot be read or a file that exists cannot be read. An absent file is the value
  * `absent`. `--git-dir` is explicit so git never walks up from the payload's cwd: a fixture whose
- * `.git` holds only HEAD fails `show-ref`, and the hook keeps today's spawn there.
+ * `.git` holds only HEAD fails `show-ref`, and the hook keeps today's spawn there. `driverDir` is
+ * the directory `driver.sh --dir` resolved, where the driver's two files are read.
  */
-function deriveLivenessKey(repo, kitDir, record, slug, sessionId) {
+function deriveLivenessKey(repo, driverDir, record, slug, sessionId) {
   const readBytes = (file) => {
     try { return fs.readFileSync(file) } catch (e) {
       if (e && e.code === 'ENOENT') return Buffer.from('absent')
@@ -236,8 +258,8 @@ function deriveLivenessKey(repo, kitDir, record, slug, sessionId) {
       ['conf', readBytes(path.join(repo.root, lease.CONF_BASENAME))],
       ['config', Buffer.concat([readBytes(path.join(commonDir, 'config')),
                                 readBytes(path.join(repo.gitDir, 'config.worktree'))])],
-      ['driver', Buffer.concat([readBytes(path.join(kitDir, 'unattended.sh')),
-                                readBytes(path.join(kitDir, 'lib-unattended.sh'))])],
+      ['driver', Buffer.concat([readBytes(path.join(driverDir, 'unattended.sh')),
+                                readBytes(path.join(driverDir, 'lib-unattended.sh'))])],
     ]
     const h = crypto.createHash('sha256')
     for (const [name, value] of parts) h.update(Buffer.concat([Buffer.from(name + '\0'), value, Buffer.from('\0')]))
@@ -253,11 +275,12 @@ function deriveLivenessKey(repo, kitDir, record, slug, sessionId) {
  * `t0 - last-move + stale-bound`, and a hit at second `t` needs `t + W + 1 <= deadline`, `W` the
  * bound in whole seconds rounded up. A miss spawns and stores a zero-exit, parseable, non-STALE
  * read, a LIVE one only with digit `last-move` and `stale-bound`. Every cache failure is a miss or
- * a skipped store, silently. `STOP_GUARD_LIVENESS_CACHE=off` is today's spawn and nothing else.
+ * a skipped store, silently. `STOP_GUARD_LIVENESS_CACHE=off` is today's spawn and nothing else, and
+ * so is an empty `driverDir`, whose key cannot be derived.
  */
-function readLiveness(kitDir, repo, l, sessionId) {
-  if (process.env.STOP_GUARD_LIVENESS_CACHE === 'off') return runLiveness(kitDir, repo.root, l.slug)
-  const key = deriveLivenessKey(repo, kitDir, l.record, l.slug, sessionId)
+function readLiveness(kitDir, repo, l, sessionId, driverDir) {
+  if (process.env.STOP_GUARD_LIVENESS_CACHE === 'off' || !driverDir) return runLiveness(kitDir, repo.root, l.slug)
+  const key = deriveLivenessKey(repo, driverDir, l.record, l.slug, sessionId)
   if (!key) return runLiveness(kitDir, repo.root, l.slug)
   const file = path.join(repo.gitDir, lease.SIDECAR_DIRNAME, 'liveness.' + l.slug + '.json')
   // The hook's own bound, as runLiveness reads it, in whole seconds rounded up.
@@ -346,11 +369,14 @@ function checkStop(liveness, backgroundTasks, knob, blocks) {
  * The reason text the model reads under `Stop hook feedback:`, rendered from the kit's `messages.json`
  * (TOOL-dWellOiledMachine-966): the block of the reason class's key, its run's values and commands as
  * slots, and its `continued` slot the rule's continuation section under `stop_hook_active`, else empty.
+ * `kitRel` is this pack's directory and `driverRel` the driver's, each relative to the repository root:
+ * the `landed` and `abort` commands name the driver's, the `next` command this pack's
+ * (TOOL-dWellOiledMachine-28 S3); with no `driverRel` both name this pack's.
  */
-function renderBlock(reason, slug, phase, verdict, n, total, kitRel, stopHookActive) {
+function renderBlock(reason, slug, phase, verdict, n, total, kitRel, stopHookActive, driverRel) {
   const { renderRefusal, renderMessage } = lease.loadMessages()
   const block = `block ${n}/${total}`
-  const driver = `bash ${kitRel}/unattended.sh`
+  const driver = `bash ${driverRel || kitRel}/unattended.sh`
   if (reason === 'landing-unstamped') {
     const continued = stopHookActive ? renderMessage('hooks.stop-guard.landing-unstamped.continued', {}, __dirname) : ''
     return renderRefusal('hooks.stop-guard.landing-unstamped.block',
@@ -414,12 +440,15 @@ function checkSession(data, sessionId) {
       'become a session that cannot end its turn.\n')
   }
   const kitRel = path.relative(repo.root, __dirname).replace(/\\/g, '/') || '.'
+  // The unattended kit's directory, resolved once per stop through driver.sh (TOOL-dWellOiledMachine-28 S3).
+  const driverDir = readDriverDir(__dirname, repo.root)
+  const driverRel = driverDir ? path.relative(repo.root, driverDir).replace(/\\/g, '/') || '.' : ''
   let first = null
   // Two records claiming one session cannot come from the driver; a hand-edited tree that produces
   // them is read whole, and the first that is open is the one named.
   for (const l of leases) {
     const sidecar = lease.deriveSidecarPath(repo.gitDir, 'stop', l.slug)
-    const run = readLiveness(__dirname, repo, l, sessionId)
+    const run = readLiveness(__dirname, repo, l, sessionId, driverDir)
     const liveness = run.ok ? parseLiveness(run.stdout) : null
     const before = measureBlocks(sidecar, sessionId)
     const verdict = checkStop(liveness, tasks, knob, before)
@@ -438,7 +467,7 @@ function checkSession(data, sessionId) {
       continue
     }
     if (verdict.decision === 'block' && first === null) {
-      first = renderBlock(verdict.reason, l.slug, line.phase, line.verdict, blocks, knob.value, kitRel, active)
+      first = renderBlock(verdict.reason, l.slug, line.phase, line.verdict, blocks, knob.value, kitRel, active, driverRel)
     }
   }
   return first
@@ -446,6 +475,6 @@ function checkSession(data, sessionId) {
 
 if (require.main === module) main()
 module.exports = {
-  runLiveness, deriveLivenessKey, readLiveness, parseLiveness, measureBlocks, checkStop, renderBlock, checkSession, main,
+  runLiveness, readDriverDir, deriveLivenessKey, readLiveness, parseLiveness, measureBlocks, checkStop, renderBlock, checkSession, main,
   KIT_STOP_GUARD_VERSION, BLOCKS_DEFAULT, HARNESS_CONSECUTIVE_CAP, LIVENESS_BOUND_MS, REASONS, KNOB,
 }

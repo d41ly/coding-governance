@@ -1247,7 +1247,7 @@ key = "PostToolUse {prefix}/process-monitor/procmon-hook.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
-key = "PostToolUse {prefix}/unattended/mail-notice.js"
+key = "PostToolUse {prefix}/runtime/mail-notice.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
@@ -1263,7 +1263,7 @@ key = "PreToolUse {prefix}/roles/spawn-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
-key = "PreToolUse {prefix}/unattended/gate-guard.js"
+key = "PreToolUse {prefix}/runtime/gate-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
@@ -1291,11 +1291,11 @@ key = "Stop {prefix}/hooks/format-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
-key = "Stop {prefix}/unattended/stop-guard.js"
+key = "Stop {prefix}/runtime/stop-guard.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]
-key = "StopFailure {prefix}/unattended/stall-recorder.js"
+key = "StopFailure {prefix}/runtime/stall-recorder.js"
 stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [[hook]]

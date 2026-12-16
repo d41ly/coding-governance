@@ -34,7 +34,8 @@
  * or neither a card nor a lease binding the session leaves. The stamp absent, or its first line not `every-tool-call`,
  * leaves. A stamp older than its own `fetch-seconds` starts THE DETACHED FETCH: `<stamp>.fetching`
  * created with the exclusive flag, and only by the call that created it, the stamp's `bash` running
- * the driver beside this file as `--mail notice <slug>`, detached, its streams ignored, so the call
+ * `driver.sh` beside this file as `--mail notice <slug>`, which finds the unattended kit's driver and runs
+ * it (TOOL-dWellOiledMachine-28 S3), detached, its streams ignored, so the call
  * never waits; the verb clears the marker when its fetch rewrote the stamp, and a failed fetch keeps
  * the marker, touched at its end, so no call spawns again until it is older than twice `fetch-seconds`,
  * when it is replaced (KICK-dKeptSession-79 S3). Then, where the stamp holds a row, ONE `additionalContext` text,
@@ -124,8 +125,9 @@ function checkFetchDue(head, ageS) {
 
 /**
  * S6: the marker beside the stamp created exclusively, one older than twice `seconds` removed first,
- * then the stamp's `bash` running `<this directory>/unattended.sh --mail notice <slug>` detached in the
- * repository. A call that did not create the marker spawns nothing.
+ * then the stamp's `bash` running `<this directory>/driver.sh --mail notice <slug>` detached in the
+ * repository, so the driver's resolution never sits on the tool call's path. A call that did not
+ * create the marker spawns nothing.
  */
 function runDetachedFetch(file, head, slug, root, seconds) {
   const bash = head.bash
@@ -137,7 +139,7 @@ function runDetachedFetch(file, head, slug, root, seconds) {
     fs.unlinkSync(marker)
   } catch { /* no marker, or one another call just removed: the exclusive create decides */ }
   try { fs.writeFileSync(marker, '', { flag: 'wx' }) } catch { return false }
-  const driver = path.join(__dirname, 'unattended.sh').replace(/\\/g, '/')
+  const driver = path.join(__dirname, 'driver.sh').replace(/\\/g, '/')
   const child = spawn(bash, [driver, '--mail', 'notice', slug], {
     cwd: root, detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, GOV_RUNLOG: '0' },
   })

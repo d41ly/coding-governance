@@ -31,7 +31,8 @@
 #   unattended.sh --hold <slug> --code <c> --until <cond> --reason <text> --reaped <id>|--keepalive-unreachable <node> [--pending-run <runId>]
 #   unattended.sh --handoff <slug> --code owner-landing|owner-decision --reason <text> --reaped <id>|--keepalive-unreachable <node>   # HELD for an owner to land or decide
 #   unattended.sh --settle <slug>                          # write what git proves: a landed hand-off LANDED, or where an ended run's work landed
-#   unattended.sh --resume <slug> --scheduled <held-at> --keepalive-id <id>   # the restart a durable schedule files
+#   unattended.sh --resume <slug> --scheduled <held-at> --keepalive-id <id>   # the restart the node tick launches for a hold
+#   unattended.sh --restart-prompt <slug>                  # the three prompt lines of a HELD run's restart, for the node tick
 #   unattended.sh --attest <slug> --item <item> [--value <text>]  # the agent-checked DoD items
 #   unattended.sh --record-piece <slug> --path <p> --leg <n> --verdict <PASS|FAIL|NA> [--records-root <dir> [--playbook-sha <sha>] [--run <id>]]
 #   unattended.sh --record-set <slug> --leg <n> --verdict <PASS|FAIL|NA> [--records-root <dir> [--run <id>] [--set <hashes>]]
@@ -148,7 +149,7 @@ KIT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # read wrong, it does not RUN; the usage text is rendered from the docstring above, which is the only
 # place a verb's arguments are spelled; and the two carriers in other files are joined to this one by
 # the gate leg, because no runtime derivation crosses a file boundary.
-VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --exhausted --brief --beat"
+VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
 VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --feed --overlaps --path-tokens --version"
@@ -637,9 +638,10 @@ TASK_STALL_BOUND_DEFAULT=5400
 # gap at which a restarted session is not simply re-asking the question the hold just answered.
 # 6 holds: the no-progress ceiling. A run that has held six times with nothing changed but its own
 # records is not waiting on anything a seventh session will find. Both are the owner's figures,
-# TOOL-dDerivedDocket-5.
-RESUME_SCHEDULE_DELAY_DEFAULT=1800
-RESUME_SCHEDULE_LIMIT_DEFAULT=6
+# TOOL-dDerivedDocket-5. Kit constants since TOOL-dWellOiledMachine-28 S7 retired the conf keys that
+# carried them, PINNED at the defaults those keys had: the node tick is the restart's carrier.
+HOLD_FIRE_DELAY_SECONDS=1800
+HOLD_STREAK_LIMIT=6
 # EVERY remote observation goes through here, and the source-level arm asserts that no `ls-remote`
 # appears outside it. Three bounds, because no single mechanism covers every transport: the outer
 # wall clock catches blackholed packets, `http.lowSpeed*` catches an HTTP server that accepts and
@@ -749,7 +751,7 @@ MEMORY_ROOT=memory; LANDER=""; LANDER_MODE=""; SELFTESTS_OWED_PATHS=""; BYPASS_B
 KEEPALIVE_CREATE=""; KEEPALIVE_DELETE=""; KEEPALIVE_INTERVAL=""; PHASES_EXTRA=""; DOD_EXTRA=""; DIRECTIVES_EXTRA=""; ANCHOR_SCOPE=""; UNITS_REGION_CUTOFF=""; SHARED_RECORDS="$SHARED_RECORDS_UNDECLARED"; GENERATED_INDEXES=""; SPEC_THIN_CUTOFF=""
 HALT_CODES_EXTRA=""; HALT_FLOOR=""; LANDER_MARKER=""; RECALL_CLI=""; MAP_CLI=""; SPEC_TOKENS_CLI=""
 ASKS_CMD=""; HELD_CI_WORKFLOW=""; HOLD_CODES_EXTRA=""; HOLD_FLOOR=""; LANDED_FACTS_CUTOFF=""; GATE_POLICY_FILE=""; PROCMON_CMD=""; HANDOFF_CUTOFF=""
-RESUME_SCHEDULE=""; RESUME_SCHEDULE_CREATE=""; RESUME_SCHEDULE_DELETE=""; RESUME_SCHEDULE_DELAY=""; RESUME_SCHEDULE_LIMIT=""; RUN_CLAIMS=""
+RUN_CLAIMS=""
 GATE_BOUND=""; GATE_WALL=""; GATE_PROFILE_CMD=""; UNIT_STALL_BOUND=""; TASK_STALL_BOUND=""; RESUME_STALE_BOUND=""; RESUME_ATTEMPTS=""; RESUME_TURNS=""
 DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES=""; PROMPT_BRIEF_CUTOFF=""; PROMPT_BRIEF_SKELETON_CUTOFF=""; RUNLOG_SESSION_VARS=""; RUNLOG_SWITCH=${GOV_RUNLOG:-}
 # TOOL-dLoggedFlight-2 - the run log's two inputs, on the init block's LAST line so
@@ -761,7 +763,7 @@ DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES
 # SPEC_AUDIT_DEFAULT (TOOL-aBlindedTrial-7) is defaulted here like its neighbours so
 # check-driver-populations.sh sees it, but the value THIS source binds decides nothing: check_authorization re-reads the key
 # from the conf blob at the pinned BASE, because a run could blank its working copy to opt out.
-# ASKS_CMD, the HOLD pair, LANDED_FACTS_CUTOFF and the RESUME_SCHEDULE keys sit on the block's own
+# ASKS_CMD, the HOLD pair and LANDED_FACTS_CUTOFF sit on the block's own
 # lines as well, and the reason each carried on a comment beside its line is kept here instead: a
 # comment inside the block ends check-driver-populations.sh's contiguous read, and every key under it
 # would then read as undefaulted.
@@ -774,10 +776,6 @@ DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES
 #   * HOLD_CODES_EXTRA and HOLD_FLOOR - the HOLD vocabulary's project half, and its shrink-only
 #     floor. Spelled beside the halt keys and never merged with them: a halt code ENDS a run and a
 #     hold code PAUSES one, and one list would let a pause be recorded as an ending.
-#   * RESUME_SCHEDULE and the four keys beside it (TOOL-dDerivedDocket-5) - the DURABLE RESUME
-#     SCHEDULE. A switch, a declared carrier tool pair and two numeric bounds. The pair is NAMED and
-#     never called: the driver records and prints what the agent files, exactly as it does for the
-#     keepalive, because no script reaches a harness scheduler.
 #   * LANDED_FACTS_CUTOFF (TOOL-dDerivedDocket-22 S10) - the date from which the landed fact-set
 #     arm grades a record, read here because `--preflight` refuses to retire a record that arm
 #     would red. Blank turns both halves off.
@@ -841,22 +839,6 @@ if [ "$LANDER_MODE" = in-place ] && [ -z "$LANDER" ]; then
   echo "unattended: REFUSING - LANDER_MODE is 'in-place' and this project declares no LANDER, but every step of that mode is a call into one: there is nothing to prepare the merge, nothing to ask about it and nothing to push it." >&2
   RUNLOG_CLEAN=1; exit 2
 fi
-# TOOL-dDerivedDocket-5 - THE AUTO-RESUME SWITCH, written on the marked pattern above it so the kit
-# gate READS the closed set and the default off these two lines instead of retyping them. A value
-# outside the set is a REFUSAL and never a fallback, for LANDER_MODE's reason: a misspelling falling
-# through to `off` would silently un-owe every restart in a fleet that declared one.
-#
-# BLANK IS `on` AND SAYS SO. The owner ruled this feature on in the kit and in this repo, overriding
-# charter section 9's default-off gate for it alone, and a defaulted switch nobody announced would be
-# that override happening silently - which is the one shape the ruling refused.
-case "$RESUME_SCHEDULE" in
-  "") RESUME_SCHEDULE=on   # gov:resume-schedule-default
-      echo "unattended: NOTE - this project declares no RESUME_SCHEDULE, so it takes the kit default 'on': a hold that owes a restart prints one for the agent to file. Declare one in $CONF to change it." >&2 ;;
-  # gov:resume-schedule-set
-  on|off) ;;
-  *) echo "unattended: REFUSING - RESUME_SCHEDULE is declared as '$RESUME_SCHEDULE', which is outside the closed set 'on off'. A switch that cannot be resolved is a restart policy nobody declared." >&2
-     RUNLOG_CLEAN=1; exit 2 ;;
-esac
 # TOOL-aGraftedHelix-1 S16 - THE RUN-CLAIM SWITCH, and it lands DARK. The charter's [small] practice
 # puts risky behaviour behind a default-off switch, and no owner ruling of TOOL-dDerivedDocket-5's
 # shape turns this one on in the kit, so BLANK OR ABSENT IS `off`: an adopter whose conf predates
@@ -884,8 +866,6 @@ esac
 # `RESUME_ATTEMPTS` and `RESUME_TURNS` through the same function, and a bound read spelled twice is
 # two answers to one question. The calls below stay here; the contract they rely on — the
 # caller has sourced its conf into THIS shell and named it in `CONF` — is stated on the function.
-read_bound_key RESUME_SCHEDULE_DELAY "$RESUME_SCHEDULE_DELAY_DEFAULT" seconds "a probe hold fires its restart at the kit default of ${RESUME_SCHEDULE_DELAY_DEFAULT}s after it was taken"
-read_bound_key RESUME_SCHEDULE_LIMIT "$RESUME_SCHEDULE_LIMIT_DEFAULT" holds "a run that cannot move stops owing restarts after the kit default of $RESUME_SCHEDULE_LIMIT_DEFAULT consecutive holds"
 read_bound_key GATE_BOUND "$GATE_BOUND_DEFAULT" seconds "a declared command is bounded at the kit default of ${GATE_BOUND_DEFAULT}s"
 # TOOL-aBriskPreflight-7 - THE TWO WALL-CLOCK CEILINGS, and the per-spawn cost both were derived to
 # tolerate. FILE CONSTANTS on REMOTE_BOUND's argument: a ceiling raisable from the environment leaves
@@ -1474,7 +1454,7 @@ resolve_resume_fire() { # release condition · held-at
       want=$(date -u -d "${cond#after }" +%s 2>/dev/null) || want=""
       case "$want" in ""|*[!0-9]*) RS_DEAD="date -u -d over the release condition"; return 1 ;; esac
       [ "$want" -le "$base" ] && want=$(( base + 60 )) ;;
-    *) want=$(( base + RESUME_SCHEDULE_DELAY )) ;;
+    *) want=$(( base + HOLD_FIRE_DELAY_SECONDS )) ;;
   esac
   RS_FIRE=$(date -u -d "@$want" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) || RS_FIRE=""
   [ -n "$RS_FIRE" ] || { RS_DEAD="date -u -d @<epoch>"; return 1; }
@@ -1502,18 +1482,15 @@ resolve_hold_streak() { # slug · run-state file · HEAD sha -> prints the strea
   [ -n "$changed" ] && { printf '1\n'; return 0; }
   printf '%s\n' "$(( n + 1 ))"
 }
-# THE REAP LIST the keepalive-reaped attestation is made over, DERIVED from the record's own hold
-# rows and never a second fact. An agent attests over a list it was SHOWN, because a durable task
-# outliving the run under a green attestation is the exact failure that item exists to catch.
+# THE REAP LIST the keepalive-reaped attestation is made over. An agent attests over a list it was
+# SHOWN, because a scheduled job outliving the run under a green attestation is the exact failure that
+# item exists to catch.
 print_reap_targets() { # run-state file · slug
-  local rel="$1" slug="$2" ka owed
+  local rel="$1" ka
   fact "$rel" keepalive >/dev/null; ka=$_fact
-  owed=$(grep -cE '^[0-9][0-9-]*T[0-9:]*Z hold · item .* · resume unattended-resume-' "$rel" 2>/dev/null || true)
-  if [ "${owed:-0}" -gt 0 ]; then
-    printf 'unattended: the reap list this attestation is made over — keepalive %s · durable schedule %s, owed by %s hold row(s) of this run\n' "${ka:-none}" "$(resume_schedule_name "$slug")" "$owed"
-  else
-    printf 'unattended: the reap list this attestation is made over — keepalive %s · no durable schedule: no hold of this run owed one\n' "${ka:-none}"
-  fi
+  # The keepalive alone since TOOL-dWellOiledMachine-28 S7: a hold's restart is the node tick's, and
+  # no agent files a durable task to reap.
+  printf 'unattended: the reap list this attestation is made over — keepalive %s\n' "${ka:-none}"
 }
 # TOOL-aMendedFleet-49 - THE DRIFT DELTA the close's bar left behind, BASE..HEAD, read by the drift
 # kit's own `--delta` from the history its `--check` appends. REPORT ONLY: it never writes, never
@@ -10946,9 +10923,7 @@ verb_abort() { # slug · reason · code
   # BOTH agent-attested items, read back from the record exactly as --close reads them. This is an
   # ATTESTATION and not a machine verdict, and the message says so wherever it reports - counting an
   # attestation as a verdict is what makes an override look like a check that failed.
-  # TOOL-dDerivedDocket-5 - S9. The attestation is asked for over a list the agent was SHOWN, and
-  # the durable restart schedule is on it beside the keepalive: a one-shot filed by a hold outlives
-  # the run under a green `keepalive-reaped` unless the ask names it.
+  # TOOL-dDerivedDocket-5 - S9. The attestation is asked for over a list the agent was SHOWN.
   print_reap_targets "$rel" "$slug"
   for item in keepalive-reaped parked-decisions-surfaced; do
     ck=$(checker_of "$item")
@@ -11190,17 +11165,12 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   heldat=$(read_utc_now)
   [ -n "$heldat" ] || print_env_failure 56 "the clock answered nothing, so this hold has no held-at to record and every later reader — the release condition, the scheduled restart's own refusal and the fire instant — joins on exactly that field"
   streak=$(resolve_hold_streak "$slug" "$rel" "$head")
+  # The node tick is the carrier (TOOL-dWellOiledMachine-28 S7): an adopter opts out by not registering
+  # `gov-resume-tick`, so no switch and no carrier pair is read here.
   owed=""; owedwhy=""
-  if [ "$RESUME_SCHEDULE" != on ]; then
-    owedwhy=off
-  elif [ "$until" = owner ]; then
+  if [ "$until" = owner ]; then
     owedwhy=owner
-  elif [ -z "$RESUME_SCHEDULE_CREATE" ] || [ -z "$RESUME_SCHEDULE_DELETE" ]; then
-    # NOT A REFUSAL, and that is the whole of section 4's rollout argument: the hold is the safe
-    # state, and refusing it for a missing declaration would push the run back toward the ABORTED
-    # ending HELD exists to replace. The kit gate and the adopter check red the declaration instead.
-    owedwhy="no carrier"
-  elif [ "$streak" -ge "$RESUME_SCHEDULE_LIMIT" ]; then
+  elif [ "$streak" -ge "$HOLD_STREAK_LIMIT" ]; then
     owedwhy=limit
   else
     resolve_resume_fire "$until" "$heldat" \
@@ -11277,25 +11247,36 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   if [ -n "$unpushed" ]; then
     echo "unattended: the branch tip is UNPUBLISHED and recorded as hold-unpushed — it exists only on this node until a take-over pushes it: $unpushed"
   fi
-  # ---- THE OWED RESTART, printed for the agent to file VERBATIM. The driver records and prints; it
-  # ---- never calls the carrier, exactly as it never schedules the keepalive, because no script
-  # ---- reaches a harness scheduler store. Every interpolated value has a validated shape — the slug
-  # ---- passed check_slug, the toplevel came from git, held-at matched the hold's own grammar — and
-  # ---- the hold REASON is free text and never reaches this prompt, because a durable prompt executes
-  # ---- later in a session nobody watches.
+  # ---- THE OWED RESTART is the node tick's (TOOL-dWellOiledMachine-28 S6): its HELD row reads
+  # ---- `resume-owed` and, once the fire instant has passed, launches one fresh session with the lines
+  # ---- `--restart-prompt` prints. Nothing is printed here for an agent to file.
   echo "unattended: hold-streak $streak · at $(printf '%.8s' "$head") — consecutive holds between which nothing but this run's own records changed"
   if [ -z "$owed" ]; then
-    echo "unattended: resume-owed none · $owedwhy — no durable restart is owed by this hold, so nothing is filed and a manual --resume is the way out"
+    echo "unattended: resume-owed none · $owedwhy — no restart is owed by this hold, so the node tick launches none and a manual --resume is the way out"
     return 0
   fi
-  echo "unattended: resume-owed $rsname · fire $owed — file this ONE-SHOT with your DURABLE scheduler, under this exact name and instant:"
-  echo "unattended:   name  $rsname"
-  echo "unattended:   fire  $owed"
-  echo "unattended:   prompt, verbatim — three lines:"
+  echo "unattended: resume-owed $rsname · fire $owed — the node tick launches it"
+  return 0
+}
+
+# TOOL-dWellOiledMachine-28 S6 - THE RESTART PROMPT, the three lines a HELD run's restart is launched
+# with, printed for the node tick that launches it. Every interpolated value has a validated shape: the
+# slug passed check_slug, the toplevel came from git, held-at is the record's own fact. The hold REASON
+# is free text and never reaches this prompt, because the prompt executes in a session nobody watches.
+# A record that is not HELD, or carries no held-at, prints nothing and refuses, so the tick launches none.
+print_restart_prompt() { # slug
+  local slug="$1" rel heldat
+  check_slug "$slug" || return 1
+  runmd_of "$slug" >/dev/null; rel=$_runmd
+  check_run_state "$rel" "held run whose restart is prompted" || return 1
+  fact "$rel" held-at >/dev/null; heldat=$_fact
+  if [ "$(read_recorded_phase "$rel")" != HELD ] || [ -z "$heldat" ]; then
+    echo "unattended: --restart-prompt reads a HELD record and its held-at, and this one is not HELD or carries no held-at, so there is no hold to restart and nothing is printed: ${heldat:-no held-at}" >&2
+    return 1
+  fi
   printf 'Resume the unattended run for build %s. Work only in the git worktree at %s.\n' "$slug" "$ROOT"
   printf 'Load the unattended skill and follow its Resume section with: --resume %s --scheduled %s --keepalive-id <the id of the keepalive you schedule first>.\n' "$slug" "$heldat"
-  printf 'If the driver refuses or prints still held, delete the keepalive you scheduled for this resume, list your scheduler'"'"'s jobs to confirm it is gone, leave the scheduled task named %s in place because a later hold may have filed it, and stop.\n' "$rsname"
-  echo "unattended: delete $rsname with the declared delete tool FIRST and go on when no task has it, then file it — a fired one-shot can still hold the name"
+  printf 'If the driver refuses or prints still held, delete the keepalive you scheduled for this resume, list your scheduler'"'"'s jobs to confirm it is gone, and stop.\n'
   return 0
 }
 
@@ -13216,8 +13197,8 @@ derive_liveness() { # slug · run-state file · recorded phase -> 0 with LV_*, 1
   # The log line is matched by this record's own landing commit (`read_landing_commit`, offline), so
   # an earlier run's observation never finishes a new landing; the log is the common dir's, so every
   # worktree on the node reads the one `--landed` wrote. HELD is tested BEFORE finished-unstamped and
-  # reads `held`, so a paused run is never graded STALE by its silence: its restart is the durable
-  # schedule `--hold` printed, and the stop-guard and the tick key on this verdict.
+  # reads `held`, so a paused run is never graded STALE by its silence: its restart is the node tick's
+  # HELD row (TOOL-dWellOiledMachine-28 S6), and the stop-guard and the tick key on this verdict.
   lc=""
   [ "$ph" = LANDING ] && lc=$(read_landing_commit "$rel" 2>/dev/null)
   if is_terminal "$ph"; then
@@ -21175,6 +21156,7 @@ case "$VERB" in
   --register-task) write_task_register "$SLUG" "$TK_NAME" "$TK_BEAT" ;;
   --release-task)  write_task_release "$SLUG" "$TK_NAME" ;;
   --liveness)  print_liveness "$SLUG" ;;
+  --restart-prompt) print_restart_prompt "$SLUG" ;;
   --resume)    verb_resume "$SLUG" "$KID" ;;
   --close)     verb_close "$SLUG" ;;
   --authorization) print_authorization "$SLUG" ;;

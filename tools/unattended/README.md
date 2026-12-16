@@ -116,9 +116,10 @@ file before anything runs `--check`.
 
 ## The act is refused at the tool call, not only forbidden
 
-`gate-guard.js` is a `PreToolUse` hook on `Bash|PowerShell|AskUserQuestion`, wired by
-`gate-guard.fragment.json` through the settings merger the hooks kit ships, and `--check` reports
-it UNWIRED with the merge command as the remedy. While the run-state record on the CURRENT branch
+`gate-guard.js` is a `PreToolUse` hook on `Bash|PowerShell|AskUserQuestion`, the runtime kit's since
+`TOOL-dWellOiledMachine-28` with `stop-guard.js`, `stall-recorder.js` and `mail-notice.js` (see
+`help/runtime.md`), wired by `gate-guard.fragment.json` through the settings merger as a pack that
+`check-wiring.sh` grades. While the run-state record on the CURRENT branch
 is in any phase before `VERIFYING`, it exits 2 on a command that would run the flagged bar
 (`GATE_FULL=` or `GATE_SELFTESTS=` with a non-empty value) or a self-test suite (a word ending
 `run-selftests.sh`, `run-unattended-gates.sh`, `.test.sh` or `selftest.py` at command position,
@@ -237,65 +238,13 @@ is one. Until it existed the map log was a write-only surface: the unit that spe
 the logger and not the reader, and its acceptance ledger recorded a gate accepting a declaration that was
 nowhere in the product.
 
-## The resume tick — registration is the owner's
+## The resume tick — the runtime kit's
 
-`resume-tick.sh` is the one keepalive actor that does not share the session's process: an
-OS-scheduled task that walks every worktree, asks the driver `--liveness` about every run whose
-lease names a session, and on a verdict the protocol's section 5 names as acting appends an attempt
-line under `<git-dir>/unattended/resume.<slug>.log` and launches `claude -p --resume <session>`
-detached, with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` so the resumed session's background
-Workflows outlive its turn ends. It kills only what it launched: a recorded pid that is alive with
-no live launch of the tick's own is reported as `STALE OVER A LIVE PID`, and nothing is killed or
-launched (`TOOL-aSparedHolder-1`). It reads the lease from the INDEX, never the working copy
-— an untracked run-state file is announced and skipped, and so is a tracked one whose working copy
-differs from its index blob, because a file write must buy neither a skip-permissions session nor
-a kill aimed by hand — stands off a lease another node took, kills only a pid whose recorded image
-still holds it and whose holder started before the lease, and treats the pid it launched as in
-flight until the tree moves or the stale bound passes, after which it is killed as hung and the
-run is launched again. The kit never registers it — `schtasks /create` and
-`crontab` are the owner's acts, once per node, under the login whose CLI is authenticated — and
-until it is registered the tick is inert; `--preflight` and the adopter's `--check` both say which,
-through the library's one probe, `read_tick_registration`, with a `WARNING` line when it is not
-registered or cannot be asked, and neither refuses on any answer.
-
-Windows, from cmd or PowerShell (Git-Bash needs every `/` option doubled, `//create`, `//sc`, …):
-
-```
-schtasks /create /sc minute /mo 10 /tn gov-resume-tick /tr "\"<bash.exe>\" -lc \"<kit-dir>/resume-tick.sh --repo <root>\""
-```
-
-POSIX, one crontab line (the trailing comment names it the way the Windows task is named, and
-`--check` finds either spelling in the listing):
-
-```
-*/10 * * * * <kit-dir>/resume-tick.sh --repo <root>  # gov-resume-tick
-```
-
-`<kit-dir>/resume-tick.sh --repo <root> --dry-run` prints the decision a tick would take for every
-bound run and does nothing else — no kill, no launch, no attempt line, no login probe. The two knobs
-it reads, `RESUME_ATTEMPTS` and `RESUME_TURNS`, are the root `.unattended.conf`'s and are announced
-on stderr when absent.
-
-The tick launches its session from the PATH CLI, which may be older than the one that launched the
-run. So `--preflight` pins `cli-version` ONCE, read from `AI_AGENT` in its `claude-code_` shape
-(`absent` when it carries none), beside the lease and never inside it; every resume that proceeds
-compares the running session's version against it as integers and prints one line — the same, a
-`WARNING` when this CLI is older, a `NOTE` when it is newer, or `UNKNOWN` naming the missing side.
-It is a warning and never a refusal, and so is the tick line beside it.
-
-A relaunch appends one `run-resumed` line, a launch that failed one `resume-failed` line, and a
-live pid the tick spared one `stale-live-pid` line per tick, to the
-health log, `runlog/health.log` under the git common dir, the journal's `health` producer that the
-orientation card counts (`TOOL-dWellOiledMachine-34`); the driver appends
-`claim-taken-over` when it takes over a stale claim (`TOOL-aGraftedHelix-8`), and
-`spec-tokens-lock-broken` when it breaks a stale `spec-tokens.<slug>.lock` a dispatch took, under that
-lock's guard, or `spec-tokens-guard-cleared` when it removes a guard a crashed writer left
-(`TOOL-aGraftedHelix-37`, `TOOL-aPiecewiseGrade-6`); the node locks, `gov-feed.lock`,
-`gov-queue.lock` and `--request`'s `requests.lock` in the common dir, append `node-lock-broken` and
-`node-guard-cleared` on the same terms (`TOOL-dPlacedRequest-24`, `TOOL-dPlacedRequest-43`); and a flush of
-the offline queue appends `lease-yielded` for each queued write it yields because the remote moved
-first (`TOOL-dPlacedRequest-41`). The line format is the
-header of the `health_log_sh` block in `lib-unattended.sh`.
+The tick and its suite moved to the runtime kit (`TOOL-dWellOiledMachine-28` S4); its registration
+lines, its HELD restart and the forwarder this kit keeps at `resume-tick.sh` are in the runtime kit's
+README and on the help page `help/runtime.md`, section "The unattended kit dissolved". The forwarder
+runs the runtime kit's tick with every argument, so a task registered at this path keeps ticking
+until `install.deprecation-window` closes over the upgrade step `runtime/resume-tick-to-runtime`.
 
 ## The sidecar
 

@@ -67,6 +67,7 @@ A value mixing a slug and ids is refused before any verb.
 4. Then `/session-kickoff`, if the project ships it — after preflight, never before.
 5. A README carrying `asks:`: read `{{MEMORY_ROOT}}/guides/UNATTENDED-ASKS.md` whole first.
 6. A pre-flip BASE is parked with `{{MEMORY_TREE_DIR}}/migrate_backlog.py --recipe`, never relocated.
+7. **Then `run <slug>`**, `python {{TOOL_ROOT}}runtime/run.py <slug>`, once: it registers the build with the node's supervisor.
 
 ## Ids go through the scaffold
 
@@ -83,7 +84,7 @@ project declares `{{ANCHOR_SCOPE}}`.
 3. **Dirty tree or carried branch? Use a fresh worktree.** Write the build folder, `{{MEMORY_ROOT}}/builds/<slug>/README.md`, with `authorized-by: prompt`, and the prompt record with its brief.
 4. **Commit, then PUSH THE BRANCH.**
 5. **Preflight**, as on the slug path.
-6. **The kickoff hand-back**, at the slug path's step 4.
+6. **The kickoff hand-back**, at the slug path's step 4, then `run <slug>` as at its step 7.
 
 ## Start a PLAYBOOK run
 
@@ -143,14 +144,13 @@ unattended.sh --chain-verdict <slug>
 python {{MEMORY_TREE_DIR}}/gotchas.py --for-diff HEAD~1..HEAD
 ```
 
-A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`. Drive by
-`scriptPath`: `{{TOOL_ROOT}}workflows/unattended-build.js`, then `{{TOOL_ROOT}}workflows/unattended-unit.js` with `facts` from `handoff.py facts`.
+A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`. The supervisor drives every pass; this session watches with `unattended.sh --status <slug>`.
 
 ## Resume
 
 `unattended.sh --status <slug>`, then `python {{TOOL_ROOT}}runtime/next.py <slug>`, whose last `next —` line is
 the step to take, then `unattended.sh --resume <slug> --keepalive-id <id>`. A take-over
-reaps with `{{KEEPALIVE_DELETE}}` before scheduling, and runs `{{RESUME_SCHEDULE_DELETE}}` only after.
+reaps with `{{KEEPALIVE_DELETE}}` before scheduling.
 
 ## Close
 
@@ -197,8 +197,7 @@ unattended.sh --version   # which kit build
 
 ## If it cannot continue YET — hold it
 
-`unattended.sh --hold <slug> --code <code> --until <cond> --reason "<why>" --reaped <id>`, then file
-the restart it prints: `{{RESUME_SCHEDULE_DELETE}}`, then `{{RESUME_SCHEDULE_CREATE}}`.
+`unattended.sh --hold <slug> --code <code> --until <cond> --reason "<why>" --reaped <id>`; the node tick launches the restart it records.
 
 ## Hand it off
 

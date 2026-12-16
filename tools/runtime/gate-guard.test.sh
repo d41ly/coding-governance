@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runnable check for gate-guard.js — the PreToolUse guard that refuses the flagged merge bar and
 # every self-test suite while the unattended run on the current branch is before VERIFYING.
-# Run: bash <prefix>/unattended/gate-guard.test.sh   (exit 0 = all pass)
+# Run: bash <prefix>/runtime/gate-guard.test.sh   (exit 0 = all pass)
 #
 # WITHHELD FROM THE BAR AND FROM ADOPTERS, like every suite in this kit: its subject is the hook's
 # predicate and key, which move only when this file's sibling moves. `run-unattended-gates.sh`
@@ -40,7 +40,11 @@ KIT_REL=$(derive_self_rel "$HERE") || { echo "gate-guard.test: not inside a git 
 # literal prefix (TOOL-aRepatriatedFork-28).
 case "$KIT_REL" in */*) PFX="${KIT_REL%/*}/" ;; *) PFX="" ;; esac
 HOOK="$HERE/gate-guard.js"
-DRIVER="$HERE/unattended.sh"
+# The driver stays the unattended kit's (TOOL-dWellOiledMachine-28 S3), found as this install's hooks find it, through
+# `driver.sh --dir` beside this file.
+DRV_HERE=$(bash "$HERE/driver.sh" --dir </dev/null) && DRV_HERE=$(cd "$DRV_HERE" && pwd) \
+  || { echo "gate-guard.test: driver.sh --dir found no unattended kit beside $HERE"; exit 2; }
+DRIVER="$DRV_HERE/unattended.sh"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 
@@ -733,7 +737,10 @@ else echo "FAIL PHASES_ALLOW [$got] != the driver's tail [$want] — a restateme
 # TOOL-dWellOiledMachine-21 S5: the kit's messages.json beside them, and the hooks kit's render-message.js at
 # the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the deny's text is rendered from.
 KIT="$TMP/kit"; RM_HOME="$KIT/hooks"; mkdir -p "$RM_HOME"
-cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$HERE/messages.json" "$KIT/"
+cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$DRV_HERE/messages.json" "$KIT/"
+# The hooks reach the driver through `driver.sh` beside them (TOOL-dWellOiledMachine-28 S3): the copy's runs the stub
+# driver below, beside it, for every verb.
+printf '%s\n' '#!/usr/bin/env bash' 'd=$(cd "$(dirname "$0")" && pwd)' '[ "${1:-}" = --dir ] && { printf "%s\n" "$d"; exit 0; }' 'exec bash "$d/unattended.sh" "$@"' > "$KIT/driver.sh"
 cp "$RENDER_MESSAGE" "$RM_HOME"
 ASK_HOOK="$KIT/gate-guard.js"
 printf '%s\n' '#!/usr/bin/env bash' '[ "${1:-}" = --liveness ] && [ -n "${GG_LIVENESS:-}" ] && cat "$GG_LIVENESS"' 'exit "${GG_LIVENESS_RC:-0}"' > "$KIT/unattended.sh"

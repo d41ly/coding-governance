@@ -84,8 +84,8 @@
  * records whose `session:` fact under `## Run facts` equals the payload's `session_id`. A lease whose
  * phase is empty, `absent` or in PHASES_TERMINAL is not live and costs no spawn. For each lease left
  * the arm asks the driver whether the run is finished (TOOL-aOrientedCast-24): `runLiveness` and
- * `parseLiveness`, required from stop-guard.js by `__dirname`, run `unattended.sh --liveness <slug>`
- * under stop-guard's bound, so the two hooks read one answer. A lease whose liveness reads TERMINAL
+ * `parseLiveness`, required from stop-guard.js by `__dirname`, run `driver.sh --liveness <slug>`, which
+ * runs the unattended kit's driver (TOOL-dWellOiledMachine-28 S3), under stop-guard's bound, so the two hooks read one answer. A lease whose liveness reads TERMINAL
  * is finished and allows; any other verdict denies and is named in the deny; an unreadable liveness
  * leaves the recorded phase standing and the deny says so. The deny names the run, its phase, its
  * liveness and record, and the driver's `--park` route, or `--landed` at FINISHED-UNSTAMPED, with

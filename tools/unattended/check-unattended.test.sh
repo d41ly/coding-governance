@@ -291,13 +291,6 @@ HALT_CODES_EXTRA=""
 HALT_FLOOR="${HFLOOR_OVERRIDE:-$HALT_FLOOR_DERIVED}"
 HOLD_CODES_EXTRA=""
 HOLD_FLOOR="${HDFLOOR_OVERRIDE:-$HOLD_FLOOR_DERIVED}"
-# THE DURABLE RESTART CARRIER, DECLARED (TOOL-dDerivedDocket-5 S1). RESUME_SCHEDULE is absent, so it
-# defaults to on, and check 46 requires the pair while it is on: without these two lines every run
-# over this fixture printed two check 46 FAILED lines, which every batched group read as a branch
-# nobody asserted. Spelled apart from KEEPALIVE_CREATE, or check 46's carrier refusal fires instead.
-# The driver suite's fixture declares the same pair for the same reason.
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
 # DECLARED HERE, AND THAT IS A FIXTURE FIX RATHER THAN A PRODUCT ONE (TOOL-dFoldedVerdict-2 fallout).
 # The key was absent from this block, so the DEFAULT fixture took check 2's blank branch and the leg
 # announced it on stdout once per run. That announcement is CORRECT for a blank cutoff and wrong for
@@ -478,8 +471,8 @@ run_scoped() { # selection
   esac
   miss "$out" "was requested and no guard for it ran"
 }
-# THE WHOLE-OUTPUT GREEN CONTROLS GRADE "NOTHING ELSE PRINTED", NOT "NOTHING PRINTED". Checks 45 and
-# 46 announce the effective LANDER_MODE, RESUME_SCHEDULE and SELFTESTS_OWED_PATHS on the DEFAULT
+# THE WHOLE-OUTPUT GREEN CONTROLS GRADE "NOTHING ELSE PRINTED", NOT "NOTHING PRINTED". Check 45 and
+# its neighbour announce the effective LANDER_MODE and SELFTESTS_OWED_PATHS on the DEFAULT
 # channel by design (the checker's header, THREE), so a control comparing the whole output to empty
 # reds on every tree once those checks exist. This removes exactly those announcement shapes and
 # nothing else; the lm_dir arms assert the announcements themselves, so the pair grades both halves.
@@ -488,7 +481,7 @@ run_scoped() { # selection
 # that are about it read it off the whole output. The cross-component suite carries a byte-identical
 # copy, and a new announcement shape is owed to both.
 remove_announcements() { # leg output -> the same output without the check-23/45/46 announcement lines
-  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |RESUME_SCHEDULE [^ ]+ \((declared|defaulted)\) — |RESUME_SCHEDULE is off — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
+  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — )'
 }
 # A scratch dir for STUBBED BINARIES, prepended to PATH by the arms that need one. Used to fire a
 # code path whose real trigger is a network partition, which no fixture can arrange.
@@ -2220,8 +2213,8 @@ mutate memory/builds/tRun/RUN.md 's/^phase: RUNNING$/phase: ABORTED/'
 sed -i 's/^phase: ABORTED/halt-code: fork-unresolvable\nphase: ABORTED/' memory/builds/tRun/RUN.md
 out=$(run)
 miss "$out" "a run-state file's generated region carries a COPY of the unit list"
-# NOTHING ELSE PRINTED AND EXIT 0, through the announcement filter: checks 45 and 46 announce
-# LANDER_MODE, RESUME_SCHEDULE and SELFTESTS_OWED_PATHS on every run (the checker's header, THREE;
+# NOTHING ELSE PRINTED AND EXIT 0, through the announcement filter: check 45 and its neighbour announce
+# LANDER_MODE and SELFTESTS_OWED_PATHS on every run (the checker's header, THREE;
 # TOOL-dDerivedDocket-3 S1, TOOL-dDerivedDocket-5 S1), so the output is never the status line alone.
 same "a terminal record carrying a copy leaves the leg green" "$(remove_announcements "$(run; echo $?)")" "0"
 
@@ -5605,57 +5598,6 @@ hit "$out" "this leg cannot read the closed LANDER_MODE set and its default off 
 lmrestore "$KIT_REL/unattended.sh"
 
 
-# ---- 46: the DURABLE restart carrier, TOOL-dDerivedDocket-5. GREEN CONTROL first: this conf
-# ---- declares no switch at all, which is the population every upgrading adopter is in, and the
-# ---- effective value has to be ANNOUNCED rather than silently applied. AC1 says the default does
-# ---- not red ON THAT ACCOUNT, and S1 requires the carrier pair while the value is on, so the control
-# ---- declares the pair (apart from the keepalive's tools) and leaves the switch alone: without the
-# ---- pair the switch-on-no-carrier refusal below fires here, and the control grades that instead.
-printf 'RESUME_SCHEDULE_CREATE="TheScheduleCreate"\nRESUME_SCHEDULE_DELETE="TheScheduleDelete"\n' >> "$lm_dir/.unattended.conf"
-out=$(lmrun)
-hit  "$out" "RESUME_SCHEDULE on (defaulted)"
-miss "$out" "check 46 FAILED"
-lmrestore .unattended.conf
-
-# ---- 46: an unrecognised spelling. The driver refuses it at conf load, so every verb in such a
-# ---- project is unreachable and a leg that resolved it silently to either value would be reporting
-# ---- about a project that cannot run at all.
-printf 'RESUME_SCHEDULE="maybe"\n' >> "$lm_dir/.unattended.conf"
-out=$(lmrun)
-hit "$out" "RESUME_SCHEDULE is declared outside the driver's closed set, so every run in this project refuses at conf load and no verb is reachable at all, declared"
-lmrestore .unattended.conf
-
-# ---- 46: the switch on and no carrier declared. Undeclared is not defaulted: every hold such a
-# ---- project takes records `none · no carrier` and pauses with nothing filed to restart it.
-printf 'RESUME_SCHEDULE="on"\n' >> "$lm_dir/.unattended.conf"
-out=$(lmrun)
-hit "$out" "(declared) and this key is undeclared, so every hold this project takes records 'none · no carrier' and pauses with nothing filed to restart it; declare the pair, or write RESUME_SCHEDULE=\"off\""
-hit "$out" "RESUME_SCHEDULE_DELETE"
-lmrestore .unattended.conf
-
-# ---- 46: the carrier declared as the KEEPALIVE's own create tool. That store is session-scoped by
-# ---- this project's own conf, so every restart filed there dies with the session it exists to
-# ---- outlive — and the hold that filed it reads as owing a restart that can never fire.
-printf 'RESUME_SCHEDULE="on"\nRESUME_SCHEDULE_CREATE="CronCreate"\nRESUME_SCHEDULE_DELETE="CronDelete"\n' >> "$lm_dir/.unattended.conf"
-out=$(lmrun)
-hit "$out" "the declared durable restart carrier is the keepalive's own create tool, and that store is session-scoped, so every restart filed there dies with the session it exists to outlive: RESUME_SCHEDULE_CREATE and KEEPALIVE_CREATE are both"
-lmrestore .unattended.conf
-
-# ---- 46: OFF is a legal declaration and is announced, not a refusal. A project may decide that
-# ---- every held run waits for a person, and a leg that red on that would be policy, not a check.
-printf 'RESUME_SCHEDULE="off"\n' >> "$lm_dir/.unattended.conf"
-out=$(lmrun)
-hit  "$out" "RESUME_SCHEDULE is off — no hold in this project owes a durable restart, and every held run waits for a person to type --resume"
-miss "$out" "check 46 FAILED"
-lmrestore .unattended.conf
-
-# ---- 46: the DRIVER's marker removed, on check 45's own terms. A set read as empty would make
-# ---- every declared value, a misspelling included, read as legal.
-sed -i '/gov:resume-schedule-set/d' "$lm_dir/$KIT_REL/unattended.sh"
-out=$(lmrun)
-hit "$out" "this leg cannot read the closed RESUME_SCHEDULE set and its default off the driver's own marked lines, so the declared switch would be graded against an empty set and every value, a misspelling included, would read as legal"
-lmrestore "$KIT_REL/unattended.sh"
-
 rm -rf "$lm_dir"
 
 fi   # ---- a re-cut seam of the region-8 span (TOOL-aGraftedHelix-34 S7): the section below is region 8's
@@ -7544,12 +7486,14 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- `miss` and `hit` (-3), so FLOOR_SHARD_1 and FLOOR_SHARD_6 carry the same and the other six are
 # ---- untouched. COUNTED off the diff by region; this pass runs no suite, and their RED-first
 # ---- observation is the close's.
-FLOOR_ASSERTIONS=1150
+# LOWERED 1150 -> 1141 and FLOOR_SHARD_1 169 -> 160 by TOOL-dWellOiledMachine-28 S7: check 46's 9 assertions, region 1,
+# deleted with the check and the five retired restart-schedule keys it graded; the count DERIVED off the deleted lines.
+FLOOR_ASSERTIONS=1141
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=169
+FLOOR_SHARD_1=160
 FLOOR_SHARD_2=150
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101

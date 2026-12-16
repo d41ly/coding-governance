@@ -25,6 +25,17 @@
         "fragment": "tools/process-monitor/procmon-hook.fragment.json"
       },
       {
+        "name": "mail-notice",
+        "matcher": "*",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/mail-notice.js\"",
+        "owner": "runtime",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 10000,
+        "key": "none",
+        "fragment": "tools/runtime/mail-notice.fragment.json"
+      },
+      {
         "name": "map-reads",
         "matcher": "Bash|PowerShell",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/map-reads.js\"",
@@ -34,17 +45,6 @@
         "budget-ms": 3000,
         "key": "memory.project-map",
         "fragment": "tools/runtime/map-reads.fragment.json"
-      },
-      {
-        "name": "mail-notice",
-        "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/mail-notice.js\"",
-        "owner": "unattended",
-        "class": "record",
-        "failure": "open",
-        "budget-ms": 10000,
-        "key": "none",
-        "fragment": "tools/unattended/mail-notice.fragment.json"
       }
     ],
     "PreCompact": [
@@ -217,8 +217,8 @@
       {
         "name": "gate-guard",
         "matcher": "Bash|PowerShell|AskUserQuestion",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/gate-guard.js\"",
-        "owner": "unattended",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/gate-guard.js\"",
+        "owner": "runtime",
         "class": "refuse",
         "failure": "closed",
         "budget-ms": 30000,
@@ -237,7 +237,7 @@
             "remedy-call": "none"
           }
         ],
-        "fragment": "tools/unattended/gate-guard.fragment.json"
+        "fragment": "tools/runtime/gate-guard.fragment.json"
       },
       {
         "name": "spec-audit-optin",
@@ -343,8 +343,8 @@
       {
         "name": "stop-guard",
         "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stop-guard.js\"",
-        "owner": "unattended",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/stop-guard.js\"",
+        "owner": "runtime",
         "class": "refuse",
         "failure": "open",
         "budget-ms": 60000,
@@ -367,15 +367,15 @@
           "record": "<git-dir>/unattended/stop.<slug>.log, the stop guard's line per stop of a bound session",
           "reader": "<prefix>/unattended/unattended.sh, which reads the stop log of the run it drives"
         },
-        "fragment": "tools/unattended/stop-guard.fragment.json"
+        "fragment": "tools/runtime/stop-guard.fragment.json"
       }
     ],
     "StopFailure": [
       {
         "name": "stall-recorder",
         "matcher": "*",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/stall-recorder.js\"",
-        "owner": "unattended",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/stall-recorder.js\"",
+        "owner": "runtime",
         "class": "record",
         "failure": "open",
         "budget-ms": 10000,
@@ -384,7 +384,7 @@
           "record": "<git-dir>/unattended/stall.<slug>.log, the stall recorder's line",
           "reader": "<prefix>/unattended/unattended.sh, which reads the stall log of the run it drives"
         },
-        "fragment": "tools/unattended/stall-recorder.fragment.json"
+        "fragment": "tools/runtime/stall-recorder.fragment.json"
       }
     ],
     "SubagentStart": [

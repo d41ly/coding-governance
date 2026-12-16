@@ -129,13 +129,6 @@ CONF="$ROOT/.unattended.conf"
 # not presence-of-value, and "" made every such key invisible to the only check looking for it.
 MEMORY_ROOT=memory; LANDER="{{LANDER}}"; KEEPALIVE_CREATE="{{KEEPALIVE_CREATE}}"
 KEEPALIVE_DELETE="{{KEEPALIVE_DELETE}}"; KEEPALIVE_INTERVAL="{{KEEPALIVE_INTERVAL}}"
-# TOOL-dDerivedDocket-5 - the DURABLE restart carrier keeps its placeholders on exactly the
-# keepalive pair's terms, and that standing placeholder is the whole rollout: an adopter who
-# upgrades with an existing conf takes the kit default `on`, declares no carrier, and reds THIS
-# check rather than learning at its first hold that nothing will restart it. The switch itself
-# is pre-set EMPTY, for ANCHOR_SCOPE's reason - it is not interpolated, it SELECTS.
-RESUME_SCHEDULE=""; RESUME_SCHEDULE_CREATE="{{RESUME_SCHEDULE_CREATE}}"
-RESUME_SCHEDULE_DELETE="{{RESUME_SCHEDULE_DELETE}}"
 # TOOL-aPromptedMandate-5 - ANCHOR_SCOPE is the ONE interpolated key that must NOT keep its
 # placeholder when undeclared. An adopter that declares it blank is the common case, which is
 # legal and means the strict anchor; a placeholder there would red the placeholder arm for it.
@@ -152,16 +145,6 @@ AUTH_PARAM=""
 _MTD_OVERRIDE=${MEMORY_TREE_DIR:-}
 # shellcheck disable=SC1090
 . "$CONF"
-# THE EFFECTIVE CARRIER PAIR. With the switch OFF the render writes one FIXED literal in place of
-# both tool names, so the Skill of a project that opted out says so in the sentence where a tool
-# name would otherwise stand - rather than carrying a placeholder that reds the arm below, which
-# is the one outcome an opt-out must not produce. Blank and absent both resolve to `on`, exactly
-# as the driver resolves them, because the two readings disagreeing is how an adopter gets a
-# green render for a switch the driver refuses.
-RS_OFF_LITERAL="not scheduled: RESUME_SCHEDULE is off"
-if [ "$RESUME_SCHEDULE" = off ]; then
-  RESUME_SCHEDULE_CREATE="$RS_OFF_LITERAL"; RESUME_SCHEDULE_DELETE="$RS_OFF_LITERAL"
-fi
 # The EFFECTIVE scope, not the raw declaration. Absent, blank and misspelled all keep the strict
 # anchor - the driver's own value guard falls through exactly this way - and the Skill has to state
 # what the run will DO rather than what the file happens to say. Deriving it here also means the
@@ -864,8 +847,6 @@ render() { # [template] -> stdout; LF only (the render is pinned eol=lf in .gita
   out=${out//\{\{KEEPALIVE_CREATE\}\}/"$KEEPALIVE_CREATE"}
   out=${out//\{\{KEEPALIVE_DELETE\}\}/"$KEEPALIVE_DELETE"}
   out=${out//\{\{KEEPALIVE_INTERVAL\}\}/"$KEEPALIVE_INTERVAL"}
-  out=${out//\{\{RESUME_SCHEDULE_CREATE\}\}/"$RESUME_SCHEDULE_CREATE"}
-  out=${out//\{\{RESUME_SCHEDULE_DELETE\}\}/"$RESUME_SCHEDULE_DELETE"}
   out=${out//\{\{ANCHOR_SCOPE\}\}/"$ANCHOR_EFFECTIVE"}
   # LAST, deliberately. Substitutions run in sequence over one string, so a value carrying another
   # key's placeholder text would be re-substituted by any pass that followed it. Appended here, such
@@ -990,90 +971,8 @@ if [ "$MODE" = "--check" ]; then
     grep -nE '[{][{][A-Z_]+[}][}]' "$FIXTURE_OUT" | head -5 | sed 's/^/    /'
     exit 1
   fi
-  # the SIXTH artifact (TOOL-aDeferredBar-3): every hook the kit ships is WIRED. A hook ships with
-  # the kit and is live only through an entry in .claude/settings.json; nothing else on the bar
-  # reads that file for its marker, so an adopter with the file and no entry has a guard that never
-  # fires and a --check that said "in sync". Each marker is read from the kit's own fragment, never
-  # spelled here, and the remedy is the one merge command that writes the entry idempotently.
-  # The fragments are SHIPPED SURFACE (closing review F11): KIT_DIR is this script's own directory
-  # and the `**` engine rule ships each fragment beside it, so a copy that lost EVERY fragment is a
-  # broken copy and a refusal naming the kit dir, like the five artifacts above — not the silent
-  # `in sync` it was.
-  #
-  # GENERALISED FROM ONE NAMED FRAGMENT TO THE POPULATION (TOOL-aWokenSentinel-3): the kit ships a
-  # second hook, and a hand list of fragment names is the class the kit's `**` rule exists to
-  # avoid. WHAT THIS LOOP CANNOT SEE, said here because a glob loop reads as a complete check to
-  # everybody who did not write it: a fragment DELETED from a copy that still holds another is not
-  # detected per file — the old per-name check saw one file, this one sees the population, and the
-  # population floor is the zero guard. The fragment-to-hook join below catches the other half of a
-  # partial copy (a fragment naming a hook the kit does not carry), and the printed count lets a
-  # reader see one where two are expected (spec §8 F5).
-  # THE SETTINGS FILE IS RESOLVED THE WAY check-wiring.sh RESOLVES IT (closing review F5): a
-  # declared GOV_SETTINGS_JSON first, else the repo's own — an out-of-tree layout is a legitimate
-  # per-machine choice that resolver documents, and grepping the in-tree path alone redded it
-  # UNWIRED while the printed remedy would have created the in-tree decoy check-wiring warns about.
-  # And the marker must sit in a group under the fragment's EVENT with the fragment's MATCHER:
-  # an entry parked under PostToolUse, or under another matcher, passed the bare grep and never
-  # fired. Read without a JSON parser, as check-wiring's `matchers_of` reads it: flattened, each
-  # `{"matcher":` opens a group and its hooks array ends at the first `]`; the group's event is the
-  # last `"<Event>":[` key OTHER THAN `hooks` seen before it (closing round 2, R9: keeping only the
-  # last key of the lead and skipping when it was `hooks` let a matcherless first group hide its
-  # event, so a marker misfiled under `SessionStart` behind one read as wired under `PreToolUse`).
-  # A DECLARED settings file that is not a file is a REFUSAL in check-wiring's own words (R10),
-  # never UNWIRED: silently reading a different file than the operator named is the decoy class.
-  SJ=${GOV_SETTINGS_JSON:-$ROOT/.claude/settings.json}
-  if [ -n "${GOV_SETTINGS_JSON:-}" ] && [ ! -f "$GOV_SETTINGS_JSON" ]; then
-    echo "unattended: REFUSED — GOV_SETTINGS_JSON names $GOV_SETTINGS_JSON, which is not a file, so the gate-guard wiring cannot be read from the file the operator declared"
-    exit 1
-  fi
-  # The settings file is FLATTENED ONCE and each fragment's group reader runs over that. THE PACK TABLE
-  # beside it joins the view (TOOL-dWellOiledMachine-10 S18, §8 F10): settings-merge renders a fragment as
-  # a row of `hook-packs.json` under its event, behind one dispatcher entry, so a row's `{"name":…,` is
-  # dropped and it reads as a settings group does; a hook wired in the settings file alone still counts.
-  SJ_PACKS="$(dirname -- "$SJ")/hook-packs.json"
-  SJ_FLAT=$( { [ ! -f "$SJ" ] || tr -d ' \t\r\n' < "$SJ"; echo; [ ! -f "$SJ_PACKS" ] || tr -d ' \t\r\n' < "$SJ_PACKS"; } \
-    | sed -e 's/{"name":"[^"]*",/{/g' -e 's/{"matcher":/\n{"matcher":/g')
-  N_FRAG=0
-  for GG_FRAG in "$KIT_DIR"/*.fragment.json; do
-    [ -f "$GG_FRAG" ] || continue
-    N_FRAG=$((N_FRAG + 1))
-    GG_BASE=${GG_FRAG##*/}
-    GG_NAME=$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' "$GG_FRAG" | head -1)
-    GG_MARK=$(sed -n 's/^[[:space:]]*"marker":[[:space:]]*"\([^"]*\)".*/\1/p' "$GG_FRAG" | head -1)
-    [ -n "$GG_NAME" ] && [ -n "$GG_MARK" ] || { echo "unattended: $KIT_REL/$GG_BASE declares no name or no marker, so the wiring arm has nothing to look for"; exit 1; }
-    GG_EVENT=$(sed -n 's/^[[:space:]]*"event":[[:space:]]*"\([^"]*\)".*/\1/p' "$GG_FRAG" | head -1)
-    GG_MATCHER=$(sed -n 's/^[[:space:]]*"matcher":[[:space:]]*"\([^"]*\)".*/\1/p' "$GG_FRAG" | head -1)
-    [ -n "$GG_EVENT" ] && [ -n "$GG_MATCHER" ] || { echo "unattended: $KIT_REL/$GG_BASE declares no event or no matcher, so the wiring arm cannot say which group the marker must sit in"; exit 1; }
-    # A fragment naming a hook the kit dir does not carry is the other half of a partial copy: the
-    # entry would point at nothing and the harness would report a hook error on every event.
-    [ -f "$KIT_DIR/$GG_MARK" ] || { echo "unattended: $KIT_REL/$GG_BASE names the hook $GG_MARK, which is not a file in $KIT_REL, so the wired entry would point at nothing — re-copy the kit"; exit 1; }
-    # An event key is capitalised (PreToolUse, Stop); a pack row's own lists ("hooks", "refusal")
-    # are lowercase and must not read as the event the next row sits under.
-    GG_WIRED=$( printf '%s\n' "$SJ_FLAT" \
-      | awk -v M="$GG_MARK" -v W="$GG_MATCHER" -v E="$GG_EVENT" '
-          { lead = prev; prev = $0
-            s = lead
-            while (match(s, /"[A-Za-z]+":\[/)) { key = substr(s, RSTART + 1, RLENGTH - 4); s = substr(s, RSTART + RLENGTH); if (key ~ /^[A-Z]/) ev = key }
-            g = $0; sub(/\].*$/, "", g)
-            if (index(g, M) && ev == E && match(g, /^{"matcher":"[^"]*"/) && substr(g, 13, RLENGTH - 13) == W) print "wired"
-          }' | head -1 )
-    if [ "$GG_WIRED" != wired ]; then
-      echo "unattended: the $GG_NAME hook is UNWIRED — ${SJ#"$ROOT"/} carries no $GG_EVENT entry under matcher $GG_MATCHER naming $GG_MARK, so the hook never fires"
-      # The remedy names the file the check READ (R10): settings-merge.py takes it as a positional
-      # defaulting to the in-tree path, so an out-of-tree layout handed the bare remedy wrote the
-      # in-tree decoy check-wiring warns about while this arm kept reading the declared file.
-      if [ "$SJ" = "$ROOT/.claude/settings.json" ]; then
-        echo "  wire it with: python $ROOT/${TOOL_ROOT}settings-merge.py --fragment $KIT_REL/$GG_BASE"
-      else
-        echo "  wire it with: python $ROOT/${TOOL_ROOT}settings-merge.py --fragment $KIT_REL/$GG_BASE $SJ"
-      fi
-      exit 1
-    fi
-  done
-  # ZERO is a refusal, never a loop over nothing that prints `in sync`: the kit ships its hooks as
-  # fragments, so a kit dir with none is a copy that lost them.
-  [ "$N_FRAG" -gt 0 ] || { echo "unattended: no *.fragment.json in $KIT_REL, so no hook wiring can be checked and nothing else on the bar asserts the files — re-copy the kit"; exit 1; }
-  echo "unattended: hooks: $N_FRAG fragment(s) wired"
+  # The SIXTH artifact, the hooks' wiring, left this kit with its hooks (TOOL-dWellOiledMachine-28 S1): the four
+  # hooks and their fragments are the runtime kit's packs, wired by settings-merge and graded by check-wiring.sh.
   # THE RESUME TICK'S REGISTRATION, reported and never graded (TOOL-aWokenSentinel-5 S9). Registering
   # `gov-resume-tick` is the OWNER's act, once per node, and an adopter who has not done it has a
   # working kit, not a broken one — so the exit code does not move on any answer. The probe is the

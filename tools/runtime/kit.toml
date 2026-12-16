@@ -11,7 +11,10 @@ version_from = { file = "launch.py", pattern = "^KIT_RUNTIME_VERSION = " }
 
 # The launcher reads `runtime.spawn-backend` through the policy kit's `get` verb at each act's launch,
 # found by the inline resolve_kit_dir block; a kit imports no sibling kit (PLAY-dOrderedCharter-7).
-requires = ["policy"]
+requires = ["policy", "settings-merge"]
+# `settings-merge` since TOOL-dWellOiledMachine-28 S1: this kit ships the four hook fragments the unattended kit
+# shipped before it dissolved (gate-guard, stop-guard, stall-recorder, mail-notice), so the install that lands one
+# wires it through the target's own settings-merge.py.
 
 # THE NODE FLOOR, declared once (TOOL-dWellOiledMachine-36 S8, §8 F1): node runs every hook fragment that names no
 # interpreter, and 22 is the lowest major a node ran the hook suites green on. Each kit shipping such a fragment
@@ -32,6 +35,13 @@ role = "engine"
 # equals the files under `fixtures/`, so a new fixture reds there instead of shipping.
 [[files]]
 include = ["selftest.py"]
+role = "project-owned"
+
+# THE FOUR SUITES TOOL-dWellOiledMachine-28 S1 and S4 moved here from the unattended kit, withheld on the ruling that
+# kit's descriptor records (TOOL-aQuenchedHarness-3): each stages a break into a copy of a file in this directory, so
+# its subject is that file and it has a job only where the file changes.
+[[files]]
+include = ["gate-guard.test.sh", "resume-tick.test.sh", "stall-recorder.test.sh", "stop-guard.test.sh"]
 role = "project-owned"
 
 [[files]]
@@ -349,3 +359,28 @@ stage = ["step.test"]
 [gate_leg.gov]
 chunk = "declarations"
 ceiling = 60
+
+# THE KIT DISSOLVED (TOOL-dWellOiledMachine-28 S10): two steps carry an adopter across the unattended kit's hooks and
+# its tick moving here. U1 takes out every wired entry, per-fragment settings entry and pack row alike, whose command
+# names one of the four hooks at `<prefix>/unattended/`, through govkit's `remove_wired_fragments`, then re-renders
+# through `run_fragment_merges`, so the dispatcher entries carry the packs at `<prefix>/runtime/`; its down restores
+# the two settings files byte-identical from the before-image. U2 writes nothing: the forwarder at the old tick path
+# ships as an engine file, and its witness reads the two paths' `--dry-run` lines equal, so its surface is the
+# deprecation window's member the forwarder is deleted by. Both run the target's own code, so both need the target.
+# The program is gov's, run by its own argv until the walk lands. Once landed these rows are frozen: a correction is
+# a new step, a retirement a `[[retired]]` row in the registry.
+[[upgrade]]
+id = "runtime/unattended-hooks-to-packs"
+up = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "witness", "{target}", "{prefix}"]
+surfaces = ["file:.claude/settings.json", "file:.claude/hook-packs.json"]
+needs-target = true
+
+[[upgrade]]
+id = "runtime/resume-tick-to-runtime"
+up = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "witness", "{target}", "{prefix}"]
+surfaces = ["file:{prefix}/unattended/resume-tick.sh"]
+needs-target = true

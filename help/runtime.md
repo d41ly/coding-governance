@@ -2714,3 +2714,61 @@ otherwise, and `unmeasured` when no such session ran. `python conformance.py run
 
 To see each acceptance case run, use `python visual_capture.py --fixture` from the runtime kit's folder, and add
 `--live` on a machine with a browser.
+
+## The unattended kit dissolved: the four hook packs, `driver.sh`, the tick and its HELD restart
+
+The unattended kit's hooks and its tick are this kit's (TOOL-dWellOiledMachine-28). `/unattended` itself stays
+a skill over the unattended kit's driver, `unattended.sh`, until the build that retires it.
+
+**The four packs.** `gate-guard.js`, `stop-guard.js`, `stall-recorder.js` and `mail-notice.js`, with the
+`run-lease.js` module they share, live in the runtime kit's folder. Each fragment names `{kit}/runtime/` and the
+owner `runtime`, and `settings-merge.py` renders all four into `.claude/hook-packs.json`, behind the one
+`dispatch.js` entry of `PreToolUse`, `PostToolUse`, `Stop` and `StopFailure`. `check-wiring.sh` grades them.
+
+**`driver.sh`.** A pack reaches the unattended kit's driver only through `driver.sh` beside it.
+`bash driver.sh --dir` prints the unattended kit's folder, read from the install receipt first, then found
+beside this kit or beside its parent, and otherwise exits 2 naming the three places it looked.
+`bash driver.sh <verb> <args>` runs `unattended.sh <verb> <args>` in that folder from your working directory.
+The stop guard asks `driver.sh --liveness <slug>`, and the mail notice starts `driver.sh --mail notice <slug>`
+in the background.
+
+**The tick.** `resume-tick.sh` is now in this kit's folder. The unattended kit keeps a forwarder at its old
+path, `resume-tick.sh` beside `unattended.sh`, which runs this kit's tick with every argument, so a
+`gov-resume-tick` task you registered at the old path keeps working. Register a new node at this kit's path:
+the lines are in the runtime kit's README. The forwarder is deleted when `install.deprecation-window` closes
+over the upgrade step `runtime/resume-tick-to-runtime`.
+
+**The HELD restart.** `unattended.sh --hold` records `resume-owed: <name> · fire <utc>`, or `none · <why>`,
+and prints `the node tick launches it`. On each tick, a HELD run is handled like this:
+
+- `none · <why>` prints `skip · HELD · no restart owed (<why>)`;
+- a fire instant still ahead prints `skip · HELD · fire <utc>`;
+- a fire instant that has passed launches one fresh session in the run's worktree, its prompt the three
+  lines `unattended.sh --restart-prompt <slug>` prints, and prints
+  `restart · HELD · fire <utc> passed · attempt <n> · out <path>`.
+
+Each hold is restarted once. The tick writes the attempt line `held <held-at>` into the slug's
+`resume.<slug>.log` before it launches, and a second tick over the same `held-at` prints
+`skip · HELD · restart launched <pid> at <utc>`. `RESUME_ATTEMPTS` caps these lines as it caps a stalled
+run's resumes. `--dry-run` prints the row and launches nothing.
+
+**`RESUME_SCHEDULE` retired.** The five keys `RESUME_SCHEDULE`, `RESUME_SCHEDULE_CREATE`,
+`RESUME_SCHEDULE_DELETE`, `RESUME_SCHEDULE_DELAY` and `RESUME_SCHEDULE_LIMIT` are gone, and no agent files a
+durable restart task any more. A `probe` hold fires 1800 seconds after it was taken, and a run that holds six
+times with no progress stops owing restarts. Both figures are now fixed in the driver. To opt out of every
+restart, do not register `gov-resume-tick`. A conf that still sets one of the keys is ignored.
+
+**`/unattended` is a client of `run`.** After preflight and kickoff, the skill's slug path ends with
+`run <slug>` (`python <prefix>/runtime/run.py <slug>`), which hands the build to the node's supervisor. The
+supervisor drives every pass, and the session watches with `unattended.sh --status <slug>`.
+
+**The upgrade steps.** Three steps carry an existing install across. All three run
+`govkit/steps/unattended_dissolve.py`, and each has a `down` that restores its files byte-identical:
+
+- `runtime/unattended-hooks-to-packs` takes out every settings entry and pack row naming a hook under
+  `<prefix>/unattended/` and wires the four runtime packs;
+- `runtime/resume-tick-to-runtime` writes nothing, and its witness checks that the forwarder's `--dry-run`
+  equals the tick's;
+- `unattended/resume-schedule-retired` removes the five keys and their comments from `.unattended.conf`. It
+  prints one line per held run naming the durable tasks an agent may have filed, which sit in your harness's
+  scheduler and must be deleted by hand.

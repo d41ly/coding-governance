@@ -1023,7 +1023,7 @@ render fills in, and this section carries each path's steps in their order, the 
 selects each one and the section of the contract it answers to. This file is copied and never
 rendered, so where the Skill shows a value only the render can give, this section names the
 `.unattended.conf` key that supplies it: the scheduler calls are `KEEPALIVE_CREATE`,
-`KEEPALIVE_DELETE`, `RESUME_SCHEDULE_CREATE` and `RESUME_SCHEDULE_DELETE`, the lander is `LANDER`,
+`KEEPALIVE_DELETE`, the lander is `LANDER`,
 the prompt token is `AUTH_PARAM`, the anchor is `ANCHOR_SCOPE`, and `unattended.sh` is the kit's
 driver at the path the Skill renders. "The build method" is the memory tree's build-method guide,
 and `M<n>` is a section of it. The Skill keeps four blocks a gate reads there: the directive table
@@ -1589,9 +1589,7 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
 4. **On the take-over branch, PUSH the record before any other work**: a schedule on another node
    compares the remote's tip with its own HEAD, and an unpushed take-over is the window in which two
    nodes drive one slug. Re-preflighting is never the remedy: it refuses a dirty tree and re-pins.
-5. **Delete the durable restart only AFTER a take-over `--resume` whose record you pushed**:
-   `RESUME_SCHEDULE_DELETE` against `unattended-resume-<slug in lower case>`, going on when no task
-   has it. Never before that resume, nor on its refusal or `still held`.
+5. **A hold's restart is the node tick's**, which launches it once its fire instant has passed; there is nothing to delete.
 6. **Then `/session-kickoff`, if the project ships it**, after a `--resume` that neither refused nor
    printed `still held`, before the first pass: a resumed session has no card, or a replay-written
    one, and its first commit would otherwise be a durable act nobody oriented.
@@ -1716,12 +1714,7 @@ usage limit, an overloaded API, a degraded host, an owner action, a red you inhe
 absorb. Commit everything and push the branch first; reap the keepalive and name it with
 `--reaped <id>`, or `--keepalive-unreachable <node>` from another node. Codes and conditions are
 `UNATTENDED-STOPS.md`'s. A hold on a review that deferred twice adds `--pending-run <runId>`, and the
-take-over prints the relaunch to run before anything else. **Then file the restart it printed**: on
-`none`, file nothing and stop; otherwise, in order, (1) `RESUME_SCHEDULE_DELETE` against the printed
-NAME, going on when no task has it, then (2) `RESUME_SCHEDULE_CREATE` under that name, at that exact
-instant, ONE-SHOT, with the three printed prompt lines copied VERBATIM, neither rewritten nor given
-the hold reason. The carrier must be DURABLE; the keepalive's scheduler is session-scoped, and the
-kit gate reds a conf that names it here.
+take-over prints the relaunch to run before anything else. The node tick launches the restart the hold records, once, at its fire instant; file nothing.
 
 ### Hand it off — done, but you may not land it
 

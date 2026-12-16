@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runnable check for resume-tick.sh — the OS-scheduled out-of-process resumer: one arm per decision
 # of its table, every one over a scratch git repo with a STUB `claude` first on PATH.
-# Run: bash <prefix>/unattended/resume-tick.test.sh   (exit 0 = all pass)
+# Run: bash <prefix>/runtime/resume-tick.test.sh   (exit 0 = all pass)
 #
 # WITHHELD FROM THE BAR AND FROM ADOPTERS, like every suite in this kit (kit.toml `project-owned`):
 # its subject is the tick's decision table, which moves only when this file's sibling moves.
@@ -76,13 +76,26 @@ build_tick_without_conf_block() {
 # finds that kit through `resolve_kit_dir` from its own directory and git's top level. With the kit
 # found, the journal prune's `journal —` line rides stdout too, so a line count counts the tick's
 # `resume-tick: ` decision lines.
-KIT_TOP="$TMP/kit"; KIT="$KIT_TOP/${HERE##*/}"; mkdir -p "$KIT"
+# SINCE TOOL-dWellOiledMachine-28 S4 the tick is the runtime kit's and the driver stays the unattended kit's: the
+# tick asks `driver.sh --dir` beside it for the driver's directory, so the copy holds the two kits side by side,
+# the driver's named as `driver.sh --dir` names it in this install (DRV_HERE), never by a literal segment.
+DRV_HERE=$(bash "$HERE/driver.sh" --dir </dev/null) && DRV_HERE=$(cd "$DRV_HERE" && pwd) \
+  || { echo "resume-tick.test: driver.sh --dir found no unattended kit beside $HERE"; exit 2; }
+KIT_TOP="$TMP/kit"; KIT="$KIT_TOP/${HERE##*/}"; UKIT="$KIT_TOP/${DRV_HERE##*/}"; mkdir -p "$KIT" "$UKIT"
 git init -q "$KIT_TOP" || { echo "resume-tick.test: git init failed under $KIT_TOP"; exit 2; }
-cp "$HERE/resume-tick.sh" "$HERE/lib-unattended.sh" "$HERE/unattended.sh" "$KIT/"
+cp "$HERE/resume-tick.sh" "$HERE/driver.sh" "$KIT/"
+cp "$DRV_HERE/lib-unattended.sh" "$DRV_HERE/unattended.sh" "$UKIT/"
 for _k in "$HERE"/../*/; do
   { [ -f "$_k/launch.py" ] || [ -f "$_k/policy.py" ]; } && cp -r "${_k%/}" "$KIT_TOP/"
 done
 TICK="$KIT/resume-tick.sh"
+# build_kit_pair <root> -> PAIR_RT and PAIR_UD, the two kits' directories of a scratch copy, named as this install
+# names them, with `driver.sh` in PAIR_RT: an arm copies its tick into PAIR_RT and its driver into PAIR_UD, which
+# is where `driver.sh --dir` beside the tick probes, `<root>/<unattended kit>/` beside it.
+build_kit_pair() {
+  PAIR_RT="$1/${HERE##*/}"; PAIR_UD="$1/${DRV_HERE##*/}"; mkdir -p "$PAIR_RT" "$PAIR_UD"
+  cp "$HERE/driver.sh" "$PAIR_RT/"
+}
 # THE HEALTH LOG is the journal's `health` producer (TOOL-dWellOiledMachine-34 S8), so its lines are read
 # through the copied runtime kit's read verb and never by TAB position (§8 F6), with the python the tick's
 # own inline resolver answers: `read_health_lines <repo> [args]` prints the matching lines,
@@ -98,8 +111,8 @@ read_health_detail() { awk -F'\t' '{ for (i = 1; i <= NF; i++) if (index($i, "de
 # The library is sourced HERE too, for `check_pid_alive` and `read_host_name`: the arms that grade a
 # launched pid's aliveness and a foreign host read them through the kit's own probe rather than a
 # second spelling of `tasklist` / `kill -0` / `COMPUTERNAME`. It defines functions and nothing else.
-# shellcheck source=lib-unattended.sh
-. "$KIT/lib-unattended.sh"
+# shellcheck disable=SC1091
+. "$UKIT/lib-unattended.sh"
 SID="11111111-2222-3333-4444-555555555555"
 # THE TRANSCRIPT ROOT is pointed at an empty scratch directory for the whole suite, so the box's
 # real transcripts are never one of `--liveness`'s signals and `HOME` is untouched.
@@ -566,7 +579,7 @@ kill "$SLEEP_PID" 2>/dev/null; wait "$SLEEP_PID" 2>/dev/null; SLEEP_PID=""
 # ...and the CLASS, not the instance: this defect was the second call of one function with half its
 # contract, so no kit file may call `check_pid_alive` with the pid alone. The suites are excluded —
 # their own pid-only assertions above are deliberate. Read 2 at the tip before the fold.
-check_same "AC13 no kit call site probes a pid without its image and stamp" "$(grep -cE 'check_pid_alive "\$[A-Za-z_]+"( *\)|$)' "$HERE/resume-tick.sh" "$HERE/unattended.sh" "$HERE/lib-unattended.sh" | awk -F: '{s+=$2} END{print s+0}')" "0"
+check_same "AC13 no kit call site probes a pid without its image and stamp" "$(grep -cE 'check_pid_alive "\$[A-Za-z_]+"( *\)|$)' "$HERE/resume-tick.sh" "$DRV_HERE/unattended.sh" "$DRV_HERE/lib-unattended.sh" | awk -F: '{s+=$2} END{print s+0}')" "0"
 
 # ---- AC13, the in-flight BOUND (round 2, defect D): a launched line newer than the last move with
 # ---- a live launcher is the skip only while the line is inside `--liveness`'s `stale-bound`; past
@@ -723,7 +736,7 @@ touch -d '-1 hour' "$FX/memory/builds/tRun/RUN.md"
     && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_COMMITTER_DATE="$(( $(date -u +%s) - 3600 )) +0000" git commit -q -m landing )
 GOV_DEFAULT_BRANCH=main run_tick_over "$TICK"
 check_same "AC16 a dead LANDING run exits 0" "$RC" "0"
-check_same "AC16 the driver reads it FINISHED-UNSTAMPED" "$( cd "$FX" && GOV_DEFAULT_BRANCH=main bash "$KIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "FINISHED-UNSTAMPED"
+check_same "AC16 the driver reads it FINISHED-UNSTAMPED" "$( cd "$FX" && GOV_DEFAULT_BRANCH=main bash "$UKIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "FINISHED-UNSTAMPED"
 check_hit "$OUT" "resume-tick: tRun · $FX · resumed · attempt 1 · out " "AC16 a dead LANDING run with its work on main is resumed"
 check_same "AC16 the attempt line landed" "$(grep -c ' attempt 1 session ' "$SIDECAR/resume.tRun.log")" "1"
 check_same "AC16 the launcher exists" "$(ls "$SIDECAR"/resume.tRun.*.sh 2>/dev/null | grep -c '')" "1"
@@ -732,21 +745,74 @@ mkdir -p "$FX_GITDIR/gate-logs" && touch -d '+5 minutes' "$FX_GITDIR/gate-logs/l
 GOV_DEFAULT_BRANCH=main run_tick_over "$TICK"
 check_hit "$OUT" "resume-tick: tRun · $FX · skip · verdict FINISHED-UNSTAMPED" "AC16 a live FINISHED-UNSTAMPED record is still skipped"
 
-# ---- TOOL-dDerivedDocket-61 AC7: a HELD record with a stale clock is SKIPPED BY NAME — its restart is
-# ---- the durable one-shot `--hold` printed — with no attempt line and no launcher; the driver reads
-# ---- it HELD, never the STALE this tick acts on. The same record at BUILDING is AC1's resumed row.
+# ---- TOOL-dDerivedDocket-61 AC7: a HELD record with a stale clock is SKIPPED BY NAME — since
+# ---- TOOL-dWellOiledMachine-28 S6 the HELD row is the tick's restart, and a record with no `resume-owed`
+# ---- owes none it can read — with no attempt line and no launcher; the driver reads it HELD, never the
+# ---- STALE this tick acts on. The same record at BUILDING is AC1's resumed row.
 build_fixture 999999999
 sed -i "s/^phase: .*/phase: HELD/" "$FX/memory/builds/tRun/RUN.md"
 ( cd "$FX" && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git add -A \
     && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_COMMITTER_DATE="$(( $(date -u +%s) - 3600 )) +0000" git commit -q -m held )
-check_same "U61 the driver reads the stale HELD record HELD" "$( cd "$FX" && bash "$KIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "HELD"
+check_same "U61 the driver reads the stale HELD record HELD" "$( cd "$FX" && bash "$UKIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "HELD"
 run_tick_over "$TICK" --dry-run
-check_hit  "$OUT" "resume-tick: tRun · $FX · skip · HELD · its restart is the durable schedule --hold printed, never this tick (dry-run)" "U61 the dry run names the HELD skip"
+check_hit  "$OUT" "resume-tick: tRun · $FX · skip · HELD · resume-owed unreadable (dry-run)" "U61 the dry run names the HELD skip"
 run_tick_over "$TICK"
 check_same "U61 a HELD run exits 0" "$RC" "0"
-check_hit  "$OUT" "resume-tick: tRun · $FX · skip · HELD · its restart is the durable schedule --hold printed, never this tick" "U61 HELD is skipped by name"
+check_hit  "$OUT" "resume-tick: tRun · $FX · skip · HELD · resume-owed unreadable" "U61 HELD is skipped by name"
 check_miss "$OUT" "resumed ·" "U61 a HELD run is never resumed"
 check_same "U61 no attempt line and no launcher" "$([ -s "$SIDECAR/resume.tRun.log" ] && echo log || echo nolog) · $(ls "$SIDECAR"/resume.tRun.*.sh 2>/dev/null | grep -c '')" "nolog · 0"
+
+# ---- TOOL-dWellOiledMachine-28 AC7: THE HELD RESTART. build_held <resume-owed> -> FX at HELD with a held-at and
+# ---- the given resume-owed, committed an hour ago. held-past owes a restart whose fire instant has passed, held-
+# ---- future one still ahead, held-owner none. RED against a tick whose `run_held_restart` call is the old skip
+# ---- line: no `restart ·` row prints and the stub records no launch.
+RT_HELDAT="2026-01-01T00:00:00Z"
+build_held() {
+  build_fixture 999999999
+  sed -i "s/^phase: .*/phase: HELD/; s/^witness: abc$/witness: abc\nheld-at: $RT_HELDAT\nresume-owed: $1/" "$FX/memory/builds/tRun/RUN.md"
+  ( cd "$FX" && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git add -A \
+      && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_COMMITTER_DATE="$(( $(date -u +%s) - 3600 )) +0000" git commit -q -m held )
+}
+build_held "unattended-resume-tRun · fire $RT_HELDAT"
+check_same "U28 AC7 the driver reads the held-past record HELD" "$( cd "$FX" && bash "$UKIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "HELD"
+RT_PROMPT=$(cd "$FX" && bash "$UKIT/unattended.sh" --restart-prompt tRun 2>/dev/null)
+check_same "U28 AC7 --restart-prompt prints three lines, the second naming the record's held-at" "$(printf '%s\n' "$RT_PROMPT" | grep -c '') $(printf '%s\n' "$RT_PROMPT" | grep -c -- "--scheduled $RT_HELDAT")" "3 1"
+run_tick_over "$TICK" --dry-run
+check_hit  "$OUT" "resume-tick: tRun · $FX · restart · HELD · fire $RT_HELDAT passed · attempt 1 · out " "U28 AC7 the dry run names the restart row"
+check_hit  "$OUT" "(dry-run)" "U28 AC7 ...marked dry-run"
+check_same "U28 AC7 the dry run launches nothing and writes no line" "$([ -f "$STUB_LOG" ] && echo invoked || echo nothing) $([ -s "$SIDECAR/resume.tRun.log" ] && echo written || echo none)" "nothing none"
+run_tick_over "$TICK"
+check_same "U28 AC7 the restart tick exits 0" "$RC" "0"
+check_hit  "$OUT" "resume-tick: tRun · $FX · restart · HELD · fire $RT_HELDAT passed · attempt 1 · out " "U28 AC7 the tick prints the restart row"
+LOG=$(read_stub_log)
+check_same "U28 AC7 the stub records one launch" "$(grep -c ' argv -p ' <<<"$LOG")" "1"
+check_hit  "$LOG" "Resume the unattended run for build tRun." "U28 AC7 the launch's prompt is --restart-prompt's first line"
+check_hit  "$LOG" "--scheduled $RT_HELDAT --keepalive-id" "U28 AC7 ...and its second, the record's held-at"
+check_same "U28 AC6 the restart carries one --settings and no --permission-mode" "$(grep -o -- '--settings' <<<"$LOG" | grep -c '') $(grep -c -- '--permission-mode' <<<"$LOG")" "1 0"
+check_same "U28 AC7 one attempt line names the hold and its launch" "$(grep -c " held $RT_HELDAT attempt 1 out .* launched [0-9]" "$SIDECAR/resume.tRun.log" 2>/dev/null)" "1"
+remove_stubs
+run_tick_over "$TICK"
+check_hit  "$OUT" "resume-tick: tRun · $FX · skip · HELD · restart launched " "U28 AC7 a second tick over the same held-at is the one-shot skip"
+check_same "U28 AC7 ...and launches nothing" "$([ -f "$STUB_LOG" ] && echo invoked || echo nothing)" "nothing"
+build_held "unattended-resume-tRun · fire 2099-01-01T00:00:00Z"
+run_tick_over "$TICK"
+check_hit  "$OUT" "resume-tick: tRun · $FX · skip · HELD · fire 2099-01-01T00:00:00Z" "U28 AC7 held-future is skipped naming its fire instant"
+check_same "U28 AC7 held-future launches nothing" "$([ -f "$STUB_LOG" ] && echo invoked || echo nothing)" "nothing"
+build_held "none · owner"
+run_tick_over "$TICK"
+check_hit  "$OUT" "resume-tick: tRun · $FX · skip · HELD · no restart owed (owner)" "U28 AC7 held-owner owes no restart"
+check_same "U28 AC7 held-owner launches nothing" "$([ -f "$STUB_LOG" ] && echo invoked || echo nothing)" "nothing"
+# ---- TOOL-dWellOiledMachine-28 AC3 and AC5: `driver.sh --dir` names the copy's driver directory, and the forwarder
+# ---- at the driver kit's path runs this tick, its stdout byte-identical. RED against a forwarder that runs nothing
+# ---- (an empty stdout) and a `driver.sh` whose resolution is removed (no directory, exit 2).
+check_same "U28 AC3 driver.sh --dir names the driver directory beside the copy" "$(cd "$(bash "$KIT/driver.sh" --dir)" && pwd)" "$(cd "$UKIT" && pwd)"
+check_same "U28 AC3 driver.sh with no argument refuses, exit 2" "$(bash "$KIT/driver.sh" >/dev/null 2>&1; echo $?)" "2"
+cp "$DRV_HERE/resume-tick.sh" "$UKIT/resume-tick.sh"
+check_same "U28 AC5 the forwarder is one command beyond its header" "$(grep -c '^TICK_DIR=$(resolve_tick_dir) && exec ' "$UKIT/resume-tick.sh") $(grep -c 'run_held_restart\|derive_attempts' "$UKIT/resume-tick.sh")" "1 0"
+build_held "unattended-resume-tRun · fire 2099-01-01T00:00:00Z"
+RT_NEW=$(bash "$TICK" --repo "$FX" --dry-run 2>/dev/null); RT_OLD=$(bash "$UKIT/resume-tick.sh" --repo "$FX" --dry-run 2>/dev/null)
+check_same "U28 AC5 the old path's stdout equals the tick's" "$RT_OLD" "$RT_NEW"
+check_hit  "$RT_OLD" "skip · HELD · fire 2099-01-01T00:00:00Z" "U28 AC5 ...and is the tick's decision, not an empty pair"
 
 # ---- TOOL-dDerivedDocket-61 AC10: an OBSERVED in-place landing, read in a LINKED worktree other than
 # ---- the one that landed it, is TERMINAL there however stale its clock, so the tick skips it by
@@ -763,7 +829,7 @@ LC61=$( cd "$FX" && git rev-parse HEAD ); W61="$GITTMP/rt-w61"; rm -rf "$W61"
 W61=$(unset GIT_DIR GIT_WORK_TREE;  cd "$W61" && git rev-parse --show-toplevel )
 mkdir -p "$FX_GITDIR/unattended"
 printf '2026-09-27T00:00:00Z landed %s on refs/heads/main at %s\n' "$LC61" "$LC61" > "$FX_GITDIR/unattended/landed.tRun.log"
-check_same "U61 the driver reads the observed landing TERMINAL in W2" "$( cd "$W61" && GOV_DEFAULT_BRANCH=main bash "$KIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "TERMINAL"
+check_same "U61 the driver reads the observed landing TERMINAL in W2" "$( cd "$W61" && GOV_DEFAULT_BRANCH=main bash "$UKIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "TERMINAL"
 GOV_DEFAULT_BRANCH=main run_tick_over "$TICK"
 check_hit  "$OUT" "resume-tick: tRun · $W61 · skip · verdict TERMINAL" "U61 the observed landing is skipped in a worktree that did not land it"
 check_miss "$OUT" "resumed ·" "U61 no worktree relaunches an observed landing"
@@ -839,8 +905,8 @@ sed -i "s/^phase: .*/phase: LANDING/; s/^witness: .*/witness: $FIRST/" "$FX/memo
 ( cd "$FX" && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git add -A \
     && GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_COMMITTER_DATE="$(( $(date -u +%s) - 3600 )) +0000" git commit -q -m landing )
 add_sibling_worktree
-check_same "U62 the sibling copy of an unobserved landing reads ELSEWHERE" "$( cd "$SIB" && GOV_DEFAULT_BRANCH=main bash "$KIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "ELSEWHERE"
-check_same "U62 ...and the run's own copy FINISHED-UNSTAMPED" "$( cd "$FX" && GOV_DEFAULT_BRANCH=main bash "$KIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "FINISHED-UNSTAMPED"
+check_same "U62 the sibling copy of an unobserved landing reads ELSEWHERE" "$( cd "$SIB" && GOV_DEFAULT_BRANCH=main bash "$UKIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "ELSEWHERE"
+check_same "U62 ...and the run's own copy FINISHED-UNSTAMPED" "$( cd "$FX" && GOV_DEFAULT_BRANCH=main bash "$UKIT/unattended.sh" --liveness tRun 2>/dev/null | sed -n 's/^verdict: //p')" "FINISHED-UNSTAMPED"
 GOV_DEFAULT_BRANCH=main run_tick_over "$TICK" --dry-run
 check_same "U62 the unobserved landing is resumed exactly once" "$(printf '%s\n' "$OUT" | grep -c 'resumed · attempt 1')" "1"
 check_hit  "$OUT" "resume-tick: tRun · $FX · resumed · attempt 1" "U62 ...from the run's own worktree"
@@ -929,7 +995,7 @@ G11_SID=${CLAUDE_CODE_SESSION_ID-}; unset CLAUDE_CODE_SESSION_ID
 run_tick_over "$TICK"
 check_hit  "$OUT" "resume-tick: tRun · $FX · beat · unattended: beat — tRun · renewed " "GH11 AC1 the tick with no session id renews the run's claim"
 check_same "GH11 AC1 ...under the lease's session, never absent" "$(git --git-dir="$G11" log -1 --format=%B refs/gov/leases/tRun/build | sed -n 's/^session: //p')" "$SID"
-G11_OUT=$(cd "$FX" && CLAUDE_CODE_SESSION_ID="$SID" CLAUDE_PID=999999999 bash "$KIT/unattended.sh" --resume tRun --keepalive-id kT 2>&1); G11_RC=$?
+G11_OUT=$(cd "$FX" && CLAUDE_CODE_SESSION_ID="$SID" CLAUDE_PID=999999999 bash "$UKIT/unattended.sh" --resume tRun --keepalive-id kT 2>&1); G11_RC=$?
 check_same "GH11 AC1 the holder's resume under the lease's session exits 0" "$G11_RC" "0"
 check_miss "$G11_OUT" "UNATTENDED check 108 FAILED" "GH11 AC1 ...and reads the claim the tick wrote as its own"
 git --git-dir="$G11" update-ref -d refs/gov/runs/tRun; git --git-dir="$G11" update-ref -d refs/gov/leases/tRun/build
@@ -946,11 +1012,11 @@ rm -rf "$U65_CFG"
 # ---- probe: the run is skipped naming its first line, nothing launches, no line is written. A
 # ---- second worktree with no conf is skipped by name while the first tree's run still gets its
 # ---- decision line.
-KIT2="$TMP/kit2"; mkdir -p "$KIT2"; cp "$TICK" "$KIT/lib-unattended.sh" "$KIT2/"
+build_kit_pair "$TMP/kit2"; KIT2="$PAIR_RT"; cp "$TICK" "$KIT2/"; cp "$UKIT/lib-unattended.sh" "$PAIR_UD/"
 # The stub NOTEs on stderr BEFORE it refuses, as the real driver does for every undeclared bound at
 # source time: the tick's line must name check 52 and not the NOTE (closing review id 16). RED
 # against a tick taking the first merged line.
-printf '#!/bin/sh\necho "unattended: NOTE - this project declares no GATE_BOUND, so a declared command is bounded at the kit default (stubbed)" >&2\necho "UNATTENDED check 52 FAILED — the liveness cannot be measured on this node (stubbed)"\nexit 1\n' > "$KIT2/unattended.sh"
+printf '#!/bin/sh\necho "unattended: NOTE - this project declares no GATE_BOUND, so a declared command is bounded at the kit default (stubbed)" >&2\necho "UNATTENDED check 52 FAILED — the liveness cannot be measured on this node (stubbed)"\nexit 1\n' > "$PAIR_UD/unattended.sh"
 build_fixture 999999999
 run_tick_over "$KIT2/resume-tick.sh"
 check_same "AC12 a dead probe exits 0" "$RC" "0"
@@ -1005,7 +1071,7 @@ check_same "U13 the NOTE for RESUME_ATTEMPTS prints once" "$(printf '%s\n' "$ERR
 check_same "U13 the NOTE for RESUME_TURNS prints once" "$(printf '%s\n' "$ERR" | grep -c 'declares no RESUME_TURNS')" "1"
 check_same "U13 two NOTEs name a file that exists" "$(measure_note_files "$ERR")" "2"
 check_same "U13 no NOTE carries the empty-path signature" "$(printf '%s\n' "$ERR" | grep -c 'Declare one in  to change it')" "0"
-BLOCK="$TMP/kit-block"; mkdir -p "$BLOCK"; cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$BLOCK/"
+build_kit_pair "$TMP/kit-block"; BLOCK="$PAIR_RT"; cp "$UKIT/lib-unattended.sh" "$UKIT/unattended.sh" "$PAIR_UD/"
 build_tick_without_conf_block "$TICK" "$BLOCK/resume-tick.sh"
 build_fixture 999999999
 run_tick_over "$BLOCK/resume-tick.sh"
@@ -1058,18 +1124,18 @@ check_hit "$OUT" "· resumed · attempt 3 · out " "U13 the kit default caps, no
 # ---- a refusal that names the contract.
 # AC1 — a bare bash that sourced the library and named no CONF exits 2 with the guard's sentence, and
 # so does one whose CONF names no file: two conjuncts of one guard, one failing observation each.
-LIB_ERR=$(env -u CONF bash -c ". \"$KIT/lib-unattended.sh\"; read_bound_key RESUME_ATTEMPTS 6 attempts n" 2>&1 >/dev/null); LIB_RC=$?
+LIB_ERR=$(env -u CONF bash -c ". \"$UKIT/lib-unattended.sh\"; read_bound_key RESUME_ATTEMPTS 6 attempts n" 2>&1 >/dev/null); LIB_RC=$?
 check_same "U18 a bound read with CONF unset exits 2" "$LIB_RC" "2"
 check_hit "$LIB_ERR" "read_bound_key was called with CONF unset" "U18 the unset refusal names the contract"
 check_miss "$LIB_ERR" "Declare one in  to change it" "U18 the empty-path NOTE is not producible"
-LIB_ERR=$(CONF=/nonexistent/path bash -c ". \"$KIT/lib-unattended.sh\"; read_bound_key RESUME_ATTEMPTS 6 attempts n" 2>&1 >/dev/null); LIB_RC=$?
+LIB_ERR=$(CONF=/nonexistent/path bash -c ". \"$UKIT/lib-unattended.sh\"; read_bound_key RESUME_ATTEMPTS 6 attempts n" 2>&1 >/dev/null); LIB_RC=$?
 check_same "U18 a bound read with CONF naming no file exits 2" "$LIB_RC" "2"
 check_hit "$LIB_ERR" "read_bound_key was called with CONF unset or naming no file" "U18 the missing-file refusal is the same sentence"
 check_miss "$LIB_ERR" "Declare one in /nonexistent/path" "U18 no NOTE names a file that does not exist"
 # AC2 — the BLOCK copy (the conf block gone, both calls kept) over a fresh fixture: exit 2, the
 # sentence, no NOTE, no launcher. The copy is the same helper's as U13's, so the two arms stage one
 # break by name (unit 24).
-BLOCK18="$TMP/kit-block18"; mkdir -p "$BLOCK18"; cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$BLOCK18/"
+build_kit_pair "$TMP/kit-block18"; BLOCK18="$PAIR_RT"; cp "$UKIT/lib-unattended.sh" "$UKIT/unattended.sh" "$PAIR_UD/"
 build_tick_without_conf_block "$TICK" "$BLOCK18/resume-tick.sh"
 build_fixture 999999999
 run_tick_over "$BLOCK18/resume-tick.sh"
@@ -1123,7 +1189,10 @@ n=$((pass+fail))
 # AC17's own arms do. The pass that wrote them ran no suite; the AC1, AC13 and AC17 blocks were run
 # alone over a replica of this prologue, against the kit and against a tick whose call sat above
 # the pid check.
-FLOOR_ASSERTIONS=192
+# RAISED 192 -> 213 by TOOL-dWellOiledMachine-28: the HELD restart, driver.sh and forwarder blocks' 23 assertions,
+# after the U61 HELD arm, COUNTED off their own `check_*` lines (DERIVED), every one unconditional,
+# less a headroom of 2. The pass that wrote them ran no suite; the main loop's first reading re-derives it.
+FLOOR_ASSERTIONS=213
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 # THE TRAILER IS UNCONDITIONAL. `run-selftests.sh --pooled` reads a completed run by its trailer

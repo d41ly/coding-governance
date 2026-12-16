@@ -1143,7 +1143,7 @@ shapes it always printed, and beneath it a `frontier:` line naming the frontier'
   failed fetch names your node's cached copy and its age instead, ` · local copy <n>s old (<why>)`.
   The `mailbox.notice` policy key says when you are shown it: <!-- usage: policy:mailbox.notice 1a6cbc4e -->
   `every-item` (the default) at each item boundary; `every-tool-call` also after every tool call,
-  where the unattended kit's `mail-notice.js` hook, finding your build on the route of the tree's
+  where the runtime kit's `mail-notice.js` hook, finding your build on the route of the tree's
   card file `.claude/orientation-card.md` whose `card-owner —` line names your session, else on your
   run lease, adds a `mail —` text naming the unread count, the build, the message ids and the local
   copy's age to the session's context from the copy the last notice wrote, with no network call, <!-- usage: hook:mail-notice d1c1243b -->

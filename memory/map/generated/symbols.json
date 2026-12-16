@@ -1605,7 +1605,7 @@
     {
       "id": "add_sibling_worktree",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "add_slot_back",
@@ -3185,7 +3185,7 @@
     {
       "id": "buildBlankedRun",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "buildCommandView",
@@ -3195,7 +3195,7 @@
     {
       "id": "buildCommandView",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "buildComparablePath",
@@ -3230,7 +3230,7 @@
     {
       "id": "buildHeredocView",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "buildKeyedSchema",
@@ -3783,6 +3783,11 @@
       "file": "tools/playbook/pins.py"
     },
     {
+      "id": "build_driver_stub",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
       "id": "build_edges",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
@@ -3811,6 +3816,11 @@
       "id": "build_env",
       "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
+    },
+    {
+      "id": "build_env",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "build_env",
@@ -3915,32 +3925,32 @@
     {
       "id": "build_fixture",
       "kind": "function",
+      "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
       "file": "tools/runtime/ratify.py"
     },
     {
       "id": "build_fixture",
       "kind": "function",
+      "file": "tools/runtime/resume-tick.test.sh"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
       "file": "tools/unattended/commit_trailers.py"
-    },
-    {
-      "id": "build_fixture",
-      "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
-    },
-    {
-      "id": "build_fixture",
-      "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
-    },
-    {
-      "id": "build_fixture",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "build_fixture",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "build_fixture",
@@ -4115,7 +4125,7 @@
     {
       "id": "build_gitfixture",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "build_gov_commit",
@@ -4236,6 +4246,11 @@
       "id": "build_headless_argv",
       "kind": "function",
       "file": "tools/runtime/launch.py"
+    },
+    {
+      "id": "build_held",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "build_history",
@@ -4398,6 +4413,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "build_kit_pair",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.test.sh"
+    },
+    {
       "id": "build_landed_fixture",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -4485,7 +4505,7 @@
     {
       "id": "build_limit_payload",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "build_limit_repo",
@@ -4575,7 +4595,7 @@
     {
       "id": "build_manifest",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "build_map_rows",
@@ -4815,12 +4835,12 @@
     {
       "id": "build_payload",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "build_payload",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "build_pf_fixture",
@@ -5800,7 +5820,7 @@
     {
       "id": "build_stub",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "build_substitution",
@@ -5910,7 +5930,7 @@
     {
       "id": "build_tick_without_conf_block",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "build_timeline_rows",
@@ -6080,12 +6100,12 @@
     {
       "id": "build_worktree",
       "kind": "function",
-      "file": "tools/runtime/workspace.py"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "build_worktree",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/workspace.py"
     },
     {
       "id": "build_world",
@@ -6305,7 +6325,7 @@
     {
       "id": "checkAsk",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "checkAuthorizedReadme",
@@ -6340,7 +6360,7 @@
     {
       "id": "checkCandidate",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "checkCarries",
@@ -6365,7 +6385,7 @@
     {
       "id": "checkCommand",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "checkCommitLines",
@@ -6410,7 +6430,7 @@
     {
       "id": "checkFetchDue",
       "kind": "function",
-      "file": "tools/unattended/mail-notice.js"
+      "file": "tools/runtime/mail-notice.js"
     },
     {
       "id": "checkFile",
@@ -6435,12 +6455,12 @@
     {
       "id": "checkFile",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "checkFile",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "checkFile",
@@ -6675,7 +6695,7 @@
     {
       "id": "checkSession",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "checkSettingsInForce",
@@ -6720,12 +6740,12 @@
     {
       "id": "checkStop",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "checkSuiteLeg",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "checkThrottled",
@@ -7400,7 +7420,7 @@
     {
       "id": "check_block",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "check_block_fences",
@@ -9085,17 +9105,17 @@
     {
       "id": "check_hit",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "check_hit",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "check_hit",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "check_hit",
@@ -9610,7 +9630,7 @@
     {
       "id": "check_lease_deny",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "check_lease_fresh",
@@ -9730,7 +9750,7 @@
     {
       "id": "check_line",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "check_line_break",
@@ -9785,7 +9805,7 @@
     {
       "id": "check_login",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "check_loop",
@@ -10040,12 +10060,12 @@
     {
       "id": "check_miss",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "check_miss",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "check_mode_carry",
@@ -10085,7 +10105,7 @@
     {
       "id": "check_names",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "check_names_hold",
@@ -10450,7 +10470,7 @@
     {
       "id": "check_parity",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "check_parity",
@@ -11850,7 +11870,7 @@
     {
       "id": "check_run_host",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "check_run_mandate",
@@ -11880,6 +11900,21 @@
     {
       "id": "check_same",
       "kind": "function",
+      "file": "tools/runtime/resume-tick.test.sh"
+    },
+    {
+      "id": "check_same",
+      "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "check_same",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
+      "id": "check_same",
+      "kind": "function",
       "file": "tools/unattended/check-arms-groups.test.sh"
     },
     {
@@ -11891,21 +11926,6 @@
       "id": "check_same",
       "kind": "function",
       "file": "tools/unattended/pass-tree.test.sh"
-    },
-    {
-      "id": "check_same",
-      "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
-    },
-    {
-      "id": "check_same",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "check_same",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "check_same_bytes",
@@ -12105,7 +12125,7 @@
     {
       "id": "check_shapes_deny",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "check_shell",
@@ -12845,17 +12865,17 @@
     {
       "id": "check_supervisor_claim_stale",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "check_supervisor_live",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "check_supervisor_restarts",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "check_surfaces",
@@ -13291,6 +13311,11 @@
       "id": "check_typed_refused",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "check_unattended_dissolve_steps",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_unclosed",
@@ -14033,6 +14058,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "cmd_down",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "cmd_emit_floors",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
@@ -14441,6 +14471,36 @@
       "id": "cmd_sweep",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "cmd_u1_up",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "cmd_u1_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "cmd_u2_up",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "cmd_u2_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "cmd_u3_up",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "cmd_u3_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "cmd_units",
@@ -15145,7 +15205,7 @@
     {
       "id": "deriveLivenessKey",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "deriveOrder",
@@ -15220,7 +15280,7 @@
     {
       "id": "deriveSidecarPath",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "deriveSleepSeconds",
@@ -15490,7 +15550,7 @@
     {
       "id": "derive_attempts",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "derive_attribution",
@@ -15961,6 +16021,11 @@
       "id": "derive_composition_revision",
       "kind": "function",
       "file": "tools/loop/composition.py"
+    },
+    {
+      "id": "derive_conf_after",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "derive_conf_constants",
@@ -19480,6 +19545,26 @@
     {
       "id": "derive_self_rel",
       "kind": "function",
+      "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "derive_self_rel",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.test.sh"
+    },
+    {
+      "id": "derive_self_rel",
+      "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "derive_self_rel",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
+      "id": "derive_self_rel",
+      "kind": "function",
       "file": "tools/unattended/adopt-unattended.test.sh"
     },
     {
@@ -19510,32 +19595,12 @@
     {
       "id": "derive_self_rel",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
-    },
-    {
-      "id": "derive_self_rel",
-      "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "derive_self_rel",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
-    },
-    {
-      "id": "derive_self_rel",
-      "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
-    },
-    {
-      "id": "derive_self_rel",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "derive_self_rel",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "derive_self_rel",
@@ -19655,12 +19720,12 @@
     {
       "id": "derive_sidecar",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "derive_sidecar",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "derive_site_name",
@@ -20470,7 +20535,7 @@
     {
       "id": "derive_winpid",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "derive_wiring_bound",
@@ -20820,7 +20885,7 @@
     {
       "id": "extractAskQuestions",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "extractBindingCard",
@@ -20860,7 +20925,7 @@
     {
       "id": "extractErrorClass",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.js"
+      "file": "tools/runtime/stall-recorder.js"
     },
     {
       "id": "extractFindingClasses",
@@ -20900,12 +20965,12 @@
     {
       "id": "extractPayloadKeys",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.js"
+      "file": "tools/runtime/stall-recorder.js"
     },
     {
       "id": "extractResetUtc",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.js"
+      "file": "tools/runtime/stall-recorder.js"
     },
     {
       "id": "extractRouteUnits",
@@ -20915,7 +20980,7 @@
     {
       "id": "extractRouteUnits",
       "kind": "function",
-      "file": "tools/unattended/mail-notice.js"
+      "file": "tools/runtime/mail-notice.js"
     },
     {
       "id": "extractRuleLine",
@@ -21390,7 +21455,7 @@
     {
       "id": "extract_reason",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "extract_record",
@@ -22575,7 +22640,7 @@
     {
       "id": "loadMessages",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "loadMessages",
@@ -23303,6 +23368,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "load_steps",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "load_tag_index",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
@@ -23701,6 +23771,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "main",
@@ -24430,6 +24505,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/grants.py"
     },
     {
@@ -24491,6 +24571,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/mail-notice.js"
     },
     {
       "id": "main",
@@ -24620,7 +24705,17 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/stall-recorder.js"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/step.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "main",
@@ -24685,32 +24780,12 @@
     {
       "id": "main",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
-    },
-    {
-      "id": "main",
-      "kind": "function",
       "file": "tools/unattended/history_store.py"
     },
     {
       "id": "main",
       "kind": "function",
-      "file": "tools/unattended/mail-notice.js"
-    },
-    {
-      "id": "main",
-      "kind": "function",
       "file": "tools/unattended/pass-tree.sh"
-    },
-    {
-      "id": "main",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.js"
-    },
-    {
-      "id": "main",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
     },
     {
       "id": "main",
@@ -24840,7 +24915,7 @@
     {
       "id": "measureBlocks",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "measureLensSlots",
@@ -25145,17 +25220,17 @@
     {
       "id": "measure_lines",
       "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "measure_lines",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
+      "id": "measure_lines",
+      "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
-    },
-    {
-      "id": "measure_lines",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "measure_lines",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "measure_load_ratio",
@@ -25200,7 +25275,7 @@
     {
       "id": "measure_node_due",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "measure_node_facts",
@@ -25215,7 +25290,7 @@
     {
       "id": "measure_note_files",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "measure_orient_tree",
@@ -26105,7 +26180,7 @@
     {
       "id": "parseLiveness",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "parsePackCommand",
@@ -27040,17 +27115,17 @@
     {
       "id": "print_bad",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "print_bad",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "print_bad",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "print_binding",
@@ -27160,7 +27235,7 @@
     {
       "id": "print_decision",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "print_defined_ids",
@@ -27430,17 +27505,17 @@
     {
       "id": "print_ok",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "print_ok",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "print_ok",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "print_orient",
@@ -27636,6 +27711,11 @@
       "id": "print_requests",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "print_restart_prompt",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "print_resume_orientation",
@@ -28030,12 +28110,12 @@
     {
       "id": "read",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "readBoundKey",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "readBreakerReturn",
@@ -28045,7 +28125,7 @@
     {
       "id": "readBytes",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "readCard",
@@ -28055,7 +28135,7 @@
     {
       "id": "readCardBuild",
       "kind": "function",
-      "file": "tools/unattended/mail-notice.js"
+      "file": "tools/runtime/mail-notice.js"
     },
     {
       "id": "readCardEnvelope",
@@ -28085,7 +28165,7 @@
     {
       "id": "readConfValue",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "readConsoleText",
@@ -28095,7 +28175,7 @@
     {
       "id": "readDigits",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "readDispatchedUnits",
@@ -28103,14 +28183,19 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
-      "id": "readFact",
+      "id": "readDriverDir",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "readFact",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/gate-guard.js"
+    },
+    {
+      "id": "readFact",
+      "kind": "function",
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "readFacts",
@@ -28150,7 +28235,7 @@
     {
       "id": "readHeadRef",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readHeadSha",
@@ -28170,7 +28255,7 @@
     {
       "id": "readHeredocs",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readHostedAct",
@@ -28230,7 +28315,7 @@
     {
       "id": "readLimitRecord",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.js"
+      "file": "tools/runtime/stall-recorder.js"
     },
     {
       "id": "readLiveSlugs",
@@ -28240,7 +28325,7 @@
     {
       "id": "readLiveness",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "readLoaded",
@@ -28250,17 +28335,17 @@
     {
       "id": "readMailNotice",
       "kind": "function",
-      "file": "tools/unattended/mail-notice.js"
+      "file": "tools/runtime/mail-notice.js"
     },
     {
       "id": "readMemoryRoot",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readMemoryRoot",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "readMirrorAt",
@@ -28320,7 +28405,7 @@
     {
       "id": "readQuotedSubstitutions",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readReady",
@@ -28330,7 +28415,7 @@
     {
       "id": "readRegion",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readResult",
@@ -28355,7 +28440,7 @@
     {
       "id": "readSegment",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readSessionModel",
@@ -28375,7 +28460,7 @@
     {
       "id": "readSidecarLines",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "readSocket",
@@ -28385,7 +28470,7 @@
     {
       "id": "readSpanEnd",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readSpecAuditDefault",
@@ -28425,12 +28510,12 @@
     {
       "id": "readStdin",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readStdin",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "readStored",
@@ -28440,7 +28525,7 @@
     {
       "id": "readSuiteLegs",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readTable",
@@ -28470,7 +28555,7 @@
     {
       "id": "readTokenAt",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "readUnfencedLines",
@@ -30013,6 +30098,11 @@
       "file": "tools/govkit/step_gate.py"
     },
     {
+      "id": "read_commands",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "read_commit_binding",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
@@ -30235,7 +30325,7 @@
     {
       "id": "read_count",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "read_credential_manager",
@@ -30850,17 +30940,17 @@
     {
       "id": "read_field",
       "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "read_field",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
+    },
+    {
+      "id": "read_field",
+      "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
-    },
-    {
-      "id": "read_field",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "read_field",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "read_field",
@@ -31665,7 +31755,7 @@
     {
       "id": "read_health_detail",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "read_health_fields",
@@ -31690,7 +31780,7 @@
     {
       "id": "read_health_lines",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "read_health_lines",
@@ -31746,6 +31836,11 @@
       "id": "read_held_runs",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "read_held_slugs",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "read_history_groups",
@@ -32133,6 +32228,11 @@
       "file": "tools/gate-lint/encoding_posture.py"
     },
     {
+      "id": "read_json",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "read_json_file",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
@@ -32301,6 +32401,11 @@
       "id": "read_kit_descriptor",
       "kind": "function",
       "file": "tools/loop/factories.py"
+    },
+    {
+      "id": "read_kit_dirs",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "read_kit_home",
@@ -32750,7 +32855,7 @@
     {
       "id": "read_limit_record",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "read_limits_home",
@@ -32900,7 +33005,7 @@
     {
       "id": "read_liveness",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "read_ln_fact",
@@ -33193,9 +33298,14 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "read_merger",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "read_message",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "read_message_ids",
@@ -33490,7 +33600,7 @@
     {
       "id": "read_now_ms",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "read_objects",
@@ -34670,7 +34780,7 @@
     {
       "id": "read_reason",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "read_receipt",
@@ -35198,6 +35308,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "read_restart_due",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
       "id": "read_result_bytes",
       "kind": "function",
       "file": "tools/runlog/extract.py"
@@ -35210,7 +35325,7 @@
     {
       "id": "read_resume_argv",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "read_retag_plan",
@@ -36525,7 +36640,7 @@
     {
       "id": "read_stall_lines",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "read_stand_ins",
@@ -36670,7 +36785,7 @@
     {
       "id": "read_stub_log",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "read_su_claim",
@@ -36850,7 +36965,7 @@
     {
       "id": "read_task_gone",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "read_temp_binders",
@@ -37793,6 +37908,11 @@
       "file": "tools/govkit/fixtures/retired_edits.py"
     },
     {
+      "id": "read_wired_old",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "read_with_one_refusal",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
@@ -38415,12 +38535,32 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/runtime/pyrun.sh"
     },
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
       "file": "tools/runtime/session-binding.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "refuse_wrong_shell",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "refuse_wrong_shell",
@@ -38460,32 +38600,12 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
       "file": "tools/unattended/run-unattended-gates.sh"
     },
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "refuse_wrong_shell",
@@ -38830,7 +38950,7 @@
     {
       "id": "remove_leftovers",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "remove_legacy_entries",
@@ -39000,7 +39120,7 @@
     {
       "id": "remove_stubs",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "remove_ticket",
@@ -39390,12 +39510,12 @@
     {
       "id": "renderAskDeny",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "renderAskQuote",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "renderAuditBinding",
@@ -39425,7 +39545,7 @@
     {
       "id": "renderBlock",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "renderBlockReason",
@@ -39630,7 +39750,7 @@
     {
       "id": "renderDeny",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "renderDriveFold",
@@ -39800,7 +39920,7 @@
     {
       "id": "renderMailNotice",
       "kind": "function",
-      "file": "tools/unattended/mail-notice.js"
+      "file": "tools/runtime/mail-notice.js"
     },
     {
       "id": "renderMessage",
@@ -39845,7 +39965,7 @@
     {
       "id": "renderPosix",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "renderPosix",
@@ -40055,7 +40175,7 @@
     {
       "id": "renderUtc",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "renderVerdict",
@@ -40875,7 +40995,7 @@
     {
       "id": "render_landingline",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "render_layer_refusal",
@@ -41685,7 +41805,7 @@
     {
       "id": "render_seedline",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "render_selection",
@@ -42300,7 +42420,7 @@
     {
       "id": "resolveFileRow",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "resolveGitDir",
@@ -42340,7 +42460,7 @@
     {
       "id": "resolveKitDir",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "resolveKitDir",
@@ -42350,7 +42470,7 @@
     {
       "id": "resolveLease",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "resolveLiteralEnd",
@@ -42395,12 +42515,12 @@
     {
       "id": "resolveRepo",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "resolveRepoRoot",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "resolveRoleRoot",
@@ -42415,7 +42535,7 @@
     {
       "id": "resolveRunPhase",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "resolveScriptKey",
@@ -42941,6 +43061,11 @@
       "id": "resolve_driver",
       "kind": "function",
       "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "resolve_driver_dir",
+      "kind": "function",
+      "file": "tools/runtime/driver.sh"
     },
     {
       "id": "resolve_edge",
@@ -43710,6 +43835,11 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
+      "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
       "file": "tools/runtime/journal.py"
     },
     {
@@ -43721,6 +43851,16 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/runtime/profile.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "resolve_kit_dir",
@@ -43765,11 +43905,6 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
-    },
-    {
-      "id": "resolve_kit_dir",
-      "kind": "function",
       "file": "tools/unattended/history_store.py"
     },
     {
@@ -43786,16 +43921,6 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
-    },
-    {
-      "id": "resolve_kit_dir",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "resolve_kit_dir",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "resolve_kit_dir",
@@ -43856,6 +43981,11 @@
       "id": "resolve_kit_path",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "resolve_kit_rel",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "resolve_landed_log",
@@ -44030,17 +44160,17 @@
     {
       "id": "resolve_native",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "resolve_native",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "resolve_native",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "resolve_newest_gate_log",
@@ -44725,12 +44855,37 @@
     {
       "id": "resolve_python",
       "kind": "function",
+      "file": "tools/runtime/driver.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
+      "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
       "file": "tools/runtime/pyrun.sh"
     },
     {
       "id": "resolve_python",
       "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
       "file": "tools/runtime/session-binding.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "resolve_python",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "resolve_python",
@@ -44770,11 +44925,6 @@
     {
       "id": "resolve_python",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
-    },
-    {
-      "id": "resolve_python",
-      "kind": "function",
       "file": "tools/unattended/resume-tick.sh"
     },
     {
@@ -44786,16 +44936,6 @@
       "id": "resolve_python",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
-    },
-    {
-      "id": "resolve_python",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "resolve_python",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "resolve_python",
@@ -45210,7 +45350,7 @@
     {
       "id": "resolve_runtime_kit",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "resolve_seed_arg",
@@ -45456,6 +45596,11 @@
       "id": "resolve_tick",
       "kind": "function",
       "file": "tools/runtime/pick.py"
+    },
+    {
+      "id": "resolve_tick_dir",
+      "kind": "function",
+      "file": "tools/unattended/resume-tick.sh"
     },
     {
       "id": "resolve_tip",
@@ -45860,6 +46005,11 @@
     {
       "id": "run",
       "kind": "function",
+      "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "run",
+      "kind": "function",
       "file": "tools/settings-merge.py"
     },
     {
@@ -45871,11 +46021,6 @@
       "id": "run",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
-    },
-    {
-      "id": "run",
-      "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
     },
     {
       "id": "run",
@@ -45900,7 +46045,7 @@
     {
       "id": "runDetachedFetch",
       "kind": "function",
-      "file": "tools/unattended/mail-notice.js"
+      "file": "tools/runtime/mail-notice.js"
     },
     {
       "id": "runFreeAction",
@@ -45930,7 +46075,7 @@
     {
       "id": "runLiveness",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "runOwnerHalf",
@@ -45955,7 +46100,7 @@
     {
       "id": "runProbe",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "runReader",
@@ -46150,12 +46295,12 @@
     {
       "id": "run_ask",
       "kind": "function",
-      "file": "tools/runtime/owner_items.py"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "run_ask",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/owner_items.py"
     },
     {
       "id": "run_ask_door",
@@ -46400,7 +46545,7 @@
     {
       "id": "run_cadence",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_cadence_period",
@@ -47405,7 +47550,7 @@
     {
       "id": "run_detached",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_directives",
@@ -48320,7 +48465,7 @@
     {
       "id": "run_fxgit",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "run_gate",
@@ -48396,6 +48541,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/govkit/shims.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "run_git",
@@ -48773,6 +48923,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "run_held_restart",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
       "id": "run_hold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -48815,12 +48970,12 @@
     {
       "id": "run_hook",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
+      "file": "tools/runtime/stall-recorder.test.sh"
     },
     {
       "id": "run_hook",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "run_hook_gate",
@@ -48940,7 +49095,7 @@
     {
       "id": "run_journal_prune",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_judge",
@@ -49000,7 +49155,7 @@
     {
       "id": "run_kill_tree",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_killed",
@@ -49438,6 +49593,11 @@
       "file": "tools/govkit/steps/spawn_guard_pack.py"
     },
     {
+      "id": "run_merges",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "run_messages_scope",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -49460,7 +49620,7 @@
     {
       "id": "run_mirror_catchup",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_mirror_fixture",
@@ -49665,7 +49825,7 @@
     {
       "id": "run_owner_items",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_pack",
@@ -49755,7 +49915,7 @@
     {
       "id": "run_pick",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_pick_fixture",
@@ -49780,7 +49940,7 @@
     {
       "id": "run_pinned_read",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "run_pk_gate",
@@ -50535,7 +50695,7 @@
     {
       "id": "run_planted",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "run_planted_counts",
@@ -50880,7 +51040,7 @@
     {
       "id": "run_raw",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
+      "file": "tools/runtime/gate-guard.test.sh"
     },
     {
       "id": "run_read",
@@ -50975,7 +51135,7 @@
     {
       "id": "run_reconcile",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_record_cli",
@@ -52075,12 +52235,12 @@
     {
       "id": "run_supervisor_start",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_supervisors",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_sweep",
@@ -52150,7 +52310,17 @@
     {
       "id": "run_tick",
       "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "run_tick",
+      "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_tick",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_tick",
@@ -52158,14 +52328,9 @@
       "file": "tools/runtime/run.py"
     },
     {
-      "id": "run_tick",
-      "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
-    },
-    {
       "id": "run_tick_over",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "run_tool",
@@ -52375,7 +52540,7 @@
     {
       "id": "run_waits",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "run_walk_case",
@@ -52685,7 +52850,7 @@
     {
       "id": "scanBash",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "scanCode",
@@ -52700,7 +52865,7 @@
     {
       "id": "scanDenyHits",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "scanEndlessLoop",
@@ -52755,7 +52920,7 @@
     {
       "id": "scanLeases",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "scanLevel",
@@ -52800,7 +52965,7 @@
     {
       "id": "scanSegments",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.js"
+      "file": "tools/runtime/gate-guard.js"
     },
     {
       "id": "scanSimple",
@@ -54065,7 +54230,7 @@
     {
       "id": "scan_worktrees",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "scan_written_destinations",
@@ -54355,7 +54520,7 @@
     {
       "id": "seed_log",
       "kind": "function",
-      "file": "tools/unattended/resume-tick.test.sh"
+      "file": "tools/runtime/resume-tick.test.sh"
     },
     {
       "id": "seed_loop_kit",
@@ -54735,12 +54900,12 @@
     {
       "id": "set_live_clock",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "set_liveness",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "set_other_side",
@@ -56845,7 +57010,7 @@
     {
       "id": "test_nostore",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "test_one_edit_extracts_one_pair",
@@ -58455,12 +58620,12 @@
     {
       "id": "writeSidecarLine",
       "kind": "function",
-      "file": "tools/unattended/run-lease.js"
+      "file": "tools/runtime/run-lease.js"
     },
     {
       "id": "writeStallLine",
       "kind": "function",
-      "file": "tools/unattended/stall-recorder.js"
+      "file": "tools/runtime/stall-recorder.js"
     },
     {
       "id": "writeStamp",
@@ -58750,12 +58915,12 @@
     {
       "id": "write_capture",
       "kind": "function",
-      "file": "tools/runtime/visual_capture.py"
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "write_capture",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "write_card",
@@ -59560,6 +59725,11 @@
     {
       "id": "write_fixture",
       "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "write_fixture",
+      "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
     },
     {
@@ -60301,6 +60471,11 @@
       "id": "write_launched_act",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "write_launcher",
+      "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
     },
     {
       "id": "write_launcher_owner",
@@ -61176,6 +61351,11 @@
       "id": "write_recommendation",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_record",
+      "kind": "function",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
       "id": "write_record",
@@ -62150,7 +62330,7 @@
     {
       "id": "wrongShellAt",
       "kind": "function",
-      "file": "tools/unattended/stop-guard.js"
+      "file": "tools/runtime/stop-guard.js"
     },
     {
       "id": "wrong_shell_at",
@@ -62580,6 +62760,11 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "tools/runtime/hosts.py"
     },
     {
@@ -62590,7 +62775,22 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
+      "file": "tools/runtime/resume-tick.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
       "file": "tools/runtime/session-binding.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/runtime/stall-recorder.test.sh"
+    },
+    {
+      "id": "wrong_shell_at",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.test.sh"
     },
     {
       "id": "wrong_shell_at",
@@ -62640,32 +62840,12 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
-      "file": "tools/unattended/gate-guard.test.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
-      "file": "tools/unattended/resume-tick.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
       "file": "tools/unattended/run-unattended-gates.sh"
     },
     {
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
-      "file": "tools/unattended/stall-recorder.test.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
-      "file": "tools/unattended/stop-guard.test.sh"
     },
     {
       "id": "wrong_shell_at",

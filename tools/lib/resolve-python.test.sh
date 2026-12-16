@@ -1330,7 +1330,7 @@ console.log(tried.map((c) => c.split(root).join("F").split(path.sep).join("/")).
 HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit 2
 ROLES_DIR=$(resolve_kit_dir "$REALPY" roles spawn-guard.js "$HERE") || exit 2
 WORKFLOWS_DIR=$(resolve_kit_dir "$REALPY" workflows spec-audit-optin.js "$HERE") || exit 2
-# TOOL-dWellOiledMachine-21 S5: the unattended kit's run-lease.js, in UNATTENDED_DIR above, carries a fourth
+# TOOL-dWellOiledMachine-21 S5: the runtime kit's run-lease.js, in RUNTIME_DIR above, carries a fourth
 # port, through which its hooks load the hooks kit's render-message.js; it answers the ten layouts and its
 # block matches the hooks kit's.
 JR="$TMP/jr"
@@ -1366,7 +1366,7 @@ for r in range(1, 11):
         print("refused")' "$HERE" "$JR" 2>&1 | tr -d '\r')
 [ "$jr_py" = "$(printf '%s\n' k h refused k p/h h refused h h f)" ] \
   || bad "the canonical resolve_kit_dir disagrees with the ten layouts of TOOL-dFairHearing-32, -37 and -48: ${jr_py//$'\n'/ }"; ok
-for jr_port in "$HOOKS_DIR/scratch-guard.js" "$ROLES_DIR/spawn-guard.js" "$WORKFLOWS_DIR/spec-audit-optin.js" "$UNATTENDED_DIR/run-lease.js"; do
+for jr_port in "$HOOKS_DIR/scratch-guard.js" "$ROLES_DIR/spawn-guard.js" "$WORKFLOWS_DIR/spec-audit-optin.js" "$RUNTIME_DIR/run-lease.js"; do
 jr_js=$("$NODE" -e '
 const fs = require("fs"), path = require("path")
 const m = /^\/\/ >>> resolveKitDir\n([\s\S]*?)^\/\/ <<< resolveKitDir$/m.exec(fs.readFileSync(process.argv[1], "utf8").replace(/\r/g, ""))
@@ -1383,14 +1383,14 @@ read_kit_block() { sed -n '/^\/\/ >>> resolveKitDir$/,/^\/\/ <<< resolveKitDir$/
 [ "$(read_kit_block "$HOOKS_DIR/scratch-guard.js" | wc -l)" -gt 2 ] && [ "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" = "$(read_kit_block "$WORKFLOWS_DIR/spec-audit-optin.js")" ] \
   && [ "$(read_kit_block "$ROLES_DIR/spawn-guard.js")" = "$(read_kit_block "$WORKFLOWS_DIR/spec-audit-optin.js")" ] \
   || bad "FH43 AC5 the three marked resolveKitDir blocks differ, or the hooks kit carries none"; ok
-[ "$(read_kit_block "$UNATTENDED_DIR/run-lease.js")" = "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" ] \
+[ "$(read_kit_block "$RUNTIME_DIR/run-lease.js")" = "$(read_kit_block "$HOOKS_DIR/scratch-guard.js")" ] \
   || bad "DW21 AC5 run-lease.js's marked resolveKitDir block differs from the hooks kit's"; ok
 # TOOL-dWellOiledMachine-964 S5, AC6: every tracked `function loadMessages(` is a byte copy of run-lease.js's, the
 # function a kit's hooks load render-message.js through, its stand-in included. A copy differing by one byte reds,
 # and so does a population of fewer than two copies, so the arm never passes over nothing. WHAT THIS DOES NOT
 # CHECK: a copy spelled other than at column 0, or one in a file git does not track.
 read_load_block() { sed -n '/^function loadMessages(/,/^}/p' "$ROOT/$1"; }
-lm_want=$(read_load_block "$UNATTENDED_DIR/run-lease.js"); lm_n=0; lm_bad=""
+lm_want=$(read_load_block "$RUNTIME_DIR/run-lease.js"); lm_n=0; lm_bad=""
 for lm_f in $(unset GIT_DIR GIT_WORK_TREE; git -C "$ROOT" grep -l '^function loadMessages(' -- '*.js'); do
   lm_n=$((lm_n+1))
   [ "$(read_load_block "$lm_f")" = "$lm_want" ] || lm_bad="$lm_bad $lm_f"

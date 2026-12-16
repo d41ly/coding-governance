@@ -287,6 +287,9 @@ _rkd_py=$(resolve_python) || { echo "FAIL no usable python, so the sibling kits 
 # `read_health_lines <repo> [args]` prints the repo's matching health lines, oldest first.
 RT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" runtime journal.py "$HERE") || exit 2
 RT_JOURNAL="$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$RT_KIT_DIR/journal.py"
+# THE RUNTIME KIT'S HOOKS (TOOL-dWellOiledMachine-28 S1): stop-guard.js, mail-notice.js and the run-lease.js they
+# share left this kit for the runtime kit's directory, so the arms that run the real hooks read them there.
+RT_HOOKS="${RT_JOURNAL%/journal.py}"
 read_health_lines() { local r=$1; shift; (unset GIT_DIR GIT_WORK_TREE; cd "$r" && "$_rkd_py" "$RT_JOURNAL" read --producer health "$@" 2>/dev/null) | tr -d '\r'; }
 MT_KIT_DIR=$(resolve_kit_dir "$_rkd_py" memory-tree gen_build_index.py "$HERE") || exit 2
 MT_KIT="${MT_KIT_DIR##*/}"
@@ -448,12 +451,12 @@ git init -q -b main . && git config user.email t@t.test && git config user.name 
 # ran the driver and wrote its stderr into the conf - a dirty tree every preflight arm then
 # refused. Found by TOOL-dDerivedDocket-19, hand-running its own arms over this prologue.
 # ONE POSITION PER KEY. The reconcile of dDerivedDocket with origin/main found THREE keys reading
-# the eighth positional: SPEC_AUDIT_DEFAULT, RESUME_STALE_BOUND and this branch's
-# RESUME_SCHEDULE_DELAY. Both sides fixed the first two apart, in opposite orders; the second
+# the eighth positional: SPEC_AUDIT_DEFAULT, RESUME_STALE_BOUND and this branch's hold fire
+# delay. Both sides fixed the first two apart, in opposite orders; the second
 # reconcile took main's (e197267e, the later and the one its spec-audit call sites already spell):
-# RESUME_STALE_BOUND eighth, SPEC_AUDIT_DEFAULT ninth, and this branch's two schedule bounds
-# stay tenth and eleventh.
-mkconf() { # wiring · gate · UNITS_REGION_CUTOFF · GATE_BOUND · SPEC_THIN_CUTOFF · UNIT_STALL_BOUND · (unused) · RESUME_STALE_BOUND · SPEC_AUDIT_DEFAULT · RESUME_SCHEDULE_DELAY · RESUME_SCHEDULE_LIMIT · TASK_STALL_BOUND
+# RESUME_STALE_BOUND eighth, SPEC_AUDIT_DEFAULT ninth, and the tenth and eleventh, the two hold
+# bounds, unused since TOOL-dWellOiledMachine-28 S7 made them the driver's constants.
+mkconf() { # wiring · gate · UNITS_REGION_CUTOFF · GATE_BOUND · SPEC_THIN_CUTOFF · UNIT_STALL_BOUND · (unused) · RESUME_STALE_BOUND · SPEC_AUDIT_DEFAULT · (unused) · (unused) · TASK_STALL_BOUND
   # ELEVEN SLOTS, NOT EIGHT. `RESUME_STALE_BOUND` and `SPEC_AUDIT_DEFAULT` both read ${8-}: the
   # liveness arms pass a seconds bound there and the spec-audit arms a DATE, so those arms set
   # RESUME_STALE_BOUND to a date and the driver refused at exit 2 before any verb ran. One slot
@@ -493,11 +496,6 @@ KEEPALIVE_DELETE="CronDelete"
 # blank bounds announce their defaults on stderr, the run helper merges stderr into what every arm reads,
 # and the arms that compare WHOLE --status output would be comparing against three extra lines.
 # The two bounds are positional so the streak arms can pin a limit they can actually reach.
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="${10-1800}"
-RESUME_SCHEDULE_LIMIT="${11-6}"
 # DECLARED off, for LANDER_MODE's reason above: an undeclared switch NOTEs on stderr at every
 # preflight. The run-claim arms turn it on in a commit of their own (TOOL-aGraftedHelix-1).
 RUN_CLAIMS="off"
@@ -2584,6 +2582,7 @@ wake | : | --wake tRun --keepalive-id k1
 register-task | : | --register-task tRun --task t --heartbeat /no/such/beat
 release-task | : | --release-task tRun --task t
 liveness | : | --liveness tRun
+restart-prompt | : | --restart-prompt tRun
 resume | : | --resume tRun
 close | : | --close tRun
 authorization | : | --authorization tRun
@@ -5298,7 +5297,7 @@ hit "$out" "no stop after the close exists to check the reap against"
 n=$((n+1)); command -v node >/dev/null 2>&1 || { echo "FAIL AC14 needs node on PATH, as gate-guard.js already does"; st=1; }
 _root7=$(cygpath -m "$PWD" 2>/dev/null || printf '%s' "$PWD")
 _hook7=$(printf '{"hook_event_name":"Stop","session_id":"fixture-session","cwd":"%s","stop_hook_active":false,"session_crons":[{"id":"other-job"}]}' "$_root7" \
-  | node "$HERE/stop-guard.js" 2>"$ORIGIN_DIR/s7.hook.err")
+  | node "$RT_HOOKS/stop-guard.js" 2>"$ORIGIN_DIR/s7.hook.err")
 hit "$_hook7" '"decision":"block"'
 hit "$_hook7" "finished and unstamped"
 hit "$_hook7" "--landed"
@@ -13475,11 +13474,6 @@ UNIT_STALL_BOUND="1800"
 WIRING_CHECK="true"
 KEEPALIVE_CREATE="CronCreate"
 KEEPALIVE_DELETE="CronDelete"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="1800"
-RESUME_SCHEDULE_LIMIT="6"
 LANDED_FACTS_CUTOFF="2000-01-01"
 HANDOFF_CUTOFF="2099-01-01"
 PHASES_EXTRA=""
@@ -14512,11 +14506,6 @@ UNIT_STALL_BOUND="1800"
 WIRING_CHECK="true"
 KEEPALIVE_CREATE="CronCreate"
 KEEPALIVE_DELETE="CronDelete"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="1800"
-RESUME_SCHEDULE_LIMIT="6"
 PHASES_EXTRA=""
 DOD_EXTRA=""
 IPC
@@ -15056,18 +15045,20 @@ rm -rf "$ip_dir" "$ip_out" "$ip_oroot"
 # expectation the same way the subject does cannot catch the subject deriving it wrongly.
 RSNAME=unattended-resume-trun
 
-# ---- AC3: an `after` hold fires AT ITS INSTANT, records it, prints the three lines the agent files,
-# ---- and `--status` reports it. The fire instant is the RED that matters: computing `held-at` plus
+# ---- AC3: an `after` hold fires AT ITS INSTANT, records it, prints the line naming the node tick as its
+# ---- restart (TOOL-dWellOiledMachine-28 S6), `--restart-prompt` prints the three prompt lines, and `--status`
+# ---- reports it. The fire instant is the RED that matters: computing `held-at` plus
 # ---- the delay here restarts a usage-limit hold straight back into the same limit.
 build_hold_fixture
 out=$(run --hold tRun --code platform-limit --until "after 2099-01-01T00:00:00Z" --reason "the api is rate limited" --reaped k1)
 same "AC3 resume-owed names the derived schedule and the condition's own instant" \
      "$(sed -n 's/^resume-owed: //p' memory/builds/tRun/RUN.md)" "$RSNAME · fire 2099-01-01T00:00:00Z"
-hit "$out" "unattended:   name  $RSNAME"
-hit "$out" "unattended:   fire  2099-01-01T00:00:00Z"
+hit "$out" "unattended: resume-owed $RSNAME · fire 2099-01-01T00:00:00Z — the node tick launches it"
+miss "$out" "Resume the unattended run for build tRun"
+out=$(run --restart-prompt tRun)
 hit "$out" "Resume the unattended run for build tRun. Work only in the git worktree at "
 hit "$out" "--keepalive-id <the id of the keepalive you schedule first>"
-hit "$out" "If the driver refuses or prints still held, delete the keepalive you scheduled for this resume, list your scheduler's jobs to confirm it is gone, leave the scheduled task named $RSNAME in place because a later hold may have filed it, and stop."
+hit "$out" "If the driver refuses or prints still held, delete the keepalive you scheduled for this resume, list your scheduler's jobs to confirm it is gone, and stop."
 n=$((n+1)); grep -q "^[0-9].*Z hold · item platform-limit · reason until after 2099-01-01T00:00:00Z · reaped k1 · resume $RSNAME\$" memory/builds/tRun/RUN.md \
   || { echo "FAIL AC3 the hold history row does not carry the schedule it owed"; st=1; }
 out=$(run --status tRun)
@@ -15087,7 +15078,7 @@ same "AC3 a past instant fires sixty seconds after the hold" \
 build_hold_fixture
 run --hold tRun --code host-degraded --until "probe host" --reason "x" --reaped k1 >/dev/null
 RSAT=$(sed -n 's/^held-at: //p' memory/builds/tRun/RUN.md)
-same "AC4 a probe hold fires held-at plus RESUME_SCHEDULE_DELAY" \
+same "AC4 a probe hold fires held-at plus HOLD_FIRE_DELAY_SECONDS" \
      "$(sed -n 's/^resume-owed: //p' memory/builds/tRun/RUN.md)" \
      "$RSNAME · fire $(date -u -d "$RSAT + 1800 seconds" +%Y-%m-%dT%H:%M:%SZ)"
 build_hold_fixture
@@ -15097,24 +15088,6 @@ same "AC4 an owner hold owes no restart" \
 miss "$out" "Resume the unattended run for build tRun"
 miss "$out" "unattended:   name  "
 hit  "$out" "unattended: resume-owed none · owner"
-
-# ---- AC4b: the switch off, and a declared switch with no carrier. Neither refuses the hold - the
-# ---- hold is the safe state, and refusing it sends the run back toward the ABORTED ending HELD
-# ---- exists to replace - and each records WHICH of the two it was.
-build_hold_fixture
-mutate .unattended.conf 's/^RESUME_SCHEDULE="on"$/RESUME_SCHEDULE="off"/'
-git add -A >/dev/null && git commit -q -m offswitch --no-verify
-out=$(run --hold tRun --code platform-limit --until "after 2099-01-01T00:00:00Z" --reason "x" --reaped k1)
-hit "$out" "phase HELD · code platform-limit"
-same "AC4b the switch off records none · off" \
-     "$(sed -n 's/^resume-owed: //p' memory/builds/tRun/RUN.md)" "none · off"
-build_hold_fixture
-mutate .unattended.conf 's/^RESUME_SCHEDULE_CREATE=.*$/RESUME_SCHEDULE_CREATE=""/'
-git add -A >/dev/null && git commit -q -m nocarrier --no-verify
-out=$(run --hold tRun --code platform-limit --until "after 2099-01-01T00:00:00Z" --reason "x" --reaped k1)
-hit "$out" "phase HELD · code platform-limit"
-same "AC4b an undeclared carrier records none · no carrier" \
-     "$(sed -n 's/^resume-owed: //p' memory/builds/tRun/RUN.md)" "none · no carrier"
 
 # ---- AC5: the hold REASON is free text and never reaches the prompt. A durable prompt executes
 # ---- later in a session nobody watches, so anything interpolated into it has to have a shape the
@@ -15127,7 +15100,8 @@ hit "$out" 'reason · "EXMP-injected-text"'
 same "AC5 --status shows the reason on exactly one line, its own" \
      "$(printf '%s\n' "$out" | grep -c 'EXMP-injected-text')" "1"
 
-# ---- AC6: the no-progress streak, with the limit pinned at 2. The RED this stages is the bare HEAD
+# ---- AC6: the no-progress streak. The limit is the driver's constant HOLD_STREAK_LIMIT since
+# ---- TOOL-dWellOiledMachine-28 S7, read off the shipped driver; the conf no longer pins it. The RED this stages is the bare HEAD
 # ---- comparison: the hold's own commit, and the ask the stop files in the build folder's
 # ---- BACKLOG.md, both move HEAD, so a run that cannot progress would reset to 1 on every hold and
 # ---- the limit would never bind.
@@ -15144,9 +15118,7 @@ git add -A >/dev/null && git commit -q -m takeover --no-verify
 out=$(run --hold tRun --code host-degraded --until "probe host" --reason "x" --reaped k2)
 same "AC6 the second hold with no progress writes streak 2" \
      "$(sed -n 's/^hold-streak: //p' memory/builds/tRun/RUN.md | cut -d' ' -f1)" "2"
-same "AC6 the limit stops the run owing restarts" \
-     "$(sed -n 's/^resume-owed: //p' memory/builds/tRun/RUN.md)" "none · limit"
-# S5: at the limit the hold STILL SUCCEEDS - under the code this hold was taken with.
+same "AC6 the no-progress limit is the driver's constant, six" "$(grep -c '^HOLD_STREAK_LIMIT=6$' "$SCRIPT")" "1"
 hit "$out" "phase HELD · code host-degraded"
 git add -A >/dev/null && git commit -q -m held2 --no-verify
 run --resume tRun --keepalive-id k3 >/dev/null
@@ -15254,14 +15226,14 @@ git add -A >/dev/null && git commit -q -m held --no-verify
 run --resume tRun --keepalive-id kC >/dev/null
 git add -A >/dev/null && git commit -q -m tk --no-verify
 out=$(run --close tRun)
-hit "$out" "the reap list this attestation is made over — keepalive kC · durable schedule $RSNAME"
+hit "$out" "the reap list this attestation is made over — keepalive kC"
 out=$(run --abort tRun --code external-prerequisite --reason "x")
-hit "$out" "the reap list this attestation is made over — keepalive kC · durable schedule $RSNAME"
+hit "$out" "the reap list this attestation is made over — keepalive kC"
 # ...and a run whose history holds no hold row that owed one says THAT, rather than naming a task
 # nobody filed.
 build_hold_fixture
 out=$(run --close tRun)
-hit "$out" "the reap list this attestation is made over — keepalive k1 · no durable schedule: no hold of this run owed one"
+same "AC11 the reap list names the keepalive alone" "$(grep -c 'the reap list this attestation is made over — keepalive k1$' <<<"$out")" "1"
 reset_tree
 
 # ---- TOOL-aMendedFleet-49 S8: --close prints the BASE..HEAD drift delta, report only, from a
@@ -15301,50 +15273,6 @@ else
   reset_tree
 fi
 
-# ---- AC15: the kit.toml carrier-pair probe, RESOLVED from the descriptor rather than retyped. Since
-# ---- DEPL-aHalvedInstall-2 it is a PRESENCE test that SOURCES the conf: each of the pair must hold a
-# ---- real value unless RESUME_SCHEDULE is off, read as the adopter reads it. Every spelling below
-# ---- is one the adopter accepts or refuses, and the probe must agree with it on each.
-RS_PROBE=$(read_hole_probe "$HERE/kit.toml" keepalive-tool-names)
-n=$((n+1)); [ -n "$RS_PROBE" ] || { echo "FAIL AC15 the conf-placeholder hole declares no discharge command"; st=1; }
-RS_FIX="$TMP/rs-probe"; rm -rf "$RS_FIX"; mkdir -p "$RS_FIX"
-sed -e 's|^KEEPALIVE_CREATE=.*|KEEPALIVE_CREATE="CronCreate"|' \
-    -e 's|^KEEPALIVE_DELETE=.*|KEEPALIVE_DELETE="CronDelete"|' \
-    -e 's|^KEEPALIVE_INTERVAL=.*|KEEPALIVE_INTERVAL="every 10 minutes"|' \
-    "$HERE/.unattended.conf.example" > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ); rc=$?
-same "AC15 the example's surviving resume placeholders fail the probe" "$rc" "1"
-sed -i -e 's|^RESUME_SCHEDULE_CREATE=.*|RESUME_SCHEDULE_CREATE="create_scheduled_task"|' \
-       -e 's|^RESUME_SCHEDULE_DELETE=.*|RESUME_SCHEDULE_DELETE="delete_scheduled_task"|' \
-       "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ); rc=$?
-same "AC15 the same conf with both carrier keys filled discharges the hole" "$rc" "0"
-cp "$RS_FIX/.unattended.conf" "$RS_FIX/base.conf"; RS_BASE="$RS_FIX/base.conf"
-{ grep -vE '^RESUME_SCHEDULE_(CREATE|DELETE)=' "$RS_BASE"; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 the pair deleted, the switch on" "$rc" "1"
-{ grep -vE '^RESUME_SCHEDULE(_CREATE|_DELETE)?=' "$RS_BASE"; echo 'RESUME_SCHEDULE="off"'; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 the pair deleted, the switch off" "$rc" "0"
-{ grep -vE '^RESUME_SCHEDULE(_CREATE|_DELETE)?=' "$RS_BASE"; echo "RESUME_SCHEDULE='off'"; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 the switch off single-quoted" "$rc" "0"
-{ grep -vE '^RESUME_SCHEDULE(_CREATE|_DELETE)?=' "$RS_BASE"; echo 'RESUME_SCHEDULE=off  # opt out'; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 the switch off with a trailing comment" "$rc" "0"
-{ grep -vE '^RESUME_SCHEDULE(_CREATE|_DELETE)?=' "$RS_BASE"; echo 'RESUME_SCHEDULE=off'; echo 'RESUME_SCHEDULE=on'; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 off, then reassigned on, with no pair" "$rc" "1"
-{ grep -vE '^RESUME_SCHEDULE_(CREATE|DELETE)=' "$RS_BASE"; echo 'export RESUME_SCHEDULE_CREATE=create_scheduled_task'; echo 'export RESUME_SCHEDULE_DELETE=delete_scheduled_task'; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 the pair exported" "$rc" "0"
-{ grep -vE '^RESUME_SCHEDULE_CREATE=' "$RS_BASE"; echo 'RESUME_SCHEDULE_CREATE=""'; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 one key empty" "$rc" "1"
-{ grep -vE '^RESUME_SCHEDULE_CREATE=' "$RS_BASE"; echo "RESUME_SCHEDULE_CREATE='<tool>'"; } > "$RS_FIX/.unattended.conf"
-( cd "$RS_FIX" && bash -c "$RS_PROBE" ) >/dev/null 2>&1; rc=$?
-same "AC15 one key a single-quoted placeholder" "$rc" "1"
-rm -rf "$RS_FIX"
 
 
 # ==================================================== TOOL-dDerivedDocket-16 — THE ASK MANDATE ====
@@ -16372,11 +16300,6 @@ UNIT_STALL_BOUND="1800"
 WIRING_CHECK="true"
 KEEPALIVE_CREATE="CronCreate"
 KEEPALIVE_DELETE="CronDelete"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="1800"
-RESUME_SCHEDULE_LIMIT="6"
 PHASES_EXTRA=""
 DOD_EXTRA=""
 DLC
@@ -16860,11 +16783,6 @@ UNIT_STALL_BOUND="1800"
 WIRING_CHECK="true"
 KEEPALIVE_CREATE="CronCreate"
 KEEPALIVE_DELETE="CronDelete"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="1800"
-RESUME_SCHEDULE_LIMIT="6"
 PHASES_EXTRA=""
 DOD_EXTRA=""
 GATE_POLICY_FILE=".githooks/gate-env.sh"
@@ -17512,11 +17430,6 @@ UNIT_STALL_BOUND="1800"
 WIRING_CHECK="true"
 KEEPALIVE_CREATE="CronCreate"
 KEEPALIVE_DELETE="CronDelete"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="1800"
-RESUME_SCHEDULE_LIMIT="6"
 PHASES_EXTRA=""
 DOD_EXTRA=""
 GATE_POLICY_FILE=".githooks/gate-env.sh"
@@ -17825,11 +17738,6 @@ RESUME_STALE_BOUND="5400"
 WIRING_CHECK="bash bin/wire.sh"
 KEEPALIVE_CREATE="CronCreate"
 KEEPALIVE_DELETE="CronDelete"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="1800"
-RESUME_SCHEDULE_LIMIT="6"
 PHASES_EXTRA=""
 DOD_EXTRA=""
 PROCMON_CMD="bash bin/reap.sh"
@@ -22335,11 +22243,11 @@ fetch-seconds = 10'
 run_notice_arm c1 a notice tFix >/dev/null
 same "KDS21 AC4 the notice writes every-tool-call and its interval into the stamp's first line" "$(head -n 1 "$nt_st" | grep -c '^{"notice": "every-tool-call", "fetch-seconds": 10, "bash": "')" "1"
 git -C "$LF/c1" remote set-url origin "$LF/missing.git"
-nt_t0=${EPOCHREALTIME/[.,]/}; nt_out=$(run_notice_hook "$HERE/mail-notice.js" k21); nt_t1=${EPOCHREALTIME/[.,]/}
+nt_t0=${EPOCHREALTIME/[.,]/}; nt_out=$(run_notice_hook "$RT_HOOKS/mail-notice.js" k21); nt_t1=${EPOCHREALTIME/[.,]/}
 same "KDS21 AC5 the origin away and the stamp fresh, the hook names the stamp's ids in under 500 ms" \
   "$(grep -c "\"additionalContext\":\"mail — [^\"]*\\\\n2\\\\ntFix\\\\n${nt_q1:-unposted} ${nt_q2:-unposted}\\\\n[0-9]*s\"" <<<"$nt_out") $([ $(( (nt_t1 - nt_t0) / 1000 )) -lt 500 ] && echo fast)" "1 fast"
-same "KDS21 AC5 a subagent's call and an unbound session print nothing" "[$(run_notice_hook "$HERE/mail-notice.js" k21 agent-1)] [$(run_notice_hook "$HERE/mail-notice.js" k99)]" "[] []"
-same "KDS21 AC5 the hook spells no synchronous spawn and no policy read" "$(grep -c 'execFileSync\|spawnSync\|readPolicy' "$HERE/mail-notice.js")" "0"
+same "KDS21 AC5 a subagent's call and an unbound session print nothing" "[$(run_notice_hook "$RT_HOOKS/mail-notice.js" k21 agent-1)] [$(run_notice_hook "$RT_HOOKS/mail-notice.js" k99)]" "[] []"
+same "KDS21 AC5 the hook spells no synchronous spawn and no policy read" "$(grep -c 'execFileSync\|spawnSync\|readPolicy' "$RT_HOOKS/mail-notice.js")" "0"
 # ---- KICK-dKeptSession-79 S5, S6 and S3, the origin still away. A recorder preloaded into the hook stands
 # in for every child_process launcher and logs one TAB line per call to $LF/spawn.log, launching nothing,
 # so a launch is seen on any platform. S5: a card naming k79, which no `session:` fact binds, gives the
@@ -22359,11 +22267,11 @@ nt_card="$LF/c1/.claude/orientation-card.md"
 mkdir -p "$LF/c1/.claude" && printf 'card-owner — k79\n\n## route\n- build: tFix\n' > "$nt_card"
 touch "$nt_st"
 same "KDS79 S5 a card naming the session binds the hook" \
-  "$(grep -c "\"additionalContext\":\"mail — [^\"]*\\\\n2\\\\ntFix\\\\n${nt_q1:-unposted} ${nt_q2:-unposted}\\\\n" <<<"$(run_notice_hook "$HERE/mail-notice.js" k79)") [$(run_notice_hook "$HERE/mail-notice.js" k98)]" "1 []"
-: > "$LF/spawn.log"; NT_PRELOAD="$LF/rec.js" run_notice_hook "$HERE/mail-notice.js" k79 >/dev/null
+  "$(grep -c "\"additionalContext\":\"mail — [^\"]*\\\\n2\\\\ntFix\\\\n${nt_q1:-unposted} ${nt_q2:-unposted}\\\\n" <<<"$(run_notice_hook "$RT_HOOKS/mail-notice.js" k79)") [$(run_notice_hook "$RT_HOOKS/mail-notice.js" k98)]" "1 []"
+: > "$LF/spawn.log"; NT_PRELOAD="$LF/rec.js" run_notice_hook "$RT_HOOKS/mail-notice.js" k79 >/dev/null
 same "KDS79 S5 the card path launches nothing" "[$(<"$LF/spawn.log")]" "[]"
 touch -d '2 hours ago' "$nt_st"; rm -f "$nt_st.fetching"; : > "$LF/spawn.log"
-NT_PRELOAD="$LF/rec.js" run_notice_hook "$HERE/mail-notice.js" k79 >/dev/null
+NT_PRELOAD="$LF/rec.js" run_notice_hook "$RT_HOOKS/mail-notice.js" k79 >/dev/null
 IFS=$'\t' read -r -a nt_sp <"$LF/spawn.log"
 nt_sd=${nt_sp[2]:-}; nt_sd=${nt_sd%%/unattended.sh *}
 same "KDS79 S6 one detached spawn of the driver, hidden" \
@@ -22374,8 +22282,8 @@ run_notice_arm c1 a notice tFix >/dev/null; nt_now=$EPOCHSECONDS
 same "KDS79 S3 a failed fetch keeps the marker, touched" \
   "$([ -e "$nt_st.fetching" ] && nt_m=$(stat -c %Y "$nt_st.fetching") && [ $((nt_now - nt_m)) -ge -2 ] && [ $((nt_now - nt_m)) -le 2 ] && echo kept)" "kept"
 : > "$LF/spawn.log"
-NT_PRELOAD="$LF/rec.js" run_notice_hook "$HERE/mail-notice.js" k21 >/dev/null
-NT_PRELOAD="$LF/rec.js" run_notice_hook "$HERE/mail-notice.js" k21 >/dev/null
+NT_PRELOAD="$LF/rec.js" run_notice_hook "$RT_HOOKS/mail-notice.js" k21 >/dev/null
+NT_PRELOAD="$LF/rec.js" run_notice_hook "$RT_HOOKS/mail-notice.js" k21 >/dev/null
 same "KDS79 S3 two hook calls inside fetch-seconds launch nothing" "[$(<"$LF/spawn.log")]" "[]"
 git -C "$LF/c1" remote set-url origin "$LF/origin.git"
 run_notice_arm c1 a notice tFix >/dev/null
@@ -22385,7 +22293,7 @@ nt_q3=$(run_notice_arm c2 b post fy --to build:tFix --kind question --subject 'q
 nt_t0=$EPOCHSECONDS; nt_got=""; nt_made=0
 for nt_i in 1 2 3 4 5 6 7 8 9 10 11; do
   nt_pre=0; [ ! -e "$nt_st.fetching" ] || nt_pre=1
-  nt_out=$(run_notice_hook "$HERE/mail-notice.js" k21)
+  nt_out=$(run_notice_hook "$RT_HOOKS/mail-notice.js" k21)
   [ "$nt_pre" = 1 ] || [ ! -e "$nt_st.fetching" ] || nt_made=$((nt_made + 1))
   case "$nt_out" in *"${nt_q3:-unposted}"*) [ -n "$nt_got" ] || nt_got=$((EPOCHSECONDS - nt_t0)) ;; esac
   sleep 2
@@ -22395,10 +22303,10 @@ same "KDS21 AC4 a payload within 20s of the post names it, the marker created on
 # TOOL-dWellOiledMachine-966: the copy renders its notice from the kit's messages.json through the hooks kit's
 # render-message.js, at `<copy>/hooks/` where run-lease.js's resolveKitDir probes; without both the copy prints
 # the fallback, which names no id, and the arm below would pass for the wrong reason.
-mkdir -p "$LF/hk/hooks"; cp "$HERE/run-lease.js" "$HERE/messages.json" "$LF/hk/"
-cp "$(node -e 'require(process.argv[1]).loadMessages(); process.stdout.write(Object.keys(require.cache).find((k) => k.endsWith("render-message.js")) || "")' "$HERE/run-lease.js")" "$LF/hk/hooks/"
-sed 's/= spawn(bash, /= ((...a) => ({ on() {}, unref() {} }))(bash, /' "$HERE/mail-notice.js" > "$LF/hk/mail-notice.js"
-same "KDS21 AC4 the stubbed hook differs from the hook by its one spawn line" "$(diff "$HERE/mail-notice.js" "$LF/hk/mail-notice.js" | grep -c '^>')" "1"
+mkdir -p "$LF/hk/hooks"; cp "$RT_HOOKS/run-lease.js" "$HERE/messages.json" "$LF/hk/"
+cp "$(node -e 'require(process.argv[1]).loadMessages(); process.stdout.write(Object.keys(require.cache).find((k) => k.endsWith("render-message.js")) || "")' "$RT_HOOKS/run-lease.js")" "$LF/hk/hooks/"
+sed 's/= spawn(bash, /= ((...a) => ({ on() {}, unref() {} }))(bash, /' "$RT_HOOKS/mail-notice.js" > "$LF/hk/mail-notice.js"
+same "KDS21 AC4 the stubbed hook differs from the hook by its one spawn line" "$(diff "$RT_HOOKS/mail-notice.js" "$LF/hk/mail-notice.js" | grep -c '^>')" "1"
 for nt_i in $(seq 1 30); do [ -e "$nt_st.fetching" ] || break; sleep 1; done
 nt_q4=$(run_notice_arm c2 b post fy --to build:tFix --kind question --subject 'q four' --default no "$LF/body.txt" | sed -n "$nt_pid")
 nt_got=0
@@ -22418,7 +22326,7 @@ same "KDS21 AC6 refused reads print one NOTE per key and the notice as every-ite
   "$nt_rc [$nt_out] $(grep -c '^unattended: NOTE - mailbox.notice was not read' "$LF/err") $(grep -c '^unattended: NOTE - mailbox.fetch-seconds was not read' "$LF/err")" \
   "0 [mail — none for tFix · fetched] 1 1"
 same "KDS21 AC6 the stamp's first line reads every-item, so the hook prints nothing" \
-  "$(head -n 1 "$nt_st" | grep -c '^{"notice": "every-item", "fetch-seconds": 60, ') [$(run_notice_hook "$HERE/mail-notice.js" k21)]" "1 []"
+  "$(head -n 1 "$nt_st" | grep -c '^{"notice": "every-item", "fetch-seconds": 60, ') [$(run_notice_hook "$RT_HOOKS/mail-notice.js" k21)]" "1 []"
 rm -rf "$LF"
 fi   # ---- region 8 continues below, past a seam of its own for the block above
 if in_shard 8; then
@@ -24323,11 +24231,6 @@ RESUME_STALE_BOUND="5400"
 WIRING_CHECK="true"
 KEEPALIVE_CREATE="CronCreate"
 KEEPALIVE_DELETE="CronDelete"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
-RESUME_SCHEDULE_DELAY="1800"
-RESUME_SCHEDULE_LIMIT="6"
 PHASES_EXTRA=""
 DOD_EXTRA=""
 GWC
@@ -24915,7 +24818,7 @@ build_rx_fixture() { # fetch: yes|no -> RX_TIP, the remote's main after the thre
     git remote add origin "$rx_root/origin.git"
     mkdir -p memory/guides memory/builds/tRx work
     printf '# build method\n' > memory/guides/BUILD-METHOD.md
-    printf 'MEMORY_ROOT=memory\nUNITS_REGION_CUTOFF="2026-08-19"\nLANDER="echo land"\nLANDER_MODE="primary"\nSELFTESTS_OWED_PATHS=""\nBYPASS_BAN="--no-verify"\nGATE_CMD="true"\nGATE_BOUND="600"\nGATE_WALL="21600"\nUNIT_STALL_BOUND="1800"\nWIRING_CHECK="true"\nKEEPALIVE_CREATE="CronCreate"\nKEEPALIVE_DELETE="CronDelete"\nRESUME_SCHEDULE="on"\nRESUME_SCHEDULE_CREATE="TheScheduleCreate"\nRESUME_SCHEDULE_DELETE="TheScheduleDelete"\nRESUME_SCHEDULE_DELAY="1800"\nRESUME_SCHEDULE_LIMIT="6"\nPHASES_EXTRA=""\nDOD_EXTRA=""\n' > .unattended.conf
+    printf 'MEMORY_ROOT=memory\nUNITS_REGION_CUTOFF="2026-08-19"\nLANDER="echo land"\nLANDER_MODE="primary"\nSELFTESTS_OWED_PATHS=""\nBYPASS_BAN="--no-verify"\nGATE_CMD="true"\nGATE_BOUND="600"\nGATE_WALL="21600"\nUNIT_STALL_BOUND="1800"\nWIRING_CHECK="true"\nKEEPALIVE_CREATE="CronCreate"\nKEEPALIVE_DELETE="CronDelete"\nPHASES_EXTRA=""\nDOD_EXTRA=""\n' > .unattended.conf
     printf -- '---\nslug: tRx\nnode: a\nopened: 2026-08-01\nstreams: architecture\nroster: ARCH\nids: ARCH-tRx-1\n---\n\n# tRx\n\n<!-- gen:build-index -->\n**Build status:** OPEN · 1 unit(s)\n\n<!-- gen:build-units -->\n| Unit | Status | Rev | Last change |\n|---|---|---|---|\n| [ARCH-tRx-1 — the unit](spec/one.md) | OPEN | rev-1 | 2026-08-01 |\n<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n' > memory/builds/tRx/README.md
     printf 'a\n' > work/a.txt; printf 'o\n' > other.txt
     printf '# tRx — run state\n\n<!-- run:generated -->\n<!-- /run:generated -->\n\n## Mandate\n<!-- run:mandate -->\nThe owner authorizes build tRx to merge to main and to push.\n<!-- /run:mandate -->\n\n## Run facts\n\n## Parked\n' \
@@ -25053,7 +24956,7 @@ build_ln_fixture() { # LANDING_NODES at BASE, `-` for undeclared · the run's ow
     printf '%s\n' 'd="$(git rev-parse --git-dir)/gate-run/$GATE_RUN_ID"; mkdir -p "$d"' \
       'printf "head\t%s\ntree_clean\tyes\n" "$(git rev-parse HEAD)" > "$d/header"' \
       'printf "verdict\tGREEN\ntree_moved\tno\n" > "$d/verdict"' > bar.sh
-    printf 'MEMORY_ROOT=memory\nUNITS_REGION_CUTOFF="2026-08-19"\nLANDER="echo land"\nLANDER_MODE="primary"\nBYPASS_BAN="--no-verify"\nGATE_CMD="bash bar.sh"\nGATE_BOUND="600"\nGATE_WALL="21600"\nUNIT_STALL_BOUND="1800"\nRESUME_STALE_BOUND="5400"\nWIRING_CHECK="true"\nKEEPALIVE_CREATE="CronCreate"\nKEEPALIVE_DELETE="CronDelete"\nRESUME_SCHEDULE="on"\nRESUME_SCHEDULE_CREATE="TheScheduleCreate"\nRESUME_SCHEDULE_DELETE="TheScheduleDelete"\nRESUME_SCHEDULE_DELAY="1800"\nRESUME_SCHEDULE_LIMIT="6"\nPHASES_EXTRA=""\nDOD_EXTRA=""\n' > .unattended.conf
+    printf 'MEMORY_ROOT=memory\nUNITS_REGION_CUTOFF="2026-08-19"\nLANDER="echo land"\nLANDER_MODE="primary"\nBYPASS_BAN="--no-verify"\nGATE_CMD="bash bar.sh"\nGATE_BOUND="600"\nGATE_WALL="21600"\nUNIT_STALL_BOUND="1800"\nRESUME_STALE_BOUND="5400"\nWIRING_CHECK="true"\nKEEPALIVE_CREATE="CronCreate"\nKEEPALIVE_DELETE="CronDelete"\nPHASES_EXTRA=""\nDOD_EXTRA=""\n' > .unattended.conf
     [ "$1" = - ] || [ "${3:-}" = older ] || printf 'LANDING_NODES="%s"\n' "$1" >> .unattended.conf
     printf -- '---\nslug: tLn\nnode: a\nopened: 2026-08-01\nstreams: architecture\nroster: ARCH\nids: ARCH-tLn-1\n---\n\n# tLn\n\n<!-- gen:build-index -->\n**Build status:** CLOSED · 1 unit(s)\n\n<!-- gen:build-units -->\n| Unit | Status | Rev | Last change |\n|---|---|---|---|\n| [ARCH-tLn-1 — the unit](spec/one.md) | CLOSED | rev-1 | 2026-08-01 |\n<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n\n<!-- roster:units -->\n1. ARCH-tLn-1 — the unit\n<!-- /roster:units -->\n' > memory/builds/tLn/README.md
     printf '# ARCH-tLn-1 the unit\n\n**Status:** CLOSED · rev-1 · 2026-08-01 · node a · Tier-1 · base 00000000 · streams architecture\n' > memory/builds/tLn/spec/one.md
@@ -26099,7 +26002,8 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # `same`, and its ten matrix verbs, 115 region-two assertions - 90 across the loop's three forms, 10
 # in the exit-status loop, 7 in the exemption-member loop and S5's 8 `hit`. Counted off the diff's
 # lines; no suite ran, and its RED-first observation is the close's.
-FLOOR_ASSERTIONS=4358
+# LOWERED 4358 -> 4343 by TOOL-dWellOiledMachine-28: the hold arms' 15 retired assertions out (AC4b's 4, the hole probe's 11, region 7), DERIVED off the deleted lines
+FLOOR_ASSERTIONS=4343
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -26352,7 +26256,8 @@ FLOOR_SHARD_4=464
 FLOOR_SHARD_5=293
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_6=130
-FLOOR_SHARD_7=311
+# LOWERED 311 -> 296 by TOOL-dWellOiledMachine-28: the same 15, all in region 7
+FLOOR_SHARD_7=296
 # LOWERED 646 -> 638 by TOOL-dPlacedRequest-11: the same 8 region-eight lock assertions, see FLOOR_ASSERTIONS.
 # RAISED 638 -> 668 by TOOL-dPlacedRequest-13: the same 30 region-eight change feed assertions, see FLOOR_ASSERTIONS.
 # RAISED 668 -> 673 by TOOL-dPlacedRequest-13: the same 5 region-eight `--feed` refusal assertions, see FLOOR_ASSERTIONS.

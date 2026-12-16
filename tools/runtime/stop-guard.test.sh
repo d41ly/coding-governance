@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runnable check for stop-guard.js — the `Stop` hook that refuses the turn end of a session bound
 # to a non-terminal unattended run, bounded per session, with a sidecar line per bound stop.
-# Run: bash <prefix>/unattended/stop-guard.test.sh   (exit 0 = all pass)
+# Run: bash <prefix>/runtime/stop-guard.test.sh   (exit 0 = all pass)
 #
 # WITHHELD FROM THE BAR AND FROM ADOPTERS, like every suite in this kit (kit.toml `project-owned`):
 # its subject is the hook's decision table and key, which move only when this file's siblings move.
@@ -301,13 +301,28 @@ resolve_native() { cygpath -m "$1" 2>/dev/null || printf '%s' "$1"; }
 # STOP_GUARD_TEST_LIVENESS names on --liveness, exits STOP_GUARD_TEST_LIVENESS_RC, and sleeps
 # STOP_GUARD_TEST_LIVENESS_SLEEP seconds first. The sleep's stdio is detached so the hook's bound
 # kills the stub rather than waiting on a grandchild holding the pipe.
+# SINCE TOOL-dWellOiledMachine-28 S3 the hook reaches the driver only through `driver.sh` beside it: `--dir` for the
+# driver's directory, `<verb>` run there. The copy's `driver.sh` is a stub naming its own directory, so the stub
+# driver beside it is the one the hook resolves; the AC4 arm below stages the two apart. The messages table is the
+# driver kit's until TOOL-dWellOiledMachine-64 moves it, read from the directory `driver.sh --dir` names here.
+DRV_HERE=$(bash "$HERE/driver.sh" --dir </dev/null) && DRV_HERE=$(cd "$DRV_HERE" && pwd) \
+  || { echo "stop-guard.test: driver.sh --dir found no unattended kit beside $HERE"; exit 2; }
 KIT="$TMP/kit"; mkdir -p "$KIT"
 cp "$HERE/stop-guard.js" "$HERE/run-lease.js" "$KIT/" 2>/dev/null
+# build_driver_stub <dir> <driver dir> — a `driver.sh` in <dir> whose `--dir` prints <driver dir> and whose every
+# other verb runs `<driver dir>/unattended.sh`, the real one's two answers with no resolution behind them.
+build_driver_stub() {
+  printf '#!/usr/bin/env bash
+[ "${1:-}" = --dir ] && { printf "%%s\n" %q; exit 0; }
+exec bash %q "$@"
+' "$2" "$2/unattended.sh" > "$1/driver.sh"
+}
+build_driver_stub "$KIT" "$KIT"
 HOOK="$KIT/stop-guard.js"
 # TOOL-dWellOiledMachine-966: the kit's messages.json beside the copy, and the hooks kit's render-message.js at
 # the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the block's text is rendered from.
 RM_KIT_DIR=$(resolve_kit_dir "$TESTPY" hooks render-message.js "$HERE") || exit 2
-mkdir -p "$KIT/hooks"; cp "$HERE/messages.json" "$KIT/"; cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$KIT/hooks/"
+mkdir -p "$KIT/hooks"; cp "$DRV_HERE/messages.json" "$KIT/"; cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$KIT/hooks/"
 cat > "$KIT/unattended.sh" <<'EOF'
 #!/usr/bin/env bash
 [ -n "${STOP_GUARD_TEST_COUNT:-}" ] && printf x >> "$STOP_GUARD_TEST_COUNT"
@@ -642,6 +657,31 @@ check_same "DW966 AC4 with no messages.json the stop is still blocked, naming th
   "1|rule — landing-unstamped"
 mv "$KIT/messages.json.off" "$KIT/messages.json"
 
+# ---- TOOL-dWellOiledMachine-28 AC4: the pack reaches the driver through `driver.sh` beside it, never an
+# ---- `unattended.sh` of its own directory. A second copy holds a `driver.sh` whose `--dir` names another
+# ---- directory, where a counting stub driver sits, and a decoy `unattended.sh` beside the hook that counts into
+# ---- its own file. The stop blocks, the resolved stub counts one `--liveness`, the decoy none, and the abort
+# ---- command names the resolved directory. Then the staging the arm is RED against: the driver beside the pack
+# ---- and none at the resolved directory, so the stop reads no verdict and the decoy is still never run.
+KIT4="$TMP/kit4"; DRV4="$TMP/drv4"; mkdir -p "$KIT4/hooks" "$DRV4"
+cp "$HERE/stop-guard.js" "$HERE/run-lease.js" "$KIT/messages.json" "$KIT4/"; cp "$KIT/hooks/"* "$KIT4/hooks/"
+build_driver_stub "$KIT4" "$DRV4"
+cp "$KIT/unattended.sh" "$DRV4/unattended.sh"
+printf '#!/usr/bin/env bash\nprintf x >> %q\nexit 0\n' "$TMP/decoy.count" > "$KIT4/unattended.sh"
+rm -f "$TMP/decoy.count" "$TMP/drv4.count"
+F=$(build_fixture BUILDING "$SID"); set_liveness BUILDING LIVE
+OUT=$(printf '%s' "$(build_payload "$F")" | STOP_GUARD_TEST_COUNT="$TMP/drv4.count" node "$KIT4/stop-guard.js" 2>"$TMP/err"); RC=$?
+R=$(extract_reason "$OUT")
+check_same "U28 AC4 the stop through the resolved driver exits 0" "$RC" "0"
+check_hit  "$R" "block 1/6" "U28 AC4 the open run blocks"
+check_same "U28 AC4 the resolved stub counts one --liveness and the decoy none" "$(cat "$TMP/drv4.count" 2>/dev/null)|$(cat "$TMP/decoy.count" 2>/dev/null)" "x|"
+check_hit  "$R" "drv4/unattended.sh --abort fxFix" "U28 AC4 the abort command names the resolved directory's driver"
+rm -f "$DRV4/unattended.sh" "$TMP/decoy.count"
+F=$(build_fixture BUILDING "$SID"); set_liveness BUILDING LIVE
+OUT=$(printf '%s' "$(build_payload "$F")" | node "$KIT4/stop-guard.js" 2>"$TMP/err"); RC=$?
+derive_sidecar "$F" >/dev/null
+check_same "U28 AC4 with no driver at the resolved directory the stop reads no verdict, the decoy unrun" "$RC|$(read_field "$_sidecar" reason)|$(cat "$TMP/decoy.count" 2>/dev/null)" "0|liveness-unreadable|"
+
 # ---- AC18: the two bounds side by side — the default under the harness cap, the cap pinned at 8.
 check_same "AC18 BLOCKS_DEFAULT <= HARNESS_CONSECUTIVE_CAP" \
   "$(node -e 'const m=require(process.argv[1]);console.log(m.BLOCKS_DEFAULT<=m.HARNESS_CONSECUTIVE_CAP?"under":"over")' "$(resolve_native "$HOOK")")" "under"
@@ -825,15 +865,20 @@ unset STOP_GUARD_TEST_COUNT
 # ---- born and the driver's clock probe is live. The line's verdict is whatever the copied driver's
 # ---- own --liveness prints, read by the arm, never a literal.
 TR_T=${KIT_REL%/*}; [ "$TR_T" = "$KIT_REL" ] && TR_T=""; [ -z "$TR_T" ] || TR_T="$TR_T/"
-eval "$(sed -n '/^seed() {/,/^}/p' "$HERE/adopt-unattended.test.sh")"
-FR="$TMP/real"; seed "$FR" >/dev/null 2>&1
+eval "$(sed -n '/^seed() {/,/^}/p' "$DRV_HERE/adopt-unattended.test.sh")"
+# The seed copies the driver kit from its own HERE into its own KIT_REL, so it runs with both pointed at the driver
+# kit; this kit's hook, its module and the real `driver.sh` then go to this kit's path, where the real
+# `driver.sh` finds the seeded driver by its probe beside its parent (TOOL-dWellOiledMachine-28 S3).
+FR="$TMP/real"; FR_DRV="${TR_T}${DRV_HERE##*/}"
+HERE="$DRV_HERE" KIT_REL="$FR_DRV" seed "$FR" >/dev/null 2>&1
+mkdir -p "$FR/$KIT_REL" && cp "$HERE/stop-guard.js" "$HERE/run-lease.js" "$HERE/driver.sh" "$FR/$KIT_REL/"
 # TOOL-dWellOiledMachine-966: the block renders from the kit's messages.json through the hooks kit's
 # render-message.js, which the seed copies neither of; both go where run-lease.js's resolveKitDir probes.
-[ -d "$FR/$KIT_REL" ] && cp "$HERE/messages.json" "$FR/$KIT_REL/" && mkdir -p "$FR/$RM_KIT_DIR" && cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$FR/$RM_KIT_DIR/"
+[ -d "$FR/$KIT_REL" ] && cp "$DRV_HERE/messages.json" "$FR/$KIT_REL/" && mkdir -p "$FR/$RM_KIT_DIR" && cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$FR/$RM_KIT_DIR/"
 mkdir -p "$FR/memory/builds/fxFix"
 printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: BUILDING\nbranch-ref: refs/heads/main\nsession: %s\npid: absent\n\n## Parked\n' "$SID" > "$FR/memory/builds/fxFix/RUN.md"
-if [ -f "$FR/$KIT_REL/stop-guard.js" ] && [ -f "$FR/$KIT_REL/unattended.sh" ]; then
-  REAL_VERDICT=$( cd "$FR" && bash "$KIT_REL/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^verdict: //p' )
+if [ -f "$FR/$KIT_REL/stop-guard.js" ] && [ -f "$FR/$FR_DRV/unattended.sh" ]; then
+  REAL_VERDICT=$( cd "$FR" && bash "$FR_DRV/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^verdict: //p' )
   [ -n "$REAL_VERDICT" ] && print_ok "AC11 the real driver printed a verdict ($REAL_VERDICT)" || print_bad "AC11 the real driver printed no verdict line"
   OUT=$(printf '%s' "$(build_payload "$FR")" | node "$FR/$KIT_REL/stop-guard.js" 2>"$TMP/err"); RC=$?
   check_same "AC11 real-driver rc" "$RC" "0"
@@ -854,7 +899,7 @@ if [ -f "$FR/$KIT_REL/stop-guard.js" ] && [ -f "$FR/$KIT_REL/unattended.sh" ]; t
   printf '2026-09-27T00:00:00Z landed %s on refs/heads/main at %s\n' "$FRC" "$FRC" > "$FCD/unattended/landed.fxFix.log"
   FW2S="$(cd "$FW2" && cd "$(git rev-parse --git-dir)" && pwd)/unattended/stop.fxFix.log"
   check_same "U61 the real driver reads the observed landing TERMINAL from W2" \
-    "$( cd "$FW2" && bash "$FR/$KIT_REL/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^verdict: //p' )" "TERMINAL"
+    "$( cd "$FW2" && bash "$FR/$FR_DRV/unattended.sh" --liveness fxFix 2>/dev/null | sed -n 's/^verdict: //p' )" "TERMINAL"
   OUT=$(printf '%s' "$(build_payload "$FW2")" | node "$FR/$KIT_REL/stop-guard.js" 2>"$TMP/err"); RC=$?
   check_same "U61 the observed landing's stop exits 0" "$RC" "0"
   check_same "U61 ...is allowed" "$OUT" ""
@@ -902,7 +947,9 @@ n=$((pass+fail))
 # them ran no suite, and the main loop observes the count at the close.
 # RAISED 163 -> 164 by TOOL-aLightenedLoop-6: the near-expiry arm's 2 assertions replaced by the
 # margin's two arms, 3 (2 1), COUNTED off their own lines; the main loop observes it at the close.
-FLOOR_ASSERTIONS=164
+# RAISED 164 -> 169 by TOOL-dWellOiledMachine-28: the AC4 arm's 5 assertions, COUNTED off its own `check_*` lines
+# (DERIVED), every one unconditional. The pass that wrote them ran no suite; the main loop's first reading re-derives it.
+FLOOR_ASSERTIONS=169
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 # THE TRAILER IS UNCONDITIONAL. `run-selftests.sh --pooled` reads a completed run by its trailer

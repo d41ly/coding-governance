@@ -10,6 +10,8 @@ act and running command items only through their adapter rows.
     python supervise.py --check-actors [<points file>]               each kind point.actor-kinds declares, its
                                                                      handler: 0 · 1 a kind with none · 2 unread
     python supervise.py resume-argv <slug> <session> <payload file>  the tick's stalled-run resume argv, NUL-separated
+    python supervise.py restart-argv <slug> <payload file>           the tick's held-run restart argv, a fresh session
+                                                                     (TOOL-dWellOiledMachine-28 S6), NUL-separated
     python supervise.py serve --session <id>                         the session's executor (TOOL-dWellOiledMachine-45
                                                                      S5): each call its hook handed past the hold,
                                                                      launched in its turn; exit 0 once idle
@@ -1374,12 +1376,14 @@ class Supervisor:
 # ------------------------------------------------------------------------------------------ the tick's resume
 def write_resume_argv(slug, session, payload_file) -> int:
     """S11: the stalled-run resume's argv, `build_act_launch` with `resume=<session>` in the working directory's
-    repository, NUL-separated on stdout. Exit 2 naming why where it is refused: a backend other than `headless`
-    builds a Workflow act, not a resume."""
+    repository, NUL-separated on stdout. A `None` session is a held run's restart (TOOL-dWellOiledMachine-28 S6):
+    the same launch with no `resume`, one fresh session. Exit 2 naming why where it is refused: a backend other
+    than `headless` builds a Workflow act, not a resume."""
+    kind = "resume" if session else "restart"
     try:
         text = pathlib.Path(payload_file).read_text(encoding="utf-8")
-        order = {"role": "", "fan": 1, "text": text, "key": f"resume.{slug}", "epoch": "none"}
-        argv, _env, backend, _act = act.build_act_launch("item.resume." + slug, order, HARNESS, dict(os.environ),
+        order = {"role": "", "fan": 1, "text": text, "key": f"{kind}.{slug}", "epoch": "none"}
+        argv, _env, backend, _act = act.build_act_launch(f"item.{kind}." + slug, order, HARNESS, dict(os.environ),
                                                          repo=os.getcwd(), resume=session)
     except (OSError, ValueError, launch.LaunchRefused) as exc:
         print(f"resume — refused · {exc}", file=sys.stderr)
@@ -2327,6 +2331,8 @@ def main(argv) -> int:
         return check_actors(pathlib.Path(argv[1]) if len(argv) == 2 else HERE / "points.toml")
     if argv[:1] == ["resume-argv"] and len(argv) == 4:
         return write_resume_argv(*argv[1:])
+    if argv[:1] == ["restart-argv"] and len(argv) == 3:
+        return write_resume_argv(argv[1], None, argv[2])
     if argv[:2] == ["serve", "--session"] and len(argv) == 3 and inflight.ID_RE.match(argv[2]):
         try:
             return run_serve(os.getcwd(), argv[2])
@@ -2345,7 +2351,7 @@ def main(argv) -> int:
                 print(str(exc), file=sys.stderr)
                 return 2
     print("usage: python supervise.py run <slug> --epoch <n> [--adopt <act>]... | --check-adapters [<points file>]"
-          " | --check-actors [<points file>] | resume-argv <slug> <session> <payload file> | serve --session <id> | --fixture [--plant <case>]",
+          " | --check-actors [<points file>] | resume-argv <slug> <session> <payload file> | restart-argv <slug> <payload file> | serve --session <id> | --fixture [--plant <case>]",
           file=sys.stderr)
     return 2
 

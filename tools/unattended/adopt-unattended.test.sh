@@ -327,29 +327,10 @@ seed() { # dir  -> a git repo carrying the kit, a conf, and a TRACKED memory-tre
   # arms until this was fixed.
   cp "$HERE/adopt-unattended.sh" "$HERE/unattended.sh" "$HERE/lib-unattended.sh" \
      "$HERE/check-unattended.sh" "$HERE"/*.template.md "$1/$KIT_REL/"
-  # EVERY FRAGMENT AND EVERY HOOK THE KIT SHIPS, BY GLOB (TOOL-aWokenSentinel-3). The adopter's
-  # --check now loops over `*.fragment.json` in the kit dir and joins each to the hook it names, so
-  # the seed carries both populations; this line used to read ONE fragment's marker out of `$HERE`
-  # and never copy the file, which left arm 1's --check red at `gate-guard.fragment.json is missing
-  # from the kit` on every run, in a suite no bar runs. The settings file gets one entry per
-  # fragment under its own event and matcher — read from the fragment, never spelled — because the
-  # adopter reads the marker out of the settings file; arm 1a moves it aside, misfiles it and reads
-  # the refusal.
-  cp "$HERE"/*.fragment.json "$HERE"/*.js "$1/$KIT_REL/"
+  # NO FRAGMENT AND NO HOOK since TOOL-dWellOiledMachine-28 S1: the kit's hooks are the runtime kit's packs, so the
+  # seed carries none and the adopter grades no wiring; the settings file is an empty hooks object.
   mkdir -p "$1/.claude"
-  # One event key per fragment: the kit's fragments declare distinct events, and a second under
-  # one event would need a group merge this seed does not do — the merger owns that.
-  printf '{"hooks":{' > "$1/.claude/settings.json"
-  _sep=""
-  for _fr in "$HERE"/*.fragment.json; do
-    _ev=$(sed -n 's/^[[:space:]]*"event":[[:space:]]*"\([^"]*\)".*/\1/p' "$_fr" | head -1)
-    _ma=$(sed -n 's/^[[:space:]]*"matcher":[[:space:]]*"\([^"]*\)".*/\1/p' "$_fr" | head -1)
-    _mk=$(sed -n 's/^[[:space:]]*"marker":[[:space:]]*"\([^"]*\)".*/\1/p' "$_fr" | head -1)
-    printf '%s"%s":[{"matcher":"%s","hooks":[{"type":"command","command":"node \\"${CLAUDE_PROJECT_DIR}/%s/%s\\""}]}]' \
-      "$_sep" "$_ev" "$_ma" "$KIT_REL" "$_mk" >> "$1/.claude/settings.json"
-    _sep=","
-  done
-  printf '}}\n' >> "$1/.claude/settings.json"
+  printf '{"hooks":{}}\n' > "$1/.claude/settings.json"
   cat > "$1/.unattended.conf" <<'EOF'
 MEMORY_ROOT=memory
 LANDER="bash bin/land.sh"
@@ -358,9 +339,6 @@ GATE_CMD="true"
 WIRING_CHECK="true"
 KEEPALIVE_CREATE="TheCreateCall"
 KEEPALIVE_DELETE="TheDeleteCall"
-RESUME_SCHEDULE="on"
-RESUME_SCHEDULE_CREATE="TheScheduleCreate"
-RESUME_SCHEDULE_DELETE="TheScheduleDelete"
 KEEPALIVE_INTERVAL="every 10 minutes"
 CORE_FLOOR="6:6"
 KICKOFF_ENGINE=""
@@ -413,144 +391,6 @@ same "arm 1 left no placeholder" \
   "$(grep -cE '\{\{[A-Z_]+\}\}' "$A/.claude/skills/unattended/SKILL.md" || true)" "0"
 ( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
 same "arm 1 --check agrees with what --render just wrote" "$?" "0"
-
-# ---- ARM 1a: THE UNWIRED REFUSAL and the group it must sit in (aDeferredBar closing review F6, F5,
-# ---- F11). The seed comment above promised an UNWIRED arm that did not exist: both --check arms ran
-# ---- on wired trees, so a regressed marker read would have reported `in sync` over a hook that never
-# ---- fires. Each break below was observed against the adopter at 8b5b3f0c first: the moved-aside
-# ---- file refused there too, but a marker parked under PostToolUse or under matcher `Bash` alone
-# ---- passed, an out-of-tree settings file declared through GOV_SETTINGS_JSON was reported UNWIRED,
-# ---- and a deleted fragment fell through to `in sync`.
-# GOV_SETTINGS_JSON is cleared in the prologue above, before arm 1's --check (round 2 R15 put the
-# `unset` here; round 3 T9 moved it up one arm). The one arm below that wants it sets it inline.
-mv "$A/.claude/settings.json" "$A/.claude/settings.json.aside"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a --check refuses with the settings file gone" "$rc" "1"
-hit "$out" "gate-guard hook is UNWIRED —"
-mv "$A/.claude/settings.json.aside" "$A/.claude/settings.json"
-# The marker under the WRONG EVENT, then under the wrong MATCHER: present in the file, never fired.
-sed 's/PreToolUse/PostToolUse/' "$A/.claude/settings.json" > "$A/.claude/s.tmp" && mv "$A/.claude/s.tmp" "$A/.claude/settings.json"
-( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
-same "arm 1a a marker under PostToolUse is UNWIRED" "$?" "1"
-sed 's/PostToolUse/PreToolUse/; s/Bash|PowerShell|AskUserQuestion/Bash/' "$A/.claude/settings.json" > "$A/.claude/s.tmp" && mv "$A/.claude/s.tmp" "$A/.claude/settings.json"
-( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
-same "arm 1a a marker under another matcher is UNWIRED" "$?" "1"
-sed 's/"Bash"/"Bash|PowerShell|AskUserQuestion"/' "$A/.claude/settings.json" > "$A/.claude/s.tmp" && mv "$A/.claude/s.tmp" "$A/.claude/settings.json"
-# The marker under SessionStart BEHIND A MATCHERLESS GROUP — the repo's own settings shape (closing
-# round 2, R9). The resolver kept only the last key of the previous flattened line and left the
-# event alone when that key was `hooks`, so the group after a matcherless one inherited PreToolUse
-# and the adopter at 4d177329 printed `in sync` over it.
-cp "$A/.claude/settings.json" "$TMP/settings.wired.json"
-GG_HOOK=$(sed -n 's/.*"hooks":\[\({[^]]*}\)\].*/\1/p' "$TMP/settings.wired.json" | head -1)
-printf '{"hooks":{"PreToolUse":[{"matcher":"Bash|PowerShell","hooks":[{"type":"command","command":"node x/other.js"}]}],"SessionStart":[{"hooks":[{"type":"command","command":"bash x/session.sh"}]},{"matcher":"Bash|PowerShell","hooks":[%s]}]}}\n' "$GG_HOOK" > "$A/.claude/settings.json"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a a marker under SessionStart behind a matcherless group is UNWIRED" "$rc" "1"
-hit "$out" "gate-guard hook is UNWIRED"
-cp "$TMP/settings.wired.json" "$A/.claude/settings.json"
-# An OUT-OF-TREE settings file, declared the way check-wiring.sh resolves it, is wired.
-mv "$A/.claude/settings.json" "$TMP/settings.out-of-tree.json"
-( cd "$A" && GOV_SETTINGS_JSON="$TMP/settings.out-of-tree.json" bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
-same "arm 1a an out-of-tree settings file declared via GOV_SETTINGS_JSON is wired" "$?" "0"
-# ...and an UNWIRED out-of-tree file gets a remedy naming THAT file (closing round 2, R10): the
-# bare remedy writes the in-tree decoy while --check keeps reading the declared path.
-sed 's/PreToolUse/PostToolUse/' "$TMP/settings.out-of-tree.json" > "$TMP/settings.oot-unwired.json"
-out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/settings.oot-unwired.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a an unwired out-of-tree settings file is UNWIRED" "$rc" "1"
-hit "$out" "--fragment $KIT_REL/gate-guard.fragment.json $TMP/settings.oot-unwired.json"
-# ...and a DECLARED path that is not a file is REFUSED in check-wiring's words, never UNWIRED (R10).
-out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/no-such-settings.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a a declared GOV_SETTINGS_JSON that is not a file is REFUSED" "$rc" "1"
-hit "$out" "REFUSED — GOV_SETTINGS_JSON names $TMP/no-such-settings.json, which is not a file"
-mv "$TMP/settings.out-of-tree.json" "$A/.claude/settings.json"
-# The fragments are shipped surface: EVERY fragment gone is a refusal naming the kit dir, never a
-# loop over nothing that prints `in sync` (TOOL-aWokenSentinel-3, spec §8 F5: one fragment gone
-# from a copy that still holds another is NOT detected per file, and the arm says so rather than
-# pretending; the population floor is the zero guard, the fragment-to-hook join below is the
-# other half, and the printed count is what a reader compares).
-mkdir -p "$TMP/fragments.aside"; mv "$A/$KIT_REL"/*.fragment.json "$TMP/fragments.aside/"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a --check refuses with every fragment gone" "$rc" "1"
-hit "$out" "no *.fragment.json in $KIT_REL"
-mv "$TMP/fragments.aside"/*.fragment.json "$A/$KIT_REL/"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a the restored tree is in sync again" "$rc" "0"
-# the count is DERIVED by the loop and equals the kit's own fragment population
-hit "$out" "hooks: $(ls "$HERE"/*.fragment.json | grep -c '') fragment(s) wired"
-# A FIXTURE FRAGMENT naming a fixture hook: UNWIRED by name, wired by the merger, then refused when
-# its hook is deleted — the fragment-to-hook join, observed on a fragment the kit does not ship.
-# one key per line, the shape every shipped fragment has and the only one the adopter's sed reads
-printf '{\n  "name": "fx",\n  "event": "PreToolUse",\n  "matcher": "Read",\n  "marker": "fx.js",\n  "hook_path": "{kit}/unattended/fx.js",\n  "owner": "fixture",\n  "class": "refuse",\n  "failure": "closed",\n  "budget-ms": 30000,\n  "key": "none",\n  "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]\n}\n' > "$A/$KIT_REL/fx.fragment.json"
-printf 'process.exit(0)\n' > "$A/$KIT_REL/fx.js"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a a fixture fragment is UNWIRED" "$rc" "1"
-hit "$out" "the fx hook is UNWIRED"
-hit "$out" "--fragment $KIT_REL/fx.fragment.json"
-# The merger is the kit's SIBLING in the gov tree, run with cwd at the fixture root, which its own
-# docstring fixes as the target: `{kit}` resolves against the fragment's location, not the cwd. Every
-# entry it renders runs the runtime kit's dispatcher and it refuses with none in the target
-# (TOOL-dWellOiledMachine-10 S3), so a copy of it runs from the fixture's tool root, the dispatcher
-# beside it, and the fragment lands as a row of the pack table beside the settings file (§8 F10).
-mkdir -p "$A/${TR_T}${RUNTIME_DIR##*/}"
-cp "$HERE/../settings-merge.py" "$A/${TR_T}settings-merge.py"
-cp "${HERE%/"$KIT_REL"}/$RUNTIME_DIR/dispatch.js" "$A/${TR_T}${RUNTIME_DIR##*/}/dispatch.js"
-( cd "$A" && "$TESTPY" "${TR_T}settings-merge.py" --fragment "$KIT_REL/fx.fragment.json" >/dev/null 2>&1 )
-same "arm 1a the merger accepted the fixture fragment" "$?" "0"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a the merger wires the fixture fragment" "$rc" "0"
-hit "$out" "hooks: $(( $(ls "$HERE"/*.fragment.json | grep -c '') + 1 )) fragment(s) wired"
-rm "$A/$KIT_REL/fx.js"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a a fragment naming a hook the kit does not carry is refused" "$rc" "1"
-hit "$out" "names the hook fx.js, which is not a file in $KIT_REL"
-rm "$A/$KIT_REL/fx.fragment.json" "$A/.claude/hook-packs.json"
-"$TESTPY" -c 'import json,sys
-p=sys.argv[1]; d=json.load(open(p))
-for ev in list(d["hooks"]):
-    d["hooks"][ev]=[g for g in d["hooks"][ev] if not any("fx.js" in h.get("command","") for h in g.get("hooks",[]))]
-    if not d["hooks"][ev]: del d["hooks"][ev]
-json.dump(d,open(p,"w"),indent=2)' "$A/.claude/settings.json"
-( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
-same "arm 1a the tree without the fixture fragment is in sync again" "$?" "0"
-# THE STALL-RECORDER'S GROUP (TOOL-aWokenSentinel-4): the seed wires every fragment the kit ships, so
-# the `StopFailure` group is in the fixture by glob; with THAT group deleted from a copy declared
-# through GOV_SETTINGS_JSON the loop names the hook by its fragment's name, and with the fixture's
-# own file back the count line reads the population again. Observed on a fragment the kit ships,
-# where the fixture-fragment arm above observes it on one it does not.
-"$TESTPY" -c 'import json,sys
-d=json.load(open(sys.argv[1])); del d["hooks"]["StopFailure"]; json.dump(d,open(sys.argv[2],"w"),indent=2)'   "$A/.claude/settings.json" "$TMP/settings.nostall.json"
-out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/settings.nostall.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a the StopFailure group removed is UNWIRED" "$rc" "1"
-hit "$out" "the stall-recorder hook is UNWIRED"
-hit "$out" "no StopFailure entry under matcher * naming stall-recorder.js"
-out=$( cd "$A" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1a the fixture's own settings file is wired again" "$rc" "0"
-hit "$out" "hooks: $(ls "$HERE"/*.fragment.json | grep -c '') fragment(s) wired"
-
-# ---- ARM 1c: THE PACK TABLE (TOOL-dWellOiledMachine-10 AC18, §8 F10). The merger renders every kit
-# ---- fragment into a settings file holding only dispatcher entries, each fragment a row of the
-# ---- `hook-packs.json` beside it. RED against the adopter that read the settings file alone, which
-# ---- reported a fragment wired only through the table UNWIRED.
-mkdir -p "$TMP/packs"
-_pk_args=(); for _fr in "$A/$KIT_REL"/*.fragment.json; do _pk_args+=(--fragment "$KIT_REL/${_fr##*/}"); done
-( cd "$A" && "$TESTPY" "${TR_T}settings-merge.py" "$TMP/packs/settings.json" "${_pk_args[@]}" >/dev/null 2>&1 )
-same "arm 1c the merger rendered every kit fragment as a pack" "$?" "0"
-same "arm 1c the settings file holds no marker, only dispatcher entries" \
-  "$(grep -c 'gate-guard\.js' "$TMP/packs/settings.json" || true)" "0"
-out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/packs/settings.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1c every fragment wired only through the pack table is wired" "$rc" "0"
-hit "$out" "hooks: $(ls "$HERE"/*.fragment.json | grep -c '') fragment(s) wired"
-cp "$TMP/packs/hook-packs.json" "$TMP/packs.json.full"
-"$TESTPY" -c 'import json,sys
-p=sys.argv[1]; d=json.load(open(p,encoding="utf-8"))
-d["events"]={e:[r for r in rows if r["name"]!="gate-guard"] for e,rows in d["events"].items()}
-json.dump(d,open(p,"w",encoding="utf-8"),indent=2)' "$TMP/packs/hook-packs.json"
-out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/packs/settings.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1c the gate-guard row removed from the table is UNWIRED" "$rc" "1"
-hit "$out" "the gate-guard hook is UNWIRED"
-rm "$TMP/packs/hook-packs.json"
-out=$( cd "$A" && GOV_SETTINGS_JSON="$TMP/packs/settings.json" bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 1c with no table the settings file alone is read, and a dispatcher entry wires no fragment" "$rc" "1"
-hit "$out" "the gate-guard hook is UNWIRED"
 
 # ---- ARM 1b: HOSTILE CONF VALUES, round-tripped.
 # ---- Conf values are free prose. The previous `sed` render interpolated them unescaped into
@@ -844,40 +684,6 @@ same "arm 10 GENERATED_INDEXES ships blank, the kits declaring the generated out
   "$(grep '^GENERATED_INDEXES=' "$S10/.unattended.conf")" "GENERATED_INDEXES=\"\""
 same "arm 10 no path token survives the stamp" "$(grep -cE '[{][{](TOOL_ROOT|MEMORY_TREE_DIR)[}][}]' "$S10/.unattended.conf")" "0"
 
-# ---- arm 11 (TOOL-dDerivedDocket-5): the DURABLE restart carrier, on with no carrier declared, and
-# ---- off. The on-with-no-carrier case is the whole rollout: an adopter upgrading with an existing
-# ---- conf takes the kit default `on`, declares nothing, and has to meet a RED here rather than
-# ---- learn at its first hold that nothing will restart it.
-H10="$TMP/resume-on-nocarrier"; seed "$H10"
-sed -i '/^RESUME_SCHEDULE_CREATE=/d; /^RESUME_SCHEDULE_DELETE=/d' "$H10/.unattended.conf"
-out=$( cd "$H10" && bash "$KIT_REL"/adopt-unattended.sh 2>&1 ); rc=$?
-same "arm 11 an on conf with no carrier refuses to install a placeholder-carrying Skill" "$rc" "1"
-hit "$out" "{{RESUME_SCHEDULE_CREATE}}"
-absent "$H10/.claude/skills/unattended/SKILL.md" "arm 11 installed a Skill naming an unfilled carrier"
-# ...and the SAME conf under an already-installed Skill - the upgrade shape - reds under --check on
-# the render it just made, rather than on the absence of a file.
-mkdir -p "$H10/.claude/skills/unattended"
-sed -e 's/{{RESUME_SCHEDULE_CREATE}}/PreUpgradeCreate/g' -e 's/{{RESUME_SCHEDULE_DELETE}}/PreUpgradeDelete/g' \
-    "$H10/$KIT_REL/SKILL.template.md" > "$H10/.claude/skills/unattended/SKILL.md"
-out=$( cd "$H10" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
-same "arm 11 --check refuses on the placeholder in the render it just made" "$rc" "1"
-hit "$out" "unattended: the render this check just made carries an unfilled placeholder — .unattended.conf declares no value for it, so re-rendering would refuse and the installed Skill cannot be brought into sync"
-hit "$out" "{{RESUME_SCHEDULE_CREATE}}"
-# ---- ...and OFF renders one FIXED literal in place of both tool names, so a project that opted out
-# ---- says so in the sentence where a tool name would stand rather than carrying a placeholder,
-# ---- which is the one outcome an opt-out must not produce.
-H10b="$TMP/resume-off"; seed "$H10b"
-sed -i '/^RESUME_SCHEDULE_CREATE=/d; /^RESUME_SCHEDULE_DELETE=/d; s/^RESUME_SCHEDULE=.*/RESUME_SCHEDULE="off"/' \
-    "$H10b/.unattended.conf"
-( cd "$H10b" && bash "$KIT_REL"/adopt-unattended.sh >/dev/null 2>&1 )
-present "$H10b/.claude/skills/unattended/SKILL.md" "arm 11 the off render was not installed"
-( cd "$H10b" && bash "$KIT_REL"/adopt-unattended.sh --check >/dev/null 2>&1 )
-same "arm 11 --check agrees with the off render" "$?" "0"
-n=$((n+1)); grep -qF 'not scheduled: RESUME_SCHEDULE is off' "$H10b/.claude/skills/unattended/SKILL.md" \
-  || { echo "FAIL arm 11 the off render carries no not-scheduled literal"; st=1; }
-n=$((n+1)); grep -qF 'RESUME_SCHEDULE_CREATE' "$H10b/.claude/skills/unattended/SKILL.md" \
-  && { echo "FAIL arm 11 the off render still names the carrier key"; st=1; }
-
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
 # static count of the assertion sites in this file — `grep -cE '^\s*(same|hit|miss|absent|present) '`
 # over it, 87 at 4255e292 (TOOL-aWokenSentinel-19) — at ~10 % headroom, rounded down, because the
@@ -885,7 +691,10 @@ n=$((n+1)); grep -qF 'RESUME_SCHEDULE_CREATE' "$H10b/.claude/skills/unattended/S
 # run-unattended-gates.sh is what confirms it held — that runner surfaces no count, only the
 # `unattended adopter e2e` row. The inline `n=$((n+1))` sites are not in the static count, so it is a
 # LOWER bound on what a green run executes. Lower it in a reviewed diff or not at all.
-FLOOR_ASSERTIONS=78
+# LOWERED 78 -> 31 by TOOL-dWellOiledMachine-28: arm 1a's hook-wiring assertions (37) left with the block they
+# graded, since the kit ships no fragment, and arm 11's restart-schedule assertions (10) with the retired keys; both
+# counts DERIVED off the deleted lines' assertion sites.
+FLOOR_ASSERTIONS=31
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING EXECUTABLE MAY FOLLOW THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): an arm appended after it
 # is dead while every static signal says it is fine, and a numeric floor with headroom hides exactly
