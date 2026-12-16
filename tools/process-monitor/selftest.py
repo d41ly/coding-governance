@@ -1890,7 +1890,8 @@ def test_a_shell_read_survives_sighup():
 def test_a_hung_shell_read_names_its_msys_pid():
     """TOOL-aNamedWedge-2 AC1 to AC4: a read that hangs in its second row's environ or status names that
     row's msys pid, wedged when the probe of it hangs too and not wedged when the probe answers; a hang
-    in the row's winpid read, before its first printf, names no pid rather than the whole row before."""
+    in the row's winpid read, before its first printf, names no pid rather than the whole row before.
+    The probe's `$1` is logged and must be the named pid, and no probe runs before-row (V2)."""
     found, _tried, refusal = scan_bash()
     if os.name != "nt" or not found:
         print("  SKIP test_a_hung_shell_read_names_its_msys_pid (Windows with a Git Bash only) %s" % refusal)
@@ -1900,8 +1901,10 @@ def test_a_hung_shell_read_names_its_msys_pid():
     with build_scratch_dir() as tmp:
         os.environ["BASH_ENV"] = rc_file = os.path.join(tmp, "rc.sh")
         log = os.path.join(tmp, "row2").replace("\\", "/")
+        probed = os.path.join(tmp, "probed").replace("\\", "/")
         # The function shadows one builtin in the read's body alone: on row 2 it logs the row's msys pid
-        # and hangs there. The probe's own shell, matched on its `/proc/$1/`, sleeps first or answers.
+        # and hangs there. The probe's own shell, matched on its `/proc/$1/`, logs its `$1` and sleeps
+        # first only when that is row 2's pid, so a probe handed any other field reads not wedged.
         hang = "printf '%s\\n' \"${d#/proc/}\" >'@L@'; /usr/bin/sleep 60"
         fns = {
             "environ": "mapfile() { (( ++k == 2 )) && { @H@; }; builtin mapfile \"$@\"; }",
@@ -1914,25 +1917,28 @@ def test_a_hung_shell_read_names_its_msys_pid():
                                     ("environ-slow", "environ", ":"),
                                     ("status-wedged", "status", "/usr/bin/sleep 60"),
                                     ("before-row", "winpid", ":")):
-                with open(log, "w", encoding="utf-8", newline="\n"):
-                    pass
+                for name in (log, probed):
+                    with open(name, "w", encoding="utf-8", newline="\n"):
+                        pass
                 with open(rc_file, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write("case $BASH_EXECUTION_STRING in\n*'/proc/[0-9]'*) k=0 l=\n  %s ;;\n"
-                             "*'/proc/$1/'*) %s ;;\nesac\n"
-                             % (fns[at].replace("@H@", hang).replace("@L@", log), probe))
+                             "*'/proc/$1/'*) printf '%%s\\n' \"$1\" >'%s'\n"
+                             "  [[ $1 == \"$(<'%s')\" ]] && { %s; } ;;\nesac\n"
+                             % (fns[at].replace("@H@", hang).replace("@L@", log), probed, log, probe))
                 try:
                     got = "answered %s" % bool(owner.read_msys_identities())
                 except owner.OwnerRefused as exc:
                     got = "did not answer" + str(exc).partition("did not answer")[2]
                 with open(log, encoding="utf-8") as fh:
                     pid = fh.read().strip()
-                seen.append((case, got))
+                with open(probed, encoding="utf-8") as fh:
+                    seen.append((case, got, fh.read().strip()))
                 head = "did not answer within 3s"
                 want.append((case, head if case == "before-row" else (
                     "%s on msys pid %s, which is wedged: a probe of its status and environ did not answer "
                     "within 3s either" % (head, pid)) if probe != ":" else (
                     "%s on msys pid %s, which is not wedged: a probe of its status and environ answered, "
-                    "so the host was slow" % (head, pid))))
+                    "so the host was slow" % (head, pid)), "" if case == "before-row" else pid))
         finally:
             owner.SHELL_BOUND_S = bound
             owner._SHELL[:] = kept

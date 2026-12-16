@@ -368,10 +368,10 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=401
+FLOOR_ASSERTIONS=403
 # RAISED 399 -> 401 by TOOL-aNamedWedge-2 on 2026-12-16: the AC3 loop's `sleep` iteration, its
 # shared assertion and its wall-seconds bound. Counted one per executed `ok … || nope` pair; this pass
-# runs no suite.
+# runs no suite. RAISED 401 -> 403 by its fix pass: the V3 census.ps truncation arm, one per `ps`.
 # RAISED 389 -> 399 by TOOL-aLoweredFloor-10 on 2026-12-03, the review's items H2 and M7: P5's fallback
 # control, N1's three, N2's one, N3's one, N4's three and N5's one. Counted one per executed
 # `ok … || nope` pair; this pass runs no suite.
@@ -1425,6 +1425,21 @@ cn_got=$( RUNDIR="$tmp/cn-rec"; CENSUS_EVERY=10; mkdir -p "$RUNDIR"; . "$tmp/cn-
 [ "$cn_got" = "2 0 unknown 2" ] \
   && ok "AC12 derive_foreign stamps 2 over an unknown and a 2, 0 over zeros, unknown over an unknown and a 0, and reaches back three periods" \
   || nope "AC12 derive_foreign read '$cn_got' for (unknown+2, zeros, unknown+0, a sample 15 s before the leg), want '2 0 unknown 2'"
+# TOOL-aNamedWedge-2 V3: `measure_foreign`, SLICED out of the runner, leaves `$WORK/census.ps` present
+# and EMPTY after a read, since a `ps -ef` line can carry a credential: with the real `ps` that is the
+# truncation after the awk, and with the `ps` that never answers the one on the `unknown` path. The
+# file is removed before each call, so a call that never ran reads absent, not empty.
+awk '/^measure_foreign\(\) \{/,/^}/' "$RUNNER" > "$tmp/cn-measure.sh"
+mkdir -p "$tmp/cn-work"; printf 'fx/none.sh\n' > "$tmp/cn-work/tokens"
+for cn_s in real sleep; do
+  rm -f "$tmp/cn-work/census.ps"
+  cn_got=$( WORK="$tmp/cn-work"; CENSUS_TOKENS="$tmp/cn-work/tokens"; CEILINGS_LIVE=1
+    [ "$cn_s" = sleep ] && PATH="$cn_pd/ps-sleep:$PATH"; . "$tmp/cn-measure.sh"; measure_foreign )
+  [ "$cn_s" = sleep ] && kill $(cat "$tmp/ps-sleep.pids" 2>/dev/null) 2>/dev/null
+  [ -f "$tmp/cn-work/census.ps" ] && [ ! -s "$tmp/cn-work/census.ps" ] \
+    && ok "V3 with a ps that is $cn_s, measure_foreign leaves census.ps present and empty" \
+    || nope "V3 with a ps that is $cn_s, census.ps after the read is '$(wc -c < "$tmp/cn-work/census.ps" 2>&1)' bytes, its line '$cn_got'"
+done
 
 # --- AC14: neither the turnstile ticker nor the census sampler outlives the bar --------------------
 # The DEFAULT TTL on purpose: its ticker sleeps a sixth of it, so a ticker the exit does not stop is
