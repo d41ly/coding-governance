@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-44 — the memory-mirror point: a stand-in adapter fed from the change feed, four reads that consult it, and every verdict computed locally
 
-**Status:** DEFERRED · rev-7 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 57 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-8 · 2026-12-16 · node a · Tier-2 · base 0689e7fa · streams tooling · order 57 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0322@a00b6c23 whole
 **Carries:** node:point.memory-mirrors
@@ -15,9 +15,13 @@
 | [2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-1-agent-ledger.md) | log | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-80 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-82 TOOL-dWellOiledMachine-83 TOOL-dWellOiledMachine-84 TOOL-dWellOiledMachine-85 TOOL-dWellOiledMachine-86 TOOL-dWellOiledMachine-87 TOOL-dWellOiledMachine-88 TOOL-dWellOiledMachine-89 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-98 TOOL-dWellOiledMachine-99 TOOL-dWellOiledMachine-100 TOOL-dWellOiledMachine-101 TOOL-dWellOiledMachine-102 TOOL-dWellOiledMachine-103 TOOL-dWellOiledMachine-104 TOOL-dWellOiledMachine-105 TOOL-dWellOiledMachine-106 TOOL-dWellOiledMachine-107 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-109 TOOL-dWellOiledMachine-110 TOOL-dWellOiledMachine-111 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-113 TOOL-dWellOiledMachine-114 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-116 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-118 TOOL-dWellOiledMachine-119 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-121 TOOL-dWellOiledMachine-122 TOOL-dWellOiledMachine-123 TOOL-dWellOiledMachine-124 TOOL-dWellOiledMachine-125 TOOL-dWellOiledMachine-126 TOOL-dWellOiledMachine-127 TOOL-dWellOiledMachine-962 TOOL-dWellOiledMachine-964 TOOL-dWellOiledMachine-965 TOOL-dWellOiledMachine-966 TOOL-dWellOiledMachine-967 TOOL-dWellOiledMachine-968 TOOL-dWellOiledMachine-969 TOOL-dWellOiledMachine-970 TOOL-dWellOiledMachine-971 TOOL-dWellOiledMachine-972 TOOL-dWellOiledMachine-973 TOOL-dWellOiledMachine-974 |
 | [2026-10-27-build-TOOL-dWellOiledMachine-44-deviation-441.md](../build/2026-10-27-build-TOOL-dWellOiledMachine-44-deviation-441.md) | deviation | — |
 | [2026-10-28-build-TOOL-dWellOiledMachine-44-deviation-442.md](../build/2026-10-28-build-TOOL-dWellOiledMachine-44-deviation-442.md) | deviation | — |
+| [2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55.md](../build/2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55.md) | widen | — |
 | [2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dWellOiledMachine-1-spec-brief.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-crosscheck.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-64 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-81 TOOL-dWellOiledMachine-90 TOOL-dWellOiledMachine-91 TOOL-dWellOiledMachine-92 TOOL-dWellOiledMachine-93 TOOL-dWellOiledMachine-94 TOOL-dWellOiledMachine-95 TOOL-dWellOiledMachine-96 TOOL-dWellOiledMachine-97 TOOL-dWellOiledMachine-108 TOOL-dWellOiledMachine-112 TOOL-dWellOiledMachine-115 TOOL-dWellOiledMachine-117 TOOL-dWellOiledMachine-120 TOOL-dWellOiledMachine-126 |
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-79 TOOL-dWellOiledMachine-90 |
+| [2026-12-16-prompt-TOOL-dWellOiledMachine-44-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-44-1-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-dWellOiledMachine-44-2-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-44-2-spec-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-dWellOiledMachine-44-feed-carriers-brief.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-44-feed-carriers-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-1-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-35 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-38 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-40 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-49 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-55 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-57 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-60 TOOL-dWellOiledMachine-61 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 |
 
 <!-- /gen:spec-records -->
@@ -26,8 +30,9 @@
 
 Multi-node concurrent builds have no real-time shared memory: a node sees another's records only
 after a fetch at its read points, and nothing gives a real-time store a place to plug in
-(gap-mem-46, gap-register:229). The owner's NT-14 asks for that place now, git staying the store of
-record and every verdict computed locally (v2:1372). This unit declares the memory-mirror point, its
+(gap-mem-46, `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md@cd15c089:229`).
+The owner's NT-14 asks for that place now, git staying the store of record and every verdict computed
+locally (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1372`). This unit declares the memory-mirror point, its
 adapter protocol and `memory.mirror`'s registered names; ships a stand-in adapter that receives the
 change feed as it is written; extends four reads, `record show`, `record find`, the mail notice and
 the card's pointers, to consult it where the local git lacks what it holds and to fall back to git
@@ -38,19 +43,23 @@ output byte-equal with the mirror on and off.
 
 - **S1** — The point (I4): the `[[point]]` row `name = "point.memory-mirrors"` in
   `tools/runtime/points.toml`, `purpose` "a backend that receives the change feed in real time and
-  answers other nodes' reads, git staying the store of record" (layer-runtime `[extend]` :871),
+  answers other nodes' reads, git staying the store of record" (layer-runtime's `[extend]` row,
+  `memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-runtime.md@c7422838:871`),
   `contract` the adapter protocol: an `[[adapter]]` row's `run` argv reads one JSON request per line
   on stdin and writes one JSON answer per line, for five verbs: `put` (one change-feed event, its six
   fields, TOOL-dPlacedRequest-13 S1, and `files`, the path and base64 bytes of each file of the
   event's commit tree), `get` (a ref prefix: the newest event held per ref under it), `scan` (a path
   prefix: the newest event per ref holding a file under it), `dump` (every held event in `seq` order)
   and `reset`. Observed by AC1.
-- **S2** — `memory.mirror` (`policy-key.memory.mirror`, catalogue `tools/policy/catalogue.toml:1438-1442`,
-  default `none`): the row keeps its values, default and owner, and its `registry` text becomes the
-  point tag `point.memory-mirrors`, so `check_value`'s registry arm (TOOL-dWellOiledMachine-55 S7)
-  admits a name an `[[adapter]]` row at this point names and refuses any other. `mirror.py` reads it
-  by running `<sys.executable> <policy kit>/policy.py get memory.mirror` as a bounded subprocess, the
-  policy kit found through the inline `resolve_kit_dir` (PLAY-dOrderedCharter-7:202-205, :379-380); a
+- **S2** — `memory.mirror` (`policy-key.memory.mirror`, the `memory.mirror` row of
+  `tools/policy/catalogue.toml`, default `none`): the row keeps its values, default and owner, and its
+  `registry` text becomes the point tag `point.memory-mirrors`, so `check_value`'s registry arm
+  (TOOL-dWellOiledMachine-55 S7, `tools/policy/policy.py#check_value`) admits a name an `[[adapter]]`
+  row at this point names and refuses any other. `mirror.py` reads it by running `<sys.executable>
+  <policy kit>/policy.py get memory.mirror` as a bounded subprocess, the policy kit found through the
+  inline `resolve_kit_dir` (canonical `tools/lib/resolve_kit_dir.py#resolve_kit_dir`), since a kit
+  imports no sibling kit
+  (`memory/builds/dOrderedCharter/spec/2026-10-23-spec-PLAY-dOrderedCharter-7.md@7c352365:223`); a
   refusal, exit 2, reads as `none` and the reader prints ` · mirror absent (<the refusal>)`. Under
   `none` no read consults a mirror and nothing is relayed. Observed by AC1.
 - **S3** — The stand-in adapter, `tools/runtime/mirror_standin.py`, registered as `name = "stand-in"`
@@ -64,40 +73,61 @@ output byte-equal with the mirror on and off.
   relay`. It reads `memory.mirror`; under `none` it clears the relay file `<git-common-dir>/gov/mirror.relay` and
   exits 0. Under a registered name it writes that file, holding this command's argv, and sends every
   feed event after the last one relayed, read through `unattended.sh --feed print --from <n>`
-  (TOOL-dPlacedRequest-13 S8), `n` kept in `<git-common-dir>/gov/mirror.seq`. Each event's files pass
-  `secret_scan.py payload mirror <file>` (TOOL-dWellOiledMachine-57 S3) before the `put`; an event
-  the scan refuses is withheld, printing `mirror — withheld · <ref> · token-shape`, and never sent.
-  `n` moves past an event only once it is sent or withheld. Observed by AC2, AC6.
-- **S5** — Real time. `add_feed_event`'s one success exit (TOOL-dPlacedRequest-13 S2), in the
-  `gov_feed_sh` block and each of its inline copies, gains one guarded line: when
-  `<git-common-dir>/gov/mirror.relay` exists it starts the argv the file holds detached, so a ref
-  written on one node reaches the mirror without waiting for a beat; no relay file, no start, so a
-  node under `none` pays one file test per append. The node tick runs `python mirror.py relay` once
-  per tick as the catch-up after a crash. Observed by AC3.
+  (TOOL-dPlacedRequest-13 S8, `tools/lib/gov-feed.sh#print_feed`), `n` kept in
+  `<git-common-dir>/gov/mirror.seq`. It skips every `kind=record` event, a line whose third field,
+  the kind, is `record`: `add_record_events` (`tools/lib/gov-feed.sh#add_record_events`,
+  TOOL-dTotalRecall-24) appends one per record blob under `refs/heads/<default>` at each landing,
+  and the relay reads only the events the feed carried before it, so a skipped event is never
+  scanned or put and `n` moves past it. Each other event's files pass `secret_scan.py payload mirror
+  <file>` (TOOL-dWellOiledMachine-57 S3) before the `put`; an event the scan refuses is withheld,
+  printing `mirror — withheld · <ref> · token-shape`, and never sent. `n` moves past an event only
+  once it is sent, withheld or skipped. Observed by AC2, AC6, AC8.
+- **S5** — Real time. `add_feed_event`'s one success exit (TOOL-dPlacedRequest-13 S2,
+  `tools/lib/gov-feed.sh#add_feed_event`, the `0)` arm after its `write_feed_lines` call) gains one
+  guarded line in the `gov_feed_sh` block, whose opening marker is
+  `tools/lib/gov-feed.sh@5894af67:13`, and in every carrier of it. The carriers are the seven files
+  `tools/lib/resolve-python.test.sh#read_feed_carriers` finds by `git grep -l '^# >>> gov_feed_sh'`:
+  the canonical `tools/lib/gov-feed.sh` and its inline copies in `tools/unattended/lib-unattended.sh`,
+  `tools/memory-tree/gov-claim.sh`, `tools/push-main.sh`, `tools/runtime/bindings.sh`,
+  `tools/run-gates/post-merge.sh` and `skills/session-kickoff/manifest-check.sh`, each held
+  byte-identical by the `gov_feed_sh` parity row of `tools/lib/resolve-python.test.sh` and run alone
+  by its carrier arm. The line: when `<git-common-dir>/gov/mirror.relay` exists it starts the argv the
+  file holds detached, so a ref written on one node reaches the mirror without waiting for a beat; no
+  relay file, no start, so a node under `none` pays one file test per append. `add_record_events`
+  writes through `write_feed_lines` and never reaches that exit, so a record append starts no relay.
+  The node tick runs `python mirror.py relay` once per tick as the catch-up after a crash. Observed by
+  AC3.
 - **S6** — The reads, through `mirror.py`'s CLI `python mirror.py get <ref-prefix>` and `python
   mirror.py scan <path-prefix>`, which each reader outside the runtime kit runs as a bounded
   subprocess, the runtime kit found through its own inline `resolve_kit_dir`, since a kit imports no
-  sibling kit (PLAY-dOrderedCharter-7:202-205); `read_mirrored(kind, key, repo)` is the CLI's function
+  sibling kit (S2's citation); `read_mirrored(kind, key, repo)` is the CLI's function
   and is called only inside `mirror.py`. Each answer is used only where the local git lacks the
   answer's commit (`git cat-file -e`), so a mirror never overrides what the node holds. Under `none`,
   or when the adapter cannot start, exits non-zero or outlasts
   `MIRROR_BOUND_SECONDS`, it answers nothing and the reader prints ` · mirror absent (<why>)`. The four
   readers:
-  - `record show <id>` (TOOL-dTotalRecall-9 S5) on its unknown-key exit asks `scan memory/` for a file
-    whose stem is the id, printing the record with a last line `· via mirror <ref>@<commit8>`;
+  - `record show <id>` (TOOL-dTotalRecall-9 S5) on its unknown-key exit, the `FindError` "key <id>
+    names no record of the served view" that `tools/memory-tree/record_find.py#read_section` raises
+    and `tools/memory-tree/gov_record.py#run_read_verb` prints as `refused show:`, asks `scan memory/`
+    for a file whose stem is the id before raising, returning the record with a last line `· via
+    mirror <ref>@<commit8>`;
   - `record find --build <slug>` (its S3) counts each mirror record under `memory/builds/<slug>/` the
     local index lacks as one row inside its 40-row cap, sorted with the local rows by build then key,
     its five fields TOOL-dTotalRecall-9's and a last field `via mirror`, so the total line stays the
     one line past the rows and counts them (TOOL-dTotalRecall-9 S3; `tools/memory-tree/record_find.py#run_find`);
-  - the mail notice, `unattended.sh --mail notice <slug>` (KICK-dKeptSession-21 S1), adds the mail
-    events `get refs/gov/mail/<slug>/` holds that the local git lacks, each id marked `via mirror`;
-  - the card's pointers, `manifest-check.sh --card --lookup --build <slug>` (TOOL-dPlacedRequest-2
-    S6), reads the card event `get refs/gov/builds/<slug>/card` holds when the local copy lacks it.
+  - the mail notice, `unattended.sh --mail notice <slug>` (KICK-dKeptSession-21 S1,
+    `tools/unattended/unattended.sh#print_mail_notice`), adds the mail events `get
+    refs/gov/mail/<slug>/` holds that the local git lacks, each id marked `via mirror`;
+  - the card's pointers, `manifest-check.sh --card --lookup --build <slug> --session <sid>`
+    (TOOL-dPlacedRequest-2 S6, `skills/session-kickoff/manifest-check.sh#resolve_build_card`; the
+    verb requires `--session`, the session whose card the lookup re-keys the build card into), reads
+    the card event `get refs/gov/builds/<slug>/card` holds when the local copy lacks it.
   Observed by AC3, AC4.
 - **S7** — Rebuild and check. `python mirror.py rebuild` sends `reset` and then every feed event from
-  `seq` 1; `python mirror.py check` compares the adapter's `dump`, reduced to the newest event per ref,
-  with the same reduction of the feed, printing `missing <ref>` or `extra <ref>` per difference and
-  exiting 1 on any. Observed by AC2.
+  `seq` 1 but the `kind=record` events S4 skips; `python mirror.py check` compares the adapter's
+  `dump`, reduced to the newest event per ref, with the same reduction of the feed less its
+  `kind=record` events, printing `missing <ref>` or `extra <ref>` per difference and exiting 1 on any.
+  Observed by AC2, AC8.
 - **S8** — No verdict reads the mirror. `check_mirror_readers(root)` in `mirror.py`, run as `python
   mirror.py --check-readers`, finds in tracked code every call of `read_mirrored` outside `mirror.py`
   and every run of `mirror.py get` or `scan` outside `MIRROR_READERS`, the four readers' files, and
@@ -112,13 +142,18 @@ output byte-equal with the mirror on and off.
 ## 3. Non-goals (OUT)
 
 - The cloud relational database adapter. v2 plans it as an integration that "counts in no build's
-  planned units", run against this unit's stand-in fixture (v2:1892-1896); this unit ships the point,
-  the protocol and the stand-in it conforms to.
+  planned units", run against this unit's stand-in fixture
+  (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1892`
+  to :1896); this unit ships the point, the protocol and the stand-in it conforms to.
 - The change feed, its appender, its replay and its census: TOOL-dPlacedRequest-13. S5 adds one line to
   its success exit and nothing else.
-- Record writes joining the feed: dTotalRecall's `record` command joins through `add_feed_event` when it
-  lands (TOOL-dPlacedRequest-13 §3); until then a record reaches the mirror only on a `refs/gov/*`
-  write, and the two record reads find nothing there.
+- Record events in the mirror. TOOL-dTotalRecall-24 joined record writes to the feed:
+  `add_record_events` (`tools/lib/gov-feed.sh#add_record_events`), which `tools/push-main.sh` calls at
+  every landing, appends one `kind=record` line per record blob under `refs/heads/<default>`, many per
+  commit, through `write_feed_lines` and not `add_feed_event`'s success exit. The relay skips every
+  `kind=record` event (S4), S5's line never fires for one, and S7's rebuild and check leave them out,
+  so a record reaches the mirror only on a `refs/gov/*` write, and the two record reads find nothing
+  else there. Carrying them is a separate mechanism (§4, Alternatives rejected).
 - The secret scan of a mirror payload: TOOL-dWellOiledMachine-57, whose `mirror` population S4 calls.
 - The adapter's credential for a hosted store: `runtime.secret-home` and the grant, units 17 and 37.
 - A mirror answer in any verdict: S8 refuses it by construction.
@@ -128,18 +163,24 @@ output byte-equal with the mirror on and off.
 - **consumes-from** `TOOL-dWellOiledMachine-20` — `points.toml`, where `point.memory-mirrors` and its stand-in adapter register
 - **consumes-from** `TOOL-dWellOiledMachine-57` — `scan_payload`, which the relay runs under `mirror` before it sends an event
 - **consumes-from** `TOOL-dWellOiledMachine-55` — `check_value`'s registry arm, which admits `memory.mirror`'s registered names once S2 names the point
-- **consumes-from** external — TOOL-dPlacedRequest-13's `add_feed_event` and `--feed print`, TOOL-dTotalRecall-9's `record show` and `record find`, KICK-dKeptSession-21's `--mail notice` and TOOL-dPlacedRequest-2's `--card --lookup`, each specced and unbuilt at base `0689e7fa`
+- **consumes-from** external — TOOL-dPlacedRequest-13's `add_feed_event` and `--feed print`, TOOL-dTotalRecall-9's `record show` and `record find`, KICK-dKeptSession-21's `--mail notice` and TOOL-dPlacedRequest-2's `--card --lookup --session`, each specced and unbuilt at base `0689e7fa`
 - **hands-off** `TOOL-dWellOiledMachine-79` — its catalogue edit (finding 56), which the spec audit's minors batch repairs
 
 ## 4. Design
 
 ### Evidence
 
-- layer-runtime's `[extend]` table declares the point and its contract (:871); its `[current]` row
-  says integrations fill the memory-mirror adapters and nothing uses the point yet (:940-941).
+- layer-runtime's `[extend]` table declares the point and its contract
+  (`memory/builds/dClosedLoop/build/2026-10-15-build-PLAY-dClosedLoop-1-layer-runtime.md@c7422838:871`);
+  its `[current]` rows say integrations fill the memory-mirror adapters and nothing uses the point yet
+  (the same blob, :940 and :941).
 - `memory.mirror` is a one-member enum whose `registry` text names "a registered memory-mirror adapter"
-  (`tools/policy/catalogue.toml:1440`), and `check_value` refuses every name outside `of` until a
-  registry arm admits it (`tools/policy/policy.py:143-159`).
+  (the `memory.mirror` row of `tools/policy/catalogue.toml`), and `check_value` refuses every name
+  outside `of` that no registry arm admits (`tools/policy/policy.py#check_value`): its arm reads a
+  `registry` that is a point tag, which this text is not until S2 makes it one.
+- The feed holds two populations: `add_feed_event`'s one line per governance write
+  (`tools/lib/gov-feed.sh#add_feed_event`), and `add_record_events`' `kind=record` lines, one per
+  record blob of a landed commit (`tools/lib/gov-feed.sh#add_record_events`). S4 relays the first.
 - The feed is node-local and append-only, keyed by ref, blob and commit, with a replay from any `seq`
   (TOOL-dPlacedRequest-13 S1, S8): the one event source a mirror needs, and a rebuild source.
 
@@ -147,7 +188,7 @@ output byte-equal with the mirror on and off.
 
 ```
 node A: write_gov_ref ─▶ add_feed_event ─▶ (mirror.relay exists) ─▶ mirror.py relay ─▶ scan ─▶ adapter put
-node B: --mail notice / --card --lookup / record show / record find
+node B: --mail notice / --card --lookup --session / record show / record find
           local git ──hit──▶ answer
              └─miss or older──▶ mirror.py get|scan ─▶ adapter ─▶ commit local lacks ─▶ answer · via mirror
                                        └─ none, failed, slow ─▶ local answer · mirror absent (<why>)
@@ -175,12 +216,18 @@ slow store never slows a read past a fetch.
 - `tools/runtime/mirror_standin.py`
 - `tools/runtime/points.toml`: the point row and the stand-in's adapter row
 - `tools/policy/catalogue.toml`: `memory.mirror`'s `registry` text
-- `tools/lib/gov-feed.sh`, and its inline copies in `tools/unattended/unattended.sh`,
-  `tools/run-gates/post-merge.sh` and `skills/session-kickoff/manifest-check.sh`: S5's line
-- `tools/unattended/unattended.sh`: the mail notice's mirror read; the node tick's relay call in
-  `tools/unattended/resume-tick.sh`
-- `skills/session-kickoff/manifest-check.sh`: the card lookup's mirror read
-- `tools/memory-tree/record_find.py`: the two record reads
+- `tools/lib/gov-feed.sh`: S5's line in the canonical `gov_feed_sh` block
+- `tools/unattended/lib-unattended.sh`: S5's line in its inline `gov_feed_sh` copy
+- `tools/memory-tree/gov-claim.sh`: S5's line in its inline `gov_feed_sh` copy
+- `tools/push-main.sh`: S5's line in its inline `gov_feed_sh` copy
+- `tools/runtime/bindings.sh`: S5's line in its inline `gov_feed_sh` copy
+- `tools/run-gates/post-merge.sh`: S5's line in its inline `gov_feed_sh` copy
+- `skills/session-kickoff/manifest-check.sh`: S5's line in its inline `gov_feed_sh` copy, and the
+  card lookup's mirror read in `resolve_build_card`
+- `tools/unattended/unattended.sh`: the mail notice's mirror read in `print_mail_notice`, no
+  `gov_feed_sh` copy
+- `tools/unattended/resume-tick.sh`: the node tick's relay call
+- `tools/memory-tree/record_find.py`: the two record reads, `read_section` and `run_find`
 - `help/runtime.md`
 
 ### Alternatives rejected
@@ -192,6 +239,11 @@ slow store never slows a read past a fetch.
   holds; S6 uses an answer only where the local git lacks its commit.
 - **One verdict check per command.** S8 grades the class, every call site of the mirror read, so a new
   verdict command cannot start reading it unseen.
+- **The relay carrying `kind=record` events.** A record event names one blob under
+  `refs/heads/<default>`, many per commit, and the store keys a `put` by ref and carries the event's
+  commit tree; carrying them needs a per-blob store key and a `put` that is not a commit tree, a
+  second mechanism (M2) for its own unit. The relay skips them (S4), and a record still reaches the
+  mirror through a `refs/gov/*` write.
 
 ## 5. Production-readiness checklist
 
@@ -226,7 +278,8 @@ under `%TEMP%` with short names, both pointed at one stand-in directory, `memory
   Red when: the rebuild leaves a ref missing, or `check` passes a store that dropped events.
 - **AC3** — When `--plant cross-node` posts a mail message on A, B's `unattended.sh --mail notice fx
   --local`, run before any fetch on B, names the message's id marked `via mirror`; a card published on
-  A is printed by B's `--card --lookup --build fx` before B fetches.
+  A is printed by B's `manifest-check.sh --card --lookup --build fx --session fx-b` before B fetches,
+  re-keyed into the fixture session `fx-b`'s card.
   Red when: B names nothing until it fetches, or the relay waits for a tick.
 - **AC4** — When `--plant absent` sets `memory.mirror` to `none`, and when `--plant broken` makes the
   adapter exit 1, B's notice and lookup print what B's git holds with ` · mirror absent (<why>)` and
@@ -247,14 +300,21 @@ under `%TEMP%` with short names, both pointed at one stand-in directory, `memory
 - **AC7** — When `grep -n "memory.mirror\|point.memory-mirrors" runtime.md` runs over the help page,
   both are named.
   Red when: the page omits the key or the point.
+- **AC8** — When `python mirror.py --fixture --plant record-skip` writes on A a feed holding one
+  `kind=record` line under `refs/heads/main`, appended by `add_record_events`, beside one
+  `refs/gov/mail/fx/*` event, and runs `python mirror.py relay`, the stand-in's `dump` holds the mail
+  event and no event of kind `record`, `mirror.seq` names the larger of the two lines' `seq`, and
+  `python mirror.py check` exits 0.
+  Red when: the stand-in holds a `kind=record` event, `check` names `refs/heads/main` missing, or
+  `mirror.seq` stops short of the record line.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `runtime points registry`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates` · `policy fixtures` · `manifest-check self-test` · `scratch-guard self-test` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime selftest` · `runtime points registry` · `runtime bindings fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `routed-commits selftest`
 
 The unattended kit's self-test suites are waived for this build's landing (README rule 8).
 
-New arm: tools/runtime/mirror.py · covers AC2 AC3 AC4 AC5 AC6 · each plant run by `--fixture`, staged against a `read_mirrored` that prefers the mirror over local git and a `check_mirror_readers` that admits every file · none
+New arm: tools/runtime/mirror.py · covers AC2 AC3 AC4 AC5 AC6 AC8 · each plant run by `--fixture`, staged against a `read_mirrored` that prefers the mirror over local git, a `check_mirror_readers` that admits every file and a relay that puts a `kind=record` event · none
 
 ## 8. Open questions
 
@@ -268,11 +328,13 @@ New arm: tools/runtime/mirror.py · covers AC2 AC3 AC4 AC5 AC6 · each plant run
 - **F2 — When does a read take the mirror's answer?** (a) Only where the local git lacks the answer's
   commit; (b) whenever the mirror's event is newer by `seq`. `seq` is node-local
   (TOOL-dPlacedRequest-13 S1), so (b) compares two nodes' counters. Rung 1, git the store of record
-  (v2:1372). RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
+  (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1372`). RESOLVED (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
 - **F3 — Is "a cloud relational database first" this unit's adapter?** (a) No: the point, its protocol
-  and a stand-in it conforms to, the hosted adapter being the integration v2:1892 plans in no build's
+  and a stand-in it conforms to, the hosted adapter being the integration v2 plans in no build's
   units; (b) this unit ships a hosted adapter. (b) is a new external dependency and a credentialed
-  outbound surface, veto 2 and veto 3. Rung 1, v2:1892-1896. RESOLVED (agent, 2026-10-26,
+  outbound surface, veto 2 and veto 3. Rung 1,
+  `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-architecture-v2.md@9bf3b4c9:1892`
+  to :1896. RESOLVED (agent, 2026-10-26,
   delegated): (a). widens: none · relaxes: none
 
 ## 9. Revision log
@@ -288,6 +350,7 @@ New arm: tools/runtime/mirror.py · covers AC2 AC3 AC4 AC5 AC6 · each plant run
 - rev-5 · 2026-12-03 · §9 · the rev-4 line's `run_find` citation spelled with its tracked path, `tools/memory-tree/record_find.py#run_find`, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-24-gate-reds-brief.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-7 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/mirror.py` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
+- rev-8 · 2026-12-16 · §1 · S1 · S2 · S4 · S5 · S6 · S7 · §3 · §4 · §6 · §7 · §8 · the builder handed rev-7 back unbuilt at HEAD `3554bad18`, by the brief 2026-12-16-prompt-TOOL-dWellOiledMachine-44-feed-carriers-brief: S5 and §4's Files touched name the seven `gov_feed_sh` carriers `tools/lib/resolve-python.test.sh#read_feed_carriers` finds, `tools/unattended/unattended.sh` no longer one since unit 83 moved the driver's copy into `tools/unattended/lib-unattended.sh`, and §7 names the four legs the new carriers trip, three by `tools/runtime/bindings.sh` and `routed-commits selftest` by `tools/unattended/lib-unattended.sh`; the fork the record events raised, resolved by the main loop under the build method's M3, is that the relay skips every `kind=record` event `tools/lib/gov-feed.sh#add_record_events` appends, written into §3, S4, S5, S7, §4's Alternatives rejected and the new AC8, the New arm covering it; AC3 and S6's fourth reader pass `--session`, the fixture session `fx-b`; every line cite moved to `path#symbol` or a blob-pinned line, `memory.mirror` cited by its key and record show's unknown-key exit by `tools/memory-tree/record_find.py#read_section` and `tools/memory-tree/gov_record.py#run_read_verb`.
 
 ## 10. Reuse audit
 

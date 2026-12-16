@@ -35385,6 +35385,9 @@ memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-24
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52.md	tools/runlog/extract.py:761-766	1	8cdecdcc585225edf2f0da56a3be9bdcdb32c09b	widened:2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52.md	tools/unattended/stall-recorder.js:26-30	1	8cdecdcc585225edf2f0da56a3be9bdcdb32c09b	widened:2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52.md	tools/unattended/stall-recorder.js:91-92	1	8cdecdcc585225edf2f0da56a3be9bdcdb32c09b	widened:2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52
+memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55.md	tools/policy/catalogue.toml:1438-1442	1	3554bad18929344cff099c01ff2d6586df8aa75a	widened:2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55
+memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55.md	tools/policy/catalogue.toml:1440	1	3554bad18929344cff099c01ff2d6586df8aa75a	widened:2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55
+memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55.md	tools/policy/policy.py:143-159	1	3554bad18929344cff099c01ff2d6586df8aa75a	widened:2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-51-widen-51.md	tools/unattended/unattended.sh:351	1	06304f6ff0af355e7a1adaf252990d99ff031c28	widened:2026-12-16-build-TOOL-dWellOiledMachine-51-widen-51
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-51-widen-51.md	tools/unattended/unattended.sh:352	1	06304f6ff0af355e7a1adaf252990d99ff031c28	widened:2026-12-16-build-TOOL-dWellOiledMachine-51-widen-51
 memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-91-widen-53.md	tools/runlog/extract.py:648-653	1	e7f05f8319ffa443b3ba619ec192201c7efbb176	widened:2026-12-16-build-TOOL-dWellOiledMachine-91-widen-53
@@ -35470,6 +35473,9 @@ memory/builds/dWellOiledMachine/prompts/2026-12-05-prompt-TOOL-dWellOiledMachine
 memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-1-prompt-writer.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
 memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-2-spec-writer.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
 memory/builds/dWellOiledMachine/prompts/2026-12-07-prompt-TOOL-dWellOiledMachine-77-handback-brief.md	BUILD-METHOD M4	1	d684925c0cd52356b2bedca5a3b2864db4550109	widened:2026-12-07-build-TOOL-dWellOiledMachine-77-widen-24
+memory/builds/dWellOiledMachine/prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-44-2-spec-writer.md	tools/policy/catalogue.toml:1438-1442	1	3554bad18929344cff099c01ff2d6586df8aa75a	widened:2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55
+memory/builds/dWellOiledMachine/prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-44-2-spec-writer.md	tools/policy/catalogue.toml:1440	1	3554bad18929344cff099c01ff2d6586df8aa75a	widened:2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55
+memory/builds/dWellOiledMachine/prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-44-2-spec-writer.md	tools/policy/policy.py:143-159	1	3554bad18929344cff099c01ff2d6586df8aa75a	widened:2026-12-16-build-TOOL-dWellOiledMachine-44-widen-55
 memory/builds/dWellOiledMachine/prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-81-1-prompt-writer.md	extract.py:648	1	8cdecdcc585225edf2f0da56a3be9bdcdb32c09b	widened:2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52
 memory/builds/dWellOiledMachine/prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-81-1-prompt-writer.md	format-guard.js:496	1	8cdecdcc585225edf2f0da56a3be9bdcdb32c09b	widened:2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52
 memory/builds/dWellOiledMachine/prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-81-1-prompt-writer.md	tools/hooks/format-guard.js:649	1	8cdecdcc585225edf2f0da56a3be9bdcdb32c09b	widened:2026-12-16-build-TOOL-dWellOiledMachine-24-widen-52
@@ -35766,9 +35772,6 @@ memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.m
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md	tools/check-dead-paths.sh:22-27	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md	tools/roles/kit.toml:31-34	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-42.md	tools/roles/workflows.toml:89-96	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md	tools/policy/catalogue.toml:1438-1442	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md	tools/policy/catalogue.toml:1440	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md	tools/policy/policy.py:143-159	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-45.md	tools/hooks/agent-cap.js:1775	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-45.md	tools/policy/policy.py:912	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-46.md	tools/policy/catalogue.toml:451	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
