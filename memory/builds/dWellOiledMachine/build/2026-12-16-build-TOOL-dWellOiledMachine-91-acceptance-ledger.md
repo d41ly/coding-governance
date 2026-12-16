@@ -17,7 +17,7 @@ Folded by M3, no design change:
   `2026-09-10T00:25:20Z`, printed `{"reset":"2026-09-10T00:26:40Z","limitRecord":"last"}` (PINNED 2026-12-16).
 - AC2 — the same call at `2026-09-10T00:26:41Z` printed `{"reset":"none","limitRecord":"stale"}` (PINNED 2026-12-16).
 - AC3 — a scratch copy with `1789003600` at `2026-09-10T00:30:01Z` printed `{"reset":"none","limitRecord":"stale"}`;
-  the same copy at `2026-09-10T00:30:00Z`, 300 seconds after the record, printed
+  the same copy at `2026-09-10T00:30:00Z`, 300 seconds after the record, printed <!-- PINNED 2026-12-16 -->
   `{"reset":"2026-09-10T01:26:40Z","limitRecord":"last"}`, the bound inclusive (PINNED 2026-12-16).
 - AC4 — `session_id: 'other-session'` at the AC1 clock printed `{"reset":"none","limitRecord":"stale"}` (PINNED 2026-12-16).
 - AC5 — `readLimitRecord` over a scratch copy with one user line appended, at the AC1 clock, printed
