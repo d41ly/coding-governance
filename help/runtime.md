@@ -2530,9 +2530,11 @@ Three places write them, all through that one command:
 - `salted`: 64 hex, the HMAC-SHA256 of the session id under this node's salt, the same value the act
   binding's `digest:` and the act record's `Session` carry. `python commit_keys.py digest <session>` prints it.
 
-**Where the salt lives.** In the node's credential store, never in a file: the Windows Credential Manager
-target `gov-node-salt`, libsecret's `service gov key node-salt` on a Linux desktop, or, where
-`runtime.secret-home` is `env-injected`, the variable `GOV_NODE_SALT` your service manager sets. The first
+**Where the salt lives.** In the node's credential store, never in a file, as the secret reference
+`node_salt`: the Windows Credential Manager target `gov:node_salt`, libsecret's `service gov name node_salt`
+on a Linux desktop, or, where `runtime.secret-home` is `env-injected`, the variable `GOV_SECRET_NODE_SALT`
+your service manager sets. A salt stored under the old `gov-node-salt` target is not read; re-store it
+under the new one. The first
 salted use writes 32 random bytes into an empty store. With no store reachable it stops with
 `commit keys — salted needs a node salt: <why>`.
 
