@@ -15262,3 +15262,4 @@ memory/map/features/runlog.md	100,000 lines	1	9e21ac760dc0a43d6ed007396922722cce
 memory/map/features/unattended-mandate.md	2 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-28.md	10 seconds	1	706740120d00ecfc6125a43645dc1e99d4969b04	widened:2026-12-16-build-TOOL-dWellOiledMachine-28-widen-58
+memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-64.md	14 units	1	be8ae3470016b112452fa52fc23886221dc0a327	widened:2026-12-16-build-TOOL-dWellOiledMachine-64-widen-60
