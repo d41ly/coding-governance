@@ -893,3 +893,17 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T23:30:45Z dispatch · item e52da1d3 TOOL-dWellOiledMachine-51 · reason .memory-tree.conf tools/unattended/unattended.test.sh memory/guides/SESSION-KICKOFF.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-51-acceptance-ledger.md memory/builds/dWellOiledMachine/README.md
 
 2026-12-15T23:30:45Z fix-of · item e52da1d3 TOOL-dWellOiledMachine-51 · reason leg:harness arms (fail branches armed or pinned)
+
+2026-12-16T00:08:03Z fix-pass · item TOOL-dWellOiledMachine-51 · reason reds 0 · CONVERGED
+
+2026-12-16T00:16:55Z dispatch · item 7e5060d3 TOOL-dWellOiledMachine-24 · reason .claude/hook-packs.json .claude/settings.json help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/kit.toml tools/runtime/map-reads.fragment.json tools/runtime/map-reads.js tools/runtime/map_reads.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-24-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md memory/map/generated/symbols.json .lexicon.conf tools/runtime/selftest.py
+
+2026-12-16T00:24:29Z dispatch · item 7e5060d3 TOOL-dWellOiledMachine-81 · reason tools/runtime/fixtures/stall/limit-transcript.jsonl tools/unattended/stall-recorder.js tools/unattended/stall-recorder.test.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-81-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-81.md
+
+2026-12-16T00:28:57Z brief · item TOOL-dWellOiledMachine-24 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-16T00:46:46Z draw · re-dispatch · TOOL-dWellOiledMachine-81 · 116/258 · 20261216T004646Z-bcce80
+
+2026-12-16T00:46:46Z dispatch · item 7e5060d3 TOOL-dWellOiledMachine-81 · reason tools/runtime/fixtures/stall/limit-transcript.jsonl tools/runtime/limits_fixture.py tools/runtime/supervise.py tools/unattended/stall-recorder.js tools/unattended/stall-recorder.test.sh memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-81-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-81.md
+2026-12-16T00:54:42Z draw · re-dispatch · TOOL-dWellOiledMachine-24 · 117/258 · 20261216T005442Z-19c3e6
+
+2026-12-16T00:54:42Z dispatch · item 7e5060d3 TOOL-dWellOiledMachine-24 · reason .claude/hook-packs.json .claude/settings.json help/runtime.md memory/builds/dWellOiledMachine/README.md tools/runtime/kit.toml tools/runtime/map-reads.fragment.json tools/runtime/map-reads.js tools/runtime/map_reads.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-24-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md memory/map/generated/symbols.json .lexicon.conf tools/runtime/selftest.py memory/map/features/runtime.md memory/map/generated/inventories.json memory/map/generated/MAP.md

@@ -2055,6 +2055,17 @@ def test_spend():
               rc == 1 and f"spend: FAIL · {case}" in out, (rc, out[-800:]))
 
 
+def test_map_reads():
+    """TOOL-dWellOiledMachine-24 AC1-AC4: `map_reads.py --fixture`, every plant in its own scratch repository, fed
+    to `map-reads.js` as the dispatcher feeds it. Red against a `check_map_in_slice` stubbed to answer inside and a
+    pack whose MAP_CALL_RE matches nothing."""
+    p = subprocess.run([sys.executable, str(HERE / "map_reads.py"), "--fixture"], cwd=HERE, env=SCRATCH_ENV,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+    out = p.stdout.replace("\r", "")
+    check("24 AC1-AC4 map_reads.py --fixture holds every plant, exit 0",
+          p.returncode == 0 and "map-reads: PASS — " in out and "map-reads: FAIL" not in out, (p.returncode, out[-1200:]))
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -2072,7 +2083,7 @@ def main():
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
                 test_ratify, test_session_node,
                 test_build_push, test_lease_store,
-                test_queue_fence, test_breaker, test_spend):
+                test_queue_fence, test_breaker, test_spend, test_map_reads):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

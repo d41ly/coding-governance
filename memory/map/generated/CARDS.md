@@ -332,7 +332,7 @@ The one act launcher, launch_act, which turns an act's work order into a claude 
 - gate-legs 10: `runtime selftest`, `runtime points registry`, `runtime next tails`, `runtime bindings fixtures`, `runtime session-binding fixtures`, `runtime hook-cap fixtures`, `runtime workspace fixtures`, `commit keys name their act`, `commit-keys selftest`, `runtime returns block parity`
 - kits 1: `runtime`
 - git-hooks 1: `prepare-commit-msg`
-- harness-hooks 3: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`
+- harness-hooks 4: `SessionStart tools/runtime/session-binding.sh`, `PreCompact tools/runtime/session-binding.sh`, `SubagentStop tools/runtime/pyrun.sh`, `PostToolUse tools/runtime/map-reads.js`
 - globs 1: `tools/runtime/**`
 
 ## session-kickoff

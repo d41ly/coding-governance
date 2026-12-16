@@ -9753,6 +9753,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "check_map_in_slice",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
+    },
+    {
       "id": "check_marker_columns",
       "kind": "function",
       "file": "tools/check-slow-suites.py"
@@ -24330,6 +24335,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/map-reads.js"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/next.py"
     },
     {
@@ -24966,6 +24981,11 @@
       "id": "measure_map_experiment",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "measure_map_reads",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
     },
     {
       "id": "measure_memory_population",
@@ -26631,6 +26651,11 @@
       "id": "parse_utc",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "parse_utc",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
     },
     {
       "id": "parse_utc",
@@ -32698,6 +32723,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_map_slice",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
+    },
+    {
       "id": "read_margin",
       "kind": "function",
       "file": "tools/run-gates/derive-ceilings.py"
@@ -34956,6 +34986,11 @@
       "id": "read_role_units",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_role_writes",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
     },
     {
       "id": "read_roles_kit",
@@ -40571,6 +40606,11 @@
       "id": "render_map_md",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
+    },
+    {
+      "id": "render_map_reads",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
     },
     {
       "id": "render_mark",
@@ -47336,6 +47376,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/runtime/limits_fixture.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
     },
     {
       "id": "run_fixture",
@@ -55748,6 +55793,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_map_reads",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "test_member_outside_the_scope_set_is_dropped",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -59771,6 +59821,11 @@
       "id": "write_manifest_edit",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
+    },
+    {
+      "id": "write_map_read",
+      "kind": "function",
+      "file": "tools/runtime/map_reads.py"
     },
     {
       "id": "write_memory_fixture",

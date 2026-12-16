@@ -25,6 +25,17 @@
         "fragment": "tools/process-monitor/procmon-hook.fragment.json"
       },
       {
+        "name": "map-reads",
+        "matcher": "Bash|PowerShell",
+        "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/map-reads.js\"",
+        "owner": "dWellOiledMachine",
+        "class": "record",
+        "failure": "open",
+        "budget-ms": 3000,
+        "key": "memory.project-map",
+        "fragment": "tools/runtime/map-reads.fragment.json"
+      },
+      {
         "name": "mail-notice",
         "matcher": "*",
         "command": "node \"${CLAUDE_PROJECT_DIR}/tools/unattended/mail-notice.js\"",

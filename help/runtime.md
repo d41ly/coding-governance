@@ -890,6 +890,36 @@ spend-cap = 90000
   ending ` · cause spend-cap`, while rework budget remains. The cap is checked after the act that crosses it, so a
   build overruns its `build.spend-cap` by at most one act.
 
+## Map reads outside a slice: `memory.project-map` and the count
+
+The project map is delivered by slice: the structural roles receive it in their work order, and the unit
+workers, the builder among them, receive none. A **map read** is a shell call running `gov map`, or its
+stand-in `gov_map.py`, by a role. The `map-reads` pack (`map-reads.js` in the runtime kit's folder, a `record`
+pack at `PostToolUse`) sees every such call, and for one whose role reads outside its slice writes one
+`map-read-outside-slice` journal line: the session, the act where there is one, the role and the
+`memory.project-map` value, never the command's text. A main loop's or your own session's call names no role
+and is never judged. The pack never blocks a call.
+
+Which roles have the map in their slice, by `memory.project-map`:
+
+- `structural-roles` (the default): every role whose `writes` class in `.claude/roles.json` is not `product`,
+  so a `gov-builder` read is counted and a `gov-spec-writer` read is not.
+- `every-role`: every role the roles index names.
+- `owner-only`: no role; every role's read is counted.
+
+A role the roles index does not name has no declared slice, and its read is counted. Until the work order's
+`map` slot lands, the roles' `writes` stand in for it. A refused read of the key takes `structural-roles`.
+
+`python map_reads.py count [--since <utc>] [--role <role>]`, in the runtime kit's folder, prints the count:
+
+```
+map reads outside a slice — 3 · gov-builder 2 · gov-skeptic 1
+```
+
+roles ordered by count then name, or `map reads outside a slice — 0` on none. **Until a `gov map` command
+lands, the count reads 0:** no map command is in the tree yet, so no live call matches, and the 0 is for want of
+a call, not of a read. A map command spelled through a variable or run from a script is not seen.
+
 ## The supervisor: its start, `run.host`, `runtime.relaunch`, the reconcile and the fence
 
 Each build lease this node holds gets one **supervisor**, `supervise.py run <slug> --epoch <n>`, a
