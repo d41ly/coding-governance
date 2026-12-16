@@ -68,7 +68,7 @@ fixed from base `e52da1d3f` on 2026-12-16 with no suite run. <!-- PINNED 2026-12
 - Check 121 branch 1 is armed: `tools/unattended/unattended.test.sh` gained an arm after check 82's close-hold
   arm. It lands `trace.cost = "none"` with `build.spend-cap = 5000` on the tracking ref, runs `--close tRun`, and
   asserts exit 1, the `UNATTENDED check 121 FAILED` text whole, and the `spend — cap unenforceable · trace.cost none`
-  line beneath it. The suite at `e52da1d3f` held 0 lines carrying the branch's signature and holds 1 now.
+  line beneath it. The suite at `e52da1d3f` held 0 lines carrying the branch's signature and holds 1 now. <!-- PINNED 2026-12-16 -->
   An import probe of `tools/memory-tree/check-arms.py` (`classify` over the driver's pair) read check 121 branch 1
   as armed by that file. `bash -n tools/unattended/unattended.test.sh` exited 0. <!-- PINNED 2026-12-16 -->
 - `REFUSAL_CEILINGS` reads `tools/unattended/unattended.sh:352:2026-12-16:TOOL-dWellOiledMachine-51`. The same
