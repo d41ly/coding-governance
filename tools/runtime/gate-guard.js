@@ -4,8 +4,8 @@
  * while the unattended run on the current branch is in a phase before VERIFYING, and refuses an
  * `AskUserQuestion` call from the session holding a non-terminal run's lease.
  *
- * gov:kit unattended@1.145 — a courtesy marker; the kit version gate pairs the four named `.sh`
- * carriers and every `*.template.md`, and does not read this one.
+ * gov:kit runtime@1.0 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for TOOL-aDeferredBar-3 under the build folder of that slug.
  *

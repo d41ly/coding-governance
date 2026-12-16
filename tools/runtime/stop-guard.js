@@ -3,8 +3,8 @@
  * stop-guard — a `Stop` hook that refuses the turn end of a session bound to a non-terminal
  * unattended run, and continues the conversation with the absent-owner instruction instead.
  *
- * gov:kit unattended@1.145 — a courtesy marker; the kit version gate pairs the four named `.sh`
- * carriers and every `*.template.md`, and does not read this one.
+ * gov:kit runtime@1.0 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for TOOL-aWokenSentinel-3 under the build folder of that slug.
  *

@@ -9,8 +9,8 @@
  * are the only literals. The one path past it is the hooks kit's `render-message.js`, which
  * `loadMessages` finds through the kit's `resolveKitDir` port (TOOL-dWellOiledMachine-21 S5).
  *
- * gov:kit unattended@1.145 — a courtesy marker; the kit version gate pairs the four named `.sh`
- * carriers and every `*.template.md`, and does not read this one.
+ * gov:kit runtime@1.0 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for TOOL-aWokenSentinel-3 under the build folder of that slug, §4 "The key".
  *

@@ -75,3 +75,10 @@ The pass legs over `bfd7c7f0f..706740120` went red on 7 legs this unit caused; e
 - `install-prefix` — the `renamed-home` fixture's receipt `source` is spelled from the resolved home; the leg's kit-segment pattern matched 1 span on the old line and 0 on the new, and the fixture wrote the same receipt bytes. (PINNED 2026-12-16)
 - `positional` — `positional.py shrink` dropped 36 stale rows; the 2 conf tokens are listed through `ratchet.py widen` in widen 59, with this record's own quotes, 4 keys, since a blob pin rewrites a floor's gate path. A probe over the list read 0 stale rows. (PINNED 2026-12-16)
 - `kickoff-manifest ratchet` — the gate-guard trap now names the runtime kit, `last-body-change` and `last-audit` stand at `8e4775b54`. (PINNED 2026-12-16)
+
+## Second fix pass
+
+The pass legs over `bfd7c7f0f..72aef58e3` went red on 1 leg, `govkit selfcheck`: 5 lines, one per moved hook (`gate-guard.js`, `mail-notice.js`, `run-lease.js`, `stall-recorder.js`, `stop-guard.js`), each carrying `gov:kit unattended@1.145`, a path entry `unattended` neither claims nor lists in `marker_carriers`. (PINNED 2026-12-16)
+
+- Each of the 5 header comments now carries `gov:kit runtime@1.0`, the runtime kit's marker, worded as the selfcheck pairing it with `KIT_RUNTIME_VERSION`; 2 comment lines changed per file, no code line, and `node --check` passed on all 5. `kit.toml` is unchanged: its `include = "**"` already claims the 5 paths. (PINNED 2026-12-16)
+- A probe calling govkit's own `read_descriptors` and `derive_marker_basis` read the runtime constant `1.0` and all 5 markers claimed by entry `runtime` at that version, and found 0 reverse-arm reds across every claimed file; it exits 0. The `govkit selfcheck` leg run alone is OWED to the main loop, since the scratch guard refuses it to the builder role. (PINNED 2026-12-16)

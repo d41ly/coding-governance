@@ -3,8 +3,8 @@
  * mail-notice — a `PostToolUse` hook on every tool that lists a session's build's unread mail from the
  * node's local copy, as `mailbox.notice` says, with no network call on the tool call's path.
  *
- * gov:kit unattended@1.145 — a courtesy marker; the kit version gate pairs the four named `.sh`
- * carriers and every `*.template.md`, and does not read this one.
+ * gov:kit runtime@1.0 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for KICK-dKeptSession-21 under the dKeptSession build folder, S5 and S6. First
  * written by the hook kind's factory; this body is its author's.
