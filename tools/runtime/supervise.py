@@ -1643,10 +1643,14 @@ def run_stall_recorder(repo, session, resets_at, limit="five_hour"):
     it, and a StopFailure payload naming it as `transcript_path` handed to the unattended kit's stall recorder in
     `repo` -> its process (TOOL-dWellOiledMachine-65 S3, TOOL-dWellOiledMachine-81 S5): a fixture plants a limit
     through the recorder's one reader of the reset and its journal line, never a line of its own. `repo` binds
-    `session` in a run-state record, or the recorder writes nothing."""
+    `session` in a run-state record, or the recorder writes nothing. The record is dated as it is written, in the
+    transcript's own form, so the recorder reads it as this session's, fresh and in force
+    (TOOL-dWellOiledMachine-91 S5); `resets_at` must lie ahead."""
     recorder = launch.resolve_kit_dir("unattended", "stall-recorder.js", HERE) / "stall-recorder.js"
     transcript = resolve_common_dir(repo) / "limit-transcript.jsonl"
-    record = {"type": "assistant", "sessionId": session, "isApiErrorMessage": True, "error": "rate_limit",
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    record = {"type": "assistant", "sessionId": session, "timestamp": stamp, "isApiErrorMessage": True,
+              "error": "rate_limit",
               "quotaLimits": {"status": "rejected", "resetsAt": int(resets_at), "unifiedRateLimitFallbackAvailable": False,
                               "rateLimitType": limit, "overageStatus": "rejected",
                               "overageDisabledReason": "org_level_disabled", "isUsingOverage": False}}
@@ -1673,7 +1677,8 @@ def run_plant_limit(fx):
     sup.run_beat()
     holds = fx.read_journal("limit-hold")
     return [("AC4 limit: the recorder journals one stall line carrying the reset",
-             [f.get("reset") for f in stalls] == [reset], (stalls, rec.returncode, rec.stderr[-300:])),
+             [(f.get("reset"), f.get("limit_record")) for f in stalls] == [(reset, "last")],
+             (stalls, rec.returncode, rec.stderr[-300:])),
             ("AC4 limit: limit-hold journaled naming the reset and nothing launched",
              len(holds) == 1 and holds[0].get("reset") == reset and not fx.read_stub_log(),
              (holds, fx.read_stub_log()))]

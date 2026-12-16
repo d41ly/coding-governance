@@ -19,12 +19,14 @@
  * written. A bound run gets ONE journal line in the runtime producer's `runlog/runtime.log`, through
  * the runtime kit's writer CLI (TOOL-dWellOiledMachine-34 S7), never parsed or spelled here:
  *
- *   python journal.py write stall session=<id> slug=<slug> error=<error-class-or-unknown> reset=<utc|none> payload_keys=<k,k,...>
+ *   python journal.py write stall session=<id> slug=<slug> error=<error-class-or-unknown> reset=<utc|none> payload_keys=<k,k,...> limit_record=<last|earlier|stale|none>
  *
- * `reset` is `extractResetUtc`'s, the limit's reset the supervisor's limit hold reads off this line
- * (TOOL-dWellOiledMachine-65), read from the session transcript's API-error record (TOOL-dWellOiledMachine-81);
- * `payload_keys` names the payload's top-level keys, so the first real stall measures what `StopFailure`
- * hands over. The line carries a class, an instant and key names, never payload or transcript text.
+ * `reset` is `readLimitRecord`'s, the limit's reset the supervisor's limit hold reads off this line
+ * (TOOL-dWellOiledMachine-65), read from the session transcript's API-error record (TOOL-dWellOiledMachine-81)
+ * and taken only when that record is this session's, recent and still in force (TOOL-dWellOiledMachine-91);
+ * `payload_keys` names the payload's top-level keys, and `limit_record` where the record sat or why it was
+ * refused, so the first real stall measures what `StopFailure` hands over and whether the API-error record was
+ * already on disk. The line carries a class, an instant and key names, never payload or transcript text.
  *
  * `--liveness` prints the slug's last such line as `last-stall:`, read back through `journal.py read`.
  * The old sidecar `<git-dir>/unattended/stall.<slug>.log` is retired as a write home.
@@ -52,9 +54,9 @@ const lease = require(path.join(__dirname, 'run-lease.js'))
 const JOURNAL = path.join(__dirname, '..', 'runtime', 'journal.py')
 
 /** -> true when the runtime journal took one `stall` line; dispatch.js's writeHookFailure's launcher order. */
-function writeStallLine(root, sessionId, slug, cls, reset, keys) {
+function writeStallLine(root, sessionId, slug, cls, reset, keys, limitRecord) {
   const args = [JOURNAL, 'write', 'stall', `session=${sessionId}`, `slug=${slug}`, `error=${cls}`, `reset=${reset}`,
-    `payload_keys=${keys}`]
+    `payload_keys=${keys}`, `limit_record=${limitRecord}`]
   for (const py of [process.env.GOV_PYTHON, 'python3', 'python', 'py'].filter(Boolean)) {
     const r = spawnSync(py, args, { cwd: root, encoding: 'utf8', timeout: 20000, windowsHide: true })
     if (!r.error && (r.status === 0 || r.status === 2)) return r.status === 0
@@ -77,18 +79,26 @@ function extractErrorClass(data) {
 }
 
 const TRANSCRIPT_TAIL_BYTES = 262144
+// TOOL-dWellOiledMachine-91 S1: how far, either side of the hook's clock, a limit record's `timestamp` may sit
+// and still be this stall's. The calibration knob: the first real stall's `limit_record` says if it is too tight.
+const RESET_RECORD_MAX_AGE_SECONDS = 300
 
 /**
- * TOOL-dWellOiledMachine-81 S1: the limit's reset as a UTC instant, `2026-10-27T09:00:00Z`, read from the
- * transcript `data.transcript_path` names, never from a payload field: within its last 256 KiB, the LAST
- * line carrying `isApiErrorMessage: true` and a `quotaLimits` whose `status` is `rejected` — the record and
- * the three keys the runlog kit's `_scan_assistant` reads — its `resetsAt` epoch seconds. `none` for no
- * path, an unreadable file, no such record, or a `resetsAt` that is not a positive integer. The one reader
- * of the reset: the supervisor's limit hold reads it off the journal line.
+ * TOOL-dWellOiledMachine-81 S1 and TOOL-dWellOiledMachine-91 S1-S2: the limit record of the transcript
+ * `data.transcript_path` names, never a payload field: within its last 256 KiB, the LAST line carrying
+ * `isApiErrorMessage: true` and a `quotaLimits` whose `status` is `rejected` — the record and the three keys
+ * the runlog kit's `_scan_assistant` reads. It is ACCEPTED only when its `sessionId` is `data.session_id`, its
+ * `resetsAt` epoch seconds are still ahead of `nowMs`, and its `timestamp` lies within
+ * RESET_RECORD_MAX_AGE_SECONDS of `nowMs`; a refused record is not passed over for an earlier one, which is
+ * older still. -> `{reset, limitRecord}`: `reset` the accepted `resetsAt` as a UTC instant,
+ * `2026-10-27T09:00:00Z`, else `none`; `limitRecord` `last` when the accepted record is the window's last JSON
+ * line, `earlier` when JSON lines follow it, `stale` when the record was refused, `none` for no path, an
+ * unreadable file or no such record.
  */
-function extractResetUtc(data) {
+function readLimitRecord(data, nowMs = Date.now()) {
+  const absent = { reset: RESET_NONE, limitRecord: 'none' }
   const p = data && data.transcript_path
-  if (typeof p !== 'string' || !p) return RESET_NONE
+  if (typeof p !== 'string' || !p) return absent
   let text
   let cut
   try {
@@ -104,21 +114,30 @@ function extractResetUtc(data) {
       fs.closeSync(fd)
     }
   } catch {
-    return RESET_NONE
+    return absent
   }
   const lines = text.split('\n')
   if (cut) lines.shift()   // the first line of a cut tail is a fragment, never a record
+  const sid = data.session_id
+  let later = false
   for (let i = lines.length - 1; i >= 0; i--) {
     let rec
     try { rec = JSON.parse(lines[i]) } catch { continue }
     const q = rec && rec.isApiErrorMessage === true ? rec.quotaLimits : null
-    if (!q || typeof q !== 'object' || q.status !== 'rejected') continue
+    if (!q || typeof q !== 'object' || q.status !== 'rejected') { later = true; continue }
     const at = q.resetsAt
-    if (!Number.isSafeInteger(at) || at <= 0) return RESET_NONE
-    const d = new Date(at * 1000)
-    return Number.isNaN(d.getTime()) ? RESET_NONE : lease.renderUtc(d)
+    const fresh = typeof sid === 'string' && sid !== '' && rec.sessionId === sid
+      && Number.isSafeInteger(at) && at * 1000 > nowMs && at * 1000 <= 8.64e15   // 8.64e15: the last instant a Date holds
+      && Math.abs(nowMs - Date.parse(rec.timestamp)) <= RESET_RECORD_MAX_AGE_SECONDS * 1000
+    if (!fresh) return { reset: RESET_NONE, limitRecord: 'stale' }
+    return { reset: lease.renderUtc(new Date(at * 1000)), limitRecord: later ? 'earlier' : 'last' }
   }
-  return RESET_NONE
+  return absent
+}
+
+/** The accepted limit record's reset, `readLimitRecord`'s `reset`: the one the supervisor's limit hold reads. */
+function extractResetUtc(data, nowMs) {
+  return readLimitRecord(data, nowMs).reset
 }
 
 /** S2: the payload's top-level keys matching `[A-Za-z0-9_]+`, sorted and comma-joined; names only, never a value. */
@@ -146,12 +165,12 @@ function main() {
     if (!memoryRoot) process.exit(0)
     const leases = lease.resolveLease(repo.root, memoryRoot, sessionId)
     const cls = extractErrorClass(data)
-    const reset = extractResetUtc(data)
+    const { reset, limitRecord } = readLimitRecord(data)
     const keys = extractPayloadKeys(data)
     // Two records claiming one session cannot come from the driver; a hand-edited tree that
     // produces them is recorded under each, the way stop-guard.js reads them all.
     for (const l of leases) {
-      if (!writeStallLine(repo.root, sessionId, l.slug, cls, reset, keys)) {
+      if (!writeStallLine(repo.root, sessionId, l.slug, cls, reset, keys, limitRecord)) {
         process.stderr.write(`stall-recorder: journal-unwritten — ${JOURNAL} took no stall line for ${l.slug}; ` +
           'the stall is not recorded, and this hook cannot block.\n')
       }
@@ -163,4 +182,5 @@ function main() {
 }
 
 if (require.main === module) main()
-module.exports = { extractErrorClass, extractResetUtc, extractPayloadKeys, main, KIT_STALL_RECORDER_VERSION, CLASS_UNKNOWN, RESET_NONE }
+module.exports = { extractErrorClass, readLimitRecord, extractResetUtc, extractPayloadKeys, main, KIT_STALL_RECORDER_VERSION,
+  CLASS_UNKNOWN, RESET_NONE, RESET_RECORD_MAX_AGE_SECONDS }

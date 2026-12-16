@@ -426,24 +426,59 @@ check_hit "$ERR" "journal-unwritten" "unwritable says so on stderr"
 check_same "unwritable wrote nothing" "$(cat "$F/.git/runlog")" "a file where the directory goes"
 
 # ---- TOOL-dWellOiledMachine-81 AC1-AC3: the reset is read from the transcript `transcript_path` names,
-# ---- the runtime kit's measured limit fixture (its reset is epoch 1789000000), and never from a payload
-# ---- field; the line names the payload's top-level keys inside the key grammar. RED against a recorder
-# ---- taking the reset from the payload's `quotaLimits`: the fixture reads `none` and the planted field an
-# ---- instant. The planted field is the fixture record's own `quotaLimits`, copied, never spelled here.
+# ---- the runtime kit's measured limit fixture (its reset is epoch 1789000000, 2026-09-10T00:26:40Z, its
+# ---- record dated 100 seconds before), and never from a payload field; the line names the payload's
+# ---- top-level keys inside the key grammar. RED against a recorder taking the reset from the payload's
+# ---- `quotaLimits`: the fixture reads `none` and the planted field an instant. The planted field is the
+# ---- fixture record's own `quotaLimits`, copied, never spelled here. 81 AC1 and AC2 call the kit copy's
+# ---- reader through `require` under a clock 20 seconds after the record (TOOL-dWellOiledMachine-91 S4),
+# ---- since on the real clock the fixture's reset is past and the recorder refuses it.
 LIMIT_TX="$(resolve_native "${RT_SRC%/*}/fixtures/stall/limit-transcript.jsonl")"
-F=$(build_fixture BUILDING "$SID")
-run_hook "$(build_payload "$F" "{\"error\":\"rate_limit\",\"transcript_path\":\"$LIMIT_TX\"}")"
-check_same "81 AC1 the fixture transcript's reset" "$(read_field "$F" reset)" "2026-09-10T00:26:40Z"
-Q81=$("$TESTPY" -c 'import json,sys; r=json.loads(open(sys.argv[1],encoding="utf-8").read().splitlines()[-1]); print(json.dumps({"error":"rate_limit","quotaLimits":r["quotaLimits"]}))' "$LIMIT_TX")
-run_hook "$(build_payload "$F" "$Q81")"
-check_same "81 AC2 a payload field with no transcript reads none" "$(read_field "$F" reset)" "none"
+LIMIT_SID=$("$TESTPY" -c 'import json,sys; print(json.loads(open(sys.argv[1],encoding="utf-8").read().splitlines()[-1])["sessionId"])' "$LIMIT_TX" | tr -d '\r')
+AT_FRESH="2026-09-10T00:25:20Z"
+# build_limit_payload <session> <transcript> -> the reader's payload, BUILT by python like build_payload's.
+build_limit_payload() { "$TESTPY" -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"transcript_path":sys.argv[2]}))' "$1" "$2"; }
+# read_limit_record <payload> <clock> [function] — the kit copy's `readLimitRecord` (or the function named) through
+# `require`, under the clock passed and never the host's: its object as JSON, or a string as printed.
+read_limit_record() {
+  node -e 'const [, mod, p, at, fn] = process.argv; const r = require(mod)[fn || "readLimitRecord"](JSON.parse(p), Date.parse(at)); console.log(typeof r === "string" ? r : JSON.stringify(r))' \
+    "$(resolve_native "$HOOK")" "$1" "$2" "${3:-}" 2>&1 | tr -d '\r'
+}
+P_FIX=$(build_limit_payload "$LIMIT_SID" "$LIMIT_TX")
+check_same "81 AC1 the fixture transcript's reset" "$(read_limit_record "$P_FIX" "$AT_FRESH" extractResetUtc)" "2026-09-10T00:26:40Z"
+Q81=$("$TESTPY" -c 'import json,sys; r=json.loads(open(sys.argv[1],encoding="utf-8").read().splitlines()[-1]); print(json.dumps({"session_id":r["sessionId"],"error":"rate_limit","quotaLimits":r["quotaLimits"]}))' "$LIMIT_TX")
+check_same "81 AC2 a payload field with no transcript reads none" "$(read_limit_record "$Q81" "$AT_FRESH" extractResetUtc)" "none"
 printf '{"type":"user","message":{"role":"user","content":"fixture"}}\n' > "$TMP/no-limit.jsonl"
-run_hook "$(build_payload "$F" "{\"transcript_path\":\"$(resolve_native "$TMP/no-limit.jsonl")\"}")"
-check_same "81 AC2 a transcript with no API-error line reads none" "$(read_field "$F" reset)" "none"
+check_same "81 AC2 a transcript with no API-error line reads none" \
+  "$(read_limit_record "$(build_limit_payload "$LIMIT_SID" "$(resolve_native "$TMP/no-limit.jsonl")")" "$AT_FRESH" extractResetUtc)" "none"
+
+# ---- TOOL-dWellOiledMachine-91 AC1-AC5: the record is taken only when it is this session's, its reset still
+# ---- ahead and its timestamp within RESET_RECORD_MAX_AGE_SECONDS of the clock; `limitRecord` says where it sat
+# ---- or that it was refused. RED against 81 S1's reader, which takes the last rejected record with no session,
+# ---- age or reset test and returns no object.
+check_same "91 AC1 a fresh record of this session" "$(read_limit_record "$P_FIX" "$AT_FRESH")" '{"reset":"2026-09-10T00:26:40Z","limitRecord":"last"}'
+check_same "91 AC2 a reset already past is refused" "$(read_limit_record "$P_FIX" "2026-09-10T00:26:41Z")" '{"reset":"none","limitRecord":"stale"}'
+sed 's/1789000000/1789003600/' "$LIMIT_TX" > "$TMP/limit-later-reset.jsonl"
+check_same "91 AC3 a record 301 seconds old is refused, its reset ahead" \
+  "$(read_limit_record "$(build_limit_payload "$LIMIT_SID" "$(resolve_native "$TMP/limit-later-reset.jsonl")")" "2026-09-10T00:30:01Z")" '{"reset":"none","limitRecord":"stale"}'
+check_same "91 AC4 another session's record is refused" \
+  "$(read_limit_record "$(build_limit_payload other-session "$LIMIT_TX")" "$AT_FRESH")" '{"reset":"none","limitRecord":"stale"}'
+{ cat "$LIMIT_TX"; printf '{"type":"user","sessionId":"%s","message":{"role":"user","content":"after"}}\n' "$LIMIT_SID"; } > "$TMP/limit-then-user.jsonl"
+P_LATER=$(build_limit_payload "$LIMIT_SID" "$(resolve_native "$TMP/limit-then-user.jsonl")")
+check_same "91 AC5 a record with a line after it is earlier" "$(read_limit_record "$P_LATER" "$AT_FRESH")" '{"reset":"2026-09-10T00:26:40Z","limitRecord":"earlier"}'
+check_same "91 AC5 extractResetUtc agrees with readLimitRecord" "$(read_limit_record "$P_LATER" "$AT_FRESH" extractResetUtc)" "2026-09-10T00:26:40Z"
+
+# ---- TOOL-dWellOiledMachine-91 AC6: the hook on the fixture, on the real clock, where its reset is past: the
+# ---- line carries `reset=none` and `limit_record=stale`. RED against 81's recorder: a past reset, no key.
+# ---- CLAUDE_PROJECT_DIR is emptied, which the hook reads as unset, so the payload's `cwd` keys the run.
+F=$(build_fixture BUILDING "$SID")
+CLAUDE_PROJECT_DIR= run_hook "$(build_payload "$F" "{\"error\":\"rate_limit\",\"transcript_path\":\"$LIMIT_TX\"}")"
+check_same "91 AC6 the hook's line refuses a past reset" "$(read_field "$F" reset)" "none"
+check_same "91 AC6 the hook's line says the record was stale" "$(read_field "$F" limit_record)" "stale"
 P81=$("$TESTPY" -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"transcript_path":sys.argv[2],"error":"rate_limit","bad-key":1}))' "$SID" "$LIMIT_TX")
 CLAUDE_PROJECT_DIR="$(resolve_native "$F")" run_hook "$P81"
 check_same "81 AC3 payload_keys names the grammar's keys only" "$(read_field "$F" payload_keys)" "error,session_id,transcript_path"
-check_same "81 AC3 four lines" "$(measure_lines "$F")" "4"
+check_same "81 AC3 two lines" "$(measure_lines "$F")" "2"
 
 # ---- S4 / AC13: the fragment registers StopFailure under `*`, and the suite is withheld.
 check_same "S4 fragment event StopFailure" "$(grep -c '"event": "StopFailure"' "$HERE/stall-recorder.fragment.json")" "1"
