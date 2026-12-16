@@ -1887,6 +1887,61 @@ def test_a_shell_read_survives_sighup():
            ("exit 3840", 1)])
 
 
+def test_a_hung_shell_read_names_its_msys_pid():
+    """TOOL-aNamedWedge-2 AC1 to AC4: a read that hangs in its second row's environ or status names that
+    row's msys pid, wedged when the probe of it hangs too and not wedged when the probe answers; a hang
+    in the row's winpid read, before its first printf, names no pid rather than the whole row before."""
+    found, _tried, refusal = scan_bash()
+    if os.name != "nt" or not found:
+        print("  SKIP test_a_hung_shell_read_names_its_msys_pid (Windows with a Git Bash only) %s" % refusal)
+        return
+    seen, want = [], []
+    saved, kept, bound = os.environ.get("BASH_ENV"), owner._SHELL[:], owner.SHELL_BOUND_S
+    with build_scratch_dir() as tmp:
+        os.environ["BASH_ENV"] = rc_file = os.path.join(tmp, "rc.sh")
+        log = os.path.join(tmp, "row2").replace("\\", "/")
+        # The function shadows one builtin in the read's body alone: on row 2 it logs the row's msys pid
+        # and hangs there. The probe's own shell, matched on its `/proc/$1/`, sleeps first or answers.
+        hang = "printf '%s\\n' \"${d#/proc/}\" >'@L@'; /usr/bin/sleep 60"
+        fns = {
+            "environ": "mapfile() { (( ++k == 2 )) && { @H@; }; builtin mapfile \"$@\"; }",
+            "status": "read() { if [[ $* == '-r a b' && $d != \"$l\" ]]; then l=$d; (( ++k == 2 )) && { @H@; }; "
+                      "fi; builtin read \"$@\"; }",
+            "winpid": "read() { [[ $* == '-r w' ]] && (( ++k == 2 )) && { @H@; }; builtin read \"$@\"; }"}
+        try:
+            owner.SHELL_BOUND_S = 3
+            for case, at, probe in (("environ-wedged", "environ", "/usr/bin/sleep 60"),
+                                    ("environ-slow", "environ", ":"),
+                                    ("status-wedged", "status", "/usr/bin/sleep 60"),
+                                    ("before-row", "winpid", ":")):
+                with open(log, "w", encoding="utf-8", newline="\n"):
+                    pass
+                with open(rc_file, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write("case $BASH_EXECUTION_STRING in\n*'/proc/[0-9]'*) k=0 l=\n  %s ;;\n"
+                             "*'/proc/$1/'*) %s ;;\nesac\n"
+                             % (fns[at].replace("@H@", hang).replace("@L@", log), probe))
+                try:
+                    got = "answered %s" % bool(owner.read_msys_identities())
+                except owner.OwnerRefused as exc:
+                    got = "did not answer" + str(exc).partition("did not answer")[2]
+                with open(log, encoding="utf-8") as fh:
+                    pid = fh.read().strip()
+                seen.append((case, got))
+                head = "did not answer within 3s"
+                want.append((case, head if case == "before-row" else (
+                    "%s on msys pid %s, which is wedged: a probe of its status and environ did not answer "
+                    "within 3s either" % (head, pid)) if probe != ":" else (
+                    "%s on msys pid %s, which is not wedged: a probe of its status and environ answered, "
+                    "so the host was slow" % (head, pid))))
+        finally:
+            owner.SHELL_BOUND_S = bound
+            owner._SHELL[:] = kept
+            os.environ.pop("BASH_ENV")
+            if saved is not None:
+                os.environ["BASH_ENV"] = saved
+    check("test_a_hung_shell_read_names_its_msys_pid", seen, want)
+
+
 def test_a_dead_read_resumes_after_its_last_whole_row():
     """Unit 41 AC1 to AC5: a start killed by a hangup in its third row's environ read is resumed after
     that row, which is kept with no environment; with no death one start walks every row, and a death

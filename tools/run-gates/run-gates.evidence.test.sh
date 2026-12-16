@@ -368,7 +368,10 @@ bad=0
 # two helpers every arm routes through -- so it can never drift from the arms the way a hardcoded
 # literal does. That drift is the recorded failure this leg exists for: a suite printed a fixed
 # `PASS (130 assertions)` for its whole life with no counter behind it.
-FLOOR_ASSERTIONS=399
+FLOOR_ASSERTIONS=401
+# RAISED 399 -> 401 by TOOL-aNamedWedge-2 on 2026-12-16: the AC3 loop's `sleep` iteration, its
+# shared assertion and its wall-seconds bound. Counted one per executed `ok … || nope` pair; this pass
+# runs no suite.
 # RAISED 389 -> 399 by TOOL-aLoweredFloor-10 on 2026-12-03, the review's items H2 and M7: P5's fallback
 # control, N1's three, N2's one, N3's one, N4's three and N5's one. Counted one per executed
 # `ok … || nope` pair; this pass runs no suite.
@@ -1264,13 +1267,18 @@ cn_v0=$(grep '^gates ' "$REC_OUT")
 [ "$(grep -c . "$REC_GD/gate-ledger.tsv" 2>/dev/null)" = 2 ] && [ -z "$(awk -F'\t' 'NF != 9' "$REC_GD/gate-ledger.tsv" 2>/dev/null)" ] \
   && ok "AC6 every gate-ledger row stays nine fields, so no key absorbed the eighth" \
   || { nope "AC6 the ledger lost its nine-field shape"; cat -A "$REC_GD/gate-ledger.tsv" 2>/dev/null | sed 's/^/      /'; }
-mkdir -p "$tmp/ps-fail" "$tmp/ps-nocol" "$tmp/ps-noself"
+mkdir -p "$tmp/ps-fail" "$tmp/ps-nocol" "$tmp/ps-noself" "$tmp/ps-sleep"
 printf '#!/bin/sh\nexit 1\n' > "$tmp/ps-fail/ps"
+# TOOL-aNamedWedge-2: a `ps -ef` that never answers, its `sleep` child holding the descriptor the way a
+# killed `ps`'s child does. Every pid it starts is logged, and killed after the run.
+printf '#!/bin/sh\ncase "$1" in -ef) sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" > "$tmp/ps-sleep/ps"
 printf '#!/bin/sh\necho "  UID  TTY  STIME COMMAND"\necho "  u    ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-nocol/ps"
 printf '#!/bin/sh\necho "  UID   PID  PPID  TTY  STIME COMMAND"\necho "  u       7     1  ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-noself/ps"
-chmod +x "$tmp/ps-fail/ps" "$tmp/ps-nocol/ps" "$tmp/ps-noself/ps"
-for cn_s in fail nocol noself; do
+chmod +x "$tmp/ps-fail/ps" "$tmp/ps-nocol/ps" "$tmp/ps-noself/ps" "$tmp/ps-sleep/ps"
+for cn_s in fail nocol noself sleep; do
+  cn_t0=$(date +%s)
   rc=$(rec_run GATE_FULL=1 PATH="$cn_pd/ps-$cn_s:$PATH")
+  cn_took=$(( $(date +%s) - cn_t0 ))
   d=$(rec_dir)
   cn_rows=$(awk -F'\t' '{ print $8 }' "$d"/*.leg 2>/dev/null | sort -u | tr '\n' ' ')
   [ "$cn_rows" = "unknown " ] && [ "$(grep '^gates ' "$REC_OUT")" = "$cn_v0" ] \
@@ -1280,6 +1288,12 @@ for cn_s in fail nocol noself; do
     [ "$(cut -f2 "$d/census" 2>/dev/null | sort -u)" = unknown ] && [ "$(grep -c 'run-gates: NOTE.*census' "$REC_OUT")" = 1 ] \
       && ok "AC3 every census line reads unknown, and stderr carries one NOTE naming the census" \
       || { nope "AC3 the census lines or the NOTE are wrong under a failing ps"; sed 's/^/      /' "$d/census" "$REC_OUT" 2>/dev/null; }
+  fi
+  if [ "$cn_s" = sleep ]; then
+    [ "$cn_took" -lt 120 ] \
+      && ok "AC3 with a ps that never answers, the run took ${cn_took}s, under 120, so the census's bound held it" \
+      || nope "AC3 with a ps that never answers the run took ${cn_took}s, so the census's ps held the bar"
+    kill $(cat "$tmp/ps-sleep.pids" 2>/dev/null) 2>/dev/null
   fi
 done
 rec_done
