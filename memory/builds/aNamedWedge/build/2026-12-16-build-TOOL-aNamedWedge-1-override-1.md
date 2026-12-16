@@ -1,6 +1,6 @@
-# TOOL-aNamedWedge-3 override 1 — practice.tools set aside by the owner
+# TOOL-aNamedWedge-1 override 1 — practice.tools set aside by the owner
 
-**Serves:** override TOOL-aNamedWedge-3
+**Serves:** override TOOL-aNamedWedge-1
 
 - **Rule:** practice.tools
 - **Words:** of course you can, do it

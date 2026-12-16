@@ -12,7 +12,7 @@ BASE's `owner.py` was observed by the unit's builder.
 - AC2 — the same `ARM` run passed its environ-slow case, which asserts `which is not wedged`.
 - AC3 — the same `ARM` run passed its status-wedged case, which asserts row 2's pid is named wedged.
 - AC4 — the same `ARM` run passed its before-row case, which asserts `did not answer within 3s` and no `msys pid`.
-- AC5 — the extracted-function probe with `STUB=sleep` printed `<epoch>^Iunknown^I$`, `rc=0 took=10s`, and `census.ps` at 0 bytes.
+- AC5 — the extracted-function probe with `STUB=sleep` printed `<epoch>^Iunknown^I$`, `rc=0 took=10s`, and `census.ps` at 0 bytes. (DERIVED)
 - AC6 — the extracted-function probe with `STUB=real` printed `<epoch>^I0^I$`, a number in the second field, `rc=0 took=1s`.
 - AC7 — `grep -n "wedged" help/process-cleanup.md` printed line 101, the BLIND row's sentence, and `grep -n "census.ps" tools/run-gates/README.md` printed line 1038.
 - AC8 — the `process-monitor census selftest` row reads 65, and its note names `test_a_hung_shell_read_names_its_msys_pid`, this unit's arm.

@@ -72,7 +72,7 @@ Not supplied, optional: `input:code`.
 
 <!-- gov:fact key=cmd:379a5c6efebc:18b28c8fbb88 class=claimed -->
 
-Frame the gov-builder second fix pass for TOOL-aNamedWedge-2 from the refix brief memory/builds/aNamedWedge/prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-refix-brief.md: the re-review's confirmed F2 (the V3 sleep arm cannot fail, since the ps-sleep stub writes nothing) and the live spawn-idiom red (17 cat-file sites against a registered 15, both new ones in the V3 arm). The sleep arm is observed red with run-gates.sh:4938 removed and green on HEAD, and the brief's spawn-idiom command exits 0; commit on this branch, staging by name only. Do not run tools/codebase-map/reuse_lookup.py.
+Frame the gov-builder second fix pass for TOOL-aNamedWedge-2 from the refix brief memory/builds/aNamedWedge/prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-refix-brief.md: the re-review's confirmed F2 (the V3 sleep arm cannot fail, since the ps-sleep stub writes nothing) and the live spawn-idiom red (17 cat-file sites against a registered 15, both new ones in the V3 arm). The sleep arm is observed red with tools/run-gates/run-gates.sh@b3c358a1:4938 removed and green on HEAD, and the brief's spawn-idiom command exits 0; commit on this branch, staging by name only. Do not run tools/codebase-map/reuse_lookup.py.
 
 ### input:work-order
 

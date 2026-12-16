@@ -1,6 +1,7 @@
 # Brief — aNamedWedge: gate the awk -v listing class, and name the wedged pid
 
 **Serves:** research TOOL-aNamedWedge-1 TOOL-aNamedWedge-2
+**Caused-by:** TOOL-aNamedWedge-1
 
 ## The prompt
 
@@ -16,7 +17,7 @@ Close the two kit gaps the node-a wedge of 2026-12-15 exposed: a shell-hygiene c
 2. TOOL-aNamedWedge-2: `owner.py`'s `MSYS_BODY` prints `r␟pid␟winpid␟ppid␟sid` before the `status` read; `run_shell` keeps a timed-out read's partial stdout; `read_msys_identities` on a timeout takes the in-flight row's pid, runs a bounded per-pid probe of that pid's `status` and `environ`, and raises a refusal naming it (wedged when the probe also times out, a slow host when it answers). The read stays blind. `run-gates.sh`'s `measure_foreign` writes `timeout -k 1s <bound> ps -ef` to a file under the run's scratch where `CEILINGS_LIVE=1`, reads the file, and records `unknown` on any non-zero exit.
 
 ### Acceptance
-1. `sh_hygiene.py --selftest` holds a planted `x=$(git ls-files)` + `awk -v t="$x"` that reds, its `grep -c` twin and a comment spelling that do not; the live spawn-idiom leg reds on `tools/check-dead-paths.sh:150` with the port reverted and is green with it.
+1. `sh_hygiene.py --selftest` holds a planted `x=$(git ls-files)` + `awk -v t="$x"` that reds, its `grep -c` twin and a comment spelling that do not; the live spawn-idiom leg reds on `tools/check-dead-paths.sh@c532a99a:150` with the port reverted and is green with it.
 2. A `selftest.py` test whose `BASH_ENV` rc hangs the Nth row's `mapfile` sees a refusal naming that row's msys pid, as wedged when the probe hangs too and as not wedged when it answers; seen red against the unchanged `owner.py`. The `run-gates.evidence.test.sh` AC3 loop gains a sleeping `ps` stub whose legs read `unknown` with the run ended inside its bound; an extracted `measure_foreign` hangs unchanged and returns `unknown` changed.
 
 ### Gates
@@ -33,7 +34,7 @@ The `--spawn-idioms` banned-class seam (`SPAWN_CLASSES`/`SPAWN_BANNED`/`SPAWN_RE
 
 ## Drawn from the session
 
-> on the PRODUCT population (no `*.test.sh`, no `memory/`) the predicate leaves exactly one site, `tools/check-dead-paths.sh:150`; 464 awk-line `-v …=$` sites in 51 tracked shell files; the other hits are `pass-tree.test.sh:149` (a pathspec-narrowed fixture), `run-gates.test.sh:3139` (one line) and `unattended.sh:3317` (a `grep -c` scalar)
+> on the PRODUCT population (no `*.test.sh`, no `memory/`) the predicate leaves exactly one site, `tools/check-dead-paths.sh@c532a99a:150`; 464 awk-line `-v …=$` sites in 51 tracked shell files; the other hits are `tools/unattended/pass-tree.test.sh@fb7f8de7:149` (a pathspec-narrowed fixture), `tools/run-gates/run-gates.test.sh@f010fc0e:3139` (one line) and `tools/unattended/unattended.sh@2995a89a:3317` (a `grep -c` scalar)
 — agent, 2026-12-16 kickoff survey at BASE cbfe5ed8
 
 ## Owner confirmation

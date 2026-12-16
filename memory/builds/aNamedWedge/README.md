@@ -63,7 +63,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-16-prompt-TOOL-aNamedWedge-2-refix-brief.md`, `2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md` and 52 more under prompts/ |
 | reviews | `2026-12-16-review-TOOL-aNamedWedge-1-closing-diff.md` (CLEAN WITH FIXES) |
-| override | `2026-12-16-build-TOOL-aNamedWedge-3-override-1.md` |
+| override | `2026-12-16-build-TOOL-aNamedWedge-1-override-1.md` |
 | logs | `2026-12-16-build-TOOL-aNamedWedge-2-1-acceptance-ledger.md`, `2026-12-16-build-TOOL-aNamedWedge-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 2 open |
 | card ref | `refs/gov/builds/aNamedWedge/card` |

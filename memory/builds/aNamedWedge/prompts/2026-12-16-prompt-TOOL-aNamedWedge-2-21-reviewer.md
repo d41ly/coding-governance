@@ -111,7 +111,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Re-review the two fix passes in the input:diff range (BUILD-METHOD M8) through the 'correctness' lens of tools/workflows/lenses.toml (diff-review preset) alone. For each confirmed finding, judge whether its fix closes it and whether the fix adds a new defect. Cite each finding as <path>@<sha8>:<line> at 53522fe5.
+Re-review the two fix passes in the input:diff range (`doc.build-method#m8-closing-the-build`) through the 'correctness' lens of tools/workflows/lenses.toml (diff-review preset) alone. For each confirmed finding, judge whether its fix closes it and whether the fix adds a new defect. Cite each finding as <path>@<sha8>:<line> at 53522fe5.
 
 Framed by: memory/builds/aNamedWedge/prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-20-prompt-writer.md task-sha=c2d0b7c2ccf1
 

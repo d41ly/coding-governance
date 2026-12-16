@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-16-build-TOOL-aNamedWedge-1-1-acceptance-ledger.md](../build/2026-12-16-build-TOOL-aNamedWedge-1-1-acceptance-ledger.md) | journal | — |
+| [2026-12-16-build-TOOL-aNamedWedge-1-override-1.md](../build/2026-12-16-build-TOOL-aNamedWedge-1-override-1.md) | override | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-1-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-10-skeptic.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-10-skeptic.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-11-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-11-prompt-writer.md) | log | — |
@@ -95,8 +96,8 @@ heredoc's body is data in the survey as it will be in the scan.
 
 | Population | awk `-v` options whose value opens with `$` | Sites |
 |---|---|---|
-| The leg's product population, `. :!*.test.sh :!memory/` | 235 in 25 files | 1 |
-| Every tracked shell source | 328 in 55 files | 2 |
+| The leg's product population, `. :!*.test.sh :!memory/` | 235 in 25 files | 1 (DERIVED) |
+| Every tracked shell source | 328 in 55 files | 2 (DERIVED) |
 
 - The one product site is `tools/check-dead-paths.sh@c532a99a:150`, `awk -v tracked="$tracked"`.
   Its value is bound at `tools/check-dead-paths.sh@c532a99a:120` by `tracked=$(git ls-files)`.
@@ -109,7 +110,7 @@ heredoc's body is data in the survey as it will be in the scan.
 - The brief's other product hit, `tools/unattended/unattended.sh@2995a89a:3317`, hands awk
   `-v n="$n"`. Its `n` is bound by an arithmetic expansion, which no `$(…)` binding matches, so it
   is no entry under this design.
-- The brief's figure of 464 sites in 51 files counted a wider spelling, and it did not reproduce.
+- The brief's figure of 464 sites in 51 files counted a wider spelling, and it did not reproduce. (DERIVED)
   The figures in this table are the ones this spec pins.
 - The ported blob of `03db9e950` scans to zero entries under the prototype.
 
@@ -235,7 +236,7 @@ None of them is on the kickoff manifest's `watch:` line in `memory/guides/SESSIO
 - security — N/A: a read-only lint over tracked source, with no write path and no input beyond the
   tracked files it already reads.
 - perf / scale — One bindings pass per file and three regexes per line, beside passes the mode
-  already makes; the leg's 300 s ceiling is unchanged. The port is itself the perf fix: the dead-path
+  already makes; the leg's 300 s ceiling is unchanged. The port is itself the perf fix: the dead-path (PINNED)
   leg stops spawning awk with a 1.59 MB argument.
 - error / empty / loading states — An empty product population still refuses with 2 through the
   existing check. A file with no awk, or no listing binding, yields no entry.
@@ -275,7 +276,7 @@ None of them is on the kickoff manifest's `watch:` line in `memory/guides/SESSIO
   the comment rule, the inline form or the braced form breaks, which flips its row.
 - **AC2** — When `python3 tools/gate-lint/sh_hygiene.py --spawn-idioms memory/project/spawn-idiom-sites.txt . ':!*.test.sh' ':!memory/'`
   runs with `tools/check-dead-paths.sh` restored to base `cbfe5ed8`'s blob, it exits 1 and prints a
-  finding row containing `check-dead-paths.sh:150: [awk-listing]`. With the port in place it exits 0, and its
+  finding row containing `tools/check-dead-paths.sh@c532a99a:150: [awk-listing]`. With the port in place it exits 0, and its
   population row reads `[BANNED] awk-listing` with 0 sites.
   Red when: the class misses the `$tracked` binding, or the leg's population stops reaching
   `tools/check-dead-paths.sh`.

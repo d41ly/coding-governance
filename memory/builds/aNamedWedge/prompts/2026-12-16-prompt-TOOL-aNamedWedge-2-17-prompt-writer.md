@@ -72,7 +72,7 @@ Not supplied, optional: `input:code`.
 
 <!-- gov:fact key=cmd:379a5c6efebc:fd88bda4a247 class=claimed -->
 
-Frame the gov-builder fix pass for TOOL-aNamedWedge-2 from the fix brief memory/builds/aNamedWedge/prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md: the closing review's confirmed S1 (measure_legs.py's parity harness runs measure_foreign with WORK unset), V2 (the selftest arm never checks the pid handed to MSYS_PROBE) and V3 (no persisted arm checks census.ps truncation). V2's assertion is observed red against a tail[2] mutant and V3's arm red with run-gates.sh:4959 removed, each green on HEAD; commit the pass on this branch. Held suites stay owed to the main loop, which runs measure-legs selftest.
+Frame the gov-builder fix pass for TOOL-aNamedWedge-2 from the fix brief memory/builds/aNamedWedge/prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md: the closing review's confirmed S1 (measure_legs.py's parity harness runs measure_foreign with WORK unset), V2 (the selftest arm never checks the pid handed to MSYS_PROBE) and V3 (no persisted arm checks census.ps truncation). V2's assertion is observed red against a tail[2] mutant and V3's arm red with tools/run-gates/run-gates.sh@b3c358a1:4959 removed, each green on HEAD; commit the pass on this branch. Held suites stay owed to the main loop, which runs measure-legs selftest.
 
 ### input:work-order
 

@@ -1,6 +1,7 @@
 # Brief — aNamedWedge: TOOL-aNamedWedge-2 second fix pass over the re-review's F2 and the spawn-idiom red
 
 **Serves:** research TOOL-aNamedWedge-2
+**Caused-by:** TOOL-aNamedWedge-2
 
 ## The prompt
 
@@ -19,7 +20,7 @@ Make the V3 sleep arm able to fail, and bring `run-gates.evidence.test.sh` back 
 ### Items
 
 1. F2 · `tools/run-gates/run-gates.evidence.test.sh@53522fe5:1274` and `:1429-1439` — the `ps-sleep` stub writes
-   nothing to stdout, so `census.ps` is empty whether or not `run-gates.sh:4938` (`: > "$snap"`) runs on the unknown
+   nothing to stdout, so `census.ps` is empty whether or not `tools/run-gates/run-gates.sh@b3c358a1:4938` (`: > "$snap"`) runs on the unknown
    path; the sleep arm passes with :4938 deleted. Have the stub print a `ps -ef` header and one line before it hangs
    (check the AC3 arms that share the stub still hold), then observe the V3 sleep arm red with :4938 removed and
    green on HEAD.
@@ -31,7 +32,7 @@ Make the V3 sleep arm able to fail, and bring `run-gates.evidence.test.sh` back 
 
 ### Acceptance
 
-The V3 sleep arm is red with `run-gates.sh:4938` removed and green on HEAD; the AC3 sleep-stub arms still pass; the
+The V3 sleep arm is red with `tools/run-gates/run-gates.sh@b3c358a1:4938` removed and green on HEAD; the AC3 sleep-stub arms still pass; the
 spawn-idiom command above exits 0.
 
 ### Gates

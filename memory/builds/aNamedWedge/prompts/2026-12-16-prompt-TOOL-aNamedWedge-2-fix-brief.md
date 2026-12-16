@@ -1,6 +1,7 @@
 # Brief — aNamedWedge: TOOL-aNamedWedge-2 fix pass over the closing review's S1, V2 and V3
 
 **Serves:** research TOOL-aNamedWedge-2
+**Caused-by:** TOOL-aNamedWedge-2
 
 ## The prompt
 
@@ -31,13 +32,13 @@ truncation a persisted check each.
 3. V3 (medium) · `tools/run-gates/run-gates.sh@be2454bc:4959` and `:4938` — the builtin truncation of
    `$WORK/census.ps` (spec-2 §5's security control) has no persisted arm. Add an evidence arm in the style of the
    sliced `derive_foreign` arm in `tools/run-gates/run-gates.evidence.test.sh`: slice `measure_foreign`, run it with
-   real `ps` and with the sleeping stub, and assert after each call that `census.ps` exists and is 0 bytes. Raise
+   real `ps` and with the sleeping stub, and assert after each call that `census.ps` exists and is 0 bytes. Raise (DERIVED)
    `FLOOR_ASSERTIONS` by the assertions added.
 
 ### Acceptance
 
-V2's assertion is observed red against a `tail[2]` mutant of `owner.py:636` and green on HEAD; V3's arm is observed red
-with `run-gates.sh:4959` removed and green on HEAD; S1's harness, run as its leg runs it, writes no `census.ps`
+V2's assertion is observed red against a `tail[2]` mutant of `tools/process-monitor/owner.py@3d9ced7d:636` and green on HEAD; V3's arm is observed red
+with `tools/run-gates/run-gates.sh@b3c358a1:4959` removed and green on HEAD; S1's harness, run as its leg runs it, writes no `census.ps`
 outside its temp and its parity check still holds.
 
 ### Gates

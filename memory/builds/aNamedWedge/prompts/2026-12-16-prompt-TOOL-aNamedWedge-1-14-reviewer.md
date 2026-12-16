@@ -111,7 +111,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Re-review the third fix pass of `TOOL-aNamedWedge-1` for BUILD-METHOD M8. This is the final re-review. The diff is `input:diff`, and the change is in `tools/gate-lint/sh_hygiene.py`. Use only one lens: `correctness`, from `tools/workflows/lenses.toml` (diff-review preset). For each member of the population, say whether it is closed, and report any NEW defect the pass introduced. A false red on a real scalar spelling matters most. Read polarity as `brief:goal` states it.
+Re-review the third fix pass of `TOOL-aNamedWedge-1` for `doc.build-method#m8-closing-the-build`. This is the final re-review. The diff is `input:diff`, and the change is in `tools/gate-lint/sh_hygiene.py`. Use only one lens: `correctness`, from `tools/workflows/lenses.toml` (diff-review preset). For each member of the population, say whether it is closed, and report any NEW defect the pass introduced. A false red on a real scalar spelling matters most. Read polarity as `brief:goal` states it.
 
 Framed by: memory/builds/aNamedWedge/prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-13-prompt-writer.md task-sha=69644cb1e3f8
 

@@ -171,7 +171,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 ### framing:added
 
-V2's assertion is red against a tail[2] mutant and green on HEAD. V3's arm is red when run-gates.sh:4959 is removed and green on HEAD. The held suites, including measure-legs selftest, stay owed to the main loop, which runs them.
+V2's assertion is red against a tail[2] mutant and green on HEAD. V3's arm is red when tools/run-gates/run-gates.sh@b3c358a1:4959 is removed and green on HEAD. The held suites, including measure-legs selftest, stay owed to the main loop, which runs them.
 
 ### framing:no-stop
 

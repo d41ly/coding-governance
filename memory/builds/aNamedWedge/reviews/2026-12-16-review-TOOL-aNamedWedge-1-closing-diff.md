@@ -104,7 +104,7 @@ C1 had no grade from its finder. The fix brief carries it as medium.
   F2: the arm `53522fe5c` added for the unknown path, at `tools/run-gates/run-gates.evidence.test.sh@53522fe5:1429-1439`, used a `ps-sleep` stub that wrote nothing. So `census.ps` read empty whether or not :4938 ran.
 - **Consequence:** deleting either truncation kept the bar green. Credential-bearing process lines could then stay on disk unseen.
   The vacuous arm was also counted in `FLOOR_ASSERTIONS` (401 -> 403).
-- **Fix:** `53522fe5c` added the sliced `measure_foreign` evidence arm, which asserts `census.ps` is present and 0 bytes after each call.
+- **Fix:** `53522fe5c` added the sliced `measure_foreign` evidence arm, which asserts `census.ps` is present and 0 bytes after each call. (DERIVED)
   `ab43c0e61` has the stub print a `ps -ef` header and one row before it hangs, so the sleep arm goes red with :4938 removed.
 - **Commits:** `53522fe5c`, `ab43c0e61`.
 - **Gate:** `run-gates evidence`.
@@ -113,7 +113,7 @@ C1 had no grade from its finder. The fix brief carries it as medium.
 
 - **What and where:** `AWK_SCALAR`'s lazy word walk in `tools/gate-lint/sh_hygiene.py@53522fe5:1015-1017`, which was still partial at `ab43c0e6:1017,1019`. It stepped over `-n`, `-c`, `--lines` or `--bytes` as a plain word, so the `-1` after it matched the scalar flag.
 - **Consequence:** `head -n -1`, `head -c -1`, `head --lines -1`, `head --bytes -1` and `git log -n -1` all pass through all but the last line or byte, or set no limit. Each read as a scalar reduction.
-  A whole listing piped through any of them to `awk -v` graded as a near miss, which is a false green in a BANNED class. The tree has such spellings at `tools/unattended/check-brief-recorded.test.sh:717` and `tools/unattended/unattended.test.sh:18778`.
+  A whole listing piped through any of them to `awk -v` graded as a near miss, which is a false green in a BANNED class. The tree has such spellings at `tools/unattended/check-brief-recorded.test.sh@1b0790ee:717` and `tools/unattended/unattended.test.sh@693ba46a:18778`.
 - **Fix:** `d443a37d5` made the walk refuse `-n`, `-c` and `--max-count` and added the `head -n -1` site row.
   `a77bfc7ec` gave head its own walk, which refuses `-n`, `-c`, `--lines` and `--bytes`. `head --lines 1` and `head --lines=1` joined head's scalar set.
 - **Commits:** `d443a37d5`, `a77bfc7ec`.

@@ -111,7 +111,7 @@ Not supplied, optional: `input:spec`, `input:code`.
 
 ### framing:job
 
-Re-review (BUILD-METHOD M8) the two second fix passes in the range under `input:diff`, through one lens only: the 'correctness' lens of tools/workflows/lenses.toml (diff-review preset). For each population member, decide whether the fix closes its defect and whether it adds a new one.
+Re-review (`doc.build-method#m8-closing-the-build`) the two second fix passes in the range under `input:diff`, through one lens only: the 'correctness' lens of tools/workflows/lenses.toml (diff-review preset). For each population member, decide whether the fix closes its defect and whether it adds a new one.
 
 Framed by: memory/builds/aNamedWedge/prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-26-prompt-writer.md task-sha=cbaf06a73e48
 

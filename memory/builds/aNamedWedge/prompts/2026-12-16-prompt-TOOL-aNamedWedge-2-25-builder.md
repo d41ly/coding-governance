@@ -167,7 +167,7 @@ Per member of the population, in its order, one row: `<member id> · <evidence o
 
 ### framing:added
 
-Acceptance has three parts: the V3 sleep arm is red with run-gates.sh:4938 removed and green on HEAD, the AC3 sleep-stub arms still pass, and the brief's spawn-idiom command exits 0. Each of these is observed by a gate or a suite, so name each one in your return as owed to the close, and do not remove :4938 yourself. Commit on this branch and stage by name only. Do not run tools/codebase-map/reuse_lookup.py.
+Acceptance has three parts: the V3 sleep arm is red with tools/run-gates/run-gates.sh@b3c358a1:4938 removed and green on HEAD, the AC3 sleep-stub arms still pass, and the brief's spawn-idiom command exits 0. Each of these is observed by a gate or a suite, so name each one in your return as owed to the close, and do not remove :4938 yourself. Commit on this branch and stage by name only. Do not run tools/codebase-map/reuse_lookup.py.
 
 ### framing:no-stop
 

@@ -69,7 +69,7 @@ TOOL-dLinkedLibrary-131.
   `test_a_hung_shell_read_names_its_msys_pid`, and the run-gates evidence suite's AC3 loop gains a
   sleeping `ps` stub. Observed by AC1, AC2, AC3, AC4 and AC5.
 - **S6** — `help/process-cleanup.md` names the wedged-pid reason, and `tools/run-gates/README.md`
-  names the census's 10 s bound and its `census.ps` file. Observed by AC7.
+  names the census's 10 s bound and its `census.ps` file. Observed by AC7. (PINNED)
 - **S7** — The `process-monitor census selftest` row of `tools/run-gates/selftest-budgets.txt` is
   re-declared for the new arm's cost. Observed by AC8.
 
@@ -183,7 +183,7 @@ from "Two spawns" to three where ceilings are live.
 
 **The bound is 10 s, DERIVED.** A `ps -ef` walk is recorded at 0.4 to 3.2 s
 (`tools/run-gates/run-gates.sh@4b3a3a20:1377`), and the capability probe on the `timeout -k` binary
-already runs at 10 s (`tools/run-gates/run-gates.sh@4b3a3a20:1115`). A false `unknown` costs one
+already runs at 10 s (`tools/run-gates/run-gates.sh@4b3a3a20:1115`). A false `unknown` costs one (PINNED)
 sample that derive-ceilings sets aside and moves no verdict, while a long bound holds the bar's first
 dispatch for its whole length.
 
@@ -195,7 +195,7 @@ dispatch for its whole length.
 acts in the read's body alone, matched on `*'/proc/[0-9]'*` as today
 (`tools/process-monitor/selftest.py@88271f63:1918`). In that body it shadows a builtin, logs row 2's
 `${d#/proc/}` to a file, and runs `/usr/bin/sleep 60` there. For the probe it matches `*'/proc/$1/'*`
-and either sleeps 60 s first or does nothing. Four cases, one `check`:
+and either sleeps 60 s first or does nothing. Four cases, one `check`: (PINNED)
 
 | Case | Row 2 hangs in | Probe | Want in the refusal |
 |---|---|---|---|
@@ -247,7 +247,7 @@ s=$SECONDS; WORK=$d CENSUS_TOKENS=$d/tokens CEILINGS_LIVE=1 PATH="$d/bin:$PATH" 
 - **Naming the last whole row's pid.** `extract_msys_rows` returns that pid for the hangup resume.
   It is the wrong pid when the hang sits before the in-flight row's first `printf`, so the before-row
   case pins that no pid is named there.
-- **Splitting this unit in two, owner.py and the census.** BUILD-METHOD M2 asks one mechanism per
+- **Splitting this unit in two, owner.py and the census.** `doc.build-method#m2-the-spec-set-decompose-detect-classify-act` asks one mechanism per
   spec so a closing diff can tell which half a finding lands on. The brief's owner-confirmed roster
   names one unit for both. The halves write disjoint files, S1 to S3 under
   `tools/process-monitor/` and S4 under `tools/run-gates/`, so a finding still lands on one half.
@@ -272,15 +272,15 @@ s=$SECONDS; WORK=$d CENSUS_TOKENS=$d/tokens CEILINGS_LIVE=1 PATH="$d/bin:$PATH" 
   command line. It is written under `$WORK`, the runner's private `mktemp -d`, truncated by a builtin
   after each read, and removed with `$WORK` at cleanup. The census line still writes pid and token
   only. `MSYS_PROBE` prints nothing, and the refusal names a pid alone.
-- perf / scale — One `timeout` spawn per census sample, at a 60 s period by default. The owner read
-  costs up to one more `SHELL_BOUND_S` (20 s) only on a read that already timed out.
+- perf / scale — One `timeout` spawn per census sample, at a 60 s period by default. The owner read (PINNED)
+  costs up to one more `SHELL_BOUND_S` (20 s) only on a read that already timed out. (PINNED)
 - error / empty / loading states — A probe of a pid that has gone exits non-zero and reads as not
   wedged. A missing `$WORK` fails the redirect and records `unknown`. With no row in flight the
   refusal text is today's.
 - observability — The new refusal reaches `owner: BLIND — git-bash: …` on stderr and the watcher's
   BLIND reasons. The census keeps its `unknown` fields and its one NOTE.
 - risks — An edit to `run-gates.sh` makes every red read OWN under attribution (the brief's
-  Limitations). The 10 s bound can read a slow `ps` as `unknown`; that sample is set aside.
+  Limitations). The 10 s bound can read a slow `ps` as `unknown`; that sample is set aside. (PINNED)
 - testing — AC1 to AC8, and the two arms on the `New arm:` lines of §7.
 - migration — N/A — no stored data changes, and a whole row's bytes are unchanged.
 - user docs — S6: one sentence in `help/process-cleanup.md` and one in the census paragraph of
@@ -298,7 +298,7 @@ python -c "import sys; sys.path.insert(0, 'tools/process-monitor'); import selft
   `msys pid <N>, which is wedged`, where `<N>` is the pid the rc logged for row 2.
   Red when: `owner.py` is the BASE blob, checked out by `git checkout cbfe5ed8 -- tools/process-monitor/owner.py`;
   the refusal names no pid.
-  cost: about 20 s for the whole arm.
+  cost: about 20 s for the whole arm. (PINNED)
   fixture: the BASH_ENV rc the arm writes; it needs Windows and a Git Bash, and SKIPs elsewhere.
 - **AC2** — When `ARM` runs, its environ-slow case reads `msys pid <N>, which is not wedged`.
   Red when: the probe's outcome is not read, so every in-flight pid reads wedged.
@@ -308,7 +308,7 @@ python -c "import sys; sys.path.insert(0, 'tools/process-monitor'); import selft
 - **AC4** — When `ARM` runs, its before-row case reads `did not answer within 3s` and no `msys pid`.
   Red when: the in-flight pid falls back to the last whole row, naming row 1's pid.
 - **AC5** — When the §4 extracted-function probe runs with `STUB=sleep`, it prints one
-  `<epoch>^Iunknown^I$` line, `rc=0` and `took=` under 15 s, and `census.ps` is empty.
+  `<epoch>^Iunknown^I$` line, `rc=0` and `took=` under 15 s, and `census.ps` is empty. (PINNED)
   Red when: `measure_foreign` is BASE's, reading `ps -ef` through a pipe; the outer `timeout 30`
   fires and it prints `rc=124`.
   figure: 15 s is the 10 s bound plus margin, PINNED.
@@ -329,7 +329,7 @@ python -c "import sys; sys.path.insert(0, 'tools/process-monitor'); import selft
 `process-monitor census selftest` · `run-gates evidence` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `memory hygiene`
 
 New arm: tools/process-monitor/selftest.py · covers AC1 AC2 AC3 AC4 · the BASE owner.py, which names no pid · none
-New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC5 · the BASE measure_foreign, whose run outlives 120 s · FLOOR_ASSERTIONS 399 to 401
+New arm: tools/run-gates/run-gates.evidence.test.sh · covers AC5 · the BASE measure_foreign, whose run outlives 120 s · FLOOR_ASSERTIONS 399 to 401 (PINNED)
 
 What the new checks do not check:
 
@@ -338,7 +338,7 @@ What the new checks do not check:
   Bash, and a SKIP is not coverage. It does not check a hang in the glob or the `find`, which name no
   row, nor that a "not wedged" pid is healthy beyond answering one probe.
 - The evidence arm runs only where `timeout -k` runs. With `CEILINGS_LIVE=0` the stub holds the run
-  for its 300 s. It checks the runner's first sample alone, not a sampler tick, and none of the
+  for its 300 s. It checks the runner's first sample alone, not a sampler tick, and none of the (PINNED)
   other `ps` sites. It asserts a wall bound, not that `timeout` killed the stub.
 - The extracted-function probe grades a copy of the function, not its call sites in `arm_census`.
 
