@@ -88,6 +88,7 @@
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-flake-2.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-flake-2.md) | flake | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-flake-3.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-flake-3.md) | flake | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-flake-4.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-flake-4.md) | flake | — |
+| [2026-12-16-build-TOOL-dLinkedLibrary-1-flake-5.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-flake-5.md) | flake | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-10.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-10.md) | leg-tail | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-11.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-11.md) | leg-tail | — |
 | [2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-12.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-leg-tail-12.md) | leg-tail | — |
