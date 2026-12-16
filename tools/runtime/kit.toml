@@ -38,6 +38,9 @@ role = "project-owned"
 include = [
   "fixtures/conformance/claude-code-2.1.332/bare/case.toml",
   "fixtures/conformance/claude-code-2.1.332/bare/result.json",
+  "fixtures/conformance/claude-code-2.1.332/browser/case.toml",
+  "fixtures/conformance/claude-code-2.1.332/browser/result.json",
+  "fixtures/conformance/claude-code-2.1.332/browser/stream.jsonl",
   "fixtures/conformance/claude-code-2.1.332/credential-api-key/case.toml",
   "fixtures/conformance/claude-code-2.1.332/credential-api-key/result.json",
   "fixtures/conformance/claude-code-2.1.332/credential-none/case.toml",
@@ -119,6 +122,10 @@ include = [
   "fixtures/spike/repo/capture.py",
   "fixtures/spike/repo/spike.workflow.js",
   "fixtures/stall/limit-transcript.jsonl",
+  "fixtures/visual/page/app.js",
+  "fixtures/visual/page/index.html",
+  "fixtures/visual/recorded.json",
+  "fixtures/visual/replay-driver.js",
 ]
 role = "project-owned"
 

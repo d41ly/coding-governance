@@ -2583,3 +2583,49 @@ from git alone. `python mirror.py --check-readers` reds any other file that read
 `missing` or `extra` per ref and commit or per record path, and exits 1 on any difference. `python mirror.py
 rebuild` empties the store and sends the whole feed again. To see each acceptance case run, use
 `python mirror.py --fixture` from the runtime kit's folder.
+
+## Visual capture: the `visual.capture` command and the `browser` row
+
+A page you build can be checked in a browser by a command whose result a re-run repeats, instead of a look
+recorded as prose. The `visual.capture` command serves the tree of one commit, opens each page at each viewport
+in a headless browser, and returns what it saw: a screenshot, the console and the answer of each probe you name.
+
+```
+python visual_capture.py run --sha <sha> --root <repo> --page <path> --viewport 1440x900 --viewport 375x812 \
+    --probe "fits=document.documentElement.scrollWidth <= window.innerWidth"
+```
+
+It extracts the tree at `<sha>` with `git archive` into a scratch folder, so your working tree and its
+uncommitted edits are never what is served, and serves it on `127.0.0.1` only. Each page's address carries
+`?v=<first 8 of the sha>` and the browser's cache is off, so a page regenerated between two runs is never read
+stale. A probe is a JavaScript expression evaluated in the page; it passes when it returns `true`.
+
+It prints one JSON object: the commit, the browser and its version, and per page and viewport the screenshot's
+hash, the console entries with their level, each probe's value and the scan verdict. Its exit codes:
+
+- `0`: every probe returned `true` and no console entry is an error;
+- `1`: a probe returned anything else, or a console entry is an error;
+- `2`: the tree could not be served, a page never loaded within 60 seconds, or the browser failed, named in
+  the result's `error`;
+- `3`: no browser was found, printed as `visual — unrunnable · no browser`.
+
+**The browser.** gov installs none. `GOV_BROWSER` names one; otherwise the first existing path in the
+`browsers` list of the `visual-capture` row in the runtime kit's `points.toml` is used: Chrome, Chromium and the
+Playwright headless shell first, then Edge. It must be Chromium-family, since `visual-capture.js` drives it over
+the DevTools protocol with node's built-in WebSocket. A managed browser whose policy disallows remote debugging
+fails at once with exit 2 naming that policy.
+
+**Where screenshots are kept.** Each page's text and console pass the secret scan first. A page carrying a
+token-shaped value keeps no screenshot: its `screenshot` is `null`, `scan` reads `hit <class>`, and the console
+text in the result is redacted. A clean screenshot is written once to `<git common dir>/gov/captures/<sha256>.png`,
+named by the hash of its bytes, on this machine only and never committed. Nothing prunes that folder.
+
+**The `browser` row.** Each harness adapter's capability table carries a `browser` row, measured by the
+conformance fixture rather than claimed: an act session on that harness runs the visual capture over the
+fixture page, and the row reads `yes` when the result shows six abilities in order (a served page, a navigation,
+a set viewport, a screenshot hash, the page's console entry and a probe's value), `no · <first missing>`
+otherwise, and `unmeasured` when no such session ran. `python conformance.py run --live --write` measures it;
+`run --replay <record>` derives it from a recorded case.
+
+To see each acceptance case run, use `python visual_capture.py --fixture` from the runtime kit's folder, and add
+`--live` on a machine with a browser.

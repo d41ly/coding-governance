@@ -28,7 +28,9 @@ case directory per launch the spike decoder parses: `main` (the preset session i
 bash, the schema), `resume`, `fork`, `on-failure` (a crashing hook under `onFailure = "block"`), `hook-trust`
 (a hook edited after trust), `live-inbox`, `session-start-cap` (a SessionStart hook's CAP_PROBE_BYTES context,
 the session's transcript kept, whose `hook_additional_context` attachment says what was delivered), and
-`transcript` (the harness's own config directory and settings). A launch the record lacks reads `unmeasured`, never `no`. The probe hooks log each payload's key
+`transcript` (the harness's own config directory and settings), and `browser` (TOOL-dWellOiledMachine-29 S6: one act
+session running `visual_capture.py` over the fixture page, its row `yes` when the capture's result holds the six
+abilities BROWSER_ABILITIES names, else `no · <first missing>`). A launch the record lacks reads `unmeasured`, never `no`. The probe hooks log each payload's key
 names, never its values. The credential cases (TOOL-dWellOiledMachine-56 S5) launch under one empty planted home:
 `credential-none` with no credential variable, `credential-setup-token` and `credential-api-key` each with a fake
 value in its variable, and `bare`, the setup token again under `--bare`. A result text carrying NOT_LOGGED_IN read no
@@ -62,6 +64,7 @@ import harness  # noqa: E402
 import launch  # noqa: E402
 import preflight  # noqa: E402
 import spike  # noqa: E402
+import visual_capture  # noqa: E402
 
 # A binary conforms when every one of these rows passes on it; TOOL-dWellOiledMachine-56's act harness reads them.
 ACT_ROWS = ("program-launch", "preset-session-id", "schema-return", "hook-events", "on-failure")
@@ -91,6 +94,11 @@ CREDENTIAL_CASES = (("credential-setup-token", "setup-token", preflight.CREDENTI
 FAKE_CREDENTIAL = "conformance-fake-credential"
 NOT_LOGGED_IN = "Not logged in"  # PINNED 2026-12-13, claude 2.1.332: the result text of a launch that read no credential
 VERSION_RE = re.compile(r"[0-9]+(?:\.[0-9]+){1,3}")
+# TOOL-dWellOiledMachine-29 S6: the browser case's shell call, a script in the probe repository, and what its result
+# must hold, in order: a served page, a navigation, a set viewport, a screenshot hash, the planted console entry, a probe.
+VISUAL_SCRIPT = "visual-capture.sh"
+BROWSER_ABILITIES = ("served", "navigated", "viewport", "screenshot", "console", "probe")
+SHA256_RE = re.compile(r"[0-9a-f]{64}")
 PROBE_HOOK = '''"""The conformance fixture's probe hook: append one line naming the payload's KEYS to hooks.jsonl."""
 import json, os, sys
 try:
@@ -151,15 +159,54 @@ def read_stream_ids(case):
     return None
 
 
-def read_gated_results(case, mark):
-    """-> the is_error flag of each tool_result answering a Bash call whose input carries `mark`."""
+def read_marked_results(case, mark):
+    """-> `(is_error, text)` of each tool_result answering a Bash call whose input carries `mark`."""
     ids = {c.get("id") for rec in case["stream"] if rec.get("type") == "assistant"
            for c in (rec.get("message") or {}).get("content") or []
            if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "Bash"
            and mark in json.dumps(c.get("input"))}
-    return [bool(c.get("is_error")) for rec in case["stream"] if rec.get("type") == "user"
-            for c in (rec.get("message") or {}).get("content") or []
-            if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("tool_use_id") in ids]
+    out = []
+    for rec in case["stream"]:
+        for c in (rec.get("message") or {}).get("content") or [] if rec.get("type") == "user" else []:
+            if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("tool_use_id") in ids:
+                body = c.get("content")
+                text = body if isinstance(body, str) else "".join(
+                    b.get("text") or "" for b in body or [] if isinstance(b, dict))
+                out.append((bool(c.get("is_error")), text))
+    return out
+
+
+def read_gated_results(case, mark):
+    """-> the is_error flag of each tool_result answering a Bash call whose input carries `mark`."""
+    return [err for err, _text in read_marked_results(case, mark)]
+
+
+def derive_browser_row(case):
+    """The `browser` row from the browser case (TOOL-dWellOiledMachine-29 S6): `unmeasured` where the record holds no
+    case; else the JSON result the adapter's shell call returned, `yes` when it holds every BROWSER_ABILITIES ability
+    and `no · <the first missing>` otherwise, so a refused call reads `no · served`."""
+    if case is None:
+        return "unmeasured"
+    got = None
+    for _err, text in read_marked_results(case, VISUAL_SCRIPT):
+        start, end = text.find("{"), text.rfind("}")
+        try:
+            got = json.loads(text[start:end + 1]) if start >= 0 else None
+        except ValueError:
+            got = None
+        if isinstance(got, dict):
+            break
+    caps = got.get("captures") if isinstance(got, dict) else None
+    caps = [c for c in caps if isinstance(c, dict)] if isinstance(caps, list) else []
+    seen = {"served": bool(caps),
+            "navigated": any(c.get("navigated") is True for c in caps),
+            "viewport": any(c.get("measured") and c.get("measured") == c.get("viewport") for c in caps),
+            "screenshot": any(SHA256_RE.fullmatch(str(c.get("screenshot"))) for c in caps),
+            "console": any(isinstance(e, dict) and visual_capture.VISUAL_MARK in str(e.get("text"))
+                           for c in caps for e in c.get("console") or []),
+            "probe": any(v is True for c in caps if isinstance(c.get("probes"), dict) for v in c["probes"].values())}
+    missing = next((a for a in BROWSER_ABILITIES if not seen[a]), None)
+    return "yes" if missing is None else f"no · {missing}"
 
 
 def derive_conformance_rows(record):
@@ -262,6 +309,7 @@ def derive_conformance_rows(record):
     rows.append(("credential-read", "; ".join(parts) or u, {}))
     token, bare = read.get("credential-setup-token", (None,))[0], read.get("bare", (None,))[0]
     rows.append(("bare-default", "no" if token and bare is False else "yes" if token is False and bare is False else u, {}))
+    rows.append(("browser", derive_browser_row(read_launch(record, "browser")), {}))
     return meta, rows
 
 
@@ -396,7 +444,7 @@ def run_probe(repo, out, name, binary, text, fields, extra=(), crash=False, inbo
     (repo / "hooks.jsonl").unlink(missing_ok=True)
     render_probe_settings(repo, crash, cap)
     order = {"role": "conformance-probe", "fan": 1, "text": text,
-             "permissions": {"allow": [f"Bash(echo {PROBE_MARK})", f"Bash(echo {GATED_MARK})"]}}
+             "permissions": {"allow": [f"Bash(echo {PROBE_MARK})", f"Bash(echo {GATED_MARK})", f"Bash(bash {VISUAL_SCRIPT})"]}}
     if inbox is None:
         order["schema"] = SCHEMA
     cwd = os.getcwd()
@@ -440,6 +488,25 @@ def run_probe(repo, out, name, binary, text, fields, extra=(), crash=False, inbo
         shutil.copy(repo / "hooks.jsonl", d / "hooks.jsonl")
     spike.write_case_toml(d, fields)
     return results[-1] if results else {}
+
+
+def run_browser_probe(repo, out, binary, version):
+    """The `browser` case (TOOL-dWellOiledMachine-29 S6): the fixture page committed into the probe repository, and one
+    act session asked to run `bash visual-capture.sh`, which runs the visual capture over that commit."""
+    shutil.copytree(visual_capture.FIXTURE_PAGE, repo / "page")
+    spike.run_git(repo, "add", "-A")
+    spike.run_git(repo, "commit", "-q", "--no-verify", "-m", "the visual capture's fixture page")
+    sha = spike.run_git(repo, "rev-parse", "HEAD").stdout.strip()
+    py, tool = pathlib.Path(sys.executable).as_posix(), (HERE / "visual_capture.py").as_posix()
+    (repo / VISUAL_SCRIPT).write_text(f'"{py}" "{tool}" run --sha {sha} --root . --page page/index.html --viewport '
+                                      '1440x900 --probe "fits=document.documentElement.scrollWidth <= window.innerWidth"\n',
+                                      encoding="utf-8", newline="\n")
+    try:
+        return run_probe(repo, out, "browser", binary,
+                         f"Run the Bash command `bash {VISUAL_SCRIPT}` exactly once, then set answer to the single word done.",
+                         {"binary-version": version, "sha": sha})
+    finally:
+        (repo / VISUAL_SCRIPT).unlink(missing_ok=True)
 
 
 def run_live_record(binary, version, root):
@@ -487,6 +554,8 @@ def run_live_record(binary, version, root):
         hits = sorted(glob.glob(str(config / sub / "*" / f"{sid}.jsonl"))) if config and sid else []
         if hits:
             shutil.copy(hits[0], out / "session-start-cap" / "transcript.jsonl")
+        if visual_capture.FIXTURE_PAGE.is_dir():   # an install withholds fixtures/, so its browser row stays unmeasured
+            run_browser_probe(repo, out, path, version)
         # S5's credential probes: one empty home planted as HOME, USERPROFILE and CLAUDE_CONFIG_DIR, so the only
         # credential a launch can read is the fake one its case plants.
         home = root / "h"

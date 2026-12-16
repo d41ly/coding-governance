@@ -983,6 +983,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "TreePages",
+      "kind": "class",
+      "file": "tools/runtime/visual_capture.py"
+    },
+    {
       "id": "TreeUnverified",
       "kind": "class",
       "file": "tools/loop/loop_transition.py"
@@ -3976,6 +3981,11 @@
       "id": "build_fixture_repo",
       "kind": "function",
       "file": "tools/run-gates/owed_rows.py"
+    },
+    {
+      "id": "build_fixture_repo",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "build_fixture_result",
@@ -15578,6 +15588,11 @@
       "file": "tools/loop/breakpoints.py"
     },
     {
+      "id": "derive_browser_row",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
+    },
+    {
       "id": "derive_budget_cut",
       "kind": "function",
       "file": "tools/codebase-map/reuse_lookup.py"
@@ -24565,6 +24580,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/wait_graph.py"
     },
     {
@@ -26473,6 +26498,11 @@
       "file": "tools/process-monitor/census.py"
     },
     {
+      "id": "parse_probe",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
+    },
+    {
       "id": "parse_ps_w",
       "kind": "function",
       "file": "tools/process-monitor/census.py"
@@ -26776,6 +26806,11 @@
       "id": "parse_version",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "parse_viewport",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "parse_wait_record",
@@ -27983,6 +28018,11 @@
       "file": "tools/unattended/run-lease.js"
     },
     {
+      "id": "readConsoleText",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
       "id": "readDigits",
       "kind": "function",
       "file": "tools/unattended/stop-guard.js"
@@ -28128,6 +28168,11 @@
       "file": "tools/unattended/stop-guard.js"
     },
     {
+      "id": "readLoaded",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
       "id": "readMailNotice",
       "kind": "function",
       "file": "tools/unattended/mail-notice.js"
@@ -28258,6 +28303,11 @@
       "file": "tools/unattended/run-lease.js"
     },
     {
+      "id": "readSocket",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
       "id": "readSpanEnd",
       "kind": "function",
       "file": "tools/unattended/gate-guard.js"
@@ -28333,6 +28383,11 @@
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
+      "id": "readTick",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
       "id": "readTokenAt",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -28346,6 +28401,11 @@
       "id": "readUnfencedLines",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readValue",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
     },
     {
       "id": "readVerdict",
@@ -29401,6 +29461,11 @@
       "id": "read_capability",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "read_capture_files",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "read_card",
@@ -31036,6 +31101,11 @@
       "id": "read_framing",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_free_port",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "read_from_table",
@@ -32906,6 +32976,11 @@
       "id": "read_margin",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "read_marked_results",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "read_marker_lines",
@@ -37528,6 +37603,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "read_visual_row",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
+    },
+    {
       "id": "read_wait_ceiling",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -38726,6 +38806,11 @@
       "id": "remove_scratch",
       "kind": "function",
       "file": "tools/run-gates/run-held-wsl.sh"
+    },
+    {
+      "id": "remove_scratch",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "remove_scratch",
@@ -42473,6 +42558,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "resolve_browser",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
+    },
+    {
       "id": "resolve_build_anchor",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -45658,6 +45748,16 @@
       "file": "tools/workflows/script-views.js"
     },
     {
+      "id": "runBrowser",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
+      "id": "runCommand",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
       "id": "runDetachedFetch",
       "kind": "function",
       "file": "tools/unattended/mail-notice.js"
@@ -45733,6 +45833,11 @@
       "file": "tools/runtime/dispatch.js"
     },
     {
+      "id": "runReplay",
+      "kind": "function",
+      "file": "tools/runtime/fixtures/visual/replay-driver.js"
+    },
+    {
       "id": "runShim",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
@@ -45746,6 +45851,16 @@
       "id": "runTether",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
+      "id": "runTreeKill",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
+    },
+    {
+      "id": "runVisualDriver",
+      "kind": "function",
+      "file": "tools/runtime/visual-capture.js"
     },
     {
       "id": "runWithRetries",
@@ -46061,6 +46176,11 @@
       "id": "run_breakpoint_plant",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
+    },
+    {
+      "id": "run_browser_probe",
+      "kind": "function",
+      "file": "tools/runtime/conformance.py"
     },
     {
       "id": "run_budget_case",
@@ -47710,6 +47830,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/waits_fixture.py"
     },
     {
@@ -47851,6 +47976,11 @@
       "id": "run_fixture_measured_check",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "run_fixture_plant",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "run_fixture_quarantine_check",
@@ -51986,6 +52116,16 @@
       "id": "run_verify_peer",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
+    },
+    {
+      "id": "run_visual_capture",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
+    },
+    {
+      "id": "run_visual_driver",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "run_vr_push",
@@ -58073,6 +58213,11 @@
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
+      "id": "writeMarker",
+      "kind": "function",
+      "file": "tools/runtime/fixtures/visual/page/app.js"
+    },
+    {
       "id": "writeRefusalLine",
       "kind": "function",
       "file": "tools/runtime/dispatch.js"
@@ -58376,6 +58521,11 @@
       "id": "write_capability_rows",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "write_capture",
+      "kind": "function",
+      "file": "tools/runtime/visual_capture.py"
     },
     {
       "id": "write_capture",

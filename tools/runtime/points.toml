@@ -237,6 +237,36 @@ retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
+# The visual capture (TOOL-dWellOiledMachine-29 S5): a pinned tree served, the cache busted, each viewport taken and
+# each screenshot kept by its hash after the secret scan. `browsers` is the globs `resolve_browser` reads, in order,
+# where `GOV_BROWSER` is unset: Chromium-family binaries, which visual-capture.js drives over the DevTools protocol.
+[[adapter]]
+point = "point.command-adapters"
+name = "visual-capture"
+commands = ["visual.capture"]
+class = "idempotent"         # a re-run at one SHA reads the same tree and keeps a capture once, by its hash
+kit = "runtime"
+anchor = "visual_capture.py"
+run = ["{python}", "{tool}", "run"]
+browsers = [   # Edge last: a managed Edge can refuse remote debugging by policy
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "~/AppData/Local/Google/Chrome/Application/chrome.exe",
+  "~/AppData/Local/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+  "/usr/bin/microsoft-edge",
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+]
+tenancy = "local"
+retention = "forever"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
 # The role harnesses (TOOL-dWellOiledMachine-19 S3): one row per harness script the roles kit's workflows.toml
 # names, `script` spelled as its `harness` token and `fan` the most agents the script spawns at each stage key,
 # the literal its spawn loop holds. `python shape.py --check-rows` reds a declared harness with no row, a row
