@@ -8,7 +8,22 @@
 |---|---|---|
 | [2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-1-brief.md) | research | TOOL-aNamedWedge-1 |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-1-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-10-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-10-reviewer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-11-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-11-reviewer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-12-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-12-reviewer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-13-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-13-reviewer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-14-reviewer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-14-reviewer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-15-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-15-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-16-skeptic.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-16-skeptic.md) | log | — |
 | [2026-12-16-prompt-TOOL-aNamedWedge-2-2-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-2-spec-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-3-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-3-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-4-builder.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-4-builder.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-5-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-5-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-6-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-6-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-7-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-7-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-8-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-8-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-9-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-9-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md](../prompts/2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
 
