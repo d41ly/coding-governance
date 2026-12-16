@@ -20743,6 +20743,11 @@
       "file": "tools/hooks/format-guard.js"
     },
     {
+      "id": "extractPayloadKeys",
+      "kind": "function",
+      "file": "tools/unattended/stall-recorder.js"
+    },
+    {
       "id": "extractResetUtc",
       "kind": "function",
       "file": "tools/unattended/stall-recorder.js"

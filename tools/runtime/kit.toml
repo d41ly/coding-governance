@@ -118,6 +118,7 @@ include = [
   "fixtures/spike/repo/.claude/settings.json",
   "fixtures/spike/repo/capture.py",
   "fixtures/spike/repo/spike.workflow.js",
+  "fixtures/stall/limit-transcript.jsonl",
 ]
 role = "project-owned"
 

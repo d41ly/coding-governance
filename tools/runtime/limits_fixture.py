@@ -9,8 +9,8 @@ items' one: a bare remote and the clones `a` and `b` under %TEMP% with short nam
 unattended conf with `RUN_CLAIMS` on, the build `fxLimit` committed with a running run-state file and its build lease
 held by tag `a` as session `o48-s1`. The policy plants `runtime.hold-ceiling` and `runtime.act-ceiling` at 0.0003
 hours, `runtime.restarts` at 3 and `runtime.agents-in-flight` at 6. This fixture adds a `bin` first on PATH holding a
-stub `claude`, which plants a limit by handing a StopFailure payload (`resetsAt` a week ahead, a weekly limit) to the
-unattended kit's stall recorder, whose `stall` journal line the supervisor's limit hold reads
+stub `claude`, which plants a limit by writing a transcript whose API-error record resets a week ahead on a weekly
+limit, and handing a StopFailure payload naming it as `transcript_path` to the unattended kit's stall recorder, whose `stall` journal line the supervisor's limit hold reads
 (`supervise.run_stall_recorder`, TOOL-dWellOiledMachine-65 S3), or sleeps, and stub `schtasks` and `crontab`
 reading the node tick registered. The supervisor runs in this process as node `a`, one `run_beat` at a time, with its
 relaunches capped at 0 and, in every case but `invalid-input`, its position answered by nothing; the wait sweep runs
@@ -32,7 +32,7 @@ The build is `fxLimit` and its unit `TOOL-fxLimit-1`, not the spec's `fx` and `T
 two-letter slug. AC8's crash loop is three starts planted in the build's `.starts` list within the hour and a fourth
 started by the tick and killed, so the next tick's start is the fourth restart.
 
-WHAT IT DOES NOT CHECK: a real StopFailure payload from a harness, which the stub hands the recorder in the shape
+WHAT IT DOES NOT CHECK: a real StopFailure payload or transcript from a harness, which the stub writes in the shape
 its `extractResetUtc` reads; a second
 node's clock, since both clones share this one; and a supervisor beating on its own, since each beat is called.
 """

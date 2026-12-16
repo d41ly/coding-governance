@@ -1638,13 +1638,21 @@ def run_plant_relaunch(fx, value):
 
 
 def run_stall_recorder(repo, session, resets_at, limit="five_hour"):
-    """A StopFailure payload whose `quotaLimits` reads `rejected`, resetting at `resets_at` epoch seconds, handed to
-    the unattended kit's stall recorder in `repo` -> its process (TOOL-dWellOiledMachine-65 S3): a fixture plants
-    a limit through the recorder and its journal line, never a line of its own. `repo` binds `session` in a
-    run-state record, or the recorder writes nothing."""
+    """A transcript whose last line is an API-error record with `quotaLimits` reading `rejected`, resetting at
+    `resets_at` epoch seconds, written to `limit-transcript.jsonl` in `repo`'s common git dir so no commit carries
+    it, and a StopFailure payload naming it as `transcript_path` handed to the unattended kit's stall recorder in
+    `repo` -> its process (TOOL-dWellOiledMachine-65 S3, TOOL-dWellOiledMachine-81 S5): a fixture plants a limit
+    through the recorder's one reader of the reset and its journal line, never a line of its own. `repo` binds
+    `session` in a run-state record, or the recorder writes nothing."""
     recorder = launch.resolve_kit_dir("unattended", "stall-recorder.js", HERE) / "stall-recorder.js"
+    transcript = resolve_common_dir(repo) / "limit-transcript.jsonl"
+    record = {"type": "assistant", "sessionId": session, "isApiErrorMessage": True, "error": "rate_limit",
+              "quotaLimits": {"status": "rejected", "resetsAt": int(resets_at), "unifiedRateLimitFallbackAvailable": False,
+                              "rateLimitType": limit, "overageStatus": "rejected",
+                              "overageDisabledReason": "org_level_disabled", "isUsingOverage": False}}
+    transcript.write_text(json.dumps(record) + "\n", encoding="utf-8", newline="\n")
     payload = {"session_id": session, "cwd": str(repo), "hook_event_name": "StopFailure", "error": "rate_limit",
-               "quotaLimits": {"status": "rejected", "rateLimitType": limit, "resetsAt": int(resets_at)}}
+               "transcript_path": str(transcript)}
     return subprocess.run([shutil.which("node") or "node", str(recorder)], input=json.dumps(payload), cwd=str(repo),
                           env=dict(os.environ, GOV_PYTHON=sys.executable), capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=BOUND)

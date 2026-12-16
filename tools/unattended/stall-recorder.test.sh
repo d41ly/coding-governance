@@ -425,6 +425,26 @@ check_same "unwritable stdout empty" "$OUT" ""
 check_hit "$ERR" "journal-unwritten" "unwritable says so on stderr"
 check_same "unwritable wrote nothing" "$(cat "$F/.git/runlog")" "a file where the directory goes"
 
+# ---- TOOL-dWellOiledMachine-81 AC1-AC3: the reset is read from the transcript `transcript_path` names,
+# ---- the runtime kit's measured limit fixture (its reset is epoch 1789000000), and never from a payload
+# ---- field; the line names the payload's top-level keys inside the key grammar. RED against a recorder
+# ---- taking the reset from the payload's `quotaLimits`: the fixture reads `none` and the planted field an
+# ---- instant. The planted field is the fixture record's own `quotaLimits`, copied, never spelled here.
+LIMIT_TX="$(resolve_native "${RT_SRC%/*}/fixtures/stall/limit-transcript.jsonl")"
+F=$(build_fixture BUILDING "$SID")
+run_hook "$(build_payload "$F" "{\"error\":\"rate_limit\",\"transcript_path\":\"$LIMIT_TX\"}")"
+check_same "81 AC1 the fixture transcript's reset" "$(read_field "$F" reset)" "2026-09-10T00:26:40Z"
+Q81=$("$TESTPY" -c 'import json,sys; r=json.loads(open(sys.argv[1],encoding="utf-8").read().splitlines()[-1]); print(json.dumps({"error":"rate_limit","quotaLimits":r["quotaLimits"]}))' "$LIMIT_TX")
+run_hook "$(build_payload "$F" "$Q81")"
+check_same "81 AC2 a payload field with no transcript reads none" "$(read_field "$F" reset)" "none"
+printf '{"type":"user","message":{"role":"user","content":"fixture"}}\n' > "$TMP/no-limit.jsonl"
+run_hook "$(build_payload "$F" "{\"transcript_path\":\"$(resolve_native "$TMP/no-limit.jsonl")\"}")"
+check_same "81 AC2 a transcript with no API-error line reads none" "$(read_field "$F" reset)" "none"
+P81=$("$TESTPY" -c 'import json,sys; print(json.dumps({"session_id":sys.argv[1],"transcript_path":sys.argv[2],"error":"rate_limit","bad-key":1}))' "$SID" "$LIMIT_TX")
+CLAUDE_PROJECT_DIR="$(resolve_native "$F")" run_hook "$P81"
+check_same "81 AC3 payload_keys names the grammar's keys only" "$(read_field "$F" payload_keys)" "error,session_id,transcript_path"
+check_same "81 AC3 four lines" "$(measure_lines "$F")" "4"
+
 # ---- S4 / AC13: the fragment registers StopFailure under `*`, and the suite is withheld.
 check_same "S4 fragment event StopFailure" "$(grep -c '"event": "StopFailure"' "$HERE/stall-recorder.fragment.json")" "1"
 check_same "S4 fragment matcher *" "$(grep -c '"matcher": "\*"' "$HERE/stall-recorder.fragment.json")" "1"
