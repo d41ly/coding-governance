@@ -53,11 +53,11 @@ once per session, before the first unit opens
 ```
 
 ## `drive.reuse.gov-reuse-scout`
-<!-- usage: drive:drive.reuse.gov-reuse-scout a2de08b3 -->
+<!-- usage: drive:drive.reuse.gov-reuse-scout e3e223b6 -->
 a new behaviour about to be designed
 
 ```text
-python <prefix>/codebase-map/reuse_lookup.py "<behaviour>"
+python <prefix>/codebase-map/house_index.py
 ```
 
 ## `drive.spec-write.gov-spec-writer`

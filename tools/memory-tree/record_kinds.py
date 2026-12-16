@@ -41,6 +41,12 @@ never by import, so a sibling kit's table is read without crossing a kit boundar
 `fence` row alone and required there, `<module>:<function>`, a `<module>.py` of this kit's own directory
 and a function at its top level taking a record's text and returning its reds (`resolve_validator`).
 
+THE LEDGER SENTINEL (TOOL-dLinkedLibrary-8 S1). `LEDGER_HOME`, `ledger`, as a row's `home` and `check` both, on
+a `rows` row alone, names each `[[ledger]]` registration's own `home` and `leg`, read by `legacy_ledger`'s
+`read_registrations`: a registration whose `leg` is no leg of the manifest is red, naming the row and that leg,
+and a registered home no tracked file matches prints `<row>: unseeded <home>` and is never red, since the
+ledger's own `seed` writes it. The sentinel on any other form, or as one of the two cells alone, is red.
+
 THE VIEW, the HYGIENE template's `gen:record-kinds` region, is one `<n> kinds · <p> purposes pending`
 line and one table line per row: `Kind`, `Tag`, `Home`, `Writer`, `Read by`, `Written by`, `Check` and
 `Purpose`, the text or `—`, each `|` in a value written `\\|`. `Read by`
@@ -57,7 +63,8 @@ not resolve or a definition that does not read is `unarmed` naming it: red under
 cells under `--write` and `new`.
 
 THE GATE, `--check`, reds: no row; a row missing a required column or carrying an unknown one; a
-column outside its grammar; a reader key outside `READ_KEYS` or read by no role; an empty `writer`;
+column outside its grammar; a reader key outside `READ_KEYS` or read by no role; an empty `writer`, or
+one naming a program that is no tracked file (`check_writer_programs`, TOOL-dLinkedLibrary-116 S7);
 a `check` naming no leg of the tool root's `gate-legs.json`; a `source` whose literal does not hold
 the row's `fields` both ways; a member of the typed kind list (`tree_lib.TYPED_RECORD_KINDS`) with no
 row, and a factory row (its `source` the factory's `KINDS.<kind>.required`) naming no member. It
@@ -139,7 +146,10 @@ typed kind list gets the factory's `KINDS.<name>.required` as its schema `source
 `<date>-build-<unit id>-<name>-<n>.md` as its `id-rule`. `--print-gap-keys` exits 3 where no
 gap register is tracked, the native class's not-armed answer.
 
-WHAT IT DOES NOT CHECK. Whether a row's `writer` writes the kind: the cell is read, never run. A
+WHAT IT DOES NOT CHECK. Whether a row's `writer` writes the kind: the writer-resolves arm resolves a
+`generator:<path>` cell to a tracked file and a cell's first word ending `.py`, `.js` or `.sh` to a
+tracked file's basename, anywhere in the tree, and still never runs the program; a cell naming no such
+program, `hand` among them, it does not resolve at all. A
 field's value, only its line. A `gap-key` at an edge site, since no edge type names the class. A
 `header`, `rows` or `generated` row's records, which its `check` leg's owner grades. Whether a stream
 plan's unit id names a spec, or agrees with the specs' `order` verbs. Whether a
@@ -175,6 +185,7 @@ if str(KIT) not in sys.path:   # the step gate loads this file by path, so its s
     sys.path.insert(0, str(KIT))
 
 from backlog import check_line_break  # noqa: E402  the kit's one line-break rule (TOOL-dTotalRecall-43 S37)
+from tree_lib import RegionError, check_marker_line, scan_pair  # noqa: E402  the kit's region factory (TOOL-dLinkedLibrary-43 S3)
 
 SAY = "record-kinds"
 REGISTRY = "record-kinds.toml"
@@ -220,7 +231,9 @@ GIT_OWN = ("HEAD", "ORIG_HEAD", "FETCH_HEAD", "MERGE_HEAD", "CHERRY_PICK_HEAD", 
            "sequencer", "BISECT_*", "rr-cache", "gc.pid", "lfs", "SQUASH_MSG", "TAG_EDITMSG", "NOTES_MERGE_*",
            "fsmonitor--daemon*", "gitk.cache")
 UNARMED = "unarmed"
-FORMS = ("fields", "header", "rows", "generated", "fence")
+#: a `rows` row's `home` and `check` both, meaning each `[[ledger]]` registration's own (TOOL-dLinkedLibrary-8 S1)
+LEDGER_HOME = "ledger"
+FORMS =("fields", "header", "rows", "generated", "fence")
 SCHEMA_KEYS = ("form", "fields", "source", "validator")
 GRADED_FORMS = ("fields", "fence")   # the forms whose records this check grades one by one
 NEW_FORMS = (*GRADED_FORMS, "generated")   # the forms `new` writes (TOOL-dTotalRecall-25 S7, -8 S11)
@@ -481,7 +494,13 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
         reds.append(f"{at}: tag {row['tag']!r} is not record.{name}")
     if "writer" in row and not (isinstance(row["writer"], str) and row["writer"].strip()):
         reds.append(f"{at}: the column `writer` is empty: name the door, `generator:<path>` or `hand`")
-    if "check" in row and row["check"] not in legs:
+    form = (row.get("schema") or {}).get("form") if isinstance(row.get("schema"), dict) else None
+    sentinel = [c for c in ("home", "check") if row.get(c) == LEDGER_HOME]
+    if sentinel and (form != "rows" or len(sentinel) != 2):
+        reds.append(f"{at}: the sentinel {LEDGER_HOME!r} as {' and '.join(sentinel)} on a {form!r} row: only a "
+                    f"`rows` row names it, as its home and its check both")
+    # S1: a sentinel row's homes and legs are its registrations', graded by `check_ledger_homes`
+    if "check" in row and not sentinel and row["check"] not in legs:
         reds.append(f"{at}: check {row['check']!r} names no leg of {LEGS}")
     for col in ("layer", "lifecycle", "id-rule"):
         if col in row and not isinstance(row[col], str):
@@ -500,9 +519,8 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
                     f"kit whose writer writes the kind")
     if isinstance(row.get("lifecycle"), str) and row["lifecycle"] not in LIFECYCLES:
         reds.append(f"{at}: the column `lifecycle` {row['lifecycle']!r} is not one of {', '.join(LIFECYCLES)}")
-    if "home" in row:
-        reds += check_home(row["home"], at, (row.get("schema") or {}).get("form") if isinstance(row.get("schema"), dict) else None,
-                           root)
+    if "home" in row and not sentinel:
+        reds += check_home(row["home"], at, form, root)
     readers, none_why = row.get("readers"), row.get("readers-none")
     if "readers" in row and not (isinstance(readers, list) and all(isinstance(r, str) and r for r in readers)):
         reds.append(f"{at}: `readers` is not a list of read keys")
@@ -1111,10 +1129,13 @@ def render_kind_region(rows: list[dict], joins: dict) -> str:
 
 
 def derive_region_span(text: str) -> tuple[int, int] | None:
-    """The span of the region, open marker through close marker, or None where either is missing."""
-    i = text.find(REGION_OPEN)
-    j = text.find(REGION_CLOSE, i + 1) if i >= 0 else -1
-    return (i, j + len(REGION_CLOSE)) if i >= 0 and j >= 0 else None
+    """The span of the region, open marker line through close marker, or None where either marker line
+    is missing; a malformed pair is `scan_pair`'s RegionError, naming the rule."""
+    lines = text.split("\n")
+    if not all(any(check_marker_line(line, m) for line in lines) for m in (REGION_OPEN, REGION_CLOSE)):
+        return None
+    o, c = scan_pair(lines, REGION_OPEN, REGION_CLOSE)
+    return sum(len(line) + 1 for line in lines[:o]), sum(len(line) + 1 for line in lines[:c]) + len(REGION_CLOSE)
 
 
 def write_kind_region(root, kit_rel: str | None = None) -> int:
@@ -1123,9 +1144,12 @@ def write_kind_region(root, kit_rel: str | None = None) -> int:
     rows = read_record_kinds(root, kit_rel) or []
     path = pathlib.Path(root, kit_rel, TEMPLATE)
     text = path.read_bytes().decode("utf-8")
-    span = derive_region_span(text)
+    try:
+        span, why = derive_region_span(text), "holds no"
+    except RegionError as e:
+        span, why = None, f"holds a malformed (rule {e.rule}: {e})"
     if span is None:
-        print(f"{SAY}: refused · {TEMPLATE} holds no {REGION_OPEN} … {REGION_CLOSE} region")
+        print(f"{SAY}: refused · {TEMPLATE} {why} {REGION_OPEN} … {REGION_CLOSE} region")
         return 2
     joins = read_view_joins(root, kit_rel)
     for why in joins["unarmed"]:
@@ -1148,6 +1172,32 @@ def check_readers(rows: list[dict], joins: dict) -> list[str]:
                 reds.append(f"row {row.get('name')}: reader {key!r} is no read key of the roles kit's READ_KEYS")
             elif key not in read:
                 reds.append(f"row {row.get('name')}: reader {key!r} is a read key no role's `reads:` names")
+    return reds
+
+
+def check_writer_programs(rows: list[dict], root, tool_rel: str) -> list[str]:
+    """TOOL-dLinkedLibrary-116 S7, the writer-resolves arm: a red per row whose `writer` names a program not in
+    the tree. `hand` is skipped; a `generator:<path>` cell's path, `{prefix}` resolved, must be a tracked file;
+    any other cell's first word, where it ends `.py`, `.js` or `.sh`, must be the basename of a tracked file
+    anywhere, since the cell names a program and not a path. The program is resolved, never run."""
+    p = run_git(root, "ls-files", "-z")
+    if p.returncode != 0:
+        return [f"writer: {UNARMED} — git ls-files refused: {p.stderr.strip()}"]
+    tracked = {x for x in p.stdout.split("\0") if x}
+    names = {x.rsplit("/", 1)[-1] for x in tracked}
+    reds = []
+    for row in rows:
+        cell = row.get("writer")
+        if not isinstance(cell, str) or not cell.strip() or cell.strip() == "hand":
+            continue
+        if cell.startswith("generator:"):
+            path = resolve_prefix(cell[len("generator:"):].strip(), tool_rel)
+            if path not in tracked:
+                reds.append(f"row {row.get('name')}: its writer {cell!r} names {path}, which is no tracked file")
+            continue
+        program = cell.split()[0]
+        if program.endswith((".py", ".js", ".sh")) and program.rsplit("/", 1)[-1] not in names:
+            reds.append(f"row {row.get('name')}: its writer program {program} is the basename of no tracked file")
     return reds
 
 
@@ -1374,6 +1424,31 @@ def check_alias_compares(root, tool_rel: str) -> tuple[list[str], list[str]]:
     return lines, reds
 
 
+def check_ledger_homes(root, rows: list[dict], legs: set) -> tuple[list[str], list[str]]:
+    """`(lines, reds)` of each `rows` row whose home and check are `LEDGER_HOME` (TOOL-dLinkedLibrary-8 S1): each
+    `[[ledger]]` registration `legacy_ledger.read_registrations` reads, its `leg` a leg of `legs` or red naming the
+    row and the leg, its `home` tracked or one `<row>: unseeded <home>` line, never red. A registration file that
+    does not read is red, naming why."""
+    named = [r.get("name") for r in rows if r.get("home") == LEDGER_HOME and r.get("check") == LEDGER_HOME
+             and isinstance(r.get("schema"), dict) and r["schema"].get("form") == "rows"]
+    if not named:
+        return [], []
+    import legacy_ledger  # noqa: E402  the ledger factory beside this file, its registrations' one reader
+    try:
+        regs = legacy_ledger.read_registrations(root)
+    except ValueError as e:
+        return [], [f"row {n}: the [[ledger]] registrations do not read: {str(e).splitlines()[0]}" for n in named]
+    lines, reds = [], []
+    for name in named:
+        for reg in regs:
+            if reg.leg not in legs:
+                reds.append(f"row {name}: the [[ledger]] {reg.population} of {reg.source} names the leg {reg.leg!r}, "
+                            f"no leg of {LEGS}")
+            if not read_tracked(root, reg.home):
+                lines.append(f"{name}: unseeded {reg.home}")
+    return lines, reds
+
+
 def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tuple[list[str], int]:
     """S3, S4, S6 and the gap-key join over the tree at `root`: `(lines, exit)`. `typed_kinds` stands in
     for `tree_lib.TYPED_RECORD_KINDS` (the fixture's list)."""
@@ -1397,7 +1472,10 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
     names = [r.get("name") for r in rows]
     for n, row in enumerate(rows, 1):
         reds += check_row(row, n, legs, root, tool_rel)
+    reds += check_writer_programs(rows, root, tool_rel)
     reds += [f"row {k}: declared twice" for k in sorted({x for x in names if isinstance(x, str) and names.count(x) > 1})]
+    ledger_lines, ledger_reds = check_ledger_homes(root, rows, legs)
+    reds += ledger_reds
     by_name = {r.get("name"): r for r in rows}
     for k in typed_kinds:
         src = (by_name.get(k, {}).get("schema") or {}).get("source", "") if isinstance(by_name.get(k, {}).get("schema"), dict) else ""
@@ -1478,9 +1556,12 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
                 reds.append(f"row deviation: {p} follows through to {g[1]}, which no gap register holds")
     tpath = pathlib.Path(root, kit_rel, TEMPLATE)
     text = tpath.read_bytes().decode("utf-8") if tpath.is_file() else ""
-    span = derive_region_span(text)
+    try:
+        span, why = derive_region_span(text), "holds no such region"
+    except RegionError as e:
+        span, why = None, f"holds a malformed region, rule {e.rule}: {e}"
     if span is None:
-        reds.append(f"region gen:record-kinds: {kit_rel}/{TEMPLATE} holds no such region")
+        reds.append(f"region gen:record-kinds: {kit_rel}/{TEMPLATE} {why}")
     else:
         have, want = text[span[0]:span[1]].split("\n"), render_kind_region(rows, joins).split("\n")
         if have != want:
@@ -1507,7 +1588,7 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
     reds += purpose_reds
     lines = [f"{SAY}: {len(rows)} rows · " + " · ".join(counts)]
     lines += [f"{SAY}: {ln}" for ln in ([value_note] if value_note else []) + [purpose_line]]
-    lines += [f"{SAY}: {u}" for u in unarmed]
+    lines += [f"{SAY}: {u}" for u in unarmed + ledger_lines]
     if note:
         lines.append(f"{SAY}: legacy · {note}")
     def render_view_names(names):
@@ -2085,7 +2166,7 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "homeless-record", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
-          "form-generated", "claims-unknown", "claims-on-spec")
+          "form-generated", "claims-unknown", "claims-on-spec", "writer-gone")
 #: TOOL-dTotalRecall-56 S1: `unkept-build-alias`'s build-folder script, its raw compare below the binding head and
 #: no row for its path, since its fixture holds no `census-kept-paths.txt`
 FIXTURE_BUILD_ALIAS = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-07-build-TOOL-{FIXTURE_BUILD}-1-probe.py"
@@ -2199,7 +2280,8 @@ def build_fixture(tmp, plant: str | None = None):
          "readers-none": "no fixture role reads a brief", "lifecycle": "append-only", "check": "memory hygiene"},
         {"name": "research", "tag": "record.research", "layer": "layer.memory", "home": "memory/builds/*/build/*.md",
          "id-rule": "", "schema": {"form": "fields", "fields": ["Serves"]},
-         "writer": "a | b" if plant == "pipe-cell" else "hand", "readers": ["input:diff"], "lifecycle": "append-only",
+         "writer": {"pipe-cell": "a | b", "writer-gone": "gone_writer.py"}.get(plant, "hand"), "readers": ["input:diff"],
+         "lifecycle": "append-only",
          "check": "no such leg" if plant == "check-unknown" else "memory hygiene"},
         {"name": "deviation", "tag": "record.deviation", "layer": "layer.memory",
          "home": "memory/builds/*/build/*-build-*-deviation-*.md", "id-rule": "<date>-build-<unit id>-deviation-<n>.md",
@@ -2520,7 +2602,8 @@ def run_selftest() -> int:
             "stream-name-twice": (FIXTURE_PLAN, "stream tooling is named 2 times"),
             "stream-foreign-unit": (FIXTURE_PLAN, f"unit TOOL-{FIXTURE_BUILD}-9 is not in the ids:"),
             "stream-two-fences": (FIXTURE_PLAN, "2 ```toml fences"), "claims-unknown": ("row log", "`claims` 'all'"),
-            "claims-on-spec": ("row spec", "`claims`", "admitted only")}
+            "claims-on-spec": ("row spec", "`claims`", "admitted only"),
+            "writer-gone": ("row research", "gone_writer.py")}
     refusals = {"value-ledger-unregistered": PURPOSE_PENDING, "value-refused": "memory.map-purpose",
                 "bad-field-key": "registry unchanged"}
 

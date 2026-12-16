@@ -2,6 +2,10 @@
 name: two-readers-of-one-config-one-re-derived
 description: one reader of a config file re-parses what the others source, so a legal spelling gives the guard a value nothing can match while it reports itself armed
 kind: class
+cause: logic
+language: bash
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # One config, two readers, and only one of them is the file's own language

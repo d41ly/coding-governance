@@ -3,6 +3,10 @@ name: core-depends-on-an-optional-part
 description: a core item, leg, field or preset cannot run, or cannot be enforced, without an expansion or an optional component, and the dependency hides behind the guard or Absent clause that seems to degrade it
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — cites its review record but no finding id
 ---
 
 # The core reaching into an optional part

@@ -3,6 +3,10 @@ name: hand-typed-count-of-an-enumerated-population
 description: prose types the size of a population that code beside it enumerates, and the count goes wrong when a row is added or a sentence is rewritten around it
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A typed count of rows the code already lists

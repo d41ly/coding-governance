@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-14T15:13:29+02:00 @ e42921a2165d9546e1f539968cd604843914a201
+last-audit: 2026-12-15T20:59:17+02:00 @ bd3d45b80eca1db39e0eb8d44cca63523e3bcb1d
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: f6513f024b3340a60835e112acca0c59ca5ea573
+last-body-change: 11db9678f40e97e6afe91cc0bd2dbbbd7db791b2
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -83,7 +83,7 @@ environment is needed — the engine resolves this repo's `tools/` install prefi
 
 ```bash
 python tools/codebase-map/map_diff.py <old>..<new>          # Step 1: what a fast-forward brought in
-python tools/codebase-map/reuse_lookup.py "<behaviour>"     # Step 4 / §10: the seam to wire through
+python tools/codebase-map/house_index.py                    # Step 4 / §10: the index the reuse scout reads; its record cites the seam
 python tools/memory-recall/query.py "<question>" --terms "<8-14 words>"  # Step 4: the records that bind it — REFUSES without --terms
 python tools/memory-tree/gotchas.py --for-paths <the tooling row's entrypoints>  # Step 4: the bug classes for this area
 ```

@@ -45,8 +45,9 @@ SPEC10_CUTOFF="2026-08-04"
 
 # The FIFTH cutoff, and it takes the semantics of the three RULE cutoffs rather than SPEC10_CUTOFF's:
 # blank means OFF. A Tier-2 spec dated >= this must RECORD its reuse audit in §10 — the recall terms
-# used, AND the probe result (a `reuse_lookup` citation, an explicit "no existing seam fits", or a
-# named `reuse-first` waiver). Without it, check 12 grades §10 on presence and non-emptiness alone,
+# used, AND the probe result (a reuse scout record citation, an explicit "no existing seam fits", or
+# a named `reuse-first` waiver; the retired lookup's citation counts only on a spec dated before the
+# commit that deleted it, a cutoff derived from history and never typed here). Without it, check 12 grades §10 on presence and non-emptiness alone,
 # so "N/A — none" is a passing reuse audit and BUILD-METHOD M7's regrounding step 5 has no terms to
 # re-run. Set it STRICTLY AHEAD of every dated spec on every live branch, not just your own: a
 # cutoff on today's date reds this leg on the default branch for every in-flight branch carrying a
@@ -281,6 +282,10 @@ UNIVERSAL_BUDGET="3"
 # the repository a lane commit reds as `LEG_MANIFEST is blank`. The write gate takes the same
 # fallback from the hooks kit: blank, its lane opens on that manifest and stays closed with none.
 LEG_MANIFEST=""
+# gotchas.py: the front-matter keys every `kind: class` record must carry, any of `cause language
+# platform from`. Ships BLANK: blank, no key is required and every run says so, while a value a
+# record does write is graded either way. Declare the keys after your catalogue carries them.
+GOTCHA_FIELDS=""
 
 # memory-recall only (safe to delete if that kit is not adopted): the optional keys below.
 # `id_grammar.py` in this kit is their reader, and the memory-recall kit's README owns the full text.
@@ -536,3 +541,17 @@ DEVIATION_BUILDS_CUTOFF=""
 # only when it grades the WHOLE history, which the push boundary grades beside the pushed range; the
 # pushed range itself reads none. A listed sha that is not a violation reds as stale.
 #   ROUTED_COMMIT_WAIVED=""
+
+# RESEARCH_RETURN_CUTOFF — an ISO date (YYYY-MM-DD), read by `research_returns.py --check`, which
+# `gen_build_index.py --check` runs (TOOL-dLinkedLibrary-13). Set, a research-named record bound
+# `research` dated on or after it must declare its kind on a `kind: <name>` line below its Serves
+# line, and a research return dated before it must carry `kind: research-return`, which
+# `research_returns.py --backfill` writes; set it to the date you run that backfill. BLANK turns the
+# dated arm off and the check says so, so a tree with no research returns is untouched.
+RESEARCH_RETURN_CUTOFF=""
+
+# LIBRARY_VIEWS — the library views `gen_build_index.py --write` renders under `<MEMORY_ROOT>/views/` and
+# `--check` compares (TOOL-dLinkedLibrary-6), space-separated. `research` renders `views/research.md`, every
+# research return by build, date and question, and an empty render is red. A name no library view holds is
+# refused by both verbs. BLANK turns every library view off and `--check` says so in one line.
+LIBRARY_VIEWS=""

@@ -3,6 +3,10 @@ name: boundary-arm-sits-past-its-margin
 description: an inequality with a margin is tested only far from its boundary, so the margin can change and its arm stays green
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-11-14-review-TOOL-aLightenedLoop-1-5-implementation-diff-round1#M4
 ---
 
 # The boundary arm sits past its margin

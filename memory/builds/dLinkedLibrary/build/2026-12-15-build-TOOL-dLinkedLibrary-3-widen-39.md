@@ -1,0 +1,8 @@
+# TOOL-dLinkedLibrary-3 widen 39 — dead-path-waivers widened
+
+**Serves:** widen TOOL-dLinkedLibrary-3
+
+- **Population:** dead-path-waivers
+- **Keys:** `{prefix}/govkit/registry.toml	surfaces = ["file:{prefix}/codebase-map/reuse_lookup.py", "file:{prefix}/codebase-map/reuse-lookup.agent.md",`, `{prefix}/govkit/registry.toml	"installable:{prefix}/codebase-map/reuse_lookup.py", "installable:{prefix}/codebase-map/reuse-lookup.agent.md"]`, `{prefix}/memory-tree/check-memory-hygiene.sh	echo "memory-hygiene: the §10 lookup cutoff is SKIPPED — this is a shallow repository, whose cut history cannot show the commit that deleted the codebase map's reuse_lookup.py, so §10 probe results are graded as before it." >&2`, `{prefix}/memory-tree/check-memory-hygiene.sh	c12_lcut=$(git log -1 --diff-filter=D --format=%cs -- '*/reuse_lookup.py' 2>/dev/null || true)`, `{prefix}/memory-tree/check-memory-hygiene.test.sh	: > kits/map/reuse_lookup.py`, `{prefix}/memory-tree/check-memory-hygiene.test.sh	git rm -q kits/map/reuse_lookup.py`
+- **Reason:** the nine lines naming the retired reuse_lookup.py that red-fixes 31 (8abc4abad, the retired row's installable members) and 43 (361aa7ecd, kit paths spelled through <prefix>/ and the fixture moved to kits/map/) re-spelled, so widen-21 to widen-23's rows keyed on the old text are dropped and these replace them; each still names the file on purpose, as the step retiring it or the test of its cutoff. Three of the nine hold a backtick no key may carry, so their rows name this record without a Keys entry, as widen-23's did: check-memory-hygiene.sh's cutoff comment and the test suite's two lc_spec fixture lines. Found at the merge bar of d9c484e3
+- **Caused-by:** TOOL-dLinkedLibrary-3

@@ -147,8 +147,10 @@ gone=$(printf '%s\n%s\n' "$deleted_base" "$renamed_base" | sort -u \
 needles=$(printf '%s\n' "$gone" \
   | awk 'NF { print; n = split($0, p, "."); if (n > 2) print p[n-1] "." p[n] }' \
   | sort -u \
-  | awk -v tracked="$tracked" '
-      BEGIN { nt = split(tracked, tp, "\n") }
+  | awk '
+      # The tracked list arrives as a FILE, never `-v`: at 1.6 MB a `-v` argument hangs the spawn on
+      # MSYS, and the leg then outruns its bound with no output (TOOL-dLinkedLibrary-130).
+      FNR == NR { tp[++nt] = $0; next }
       # A compiled artifact or an editor scratch name is not a documentation carrier; excluding it
       # keeps the waiver list about prose. Extension-driven so it needs no per-name list.
       /\.(pyc|pyo|orig|rej)$/ || $0 == ".gitkeep" { next }
@@ -164,7 +166,7 @@ needles=$(printf '%s\n' "$gone" \
           }
         }
         print n
-      }')
+      }' <(printf '%s\n' "$tracked") -)
 [ -n "$needles" ] || { echo "dead-paths: the derived needle set is EMPTY, so this gate would match nothing and pass"; exit 1; }
 
 if ! printf '%s\n' "$needles" | grep -qxF "$SENTINEL"; then

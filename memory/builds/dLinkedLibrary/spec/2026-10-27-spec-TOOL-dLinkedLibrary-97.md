@@ -1,6 +1,6 @@
 # TOOL-dLinkedLibrary-97 — the census's decode walk counts every standard-library decode spelling, each planted red
 
-**Status:** DEFERRED · rev-1 · 2026-10-27 · node d · Tier-2 · base 5fede642 · streams tooling · order 38 · advances TOOL-dLinkedLibrary-26
+**Status:** WONTDO · rev-2 · 2026-12-14 · node d · Tier-2 · base 5fede642 · streams tooling · order 38 · advances TOOL-dLinkedLibrary-26 · retired by F2, no decode walk is built at 4b5a63a17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,10 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-agent-ledger.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-97-deviation-971.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-97-deviation-971.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-97-1-prompt-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-97-1-prompt-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-97-2-spec-writer.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-97-2-spec-writer.md) | log | — |
+| [2026-12-14-prompt-TOOL-dLinkedLibrary-97-rev2-brief.md](../prompts/2026-12-14-prompt-TOOL-dLinkedLibrary-97-rev2-brief.md) | journal | — |
+| [2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md](../reviews/2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md) | diff-review | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-24 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107 |
 
 <!-- /gen:spec-records -->
 
@@ -21,155 +25,134 @@ The spec audit of units 92 to 96
 finding **id 9 at HIGH**, report item **H1**. Id 28 binds the same gap at MEDIUM, item M10, and is batched
 in `TOOL-dLinkedLibrary-102`.
 
-`TOOL-dLinkedLibrary-96` S6 promises a walk that finds "a decode in any spelling" outside `ci_lines`,
-then lists seven spellings and stops. `universal_newlines=True`, an `errors=` keyword given alone to a
-subprocess call and `os.popen` each decode, and each folds a lone CR and a CR LF to LF before `ci_lines`
-sees the text. A reader spelled that way passes the walk, and unit 93's `unreadable line break U+000D`
-refusal never fires on its lines. The walk certifies a decode path it never checked.
+The defect, as rev-1 read it: `TOOL-dLinkedLibrary-96` S6 was to build an `ast` walk proving that no
+census reader decodes outside a `ci_lines` decoder, and listed seven decode spellings. A reader decoding
+by `universal_newlines=True`, by an `errors=` keyword alone or by `os.popen` would pass that walk, and its
+universal-newline fold would hide a lone CR from a `unreadable line break U+000D` refusal of unit 93.
+Rev-1 gave the walk a closed decode table (S1 to S3), one planted reader per spelling (S4), and an
+amendment line in 96's ledger (S5).
 
-This unit defines the walk's decode class by behaviour, as a table of every standard-library entry
-point that turns bytes into text, and gives the walk one planted reader per spelling in that table, so
-a spelling the walk misses is red in the fixture itself. It repairs `TOOL-dLinkedLibrary-96` and builds
-one step after it (order 38).
+**No row stays to build at rev-2.** Rev-2 re-read every row at the run head `4b5a63a17`.
+
+- Unit 90 closed at its rev-4 with no `ci_lines` built, and unit 96 at rev-4 keeps only its S15, giving
+  its S5, S6 and S8 and its AC6 and AC8 no row. No decode walk exists to extend, so S1 to S5 have no
+  subject.
+- Unit 93 closed at its rev-3 with no U+000D refusal: its §8 F2 reads a lone CR as a line break, as both
+  YAML versions do. The census's one route to a CI file's text,
+  `tools/memory-tree/adopt_program.py#read_blob` through `tools/memory-tree/adopt_program.py#run_git`,
+  is itself a universal-newline decode, and its fold is that chosen reading (§8 F2).
+
+**Retired by F2.** §8 F2 gives the unit no build, and the status is `WONTDO`, as
+`TOOL-dLinkedLibrary-92` and `TOOL-dLinkedLibrary-99` were retired. The main loop runs `--rescope`.
 
 ## 2. Scope (IN)
 
-- **S1** — The class. In `tools/memory-tree/adopt_program.py`, 96 S6's walk counts as a decode every
-  call whose target is a spelling in §4 "The decode table", and "any spelling" in 96 S6 reads as "every
-  spelling in that table". The walk resolves a call's target through `adopt_program.py`'s own import
-  statements, so `from subprocess import run as r` then `r(..., errors="strict")` is the subprocess row.
-  Observed by AC1 and AC2.
-- **S2** — The keyword rows. A subprocess call holding any of the keywords `text`, `universal_newlines`,
-  `encoding` or `errors` with a value other than the constants `False` or `None` is a decode, the keyword
-  alone deciding it; an open call holding `encoding`, `errors` or `newline` is a decode, since Python
-  refuses those keywords in binary mode. Observed by AC1 and AC2.
-- **S3** — The mode rows. An open call whose mode argument, positional or `mode=`, is a constant without
-  `b`, or is not a constant, is a decode; with no mode argument it is a decode for `open`, `io.open`,
-  `os.fdopen` and any `.open` attribute call, and not for the `tempfile` factories, whose default mode is
-  binary. A mode the walk cannot read is counted: deny by default. Observed by AC1.
-- **S4** — One plant per spelling. The structural check 96 AC6 runs holds, for each spelling of the
-  table, a planted reader: a source text defining a function named as 96 S5's Azure reader whose body takes
-  its text by that spelling and nothing else. The check walks each planted reader beside the real
-  `ci_lines` and prints `structural: decode named <row> <spelling> <reader>` for each, and exits non-zero
-  naming any planted reader it did not name. The planted readers are string constants, never `def`s of
-  the module, so the walk over the real module never meets them. Observed by AC1 and AC3.
-- **S5** — The record. 96's acceptance ledger carries an amendment line citing this unit, restating 96
-  S6's class as the table and naming the count of planted spellings. Observed by AC4.
+Each row of rev-1, re-read at `4b5a63a17` by this revision's probe (§4 Evidence). No row stays: each is
+NOT OBSERVED here and carries no criterion, and a pass writes nothing for it.
+
+| Row | Verdict | Evidence |
+|---|---|---|
+| S1 | no subject | No decode walk is built, and 96 rev-4 gives its S6 no row. |
+| S2 | no subject | A keyword row of a table no walk reads. |
+| S3 | no subject | A mode row of a table no walk reads. |
+| S4 | no subject | 96 rev-4 gives AC6 no row, so no structural check exists to hold the plants. |
+| S5 | no subject | 96 rev-4 gives S6 no row, so its ledger has no seven-spelling class to restate. |
+
+- **S1** — The class. No subject. `git grep -n "structural\|ci_lines\|import ast"` over
+  `tools/memory-tree/adopt_program.py` prints nothing at the head (DERIVED, §4's probe), and 96 rev-4's S6
+  reads "no subject: 90 rev-4 gives AC4 no row, and no `ci_lines` is built". NOT OBSERVED: there is no
+  walk whose class a table could close.
+- **S2** — The keyword rows. No subject, as S1. NOT OBSERVED: the subprocess and open keyword rows were
+  rows of S1's table.
+- **S3** — The mode rows. No subject, as S1. NOT OBSERVED: the mode rows were rows of S1's table.
+- **S4** — One plant per spelling. No subject. The plants were to sit in the structural check of 96 AC6,
+  which 96 rev-4 gives no row, and `DECODE_SPELLINGS` is not minted. NOT OBSERVED: no check exists to
+  name a planted reader.
+- **S5** — The record. No subject. 96 rev-4's S6 carries no row, so no pass of unit 96 writes the
+  seven-spelling class this row was to restate. NOT OBSERVED: no ledger line is owed.
 
 ## 3. Non-goals (OUT)
 
-- A decode inside another module the walked readers call, `tree_lib.read_blobs_at` without `raw` among
-  them: report id 27, `TOOL-dLinkedLibrary-100`.
-- The end-to-end subprocess twins through a scratch copy of the real module, an `errors=` reader among
-  them: id 28, `TOOL-dLinkedLibrary-102`.
+- A decode inside another module a reader calls: report id 27, `TOOL-dLinkedLibrary-100`, which reads
+  this unit's retirement at its own revision.
+- The end-to-end subprocess twins: id 28, `TOOL-dLinkedLibrary-102`'s S17, whose rescope is the main
+  loop's.
 - A bug-class checklist entry that a walk claiming "any spelling" plants one red per spelling: the
   report's left-shift, a separate record this unit does not write.
-- Reusing `scan_text_io` in `tools/gate-lint/encoding_posture.py`: §10 says why.
+- A second, bytes reader of a CI blob: unit 93's §8 F2 declined it, and §8 F2 here keeps that.
 
 ### Edges
 
-- **consumes-from** `TOOL-dLinkedLibrary-96` — S6's walk over S5's readers and AC6's structural check, which S1 to S4 give a closed decode table and one planted red per spelling (id 9)
-- **hands-off** `TOOL-dLinkedLibrary-102` — S2's subprocess keyword row, which unit 102 observes end to end through a scratch copy of the real module whose Azure reader decodes by an `errors=` keyword alone and by `universal_newlines=True` (id 28)
+- **consumes-from** `TOOL-dLinkedLibrary-96` — S6's walk over S5's readers and AC6's structural check, which rev-1's S1 to S4 closed; at rev-2 unit 96 rev-4 gives S5, S6, S8, AC6 and AC8 no row and no `ci_lines` is built, so no walk is left for this unit to extend and no pass of it runs (id 9)
+- **hands-off** `TOOL-dLinkedLibrary-102` — rev-1's S2 subprocess keyword row, which unit 102's S17 was to observe end to end; at rev-2 no table and no structural check is built, so the edge no longer reads true of what this revision keeps, and the census's one decode, `tools/memory-tree/adopt_program.py#run_git`, already folds CR by design (id 28)
 
 ## 4. Design
 
-### The decode table
-
-Each row is a class of call; each spelling is one planted reader of S4. The count of spellings is
-DERIVED from this table at the build pass and is the count AC1 compares.
-
-| Row | Spellings |
-|---|---|
-| `decode-method` | `<x>.decode(...)`, any receiver |
-| `str-encoding` | `str(<b>, <enc>)`, `str(<b>, encoding=...)`, `str(<b>, errors=...)` |
-| `codecs` | `codecs.decode`, `codecs.open`, `codecs.iterdecode`, `codecs.getreader`, `codecs.getdecoder`, `codecs.getincrementaldecoder` |
-| `open-text` | `open(<p>)`, `open(<p>, "r")`, `open(<p>, mode=<m>)` with `<m>` a name, `open(<p>, encoding="utf-8")`, `io.open(<p>)`, `os.fdopen(<fd>)`, `<path>.open()` |
-| `read-text` | `<x>.read_text(...)`, any receiver |
-| `subprocess-text` | each of `run`, `Popen`, `call`, `check_call`, `check_output` with `text=True`; `check_output` with `universal_newlines=True`, with `encoding="utf-8"` and with `errors="strict"` alone |
-| `subprocess-always` | `subprocess.getoutput`, `subprocess.getstatusoutput` |
-| `os-popen` | `os.popen` |
-| `text-wrapper` | `io.TextIOWrapper` |
-| `tempfile-text` | `tempfile.TemporaryFile(mode="w+")`, `tempfile.NamedTemporaryFile(mode="r")`, `tempfile.SpooledTemporaryFile(mode="w+")` |
-| `parser-bytes` | `json.loads(<b>)`, `json.load(<fh>)`, `tomllib.load(<fh>)` |
-
 ### Evidence
 
-- 96 S6 (`2026-10-27-spec-TOOL-dLinkedLibrary-96.md`, S6) lists `.decode(`, `encoding=`, `text=True`,
-  `read_text`, text-mode `open`, `str` with an encoding and `codecs.decode`; 96 AC6 stages only the
-  `text=True` spelling.
-- Python's `subprocess` documentation opens its file objects in text mode when `encoding` or `errors` is
-  given or `text` (alias `universal_newlines`) is true, decoding with universal newlines.
-- `tools/gate-lint/encoding_posture.py:59-61` declares `SUBPROCESS_FNS` and
-  `TEXT_MODE_FLAGS = ("text", "universal_newlines")`: the house already names both flags as one mode.
-- `tools/memory-tree/adopt_program.py` is absent at base; the walk is built at 90's pass by 96 S6.
+Rev-2's probe ran on 2026-12-14 at `4b5a63a17`. A scratch script under `python -I` loaded
+`tools/memory-tree/adopt_program.py` (blob `40cd5edbf62c`) by its path. For each tree it committed a
+`.gitlab-ci.yml` with `core.autocrlf` false to a scratch repository under `%TEMP%/p97`, read it back
+through `tools/memory-tree/adopt_program.py#read_blob` and passed the text to
+`tools/memory-tree/adopt_program.py#read_ci_jobs`.
 
-### Inventory
+| Tree | Blob holds CR | Text holds CR | Rows read |
+|---|---|---|---|
+| `test` and `lint`, LF | no | no | `test` and `lint`, no reason |
+| the same, every break a lone CR | yes | no | `test` and `lint`, no reason |
+| the same, every break CR LF | yes | no | `test` and `lint`, no reason |
+| LF, with `- npm test` then a lone CR then `- npm publish` | yes | no | `test` refused `npm publish`, `lint` no reason |
+| LF, with U+2028 after `- npm test` | no | no | `test` refused `unreadable line break U+2028` |
 
-S4 mints one module constant in `adopt_program.py`, `DECODE_SPELLINGS`, a tuple of `(row, spelling,
-planted source)` triples. A function the pass adds is named after `python3 tools/lexicon/lexicon.py
---suggest <name>`, the lexicon's cell for a function name.
-
-### Rollout
-
-Order 38, one step after `TOOL-dLinkedLibrary-96`, beside `TOOL-dLinkedLibrary-98`, `-100` and `-101`.
-This unit and 100 both write the walk in `adopt_program.py`, so BUILD-METHOD M6's clause 1 sequences
-those two passes. If the pass adds a function, it re-renders the generated map with `python
-tools/codebase-map/gen_map.py --write` where its `--check` exits 1, then runs `python
-tools/lexicon/lexicon.py`, in the pass commit.
+- The census reads every CI file at one call site, `read_ci_jobs(read_blob(root, sha, p), p)`
+  (`tools/memory-tree/adopt_program.py@40cd5edbf62c:589`). Its other callers are the fixture's in-process
+  checks, which pass literal text (DERIVED, `git grep -n "read_ci_jobs("` at the head).
+- `tools/memory-tree/adopt_program.py#read_blob` returns `run_git(root, "show", ...)`
+  (`tools/memory-tree/adopt_program.py@40cd5edbf62c:157`), and `tools/memory-tree/adopt_program.py#run_git`
+  runs git with `text=True`, `encoding="utf-8"` and `errors="replace"`
+  (`tools/memory-tree/adopt_program.py@40cd5edbf62c:150`). Text mode folds every CR LF and every lone CR
+  to LF, so the lone-CR plant reads as a break: the `npm publish` line refuses `test`, as a forge reads it.
+- The U+2028 scan runs on the decoded text before the one split
+  (`tools/memory-tree/adopt_program.py@40cd5edbf62c:301`): the fold touches only CR, so unit 93's
+  refusal still fires through the built decode.
+- `tools/memory-tree/tree_lib.py#read_blobs_at` takes `root` and `requests` alone, with no `raw` keyword,
+  and the census does not call it.
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/adopt_program.py`: S1 to S4
-- `memory/builds/dLinkedLibrary/build/`: S5's amendment line
-- `memory/map/generated/inventories.json`, `memory/map/generated/MAP.md`,
-  `memory/map/generated/CARDS.md`, `memory/map/generated/symbols.json`: the Rollout re-render
+- none: §8 F2 leaves no row to build.
 
 ### Alternatives rejected
 
-- **Adding the three missing spellings to 96 S6's list.** It repeats the defect: a closed list claiming
-  "any", with one staged red for seven spellings.
-- **Scratch copies of the module, one per spelling, typed into a criterion.** Each runs once by hand;
-  S4's planted readers run on every fixture run.
-- **Counting every call in a walked reader that the walk cannot type.** Every string method would
-  count, and a correct build would read red.
+- **A walk over the one built route.** It would assert that `read_ci_jobs` takes its text only from
+  `read_blob`, a call site the tree has once; no reader takes another route, so it guards nothing (§8 F2).
+- **Building rev-1's table against a future walk.** No unit builds the walk, and a table no walk reads is
+  scaffolding the charter's yagni rule refuses (§8 F2).
 
 ## 5. Production-readiness checklist
 
-- security — closes a reader decoding outside `ci_lines` by a spelling the walk did not list, which
-  hides a lone CR from unit 93's refusal; deny by default on an unreadable mode.
-- perf / scale — one `ast` parse per planted reader, a few dozen small sources per fixture run.
-- error / empty / loading states — a planted reader the walk misses exits non-zero naming it.
-- observability — one `structural: decode named` line per spelling.
-- risks — a standard-library decode outside the table is not seen; the table is the class's closed
-  list, every row planted, and a new spelling is a row added with its plant.
-- testing — AC1 to AC4 by the fixture, a scratch copy and a ledger grep.
-- migration — none: the walk runs at fixture time.
-- user docs — none under `help/`: the fixture is a developer surface.
+- security — N/A: no row builds; the census's one decode folds only CR, and unit 93's refusal of the
+  other line breaks fires through it (§4 Evidence).
+- perf / scale — N/A: no row builds.
+- error / empty / loading states — N/A: no row builds.
+- observability — N/A: no reason changes.
+- risks — a future second reader of CI text with another decode is not seen; no unit builds one.
+- testing — N/A: §4's probe read the built route.
+- migration — N/A: no row builds.
+- user docs — none under `help/`: nothing moves.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python adopt_program.py --fixture --plant ci-census` runs its structural check, it
-  prints one `structural: decode named` line per spelling of §4's table, their count equal to the
-  length of `DECODE_SPELLINGS`, and prints no decode outside `ci_lines` over the real module.
-  Red when: a spelling's planted reader passes the walk, or the real module's readers decode elsewhere.
-  figure: DERIVED from the table at the build pass.
-- **AC2** — When a scratch copy of `adopt_program.py` whose Azure reader takes its text from
-  `subprocess.run` over `git show` with `universal_newlines=True` runs the same check by `python -I`, it
-  names that reader.
-  Red when: the walk passes a reader decoding by `universal_newlines`.
-- **AC3** — When a scratch copy whose walk omits `universal_newlines` from the subprocess row runs the
-  check by `python -I`, it exits non-zero naming the `subprocess-text` plant spelled with
-  `universal_newlines=True`.
-  Red when: the check exits 0, so the plants do not guard the table.
-- **AC4** — When `grep 'TOOL-dLinkedLibrary-97'` runs over 96's acceptance ledger, it prints the line
-  restating 96 S6's class as the decode table.
-  Red when: 96's ledger still certifies the seven-spelling walk.
+N/A — no row stays to build at `4b5a63a17`. Rev-1's AC1, AC3 and AC4 read a structural check, plants and a
+ledger line no unit builds, and its AC2's universal-newline reader is the census's built route, which §4's
+probe read as a forge does.
 
 ## 7. Gates
 
-`codebase-map coverage + freshness` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`memory hygiene` · `spec tokens (a spec's own names resolve)`
 
-New arm: tools/memory-tree/adopt_program.py · covers AC1 · the structural check's one planted reader per decode-table spelling, the failing case staged by a walk missing the `universal_newlines` keyword · none
+No new arm: §8 F2 leaves no row to build, so rev-1's arm in `tools/memory-tree/adopt_program.py` is not
+added.
 
 ## 8. Open questions
 
@@ -177,21 +160,44 @@ New arm: tools/memory-tree/adopt_program.py · covers AC1 · the structural chec
   naming `PLAY-dClosedLoop-2`; (b) a `part k/n` carry of the repaired unit's clause. (b) splits a clause
   unit 8 carries whole; veto 1 discards it. RESOLVED (agent, 2026-10-27, delegated): (a), rung 3, the
   precedent `TOOL-dTotalRecall-40` set for this chain. widens: none · relaxes: none
+- **F2 — Does the finding still reach the census, and does any row earn a build at `4b5a63a17`?**
+  The universal-newline fold the finding names does reach the census, by the one route the tree builds:
+  `tools/memory-tree/adopt_program.py#run_git` decodes in text mode. It is no defect there. Unit 93's §8
+  F2 chose that fold as the reading, since both YAML versions read a lone CR as a break, and built no
+  U+000D refusal for it to hide. The fold leaves U+0085, U+2028 and U+2029 in the text, and §4's probe
+  read the U+2028 tree refused. Options: (a) retire: no walk is built, S1 to S5 have no subject, and the
+  fold is the chosen reading, so the unit is `WONTDO` and the main loop runs `--rescope`; (b) keep one
+  row asserting that `tools/memory-tree/adopt_program.py#read_ci_jobs` takes its text only from
+  `tools/memory-tree/adopt_program.py#read_blob`. (b) guards a single call site against a second reader
+  no unit builds, and a fold the census wants; the charter's yagni rule vetoes it.
+  `TOOL-dLinkedLibrary-100` and `TOOL-dLinkedLibrary-102` name this unit's table; their rescope is the
+  main loop's. RESOLVED (agent, 2026-12-14, delegated): (a), the one surviving option.
+  options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-27 · initial draft, promoted from the spec audit of units 92 to 96, id 9 (HIGH, item
   H1).
+- rev-2 · 2026-12-14 · §1, §2 S1 to S5, §3 and its Edges, §4, §5, §6 AC1 to AC4, §7, §8 F2, §10 · re-read
+  at `4b5a63a17` per `2026-12-14-prompt-TOOL-dLinkedLibrary-97-rev2-brief`, items R1 to R3. R1: unit 96
+  is at rev-4, committed at `aa5f5875c`, keeping S15 alone; unit 90 built no `ci_lines`, no decode walk
+  exists, `tools/memory-tree/tree_lib.py#read_blobs_at` has no `raw` keyword and the census does not
+  call it; the census reads CI text through `read_blob` and `run_git` alone, so S1 to S5 have no
+  subject. R2: the fold the finding names reaches the census by `run_git`'s text mode and is the
+  reading unit 93's §8 F2 chose; §4's probe read lone-CR and U+2028 trees through the built route; F2
+  retires the unit. R3: the consumes-from edge to unit 96 still reads true, as a declared edge that
+  takes nothing; the hands-off edge to unit 102 no longer reads true, and both are reworded. No row
+  stays to build; the unit is `WONTDO`. Mirrors moved: unit 102's consumes-from edge, its S17 and AC12
+  and its §1 and §10 lines naming this unit's table, and unit 100's §3 non-goal and §4 Rollout naming
+  this unit's table and shared pass; unit 96's hands-off edge already reads true.
 
 ## 10. Reuse audit
 
-The seam extended is 96 S6's walk in `tools/memory-tree/adopt_program.py`, which 90 AC4's `ast` probe
-began. `tools/gate-lint/encoding_posture.py`'s `scan_text_io` (`:94-127`) walks the same call shapes but
-reports only text IO with no `encoding=`, the opposite predicate, and the memory-tree kit declares no
-requirement on gate-lint (`tools/memory-tree/kit.toml`, `requires = []`), so importing it would add a
-kit edge; its two flag names are copied into the table instead. `python
-tools/codebase-map/reuse_lookup.py "find every call that decodes bytes into text in a python module"`
-ranked `read_text`, `write_text`, `resolve_python` and `load_text`, none a call classifier, so no
-existing seam fits beyond the walk being extended.
+At rev-2 no row builds, so no seam is extended. The seam rev-1 extended, 96 S6's walk in
+`tools/memory-tree/adopt_program.py`, is not built, and `git grep -n "structural\|ci_lines\|import ast"`
+over that file prints nothing at the head, so no existing seam fits beyond the built decode in
+`tools/memory-tree/adopt_program.py#run_git`, which already holds the reading. No reuse scout record of
+this build names this unit.
 
-Recall terms used: `python tools/memory-recall/query.py "how does the census walk prove no decode outside ci_lines" --terms "census ci_lines decode walk ast spelling universal_newlines subprocess text-mode codecs structural check"`
+Recall terms used: `git grep -n "read_ci_jobs(\|read_blob(\|run_git(" -- tools/memory-tree/adopt_program.py`, and
+rev-1's `python tools/memory-recall/query.py "how does the census walk prove no decode outside ci_lines" --terms "census ci_lines decode walk ast spelling universal_newlines subprocess text-mode codecs structural check"`.

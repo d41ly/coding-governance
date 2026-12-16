@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 Researched by the main loop in session `1799cb98`, 2026-10-14, in the shape the five stage
 researchers were handed (their handoffs are under `prompts/`), because the direct-spawn budget is
 five per owner turn. Every number below comes from a probe whose instrument is recorded in the last

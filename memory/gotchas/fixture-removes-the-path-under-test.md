@@ -2,6 +2,10 @@
 name: fixture-removes-the-path-under-test
 description: a fixture stabilised by DELETING a dependency stops the branch under test from executing, so both A/B arms run the other code twice and agree
 kind: class
+cause: method
+language: none
+platform: any
+from: none — filed from a measurement, not a review finding
 ---
 
 # A fixture frozen by deletion measures everything except the change

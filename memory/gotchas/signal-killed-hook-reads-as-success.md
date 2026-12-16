@@ -2,6 +2,10 @@
 name: signal-killed-hook-reads-as-success
 description: on Git for Windows a git hook that dies by a signal is read by git as exit 0, so an untrapped TERM, HUP or INT, a KILL or a TerminateProcess lands a push the hook was about to refuse
 kind: class
+cause: shell
+language: bash
+platform: windows-gitbash
+from: none — filed from an incident, not a review finding
 ---
 
 # A hook killed by a signal reads as success on Git for Windows

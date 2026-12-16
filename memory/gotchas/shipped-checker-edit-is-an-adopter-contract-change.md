@@ -2,6 +2,12 @@
 name: shipped-checker-edit-is-an-adopter-contract-change
 description: the manifest checker in this repo is the copy every adopter installs, so an edit made for this repo's own kickoff changes what every adopter's gate demands on their next pull
 kind: class
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
+gate: manifest-check self-test
+planted: memory/gotchas/shipped-checker-edit-is-an-adopter-contract-change.patch
 ---
 
 # Editing the shipped `manifest-check.sh` is an adopter contract change

@@ -39,8 +39,12 @@ project specifics live in exactly two files the adopting repo owns.
   every time. This reports the SET difference, not a byte diff, because a project is entitled to
   customise its gate — and it states that it cannot tell a deliberate omission from a stale one.
 - `gen_map.py` — CLI: `--scaffold · --write · --check · --seed-baseline · --seed-affordance-baseline
-  [--out <path>] · --seed-affordances --top N`. `--out` writes the grace list to the path the
-  ledger factory's `seed --home` hands it, in place of the map root's.
+  [--out <path>] · --seed-affordances --top N · --feature-nodes [-]`. `--out` writes the grace list
+  to the path the ledger factory's `seed --home` hands it, in place of the map root's.
+  `--feature-nodes` prints each dossier header as its `feature.<name>` node, one JSON object per
+  dossier (`read_feature_nodes`), and `--feature-nodes -` the one dossier read from stdin; the
+  playbook kit's `feature` extractor reads every dossier blob through that form, so a header and a
+  `gov:feature <tag>` anchor of one tag are one member of the `feature` namespace.
 
   It writes `generated/inventories.json`, `generated/MAP.md`, `generated/CARDS.md` and, where the
   SYMBOL tier is declared, `generated/symbols.json`. `CARDS.md` holds one card of at most
@@ -78,19 +82,39 @@ project specifics live in exactly two files the adopting repo owns.
   A `<git-common-dir>/codebase-map/reinvention-backlog.md` left in any clone is obsolete: the
   closing-loop mode that appended to it ran on no gate or hook and was deleted, so no tool writes
   or reads that untracked local file again; remove it by hand.
-- `reuse_lookup.py` + `reuse-lookup.agent.md` — the behaviour→seam lookup (S3): a portable CLI that
-  ranks a reuse shortlist from the map's four recall sources (symbols · inventory keys · affordance
-  seams · shared-seams prose), plus the agent-instruction that turns it into a decision. Run it
-  BEFORE building new behaviour to wire through an existing seam instead of reinventing it.
-  Output is bounded by `--budget <bytes>` (default `DEFAULT_BUDGET` in the script, measured over
-  the replay corpus): the header, candidates and sources stop before the first candidate that
-  would pass it, the first candidate always shows, and a `cut <n> of <m> candidate(s)` line names
-  what was dropped. `--budget 0` shows them all; the partial-recall notice, the install-site
-  totals and the `Decision:` line print at every budget. Each candidate line carries its fan-in
-  (files naming it, definers subtracted) and, where any exist, `installs <n>`: the install sites,
-  tracked files carrying a `# >>> <name>` canonical-copy marker, the source the marker names left
-  out. A symbol is a SEAM when fan-in plus installs reaches `SEAM_FANIN_THRESHOLD`, here and in
-  `gen_map.py --seed-affordances` alike; installs never move the ranking order.
+- The recall corpus, `load_corpus` and `seed_affordances` in `map_lib.py` (TOOL-dLinkedLibrary-2
+  S1): the map's four recall sources (symbols · inventory keys · affordance seams · shared-seams
+  prose), read by `gen_map.py` and `house_index.py`. A symbol is a SEAM when its fan-in (files
+  naming it, definers subtracted) plus its install sites, tracked files carrying a `# >>> <name>`
+  canonical-copy marker, reaches `SEAM_FANIN_THRESHOLD`, in the house index and in
+  `gen_map.py --seed-affordances` alike. The behaviour→seam lookup that once ranked this corpus is
+  retired; `help/reuse.md` says what stands where it stood.
+- `house_index.py` — the house index a reuse scout reads before any search (TOOL-dLinkedLibrary-2).
+  One markdown document per tree, deterministic and run by no agent: `## Steps` (sketch, census,
+  search every piece), then shared libraries, canonical copies, symbols at or above the seam
+  threshold with their callers, gate legs, bug classes, dossier seams and reuse entries ranked by
+  record origin, and the listings the policy list keys `reuse.house-index-dirs` and
+  `reuse.house-index-kinds` name (TOOL-dLinkedLibrary-52 S44), its gate legs read through the memory-tree
+  kit's `gotchas.py --leg-names` (S42), a slot's `matched` lines capped at 2 KiB (S45); an absent source prints
+  `absent — <why>`, and the whole stays under `HOUSE_INDEX_MAX_BYTES`. `--slot <slug> <unit> --role
+  <role>` prints a unit's `task:reuse` block from its newest scout record, as `reuse.delivery`
+  routes it, which `handoff.py render` hands each work order; `--bench` builds aScoutedSeam's case
+  trees and their indexes for the workflows kit's `reuse-bench.js`; `--fixture --plant <case>` runs the
+  cases `selftest.py` runs. The user page is `help/reuse.md`.
+- `dossier_move.py` — where a dossier's prose goes (TOOL-dLinkedLibrary-19, TOOL-dLinkedLibrary-50).
+  `plan --build <slug> --unit <id>` prints each part still to move and each seam with no proposal
+  record of that unit as `to propose`, and writes nothing. `apply --build <slug> --unit <id>` moves
+  the prose before the first section, every `## ` section and each prose paragraph under
+  `## Reuse affordance`, byte for byte and in order, into one record per feature,
+  `<MEMORY_ROOT>/builds/<slug>/build/<date>-build-<id>-dossier-<feature>.md`, and leaves the dossier its H1, fence, `Prose:` line and the affordance block's
+  `seam` and `none` paragraphs (`read_affordance_paragraphs`). Each seam paragraph is then proposed
+  as a reuse entry through the memory-tree kit's `reuse_entries.py propose`, or listed `not
+  proposed` with its length (over the `block` budget) or `propose`'s refusal; it stays in the block,
+  so a re-run of `apply` files exactly the seams still unproposed. Both flags are required, and
+  either verb refuses, exit 2 and before any write, where `<MEMORY_ROOT>/builds/<slug>/` is no
+  folder. **Upgrading past codebase-map 1.43, an adopter runs `python <kit>/dossier_move.py apply --build <your build> --unit <your unit>` once**,
+  naming one of its own builds and units: the gate's `test_dossier_holds_no_prose` reds every
+  dossier still holding prose. `--fixture [--plant <case>]` runs its cases over a throwaway map.
 - `adopt-codebase-map.sh --scaffold` — the one-shot adopter.
 - `.codebase-map.conf.example` — per-repo conf (MAP_ROOT · GATE_FILE · MAP_DIFF_CMD · GEN_MAP_PYTHON, the interpreter command `gen_map.py` hands itself to when the extractors need the application's own environment).
 - `selftest.py` — the kit's own contract check (`python <kit>/selftest.py`).
@@ -111,9 +135,9 @@ project specifics live in exactly two files the adopting repo owns.
 5. Commit; add the map section to the kickoff manifest and the DoD line to the governance doc
    (WIRE-INTO-PROJECT §3b).
 
-`reuse_lookup.py` and `map_diff.py` read only committed artifacts, so no project layer fails
-closed for them. Both REFUSE (exit 2) when the resolved root carries no `.codebase-map.conf`,
-rather than reporting `corpus: 0 symbols` / every file UNMAPPED at exit 0 — a confident answer
+`map_diff.py` reads only committed artifacts, so no project layer fails closed for it. It
+REFUSES (exit 2) when the resolved root carries no `.codebase-map.conf`, rather than reporting
+every file UNMAPPED at exit 0 — a confident answer
 over a population that was never read is the failure this kit exists to prevent.
 
 ## The contract in one paragraph
@@ -122,10 +146,11 @@ Claims are exact keys, gated BOTH directions; path globs are digest-only and nev
 baseline additions are reserved for the initial backfill (shrink-only: the gate refuses a key the
 baseline at the branch's merge-base with the remote default branch did not carry, and says
 `UNGRADED` when no such base resolves);
-dossiers carry three pinned prose sections (`## Constraints & why`, `## Shared seams`,
-`## Gaps`) plus a GRACED `## Reuse affordance` section (list the seams this feature is reused
-through — `seam: <id> — reuse for <need>; extend via <point>` — or `none — <why>`; presence
-gated, content not); generated artifacts are byte-deterministic (POSIX keys, LF compares, no
+a dossier is its header, the toml fence, which is the `feature.<name>` node of the tag system, a
+`Prose: <record>` line naming the record its prose moved to, and a GRACED `## Reuse affordance`
+block (the seams this feature is reused through — `seam: <id> — reuse for <need>; extend via
+<point>` paragraphs — or `none — <why>`; presence gated, content not), and holds no other prose
+(`test_dossier_holds_no_prose`); generated artifacts are byte-deterministic (POSIX keys, LF compares, no
 timestamps) so the freshness gate cannot flap across platforms; convergence rides the
 design pass — substantial work touching an undossiered feature creates its dossier then.
 

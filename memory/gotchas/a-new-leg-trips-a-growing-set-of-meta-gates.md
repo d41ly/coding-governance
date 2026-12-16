@@ -2,6 +2,10 @@
 name: a-new-leg-trips-a-growing-set-of-meta-gates
 description: adding one gate leg trips a set of meta-gates that grows as new ones land, and a check inside an existing gate is far cheaper — but not free
 kind: class
+cause: method
+language: none
+platform: any
+from: none — filed from an incident, not a review finding
 ---
 
 # A new leg trips a growing set of meta-gates; a new check inside a leg is the cheaper unit

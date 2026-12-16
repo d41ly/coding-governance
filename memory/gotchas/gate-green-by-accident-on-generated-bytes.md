@@ -3,6 +3,10 @@ name: gate-green-by-accident-on-generated-bytes
 description: a byte-compare gate over a generated file is CRLF-red on Windows and green only right after a render
 kind: class
 universal: false
+cause: line-endings
+language: any
+platform: windows-gitbash
+from: none — filed from an incident, not a review finding
 ---
 
 # A generated file needs BOTH an eol pin and a normalising comparison

@@ -100,9 +100,11 @@ def resolve_prefix_token(spelled, troot):
 # <<< resolve_prefix_token
 
 
+# >>> tag_re -- canonical copy: tag_re.py in the gov lib dir (byte-identical; gated)
 TAG_MAX_BYTES = 64
 SEG = r"[a-z0-9][a-z0-9-]*"
 TAG_RE = re.compile(rf"{SEG}(?:\.{SEG})+")
+# <<< tag_re
 SEG_RE = re.compile(SEG)
 #: a span that may be a citation (`<tag>` or `<tag>#<seg>`) or a bare reference (`<seg>(.<seg>)*`)
 SPAN_RE = re.compile(rf"{SEG}(?:\.{SEG})*(?:#{SEG})?")
@@ -244,6 +246,7 @@ def load_extractors(namespaces, registry_dir) -> dict:
             if spec is None or not src.is_file():
                 raise TagError(f"extractor {name}: no module {src.as_posix()}")
             mod = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = mod   # a dataclass resolves its module through sys.modules at class creation
             spec.loader.exec_module(mod)
         fn = getattr(mod, fn_name, None)
         if not callable(fn):

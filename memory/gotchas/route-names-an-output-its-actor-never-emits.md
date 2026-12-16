@@ -3,6 +3,10 @@ name: route-names-an-output-its-actor-never-emits
 description: a designed route or witness names an output, exit class or record that its actor never produces on that path, so the route is dead or waits forever
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: 2026-10-16-review-PLAY-dClosedLoop-1-fold#H1, 2026-10-16-review-PLAY-dClosedLoop-1-fold#H2, 2026-10-16-review-PLAY-dClosedLoop-1-fold#M1, 2026-10-16-review-PLAY-dClosedLoop-1-fold#M9
 ---
 
 # A route reads what its actor never writes
