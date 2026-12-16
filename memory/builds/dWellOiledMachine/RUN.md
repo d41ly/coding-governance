@@ -1046,3 +1046,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T20:39:21Z fix-of · item 35022dc2 TOOL-dWellOiledMachine-79 · reason leg:lexicon wiring
 
 2026-12-16T20:47:31Z fix-pass · item TOOL-dWellOiledMachine-79 · reason reds 0 · CONVERGED
+
+2026-12-16T21:03:50Z rescope · item add TOOL-dWellOiledMachine-992 · reason adopted discovery (doc.build-method#m10-if-the-run-is-unattended): unit 79's fix-pass loop ended CONVERGED at reds 0, so check 37 refuses its second pass; spec 79 rev-8's five unbuilt items (S10 the unit fence, S40, S47 the door's five gov_ref_sh copies, S50 the node-salt upgrade step, S51 the stale parity comments) move to this unit, and spec 79 closes over what its first pass built (M3, principle.p19)

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-79 — the spec audit's 49 medium and low findings, batched: capability rows, pack shapes, launch environment, registries, renders and the records that miscount
 
-**Status:** INPROGRESS · rev-8 · 2026-12-16 · node a · Tier-2 · base 35022dc27 · streams tooling · order 63 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-9 · 2026-12-16 · node a · Tier-2 · base 33b221189 · streams tooling · order 63 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,7 +17,10 @@
 | [2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md](../prompts/2026-10-28-prompt-TOOL-dWellOiledMachine-1-parents-reground.md) | research | TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11 TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33 TOOL-dWellOiledMachine-34 TOOL-dWellOiledMachine-36 TOOL-dWellOiledMachine-37 TOOL-dWellOiledMachine-39 TOOL-dWellOiledMachine-41 TOOL-dWellOiledMachine-42 TOOL-dWellOiledMachine-43 TOOL-dWellOiledMachine-44 TOOL-dWellOiledMachine-45 TOOL-dWellOiledMachine-46 TOOL-dWellOiledMachine-47 TOOL-dWellOiledMachine-48 TOOL-dWellOiledMachine-50 TOOL-dWellOiledMachine-51 TOOL-dWellOiledMachine-52 TOOL-dWellOiledMachine-53 TOOL-dWellOiledMachine-54 TOOL-dWellOiledMachine-56 TOOL-dWellOiledMachine-58 TOOL-dWellOiledMachine-59 TOOL-dWellOiledMachine-90 |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-79-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-79-1-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-79-2-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-79-2-spec-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-dWellOiledMachine-79-3-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-79-3-prompt-writer.md) | log | — |
+| [2026-12-16-prompt-TOOL-dWellOiledMachine-79-4-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-79-4-spec-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-79-rev8-brief.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-79-rev8-brief.md) | journal | — |
+| [2026-12-16-prompt-TOOL-dWellOiledMachine-79-rev9-brief.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-79-rev9-brief.md) | journal | — |
 | [2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md](../reviews/2026-10-27-review-TOOL-dWellOiledMachine-63-spec-audit.md) | spec-audit | TOOL-dWellOiledMachine-72 TOOL-dWellOiledMachine-68 TOOL-dWellOiledMachine-69 TOOL-dWellOiledMachine-71 TOOL-dWellOiledMachine-67 TOOL-dWellOiledMachine-77 TOOL-dWellOiledMachine-73 TOOL-dWellOiledMachine-63 TOOL-dWellOiledMachine-78 TOOL-dWellOiledMachine-74 TOOL-dWellOiledMachine-70 TOOL-dWellOiledMachine-66 TOOL-dWellOiledMachine-75 TOOL-dWellOiledMachine-76 TOOL-dWellOiledMachine-65 TOOL-dWellOiledMachine-64 |
 
 <!-- /gen:spec-records -->
@@ -125,7 +128,7 @@ names it, and no file of that spec changes. Each item ends with its mark: **buil
     `unit`. A `fence — none` answer, with no unit lease on the remote or leases off, pushes the branch
     alone, as 41 S4's push did. The module docstring's 41 S4 sentence says so.
   Observed by AC10.
-  **Mark:** to build in pass 2.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992: no pass built it, and check 37 refuses a second pass.
 - **S11** — Finding 17 (M11), on TOOL-dWellOiledMachine-42 AC1. The correction, recorded here: 42 AC1's
   grep for gov-session excludes the roles kit descriptor's upgrade row and its step program, the two
   places 42 S5 writes the name. NOT OBSERVED — a record of a CLOSED spec's correction; no file
@@ -286,7 +289,7 @@ names it, and no file of that spec changes. Each item ends with its mark: **buil
   TOOL-dWitnessedBar-11 lands a hand edit of the manifest stands in, and the pass records it.
   `tools/govkit/subject-pins.tsv` is re-written by `govkit.py selfcheck --write`, and
   `memory/map/features/runtime.md` claims each leg under `gate-legs`. Observed by AC40.
-  **Mark:** to build in pass 2: pass 1's ledger answers no AC40.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992: no pass built it, and check 37 refuses a second pass.
 - **S41** — Finding 56 (M30), on the catalogue edits of specs 1, 37, 44, 55 and 56.
   `.governance/policy.json` is re-rendered by `python tools/policy/policy.py mirror --write` after the
   last of them. Observed by AC41.
@@ -342,7 +345,7 @@ names it, and no file of that spec changes. Each item ends with its mark: **buil
     The driver's `--register decision` record gains the key `fleet-tag`, `resolve_fleet_tag`'s.
     `post-merge.sh` writes only the exempt ref and wires none.
   The attendance entry's exact spelling is TOOL-dWellOiledMachine-84's (§3). Observed by AC47.
-  **Mark:** to build in pass 2.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992: no pass built it, and check 37 refuses a second pass.
 - **S48** — Finding 69 (M36), on TOOL-dWellOiledMachine-6 S4. On a non-zero `write_binding` the
   supervisor launches nothing, journals `act-launch` with `binding=failed <GOVREF_WHY>`, releases the
   act's slot reservation, and retries at a later beat. Observed by AC48.
@@ -375,7 +378,7 @@ names it, and no file of that spec changes. Each item ends with its mark: **buil
   `read_credential_manager("gov-node-salt")` (`tools/runtime/secret_scan.py#read_credential_manager`),
   elsewhere by `secret-tool lookup service gov key node-salt`. No value is printed, logged or written
   to a file. A `--fixture` flag runs AC50's cases. Observed by AC50.
-  **Mark:** to build in pass 2.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992: no pass built it, and check 37 refuses a second pass.
 - **S51** — The stale parity comments, on S29. A comment above the `gov_returns_js` block still names
   the `runtime returns block parity` leg, which S29 folded into a parity row, in five files:
   `tools/workflows/tier2-review.js`, `tools/workflows/tier2-review.template.js`,
@@ -383,7 +386,7 @@ names it, and no file of that spec changes. Each item ends with its mark: **buil
   `tools/workflows/unattended-unit.js`. Each is re-worded to name what holds the block now, the
   `gov_returns_js` row of `PARITY_ROWS` in `tools/lib/resolve-python.test.sh`. A template and its
   render take the same words. Observed by AC51.
-  **Mark:** to build in pass 2.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992: no pass built it, and check 37 refuses a second pass.
 
 ## 3. Non-goals (OUT)
 
@@ -591,6 +594,7 @@ Probes re-run at rev-8, at base 35022dc27, for the items pass 1 could not build:
   Red when: the verb refuses the unit form, or the unit push lands after the take-over.
   fixture: the two-clone scratch remote the runtime selftest's queue-fence case builds; the tree
   holds none.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992.
 - **AC12** — When `python -c "import journal; print(journal.JOURNAL_CLASSES)"` runs in
   `tools/runtime`, none of the four dropped classes is printed. Red when: one remains.
 - **AC13** — When each runtime module runs its own `--fixture` flag, each exits 0 with a non-zero
@@ -643,6 +647,7 @@ Probes re-run at rev-8, at base 35022dc27, for the items pass 1 could not build:
 - **AC40** — When `python tools/run-gates/leg_factory.py --conform` runs, it exits 0, and each runtime
   leg's `[[gate_leg]]` row in the runtime kit's `kit.toml` carries a non-empty `enforces`.
   Red when: a runtime leg has no declaration, or one carries no `enforces`.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992.
 - **AC41** — When `python tools/policy/policy.py mirror --write` runs, `git diff --stat
   .governance/policy.json` prints nothing afterwards. Red when: the mirror differs from its render.
 - **AC42** — When `wc -c skills/session-kickoff/SKILL.md` runs, it prints 18432 or less. Red when:
@@ -667,6 +672,7 @@ Probes re-run at rev-8, at base 35022dc27, for the items pass 1 could not build:
   `git grep -c "refs/gov/bar-red) ;;" -- tools/lib/gov-ref.sh tools/unattended/unattended.sh tools/run-gates/post-merge.sh tools/memory-tree/gov-claim.sh tools/runtime/bindings.sh`
   prints 1 for each file. Red when: a write under `refs/gov/` outside the exempt row is pushed
   unscanned.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992.
 - **AC48** — When `python supervise.py --fixture --plant binding-unreachable` makes the remote
   unreachable, nothing launches and the journal names `binding=failed`. Red when: the act launches.
 - **AC49** — When `python inflight.py --fixture --plant unmeasured-hold` runs, the call is denied at
@@ -678,9 +684,11 @@ Probes re-run at rev-8, at base 35022dc27, for the items pass 1 could not build:
   Red when: the up mints a new salt, or the value read back differs from the old one.
   fixture: an in-memory stand-in for `secret_scan`'s store reads and writes, so the real Credential
   Manager and libsecret are never touched; the tree holds none.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992.
 - **AC51** — When `git grep -n "runtime returns block parity" -- tools/workflows` runs, it prints
   nothing, and `git grep -l "PARITY_ROWS" -- tools/workflows` lists the five files S51 names.
   Red when: a comment still names the leg.
+  **Mark:** Moved to TOOL-dWellOiledMachine-992.
 
 ## 7. Gates
 
@@ -747,6 +755,12 @@ New arm: tools/runtime/dispatch.test.sh · covers AC8 AC46 · the returns pack e
   a rev bump so stated", of S17; "Specs 9 and 11 take rev bumps correcting F1 and F3", of S28; and
   "Spec 10 takes a rev bump adding them", of S46. The criteria that read only those bumps, AC9,
   AC11, AC19, AC21, AC26, AC27, AC32, AC33 and AC38, are dropped with them.
+- rev-9 · 2026-12-16 · status CLOSED · §2 S10 S40 S47 S50 S51 · §6 AC10 AC40 AC47 AC50 AC51 · the close,
+  by the brief 2026-12-16-prompt-TOOL-dWellOiledMachine-79-rev9-brief, its base moved to 33b221189.
+  The fix pass 33b221189 ended CONVERGED at reds 0, so the driver's check 37 refuses a second pass;
+  the five items rev-8 left for it, and their criteria, are marked Moved to TOOL-dWellOiledMachine-992
+  with their text in place (P19), and the spec closes over what passes 894f2c84d, 35022dc27 and
+  33b221189 built.
 
 ## 10. Reuse audit
 
