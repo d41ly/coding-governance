@@ -330,6 +330,11 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   JSON object per `Workflow` call of the session: its call id, its run id, whether its task
   notification has arrived and its status. The last line is the byte offset it read to. Passing that
   offset back as `--from` prints only the calls that moved since.
+- **`handoff.py shape-line <head> --doc <path> --field <name>=<value>`.** A script printing one of the
+  charter's shapes passes the shape's head keyword, the doc holding the micro-format fence, and one
+  `--field` per placeholder, its name spelled as between the angle brackets. It gets the filled line.
+  An optional `[ · …]` group prints only when every field in it is given. A missing doc, an
+  undefined head, an unknown field or a left-out one is refused, exit 2, naming it.
 - **The ledger.** A run with `--write` adds every complete line once to the build's agent ledger,
   `<memory root>/builds/<slug>/build/<date>-build-<unit id>-agent-ledger.md`. One ledger per build
   holds every agent of that build, in the order the lines were added. A run without it writes

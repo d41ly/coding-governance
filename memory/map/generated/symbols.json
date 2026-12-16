@@ -27653,6 +27653,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "print_shape_line",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "print_spawn_populations",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"

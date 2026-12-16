@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-991 — the roles kit's shape-fill verb: `handoff.py shape-line <head> --doc <path> --field <name>=<value>...`
 
-**Status:** SPECCED · rev-1 · 2026-12-16 · node a · Tier-2 · base e8d881ae · streams tooling · order 58 · closes TOOL-dBoundRoles-116
+**Status:** CLOSED · rev-1 · 2026-12-16 · node a · Tier-2 · base e8d881ae · streams tooling · order 58 · closes TOOL-dBoundRoles-116
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-991-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-991-acceptance-ledger.md) | journal | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-991-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-991-1-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-991-2-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-991-2-spec-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-991-adopt-brief.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-991-adopt-brief.md) | journal | — |

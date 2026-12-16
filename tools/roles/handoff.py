@@ -18,6 +18,7 @@
     python handoff.py agents (--handoff <path> | --run <run-id>) [--session <file>] [--write]
     python handoff.py agents --run <run-id> [--session <file>] --json
     python handoff.py run-state --session <file> [--from <byte>]
+    python handoff.py shape-line <head> --doc <path> [--field <name>=<value>]...
     python handoff.py check-return < <SubagentStop hook payload>
     python handoff.py check-return-file --role <slot> --file <return file> [--object]
     python handoff.py owner-question --kind <fork|owner-gate|ratification|owner-write|refusal> [--attended]
@@ -194,6 +195,12 @@ order, `{"id", "label", "type", "effort", "tokens"}`: the journal's label and th
 read, `tokens` the integer and never its rendered text, each `null` where its record holds none
 (TOOL-dWellOiledMachine-975). The text and JSON forms read one walk, `load_run_agents`. It reads no
 conf, charter or role index, writes nothing, and refuses `--handoff` and `--write`.
+`handoff.py shape-line <head> --doc <path> --field <name>=<value>...` prints one line of the micro-format fence of
+the doc at `--doc`, a relative path opened against the working directory: the shape whose head keyword is `<head>`,
+filled through `render_shape_line` from the `--field` values, each name spelled as between the angle brackets, the
+line's `- ` marker kept, written as UTF-8 bytes (TOOL-dWellOiledMachine-991). An optional `[ · …]` group,
+`SHAPE_GROUP_RE`, prints with its brackets cut when every field in it is given, and is cut whole when none is or it
+holds no field. It reads no repository, conf, charter or role index, and writes nothing.
 `handoff.py run-state --session <file>` prints one line of sorted JSON per `Workflow` call of the session,
 in call order, `{"id", "notified", "run", "status"}`: the call's tool-use id, its result's `runId` (`null`
 where it is no string), whether a `<task-notification>` names the id, and that notification's `<status>`,
@@ -312,6 +319,9 @@ placeholder or two ledgers in one build, and 2 with no session file or role inde
 form exits 1 on no run journal and 2 with no session file or with `--handoff` or `--write`. `run-state`
 exits 1 on a `--from` that is no line start, naming it, and 2 with no session file or no `--session`. `stage-rows`
 exits 1 when no workflow's harness is the script, naming it, or when no loop kit places the workflows.
+`shape-line` exits 2, printing nothing on stdout, on a doc that does not read, a doc with no fence, an undefined
+head, a field the shape does not name, a group given in part and a field outside every group left out, each
+naming it; a `--field` with no `=`, an empty name or value, or a name given twice is a usage error, exit 2.
 
 WHAT THIS DOES NOT CHECK: whether a card or brief value says anything true, since a value present,
 single and not a placeholder is copied verbatim; whether a rendered role is current against the
@@ -341,6 +351,9 @@ exists, since `<harness>` is compared with the table's tokens and never joined t
 the transcript format is no contract, so a renamed `runId` reads `null` and a renamed notification tag reads
 as not notified; whether a notified run's work is sound, since only its `<status>` is read; and a line
 appended after the size was read can show in a printed value, so the next `--from` prints that call again.
+For `shape-line`: the shape's own grammar, which `check-microformats.sh` grades; a repeated tail ending in ` …`,
+whose every `<leg>` takes the one value given and whose `…` prints as written; and parity of `SHAPE_GROUP_RE` with
+the hooks kit's format guard, which both cut a group at its first `]` and nothing compares.
 """
 import argparse
 import datetime
@@ -459,6 +472,8 @@ PATH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 WORKFLOW_RUNS_DIR = "workflows"
 LABEL_UNIT_RE = lib.load_slug_pattern(lambda g: r"[A-Z]+-(?:" + g.slug_class + r")-[0-9]+")
 SHAPE_FIELD_RE = re.compile(r"<([^<>]+)>")
+# an optional `[ · …]` group, cut at its first `]` as the hooks kit's format guard's buildShapeRegex cuts it
+SHAPE_GROUP_RE = re.compile(r"\[ · [^\]]*\]")
 NOTIFICATION_RE = re.compile(r"<task-notification>(.*?)</task-notification>", re.S)
 #: The session file's lines worth parsing: every other line is skipped unparsed, by its bytes.
 SESSION_LINE_TOKENS = (b'"Agent"', b'"Workflow"', b"toolUseResult", b"task-notification")
@@ -2398,6 +2413,40 @@ def render_shape_line(definition, fields):
     return "- " + SHAPE_FIELD_RE.sub(render_field, definition)
 
 
+def print_shape_line(head, doc, given):
+    """Print the `head` shape of `doc`'s micro-format fence filled from `given`, `{name: value}`, as UTF-8
+    bytes (TOOL-dWellOiledMachine-991 S1). An optional `[ · …]` group is kept, its brackets cut, when every
+    placeholder in it is given, and cut whole when none is or it holds none (§8 F1). RolesError, nothing
+    printed, on an unreadable doc, no fence, an undefined head, a given name the shape lacks, a group
+    given in part, or a placeholder outside every group left out."""
+    shapes = lib.extract_microformat_shapes(lib.load_text(doc))
+    if not shapes:
+        raise lib.RolesError("%s holds no micro-format fence defining a shape, so no line can be filled" % doc)
+    if head not in shapes:
+        raise lib.RolesError("%s's micro-format fence defines no `%s` shape; its heads are %s"
+                             % (doc, head, ", ".join(shapes)))
+    definition = shapes[head]
+    names = list(dict.fromkeys(SHAPE_FIELD_RE.findall(definition)))
+    unknown = [n for n in given if n not in names]
+    if unknown:
+        raise lib.RolesError("the `%s` shape of %s names no field %s; its fields are %s"
+                             % (head, doc, ", ".join(unknown), ", ".join(names)))
+
+    def render_group(m):
+        inside = list(dict.fromkeys(SHAPE_FIELD_RE.findall(m.group(0))))
+        absent = [n for n in inside if n not in given]
+        if absent and len(absent) < len(inside):
+            raise lib.RolesError("the `%s` shape's optional group `%s` takes its fields together, and --field "
+                                 "gives no %s" % (head, m.group(0), ", ".join(absent)))
+        return m.group(0)[1:-1] if inside and not absent else ""
+    filled = SHAPE_GROUP_RE.sub(render_group, definition)
+    required = SHAPE_FIELD_RE.findall(SHAPE_GROUP_RE.sub("", definition))
+    missing = list(dict.fromkeys(n for n in required if n not in given))
+    if missing:
+        raise lib.RolesError("the `%s` shape of %s needs --field for %s" % (head, doc, ", ".join(missing)))
+    sys.stdout.buffer.write((render_shape_line(filled, given) + "\n").encode("utf-8"))
+
+
 def render_outcome(failed, status, result, files):
     """What a `returned` line says the agent produced, the first that applies: `failed` for a journal
     `failed` entry, a notification's status when it is not `completed`; `committed <sha>` or `not
@@ -2707,6 +2756,10 @@ def main(argv):
     ag.add_argument("--json", action="store_true",
                     help="with --run: one JSON object per started agent, its id, label, type, effort and tokens")
     sub.add_parser("check-return")
+    sl = sub.add_parser("shape-line")
+    sl.add_argument("head")
+    sl.add_argument("--doc", required=True)
+    sl.add_argument("--field", action="append", default=[], help="<name>=<value>, a name as between the angle brackets")
     cf = sub.add_parser("check-return-file")
     cf.add_argument("--role", required=True)
     cf.add_argument("--file", required=True)
@@ -2768,6 +2821,21 @@ def main(argv):
             print("check-return: the check failed and the stop goes ahead: %s: %s" % (type(e).__name__, e),
                   file=sys.stderr)
             return 0
+    if a.verb == "shape-line":
+        # TOOL-dWellOiledMachine-991 S2: one fence shape filled, reading no repository, conf, charter or role index
+        given = {}
+        for item in a.field:
+            name, eq, value = item.partition("=")
+            if not eq or not name or not value or name in given:
+                ap.error("--field %s: a field is <name>=<value>, both non-empty, each name given once"
+                         % item[:80])
+            given[name] = value
+        try:
+            print_shape_line(a.head, a.doc, given)
+        except lib.RolesError as e:
+            print("handoff: %s" % e, file=sys.stderr)
+            return 2
+        return 0
     if a.verb == "agents" and a.run is not None and not PATH_ID_RE.match(a.run):
         ap.error("--run '%s' is not a run id of letters, digits, '_' and '-'" % a.run)
     if a.verb == "agents" and a.json and a.run is None:
