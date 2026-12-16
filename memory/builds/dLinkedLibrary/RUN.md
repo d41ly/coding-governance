@@ -11,7 +11,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 ## Run facts
 parked-surfaced: yes
 keepalive-reaped: yes
-gates-run: unattended-179742064053870425580-3873 103a8336
+gates-run: unattended-179742620889785610592-125172 0d678483
 hold-run: 
 hold-streak: 1 · at a253d13d
 resume-owed: unattended-resume-dlinkedlibrary · fire 2026-12-16T01:02:03Z
