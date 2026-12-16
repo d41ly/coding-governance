@@ -1270,8 +1270,9 @@ cn_v0=$(grep '^gates ' "$REC_OUT")
 mkdir -p "$tmp/ps-fail" "$tmp/ps-nocol" "$tmp/ps-noself" "$tmp/ps-sleep"
 printf '#!/bin/sh\nexit 1\n' > "$tmp/ps-fail/ps"
 # TOOL-aNamedWedge-2: a `ps -ef` that never answers, its `sleep` child holding the descriptor the way a
-# killed `ps`'s child does. Every pid it starts is logged, and killed after the run.
-printf '#!/bin/sh\ncase "$1" in -ef) sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" > "$tmp/ps-sleep/ps"
+# killed `ps`'s child does. Every pid it starts is logged, and killed after the run. It prints a header
+# and one row first, so a `census.ps` the `unknown` path does not truncate is non-empty, which V3 reads.
+printf '#!/bin/sh\ncase "$1" in -ef) echo "  UID   PID  PPID  TTY  STIME COMMAND"; echo "  u       7     1  ?    10:00 bash fx/a.sh"\n  sleep 300 & echo $! >> "%s/ps-sleep.pids"; wait ;; *) exit 1 ;; esac\n' "$cn_pd" > "$tmp/ps-sleep/ps"
 printf '#!/bin/sh\necho "  UID  TTY  STIME COMMAND"\necho "  u    ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-nocol/ps"
 printf '#!/bin/sh\necho "  UID   PID  PPID  TTY  STIME COMMAND"\necho "  u       7     1  ?    10:00 bash fx/a.sh"\n' > "$tmp/ps-noself/ps"
 chmod +x "$tmp/ps-fail/ps" "$tmp/ps-nocol/ps" "$tmp/ps-noself/ps" "$tmp/ps-sleep/ps"
@@ -1293,7 +1294,7 @@ for cn_s in fail nocol noself sleep; do
     [ "$cn_took" -lt 120 ] \
       && ok "AC3 with a ps that never answers, the run took ${cn_took}s, under 120, so the census's bound held it" \
       || nope "AC3 with a ps that never answers the run took ${cn_took}s, so the census's ps held the bar"
-    kill $(cat "$tmp/ps-sleep.pids" 2>/dev/null) 2>/dev/null
+    [ -s "$tmp/ps-sleep.pids" ] && kill $(<"$tmp/ps-sleep.pids") 2>/dev/null
   fi
 done
 rec_done
@@ -1435,7 +1436,7 @@ for cn_s in real sleep; do
   rm -f "$tmp/cn-work/census.ps"
   cn_got=$( WORK="$tmp/cn-work"; CENSUS_TOKENS="$tmp/cn-work/tokens"; CEILINGS_LIVE=1
     [ "$cn_s" = sleep ] && PATH="$cn_pd/ps-sleep:$PATH"; . "$tmp/cn-measure.sh"; measure_foreign )
-  [ "$cn_s" = sleep ] && kill $(cat "$tmp/ps-sleep.pids" 2>/dev/null) 2>/dev/null
+  [ "$cn_s" = sleep ] && [ -s "$tmp/ps-sleep.pids" ] && kill $(<"$tmp/ps-sleep.pids") 2>/dev/null
   [ -f "$tmp/cn-work/census.ps" ] && [ ! -s "$tmp/cn-work/census.ps" ] \
     && ok "V3 with a ps that is $cn_s, measure_foreign leaves census.ps present and empty" \
     || nope "V3 with a ps that is $cn_s, census.ps after the read is '$(wc -c < "$tmp/cn-work/census.ps" 2>&1)' bytes, its line '$cn_got'"
