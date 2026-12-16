@@ -1,6 +1,6 @@
 # TOOL-aNamedWedge-1 — a BANNED spawn-idiom class for an awk `-v` value bound from a whole-repo listing
 
-**Status:** SPECCED · rev-1 · 2026-12-16 · node a · Tier-2 · base cbfe5ed8 · streams tooling
+**Status:** INPROGRESS · rev-1 · 2026-12-16 · node a · Tier-2 · base cbfe5ed8 · streams tooling
 
 <!-- gen:spec-records -->
 

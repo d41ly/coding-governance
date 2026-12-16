@@ -27,14 +27,14 @@ The request keyed `a05f12e5083c` was placed as a patch of `dLinkedLibrary` and c
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 2 unit(s) · node a · opened 2026-12-16 · streams tooling
+**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-16 · streams tooling
 ids TOOL-aNamedWedge-1 TOOL-aNamedWedge-2 TOOL-aNamedWedge-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aNamedWedge-1 — a BANNED spawn-idiom class for an awk `-v` value bound from a whole-repo listing](spec/2026-12-16-spec-TOOL-aNamedWedge-1.md) | — | 2 | SPECCED | rev-1 | 2026-12-16 |
-| [TOOL-aNamedWedge-2 — a timed-out Git Bash read names the msys pid it hung on, and the census bounds its ps through a file](spec/2026-12-16-spec-TOOL-aNamedWedge-2.md) | — | 2 | OPEN | rev-1 | 2026-12-16 |
+| [TOOL-aNamedWedge-1 — a BANNED spawn-idiom class for an awk `-v` value bound from a whole-repo listing](spec/2026-12-16-spec-TOOL-aNamedWedge-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-16 |
+| [TOOL-aNamedWedge-2 — a timed-out Git Bash read names the msys pid it hung on, and the census bounds its ps through a file](spec/2026-12-16-spec-TOOL-aNamedWedge-2.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-16 |
 <!-- /gen:build-units -->
 
 Records: 6 bound to this build, across 3 record folder(s).

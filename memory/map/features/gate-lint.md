@@ -168,10 +168,12 @@ without the kit naming where a repository keeps them. The class record is
 `memory/gotchas/inherited-git-dir-pins-the-work-tree-to-the-cwd.md`.
 
 **The spawn-idiom lint is the THIRD mode, and a fork COUNT stands beside it.** `TOOL-aSparedSpawn-8`
-grades forks spent on work bash does in-process — under MSYS each costs 89 to 315 ms. Three idioms
-have no false positive and are BANNED with no registry escape: `$(date +%s)`, `$(cat <<…` and a
-`$(<f)` carrying a second redirection. Six more are counted per (path, class) in a shrink-only
-registry, suites included, so regrowth reds while the drain proceeds. A lint reads source and cannot
+grades forks spent on work bash does in-process — under MSYS each costs 89 to 315 ms. Four idioms
+are BANNED with no registry escape. The first three cannot red falsely: `$(date +%s)`, `$(cat <<…`
+and a `$(<f)` carrying a second redirection. The fourth, `awk-listing` (`TOOL-aNamedWedge-1`), is an
+awk `-v` value bound from a whole-repo listing, whose MSYS spawn hung node a at 1.59 MB. It is the
+one that can red falsely, and its remedy, the list handed to awk as a file operand, is free. Six more
+are counted per (path, class) in a shrink-only registry, suites included, so regrowth reds while the drain proceeds. A lint reads source and cannot
 see how often a site runs, so `fork-count.sh` counts forks per invocation of each declared hot
 entrypoint under a PS4 trace, calibrates on a specimen first, and reds on growth above a ceiling and
 on a ceiling left above a saving. Its leg is gov's alone: the ceilings name this repository's
