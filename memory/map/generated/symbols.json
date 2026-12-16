@@ -25813,6 +25813,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_awk_values",
+      "kind": "function",
+      "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
       "id": "read_b1_token",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -29040,7 +29045,17 @@
     {
       "id": "read_listing",
       "kind": "function",
+      "file": "tools/gate-lint/sh_hygiene.py"
+    },
+    {
+      "id": "read_listing",
+      "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "read_listing_bindings",
+      "kind": "function",
+      "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
       "id": "read_live_builds",
@@ -47209,6 +47224,11 @@
     },
     {
       "id": "test_a_failed_shell_read_is_blind",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_a_hung_shell_read_names_its_msys_pid",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
