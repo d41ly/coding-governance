@@ -538,8 +538,8 @@ requires the condition to survive elsewhere.
   it keeps every other claim of S1 true (the kit ships no fragment, `settings-merge` leaves its
   `requires`, the fragment loop goes), it rides the move the other three packs take, and the driver
   lookup it needs is the one `driver.sh` already gives them. (b) keeps a hook and a fragment in a kit
-  this unit dissolves and adds a cross-kit lookup no other pack needs. RESOLVED (main loop,
-  2026-12-16, M3): (a). widens: none · relaxes: none
+  this unit dissolves and adds a cross-kit lookup no other pack needs. RESOLVED (agent,
+  2026-12-16, delegated): (a). widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -552,7 +552,7 @@ requires the condition to survive elsewhere.
 - rev-5 · 2026-12-03 · §7 · the leg line gains the driver populations, `scratch-guard self-test` and `tier2-review self-test` legs, whose guards `tools/unattended/` trips, by the brief 2026-12-03-prompt-TOOL-dWellOiledMachine-26-reground-brief; the record 2026-12-03-build-TOOL-dWellOiledMachine-1-asbuilt-crosscheck lists no row for this spec.
 - rev-6 · 2026-12-05 · §7 · names the runtime selftest leg its files touched trip, by the brief 2026-12-05-prompt-TOOL-dWellOiledMachine-16-runtime-leg-brief.
 - rev-7 · 2026-12-14 · §7 · names the runtime points registry leg that §4's `tools/runtime/gate-guard.js` trips, by the brief 2026-12-14-prompt-TOOL-dWellOiledMachine-4-legs-brief.
-- rev-8 · 2026-12-16 · §1, S1 to S11, §3 Edges, §4, §5, §6, §7, §8 F6, §10 · `mail-notice.js` and its fragment move into the runtime kit as a fourth pack (§8 F6, resolved by the main loop under M3), its fetch through `driver.sh`; AC1 and AC2 widen to the four hooks and AC12 observes the moved hook fire; the unattended descriptor also drops `toolchain = ["node"]`, and S1 names the loop definition's hook rows, the resolver suite's `run-lease.js` reads and the loop help page as readers. Stale citations re-pinned at `743a2a017`: the legacy-homes file is `memory/project/legacy-homes.txt`, the hook commands sit in `.claude/hook-packs.json`, and every code line a symbol can name is cited `path#symbol`. AC6 and §5 read the act launch's one `--settings` grant, never `--permission-mode auto`. From the unit's builder hand-back of 2026-12-16 at `743a2a017`, by the brief 2026-12-16-prompt-TOOL-dWellOiledMachine-28-mail-notice-brief.
+- rev-8 · 2026-12-16 · §1, S1 to S11, §3 Edges, §4, §5, §6, §7, §8 F6, §10 · `mail-notice.js` and its fragment move into the runtime kit as a fourth pack (§8 F6, resolved delegated under M3), its fetch through `driver.sh`; AC1 and AC2 widen to the four hooks and AC12 observes the moved hook fire; the unattended descriptor also drops `toolchain = ["node"]`, and S1 names the loop definition's hook rows, the resolver suite's `run-lease.js` reads and the loop help page as readers. Stale citations re-pinned at `743a2a017`: the legacy-homes file is `memory/project/legacy-homes.txt`, the hook commands sit in `.claude/hook-packs.json`, and every code line a symbol can name is cited `path#symbol`. AC6 and §5 read the act launch's one `--settings` grant, never `--permission-mode auto`. From the unit's builder hand-back of 2026-12-16 at `743a2a017`, by the brief 2026-12-16-prompt-TOOL-dWellOiledMachine-28-mail-notice-brief.
 
 ## 10. Reuse audit
 
