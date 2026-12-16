@@ -118,7 +118,7 @@ function check(key, why) {
 }
 
 // TOOL-dWellOiledMachine-8 S5 - THE TWO DEFINITIONS BESIDE `check`, the shared deferral block every harness
-// carries byte for byte, held to the runtime kit's canonical copy by the `runtime returns block parity` leg.
+// carries byte for byte, held to the runtime kit's canonical copy by the `gov_returns_js` row of `PARITY_ROWS`, the resolve-python self-test's.
 // `returns` IS OPTIONAL: the `{label: return}` map a fresh relaunch hands back, so a builder that returned
 // before its session died is not spawned again. Absent, the spawn, the log and the return are unchanged.
 // >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)

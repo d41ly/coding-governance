@@ -39,6 +39,12 @@ payload read by the runtime kit's `secret_scan.py payload`, and in the text `--r
 are an act-bound session's `--request-publish` and a text commit pushed raw whose `proof` does not recompute,
 each claimed by `--lease acquire request` in clone `b`.
 
+THE NAMESPACE CASES (TOOL-dWellOiledMachine-992 S3): `life-token` writes a `refs/gov/life/fxFix` request of `s1`
+through `write_gov_ref` in process, first clean, which the session rule admits, then carrying a `github-token`-class
+value in its `by` key, which the scan refuses. `binding-node` runs the runtime kit's `bindings.sh write_binding` in
+clone `a` with no session id, the door wired as `supervise.write_binding_sh` wires it, `--node a`: a binding whose
+`node` is `b` is refused `cross-node`, and the supervisor's own, `node: a`, is written.
+
 WHAT IT DOES NOT CHECK: a remote's own hooks, which the clones turn off; a slow remote, every read local;
 the owner's guarded command, whose terminal a fixture has none of.
 """
@@ -76,9 +82,11 @@ NODE_CASES = ("node-beat", "node-acquire-run", "node-cross-tag", "node-foreign-t
 #: The token-shape and request-proof cases (TOOL-dWellOiledMachine-57 S7).
 TOKEN_CASES = ("token-lease", "token-mail", "token-beat", "token-mirror", "token-adapter", "token-request",
                "forged-request-act", "forged-request-raw")
+#: The door's wider namespaces (TOOL-dWellOiledMachine-992 S3).
+NAMESPACE_CASES = ("life-token", "binding-node")
 CASES = ("own-mail", "cross-session-mail", "foreign-release", "forged-tombstone", "holder-tombstone",
          "prune-no-lease", "closing-build", "other-mailbox", "quiesce-ceiling", "unwired",
-         "fenced-push-forged") + NODE_CASES + TOKEN_CASES
+         "fenced-push-forged") + NODE_CASES + TOKEN_CASES + NAMESPACE_CASES
 #: The identity every gov commit carries, which a raw plant copies so only its payload differs.
 GOV_CLAIM_ENV = {"GIT_AUTHOR_NAME": "gov-claim", "GIT_AUTHOR_EMAIL": "gov-claim@invalid",
                  "GIT_COMMITTER_NAME": "gov-claim", "GIT_COMMITTER_EMAIL": "gov-claim@invalid"}
@@ -299,6 +307,14 @@ git fetch -q "$CR_NAME" "+$REF:refs/gov/remote/forged" 2>&1 || { echo "no tip fe
 resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
 c=$(build_gov_commit "$TIP" "$MSG") || { echo "no commit built"; exit 2; }
 write_gov_ref "$REF" "$TIP" "$c"; rc=$?
+echo "write_gov_ref exit $rc · ${GOVREF_WHY:-written}"; exit $rc"""
+#: The in-process create: `$MSG` committed with no parent and written by `write_gov_ref` to `$REF` under `$VERB`.
+CREATE_BODY = """export GOV_DOOR_VERB="$VERB"
+resolve_claim_remote >/dev/null || { echo "no remote"; exit 2; }
+[ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+c=$(build_gov_commit "" "$MSG") || { echo "no commit built"; exit 2; }
+write_gov_ref "$REF" "" "$c"; rc=$?
 echo "write_gov_ref exit $rc · ${GOVREF_WHY:-written}"; exit $rc"""
 #: The in-process acquire of the run lease `run/$CADENCE/$PERIOD`: `run_lease_verb`'s create after its own session
 #: gate, which refuses a sessionless holder act before any write: its tag, claim read, table and writer.
@@ -565,6 +581,47 @@ def check_token_case(w, case, check_run, check_fact):
                   *w.run_driver("s2", "--lease", "acquire", "request", owned), 0)
 
 
+def check_namespace_case(w, case, check_run, check_fact):
+    """One case of TOOL-dWellOiledMachine-992 AC3 over the world `w`: a life request through the session rule and
+    the scan, or a binding through the fleet-tag rule from the runtime kit's own writer."""
+    if case == "life-token":
+        ref = f"refs/gov/life/{FX}"
+        for n, by in enumerate(("-", derive_token())):
+            rid = secrets.token_hex(6)
+            msg = (f"gov-life {FX}/{rid}\n\nid: {rid}\nverb: pause\nbuild: {FX}\nby: {by}\nsession: s1\n"
+                   f"fleet-tag: a\nrequested-utc: 2026-12-17T00:00:0{n}Z")
+            if n == 0:
+                check_run("s1's clean life request", *w.run_inproc("s1", CREATE_BODY, REF=ref, MSG=msg,
+                                                                    VERB="life.request"), 0, "written")
+                before = w.read_remote_ref(ref)
+                check_fact("the remote holds the life request", bool(before))
+                w.run_git(w.top, "--git-dir", str(w.origin), "update-ref", "-d", ref, before)
+            else:
+                check_run("s1's life request carrying the token",
+                          *w.run_inproc("s1", CREATE_BODY, REF=ref, MSG=msg, VERB="life.request"), 2,
+                          f"door — refused · {ref} · token-shape github-token · population lease")
+                check_fact("the remote holds no life request", not w.read_remote_ref(ref))
+    elif case == "binding-node":
+        sh = resolve_kit_dir("runtime", "bindings.sh", KIT) / "bindings.sh"
+        door = (KIT / "gov_record.py").as_posix()
+        env = dict(derive_node_env(), GOV_DOOR_SCRIPT=door, GOV_DOOR_NODE="a")
+        acts = ("act-" + secrets.token_hex(6), "act-" + secrets.token_hex(6))
+        for act, node in zip(acts, ("b", "a")):
+            p = subprocess.run([w.bash, sh.as_posix(), "write_binding", act, "1", node, "9b1c44e0a2f7"],
+                               cwd=str(w.clones["a"]), capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", env=env, stdin=subprocess.DEVNULL, timeout=600)
+            out = (p.stdout + p.stderr).replace("\r", "")
+            ref = f"refs/gov/bindings/{act}"
+            if node == "b":
+                check_run("a sessionless binding naming node b, the door's --node a", p.returncode, out, 2,
+                          f"door — refused · {ref} · cross-node")
+                check_fact("the remote holds no binding of b", not w.read_remote_ref(ref))
+            else:
+                check_run("the supervisor's own binding, node a, no session set", p.returncode, out, 0,
+                          f"written {ref}")
+                check_fact("the remote holds the binding of a", bool(w.read_remote_ref(ref)))
+
+
 def check_case(case, verb, closing):
     """`(held, lines)` of one case over a fresh world."""
     lines, misses = [], []
@@ -693,6 +750,8 @@ def check_case(case, verb, closing):
             check_node_case(w, case, check_run, check_fact)
         elif case in TOKEN_CASES:
             check_token_case(w, case, check_run, check_fact)
+        elif case in NAMESPACE_CASES:
+            check_namespace_case(w, case, check_run, check_fact)
         elif case == "fenced-push-forged":
             check_run("s1 acquires the build lease", *w.run_driver("s1", "--lease", "acquire", "build", FX), 0)
             rc, out = run_fenced_push(w)
@@ -720,7 +779,7 @@ def run_fenced_push(w):
     w.run_git(a, "checkout", "-q", "-b", f"build/{FX}")
     w.run_git(a, "commit", "-q", "--allow-empty", "--no-verify", "-m", "a pass")
     script = ("import sys, os; sys.path.insert(0, sys.argv[1]); os.chdir(sys.argv[2]); import commit_queue as q\n"
-              "q.read_build_fence = lambda repo, build: (sys.argv[3], sys.argv[4], sys.argv[5])\n"
+              "q.read_build_fence = lambda repo, build, unit=None: (sys.argv[3], sys.argv[4], sys.argv[5])\n"
               "ok, line = q.run_build_push(sys.argv[2], 'build/%s', 'pass-commit', '%s')\nsys.exit(0 if ok else 1)\n"
               % (FX, FX))
     p = subprocess.run([sys.executable, "-c", script, str(rt), str(a), lease, tip, beat], cwd=str(a),

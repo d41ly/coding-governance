@@ -2427,8 +2427,10 @@ does not hold the build lease, `door — refused · <ref> · driver-only`, so sk
 
 **The holder's branch and push.** A held unit works in its own per-unit worktree on `gov/<slug>/<unit>`, whatever
 `build.worktree` says. Its returns are committed there through the commit queue and pushed as `build.push` says.
-A unit branch is pushed outside the build's fence, since its holder may hold no build lease; the build branch
-`_build` stays fenced.
+A unit branch is fenced on its own unit lease, `--lease fence unit <slug> <unit>`, since its holder may hold no
+build lease: a holder whose unit lease another node took over pushes nothing and prints `build push — not
+pushed: lease refused`, and `fence — none` (leases off, or no unit lease on the remote) pushes the branch
+alone. The build branch `_build` stays fenced on the build lease.
 
 **How decisions reach the driver.** The holder registers each decision with
 `unattended.sh --register decision <slug> <item> <fork> <file>`. When the driver integrates the unit, it merges the
@@ -2533,8 +2535,10 @@ Three places write them, all through that one command:
 **Where the salt lives.** In the node's credential store, never in a file, as the secret reference
 `node_salt`: the Windows Credential Manager target `gov:node_salt`, libsecret's `service gov name node_salt`
 on a Linux desktop, or, where `runtime.secret-home` is `env-injected`, the variable `GOV_SECRET_NODE_SALT`
-your service manager sets. A salt stored under the old `gov-node-salt` target is not read; re-store it
-under the new one. The first
+your service manager sets. A salt stored under the old names, the `gov-node-salt` target or libsecret's
+`service gov key node-salt`, is not read at a salted use: the upgrade step `runtime/node-salt-to-secret-ref`
+copies it to `node_salt` and keeps the old entry. Under `env-injected` it cannot write, and tells you to set
+`GOV_SECRET_NODE_SALT` to `GOV_NODE_SALT`'s value. The first
 salted use writes 32 random bytes into an empty store. With no store reachable it stops with
 `commit keys — salted needs a node salt: <why>`.
 
@@ -2808,3 +2812,7 @@ supervisor drives every pass, and the session watches with `unattended.sh --stat
 - `unattended/resume-schedule-retired` removes the five keys and their comments from `.unattended.conf`. It
   prints one line per held run naming the durable tasks an agent may have filed, which sit in your harness's
   scheduler and must be deleted by hand.
+
+A fourth step, `runtime/node-salt-to-secret-ref` (`govkit/steps/node_salt.py`), carries a node salt stored
+under the old names to the secret reference `node_salt`, printing `upgrade — node_salt carried from the old
+store name`. It keeps the old entry, so its `down` writes nothing, and it never prints the salt.

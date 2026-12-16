@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-79 — the spec audit's 49 medium and low findings, batched: capability rows, pack shapes, launch environment, registries, renders and the records that miscount
 
-**Status:** INPROGRESS · rev-9 · 2026-12-16 · node a · Tier-2 · base 33b221189 · streams tooling · order 63 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-9 · 2026-12-17 · node a · Tier-2 · base 33b221189 · streams tooling · order 63 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 

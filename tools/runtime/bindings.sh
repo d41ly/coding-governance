@@ -809,11 +809,13 @@ read_first_seen() {  # `ref TAB commit` pairs on stdin -> one `seen-utc` or `-` 
 # `add_feed_event` in the order given before the source's own event, so this node's feed holds a first
 # sighting of every commit the write landed. Nothing is walked: a caller naming none appends the one
 # event, whatever history lies under its source.
-# THE DOOR (TOOL-dWellOiledMachine-58 S2): before the push of a ref under `refs/gov/leases/`,
-# `refs/gov/mail/`, `refs/gov/requests/` or `refs/gov/runs/`, `"${GOVREF_DOOR[@]}" <ref> <expected>
-# <src>` runs, the caller's array naming the record door; its exit 1 or 2 returns 2 with GOVREF_WHY its
-# last stdout line, pushing nothing, and an empty array refuses `door — not wired`. Its stderr is the
-# caller's, so the owner's terminal reaches it.
+# THE DOOR (TOOL-dWellOiledMachine-58 S2, -992 S3): before the push of EVERY ref under `refs/gov/` but
+# one, `"${GOVREF_DOOR[@]}" <ref> <expected> <src>` runs, the caller's array naming the record door,
+# which judges the writer where its namespace has a writer rule and scans every payload; its exit 1 or 2
+# returns 2 with GOVREF_WHY its last stdout line, pushing nothing, and an empty array refuses `door — not
+# wired`. Its stderr is the caller's, so the owner's terminal reaches it. THE ONE EXEMPT ROW is
+# `refs/gov/bar-red`: the post-merge hook writes it from no session, and its payload is the bar's own
+# verdict fields.
 # WHAT THIS DOES NOT CHECK: a token written in the stamp's own filesystem tick reads as stale and is
 # omitted; a token another push wrote during this call reads as fresh and is printed beside this
 # push's own cause, never as it.
@@ -831,7 +833,8 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   GOVREF_WHY=""
   if [ -z "$src" ] && [ "${FUNCNAME[1]:-}" != remove_gov_ref ]; then GOVREF_WHY="no source"; return 2; fi
   case "$ref" in
-    refs/gov/leases/*|refs/gov/mail/*|refs/gov/requests/*|refs/gov/runs/*)
+    refs/gov/bar-red) ;;
+    refs/gov/*)
       [ -n "${GOVREF_DOOR[0]:-}" ] || { GOVREF_WHY="door — not wired"; return 2; }
       if ! l=$("${GOVREF_DOOR[@]}" "$ref" "$exp" "$src"); then
         l=${l//$'\r'/}; GOVREF_WHY=${l##*$'\n'}; [ -n "$GOVREF_WHY" ] || GOVREF_WHY="door — refused · $ref · the door printed nothing"
@@ -954,7 +957,7 @@ read_binding_identity() { # -> 0 with BINDING_IDENTITY set; 2 with BINDING_WHY
 }
 
 write_binding() { # act · epoch · node · task-sha · [digest] -> 0 written, 1 lost, 2 not completed; one line on stdout, GOVREF_WHY
-  local act=${1:-} epoch=${2:-} node=${3:-} task=${4:-} digest=${5:-} m c rc ref
+  local act=${1:-} epoch=${2:-} node=${3:-} task=${4:-} digest=${5:-} m c rc ref py
   if [ "$#" -lt 4 ] || [ "$#" -gt 5 ]; then echo "refused · arguments · $BINDINGS_USAGE"; return 2; fi
   check_binding_fields "$act" "$epoch" "$node" "$task" "$digest" || { echo "refused · $BINDING_WHY"; return 2; }
   read_binding_context || { echo "refused · $BINDING_WHY"; return 2; }
@@ -973,6 +976,15 @@ write_binding() { # act · epoch · node · task-sha · [digest] -> 0 written, 1
   GOVREF_RUNNER=run_binding_remote; GOVREF_REMOTE=$BINDING_REMOTE
   GOVREF_GITDIR=$(git rev-parse --absolute-git-dir 2>/dev/null) || GOVREF_GITDIR=""
   GOVREF_GITDIR=${GOVREF_GITDIR%$'\r'}
+  # THE DOOR (TOOL-dWellOiledMachine-992 S3): the caller names the record door and this node's fleet tag,
+  # GOV_DOOR_SCRIPT and GOV_DOOR_NODE, since this kit imports no sibling; the door's fleet-tag rule admits a
+  # binding whose `node` is that tag. GOV_DOOR_SCRIPT unset, or no python, leaves the array empty, refused
+  # `door — not wired`; an empty GOV_DOOR_NODE passes no `--node`, refused `no-node`.
+  GOVREF_DOOR=()
+  if [ -n "${GOV_DOOR_SCRIPT:-}" ] && py=$(resolve_python 2>/dev/null) && [ -n "$py" ]; then
+    GOVREF_DOOR=("$py" "$GOV_DOOR_SCRIPT" door)
+    [ -z "${GOV_DOOR_NODE:-}" ] || GOVREF_DOOR+=(--node "$GOV_DOOR_NODE")
+  fi
   write_gov_ref "$ref" "" "$c" && rc=0 || rc=$?
   case "$rc" in
     0) echo "written $ref $c" ;;

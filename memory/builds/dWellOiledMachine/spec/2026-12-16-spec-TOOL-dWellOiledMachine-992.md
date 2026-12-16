@@ -1,12 +1,13 @@
 # TOOL-dWellOiledMachine-992 — spec 79's five unbuilt items: the unit lease fence, the runtime legs' declarations, the door on every governance ref, the node salt's upgrade step and the stale parity comments
 
-**Status:** INPROGRESS · rev-1 · 2026-12-16 · node a · Tier-2 · base f67e99335 · streams tooling · order 64 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-1 · 2026-12-17 · node a · Tier-2 · base f67e99335 · streams tooling · order 64 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-06-build-TOOL-dWellOiledMachine-992-acceptance-ledger.md](../build/2026-12-06-build-TOOL-dWellOiledMachine-992-acceptance-ledger.md) | journal | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-992-1-prompt-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-992-1-prompt-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-992-2-spec-writer.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-992-2-spec-writer.md) | log | — |
 | [2026-12-16-prompt-TOOL-dWellOiledMachine-992-adopt-brief.md](../prompts/2026-12-16-prompt-TOOL-dWellOiledMachine-992-adopt-brief.md) | journal | — |

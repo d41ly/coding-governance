@@ -645,7 +645,7 @@ log(a.retries === undefined
   ? 'retries: 0 — no retries was passed, so a subject resolver returning nothing is not spawned again'
   : 'retries: ' + retries + ' — the subject resolver, the one stage re-run here, is spawned again up to ' + retries + ' time(s) while it returns nothing')
 // TOOL-dWellOiledMachine-8 S5 - THE SHARED DEFERRAL BLOCK, byte for byte the runtime kit's canonical copy,
-// held by the `runtime returns block parity` leg. `returns` IS OPTIONAL: the `{label: return}` map a fresh
+// held by the `gov_returns_js` row of `PARITY_ROWS`, the resolve-python self-test's. `returns` IS OPTIONAL: the `{label: return}` map a fresh
 // relaunch hands back, asked before every spawn below, so a stage whose agent returned before its session
 // died is not spawned again. Absent, every spawn, log and return is unchanged.
 // >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)

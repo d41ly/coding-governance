@@ -163,6 +163,7 @@ import launch  # noqa: E402
 import ledgers  # noqa: E402
 import owner_items  # noqa: E402
 import points  # noqa: E402
+import profile  # noqa: E402 - this node's fleet tag, for the record door's binding writes (992 S3)
 import progress  # noqa: E402
 import returns  # noqa: E402
 import slots  # noqa: E402
@@ -493,11 +494,18 @@ def write_binding_sh(here, cwd, act_id, epoch, node, task, digest=""):
     """The act's binding through this kit's `bindings.sh write_binding` -> (rc, its line)."""
     sh = pathlib.Path(here) / "bindings.sh"
     args = [str(act_id), str(epoch), str(node), str(task)] + ([digest] if digest else [])
+    # TOOL-dWellOiledMachine-992 S3 (§8 F1): the record door and this node's fleet tag, which bindings.sh, importing
+    # no sibling kit, cannot find itself; a door that does not resolve is left unset, refused `door — not wired`.
+    env = dict(os.environ, GOV_DOOR_NODE=profile.resolve_repo_fleet_tag(cwd))
+    try:
+        env["GOV_DOOR_SCRIPT"] = (launch.resolve_kit_dir("memory-tree", "gov_record.py", here) / "gov_record.py").as_posix()
+    except LookupError:
+        env.pop("GOV_DOOR_SCRIPT", None)
     try:
         # `/`-separated: bindings.sh finds its own directory by the last `/` of its path, which a `\` path lacks
         p = subprocess.run([hosts.resolve_bash(str(sh)), sh.as_posix(), "write_binding", *args], cwd=str(cwd),
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           stdin=subprocess.DEVNULL, timeout=BOUND)
+                           stdin=subprocess.DEVNULL, timeout=BOUND, env=env)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 2, f"{type(exc).__name__}: {exc}"
     return p.returncode, (p.stdout.strip().splitlines() or [p.stderr.strip()[-200:]])[-1]

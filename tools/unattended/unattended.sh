@@ -49,7 +49,7 @@
 #   unattended.sh --lease prune [<kind> <name> [<sub>]]            # delete each run lease and legacy run claim terminal past leases.queued-claim-days; never a build or unit lease
 #   unattended.sh --quiesce <slug> [--request <id>]                # life.quiesce: hold the run, ask each other holder of a unit lease of <slug> to stop, record the quiesce once each acked or passed runtime.act-ceiling; 0 done, 3 waiting, 2 refused or not done
 #   unattended.sh --unlease <slug>                                 # life.unlease: each unit lease withdrawn, the build's mail copied then pruned, the build lease withdrawn, under the record door; 0 closed, 2 refused or not done
-#   unattended.sh --lease fence build <slug> [--after <tip>]       # the fence an effect push carries: this session's lease, its tip and a beat on it; one line, pushes nothing; --after re-fences a same-holder, same-epoch move from <tip>
+#   unattended.sh --lease fence build <slug> [--after <tip>]       # the fence an effect push carries: this session's lease, its tip and a beat on it; one line, pushes nothing; --after re-fences a same-holder, same-epoch move from <tip>; `unit <slug> <id>` fences a unit branch's push on its unit lease
 #   unattended.sh --register decision <build> <item> <fork> <file> # one create-only decision on the remote, keyed by item and fork; 0 written, 1 exists, 2 not written
 #   unattended.sh --register problem <subject> <item> <file>       # one create-only problem on the remote, its id from the filing and its text; the same exits
 #   unattended.sh --mail post <slug> --to <recipient> --kind <kind> --subject <text> [--item <instance key>] [--pass <pass>] [--answers <id>] [--interface <file>] [--default <text>] [--deadline <utc>] <body file>   # one message on this session's own mail ref, --deadline its own UTC deadline in whole seconds; 0 posted, 1 duplicate or lost, 2 not written; `mail — off` exit 2 while RUN_CLAIMS is not on
@@ -3063,11 +3063,13 @@ check_claim_writable() { # slug · mode · lease keepalive · lease session · t
 # `add_feed_event` in the order given before the source's own event, so this node's feed holds a first
 # sighting of every commit the write landed. Nothing is walked: a caller naming none appends the one
 # event, whatever history lies under its source.
-# THE DOOR (TOOL-dWellOiledMachine-58 S2): before the push of a ref under `refs/gov/leases/`,
-# `refs/gov/mail/`, `refs/gov/requests/` or `refs/gov/runs/`, `"${GOVREF_DOOR[@]}" <ref> <expected>
-# <src>` runs, the caller's array naming the record door; its exit 1 or 2 returns 2 with GOVREF_WHY its
-# last stdout line, pushing nothing, and an empty array refuses `door — not wired`. Its stderr is the
-# caller's, so the owner's terminal reaches it.
+# THE DOOR (TOOL-dWellOiledMachine-58 S2, -992 S3): before the push of EVERY ref under `refs/gov/` but
+# one, `"${GOVREF_DOOR[@]}" <ref> <expected> <src>` runs, the caller's array naming the record door,
+# which judges the writer where its namespace has a writer rule and scans every payload; its exit 1 or 2
+# returns 2 with GOVREF_WHY its last stdout line, pushing nothing, and an empty array refuses `door — not
+# wired`. Its stderr is the caller's, so the owner's terminal reaches it. THE ONE EXEMPT ROW is
+# `refs/gov/bar-red`: the post-merge hook writes it from no session, and its payload is the bar's own
+# verdict fields.
 # WHAT THIS DOES NOT CHECK: a token written in the stamp's own filesystem tick reads as stale and is
 # omitted; a token another push wrote during this call reads as fresh and is printed beside this
 # push's own cause, never as it.
@@ -3085,7 +3087,8 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   GOVREF_WHY=""
   if [ -z "$src" ] && [ "${FUNCNAME[1]:-}" != remove_gov_ref ]; then GOVREF_WHY="no source"; return 2; fi
   case "$ref" in
-    refs/gov/leases/*|refs/gov/mail/*|refs/gov/requests/*|refs/gov/runs/*)
+    refs/gov/bar-red) ;;
+    refs/gov/*)
       [ -n "${GOVREF_DOOR[0]:-}" ] || { GOVREF_WHY="door — not wired"; return 2; }
       if ! l=$("${GOVREF_DOOR[@]}" "$ref" "$exp" "$src"); then
         l=${l//$'\r'/}; GOVREF_WHY=${l##*$'\n'}; [ -n "$GOVREF_WHY" ] || GOVREF_WHY="door — refused · $ref · the door printed nothing"
@@ -5419,20 +5422,24 @@ write_lease_prune() { # [<kind> <name> [<sub>]] -> one line per prune; 0, 1 refu
 # A later epoch, a tip off that chain, leases off and no lease on the remote are each `lease refused
 # — epoch-fence`, exit 1; a foreign holder keeps its own cause word. The lander reads a fence line
 # as `refenced` and retries, anything else as `fenced`.
-write_fence_beat() { # slug · [--after tip] -> one line; 0 a fence or none, 1 refused, 2 not written
-  local slug="$1" after="${2:-}" ref tail tag sid rel rc cause body beat ae
+# THE UNIT FENCE (TOOL-dWellOiledMachine-992 S1): `unit <slug> <id>` fences a unit branch's push on the
+# unit lease `refs/gov/leases/<slug>/unit/<id>` as `build <slug>` fences the build branch's, its claim row
+# keyed by the lease name `run_lease_verb` keys a write by, the ref tail; the run-state file stays the slug's.
+write_fence_beat() { # kind · slug · [id] · [--after tip] -> one line; 0 a fence or none, 1 refused, 2 not written
+  local kind="$1" slug="$2" id="${3:-}" after="${4:-}" ref tail lname tag sid rel rc cause body beat ae
   if [ -n "$after" ] && ! [[ $after =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]; then
     echo "lease not written — --after takes the full sha of the lease tip a fence read: $after"; return 2
   fi
   [ "$RUN_CLAIMS" = on ] || [ -n "$after" ] || { echo "fence — none · leases are off"; return 0; }
-  derive_lease_ref build "$slug" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
+  derive_lease_ref "$kind" "$slug" "$id" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
   ref=$LEASE_REF; tail=${ref#"$LEASE_NS"/}
+  lname=$slug; [ "$kind" != unit ] || lname=$tail
   [ "$RUN_CLAIMS" = on ] || { echo "lease refused — epoch-fence · $tail · leases are off, so no lease re-fences"; return 1; }
   tag=$(resolve_fleet_tag) || { echo "lease not written — this node has no row in fleet.toml, so it holds no lease: $tag"; return 2; }
   sid=${CLAUDE_CODE_SESSION_ID:-absent}
   runmd_of "$slug" >/dev/null; rel=$_runmd
   read_claims quiet || { echo "lease refused — offline · $tail · $CL_WHY"; return 1; }
-  check_claim_writable "$slug" lease "$tag" "$sid" fence "$rel"; rc=$?
+  check_claim_writable "$lname" lease "$tag" "$sid" fence "$rel"; rc=$?
   case "$CW_CLS:$CW_KIND" in
     none:*|*:-|*:)
       [ -z "$after" ] || { echo "lease refused — epoch-fence · $tail · no lease on the remote"; return 1; }
@@ -5483,7 +5490,7 @@ write_fence_beat() { # slug · [--after tip] -> one line; 0 a fence or none, 1 r
 # loose ref's name is 255 bytes. The body is refused over 4096 bytes, or carrying a NUL or a control
 # byte other than tab and newline (a CR included), before any commit is built.
 # THE RECORD: `gov-decision <build>/<key>` or `gov-problem <encoded subject>/<id>`, a blank line, the
-# `key: value` lines (`build`, `item`, `fork`, `session`; or `subject`, the raw one, `item`,
+# `key: value` lines (`build`, `item`, `fork`, `session`, `fleet-tag`, this node's or `-`; or `subject`, the raw one, `item`,
 # `session`), a blank line and the body's text, built by `build_gov_message`, which holds the body's
 # bound and bytes.
 # ONE LINE PER OUTCOME: `register — written <ref>` exit 0; `register — exists <ref>` exit 1, followed
@@ -5556,7 +5563,7 @@ build_gov_message() { # header · body file · key · value … -> 0 with GOVMSG
   GOVMSG=$msg
 }
 write_register() { # decision <build> <item> <fork> <file> | problem <subject> <item> <file> -> 0 written, 1 exists, 2 not written
-  local kind="${1:-}" b="" it="" fk="" sub="" f="" comp ref sid n bad msg c rc d LC_ALL=C
+  local kind="${1:-}" b="" it="" fk="" sub="" f="" comp ref sid n bad msg c rc d tag LC_ALL=C
   [ "$RUN_CLAIMS" = on ] || { echo "register — off"; return 2; }
   case "$kind:$#" in
     decision:5) b=$2; it=$3; fk=$4; f=$5 ;;
@@ -5582,7 +5589,9 @@ write_register() { # decision <build> <item> <fork> <file> | problem <subject> <
   sid=${CLAUDE_CODE_SESSION_ID:-absent}; sid=${sid//[[:cntrl:]]/ }
   if [ "$kind" = decision ]; then
     ref="refs/gov/decisions/$b/$comp"
-    build_gov_message "gov-decision $b/$comp" "$f" build "$b" item "$it" fork "$fk" session "$sid" \
+    # TOOL-dWellOiledMachine-992 S3: `fleet-tag`, this node's, which the record door's fleet-tag rule judges.
+    tag=$(resolve_fleet_tag 2>/dev/null) && [ -n "$tag" ] || tag=-
+    build_gov_message "gov-decision $b/$comp" "$f" build "$b" item "$it" fork "$fk" session "$sid" fleet-tag "$tag" \
       || { echo "register — not written · $GOVMSG_WHY"; return 2; }
   else
     c=$(derive_problem_id "$sid" "$it" "$sub" "$f") || { echo "register — not written · the problem id did not derive"; return 2; }
@@ -20941,9 +20950,11 @@ while [ $# -gt 0 ]; do
                     elif [ "$LV_ACT" = fence ]; then
                       # TOOL-dPlacedRequest-15 S2 - the fence read of a build lease, one line; TOOL-dPlacedRequest-29
                       # S1 - `--after <tip>`, the re-fence after a fenced push failed on a moved tip.
-                      if [ -n "$LV_WIT$LV_AS$LV_FOR$LV_TO" ] || [ "${#LV_POS[@]}" != 2 ] || [ "${LV_POS[0]}" != build ]; then
-                        echo "lease not written — --lease fence takes build <slug> [--after <tip>] and nothing else"; _rl_rc=2
-                      else write_fence_beat "${LV_POS[1]}" "$LV_AFTER"; _rl_rc=$?; fi
+                      # TOOL-dWellOiledMachine-992 S1 - `unit <slug> <id>`, a unit branch's push fenced on its unit lease.
+                      if [ -n "$LV_WIT$LV_AS$LV_FOR$LV_TO" ] || ! { { [ "${#LV_POS[@]}" = 2 ] && [ "${LV_POS[0]}" = build ]; } \
+                        || { [ "${#LV_POS[@]}" = 3 ] && [ "${LV_POS[0]}" = unit ]; }; }; then
+                        echo "lease not written — --lease fence takes build <slug> or unit <slug> <id> [--after <tip>] and nothing else"; _rl_rc=2
+                      else write_fence_beat "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_AFTER"; _rl_rc=$?; fi
                     elif [ "${#LV_POS[@]}" -lt 2 ] || [ "${#LV_POS[@]}" -gt 3 ]; then
                       echo "lease not written — --lease <act> <kind> <name> [<sub>]: build <slug>, unit <slug> <id>, run <cadence> <period> or request <content key>"; _rl_rc=2
                     else

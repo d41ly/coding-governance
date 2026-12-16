@@ -5793,6 +5793,11 @@
       "file": "tools/govkit/fixtures/stale_edges.py"
     },
     {
+      "id": "build_standin",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
+    },
+    {
       "id": "build_states_plant",
       "kind": "function",
       "file": "tools/playbook/fixtures/row_kind.py"
@@ -8713,6 +8718,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_fleet_writer",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "check_floor_bash",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -10126,6 +10136,11 @@
       "id": "check_names_id",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "check_namespace_case",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
     },
     {
       "id": "check_namespace_joins",
@@ -14045,6 +14060,11 @@
     {
       "id": "cmd_down",
       "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
+    },
+    {
+      "id": "cmd_down",
+      "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_4.py"
     },
     {
@@ -14555,6 +14575,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_4.py"
     },
     {
@@ -14631,6 +14656,11 @@
       "id": "cmd_witness",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
+    },
+    {
+      "id": "cmd_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
     },
     {
       "id": "cmd_witness",
@@ -23258,6 +23288,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "load_scan",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
+    },
+    {
       "id": "load_scanner",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
@@ -23371,6 +23406,11 @@
       "id": "load_steps",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
+    },
+    {
+      "id": "load_steps",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
     },
     {
       "id": "load_steps",
@@ -23756,6 +23796,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/memory_retag.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
     },
     {
       "id": "main",
@@ -31898,6 +31943,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_home",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
+    },
+    {
       "id": "read_home_state",
       "kind": "function",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -32276,6 +32326,11 @@
       "id": "read_judge_cell",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "read_judged_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
     },
     {
       "id": "read_judged_kinds",
@@ -33641,6 +33696,11 @@
       "id": "read_old_edges",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "read_old_node_salt",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
     },
     {
       "id": "read_old_spellings",
@@ -47910,6 +47970,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/loop/factories.py"
     },
     {
@@ -51631,6 +51696,11 @@
       "id": "run_secret_scan",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_secret_tool",
+      "kind": "function",
+      "file": "tools/govkit/steps/node_salt.py"
     },
     {
       "id": "run_seed",

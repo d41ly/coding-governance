@@ -23,10 +23,11 @@ paths through `enqueue_commit`, one commit per return, pushes where `derive_push
 event is due, and ends with the `next —` line `next.py --tail <build>` prints. `event` is one of `PUSH_EVENTS`;
 each value pushes on its own events and on `landing`, `every-item` on `pass-commit` too, a pass commit being an
 item's witness; the branch pushed is the one the workspace has checked out, the build branch in `_build`. A
-unit branch `gov/<build>/<unit>` is its holder's, who may hold no build lease, so it is pushed outside the build's
-fence (TOOL-dWellOiledMachine-41 S4); the build branch stays fenced.
-`run_build_push(repo, branch, event, build=None)` is one `git push <remote> HEAD:refs/heads/<branch>` in `repo`,
-the remote the ladder `facts.resolve_remote` answers, printing `build push — <branch> <sha8> · <event>` or `build
+unit branch `gov/<build>/<unit>` is its holder's, who may hold no build lease, so it is fenced on that unit's lease
+instead (TOOL-dWellOiledMachine-41 S4, -992 S1): a `fence — none` answer, no unit lease on the remote or leases
+off, pushes the branch alone; the build branch stays fenced on the build lease.
+`run_build_push(repo, branch, event, build=None, unit=None)` is one `git push <remote> HEAD:refs/heads/<branch>`
+in `repo`, the remote the ladder `facts.resolve_remote` answers, printing `build push — <branch> <sha8> · <event>` or `build
 push — not pushed: <why>`; given `build`, through its fence and the record door. It reads and writes no file of the lander's and waits on none; its bar is whatever the
 pre-push hook runs on a non-default push, a declared branch bar or none. A failed push leaves the commit in
 place, and the next due push carries it.
@@ -155,16 +156,18 @@ def derive_push_due(value, event) -> bool:
     return event == "landing" or event in PUSH_DUE[value]
 
 
-def read_build_fence(repo, build):
+def read_build_fence(repo, build, unit=None):
     """TOOL-dWellOiledMachine-60 S7: the driver's `--lease fence build <build>` run once in `repo`; -> (lease ref,
     tip, beat) for a fence line, None for `fence — none` and for a project declaring no `.unattended.conf`, whose
-    leases are off, or the str `lease refused · <the driver's line>` for every other answer."""
+    leases are off, or the str `lease refused · <the driver's line>` for every other answer. Given `unit`
+    (TOOL-dWellOiledMachine-992 S1), `--lease fence unit <build> <unit>`, its line naming the unit lease."""
     rc, top, _err = run_git(repo, "rev-parse", "--show-toplevel")
     if rc or not (pathlib.Path(top) / ".unattended.conf").is_file():
         return None
     try:
         sh = launch.resolve_kit_dir("unattended", "unattended.sh", HERE) / "unattended.sh"
-        p = subprocess.run([hosts.resolve_bash(sh), str(sh), "--lease", "fence", "build", build], cwd=str(repo),
+        kind = ("unit", build, unit) if unit else ("build", build)
+        p = subprocess.run([hosts.resolve_bash(sh), str(sh), "--lease", "fence", *kind], cwd=str(repo),
                            stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", timeout=GIT_BOUND,
                            env={k: v for k, v in os.environ.items() if k not in GIT_ENV_LEAKS})
@@ -175,7 +178,8 @@ def read_build_fence(repo, build):
     m = re.fullmatch(r"fence — (\S+) ([0-9a-f]{40}(?:[0-9a-f]{24})?) ([0-9a-f]{40}(?:[0-9a-f]{24})?)", said)
     if p.returncode == 0 and said.startswith("fence — none · "):
         return None
-    if p.returncode == 0 and m and m[1] == f"refs/gov/leases/{build}/build" and m[2] != m[3]:
+    want = f"refs/gov/leases/{build}/" + (f"unit/{unit}" if unit else "build")
+    if p.returncode == 0 and m and m[1] == want and m[2] != m[3]:
         return m[1], m[2], m[3]
     return f"lease refused · {said}"
 
@@ -198,17 +202,17 @@ def check_push_door(repo, ref, tip, src):
     return ([ln for ln in p.stdout.replace("\r", "").split("\n") if ln] or [f"door — refused · {ref} · exit {p.returncode}"])[-1]
 
 
-def run_build_push(repo, branch, event, build=None) -> tuple:
+def run_build_push(repo, branch, event, build=None, unit=None) -> tuple:
     """S3: HEAD's sha pushed to `refs/heads/<branch>` of the ladder's remote; -> (pushed, its one line, printed).
     No lander file is read or written, and nothing is waited on but the push and the hook git runs for it.
     THROUGH THE FENCE (TOOL-dWellOiledMachine-60 S7): given `build`, `read_build_fence` runs once per push; a
     fence line pushes the branch and the beat in ONE `git push --atomic` under `--force-with-lease=<lease>:<tip>`,
     so a lease taken over since the read lands nothing; `fence — none` pushes the branch alone; a refusal
-    pushes nothing. THE RECORD DOOR (TOOL-dWellOiledMachine-58 S2): the beat is a coordination write outside
-    `write_gov_ref`, so `check_push_door` judges it first, and a refusal pushes nothing."""
+    pushes nothing; given `unit` too, the fence is that unit's lease (TOOL-dWellOiledMachine-992 S1). THE RECORD
+    DOOR (TOOL-dWellOiledMachine-58 S2): the beat is a coordination write outside `write_gov_ref`, so `check_push_door` judges it first, and a refusal pushes nothing."""
     rc, sha, err = run_git(repo, "rev-parse", "--verify", "-q", "HEAD")
     remote, _branch, _observed, refusal = facts.resolve_remote(repo)
-    fence = read_build_fence(repo, build) if build and not rc and remote else None
+    fence = read_build_fence(repo, build, unit) if build and not rc and remote else None
     door = check_push_door(repo, *fence) if fence and not isinstance(fence, str) else None
     if rc:
         why = f"no commit at HEAD: {err or '-'}"
@@ -254,9 +258,9 @@ def write_return_commit(repo, build, workspace, act, paths, event) -> str:
             print(f"build push — not pushed: {pathlib.Path(workspace).as_posix()} is on no branch")
         else:
             leaf = branch[len(f"gov/{build}/"):] if branch.startswith(f"gov/{build}/") else ""
-            # A unit branch is its holder's, who may hold no build lease, so it is pushed outside the build's fence
-            # (TOOL-dWellOiledMachine-41 S4); the build branch `_build` stays fenced.
-            run_build_push(workspace, branch, event, build if leaf in ("", "_build") else None)
+            # A unit branch is its holder's, who may hold no build lease, so it is fenced on its unit lease instead
+            # (TOOL-dWellOiledMachine-41 S4, -992 S1); the build branch `_build` stays fenced on the build lease.
+            run_build_push(workspace, branch, event, build, None if leaf in ("", "_build") else leaf)
     try:
         p = subprocess.run([sys.executable, str(HERE / "next.py"), "--tail", build], cwd=str(workspace),
                            stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",

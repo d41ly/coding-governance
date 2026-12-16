@@ -371,3 +371,14 @@ down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "down", "{t
 witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "witness", "{target}", "{prefix}"]
 surfaces = ["file:{prefix}/unattended/resume-tick.sh"]
 needs-target = true
+
+# THE NODE SALT'S MOVE (TOOL-dWellOiledMachine-992 S4): TOOL-dWellOiledMachine-79 S7 moved the salt from unit 33's
+# store names to the secret reference `node_salt`; the up copies an old keychain entry to the new name and keeps it,
+# so the down writes nothing. It loads the target's own `secret_scan.py`, so it needs the target.
+[[upgrade]]
+id = "runtime/node-salt-to-secret-ref"
+up = ["python", "{gov}/govkit/steps/node_salt.py", "up", "{target}", "{prefix}"]
+down = ["python", "{gov}/govkit/steps/node_salt.py", "down", "{target}", "{prefix}"]
+witness = ["python", "{gov}/govkit/steps/node_salt.py", "witness", "{target}", "{prefix}"]
+surfaces = ["secret:node_salt"]
+needs-target = true

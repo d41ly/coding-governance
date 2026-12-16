@@ -459,8 +459,13 @@ def run_read_verb(root, verb, argv):
 #: and tombstone a unit lease its quiesce record names; dShippedRelease's `deploy.unlease` and dTendedCadence's
 #: prune each join in their own unit. A name outside the tuple is no closing verb.
 DOOR_CLOSING_VERBS = ("life.unlease",)
-#: The coordination namespaces `write_gov_ref` runs the door for (S2).
-DOOR_NAMESPACES = ("refs/gov/leases/", "refs/gov/mail/", "refs/gov/requests/", "refs/gov/runs/")
+#: The coordination namespaces the session rule judges (S2); TOOL-dWellOiledMachine-992 S3 adds the life requests and
+#: the one attendance ref, spelled exact because no ref sits under it.
+DOOR_NAMESPACES = ("refs/gov/leases/", "refs/gov/mail/", "refs/gov/requests/", "refs/gov/runs/", "refs/gov/life/",
+                   "refs/gov/attendance")
+#: The namespaces the fleet-tag rule judges (TOOL-dWellOiledMachine-992 S3), which reads no session, so the sessionless
+#: supervisor's binding write is admitted as the node writer's is; every other ref under `refs/gov/` is scanned only.
+FLEET_NAMESPACES = ("refs/gov/bindings/", "refs/gov/decisions/")
 #: Seconds each of the door's local reads, a git call or the binding read, may take before it reads unread
 DOOR_BOUND = 120
 
@@ -789,11 +794,34 @@ def check_payload_shape(ref, commits, verb):
     raise DoorUnread(f"the payload scan exited {p.returncode}: {said[-160:]}")
 
 
+def read_judged_commits(expected, src):
+    """The first-parent commits of `<expected>..<src>`, or of `src`'s whole chain on a create; none for a delete."""
+    if not src:
+        return []
+    return run_door_git(["rev-list", "--first-parent", src, *([f"^{expected}"] if expected else [])]).split()
+
+
+def check_fleet_writer(commits, node):
+    """THE FLEET-TAG RULE (TOOL-dWellOiledMachine-992 S3): None where each of `commits` names the `--node` tag
+    `node` in its `node` key, else its `fleet-tag`; `cross-node` where one names another or neither, `no-node`
+    where the door was given no tag. It reads no session."""
+    if not node:
+        return "no-node"
+    for c in commits:
+        rec = read_door_record(c)
+        if rec.get("node", rec.get("fleet-tag")) != node:
+            return "cross-node"
+    return None
+
+
 def run_door(argv):
     """`door [--node <tag>] <ref> <expected or empty> <src or empty>`: the writer `CLAUDE_CODE_SESSION_ID`, its
     binding read through `read_writer_binding`, the verb `GOV_DOOR_VERB`; exit 0 admitted, 1 refused, 2 unread.
     With that id unset, empty or `absent`, the writer is the node writer of `--node`, this node's fleet tag
-    (TOOL-dWellOiledMachine-63 S1), and with no `--node` the write is refused `no-session`."""
+    (TOOL-dWellOiledMachine-63 S1), and with no `--node` the write is refused `no-session`.
+    EVERY REF UNDER `refs/gov/` (TOOL-dWellOiledMachine-992 S3): only the first arm, `DOOR_NAMESPACES`, reads a
+    session; `FLEET_NAMESPACES` take `check_fleet_writer`; every other ref is scanned only. Each arm ends in
+    `check_payload_shape`. A ref outside `refs/gov/` is admitted unread."""
     import os
     node = ""
     if argv[:1] == ["--node"] and len(argv) >= 2:
@@ -802,12 +830,16 @@ def run_door(argv):
         print("door — unread · the form is door [--node <tag>] <ref> <expected sha or empty> <src or empty>")
         return 2
     ref, expected, src = argv
-    if not ref.startswith(DOOR_NAMESPACES):
+    if not ref.startswith("refs/gov/"):
         return 0
     sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     verb = os.environ.get("GOV_DOOR_VERB", "")
     try:
-        if sid and sid != "absent":
+        if not ref.startswith(DOOR_NAMESPACES):
+            commits = read_judged_commits(expected, src)
+            why = check_fleet_writer(commits, node) if ref.startswith(FLEET_NAMESPACES) else None
+            why = why or (check_payload_shape(ref, commits, verb) if commits else None)
+        elif sid and sid != "absent":
             why = check_writer_binding(ref, expected, src, read_writer_binding(sid), verb)
         elif node:
             why = check_writer_binding(ref, expected, src, None, verb, node)

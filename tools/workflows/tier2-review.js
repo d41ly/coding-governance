@@ -581,7 +581,7 @@ if (typeof retries !== 'number' || !Number.isInteger(retries) || retries < 0 || 
     'single-call stage returning nothing is spawned again, as `policy.py get roles.retries` prints it. Got ' +
     JSON.stringify(a.retries) + '. Omit the key and a stage returning nothing is not spawned again.')
 // TOOL-dWellOiledMachine-8 S5 - THE SHARED DEFERRAL BLOCK, byte for byte the runtime kit's canonical copy,
-// held by the `runtime returns block parity` leg. `returns` IS OPTIONAL: the `{label: return}` map a fresh
+// held by the `gov_returns_js` row of `PARITY_ROWS`, the resolve-python self-test's. `returns` IS OPTIONAL: the `{label: return}` map a fresh
 // relaunch hands back, asked before every spawn below, so a stage whose agent returned before its session
 // died is not spawned again. Absent, every spawn, log and return is unchanged.
 // >>> gov_returns_js — canonical copy: returns-block.js in the runtime kit (byte-identical; gated)

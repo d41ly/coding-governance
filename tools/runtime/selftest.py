@@ -1950,7 +1950,11 @@ def test_queue_fence():
     build lease `fxQueue`; its queue push of a commit to `build/fxQueue` lands the branch and a beat parented on the
     lease tip, which shows the fence passes its holder. `nb`, tag `b` and the same session, takes the lease over;
     `na`'s next queue push prints `build push — not pushed: lease refused` and the branch stays where it was. Red
-    against `run_build_push`'s unfenced push, which lands the branch after the take-over and moves no lease."""
+    against `run_build_push`'s unfenced push, which lands the branch after the take-over and moves no lease.
+    THE UNIT FENCE (TOOL-dWellOiledMachine-992 AC1), over the same clones: `na` acquires the unit lease `fxQueue u1`,
+    `--lease fence unit fxQueue u1` prints its one fence line, exit 0, and `na`'s push of `gov/fxQueue/u1` lands;
+    after `nb` takes that unit lease over, `na`'s next push of the unit branch prints `lease refused` and the remote
+    branch is unchanged. Red against a driver refusing the unit form, or a push unfenced on the unit lease."""
     top = pathlib.Path(tempfile.mkdtemp(prefix="qf"))
     try:
         def run_git(*args, cwd=top):
@@ -1994,10 +1998,10 @@ def test_queue_fence():
                                encoding="utf-8", errors="replace", timeout=600)
             return p.returncode, (p.stdout + p.stderr).replace("\r", "")
 
-        def run_queue_push(n):
+        def run_queue_push(n, branch="build/fxQueue", unit=None):
             run_git("commit", "-q", "--no-verify", "--allow-empty", "-m", f"a pass {n}", cwd=na)
             code = (f"import sys; sys.path.insert(0, {str(na / KIT_REL)!r}); import commit_queue as q; "
-                    f"q.run_build_push({str(na)!r}, 'build/fxQueue', 'pass-commit', 'fxQueue')")
+                    f"q.run_build_push({str(na)!r}, {branch!r}, 'pass-commit', 'fxQueue', {unit!r})")
             p = subprocess.run([sys.executable, "-c", code], cwd=na, env=env, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=600)
             return p.returncode, p.stdout.replace("\r", "").splitlines(), p.stderr.strip()[-300:]
@@ -2024,6 +2028,27 @@ def test_queue_fence():
               bool(took[0] == 0 and before.get(lease) != beat and out[-1:] and
                    out[-1].startswith("build push — not pushed: lease refused") and read_tips() == before),
               (took, rc, out, err))
+        ulease, ubranch = "refs/gov/leases/fxQueue/unit/u1", "refs/heads/gov/fxQueue/u1"
+        uacq = run_driver(na, "--lease", "acquire", "unit", "fxQueue", "u1")
+        utip = read_tips().get(ulease, "")
+        frc, fout = run_driver(na, "--lease", "fence", "unit", "fxQueue", "u1")
+        flines = [ln for ln in fout.splitlines() if ln and not ln.startswith("unattended: NOTE")]   # stderr's notes
+        check("992 AC1 `--lease fence unit fxQueue u1` held by this session prints one fence line naming the unit lease, "
+              "exit 0", bool(utip and frc == 0 and len(flines) == 1
+                             and flines[0].startswith(f"fence — {ulease} {utip} ")), (uacq, frc, fout))
+        rc, out, err = run_queue_push(3, "gov/fxQueue/u1", "u1")
+        landed = read_tips()
+        check("992 AC1 the unit lease's holder pushes its unit branch through the unit fence",
+              bool(landed.get(ubranch) == run_git("rev-parse", "HEAD", cwd=na).stdout.strip()
+                   and landed.get(ulease, utip) != utip), (rc, out, err))
+        utook = run_driver(nb, "--lease", "take-over", "unit", "fxQueue", "u1", user="agent5")
+        before = read_tips()
+        rc, out, err = run_queue_push(4, "gov/fxQueue/u1", "u1")
+        check("992 AC1 after nb's unit take-over, na's unit branch push prints `lease refused` and the remote branch "
+              "is unchanged", bool(utook[0] == 0 and out[-1:] and
+                                   out[-1].startswith("build push — not pushed: lease refused")
+                                   and read_tips().get(ubranch) == before.get(ubranch) == landed.get(ubranch)),
+              (utook, rc, out, err))
     finally:
         shutil.rmtree(top, onexc=set_writable)
 

@@ -766,10 +766,16 @@ def run_fixture_git(cwd, *args, env=None):
 
 
 def run_fixture_shell(fx, cwd, *args):
-    """`bindings.sh <args>` in `cwd` under the bash the kit's rule found; `(rc, output)`."""
+    """`bindings.sh <args>` in `cwd` under the bash the kit's rule found; `(rc, output)`. The record door is wired
+    as `supervise.write_binding_sh` wires it (TOOL-dWellOiledMachine-992 S3): this install's `gov_record.py`, and as
+    the writing node the node a `write_binding` names, so each fixture write is that node's own; the fleet-tag
+    rule's refusal is `door_fixture.py --case binding-node`'s."""
+    env = build_fixture_env()
+    env.update(GOV_DOOR_SCRIPT=(resolve_kit_dir("memory-tree", "gov_record.py", HERE) / "gov_record.py").as_posix(),
+               GOV_DOOR_NODE=args[3] if args[:1] == ("write_binding",) and len(args) > 3 else "")
     p = subprocess.run([fx["bash"], BINDINGS_SH.as_posix(), *args], cwd=cwd, stdin=subprocess.DEVNULL,
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       env=build_fixture_env(), timeout=300)
+                       env=env, timeout=300)
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
