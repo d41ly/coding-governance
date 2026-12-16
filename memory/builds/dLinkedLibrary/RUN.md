@@ -19,19 +19,19 @@ hold-until: probe host
 hold-code: host-degraded
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: a253d13d6e527951014a5a51e5f91aea0dfa1b82
-phase: HELD
+witness: 7a658f6fa845b78792b2cf6750c11e1b04d883ad
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-15T23:51:59Z
+lease-utc: 2026-12-16T01:38:59Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 14048
 session: 1f60312d-68a7-4435-8d63-cdaff146e165
-keepalive: 13f8b4a3
+keepalive: 1a6db065
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -653,3 +653,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-15T23:52:10Z resume · item dLinkedLibrary · reason held · keepalive 13f8b4a3 · manual
 
 2026-12-16T00:32:06Z hold · item host-degraded · reason until probe host · reaped 13f8b4a3 · resume unattended-resume-dlinkedlibrary
+
+2026-12-16T01:39:11Z resume · item dLinkedLibrary · reason held · keepalive 1a6db065 · manual
