@@ -9,7 +9,7 @@ ids: TOOL-aMutedBox-1 TOOL-aMutedBox-2
 ## The problem this build exists to solve
 
 `tools/unattended/gate-guard.js` refuses an `AskUserQuestion` call from the session holding a
-non-terminal unattended run's lease, because a run never asks (BUILD-METHOD M10). The desktop app
+non-terminal unattended run's lease, because a run never asks (`doc.build-method#m10-if-the-run-is-unattended`). The desktop app
 also offers `mcp__ccd_turn__wrap_up`, whose `ask` field with `blocked: true` puts a blocking
 question to the owner. That tool matches no hook, so the dLinkedLibrary run asked the owner twice on
 2026-12-14/15 through it and stalled until they came back.

@@ -15,6 +15,6 @@ install-prefix: a tracked file spells a kit path. `govkit apply` writes these by
 install-prefix: so at a target installed at any other prefix they resolve to nothing. Derive the
 install-prefix: path from the file's own location, route a sibling kit through resolve_kit_dir,
 install-prefix: or spell it through a drained token. This is a pure ban: there is no waiver.
-  tools/runlog/extract.py:662  unattended  # ponytail: restates ASK_TOOLS.mcp__ccd_turn__wrap_up of tools/unattended/gate-guard.js; t
+  tools/runlog/extract.py@470ce58d:662  unattended  # ponytail: restates ASK_TOOLS.mcp__ccd_turn__wrap_up of tools/unattended/gate-guard.js; t
 install-prefix: RED — 663 tracked file(s) graded, 7 render(s) left out as matching their template, 1 kit-path spelling(s) on 1 line(s)
 ```

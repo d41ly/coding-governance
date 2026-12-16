@@ -118,7 +118,7 @@ tools/run-gates/run-selftests.sh	1713	b2f64d07b37ddad277fa13d3e43392536127cf67	w
 tools/run-gates/run-selftests.test.sh	1072	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/runlog/adopt-runlog.sh	249	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/adopt-unattended.sh	775	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/unattended/adopt-unattended.test.sh	565	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+tools/unattended/adopt-unattended.test.sh	566	94c03858bb7593cfb1be9df15d61cab4f6edd31f	widened:2026-12-16-build-TOOL-dLinkedLibrary-1-widen-45
 tools/unattended/check-arms-groups.sh	137	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-arms-groups.test.sh	108	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-brief-recorded.sh	593	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-25-widen-4
@@ -130,7 +130,7 @@ tools/unattended/check-playbook.test.sh	553	b2f64d07b37ddad277fa13d3e43392536127
 tools/unattended/check-unattended.sh	3767	11db9678f40e97e6afe91cc0bd2dbbbd7db791b2	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-40
 tools/unattended/check-unattended.test.sh	4506	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-7
 tools/unattended/cross-component.test.sh	191	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/unattended/gate-guard.test.sh	635	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
+tools/unattended/gate-guard.test.sh	648	94c03858bb7593cfb1be9df15d61cab4f6edd31f	widened:2026-12-16-build-TOOL-dLinkedLibrary-1-widen-45
 tools/unattended/lib-unattended.sh	1434	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-7
 tools/unattended/pass-tree.sh	257	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/unattended/pass-tree.test.sh	368	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
