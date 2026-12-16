@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 148 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 148 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -241,7 +241,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-65 — the stall journal line carries the limit's reset, and the limit hold reads it there](spec/2026-10-27-spec-TOOL-dWellOiledMachine-65.md) | 54 | 2 | CLOSED | rev-5 | 2026-12-15 |
 | [TOOL-dWellOiledMachine-24 — the journal's count of map reads outside a slice: a record pack on every shell call that runs `gov map`, judged against the role's slice](spec/2026-10-26-spec-TOOL-dWellOiledMachine-24.md) | 55 | 2 | CLOSED | rev-8 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-81 — the stall line's reset read from the transcript's measured limit record, never from an unmeasured payload field](spec/2026-10-27-spec-TOOL-dWellOiledMachine-81.md) | 55 | 2 | CLOSED | rev-6 | 2026-12-16 |
-| [TOOL-dWellOiledMachine-59 — a cadence run's own rework budget on its period lease, the cadence-items point, and the tick that runs them](spec/2026-10-26-spec-TOOL-dWellOiledMachine-59.md) | 56 | 2 | INPROGRESS | rev-4 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-59 — a cadence run's own rework budget on its period lease, the cadence-items point, and the tick that runs them](spec/2026-10-26-spec-TOOL-dWellOiledMachine-59.md) | 56 | 2 | CLOSED | rev-4 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-91 — the stall reset taken only from a limit record that is this session's, recent and still in force](spec/2026-10-27-spec-TOOL-dWellOiledMachine-91.md) | 56 | 2 | CLOSED | rev-5 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-44 — the memory-mirror point: a stand-in adapter fed from the change feed, four reads that consult it, and every verdict computed locally](spec/2026-10-26-spec-TOOL-dWellOiledMachine-44.md) | 57 | 2 | DEFERRED | rev-7 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-29 — the measured `browser` row and the `visual.capture` command adapter: a pinned tree served, the cache busted, the viewports taken, screenshots kept by hash after the scan](spec/2026-10-26-spec-TOOL-dWellOiledMachine-29.md) | 58 | 2 | DEFERRED | rev-3 | 2026-12-14 |

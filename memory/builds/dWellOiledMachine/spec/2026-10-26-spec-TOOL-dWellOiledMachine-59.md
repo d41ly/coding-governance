@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-59 — a cadence run's own rework budget on its period lease, the cadence-items point, and the tick that runs them
 
-**Status:** INPROGRESS · rev-4 · 2026-12-14 · node a · Tier-2 · base 0689e7fa · streams tooling · order 56 · advances TOOL-dWellOiledMachine-62
+**Status:** CLOSED · rev-4 · 2026-12-16 · node a · Tier-2 · base 0689e7fa · streams tooling · order 56 · advances TOOL-dWellOiledMachine-62
 
 **Carries:** cl-dClosedLoop-0336@cd3fcb78 whole
 **Carries:** node:point.cadence-items

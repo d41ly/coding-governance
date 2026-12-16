@@ -38,7 +38,7 @@ Folded by M3, no design change:
 - AC5 — plant `host-not-ready`: `cadence — fx-loop · host requesting-node not ready`, no run and no lease; plant
   `dry-run`: `bash resume-tick.sh --repo <clone> --dry-run` printed `cadence — fx-loop · host requesting-node not
   ready (dry-run)`, this node's tick being unregistered, with no run and no lease; both `held` (PINNED 2026-12-16).
-- AC6 — `grep -n "point.cadence-items\|flow.on-exhausted" help/runtime.md` named both, the new section at
+- AC6 — `grep -n "point.cadence-items\|flow.on-exhausted" runtime.md`, run over help/runtime.md, named both, the new section at
   lines 323 and 367 (PINNED 2026-12-16).
 - AC7 — plant `unreachable`: three ticks printed `not read · --claims exited 2 ...` and wrote nothing; restored,
   the budget read `open 0/4` and the next tick ran the program, its chain `live`, `released`; `held`
