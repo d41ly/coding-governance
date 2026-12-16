@@ -287,7 +287,10 @@ PROBE_CLASSES = [
 #: row and the `-F SEP` and attached `-vNAME=` rows of `spawn_cases`, 5 executed, every one unconditional.
 #: RAISED 189 -> 190 by the TOOL-aNamedWedge-1 second fix pass: the `head -n -1` site row of
 #: `spawn_cases`, 1 executed, unconditional.
-FLOOR_ASSERTIONS = 190
+#: RAISED 190 -> 194 by the TOOL-aNamedWedge-1 third fix pass: the `head -c -1`, `head --lines -1`
+#: and `git rev-list --max-count -1` site rows and the `git log -c -1` near-miss row of `spawn_cases`,
+#: 4 executed, every one unconditional.
+FLOOR_ASSERTIONS = 194
 
 
 def check_substitution(text: str) -> bool:
@@ -1012,12 +1015,16 @@ def check_spawn_substitution(inner: str, pure: set[str], impure: set[str]) -> tu
 AWK_LISTING = re.compile(r"(?<![\w$.-])(?:git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+"
                          r"(?:ls-files|log|ls-tree|grep|rev-list|diff)|find)(?![\w-])")
 # A reduction of that listing to a scalar, each form tied to its command: a count, or the first line
-# alone through `head` or through `git log`/`rev-list`'s own limit of exactly one. The word walk
-# never steps over a bare `-n`, `-c` or `--max-count`, so their operand is never read as the `-1`.
-AWK_WALK = r"(?:[ \t]+(?!(?:-[nc]|--max-count)(?![^\s|;&]))[^\s|;&]+)*?"
+# alone through `head` or through `git log`/`rev-list`'s own limit of exactly one. Each command's
+# word walk never steps over a bare flag of its own that takes an operand, so that operand is never
+# read as the `-1`: `head` refuses `-n`, `-c`, `--lines` and `--bytes`, and `git` refuses `-n` and
+# `--max-count` alone, since its `-c` is the combined-diff flag and takes no operand.
+AWK_WALK = r"(?:[ \t]+(?!(?:{})(?![^\s|;&]))[^\s|;&]+)*?"
 AWK_SCALAR = re.compile(r"(?<![\w-])(?:grep[ \t]+-[A-Za-z]*c|wc[ \t]+-[lc](?![\w-])"
-                        r"|head" + AWK_WALK + r"[ \t]+(?:-1|-n[ \t]*1)(?!\d)"
-                        r"|git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+(?:log|rev-list)" + AWK_WALK +
+                        r"|head" + AWK_WALK.format(r"-[nc]|--lines|--bytes") +
+                        r"[ \t]+(?:-1|-n[ \t]*1|--lines[= \t]1)(?!\d)"
+                        r"|git(?:[ \t]+-[Cc][ \t]+\S+)*[ \t]+(?:log|rev-list)" +
+                        AWK_WALK.format(r"-n|--max-count") +
                         r"[ \t]+(?:-1|-n[ \t]+1|--max-count[= \t]1)(?!\d))")
 
 
@@ -1189,10 +1196,13 @@ def run_spawn_scan(args: list[str]) -> int:
 
     WHAT `awk-listing` DOES NOT CHECK. Three FALSE REDS, each drained by the file operand at no cost:
     the listing's size, so a pathspec-narrowed `git ls-files -- 'p*.txt'` is a site; a scalar
-    reduction outside the set, which is `grep -…c`, `wc -l`, `wc -c`, `head -1`/`-n 1` and
-    `git log`/`rev-list` with `-1`, `-n 1` or `--max-count=1`, such as `tail -1`, `sed -n 1p`,
-    `grep --count` or `awk 'END { print NR }'`; and scope, since a name bound to a listing anywhere in
-    the file is a site wherever `-v` takes it. Eight MISSES: a binding led by anything but the line
+    reduction outside the set, which is `grep -…c`, `wc -l`, `wc -c`, `head` with `-1`, `-n 1` or
+    `--lines 1`, and `git log`/`rev-list` with `-1`, `-n 1` or `--max-count=1`, such as `tail -1`,
+    `sed -n 1p`, `grep --count` or `awk 'END { print NR }'`, or a scalar flag after a bare `head -n`,
+    `-c`, `--lines` or `--bytes` or a bare `git -n` or `--max-count`, which the word walk never steps
+    over; and scope, since a name bound to a listing anywhere in the file is a site wherever `-v`
+    takes it. Nine MISSES: an operand-taking flag the walk does step over, whose operand then reads as
+    the `-1`, such as `git log --author -1`; a binding led by anything but the line
     start, a `; & | ( {` separator or `local`/`declare`/`readonly`/`export`/`typeset`, such as
     `then x=$(…)` or `a=1 x=$(…)`; a second hop, `y=$x`, `mapfile`, `read`, `printf -v` or `+=`;
     a binding in a sourced library or in the caller's environment; a value that is not exactly one
@@ -2211,6 +2221,10 @@ def run_selftest() -> int:
         ('x=$(git rev-list --max-count=5000 HEAD); awk -v t="$x" 1', "awk-listing", True),
         ('x=$(git ls-files | wc -l); echo x=$(git ls-files); awk -v t="$x" 1', "awk-listing", False),
         ('x=$(git ls-files | head -n -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head -c -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git ls-files | head --lines -1); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git rev-list --max-count -1 HEAD); awk -v t="$x" 1', "awk-listing", True),
+        ('x=$(git log -c -1); awk -v t="$x" 1', "awk-listing", False),
         ("x=$(git ls-files); awk -F ' ' -v t=\"$x\" 1", "awk-listing", True),
         ('x=$(git ls-files); awk -vt="$x" 1', "awk-listing", True),
     ]
