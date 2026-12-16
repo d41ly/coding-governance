@@ -63,3 +63,15 @@ Folded by M3:
   refuses `preset-session-id unmeasured` on node a's `claude-code` table, and `launch.read_role_act` over the
   empty role the tick's work order carries refuses `roles.harness.` as no TOML key, the same refusal the STALE
   row's `resume-argv` meets at this base. AC7's launch was observed only past both, by a planted table and stub.
+
+## Fix pass
+
+The pass legs over `bfd7c7f0f..706740120` went red on 7 legs this unit caused; each is fixed below and each leg's own check, run alone, is OWED to the main loop, since the scratch guard refuses it to the builder role. (PINNED 2026-12-16)
+
+- `harness arms` — the 5 pins of the deleted fragment loop's exits, rows 128 to 132 of `memory/project/unarmed-branches.txt`, are dropped; arm 11 of `adopt-unattended.test.sh` is restored on `KEEPALIVE_INTERVAL`, as the retired `RESUME_SCHEDULE_CREATE` carried it, asserting the placeholder refusal's whole text. Its shape over a hand seed: adopt exit 0, `--check` exit 0, then with the key deleted `--check` exit 1 printing that text and `{{KEEPALIVE_INTERVAL}}`. (PINNED 2026-12-16)
+- `govkit selfcheck` — `runtime`'s `settings-merge` edge moved from `requires` to `requires_if`, a declaration that selects nothing; `run_fragment_merges` wires the packs once every kit has landed, so no order needs it. `derive_install_order` over all 28 entries returned an order, and with the plain edge restored in memory it refused naming the cycle. (PINNED 2026-12-16)
+- `docs` — `verb:unattended.sh:--restart-prompt` is anchored in `help/runtime.md` at fingerprint `fb43cdb9`, and `script:{prefix}/runtime/run.py` has a `[[usage]]` row with `--follow` and `--host-act`, anchored at `f87d01c9`; `docs_leg.py --fingerprints` names `help/runtime.md` for both, and `--list --undocumented` printed 303 ids, neither of them. (PINNED 2026-12-16)
+- `shell hygiene` — the `PARITY` row of `memory/project/substitution-fed-loops.txt` is re-keyed to `tools/runtime/gate-guard.test.sh` and re-sorted; its count stays 1. (PINNED 2026-12-16)
+- `install-prefix` — the `renamed-home` fixture's receipt `source` is spelled from the resolved home; the leg's kit-segment pattern matched 1 span on the old line and 0 on the new, and the fixture wrote the same receipt bytes. (PINNED 2026-12-16)
+- `positional` — `positional.py shrink` dropped 36 stale rows; the 2 conf tokens are listed through `ratchet.py widen` in widen 59, with this record's own quotes, 4 keys, since a blob pin rewrites a floor's gate path. A probe over the list read 0 stale rows. (PINNED 2026-12-16)
+- `kickoff-manifest ratchet` — the gate-guard trap now names the runtime kit, `last-body-change` and `last-audit` stand at `8e4775b54`. (PINNED 2026-12-16)

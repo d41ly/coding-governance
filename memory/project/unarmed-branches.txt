@@ -125,11 +125,6 @@ tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render FAILED 
 tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render produced an EMPTY file — comparing it to an equally empty fixture is the green-by-absence shape this kit refuses	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	is out of sync with playbook.fixture.template.md	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	still carries an unfilled placeholder	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	, which is not a file, so the gate-guard wiring cannot be read from the file the operator declared	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	declares no name or no marker, so the wiring arm has nothing to look for	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	declares no event or no matcher, so the wiring arm cannot say which group the marker must sit in	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	, so the wired entry would point at nothing — re-copy the kit	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/adopt-unattended.sh	exit	, so no hook wiring can be checked and nothing else on the bar asserts the files — re-copy the kit	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render left an unfilled placeholder — refusing to write	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	unattended: the fixture render FAILED or was empty — refusing to write	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/adopt-unattended.sh	exit	.template.md is missing from the kit, so the fixture record it renders cannot be written -- re-copy the kit	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

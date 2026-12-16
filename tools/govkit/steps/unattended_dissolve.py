@@ -423,11 +423,12 @@ def write_fixture(case: str, d: pathlib.Path) -> int:
     run_git(d, "config", "core.autocrlf", "false")
     hour_ago = f"{int(time.time()) - 3600} +0000"
     if case == "renamed-home":
+        home = ud.name  # the resolved home, so the receipt's source names no kit directory literally
         ud.rename(tools / "ops-unattended")
         ud = tools / "ops-unattended"
         (d / ".governance").mkdir()
         (d / ".governance" / "install.json").write_text(json.dumps({"files": [
-            {"path": f"{prefix}/ops-unattended/unattended.sh", "source": "unattended/unattended.sh"}]}) + "\n",
+            {"path": f"{prefix}/ops-unattended/unattended.sh", "source": f"{home}/unattended.sh"}]}) + "\n",
             encoding="utf-8")
     if case in ("stop-lease", "mail-notice"):
         calls = (d / "driver.calls").as_posix()

@@ -997,6 +997,12 @@ verb = "set"
 flags = []
 
 [[usage]]
+id = "script:{prefix}/runtime/run.py"
+shape = "verb"
+entry = "{prefix}/runtime/run.py"
+flags = ["--follow", "--host-act"]
+
+[[usage]]
 id = "script:{prefix}/runtime/purposes.py#review"
 shape = "verb"
 entry = "{prefix}/runtime/purposes.py"

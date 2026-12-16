@@ -901,7 +901,7 @@ machine only, as `<utc> <line> · attendance <value>`.
 ## Starting a build: `run.py`, its client, and the hosted path
 
 The supervisor drives a build whether you attend it or not; your session is its client. Start a build,
-from the runtime kit's directory or by its path:
+from the runtime kit's directory or by its path: <!-- usage: script:tools/runtime/run.py f87d01c9 -->
 
 ```text
 python run.py <slug>
@@ -2751,6 +2751,12 @@ Each hold is restarted once. The tick writes the attempt line `held <held-at>` i
 `resume.<slug>.log` before it launches, and a second tick over the same `held-at` prints
 `skip · HELD · restart launched <pid> at <utc>`. `RESUME_ATTEMPTS` caps these lines as it caps a stalled
 run's resumes. `--dry-run` prints the row and launches nothing.
+
+**The restart prompt.** `unattended.sh --restart-prompt <slug>` prints the three lines a restart is launched
+with: the build and the worktree to work in, the Skill's Resume section with `--resume <slug> --scheduled
+<held-at>`, and what to do when the driver refuses. It reads only the slug, the worktree and the record's
+`held-at`, never the hold's reason. A record that is not HELD, or carries no `held-at`, prints nothing on
+stdout and names why on stderr, and the tick, reading no prompt, prints `launch failed` and launches nothing. <!-- usage: verb:unattended.sh:--restart-prompt fb43cdb9 -->
 
 **`RESUME_SCHEDULE` retired.** The five keys `RESUME_SCHEDULE`, `RESUME_SCHEDULE_CREATE`,
 `RESUME_SCHEDULE_DELETE`, `RESUME_SCHEDULE_DELAY` and `RESUME_SCHEDULE_LIMIT` are gone, and no agent files a

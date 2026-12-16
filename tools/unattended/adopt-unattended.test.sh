@@ -684,6 +684,19 @@ same "arm 10 GENERATED_INDEXES ships blank, the kits declaring the generated out
   "$(grep '^GENERATED_INDEXES=' "$S10/.unattended.conf")" "GENERATED_INDEXES=\"\""
 same "arm 10 no path token survives the stamp" "$(grep -cE '[{][{](TOOL_ROOT|MEMORY_TREE_DIR)[}][}]' "$S10/.unattended.conf")" "0"
 
+# ---- ARM 11 (TOOL-dDerivedDocket-5, re-keyed by TOOL-dWellOiledMachine-28's fix pass): the UPGRADE shape. A Skill
+# ---- installed under a full conf, then a conf that no longer declares a key the template names: --check reds on
+# ---- the placeholder in the render it just made, naming the key, never on "out of sync" alone. The retired
+# ---- RESUME_SCHEDULE_* keys carried this arm; KEEPALIVE_INTERVAL is a key the adopter leaves as its placeholder.
+H11="$TMP/upgrade"; seed "$H11"
+( cd "$H11" && bash "$KIT_REL"/adopt-unattended.sh >/dev/null 2>&1 )
+same "arm 11 the full conf adopts" "$?" "0"
+sed -i '/^KEEPALIVE_INTERVAL=/d' "$H11/.unattended.conf"
+out=$( cd "$H11" && bash "$KIT_REL"/adopt-unattended.sh --check 2>&1 ); rc=$?
+same "arm 11 --check refuses on the placeholder in the render it just made" "$rc" "1"
+hit "$out" "unattended: the render this check just made carries an unfilled placeholder — .unattended.conf declares no value for it, so re-rendering would refuse and the installed Skill cannot be brought into sync"
+hit "$out" "{{KEEPALIVE_INTERVAL}}"
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
 # static count of the assertion sites in this file — `grep -cE '^\s*(same|hit|miss|absent|present) '`
 # over it, 87 at 4255e292 (TOOL-aWokenSentinel-19) — at ~10 % headroom, rounded down, because the
