@@ -49,3 +49,19 @@ Folded by doc.build-method#m3-forks-the-decision-rule-and-the-limit-of-your-auth
   stubbed to answer inside and with `MAP_CALL_RE` emptied, GREEN restored. Not observed in this pass.
 - §7's legs: `spec tokens`, `memory hygiene`, `check-wiring self-test`, `runtime selftest` and
   `runtime points registry`. Only `lexicon naming predicates` ran here, exit 0. <!-- PINNED 2026-12-16 -->
+
+## Fix pass — the `docs` leg's UNDOCUMENTED hook:map-reads
+
+The pass legs over `7e5060d3..8cdecdcc` printed `docs: UNDOCUMENTED hook:map-reads`. This fix pass, from base
+`04fbe8cb6`, added one `<!-- usage: hook:map-reads d582f544 -->` anchor on the line of `help/runtime.md` that
+names the `map-reads` pack, and wrote nothing else. <!-- PINNED 2026-12-16 -->
+
+- `docs_leg.read_hook_usage` reads the fragment's row as `PostToolUse` on `Bash|PowerShell`, and
+  `derive_usage_fingerprint` derives `d582f544` for it, the same figure `hook:procmon-report` carries over the same
+  event and matcher. The same probe derives `bdb587b4` for `hook:inflight-admit`, the figure its anchor already
+  holds. <!-- PINNED 2026-12-16 -->
+- `docs_leg.read_page_anchors` over `help/runtime.md` finds one `hook:map-reads` anchor, at line 897, fingerprint
+  `d582f544`. <!-- PINNED 2026-12-16 -->
+- Owed to the close: the `docs` leg itself, read for no `UNDOCUMENTED hook:map-reads` line. Run as the leg from
+  `tools/`, it refused before grading with `module-export key reader ... will not load`, at its surface-class
+  loader, so no leg verdict was seen here. <!-- PINNED 2026-12-16 -->

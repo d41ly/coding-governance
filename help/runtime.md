@@ -894,7 +894,7 @@ spend-cap = 90000
 
 The project map is delivered by slice: the structural roles receive it in their work order, and the unit
 workers, the builder among them, receive none. A **map read** is a shell call running `gov map`, or its
-stand-in `gov_map.py`, by a role. The `map-reads` pack (`map-reads.js` in the runtime kit's folder, a `record`
+stand-in `gov_map.py`, by a role. The `map-reads` pack <!-- usage: hook:map-reads d582f544 --> (`map-reads.js` in the runtime kit's folder, a `record`
 pack at `PostToolUse`) sees every such call, and for one whose role reads outside its slice writes one
 `map-read-outside-slice` journal line: the session, the act where there is one, the role and the
 `memory.project-map` value, never the command's text. A main loop's or your own session's call names no role
