@@ -41,7 +41,10 @@ printed, its outcome the holder-only `hand-over`; at the reset the wait is close
 the position engine's answer, `position.py <slug> --json` of the loop kit: an `act` whose actor is `role:<name>`
 launches one act session (S4), `command:<name>` runs through its adapter row (S8), and `invalid-input` launches
 nothing and raises the owner item `invalid-input` keyed by the path its reason names, at once (TOOL-dWellOiledMachine-47
-S8). Last, `unattended.sh --beat <slug>`, the lease's liveness. Every sibling kit is a process found by
+S8). While the `attendance` value `breakpoints.py list` prints adds `announce`, the answer is announced
+first (TOOL-dWellOiledMachine-26): `step.py`'s line once with ` · begins` where attendance begins, else before each
+act launched or command run, appended to `<git-common-dir>/gov/announce/<slug>.log`; an announcement refused never
+holds the act. Last, `unattended.sh --beat <slug>`, the lease's liveness. Every sibling kit is a process found by
 `launch.resolve_kit_dir` from this kit's directory, since a kit imports no sibling kit.
 
 THE CEILINGS (TOOL-dWellOiledMachine-47). Before the exits, `reap_past_ceiling`: each act session this supervisor
@@ -575,6 +578,7 @@ class Supervisor:
         # the reservations seen and when one last left (S5); the invalid-input paths raised (S8)
         self.held_act, self.watched, self.inputs = None, {}, set()
         self.wait_renewed = 0.0   # TOOL-dWellOiledMachine-46 S8: when an open wait last renewed the build lease
+        self.announcing = None    # TOOL-dWellOiledMachine-26 S5: the last beat's `announce` membership, None unread
         self.attempts = int(os.environ.get("RESUME_ATTEMPTS") or RESUME_ATTEMPTS_DEFAULT)
         self.turns = int(os.environ.get("RESUME_TURNS") or RESUME_TURNS_DEFAULT)
         self.allocate = None          # the fixture's stand-in, else workspace.allocate_workspace
@@ -856,6 +860,9 @@ class Supervisor:
             pos = json.loads(out) if out.strip() else None
         except ValueError:
             pos = None
+        value, begins = self.read_announce_value() if isinstance(pos, dict) else (None, False)
+        if begins:   # S5: what comes next, once, before anything runs
+            self.write_announce(pos, value, " · begins")
         if isinstance(pos, dict) and pos.get("answer") == "invalid-input":
             return self.write_invalid_input(str(pos.get("reason") or ""))
         if rc or not isinstance(pos, dict):
@@ -865,10 +872,43 @@ class Supervisor:
         if not isinstance(nxt, dict) or not nxt.get("key") or nxt["key"] in skip:
             return
         actor = str(nxt.get("actor") or "")
-        if actor.startswith("role:"):
+        role = actor.startswith("role:")
+        if value and not begins and (actor.startswith("command:") or role and not self.read_live_act(nxt["key"])
+                                     and nxt["key"] not in self.read_blocked_keys()):
+            self.write_announce(pos, value)   # S4: before the act it precedes; the beginning's line already did
+        if role:
             self.run_launch(nxt)
         elif actor.startswith("command:"):
             self.run_command(nxt, actor[len("command:"):])
+
+    def read_announce_value(self):
+        """TOOL-dWellOiledMachine-26 S4, S5: `(value, begins)`, the `attendance` value of `breakpoints.py list
+        --build <slug>`'s line where its `adds` hold `announce`, else None, and whether attendance begins at
+        this beat: the value announces and the beat before it did not, or, where this process read no beat
+        yet, the slug's announce log holds no line, so a restart announces no second beginning. A refused
+        list prints its refusal and announces nothing."""
+        rc, out, err = run_kit_tool(self.here, "loop", "breakpoints.py", ["list", "--build", self.slug], self.repo)
+        if rc:
+            why = (out.strip().splitlines() or err.strip().splitlines() or [f"exit {rc}"])[-1]
+            print(f"{SAY} — {self.slug} · announce unread · {why[-200:]}", flush=True)
+            return None, False
+        import step   # here and not at the top: step.py imports this module
+        value, adds = step.read_attendance_line(out)
+        announcing = "announce" in adds
+        begins = announcing and (self.announcing is False or self.announcing is None
+                                 and step.read_last_announce(self.slug, self.repo) is None)
+        self.announcing = announcing
+        return (value if announcing else None), begins
+
+    def write_announce(self, pos, value, tail=""):
+        """S4: `step.py`'s line for `pos`, `tail` after it, appended to the announce log and printed. An
+        announcement never blocks work: a refusal is printed and the act still launches."""
+        import step
+        try:
+            step.write_step_announce(self.slug, step.derive_step_line(self.slug, pos, self.here, self.repo) + tail,
+                                     value, self.repo)
+        except (step.StepRefused, OSError, ValueError) as exc:
+            print(f"{SAY} — {self.slug} · announce refused · {str(exc)[-300:]}", flush=True)
 
     def write_invalid_input(self, reason):
         """TOOL-dWellOiledMachine-47 S8: the position answered `invalid-input`, so nothing is launched and one owner

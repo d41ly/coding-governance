@@ -918,6 +918,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "StepRefused",
+      "kind": "class",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "StepRow",
       "kind": "class",
       "file": "tools/govkit/upgrade_steps.py"
@@ -3961,6 +3966,16 @@
       "id": "build_fixture_index",
       "kind": "function",
       "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
+      "id": "build_fixture_install",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
+      "id": "build_fixture_position",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "build_fixture_r3",
@@ -19828,6 +19843,11 @@
       "file": "tools/govkit/steps/registry_to_ledger.py"
     },
     {
+      "id": "derive_step_line",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "derive_step_mode",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -24565,6 +24585,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -27713,6 +27738,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "print_step_line",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "print_summary",
       "kind": "function",
       "file": "tools/run-gates/profile_bar.py"
@@ -28833,6 +28863,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "read_attendance_line",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "read_attendance_override",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
@@ -29706,6 +29741,11 @@
       "id": "read_channel_rows",
       "kind": "function",
       "file": "tools/runtime/owner_items.py"
+    },
+    {
+      "id": "read_charter_path",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "read_charter_shapes",
@@ -32313,6 +32353,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "read_last_announce",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "read_last_line",
       "kind": "function",
       "file": "tools/runtime/owner_items.py"
@@ -34271,6 +34316,11 @@
       "id": "read_porcelain",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "read_position",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "read_position",
@@ -41773,6 +41823,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "render_step_line",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "render_summary",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -42401,6 +42456,11 @@
       "id": "resolve_anchor",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "resolve_announce_log",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "resolve_answers",
@@ -47825,6 +47885,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/runtime/supervise.py"
     },
     {
@@ -47851,6 +47916,11 @@
       "id": "run_fixture_acts",
       "kind": "function",
       "file": "tools/hooks/actions-free.fixture.sh"
+    },
+    {
+      "id": "run_fixture_beats",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "run_fixture_call",
@@ -48036,6 +48106,11 @@
       "id": "run_fixture_verb",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "run_fixture_verb",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "run_fixtures_guard_census",
@@ -51588,6 +51663,11 @@
       "file": "tools/runtime/discover.py"
     },
     {
+      "id": "run_sibling_verb",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "run_site_scan",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -51766,6 +51846,11 @@
       "id": "run_step_isolated",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "run_step_plant",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "run_step_reread",
@@ -59488,6 +59573,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "write_fixture_plant",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
+    },
+    {
       "id": "write_fixture_policy",
       "kind": "function",
       "file": "tools/runtime/bindings.py"
@@ -61626,6 +61716,11 @@
       "id": "write_stale_journal",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "write_step_announce",
+      "kind": "function",
+      "file": "tools/runtime/step.py"
     },
     {
       "id": "write_step_record",

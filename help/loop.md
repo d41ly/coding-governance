@@ -1945,8 +1945,8 @@ reviewer or for you, the owner. Reviews and owner gates are one list, and five k
   the loop file's `[[attendance]]` table, and `python tools/loop/loop_lib.py --check` refuses a row
   naming anything outside the closed set of owner interactions. A gate at a stage's exit holds both
   `--close` and the `--phase` move across that exit; a gate before an item holds `--close`. The
-  announcement and the live questions are not built yet: the list names them as stand-ins for
-  dWellOiledMachine and dFurnishedOrders, which add them.
+  announcement is the runtime kit's `step —` line ([the runtime page](runtime.md)). The live questions
+  are not built yet: the list names them a stand-in for dFurnishedOrders, which adds them.
 - `review.breakpoints`, default empty: each item tag you list places a review before that item. A tag
   the build's items do not declare is refused, naming the key and the tag, and a renamed tag follows
   its item.
@@ -1978,7 +1978,7 @@ shows instead of reading as an ordinary hold; a build with no held gate prints n
   line ` · authorization`, ` · held`, ` · released <record> <word>` or ` · passed before placement`.
   `--spec-audit` lists Design's opted-in audit, and `--delegated-fork` the owner item. Under an
   `attendance` value that adds anything, one more line follows the breakpoints,
-  `breakpoints: attendance · <value> · adds <members> · announce: stand-in dWellOiledMachine · ask-live: stand-in dFurnishedOrders`,
+  `breakpoints: attendance · <value> · adds <members> · ask-live: stand-in dFurnishedOrders`,
   naming what the value adds and which of it is still a stand-in; under `unattended` none prints. The unattended driver's `--plan <slug>` prints
   the same lines after its `frontier:` line. It exits 2 printing `breakpoints: refused` and why on a
   value outside its key's set, an `attendance` value no `[[attendance]]` row of the loop file declares, or

@@ -963,3 +963,11 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T10:13:53Z dispatch · item ee836a7e TOOL-dWellOiledMachine-991 · reason help/roles.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/roles/handoff.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-991-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-16-spec-TOOL-dWellOiledMachine-991.md memory/map/generated/symbols.json .lexicon.conf memory/builds/dBoundRoles/README.md memory/builds/dBoundRoles/BACKLOG.md
 
 2026-12-16T10:15:18Z brief · item TOOL-dWellOiledMachine-991 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-16T11:19:53Z draw · re-dispatch · TOOL-dWellOiledMachine-26 · 126/258 · 20261216T111953Z-5f5fc2
+
+2026-12-16T11:19:53Z dispatch · item f7d52e19 TOOL-dWellOiledMachine-26 · reason .governance/instructions.lock AGENTS.md coding-governance-agents.template.md help/runtime.md memory/builds/dWellOiledMachine/README.md memory/guides/SESSION-KICKOFF.md memory/map/generated tools/check-microformats.test.sh tools/loop/loop_lib.py tools/runtime/step.py tools/runtime/supervise.py memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-26-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-26.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/guides/SESSION-KICKOFF.md .governance/instructions.lock tools/check-microformats.test.sh
+
+2026-12-16T11:21:48Z brief · item TOOL-dWellOiledMachine-26 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+2026-12-16T11:43:03Z draw · re-dispatch · TOOL-dWellOiledMachine-26 · 127/258 · 20261216T114303Z-75814b
+
+2026-12-16T11:43:03Z dispatch · item f7d52e19 TOOL-dWellOiledMachine-26 · reason tools/loop/breakpoints.py tools/loop/README.md help/loop.md

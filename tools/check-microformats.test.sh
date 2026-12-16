@@ -193,6 +193,10 @@ arm "a second next definition reds" red \
   '/^- `gates/a\
 - `next — <item tag|none>[ · unit <unit> · actor <actor> · key <instance key>][ · <answer> · <reason>]`\
 - `next — <item tag>`'
+# TOOL-dWellOiledMachine-26 S1: the charter's `step` shape, six fields and a literal word before the last, passes.
+arm "the step shape passes" ok "" \
+  '/^- `gates/a\
+- `step — <build> · <step> · <item> · <role> · <why> · writes <set>`'
 # PLAY-dOrderedCharter-2 S5: a field asking for a credential reds, today's `up` field among them, and a
 # field naming where the credential lives does not.
 arm "a field asking for a credential reds" red \

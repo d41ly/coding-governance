@@ -869,6 +869,35 @@ so is a listed name that is no longer a laggard. When you add a command, end its
 or mark the row `terminal = true`; after fixing a listed one, `next.py --check-commands --write` drains
 its name. The check reads the `run` file and never runs it, so an early exit before the tail passes.
 
+## The announcement: `step.py` and the `step —` line
+
+While you attend a build, gov tells you which step, item and role it is about to take, and why, before
+it takes it:
+
+```text
+step — fx · step.build · item.build.unit · gov-builder · unit TOOL-fx-1 is designed and unbuilt · writes product
+```
+
+The fields are the build, the item's step, the item, the role that acts (or the actor, for a command
+item), the position engine's reason, and what the item may write. Nothing types the line: it is the
+`step` shape of the charter's micro-formats, filled from the position engine's answer and the item's
+declaration, and a reason holding ` · ` reads `, ` in it. `step.py <slug>`, run from the runtime kit's
+directory or by its path, prints the line for where the build stands now. When nothing is to be done it
+prints the `next — none · <answer> · <reason>` line `next.py --tail` prints instead. It exits 0, or 2
+when the line cannot be filled (a charter with no `step` shape, an item no loop row declares, a kit not
+found), naming why.
+
+**When it prints.** The supervisor prints and records the line before each act it launches and each
+command item it runs, while your `attendance` value adds `announce`: `announce`, `confirm-steps` and
+`confirm-acts` do, and `unattended`, the default, does not, so nothing is announced unless you attend
+(`lifecycle.py attend`, above). On the first beat you attend it records the current line once, ending
+` · begins`, so you learn what comes next before anything runs; a restarted supervisor reads the log and
+does not announce a second beginning. An announcement never holds work: a line that cannot be filled,
+or an attendance value that cannot be read, is printed as a refusal and the act still launches.
+
+**Where it is kept.** Each line is appended to `<git-common-dir>/gov/announce/<slug>.log`, on this
+machine only, as `<utc> <line> · attendance <value>`.
+
 ## Acts: the act id, `session: pending` and the act record
 
 Every launch the loop makes is one **act**, and the act has its own id, minted before anything starts:

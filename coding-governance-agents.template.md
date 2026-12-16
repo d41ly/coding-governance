@@ -57,6 +57,7 @@
 - `transition — <slug> · <from> → <to> · <item tag> · <sha>`
 - `progress — <slug> · <event> · <detail>`
 - `next — <item tag|none>[ · unit <unit> · actor <actor> · key <instance key>][ · <answer> · <reason>]`
+- `step — <build> · <step> · <item> · <role> · <why> · writes <set>`
 <!-- kit:roles -->
 - `agent — <role> · effort <level> · model <model> · <unit-id|label> · prompt [<name>](<path>) · writes <class> · gates <legs|none> · run <run-id|direct>/<agent-id>`
 - `returned — <role> · <outcome> · <wall> · <tokens> out · run <run-id|direct>/<agent-id>`
