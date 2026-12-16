@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-992 — spec 79's five unbuilt items: the unit lease fence, the runtime legs' declarations, the door on every governance ref, the node salt's upgrade step and the stale parity comments
 
-**Status:** SPECCED · rev-1 · 2026-12-16 · node a · Tier-2 · base f67e99335 · streams tooling · order 64 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-16 · node a · Tier-2 · base f67e99335 · streams tooling · order 64 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
