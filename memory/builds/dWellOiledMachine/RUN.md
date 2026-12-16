@@ -998,3 +998,21 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T15:52:53Z draw · re-dispatch · TOOL-dWellOiledMachine-28 · 132/258 · 20261216T155253Z-79c7cd
 
 2026-12-16T15:52:53Z dispatch · item bfd7c7f0 TOOL-dWellOiledMachine-28 · reason memory/map/features/unattended.md memory/map/features/runtime.md
+2026-12-16T16:21:10Z draw · fix-pass · TOOL-dWellOiledMachine-28 · 133/258 · 20261216T162110Z-90fd88
+
+2026-12-16T16:21:10Z dispatch · item 8e4775b5 TOOL-dWellOiledMachine-28 · reason tools/unattended/adopt-unattended.sh tools/unattended/adopt-unattended.test.sh memory/project/unarmed-branches.txt tools/runtime/kit.toml tools/unattended/kit.toml tools/govkit/entries/settings-merge.kit.toml help/runtime.md help/unattended.md memory/project/docs-undocumented.txt tools/runtime/gate-guard.test.sh memory/project/substitution-fed-loops.txt tools/govkit/steps/unattended_dissolve.py .memory-tree.conf memory/project/positional-refs.txt memory/guides/SESSION-KICKOFF.md memory/map/generated/symbols.json memory/map/generated/MAP.md memory/map/generated/CARDS.md memory/map/generated/inventories.json memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-28-acceptance-ledger.md
+
+2026-12-16T16:21:10Z fix-of · item 8e4775b5 TOOL-dWellOiledMachine-28 · reason leg:kickoff-manifest ratchet
+2026-12-16T16:37:22Z draw · re-dispatch · TOOL-dWellOiledMachine-28 · 134/258 · 20261216T163722Z-2a65ec
+
+2026-12-16T16:37:22Z dispatch · item 8e4775b5 TOOL-dWellOiledMachine-28 · reason tools/govkit/usage.toml memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-28-acceptance-ledger.md
+2026-12-16T16:49:27Z draw · re-dispatch · TOOL-dWellOiledMachine-28 · 135/258 · 20261216T164927Z-2757e9
+
+2026-12-16T16:49:27Z dispatch · item 8e4775b5 TOOL-dWellOiledMachine-28 · reason memory/builds/dWellOiledMachine/build/2026-12-16-build-TOOL-dWellOiledMachine-28-widen-59.md
+2026-12-16T17:13:32Z draw · fix-pass · TOOL-dWellOiledMachine-28 · 136/258 · 20261216T171332Z-9e628c
+
+2026-12-16T17:13:32Z dispatch · item 72aef58e TOOL-dWellOiledMachine-28 · reason tools/runtime/gate-guard.js tools/runtime/mail-notice.js tools/runtime/run-lease.js tools/runtime/stall-recorder.js tools/runtime/stop-guard.js tools/runtime/kit.toml tools/unattended/kit.toml memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-28-acceptance-ledger.md
+
+2026-12-16T17:13:33Z fix-of · item 72aef58e TOOL-dWellOiledMachine-28 · reason leg:govkit selfcheck
+
+2026-12-16T17:35:41Z fix-pass · item TOOL-dWellOiledMachine-28 · reason reds 0 · CONVERGED
