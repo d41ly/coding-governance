@@ -1016,3 +1016,10 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T17:13:33Z fix-of · item 72aef58e TOOL-dWellOiledMachine-28 · reason leg:govkit selfcheck
 
 2026-12-16T17:35:41Z fix-pass · item TOOL-dWellOiledMachine-28 · reason reds 0 · CONVERGED
+
+2026-12-16T18:06:14Z dispatch · item 5f88f4ff TOOL-dWellOiledMachine-64 · reason memory/builds/dWellOiledMachine/README.md tools/govkit/steps/unattended_dissolve.py tools/runtime/gate-guard.test.sh tools/runtime/instructions.toml tools/runtime/messages.json tools/runtime/selftest.py tools/runtime/stop-guard.test.sh tools/unattended/instructions.toml tools/unattended/messages.json tools/unattended/unattended.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-64-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-64.md memory/map/generated tools/runtime/README.md help/runtime.md
+2026-12-16T18:18:45Z draw · re-dispatch · TOOL-dWellOiledMachine-64 · 137/258 · 20261216T181845Z-f56258
+
+2026-12-16T18:18:45Z dispatch · item 5f88f4ff TOOL-dWellOiledMachine-64 · reason memory/builds/dWellOiledMachine/README.md tools/govkit/steps/unattended_dissolve.py tools/runtime/gate-guard.test.sh tools/runtime/instructions.toml tools/runtime/messages.json tools/runtime/selftest.py tools/runtime/stop-guard.test.sh tools/unattended/instructions.toml tools/unattended/messages.json tools/unattended/unattended.test.sh memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-64-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-64.md memory/map/generated tools/runtime/README.md help/runtime.md
+
+2026-12-16T18:23:30Z brief · item TOOL-dWellOiledMachine-64 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md

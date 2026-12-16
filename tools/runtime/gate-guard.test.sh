@@ -737,7 +737,7 @@ else echo "FAIL PHASES_ALLOW [$got] != the driver's tail [$want] — a restateme
 # TOOL-dWellOiledMachine-21 S5: the kit's messages.json beside them, and the hooks kit's render-message.js at
 # the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the deny's text is rendered from.
 KIT="$TMP/kit"; RM_HOME="$KIT/hooks"; mkdir -p "$RM_HOME"
-cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$DRV_HERE/messages.json" "$KIT/"
+cp "$HERE/gate-guard.js" "$HERE/stop-guard.js" "$HERE/run-lease.js" "$HERE/messages.json" "$KIT/"
 # The hooks reach the driver through `driver.sh` beside them (TOOL-dWellOiledMachine-28 S3): the copy's runs the stub
 # driver below, beside it, for every verb.
 printf '%s\n' '#!/usr/bin/env bash' 'd=$(cd "$(dirname "$0")" && pwd)' '[ "${1:-}" = --dir ] && { printf "%s\n" "$d"; exit 0; }' 'exec bash "$d/unattended.sh" "$@"' > "$KIT/driver.sh"

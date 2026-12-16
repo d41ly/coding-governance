@@ -434,7 +434,6 @@ def write_fixture(case: str, d: pathlib.Path) -> int:
         calls = (d / "driver.calls").as_posix()
         (ud / "unattended.sh").write_text(FX_STUB_DRIVER.format(calls=calls), encoding="utf-8", newline="\n")
     if case == "stop-lease":
-        shutil.copy(ud / "messages.json", rt / "messages.json")
         write_record(d, "phase: BUILDING\nsession: k-stop\npid: absent\n")
     if case.startswith("held-"):
         owed = {"held-past": "unattended-resume-trun · fire 2026-01-01T00:00:00Z",

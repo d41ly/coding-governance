@@ -1,6 +1,6 @@
-# instructions.toml: the unattended kit's instruction units, one [[unit]] row each, in the grammar
+# instructions.toml: the runtime kit's instruction units, one [[unit]] row each, in the grammar
 # <prefix>/playbook/instruction_units.py reads. These are the fixed text of the kit's hook messages
-# (TOOL-dWellOiledMachine-21 S3): each is scoped to the `message.<key>` section of the playbook kit's
+# (TOOL-dWellOiledMachine-21 S3, moved here with their hooks by TOOL-dWellOiledMachine-64): each is scoped to the `message.<key>` section of the playbook kit's
 # hook-message template that selects it, and `render_playbook.py --render-scope messages` renders them
 # into messages.json beside this file. Edit a unit here, then re-render; never edit messages.json.
 

@@ -9258,6 +9258,11 @@
       "file": "tools/check-wiring.sh"
     },
     {
+      "id": "check_hooks_load",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
+    },
+    {
       "id": "check_host_ready",
       "kind": "function",
       "file": "tools/runtime/hosts.py"
@@ -56486,6 +56491,11 @@
       "id": "test_hook_undeclared_starts_nothing",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hooks_load",
+      "kind": "function",
+      "file": "tools/runtime/selftest.py"
     },
     {
       "id": "test_hosts",

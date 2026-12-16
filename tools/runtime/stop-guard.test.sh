@@ -322,7 +322,7 @@ HOOK="$KIT/stop-guard.js"
 # TOOL-dWellOiledMachine-966: the kit's messages.json beside the copy, and the hooks kit's render-message.js at
 # the inner probe of run-lease.js's resolveKitDir, `<kit>/hooks/`, where the block's text is rendered from.
 RM_KIT_DIR=$(resolve_kit_dir "$TESTPY" hooks render-message.js "$HERE") || exit 2
-mkdir -p "$KIT/hooks"; cp "$DRV_HERE/messages.json" "$KIT/"; cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$KIT/hooks/"
+mkdir -p "$KIT/hooks"; cp "$HERE/messages.json" "$KIT/"; cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$KIT/hooks/"
 cat > "$KIT/unattended.sh" <<'EOF'
 #!/usr/bin/env bash
 [ -n "${STOP_GUARD_TEST_COUNT:-}" ] && printf x >> "$STOP_GUARD_TEST_COUNT"
@@ -874,7 +874,7 @@ HERE="$DRV_HERE" KIT_REL="$FR_DRV" seed "$FR" >/dev/null 2>&1
 mkdir -p "$FR/$KIT_REL" && cp "$HERE/stop-guard.js" "$HERE/run-lease.js" "$HERE/driver.sh" "$FR/$KIT_REL/"
 # TOOL-dWellOiledMachine-966: the block renders from the kit's messages.json through the hooks kit's
 # render-message.js, which the seed copies neither of; both go where run-lease.js's resolveKitDir probes.
-[ -d "$FR/$KIT_REL" ] && cp "$DRV_HERE/messages.json" "$FR/$KIT_REL/" && mkdir -p "$FR/$RM_KIT_DIR" && cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$FR/$RM_KIT_DIR/"
+[ -d "$FR/$KIT_REL" ] && cp "$HERE/messages.json" "$FR/$KIT_REL/" && mkdir -p "$FR/$RM_KIT_DIR" && cp "${HERE%/"$KIT_REL"}/$RM_KIT_DIR/render-message.js" "$FR/$RM_KIT_DIR/"
 mkdir -p "$FR/memory/builds/fxFix"
 printf '# fxFix\n\n## Run facts\nwitness: abc\nphase: BUILDING\nbranch-ref: refs/heads/main\nsession: %s\npid: absent\n\n## Parked\n' "$SID" > "$FR/memory/builds/fxFix/RUN.md"
 if [ -f "$FR/$KIT_REL/stop-guard.js" ] && [ -f "$FR/$FR_DRV/unattended.sh" ]; then

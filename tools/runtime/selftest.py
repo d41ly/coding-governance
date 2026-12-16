@@ -97,6 +97,9 @@ Each arm runs the kit's own code over a fixture or a scratch tree and states wha
   (TOOL-dWellOiledMachine-49 AC1-AC5).
 - `spend.py --fixture`: the spend's seven cases over one scratch repository, and each under the planted break it reds
   on (TOOL-dWellOiledMachine-51 AC1-AC3).
+- `check_hooks_load` over this kit: every module requiring through `path.join` loaded under node, and every hook
+  message key they name rendered from `messages.json`; and over a scratch copy with `run-lease.js` removed and one
+  whose table lacks a key, each red (TOOL-dWellOiledMachine-64 AC2, AC3).
 
 WHAT IT DOES NOT CHECK: the live arm. `spike.py --live` needs a logged-in `claude` and the live API,
 and runs about 40 minutes; its rows are graded by reading them, never by this suite.
@@ -2066,6 +2069,75 @@ def test_map_reads():
           p.returncode == 0 and "map-reads: PASS — " in out and "map-reads: FAIL" not in out, (p.returncode, out[-1200:]))
 
 
+HOOK_KEY_RE = re.compile(r"'(hooks\.[a-z-]+\.[a-z.-]+)'")
+# Every key the sources name, each looked up in `<dir>/messages.json` and rendered through `<lease>`'s
+# loadMessages with `<slot>` per declared slot: one line per key that is absent or renders `unavailable`.
+HOOK_RENDER_JS = (
+    "const [, lease, dir, keys] = process.argv, fs = require('fs'), path = require('path'); let t = {};"
+    "try { t = JSON.parse(fs.readFileSync(path.join(dir, 'messages.json'), 'utf8')).messages || {} } catch {}"
+    "const { renderMessage } = require(lease).loadMessages();"
+    "for (const k of JSON.parse(keys)) { const m = t[k];"
+    " if (!m) { console.log(k + ' is no key of messages.json'); continue }"
+    " const text = renderMessage(k, Object.fromEntries((m.slots || []).map((s) => [s, '<' + s + '>'])), dir);"
+    " if (text.includes('unavailable')) console.log(k + ' renders ' + text.split('\\n')[0]) }")
+
+
+def check_hooks_load(kit):
+    """The misses of the kit directory `kit`: each `*.js` whose source requires through `path.join` that does
+    not load under node with empty stdin, naming its `Cannot find module` line; and each `'hooks.<pack>.<rule>…'`
+    key literal in those sources that is no key of `kit`'s `messages.json` or renders `unavailable` through this
+    kit's `run-lease.js#loadMessages`, naming the module. An empty module or key population is a miss."""
+    mods = sorted(p for p in kit.glob("*.js") if "require(path.join(" in p.read_text(encoding="utf-8"))
+    if not mods:
+        return ["no module requires through path.join: an empty population is a refusal, never a pass"]
+    misses, keys = [], {}
+    for m in mods:
+        p = subprocess.run(["node", "-e", "require(process.argv[1])", str(m)], cwd=kit, stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        if p.returncode:
+            why = next((ln for ln in p.stderr.splitlines() if "Cannot find module" in ln), p.stderr.strip()[-300:])
+            misses.append(f"{m.name} does not load: {why}")
+        for k in HOOK_KEY_RE.findall(m.read_text(encoding="utf-8")):
+            keys.setdefault(k, m.name)
+    if not keys:
+        return misses + ["no 'hooks.<pack>.<rule>' key literal: an empty population is a refusal, never a pass"]
+    p = subprocess.run(["node", "-e", HOOK_RENDER_JS, str(HERE / "run-lease.js"), str(kit), json.dumps(sorted(keys))],
+                       cwd=kit, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=60)
+    misses += [f"{ln} · named by {keys[ln.split()[0]]}" for ln in p.stdout.splitlines() if ln.strip()]
+    if p.returncode:
+        misses.append(f"the render probe exited {p.returncode}: {p.stderr.strip()[-300:]}")
+    return misses
+
+
+def test_hooks_load():
+    """TOOL-dWellOiledMachine-64 S4 (AC2, AC3): every module of this kit requiring through `path.join` loads, and
+    every hook message key those modules name is in this kit's `messages.json` and renders. Red against a scratch
+    copy of the modules with `run-lease.js` removed, and against a copy of the table with one hook key deleted.
+    WHAT IT DOES NOT CHECK: a lazy `require` inside a function body (TOOL-dWellOiledMachine-90's static probe),
+    and a key built at runtime rather than written as a literal."""
+    got = check_hooks_load(HERE)
+    check("64 AC2 AC3 every path.join-requiring module loads and every hook key it names renders from messages.json",
+          got == [], got)
+    mods = [p for p in HERE.glob("*.js") if "require(path.join(" in p.read_text(encoding="utf-8")]
+    with tempfile.TemporaryDirectory() as t:
+        scratch = pathlib.Path(t)
+        for p in mods:
+            shutil.copy(p, scratch / p.name)
+        shutil.copy(HERE / "messages.json", scratch / "messages.json")
+        (scratch / "run-lease.js").unlink()
+        got = check_hooks_load(scratch)
+        check("64 AC3 a copy with run-lease.js removed reds, naming stop-guard.js and run-lease.js",
+              any(m.startswith("stop-guard.js does not load: ") and "run-lease.js" in m for m in got), got)
+        shutil.copy(HERE / "run-lease.js", scratch / "run-lease.js")
+        table = json.loads((HERE / "messages.json").read_text(encoding="utf-8"))
+        del table["messages"]["hooks.mail-notice.unread"]
+        (scratch / "messages.json").write_text(json.dumps(table), encoding="utf-8")
+        got = check_hooks_load(scratch)
+        check("64 AC2 a table with one hook key deleted reds, naming the key and its module",
+              got == ["hooks.mail-notice.unread is no key of messages.json · named by mail-notice.js"], got)
+
+
 def test_fixture_list():
     desc = tomllib.loads((HERE / "kit.toml").read_text(encoding="utf-8"))
     listed = {f for rule in desc["files"] if rule.get("role") == "project-owned" and isinstance(rule["include"], list)
@@ -2083,7 +2155,7 @@ def main():
                 test_conformance, test_next, test_act, test_launch_role, test_admission, test_ledgers, test_beat, test_intake,
                 test_ratify, test_session_node,
                 test_build_push, test_lease_store,
-                test_queue_fence, test_breaker, test_spend, test_map_reads):
+                test_queue_fence, test_breaker, test_spend, test_map_reads, test_hooks_load):
         arm()
     print(f"runtime selftest: {len(results)} arm(s) · {results.count(False)} failed")
     return 1 if False in results else 0

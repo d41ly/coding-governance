@@ -22303,7 +22303,7 @@ same "KDS21 AC4 a payload within 20s of the post names it, the marker created on
 # TOOL-dWellOiledMachine-966: the copy renders its notice from the kit's messages.json through the hooks kit's
 # render-message.js, at `<copy>/hooks/` where run-lease.js's resolveKitDir probes; without both the copy prints
 # the fallback, which names no id, and the arm below would pass for the wrong reason.
-mkdir -p "$LF/hk/hooks"; cp "$RT_HOOKS/run-lease.js" "$HERE/messages.json" "$LF/hk/"
+mkdir -p "$LF/hk/hooks"; cp "$RT_HOOKS/run-lease.js" "$RT_HOOKS/messages.json" "$LF/hk/"
 cp "$(node -e 'require(process.argv[1]).loadMessages(); process.stdout.write(Object.keys(require.cache).find((k) => k.endsWith("render-message.js")) || "")' "$RT_HOOKS/run-lease.js")" "$LF/hk/hooks/"
 sed 's/= spawn(bash, /= ((...a) => ({ on() {}, unref() {} }))(bash, /' "$RT_HOOKS/mail-notice.js" > "$LF/hk/mail-notice.js"
 same "KDS21 AC4 the stubbed hook differs from the hook by its one spawn line" "$(diff "$RT_HOOKS/mail-notice.js" "$LF/hk/mail-notice.js" | grep -c '^>')" "1"
