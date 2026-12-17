@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-107 — spec 97's ordering check is observed red: a fixture where spec 91 already holds the amendment's string and one of four amendments lands late
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -34,7 +34,7 @@ TOOL-dWellOiledMachine-98's predicate, in AC15's loop, on a scratch fixture hold
 - **S1** — 97 gains its fixture. Spec 97 takes a rev bump, its §9 line naming this unit and finding
   31, whose §4 gains a `### Fixture` sub-head holding §4's script below, verbatim. Observed by AC1.
 - **S2** — 97 gains AC16. The same rev bump adds to spec 97's §6: "**AC16** — When §4's fixture script
-  runs from the repository root, it prints `ordered []`, `late [94]` and `unamended [91 92 93 94]`,
+  runs from the repository root, it prints `ordered []`, `late [94]` and `unamended [94]`,
   and its last line, the subject `git log -S fixture-session` finds for the fixture's spec 91, names
   `TOOL-dWellOiledMachine-91`. fixture: a git repository in a fresh `abb97.XXXXXX` under `%TEMP%`
   directory, removed when the script exits. Red when: a content string present before this spec's own commit, or three of four
@@ -106,6 +106,9 @@ naming `TOOL-dWellOiledMachine-97` into each spec it amends, the content the pre
 - Re-run 2026-12-17 at c5e8c0b12, with the predicate loaded from spec 98 at rev-7, each amendment
   writing its §9 line and `l` read from 97 AC15 as committed there, it printed `ordered []`,
   `late [94]`, `unamended [91 92 93 94]` and the first commit's subject.
+- Re-run 2026-12-17 at d067236a0, from the repository root, with `l` read from 97 AC15 as wave 5b
+  narrowed it to unit 94 (97 §8 F4), it printed `ordered []`, `late [94]`, `unamended [94]` and the
+  first commit's subject (F2).
 
 ### Files touched (estimate)
 
@@ -141,7 +144,7 @@ states.
   run over `<spec 97>`, each prints 1.
   Red when: spec 97 carries no red case for its ordering criterion.
 - **AC2** — When the script under spec 97's `### Fixture` runs, it prints `ordered []`, `late [94]`,
-  `unamended [91 92 93 94]` and a last line naming `TOOL-dWellOiledMachine-91`.
+  `unamended [94]` and a last line naming `TOOL-dWellOiledMachine-91`.
   fixture: a git repository in a fresh `abb97.XXXXXX` under `%TEMP%` directory, removed when the
   script exits.
   Red when: the pre-floor string, or three amendments of four, reads as ordered.
@@ -158,12 +161,19 @@ No arm is added or moved: the fixture is a probe that 97 AC16 and this unit's AC
 
 - **F1 — Does AC2, whose fixture calls the predicate with built units 91 to 93, stay?** Its units
   are scratch commits in the fixture's own repository, not the CLOSED units 91 and 93 or the WONTDO
-  unit 92, so the order it reads is the one each case stages; this spec's script prints
-  `ordered []`, `late [94]` and `unamended [91 92 93 94]`, measured 2026-12-17 (§4 Evidence). AC2
+  unit 92, so the order it reads is the one each case stages; this spec's script prints what §4
+  Evidence records. AC2
   runs spec 97's copy, which reads green once wave 5b re-copies this fixture into spec 97. (a) keep
   it; (b) rename the fixture's units, which breaks the stand-in for e446e9582. RESOLVED (agent,
   2026-12-17, delegated): (a).
   options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — What does AC2 expect, now that 97 AC15's loop calls unit 94 alone?** The script runs that
+  loop, read from spec 97, so its `unamended` case names only the units the loop calls; at
+  d067236a0 it printed `unamended [94]` (§4 Evidence). (a) AC2 and S2's quoted AC16 expect
+  `unamended [94]`, as 97 AC16 does; (b) keep `unamended [91 92 93 94]`, which can only read red;
+  (c) re-type a loop over 91 to 94 in the fixture, which 115 S22 rejected so a wrong list in AC15
+  turns AC16 red. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -192,6 +202,10 @@ No arm is added or moved: the fixture is a probe that 97 AC16 and this unit's AC
   the fixture's amendment writes a §9 line naming TOOL-dWellOiledMachine-97 into each spec it amends,
   §4 Evidence records the counts it prints, and F1 keeps AC2, whose units 91 to 93 are scratch
   commits (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-6 · 2026-12-17 · S2, §4, AC2, §8 · the amendment tree's wave 5c applies the wave 5c brief's
+  item 4: 97 AC15's loop holds unit 94 alone since wave 5b, so the fixture prints `unamended [94]`;
+  AC2 and S2's quoted AC16 say so, §4 Evidence records the re-run and F1 points at it (F2)
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-94-spec-pass-brief).
 
 ## 10. Reuse audit
 

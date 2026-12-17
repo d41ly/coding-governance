@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-105 — spec 97's S24 says what "before units 91 to 94 build" means, and its §5 names the ancestry probe as the detector
 
-**Status:** DEFERRED · rev-3 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 69 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -89,7 +89,7 @@ unit gives S24 the commit pair per unit and re-points §5 at TOOL-dWellOiledMach
 
 - security — N/A — spec text changes.
 - perf / scale — N/A — no runtime path.
-- error / empty / loading states — AC3 refuses an empty first-amendment subject for any of the four.
+- error / empty / loading states — AC3 refuses when spec 94 holds no amendment naming unit 97.
 - observability — 97 §5's rewritten risks line.
 - risks — none beyond 97's own.
 - testing — AC1 to AC4.
@@ -109,12 +109,15 @@ states.
 - **AC2** — When `awk '/^- risks/{p=1} /^- testing/{p=0} p' <spec 97> | tr -s '\n ' ' '` runs, its
   output piped to `grep -c "no amendment naming this unit precedes"` prints 1.
   Red when: §5 still names the subject-order probe as the detector.
-- **AC3** — When, for each N in 91 92 93 94, `git log --reverse --format=%s 0d8692025..HEAD -- <spec N>`
-  is piped to `grep -E '(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-97([^A-Za-z0-9-]|$)' | head -1` at this
-  unit's pass, it prints one subject, and that subject piped to
+- **AC3** — When, at this unit's pass,
+  `s='(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-97([^A-Za-z0-9-]|$)'; f=<spec 94>; n=$(git show 0d8692025:$f | sed -n '/^## 9\./,/^## 10\./p' | grep -cE "$s"); for c in $(git log --reverse --format=%H 0d8692025..HEAD -- $f); do [ "$(git show $c:$f | sed -n '/^## 9\./,/^## 10\./p' | grep -cE "$s")" -gt "$n" ] && { git log -1 --format=%B $c; break; }; done`
+  runs, it prints the message of the first commit after the floor at which spec 94's §9 names unit 97
+  more often than at the floor, as TOOL-dWellOiledMachine-98 S4 finds the amendment; that message
+  piped to `grep -c '^Pass: none$'` prints 1, and its first line piped to
   `grep -cE '(^|[^A-Za-z0-9-])TOOL-dWellOiledMachine-9[1-4]([^A-Za-z0-9-]|$)'` prints 0.
   figure: 0d8692025 is PINNED, the commit adding spec 97, measured 2026-10-27.
-  Red when: a spec 97 amends has no amendment naming unit 97, or the subject names a unit it precedes.
+  Red when: spec 94 has no amendment naming unit 97, or its amendment commit can be attributed to a
+  unit it precedes.
 - **AC4** — When `check_amended_before_built 97 105 94` runs at this unit's pass, it exits 0.
   Red when: this unit's rev bump of spec 97 lands after unit 94's build commit, the last build before
   unit 97's pass.
@@ -127,7 +130,17 @@ No arm is added or moved: each criterion is a grep or a history probe at this un
 
 ## 8. Open questions
 
-none
+- **F1 — How is AC3 settled, whose loop finds each amendment of specs 91 to 94 by its subject?**
+  Specs 91 and 93 are CLOSED and spec 92 is WONTDO, so no amendment naming unit 97 lands in them
+  (97 §8 F4). The amendment tree's commits carry `Pass: none` and name units by number in their
+  subjects, so the subject grep finds none for spec 94 either: wave 5b's d067236a0, which wrote
+  spec 94's §9 line naming TOOL-dWellOiledMachine-97, says "unit 97". (a) find spec 94's amendment by
+  its §9, as TOOL-dWellOiledMachine-98 S4 does, and require its `Pass: none` trailer and a subject
+  naming none of units 91 to 94; (b) keep the loop, which can only read red; (c) delete AC3. (a) keeps
+  the finding's test, that no amendment commit is read as the build of a unit it precedes, since
+  `read_attribution_tokens` reads the `Pass:` trailer in place of the subject. RESOLVED (agent,
+  2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -139,6 +152,10 @@ none
   TOOL-dWellOiledMachine-115 S15 (round-5 promotions audit, finding 6): §4 Evidence cites spec 97 by
   bullet label, its S24 range as 97 S24, and names 97 §5's risks line with no range. No M3 fold: the
   item's text matched rev-2.
+- rev-4 · 2026-12-17 · §5, §6 AC3, §8 · the amendment tree's wave 5c applies the wave 5c brief's
+  item 4: AC3 finds spec 94's amendment by its §9 and checks that commit's `Pass: none` trailer and
+  subject, since specs 91 to 93 take no amendment and the subjects name units by number (F1)
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-94-spec-pass-brief).
 
 ## 10. Reuse audit
 

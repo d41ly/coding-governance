@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-108 — the round-4 promotions audit's 22 medium and low findings, batched: the arm parse, liveness halves, scoped greps, stale figures and the ask's second row
 
-**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-7 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 70 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -103,6 +103,7 @@ N's own amendment lands at the same M2 cross-read.
   the next line, a tuple `("bash", "x")`, `cmd = ['bash', 'x']; subprocess.run(cmd)`,
   `subprocess.run(args=['bash', 'x'])` and `subprocess.run(['bash', 'x'] + y)`. The walk is spelled
   in 90 AC20 alone. Observed by AC10.
+  **Mark:** re-pointed at rev-7 by the amendment tree's wave 5c: spec 90 is CLOSED, so 97 S1 records the walk as 90 AC20's supersession and is its one spelling among the specs; AC9, AC10 and AC12 read 97 S1 (F3).
 - **S11** — Finding 23 (M8), on 96 S3. Spec 96's S3 has unit 93 state the first-field rule where the
   build order is derived: `derive_arm_suite_path`'s docstring and the `--new-spec` paragraph of
   `tools/memory-tree/README.md` say that the first path-shaped token of two or more segments in a
@@ -320,19 +321,18 @@ pass, after units 90 to 97 have built.
   prints 2 or more, and `python -c` printing `derive_arm_suite_path` over
   `New arm: tools/memory-tree/design_lib.py · covers AC1 · s · none` prints the path with no slash.
   Red when: a file path is tested as-is and every arm returns `None`.
-- **AC2** — When `<S3 of spec 93>` is piped to `grep -c "parse_spec_text"`, it prints 1 or more, and
-  piped to `grep -c "collect"` it prints 0.
+- **AC2** — When `<S3 of spec 96>`, which records spec 93's S3, is piped to
+  `grep -c "parse_spec_text"`, it prints 1 or more, and piped to `grep -c "collect"` it prints 0.
   Red when: the join site is named two ways.
-- **AC3** — When `<AC2 of spec 90>` is piped to `grep -c "gen_build_index.py --write"` it prints 1 and
-  to `grep -c "the same render"` it prints 0; and `<S3 of spec 108>` piped to
-  `grep -c "a first line defining"` and to `grep -c "the reading 90 AC1 moves to"` each prints 1.
+- **AC3** — When `<S3 of spec 108>` is piped to `grep -c "gen_build_index.py --write"`, to
+  `grep -c "a first line defining"` and to `grep -c "the reading 90 AC1 moves to"`, each prints 1.
   Red when: 90 AC2 has no command, or the superseding S3 drops the `<BASE>` line or 93's stale
   Evidence clause.
 - **AC4** — When `awk '/^- \*\*(S14|AC8)\*\*/{p=1;print;next} /^- \*\*/{p=0} /^#/{p=0} p' <spec 94> | grep -c "tools/\*\*/\*.py"`
   runs, it prints 0, and `<AC1 of spec 97>` piped to `grep -c "S14|AC8"` prints 1.
   Red when: the glob count reads the whole spec, evidence included.
-- **AC5** — When `<AC7 of spec 93>` is piped to `grep -c "gen_build_index.py"` and to
-  `grep -c "(its selftest)"`, each prints 1 or more.
+- **AC5** — When `<S3 of spec 96>`, which records spec 93's AC7 fixture, is piped to
+  `grep -c "gen_build_index.py"` and to `grep -c "(its selftest)"`, each prints 1 or more.
   Red when: the arm-carrying fixture spec names no Files touched and the render reads `unknown`.
 - **AC6** — When `python -c` prints `derive_arm_suite_path` over
   `New arm: python3 tools/memory-tree/gen_build_index.py --selftest · s · none`, it prints
@@ -351,33 +351,33 @@ pass, after units 90 to 97 have built.
   runs, it exits 0, and `<AC1 of spec 97>` piped to `grep -c "error-unmatch"` prints 1.
   Red when: either file is absent and the bare-bash check passes over nothing, or a pathspec names a
   bare filename, which matches only a file at the repository root.
-- **AC9** — When `<AC8 of spec 94>` and `<AC20 of spec 90>` are each piped to `grep -c "error-unmatch"`,
-  each prints 1.
+- **AC9** — When `<AC8 of spec 94>` and `<S1 of spec 97>`, which records 90's AC20, are each piped
+  to `grep -c "error-unmatch"`, each prints 1.
   Red when: the rewritten criteria carry no liveness half.
-- **AC10** — When 90 AC20's walk runs over
+- **AC10** — When 97 S1's walk runs over
   `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, it prints exactly one line,
   `subprocess calls <k>` with `k` of 1 or more; over a scratch copy of `'tools/runtime/supervise.py'`
   holding S10's six staged cases it prints six `<file> <line>` lines before that one; over a scratch
   file whose only spawn is `subprocess.run([resolve_bash(s), s])` it prints only
   `subprocess calls 1`, and over one whose only spawn is
   `subprocess.run(resolve_shell_argv(["bash", "x"]))` it prints one `<file> <line>` line before it;
-  `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 over `<spec 90>` and 0 over `<spec 94>`,
-  `grep -c "not in ok"` prints 0 over `<spec 90>`, and the first count prints 0 over
+  `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 over `<spec 97>` and 0 over `<spec 94>`,
+  `grep -c "not in ok"` prints 0 over `<spec 97>`, and the first count prints 0 over
   `<AC1 of spec 97>`.
   Red when: a variable-held, keyword or concatenated argv passes, a `resolve_shell_argv` form passes,
   the `resolve_bash` form reads as bare, or the walk is spelled in two specs.
 - **AC11** — When `grep -c "joins the build-order write set" tools/memory-tree/README.md` runs, it
   prints 1, and `python -c` printing `design_lib.derive_arm_suite_path.__doc__` prints text naming
   `bare filename`; and
-  `awk '/^## 7\./{p=1;next} /^## 8\./{p=0} p' <spec 93> | grep -c "kit/dogfood doc parity"` prints
-  1, and `awk '/^### Files touched/{p=1;next} /^#/{p=0} p' <spec 93> | grep -c "tools/memory-tree/README.md"`
-  prints 1.
+  `awk '/^## 7\./{p=1;next} /^## 8\./{p=0} p' <spec 96> | grep -c "kit/dogfood doc parity"` prints
+  1, and `awk '/^### Files touched/{p=1;next} /^#/{p=0} p' <spec 96> | grep -c "tools/memory-tree/README.md"`
+  prints 1, spec 96 carrying the §7 leg and the Files touched row S11 gives the code unit 93 built.
   Red when: the rule is stated nowhere an author or adopter of the kit reads.
-- **AC12** — When `awk '/^- \*\*AC20\*\*/{p=1} /^- \*\*AC21/{p=0} p' <spec 90> | tr '\n' ' '`
-  is piped to `grep -c 'tools/runtime/supervise.py'` and to `grep -c 'tools/memory-tree/door_fixture.py'`,
-  each prints 1, and piped to `grep -c 'tools/\*\*'` it prints 0.
-  Red when: 90's AC20 rewrite was skipped, so the slice names only the bare `supervise.py` and
-  `door_fixture.py` and both full-path counts print 0.
+- **AC12** — When `awk '/^- \*\*S1\*\*/{p=1} /^- \*\*S2\*\*/{p=0} p' <spec 97> | tr '\n' ' '`, the
+  AC20 97 S1 records for spec 90, is piped to `grep -c 'tools/runtime/supervise.py'` and to
+  `grep -c 'tools/memory-tree/door_fixture.py'`, each prints 1, and piped to `grep -c 'tools/\*\*'` it
+  prints 0.
+  Red when: 97 S1's record of 90's AC20 was skipped, so no slice names the two full paths.
 - **AC13** — When `grep -c` runs over `<spec 94>` for each of `shell hygiene (a fork spent on builtin work)`,
   `shell hygiene (a loop fed by a command substitution)`, `shell hygiene (a location probe asked from a moved directory)`,
   `shell hygiene (a fixed-name temp renamed into place)`, `spawn budget (forks per hot entrypoint)`,
@@ -402,7 +402,8 @@ pass, after units 90 to 97 have built.
   Red when: a line-number citation of an OPEN spec stays one line off, or the superseding S19 drops
   spec 95's bullet-label citations.
 - **AC18** — When `grep -c "derive_arm_suite_path" tools/workflows/unattended-unit.js` runs, it prints
-  1 or more, and `<AC5 of spec 93>` piped to `grep -c "derive_arm_suite_path"` prints 1.
+  1 or more, and `<S3 of spec 96>`, which records spec 93's dispatch sentence, piped to
+  `grep -c "derive_arm_suite_path"` prints 1.
   Red when: the dispatch sentence and the render read one arm line by two rules.
 - **AC19** — When `grep -c "· HIGH · a second write_node_lock" memory/builds/dPlacedRequest/BACKLOG.md`
   runs, it prints exactly 1, and `<S20 of spec 97>` piped to `grep -c "## Dispositions"` prints 1;
@@ -470,6 +471,16 @@ amended units declare stay on their own §7 lines.
   (agent, 2026-12-17, delegated): (a); the pinned 24ceb3147 clause stays, since unit 95's amendment
   is an ancestor of unit 90's four build commits, read 2026-12-17.
   options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F3 — Where do AC2, AC3, AC5, AC9 to AC12 and AC18 read, whose text was to land in CLOSED specs
+  90 and 93?** Spec 90's AC2 and AC20 and spec 93's S3, AC5, AC7, §7 and Files touched are frozen
+  (P19): TOOL-dWellOiledMachine-97 S1 records 90's AC20, TOOL-dWellOiledMachine-96 S3 records spec
+  93's parse, fixture, dispatch sentence and rule, and this spec's S3 records 90's AC2. A clause
+  grepping spec 90 or 93 for that text can only read red, or reads frozen text no pass can change.
+  (a) each clause reads the live item carrying the superseding text, 97 S1, 96 S3 and spec 96's §7
+  and Files touched, or this spec's S3; (b) keep the clauses, red-only; (c) delete them. (a) keeps
+  each observation where the text now lives; AC16 keeps its count over spec 90's Files touched,
+  which reads the frozen text as it stands. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
 
@@ -517,6 +528,11 @@ amended units declare stay on their own §7 lines.
   the fixture's amendment writes a §9 line naming this unit, the content spec 98's predicate now
   reads, and AC23 states the counts it prints
   (2026-12-17-prompt-TOOL-dWellOiledMachine-98-ordering-brief).
+- rev-7 · 2026-12-17 · S10, §6 AC2, AC3, AC5, AC9 to AC12, AC18, §8 · the amendment tree's wave 5c
+  applies the wave 5c brief's item 4: specs 90 and 93 are CLOSED, so AC2, AC5, AC11 and AC18 read
+  96 S3 and spec 96's §7 and Files touched, AC9, AC10 and AC12 read 97 S1, the walk's one home, and
+  AC3 reads this spec's S3; S10 carries a mark saying so (F3)
+  (2026-12-17-prompt-TOOL-dWellOiledMachine-94-spec-pass-brief).
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-115 — the round-5 promotions audit's 24 medium and low findings, batched: loader counts, pathspecs, the bare-bash walk, the predicate's cache and attribution, fixture directories and citations
 
-**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-6 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 72 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -393,20 +393,20 @@ pass, after units 90 to 114 have built.
 - **AC5** — When `<§4 of spec 108>` is piped to `grep -c "0 for each full path and 1 for each bare name"`,
   it prints 1.
   Red when: the base reading of AC12's red case is not recorded.
-- **AC6** — When 90 AC20's walk runs, as 90 AC20 spells it, over
+- **AC6** — When 97 S1's walk runs, as 97 S1 spells it, over
   `'tools/runtime/supervise.py' 'tools/memory-tree/door_fixture.py'`, it prints one line matching
   `^subprocess calls [1-9]`; `grep -c "isinstance(n,(ast.List,ast.Tuple))"` prints 1 and
-  `grep -c "not in ok"` prints 0 over `<spec 90>`; `<S10 of spec 108>` piped to
+  `grep -c "not in ok"` prints 0 over `<spec 97>`; `<S10 of spec 108>` piped to
   `grep -c "test_no_bare_bash_argv"` prints 1; and `grep -c "^### What the walk does not check"` over
   `<spec 108>` prints 1; `awk '/^## 10\./{p=1} p' <spec 108>` piped to
-  `grep -c "test_no_bare_bash_argv"` prints 1 or more; and `<AC20 of spec 90>`, `<AC8 of spec 94>`,
+  `grep -c "test_no_bare_bash_argv"` prints 1 or more; and `<AC8 of spec 94>`,
   `<S1 of spec 97>` and `<AC1 of spec 97>` each piped to
   `grep -c "exactly the line .subprocess calls"` print 1 and to
   `grep -cE "prints nothing|expecting no output"` print 0.
-  Red when: the walk reads no spawn, or 90 AC20 still runs the narrower walk, or it runs over a bare
+  Red when: the walk reads no spawn, or 97 S1 records the narrower walk, or it runs over a bare
   name, which raises `FileNotFoundError` from the root and prints no count line, or a consumer of the
   walk still expects no output.
-- **AC7** — When 90 AC20's walk runs over a scratch copy of `'tools/runtime/supervise.py'` holding
+- **AC7** — When 97 S1's walk runs over a scratch copy of `'tools/runtime/supervise.py'` holding
   S12's six staged cases, it prints six `<file> <line>` lines and the count line; over a scratch file
   whose only spawn is `subprocess.run([resolve_bash(s), s])` it prints only `subprocess calls 1`;
   over a scratch file whose only spawn is `subprocess.run(resolve_shell_argv(["bash", "x"]))`, and
@@ -424,8 +424,9 @@ pass, after units 90 to 114 have built.
   `grep -c "lib-unattended.sh:1149"` over `<spec 98>` prints 1.
   Red when: the predicate walks uncached, or A is read from attribution tokens, which `Pass: none`
   blanks.
-- **AC9** — When `grep -c 'mktemp -d'` runs over `<spec 95>`, `<spec 96>` and `<spec 97>`, each
-  prints 1, and `grep -c 'rm -rf "$fx"; git init'` over each prints 0; and when
+- **AC9** — When `grep -c 'mktemp -d'` runs over `<spec 96>` and `<spec 97>`, each prints 1, and
+  over `<spec 101>`, which records spec 95's fixture, it prints 1 or more, and
+  `grep -c 'rm -rf "$fx"; git init'` over each prints 0; and when
   `s=$(awk '/^### The fixture/{p=1;next} /^### |^## [0-9]+\./{p=0} p' <spec 101> | sed -n '/^eval/,/^cd - /p'); for i in 1 2; do bash -c "$s" | grep -cE '^(before 0|after 1|unbuilt 1)$' & done; wait`
   runs, it prints `3` twice; and `grep -c 'abb95.XXXXXX'` over `<spec 101>`, `grep -c 'abb96.XXXXXX'`
   over `<spec 104>` and `grep -c 'abb97.XXXXXX'` over `<spec 107>` each print 2 or more, and
@@ -451,7 +452,7 @@ pass, after units 90 to 114 have built.
   piped to `grep -c "routed_commits.py"`, each prints 1.
   Red when: a reuse audit still says no history-fixture seam exists.
 - **AC14** — When the script under spec 97's `### Fixture` runs, it prints `ordered []`, `late [94]`
-  and `unamended [91 92 93 94]`; and `<Fixture of spec 97>` piped to
+  and `unamended [94]`; and `<Fixture of spec 97>` piped to
   `grep -c "^loop() { r=\"\"; for n"` prints 0 and to `grep -c "AC15"` prints 1 or more.
   fixture: a git repository in a fresh `abb97.XXXXXX` under `%TEMP%` directory, removed when the script
   exits.
@@ -461,8 +462,8 @@ pass, after units 90 to 114 have built.
   Red when: F1's run-state write is missing from the write set.
 - **AC16** — When `<AC11 of spec 108>` is piped to `grep -c "kit/dogfood doc parity"` and to
   `grep -cF "Files touched/{p=1;next}"`, each prints 1, and the two counts it adds print 1 each
-  over `<spec 93>`.
-  Red when: S11's edits to spec 93 are skipped and AC11 still passes.
+  over `<spec 96>`, which records what spec 93 would have said.
+  Red when: S11's edits, recorded for spec 93 in 96 S3, are skipped and AC11 still passes.
 - **AC17** — When
   `for n in 98 99 100 101 102 103 104; do awk '/^## 9\./{p=1;next} /^## 10\./{p=0} p' <spec $n> | tr -s '\n ' ' ' | grep -q "wave 3a spec pass applies.*TOOL-dWellOiledMachine-115 S" || echo $n; done`
   runs, it prints nothing, and `grep -c '^\*\*Status:\*\* WONTDO' <spec 92>` prints 1.
@@ -491,6 +492,21 @@ amended units declare stay on their own §7 lines.
   specs 105 to 108 can never hold. (a) observe each of specs 98 to 104 recording this unit's wave 3a
   amendment, and retire the unit-92 calls as moot, observing that unit 92 stays WONTDO; (b) keep the
   loop; (c) delete AC17. RESOLVED (agent, 2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — What does AC14 expect, now that 97 AC15's loop calls unit 94 alone?** The fixture runs that
+  loop, read from spec 97, and wave 5b narrowed it to unit 94 (97 §8 F4), so the `unamended` case
+  printed `unamended [94]` at d067236a0, run from the repository root. (a) AC14 expects
+  `unamended [94]`, as 97 AC16 does; (b) keep `unamended [91 92 93 94]`, which can only read red;
+  (c) re-type a loop over 91 to 94 in the fixture, which this unit's S22 forbids. RESOLVED (agent,
+  2026-12-17, delegated): (a).
+  options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
+- **F3 — Where do AC6, AC7, AC9 and AC16 read, whose text was to land in CLOSED specs 90, 93 and
+  95?** Spec 90's AC20 never took the walk (TOOL-dWellOiledMachine-97 S1 supersedes it), spec 93's
+  §7 and Files touched never took S11's text (TOOL-dWellOiledMachine-96 S3 records it), and spec 95's
+  fixture lives in TOOL-dWellOiledMachine-101, so each clause over those specs can only read red.
+  (a) each clause reads the live spec carrying the superseding text, 97 S1, spec 96 and spec 101;
+  (b) keep them, red-only; (c) delete the clauses. (a) keeps each criterion's observation where the
+  text now lives. RESOLVED (agent, 2026-12-17, delegated): (a).
   options: (a) > (c) > (b) · pick: (a) · admitted-by: principle.p18
 
 ## 9. Revision log
@@ -527,6 +543,11 @@ amended units declare stay on their own §7 lines.
   is CLOSED and its fixture is recorded in TOOL-dWellOiledMachine-101 under `### The fixture`, so
   AC9's first `sed -n` range reads that sub-head of spec 101 in place of spec 95's, which names a
   sub-head no spec carries (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
+- rev-6 · 2026-12-17 · AC6, AC7, AC9, AC14, AC16, §8 · the amendment tree's wave 5c applies the
+  wave 5c brief's item 4: the re-copied fixture prints `unamended [94]` over 97 AC15's narrowed loop,
+  so AC14 expects it (F2); and by its acceptance, no criterion reads a CLOSED spec for amended text,
+  so AC6 and AC7 run 97 S1's walk, AC9 reads spec 101 for spec 95's fixture and AC16 reads spec 96
+  for spec 93's (F3) (2026-12-17-prompt-TOOL-dWellOiledMachine-94-spec-pass-brief).
 
 ## 10. Reuse audit
 

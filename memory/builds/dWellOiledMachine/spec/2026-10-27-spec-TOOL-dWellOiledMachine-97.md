@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-97 — the round-3 promotions audit's 23 medium and low findings, batched: pathspecs, the fixture session, probe environments, the ask row, renders and criteria green before their build
 
-**Status:** DEFERRED · rev-4 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** DEFERRED · rev-5 · 2026-10-27 · node a · Tier-2 · base 0689e7fa · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -115,15 +115,19 @@ those at HEAD 1244c2ad8.
   working directory in the scratch repository and `ROOT` exported as that repository, reads the health
   event from the scratch repository's `<common-dir>/health.log`, and requires the live checkout's
   `health.log` to hash the same before and after. Observed by AC4.
+  **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md`, whose AC29 spells the withdrawn probe. by value: NO VALUE READERS — spec prose no program reads.
+  **Mark:** withdrawn at rev-5 with 94 AC29, moot (94 §8 F4): TOOL-dPlacedRequest-11 removed the claim-push lock at d057ad30d, so the probe has no call site to read.
 - **S12** — Finding 28 (M4), on 94 AC29. The probe exports `REMOTE_BOUND=60`, asserts it is
   non-zero, and passes as the deadline the call site's own expression, read from
   `tools/unattended/unattended.sh` by the grep half and evaluated, so a call site that drops
   `REMOTE_BOUND` or its `+ 10` moves the `until` the probe checks against now plus 70. Its staged break
   edits the call site in a scratch copy. Observed by AC4.
   **Readers:** by name: `tools/unattended/unattended.sh`, the call site the probe reads. by value: NO VALUE READERS — the exported bound is read only by the probe.
+  **Mark:** withdrawn at rev-5 with S11, moot (94 §8 F4).
 - **S13** — Finding 5 (M5), on 94 AC15. Spec 94 takes a rev bump whose AC15 counts bare `runtime.md`
   only over 90's AC14 and AC23 bullets, the lines S21 rewrites, so 90's S12 and the AC12 detector
   `VERBS.template.md runtime.md` stay as they are. Observed by AC5.
+  **Mark:** re-pointed at rev-5 by the amendment tree's wave 5c: spec 90 is CLOSED and its bullets never take S21's text, so 94's AC15 counts bare `runtime.md` over 94's S21 bullet, which records 90's AC14 and AC23 (94 §8 F3).
 - **S14** — Finding 17 (M6, the skeptic's corrected fix), on TOOL-dWellOiledMachine-92 S1. Spec 92 takes
   a rev bump whose ask row names every dPlacedRequest spec
   `git grep -l "write_node_lock\|remove_node_lock\|node-lock-broken\|node-lock-guard-cleared" -- memory/builds/dPlacedRequest/spec/`
@@ -170,6 +174,7 @@ those at HEAD 1244c2ad8.
   whose AC2 counts `fixture-store` over spec 33, and whose AC17 counts `read as deleted` over spec 72,
   through `grep -v 'hands-off' <spec> | grep -c <term>`, each 1 or more, so the hands-off line alone
   cannot satisfy them. Observed by AC10.
+  **Mark:** re-pointed at rev-5 by the amendment tree's wave 5c: specs 33 and 72 are CLOSED and never take the text, so 94's AC2 observes the salt plants and 94's AC17 reads 94's S24, the items recording what specs 33 and 72 would have said (94 §8 F3).
 - **S19** — Finding 9 (L3, the skeptic's corrected fix), on 94 S26 and AC19, and 93 S5. Spec 94 takes a
   rev bump whose AC19 also extracts spec 90's S1 paragraph, from `- **S1**` to the next `- **S`, and
   its Files touched section, and requires S1 to name TOOL-dWellOiledMachine-93 and not
@@ -179,6 +184,7 @@ those at HEAD 1244c2ad8.
   TOOL-dWellOiledMachine-93's tree-wide re-render, since TOOL-dWellOiledMachine-95 sets 90's S1, and
   94's hands-off line to TOOL-dWellOiledMachine-97 gains S26. Observed by AC11.
   **Readers:** by name: `memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-94.md`, whose S26 spells the deleted clause. by value: NO VALUE READERS — spec prose no program reads.
+  **Mark:** re-pointed at rev-5 by the amendment tree's wave 5c: spec 90 is CLOSED, so 94's AC19 reads 94's S26, which records the Files touched pointer spec 90 would have taken (94 §8 F3).
 - **S20** — Finding 16 (L4), on 92 S1 and AC1. Spec 92 takes a rev bump whose S1 keys the append on
   content: before filing, it greps `memory/builds/dPlacedRequest/BACKLOG.md` for an ask row titled
   `THE NODE LOCK IS ALREADY LIFTED.` and reuses that row's id when one exists; its AC1 requires
@@ -222,8 +228,8 @@ those at HEAD 1244c2ad8.
 - No rename of the kit's `extract_gates` (§8 F3).
 - No allowed-set table for the tree-wide bare-bash grep (S2): the population is 90 S20's two files.
 - Spec 94's own rev bumps of CLOSED specs, among them its S21 and S26 on spec 90 and its S3 and S24
-  on specs 33 and 72, which AC5, AC10 and AC11 read: a supersession pass over spec 94's items, not
-  this unit.
+  on specs 33 and 72: the amendment tree's wave 5c made each a supersession carried in spec 94, which
+  AC5, AC10 and AC11 read.
 
 ### Edges
 
@@ -410,9 +416,11 @@ from the repository root. Each criterion runs at this unit's pass, after unit 94
   call site drops `REMOTE_BOUND`, the probe fails.
   Red when: the probe writes the live `health.log`, or its deadline check compares the probe's own
   argument with itself.
-- **AC5** — When 94's rewritten AC15 command runs over `<spec 90>`, it prints 0, and
-  `grep -c "VERBS.template.md runtime.md"` over `<spec 90>` prints 1.
-  Red when: AC15 still counts the whole file, or the AC12 detector was reworded to green it.
+  **Mark:** withdrawn at rev-5 with S11 and S12, moot (94 §8 F4): 94's AC29 is withdrawn.
+- **AC5** — When 94's AC15 command,
+  `awk '/^- \*\*S21\*\*/{p=1} /^- \*\*S22\*\*/{p=0} p' <spec 94> | grep -cE "(^|[^/])runtime[.]md"`,
+  runs, it prints 0, and `grep -c "VERBS.template.md runtime.md"` over `<spec 90>` prints 1.
+  Red when: AC15 still counts a whole file, or the AC12 detector was reworded to green it.
 - **AC6** — When `grep "THE NODE LOCK IS ALREADY LIFTED" memory/builds/dPlacedRequest/BACKLOG.md` runs,
   its row names each of the 13 dPlacedRequest spec ids §4 lists and an accept clause naming call
   sites; and `grep -c "git grep -l"` over `<spec 92>` prints 1 or more.
@@ -435,14 +443,18 @@ from the repository root. Each criterion runs at this unit's pass, after unit 94
   piped to `grep -c "staged break"` prints 1 or more, and piped to `grep -c "before and after this"`
   prints 0.
   Red when: the AC3 recorded for spec 93 still asks for a state its own Goal calls red.
-- **AC10** — When `grep -v 'hands-off' <spec 33> | grep -c fixture-store` and
-  `grep -v 'hands-off' <spec 72> | grep -c 'read as deleted'` run, each prints 1 or more, and
-  `grep -c "grep -v 'hands-off'"` over `<spec 94>` prints 2 or more.
-  Red when: a skipped rev bump of spec 33 or 72 still passes on the hands-off line alone.
-- **AC11** — When `awk '/^- \*\*S1\*\*/{p=1} /^- \*\*S2\*\*/{p=0} p' <spec 90>` runs, its output
-  names `TOOL-dWellOiledMachine-93` and, piped to `grep -c read_spec_writes`, prints 0; and the Files
-  touched section of `<spec 90>` names 93's re-render.
-  Red when: a skipped rev bump of spec 90 still passes 94's AC19.
+- **AC10** — When `awk '/^- \*\*S3\*\*/{p=1} /^- \*\*S4\*\*/{p=0} p' <spec 94> | grep -c fixture-store`
+  and `awk '/^- \*\*S24\*\*/{p=1} /^- \*\*S25\*\*/{p=0} p' <spec 94> | grep -c 'read as deleted'` run,
+  each prints 1 or more, and
+  `awk '/^- \*\*(AC2|AC17)\*\*/{p=1;print;next} /^- \*\*/{p=0} /^#/{p=0} p' <spec 94> | grep -cE "TOOL-dWellOiledMachine-(33|72)"`
+  prints 0.
+  Red when: 94's AC2 or AC17 still reads a CLOSED spec for text no pass writes, or the superseding
+  item drops it.
+- **AC11** — When `awk '/^- \*\*S26\*\*/{p=1} /^- \*\*S27\*\*/{p=0} p' <spec 94>` runs, its output
+  names `TOOL-dWellOiledMachine-93` and `tree-wide re-render` and, piped to
+  `grep -c read_spec_writes`, prints 0.
+  Red when: the Files touched pointer recorded for spec 90 is dropped, or 94's AC19 reads frozen
+  spec 90 for it.
 - **AC12** — When `grep -c "THE NODE LOCK IS ALREADY LIFTED" memory/builds/dPlacedRequest/BACKLOG.md`
   runs, it prints exactly 1.
   Red when: a re-run pass filed a second ask carrying the same hand-off.
@@ -553,6 +565,12 @@ probe or a grep.
   built it; S7 names the fixture's built `sessionId`; and S15's binding names the kit's
   `extract_gates`, since no `read_spec_gates` exists
   (2026-12-17-prompt-TOOL-dWellOiledMachine-97-spec-pass-brief).
+- rev-5 · 2026-12-17 · S11, S12, S13, S18, S19, §3, AC4, AC5, AC10, AC11 · the amendment tree's
+  wave 5c applies the wave 5c brief's item 2: spec 94's items on CLOSED specs 33, 72 and 90 became
+  supersessions in spec 94, so AC5 runs 94's AC15 over 94's S21, AC10 reads 94's S3, S24, AC2 and
+  AC17, and AC11 reads 94's S26, each in place of a frozen spec; S13, S18 and S19 carry marks saying
+  so. M3 fold: 94 §8 F4 withdraws 94's AC29, the claim-push lock gone at d057ad30d, so S11, S12 and
+  AC4 are withdrawn with it (2026-12-17-prompt-TOOL-dWellOiledMachine-94-spec-pass-brief).
 
 ## 10. Reuse audit
 
