@@ -2153,12 +2153,15 @@ def run_plant_unknown_old_claim(fx):
             (fx.bin / f).chmod(0o755)
     claim = resolve_pid_path(fx.clone, FX_SLUG).with_suffix(".starting")
     claim.mkdir(parents=True)
+    # the liveness of the plant: the probe the tick asks reads this claim's tick `unknown`, never `yes` or `no`
+    probe = act.run_pid_probe("check_pid_alive", os.getpid(), "python.exe", "2020-01-01T00:00:00Z")
     (claim / "tick").write_text(f"{os.getpid()} {read_utc_now()} python.exe\n", encoding="utf-8", newline="\n")
     young = fx.run_tick()
     (claim / "tick").write_text(f"{os.getpid()} 2020-01-01T00:00:00Z python.exe\n", encoding="utf-8", newline="\n")
     old = fx.run_tick()
     left = [p.name for p in claim.parent.iterdir() if ".starting" in p.name]
-    return [("90 AC19 a young claim whose tick reads unknown holds: starting elsewhere, nothing started",
+    return [("90 AC19 the failing probe reads the claim's tick unknown", probe == "unknown", probe),
+            ("90 AC19 a young claim whose tick reads unknown holds: starting elsewhere, nothing started",
              f"{SAY} — fx · starting elsewhere" in young and "started ·" not in young, young[-600:]),
             ("90 AC19 an unknown claim older than two beats is reaped and one supervisor starts",
              old.count(f"{SAY} — fx · started") == 1 and not left, (old[-600:], left))]

@@ -120,8 +120,9 @@ Folded by M3 in the second pass:
   the tick's own pid as `read_pid_image` reads it, with that image. A second tick, run 3 s after the claim under a
   1 s beat, printed `starting elsewhere` and started nothing, and the holding tick started one supervisor once
   released. RED with the copy's tick recording `$$`: the claim read `839037 … absent`, the second tick reaped the
-  live claim, and those two checks failed. `--plant unknown-old-claim` printed two `ok` lines: a young claim whose
-  tick reads `unknown` holds, and one stamped 2020 is reaped with one supervisor started. `stale-claim` still reads
+  live claim, and those two checks failed. `--plant unknown-old-claim` printed three `ok` lines. The failing probe
+  reads the claim's tick `unknown`. A young claim whose tick reads `unknown` holds. One stamped 2020 is reaped and
+  one supervisor starts. RED: under a stale test reaping only on `no`, the old claim blocked the start. `stale-claim` still reads
   ok (PINNED 2026-12-17).
 - AC20 — `git grep -nE "\[\"bash\"|\['bash'" -- tools/runtime/supervise.py tools/memory-tree/door_fixture.py` printed
   nothing (PINNED 2026-12-17).
@@ -141,8 +142,11 @@ Folded by M3 in the second pass:
 - AC30 — amended rev-9 — dropped under P19 with the CLOSED-spec rev bumps; the spec's §9 rev-9 line logs it.
 - AC31 — `session_binding.run_bind` under the tick's marker `GOV_SESSION_KIND` bound `owner: machine` on a `resume`.
   `run_misses` then listed `card miss — s-machine · resume · … · hook never ran`, the card replayed as the
-  owner's. `commit_keys.read_commit_binding` under that session returned `{'session': 's-machine'}`, so its
-  commits carry `Gov-*` trailers, where it raised before. `session_node.resolve_session_harness` took the owner's
+  owner's. `commit_keys.read_commit_binding` under that session returned `{'session': 's-machine'}`, where it
+  raised before. OWED: the hook that calls it, `.githooks/prepare-commit-msg`, still exits unless the binding
+  reads `owner: yes`, so the session's commits carry no `Gov-*` trailer yet. Its one-line fix was built and read
+  red-then-green through `commit_keys.run_plant_hooks`, then handed back: `--dispatch --writes` refused the path
+  while the packet's byte compare reads red. `session_node.resolve_session_harness` took the owner's
   harness for `yes` and `machine`, the act harness for an act id, and refused `bogus`.
   `manifest-check.sh#derive_default_load`, run with a stub owner, read the default load for `yes` and `machine` and
   nothing for an act id. `scratch-guard.js`'s `ACT_ID_SHAPE` reads `machine` false, so the orientation gate still
@@ -199,8 +203,11 @@ staged against the door without the populations or the parity), `runlog/selftest
 `first-use-race` (AC55, RED observed above by the null lock), and `commit_queue.py` `dead-head-ticket` (AC28).
 The second pass built the arms behind §7's `supervise.py` line (AC19 `msys-winpid` and `unknown-old-claim`, AC43
 `stall-from-admission-newest` and `reset-none-after-resume`) and its `slots.py` line (AC32
-`killed-reaper-holding-successor`, AC47 `open-handle`). Each was read red by a direct check above, except AC47
-`open-handle` and AC19 `unknown-old-claim`, whose RED-first reading is owed at the close. Suites owed at the close,
+`killed-reaper-holding-successor`, AC47 `open-handle`). Each was read red by a direct check. `unknown-old-claim`
+failed its reap check under a stale test reaping only on `no`, and passed its new liveness row, the probe reading
+`unknown`. `open-handle` failed its first check under the base's `remove_guarded`, which skips silently, while its
+restore check reads ok there too, a regression guard for what the base already held. A seen-red line for each
+arm is the main loop's at the close. Suites owed at the close,
 by their legs: `runtime selftest` (`test_hooks_load`, AC9) and the moved hook suites `stop-guard.test.sh` and
 `stall-recorder.test.sh` (AC9, S40); `dispatch.test.sh` (AC18's dispatcher half); and the S37 measurement of
 `selftest.py --modules`.

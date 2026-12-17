@@ -2133,6 +2133,8 @@ def check_hooks_load(kit):
         return ["no module requires through path.join: an empty population is a refusal, never a pass"]
     misses, keys = [], {}
     sibs = {(m.name, f) for m in mods for f in SIBLING_REQUIRE_RE.findall(m.read_text(encoding="utf-8"))}
+    if not sibs:
+        misses.append("no require(path.join(__dirname, '<f>')) literal: an empty population is a refusal, never a pass")
     p = subprocess.run(["node", "-e", SIBLING_RESOLVE_JS, *sorted({str(kit / f) for _, f in sibs})], cwd=kit,
                        stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=60)
