@@ -282,8 +282,8 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-117 — spec 115's AC4 asks git for the two files at their repository paths, grounded by a reading from the root](spec/2026-10-27-spec-TOOL-dWellOiledMachine-117.md) | 73 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-118 — reverting S6 turns spec 115's AC4 red: its red case names the revert and §4 records the reading that shows it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-118.md) | 73 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-119 — spec 115's AC6 runs 90 AC20's walk over the two files at their repository paths](spec/2026-10-27-spec-TOOL-dWellOiledMachine-119.md) | 73 | 2 | DEFERRED | rev-1 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-120 — every path to the two unbuilt fixtures that the cross-read writes into a criterion is quoted, so the spec-token join skips it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-120.md) | 73 | 2 | DEFERRED | rev-2 | 2026-10-27 |
-| [TOOL-dWellOiledMachine-121 — the round-6 promotions audit's 17 medium and low findings, batched: the walk's consumers and exemption, path spellings, flattened slices, bounded fixture ranges and criteria green at base](spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md) | 74 | 2 | DEFERRED | rev-2 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-120 — every path to the two unbuilt fixtures that the cross-read writes into a criterion is quoted, so the spec-token join skips it](spec/2026-10-27-spec-TOOL-dWellOiledMachine-120.md) | 73 | 2 | DEFERRED | rev-3 | 2026-10-27 |
+| [TOOL-dWellOiledMachine-121 — the round-6 promotions audit's 17 medium and low findings, batched: the walk's consumers and exemption, path spellings, flattened slices, bounded fixture ranges and criteria green at base](spec/2026-10-27-spec-TOOL-dWellOiledMachine-121.md) | 74 | 2 | DEFERRED | rev-3 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-122 — spec 121's AC4 counts `not in ok` inside spec 115's walk alone, so the absence checks S5 writes elsewhere in 115 no longer read red](spec/2026-10-27-spec-TOOL-dWellOiledMachine-122.md) | 75 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-123 — spec 121's AC4 requires the absence checks S5 writes into spec 115, so deleting them can never turn AC4 green](spec/2026-10-27-spec-TOOL-dWellOiledMachine-123.md) | 75 | 2 | DEFERRED | rev-1 | 2026-10-27 |
 | [TOOL-dWellOiledMachine-124 — spec 121's AC4 is observed both ways: its walk count reads red over spec 115 before the cross-read and green after, and §4 records both readings](spec/2026-10-27-spec-TOOL-dWellOiledMachine-124.md) | 75 | 2 | DEFERRED | rev-1 | 2026-10-27 |
@@ -298,7 +298,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 795 bound to this build, across 4 record folder(s).
+Records: 798 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -466,7 +466,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-2-spec-writer.md` and 344 more under prompts/ |
+| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-95-spec-pass-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-95-2-spec-writer.md` and 347 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-934.md`, `2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-933.md` and 200 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |
