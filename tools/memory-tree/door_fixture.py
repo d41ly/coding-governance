@@ -45,6 +45,14 @@ value in its `by` key, which the scan refuses. `binding-node` runs the runtime k
 clone `a` with no session id, the door wired as `supervise.write_binding_sh` wires it, `--node a`: a binding whose
 `node` is `b` is refused `cross-node`, and the supervisor's own, `node: a`, is written.
 
+THE ATTENDANCE CASES (TOOL-dWellOiledMachine-84 S2): `s1`, the owner's bound session, creates a `session`-scope
+override on the one ref `refs/gov/attendance` through `write_gov_ref` in process. `attendance-owner` then writes a
+second override of `s1` on its tip, which lands; `attendance-foreign` has `s2`, in clone `b`, write one on that tip
+naming `s1`'s session, which the session rule refuses `cross-session`, the ref unchanged.
+`namespace-coverage` (S3) builds no world: it reads every `refs/gov/<name>` literal `git grep` finds in the runtime,
+unattended and memory-tree kits, and prints each one whose first arm in the `case "$ref"` of `write_gov_ref`, in
+every `gov_ref_sh` copy, runs no door, or that no arm matches, outside `DOOR_EXEMPT`.
+
 WHAT IT DOES NOT CHECK: a remote's own hooks, which the clones turn off; a slow remote, every read local;
 the owner's guarded command, whose terminal a fixture has none of.
 """
@@ -83,7 +91,10 @@ NODE_CASES = ("node-beat", "node-acquire-run", "node-cross-tag", "node-foreign-t
 TOKEN_CASES = ("token-lease", "token-mail", "token-beat", "token-mirror", "token-adapter", "token-request",
                "forged-request-act", "forged-request-raw")
 #: The door's wider namespaces (TOOL-dWellOiledMachine-992 S3).
-NAMESPACE_CASES = ("life-token", "binding-node")
+NAMESPACE_CASES = ("life-token", "binding-node", "attendance-foreign", "attendance-owner", "namespace-coverage")
+#: The refs `write_gov_ref` pushes with no door, each with its reason (TOOL-dWellOiledMachine-58 S2).
+DOOR_EXEMPT = {"refs/gov/bar-red": "the post-merge hook writes it from no session, and its payload is the bar's own "
+                                   "verdict fields"}
 CASES = ("own-mail", "cross-session-mail", "foreign-release", "forged-tombstone", "holder-tombstone",
          "prune-no-lease", "closing-build", "other-mailbox", "quiesce-ceiling", "unwired",
          "fenced-push-forged") + NODE_CASES + TOKEN_CASES + NAMESPACE_CASES
@@ -620,10 +631,61 @@ def check_namespace_case(w, case, check_run, check_fact):
                 check_run("the supervisor's own binding, node a, no session set", p.returncode, out, 0,
                           f"written {ref}")
                 check_fact("the remote holds the binding of a", bool(w.read_remote_ref(ref)))
+    elif case in ("attendance-foreign", "attendance-owner"):
+        ref = "refs/gov/attendance"
+        msg = (f"gov-attendance {FX}\n\nvalue: unattended\nscope: session\nbuild: {FX}\nsession: s1\nfleet-tag: a\n"
+               "written-utc: 2026-12-17T00:00:0{}Z")
+        check_run("s1's override, the owner's bound session",
+                  *w.run_inproc("s1", CREATE_BODY, REF=ref, MSG=msg.format(0), VERB=""), 0, "written")
+        before = w.read_remote_ref(ref)
+        check_fact("the remote holds s1's override", bool(before))
+        sid = "s2" if case == "attendance-foreign" else "s1"
+        rc, out = w.run_inproc(sid, FORGE_BODY, REF=ref, TIP=before, MSG=msg.format(1), VERB="")
+        if sid == "s2":
+            check_run("s2's override naming s1's session", rc, out, 2, f"door — refused · {ref} · cross-session")
+            check_fact("the attendance ref is unchanged", w.read_remote_ref(ref) == before)
+        else:
+            check_run("s1's second override on its tip", rc, out, 0, "written")
+            check_fact("the attendance ref moved", w.read_remote_ref(ref) not in ("", before))
+
+
+def check_namespace_coverage():
+    """`(held, lines)` of TOOL-dWellOiledMachine-84 S3: each `refs/gov/<name>` literal of the runtime, unattended and
+    memory-tree kits whose first `case "$ref"` arm of `write_gov_ref` runs no door, in any `gov_ref_sh` copy, outside
+    `DOOR_EXEMPT`. An empty population or a copy with no door arm misses, so a probe that read nothing never holds.
+    WHAT IT DOES NOT CHECK: a ref spelled through a variable, which no literal names, nor which rule the door meets."""
+    import fnmatch
+    top = pathlib.Path(subprocess.run(["git", "-C", str(KIT), "rev-parse", "--show-toplevel"], capture_output=True,
+                                      text=True, encoding="utf-8", check=True).stdout.strip())
+    kits = [resolve_kit_dir("runtime", "secret_scan.py", KIT), resolve_kit_dir("unattended", "unattended.sh", KIT), KIT]
+    p = subprocess.run(["git", "-C", str(top), "grep", "-ohE", "refs/gov/[a-z-]+/?", "--",
+                        *(pathlib.Path(os.path.relpath(k, top)).as_posix() for k in kits)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    population = sorted(set(p.stdout.split()))
+    lines, misses = [f"{SAY}: namespace-coverage · population · {len(population)} ref(s)"], []
+    if not population:
+        misses.append("the population is empty")
+    for kit, anchor in BLOCK_COPIES:
+        text = (resolve_kit_dir(kit, anchor, KIT) / anchor).read_bytes().decode("utf-8").replace("\r\n", "\n")
+        block = text[text.index("# >>> gov_ref_sh"):text.index("# <<< gov_ref_sh")]
+        body = block[block.index('case "$ref" in'):]
+        body = body[:body.index("\n  esac")]
+        arms = [(m.group(1).split("|"), m.group(2).strip() != ";;")
+                for m in re.finditer(r"^    ([^\s()]+)\)(.*)$", body, re.M)]
+        if not any(door for _pats, door in arms):
+            misses.append(f"{kit}/{anchor} has no door arm")
+        for ref in population:
+            door = next((d for pats, d in arms if any(fnmatch.fnmatchcase(ref, pt) for pt in pats)), False)
+            if not door and ref not in DOOR_EXEMPT:
+                misses.append(f"{ref} · no door entry in {kit}/{anchor}")
+    lines += [f"{SAY}: namespace-coverage · exempt · {r} · {why}" for r, why in DOOR_EXEMPT.items()]
+    return not misses, lines + [f"{SAY}: namespace-coverage · unmatched · {m}" for m in misses]
 
 
 def check_case(case, verb, closing):
     """`(held, lines)` of one case over a fresh world."""
+    if case == "namespace-coverage":
+        return check_namespace_coverage()
     lines, misses = [], []
 
     def check_run(label, rc, out, want_rc, *wants):

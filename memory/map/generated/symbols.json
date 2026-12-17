@@ -10143,6 +10143,11 @@
       "file": "tools/memory-tree/door_fixture.py"
     },
     {
+      "id": "check_namespace_coverage",
+      "kind": "function",
+      "file": "tools/memory-tree/door_fixture.py"
+    },
+    {
       "id": "check_namespace_joins",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -33703,6 +33708,16 @@
       "file": "tools/govkit/steps/node_salt.py"
     },
     {
+      "id": "read_old_node_salt",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "read_old_secret_tool",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
       "id": "read_old_spellings",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
@@ -43138,6 +43153,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "resolve_door_entry",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "resolve_drift_at",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -50631,6 +50651,16 @@
       "id": "run_plant_second_run",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "run_plant_seeded_old_env",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "run_plant_seeded_old_salt",
+      "kind": "function",
+      "file": "tools/runtime/commit_keys.py"
     },
     {
       "id": "run_plant_session",

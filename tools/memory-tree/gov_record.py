@@ -466,6 +466,15 @@ DOOR_NAMESPACES = ("refs/gov/leases/", "refs/gov/mail/", "refs/gov/requests/", "
 #: The namespaces the fleet-tag rule judges (TOOL-dWellOiledMachine-992 S3), which reads no session, so the sessionless
 #: supervisor's binding write is admitted as the node writer's is; every other ref under `refs/gov/` is scanned only.
 FLEET_NAMESPACES = ("refs/gov/bindings/", "refs/gov/decisions/")
+
+
+def resolve_door_entry(ref, entries):
+    """TWO ENTRY KINDS (TOOL-dWellOiledMachine-84 S1): the first of `entries` that `ref` falls under, else None. An
+    entry ending in `/` is a prefix, matching every ref under it; any other entry is one ref, matching it exactly, so
+    `refs/gov/attendance` matches that ref and never a longer one it begins."""
+    return next((e for e in entries if (ref.startswith(e) if e.endswith("/") else ref == e)), None)
+
+
 #: Seconds each of the door's local reads, a git call or the binding read, may take before it reads unread
 DOOR_BOUND = 120
 
@@ -835,9 +844,9 @@ def run_door(argv):
     sid = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     verb = os.environ.get("GOV_DOOR_VERB", "")
     try:
-        if not ref.startswith(DOOR_NAMESPACES):
+        if not resolve_door_entry(ref, DOOR_NAMESPACES):
             commits = read_judged_commits(expected, src)
-            why = check_fleet_writer(commits, node) if ref.startswith(FLEET_NAMESPACES) else None
+            why = check_fleet_writer(commits, node) if resolve_door_entry(ref, FLEET_NAMESPACES) else None
             why = why or (check_payload_shape(ref, commits, verb) if commits else None)
         elif sid and sid != "absent":
             why = check_writer_binding(ref, expected, src, read_writer_binding(sid), verb)
