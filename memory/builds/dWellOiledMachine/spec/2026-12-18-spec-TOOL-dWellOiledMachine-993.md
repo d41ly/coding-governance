@@ -1,6 +1,6 @@
 # TOOL-dWellOiledMachine-993 — check-wiring.sh reads the pack table at the target root, where settings-merge writes it
 
-**Status:** SPECCED · rev-1 · 2026-12-18 · node a · Tier-2 · base 7155164ce · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
+**Status:** INPROGRESS · rev-1 · 2026-12-18 · node a · Tier-2 · base 7155164ce · streams tooling · order 68 · advances TOOL-dWellOiledMachine-62
 **Derived:** PLAY-dClosedLoop-2
 
 <!-- gen:spec-records -->
