@@ -126,7 +126,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 150 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 150 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dWellOiledMachine-1 TOOL-dWellOiledMachine-2 TOOL-dWellOiledMachine-3 TOOL-dWellOiledMachine-4 TOOL-dWellOiledMachine-5 TOOL-dWellOiledMachine-6 TOOL-dWellOiledMachine-7 TOOL-dWellOiledMachine-8 TOOL-dWellOiledMachine-9 TOOL-dWellOiledMachine-10 TOOL-dWellOiledMachine-11
 ids TOOL-dWellOiledMachine-12 TOOL-dWellOiledMachine-13 TOOL-dWellOiledMachine-14 TOOL-dWellOiledMachine-15 TOOL-dWellOiledMachine-16 TOOL-dWellOiledMachine-17 TOOL-dWellOiledMachine-18 TOOL-dWellOiledMachine-19 TOOL-dWellOiledMachine-20 TOOL-dWellOiledMachine-21 TOOL-dWellOiledMachine-22
 ids TOOL-dWellOiledMachine-23 TOOL-dWellOiledMachine-24 TOOL-dWellOiledMachine-25 TOOL-dWellOiledMachine-26 TOOL-dWellOiledMachine-27 TOOL-dWellOiledMachine-28 TOOL-dWellOiledMachine-29 TOOL-dWellOiledMachine-30 TOOL-dWellOiledMachine-31 TOOL-dWellOiledMachine-32 TOOL-dWellOiledMachine-33
@@ -252,7 +252,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-64 — the moved hooks' message units and table moved with them into the runtime kit](spec/2026-10-27-spec-TOOL-dWellOiledMachine-64.md) | 62 | 2 | CLOSED | rev-6 | 2026-12-16 |
 | [TOOL-dWellOiledMachine-79 — the spec audit's 49 medium and low findings, batched: capability rows, pack shapes, launch environment, registries, renders and the records that miscount](spec/2026-10-27-spec-TOOL-dWellOiledMachine-79.md) | 63 | 2 | CLOSED | rev-9 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-84 — the record door matches a namespace entry exactly or by prefix, so the single attendance ref sits behind its session rule](spec/2026-10-27-spec-TOOL-dWellOiledMachine-84.md) | 64 | 2 | CLOSED | rev-3 | 2026-12-17 |
-| [TOOL-dWellOiledMachine-85 — the node salt carried from its old store names to the new ones, so no digest written before the rename stops joining](spec/2026-10-27-spec-TOOL-dWellOiledMachine-85.md) | 64 | 2 | INPROGRESS | rev-4 | 2026-12-14 |
+| [TOOL-dWellOiledMachine-85 — the node salt carried from its old store names to the new ones, so no digest written before the rename stops joining](spec/2026-10-27-spec-TOOL-dWellOiledMachine-85.md) | 64 | 2 | CLOSED | rev-5 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-992 — spec 79's five unbuilt items: the unit lease fence, the runtime legs' declarations, the door on every governance ref, the node salt's upgrade step and the stale parity comments](spec/2026-12-16-spec-TOOL-dWellOiledMachine-992.md) | 64 | 2 | CLOSED | rev-1 | 2026-12-17 |
 | [TOOL-dWellOiledMachine-90 — the promotions audit's 55 medium and low findings, batched: claims, fixtures, readers, registries and the sibling records that drifted](spec/2026-10-27-spec-TOOL-dWellOiledMachine-90.md) | 65 | 2 | DEFERRED | rev-7 | 2026-12-14 |
 | [TOOL-dWellOiledMachine-93 — a new arm's suite path joins the build-order write set in the caller, never in the token read the guard-legs join shares](spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md) | 66 | 2 | DEFERRED | rev-3 | 2026-10-27 |
@@ -298,7 +298,7 @@ ids TOOL-dWellOiledMachine-982 TOOL-dWellOiledMachine-983 TOOL-dWellOiledMachine
 | [TOOL-dWellOiledMachine-127 — the spec tokens and routed commits ceilings cover this build's close and its landing push, each sized through `derive-ceilings.py --observed` from readings of the leg alone](spec/2026-10-27-spec-TOOL-dWellOiledMachine-127.md) | — | 1 | CLOSED | rev-3 | 2026-10-28 |
 <!-- /gen:build-units -->
 
-Records: 771 bound to this build, across 4 record folder(s).
+Records: 774 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -466,7 +466,7 @@ Unordered: `TOOL-dWellOiledMachine-127`.
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-16-prompt-TOOL-dWellOiledMachine-992-adopt-brief.md`, `2026-12-16-prompt-TOOL-dWellOiledMachine-992-2-spec-writer.md` and 331 more under prompts/ |
+| briefs | `2026-12-17-prompt-TOOL-dWellOiledMachine-85-rev5-brief.md`, `2026-12-17-prompt-TOOL-dWellOiledMachine-85-2-spec-writer.md` and 334 more under prompts/ |
 | reviews | `2026-10-27-review-TOOL-dWellOiledMachine-98-spec-audit.md` (BLOCKED), `2026-10-27-review-TOOL-dWellOiledMachine-95-spec-audit.md` (CLEAN WITH FIXES) and 6 more under reviews/ |
 | deviation | `2026-11-03-build-TOOL-dWellOiledMachine-6-deviation-65.md`, `2026-11-02-build-TOOL-dWellOiledMachine-6-deviation-64.md` and 192 more under build/ |
 | red-fix | `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-53.md`, `2026-12-08-build-TOOL-dWellOiledMachine-6-red-fix-52.md` and 51 more under build/ |

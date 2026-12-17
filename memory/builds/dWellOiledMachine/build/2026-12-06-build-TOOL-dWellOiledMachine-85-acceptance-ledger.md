@@ -21,7 +21,7 @@ Folded by M3, no design change:
 - The old store names are spelled in `commit_keys.py` and in unit 992's `tools/govkit/steps/node_salt.py`, the
   two-answers class; the runtime kit installs without govkit, so the reader is not imported across kits.
 
-Handed back: S4 and AC4. TOOL-dWellOiledMachine-33's spec reads `CLOSED · rev-10`, frozen (BUILD-METHOD M4: a
+Handed back: S4 and AC4. TOOL-dWellOiledMachine-33's spec reads `CLOSED · rev-10`, frozen (P19: a
 CLOSED spec's correction is a new unit on top), and a builder edits no spec beyond its own status header; its S6
 already names this unit as the one carrying the salt to the new names. `grep -c "migrates these names"` over it
 prints 0 (PINNED 2026-12-17).
@@ -42,7 +42,7 @@ prints 0 (PINNED 2026-12-17).
   the old name (`S3 mint True`, PINNED 2026-12-17); under `env-injected` with neither variable it raised
   `SaltMissing`, `the service manager set no GOV_SECRET_NODE_SALT`.
 - AC4 — handed back, above: `grep -c "migrates these names" 2026-10-26-spec-TOOL-dWellOiledMachine-33.md` prints
-  0, spec 33 being CLOSED.
+  0, spec 33 being CLOSED; amended rev-5, dropped under P19.
 
 **Owed to the close (M6):** the RED-first observation of the new arm `tools/runtime/commit_keys.py` · AC1 AC2
 AC3, staged against 79 S7's reader with no fallback, run by the `commit-keys selftest` leg; the legs §7 names.
