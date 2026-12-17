@@ -24,19 +24,19 @@ hold-until: owner
 hold-code: owner-decision
 held-from: VERIFYING
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 3fbd7e98aaaa1c5253d6fe67e971fb415a8bebd1
-phase: HELD
+witness: 985075cfc616629e0adad72af022f8936f8b991a
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/nifty-jennings-f8bf80
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-16T01:38:59Z
+lease-utc: 2026-12-17T09:01:23Z
 pid-image: claude.exe
 host: desktop-v6fbsjd
 pid: 14048
 session: 1f60312d-68a7-4435-8d63-cdaff146e165
-keepalive: 1a6db065
+keepalive: d64bfaf3
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -666,3 +666,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-16T15:18:22Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dLinkedLibrary && bash tools/push-main.sh --land --slug dLinkedLibrary && bash tools/unattended/unattended.sh --settle dLinkedLibrary
 
 2026-12-16T15:18:22Z hold · item owner-decision · reason until owner · reaped 1a6db065 · resume none(owner)
+
+2026-12-17T09:01:34Z resume · item dLinkedLibrary · reason held · keepalive d64bfaf3 · manual
