@@ -1100,3 +1100,9 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-17T06:23:06Z dispatch · item 684c6e91 TOOL-dWellOiledMachine-93 · reason memory/builds/dDeclaredLoop/README.md memory/builds/dWellOiledMachine/README.md memory/map/generated/symbols.json tools/check-spec-tokens.py tools/check-spec-tokens.test.sh tools/memory-tree/design_lib.py tools/memory-tree/gen_build_index.py tools/workflows/unattended-unit.js memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-93-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-93.md memory/map/generated/symbols.json memory/builds/dDeclaredLoop/README.md memory/builds/dOrderedCharter/README.md memory/builds/dWellOiledMachine/prompts/2026-10-21-prompt-PLAY-dClosedLoop-1-packet.md memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-932.md memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-933.md memory/builds/dWellOiledMachine/build/2026-12-17-build-TOOL-dWellOiledMachine-93-deviation-934.md
 
 2026-12-17T06:40:54Z fix-pass · item TOOL-dWellOiledMachine-93 · reason reds 0 · CONVERGED
+
+2026-12-17T07:16:34Z dispatch · item b46dae95 TOOL-dWellOiledMachine-95 · reason memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-95-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-10-27-spec-TOOL-dWellOiledMachine-95.md
+
+2026-12-17T07:17:46Z brief · item TOOL-dWellOiledMachine-95 · reason f0a9f9c4d51c memory/builds/dWellOiledMachine/prompts/2026-12-04-prompt-TOOL-dWellOiledMachine-1-build-brief.md
+
+2026-12-17T07:40:43Z fix-pass · item TOOL-dWellOiledMachine-95 · reason reds 0 · CONVERGED
