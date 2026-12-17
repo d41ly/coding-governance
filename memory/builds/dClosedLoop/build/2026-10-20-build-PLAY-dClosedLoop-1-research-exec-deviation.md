@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 This is dispatch 218's return, verbatim, except that a title line would be demoted to keep one H1 per record.
 Its question is in `prompts/2026-10-20-prompt-PLAY-dClosedLoop-1-55-researcher.md`.
 

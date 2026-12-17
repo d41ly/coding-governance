@@ -2,6 +2,10 @@
 name: history-leg-graded-before-the-reconcile-commit
 description: a history-wide leg graded before the reconcile commit is graded on the wrong history, because the merge adds commits to the population without touching a file the fix touched
 kind: class
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A history-wide leg graded before the reconcile commit was graded on the wrong history

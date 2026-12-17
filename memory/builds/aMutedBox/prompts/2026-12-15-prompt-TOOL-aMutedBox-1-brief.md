@@ -1,6 +1,7 @@
 # Brief — aMutedBox: the gate-guard refuses a blocking wrap_up question
 
 **Serves:** research TOOL-aMutedBox-1
+**Caused-by:** TOOL-aMutedBox-1
 
 ## The prompt
 

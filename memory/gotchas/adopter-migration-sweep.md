@@ -3,6 +3,10 @@ name: adopter-migration-sweep
 description: a change to a file an adopter installs, sources or is checked by is swept for what an adopter on the prior version meets, a changed key to an assumed install layout, not only for the one instance recorded at that file
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # Adopter migration — the domain's sweep, at the files where its traps bit

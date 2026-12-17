@@ -20,6 +20,10 @@ description: >-
 You ask in English, the corpus answers in jargon, so `--terms` is REQUIRED and **you** supply
 them.
 
+This is the why-search: it answers from decisions and records and holds no code, so it is no reuse
+probe. A unit's reuse evidence is the reuse scout's record, `<date>-build-<id>-reuse-scout-<x>.md`,
+written from the codebase-map kit's house index.
+
 ```bash
 {{QUERY_CLI}} "<the question, in plain English>" --terms "<8-14 coined words>"
 ```

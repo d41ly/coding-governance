@@ -81,12 +81,44 @@ The model one role's agent runs on one harness, keyed by the harness so a key fo
 roles.model.gov-builder.claude-code = "opus"
 ```
 
+## `reuse.delivery`
+<!-- usage: policy:reuse.delivery 1a9f0e2d -->
+How a work order receives its unit's reuse slot, the scout record's matches read by the codebase-map kit's house_index.py --slot: rendered into every role's work order but the reuse scout's, or only into the work order of a role whose reads names field.task.reuse.
+
+```text
+reuse.delivery = "on-demand"
+```
+
+## `reuse.propose`
+<!-- usage: policy:reuse.propose a0274306 -->
+Which units of a build owe a reuse entry when they close: each unit whose reuse audit found no existing seam fits, every unit of the roster, or none, the owner naming the features to enter.
+
+```text
+reuse.propose = "every-unit"
+```
+
+## `annotations.grammar`
+<!-- usage: policy:annotations.grammar 587e8842 -->
+Whether a code comment must carry a gov:note head line: only blocks that carry one are graded, or every comment block a change touches must open with one; pushed-at-read grades as voluntary.
+
+```text
+annotations.grammar = "required"
+```
+
 ## `asks.acceptance`
 <!-- usage: policy:asks.acceptance 4225e190 -->
 Whether the record door files an ask whose clauses state no acceptance, neither an accept clause nor a seen clause with a run command: refuse it unwritten, or file it and report it not ready, the memory hygiene check grading it after.
 
 ```text
 asks.acceptance = "grade"
+```
+
+## `decisions.major`
+<!-- usage: policy:decisions.major f6c0d2aa -->
+Who settles a row of the decision log the two raters class major: their agreed class, the owner ratifying each agreed major row, or the owner ruling every major or split row; a split row is the owner's under every value.
+
+```text
+decisions.major = "author-owner-ratifies"
 ```
 
 ## `builds.slug-words`
@@ -365,6 +397,22 @@ How many rows `gov tag bundle` prints before it folds rows by their kit director
 tags.bundle-rows = 80
 ```
 
+## `annotations.lookup`
+<!-- usage: policy:annotations.lookup 824cdb34 -->
+Where a lookup of code notes by tag or path answers from: the fresh marker query over the working tree and the codebase map's annotation index together, each row marked by its source, the marker query alone, or the index alone; with no map installed the marker query answers.
+
+```text
+annotations.lookup = "query"
+```
+
+## `annotations.resolve-scope`
+<!-- usage: policy:annotations.resolve-scope 86677287 -->
+Which citations in code comments must resolve to a defined record id or a tracked path: only the refs= of gov:note lines, or every id and memory path any comment line cites.
+
+```text
+annotations.resolve-scope = "notes"
+```
+
 ## `instructions.legacy`
 <!-- usage: policy:instructions.legacy 9488cebe -->
 What the render gate does with the list of instruction files not yet rendered from units: hold it to shrinking, a listed file rendered from units reading as stale, or refuse every listed file.
@@ -387,6 +435,14 @@ Which extractors the code record reads a tree with: builtin takes Python, shell 
 
 ```text
 memory.code-languages = "builtin+ctags"
+```
+
+## `memory.code-enrich`
+<!-- usage: policy:memory.code-enrich 6ed0778b -->
+Where a code definition's purpose comes from once its docstring or header comment gives none: symbol-hash-slots reads an agent-written slot keyed to the definition's body hash, stale once that hash moves; in-code-notes reads a gov:note spanning the definition; derived-only reads nothing more.
+
+```text
+memory.code-enrich = "in-code-notes"
 ```
 
 ## `memory.load-budget`
@@ -437,6 +493,47 @@ What a read key whose record another supersedes does: refuse the render naming i
 memory.superseded-slices = "mark"
 ```
 
+## `memory.library-views`
+<!-- usage: policy:memory.library-views 00880f0d -->
+Which library views the build index generator renders under the memory root's views folder, in order: research, holds-now and reuse; empty turns every view off.
+
+```text
+memory.library-views = ["research", "holds-now", "reuse"]
+```
+
+## `gotchas.fields`
+<!-- usage: policy:gotchas.fields 322fc6e0 -->
+Which fields every bug-class record under the memory root's gotchas folder must carry, such as cause, language, platform and from; empty requires none.
+
+```text
+gotchas.fields = ["cause", "language", "platform", "from"]
+```
+
+## `reuse.house-index-dirs`
+<!-- usage: policy:reuse.house-index-dirs dd0f8966 -->
+Which directories' files the house index lists, each beside its head comment; empty lists none.
+
+```text
+reuse.house-index-dirs = ["src/lib"]
+```
+
+## `reuse.house-index-kinds`
+<!-- usage: policy:reuse.house-index-kinds 69bc5739 -->
+Which kinds the house index lists, each a path and a regular expression joined by =, its captures over that file's text; empty lists none.
+
+```text
+reuse.house-index-kinds = ["Makefile=^([a-z-]+):"]
+```
+
+## `retrofit.reconstruct`
+Documented on [help/adopt.md](../adopt.md).
+
+## `retrofit.decisions`
+Documented on [help/adopt.md](../adopt.md).
+
+## `retrofit.practice-pending`
+Documented on [help/adopt.md](../adopt.md).
+
 ## `trace.leg-output`
 <!-- usage: policy:trace.leg-output b5f47620 -->
 Where a failing leg's output tail lives: kept by its hash in the common dir and named in the verdict under either value, and under `tail-by-hash` also committed as a `leg-tail` record by the run-gates kit's `keep_tails.py`.
@@ -481,7 +578,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (201)
+## Not yet summarised (191)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -521,11 +618,7 @@ tests.fixture-templates = "per-case"
 - `roles.on-contradiction`
 - `roles.harness.<role>`
 - `roles.auth.<role>`
-- `reuse.delivery`
-- `reuse.propose`
-- `annotations.grammar`
 - `builds.agent-root`
-- `decisions.major`
 - `lexicon.pin`
 - `lexicon.forced`
 - `lexicon.at-commit`
@@ -643,8 +736,6 @@ tests.fixture-templates = "per-case"
 - `review.loop.window-days`
 - `review.loop.catch-source`
 - `budgets.*`
-- `annotations.lookup`
-- `annotations.resolve-scope`
 - `annotations.delivery`
 - `instructions.slices`
 - `instructions.task-charter`
@@ -654,7 +745,6 @@ tests.fixture-templates = "per-case"
 - `memory.default-load`
 - `memory.code-budget`
 - `memory.code-roles`
-- `memory.code-enrich`
 - `memory.mirror`
 - `memory.project-map`
 - `memory.map-budget`
@@ -666,9 +756,6 @@ tests.fixture-templates = "per-case"
 - `retrofit.claim-cap`
 - `retrofit.widen`
 - `retrofit.unseeded`
-- `retrofit.reconstruct`
-- `retrofit.decisions`
-- `retrofit.practice-pending`
 - `retrofit.cadence`
 - `retrofit.slot-bytes`
 - `commits.edge-check`

@@ -3,6 +3,10 @@ name: a-folded-field-leaves-its-row-shape-docs-behind
 description: a review fold adds a key to a declared row shape in the code and its gate, and the spec body and the README that describe that shape keep the old key set
 kind: class
 universal: false
+cause: method
+language: none
+platform: any
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A folded field leaves its row-shape docs behind

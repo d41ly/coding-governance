@@ -1,8 +1,8 @@
 # TOOL-dLinkedLibrary-24 — each bug class's gate status derived, never declared, and a gated class left off every checklist
 
-**Status:** DEFERRED · rev-4 · 2026-10-26 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · advances TOOL-dLinkedLibrary-26
+**Status:** CLOSED · rev-5 · 2026-12-05 · node d · Tier-2 · base 5fede642 · streams tooling · order 5 · advances TOOL-dLinkedLibrary-26
 
-**Carries:** cl-dClosedLoop-0261@6566da73 whole
+**Carries:** cl-dClosedLoop-0261@6566da73 part 1/3
 
 <!-- gen:spec-records -->
 
@@ -12,143 +12,201 @@
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-reuse-scout-a.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-25 |
 | [2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md](../build/2026-10-26-build-TOOL-dLinkedLibrary-1-spec-stage-returns.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 |
 | [2026-10-27-build-TOOL-dLinkedLibrary-24-deviation-241.md](../build/2026-10-27-build-TOOL-dLinkedLibrary-24-deviation-241.md) | deviation | — |
+| [2026-12-05-build-TOOL-dLinkedLibrary-24-acceptance-ledger.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-24-acceptance-ledger.md) | journal | — |
+| [2026-12-05-build-TOOL-dLinkedLibrary-24-widen-1.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-24-widen-1.md) | widen | — |
+| [2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2.md](../build/2026-12-05-build-TOOL-dLinkedLibrary-24-widen-2.md) | widen | — |
+| [2026-12-16-build-TOOL-dLinkedLibrary-1-runlog-84129256.md](../build/2026-12-16-build-TOOL-dLinkedLibrary-1-runlog-84129256.md) | log | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107 TOOL-dLinkedLibrary-112 TOOL-dLinkedLibrary-113 TOOL-dLinkedLibrary-114 TOOL-dLinkedLibrary-115 TOOL-dLinkedLibrary-116 TOOL-dLinkedLibrary-117 |
 | [2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md](../prompts/2026-10-26-prompt-TOOL-dLinkedLibrary-1-spec-brief.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 |
 | [2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-10-28-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 |
 | [2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dLinkedLibrary-1-parents-crosscheck.md) | research | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-52 |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-1-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-1-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-2-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-2-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-3-prompt-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-3-prompt-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-4-spec-writer.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-4-spec-writer.md) | log | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-build-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-build-brief.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief-2.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief-2.md) | journal | — |
+| [2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief.md](../prompts/2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief.md) | journal | — |
 | [2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md](../reviews/2026-10-26-review-TOOL-dLinkedLibrary-1-spec-audit.md) | spec-audit | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 |
+| [2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md](../reviews/2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round1.md) | diff-review | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107 |
+| [2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md](../reviews/2026-12-14-review-TOOL-dLinkedLibrary-1-closing-diff-round2.md) | diff-review | TOOL-dLinkedLibrary-1 TOOL-dLinkedLibrary-2 TOOL-dLinkedLibrary-3 TOOL-dLinkedLibrary-4 TOOL-dLinkedLibrary-5 TOOL-dLinkedLibrary-6 TOOL-dLinkedLibrary-7 TOOL-dLinkedLibrary-8 TOOL-dLinkedLibrary-9 TOOL-dLinkedLibrary-10 TOOL-dLinkedLibrary-11 TOOL-dLinkedLibrary-12 TOOL-dLinkedLibrary-13 TOOL-dLinkedLibrary-14 TOOL-dLinkedLibrary-15 TOOL-dLinkedLibrary-16 TOOL-dLinkedLibrary-17 TOOL-dLinkedLibrary-18 TOOL-dLinkedLibrary-19 TOOL-dLinkedLibrary-20 TOOL-dLinkedLibrary-21 TOOL-dLinkedLibrary-22 TOOL-dLinkedLibrary-23 TOOL-dLinkedLibrary-25 TOOL-dLinkedLibrary-37 TOOL-dLinkedLibrary-38 TOOL-dLinkedLibrary-39 TOOL-dLinkedLibrary-40 TOOL-dLinkedLibrary-41 TOOL-dLinkedLibrary-42 TOOL-dLinkedLibrary-43 TOOL-dLinkedLibrary-44 TOOL-dLinkedLibrary-45 TOOL-dLinkedLibrary-46 TOOL-dLinkedLibrary-47 TOOL-dLinkedLibrary-48 TOOL-dLinkedLibrary-49 TOOL-dLinkedLibrary-50 TOOL-dLinkedLibrary-51 TOOL-dLinkedLibrary-52 TOOL-dLinkedLibrary-53 TOOL-dLinkedLibrary-54 TOOL-dLinkedLibrary-55 TOOL-dLinkedLibrary-56 TOOL-dLinkedLibrary-57 TOOL-dLinkedLibrary-58 TOOL-dLinkedLibrary-59 TOOL-dLinkedLibrary-60 TOOL-dLinkedLibrary-61 TOOL-dLinkedLibrary-62 TOOL-dLinkedLibrary-63 TOOL-dLinkedLibrary-64 TOOL-dLinkedLibrary-65 TOOL-dLinkedLibrary-66 TOOL-dLinkedLibrary-67 TOOL-dLinkedLibrary-68 TOOL-dLinkedLibrary-69 TOOL-dLinkedLibrary-70 TOOL-dLinkedLibrary-71 TOOL-dLinkedLibrary-72 TOOL-dLinkedLibrary-73 TOOL-dLinkedLibrary-74 TOOL-dLinkedLibrary-75 TOOL-dLinkedLibrary-76 TOOL-dLinkedLibrary-77 TOOL-dLinkedLibrary-78 TOOL-dLinkedLibrary-79 TOOL-dLinkedLibrary-80 TOOL-dLinkedLibrary-81 TOOL-dLinkedLibrary-82 TOOL-dLinkedLibrary-83 TOOL-dLinkedLibrary-84 TOOL-dLinkedLibrary-85 TOOL-dLinkedLibrary-86 TOOL-dLinkedLibrary-87 TOOL-dLinkedLibrary-88 TOOL-dLinkedLibrary-89 TOOL-dLinkedLibrary-90 TOOL-dLinkedLibrary-91 TOOL-dLinkedLibrary-92 TOOL-dLinkedLibrary-93 TOOL-dLinkedLibrary-94 TOOL-dLinkedLibrary-95 TOOL-dLinkedLibrary-96 TOOL-dLinkedLibrary-97 TOOL-dLinkedLibrary-98 TOOL-dLinkedLibrary-99 TOOL-dLinkedLibrary-100 TOOL-dLinkedLibrary-101 TOOL-dLinkedLibrary-102 TOOL-dLinkedLibrary-105 TOOL-dLinkedLibrary-106 TOOL-dLinkedLibrary-107 |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
-A bug class says whether a gate guards it in free prose: `DECLARES_RE` (`tools/memory-tree/gotchas.py:74`)
-admits "gated by", "gated in", "gated at" or "no machine gate" anywhere in the body, and nothing checks
-that a named gate exists or refuses anything. At base 64 class records say they are gated and 7 of them
-name a leg of the manifest. The night pass two's point 6 settled the shape (the owner's NT-25): a class is
-`gated` only where it names a leg of the leg manifest and a planted case of the class that leg is seen to
-refuse, `partly-gated` or `ungated` otherwise; a gated class leaves every checklist, the review's among
-them; a syntactic class becomes a gate at its second occurrence; and a class's anchors are marked as
-where it bit, never what triggers it (gap-mem-14, gap-mem-45). This unit derives that status and acts on
-it.
+A bug class says whether a gate guards it in free prose, and two readers answer the question
+differently. `DECLARES_RE` (`tools/memory-tree/gotchas.py#DECLARES_RE`) admits "gated by", "gated in",
+"gated at", "documented check" or "no machine gate" anywhere in a class's body, and check 18's class arm
+(`tools/memory-tree/gotchas.py#cmd_check`) reds only a class whose body matches none of them.
+`check_ungated` (`tools/memory-tree/gotchas.py#check_ungated`, TOOL-dFairHearing-23 S21) resolves the
+backticked tokens of a class's gated sentences against tracked paths and leg names, and no live path
+calls it. Neither one runs a gate. At `165108ea` the catalogue holds 186 class records (PINNED); 85 of
+them match the "gated" half of the prose, 108 the "no machine gate" half, and 10 backtick a leg of the
+manifest inside a gated sentence (each PINNED at `165108ea`, read with the module's own
+`extract_gated_scope` and `load_leg_names`).
+
+The night pass two's point 6 settled the shape (the owner's NT-25). A class is `gated` only where it
+names a leg of the leg manifest and a planted case of the class that leg is seen to refuse, and
+`partly-gated` or `ungated` otherwise. A gated class leaves every checklist, the review's among them.
+This unit derives that status, checks it, and cuts gated classes from the checklist. The clause's two
+other halves are split out (§8 F8): TOOL-dLinkedLibrary-105 marks a class's anchors as where it bit,
+never what triggers it (gap-mem-14, gap-mem-45), and TOOL-dLinkedLibrary-106 backfills the catalogue.
+A syntactic class turning into a gate at its second occurrence is decided where
+`review.left-shift` is counted, and this unit's `shape:` field is what that count reads (§8 F6, F7).
 
 ## 2. Scope (IN)
 
-Build-run precondition: TOOL-dLinkedLibrary-22's bug-class front matter and `GOTCHA_FIELDS`, landed
-before this unit in this build. TOOL-dDeclaredLoop-20 S6's `review.left-shift` (dDeclaredLoop's key)
-and its count, `tools/workflows/review_dispose.py#measure_class_occurrences`, serve at HEAD and are
-read by S7; where the workflows kit does not resolve beside this kit, S7's report line says so.
+Build-run precondition: TOOL-dLinkedLibrary-22 is CLOSED at `ac4d3e28e` and red-fixed at `896fcbd8d`.
+Its `CLASS_FIELDS`, `CAUSES` and `check_class_fields` are in `tools/memory-tree/gotchas.py`, and
+`cmd_report` prints its per-cause line.
 
-- **S1** — The fields, shared interface I5's second half: `gate: <leg name>`, `planted: <path>` and
-  `shape: syntactic|judgement` (default `judgement`), joining TOOL-dLinkedLibrary-22's keys in
-  `build_record` (`tools/memory-tree/gotchas.py:271-286`) and in `GOTCHA_FIELDS`' admitted set (never its
-  required set); and `observed: <verdict> <plant blob8> <argv hash8> <date>`, written only by S3. A
-  `planted:` path is a unified diff under `memory/gotchas/planted/`, the class's mistake staged against
-  the tree. Observed by AC1.
-- **S2** — The status, `derive_gate_status(rec, legs, root)` in `gotchas.py`, returning one of `gated`,
-  `partly-gated` or `ungated` with its reason (§4 "The derivation"): `gated` only when `gate:` names a leg
-  of `LEG_MANIFEST` (read by `load_leg_names`, :191), `planted:` names a tracked file, and `observed:`
-  reads `refused` at the plant's current blob and the leg's current argv. Observed by AC2 to AC5.
-- **S3** — The observation, `python gotchas.py --observe <class>|--all`: for each class carrying `gate:`
-  and `planted:`, a scratch clone of HEAD under the temp root, the leg's argv from the manifest with
-  `{prefix}` resolved by an inline `resolve_prefix_token` block (its parity row, `tools/lib/resolve-python.test.sh:177`),
-  run clean and then with the plant applied by `git apply`; a clean run that exits non-zero records
-  `unobservable`, a planted run that exits non-zero records `refused`, and one that exits 0 records
-  `passed`. The verb writes the `observed:` line into the record and prints `observed — <class> ·
-  <leg> · <verdict>`. Observed by AC4 and AC5.
-- **S4** — The check, in `cmd_check` (:519) as check 18's class arm: a class whose `gate:` names a leg
-  absent from the manifest, and a class whose observation reads `passed` at the plant's current blob,
-  each red, naming the class, the leg and the reason. A class with `gate:` and no current observation
-  prints `gotchas: <class> partly-gated — <reason>` at exit 0. The prose arm that asks a class to name a
-  gate or say it has none is retired with `DECLARES_RE`, `declares()` and the `--declares` mode: the
-  derived status is the one answer (§8 F1). Observed by AC2, AC3 and AC5.
-  **Readers:** by name: `tools/memory-tree/gotchas.py` (`DECLARES_RE` :73-74, `declares` :261-268,
-  the record field :280, check 18's class arm :559-561, the selftest arms :924-927, the `--declares` mode
-  :1340-1352), `tools/memory-tree/HYGIENE.template.md:400-402` and its render `memory/HYGIENE.md:400-402`
-  (check 18's class sentence) · by value: check 18's class arm (:559), which reds a record without the
-  prose; the `--declares` mode's exit status, which no tracked file reads (`git grep -n -- "--declares"`
-  finds only `gotchas.py`), and an adopter's own caller of it is READER NOT IN TREE.
-- **S5** — The cut. `cmd_for_paths` (:671), the one selection path every checklist takes
-  (`cmd_for_diff` :804 delegates into it, and the review harness passes `--for-diff`), leaves out every
-  class whose status is `gated`, universal ones included, and prints one header line
-  `# <n> gated class(es) left off: <names>`. `--all-ungated`, which S10 adds, prints every class whose
-  status is not `gated`, in place of TOOL-dFairHearing-15 S6's stand-in "names no leg of
-  `LEG_MANIFEST`". Observed by AC6.
-- **S6** — Where it bit. An anchor under `MEMORY_ROOT` takes a fourth tier, `record`, after `basename`
-  in `TIER_NAMES` (:80), so a class filed by one build is ordered last when that build's later reviews
-  touch its records, and never at `path` tier; each checklist item's first line ends ` · bit at
-  <the anchor that ranked it>`; `INDEX.md`'s `Anchors` column is headed `Bit at` and a `Gate` column shows
-  S2's status; the catalogue prose says a class's anchors record where it bit and order a review's
-  list, never what triggers it. A class whose every anchor selects no tracked path, neither universal nor
-  gated, is red where check 19's dead-anchor arm was advisory (:577-584). Observed by AC7 and AC8.
-- **S7** — The second occurrence. `gotchas.py --report` prints `left-shift owed — <class> · <n>
-  occurrence(s) · <status>` for each `shape: syntactic` class whose occurrence count reaches the
-  threshold `review.left-shift` names (`second-occurrence` 2, `every-class` 1, `owner-selects` listed as an
-  owner item) and whose status is not `gated`, the count read from
-  `tools/workflows/review_dispose.py#measure_class_occurrences` (TOOL-dDeclaredLoop-20 S6), landed, run
-  as its `classes` verb by subprocess, the workflows kit found through an inline `resolve_kit_dir`, since
-  a kit imports no sibling kit; where that kit does not resolve it prints `left-shift — occurrence
-  reader not installed`. Observed by AC9.
-- **S8** — The backfill. The 7 class records whose prose names a manifest leg by name gain `gate:`
-  naming it, a `planted:` diff and an `observed:` line from S3; each class whose prose names a gate the
-  manifest does not hold, by script or check number, gains `gate:` only where that check runs inside a
-  named leg, and is `partly-gated` until its plant is written. Every class gains `shape:` where it is
-  `syntactic`, judged from its `## Cause`; the rest take the default. Observed by AC10.
-- **S9** — The prose: the bug-class catalogue (`tools/memory-tree/HYGIENE.template.md:766-775`) and check
-  entries 18 and 19 (:400-412) say what S2, S4 and S6 do; `memory/HYGIENE.md` is the render. Observed by
-  AC11.
-- **S10** — `--all-ungated` and `--status` (§8 F5, built here), in `tools/memory-tree/gotchas.py#main`:
-  `python gotchas.py --all-ungated` prints every `kind: class` record whose `derive_gate_status` is not
-  `gated`, one name per line with its status, a class naming a leg it was never seen to refuse among
-  them; and `python gotchas.py --status --json` prints one JSON object per class, `{"class", "status",
-  "shape"}`, the read S11 takes across the kit boundary. `#check_ungated`, the prose stand-in, is not
-  their reader; its selftest callers are unchanged. The build run closes the ask row
-  TOOL-dLinkedLibrary-35 when this unit lands. Observed by AC12.
-- **S11** — The left-shift count reads gate status and shape (§8 F6, built here), in
-  `tools/workflows/review_dispose.py#measure_class_occurrences`: for each slug of `--record` it reads the
-  class's status and shape from `gotchas.py --status --json`, run by subprocess with the memory-tree kit
-  found through an inline `resolve_kit_dir` block, as `tools/workflows/replay_scorer.py` finds the
-  runlog kit; it earns no gate for a slug whose status is `gated` under every value, and under
-  `second-occurrence` none for a `shape: judgement` class. A slug no class record names counts as
-  today. Where the memory-tree kit does not resolve, it counts as today and prints one
-  `review-dispose: note:` line calling the read unarmed. The build run closes the ask row
-  TOOL-dLinkedLibrary-36 when this unit lands. Observed by AC13.
+- **S1** — The fields, shared interface I5's second half. A class may carry `gate: <leg name>`,
+  `planted: <path>`, `shape: syntactic|judgement` (default `judgement`), and
+  `observed: <verdict> <plant blob8> <argv hash8> <date>`, which only S3 writes. `build_record`
+  (`tools/memory-tree/gotchas.py#build_record`) reads the four by name beside unit 22's four, `None`
+  where a record writes none. They do not join `CLASS_FIELDS`
+  (`tools/memory-tree/gotchas.py#CLASS_FIELDS`), the set `read_required_fields`
+  (`tools/memory-tree/gotchas.py#read_required_fields`) admits into `GOTCHA_FIELDS`. A conf that names
+  one of them is therefore refused by name, as any word outside that set is today, and no adopter can
+  require a class to claim a gate. The admitted-key tuple `GOTCHA_KEYS` is TOOL-dLinkedLibrary-52 S28's.
+  `check_class_fields` (`tools/memory-tree/gotchas.py#check_class_fields`) grades `shape:` against a
+  closed `SHAPES` tuple and `observed:` against its four-field form, each finding prefixed
+  `class fields:` as unit 22's are. A `planted:` path is a unified diff under `memory/gotchas/planted/`,
+  the class's mistake staged against the tree. Observed by AC1.
+- **S2** — The status. `derive_gate_status(rec, legs, blobs)` in `gotchas.py` returns one of `gated`,
+  `partly-gated` or `ungated` with its reason, by the table in §4 "The derivation". `legs` is the
+  manifest's rows keyed by leg name. `load_leg_names` (`tools/memory-tree/gotchas.py#load_leg_names`)
+  returns that dict, read by a new `parse_leg_rows(text)` in `tools/memory-tree/tree_lib.py`, and
+  `parse_leg_names` (`tools/memory-tree/tree_lib.py#parse_leg_names`) becomes the set of its keys, so
+  the kit keeps one manifest parser and every `t in legs` reader answers as before. `blobs` maps each
+  tracked plant to its index blob, read by `read_plant_blobs(root, recs)` with one `git ls-files -s`
+  over the plants the records name, and not run at all when no class carries `gate:`. Observed by AC2
+  to AC5.
+- **S3** — The observation, `python gotchas.py --observe <class>|--all` (`cmd_observe`). For each class
+  carrying `gate:` and `planted:`, it clones HEAD into a scratch directory under the temp root, reads
+  the leg's argv from the manifest, and resolves its `{prefix}` token with `resolve_prefix_token`
+  imported from `coverage_join.py` beside it, the memory-tree kit's carrier of that block
+  (`tools/memory-tree/coverage_join.py#resolve_prefix_token`), against the tool root
+  `derive_install_prefix` (`tools/memory-tree/gotchas.py#derive_install_prefix`) gives. It runs the leg
+  clean and then with the plant applied by `git apply`. A clean run that exits non-zero records
+  `unobservable`, a planted run that exits non-zero records `refused`, and a planted run that exits
+  clean records `passed`; TOOL-dLinkedLibrary-49 narrows that reading and bounds both runs. A plant that
+  `git ls-files -s` does not list is refused by name before any run. The verb writes the `observed:` line into the
+  record and prints `observed — <class> · <leg> · <verdict>`. Observed by AC4 and AC5.
+- **S4** — The check. In `cmd_check` (`tools/memory-tree/gotchas.py#cmd_check`), check 18's class arm
+  reds a class whose `gate:` names a leg absent from the manifest, and a class whose observation reads
+  `passed` at the plant's current blob and the leg's current argv, each naming the class, the leg and
+  the reason. Every other `partly-gated` class is counted on one line printed at exit 0,
+  `gotchas: <n> class(es) partly-gated — gotchas.py --report lists them`, the dead-anchor advisory's
+  pattern, so a backfill does not print one line per class on every hygiene run. With `LEG_MANIFEST`
+  blank, a class carrying `gate:` reads `partly-gated` with the reason `LEG_MANIFEST is blank`, never
+  red. The manifest is read whenever a class carries `gate:`, not only when an invariant exists. The
+  prose arm that asks a class to name a gate or say it has none is retired with `DECLARES_RE`,
+  `declares()`, the record's `declares` key and the `--declares` mode (§8 F1). The second prose reader
+  is retired with it: `check_ungated`, `extract_gated_scope`, `GATED_LINE_RE`, `GATED_SCOPE_RE` and
+  `GATED_SECTION_RE`, with their selftest arms (§8 F10). `check_gate_token`
+  (`tools/memory-tree/gotchas.py#check_gate_token`) stays, since `check_invariant` reads it, and its
+  docstring drops the `check_ungated` sentence. Observed by AC2, AC3, AC5 and AC13.
+  **Readers:** by name: `tools/memory-tree/gotchas.py`, which spells `DECLARES_RE`, `declares`,
+  `check_ungated`, `extract_gated_scope`, `GATED_LINE_RE`, `GATED_SCOPE_RE`, `GATED_SECTION_RE` and
+  `--declares` in their definitions, the record's key, check 18's class arm, the docstring of
+  `check_gate_token`, the selftest arms, the mode's branch, the usage line and the module docstring;
+  `tools/memory-tree/README.md`, whose row for the module spells `--declares`; the replay instrument
+  `memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-30-ungated.py`, which calls
+  `check_ungated`, whose verdict is recorded and which no leg runs; check 18's class sentence in
+  `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`; and the module's
+  `kind: note` remedy, which spells "No machine gate." and is TOOL-dLinkedLibrary-52 S29's to rewrite ·
+  by value: check 18's class arm, which reds a record without the prose; and the exit status of the
+  `--declares` mode, which no tracked file reads, since `git grep -n -- "--declares" -- tools/` finds
+  only the module and the kit README, while an adopter's own caller of it is READER NOT IN TREE.
+- **S5** — The cut. `cmd_for_paths` (`tools/memory-tree/gotchas.py#cmd_for_paths`) is the one selection
+  path every checklist takes; `cmd_for_diff` (`tools/memory-tree/gotchas.py#cmd_for_diff`) delegates into
+  it, and the review harness acquires `--for-diff`. It leaves out every class whose status is `gated`,
+  universal ones included, before it counts. Its `# <n> class(es) selected by an anchor + <u> universal`
+  line therefore states the classes it lists, the figure the harness's wholeness check
+  (`tools/workflows/tier2-review.template.js#checkChecklistWhole`) compares with the items. It prints
+  `# <n> gated class(es) left off`, with `: <names>` when n is 1 or more, among the `# ` header lines
+  before the first item, where the harness's `parseChecklist` reads it as preamble. Observed by AC6.
+- **S10** — The report. `cmd_report` (`tools/memory-tree/gotchas.py#cmd_report`) prints
+  `gate status      : gated <n> · partly-gated <n> · ungated <n>` directly after unit 22's `causes`
+  line, then one indented `<class> — <reason>` line for each `partly-gated` class. This is the status's
+  one summary, in place of rev-3's INDEX `Gate` column (§8 F9). Observed by AC12.
+- **S11** — The prose. Check entry 18 of the hygiene catalogue
+  (`tools/memory-tree/HYGIENE.template.md@8480e3ec308c:447`) and the bug-class catalogue's class-keys
+  paragraph (`tools/memory-tree/HYGIENE.template.md@8480e3ec308c:1036`) say what S1 to S5 and S10 do;
+  `memory/HYGIENE.md` is the render. Observed by AC11.
 
 ## 3. Non-goals (OUT)
 
-- Counting occurrences: TOOL-dDeclaredLoop-20 S6's `measure_class_occurrences` counts dispositions over
-  the review records; this unit reads it and files nothing.
-- The replay deciding between the range's selection and every ungated class: TOOL-dFairHearing-15 S5's.
-- Writing the gate a left-shift earns: each is its own unit, filed by `review.dispose`.
-- Invariant records: their `## Guarded by` arm (`check_invariant`, :400-447) is unchanged.
+- Anchors marked as where a class bit, the `record` tier, each item's `bit at`, the INDEX heading and
+  check 19's red for a class that can never fire: TOOL-dLinkedLibrary-105's (rev-3's S6).
+- The backfill of `gate:`, `planted:`, `observed:` and `shape:` across the catalogue:
+  TOOL-dLinkedLibrary-106's (rev-3's S8). At this unit's tip no class carries `gate:`, so every class
+  reads `ungated` and the cut leaves off none.
+- A `left-shift owed` line in `gotchas.py --report` (rev-3's S7) is withdrawn (§8 F7). The as-built
+  count, `measure_class_occurrences` (`tools/workflows/review_dispose.py#measure_class_occurrences`),
+  counts one review record's slugs against every prior review, and holds no per-class total a report
+  could read. `review.left-shift` (`tools/policy/catalogue.toml`, owner dDeclaredLoop) is decided where
+  that count runs, and ask TOOL-dLinkedLibrary-36 carries `shape:` and the status to it. `gotchas.py`
+  reads no other kit for it.
+- `--all-ungated`: TOOL-dFairHearing-15 S6 made it conditional on the replay's `ungated` arm winning,
+  and the replay kept `selected` (§8 F5), so no flag reads a class's gate status.
+- The exit reading and bound of `--observe`: TOOL-dLinkedLibrary-49's, and its process-tree kill
+  TOOL-dLinkedLibrary-61's.
+- Invariant records: their `## Guarded by` arm (`tools/memory-tree/gotchas.py#check_invariant`) is
+  unchanged; it reads the leg dict through `check_gate_token` as it read the set.
 - Serving classes at writing time: retired by the night pass two (NT-24); this unit touches only the
   checklist path.
+- The kit version bump. `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) says kit versions
+  are minted at landing and a branch owes no bump; `tools/govkit/govkit.py#cmd_mint` writes them into
+  the prepared merge. This unit touches no `KIT_*_VERSION` constant, so
+  `tools/memory-tree/check-memory-hygiene.sh` is not in Files touched.
+- A page under `help/` for the bug-class catalogue, and a `[[usage]]` row for `gotchas.py` in
+  `tools/govkit/usage.toml` (§8 F11). The `docs` leg grades a registered member or a `[[usage]]` row
+  (`tools/govkit/docs_leg.py#read_docs_state`), and tests a page command only in a `bash`, `sh` or
+  `console` fence or an inline `python` span (`tools/govkit/docs_leg.py#read_page_commands`).
+  `gotchas.py` is neither a member nor a row, and the one page that shows it,
+  `help/reference/drive.md`, shows `--for-diff` in a `text` fence under the synopsis row
+  `drive:drive.closing-review.main`, whose usage this unit leaves as it is. No page under `help/` shows
+  `--declares`, so its retirement leaves no page stale. The gap is older than this unit, since no flag
+  of `gotchas.py` has a row. It is owed by a follow-on unit the main loop files at this unit's close,
+  which writes the page and the row together: a row no page anchors is an `UNDOCUMENTED` finding, and
+  `memory/project/docs-undocumented.txt` only shrinks. Until it lands, the kit README's `gotchas.py`
+  row is the user doc for `--observe`.
 
 ### Edges
 
-- **consumes-from** `TOOL-dLinkedLibrary-22` — `cause:`, the bug-class front matter and `GOTCHA_FIELDS` S1 adds its keys to
-- **consumes-from** external — dDeclaredLoop, landed: `review.left-shift` and `tools/workflows/review_dispose.py#measure_class_occurrences` (TOOL-dDeclaredLoop-20 S6), read by S7 and widened by S11
+- **consumes-from** `TOOL-dLinkedLibrary-22` — `cause:`, the bug-class front matter, `CLASS_FIELDS` and `check_class_fields`, which S1 reads beside and extends
 - **hands-off** `TOOL-dLinkedLibrary-49` — `--observe`, whose exit reading and bound unit 49 settles (id 64)
-- **hands-off** `TOOL-dLinkedLibrary-52` — `GOTCHA_KEYS` and the class-to-leg link, which unit 52 settles (ids 17, 25, 33)
+- **hands-off** `TOOL-dLinkedLibrary-52` — `GOTCHA_KEYS`, the class-to-leg link and the `kind: note` remedy, which unit 52 settles (ids 17, 18, 25, 33)
+- **hands-off** `TOOL-dLinkedLibrary-105` — the anchors as where a class bit, the `record` tier and check 19's red for a class that can never fire
+- **hands-off** `TOOL-dLinkedLibrary-106` — the catalogue's backfill of `gate:`, `planted:`, `observed:` and `shape:`
+- **hands-off** external — `review_dispose.py classes` reading `shape:` and the derived status, ask TOOL-dLinkedLibrary-36 (§8 F6)
+- **hands-off** external — a `help/` page for the bug-class catalogue with the `[[usage]]` row for `gotchas.py`, a follow-on the main loop files at this unit's close (§8 F11)
 
 ## 4. Design
 
 ### The derivation
 
-| `gate:` | leg in the manifest | `planted:` tracked | `observed:` at current blob and argv | status | check |
+| `gate:` | leg in the manifest | `planted:` in `blobs` | `observed:` at current blob and argv | status | check |
 |---|---|---|---|---|---|
 | absent | — | — | — | `ungated` | clean |
+| present | manifest blank | — | — | `partly-gated` | counted: `LEG_MANIFEST is blank` |
 | present | no | — | — | `ungated` | red: the leg is absent |
-| present | yes | no | — | `partly-gated` | announced |
-| present | yes | yes | none, or stale | `partly-gated` | announced: observe it |
-| present | yes | yes | `unobservable` | `partly-gated` | announced: the leg is red without the plant |
+| present | yes | no | — | `partly-gated` | counted: no tracked plant |
+| present | yes | yes | none, or stale | `partly-gated` | counted: observe it |
+| present | yes | yes | `unobservable` | `partly-gated` | counted: the leg is red without the plant |
 | present | yes | yes | `passed` | `partly-gated` | red: the planted case passes the leg |
 | present | yes | yes | `refused` | `gated` | clean |
 
-The observation carries the plant's blob and a hash of the leg's argv as the manifest spells it, so an
-edited plant or a moved leg makes it stale, and stale reads `partly-gated` until `--observe` runs again.
-What the derivation does not check: that the plant stages the class's mistake rather than any break the
-leg refuses, and that `observed:` was written by the verb and not by hand; the first is the record's
-reviewer's question, the second is the record diff's.
+The observation carries the plant's index blob and a hash of the leg's argv as the manifest spells it.
+The hash is the first eight hex digits of the SHA-256 of `json.dumps(argv, separators=(",", ":"))`. An
+edited plant or a moved leg makes the observation stale, and stale reads `partly-gated` until
+`--observe` runs again. The blob is the index's, from `git ls-files -s`, so a check reads the same
+value on every platform whatever its line-ending conversion. What the derivation does not check: that
+the plant stages the class's mistake rather than any break the leg refuses, and that `observed:` was
+written by the verb and not by hand. The first is the record reviewer's question, the second the
+record diff's.
 
 ### An observation
 
@@ -164,172 +222,245 @@ shape: syntactic
 observed: refused 3f9c2a71 8e01b4c2 2026-10-30
 ```
 
+### A checklist with the cut
+
+```text
+# recurring-bug-class checklist for 1 path(s) (1 file(s))
+# 1 class(es) selected by an anchor + 0 universal
+# 1 gated class(es) left off: node-check-is-not-a-syntax-gate
+# by anchor specificity: 1 path · 0 directory · 0 basename; a cut tier prints one line per class
+```
+
 ### Inventory
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `gate`, `planted`, `shape`, `observed` | gotcha front-matter keys | none |
-| `derive_gate_status` | Python, `gotchas.py` | `py.function`, asked at the pass |
+| `derive_gate_status` | Python function, `gotchas.py` | `py.function`, OK by `lexicon.py --suggest` |
+| `read_plant_blobs` | Python function, `gotchas.py` | `py.function`, OK by `lexicon.py --suggest` |
+| `cmd_observe` | Python function, `gotchas.py` | `py.function`, OK by `lexicon.py --suggest` |
+| `parse_leg_rows` | Python function, `tree_lib.py` | `py.function`, OK by `lexicon.py --suggest` |
+| `SHAPES` | Python constant, `gotchas.py` | none: `py.constant` is undeclared |
 | `--observe` | flag of `gotchas.py` | none |
-| `--all-ungated`, `--status` | flags of `gotchas.py`, S10 | none |
-| `record` | fourth entry of `TIER_NAMES` | none |
 | `memory/gotchas/planted/` | directory of planted diffs | none |
-| `Bit at`, `Gate` | INDEX columns | none |
+| `gated class(es) left off`, `gate status` | checklist header line, report line | none |
 
 ### Migration
 
-`DECLARES_RE`'s prose stays in each record as history; nothing reads it after S4. An adopter's
+`DECLARES_RE`'s prose stays in each record as history, and nothing reads it after S4. An adopter's
 catalogue loses check 18's prose demand and gains nothing it must write: a class with no `gate:` is
-`ungated`, which is the honest reading of a record that names no observed gate. The INDEX is
-re-rendered in the same commit.
+`ungated`, the honest reading of a record that names no observed gate. An adopter's caller of
+`--declares` gets the usage line at exit 2, an adopter contract change the memory-tree kit version
+announces. The lander mints that version at landing (`tools/push-main.sh`'s head comment,
+TOOL-aMendedFleet-65), and the branch carries no bump (§3). The INDEX render is
+unchanged by this unit. The replay instrument
+`memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-30-ungated.py` stops running
+against this tree; it is a frozen record whose verdict is written, and no leg runs it.
 
 ### Rollout
 
-The fields, the derivation and the check first; the cut and the tiers next; the backfill's plants and
-observations last, so each class turns `gated` only once it is seen to refuse.
+One pass: the fields, the derivation, the observation verb, the check, the cut, the report line and
+the prose. No class turns `gated` until TOOL-dLinkedLibrary-106 plants and observes one.
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/gotchas.py`: S1 to S7, the inline `resolve_prefix_token` block
-- `memory/gotchas/*.md`: S8's fields
-- `memory/gotchas/planted/`: S8's planted diffs
-- `memory/gotchas/INDEX.md`: re-rendered
-- `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`: S9
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION`
-- `tools/workflows/review_dispose.py`: S11, its inline `resolve_kit_dir` block
-- `tools/workflows/unattended-build.test.sh`: S11's arm
+- `tools/memory-tree/gotchas.py`: S1 to S5, S10
+- `tools/memory-tree/tree_lib.py`: S2's `parse_leg_rows`
+- `tools/memory-tree/README.md`: the `gotchas.py` row's flags, `--observe` in and `--declares` out
+- `tools/memory-tree/HYGIENE.template.md`, `memory/HYGIENE.md`: S11
 
 ### Alternatives rejected
 
 - **Derive at every checklist by running the legs.** A review's checklist would run every gated class's
-  leg twice; the observation pays that once per plant and leg change.
+  leg twice; the observation pays that once per plant and leg change (§8 F2).
 - **A status column typed into each record.** It is the declaration the clause retires.
-- **Anchors read only from `## Where it bit`.** It drops the product paths a record names in its fix,
-  which order a review's list today, and the research found the selector's failure was noise, not recall
-  (`2026-10-19-build-PLAY-dClosedLoop-1-research-gotchas.md`, "Conclusion").
+- **The status as an INDEX column.** It ties check 17's freshness to every plant blob and every gated
+  leg's argv (§8 F9).
+- **`check_ungated` re-pointed onto `derive_gate_status`.** It keeps a name whose only callers are its
+  selftest arms (§8 F10).
+- **A second inline `resolve_prefix_token` block in `gotchas.py`.** `coverage_join.py` beside it
+  already carries the block under its parity row, and `read_universal_cap`
+  (`tools/memory-tree/gotchas.py#read_universal_cap`) already imports a sibling module for an inlined
+  resolver.
 
 ## 5. Production-readiness checklist
 
 - security — `--observe` runs a leg's argv from the tracked manifest in a scratch clone under the temp
   root, never in the working tree, and applies only a tracked diff; it writes one front-matter line.
-- perf / scale — `--check` and the checklist read blobs and the manifest, no leg run; `--observe` costs two
-  runs of one leg per class.
-- error / empty / loading states — a plant that does not apply records `unobservable` with git's reason;
-  an absent manifest key keeps `load_leg_names`' announcement.
-- observability — the cut's header line, the `partly-gated` lines, the report's `left-shift owed` lines.
+- perf / scale — `--check`, the checklist and `--report` read the manifest and one `git ls-files -s`,
+  and only when a class carries `gate:`; no leg runs. `--observe` costs two runs of one leg per class.
+- error / empty / loading states — a plant that does not apply records `unobservable` with git's
+  reason; an untracked plant is refused before any run; a blank `LEG_MANIFEST` reads `partly-gated`.
+- observability — the cut's header line, the `partly-gated` count line, the report's `gate status` line
+  and its per-class reasons.
 - risks — a plant can stage a break the leg refuses for another reason; §4 states it, and the record's
   diff is where it is read.
-- testing — AC1 to AC11 by a pass; the arm of §7 at the close.
+- testing — AC1 to AC6 and AC11 to AC13 by a pass; the arm of §7 at the close.
 - migration — §4.
-- user docs — no page under `help/` covers bug classes.
+- user docs — the kit README's `gotchas.py` row, `--observe` in and `--declares` out (Files touched).
+  No page under `help/` covers bug classes or shows either flag, and the `docs` leg reads neither; the
+  page and the `[[usage]]` row are a follow-on's (§3, §8 F11).
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python tools/memory-tree/gotchas.py --check` runs over a scratch catalogue whose class
-  carries `shape: lexical`, it exits 1 naming the value; `gate:`, `planted:`, `shape:` and `observed:`
-  in their forms parse.
-  Red when: a malformed `shape` passes.
-- **AC2** — When a scratch class is marked `gate: no such leg` with a planted diff, `gotchas.py --check`
-  exits 1 printing that the class is marked gated and its leg is absent from the manifest.
+  carries `shape: lexical`, it exits 1 printing `class fields:` and the value. A class carrying `gate:`,
+  `planted:`, `shape: syntactic` and a well-formed `observed:` line draws no `class fields:` finding, and
+  a scratch conf whose `GOTCHA_FIELDS` names `gate` is refused naming it.
+  Red when: a malformed `shape` passes, or `GOTCHA_FIELDS` can require `gate`.
+- **AC2** — When a scratch class is marked `gate: no such leg` with a planted diff,
+  `gotchas.py --check` exits 1 printing that the class names a leg absent from the manifest.
   Red when: a class naming an absent leg passes, or reads `gated`.
 - **AC3** — When a scratch class names a real leg and no `planted:`, `--check` exits 0 printing
-  `partly-gated` and the reason.
-  Red when: it reads `gated`, or reds.
-- **AC4** — When `gotchas.py --observe` runs over a scratch repository whose stub leg refuses the planted
-  diff and passes the clean tree, the record gains `observed: refused`, `--check` exits 0, and the status
-  reads `gated`; editing one byte of the plant makes it `partly-gated`, stale.
+  `gotchas: 1 class(es) partly-gated`, and `gotchas.py --report` names the class and its reason.
+  Red when: it reads `gated`, or reds, or the report omits the reason.
+- **AC4** — When `gotchas.py --observe` runs over a scratch repository whose stub leg refuses the
+  planted diff and passes the clean tree, the record gains `observed: refused`, `--check` exits 0, and
+  `derive_gate_status` reads `gated`. Editing one byte of the plant and staging it makes it
+  `partly-gated`, stale.
   Red when: an unobserved or stale plant reads `gated`.
-- **AC5** — When the stub leg passes the planted diff, `--observe` records `passed` and `--check` exits 1
+- **AC5** — When the stub leg passes the planted diff, `--observe` records `passed`, and `--check` exits 1
   printing that the planted case passes the leg.
   Red when: a plant the leg does not refuse is admitted.
 - **AC6** — When `gotchas.py --for-paths <path>` runs over a scratch catalogue where one class anchored on
-  the path is `gated` and one is `ungated`, the checklist lists the ungated class, omits the gated one, and
-  prints `# 1 gated class(es) left off:` naming it.
-  Red when: a gated class reaches a checklist, or the cut is silent.
-- **AC7** — When a scratch class anchors only on a build record under the scratch tree's memory root,
-  another on a tool path, and `--for-paths` selects both, the first is listed after the second at tier
-  `record`, and each item's first line ends `· bit at <anchor>`.
-  Red when: a record-path anchor ranks at `path` tier, or an item lacks its `bit at`.
-- **AC8** — When a scratch class's only anchor selects no tracked path, `--check` exits 1 naming it under
-  check 19; at the pass tip `--check` exits 0.
-  Red when: a class that can never be selected passes.
-  figure: DERIVED at the pass; no such class at `5fede642`.
-- **AC9** — When `gotchas.py --report` runs over a scratch tree whose stub occurrence reader returns 2 for a
-  `shape: syntactic` class with no gate, it prints `left-shift owed —` naming it; with the class `gated` it
-  prints nothing for it; with no reader installed it prints `occurrence reader not installed`.
-  Red when: an owed left-shift is not printed, or a gated class is.
-- **AC10** — When `gotchas.py --check` runs at the pass tip, it exits 0, and `grep -l '^observed: refused'
-  memory/gotchas/*.md` lists the 7 classes whose prose names a manifest leg.
-  Red when: one of them is not observed refusing, or any class reads `passed`.
-  cost: `--observe --all` runs 7 legs twice each.
-  figure: PINNED, 7 at `5fede642`.
-- **AC11** — When `grep -n "where it bit\|derive_gate_status\|partly-gated" tools/memory-tree/HYGIENE.template.md
-  memory/HYGIENE.md` runs, both files describe the status, the cut and the anchors identically, and
-  neither asks a class to name a gate in prose.
+  the path is `gated` and one is `ungated`, the checklist lists the ungated class and omits the gated
+  one. It prints `# 1 gated class(es) left off:` naming it before the first `- ` line, and its
+  `# 1 class(es) selected by an anchor + 0 universal` line counts the listed class alone.
+  Red when: a gated class reaches a checklist, the cut is silent, or the selection line counts the
+  class the cut left off.
+- **AC11** — When `grep -n "derive_gate_status\|partly-gated\|gotchas.py --observe"
+  tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md` runs, both files describe the status, the
+  observation and the cut identically, and neither asks a class to name a gate in prose.
   Red when: the catalogue still states the prose rule, or the render differs.
-- **AC12** — When `python tools/memory-tree/gotchas.py --all-ungated` runs over a scratch catalogue
-  holding a class naming a real leg with no observation and a class observed `refused`, it prints the
-  first, `partly-gated`, and omits the second.
-  Red when: a class naming a leg but never seen to refuse a plant is left off.
-- **AC13** — When `python tools/workflows/review_dispose.py classes --builds <dir> --record <report>`
-  runs under `--left-shift second-occurrence` over a scratch tree whose report disposes, at their
-  second occurrence, one `gated` class, one `shape: judgement` class and one `shape: syntactic`
-  ungated class, it prints one `gate` line, naming the syntactic class alone.
-  Red when: a gated class or a judgement class earns a gate under `second-occurrence`.
+- **AC12** — When `gotchas.py --report` runs over a scratch catalogue holding one `gated`, one
+  `partly-gated` and one `ungated` class, it prints
+  `gate status      : gated 1 · partly-gated 1 · ungated 1` after the `causes` line, and one reason line
+  for the `partly-gated` class.
+  Red when: the line is absent, or a stale observation counts as `gated`.
+- **AC13** — When `python tools/memory-tree/gotchas.py --declares` runs, it exits 2 printing the usage
+  line. `--check` over a scratch class that neither names a gate nor says it has none exits 0, and
+  `git grep -n -e DECLARES_RE -e check_ungated -e extract_gated_scope -- tools/` prints nothing.
+  Red when: a prose arm still reds, or a retired name is still spelled under `tools/`.
 
 ## 7. Gates
 
-`gotchas selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `policy fixtures` · `python resolver (behaviour + inline parity + idiom ban)` · `tier2-review self-test` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `unattended-build self-test` · `spawn-guard self-test` · `verifier fan-out self-test` · `review-join self-test`
+`gotchas selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `policy fixtures` · `tier2-review self-test` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
 
-New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 · its selftest's scratch catalogue and stub leg, the failing cases an absent leg, a passing plant, a stale observation, a gated class on a checklist and a record-path anchor at `path` tier · none
+New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC12 AC13 · its selftest's scratch catalogue and stub leg, the failing cases a malformed shape, an absent leg, a passing plant, a stale observation, a gated class on a checklist, a prose-less class red and a retired flag answering · none
+
+Each guarded leg above is one a path under "Files touched" trips in `tools/gate-legs.json`:
+`gotchas selftest` and `policy fixtures` by the kit's files, `kit/dogfood doc parity`, `recall floor`
+and `recall floor arms` by those and `memory/HYGIENE.md`, and `codebase-map gate coverage`,
+`codebase-map kit selftest`, `drift-audit selftest` and `scratch-guard self-test` by
+`tools/memory-tree/tree_lib.py`. `memory hygiene` and `spec tokens (a spec's own names resolve)` carry
+no guard. No touched path trips `tier2-review self-test`'s guard; it stays because its suite,
+`tools/workflows/tier2-review.test.sh`, runs `gotchas.py` over a fixture and parses the checklist S5
+cuts. `kit version markers` and `branch-guard self-test` left with the bump (§3): the first checks a
+version constant this unit no longer edits, and only `tools/memory-tree/check-memory-hygiene.sh`
+tripped the second's guard.
 
 ## 8. Open questions
 
 - **F1 — Does the prose declaration stay beside the derived status?** Options: (a) keep check 18's demand
-  that a class name a gate or say it has none, beside S2; (b) retire it, the derived status the one answer.
-  (a) leaves two answers to one question, the prose saying "gated by" a check that derivation reads
-  `ungated` for 57 of the 64 classes that say so; the clause says "derived, never declared".
-  Recommendation (b). Rung 1, the clause. grants: PLAY-dClosedLoop-3 check 18's class sentence in the
-  hygiene catalogue. RESOLVED (agent, 2026-10-26, delegated): (b). widens: none · relaxes: none
+  that a class name a gate or say it has none, beside S2; (b) retire it, the derived status the one
+  answer. (a) leaves two answers to one question: the prose says "gated by" for 85 classes (PINNED at
+  `165108ea`), and the derivation reads every one of them `ungated` until it is observed. The clause
+  says "derived, never declared". Recommendation (b). Rung 1, the clause. grants: PLAY-dClosedLoop-3
+  check 18's class sentence in the hygiene catalogue. RESOLVED (agent, 2026-10-26, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F2 — How is "seen to refuse" observed without running legs at every check?** Options: (a) run each
-  gated class's leg at every `--check` and checklist; (b) an `observed:` line the `--observe` verb writes,
-  keyed to the plant's blob and the leg's argv, stale when either moves. (a) costs two leg runs per gated
-  class on every commit's hygiene run. Recommendation (b). Rung 3. RESOLVED (agent, 2026-10-26,
-  delegated): (b). widens: none · relaxes: none
+  gated class's leg at every `--check` and checklist; (b) an `observed:` line the `--observe` verb
+  writes, keyed to the plant's blob and the leg's argv, stale when either moves. (a) costs two leg runs
+  per gated class on every commit's hygiene run. Recommendation (b). Rung 3. RESOLVED (agent,
+  2026-10-26, delegated): (b).
+  options: (b) > (a) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F3 — What does "anchors marked as where it bit, never what triggers it" change?** Options: (a) labels
   only: the INDEX column, each item's `bit at` and the catalogue prose; (b) (a), and an anchor under the
   memory root ordered last in its own tier, so a build's later reviews no longer meet its own classes at
   `path` tier, the self-anchoring the research measured; (c) anchors read only from `## Where it bit`.
   (c) drops the product paths that order a review's list (research-gotchas "Pick" 2). (b) acts on
-  gap-mem-45's mechanism and keeps every class selectable. Recommendation (b). Rung 3. RESOLVED (agent,
-  2026-10-26, delegated): (b). widens: none · relaxes: none
+  gap-mem-45's mechanism and keeps every class selectable. Recommendation (b). Rung 3. Its scope is
+  TOOL-dLinkedLibrary-105's from rev-4 (F8), and the pick stands. RESOLVED (agent, 2026-10-26,
+  delegated): (b).
+  options: (b) > (a) > (c) · pick: (b) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F4 — How much of the catalogue does the backfill plant?** Options: (a) a plant and an observation for
-  each of the 7 classes naming a manifest leg, the rest `gate:` only where a named leg runs their check;
-  (b) a plant for every class whose prose claims a gate. (b) asks for 64 staged breaks, 57 of them against
-  gates no leg of the manifest runs by name, which the derivation would read `ungated` anyway. (a) gives
-  the cut a live population and states the rest as `partly-gated`. Recommendation (a). Rung 3. RESOLVED
-  (agent, 2026-10-26, delegated): (a). widens: none · relaxes: none
-- **F5 — The ask for dFairHearing.** Target build: dFairHearing. Text: "`--all-ungated` READS THE STAND-IN.
-  TOOL-dFairHearing-15 S6 prints every class whose record names no leg of `LEG_MANIFEST`; dLinkedLibrary
-  derives each class's status (TOOL-dLinkedLibrary-24 S2), so a class naming a leg but never seen to refuse
-  a plant is wrongly left off." Accept line: "accept `gotchas.py --all-ungated` prints every class whose
-  `derive_gate_status` is not `gated`, seen on a class naming a leg with no observation."
-  RESOLVED (agent, 2026-10-26, delegated): filed as stated, rung 3. Revised 2026-12-04: the ask is
-  withdrawn. dFairHearing is closed with TOOL-dFairHearing-15 and -23 landed and no flag
-  (`tools/memory-tree/gotchas.py#check_ungated` says so), and this unit lands `derive_gate_status` in
-  the same file, so S10 builds `--all-ungated` here and AC12 observes the accept line. The build run
-  closes the ask row TOOL-dLinkedLibrary-35 when this unit lands. widens: none · relaxes: none
+  each class naming a manifest leg in a gated sentence, the rest `gate:` only where one named leg runs
+  their check; (b) a plant for every class whose prose claims a gate. (b) asks for 85 staged breaks, 75
+  of them against gates no leg of the manifest is named for (each PINNED at `165108ea`), which the
+  derivation reads `ungated` anyway. (a) gives the cut a live population of 10 classes (PINNED at
+  `165108ea`) and states the rest as `partly-gated`. Recommendation (a). Rung 3. Its scope is
+  TOOL-dLinkedLibrary-106's from rev-4 (F8), and the pick stands. RESOLVED (agent, 2026-10-26,
+  delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F5 — What does this unit say about `--all-ungated`?** Rev-3 replaced the flag's stand-in where it
+  had landed and filed an ask, TOOL-dLinkedLibrary-35, where it landed later. TOOL-dFairHearing-15 is
+  CLOSED, and its S6 landed the flag only on an `ungated` win; the replay kept `selected`
+  (`memory/builds/dFairHearing/build/2026-11-04-build-TOOL-dFairHearing-30-replay-verdict.md`,
+  "The decision"), and `gotchas.py` has no such flag at `165108ea`. Options: (a) S5 drops its
+  `--all-ungated` clause, and ask TOOL-dLinkedLibrary-35 has no target, so the main loop closes it
+  WONTDO citing this item; (b) keep the clause and the ask for a flag no unit builds. (b) holds a
+  hand-off nobody receives. Recommendation (a). Rung 3. RESOLVED (agent, 2026-12-05, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 - **F6 — The ask for dDeclaredLoop.** Target build: dDeclaredLoop. Text: "A GATED OR JUDGEMENT CLASS EARNS
   A LEFT-SHIFT. TOOL-dDeclaredLoop-20 S6's `review_dispose.py classes` counts every `class:<slug>` toward
   a gate under `second-occurrence`, and the night pass two's point 6 left-shifts a syntactic class only;
   dLinkedLibrary's `shape:` field and `derive_gate_status` (TOOL-dLinkedLibrary-24 S1, S2) say which."
   Accept line: "accept `review_dispose.py classes` earns no gate for a class whose status is `gated` and,
   under `second-occurrence`, none for a `shape: judgement` class, seen on one planted record of each."
-  RESOLVED (agent, 2026-10-26, delegated): filed as stated, rung 3. Revised 2026-12-04: the ask is
-  withdrawn, and S11 builds it in this unit beside the `shape:` field and `derive_gate_status`:
-  `tools/workflows/review_dispose.py#measure_class_occurrences` reads each class's status and shape,
-  and AC13 observes the accept line. The build run closes the ask row TOOL-dLinkedLibrary-36 when this
-  unit lands. widens: none · relaxes: none
+  It is filed as TOOL-dLinkedLibrary-36. Re-read at `165108ea` against the as-built reader, it stands:
+  `measure_class_occurrences` (`tools/workflows/review_dispose.py#measure_class_occurrences`) earns a
+  `class:` slug under `second-occurrence` on a prior count of 1 or more, whatever its shape or status.
+  From rev-4 it is the one carrier of point 6's left-shift (F7). Options: (a) the ask stands as filed;
+  (b) withdraw it. (b) leaves a judgement or gated class earning a gate. Recommendation (a). Rung 3.
+  RESOLVED (agent, 2026-12-05, delegated): (a), filed as stated.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F7 — Where is a left-shift owed?** Rev-3's S7 printed `left-shift owed` in `gotchas.py --report` from
+  a per-class occurrence count. The as-built `measure_class_occurrences` counts one review record's slugs
+  against every prior review, so no per-class total exists for a report to read. Options: (a) withdraw
+  S7, so the left-shift is decided once, where `review.left-shift` is counted, and ask
+  TOOL-dLinkedLibrary-36 carries `shape:` and the status to it; (b) `gotchas.py --report` re-counts
+  each class over every review record. (b) is a second count of one fact, the
+  `two-answers-to-one-question` class, so the core does not admit it; building the filter into
+  `review_dispose.py` here instead re-opens F6's filed-ask pick, which this revision's brief keeps out
+  of scope. With (a), `gotchas.py` reads no other kit and "not installed" has no case to name.
+  Recommendation (a). Rung 3. RESOLVED (agent, 2026-12-05, delegated): (a).
+  options: (a) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F8 — Does the unit stay one, or split?** Rev-3 spans nine scope items and eleven criteria (DERIVED
+  from rev-3's §2 and §6), and the build method's M2 asks for one mechanism per spec. Options: (a) split
+  three ways: this unit keeps the status, the observation, the check and the cut;
+  TOOL-dLinkedLibrary-105 takes the anchors as where a class bit; TOOL-dLinkedLibrary-106 takes the
+  backfill; (b) one unit. (a) leaves each part buildable alone after this one, and keeps S1 to S5 under
+  the ids TOOL-dLinkedLibrary-49, TOOL-dLinkedLibrary-52 and TOOL-dLinkedLibrary-61 cite. The cut stays
+  here because it is the status's only consumer and the clause's title half. Recommendation (a). Rung 3.
+  RESOLVED (agent, 2026-12-05, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F9 — Where is the derived status shown?** Options: (a) a `gate status` line in `--report`, with each
+  `partly-gated` class's reason, and a count line in `--check`; (b) rev-3's INDEX `Gate` column. (b)
+  makes check 17's INDEX freshness depend on every plant blob and every gated leg's argv, so an edit to
+  `tools/gate-legs.json` in another kit's commit stales `memory/gotchas/INDEX.md`. Recommendation (a).
+  Rung 3. RESOLVED (agent, 2026-12-05, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F10 — One answer to "is this class gated".** `check_ungated` reads a class's gated prose and cuts the
+  body as `declares()` cuts it, and S2 derives the status. Options: (a) retire `check_ungated` and its
+  scope readers with `declares()`, `derive_gate_status` the one answer; (b) re-point `check_ungated`
+  onto `derive_gate_status`; (c) keep both. (c) is the `two-answers-to-one-question` class. (b) keeps a
+  name whose only callers are its selftest arms and a frozen replay instrument, the
+  `helper-whose-only-caller-is-its-selftest` class, for a flag that will not land (F5).
+  Recommendation (a). Rung 3. RESOLVED (agent, 2026-12-05, delegated): (a).
+  options: (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F11 — Who documents `--observe` and the retired `--declares`?** The `docs` leg grades registered
+  members and `[[usage]]` rows, and tests a page command only in a `bash`, `sh` or `console` fence or
+  an inline `python` span (`tools/govkit/docs_leg.py#check_page_command`). `gotchas.py` has no row in
+  `tools/govkit/usage.toml`, and `help/reference/drive.md` shows it only in a `text` fence. Options:
+  (a) the gap is recorded in §3, the kit README's `gotchas.py` row is the user doc for `--observe`, and a
+  follow-on the main loop files at this unit's close writes a `help/` page for the bug-class catalogue
+  with the `[[usage]]` row for `gotchas.py`; (b) this unit adds the row and anchors it on a `help/`
+  page. (b) needs a page no bug class has yet, since a row no page anchors is an `UNDOCUMENTED` finding
+  and the undocumented list only shrinks. That page is a separate document, so a separate unit by the
+  build method's M2, and the row would grade every flag of `gotchas.py`, not only `--observe` and
+  `--declares`. Under (a) no page goes stale, as none shows either flag. Recommendation (a). Rung 3.
+  RESOLVED (agent, 2026-12-05, delegated): (a).
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -338,25 +469,46 @@ New arm: tools/memory-tree/gotchas.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 
   re-read at base `5fede642`.
 - rev-2 · 2026-10-26 · §3 · the Edges block gains the bullets mirroring TOOL-dLinkedLibrary-49, TOOL-dLinkedLibrary-52, promoted from the round-1 spec audit of the 25 unit specs; nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, whose guard `tools/memory-tree/check-memory-hygiene.sh` trips, by the brief 2026-12-03-prompt-TOOL-dLinkedLibrary-14-reground-brief and the record 2026-12-03-build-TOOL-dLinkedLibrary-1-asbuilt-crosscheck, rows none.
-- rev-4 · 2026-12-04 · §2 precondition, S5, S7, S10 and S11 added · §3 Edges · §4 Inventory, Files touched · §6 AC12, AC13 added · §7 · §8 F5, F6 · §10 · §8 F5's ask to dFairHearing and F6's to dDeclaredLoop are withdrawn, S10 building `--all-ungated` and S11 the status-and-shape read in `review_dispose.py`, observed by AC12 and AC13; S7's count is re-cited to `tools/workflows/review_dispose.py#measure_class_occurrences`, which serves at HEAD, by the brief 2026-12-04-prompt-TOOL-dLinkedLibrary-1-askfold-brief and the record 2026-12-04-build-TOOL-dLinkedLibrary-1-askfold, rows 17, 18, 19.
+- rev-4 · 2026-12-05 · §1 §2 §3 §4 §5 §6 §7 §8 §10 · S1 S2 S3 S4 S5 S10 S11 · AC1 AC3 AC4 AC6 AC11
+  AC12 AC13 · revised by the brief 2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief, re-read at
+  `165108ea`. R1: S1 reads the four keys beside unit 22's, outside `CLASS_FIELDS`, with `shape:` and
+  `observed:` graded by `check_class_fields`, and the report line S10 sits after unit 22's `causes`
+  line. R2: `check_ungated` and its scope readers retire with `declares()` (F10), and S5's
+  `--all-ungated` clause goes with the flag that will not land (F5). R3: rev-3's S7 and AC9 are
+  withdrawn, as the as-built count holds no per-class total, and F6's ask stands (F6, F7). R4: every
+  code claim re-cited as `path#symbol` or blob-pinned; the counts re-measured as 186, 85, 75, 108 and 10
+  PINNED at `165108ea`; S3 imports `coverage_join.py`'s `resolve_prefix_token` instead of a new inline
+  copy; S2 adds `parse_leg_rows` to `tree_lib.py`; §7 gains the legs `tree_lib.py`'s guards trip. R5: the
+  unit splits (F8): rev-3's S6, AC7 and AC8 move to TOOL-dLinkedLibrary-105, and S8 and AC10 to
+  TOOL-dLinkedLibrary-106; the carried clause becomes part 1/3. F9 moves the status out of the INDEX into
+  `--report`, and S4 counts `partly-gated` classes on one line.
+- rev-5 · 2026-12-05 · §3 §4 §5 §7 §8 · revised by the brief
+  2026-12-05-prompt-TOOL-dLinkedLibrary-24-revision-brief-2, after the builder's DIVERGENCE at
+  `0d2df5f36`. K1: the memory-tree kit version bump leaves Files touched and joins §3, since
+  `tools/push-main.sh`'s head comment (TOOL-aMendedFleet-65) mints it at landing; §4 "Migration" says
+  the lander's mint announces the retired `--declares`; §7 drops `kit version markers` and
+  `branch-guard self-test`, which only the bump and `tools/memory-tree/check-memory-hygiene.sh`
+  brought, and keeps each leg a remaining touched path trips. K2: the `docs` leg grades no `gotchas.py`
+  row and tests no `text` fence, so §3 and its Edges record the gap and name its owner, a follow-on the
+  main loop files, and §5's user docs line names the kit README row (F11).
 
 ## 10. Reuse audit
 
-The seams extended are `load_leg_names` (`tools/memory-tree/gotchas.py:191`), the reader check 18's
-invariant arm already resolves a token against the manifest with (:400-447), generalised here from
-invariants to classes; `cmd_for_paths` (:671), the one selection path, where the cut sits; `selectable`
-and `derive_anchor_tier` (:340-372), which S6 adds a tier to rather than a second matcher; and
-`resolve_prefix_token` (`tools/lib/resolve_prefix_token.py`), carried inline under its parity row.
-`python tools/codebase-map/reuse_lookup.py "derive whether a bug class is gated by running its leg on a
-planted case"` ranked test helpers (`legs`, `leg`) and `derive_*` name stems; none runs a leg on a staged
-break outside its own suite, and scout A's candidate `deviation_join.run_plant_arms`
-(`tools/memory-tree/deviation_join.py:1522`) runs that join's own fixture plants, not a manifest leg, so no
-existing seam fits the observation and S3 adds it beside the reader it extends. S10 extends
-`tools/memory-tree/gotchas.py#main` with two flags over S2, and S11 extends
-`tools/workflows/review_dispose.py#measure_class_occurrences`, the one left-shift count. Scout A's row counted
-gate status as "declared in free prose matched by `DECLARES_RE`"; at base 64 classes match its "gated"
-half and 88 its "no machine gate" half, 7 naming a leg of the manifest. The recall query returned the
-brief's row, v2's clause and the night-pass instruments' carry of it, and TOOL-dFairHearing-15's
-stand-in, which F5 answers.
+The seams extended are these. `load_leg_names` (`tools/memory-tree/gotchas.py#load_leg_names`) and the
+kit's one manifest parser `parse_leg_names` (`tools/memory-tree/tree_lib.py#parse_leg_names`) gain the
+rows a leg's argv is read from, rather than a second parse. `check_class_fields`
+(`tools/memory-tree/gotchas.py#check_class_fields`) grades `shape:` and `observed:` beside unit 22's
+fields. `cmd_for_paths` (`tools/memory-tree/gotchas.py#cmd_for_paths`), the one selection path, holds the
+cut. `cmd_report` (`tools/memory-tree/gotchas.py#cmd_report`) holds the status line beside the `causes`
+line. `resolve_prefix_token` is imported from `tools/memory-tree/coverage_join.py#resolve_prefix_token`,
+as `read_universal_cap` imports `backlog`'s resolver, and the tool root is
+`derive_install_prefix`'s. `python tools/codebase-map/reuse_lookup.py "derive whether a bug class is
+gated by running its leg on a planted case"`, re-run at `165108ea`, ranked `legs`, `leg`,
+`run_selftest_cases` and `derive_*` name stems. None runs a leg on a staged break outside its own suite,
+and scout A's candidate `run_plant_arms` (`tools/memory-tree/deviation_join.py#run_plant_arms`) runs that
+join's own fixture plants, not a manifest leg. So no existing seam fits the observation, and S3 adds it
+beside the reader it extends. Scout A's row counted gate status as "declared in free prose matched by
+`DECLARES_RE`", and §1 gives the counts at `165108ea`. The recall query returned the brief's row, this
+spec, and ask TOOL-dLinkedLibrary-36, which F6 answers.
 
-Recall terms used: `python tools/memory-recall/query.py "how is a bug class's gate status derived and when does it leave the review checklist" --terms "gotcha gate status gated ungated planted case leg manifest left-shift second occurrence checklist all-ungated anchors"`
+Recall terms used: `python tools/memory-recall/query.py "how is a bug class's gate status derived and when does it leave the review checklist" --terms "gotcha gate status gated ungated planted case leg manifest left-shift second occurrence checklist check_ungated derive_gate_status"`

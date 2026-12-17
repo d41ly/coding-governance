@@ -2,6 +2,8 @@
 
 **Serves:** research TOOL-aGradedDialect-1
 
+kind: research-return
+
 **Commissions:** TOOL-aGradedDialect-2 TOOL-aGradedDialect-3 TOOL-aGradedDialect-4 TOOL-aGradedDialect-5
 
 ## Verdict: CLEAN

@@ -2,6 +2,12 @@
 name: allowlist-narrower-than-the-root-it-guards
 description: a guard keyed on a path prefix denies the sanctioned destination too, because on this platform the sanctioned destination is INSIDE the prefix
 kind: class
+cause: paths
+language: javascript
+platform: windows-gitbash
+from: none — filed from a measurement, not a review finding
+gate: scratch-guard self-test
+planted: memory/gotchas/allowlist-narrower-than-the-root-it-guards.patch
 ---
 
 # An allowlist narrower than the root it guards

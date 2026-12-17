@@ -3,6 +3,10 @@ name: text-mode-read-eats-a-bare-cr
 description: reading a CRLF worktree file in text mode turns a bare CR inside a regex into a newline
 kind: class
 universal: false
+cause: line-endings
+language: python
+platform: windows-gitbash
+from: none — names its review by build and round, not by a review record and finding
 ---
 
 # A bare CR is DATA, and universal newlines cannot tell it from a line ending

@@ -1,0 +1,14 @@
+diff --git a/tools/lexicon/subtokens.py b/tools/lexicon/subtokens.py
+--- a/tools/lexicon/subtokens.py
++++ b/tools/lexicon/subtokens.py
+@@ -33,7 +33,9 @@
+ def subtokens(text: str) -> list[str]:
+     """Lowercase word pieces of an identifier, split on camelCase, snake_case, kebab, path
+     (`/` `.`) and digit boundaries."""
+-    return [t.lower() for t in _SUBTOKEN_RE.findall(text)]
++    def got(t):
++        return t.lower()
++    return [got(t) for t in _SUBTOKEN_RE.findall(text)]
+ 
+ 
+ def leading_verb(identifier: str) -> str:

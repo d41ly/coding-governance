@@ -3,6 +3,10 @@ name: degradation-known-but-unreported
 description: a pipeline computes how badly its own run degraded and then fails to say so where it matters, so a degraded run produces a clean bill
 kind: class
 universal: false
+cause: logic
+language: javascript
+platform: any
+from: 2026-08-26-review-TOOL-dTieredTribunal-1-closing-diff#D1, 2026-08-26-review-TOOL-dTieredTribunal-1-closing-diff#D2
 ---
 
 # The degradation is known and goes unreported

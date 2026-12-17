@@ -2,6 +2,8 @@
 
 **Serves:** research PLAY-dClosedLoop-1
 
+kind: research-return
+
 Dispatch 36 re-verified RT-2 with these probes. It ran them from the session scratchpad, in a scratch
 directory outside every repository. Its return is
 `build/2026-10-15-build-PLAY-dClosedLoop-1-research-runtime-floor.md`. Every file is kept verbatim as

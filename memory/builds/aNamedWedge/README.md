@@ -37,7 +37,7 @@ ids TOOL-aNamedWedge-1 TOOL-aNamedWedge-2 TOOL-aNamedWedge-3 TOOL-aNamedWedge-4
 | [TOOL-aNamedWedge-2 — a timed-out Git Bash read names the msys pid it hung on, and the census bounds its ps through a file](spec/2026-12-16-spec-TOOL-aNamedWedge-2.md) | — | 2 | CLOSED | rev-1 | 2026-12-16 |
 <!-- /gen:build-units -->
 
-Records: 60 bound to this build, across 4 record folder(s).
+Records: 62 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -63,6 +63,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-16-prompt-TOOL-aNamedWedge-2-refix-brief.md`, `2026-12-16-prompt-TOOL-aNamedWedge-2-fix-brief.md` and 52 more under prompts/ |
 | reviews | `2026-12-16-review-TOOL-aNamedWedge-1-closing-diff.md` (CLEAN WITH FIXES) |
+| deviation | `2026-12-17-build-TOOL-aNamedWedge-2-deviation-21.md`, `2026-12-17-build-TOOL-aNamedWedge-1-deviation-11.md` |
 | override | `2026-12-16-build-TOOL-aNamedWedge-2-override-2.md`, `2026-12-16-build-TOOL-aNamedWedge-1-override-1.md` |
 | widen | `2026-12-16-build-TOOL-aNamedWedge-2-widen-1.md` |
 | logs | `2026-12-16-build-TOOL-aNamedWedge-2-1-acceptance-ledger.md`, `2026-12-16-build-TOOL-aNamedWedge-1-1-acceptance-ledger.md` |

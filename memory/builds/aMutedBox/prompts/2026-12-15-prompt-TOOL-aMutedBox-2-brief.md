@@ -1,6 +1,7 @@
 # Brief — aMutedBox: the runlog counts a wrap_up question as an ask
 
 **Serves:** research TOOL-aMutedBox-2
+**Caused-by:** TOOL-aMutedBox-2
 
 ## The prompt
 

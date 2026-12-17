@@ -2,6 +2,11 @@
 name: line-keyed-registry-reds-on-a-file-that-grew
 description: a waiver keyed <path>:<line> stops matching when anything is inserted above it, so a gate reds on a file whose waived line nobody touched
 kind: class
+cause: logic
+language: any
+platform: any
+from: none — filed from a measurement, not a review finding
+shape: syntactic
 ---
 
 # A registry keyed by line number reds on a file that GREW

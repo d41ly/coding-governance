@@ -115,3 +115,5 @@
 .process-monitor.conf	PROCMON_OWNER_BOUND_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
 .process-monitor.conf	PROCMON_OWNER_TICK_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
 .process-monitor.conf	PROCMON_OWNER_GRACE_S	1	9969abb248ef78512018eb10f041060a49ce5e76	widened:2026-11-26-build-TOOL-aTetheredBrood-7-widen-5
+.memory-tree.conf	GOTCHA_FIELDS	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-30
+.memory-tree.conf	LIBRARY_VIEWS	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-30

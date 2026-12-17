@@ -82,7 +82,7 @@ esac
 # no key at all, which the bar reads as a probe that could not answer rather than as a clean set.
 OFFENDERS=0; OFFENDER_KEYS=""
 if [ "${1:-}" = "--offenders" ]; then OFFENDERS=1; exec 3>&1 1>/dev/null; fi
-KIT_MEMORY_TREE_VERSION=2.192   # gov:kit memory-tree@2.192 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
+KIT_MEMORY_TREE_VERSION=2.193   # gov:kit memory-tree@2.193 — engine identity; set HERE, never from .memory-tree.conf (a project conf must not spoof it)
 ROOT="$(git rev-parse --show-toplevel)" || exit 2
 cd "$ROOT" || exit 2
 MEMORY_ROOT=memory
@@ -1068,7 +1068,7 @@ if [ "$NAMES_GRADED" = 1 ]; then
 root1=$(printf '%s\n' "$FILES" | awk -F/ '{ if (NF==2) print "F:"$2; else print "D:"$2 }' | LC_ALL=C sort -u)
 bad3=$(printf '%s\n' "$root1" | grep . | while IFS= read -r e; do case "$e" in
   F:README.md|F:HYGIENE.md|F:TEMPLATE-SPEC.md|F:DECISIONS.md|F:LIVE.md) ;;
-  D:project|D:builds|D:backlog|D:decisions|D:guides|D:archive|D:ledger|D:gotchas) ;;
+  D:project|D:builds|D:backlog|D:decisions|D:guides|D:archive|D:ledger|D:gotchas|D:views) ;;
   D:*) d="${e#D:}"; [ "$d" = "$MAP_SUB" ] || echo "$M/$d";;
   *) echo "$M/${e#*:}";; esac; done)
 # backlog/ holds ONLY <FAMILY>.md, one shard per declared family — a stray name there is a backlog
@@ -1141,13 +1141,17 @@ bp=$(printf '%s\n' "$p1" | grep . | while IFS= read -r e; do case "$e" in
   # The same class: the memory-tree and codebase-map kits' keyed pin populations and the date
   # cutoffs, which their adopter seeds at these paths (TOOL-dWitnessedBar-17 S7). The two unseeded
   # homes, `live-rows.txt` and `severity-unlabelled.txt`, are never written while their seed is
-  # empty, so the unit giving either a seed adds its name here.
-  F:row-duplicates.txt|F:unbound-records.txt|F:dossier-decisions-empty.txt|F:date-cutoffs.txt) ;;
+  # empty, so the unit giving either a seed adds its name here. The annotations legacy and the long comment
+  # blocks are this kit's too, seeded through its `[[ledger]]` tables (TOOL-dLinkedLibrary-11 S5).
+  F:row-duplicates.txt|F:unbound-records.txt|F:dossier-decisions-empty.txt|F:date-cutoffs.txt|F:annotation-resolve-legacy.txt|F:untouched-long-blocks.txt) ;;
   # The same class: the gate-lint kit's portability ledgers, which its `[[ledger]]` tables register and its
   # seed writes at these paths at every adopter (TOOL-dWitnessedBar-24 S13), named here and not in a
   # project's PROJECT_REGISTRY_EXTRA, the rule TOOL-dWitnessedBar-17 S7 follows (TOOL-dWitnessedBar-51 S13).
   F:encoding-stdout-sites.txt|F:encoding-js-sites.txt|F:path-literal-sites.txt|F:quoting-sites.txt) ;;
   F:shell-role.txt) ;;
+  # The same class: the playbook-render kit's code purposes, its slots and its pending population, which
+  # its `code_enrich.py` writes at these paths at every adopter carrying it (TOOL-dLinkedLibrary-15 S6).
+  F:code-purposes.tsv|F:code-purpose-pending.txt) ;;
   # S2 — PROJECT_REGISTRY_EXTRA. A project may ADD registries under <M>/project/ without
   # forking this whitelist, which is what adopter nc carved this file out to do.
   #
@@ -1174,7 +1178,7 @@ bm=""
 if [ -n "$MAP_SUB" ]; then
   m1=$(printf '%s\n' "$FILES" | grep "^$M/$MAP_SUB/" | awk -F/ '{ if (NF==3) print "F:"$3; else print "D:"$3 }' | LC_ALL=C sort -u)
   bm=$(printf '%s\n' "$m1" | grep . | while IFS= read -r e; do case "$e" in
-    F:README.md|F:FOUNDATION.md|F:baseline.txt|F:affordance-exempt.txt|D:features|D:generated) ;;
+    F:README.md|F:FOUNDATION.md|F:baseline.txt|F:affordance-exempt.txt|D:features|D:generated|D:conventions) ;;
     *) echo "$M/$MAP_SUB/${e#*:}";; esac; done)
 fi
 bad3=$(printf '%s\n%s\n%s\n' "$bad3" "$bp" "$bm" | grep . || true)
@@ -2253,8 +2257,9 @@ SPEC_CANON='## 1. Goal
 ## 8. Open questions
 ## 9. Revision log'
 # §10 is date-gated exactly as the section canon itself is: a spec dated before SPEC10_CUTOFF keeps
-# the nine-section shape, so adopting reuse-audit never retroactively reds a landed spec. The kit
-# already ships <prefix>/codebase-map/reuse_lookup.py; this is the check that makes anyone use it.
+# the nine-section shape, so adopting reuse-audit never retroactively reds a landed spec. The evidence
+# it asks for is a reuse scout's record, written from the codebase-map kit's house index; this is the
+# check that makes anyone record it.
 # The DECLARATION moved up beside its three sibling cutoffs (TOOL-aDeclaredBound-2). It used to sit
 # here as `${SPEC10_CUTOFF:-<date>}`, which read the ENVIRONMENT after the conf had been sourced —
 # two channels for one value, and the only cutoff of the four with an env form. That form is
@@ -2337,6 +2342,32 @@ print(" ".join(tags))' "$HERE" 2>&1); then
     fi
   fi
 fi
+# TOOL-dLinkedLibrary-3 S2 - THE LOOKUP'S CUTOFF, DERIVED and never typed: the committer date of the
+# commit whose diff took `<prefix>/codebase-map/reuse_lookup.py` out of the graded tree. A Tier-2 spec dated on
+# or after it no longer buys the section 10 probe half with the retired lookup's name, and buys it with
+# a reuse scout record's citation instead. With the file at HEAD there is no cutoff yet; with it absent
+# and no deletion in history every spec is past it. A shallow clone cannot see the deletion, so the
+# derivation is skipped with one announce line and the arm grades as before, as the base arm below does.
+c12_lcut=""; c12_lside=""
+if [ -n "$SPEC10_EVIDENCE_CUTOFF" ] && [ -n "$c12_sel" ] \
+   && ! git ls-tree -r --name-only HEAD 2>/dev/null | grep -q '/reuse_lookup\.py$'; then
+  if [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+    echo "memory-hygiene: the §10 lookup cutoff is SKIPPED — this is a shallow repository, whose cut history cannot show the commit that deleted the codebase map's reuse_lookup.py, so §10 probe results are graded as before it." >&2
+  else
+    c12_lcut=$(git log -1 --diff-filter=D --format=%cs -- '*/reuse_lookup.py' 2>/dev/null || true)
+    c12_lcut=${c12_lcut:-0000-00-00}
+    # A spec ADDED by a commit the deletion is no ancestor of was written where the lookup still served:
+    # a branch cut before the deletion and merged after it, so a date alone cannot place it. Its lookup
+    # citation still buys the probe half; MERGE_HEAD counts while a merge is being committed.
+    c12_ldel=$(git log -1 --diff-filter=D --format=%H -- '*/reuse_lookup.py' 2>/dev/null || true)
+    c12_tips=HEAD; git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 && c12_tips='HEAD MERGE_HEAD'
+    # shellcheck disable=SC2086  # c12_tips is two fixed words
+    [ -z "$c12_ldel" ] || c12_lside=$(comm -23 \
+      <(git log --format= --name-only --diff-filter=A $c12_tips "^$c12_ldel" -- "$M/builds/*/spec/*" 2>/dev/null | sort -u) \
+      <(git log --format= --name-only --diff-filter=A --ancestry-path "$c12_ldel..HEAD" -- "$M/builds/*/spec/*" 2>/dev/null | sort -u) \
+      | tr '\n' ' ')
+  fi
+fi
 bad12_raw=""
 if [ -n "$c12_sel" ]; then
 # Every array below is read only up to its own counter (n, ng, q), so entries left from a previous
@@ -2344,7 +2375,7 @@ if [ -n "$c12_sel" ]; then
 # portability would have to be argued rather than read. Interval expressions are spelled out
 # character by character for the same reason: on a build that does not honour `{8}` the header regex
 # would demand those literal bytes and never match, redding every post-cutoff spec.
-bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
+bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
   # ---- The §8 grammar, ONCE for this program (TOOL-dDerivedDocket-31): the documented mark, the
   # ---- F-item opener, and a span resolved by its own mark. Removing code spans and double-quoted
   # ---- spans only DELETES text, so a stray delimiter pairing with a later one can hide a real mark,
@@ -3163,13 +3194,18 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       if (cutF > 0 && (cutT == 0 || cutF < cutT)) cutT = cutF
       s10p = (cutT > 0 ? substr(s10, 1, cutT - 1) : s10)
       hasT = (index(s10, "recall terms") > 0 || index(s10, "--terms") > 0)
-      hasP = (index(s10p, "reuse_lookup") > 0 || index(s10p, "reuse-lookup") > 0 \
+      # ---- PAST THE LOOKUP CUTOFF (TOOL-dLinkedLibrary-3 S2) the name of the retired lookup buys
+      # ---- nothing, and a citation of a reuse scout record buys the probe half in its place.
+      pastL = (lcut != "" && fdate >= lcut && index(lside, " " f " ") == 0)
+      hasP = ((pastL ? index(s10p, "-reuse-scout") > 0 \
+                     : (index(s10p, "reuse_lookup") > 0 || index(s10p, "reuse-lookup") > 0)) \
               || index(s10p, "no existing seam") > 0 || index(s10p, "no seam fits") > 0 \
               || index(s10p, "reuse-first") > 0)
       miss = ""
       if (!hasT) miss = "the recall terms used"
       if (!hasP) miss = (miss == "" ? "" : miss " AND ") \
-        "the probe result (a reuse_lookup citation, an explicit \"no existing seam fits\", or a named reuse-first waiver)"
+        (pastL ? "the probe result (a reuse scout record citation, `<date>-build-<id>-reuse-scout-<x>.md`, an explicit \"no existing seam fits\", or a named reuse-first waiver; the name of the lookup stopped counting at its deletion, " lcut ")" \
+               : "the probe result (a reuse_lookup citation, an explicit \"no existing seam fits\", or a named reuse-first waiver)")
       # ---- THE ORDER IS IN THE MESSAGE when the probe half is the missing one, because that is the
       # ---- likeliest cause and it is not guessable from a list of accepted spellings: the probe
       # ---- blob stops at the first terms marker, so a citation written BELOW the terms line is not
